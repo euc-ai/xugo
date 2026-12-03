@@ -93,7 +93,7 @@ XuGo 关心的不只是“能否用机器验算某条已知定理”，而是实
 
 把下面这段发给能运行终端命令的 AI：
 
-> 请帮我安装 XuGo。克隆 https://github.com/euc-ai/xugo.git，阅读仓库里的 skill 文档，按 go.mod 的要求准备 Go，并在仓库根目录构建 xugo。然后在本地打开 browse 页面。完成后告诉我仓库装在哪里，以及页面的访问地址。
+> 请帮我安装 XuGo。克隆 https://github.com/euc-ai/xugo.git ，阅读仓库里的 skill 文档，按 go.mod 的要求准备 Go，并在仓库根目录构建 xugo。然后在本地打开 browse 页面。完成后告诉我仓库装在哪里，以及页面的访问地址。
 
 **自己在终端安装**
 
