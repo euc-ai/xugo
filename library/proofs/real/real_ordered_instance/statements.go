@@ -2,7 +2,6 @@ package real_ordered_instance
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/ordered_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
@@ -18,16 +17,7 @@ var RealOrderedField = realOrderedFieldThm{family.Add(registry.ProofEntry{
 	Build: family.Instance(ordered_field.OrderedFieldOn, "ordered_field_on(real_field_ops, real_lt)",
 		Case(
 			"ℝ is a field on the whole line",
-			Derive(func(a *Argument) {
-				reals := a.TermAs[field.FieldOps[Real]]("real_field_ops")
-				a.Show(
-					"the whole-type field of reals, read on its universe carrier",
-					By(
-						real_field.Field,
-						field.FieldOnUniverse.At(reals),
-						field.RestrictFieldDef.At(reals, a.TermAs[Set[Real]]("𝕌")),
-						real_field.RealFieldOpsDef))
-			})),
+			Cite(real_field.FieldOn)),
 		Case(
 			"no real lies below itself",
 			By(real_order_ring.LessThanIrrefl)),

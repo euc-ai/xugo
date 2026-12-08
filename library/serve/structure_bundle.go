@@ -37,6 +37,11 @@ import (
 // copy of ℝ, complex_of_real, injective by complex_field.OfRealInjective:
 // an embedded real is not zero where ℝ's arithmetic shows the real is
 // not, so a literal divisor over ℂ needs no premise.
+// A constant a chapter defines as a monoid power — `polynomial_pow` — is
+// read as the power of the ring whose multiplication and one it is
+// stated at (powerDefinitions). These definitions are no root of the
+// capability: a proof reads one as it reads a record equation, by its
+// own cite, where a step reads a power through it.
 func InstallStructureRingBundle() {
 	InstallRecordNormal()
 	// monoid_pow's definition: (∀op e x. pow(op, e, x, 0) = e) ∧
@@ -64,6 +69,8 @@ func InstallStructureRingBundle() {
 		PowIn:         fromEntryAsStated(comm_monoid.PowIn),
 		PowZeroClause: powDef.DeriveTrans(prop.HypAND0(zeroPart, sucPart)),
 		PowSucClause:  powDef.DeriveTrans(prop.HypAND1(zeroPart, sucPart)),
+
+		PowerDefinitions: powerDefinitions(),
 
 		InvInv:      fromEntryAsStated(group.InvInvOn),
 		InvOne:      fromEntryAsStated(group.InvOneOn),
@@ -101,6 +108,9 @@ func InstallStructureRingBundle() {
 
 		NormalizeWith: func(read omega.LibraryRead) prop.Rewrite { return tactic.InstanceNormal(tactic.LibraryRead(read)) },
 		NormalizeTerm: tactic.InstanceNormalTerm,
+
+		MembershipNormal: tactic.MembershipNormal,
+		MembershipBridge: tactic.MembershipBridge,
 	}
 	omega.SetStructureRingLaws(laws)
 
@@ -174,4 +184,16 @@ func InstallStructureRingBundle() {
 	// ℂ's modulus, a third capability: read by the real layer, where a
 	// modulus is a number.
 	installModulus()
+}
+
+// powerDefinitions is every definition whose value is a monoid power
+// (registry.DefinitionsApplying), as omega's structure ring reads them:
+// the entry's name, and its equation as stated.
+func powerDefinitions() []omega.PowerDefinition {
+	entries := registry.DefinitionsApplying(comm_monoid.MonoidPowDef.Entry().Defines()[0])
+	out := make([]omega.PowerDefinition, len(entries))
+	for i, e := range entries {
+		out[i] = omega.PowerDefinition{Entry: e.Name, Equation: fromEntryAsStated(e)}
+	}
+	return out
 }

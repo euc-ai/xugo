@@ -16,6 +16,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
+	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/biaffine_rational_point"
 	"github.com/euc-ai/xugo/library/proofs/scheme/elliptic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
@@ -36,7 +37,7 @@ import (
 // the same quotient's dimension, one at the origin on both sides.
 var ClosedPointsAreCurveClosedPoints = closedPointsAreCurveClosedPointsThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointsAreCurveClosedPoints",
-	Key:  "prop_f2c67a2647110460",
+	Key:  "prop_7ef5a62a83fd41bc",
 	Reading: "The degree clause is read only at closed points. The general " +
 		"degree is the dimension of the quotient by the component that is a maximal " +
 		"ideal: at the origin, chart 1 modulo the origin's ideal, of dimension one.",
@@ -44,7 +45,6 @@ var ClosedPointsAreCurveClosedPoints = closedPointsAreCurveClosedPointsThm{famil
 		Binders: "∀L:field_on(A). ∀k:set(A). ∀x y a b:A. ∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
 			"smooth_weierstrass(L, k, x, y, a, b)",
-			"finite(k)",
 		},
 		Conclusion: "(elliptic_closed_point(L, k, x, y, P) ⇔ «closedPoint»(P)) ∧ " +
 			"(elliptic_closed_point(L, k, x, y, P) ⇒ " +
@@ -64,7 +64,7 @@ var ClosedPointsAreCurveClosedPoints = closedPointsAreCurveClosedPointsThm{famil
 			k *Expr[Set[A]],
 			x, y, a, b *Expr[A],
 			P *Expr[Prod[Set[A], Set[A]]],
-			smooth, finite Fact,
+			smooth Fact,
 		) {
 			datum := arg.Simplified(elliptic_curve.SmoothWeierstrassDatum.Read(smooth).AsFact())
 			fieldOps := arg.TermAs[FieldOps[A]]("L")
@@ -76,9 +76,14 @@ var ClosedPointsAreCurveClosedPoints = closedPointsAreCurveClosedPointsThm{famil
 			origin := arg.TermAs[Prod[Set[A], Set[A]]]("«origin»")
 			first := arg.TermAs[Set[A]]("fst(P)")
 			curve := arg.Have(
-				"the Weierstrass datum is a smooth finite curve on its two charts",
-				"smooth_finite_curve(L, k, x, «curveChart0», «curveChart1», «curveOverlap»)",
-				By(smooth, finite, WeierstrassSmoothFiniteCurve.Read(L).At(k, x, y, a, b)))
+				"the Weierstrass datum lies over the line of x, on its two charts",
+				"curve_over_line(L, k, x, «curveChart0», «curveChart1», «curveOverlap»)",
+				By(datum, elliptic_curve.WeierstrassIsCurve.Read(L).At(k, x, y, a, b)))
+			triple := arg.Have(
+				"its charts are a biaffine triple inside L",
+				"«curveOverlap» ⊆ L.carrier ∧ "+
+					"biaffine(«curveOverlapRing», «curveChart0», «curveChart1», x, L.inv(x))",
+				By(curve, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, x)))
 			originPoint := arg.Have(
 				"the origin, a rational point, is a closed point of the curve of degree one, whole in chart 0",
 				"«closedPoint»(«origin») ∧ "+
@@ -126,10 +131,10 @@ var ClosedPointsAreCurveClosedPoints = closedPointsAreCurveClosedPointsThm{famil
 						"its second component is a maximal ideal of chart 1 holding 1/x",
 						"maximal_ideal(restrict_ring(field_ring(L), «curveChart1»), snd(Q)) ∧ L.inv(x) ∈ snd(Q)",
 						By(
-							curve,
+							triple,
 							given[0],
 							given[1],
-							smooth_curve.ClosedPointContraction.Read(L).At(k, A0, A1, A01, x, Q),
+							smooth_curve.ClosedPointContraction.Read(L).At(A0, A1, A01, x, Q),
 							smooth_curve.ClosedPointMaximal.At(ring, A0, A1, A01, Q),
 							biaffine_rational_point.PointChartDef.At(A0, A1, Q),
 							biaffine_rational_point.PointIdealDef.At(A0, Q)))
@@ -182,17 +187,16 @@ var ClosedPointsAreCurveClosedPoints = closedPointsAreCurveClosedPointsThm{famil
 									Q, over := e.ObtainAs[Prod[Set[A], Set[A]]](
 										"some closed point Q of the curve lies over fst(P)",
 										"∃Q:prod(set(A), set(A)). «closedPoint»(Q) ∧ fst(Q) = fst(P)",
-										By(curve, parts[0], smooth_curve.ChartMaximalClosedPoint.Read(L).At(k, A0, A1, A01, x, first)))
+										By(curve, parts[0], smooth_curve.CurveMaximalClosedPoint.Read(L).At(k, A0, A1, A01, x, first)))
 									e.Show(
 										"Q is proper in chart 0, so its second component is the contraction too, and Q is P",
 										By(
-											Normalized,
 											over,
 											parts[0],
 											parts[1],
 											proper.At(first),
-											curve,
-											smooth_curve.ClosedPointSecondComponent.Read(L).At(k, A0, A1, A01, x, Q),
+											triple,
+											smooth_curve.ClosedPointSecondComponent.Read(L).At(A0, A1, A01, x, Q),
 											pairs.PairEta.At(P),
 											pairs.PairEta.At(Q)))
 								})
@@ -216,8 +220,8 @@ var ClosedPointsAreCurveClosedPoints = closedPointsAreCurveClosedPointsThm{famil
 										By(
 											properFirst,
 											closed,
-											curve,
-											smooth_curve.ClosedPointSecondComponent.Read(L).At(k, A0, A1, A01, x, P),
+											triple,
+											smooth_curve.ClosedPointSecondComponent.Read(L).At(A0, A1, A01, x, P),
 											smooth_curve.ClosedPointMaximal.At(ring, A0, A1, A01, P),
 											biaffine_rational_point.PointChartDef.At(A0, A1, P),
 											biaffine_rational_point.PointIdealDef.At(A0, P),
@@ -272,7 +276,7 @@ var ClosedPointsAreCurveClosedPoints = closedPointsAreCurveClosedPointsThm{famil
 // at m = 0 in both.
 var FrobeniusCountIsWeightedMultiples = frobeniusCountIsWeightedMultiplesThm{family.Add(registry.ProofEntry{
 	Name: "FrobeniusCountIsWeightedMultiples",
-	Key:  "prop_bbf2e6cb9ca89fd",
+	Key:  "prop_c7c9b6dec10cd058",
 	Reading: "Both sides are defined as zero at m = 0 and as the sum of the degrees " +
 		"of the closed points whose degree divides m otherwise, so no hypothesis on m " +
 		"is needed; the datum's hypotheses are those of ClosedPointsAreCurveClosedPoints.",
@@ -280,7 +284,6 @@ var FrobeniusCountIsWeightedMultiples = frobeniusCountIsWeightedMultiplesThm{fam
 		Binders: "∀L:field_on(A). ∀k:set(A). ∀x y a b:A. ∀m:num.",
 		Hypotheses: []string{
 			"smooth_weierstrass(L, k, x, y, a, b)",
-			"finite(k)",
 		},
 		Conclusion: "elliptic_frobenius_count(L, k, x, y, m) = " +
 			"weighted_multiples( " +
@@ -343,6 +346,10 @@ var FrobeniusCountOne = frobeniusCountOneThm{family.Add(registry.ProofEntry{
 			"the Weierstrass datum is a smooth finite curve on its two charts",
 			"smooth_finite_curve(L, k, x, «curveChart0», «curveChart1», «curveOverlap»)",
 			By(given, WeierstrassSmoothFiniteCurve.Read(L).At(k, x, y, a, b)))
+		overLine := arg.Have(
+			"so it lies over the line of x",
+			"curve_over_line(L, k, x, «curveChart0», «curveChart1», «curveOverlap»)",
+			By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, x)))
 		rational := arg.Have(
 			"the closed points of degree dividing one are the rational ideal pairs",
 			"«dividingOne» = «rationalPairs»",
@@ -354,7 +361,7 @@ var FrobeniusCountOne = frobeniusCountOneThm{family.Add(registry.ProofEntry{
 						"curve's closed points of degree one are its rational pairs",
 					BySets(
 						given,
-						curve,
+						overLine,
 						ClosedPointsAreCurveClosedPoints.Read(L).At(k, x, y, a, b, P),
 						nat_divides.DividesOne.At(c.TermAs[Nat]("elliptic_point_degree(L, k, x, y, P)")),
 						smooth_curve.DegreeOneClosedPointsRational.Read(L).At(k, A0, A1, A01, x, P)))
@@ -365,7 +372,7 @@ var FrobeniusCountOne = frobeniusCountOneThm{family.Add(registry.ProofEntry{
 				"{P:prod(set(A), set(A)) | "+
 				"    curve_closed_point(field_ring(L), «curveChart0», «curveChart1», «curveOverlap», P) ∧ "+
 				"    curve_closed_degree(field_ring(L), k, «curveChart0», «curveChart1», P) ≤ 1}",
-			BySets(curve, smooth_curve.DegreeOneClosedPointsRational.Read(L), nat_order.LessEqRefl))
+			BySets(overLine, smooth_curve.DegreeOneClosedPointsRational.Read(L), nat_order.LessEqRefl))
 		finitely := arg.Have(
 			"so they are finitely many: the curve has finitely many closed points of degree at most one",
 			"finite(«rationalPairs»)",

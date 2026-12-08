@@ -35,10 +35,7 @@ var MeasureDeterminedByPi = measureDeterminedByPiThm{family.Add(registry.ProofEn
 		μ, ν *Arrow[Set[A], ExtendedNonnegReal], E *Expr[Set[A]],
 		μMeasure, νMeasure, total, finiteTotal, pi, generated, onGenerators, event Fact,
 	) {
-		sigma := a.Have(
-			"the common measurable sets form a sigma algebra",
-			"sigma_algebra_on(Ω, S)",
-			By(μMeasure, MeasureOn.At(Ω, S, μ)))
+		sigma := MeasureSigmaAlgebra.Read(μMeasure)
 		sigmaLaws := a.Conjuncts(
 			a.Unfolded(sigma, sigma_algebra.SigmaAlgebraOnDef),
 			"the measurable sets lie in the carrier",
@@ -194,10 +191,7 @@ var MeasureDeterminedByPiExhaustion = measureDeterminedByPiExhaustionThm{family.
 		μ, ν *Arrow[Set[A], ExtendedNonnegReal], K *Arrow[Nat, Set[A]], E *Expr[Set[A]],
 		μMeasure, νMeasure, pi, generated, onGenerators, finiteSets, increasing, exhaustion, event Fact,
 	) {
-		sigma := a.Have(
-			"the common measurable sets form a sigma algebra",
-			"sigma_algebra_on(Ω, S)",
-			By(μMeasure, MeasureOn.At(Ω, S, μ)))
+		sigma := MeasureSigmaAlgebra.Read(μMeasure)
 		subsets := a.Have(
 			"the measurable sets lie in the carrier",
 			"S ⊆ {F:set(A) | F ⊆ Ω}",

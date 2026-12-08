@@ -13,6 +13,7 @@ The elements integral over any subring S form a subring holding S (`IntegralElem
 | `IntegralClosureDef` | `integral_closure`: ring_ops(A) → set(A) → set(A) — the members of K integral over R |
 | `BoundedFractionalDef` | `bounded_fractional`: ring_ops(A) → set(A) → set(A) → bool |
 | `FiniteCommonDenominator` | finitely many members of L have a common nonzero denominator in S, when L is the fraction field of S |
+| `SubfieldCommonDenominator` | finitely many members of a subfield `K` of `L` have a common nonzero denominator in `S`, when `K` is the fraction field of `S` |
 | `FiniteSpanCommonDenominator` | the S-span of finitely many members of L has a common nonzero denominator in B, when L is the fraction field of the subring B and B is an S-submodule |
 | `PolynomialImageSubmodule` | Polynomial values over a subring form a submodule of the ambient field. |
 | `IntegralPowerSpan` | Short powers below the degree of a monic relation span the polynomial values. |
@@ -37,4 +38,9 @@ The elements integral over any subring S form a subring holding S (`IntegralElem
 | `IntegralElementsSubring` | the elements of a field integral over a subring form a subring holding it |
 | `ScaledRootIntegral` | a root x of a monic polynomial over L, scaled by a d ∈ S that brings every coefficient into S, gives d·x integral over S |
 | `AlgebraicIntegral` | an element of L algebraic over a subfield k is integral over k |
+| `IntegralOverFiniteCoefficients` | an element integral over S is integral over a finite subset of S |
 | `IntegralOverMono` | integrality over a subset of a ring passes to any larger subset, by the same monic relation |
+| `IntegrallyClosedDirectedUnion` | rings integrally closed in sets, both increasing along divisibility of their positive indices, give a union of the rings integrally closed in the union of the sets |
+| `NonzeroIdealContraction` | for θ algebraic over the fraction field of S, a nonzero ideal of a ring between S[θ] and K(θ) meets S in a nonzero element |
+| `IntegralFromPower` | in a ring with one ≠ zero, `0 < n ∧ zⁿ ∈ S ⇒ integral_over(S, z)`: z is a root of the monic `xⁿ − zⁿ` over S |
+| `PolynomialImageLyingOver` | when the minimal polynomial of z over a subfield `K ⊇ S` has its coefficients in S, every maximal ideal of S is `S ∩ n` for a maximal ideal `n` of S[z] |

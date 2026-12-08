@@ -1,7 +1,6 @@
 package engine
 
 import (
-	"container/list"
 	"regexp"
 	"sync"
 	"time"
@@ -14,12 +13,10 @@ import (
 // proof grafting.
 // ---------------------------------------------------------------------------
 //
-// The pool is the ephemeral merge layer for parallel divide-and-conquer
-// proving: each sub-agent proves its phase in its OWN session, and any
-// sequent a session closes becomes citable from every other session of the
-// same engine via the existing `cite-node` tactic. `serve` builds exactly
-// one Engine per process (engine/cmd/xugo/main.go), so engine-global
-// == serve-process-global.
+// The pool joins the live sessions of one engine: any sequent a session
+// closes becomes citable from every other session of the same engine via
+// the `cite-node` tactic. `serve` builds exactly one Engine per process
+// (engine/cmd/xugo/main.go), so engine-global == serve-process-global.
 //
 // Deliberately NOT package-global: a Prop's AlphaKey identifies constants
 // by name + type only (core/const_term.go AlphaKey), not by definition
@@ -53,15 +50,8 @@ import (
 // typed dep of the consuming member, and the corpus DAG is checked there.
 //
 // NO disk persistence by design: durability comes from the session lineage
-// and the emitted member; the pool only merges live sessions. An evicted or
-// missing entry just means the consumer re-proves — never an error.
-
-// DefaultDerivationPoolCap is the default max entry count. Entries hold
-// pointers into (immutable, already-allocated) session proof subtrees, so
-// the pool's own footprint is small; the cap mainly bounds how much
-// otherwise-dead session memory pooled entries keep alive after their
-// sessions close.
-const DefaultDerivationPoolCap = 10000
+// and the emitted member; the pool only merges live sessions. A missing
+// entry just means the consumer re-proves — never an error.
 
 // poolEntry is one published closed derivation.
 type poolEntry struct {
@@ -75,51 +65,42 @@ type poolEntry struct {
 	short       string // shortKey(node.Goal) — the 16-char id suffix agents see
 	sessionID   string // publishing session (stats/debugging only)
 	publishedAt time.Time
-
-	elem *list.Element // position in the LRU list
 }
 
-// DerivationPool is a bounded, LRU-evicting map from a closed sequent's
-// canonical content key to the session subtree that proved it. All methods
-// are safe for concurrent use and tolerate a nil receiver (no-op / empty
-// results), so callers never need a nil guard.
+// DerivationPool is a map from a closed sequent's canonical content key to
+// the session subtree that proved it. An entry is kept for the pool's life:
+// it points into a proof subtree its session keeps anyway — a serve closes
+// no session — so dropping it would return no memory and would only cost a
+// later cite its target. All methods are safe for concurrent use and
+// tolerate a nil receiver (no-op / empty results), so callers never need a
+// nil guard.
 //
 // A single Mutex (not RWMutex) is used: both publishes (per session
 // mutation) and reads (per cite-node call) are low-frequency relative to
-// proof search, and reads touch LRU recency anyway.
+// proof search, and a read counts its hit or miss.
 type DerivationPool struct {
-	mu  sync.Mutex
-	cap int
+	mu sync.Mutex
 
 	entries map[string]*poolEntry   // full AlphaKey → entry
 	byShort map[string][]*poolEntry // 16-char key prefix → entries (collision-tolerant)
-	lru     *list.List              // of *poolEntry; front = most recently used
 
 	published uint64
 	hits      uint64
 	misses    uint64
-	evictions uint64
 }
 
-// NewDerivationPool builds a pool holding at most capEntries closed
-// derivations (LRU eviction beyond that). capEntries <= 0 selects
-// DefaultDerivationPoolCap.
-func NewDerivationPool(capEntries int) *DerivationPool {
-	if capEntries <= 0 {
-		capEntries = DefaultDerivationPoolCap
-	}
+// NewDerivationPool builds an empty pool.
+func NewDerivationPool() *DerivationPool {
 	return &DerivationPool{
-		cap:     capEntries,
 		entries: make(map[string]*poolEntry),
 		byShort: make(map[string][]*poolEntry),
-		lru:     list.New(),
 	}
 }
 
 // Publish registers a closed derivation under its sequent's canonical
 // content key. Returns true when a new entry was added; false on a
 // duplicate key (first publication wins — both prove the same sequent, so
-// keeping either is correct; recency is refreshed) or a nil pool/node.
+// keeping either is correct) or a nil pool/node.
 //
 // Panics if node is not closed: publishing an unproved derivation would
 // let a later cite-node graft an unverified subtree — an inconsistency,
@@ -136,8 +117,7 @@ func (p *DerivationPool) Publish(node *proof.GoalStackNode, sessionID string) bo
 	key := string(node.Goal.AlphaKey())
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if e, ok := p.entries[key]; ok {
-		p.lru.MoveToFront(e.elem)
+	if _, ok := p.entries[key]; ok {
 		return false
 	}
 	e := &poolEntry{
@@ -147,38 +127,10 @@ func (p *DerivationPool) Publish(node *proof.GoalStackNode, sessionID string) bo
 		sessionID:   sessionID,
 		publishedAt: time.Now(),
 	}
-	e.elem = p.lru.PushFront(e)
 	p.entries[key] = e
 	p.byShort[e.short] = append(p.byShort[e.short], e)
 	p.published++
-	for len(p.entries) > p.cap {
-		p.evictOldestLocked()
-	}
 	return true
-}
-
-// evictOldestLocked drops the least-recently-used entry. Caller holds p.mu.
-func (p *DerivationPool) evictOldestLocked() {
-	back := p.lru.Back()
-	if back == nil {
-		return
-	}
-	e := back.Value.(*poolEntry)
-	p.lru.Remove(back)
-	delete(p.entries, e.key)
-	peers := p.byShort[e.short]
-	for i, x := range peers {
-		if x == e {
-			peers = append(peers[:i], peers[i+1:]...)
-			break
-		}
-	}
-	if len(peers) == 0 {
-		delete(p.byShort, e.short)
-	} else {
-		p.byShort[e.short] = peers
-	}
-	p.evictions++
 }
 
 // nodeIDPrefixRe matches the session-local presentation prefix of a goal /
@@ -196,7 +148,7 @@ var nodeIDPrefixRe = regexp.MustCompile(`^s\d+_[cg]`)
 // soundness gate to each (any candidate that passes proves an acceptable
 // sequent — grafting it is sound).
 //
-// Touches LRU recency on hit. Nil-safe (returns nil).
+// Counts the call as a hit or a miss. Nil-safe (returns nil).
 func (p *DerivationPool) CandidatesForNodeID(nodeID string) []*proof.GoalStackNode {
 	if p == nil || nodeID == "" {
 		return nil
@@ -207,11 +159,9 @@ func (p *DerivationPool) CandidatesForNodeID(nodeID string) []*proof.GoalStackNo
 	var out []*proof.GoalStackNode
 	if e, ok := p.entries[key]; ok {
 		// Full-key form (programmatic callers).
-		p.lru.MoveToFront(e.elem)
 		out = append(out, e.node)
 	} else {
 		for _, e := range p.byShort[key] {
-			p.lru.MoveToFront(e.elem)
 			out = append(out, e.node)
 		}
 	}
@@ -226,11 +176,9 @@ func (p *DerivationPool) CandidatesForNodeID(nodeID string) []*proof.GoalStackNo
 // DerivationPoolStats is a point-in-time snapshot of pool counters.
 type DerivationPoolStats struct {
 	Entries   int    `json:"entries"`
-	Cap       int    `json:"cap"`
 	Published uint64 `json:"published"`
 	Hits      uint64 `json:"hits"`
 	Misses    uint64 `json:"misses"`
-	Evictions uint64 `json:"evictions"`
 }
 
 // Stats returns current counters. Nil-safe (zero value).
@@ -242,11 +190,9 @@ func (p *DerivationPool) Stats() DerivationPoolStats {
 	defer p.mu.Unlock()
 	return DerivationPoolStats{
 		Entries:   len(p.entries),
-		Cap:       p.cap,
 		Published: p.published,
 		Hits:      p.hits,
 		Misses:    p.misses,
-		Evictions: p.evictions,
 	}
 }
 

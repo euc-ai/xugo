@@ -78,3 +78,11 @@ A finite homogeneous equation set defines a projective equation curve: a geometr
 | Member | Statement |
 |---|---|
 | `PlaneLineCurve` | the line X₂ = 0 in the projective plane, over a finite subfield k of any field M, is a smooth projective equation curve of genus zero |
+
+## Ideals of forms and the variables
+
+| Member | Statement |
+|---|---|
+| `VariablePowersGenerate` | subspaces of the forms over k closed under the variables, in which every variable has a power, hold every form of large degree |
+| `IdealVariablePowersGenerate` | an ideal of the polynomials over k holding a power of every variable holds every form of large degree |
+| `FormsPrimeMissingVariable` | over a field, the ideal of r ≤ n forms of positive degree in the variables up to n lies in a prime ideal missing one of the variables: a count of the products of monomials and powers of the forms against the monomials of large degree |

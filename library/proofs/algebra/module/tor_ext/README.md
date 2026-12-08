@@ -14,7 +14,8 @@ N-valued functions on the term's basis. Mapping the free term into N
 becomes all N-valued functions on the basis, extended by zero outside
 it. Tor is the homology of the first complex and Ext the cohomology
 of the second. Both layers live in
-[`chain_complex`](../chain_complex/README.md); this chapter uses their
+[`chain_complex`](../chain_complex/README.md) and
+[`cochain_complex`](../cochain_complex/README.md); this chapter uses their
 induced and connecting maps. The function modules and the transpose
 `hom_precompose` are [`function_module`](../function_module/README.md)'s;
 `hom_coboundary` and `hom_precompose` keep the outside zero guard

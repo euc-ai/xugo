@@ -1,7 +1,7 @@
 // residues.go — the proper ideals of a subring containing a field k whose
 // residues all lie in k: such an ideal is maximal, meets k only at zero, and
 // is the kernel of a ring map to k fixing k, and the kernels of those maps
-// are such ideals.
+// are such ideals; a ring map fixing k pulls such an ideal back to one.
 
 package quotient_ring
 
@@ -13,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -654,4 +655,82 @@ var KernelFieldResidues = kernelFieldResiduesThm{family.Add(registry.ProofEntry{
 				Simp(Fwd(RationalIdealDef)),
 				By(kernelIdeal, kernelProper, kernelResidues))
 		}),
+})}
+
+// RationalIdealPreimage — a ring map σ from a subring S of L holding k to a
+// subring T, fixing k, pulls the ideal I of a k-rational point of T back to
+// the ideal of a k-rational point of S. The preimage of an ideal is an ideal,
+// it misses one since σ(1) = 1 does not lie in I, and a member x of S is
+// congruent modulo the preimage to the constant y that σ(x) is congruent to
+// modulo I, as σ(x − y) = σ(x) − y.
+var RationalIdealPreimage = rationalIdealPreimageThm{family.Add(registry.ProofEntry{
+	Name: "RationalIdealPreimage",
+	Key:  "prop_87e7503a1b8e1da8",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀k S T I:set(A). ∀σ:(A → A).",
+		Hypotheses: []string{
+			"subring(field_ring(L), S)",
+			"k ⊆ S",
+			"ring_homomorphism(restrict_ring(field_ring(L), S), restrict_ring(field_ring(L), T), σ)",
+			"∀c:A. c ∈ k ⇒ σ(c) = c",
+			"rational_ideal(field_ring(L), k, T, I)",
+		},
+		Conclusion: "rational_ideal(field_ring(L), k, S, {x:A | x ∈ S ∧ σ(x) ∈ I})",
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		k, S, T, I *Expr[Set[A]],
+		σ *Arrow[A, A],
+		subring, kInS, hom, fixes, rational Fact,
+	) {
+		ring := a.TermAs[RingOps[A]]("field_ring(L)")
+		given := a.Conjuncts(
+			a.Unfolded(rational, RationalIdealDef),
+			"I is an ideal of T",
+			"which misses one",
+			"and every element of T is a constant modulo I")
+		ideal := a.Have(
+			"the preimage of I is an ideal of S",
+			"ring_ideal(restrict_ring(field_ring(L), S), {x:A | x ∈ S ∧ σ(x) ∈ I})",
+			By(
+				given[0],
+				hom,
+				ring_homomorphism.PreimageIdeal.Read(hom).AsFact().At(I),
+				functions.PreimageOnDef))
+		proper := a.Have(
+			"it misses one, which σ fixes",
+			"L.one ∉ {x:A | x ∈ S ∧ σ(x) ∈ I}",
+			By(Normalized, given[1], ring_homomorphism.MapOne.Read(hom)))
+		residues := a.Have(
+			"x is congruent modulo the preimage to the constant σ(x) is congruent to modulo I",
+			"∀x:A. x ∈ S ⇒ ∃y:A. y ∈ k ∧ x + -y ∈ {x:A | x ∈ S ∧ σ(x) ∈ I}",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				xIn := b.Assume()
+				y, congruent := b.ObtainAs[A](
+					"σ(x) is a constant y modulo I",
+					"∃y:A. y ∈ k ∧ σ(x) + -y ∈ I",
+					By(xIn, given[2].At(σ.Apply(x)), ring_homomorphism.MapIn.Read(hom).AsFact().At(x)),
+					Named("y"))
+				b.Take(y)
+				b.Show(
+					"and σ(x − y) = σ(x) − y, σ fixing y",
+					BySets(
+						xIn,
+						subring,
+						kInS,
+						congruent,
+						fixes.At(y),
+						comm_ring.SubringDef.At(ring, S),
+						ring_homomorphism.MapAdd.Read(hom).AsFact().At(x, b.TermAs[A]("-y")),
+						ring_homomorphism.MapNeg.Read(hom).AsFact().At(y)))
+			}))
+		a.Show(
+			"so the preimage is a rational ideal of S",
+			By(
+				ideal,
+				proper,
+				residues,
+				RationalIdealDef.At(ring, k, S, a.TermAs[Set[A]]("{x:A | x ∈ S ∧ σ(x) ∈ I}"))))
+	}),
 })}

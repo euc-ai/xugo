@@ -101,6 +101,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"unicode"
 	"unicode/utf8"
@@ -314,12 +315,28 @@ type envFileWalk struct {
 	spans    []abbreviationSpan
 }
 
-// collectEnvSites walks every family proof file and reconstructs the
-// environment of every claim literal.
-func collectEnvSites(t *testing.T, scopes *claimScopeCache) *envCollection {
+var (
+	envSitesOnce sync.Once
+	envSitesVal  *envCollection
+)
+
+// collectEnvSites is the walk of every family proof file that
+// reconstructs the environment of every claim literal, over
+// claimScopes: made for the first lint that asks and read by every lint
+// after it; a lint reads the collection and does not write it.
+func collectEnvSites(t *testing.T) *envCollection {
+	t.Helper()
+	envSitesOnce.Do(func() { envSitesVal = walkEnvSites(t, claimScopes()) })
+	if envSitesVal == nil {
+		t.Fatalf("the walk of the claim environments failed in the test that made it")
+	}
+	return envSitesVal
+}
+
+func walkEnvSites(t *testing.T, scopes *claimScopeCache) *envCollection {
 	t.Helper()
 	col := &envCollection{
-		fset:       token.NewFileSet(),
+		fset:       chapterFileSet(t),
 		skips:      map[string]int{},
 		scriptVars: map[string]map[string]bool{},
 		famByDir:   claimFamilyByDir(),
@@ -347,15 +364,12 @@ func collectEnvSites(t *testing.T, scopes *claimScopeCache) *envCollection {
 		asts := map[string]*ast.File{}
 		parsed := make([]*ast.File, 0, len(files))
 		for _, f := range files {
-			af, err := envParseGoFile(col.fset, f)
-			if err != nil {
-				t.Fatalf("parse %s: %v", f, err)
-			}
+			af := chapterAST(t, f)
 			asts[f] = af
 			parsed = append(parsed, af)
 		}
 		collectStringConsts(parsed, consts)
-		spans := packageAbbreviationSpans(parsed, consts, fam.Abbrev())
+		spans := familyAbbreviationSpans(dir, parsed, consts, fam.Abbrev())
 		walks := make([]*envFileWalk, 0, len(files))
 		for _, f := range files {
 			w := &envFileWalk{
@@ -378,10 +392,6 @@ func collectEnvSites(t *testing.T, scopes *claimScopeCache) *envCollection {
 		}
 	}
 	return col
-}
-
-func envParseGoFile(fset *token.FileSet, f string) (*ast.File, error) {
-	return parser.ParseFile(fset, f, nil, 0)
 }
 
 // envWalkSource runs the walk over one proof file given as source, read

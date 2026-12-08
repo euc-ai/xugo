@@ -766,7 +766,7 @@ func TestLexicalArithPolicySurvivesBoolSplitRecursion(t *testing.T) {
 	intTrue := intLtT(intLit(0), intLit(1))
 	mixed := eqT(natTrue, intTrue)
 
-	w := NewArithCtxWithPolicy([]Term{mixed}, ArithPolicy{Nat: true}, nil).DecideExcept(0, mixed)
+	w := NewArithCtxWithPolicy([]Term{mixed}, ArithPolicy{Nat: true, Stop: t.Context()}, nil).DecideExcept(0, mixed)
 	if w == nil {
 		t.Fatal("nat-only policy did not simplify the nat side of mixed iff")
 	}

@@ -1,7 +1,9 @@
 // real_character.go — the L-series of a real non-principal character does
 // not vanish at 1, by Monsky's argument: the power series whose
 // coefficients are the divisor sums of the character is unbounded as
-// t → 1⁻, and bounded if the L-series vanished at 1.
+// t → 1⁻, and bounded if the L-series vanished at 1. The divisor sums are
+// multiplicative: the sum of a multiplicative function over the divisors of
+// a product of coprime numbers is the product of its two sums.
 
 package dirichlet_l_function
 
@@ -312,6 +314,88 @@ var CharacterDivisorSumEvenPrimePowerAtLeastOne = characterDivisorSumEvenPrimePo
 		}),
 })}
 
+// DivisorSumMultiplicative — the sum of a multiplicative function over the
+// divisors of a product of two coprime numbers is the product of its sums
+// over the divisors of each. The divisors of m·n are the products of a
+// divisor of m and a divisor of n, each from exactly one pair, so the sum
+// runs over the pairs; the two coordinates of a pair are coprime, so f
+// splits there, and the sum over the pairs factors (real_sum.ProductOfSums).
+var DivisorSumMultiplicative = divisorSumMultiplicativeThm{family.Add(registry.ProofEntry{
+	Name: "DivisorSumMultiplicative",
+	Key:  "prop_42136917775b59ed",
+	Reading: "m and n are positive so that the divisor " +
+		"sets of m and n are finite and their sums multiply out.",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:(num → real). ∀m n:num.",
+		Hypotheses: []string{
+			"∀a b:num. nat_coprime(a, b) ⇒ f(a * b) = f(a) * f(b)",
+			"nat_coprime(m, n)",
+			"0 < m",
+			"0 < n",
+		},
+		Conclusion: "Σ_{d∈{d:num | d ∣ m * n}} f(d) = " +
+			"(Σ_{d∈{d:num | d ∣ m}} f(d)) * Σ_{d∈{d:num | d ∣ n}} f(d)",
+		Abbrev: Abbrev{
+			{Name: "divisorPairs", Text: "set_cross({d:num | d ∣ m}, {d:num | d ∣ n})"},
+		},
+	},
+		func(a *Argument, f *Arrow[Nat, Real], m, n *Expr[Nat], multiplicative, coprime, mPos, nPos Fact) {
+			divisorsM := a.TermAs[Set[Nat]]("{d:num | d ∣ m}")
+			divisorsN := a.TermAs[Set[Nat]]("{d:num | d ∣ n}")
+			coprimeDivisors := a.Have(
+				"a divisor of m and a divisor of n are coprime: a common divisor of the two divides m and n",
+				"∀d e:num. d ∣ m ∧ e ∣ n ⇒ nat_coprime(d, e)",
+				By(coprime, nat_gcd.Coprime, nat_divides.DividesTrans))
+			pairsAreCross := a.Have(
+				"the pairs whose coordinates divide m and n are the cross product of the two divisor sets",
+				"{p:prod(num, num) | fst(p) ∣ m ∧ snd(p) ∣ n} = «divisorPairs»",
+				BySets(set_product.InCrossProjections))
+			splits := a.Have(
+				"f splits at every divisor pair, its two coordinates being coprime",
+				"∀p:prod(num, num). p ∈ «divisorPairs» ⇒ f(fst(p) * snd(p)) = f(fst(p)) * f(snd(p))",
+				Derive(func(b *Argument) {
+					p := b.FixAs[Prod[Nat, Nat]]("p")
+					inPairs := b.Assume()
+					first := b.TermAs[Nat]("fst(p)")
+					second := b.TermAs[Nat]("snd(p)")
+					b.Show(
+						"the coordinates divide m and n, hence are coprime",
+						By(
+							inPairs,
+							multiplicative.At(first, second),
+							coprimeDivisors.At(first, second),
+							set_product.InCrossProjections.At(divisorsM, divisorsN, p)))
+				}))
+			product := a.TermAs[Fun[Prod[Nat, Nat], Nat]]("λp:prod(num, num). fst(p) * snd(p)")
+			dividingPairs := a.TermAs[Set[Prod[Nat, Nat]]]("{p:prod(num, num) | fst(p) ∣ m ∧ snd(p) ∣ n}")
+			a.Show(
+				"reindex by the divisor pairs, split f at each pair, and factor the sum",
+				CalcEq(
+					Leg(
+						a.TermAs[Real]("Σ_{p∈«divisorPairs»} f(fst(p) * snd(p))"),
+						"the divisors of m·n are the products of the divisor pairs, each from one pair",
+						By(
+							pairsAreCross,
+							coprime,
+							totient.DivisorsOfCoprimeProduct.At(m, n),
+							real_sum.Image.At(dividingPairs, product, f),
+							functions.ComposeApply.At(f, product))),
+					Leg(
+						a.TermAs[Real]("Σ_{p∈«divisorPairs»} f(fst(p)) * f(snd(p))"),
+						"f splits term by term",
+						By(splits, real_sum.Congruence)),
+					FinalLeg(
+						"the divisors of m and of n are finitely many, and the sum over their pairs factors",
+						By(
+							mPos,
+							nPos,
+							nat_divides.DivisorsFinite.At(m),
+							nat_divides.DivisorsFinite.At(n),
+							real_sum.ProductOfSums.At(divisorsM, divisorsN, f, f))),
+				))
+		}),
+})}
+
 // realPartsMultiply — a real character's real parts multiply at coprime
 // arguments, the character being multiplicative and its imaginary parts zero.
 func realPartsMultiply(
@@ -494,7 +578,7 @@ var CharacterDivisorSumNonneg = characterDivisorSumNonnegThm{family.Add(registry
 									split.factorization,
 									split.factorsPositive,
 									powerCoprime,
-									totient.DivisorSumMultiplicative.At(realPart, power, split.c)))
+									DivisorSumMultiplicative.At(realPart, power, split.c)))
 							b.Show(
 								"a product of nonnegative factors is nonnegative",
 								ByArith(sumProduct, powerBound, cofactorBound))
@@ -622,7 +706,7 @@ var CharacterDivisorSumSquareAtLeastOne = characterDivisorSumSquareAtLeastOneThm
 									multiplicative,
 									squaredFactors,
 									squaresCoprime,
-									totient.DivisorSumMultiplicative.At(realPart, powerSquared, cofactorSquared)))
+									DivisorSumMultiplicative.At(realPart, powerSquared, cofactorSquared)))
 							b.Show(
 								"a product of factors at least 1 is at least 1",
 								ByArith(squaredSumProduct, powerBound, cofactorBound))

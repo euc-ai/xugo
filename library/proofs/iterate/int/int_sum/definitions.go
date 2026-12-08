@@ -15,3 +15,15 @@ var IntSumDef = intSumDefThm{family.Define(registry.DefEntry{
 	BigOp:     "Σ",
 	Equations: []string{"int_sum = iterated_op⟨A:A, B:int⟩(int_add)"},
 })}
+
+// IntDegreeDef — `int_degree(f)`: the degree of an integer function, the
+// sum of its values over its support, the points where it is not zero.
+var IntDegreeDef = intDegreeDefThm{family.Define(registry.DefEntry{
+	Name:  "IntDegreeDef",
+	Key:   "prop_3152458af8128eb2",
+	Const: "int_degree",
+	Type:  "(A → int) → int",
+	Equations: []string{
+		"∀f:(A → int). int_degree(f) = int_sum(fun_support(int_of_num(0), f), f)",
+	},
+})}

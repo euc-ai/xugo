@@ -12,6 +12,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -23,8 +24,9 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	FieldOps[X TypePhantom] = field.FieldOps[X]
-	RingOps[X TypePhantom]  = module_record.RingOps[X]
+	CurveModel[X TypePhantom] = smooth_curve.CurveModel[X]
+	FieldOps[X TypePhantom]   = field.FieldOps[X]
+	RingOps[X TypePhantom]    = module_record.RingOps[X]
 )
 
 type birationalBiaffinePointCountBoundThm struct{ entry *registry.ProofEntry }
@@ -256,23 +258,20 @@ func (th closedPointSplittingThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedPointSplittingThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r Typed[Nat], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, r, P)
+func (th closedPointSplittingThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], r Typed[Nat], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(X, r, P)
 }
 
-type closedPointSplittingReading[Car0 on.Carrier] struct{ fact Fact }
+type closedPointSplittingReading struct{ fact Fact }
 
-func (th closedPointSplittingReading[Car0]) AsFact() Fact { return th.fact }
+func (th closedPointSplittingReading) AsFact() Fact { return th.fact }
 
-func (th closedPointSplittingThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedPointSplittingReading[Car0] {
-	return closedPointSplittingReading[Car0]{fact: Read(th.entry, instance)}
+func (th closedPointSplittingThm) Read(instance any) closedPointSplittingReading {
+	return closedPointSplittingReading{fact: Read(th.entry, instance)}
 }
 
-func (th closedPointSplittingReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r Typed[Nat], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, r, P)
+func (th closedPointSplittingReading) At[Type0 TypePhantom](r Typed[Nat], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.fact.At(r, P)
 }
 
 type closedPointSplittingAtChartThm struct{ entry *registry.ProofEntry }
@@ -287,240 +286,20 @@ func (th closedPointSplittingAtChartThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedPointSplittingAtChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r Typed[Nat], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, r, P)
+func (th closedPointSplittingAtChartThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], r Typed[Nat], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(X, r, P)
 }
 
-type closedPointSplittingAtChartReading[Car0 on.Carrier] struct{ fact Fact }
+type closedPointSplittingAtChartReading struct{ fact Fact }
 
-func (th closedPointSplittingAtChartReading[Car0]) AsFact() Fact { return th.fact }
+func (th closedPointSplittingAtChartReading) AsFact() Fact { return th.fact }
 
-func (th closedPointSplittingAtChartThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedPointSplittingAtChartReading[Car0] {
-	return closedPointSplittingAtChartReading[Car0]{fact: Read(th.entry, instance)}
+func (th closedPointSplittingAtChartThm) Read(instance any) closedPointSplittingAtChartReading {
+	return closedPointSplittingAtChartReading{fact: Read(th.entry, instance)}
 }
 
-func (th closedPointSplittingAtChartReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r Typed[Nat], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, r, P)
-}
-
-type constantChartCurveThm struct{ entry *registry.ProofEntry }
-
-func (th constantChartCurveThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th constantChartCurveThm) DepName() string { return th.entry.Name }
-
-func (th constantChartCurveThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th constantChartCurveThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th constantChartCurveThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, l, A_0, A_1, A_01, t)
-}
-
-type constantChartCurveReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th constantChartCurveReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th constantChartCurveThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartCurveReading[Car0] {
-	return constantChartCurveReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th constantChartCurveReading[Car0]) At[Type0 TypePhantom](K, k, l, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, l, A_0, A_1, A_01, t)
-}
-
-type constantChartGenusThm struct{ entry *registry.ProofEntry }
-
-func (th constantChartGenusThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th constantChartGenusThm) DepName() string { return th.entry.Name }
-
-func (th constantChartGenusThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th constantChartGenusThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th constantChartGenusThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, l, A_0, A_1, A_01, t)
-}
-
-type constantChartGenusReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th constantChartGenusReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th constantChartGenusThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartGenusReading[Car0] {
-	return constantChartGenusReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th constantChartGenusReading[Car0]) At[Type0 TypePhantom](K, k, l, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, l, A_0, A_1, A_01, t)
-}
-
-type constantChartIntegrallyClosedThm struct{ entry *registry.ProofEntry }
-
-func (th constantChartIntegrallyClosedThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th constantChartIntegrallyClosedThm) DepName() string { return th.entry.Name }
-
-func (th constantChartIntegrallyClosedThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th constantChartIntegrallyClosedThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th constantChartIntegrallyClosedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, r)
-}
-
-type constantChartIntegrallyClosedReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th constantChartIntegrallyClosedReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th constantChartIntegrallyClosedThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartIntegrallyClosedReading[Car0] {
-	return constantChartIntegrallyClosedReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th constantChartIntegrallyClosedReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, r)
-}
-
-type constantChartLatticeDimensionsThm struct{ entry *registry.ProofEntry }
-
-func (th constantChartLatticeDimensionsThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th constantChartLatticeDimensionsThm) DepName() string { return th.entry.Name }
-
-func (th constantChartLatticeDimensionsThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th constantChartLatticeDimensionsThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th constantChartLatticeDimensionsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], X Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, l, A_0, A_1, A_01, t, X)
-}
-
-type constantChartLatticeDimensionsReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th constantChartLatticeDimensionsReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th constantChartLatticeDimensionsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartLatticeDimensionsReading[Car0] {
-	return constantChartLatticeDimensionsReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th constantChartLatticeDimensionsReading[Car0]) At[Type0 TypePhantom](K, k, l, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], X Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
-	return th.fact.At(K, k, l, A_0, A_1, A_01, t, X)
-}
-
-type constantChartLineThm struct{ entry *registry.ProofEntry }
-
-func (th constantChartLineThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th constantChartLineThm) DepName() string { return th.entry.Name }
-
-func (th constantChartLineThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th constantChartLineThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th constantChartLineThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, l, A_0, A_1, A_01, t)
-}
-
-type constantChartLineReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th constantChartLineReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th constantChartLineThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartLineReading[Car0] {
-	return constantChartLineReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th constantChartLineReading[Car0]) At[Type0 TypePhantom](K, k, l, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, l, A_0, A_1, A_01, t)
-}
-
-type constantChartOverLineThm struct{ entry *registry.ProofEntry }
-
-func (th constantChartOverLineThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th constantChartOverLineThm) DepName() string { return th.entry.Name }
-
-func (th constantChartOverLineThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th constantChartOverLineThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th constantChartOverLineThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, E, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, l, E, A_0, A_1, A_01, t)
-}
-
-type constantChartOverLineReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th constantChartOverLineReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th constantChartOverLineThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartOverLineReading[Car0] {
-	return constantChartOverLineReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th constantChartOverLineReading[Car0]) At[Type0 TypePhantom](K, k, l, E, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, l, E, A_0, A_1, A_01, t)
-}
-
-type curveChartsInFieldThm struct{ entry *registry.ProofEntry }
-
-func (th curveChartsInFieldThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th curveChartsInFieldThm) DepName() string { return th.entry.Name }
-
-func (th curveChartsInFieldThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th curveChartsInFieldThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th curveChartsInFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
-}
-
-type curveChartsInFieldReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th curveChartsInFieldReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th curveChartsInFieldThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) curveChartsInFieldReading[Car0] {
-	return curveChartsInFieldReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th curveChartsInFieldReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
+func (th closedPointSplittingAtChartReading) At[Type0 TypePhantom](r Typed[Nat], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.fact.At(r, P)
 }
 
 type curveCountAtInfinityThm struct{ entry *registry.ProofEntry }
@@ -625,68 +404,6 @@ func (th curveExtensionCountDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]
 	return th.Inst[Type0]().At(R, k, A_0, A_1, A_01, m)
 }
 
-type curveOverLineChartsInFieldThm struct{ entry *registry.ProofEntry }
-
-func (th curveOverLineChartsInFieldThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th curveOverLineChartsInFieldThm) DepName() string { return th.entry.Name }
-
-func (th curveOverLineChartsInFieldThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th curveOverLineChartsInFieldThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th curveOverLineChartsInFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
-}
-
-type curveOverLineChartsInFieldReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th curveOverLineChartsInFieldReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th curveOverLineChartsInFieldThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) curveOverLineChartsInFieldReading[Car0] {
-	return curveOverLineChartsInFieldReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th curveOverLineChartsInFieldReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
-}
-
-type curveOverLineFirstChartThm struct{ entry *registry.ProofEntry }
-
-func (th curveOverLineFirstChartThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th curveOverLineFirstChartThm) DepName() string { return th.entry.Name }
-
-func (th curveOverLineFirstChartThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th curveOverLineFirstChartThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th curveOverLineFirstChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
-}
-
-type curveOverLineFirstChartReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th curveOverLineFirstChartReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th curveOverLineFirstChartThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) curveOverLineFirstChartReading[Car0] {
-	return curveOverLineFirstChartReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th curveOverLineFirstChartReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
-}
-
 type curvePointSetsFiniteThm struct{ entry *registry.ProofEntry }
 
 func (th curvePointSetsFiniteThm) Entry() *registry.ProofEntry { return th.entry }
@@ -750,23 +467,20 @@ func (th evaluationFibreSizeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th evaluationFibreSizeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Nat], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, m, P)
+func (th evaluationFibreSizeThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], m Typed[Nat], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(X, m, P)
 }
 
-type evaluationFibreSizeReading[Car0 on.Carrier] struct{ fact Fact }
+type evaluationFibreSizeReading struct{ fact Fact }
 
-func (th evaluationFibreSizeReading[Car0]) AsFact() Fact { return th.fact }
+func (th evaluationFibreSizeReading) AsFact() Fact { return th.fact }
 
-func (th evaluationFibreSizeThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) evaluationFibreSizeReading[Car0] {
-	return evaluationFibreSizeReading[Car0]{fact: Read(th.entry, instance)}
+func (th evaluationFibreSizeThm) Read(instance any) evaluationFibreSizeReading {
+	return evaluationFibreSizeReading{fact: Read(th.entry, instance)}
 }
 
-func (th evaluationFibreSizeReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Nat], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, m, P)
+func (th evaluationFibreSizeReading) At[Type0 TypePhantom](m Typed[Nat], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.fact.At(m, P)
 }
 
 type evaluationPointLiesOverThm struct{ entry *registry.ProofEntry }
@@ -781,23 +495,20 @@ func (th evaluationPointLiesOverThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th evaluationPointLiesOverThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Nat], p Typed[Prod[Bool, Fun[Type0, Type0]]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, m, p)
+func (th evaluationPointLiesOverThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], m Typed[Nat], p Typed[Prod[Bool, Fun[Type0, Type0]]]) Fact {
+	return th.Inst[Type0]().At(X, m, p)
 }
 
-type evaluationPointLiesOverReading[Car0 on.Carrier] struct{ fact Fact }
+type evaluationPointLiesOverReading struct{ fact Fact }
 
-func (th evaluationPointLiesOverReading[Car0]) AsFact() Fact { return th.fact }
+func (th evaluationPointLiesOverReading) AsFact() Fact { return th.fact }
 
-func (th evaluationPointLiesOverThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) evaluationPointLiesOverReading[Car0] {
-	return evaluationPointLiesOverReading[Car0]{fact: Read(th.entry, instance)}
+func (th evaluationPointLiesOverThm) Read(instance any) evaluationPointLiesOverReading {
+	return evaluationPointLiesOverReading{fact: Read(th.entry, instance)}
 }
 
-func (th evaluationPointLiesOverReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Nat], p Typed[Prod[Bool, Fun[Type0, Type0]]]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, m, p)
+func (th evaluationPointLiesOverReading) At[Type0 TypePhantom](m Typed[Nat], p Typed[Prod[Bool, Fun[Type0, Type0]]]) Fact {
+	return th.fact.At(m, p)
 }
 
 type evaluationPointsCountThm struct{ entry *registry.ProofEntry }
@@ -843,23 +554,20 @@ func (th extensionCountBaseChangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extensionCountBaseChangeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r, m Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, r, m)
+func (th extensionCountBaseChangeThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], r, m Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, r, m)
 }
 
-type extensionCountBaseChangeReading[Car0 on.Carrier] struct{ fact Fact }
+type extensionCountBaseChangeReading struct{ fact Fact }
 
-func (th extensionCountBaseChangeReading[Car0]) AsFact() Fact { return th.fact }
+func (th extensionCountBaseChangeReading) AsFact() Fact { return th.fact }
 
-func (th extensionCountBaseChangeThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) extensionCountBaseChangeReading[Car0] {
-	return extensionCountBaseChangeReading[Car0]{fact: Read(th.entry, instance)}
+func (th extensionCountBaseChangeThm) Read(instance any) extensionCountBaseChangeReading {
+	return extensionCountBaseChangeReading{fact: Read(th.entry, instance)}
 }
 
-func (th extensionCountBaseChangeReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r, m Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, r, m)
+func (th extensionCountBaseChangeReading) At(r, m Typed[Nat]) Fact {
+	return th.fact.At(r, m)
 }
 
 type extensionCountClosedPointsThm struct{ entry *registry.ProofEntry }
@@ -874,23 +582,20 @@ func (th extensionCountClosedPointsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extensionCountClosedPointsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, m)
+func (th extensionCountClosedPointsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], m Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, m)
 }
 
-type extensionCountClosedPointsReading[Car0 on.Carrier] struct{ fact Fact }
+type extensionCountClosedPointsReading struct{ fact Fact }
 
-func (th extensionCountClosedPointsReading[Car0]) AsFact() Fact { return th.fact }
+func (th extensionCountClosedPointsReading) AsFact() Fact { return th.fact }
 
-func (th extensionCountClosedPointsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) extensionCountClosedPointsReading[Car0] {
-	return extensionCountClosedPointsReading[Car0]{fact: Read(th.entry, instance)}
+func (th extensionCountClosedPointsThm) Read(instance any) extensionCountClosedPointsReading {
+	return extensionCountClosedPointsReading{fact: Read(th.entry, instance)}
 }
 
-func (th extensionCountClosedPointsReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, m)
+func (th extensionCountClosedPointsReading) At(m Typed[Nat]) Fact {
+	return th.fact.At(m)
 }
 
 type extensionCountComparisonThm struct{ entry *registry.ProofEntry }
@@ -998,83 +703,18 @@ func (th smoothCurveConstantBaseChangeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smoothCurveConstantBaseChangeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r, m Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, r, m)
+func (th smoothCurveConstantBaseChangeThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], r, m Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, r, m)
 }
 
-type smoothCurveConstantBaseChangeReading[Car0 on.Carrier] struct{ fact Fact }
+type smoothCurveConstantBaseChangeReading struct{ fact Fact }
 
-func (th smoothCurveConstantBaseChangeReading[Car0]) AsFact() Fact { return th.fact }
+func (th smoothCurveConstantBaseChangeReading) AsFact() Fact { return th.fact }
 
-func (th smoothCurveConstantBaseChangeThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) smoothCurveConstantBaseChangeReading[Car0] {
-	return smoothCurveConstantBaseChangeReading[Car0]{fact: Read(th.entry, instance)}
+func (th smoothCurveConstantBaseChangeThm) Read(instance any) smoothCurveConstantBaseChangeReading {
+	return smoothCurveConstantBaseChangeReading{fact: Read(th.entry, instance)}
 }
 
-func (th smoothCurveConstantBaseChangeReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r, m Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, r, m)
-}
-
-type smoothCurveConstantExtensionThm struct{ entry *registry.ProofEntry }
-
-func (th smoothCurveConstantExtensionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th smoothCurveConstantExtensionThm) DepName() string { return th.entry.Name }
-
-func (th smoothCurveConstantExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th smoothCurveConstantExtensionThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th smoothCurveConstantExtensionThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, r)
-}
-
-type smoothCurveConstantExtensionReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th smoothCurveConstantExtensionReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th smoothCurveConstantExtensionThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) smoothCurveConstantExtensionReading[Car0] {
-	return smoothCurveConstantExtensionReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th smoothCurveConstantExtensionReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, r)
-}
-
-type smoothCurveRegularThm struct{ entry *registry.ProofEntry }
-
-func (th smoothCurveRegularThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th smoothCurveRegularThm) DepName() string { return th.entry.Name }
-
-func (th smoothCurveRegularThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th smoothCurveRegularThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th smoothCurveRegularThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
-}
-
-type smoothCurveRegularReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th smoothCurveRegularReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th smoothCurveRegularThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) smoothCurveRegularReading[Car0] {
-	return smoothCurveRegularReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th smoothCurveRegularReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
+func (th smoothCurveConstantBaseChangeReading) At(r, m Typed[Nat]) Fact {
+	return th.fact.At(r, m)
 }

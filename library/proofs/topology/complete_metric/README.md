@@ -44,6 +44,7 @@ complete, and a complete subset of any metric space is closed in it.
 | `ConvergentImpCauchy` | `metric_space(M, d) ∧ metric_converges_to(M, d, x, l) ⇒ metric_cauchy(M, d, x)` |
 | `LimitSubsequence` | `(∀j. σ(j) < σ(j + 1)) ∧ metric_converges_to(M, d, x, l) ⇒ metric_converges_to(M, d, x ∘ σ, l)` |
 | `CauchySubsequenceConverges` | `metric_space(M, d) ∧ metric_cauchy(M, d, x) ∧ (∀j. σ(j) < σ(j + 1)) ∧ metric_converges_to(M, d, x ∘ σ, l) ⇒ metric_converges_to(M, d, x, l)` |
+| `CauchyTailSelection` | `metric_cauchy(M, d, x) ∧ (∀j. &0 < r(j)) ⇒ ∃σ.` σ increasing with `d(x(m), x(n)) < r(j)` whenever `σ(j) ≤ m, n` |
 | `ApproachingSequence` | `metric_space(M, d) ∧ l ∈ M ∧ (∀r. &0 < r ⇒ ball(l, r) ∩ s ≠ ∅) ⇒ ∃x. (∀n. x(n) ∈ s) ∧ metric_converges_to(x, l)` |
 | `ClosedIffSequential` | `metric_space(M, d) ⇒ (closed_in(metric_topology(M, d), c) ⇔ c ⊆ M ∧ ∀x l. (∀n. x(n) ∈ c) ∧ metric_converges_to(M, d, x, l) ⇒ l ∈ c)` |
 | `ClosedComplete` | `metric_space(M, d) ∧ metric_complete(M, d) ∧ closed_in(metric_topology(M, d), s) ⇒ metric_complete(s, d)` |

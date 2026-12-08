@@ -61,71 +61,6 @@
     font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .toolbar {
-    flex: none;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 14px;
-    border-bottom: 1px solid var(--card-border);
-    font-size: 12px;
-  }
-  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .pill-btn {
-    border: 1px solid var(--card-border);
-    background: var(--card);
-    color: var(--foreground);
-    border-radius: 4px;
-    padding: 3px 8px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: background-color 120ms ease, border-color 120ms ease;
-  }
-  .pill-btn:hover { border-color: var(--primary); }
-  a.pill-btn { text-decoration: none; }
-  .search-input {
-    width: 216px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    font-size: 12px;
-    background: var(--card);
-    color: var(--foreground);
-    border: 1px solid var(--card-border);
-    outline: none;
-  }
-  .search-input::placeholder { color: var(--muted-foreground); }
-  .search-input:focus { border-color: var(--primary); }
-  .size-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding-right: 8px;
-    margin-right: 2px;
-    border-right: 1px solid var(--card-border);
-    color: var(--muted-foreground);
-  }
-  .size-input {
-    width: 52px;
-    padding: 3px 4px 3px 8px;
-    border-radius: 4px;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    background: var(--card);
-    color: var(--foreground);
-    border: 1px solid var(--card-border);
-    outline: none;
-  }
-  .size-input::placeholder { color: var(--muted-foreground); }
-  .size-input:focus { border-color: var(--primary); }
-  .hidden { display: none !important; }
-  .readout {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 12px;
-    color: var(--muted-foreground);
-  }
   .main { flex: 1; min-height: 0; display: flex; }
   .canvas-wrap { flex: 1; min-width: 0; overflow: auto; padding: 6px 8px 6px 14px; user-select: none; }
   .canvas-wrap.pannable { cursor: grab; }
@@ -134,111 +69,52 @@
   .blk { cursor: pointer; transition: opacity 100ms ease; }
   .blk-rect { transition: fill 100ms ease, stroke 100ms ease, stroke-width 100ms ease; }
   .edge-path { fill: none; pointer-events: none; }
-  .sidebar {
-    flex: none;
-    width: 320px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    overflow-y: auto;
-    padding: 12px 14px;
-    border-left: 1px solid var(--card-border);
-    font-size: 12.5px;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-  }
-  .side-body { display: flex; flex-direction: column; gap: 14px; }
-  .side-path { font-size: 11.5px; }
-  .side-name { font-size: 15px; font-weight: 600; line-height: 1.3; }
-  .side-head { font-weight: 600; }
-  .side-list { list-style: none; margin: 3px 0 0; padding: 0; font-size: 11.5px; line-height: 1.55; }
-  .side-list a, .side-path a { color: inherit; text-decoration: none; cursor: pointer; }
-  .side-list a:hover, .side-path a:hover, .side-list a:hover .whole { color: var(--primary); text-decoration: underline; }
-  .whole { display: inline-block; max-width: 100%; }
-  .members { padding-top: 12px; border-top: 1px solid var(--card-border); }
-  .status-tag {
-    margin-left: 6px;
-    padding: 0 4px;
-    border: 1px solid var(--card-border);
-    border-radius: 3px;
-    color: var(--muted-foreground);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-size: 10px;
-  }
-  .status-tag.on_cards, .status-tag.card { border-color: var(--warning); color: var(--warning); }
-  .side-gloss { font-weight: 600; }
-  .readme { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--card-border); }
+  /* A README's introduction, the family's text, read as the proof
+     page reads a statement's. */
+  .readme { display: flex; flex-direction: column; gap: 10px; }
   .readme p, .readme ul, .readme ol, .readme pre { margin: 0; }
-  .readme ul, .readme ol { padding-left: 18px; }
-  .readme li + li { margin-top: 3px; }
+  .readme ul, .readme ol { padding-left: 20px; }
+  .readme li + li { margin-top: 4px; }
   .formula { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
-  math { font-size: 1.1em; }
-  .readme code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+  .readme code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
   .readme pre {
-    padding: 6px 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--card-border);
     border-radius: 4px;
     background: var(--card);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 1.65;
     overflow-x: auto;
     overflow-wrap: normal;
   }
-  .side-foot {
-    margin-top: auto;
-    padding-top: 10px;
-    border-top: 1px solid var(--card-border);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 11.5px;
-    color: var(--muted-foreground);
-  }
-  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
-  .chip { display: inline-block; width: 11px; height: 8px; border-radius: 2px; }
-  .chip.focus { background: color-mix(in srgb, var(--focus) 28%, var(--card)); border: 1.5px solid var(--focus); }
-  .chip.full { background: color-mix(in srgb, var(--primary) 15%, var(--card)); border: 2px solid color-mix(in srgb, var(--primary) 60%, var(--foreground)); }
-  .line-chip { display: inline-block; width: 12px; height: 0; border-top: 2px solid var(--down); vertical-align: middle; }
-  .line-chip.up { border-top-color: var(--up); }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .muted { color: var(--muted-foreground); }
-  .plain { font-weight: 400; }
-  @media (max-width: 860px) {
-    .main { flex-direction: column; }
-    .sidebar { width: auto; max-height: 42%; border-left: 0; border-top: 1px solid var(--card-border); }
-  }
+  /* The overview, no family locked, is the drawing alone: the sidebar
+     opens on a family clicked. */
+  .main.overview .sidebar, .main.overview .divider { display: none; }
 </style>
 </head>
 <body>
 <div class="toolbar">
   <div class="controls">
     <a class="pill-btn" href="../" title="The site's front page, one directory above the corpus">XuGo</a>
-    <label class="size-group">Font size
-      <input id="font-size" class="size-input" type="number" step="1" />px
-    </label>
     <input id="search" class="search-input" type="text" placeholder="Find a family (finite_group, real…)" />
     <button id="btn-clear" class="pill-btn hidden" type="button">Clear focus</button>
   </div>
   <div id="readout" class="readout"></div>
 </div>
 
-<div class="main">
-  <div id="wrap" class="canvas-wrap">
-    <svg id="svg-head" role="img" aria-label="Every family of the corpus by height, the foundations at the foot"></svg>
+<div id="main" class="main overview">
+  <div class="canvas-pane">
+    <div id="wrap" class="canvas-wrap">
+      <svg id="svg-head" role="img" aria-label="Every family of the corpus by height, the foundations at the foot"></svg>
+    </div>
   </div>
+
+  <div class="divider" role="separator" aria-orientation="vertical" aria-label="Resize the sidebar" tabindex="0"
+       title="Drag to resize the sidebar; double-click for its first width"></div>
 
   <aside id="sidebar" class="sidebar">
     <div id="side" class="side-body"></div>
-    <div class="side-foot">
-      <div class="legend">
-        <span class="legend-item"><span class="chip full"></span>fully proved</span>
-        <span class="legend-item"><span class="chip focus"></span>hovered or locked</span>
-        <span class="legend-item"><span class="line-chip"></span>imports</span>
-        <span class="legend-item"><span class="line-chip up"></span>importers</span>
-      </div>
-      <div>Hover a family to read it here and see its nearest imports and importers. Click one to lock everything it stands on and everything standing on it: its nearest in full colour, the rest paler. Click the blank to clear the lock and the search. Drag to pan.</div>
-    </div>
   </aside>
 </div>
 
@@ -276,21 +152,22 @@
     upAdj[v].push({ ei, u });
   });
 
+  const main = document.getElementById("main");
   const wrap = document.getElementById("wrap");
   const svg = document.getElementById("svg-head");
   const readout = document.getElementById("readout");
   const sidebar = document.getElementById("sidebar");
   const side = document.getElementById("side");
-  const sizeEl = document.getElementById("font-size");
   const btnClear = document.getElementById("btn-clear");
   const searchEl = document.getElementById("search");
 
   // A block's label is LABEL_SIZE of the viewBox's units. The drawing
   // is scaled to set a label at the font size its reader asks, in
-  // pixels: fontPx. It opens at the least size, whatever the screen.
+  // pixels: fontPx. It opens at OPENING, whatever the screen, a size its
+  // address need not name.
   const LABEL_SIZE = 8.4;
-  const FONT = { least: 6, most: 24, first: 6 };
-  let fontPx = FONT.first;
+  const OPENING = 8;
+  let fontPx = OPENING;
   // A family is fully proved where no member of it is a card or stands
   // on one: each is proved outright, or is a postulate.
   const FULL = NODES.map(n => n.proved + n.postulates === n.members);
@@ -307,8 +184,6 @@
   let sideKey = null;
 
   svg.setAttribute("viewBox", `0 0 ${DATA.width} ${DATA.height}`);
-  sizeEl.min = FONT.least;
-  sizeEl.max = FONT.most;
 
   function plural(n, one, many) {
     return `${n} ${n === 1 ? one : many}`;
@@ -403,19 +278,22 @@
     return seen;
   }
 
-  function summary() {
-    return `${plural(NODES.length, "family", "families")} · ${plural(DATA.layers, "height", "heights")} (H0–H${DATA.layers - 1}) · ${plural(EDGES.length, "edge", "edges")}`;
-  }
-
-  // A section of the sidebar: its heading and families by name, each a
-  // link that locks the family. A family's own name is kept whole, on
-  // the line after its path where the two do not fit on one.
+  // A section of the sidebar: its heading, how many it lists, and
+  // families by name, each a link that locks the family. A family's own
+  // name is kept whole, on the line after its path where the two do not
+  // fit on one. Past the first FOLD the list is folded under a line
+  // saying how many more there are, as the proof page folds its own.
+  const FOLD = 10;
   function sideSection(head, names) {
     const items = names.map(name => {
       const [under, own] = nameParts(name);
       return `<li><a data-family="${escHtml(name)}"><span class="muted">${nameHtml(under)}</span><span class="whole">${nameHtml(own)}</span></a></li>`;
     });
-    return `<div><div class="side-head">${head}${items.length ? "" : ` <span class="muted plain">· none</span>`}</div>${items.length ? `<ul class="side-list mono">${items.join("")}</ul>` : ""}</div>`;
+    const list = slice => `<ul class="side-list mono">${slice.join("")}</ul>`;
+    const folded = items.length > FOLD
+      ? `<details class="side-more"><summary>${items.length - FOLD} more</summary>${list(items.slice(FOLD))}</details>`
+      : "";
+    return `<div><div class="side-head">${head} <span class="muted plain">· ${items.length || "none"}</span></div>${items.length ? list(items.slice(0, FOLD)) : ""}${folded}</div>`;
   }
 
   // What a theorem's name is tagged with: proved outright, proved on
@@ -442,7 +320,7 @@
     if (definitions.length === 0) return "";
     const items = definitions.map(d =>
       `<li>${memberHtml(said.family, d.name, d.name)}${d.status === "on_cards" ? STATUS_TAGS.on_cards : ""}</li>`);
-    return `<div class="members"><div class="side-head">Definitions <span class="muted plain">· ${definitions.length}</span></div><ul class="side-list mono">${items.join("")}</ul></div>`;
+    return `<div><div class="side-head">Definitions <span class="muted plain">· ${definitions.length}</span></div><ul class="side-list mono">${items.join("")}</ul></div>`;
   }
 
   // A family's theorems and cards, in the chapter's order: its members
@@ -459,7 +337,7 @@
     const proved = count("proved"), cards = count("card"), onCards = count("on_cards"), postulates = count("postulate");
     const items = theorems.map(t => `<li>${memberHtml(said.family, t.unit, t.name)}${STATUS_TAGS[t.status] || ""}</li>`);
     const strata = [proved ? `${proved} proved` : "", postulates ? plural(postulates, "postulate", "postulates") : "", onCards ? `${onCards} on cards` : "", cards ? plural(cards, "card", "cards") : ""].filter(Boolean).join(", ");
-    return `<div class="members"><div class="side-head">Theorems <span class="muted plain">· ${theorems.length}${strata ? `: ${strata}` : ""}</span></div><ul class="side-list mono">${items.join("")}</ul></div>`;
+    return `<div><div class="side-head">Theorems <span class="muted plain">· ${theorems.length}${strata ? `: ${strata}` : ""}</span></div><ul class="side-list mono">${items.join("")}</ul></div>`;
   }
 
   // A line of a README: its markdown's `code`, **strong** and *emphasis*
@@ -495,24 +373,23 @@
     }).join("");
   }
 
-  // The sidebar holds the hovered family, else the locked one, else the corpus.
+  // The sidebar is open while a family is locked, and holds the hovered
+  // family, else the locked one. The overview has none, and a family
+  // hovered there opens none: the sidebar would open under the pointer
+  // of a family at the right of the window, the pointer would leave the
+  // family and the sidebar close again.
   function showSide() {
+    const open = clickedIdx !== null;
+    main.classList.toggle("overview", !open);
+    if (!open) {
+      sideKey = null;
+      return;
+    }
     const idx = hoveredIdx !== null ? hoveredIdx : clickedIdx;
     const key = `${idx}`;
     if (key === sideKey) return;
     sideKey = key;
     sidebar.scrollTop = 0;
-    if (idx === null) {
-      const members = NODES.reduce((sum, n) => sum + n.members, 0);
-      const cards = NODES.reduce((sum, n) => sum + n.cards, 0);
-      side.innerHTML = `
-        <div class="side-name">XuGo family graph</div>
-        <div>${plural(NODES.length, "family", "families")} on ${plural(DATA.layers, "height", "heights")}, H0 to H${DATA.layers - 1}: a family stands one row above the highest family it imports.</div>
-        <div>${plural(members, "member", "members")}, ${plural(cards, "card", "cards")} among them.</div>
-        <div>${plural(FULL.filter(Boolean).length, "family", "families")} fully proved, drawn with a heavy border: no member is a card or stands on one.</div>
-        <div>${plural(EDGES.length, "edge", "edges")}: an import with no family between the two.</div>`;
-      return;
-    }
     // The family's block says its name, its counts and its imports; its
     // file says the rest, and is written in when it has been read. A
     // file that could not be read is asked for again the next time the
@@ -523,17 +400,19 @@
       const [under, own] = nameParts(n.family);
       const imports = dnAdj[idx].map(x => NODES[x.v].family).sort();
       const importers = upAdj[idx].map(x => NODES[x.u].family).sort();
+      // As the proof page sets a node out: the name, what its chapter
+      // says it is in words, its text, where it stands, and then what
+      // it stands on and what stands on it, and its members.
       side.innerHTML = `
         <div>
           <div class="side-path mono muted">${nameHtml(under)}</div>
-          <div class="side-name mono">${nameHtml(own)}</div>
-          <div class="muted">${plural(n.definitions, "definition", "definitions")}${n.postulates ? ` · ${plural(n.postulates, "postulate", "postulates")}` : ""} · ${plural(n.proved_theorems, "proved result", "proved results")} · ${n.theorems_on_cards} on cards</div>
-          <div class="muted">Height ${n.height}</div>
+          <div class="side-name mono">${nameHtml(own)}${FULL[idx] ? `<span class="status-tag">fully proved</span>` : ""}</div>
         </div>
         ${said && said.gloss ? `<div class="side-gloss">${inlineHtml(said.gloss)}</div>` : ""}
+        ${said && said.intro.length ? `<div class="readme">${readmeHtml(said.intro)}</div>` : ""}
+        <div>${plural(n.definitions, "definition", "definitions")}${n.postulates ? `, ${plural(n.postulates, "postulate", "postulates")}` : ""}, ${plural(n.proved_theorems, "proved result", "proved results")}, ${n.theorems_on_cards} on cards; height ${n.height}.</div>
         ${sideSection(`<span class="line-chip"></span> Imports`, imports)}
         ${sideSection(`<span class="line-chip up"></span> Imported by`, importers)}
-        ${said && said.intro.length ? `<div class="readme">${readmeHtml(said.intro)}</div>` : ""}
         ${said ? definitionsHtml(said) + theoremsHtml(said) : ""}`;
     };
     write();
@@ -551,16 +430,30 @@
     const here = new URL(location.href);
     if (clickedIdx === null) here.searchParams.delete("family");
     else here.searchParams.set("family", NODES[clickedIdx].family);
-    if (fontPx === FONT.first) here.searchParams.delete("size");
+    if (fontPx === OPENING) here.searchParams.delete("size");
     else here.searchParams.set("size", fontPx);
     history.replaceState(null, "", here);
   }
 
-  // lock locks a family, or none.
+  // lock locks a family, or none, and keeps a family locked in view: the
+  // sidebar it opens narrows the pane, and a family named in the
+  // sidebar may lie anywhere in the drawing.
   function lock(idx) {
     clickedIdx = idx;
     nameInAddress();
     applyHighlight();
+    if (idx !== null) keepInView(idx);
+  }
+
+  // keepInView scrolls the pane as little as shows a family's block
+  // whole, VIEW_MARGIN from the pane's edges.
+  const VIEW_MARGIN = 24;
+  function keepInView(idx) {
+    const b = blkNodes[idx].getBoundingClientRect(), pane = wrap.getBoundingClientRect();
+    if (b.right > pane.right - VIEW_MARGIN) wrap.scrollLeft += b.right - (pane.right - VIEW_MARGIN);
+    else if (b.left < pane.left + VIEW_MARGIN) wrap.scrollLeft -= pane.left + VIEW_MARGIN - b.left;
+    if (b.bottom > pane.bottom - VIEW_MARGIN) wrap.scrollTop += b.bottom - (pane.bottom - VIEW_MARGIN);
+    else if (b.top < pane.top + VIEW_MARGIN) wrap.scrollTop -= pane.top + VIEW_MARGIN - b.top;
   }
 
   function applyHighlight() {
@@ -679,9 +572,8 @@
       edge.setAttribute("stroke-opacity", opacity);
     });
 
-    readout.textContent = found !== null
-      ? `${found.size} of ${plural(NODES.length, "family", "families")} match`
-      : summary();
+    // The top bar counts what a search finds, and says nothing else.
+    readout.textContent = found !== null ? `${found.size} of ${plural(NODES.length, "family", "families")} match` : "";
     showSide();
   }
 
@@ -720,7 +612,8 @@
     dragActive = false;
     wrap.classList.remove("panning");
   });
-  window.addEventListener("resize", updatePannable);
+  // The pane is resized with the window and with the sidebar's divider.
+  new ResizeObserver(updatePannable).observe(wrap);
 
   function render() {
     const P = palette();
@@ -825,28 +718,17 @@
     wrap.scrollTop += (box.top + fy * box.height) - (pane.top + pane.height * 0.5);
   }
 
-  // scale draws at a font size, and keeps a point where it is in the
-  // pane (anchor).
+  // scale sets the drawing at a font size the zoom asks, and keeps a
+  // point where it is in the pane (anchor).
   function scale(next) {
-    sizeEl.value = next;
     if (next === fontPx) return;
     const kept = anchor();
     fontPx = next;
-    render();
+    svg.style.width = `${DATA.width * fontPx / LABEL_SIZE}px`;
     bring(kept);
-    nameInAddress();
+    updatePannable();
   }
 
-  // The font size asked is kept inside its range; a field left empty or
-  // holding no number goes back to the size in use.
-  function setFont() {
-    const asked = Math.round(Number(sizeEl.value));
-    scale(sizeEl.value.trim() !== "" && Number.isFinite(asked)
-      ? Math.min(FONT.most, Math.max(FONT.least, asked))
-      : fontPx);
-  }
-
-  sizeEl.addEventListener("change", setFont);
   // Clearing the focus unlocks the family locked and empties the
   // search: the button does, and a click on the drawing's blank, a
   // drag aside.
@@ -883,10 +765,9 @@
     const asked = new URLSearchParams(location.search);
     const opened = placeOf.get(asked.get("family"));
     if (opened !== undefined) clickedIdx = opened;
-    const size = Math.round(Number(asked.get("size")));
-    if (asked.get("size") && Number.isFinite(size)) fontPx = Math.min(FONT.most, Math.max(FONT.least, size));
+    fontPx = SITE.within(asked.get("size")) ?? OPENING;
   }
-  sizeEl.value = fontPx;
+  SITE.zoom(OPENING, fontPx, scale, nameInAddress);
   render();
   if (clickedIdx !== null) bring(anchor());
   else wrap.scrollLeft = wrap.scrollTop = 0;

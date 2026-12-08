@@ -4,8 +4,9 @@
 // composite of two morphisms, with the unit and associativity laws
 // stated for the composable morphisms of the carrier; the hom sets;
 // the isomorphisms and the groupoids, the categories whose every
-// morphism is one; and the functors between two categories, with the
-// set of normalized functors the functor category is built on.
+// morphism is one; the functors between two categories, with the set
+// of normalized functors the functor category is built on; and the
+// faithful and the full functors.
 //
 // The composition is a total map and reads `C.compose(g, f)` for g
 // after f; what it does off the carrier or on a non-composable pair is
@@ -981,4 +982,72 @@ var NormalizedFunctorSet = normalizedFunctorSetThm{family.Add(registry.ProofEntr
 				functions.NormalizeOnIdempotent.At(objects, junkObject, o),
 				functions.NormalizeOnIdempotent.At(morphisms, junkMorphism, m)))
 	}),
+})}
+
+// ---------------------------------------------------------------------------
+// Faithful and full functors
+// ---------------------------------------------------------------------------
+
+// FaithfulFunctorDef — `faithful_functor(C, D, F)`: F is one-to-one on
+// each hom set of C, two morphisms with one source and one target that F
+// maps to one morphism being one.
+var FaithfulFunctorDef = faithfulFunctorDefThm{family.Define(registry.DefEntry{
+	Name:  "FaithfulFunctorDef",
+	Key:   "prop_9df5681f6095c689",
+	Const: "faithful_functor",
+	Type:  "category_ops(A, M) → category_ops(B, N) → functor_ops(A, M, B, N) → bool",
+	Equations: []string{
+		"∀C:category_ops(A, M). ∀D:category_ops(B, N). ∀F:functor_ops(A, M, B, N). " +
+			"    faithful_functor(C, D, F) ⇔ " +
+			"    (∀f g:M. " +
+			"        f ∈ C.morphisms ∧ " +
+			"        g ∈ C.morphisms ∧ " +
+			"        C.source(f) = C.source(g) ∧ " +
+			"        C.target(f) = C.target(g) ∧ " +
+			"        F.map(f) = F.map(g) ⇒ " +
+			"        f = g)",
+	},
+	Deps: []registry.EntryLike{
+		CategoryMorphismsDef,
+		CategorySourceDef,
+		CategoryTargetDef,
+		FunctorMapDef,
+	},
+	Reading: "It does not ask functor(C, D, F), and it reads nothing of D: a " +
+		"statement about a faithful functor asks functor(C, D, F) beside it. Only " +
+		"morphisms with one source and one target are compared, so two with different ends " +
+		"may have one image; a functor one-to-one on all the morphisms of C is faithful.",
+})}
+
+// FullFunctorDef — `full_functor(C, D, F)`: every morphism of D between
+// the images of two objects of C is the image of a morphism of C between
+// them.
+var FullFunctorDef = fullFunctorDefThm{family.Define(registry.DefEntry{
+	Name:  "FullFunctorDef",
+	Key:   "prop_ec6e12b831f209e7",
+	Const: "full_functor",
+	Type:  "category_ops(A, M) → category_ops(B, N) → functor_ops(A, M, B, N) → bool",
+	Equations: []string{
+		"∀C:category_ops(A, M). ∀D:category_ops(B, N). ∀F:functor_ops(A, M, B, N). " +
+			"    full_functor(C, D, F) ⇔ " +
+			"    (∀x y:A. ∀h:N. " +
+			"        x ∈ C.objects ∧ " +
+			"        y ∈ C.objects ∧ " +
+			"        h ∈ D.morphisms ∧ " +
+			"        D.source(h) = F.obj(x) ∧ " +
+			"        D.target(h) = F.obj(y) ⇒ " +
+			"        (∃f:M. f ∈ C.morphisms ∧ C.source(f) = x ∧ C.target(f) = y ∧ F.map(f) = h))",
+	},
+	Deps: []registry.EntryLike{
+		CategoryObjectsDef,
+		CategoryMorphismsDef,
+		CategorySourceDef,
+		CategoryTargetDef,
+		FunctorObjDef,
+		FunctorMapDef,
+	},
+	Reading: "It does not ask functor(C, D, F): a statement about a full functor " +
+		"asks for it beside. Only the morphisms of D between images of objects of C " +
+		"are reached, so the inclusion of a full subcategory is full whatever lies " +
+		"outside it; for a functor both full and faithful the morphism f is unique.",
 })}

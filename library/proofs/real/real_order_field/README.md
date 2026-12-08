@@ -63,6 +63,14 @@ an ε-argument: at $\varepsilon = \frac{x}{2C}$, or at η, a positive x would be
 of itself. It is the chapter's one member closed by the arithmetic
 decider.
 
+**A quadratic nonnegative everywhere.** If a + 2bs + cs² ≥ 0 for every
+real s, then b² ≤ ac (`NonnegQuadraticDiscriminant`, its squares written
+as products, since `^` is minted above this chapter): s = 0 gives a ≥ 0;
+c = 0 forces b = 0, since otherwise the line takes a negative value; c < 0
+is impossible, the values at s = ±(1/c − a) summing to a negative number;
+and for c > 0 the value at the vertex s = −b/c is a − b²/c. It is the step
+Cauchy–Schwarz turns on.
+
 ## Why `ExistsSmallerPos` lives here
 
 Its statement — `&0 < d ⇒ ∃e. &0 < e ∧ e < d` — names no division at

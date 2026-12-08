@@ -35,7 +35,3 @@ var family = registry.NewFamily(
 		"        polynomial_algebra_var(int_ring, c + monomial_slot(n, d, m)), " +
 		"        «product»(m))"},
 })
-
-// ChapterAbbrev is the chapter's table as the chapters that read under
-// it name it (registry.Family.WithOuterAbbrev).
-var ChapterAbbrev = family.ChapterAbbrev()

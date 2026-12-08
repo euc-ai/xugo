@@ -24,4 +24,4 @@ A smooth projective equation curve over a finite field is presented by the chart
 
 | Member | Statement |
 |---|---|
-| `SmoothProjectiveBiaffinePresentation` | a smooth projective equation curve over a finite field has a smooth finite two-chart presentation inside M with its Hilbert genus and its points over every finite extension |
+| `SmoothProjectiveBiaffinePresentation` | a smooth projective equation curve over a finite field has a presentation as a geometric curve X in M over k, two charts glued along a coordinate, with its Hilbert genus and its points over every finite extension |

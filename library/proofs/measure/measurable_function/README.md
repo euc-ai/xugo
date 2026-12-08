@@ -30,6 +30,7 @@ Real measurability is measurability into the Borel real line; [0, ∞]-valued me
 | `RealMeasurableSup` | a pointwise least upper bound on Ω of measurable f(n) is measurable under `sigma_algebra_on(Ω, S)` |
 | `RealMeasurableInf` | a pointwise greatest lower bound on Ω of measurable f(n) is measurable under `sigma_algebra_on(Ω, S)` |
 | `RealMeasurableLimit` | `(∀n. real_measurable(Ω, S, f(n))) ∧ (∀x. x ∈ Ω ⇒ f(n, x) ⟶ g(x)) ⇒ real_measurable(Ω, S, g)` under `sigma_algebra_on(Ω, S)` |
+| `RealMeasurableLimitOffNull` | a pointwise limit on `Ω` of measurable functions off a measurable set `N`, zero on `N`, is measurable |
 | `RealMeasurableIntegerPart` | `h` measurable and `&k(x) ≤ h(x) < &k(x) + &1` on Ω ⇒ `real_measurable(Ω, S, λx. &k(x))` under `sigma_algebra_on(Ω, S)` |
 | `RealMeasurableIndicator` | `E ∈ S ⇒ real_measurable(Ω, S, λx. COND(x ∈ E, c, &0))` under `sigma_algebra_on(Ω, S)` |
 | `ExtendedMeasurableIffRay` | `extended_measurable(Ω, S, f) ⇔ ∀r:real. {x \| x ∈ Ω ∧ extended_of_real(r) < f(x)} ∈ S` under `sigma_algebra_on(Ω, S)` |

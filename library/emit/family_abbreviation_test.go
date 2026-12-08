@@ -108,7 +108,8 @@ func headlineEmitter(t *testing.T, headline string, parts *dsl.Statement, table 
 	t.Helper()
 	parsed, err := dsl.ParseAbbreviations(table)
 	require.NoError(t, err)
-	e := &_Emitter{abbrevTable: parsed, abbrevUsed: map[string]bool{}, familyGoalText: headline}
+	e := &_Emitter{abbrevTable: parsed, abbrevUsed: map[string]bool{}, abbrevShown: map[string]bool{},
+		abbrevDeclared: map[string]bool{}, familyGoalText: headline}
 	if parts != nil {
 		e.opts = EmitOptions{StatementText: headline, StatementParts: parts}
 	}
@@ -151,6 +152,37 @@ func TestHeadlineArg_DeclaresWhatTheProofSpells(t *testing.T) {
 		assert.Len(t, regexp.MustCompile(`Name:`).FindAllString(got, -1), 2, got)
 		assert.Contains(t, got, `Name: " body "`)
 		assert.NotContains(t, got, `Name: "body"`)
+	})
+}
+
+// TestHeadlineArg_DeclaresWhatTheLabelsSpell: an entry only a label or
+// a context comment spells is declared beside the ones the parsed
+// texts spell, so the file spells no name its table lacks; where the
+// headline has no parts to declare on, the label's entry is no error —
+// the member is rendered again with its labels spelling the entry out
+// (labelsSpellUndeclared).
+func TestHeadlineArg_DeclaresWhatTheLabelsSpell(t *testing.T) {
+	table := dsl.Abbrev{
+		{Name: "base", Text: "m + n"},
+		{Name: "body", Text: "suc(«base»)"},
+		{Name: "unused", Text: "n + m"},
+	}
+	t.Run("declared in parts", func(t *testing.T) {
+		e := headlineEmitter(t, "∀m n:num. m = n", nil, table)
+		e.noteShown("case_0: «body» = «body»")
+		got := e.headlineArg("\t")
+		assert.Contains(t, got, `Name: "base"`)
+		assert.Contains(t, got, `Name: "body"`)
+		assert.NotContains(t, got, `Name: "unused"`)
+		assert.False(t, e.labelsSpellUndeclared())
+	})
+	t.Run("no parts to declare on", func(t *testing.T) {
+		e := headlineEmitter(t, "m ≤ n ⊢ m ≤ n", nil, table)
+		e.noteShown("case_0: «body» = «body»")
+		assert.Equal(t, `"m ≤ n ⊢ m ≤ n"`, e.headlineArg("\t"))
+		assert.NoError(t, e.textErr, "a label's entry fails no emit")
+		assert.True(t, e.labelsSpellUndeclared(), "the member is rendered again, its labels folding what it declares")
+		assert.Empty(t, e.declaredAbbreviations())
 	})
 }
 
@@ -207,7 +239,8 @@ func TestRequireNoAbbreviations_ErrsAtAOneStringDoor(t *testing.T) {
 func TestHeadlineArg_LeavesTheChaptersEntriesOut(t *testing.T) {
 	chapter := &FamilyVocab{Abbrev: map[string]bool{"falsehood": true}}
 	table := dsl.Abbrev{{Name: "falsehood", Text: "⊥"}, {Name: "both", Text: "«falsehood» ∧ «falsehood»"}}
-	e := &_Emitter{opts: EmitOptions{Abbreviations: table, FamilyVocab: chapter}, abbrevUsed: map[string]bool{}}
+	e := &_Emitter{opts: EmitOptions{Abbreviations: table, FamilyVocab: chapter}, abbrevUsed: map[string]bool{},
+		abbrevShown: map[string]bool{}, abbrevDeclared: map[string]bool{}}
 	var err error
 	e.abbrevTable, err = dsl.ParseAbbreviations(table)
 	require.NoError(t, err)
@@ -263,7 +296,8 @@ func TestSurfaceText_AnAppliedLambdaKeepsItsSpellingBesideTheFolds(t *testing.T)
 		Vars:          map[string]core.HolType{"a": core.TypeA(), "f": core.MakeFun(core.TypeA(), core.TypeA())},
 		Abbreviations: table,
 	}
-	e := &_Emitter{abbrevTable: table, abbrevUsed: map[string]bool{}}
+	e := &_Emitter{abbrevTable: table, abbrevUsed: map[string]bool{},
+		abbrevShown: map[string]bool{}, abbrevDeclared: map[string]bool{}}
 
 	original := dsl.ParsePropTextAtDoor("(λx:A. f(x))(f(a)) = f(f(a))", scope)
 	require.Empty(t, original.Errors)
@@ -278,4 +312,35 @@ func TestSurfaceText_AnAppliedLambdaKeepsItsSpellingBesideTheFolds(t *testing.T)
 	require.True(t, original.Prop.AlphaEquals(read.Prop), "the text %q reads as %s", text, prop.PrintProp(read.Prop))
 	require.Contains(t, text, "«twice»", "the text keeps the abbreviations that read back")
 	require.True(t, e.abbrevUsed["twice"])
+}
+
+// TestSurfaceText_AnOperatorIsNotCutIntoAnAppliedSlot: an entry whose
+// body applies a slot, `f(x)` in `λf. λx. suc(f(x))`, folds where the
+// claim applies a function it names, `suc(g(y))`, and not where it
+// applies an operator, `suc(g(y) + h(y))`: `«next»(+(g(y)), h(y))` cuts
+// the sum in two, and the claim would be printed with no fold at all,
+// the parser reading no such text. The claim keeps the fold that is one.
+func TestSurfaceText_AnOperatorIsNotCutIntoAnAppliedSlot(t *testing.T) {
+	table, err := dsl.ParseAbbreviations(dsl.Abbrev{
+		{Name: "next", Text: "λf:(A → num). λx:A. suc(f(x))"},
+	})
+	require.NoError(t, err)
+	fun := core.MakeFun(core.TypeA(), dsl.NumType)
+	scope := &dsl.ParseScope{
+		Vars:               map[string]core.HolType{"g": fun, "h": fun, "y": core.TypeA()},
+		Abbreviations:      table,
+		FreshenMetaLetters: true,
+	}
+	e := &_Emitter{abbrevTable: table, abbrevUsed: map[string]bool{},
+		abbrevShown: map[string]bool{}, abbrevDeclared: map[string]bool{}}
+
+	original := dsl.ParsePropTextAtDoor("suc(g(y) + h(y)) = suc(g(y)) + h(y)", scope)
+	require.Empty(t, original.Errors)
+	folded := prop.FormatPropForParserNoDecls(e.foldProp(original.Prop, scope))
+	require.Equal(t, "suc(g(y) + h(y)) = («next»(g, y) + h(y))", folded)
+
+	text, err := e.surfaceTextIn("claim", original.Prop, scope, false, nil)
+	require.NoError(t, err)
+	require.Equal(t, folded, text)
+	require.True(t, e.abbrevUsed["next"])
 }

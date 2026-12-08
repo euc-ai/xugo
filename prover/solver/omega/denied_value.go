@@ -40,6 +40,21 @@ import (
 // from the other side of the turnstile, as the disequation is the stated
 // value's.
 //
+// A value denied to an application. An application no ring reads is an
+// unknown as a variable is, and `u * g(w) = w ∧ ¬(w = &0) ⊢ ¬(g(w) = &0)`
+// is the variable's fact at it. An application is no variable of a rule:
+// a hypothesis `g(w) = e` is the ground-congruence pass's to orient, and
+// nothing defines `g(w)`. So its denied value is read as a rewrite — the
+// equation joins the hypotheses, every hypothesis that spells the
+// application is read with the value in its place, and one that reads ⊥
+// under the others so read refutes the equation. The value may be any
+// term that does not spell the application. On ℕ a comparison that
+// `0 < g(w)` implies linearly denies `g(w) = 0`, as it does for a variable.
+//
+// A close reads an application's denied value in its last rung alone
+// (ArithPolicy.Applications): a close that is made without the reading is
+// made as it was, by the steps and on the library reads it recorded.
+//
 // The reading decides a target; it rewrites none. It is asked last, of a
 // target the hypotheses as written and at their definitions leave open.
 
@@ -155,6 +170,14 @@ func (c *ArithCtx) decideDeniedValue(t Term) *prop.PropWrapper {
 			return w
 		}
 	}
+	if !c.policy.Applications {
+		return nil
+	}
+	for _, d := range c.applicationDenials(t, elem) {
+		if w := c.refuteDeniedApplication(d); w != nil {
+			return w
+		}
+	}
 	return nil
 }
 
@@ -204,4 +227,126 @@ func (c *ArithCtx) readsDifferently(with *ArithCtx, j int) bool {
 		return !with.defs.read[j].AlphaEquals(c.hyps[j])
 	}
 	return c.defs.defines[j] || !with.defs.read[j].AlphaEquals(c.defs.read[j])
+}
+
+// applicationDenial is one reading of a target as the denial of a value to
+// an application no ring reads: atom, the application, and at, the
+// `{value} ⊢ atom = e` that puts it at the value.
+type applicationDenial struct {
+	denial
+	atom Term
+	at   *prop.PropWrapper
+}
+
+// applicationDenials lists the readings of t as the denial of a value to
+// an application no ring reads, in the order they are tried: a disequation
+// at a carrier of the rule by each side that is such an application and
+// that the other side does not spell, and on ℕ a comparison `0 < u`
+// implies linearly, u the application it compares.
+func (c *ArithCtx) applicationDenials(t Term, elem func(Term) bool) []applicationDenial {
+	unread := func(u Term) bool {
+		read := ringReading(c.hyps, c.policy, c.reader)
+		return read.carrier(u) && read.unread(u)
+	}
+	if inner := ext.MatchesNOT(t); inner != nil {
+		l, r, isEq := ext.MatchesEQ(inner)
+		if !isEq || !elem(l) || l.AlphaEquals(r) {
+			return nil
+		}
+		var out []applicationDenial
+		given := prop.Assume(inner)
+		if unread(l) && !spells(r, l) {
+			out = append(out, applicationDenial{denial: denial{value: inner}, atom: l, at: given})
+		}
+		if unread(r) && !spells(l, r) {
+			out = append(out, applicationDenial{denial: denial{value: inner}, atom: r, at: given.EqSym()})
+		}
+		return out
+	}
+	if d, ok := deniedNatZeroAt(t, unread, c.policy); ok {
+		return []applicationDenial{d}
+	}
+	return nil
+}
+
+// deniedNatZeroAt reads a comparison of ℕ that `0 < u` implies linearly as
+// the denial of `u = 0`, u the one application no ring reads that t spells
+// outside every other.
+func deniedNatZeroAt(t Term, unread func(Term) bool, policy ArithPolicy) (applicationDenial, bool) {
+	if !policy.Nat || !IsLinComparisonGoal(t) || posIffNonzeroThm() == nil {
+		return applicationDenial{}, false
+	}
+	if _, _, isEq := ext.MatchesEQ(t); isEq {
+		return applicationDenial{}, false
+	}
+	atoms := collectBinderFreeSubterms([]Term{t}, func(u Term) bool { return isNat(u) && unread(u) })
+	outer := slices.DeleteFunc(slices.Clone(atoms), func(u Term) bool {
+		return slices.ContainsFunc(atoms, func(v Term) bool { return !v.AlphaEquals(u) && spells(v, u) })
+	})
+	if len(outer) != 1 {
+		return applicationDenial{}, false
+	}
+	u := outer[0]
+	value := eqT(u, natZero)
+	linear, ok := proveLinThenInt(slices.Values([]Term{lt(natZero, u)}), t) // {0 < u} ⊢ t
+	if !ok {
+		return applicationDenial{}, false
+	}
+	from := func() *prop.PropWrapper {
+		positive := natPosIffNonzero(u).EqMP(prop.Assume(not(value))) // {¬(u = 0)} ⊢ 0 < u
+		return prop.WrapProp(positive.MaybeDeriveTrans(linear))
+	}
+	return applicationDenial{denial: denial{value: value, from: from}, atom: u, at: prop.Assume(value)}, true
+}
+
+// spells reports whether u is t or a subterm of it.
+func spells(t, u Term) bool {
+	hit := false
+	walkTerm(t, func(s Term) bool {
+		hit = s.AlphaEquals(u)
+		return !hit
+	})
+	return hit
+}
+
+// refuteDeniedApplication is `{hyps} ⊢ t = ⊤` for the target d reads,
+// where a hypothesis that spells d's application reads ⊥ with the value in
+// its place, under the others read the same way; nil otherwise.
+func (c *ArithCtx) refuteDeniedApplication(d applicationDenial) *prop.PropWrapper {
+	rewrite := compoundSubstRewrite(append(slices.Clone(c.hyps), d.value), []compoundSubst{{from: d.atom, eq: d.at}})
+	read := slices.Clone(c.hyps)
+	bridges := make([]*prop.PropWrapper, len(c.hyps)) // {hyps[j], value} ⊢ read[j]
+	var spelled []int
+	for j, h := range c.hyps {
+		if w := rewrite(h); w != nil {
+			read[j], bridges[j] = prop.Rhs(w), w.EqMP(prop.Assume(h))
+			spelled = append(spelled, j)
+		}
+	}
+	if len(spelled) == 0 {
+		return nil
+	}
+	with := NewArithCtxWithPolicy(read, c.policy, c.reader)
+	for _, j := range spelled {
+		at := with.DecideExcept(j, read[j]) // {read∖j} ⊢ read[j] = ⊥
+		if at == nil || !prop.Rhs(at).Equals(prop.F) {
+			continue
+		}
+		falsum := at.EqMP(bridges[j]) // {read∖j, hyps[j], value} ⊢ ⊥
+		for _, k := range spelled {
+			if k != j {
+				falsum = prop.WrapProp(bridges[k].MaybeDeriveTrans(falsum))
+			}
+		}
+		denied := falsum.NegHyp(d.value) // {hyps} ⊢ ¬value
+		if d.from == nil {
+			return eqtIntro(denied)
+		}
+		from := d.from() // {¬value} ⊢ t
+		if from == nil {
+			return nil
+		}
+		return eqtIntro(prop.WrapProp(denied.MaybeDeriveTrans(from)))
+	}
+	return nil
 }

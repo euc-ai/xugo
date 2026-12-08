@@ -1,6 +1,6 @@
-// criterion.go — the elements of each order, and two criteria for a
+// criterion.go — the elements of each order, and three criteria for a
 // finite group to be cyclic: an element whose order is the group's size,
-// and the count of the solutions of xᵈ = 1.
+// a prime order, and the count of the solutions of xᵈ = 1.
 
 package cyclic_group
 
@@ -13,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_gcd"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/totient"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -281,6 +282,70 @@ var ElementOfFullOrderGenerates = elementOfFullOrderGeneratesThm{family.Add(regi
 				"so x generates G",
 				By(grp, x, whole, CyclicGroupDef))
 		}),
+})}
+
+// PrimeOrderCyclic — a finite group of prime order is cyclic: a member
+// other than the identity has an order that divides the prime and is not
+// 1, so its order is the group's size, and it generates the group.
+var PrimeOrderCyclic = primeOrderCyclicThm{family.Add(registry.ProofEntry{
+	Name: "PrimeOrderCyclic",
+	Key:  "prop_7122a5240d4ac0a8",
+	Build: group.GroupOn.Law(Statement{
+		Binders: "∀p:num.",
+		Hypotheses: []string{
+			"finite(G.carrier)",
+			"nat_prime(p)",
+			"card(G.carrier) = p",
+		},
+		Conclusion: "cyclic_group(G)",
+	}, func(a *Argument, grp group.GroupFact[on.G], p *Expr[Nat], finite, prime, size Fact) {
+		identity := a.TermAs[A]("G.one")
+		singleton := a.TermAs[Set[A]]("{G.one}")
+		x, other := a.ObtainAs[A](
+			"a group of prime order has a member other than the identity",
+			"∃x:A. x ∈ G.carrier ∧ x ≠ G.one",
+			Derive(func(b *Argument) {
+				trivial := b.SupposeNot()
+				within := b.Have(
+					"else every member is the identity",
+					"G.carrier ⊆ {G.one}",
+					BySets(trivial))
+				b.Show(
+					"and the group would have at most one member, fewer than a prime",
+					ByArith(
+						prime,
+						size,
+						within,
+						nat_prime.PrimeAtLeastTwo.At(p),
+						finite_set.FiniteSing.At(identity),
+						cardinality.CardSing.At(identity),
+						cardinality.CardSubset.At(a.TermAs[Set[A]]("G.carrier"), singleton)))
+			}))
+		parts := a.Conjuncts(
+			other,
+			"x is a member",
+			"x is not the identity")
+		xm := a.MemberOf[on.G](x, parts[0])
+		divides := a.Have(
+			"the order of x is positive and divides p",
+			"0 < group_element_order(G, x) ∧ group_element_order(G, x) ∣ p",
+			By(Normalized, size, finite, OrderDividesCard.Read(grp).At(xm)))
+		notOne := a.Have(
+			"the order of x is not 1, x not being the identity",
+			"group_element_order(G, x) ≠ 1",
+			By(
+				Normalized,
+				parts[1],
+				PowOrderIsOne.At(a.TermAs[group.GroupOps[A]]("G"), x),
+				group.PowOne.Read(grp).At(xm)))
+		full := a.Have(
+			"so the order of x is the prime, the group's size",
+			"group_element_order(G, x) = card(G.carrier)",
+			By(prime, size, divides, notOne, nat_prime.PrimeDef.At(p)))
+		a.Show(
+			"an element whose order is the group's size generates it",
+			By(finite, full, ElementOfFullOrderGenerates.Read(grp).At(xm)))
+	}),
 })}
 
 // CyclicCriterion — a finite group in which, for every positive d, the

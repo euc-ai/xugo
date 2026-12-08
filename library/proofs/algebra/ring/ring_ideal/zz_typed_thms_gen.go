@@ -26,6 +26,37 @@ type (
 	RingOps[X TypePhantom] = module_record.RingOps[X]
 )
 
+type avoidsTwoSubgroupsThm struct{ entry *registry.ProofEntry }
+
+func (th avoidsTwoSubgroupsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th avoidsTwoSubgroupsThm) DepName() string { return th.entry.Name }
+
+func (th avoidsTwoSubgroupsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th avoidsTwoSubgroupsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th avoidsTwoSubgroupsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I, J_1, J_2 Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(R, I, J_1, J_2)
+}
+
+type avoidsTwoSubgroupsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th avoidsTwoSubgroupsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th avoidsTwoSubgroupsThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) avoidsTwoSubgroupsReading[Car0] {
+	return avoidsTwoSubgroupsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th avoidsTwoSubgroupsReading[Car0]) At[Type0 TypePhantom](I, J_1, J_2 Typed[Set[Type0]]) Fact {
+	return th.fact.At(I, J_1, J_2)
+}
+
 type carrierIdealThm struct{ entry *registry.ProofEntry }
 
 func (th carrierIdealThm) Entry() *registry.ProofEntry { return th.entry }
@@ -67,6 +98,37 @@ func (th chainUnionIdealThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th chainUnionIdealThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], G Typed[Set[Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(R, G)
+}
+
+type chainUnionSpanProperThm struct{ entry *registry.ProofEntry }
+
+func (th chainUnionSpanProperThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chainUnionSpanProperThm) DepName() string { return th.entry.Name }
+
+func (th chainUnionSpanProperThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chainUnionSpanProperThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chainUnionSpanProperThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]], c Typed[Set[Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(R, I, c)
+}
+
+type chainUnionSpanProperReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th chainUnionSpanProperReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th chainUnionSpanProperThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) chainUnionSpanProperReading[Car0] {
+	return chainUnionSpanProperReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th chainUnionSpanProperReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]], c Typed[Set[Set[Type0]]]) Fact {
+	return th.fact.At(I, c)
 }
 
 type colonIdealThm struct{ entry *registry.ProofEntry }
@@ -187,6 +249,37 @@ func (th idealAddReading) At[Type0 TypePhantom](x, y *Member[Type0, on.Any]) pro
 	return WithMembers(th.fact.At(x, y), x, y)
 }
 
+type idealCancelUnitThm struct{ entry *registry.ProofEntry }
+
+func (th idealCancelUnitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th idealCancelUnitThm) DepName() string { return th.entry.Name }
+
+func (th idealCancelUnitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th idealCancelUnitThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th idealCancelUnitThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]], d, u Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, I, d, u)
+}
+
+type idealCancelUnitReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th idealCancelUnitReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th idealCancelUnitThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) idealCancelUnitReading[Car0] {
+	return idealCancelUnitReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th idealCancelUnitReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]], d *Member[Type0, Car0], u Typed[Type0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(I, d, u), d)
+}
+
 type idealContractionThm struct{ entry *registry.ProofEntry }
 
 func (th idealContractionThm) Entry() *registry.ProofEntry { return th.entry }
@@ -233,6 +326,37 @@ func (th idealCoverDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th idealCoverDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], J, H Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, J, H)
+}
+
+type idealGeneratedByDivisorThm struct{ entry *registry.ProofEntry }
+
+func (th idealGeneratedByDivisorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th idealGeneratedByDivisorThm) DepName() string { return th.entry.Name }
+
+func (th idealGeneratedByDivisorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th idealGeneratedByDivisorThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th idealGeneratedByDivisorThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]], d Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, I, d)
+}
+
+type idealGeneratedByDivisorReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th idealGeneratedByDivisorReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th idealGeneratedByDivisorThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) idealGeneratedByDivisorReading[Car0] {
+	return idealGeneratedByDivisorReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th idealGeneratedByDivisorReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]], d Typed[Type0]) Fact {
+	return th.fact.At(I, d)
 }
 
 type idealMulThm struct{ entry *registry.ProofEntry }
@@ -828,6 +952,68 @@ func (th idealsCommMonoidThm) Read[S interface {
 	return idealsCommMonoidReading[Car0]{fact: Read(th.entry, instance)}
 }
 
+type lyingOverLinearMapThm struct{ entry *registry.ProofEntry }
+
+func (th lyingOverLinearMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lyingOverLinearMapThm) DepName() string { return th.entry.Name }
+
+func (th lyingOverLinearMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lyingOverLinearMapThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th lyingOverLinearMapThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S, T, B, m, M Typed[Set[Type0]], r Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, S, T, B, m, M, r)
+}
+
+type lyingOverLinearMapReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th lyingOverLinearMapReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th lyingOverLinearMapThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) lyingOverLinearMapReading[Car0] {
+	return lyingOverLinearMapReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th lyingOverLinearMapReading[Car0]) At[Type0 TypePhantom](S, T, B, m, M Typed[Set[Type0]], r Typed[Fun[Type0, Type0]]) Fact {
+	return th.fact.At(S, T, B, m, M, r)
+}
+
+type lyingOverRetractionThm struct{ entry *registry.ProofEntry }
+
+func (th lyingOverRetractionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lyingOverRetractionThm) DepName() string { return th.entry.Name }
+
+func (th lyingOverRetractionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lyingOverRetractionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th lyingOverRetractionThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S, B, m Typed[Set[Type0]], r Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, S, B, m, r)
+}
+
+type lyingOverRetractionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th lyingOverRetractionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th lyingOverRetractionThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) lyingOverRetractionReading[Car0] {
+	return lyingOverRetractionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th lyingOverRetractionReading[Car0]) At[Type0 TypePhantom](S, B, m Typed[Set[Type0]], r Typed[Fun[Type0, Type0]]) Fact {
+	return th.fact.At(S, B, m, r)
+}
+
 type maximalComplementThm struct{ entry *registry.ProofEntry }
 
 func (th maximalComplementThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1045,6 +1231,37 @@ func (th maximalIsPrimeReading[Car0]) At[Type0 TypePhantom](m Typed[Set[Type0]])
 	return th.fact.At(m)
 }
 
+type maximalPowerCancelThm struct{ entry *registry.ProofEntry }
+
+func (th maximalPowerCancelThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th maximalPowerCancelThm) DepName() string { return th.entry.Name }
+
+func (th maximalPowerCancelThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th maximalPowerCancelThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th maximalPowerCancelThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], m Typed[Set[Type0]], u, v Typed[Type0], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, m, u, v, n)
+}
+
+type maximalPowerCancelReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th maximalPowerCancelReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th maximalPowerCancelThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) maximalPowerCancelReading[Car0] {
+	return maximalPowerCancelReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th maximalPowerCancelReading[Car0]) At[Type0 TypePhantom](m Typed[Set[Type0]], u, v *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(m, u, v, n), u, v)
+}
+
 type maximalPowerUnitModuloThm struct{ entry *registry.ProofEntry }
 
 func (th maximalPowerUnitModuloThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1163,6 +1380,37 @@ func (th primeAvoidingPowersThm) Read[S interface {
 
 func (th primeAvoidingPowersReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]], f *Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(I, f), f)
+}
+
+type primeAvoidsFiniteIntersectionThm struct{ entry *registry.ProofEntry }
+
+func (th primeAvoidsFiniteIntersectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th primeAvoidsFiniteIntersectionThm) DepName() string { return th.entry.Name }
+
+func (th primeAvoidsFiniteIntersectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th primeAvoidsFiniteIntersectionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th primeAvoidsFiniteIntersectionThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Set[Type0]], T Typed[Set[Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(R, p, T)
+}
+
+type primeAvoidsFiniteIntersectionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th primeAvoidsFiniteIntersectionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th primeAvoidsFiniteIntersectionThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) primeAvoidsFiniteIntersectionReading[Car0] {
+	return primeAvoidsFiniteIntersectionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th primeAvoidsFiniteIntersectionReading[Car0]) At[Type0 TypePhantom](p Typed[Set[Type0]], T Typed[Set[Set[Type0]]]) Fact {
+	return th.fact.At(p, T)
 }
 
 type primeIdealDefThm struct{ entry *registry.ProofEntry }
@@ -1349,6 +1597,33 @@ func (th principalIdealMultiplesThm) Read[S interface {
 
 func (th principalIdealMultiplesReading[Car0]) At[Type0 TypePhantom](p *Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(p), p)
+}
+
+type principalIdealOfZeroThm struct{ entry *registry.ProofEntry }
+
+func (th principalIdealOfZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th principalIdealOfZeroThm) DepName() string { return th.entry.Name }
+
+func (th principalIdealOfZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th principalIdealOfZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th principalIdealOfZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(R)
+}
+
+type principalIdealOfZeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th principalIdealOfZeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th principalIdealOfZeroThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) principalIdealOfZeroReading[Car0] {
+	return principalIdealOfZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
 type ringIdealDefThm struct{ entry *registry.ProofEntry }
@@ -1711,6 +1986,37 @@ func (th spanMonoReading) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
 	return th.fact.At(R)
 }
 
+type spanMultiplierThm struct{ entry *registry.ProofEntry }
+
+func (th spanMultiplierThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spanMultiplierThm) DepName() string { return th.entry.Name }
+
+func (th spanMultiplierThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spanMultiplierThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spanMultiplierThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], X, I Typed[Set[Type0]], c, y Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, X, I, c, y)
+}
+
+type spanMultiplierReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th spanMultiplierReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th spanMultiplierThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) spanMultiplierReading[Car0] {
+	return spanMultiplierReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th spanMultiplierReading[Car0]) At[Type0 TypePhantom](X, I Typed[Set[Type0]], c *Member[Type0, Car0], y Typed[Type0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(X, I, c, y), c)
+}
+
 type spanOfIdealThm struct{ entry *registry.ProofEntry }
 
 func (th spanOfIdealThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1884,4 +2190,59 @@ func (th zeroIdealThm) Read[S interface {
 	comm_ring.CommRingStructure | proof.AnyStructure
 }, Car0 on.Carrier](instance proof.Instance[S, Car0]) zeroIdealReading[Car0] {
 	return zeroIdealReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type zeroMaximalIdealUniqueThm struct{ entry *registry.ProofEntry }
+
+func (th zeroMaximalIdealUniqueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th zeroMaximalIdealUniqueThm) DepName() string { return th.entry.Name }
+
+func (th zeroMaximalIdealUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th zeroMaximalIdealUniqueThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th zeroMaximalIdealUniqueThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], m Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(R, m)
+}
+
+type zeroMaximalIdealUniqueReading struct{ fact Fact }
+
+func (th zeroMaximalIdealUniqueReading) AsFact() Fact { return th.fact }
+
+func (th zeroMaximalIdealUniqueThm) Read(instance any) zeroMaximalIdealUniqueReading {
+	return zeroMaximalIdealUniqueReading{fact: Read(th.entry, instance)}
+}
+
+type spanSubringMonoThm struct{ entry *registry.ProofEntry }
+
+func (th spanSubringMonoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spanSubringMonoThm) DepName() string { return th.entry.Name }
+
+func (th spanSubringMonoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spanSubringMonoThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th spanSubringMonoThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], B, C, I Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(R, B, C, I)
+}
+
+type spanSubringMonoReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th spanSubringMonoReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th spanSubringMonoThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) spanSubringMonoReading[Car0] {
+	return spanSubringMonoReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th spanSubringMonoReading[Car0]) At[Type0 TypePhantom](B, C, I Typed[Set[Type0]]) Fact {
+	return th.fact.At(B, C, I)
 }

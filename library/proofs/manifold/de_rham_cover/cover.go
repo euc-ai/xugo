@@ -4,7 +4,7 @@ package de_rham_cover
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham"
 	"github.com/euc-ai/xugo/library/proofs/manifold/differential_form"
@@ -142,7 +142,7 @@ var MayerVietoris = mayerVietorisThm{family.Add(registry.ProofEntry{
 		CoverCochain,
 		CoverGluing,
 		CoverDifferenceSurjective,
-		chain_complex.ShortExactCochainComplexes,
+		cohomology_long_exact.ShortExactCochainComplexes,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n:num. " +

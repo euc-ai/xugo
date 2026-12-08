@@ -1,0 +1,23 @@
+# black_scholes — the Black–Scholes price of a European call: the discounted expectation of its payoff under the lognormal law, its Greeks and the Black–Scholes equation
+
+`black_scholes_call(S, K, r, σ, τ)` is $S\Phi(d_1) - K e^{-r\tau}\Phi(d_2)$, with $d_1 = \frac{\log(S/K) + (r + \sigma^2/2)\tau}{\sigma\sqrt{\tau}}$ and $d_2 = d_1 - \sigma\sqrt{\tau}$, where Φ is `standard_normal_cdf` of probability/normal_distribution and τ the time to maturity; the chapter's statements write d₁ and d₂ as «d1»(S, τ) and «d2»(S, τ), functions of the stock price and the time to maturity. The chapter reads the formula two ways. As an expectation: when the price at maturity is $S e^{(r - \sigma^2/2)T + \sigma w}$ with w distributed as `normal_distribution(0, T)`, the law of a Brownian motion at time T, the discounted expected payoff $e^{-rT}\mathbb{E}[(S_T - K)^+]$ is the formula at τ = T; this rests on the expectation of $(e^X - K)^+$ for a normal X, which the exponential tilt and the upper tail of probability/normal_distribution compute. As a solution: its derivatives in the stock price and in time — Delta, Gamma and Theta, from Φ′ = φ and, for Delta and Theta, the identity $S\varphi(d_1) = K e^{-r\tau}\varphi(d_2)$ — satisfy the Black–Scholes equation $\partial_t V + \tfrac12\sigma^2 S^2 \partial_S^2 V + r S\partial_S V - r V = 0$ in calendar time t < T, and the price tends to the payoff $\max(S - K, 0)$ as the time to maturity tends to 0.
+
+## Members
+
+| Entry | Statement |
+| --- | --- |
+| `BlackScholesCallDef` | `black_scholes_call(S, K, r, σ, τ) = S * Φ(d₁) − K * exp(−(r * τ)) * Φ(d₂)`, Φ being `standard_normal_cdf` |
+| `LognormalCallExpectation` | for 0 < v and 0 < K: «payoff» = `λx:real. max(exp(x) - K, &0)` is integrable against `normal_distribution(m, v)` and its expectation is `exp(m + v / &2) * standard_normal_cdf((m + v - log(K)) / real_sqrt(v)) - K * standard_normal_cdf((m - log(K)) / real_sqrt(v))`: the expected payoff of a call on a lognormal price |
+| `BlackScholesCallPrice` | for positive S, K, σ, T: «payoff» = `λw:real. max(S * exp((r - σ ^ 2 / &2) * T + σ * w) - K, &0)` is integrable against `normal_distribution(&0, T)` and `exp(-(r * T)) * expectation(𝕌, borel_sets(real_topology), normal_distribution(&0, T), «payoff») = black_scholes_call(S, K, r, σ, T)`: the price is the discounted expected payoff when the price at maturity is $Se^{(r-\sigma^2/2)T+\sigma w}$, w distributed as N(0, T) |
+| `BlackScholesD2Shift` | `&0 ≤ τ ⇒ «d2»(S, τ) = «d1»(S, τ) - σ * real_sqrt(τ)`: d₂ = d₁ − σ√τ, at every volatility |
+| `BlackScholesDensityIdentity` | for positive S, K, τ and σ ≠ 0: `S * normal_density(&0, &1, «d1»(S, τ)) = K * exp(-(r * τ)) * normal_density(&0, &1, «d2»(S, τ))` |
+| `BlackScholesD1DerivativeStock` | for positive S, K, σ, τ: `real_derivative_at(λx:real. «d1»(x, τ), S, real_inv(S * σ * real_sqrt(τ)))`: d₁ has derivative 1/(Sσ√τ) in the stock price |
+| `BlackScholesGamma` | for positive S, K, σ, τ: `real_derivative_at(λx:real. standard_normal_cdf(«d1»(x, τ)), S, normal_density(&0, &1, «d1»(S, τ)) / (S * σ * real_sqrt(τ)))`: the derivative of Φ(d₁) in the stock price, the Gamma of the call |
+| `BlackScholesDelta` | for positive S, K, σ, τ: `real_derivative_at(λx:real. black_scholes_call(x, K, r, σ, τ), S, standard_normal_cdf(«d1»(S, τ)))`: the Delta of the call, its derivative in the stock price, is Φ(d₁) |
+| `BlackScholesThetaMaturity` | for positive S, K, σ, τ: `real_derivative_at(λs. black_scholes_call(S, K, r, σ, s), τ, S * σ * normal_density(&0, &1, «d1»(S, τ)) / (&2 * real_sqrt(τ)) + r * K * exp(-(r * τ)) * standard_normal_cdf(«d2»(S, τ)))`: the derivative in the time to maturity |
+| `BlackScholesTheta` | for positive S, K, σ and t < T: `real_derivative_at(λu. black_scholes_call(S, K, r, σ, T - u), t, -(S * σ * normal_density(&0, &1, «d1»(S, T - t)) / (&2 * real_sqrt(T - t))) - r * K * exp(-(r * (T - t))) * standard_normal_cdf(«d2»(S, T - t)))`: Theta in calendar time |
+| `BlackScholesPDE` | for positive S, K, σ and t < T: there are Θ, Γ and a function Δ with `real_derivative_at(λu. black_scholes_call(S, K, r, σ, T - u), t, Θ)`, `real_derivative_at(λy. black_scholes_call(y, K, r, σ, T - t), x, Δ(x))` at every x > 0, `real_derivative_at(Δ, S, Γ)` and `Θ + σ ^ 2 * S ^ 2 * Γ / &2 + r * S * Δ(S) - r * black_scholes_call(S, K, r, σ, T - t) = &0`: the Black–Scholes equation, with the Greeks as its derivatives |
+| `BlackScholesTerminal` | for positive S, K, σ: `(λτ. black_scholes_call(S, K, r, σ, τ)) ⟶ max(S - K, &0) (at &0 within {τ \| &0 < τ})`: as the time to maturity tends to 0 from above, the price tends to the payoff |
+
+The framework mechanics are the standard ones — see
+`library/chapter_constitution.md`.

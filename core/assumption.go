@@ -100,14 +100,29 @@ func (a *_Assumptions) union(b *_Assumptions) *_Assumptions {
 	if a == nil {
 		return b
 	}
-	x, y := a.members, b.members
+	switch members := unionOrdered(a.members, b.members); len(members) {
+	case len(a.members):
+		return a
+	case len(b.members):
+		return b
+	default:
+		return &_Assumptions{members: members}
+	}
+}
+
+func (a *_Assumption) order() uint64 { return uint64(a.id) }
+
+// unionOrdered is the union of two lists, each in the order of its
+// members' ids and without repeats: x itself where x holds y, y itself
+// where y holds x, and a new list otherwise.
+func unionOrdered[E interface{ order() uint64 }](x, y []E) []E {
 	// Count first: the union is one of the two far more often than not.
 	n, i, j := 0, 0, 0
 	for i < len(x) && j < len(y) {
-		switch {
-		case x[i].id == y[j].id:
+		switch a, b := x[i].order(), y[j].order(); {
+		case a == b:
 			i, j = i+1, j+1
-		case x[i].id < y[j].id:
+		case a < b:
 			i++
 		default:
 			j++
@@ -117,18 +132,18 @@ func (a *_Assumptions) union(b *_Assumptions) *_Assumptions {
 	n += len(x) - i + len(y) - j
 	switch n {
 	case len(x):
-		return a
+		return x
 	case len(y):
-		return b
+		return y
 	}
-	merged := make([]*_Assumption, 0, n)
+	merged := make([]E, 0, n)
 	i, j = 0, 0
 	for i < len(x) && j < len(y) {
-		switch {
-		case x[i].id == y[j].id:
+		switch a, b := x[i].order(), y[j].order(); {
+		case a == b:
 			merged = append(merged, x[i])
 			i, j = i+1, j+1
-		case x[i].id < y[j].id:
+		case a < b:
 			merged = append(merged, x[i])
 			i++
 		default:
@@ -136,7 +151,7 @@ func (a *_Assumptions) union(b *_Assumptions) *_Assumptions {
 			j++
 		}
 	}
-	return &_Assumptions{members: append(append(merged, x[i:]...), y[j:]...)}
+	return append(append(merged, x[i:]...), y[j:]...)
 }
 
 // list is the set as a caller may keep it.

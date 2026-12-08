@@ -849,7 +849,8 @@ func TestServedDefinitionStatesItsLayoutsInFull(t *testing.T) {
 		"algebra/module/chain_complex.ChainComplex":       "chain_complex(R, P) ⇔ (∀n:num. module_on(R, complex_module(P, n))) ∧ (∀n:num. module_homomorphism(R, complex_module(P, n + 1), complex_module(P, n), P.d(n + 1))) ∧",
 		"algebra/module/chain_complex.ComplexBoundaryHom": "∀P:chain_complex(A, B). ∀n:num. module_homomorphism(P.d(n + 1))",
 		"algebra/module/module_extension.ModuleExtension": "module_extension(R, M, N, E) ⇔ short_exact_modules(R, N, E.module, M, E.inclusion, E.projection)",
-		"algebra/ring/comm_ring.CommRingOn":               "comm_ring_on(R) ⇔ abelian_group_on(additive_group(R)) ∧ comm_monoid_on(R.carrier, R.mul, R.one) ∧",
+		"algebra/ring/ring.RingOn":                        "ring_on(R) ⇔ abelian_group_on(additive_group(R)) ∧ R.one ∈ R.carrier ∧",
+		"algebra/ring/comm_ring.CommRingOn":               "comm_ring_on(R) ⇔ ring_on(R) ∧",
 		"algebra/group/comm_monoid.CommMonoidOn":          "comm_monoid_on(c, op, e) ⇔ e ∈ c ∧",
 		"simplicial/kan_fibration.KanFibration":           "kan_fibration(X, Y, p) ⇔ simplicial_map(X, Y, p) ∧",
 	})

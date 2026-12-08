@@ -10,8 +10,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
@@ -25,18 +24,18 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// DecodeTupleMonomialValue — a bounded monomial evaluated at a decoded
+// decodeTupleMonomialValue — a bounded monomial evaluated at a decoded
 // coordinate tuple is the product, over the coordinates below n, of the
 // environment's value at each coordinate slot raised to the monomial's
 // exponent: the monomial's support lies below n, so the product over its
 // support extends to all coordinates below n, where the tuple reads ρ.
-var DecodeTupleMonomialValue = decodeTupleMonomialValueThm{family.Add(registry.ProofEntry{
-	Name: "DecodeTupleMonomialValue",
-	Key:  "prop_ff3d850b92c115ad",
+var decodeTupleMonomialValue = decodeTupleMonomialValueThm{family.Add(registry.ProofEntry{
+	Name: "decodeTupleMonomialValue",
+	Key:  "prop_c593352007e9ea63",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀n d x:num. ∀ρ:(num → A). ∀m:(num → num).",
 		Hypotheses: []string{
-			"comm_ring_on(R)",
+			"comm_monoid_on(R.carrier, R.mul, R.one)",
 			"∀i:num. i < n ⇒ ρ(x + i) ∈ R.carrier",
 			"m ∈ bounded_monomials(n, d)",
 		},
@@ -52,10 +51,9 @@ var DecodeTupleMonomialValue = decodeTupleMonomialValueThm{family.Add(registry.P
 			n, d, x *Expr[Nat],
 			ρ *Arrow[Nat, A],
 			m *Expr[_Monomial],
-			ring, coordinates, bounded Fact,
+			products, coordinates, bounded Fact,
 		) {
 			below := a.TermAs[Set[Nat]]("{i:num | i < n}")
-			products := comm_ring.MulMonoidOn.Read(ring)
 			powers := a.TermAs[Fun[Nat, A]]("«powers»")
 			support := a.Have(
 				"m is a monomial of the variables below n, so its support lies below n",
@@ -89,7 +87,7 @@ var DecodeTupleMonomialValue = decodeTupleMonomialValueThm{family.Add(registry.P
 					support,
 					inCarrier,
 					offSupport,
-					module.ModuleSumSupportMonoid.Read(products).At(
+					finite_sum.ModuleSumSupport.Read(products).At(
 						below, a.TermAs[Set[Nat]]("fun_support(0, m)"), powers),
 					num_segment.FiniteBelowStrict.At(n),
 					comm_monoid.PowIn.Read(products)))
@@ -98,7 +96,7 @@ var DecodeTupleMonomialValue = decodeTupleMonomialValueThm{family.Add(registry.P
 				Simp(Fwd(polynomial_algebra_evaluation.MonomialEvalDef)),
 				By(
 					over,
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Op[A]]("R.mul"),
 						a.TermAs[A]("R.one"),
 						below,
@@ -108,10 +106,10 @@ var DecodeTupleMonomialValue = decodeTupleMonomialValueThm{family.Add(registry.P
 		}),
 })}
 
-// DecodeTupleRingTuple — a coordinate block of a carrier-valued environment decodes to a ring
+// decodeTupleRingTuple — a coordinate block of a carrier-valued environment decodes to a ring
 // tuple: below n it reads the environment, and from n on it is zero.
-var DecodeTupleRingTuple = decodeTupleRingTupleThm{family.Add(registry.ProofEntry{
-	Name: "DecodeTupleRingTuple",
+var decodeTupleRingTuple = decodeTupleRingTupleThm{family.Add(registry.ProofEntry{
+	Name: "decodeTupleRingTuple",
 	Key:  "prop_5bfdb00a5308e22f",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀n x:num. ∀ρ:(num → A).",
@@ -130,11 +128,11 @@ var DecodeTupleRingTuple = decodeTupleRingTupleThm{family.Add(registry.ProofEntr
 	}),
 })}
 
-// DecodeTupleApart — substituting a block of values apart from the coordinate block at x leaves
+// decodeTupleApart — substituting a block of values apart from the coordinate block at x leaves
 // the tuple decoded there unchanged: below n the block reads x + i, which lies outside the
 // substituted names.
-var DecodeTupleApart = decodeTupleApartThm{family.Add(registry.ProofEntry{
-	Name: "DecodeTupleApart",
+var decodeTupleApart = decodeTupleApartThm{family.Add(registry.ProofEntry{
+	Name: "decodeTupleApart",
 	Key:  "prop_551b3c3b2f8645b3",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀n x s k:num. ∀ρ u:(num → A).",
@@ -155,10 +153,10 @@ var DecodeTupleApart = decodeTupleApartThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// DecodeUpdatedTuple — substituting a ring tuple into the coordinate block at x and decoding that
+// decodeUpdatedTuple — substituting a ring tuple into the coordinate block at x and decoding that
 // block gives the tuple back: below n the block reads the tuple, and from n on both are zero.
-var DecodeUpdatedTuple = decodeUpdatedTupleThm{family.Add(registry.ProofEntry{
-	Name: "DecodeUpdatedTuple",
+var decodeUpdatedTuple = decodeUpdatedTupleThm{family.Add(registry.ProofEntry{
+	Name: "decodeUpdatedTuple",
 	Key:  "prop_201615d875ee5b80",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀n x:num. ∀ρ y:(num → A).",
@@ -207,7 +205,7 @@ var DecodeCongruence = decodeCongruenceThm{family.Add(registry.ProofEntry{
 				inBlock := b.Have(
 					"the slot of a bounded monomial lies in the block at c",
 					"c ≤ c + monomial_slot(n, d, m) ∧ c + monomial_slot(n, d, m) < c + coefficient_count(n, d)",
-					ByArith(bounded, MonomialSlots.At(n, d)))
+					ByArith(bounded, monomialSlots.At(n, d)))
 				b.Show(
 					"the two environments agree there",
 					By(agree.At(b.TermAs[Nat]("c + monomial_slot(n, d, m)")), inBlock))
@@ -294,17 +292,17 @@ var DecodePolynomialsCongruence = decodePolynomialsCongruenceThm{family.Add(regi
 	}),
 })}
 
-// DecodePolynomialBound — the polynomial decoded from a carrier-valued coefficient block is a
+// decodePolynomialBound — the polynomial decoded from a carrier-valued coefficient block is a
 // polynomial in the variables below n of degree at most d: it reads the block at the bounded
 // monomials and is zero elsewhere, and the bounded monomials are finitely many monomials in the
 // variables below n.
-var DecodePolynomialBound = decodePolynomialBoundThm{family.Add(registry.ProofEntry{
-	Name: "DecodePolynomialBound",
-	Key:  "prop_d38838ab7374bccb",
+var decodePolynomialBound = decodePolynomialBoundThm{family.Add(registry.ProofEntry{
+	Name: "decodePolynomialBound",
+	Key:  "prop_143657177d2cf845",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀n d c:num. ∀ρ:(num → A).",
 		Hypotheses: []string{
-			"comm_ring_on(R)",
+			"R.zero ∈ R.carrier",
 			"fo_env_ok(R.carrier, «block», ρ)",
 		},
 		Conclusion: "polynomial_bound(R, n, d, decode_polynomial(R, n, d, c, ρ))",
@@ -314,8 +312,7 @@ var DecodePolynomialBound = decodePolynomialBoundThm{family.Add(registry.ProofEn
 			R *Expr[RingOps[A]],
 			n, d, c *Expr[Nat],
 			ρ *Arrow[Nat, A],
-			ring comm_ring.CommRingFact[on.R],
-			env Fact,
+			zero, env Fact,
 		) {
 			block := a.Unfolded(env, first_order.EnvOKDef)
 			coefficients := a.Have(
@@ -333,7 +330,7 @@ var DecodePolynomialBound = decodePolynomialBoundThm{family.Add(registry.ProofEn
 							inBlock := e.Have(
 								"the slot lies in the block",
 								"c ≤ c + monomial_slot(n, d, m) ∧ c + monomial_slot(n, d, m) < c + coefficient_count(n, d)",
-								ByArith(bounded, MonomialSlots.At(n, d)))
+								ByArith(bounded, monomialSlots.At(n, d)))
 							e.Show(
 								"the environment is carrier-valued there",
 								By(bounded, inBlock, block.At(slot), decodePolynomialDef.At(R, n, d, c, ρ, m)))
@@ -343,7 +340,7 @@ var DecodePolynomialBound = decodePolynomialBoundThm{family.Add(registry.ProofEn
 						func(e *Argument, off Fact) {
 							e.Show(
 								"zero lies in the carrier",
-								By(Normalized, off, decodePolynomialDef.At(R, n, d, c, ρ, m), comm_ring.ZeroIn.Read(ring)))
+								By(Normalized, off, decodePolynomialDef.At(R, n, d, c, ρ, m), zero))
 						})
 				}))
 			p := a.TermAs[Fun[_Monomial, A]]("decode_polynomial(R, n, d, c, ρ)")

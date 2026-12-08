@@ -18,7 +18,7 @@ and at a base at least 1 it does not decrease in its exponent. The derivatives
 are the chain rule through exp: near a
 positive x the power y ↦ y^a is y ↦ exp(a·log y), and a derivative sees
 only a ball (`real_derivative.DerivativeLocal`); at a fixed positive
-base, b ↦ x^b is b ↦ exp(b·log x) everywhere. For x > 1 the integral of
+base, b ↦ x^b is b ↦ exp(b·log x) everywhere. At the exponent 1/2 the derivative in the base is the square root's, 1/(2√x). For x > 1 the integral of
 $t \mapsto M \cdot \delta \cdot x^{-\delta t}$ over ⟦0, 1⟧ is $\frac{M \cdot (1 - x^{-\delta})}{\log x}$.
 
 ## Members
@@ -44,13 +44,18 @@ $t \mapsto M \cdot \delta \cdot x^{-\delta t}$ over ⟦0, 1⟧ is $\frac{M \cdot
 | `RpowMulBase` | `&0 ≤ x ∧ &0 ≤ y ⇒ real_rpow(x · y, a) = real_rpow(x, a) · real_rpow(y, a)` |
 | `RpowSqrt` | `&0 ≤ x ⇒ real_rpow(x, &1 / &2) = real_sqrt(x)` |
 | `RpowLessBase` | `&0 ≤ x ∧ x < y ∧ &0 < a ⇒ real_rpow(x, a) < real_rpow(y, a)` |
+| `RpowLessEqBase` | `&0 ≤ x ∧ x ≤ y ∧ &0 < a ⇒ real_rpow(x, a) ≤ real_rpow(y, a)` |
+| `RpowBaseInjective` | `&0 ≤ x ∧ &0 ≤ y ∧ &0 < a ∧ real_rpow(x, a) = real_rpow(y, a) ⇒ x = y` |
 | `RpowLessBaseNegative` | `&0 < x ∧ x < y ∧ a < &0 ⇒ real_rpow(y, a) < real_rpow(x, a)` |
 | `RpowLessEqBaseNonpos` | `&0 < x ∧ x ≤ y ∧ a ≤ &0 ⇒ real_rpow(y, a) ≤ real_rpow(x, a)` |
+| `RpowTendsToZero` | `&0 < a ∧ (∀n. &0 ≤ u(n)) ∧ u ⟶ &0 ⇒ (λn. real_rpow(u(n), a)) ⟶ &0` |
 | `RpowLessExponent` | `&1 < x ∧ a < b ⇒ real_rpow(x, a) < real_rpow(x, b)` |
 | `RpowLessEqExponent` | `&1 ≤ x ∧ a ≤ b ⇒ real_rpow(x, a) ≤ real_rpow(x, b)` |
 | `RpowDerivativeBase` | `&0 < x ⇒ real_derivative_at(λy. real_rpow(y, a), x, a · real_rpow(x, a − &1))` |
+| `SqrtDerivative` | `&0 < x ⇒ real_derivative_at(real_sqrt, x, &1 / (&2 · real_sqrt(x)))` |
 | `RpowDerivativeExponent` | `&0 < x ⇒ real_derivative_at(λb. real_rpow(x, b), a, real_rpow(x, a) · real_log(x))` |
 | `RpowExponentIntegral` | `&1 < x ⇒ real_has_integral(λt. M · δ · real_rpow(x, −δ · t), &0, &1, M · (&1 − real_rpow(x, −δ)) / real_log(x))` |
+| `MonotoneMultiplicativePower` | `(∀a b. 0 < a ∧ a ≤ b ⇒ f(a) ≤ f(b)) ∧ (∀a b. 0 < a ∧ 0 < b ⇒ f(a · b) = f(a) · f(b)) ∧ f(1) = &1 ∧ 0 < n ⇒ f(n) = real_rpow(&n, log(f(2)) / log(&2))`: a nondecreasing, completely multiplicative f on the positive integers with f(1) = 1 is a power |
 
 ## Sums and growth of powers (sums.go)
 

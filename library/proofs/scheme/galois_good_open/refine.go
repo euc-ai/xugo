@@ -162,14 +162,12 @@ var AwayPowerFacts = awayPowerFactsThm{family.Add(registry.ProofEntry{
 					"x lies in L")
 				automorphism := b.Conjuncts(
 					b.Have(
-						"s permutes L, is multiplicative on L and fixes K",
-						"s ∈ symmetric_group(L) ∧ "+
-							"(∀u v:A. "+
+						"s is multiplicative on L and fixes K",
+						"(∀u v:A. "+
 							"    u ∈ L ∧ v ∈ L ⇒ "+
 							"    permutation_map(s, u * v) = permutation_map(s, u) * permutation_map(s, v)) ∧ "+
 							"(∀u:A. u ∈ K ⇒ permutation_map(s, u) = u)",
 						BySets(given[0], field_automorphism.FieldAutomorphismsDef.At(ops, K, L))),
-					"s permutes L",
 					"s is multiplicative",
 					"s fixes K")
 				inL := b.Have(
@@ -183,10 +181,10 @@ var AwayPowerFacts = awayPowerFactsThm{family.Add(registry.ProofEntry{
 						given[1],
 						given[2],
 						inL,
-						automorphism[1].At(h, x),
-						automorphism[2].At(h),
-						automorphism[0],
-						symmetric_group.SymmetricGroupMapsInto.At(L, s, x)))
+						automorphism[0].At(h, x),
+						automorphism[1].At(h),
+						given[0],
+						field_automorphism.AutomorphismMapsInto.At(ops, K, L, s, x)))
 			}))
 		descends := a.Have(
 			"A member of M that a power of g brings into L lies in L",

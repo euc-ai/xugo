@@ -13,6 +13,7 @@ package polynomial_algebra
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
@@ -373,7 +374,7 @@ var MonomialTriangleSwap = monomialTriangleSwapThm{family.Add(registry.ProofEntr
 										"    {i:(D → num) | ∀x:D. i(x) ≤ k(x)}, "+
 										"    λi:(D → num). COND(∀x:D. i(x) ≤ k(x), G(i, k), M.zero))"),
 								"below k the padded row is the row",
-								By(module.ModuleSumCongruence)),
+								By(finite_sum.ModuleSumCongruence)),
 							FinalLeg(
 								"and off the monomials below k it is M.zero",
 								By(
@@ -381,7 +382,7 @@ var MonomialTriangleSwap = monomialTriangleSwapThm{family.Add(registry.ProofEntr
 									inside,
 									padded,
 									kBelow,
-									module.ModuleSumSupport.Read(vectors).At(below, upToK, row))),
+									finite_sum.ModuleSumSupport.Read(module.AddMonoidOn.Read(vectors)).At(below, upToK, row))),
 						))
 				}))
 			columns := a.Have(
@@ -475,7 +476,8 @@ var MonomialTriangleSwap = monomialTriangleSwapThm{family.Add(registry.ProofEntr
 									vanishes,
 									iBelow,
 									inside,
-									module.ModuleSumSupport.Read(vectors).At(below, shifts, column))),
+									finite_sum.ModuleSumSupport.Read(module.AddMonoidOn.Read(vectors)).At(
+										below, shifts, column))),
 							Leg(
 								b.TermAs[B](
 									"module_sum(M.add, "+
@@ -483,7 +485,11 @@ var MonomialTriangleSwap = monomialTriangleSwapThm{family.Add(registry.ProofEntr
 										"    «offsets», "+
 										"    λj:(D → num). COND(∀x:D. i(x) ≤ i(x) + j(x), G(i, λx:D. i(x) + j(x)), M.zero))"),
 								"reindex along the shift, which tells the offsets apart",
-								By(finiteOffsets, apart, atShifts, module.ModuleSumImage.Read(vectors).At(offsets, shift, column))),
+								By(
+									finiteOffsets,
+									apart,
+									atShifts,
+									finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(vectors)).At(offsets, shift, column))),
 							FinalLeg(
 								"i ≤ i + j, so at every shift the padded column is G itself",
 								Simp(Fwd(nat_order.LessEqAdd)),
@@ -506,7 +512,7 @@ var MonomialTriangleSwap = monomialTriangleSwapThm{family.Add(registry.ProofEntr
 								"            «below», "+
 								"            λi:(D → num). COND(∀x:D. i(x) ≤ k(x), G(i, k), M.zero)))"),
 						"pad every row",
-						By(rows, module.ModuleSumCongruence)),
+						By(rows, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[B](
 							"module_sum(M.add, "+
@@ -518,10 +524,13 @@ var MonomialTriangleSwap = monomialTriangleSwapThm{family.Add(registry.ProofEntr
 								"            «below», "+
 								"            λk:(D → num). COND(∀x:D. i(x) ≤ k(x), G(i, k), M.zero)))"),
 						"the two sums over the square interchange",
-						By(finiteBelow, padded, module.ModuleSumSwap.Read(vectors).At(below, below, square))),
+						By(
+							finiteBelow,
+							padded,
+							finite_sum.ModuleSumSwap.Read(module.AddMonoidOn.Read(vectors)).At(below, below, square))),
 					FinalLeg(
 						"and every padded column is the column read from the diagonal",
-						By(columns, module.ModuleSumCongruence)),
+						By(columns, finite_sum.ModuleSumCongruence)),
 				))
 		}),
 })}

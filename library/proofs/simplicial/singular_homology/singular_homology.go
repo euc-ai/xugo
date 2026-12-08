@@ -12,10 +12,10 @@ package singular_homology
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_chain"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_module"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/singular_set"
@@ -164,7 +164,7 @@ var ContractibleAcyclic = contractibleAcyclicThm{family.Add(registry.ProofEntry{
 		homotopy.ContractibleSpaceDef,
 		chain_complex.ChainHomotopyDef,
 		simplicial_chain.BoundaryDelta,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). ∀T:set(set(D)). ∀n:num.",

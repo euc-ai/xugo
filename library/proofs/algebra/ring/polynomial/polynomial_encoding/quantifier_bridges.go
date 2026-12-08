@@ -54,7 +54,7 @@ func substitutedTuple(
 				By(first_order.UpdateRangeOutside))
 			b.Show(
 				"and reads y back at s",
-				By(legal, below, tuple, DecodeUpdatedTuple.At(R, n, s, σ, y), body.At(τ, y)))
+				By(legal, below, tuple, decodeUpdatedTuple.At(R, n, s, σ, y), body.At(τ, y)))
 		}))
 }
 
@@ -288,12 +288,12 @@ func decodedPolynomial(
 			"    d, "+
 			"    decode_polynomial(R, n, d, s, fo_update_range(σ, s, coefficient_count(n, d), c)))",
 		By(
-			ring,
+			comm_ring.ZeroIn.Read(ring),
 			legal,
 			first_order.EnvOKSubset.At(
 				carrier, b.TermAs[Set[Nat]]("{j:num | s ≤ j ∧ j < s + coefficient_count(n, d)}"), universe, τ),
 			set_order.SubsetUniv,
-			DecodePolynomialBound.At(R, n, d, s, τ)))
+			decodePolynomialBound.At(R, n, d, s, τ)))
 	return b.TermAs[Fun[_Monomial, A]](
 			"decode_polynomial(R, n, d, s, fo_update_range(σ, s, coefficient_count(n, d), c))"),
 		bounded
@@ -312,7 +312,7 @@ func representedPolynomial(
 	bounded Fact,
 ) (c *Expr[Fun[Nat, A]], values, decoded Fact) {
 	ρ, encoding := b.UnpackAs[Fun[Nat, A]](
-		GroupPremises(ring, bounded, CoefficientRepresentation.At(R, n, d, s, p)),
+		GroupPremises(comm_ring.ZeroIn.Read(ring), bounded, coefficientRepresentation.At(R, n, d, s, p)),
 		"ρ")
 	parts := b.Conjuncts(
 		encoding,
@@ -576,7 +576,7 @@ func decodedFamily(
 				"the j-th block of a carrier-valued environment decodes to a polynomial of degree at most d",
 				Simp(Fwd(DecodePolynomialsDef)),
 				By(
-					ring,
+					comm_ring.ZeroIn.Read(ring),
 					legal,
 					first_order.EnvOKSubset.At(
 						carrier,
@@ -587,7 +587,7 @@ func decodedFamily(
 						universe,
 						τ),
 					set_order.SubsetUniv,
-					DecodePolynomialBound.At(R, n, d, start, τ)))
+					decodePolynomialBound.At(R, n, d, start, τ)))
 		}))
 	return b.TermAs[Fun2[Nat, _Monomial, A]](
 			"decode_polynomials(R, n, d, s, fo_update_range(σ, s, k * coefficient_count(n, d), c))"),
@@ -607,7 +607,8 @@ func representedFamily(
 	bounded Fact,
 ) (c *Expr[Fun[Nat, A]], values, decoded Fact) {
 	ρ, encoding := b.UnpackAs[Fun[Nat, A]](
-		GroupPremises(ring, bounded, CoefficientBlockRepresentation.At(R, n, d, s, k, P)),
+		GroupPremises(
+			comm_ring.ZeroIn.Read(ring), bounded, coefficientBlockRepresentation.At(R, n, d, s, k, P)),
 		"ρ")
 	parts := b.Conjuncts(
 		encoding,

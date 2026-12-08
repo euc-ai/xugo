@@ -1,11 +1,12 @@
 // instances.go — ℤ is a commutative ring: the instances the abstract
 // chapters read, built up from the lifted laws in the order the
 // structures nest, the four fold facts they yield, the ring's carrier
-// holding every integer, and the embedding into ℝ as a homomorphism of
-// additive groups. Nothing is proved twice: the additive group is a
-// group plus commutativity, the ring is the two structures plus
-// distributivity and subtraction, the homomorphism is two groups plus
-// the bridge.
+// holding every integer, ℤ as an integral domain, and the embedding into
+// ℝ as a homomorphism of additive groups and of rings. Nothing is proved
+// twice: the additive group is a group plus commutativity, the ring is
+// the two structures plus distributivity and subtraction, the domain is
+// the ring plus the vanishing of products, the homomorphisms are the
+// rings or groups at both ends plus the bridges.
 
 package int_real_lift
 
@@ -17,6 +18,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -90,19 +93,21 @@ var AddGroup = addGroupThm{family.Add(registry.ProofEntry{
 var CommRing = commRingThm{family.Add(registry.ProofEntry{
 	Name: "CommRing",
 	Key:  "prop_e162d5d0433fb1e2",
-	Build: family.Instance(comm_ring.CommRing, "comm_ring(int_ring)",
-		Case(
-			"the additive group",
-			Cite(AddGroup)),
-		Case(
-			"the multiplicative monoid",
-			Cite(MulMonoid)),
-		Case(
-			"multiplication distributes over addition",
-			Cite(LeftDistrib)),
-		Case(
-			"subtraction is addition of the negation",
-			Cite(SubAddNeg))),
+	Build: family.Theorem("comm_ring(int_ring)", func(a *Argument) {
+		a.Do(Simp(Fwd(comm_ring.CommRingMonoidIff)), SplitConjAll(
+			Case(
+				"the additive group",
+				Cite(AddGroup)),
+			Case(
+				"the multiplicative monoid",
+				Cite(MulMonoid)),
+			Case(
+				"multiplication distributes over addition",
+				Cite(LeftDistrib)),
+			Case(
+				"subtraction is addition of the negation",
+				Cite(SubAddNeg))))
+	}),
 })}
 
 // CommRingOn — ℤ is a commutative ring on its carrier, the whole type:
@@ -124,6 +129,19 @@ var CommRingOn = commRingOnThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// AddGroupOn — ℤ under addition is a group on its carrier: the additive
+// group of a commutative ring on its carrier is an abelian group there,
+// read at CommRingOn.
+var AddGroupOn = addGroupOnThm{family.Add(registry.ProofEntry{
+	Name: "AddGroupOn",
+	Key:  "prop_f43842b961f9b257",
+	Build: family.Theorem("group_on(additive_group(int_ring))", func(a *Argument) {
+		a.Show(
+			"the additive group of the ring ℤ on its carrier",
+			By(abelian_group.GroupOn.Read(comm_ring.AddGroupOn.Read(CommRingOn))))
+	}),
+})}
+
 // IntegerRingCarrierUniversal — every native integer lies in the carrier of
 // the integer ring, which is the whole type.
 var IntegerRingCarrierUniversal = integerRingCarrierUniversalThm{family.Add(registry.ProofEntry{
@@ -134,6 +152,24 @@ var IntegerRingCarrierUniversal = integerRingCarrierUniversalThm{family.Add(regi
 			"the integer ring's carrier is the whole type",
 			Simp(Fwd(IntRingDef)),
 			By(set_basic.InUniv.Inst[Int]()))
+	}),
+})}
+
+// IntegralDomainOn — ℤ is an integral domain on its carrier: one is not
+// zero, and a product of integers vanishes only where a factor does.
+var IntegralDomainOn = integralDomainOnThm{family.Add(registry.ProofEntry{
+	Name: "IntegralDomainOn",
+	Key:  "prop_3916349f3a965189",
+	Build: family.Theorem("integral_domain_on(int_ring)", func(a *Argument) {
+		a.Show(
+			"one is nonzero and an integer product vanishes only with a zero factor",
+			Simp(Fwd(IntRingDef), Fwd(integral_domain.IntegralDomainOn)),
+			By(
+				CommRingOn,
+				IntRingDef,
+				MulEqZero,
+				ZeroLessThanOne,
+				NotEqualOfLessThan.At(a.TermAs[Int]("0"), a.TermAs[Int]("1"))))
 	}),
 })}
 
@@ -216,4 +252,22 @@ var RealOfIntHom = realOfIntHomThm{family.Add(registry.ProofEntry{
 					"the embedding carries a sum to the sum of the images",
 					By(int_construction.AddBridge))
 			}))),
+})}
+
+// RealOfIntRingHom — the embedding of ℤ into ℝ is a homomorphism of
+// rings: it carries sums to sums, products to products and one to one.
+var RealOfIntRingHom = realOfIntRingHomThm{family.Add(registry.ProofEntry{
+	Name: "RealOfIntRingHom",
+	Key:  "prop_4a9331b736d98bb5",
+	Build: family.Theorem("ring_homomorphism(int_ring, real_ring, real_of_int)", func(a *Argument) {
+		a.Show(
+			"the integer embedding preserves the ring operations",
+			Simp(Fwd(ring_homomorphism.RingHomomorphism)),
+			BySets(
+				CommRingOn,
+				real_ring.CommRingOn,
+				int_construction.AddBridge,
+				int_construction.MulBridge,
+				int_construction.OfNumBridge.At(a.TermAs[Nat]("1"))))
+	}),
 })}

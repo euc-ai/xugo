@@ -23,6 +23,8 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/fredholm"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/hilbert_space"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/l2_space"
+	_ "github.com/euc-ai/xugo/library/proofs/analysis/linfinity_space"
+	_ "github.com/euc-ai/xugo/library/proofs/analysis/lp_quotient"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/lp_space"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/sequence_hilbert"
 	_ "github.com/euc-ai/xugo/library/proofs/analysis/toeplitz_operator"

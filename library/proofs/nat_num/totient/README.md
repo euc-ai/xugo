@@ -23,9 +23,7 @@ For coprime m and n the divisors of m · n are the products of a divisor of
 m and a divisor of n, each arising from exactly one pair: a divisor of m · n
 splits between the factors whatever m and n are
 (`nat_gcd.DivisorProductFactors`), and coprime cancellation recovers each
-coordinate from an equality of products. So the sum of a multiplicative
-real function over the divisors of m · n is the product of its sums over
-the divisors of m and over those of n.
+coordinate from an equality of products.
 
 | Member | Statement |
 |---|---|
@@ -33,7 +31,6 @@ the divisors of m and over those of n.
 | `GcdClassCount` | For a divisor d of n > 0, the residues below n whose gcd with n is n/d number φ(d) |
 | `DivisorSum` | Gauss's identity: the totients of the divisors of n > 0 add up to n |
 | `DivisorsOfCoprimeProduct` | For coprime m and n, (d, e) ↦ d · e maps the pairs of a divisor of m and a divisor of n one-to-one onto the divisors of m · n |
-| `DivisorSumMultiplicative` | For coprime m, n > 0 and a real f with f(a · b) = f(a) · f(b) at coprime a and b, the sum of f over the divisors of m · n is the product of its sums over the divisors of m and of n |
 
 ## The values of φ
 

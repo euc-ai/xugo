@@ -641,6 +641,18 @@ func (th leOfLeAddPositiveThm) At(x, y Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x, y)
 }
 
+type leOfRealFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th leOfRealFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th leOfRealFiniteThm) DepName() string { return th.entry.Name }
+
+func (th leOfRealFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th leOfRealFiniteThm) At(u Typed[ExtendedNonnegReal], C Typed[Real]) Fact {
+	return At(th.entry, u, C)
+}
+
 type leOfScaledLeThm struct{ entry *registry.ProofEntry }
 
 func (th leOfScaledLeThm) Entry() *registry.ProofEntry { return th.entry }
@@ -699,6 +711,18 @@ func (th leTransThm) Read(instance any) leTransReading {
 
 func (th leTransReading) At(z Typed[ExtendedNonnegReal]) Fact {
 	return th.fact.At(z)
+}
+
+type liminfLeEventualBoundThm struct{ entry *registry.ProofEntry }
+
+func (th liminfLeEventualBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th liminfLeEventualBoundThm) DepName() string { return th.entry.Name }
+
+func (th liminfLeEventualBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th liminfLeEventualBoundThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]], B Typed[ExtendedNonnegReal], N Typed[Nat]) Fact {
+	return At(th.entry, a, B, N)
 }
 
 type limitLeLiminfThm struct{ entry *registry.ProofEntry }
@@ -827,6 +851,18 @@ func (th mulInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th mulInfinityThm) At(x Typed[ExtendedNonnegReal]) Fact {
 	return At(th.entry, x)
+}
+
+type mulLeCancelThm struct{ entry *registry.ProofEntry }
+
+func (th mulLeCancelThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mulLeCancelThm) DepName() string { return th.entry.Name }
+
+func (th mulLeCancelThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mulLeCancelThm) At(a Typed[Real], x, y Typed[ExtendedNonnegReal]) Fact {
+	return At(th.entry, a, x, y)
 }
 
 type mulLeMonoThm struct{ entry *registry.ProofEntry }
@@ -1145,6 +1181,18 @@ func (th seriesGeometricThm) At(e Typed[Real]) Fact {
 	return At(th.entry, e)
 }
 
+type seriesGeometricRatioThm struct{ entry *registry.ProofEntry }
+
+func (th seriesGeometricRatioThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th seriesGeometricRatioThm) DepName() string { return th.entry.Name }
+
+func (th seriesGeometricRatioThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th seriesGeometricRatioThm) At(q Typed[Real]) Fact {
+	return At(th.entry, q)
+}
+
 type seriesLeastThm struct{ entry *registry.ProofEntry }
 
 func (th seriesLeastThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1271,6 +1319,18 @@ func (th seriesSingletonThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th seriesSingletonThm) At(x Typed[ExtendedNonnegReal], N Typed[Nat]) Fact {
 	return At(th.entry, x, N)
+}
+
+type seriesTailInfZeroThm struct{ entry *registry.ProofEntry }
+
+func (th seriesTailInfZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th seriesTailInfZeroThm) DepName() string { return th.entry.Name }
+
+func (th seriesTailInfZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th seriesTailInfZeroThm) At(a Typed[Fun[Nat, ExtendedNonnegReal]]) Fact {
+	return At(th.entry, a)
 }
 
 type seriesZeroThm struct{ entry *registry.ProofEntry }

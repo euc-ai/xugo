@@ -100,8 +100,8 @@ var AddDef = addDefThm{family.Define(registry.DefEntry{
 		"∀T:set(set(A)). " +
 			"∀C D:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))). " +
 			"    k_add(T, C, D) = " +
-			"    induced_map(λu:prod(prod(num, A → num → num → complex), " +
-			"                prod(num, A → num → num → complex)). " +
+			"    induced_map( " +
+			"        λu:prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex)). " +
 			"            induced_map(λv:prod(prod(num, A → num → num → complex), " +
 			"                        prod(num, A → num → num → complex)). " +
 			"                    k_class(T, k_virtual_add(u, v)), " +
@@ -122,8 +122,8 @@ var NegateDef = negateDefThm{family.Define(registry.DefEntry{
 		"∀T:set(set(A)). " +
 			"∀C:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))). " +
 			"    k_negate(T, C) = " +
-			"    induced_map(λu:prod(prod(num, A → num → num → complex), " +
-			"                prod(num, A → num → num → complex)). " +
+			"    induced_map( " +
+			"        λu:prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex)). " +
 			"            k_class(T, (snd(u), fst(u))), " +
 			"        C)",
 	},
@@ -142,8 +142,8 @@ var MultiplyDef = multiplyDefThm{family.Define(registry.DefEntry{
 		"∀T:set(set(A)). " +
 			"∀C D:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))). " +
 			"    k_multiply(T, C, D) = " +
-			"    induced_map(λu:prod(prod(num, A → num → num → complex), " +
-			"                prod(num, A → num → num → complex)). " +
+			"    induced_map( " +
+			"        λu:prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex)). " +
 			"            induced_map(λv:prod(prod(num, A → num → num → complex), " +
 			"                        prod(num, A → num → num → complex)). " +
 			"                    k_class(T, k_virtual_multiply(u, v)), " +
@@ -191,8 +191,8 @@ var PullbackDef = pullbackDefThm{family.Define(registry.DefEntry{
 			"∀f:(A → B). " +
 			"∀C:set(prod(prod(num, B → num → num → complex), prod(num, B → num → num → complex))). " +
 			"    k_pullback(T, f, C) = " +
-			"    induced_map(λv:prod(prod(num, B → num → num → complex), " +
-			"                prod(num, B → num → num → complex)). " +
+			"    induced_map( " +
+			"        λv:prod(prod(num, B → num → num → complex), prod(num, B → num → num → complex)). " +
 			"            k_class(T, (projection_pullback(T, f, fst(v)), projection_pullback(T, f, snd(v)))), " +
 			"        C)",
 	},
@@ -208,8 +208,8 @@ var RankDef = rankDefThm{family.Define(registry.DefEntry{
 	Equations: []string{
 		"∀C:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))). ∀x:A. " +
 			"    k_rank(C, x) = " +
-			"    induced_map(λv:prod(prod(num, A → num → num → complex), " +
-			"                prod(num, A → num → num → complex)). " +
+			"    induced_map( " +
+			"        λv:prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex)). " +
 			"            int_of_num(projection_rank(fst(v), x)) - int_of_num(projection_rank(snd(v), x)), " +
 			"        C)",
 	},

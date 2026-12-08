@@ -230,6 +230,37 @@ func (th oneNotZeroThm) Read[S interface {
 	return oneNotZeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
+type powEqZeroThm struct{ entry *registry.ProofEntry }
+
+func (th powEqZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powEqZeroThm) DepName() string { return th.entry.Name }
+
+func (th powEqZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powEqZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th powEqZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, x, n)
+}
+
+type powEqZeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th powEqZeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th powEqZeroThm) Read[S interface {
+	proof.StructurePhantom
+	IntegralDomainStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powEqZeroReading[Car0] {
+	return powEqZeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th powEqZeroReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, n), x)
+}
+
 type ringThm struct{ entry *registry.ProofEntry }
 
 func (th ringThm) Entry() *registry.ProofEntry { return th.entry }

@@ -7,6 +7,7 @@ import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/dsl"
+	"github.com/euc-ai/xugo/ext/prop"
 	"github.com/stretchr/testify/require"
 )
 
@@ -125,7 +126,7 @@ func TestDischargeGuards_AGuardThatReadsTrueNeedsNoSupplier(t *testing.T) {
 	leaves := sec.UnsolvedLeaves()
 	require.Len(t, leaves, 1)
 	leaf := leaves[0]
-	node, instance := dischargeGuards(leaf, leaf.Goal.Hyp(0), false, rungOpts{}, nil)
+	node, instance := dischargeGuards(leaf, leaf.Goal.Hyp(0), false, newRungOpts(t.Context(), 0), nil)
 	require.Equal(t, "Q", ext.PrintTerm(instance), "the instance is its consequent once the guard is discharged")
 	require.True(t, node.Goal.AnyHyp(instance.AlphaEquals), "and the consequent is resident")
 }
@@ -215,5 +216,271 @@ func TestBy_AListedNumeralFactSuppliesItsGuardWithoutTheReading(t *testing.T) {
 		scope := NewProofScope(core.PropKey("prop_numeral_reading_listed_" + row.name))
 		require.Empty(t, byLadderFailure(t, scope, row.text, row.antecedents), row.name)
 		require.Empty(t, scope.Used(), "%s: the listed fact supplies the guard, and no bundle is used", row.name)
+	}
+}
+
+// numeralLaw's instance at 2 has the guard 0 < 2, which the numeral
+// reading reads ⊤: a premise that makes the reading fire on any leaf.
+const numeralLaw = "∀n:num. 0 < n ⇒ zz_gs_ok(n)"
+
+// numeralLawAtTwo is numeralLaw as a By's premise, cited at 2.
+func numeralLawAtTwo(t *testing.T) ByPremiseSpec {
+	t.Helper()
+	return ByPremiseSpec{Install: prop.MakeProp(parseGuardSupply(t, numeralLaw)),
+		Witnesses: []core.Term{guardSupplyTerm(t, "2")}, Describe: "positive arguments satisfy zz_gs_ok"}
+}
+
+// guardSupplyTerm reads text in the guard-supply vocabulary.
+func guardSupplyTerm(t *testing.T, text string) core.Term {
+	t.Helper()
+	res := dsl.ParseTermTextInScope(text, nil, guardSupplyScope(), nil)
+	require.Empty(t, res.Errors, "%s: %v", text, res.Errors)
+	return res.Term
+}
+
+// The probe reading numerals is the one rung a live ladder runs and a
+// strict replay does not, so what it uses is the proof's only where the
+// ladder keeps its close. On zz_gs_good(2) the reading fires — the law's
+// guard at 2 reads ⊤ — and the leaf still needs the refuter, which the
+// probe bars; on zz_gs_ok(2) the reading closes the leaf. The probe's
+// attempt run on the proof's own scope notes ℕ's bundle either way; the
+// probe notes it on a trial, which it hands back with a close, and the
+// proof's record holds nothing until the ladder accepts the trial of a
+// close it keeps.
+func TestBy_TheNumeralProbeHoldsItsUseOnATrial(t *testing.T) {
+	installTestArith()
+	law := numeralLawAtTwo(t)
+	for _, row := range []struct {
+		goal   string
+		closes bool
+	}{{"zz_gs_ok(2)", true}, {"zz_gs_good(2)", false}} {
+		t.Run(row.goal, func(t *testing.T) {
+			leaf := prop.MakeProp(parseGuardSupply(t, row.goal))
+			over := func(target core.PropKey) _ByStep {
+				step := residentByStep(makeStepTestEnv(), t.Context(), leaf)
+				step.premises = []byPremise{{install: law.Install, witnesses: law.Witnesses, describe: law.Describe}}
+				step.scope = NewProofScope(target)
+				return step
+			}
+
+			unheld := over("prop_numeral_probe_unheld").keylessRung()
+			unheld.numerals = true
+			sg, _ := unheld.attempt(leaf)
+			require.Equal(t, row.closes, sg != nil, "fixture: the probe's attempt closes exactly the leaf the reading closes")
+			require.Equal(t, []string{CapabilityArithNat}, unheld.scope.Used(), "the reading fires on the probe's attempt")
+
+			probe := over("prop_numeral_probe")
+			sg, trial := probe.probeReading(leaf)
+			require.Equal(t, row.closes, sg != nil)
+			require.Empty(t, probe.scope.Used(), "the probe leaves no use on the proof, closed or not")
+			if !row.closes {
+				require.Nil(t, trial, "and a probe that does not close hands back no trial to accept")
+				return
+			}
+			require.Equal(t, []string{CapabilityArithNat}, trial.Used(), "the trial of a close holds the use")
+			probe.scope.acceptTrial(trial)
+			require.Equal(t, []string{CapabilityArithNat}, probe.scope.Used(), "which is the proof's once the trial is accepted")
+		})
+	}
+}
+
+// numeralLadder runs the By spec states on sequent through the whole
+// ladder, in a scope of target, on store: live, writing what the close
+// records, or under a strict replay, reading only that; under the
+// recorder's economy audit where audit is set. It returns whether the
+// By closed, the routes of the close, and the capabilities the scope
+// recorded.
+func numeralLadder(t *testing.T, sequent Prop, spec BySpec, store *groundByStore, strict, audit bool,
+	target core.PropKey) (closed bool, routes string, used []string) {
+	t.Helper()
+	env := groundTestEnv(t)
+	// A stored certificate decodes its constants through the env's
+	// metas: the vocabulary's, a numeral's digits, and ℕ's order.
+	for _, m := range guardSupplyVocabulary() {
+		env.ProofService.LoadOrStoreConstMeta(m)
+	}
+	for _, m := range []core.ConstTermMeta{ext.ZeroMeta, ext.Bit0Meta, ext.Bit1Meta, dsl.NatLtMeta} {
+		env.ProofService.LoadOrStoreConstMeta(m)
+	}
+	store.wire(env, true)
+	env.RequireCNFCacheHit = strict
+	if audit {
+		env.ByAuditReport = func(string) {}
+	}
+	scope := NewProofScope(target)
+	n := CreateGoalStack(sequent)
+	n.SetProofScope(scope)
+	spec.Closed = func(r string) { routes = r }
+	func() {
+		defer func() {
+			if r := recover(); r != nil {
+				closed = false
+			}
+		}()
+		closed = ApplyByStep(n, env, t.Context(), spec)
+	}()
+	return closed, routes, scope.Used()
+}
+
+// gsChain is a chain of three equations no shaping closes, so a By over
+// it reaches the refuter (threeLinkChain, at num).
+func gsChain(t *testing.T) Prop {
+	t.Helper()
+	var hyps []core.Term
+	for _, h := range []string{"phi(a) = g(n)", "g(n) = phi(r)", "phi(r) = g(x)"} {
+		hyps = append(hyps, parseGuardSupply(t, h))
+	}
+	return prop.MakeProp(parseGuardSupply(t, "phi(a) = g(x)"), hyps...)
+}
+
+// A recording records the uses its replay makes. The live ladder runs
+// the probe reading numerals after the rungs as written, and a strict
+// replay does not: where the probe closes, the replay closes at the
+// conditioned rung reading numerals, and both use ℕ's bundle; where the
+// probe reads the law's guard and stops at the refuter, which closes the
+// chain at the conditioned rung as written, neither uses it.
+func TestBy_ARecordingsNumeralUseIsItsReplays(t *testing.T) {
+	installTestArith()
+	for _, row := range []struct {
+		name    string
+		sequent Prop
+		route   string
+		keys    int
+		used    []string
+	}{
+		{"the reading closes", prop.MakeProp(parseGuardSupply(t, "zz_gs_ok(2)")), byNumeralRoute, 0, []string{CapabilityArithNat}},
+		{"the refuter closes after the reading fired", gsChain(t), "cnf live refute", 1, []string{}},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			spec := residentBySpec(row.sequent)
+			spec.Premises = append(spec.Premises, numeralLawAtTwo(t))
+			store := newGroundByStore()
+
+			closed, routes, recorded := numeralLadder(t, row.sequent, spec, store, false, false, "prop_numeral_recording")
+			require.True(t, closed, "the live By closes")
+			require.Contains(t, routes, row.route)
+			require.Len(t, store.Proofs(), row.keys)
+			require.Equal(t, row.used, recorded, "what the recording records")
+
+			closed, _, replayed := numeralLadder(t, row.sequent, spec, store, true, false, "prop_numeral_replay")
+			require.True(t, closed, "the strict replay closes on what the recording wrote")
+			require.Equal(t, recorded, replayed, "the replay uses what the recording recorded")
+		})
+	}
+}
+
+// The recorder's economy audit runs the By again after its close, once
+// without each shape element. The By below closes by its DenotedAs
+// shaping, keyless; the audit's run without it reads the law's guard at
+// its numerals and fails, as the same By run strictly on the same rows
+// shows. That run is no part of the proof: the recording uses nothing,
+// as its replay does.
+func TestBy_AnAuditProbeLeavesNoUseOnTheProof(t *testing.T) {
+	installTestArith()
+	sequent := gsChain(t)
+	spec := residentBySpec(sequent)
+	spec.Premises = append(spec.Premises, numeralLawAtTwo(t))
+	unshaped := spec
+	spec.Shapes = []ByShape{DenotedAs("w", ext.WrapTerm(guardSupplyTerm(t, "phi(r)")))}
+	store := newGroundByStore()
+
+	closed, routes, recorded := numeralLadder(t, sequent, spec, store, false, true, "prop_audit_recording")
+	require.True(t, closed, "the recorder's By closes")
+	require.Equal(t, "shaping", routes, "by its shaping, keyless")
+	require.Empty(t, store.Proofs())
+
+	closed, _, probed := numeralLadder(t, sequent, unshaped, store, true, false, "prop_audit_probe")
+	require.False(t, closed, "fixture: without the shaping the By does not close on the recorded rows")
+	require.Equal(t, []string{CapabilityArithNat}, probed, "fixture: and it reads the law's guard at its numerals")
+
+	require.Empty(t, recorded, "the audit's run without the shaping leaves no use on the proof")
+	closed, _, replayed := numeralLadder(t, sequent, spec, store, true, false, "prop_audit_replay")
+	require.True(t, closed, "the strict replay closes")
+	require.Empty(t, replayed, "and uses nothing")
+}
+
+// gsGuardedChain is gsChain with its conclusion a guard: the chain's end
+// gives `0 < 2`, which numeralLaw needs at 2 for the goal zz_gs_ok(2).
+// The apply rung does not supply the guard from the chain and the
+// refuter does, so a By over it that reads no numeral closes at the
+// conditioned rung, on a certificate; the numeral reading reads the
+// guard ⊤ and closes the leaf alone. With membership set, the chain's
+// first link is stated as a membership in a set-builder, which the
+// conditioning stage reads and the bare leaf keeps: the conditioned
+// leaf's certificate is then under a key the bare leaf does not have.
+func gsGuardedChain(t *testing.T, membership bool) Prop {
+	t.Helper()
+	first := "phi(a) = g(n)"
+	if membership {
+		first = "a ∈ {y:num | phi(y) = g(n)}"
+	}
+	var hyps []core.Term
+	for _, h := range []string{first, "g(n) = phi(r)", "phi(r) = g(x)", "phi(a) = g(x) ⇒ 0 < 2"} {
+		hyps = append(hyps, parseGuardSupply(t, h))
+	}
+	return prop.MakeProp(parseGuardSupply(t, "zz_gs_ok(2)"), hyps...)
+}
+
+// A live run closes on the rows the store holds for the By as written
+// where the reading alone would close the leaf, as its strict replay
+// does. The By below was recorded by a proof that read no numeral: it
+// closed at the refuter, on a certificate, and where the law is cited
+// bare on the plan that grounds it. A proof that reads numerals, run
+// live on the store that holds those rows — the member recorded again —
+// closes on them and uses no arithmetic bundle, which is what its strict
+// replay does; a run that kept the reading's close would record a use
+// the replay never makes. On an empty store the reading's close is the
+// By's, live and under the replay alike.
+func TestBy_ALiveRunOnRecordedRowsReadsNoNumeral(t *testing.T) {
+	installTestArith()
+	require.False(t, NewProofScope(scopeTestNatBlocked).ArithPolicy().Nat, "fixture: the recording proof reads no numeral")
+	for _, row := range []struct {
+		name             string
+		membership, bare bool
+		plans            int
+	}{
+		{"a certificate the bare leaf is asked", false, false, 0},
+		{"a certificate of the conditioned leaf alone", true, false, 0},
+		{"a plan and the conditioned leaf's certificate", false, true, 1},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			sequent := gsGuardedChain(t, row.membership)
+			spec := residentBySpec(sequent)
+			law := numeralLawAtTwo(t)
+			if row.bare {
+				law.Witnesses = nil
+			}
+			spec.Premises = append(spec.Premises, law)
+
+			store := newGroundByStore()
+			closed, routes, used := numeralLadder(t, sequent, spec, store, false, false, scopeTestNatBlocked)
+			require.True(t, closed, "the By as written closes")
+			require.Contains(t, routes, "cnf live refute", "at the refuter")
+			require.Empty(t, used)
+			require.Len(t, store.Proofs(), 1)
+			require.Len(t, store.Plans(), row.plans)
+
+			closed, routes, again := numeralLadder(t, sequent, spec, store, false, false, "prop_recorded_rows_again")
+			require.True(t, closed, "the live run on the recorded rows closes")
+			require.Equal(t, "cnf cached certificate", routes, "on the rows, and not by the reading")
+			require.Empty(t, again, "so it uses no arithmetic bundle")
+			require.Len(t, store.Proofs(), 1, "and writes no certificate")
+			require.Len(t, store.Plans(), row.plans, "and no plan")
+
+			closed, _, replayed := numeralLadder(t, sequent, spec, store, true, false, "prop_recorded_rows_replay")
+			require.True(t, closed, "the strict replay closes on the same rows")
+			require.Equal(t, again, replayed, "the live run uses what its replay uses")
+
+			empty := newGroundByStore()
+			closed, routes, fresh := numeralLadder(t, sequent, spec, empty, false, false, "prop_recorded_rows_fresh")
+			require.True(t, closed, "on an empty store the live By closes")
+			require.Contains(t, routes, byNumeralRoute, "by the reading")
+			require.Empty(t, empty.Proofs(), "which costs no certificate")
+			require.Empty(t, empty.Plans(), "and no plan")
+			require.Equal(t, []string{CapabilityArithNat}, fresh, "and is a use of ℕ's bundle")
+			closed, _, replayed = numeralLadder(t, sequent, spec, empty, true, false, "prop_recorded_rows_fresh_replay")
+			require.True(t, closed, "and its strict replay closes, from the empty store")
+			require.Equal(t, fresh, replayed, "using what the live run used")
+		})
 	}
 }

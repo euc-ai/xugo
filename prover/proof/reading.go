@@ -508,8 +508,8 @@ func (r *ReadingRecord) Hypothesis() Term {
 func ReadLawAt(law, instance Prop) (Prop, error) { return readLawAt(law, instance, nil) }
 
 // ReadLawStated is the reading's derivation for a law given as its
-// statement: the registry's readings view, which states what a cite
-// hands over and proves nothing. The derivation yields a statement, so
+// statement: the registry's readings (library/registry, readings.go),
+// which state what a cite hands over and prove nothing. The derivation yields a statement, so
 // the instance normal form reads its record equations as statements
 // too (tactic.StatedRead) instead of building their proofs.
 func ReadLawStated(law, instance Prop) (Prop, error) {

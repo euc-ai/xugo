@@ -14,6 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
+	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/separation"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/registry"
@@ -196,40 +197,77 @@ var SecondCountableImpLindelof = secondCountableImpLindelofThm{family.Add(regist
 		}),
 })}
 
-// SecondCountableSubtopology — a subspace of a space with a countable
-// base has one.
+// SecondCountableSubtopology — the traces of a countable base on a
+// subspace form a countable base of that subspace.
 var SecondCountableSubtopology = secondCountableSubtopologyThm{family.Add(registry.ProofEntry{
 	Name: "SecondCountableSubtopology",
 	Key:  "prop_b7c6003159b61339",
-	Deps: []registry.EntryLike{topological_space.SubtopologyBase, cardinal.CountableImage},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀T:set(set(A)). ∀s:set(A).",
 		Hypotheses: []string{
 			"second_countable_space(T)",
 		},
 		Conclusion: "second_countable_space(subtopology(T, s))",
+		Abbrev: Abbrev{
+			{Name: "trace", Text: "λv:set(A). v ∩ s"},
+		},
 	},
-		"The traces of the base form a base of the subspace (SubtopologyBase), "+
-			"countable as an image (CountableImage). No axiom enters."),
+		func(a *Argument, T *Expr[Set[Set[A]]], s *Expr[Set[A]], secondCountable Fact) {
+			b, base := a.UnpackAs[Set[Set[A]]](a.Unfolded(secondCountable, SecondCountableSpaceDef), "b")
+			parts := a.Conjuncts(
+				base,
+				"b is countable",
+				"b is a base for T")
+			countableBase, isBase := parts[0], parts[1]
+			trace := a.TermAs[Fun[Set[A], Set[A]]]("«trace»")
+
+			a.Do(Unfold(SecondCountableSpaceDef))
+			a.Take(a.TermAs[Set[Set[A]]]("image(«trace», b)"))
+			a.Show(
+				"the traces form a base of the subspace and are countable as an image of b",
+				By(
+					countableBase,
+					isBase,
+					cardinal.CountableImage.At(trace, b),
+					topological_space.SubtopologyBase.At(T, b, s)))
+		}),
 })}
 
 // ---------------------------------------------------------------------------
 // Lindelöf spaces
 // ---------------------------------------------------------------------------
 
-// CompactImpLindelof — a compact space is Lindelöf.
+// CompactImpLindelof — a compact space is Lindelöf. Each open cover
+// has a finite subcover, and that same subcover is countable.
 var CompactImpLindelof = compactImpLindelofThm{family.Add(registry.ProofEntry{
 	Name: "CompactImpLindelof",
 	Key:  "prop_ea2411c15e963691",
-	Deps: []registry.EntryLike{cardinal.FiniteCountable},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀T:set(set(A)).",
 		Hypotheses: []string{
 			"compact_in(T, ⋃T)",
 		},
 		Conclusion: "lindelof_space(T)",
 	},
-		"A finite subcover is a countable one (FiniteCountable). No axiom enters."),
+		func(a *Argument, T *Expr[Set[Set[A]]], compactSpace Fact) {
+			finiteSubcover := a.Conjuncts(
+				a.Unfolded(compactSpace, compact.CompactInDef),
+				"the compact set lies in the space",
+				"every open cover has a finite subcover")[1]
+
+			a.Do(Unfold(LindelofSpaceDef))
+			c := a.FixAs[Set[Set[A]]]("c")
+			cover := a.Assume()
+			d, subcover := a.ObtainAs[Set[Set[A]]](
+				"compactness gives a finite subcover d of c",
+				"∃d:set(set(A)). d ⊆ c ∧ finite(d) ∧ ⋃T ⊆ ⋃d",
+				By(finiteSubcover.At(c), cover))
+
+			a.Take(d)
+			a.Show(
+				"the same subcover works because its finiteness gives countability",
+				By(subcover, cardinal.FiniteCountable.At(d)))
+		}),
 })}
 
 // RegularLindelofNormal — a regular Lindelöf space is normal.
@@ -285,26 +323,132 @@ var SecondCountableOpenCover = secondCountableOpenCoverThm{family.Add(registry.P
 })}
 
 // LindelofCountableCover — a space covered by countably many Lindelöf
-// subspaces is Lindelöf; the subspaces need not be open.
+// subspaces is Lindelöf. On each subspace, choose countably many traces
+// of the given open cover and lift them to members of the original cover.
+// The union of the lifted families is a countable subcover. No axiom of
+// a topology is read: T is any family of sets.
 var LindelofCountableCover = lindelofCountableCoverThm{family.Add(registry.ProofEntry{
 	Name: "LindelofCountableCover",
-	Key:  "prop_1b27d996ec557aff",
-	Deps: []registry.EntryLike{
-		cardinal.CountableImage,
-		cardinal.CountableUnions,
-		topological_space.OpenInSubtopology,
-	},
-	Build: family.Card(topological_space.IsTopology.Statement(Statement{
-		Binders: "∀C:set(set(A)).",
+	Key:  "prop_d9b8a931a74c39a0",
+	Build: family.Theorem(Statement{
+		Binders: "∀T C:set(set(A)).",
 		Hypotheses: []string{
 			"countable(C)",
 			"⋃T ⊆ ⋃C",
 			"∀S:set(A). S ∈ C ⇒ S ⊆ ⋃T ∧ lindelof_space(subtopology(T, S))",
 		},
 		Conclusion: "lindelof_space(T)",
-	}),
-		"Trace an open cover on each S (topological_space.OpenInSubtopology), choose a countable "+
-			"subcover there, and choose one original open set for every retained trace. The "+
-			"resulting countable union of countable families covers the space "+
-			"(cardinal.CountableImage, cardinal.CountableUnions). Empty subspaces require no choices."),
+		Abbrev: Abbrev{
+			{Name: "trace", Text: "λv:set(A). v ∩ s"},
+			{Name: "traces", Text: "image(«trace», c)"},
+		},
+	},
+		func(a *Argument, T, C *Expr[Set[Set[A]]], covering Fact) {
+			parts := a.Conjuncts(
+				covering,
+				"C is countable",
+				"C covers the space",
+				"each member of C is a Lindelöf subspace")
+			countableC, coversSpace, subspaces := parts[0], parts[1], parts[2]
+
+			a.Do(Simp(Fwd(LindelofSpaceDef)))
+			c := a.FixAs[Set[Set[A]]]("c")
+			cover := a.Assume()
+			localSubcovers := a.Have(
+				"each subspace has a countable subcover drawn from the original cover",
+				"∀s:set(A). s ∈ C ⇒ ∃e:set(set(A)). e ⊆ c ∧ countable(e) ∧ s ⊆ ⋃e",
+				Derive(func(b *Argument) {
+					s := b.FixAs[Set[A]]("s")
+					inC := b.Assume()
+					subspace := b.Have(
+						"s lies in the space and is Lindelöf in its subspace topology",
+						"s ⊆ ⋃T ∧ lindelof_space(subtopology(T, s))",
+						By(subspaces.At(s), inC))
+					properties := b.Conjuncts(
+						subspace,
+						"s lies in the space",
+						"the subspace is Lindelöf")
+					inside, lindelof := properties[0], properties[1]
+					space := b.Have(
+						"the subspace has underlying set s because s lies in the space",
+						"⋃subtopology(T, s) = s",
+						Simp(Fwd(topological_space.SubtopologySpace)),
+						BySets(inside))
+
+					trace := b.TermAs[Fun[Set[A], Set[A]]]("«trace»")
+					traceFamily := b.TermAs[Set[Set[A]]]("«traces»")
+					openTraces := b.Have(
+						"the traces of open sets in c are open in the subspace",
+						"«traces» ⊆ subtopology(T, s)",
+						Simp(Fwd(topological_space.SubtopologyDef)),
+						By(cover, set_image.ImageSubset.At(trace, c, T)))
+					coversSubspace := b.Have(
+						"each point of s in a member of c lies in its trace on s",
+						"⋃subtopology(T, s) ⊆ ⋃«traces»",
+						BySets(space, inside, cover))
+					subcovers := b.Unfolded(lindelof, LindelofSpaceDef)
+					q, chosenTraces := b.ObtainAs[Set[Set[A]]](
+						"Lindelöfness gives a countable subcover q of the traces",
+						"∃q:set(set(A)). q ⊆ «traces» ∧ countable(q) ∧ ⋃subtopology(T, s) ⊆ ⋃q",
+						By(subcovers.At(traceFamily), openTraces, coversSubspace))
+
+					hasOriginal := b.Have(
+						"every retained trace comes from an open set in c",
+						"∀u:set(A). u ∈ q ⇒ ∃v:set(A). v ∈ c ∧ u = v ∩ s",
+						BySets(chosenTraces))
+					r, representatives := b.ObtainAs[Fun[Set[A], Set[A]]](
+						"choose one original open set r(u) for each retained trace u",
+						"∃r:(set(A) → set(A)). ∀u:set(A). u ∈ q ⇒ r(u) ∈ c ∧ u = r(u) ∩ s",
+						By(hasOriginal))
+
+					b.Take(b.TermAs[Set[Set[A]]]("image(r, q)"))
+					b.Do(SplitConjAll(
+						Case(
+							"the representatives are members of c",
+							BySets(representatives)),
+						Case(
+							"the representatives are countably many as q is countable",
+							By(chosenTraces, cardinal.CountableImage.At(r, q))),
+						Case(
+							"the representatives cover s because each contains its trace",
+							BySets(representatives, space, chosenTraces))))
+				}))
+
+			f, chosen := a.ObtainAs[Fun[Set[A], Set[Set[A]]]](
+				"choose a countable ambient subcover f(s) of each member s of C",
+				"∃f:(set(A) → set(set(A))). ∀s:set(A). s ∈ C ⇒ f(s) ⊆ c ∧ countable(f(s)) ∧ s ⊆ ⋃f(s)",
+				By(localSubcovers))
+			families := a.TermAs[Set[Set[Set[A]]]]("image(f, C)")
+			eachCountable := a.Have(
+				"each chosen subcover is countable",
+				"∀e:set(set(A)). e ∈ image(f, C) ⇒ countable(e)",
+				BySets(chosen))
+
+			a.Take(a.TermAs[Set[Set[A]]]("⋃image(f, C)"))
+			a.Do(SplitConjAll(
+				Case(
+					"the union consists of members of c because each subcover does",
+					BySets(chosen)),
+				Case(
+					"the union joins countably many countable subcovers",
+					By(
+						countableC,
+						eachCountable,
+						cardinal.CountableImage.At(f, C),
+						cardinal.CountableUnions.At(families))),
+				Case(
+					"the subcovers together cover the space",
+					Simp(Fwd(set_basic.SubsetDef)),
+					Derive(func(b *Argument) {
+						b.FixAs[A]("x")
+						inSpace := b.Assume()
+						s, member := b.ObtainAs[Set[A]](
+							"x lies in some member s of C",
+							"∃s:set(A). s ∈ C ∧ x ∈ s",
+							BySets(inSpace, coversSpace))
+						b.Show(
+							"the subcover chosen for s covers x",
+							BySets(chosen.At(s), member))
+					}))))
+		}),
 })}

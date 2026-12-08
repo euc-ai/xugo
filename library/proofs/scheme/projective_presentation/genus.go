@@ -12,7 +12,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
-	"github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/scheme/projective_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/projective_form_chart"
@@ -140,7 +140,7 @@ var ProjectiveGenusIsCurveGenus = projectiveGenusIsCurveGenusThm{family.Add(regi
 						ByArith(large))
 					count := b.Simplified(
 						GroupPremises(past, sections.At(j)),
-						curve_point_count.InAmbient,
+						curve_constant_extension.InAmbient,
 						Fwd(lattice_pair.LatticePairH0DimDef),
 						Fwd(lattice_pair.LatticePairH0Def),
 						Fwd(pairs.Fst),

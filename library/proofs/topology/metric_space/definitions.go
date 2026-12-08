@@ -84,6 +84,30 @@ var MetricBoundedDef = metricBoundedDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+// MetricBetweenDef — `metric_between(M, d, a, b, t, z)`: z lies at the
+// fraction t of the way from a to b. The three points lie in M, t lies
+// between 0 and 1, and z is t times the distance from a to b away from a
+// and 1 − t times it away from b. The carrier and the distance are
+// implicit under a law over them.
+var MetricBetweenDef = metricBetweenDefThm{family.Define(registry.DefEntry{
+	Name:     "MetricBetweenDef",
+	Key:      "prop_e5af57e082411e62",
+	Const:    "metric_between",
+	Type:     "set(A) → (A → A → real) → A → A → real → A → bool",
+	Implicit: []string{"M", "d"},
+	Equations: []string{
+		"∀M:set(A). ∀d:(A → A → real). ∀a b:A. ∀t:real. ∀z:A. " +
+			"    metric_between(M, d, a, b, t, z) ⇔ " +
+			"    a ∈ M ∧ " +
+			"    b ∈ M ∧ " +
+			"    z ∈ M ∧ " +
+			"    &0 ≤ t ∧ " +
+			"    t ≤ &1 ∧ " +
+			"    d(a, z) = t * d(a, b) ∧ " +
+			"    d(z, b) = (&1 - t) * d(a, b)",
+	},
+})}
+
 // MetrizableSpaceDef — `metrizable_space(T)`: the topology is the topology
 // of some distance on some set.
 var MetrizableSpaceDef = metrizableSpaceDefThm{family.Define(registry.DefEntry{

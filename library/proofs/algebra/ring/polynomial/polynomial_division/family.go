@@ -25,7 +25,7 @@ var family = registry.NewFamily(
 	"algebra/ring/polynomial/polynomial_division", familyCNF).WithOuterAbbrev(
 	polynomial.ChapterAbbrev).WithAbbrev(Abbrev{
 	{Name: "fieldPolynomials", Text: "{p:(num → A) | polynomial_over(F.carrier, p)}"},
-	{Name: "division", Text: "λc:set(A). λf:(num → A). λg:(num → A). λq:(num → A). λr:(num → A). " +
+	{Name: "division", Text: "λc:set(A). λf g q r:(num → A). " +
 		"    polynomial_over(c, q) ∧ " +
 		"    polynomial_over(c, r) ∧ " +
 		"    vec⟨polynomial_degree(g)⟩(r) ∧ " +

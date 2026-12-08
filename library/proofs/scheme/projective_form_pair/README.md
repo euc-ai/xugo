@@ -14,7 +14,6 @@ Over a finite field no two linear forms need miss every point of the curve, so t
 
 | Member | Statement |
 |---|---|
-| `VariablePowersGenerate` | subspaces of the forms over k closed under the variables, in which every variable has a power, hold every form of large degree |
 | `GeneratedIdealForms` | subspaces of the forms over k, closed under the variables from N₀ on, are from N₀ on the forms of their degree in the ideal they generate |
 | `CommonZeroWithoutPower` | subspaces of the forms over k closed under the variables and of bounded codimension, in which some variable has no power, have a common zero in projective space over a closed M |
 | `GradedNullstellensatz` | subspaces of the forms over k, closed under the variables, of bounded codimension and with no common zero in projective space over a closed M, hold every form of large degree |

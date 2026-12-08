@@ -40,6 +40,21 @@ var InfiniteDef = infiniteDefThm{family.Define(registry.DefEntry{
 	Deps:      []registry.EntryLike{FiniteRules},
 })}
 
+// FiniteOrCofiniteInDef — a predicate is finite or cofinite in a set T
+// when it holds at only finitely many points of T or fails at only
+// finitely many.
+var FiniteOrCofiniteInDef = finiteOrCofiniteInDefThm{family.Define(registry.DefEntry{
+	Name:  "FiniteOrCofiniteInDef",
+	Key:   "prop_a417191820401472",
+	Const: "finite_or_cofinite_in",
+	Type:  "set(A) → (A → bool) → bool",
+	Equations: []string{
+		"∀T:set(A). ∀p:(A → bool). " +
+			"    finite_or_cofinite_in(T, p) ⇔ finite({x:A | x ∈ T ∧ p(x)}) ∨ finite({x:A | x ∈ T ∧ ¬p(x)})",
+	},
+	Deps: []registry.EntryLike{FiniteRules},
+})}
+
 // setFoldStageDef — the stages of a fold, by recursion on the step count:
 // set_fold_stage(f, b, s, a, n) says that folding f from b over s in n steps
 // can land on a. Stage 0 is the empty fold; stage suc n takes one

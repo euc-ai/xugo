@@ -291,22 +291,6 @@ var LessEqTotal = lessEqTotalThm{family.Add(registry.ProofEntry{
 			v := ops(ctx)
 			zero := ctx.Numeral(0) // the margin threshold's x(0) and the m₀ = 0 split
 
-			// In order of appearance: the margin's (B₀, x₀, y₀, m₀), the goal's
-			// Cauchy constants (B₀ for x₀, B₁ for y₀), its margin point n₀ and
-			// arbitrary scale n₁.
-			B_0 := ctx.Var("B_0", NumType)
-			B_1 := ctx.Var("B_1", NumType)
-			m_0 := ctx.Var("m_0", NumType)
-			n_0 := ctx.Var("n_0", NumType)
-			n_1 := ctx.Var("n_1", NumType)
-			x_0 := ctx.Var("x_0", MakeType("nadd"))
-			y_0 := ctx.Var("y_0", MakeType("nadd"))
-
-			// fx / fy are the slopes' underlying functions at t: dest_nadd(x₀, t)
-			// and dest_nadd(y₀, t).
-			fx := func(t Term) Term { return v.at(x_0, t) }
-			fy := func(t Term) Term { return v.at(y_0, t) }
-
 			// dichotomy — either x is boundedly below y, or it exceeds y past
 			// every threshold.
 			dichotomy := ctx.Lemma("∀x y:nadd. x ≤ y ∨ (∀C:num. ∃m:num. dest_nadd(y, m) + C < dest_nadd(x, m))",
@@ -329,48 +313,30 @@ var LessEqTotal = lessEqTotalThm{family.Add(registry.ProofEntry{
 			// C := B + x(0).
 			margin := ctx.Lemma("∀B:num. ∀x y:nadd. ∃n:num. "+
 				"    x ≤ y ∨ (n ≠ 0 ∧ dest_nadd(y, n) + B < dest_nadd(x, n))",
-				func(a *Argument) {
-					a.Do(
-						Cite(dichotomy),
-						StripQuant(),
-					)
-					// Ground the dichotomy at (x₀, y₀) — through its partial
-					// instance at x₀ — then drop both spent ∀-sources.
-					dichotomyAll := a.Hyp(dichotomy.PromisedThm())
-					a.Do(dichotomyAll.At(x_0))
-					dichotomyAtX := a.Hyp("∀y:nadd. x₀ ≤ y ∨ (∀C:num. ∃m:num. dest_nadd(y, m) + C < dest_nadd(x₀, m))")
-					a.Do(
-						dichotomyAtX.At(y_0),
-						Clear(dichotomyAll, dichotomyAtX),
-						// We may assume x₀ is not bounded by y₀.
-						Unless(
-							v.NaddLe.Apply(x_0, y_0),
-							"(x₀ ≤ y₀) holds — the left disjunct settles the margin claim at any witness point",
-							TrivialNormalized(),
-						),
-						// ¬nadd_le(x₀, y₀): the all-threshold excess survives; read it at
-						// C := B₀ + x₀(0).
-						lessEqTotalMarginFalse(v, x_0, y_0, m_0, B_0, zero, fx),
-					)
+				func(a *Argument, B, x, y Term) {
+					// We may assume x₀ is not bounded by y₀.
+					notLe := a.Unless(
+						v.NaddLe.Apply(x, y),
+						"(x₀ ≤ y₀) holds — the left disjunct settles the margin claim at any witness point",
+						TrivialNormalized())
+					// ¬nadd_le(x₀, y₀): the all-threshold excess survives; read it at
+					// C := B₀ + x₀(0).
+					a.Do(lessEqTotalMarginFalse(v, dichotomy, x, y, B, zero, notLe))
 				})
 
 			// Totality: if ¬nadd_le(y, x), the margin at the canonical bound
 			// B₀ + B₁ hands the persistence argument one violating point, and
 			// nadd_le(x, y) follows with that same bound as witness.
 			return ctx.Theorem(headline,
-				func(a *Argument) {
-					a.Do(
-						StripQuant(),
-						// We may assume the left disjunct fails.
-						Unless(
-							v.NaddLe.Apply(y_0, x_0),
-							"(y₀ ≤ x₀) holds — that is the goal's left disjunct outright",
-							TrivialNormalized(),
-						),
-						// ¬nadd_le(y₀, x₀): prove nadd_le(x₀, y₀) with witness B₀ + B₁, the
-						// sum of the two Cauchy constants.
-						lessEqTotalGoalFalse(v, margin, x_0, y_0, n_0, n_1, B_0, B_1, fx, fy),
-					)
+				func(a *Argument, y, x Term) {
+					// We may assume the left disjunct fails.
+					a.Unless(
+						v.NaddLe.Apply(y, x),
+						"(y₀ ≤ x₀) holds — that is the goal's left disjunct outright",
+						TrivialNormalized())
+					// ¬nadd_le(y₀, x₀): prove nadd_le(x₀, y₀) with witness B₀ + B₁, the
+					// sum of the two Cauchy constants.
+					a.Do(lessEqTotalGoalFalse(v, margin, x, y, zero))
 				})
 		}),
 })}
@@ -379,39 +345,35 @@ var LessEqTotal = lessEqTotalThm{family.Add(registry.ProofEntry{
 // ∀C.∃m. y₀(m) + C < x₀(m). The instance C := B₀ + x₀(0) gives a
 // point m₀ whose excess carries a spare x₀(0) — enough for both
 // conjuncts of the margin claim.
-func lessEqTotalMarginFalse(v *slopeVocab, x_0, y_0 Term, m_0 *TermWrapper, B_0, zero Term,
-	fx func(Term) Term) Action {
+func lessEqTotalMarginFalse(v *slopeVocab, dichotomy *GoalStackNode, x_0, y_0, B_0, zero Term,
+	notLe Fact) Action {
 	return Derive(func(a *Argument) {
 		// The case hypothesis resolves the dichotomy disjunction: only
 		// the all-threshold excess remains against ¬nadd_le(x₀, y₀).
+		excessAll := a.Have(
+			"x₀ exceeds y₀ past every threshold — the dichotomy at (x₀, y₀), its left disjunct refuted",
+			"∀C:num. ∃m:num. dest_nadd(y₀, m) + C < dest_nadd(x₀, m)",
+			By(Normalized, notLe, At(dichotomy, x_0, y_0)))
+		// The excess at threshold B₀ + x₀(0), at the witnessed point m₀:
+		// y₀(m₀) + (B₀ + x₀(0)) < x₀(m₀).
+		m_0, excess := a.Unpack(excessAll.At(v.sum(B_0, v.at(x_0, zero))))
+		a.Take(m_0)
+		// The witnessed point cannot sit at 0, where the threshold
+		// absorbs x₀(0) itself.
+		a.Unless(
+			m_0.Eq(zero),
+			"m₀ = 0: substituting collapses the excess to y₀(0) + (B₀ + x₀(0)) < x₀(0) — numerically absurd",
+			Given(func(b *Argument, m0Zero Fact) {
+				b.Show(
+					"y₀(0) + (B₀ + x₀(0)) < x₀(0) is absurd",
+					ByArith(m0Zero, excess))
+			}))
+		// m₀ ≠ 0: the ≠-conjunct is the case hypothesis; the strict
+		// excess sheds its spare x₀(0) to the bare B₀-margin.
 		a.Do(TrivialSimplify())
-		caseNotLe := a.Hyp(Not(v.NaddLe.Apply(x_0, y_0)))
-		excessAll := a.Hyp("∀C:num. ∃m:num. dest_nadd(y₀, m) + C < dest_nadd(x₀, m)")
-		// The excess at the witnessed point: y₀(m₀) + (B₀ + x₀(0)) < x₀(m₀).
-		excess := ResidentHyp(MakeProp(v.LtOp.Apply(
-			v.sum(v.at(y_0, m_0), v.sum(B_0, fx(zero))), fx(m_0))))
-		a.Do(
-			// Excess at threshold B₀ + x₀(0); StripQuant Skolemizes the
-			// witnessed point as m₀.
-			excessAll.At(v.sum(B_0, fx(zero))),
-			// Drop the spent ¬le case hypothesis and ∀C source.
-			Clear(caseNotLe, excessAll),
-			StripQuant(),
-			Witness(m_0),
-			// The witnessed point cannot sit at 0, where the threshold
-			// absorbs x₀(0) itself.
-			Unless(
-				m_0.Eq(zero),
-				"m₀ = 0: substituting collapses the excess to y₀(0) + (B₀ + x₀(0)) < x₀(0) — numerically absurd",
-				Given(func(b *Argument, m0Zero Fact) {
-					b.Do(ByArith(m0Zero, excess))
-				}),
-			),
-			// m₀ ≠ 0: the ≠-conjunct is the case hypothesis; the strict
-			// excess sheds its spare x₀(0) to the bare B₀-margin.
-			TrivialSimplify(),
-			ByArith(excess),
-		)
+		a.Show(
+			"y₀(m₀) + B₀ < x₀(m₀), the spare x₀(0) dropped",
+			ByArith(excess))
 	})
 }
 
@@ -421,22 +383,11 @@ func lessEqTotalMarginFalse(v *slopeVocab, x_0, y_0 Term, m_0 *TermWrapper, B_0,
 // pointwise bound at an arbitrary scale n₁, and chain three
 // cross-multiplied estimates into n₀·x₀(n₁) ≤ n₀·(y₀(n₁) + (B₀ + B₁));
 // cancel n₀.
-func lessEqTotalGoalFalse(v *slopeVocab, margin *GoalStackNode,
-	x_0, y_0, n_0, n_1, B_0, B_1 Term,
-	fx, fy func(Term) Term) Action {
-	sum := v.sum(B_0, B_1) // B₀ + B₁, the margin and the le-witness
-	// The four cross-multiplied quantities at the pair (n₀, n₁):
-	n0x1 := v.mul(n_0, fx(n_1)) // n₀·x₀(n₁)
-	n1x0 := v.mul(n_1, fx(n_0)) // n₁·x₀(n₀)
-	n0y1 := v.mul(n_0, fy(n_1)) // n₀·y₀(n₁)
-	n1y0 := v.mul(n_1, fy(n_0)) // n₁·y₀(n₀)
-	// The two Cauchy defects B₀·(n₀+n₁), B₁·(n₀+n₁):
-	defX := v.mul(B_0, v.sum(n_0, n_1))
-	defY := v.mul(B_1, v.sum(n_0, n_1))
-	// The margin-shifted values: the violated threshold x₀(n₀)+(B₀+B₁)
-	// and the goal's slack side y₀(n₁)+(B₀+B₁).
-	xMargin := v.sum(fx(n_0), sum)
-	ySlack := v.sum(fy(n_1), sum)
+func lessEqTotalGoalFalse(v *slopeVocab, margin *GoalStackNode, x_0, y_0, zero Term) Action {
+	// fx / fy are the slopes' underlying functions at t: dest_nadd(x₀, t)
+	// and dest_nadd(y₀, t).
+	fx := func(t Term) Term { return v.at(x_0, t) }
+	fy := func(t Term) Term { return v.at(y_0, t) }
 
 	return Derive(func(a *Argument) {
 		// The case hypothesis prunes the settled left disjunct.
@@ -444,62 +395,49 @@ func lessEqTotalGoalFalse(v *slopeVocab, margin *GoalStackNode,
 
 		// Cauchy for each slope; Unpack Skolemizes the bounds as B₀
 		// (for x₀) and B₁ (for y₀).
-		_, cauchyX := a.Unpack(At(Cauchy, x_0))
-		_, cauchyY := a.Unpack(At(Cauchy, y_0))
+		B_0, cauchyX := a.Unpack(At(Cauchy, x_0))
+		B_1, cauchyY := a.Unpack(At(Cauchy, y_0))
+		sum := v.sum(B_0, B_1) // B₀ + B₁, the margin and the le-witness
 		// The margin at B₀ + B₁, oriented y₀-vs-x₀; its point
 		// Skolemizes as n₀.
-		_, marginDisj := a.Unpack(At(margin, sum, y_0, x_0))
+		n_0, marginDisj := a.Unpack(At(margin, sum, y_0, x_0))
+		a.Do(marginDisj.DismissLeft(
+			"the margin's (y₀ ≤ x₀) disjunct contradicts the case hypothesis",
+			TrivialNormalized(),
+		))
+		// The surviving disjunct: n₀ ≠ 0 violates the (B₀+B₁)-margin,
+		// x₀(n₀) + (B₀ + B₁) < y₀(n₀). Show that excess persists at
+		// every scale: unfold the goal, commit to the witness B₀ + B₁ and
+		// fix the arbitrary scale n₁.
+		a.Do(Unfold(NaddLeDef))
+		a.Take(sum)
+		n_1 := a.Fix()
 
-		a.Do(
-			marginDisj.DismissLeft(
-				"the margin's (y₀ ≤ x₀) disjunct contradicts the case hypothesis",
-				TrivialNormalized(),
-			),
-			// The surviving disjunct: n₀ ≠ 0 violates the (B₀+B₁)-margin,
-			// x₀(n₀) + (B₀ + B₁) < y₀(n₀). Show that excess persists at
-			// every scale.
-			//
-			// ¬nadd_le(y₀, x₀) is spent; unfold the goal and commit
-			// to the witness B₀ + B₁. StripQuant then fixes the
-			// arbitrary scale n₁.
-			Clear(a.Hyp(Not(v.NaddLe.Apply(y_0, x_0)))),
-			Unfold(NaddLeDef),
-			Witness(sum),
-			StripQuant(),
-			// Ground both Cauchy bounds at the pair (n₀, n₁) — through
-			// their partial instances at n₀ — then drop the ∀-sources
-			// so nothing re-absorbs the instances.
-			cauchyX.At(n_0),
-		)
-		cauchyXAtN0 := a.Hyp("∀n:num. dist((n₀ * dest_nadd(x₀, n), n * dest_nadd(x₀, n₀))) ≤ B₀ * (n₀ + n)")
-		a.Do(cauchyXAtN0.At(n_1), cauchyY.At(n_0))
-		cauchyYAtN0 := a.Hyp("∀n:num. dist((n₀ * dest_nadd(y₀, n), n * dest_nadd(y₀, n₀))) ≤ B₁ * (n₀ + n)")
-		a.Do(
-			cauchyYAtN0.At(n_1),
-			Clear(cauchyX, cauchyY, cauchyXAtN0, cauchyYAtN0),
-			// nat_dist(a, b) ≤ c splits into the two one-sided bounds;
-			// one instance per grounded Cauchy fact.
-			Cite(nat_monus.DistLessEqCases, n0x1, n1x0, defX),
-			Cite(nat_monus.DistLessEqCases, n0y1, n1y0, defY),
-		)
-		// x₀'s and y₀'s Cauchy estimates at the pair (n₀, n₁), and the
-		// two-sided reading of each.
-		cauchyXPair := a.Hyp(v.le(v.d(n0x1, n1x0), defX))
-		cauchyYPair := a.Hyp(v.le(v.d(n0y1, n1y0), defY))
-		distCasesX := a.Hyp(v.le(v.d(n0x1, n1x0), defX).Eq(
-			v.le(n0x1, v.sum(n1x0, defX)).And(v.le(n1x0, v.sum(n0x1, defX)))))
-		distCasesY := a.Hyp(v.le(v.d(n0y1, n1y0), defY).Eq(
-			v.le(n0y1, v.sum(n1y0, defY)).And(v.le(n1y0, v.sum(n0y1, defY)))))
+		// The four cross-multiplied quantities at the pair (n₀, n₁):
+		n0x1 := v.mul(n_0, fx(n_1)) // n₀·x₀(n₁)
+		n1x0 := v.mul(n_1, fx(n_0)) // n₁·x₀(n₀)
+		n0y1 := v.mul(n_0, fy(n_1)) // n₀·y₀(n₁)
+		n1y0 := v.mul(n_1, fy(n_0)) // n₁·y₀(n₀)
+		// The two Cauchy defects B₀·(n₀+n₁), B₁·(n₀+n₁):
+		defX := v.mul(B_0, v.sum(n_0, n_1))
+		defY := v.mul(B_1, v.sum(n_0, n_1))
+		// The margin-shifted values: the violated threshold x₀(n₀)+(B₀+B₁)
+		// and the goal's slack side y₀(n₁)+(B₀+B₁).
+		xMargin := v.sum(fx(n_0), sum)
+		ySlack := v.sum(fy(n_1), sum)
+
+		// x₀'s and y₀'s Cauchy estimates at the pair (n₀, n₁), each read
+		// two-sidedly through nat_monus.DistLessEqCases.
 		legX := a.Have(
 			"x₀'s Cauchy leg — n₀·x₀(n₁) exceeds n₁·x₀(n₀) by at most the defect B₀·(n₀+n₁)",
 			MakeProp(v.le(n0x1, v.sum(n1x0, defX))),
-			ByArith(cauchyXPair, distCasesX))
+			ByArith(cauchyX.At(n_0, n_1), At(nat_monus.DistLessEqCases, n0x1, n1x0, defX)))
 		legY := a.Have(
 			"y₀'s opposite Cauchy leg — n₁·y₀(n₀) exceeds n₀·y₀(n₁) by at most the defect B₁·(n₀+n₁)",
 			MakeProp(v.le(n1y0, v.sum(n0y1, defY))),
-			ByArith(cauchyYPair, distCasesY))
+			ByArith(cauchyY.At(n_0, n_1), At(nat_monus.DistLessEqCases, n0y1, n1y0, defY)))
 		// The margin point: n₀ ≠ 0 with x₀(n₀) + (B₀+B₁) < y₀(n₀).
-		pointNonzero := a.Hyp("n₀ ≠ 0")
+		pointNonzero := a.Hyp(n_0.Neq(zero))
 		violation := a.Hyp(v.LtOp.Apply(xMargin, fy(n_0)))
 		scaled := a.Have(
 			"the margin violation scaled by n₁ — the ⇐ direction "+
@@ -936,66 +874,31 @@ var LessEqExists = lessEqExistsThm{family.Add(registry.ProofEntry{
 			// dest(x₀ + mk_nadd(d₀)) makes every pointwise dist the constant B₀ —
 			// which is nadd_eq(y₀, x₀ + mk_nadd(d₀)) with witness B₀.
 			slackRealized := func(slackEq Fact, slopeBound Fact) Action {
-				// The pointwise retraction the closing choreography grounds and
-				// rewrites through; stated once, asserted and re-found below.
-				retrProp := ctx.MakePropText("∀k:num. d₀(k) = dest_nadd(mk_nadd(d₀), k)")
 				return Derive(func(a *Argument) {
 					// is_nadd's definition, grounded at d₀ — the Cauchy bound IS
 					// the membership predicate.
 					isNadd := a.Have(
 						"the established Cauchy bound matches the grounded is_nadd definition — one refute",
-						ctx.MakePropText("is_nadd(d₀)"),
+						"is_nadd(d₀)",
 						By(slopeBound, ctx.ConstDefNormalized("is_nadd")))
 					// Membership converts is_nadd(d₀) into the pointwise retraction.
-					// It is re-bound to a handle right after: the closing
-					// choreography grounds it at n₀ and rewrites through the instance.
-					a.Have(
+					retraction := a.Have(
 						"is_nadd(d₀) + the membership axiom give d₀(k) = dest_nadd(mk_nadd(d₀), k) — one refute",
-						retrProp,
+						"∀k:num. d₀(k) = dest_nadd(mk_nadd(d₀), k)",
 						By(isNadd, ctx.NormalizedThm(membershipThm)))
-					retraction := a.Hyp(retrProp)
+					// nadd_eq unfolds to ∃B. ∀n. nat_dist(y₀(n), (x₀+mk d₀)(n)) ≤ B;
+					// commit it to the witness B₀ and fix the point n₀.
+					a.Do(Unfold(NaddEqDef))
+					a.Take(B_0)
+					n := a.Fix()
 					a.Show(
-						"unfold nadd_eq; at each n₀ the sum's pointwise value is "+
-							"x₀(n₀) + d₀(n₀) = y₀(n₀) + B₀, so the dist is the constant B₀",
-						Derive(func(b *Argument) {
-							// nadd_eq unfolds to ∃B. ∀n. nat_dist(y₀(n), (x₀+mk d₀)(n)) ≤ B;
-							// its denied copy is resident as ∀B. ∃n. ¬(… ≤ B) — find that
-							// unfolding by content, commit it to the witness B₀ and fix
-							// the point n₀.
-							b.Do(Rewrite(ctx.ConstDef("nadd_eq"), v.NaddEq))
-							deniedEq := b.Hyp("∀B:num. ∃n:num. ¬(dist((dest_nadd(y₀, n), dest_nadd(x₀ + mk_nadd(d₀), n))) ≤ B)")
-							b.Do(
-								deniedEq.At(B_0),
-								StripQuant(),
-								// The pointwise dest equation of slope addition, at
-								// (n₀, x₀, mk_nadd(d₀)).
-								Cite(Add),
-							)
-							addEq := b.Hyp(ctx.DepNormalized(Add))
-							b.Do(addEq.At(n_0))
-							addAtN := b.Hyp("∀x y:nadd. dest_nadd(x, n₀) + dest_nadd(y, n₀) = dest_nadd(x + y, n₀)")
-							b.Do(
-								addEq.At(n_0, x_0, v.MkNadd.Apply(d_0)),
-								Clear(addEq, addAtN),
-								// Ground the retraction and the slack equation at n₀.
-								retraction.At(n_0),
-								slackEq.At(n_0),
-								// B₀ = nat_dist(y₀(n₀), y₀(n₀) + B₀) — the constant dist.
-								Cite(nat_monus.DistRightAdd, v.at(y_0, n_0), B_0),
-							)
-							destSumAtN := b.Hyp(
-								"dest_nadd(x₀, n₀) + dest_nadd(mk_nadd(d₀), n₀) = dest_nadd(x₀ + mk_nadd(d₀), n₀)")
-							retrAtN := b.Hyp("d₀(n₀) = dest_nadd(mk_nadd(d₀), n₀)")
-							slackAtN := b.Hyp("dest_nadd(y₀, n₀) + B₀ = dest_nadd(x₀, n₀) + d₀(n₀)")
-							b.Do(
-								// Rewrite the goal's dist argument step by step:
-								// dest(x₀+mk d₀)(n₀) → x₀(n₀)+d₀(n₀) → y₀(n₀)+B₀.
-								destSumAtN.CongrArg(k.To(v.d(v.at(y_0, n_0), k))),
-								retrAtN.CongrArg(k.To(v.d(v.at(y_0, n_0), v.sum(v.at(x_0, n_0), k)))),
-								slackAtN.CongrArg(k.To(v.d(v.at(y_0, n_0), k))),
-								// dist = B₀ ≤ B₀ — reflexivity (ℕ-level).
-								Cite(nat_order.LessEqRefl))
-						}))
+						"at each n₀ the sum's pointwise value is x₀(n₀) + "+
+							"d₀(n₀) = y₀(n₀) + B₀, so the dist is the constant B₀",
+						ByArith(
+							// the pointwise dest equation of slope addition at (n₀, x₀, mk_nadd(d₀))
+							At(Add, n, x_0, v.MkNadd.Apply(d_0)),
+							retraction.At(n),
+							slackEq.At(n)))
 				})
 			}
 
@@ -1011,15 +914,14 @@ var LessEqExists = lessEqExistsThm{family.Add(registry.ProofEntry{
 					Given(func(a *Argument, denied Fact) {
 						realized := a.Have(
 							"an everywhere-exact slack function d₀ realizes the gap — d₀ is a slope, and mk_nadd carries it",
-							ctx.MakePropText(
-								"(∀n:num. dest_nadd(y₀, n) + B₀ = dest_nadd(x₀, n) + d₀(n)) ⇒ nadd_eq(y₀, x₀ + mk_nadd(d₀))"),
+							"(∀n:num. dest_nadd(y₀, n) + B₀ = dest_nadd(x₀, n) + d₀(n)) ⇒ nadd_eq(y₀, x₀ + mk_nadd(d₀))",
 							Derive(func(b *Argument) {
 								// ∀n. y₀(n) + B₀ = x₀(n) + d₀(n) — the slack equation.
 								slackEq := b.Assume()
 								slopeBound := b.Have(
 									"d₀ is a slope — its Cauchy defect is bounded by B₁ "+
 										"+ (B₂ + B₀), the carriers' constants plus the slack",
-									ctx.MakePropText("∃B:num. ∀m n:num. dist((m * d₀(n), n * d₀(m))) ≤ B * (m + n)"),
+									"∃B:num. ∀m n:num. dist((m * d₀(n), n * d₀(m))) ≤ B * (m + n)",
 									differenceIsSlope(slackEq))
 								b.Show(
 									"a Cauchy-bounded d₀ satisfies is_nadd, so mk_nadd carries it and the slack equation transfers",
@@ -1073,9 +975,8 @@ var LessEqExists = lessEqExistsThm{family.Add(registry.ProofEntry{
 					a.Do(StripQuant())
 					perPoint := a.Have(
 						"per-point choice: wherever the bound holds, y₀(n) + B₀ exceeds x₀(n) by some difference",
-						ctx.MakePropText(
-							"∀n:num. ∃dd:num. "+
-								"    ¬(dest_nadd(x₀, n) ≤ dest_nadd(y₀, n) + B₀) ∨ dest_nadd(y₀, n) + B₀ = dest_nadd(x₀, n) + dd"),
+						"∀n:num. ∃dd:num. "+
+							"    ¬(dest_nadd(x₀, n) ≤ dest_nadd(y₀, n) + B₀) ∨ dest_nadd(y₀, n) + B₀ = dest_nadd(x₀, n) + dd",
 						By(nat_order.LessEqExists))
 					a.Show(
 						"the per-point differences Skolemize into one slack function, and weaken realizes it",
@@ -1149,23 +1050,20 @@ var LessEqAddLeft = lessEqAddLeftThm{family.Add(registry.ProofEntry{
 			yx, zx := add(y, x), add(z, x)
 			xy, xz := add(x, y), add(x, z)
 
-			a.Do(
-				// The mirror at (y₀, z₀, x₀): (y₀ ≤ z₀) ⇔ (y₀+x₀ ≤ z₀+x₀).
-				Cite(LessEqAddRight),
-				GroundHyp(ctx.DepNormalized(LessEqAddRight), y, z, x),
-
-				// The two flips the transport rides on.
-				Cite(AddSym, y, x), // y₀+x₀ ≈ x₀+y₀
-				Cite(AddSym, z, x), // z₀+x₀ ≈ x₀+z₀
-
-				// Well-definedness of nadd_le pinned at exactly those four
-				// slopes: (y₀+x₀ ≤ z₀+x₀) ⇔ (x₀+y₀ ≤ x₀+z₀).
-				Cite(LessEqWellDef, yx, xy, zx, xz),
-
-				// With all four instances ground, composing them into the goal
-				// ⇔ is propositional — no refute needed.
-				Basic(),
-			)
+			// With all four instances ground, composing them into the goal
+			// ⇔ is propositional.
+			a.Show(
+				"the mirror (y₀ ≤ z₀) ⇔ (y₀+x₀ ≤ z₀+x₀), transported along the two flips",
+				By(
+					Normalized,
+					// The mirror at (y₀, z₀, x₀): (y₀ ≤ z₀) ⇔ (y₀+x₀ ≤ z₀+x₀).
+					At(LessEqAddRight, y, z, x),
+					// The two flips the transport rides on.
+					At(AddSym, y, x), // y₀+x₀ ≈ x₀+y₀
+					At(AddSym, z, x), // z₀+x₀ ≈ x₀+z₀
+					// Well-definedness of nadd_le pinned at exactly those four
+					// slopes: (y₀+x₀ ≤ z₀+x₀) ⇔ (x₀+y₀ ≤ x₀+z₀).
+					At(LessEqWellDef, yx, xy, zx, xz)))
 		}),
 })}
 

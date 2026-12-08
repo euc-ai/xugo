@@ -23,16 +23,25 @@
 //	go run github.com/euc-ai/xugo/library/cmd/gen_family -family words/word_bits
 //	go run github.com/euc-ai/xugo/library/cmd/gen_family -all
 //
-// -pkg and -family take comma-separated lists; -products limits the run
-// (default: every product). Output paths are resolved from the module
-// root, so the cwd does not matter. The corpus carries one
+// -pkg, -family and -dir take comma-separated lists; -products limits
+// the run (default: every product). Output paths are resolved from the
+// module root, so the cwd does not matter. The corpus carries one
 // //go:generate line, in library/proofs/proofs.go, and it runs -all:
 // `go generate ./library/proofs` regenerates every registered family in
 // one process. A run's cost is linking the corpus, so -pkg on one
-// family costs about what -all does.
+// family costs about what -all does. -check writes nothing: it renders
+// the same files, names each one the disk holds otherwise, and exits
+// non-zero if there is one.
 //
-// The bootstrap ring, stated once: this command links the corpus, so
-// the family it regenerates must already compile. A renamed member
+// The bootstrap ring, stated once: this command links the chapters
+// corpus.go imports, the whole corpus, so every chapter must compile
+// before any family is regenerated — and a chapter that cites a
+// wrapper not generated yet does not. gen_family_bootstrap is the way
+// out of the ring: it builds this command with corpus.go replaced by
+// the import of the named families alone, so a family is regenerated
+// once it and what it imports compile, whatever its citers do.
+//
+// The family being regenerated must itself compile. A renamed member
 // still compiles: its var reads the wrapper type its former name
 // rendered, which the generated file declares until the run, and the
 // run renders the type under the new name and re-types the var. Only a
@@ -44,22 +53,24 @@ package main
 
 import (
 	"flag"
+	"fmt"
 	"log"
 	"os"
 	"path"
 	"path/filepath"
 	"strings"
 
-	_ "github.com/euc-ai/xugo/library/proofs" // register the corpus
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 var (
 	pkgNames    = flag.String("pkg", "", "family package name(s) (directory basename, comma-separated)")
 	familyNames = flag.String("family", "", "full registry family name(s) (e.g. iterate/monoidal, comma-separated) when -pkg is ambiguous")
+	familyDirs  = flag.String("dir", "", "family package directories relative to library/proofs (e.g. real/tower/internal/eudoxus_slope, comma-separated)")
 	all         = flag.Bool("all", false, "regenerate every family")
 	products    = flag.String("products", "typed,vocab", "which products to write, comma-separated")
 	emitOnly    = flag.Bool("emit-only", false, "typed: write the wrapper file only; do not wrap family.Add vars in member files")
+	check       = flag.Bool("check", false, "write nothing: name each generated file the disk holds otherwise and exit non-zero if there is one")
 )
 
 func main() {
@@ -82,26 +93,61 @@ func main() {
 		}
 	}
 
+	stale := 0
 	for _, fam := range fams {
 		dir := filepath.Join(chapterDir, filepath.FromSlash(familyDir(fam)))
 		pkg := path.Base(familyDir(fam))
 		if want["typed"] {
-			genTyped(fam, pkg, dir, *emitOnly)
+			stale += genTyped(fam, pkg, dir, *emitOnly, *check)
 		}
 		if want["vocab"] {
-			genVocab(fam, pkg, dir)
+			stale += genVocab(fam, pkg, dir, *check)
 		}
+	}
+	if stale > 0 {
+		log.Fatalf("%d generated file(s) are not what this run renders; run without -check to write them", stale)
 	}
 }
 
-// resolveFamilies reads -all / -pkg / -family into the families to
-// regenerate, in registration order for -all and in argument order
+// writeProduct writes content to out, or under -check compares: it
+// reports 1 when the disk holds other bytes (or no file) and writes
+// nothing.
+func writeProduct(famName, out string, content []byte, check bool) (stale int) {
+	if !check {
+		if err := os.WriteFile(out, content, 0o644); err != nil {
+			log.Fatalf("write %s: %v", out, err)
+		}
+		return 0
+	}
+	onDisk, err := os.ReadFile(out)
+	if err == nil && string(onDisk) == string(content) {
+		fmt.Printf("%s: %s is current\n", famName, filepath.Base(out))
+		return 0
+	}
+	fmt.Printf("%s: %s is stale\n", famName, filepath.Base(out))
+	return 1
+}
+
+// resolveFamilies reads -all / -pkg / -family / -dir into the families
+// to regenerate, in registration order for -all and in argument order
 // otherwise.
 func resolveFamilies() []*registry.Family {
 	if *all {
 		return registry.Families()
 	}
 	var out []*registry.Family
+	for _, dir := range splitList(*familyDirs) {
+		found := false
+		for _, f := range registry.Families() {
+			if familyDir(f) == dir {
+				out = append(out, f)
+				found = true
+			}
+		}
+		if !found {
+			log.Fatalf("no registered family in library/proofs/%s", dir)
+		}
+	}
 	for _, name := range splitList(*familyNames) {
 		found := false
 		for _, f := range registry.Families() {
@@ -135,7 +181,7 @@ func resolveFamilies() []*registry.Family {
 		}
 	}
 	if len(out) == 0 {
-		log.Fatalf("one of -pkg, -family, -all or -authoring is required")
+		log.Fatalf("one of -pkg, -family, -dir or -all is required")
 	}
 	return out
 }

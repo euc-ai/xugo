@@ -1,6 +1,7 @@
 package omega
 
 import (
+	"context"
 	"slices"
 	"testing"
 
@@ -12,7 +13,7 @@ import (
 // ruleFor is the rewrite the rule set of hyps gives the variable v at the
 // carriers elem names, or nil.
 func ruleFor(hyps []Term, elem func(Term) bool, v Term) *prop.PropWrapper {
-	return eqHypSubst(hyps, elem, ArithPolicy{})(v)
+	return eqHypSubst(hyps, elem, ArithPolicy{Stop: context.Background()})(v)
 }
 
 // A value on either side defines the variable; the rewrite carries its
@@ -150,11 +151,11 @@ func TestVarEqSubst_TheRewriteEnds(t *testing.T) {
 	target := realStarT(realPlusT(a, b), c)
 	for _, hyps := range sets {
 		anyHyp := func(pred func(prop.Term) bool) bool { return slices.ContainsFunc(hyps, pred) }
-		prop.DeepRewriteWithEnv(anyHyp, eqHypSubst(hyps, isRealTerm, ArithPolicy{}))(target)
+		prop.DeepRewriteWithEnv(anyHyp, eqHypSubst(hyps, isRealTerm, ArithPolicy{Stop: t.Context()}))(target)
 	}
 	last := sets[len(sets)-1]
 	anyHyp := func(pred func(prop.Term) bool) bool { return slices.ContainsFunc(last, pred) }
-	w := prop.DeepRewriteWithEnv(anyHyp, eqHypSubst(last, isRealTerm, ArithPolicy{}))(a)
+	w := prop.DeepRewriteWithEnv(anyHyp, eqHypSubst(last, isRealTerm, ArithPolicy{Stop: t.Context()}))(a)
 	want := realStarT(realStarT(one, one), realStarT(one, one))
 	if w == nil || !prop.Rhs(w).AlphaEquals(want) {
 		t.Errorf("a through b and c: want %v, got %v", want, w)
@@ -244,18 +245,18 @@ func TestVarEqSubst_ARingsElementsAreConstants(t *testing.T) {
 	p, r := w.x("p"), w.x("r")
 	pinned := core.Eq(w.d(p, r), w.zero)
 	elem, fixed := ruleScopeUnder([]Term{w.S, pinned})
-	if subs := varEqSubsts([]Term{w.S, pinned}, elem, fixed, ArithPolicy{}); len(subs) != 0 {
+	if subs := varEqSubsts([]Term{w.S, pinned}, elem, fixed, ArithPolicy{Stop: t.Context()}); len(subs) != 0 {
 		t.Errorf("p - r = zero made a rule for %v", subs[0].from)
 	}
 	isZero := core.Eq(p, w.zero)
 	elem, fixed = ruleScopeUnder([]Term{w.S, isZero})
-	subs := varEqSubsts([]Term{w.S, isZero}, elem, fixed, ArithPolicy{})
+	subs := varEqSubsts([]Term{w.S, isZero}, elem, fixed, ArithPolicy{Stop: t.Context()})
 	if len(subs) != 1 || !subs[0].from.AlphaEquals(p) || !subs[0].to.AlphaEquals(w.zero) {
 		t.Errorf("p = zero must define p as zero, got %v", subs)
 	}
 	// Written the other way round it is the same rule, not one for zero.
 	elem, fixed = ruleScopeUnder([]Term{w.S, core.Eq(w.zero, p)})
-	subs = varEqSubsts([]Term{w.S, core.Eq(w.zero, p)}, elem, fixed, ArithPolicy{})
+	subs = varEqSubsts([]Term{w.S, core.Eq(w.zero, p)}, elem, fixed, ArithPolicy{Stop: t.Context()})
 	if len(subs) != 1 || !subs[0].from.AlphaEquals(p) {
 		t.Errorf("zero = p must define p, got %v", subs)
 	}

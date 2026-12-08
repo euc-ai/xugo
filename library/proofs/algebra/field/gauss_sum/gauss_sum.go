@@ -14,9 +14,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/roots_of_unity"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_congruence"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
@@ -64,20 +65,20 @@ var TwistedGaussSum = twistedGaussSumThm{family.Add(registry.ProofEntry{
 		p, k *Expr[Nat],
 		primeP, oddP, ζIn, root Fact,
 	) {
-		ring := field.RingOn.Read(F)
-		powers := comm_ring.MulMonoidOn.Read(ring)
+		commutative := field.RingOn.Read(F)
+		powers := comm_ring.MulMonoidOn.Read(commutative)
 		ζm := arg.MemberOf[on.F](ζ, ζIn)
 		below := arg.TermAs[Set[Nat]]("{a:num | a < p}")
 		symbolK := arg.TermAs[Int]("legendre_symbol(k, p)")
 		imageK := arg.MemberOf[on.F](
 			arg.TermAs[A]("«χ»(k)"),
-			characteristic_zero.IntegerMapInCarrier.Read(ring).At(symbolK))
+			characteristic_zero.IntegerMapInCarrier.Read(commutative).At(symbolK))
 		termIn := arg.Have(
 			"each term (a/p)·ζᵃ of the Gauss sum lies in F",
 			"∀a:num. «χ»(a) * monoid_pow(F.mul, F.one, ζ, a) ∈ F.carrier",
 			By(
-				comm_ring.MulIn.Read(ring),
-				characteristic_zero.IntegerMapInCarrier.Read(ring),
+				comm_ring.MulIn.Read(commutative),
+				characteristic_zero.IntegerMapInCarrier.Read(commutative),
 				comm_monoid.PowIn.Read(powers),
 				ζm))
 		terms := arg.TermAs[Fun[Nat, A]]("λa:num. «χ»(a) * monoid_pow(F.mul, F.one, ζ, a)")
@@ -105,7 +106,8 @@ var TwistedGaussSum = twistedGaussSumThm{family.Add(registry.ProofEntry{
 						a := c.FixAs[Nat]("a")
 						image := c.MemberOf[on.F](
 							c.TermAs[A]("«χ»(a)"),
-							characteristic_zero.IntegerMapInCarrier.Read(ring).At(c.TermAs[Int]("legendre_symbol(a, p)")))
+							characteristic_zero.IntegerMapInCarrier.Read(commutative).At(
+								c.TermAs[Int]("legendre_symbol(a, p)")))
 						c.Show(
 							"(ζᵏ)ᵃ = 1ᵃ = 1",
 							By(
@@ -128,21 +130,21 @@ var TwistedGaussSum = twistedGaussSumThm{family.Add(registry.ProofEntry{
 					Unfold(GaussSumDef),
 					By(
 						termIn,
-						module.ModuleSumIn.Read(module.RegularModuleOn.Read(ring)).At(below, terms),
+						finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(commutative)).At(below, terms),
 						num_segment.FiniteBelowStrict.At(p))))
-				homomorphism := characteristic_zero.IntegerMapHomomorphism.Read(ring)
+				homomorphism := characteristic_zero.IntegerMapHomomorphism.Read(commutative)
 				b.Show(
 					"the sum is the image of Σ (a/p) = 0, and (k/p)·g = 0·g",
 					CalcEq(
 						Leg(
 							b.TermAs[A]("module_sum(F.add, F.zero, {a:num | a < p}, «χ»)"),
 							"term by term, the sum is Σ (a/p) read in F",
-							By(termOne, module.ModuleSumCongruence)),
+							By(termOne, finite_sum.ModuleSumCongruence)),
 						Leg(
 							b.TermAs[A]("integer_map(field_ring(F), Σ_{a<p} legendre_symbol(a, p))"),
 							"the integers' map carries the integer sum to the sum of the images",
 							By(
-								characteristic_zero.IntegerMapSum.Read(ring).At(
+								characteristic_zero.IntegerMapSum.Read(commutative).At(
 									below,
 									b.TermAs[Fun[Nat, Int]]("λa:num. legendre_symbol(a, p)")),
 								num_segment.FiniteBelowStrict.At(p))),
@@ -160,7 +162,7 @@ var TwistedGaussSum = twistedGaussSumThm{family.Add(registry.ProofEntry{
 								Normalized,
 								symbolZero,
 								ring_homomorphism.MapZero.Read(homomorphism),
-								comm_ring.MulLeftZeroOn.Read(ring).At(gauss)))))
+								comm_ring.MulLeftZeroOn.Read(commutative).At(gauss)))))
 			})
 		arg.Otherwise(
 			"p does not divide k: (a/p) = (k/p)·(ak mod p / p), and a ↦ ak mod p permutes the residues",
@@ -265,14 +267,15 @@ var TwistedGaussSum = twistedGaussSumThm{family.Add(registry.ProofEntry{
 						residueSymbol := c.TermAs[Int]("legendre_symbol(rem(a * k, p), p)")
 						residueImage := c.MemberOf[on.F](
 							c.TermAs[A]("«χ»(rem(a * k, p))"),
-							characteristic_zero.IntegerMapInCarrier.Read(ring).At(residueSymbol))
+							characteristic_zero.IntegerMapInCarrier.Read(commutative).At(residueSymbol))
 						c.Show(
 							"ζ^(ak) = ζ^(ak mod p); the integers' map is multiplicative, "+
 								"every integer lying in the integer ring; then regroup",
 							By(
 								twist.At(a),
 								period.At(c.TermAs[Nat]("a * k")),
-								ring_homomorphism.MapMul.Read(characteristic_zero.IntegerMapHomomorphism.Read(ring)).AsFact().At(
+								ring_homomorphism.MapMul.Read(
+									characteristic_zero.IntegerMapHomomorphism.Read(commutative)).AsFact().At(
 									symbolK,
 									residueSymbol),
 								set_basic.InUniv.Inst[Int](),
@@ -289,7 +292,7 @@ var TwistedGaussSum = twistedGaussSumThm{family.Add(registry.ProofEntry{
 							termIn.At(j))
 						c.Show(
 							"a product of two members",
-							By(comm_ring.MulIn.Read(ring).At(imageK, term)))
+							By(comm_ring.MulIn.Read(commutative).At(imageK, term)))
 					}))
 				coprime := b.Have(
 					"k is prime to p, which does not divide it",
@@ -343,7 +346,7 @@ var TwistedGaussSum = twistedGaussSumThm{family.Add(registry.ProofEntry{
 									"    {a:num | a < p}, "+
 									"    λa:num. «χ»(k) * («χ»(rem(a * k, p)) * monoid_pow(F.mul, F.one, ζ, rem(a * k, p))))"),
 							"term by term, (a/p)·ζ^(ak) = (k/p)·((ak mod p / p)·ζ^(ak mod p))",
-							By(termTwist, module.ModuleSumCongruence)),
+							By(termTwist, finite_sum.ModuleSumCongruence)),
 						Leg(
 							b.TermAs[A](
 								"module_sum(F.add, "+
@@ -356,7 +359,7 @@ var TwistedGaussSum = twistedGaussSumThm{family.Add(registry.ProofEntry{
 								injective,
 								pNonzero,
 								nat_div_mod.Division,
-								module.ModuleSumReindex.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+								finite_sum.ModuleSumReindex.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
 									p,
 									b.TermAs[Fun[Nat, Nat]]("λa:num. rem(a * k, p)"),
 									b.TermAs[Fun[Nat, A]]("λb:num. «χ»(k) * («χ»(b) * monoid_pow(F.mul, F.one, ζ, b))")))),
@@ -365,7 +368,7 @@ var TwistedGaussSum = twistedGaussSumThm{family.Add(registry.ProofEntry{
 							Unfold(GaussSumDef),
 							By(
 								termIn,
-								module.ModuleSumSmul.Read(module.RegularModuleOn.Read(ring)).At(below, imageK, terms),
+								ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).At(below, imageK, terms),
 								num_segment.FiniteBelowStrict.At(p)))))
 			})
 	}),
@@ -446,10 +449,10 @@ var GaussSumFrobenius = gaussSumFrobeniusThm{family.Add(registry.ProofEntry{
 					Unfold(GaussSumDef),
 					By(
 						characteristic,
-						finite_field.FrobeniusAdditive.Read(ring),
+						comm_ring.FrobeniusAdditive.Read(ring),
 						zeroPow,
 						termIn,
-						module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+						finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 							add,
 							zero,
 							arg.TermAs[Fun[A, A]]("λz:A. monoid_pow(F.mul, F.one, z, q)"),
@@ -460,7 +463,7 @@ var GaussSumFrobenius = gaussSumFrobeniusThm{family.Add(registry.ProofEntry{
 					arg.TermAs[A](
 						"module_sum(F.add, F.zero, {a:num | a < p}, λa:num. «χ»(a) * monoid_pow(F.mul, F.one, ζ, a * q))"),
 					"term by term, the q-th power fixes (a/p) and takes ζᵃ to ζ^(aq)",
-					By(frobeniusTerm, module.ModuleSumCongruence)),
+					By(frobeniusTerm, finite_sum.ModuleSumCongruence)),
 				FinalLeg(
 					"the twisted Gauss sum at q is (q/p) times the Gauss sum",
 					By(primeP, oddP, root, TwistedGaussSum.Read(F).At(ζm, p, q)))))
@@ -512,9 +515,8 @@ var GaussSumSquareDoubleSum = gaussSumSquareDoubleSumThm{family.Add(registry.Pro
 		p *Expr[Nat],
 		primeP, oddP, ζIn, root Fact,
 	) {
-		ring := field.RingOn.Read(F)
-		powers := comm_ring.MulMonoidOn.Read(ring)
-		regular := module.RegularModuleOn.Read(ring)
+		commutative := field.RingOn.Read(F)
+		powers := comm_ring.MulMonoidOn.Read(commutative)
 		ζm := arg.MemberOf[on.F](ζ, ζIn)
 		below := arg.TermAs[Set[Nat]]("{a:num | a < p}")
 		finite := num_segment.FiniteBelowStrict.At(p)
@@ -522,8 +524,8 @@ var GaussSumSquareDoubleSum = gaussSumSquareDoubleSumThm{family.Add(registry.Pro
 			"each (b/p)·ζⁿ lies in F",
 			"∀b n:num. «χ»(b) * monoid_pow(F.mul, F.one, ζ, n) ∈ F.carrier",
 			By(
-				comm_ring.MulIn.Read(ring),
-				characteristic_zero.IntegerMapInCarrier.Read(ring),
+				comm_ring.MulIn.Read(commutative),
+				characteristic_zero.IntegerMapInCarrier.Read(commutative),
 				comm_monoid.PowIn.Read(powers),
 				ζm))
 		terms := arg.TermAs[Fun[Nat, A]]("λa:num. «χ»(a) * monoid_pow(F.mul, F.one, ζ, a)")
@@ -531,7 +533,10 @@ var GaussSumSquareDoubleSum = gaussSumSquareDoubleSumThm{family.Add(registry.Pro
 			"so does the Gauss sum",
 			"gauss_sum(F, ζ, p) ∈ F.carrier",
 			Unfold(GaussSumDef),
-			By(termIn, module.ModuleSumIn.Read(regular).At(below, terms), finite)))
+			By(
+				termIn,
+				finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(commutative)).At(below, terms),
+				finite)))
 		combine := arg.Have(
 			"ζᵃ·((b/p)·ζ^(ba)) = (b/p)·ζ^(a(b+1))",
 			"∀a b:num. "+
@@ -543,7 +548,8 @@ var GaussSumSquareDoubleSum = gaussSumSquareDoubleSumThm{family.Add(registry.Pro
 				product := c.TermAs[Nat]("b * a")
 				image := c.MemberOf[on.F](
 					c.TermAs[A]("«χ»(b)"),
-					characteristic_zero.IntegerMapInCarrier.Read(ring).At(c.TermAs[Int]("legendre_symbol(b, p)")))
+					characteristic_zero.IntegerMapInCarrier.Read(commutative).At(
+						c.TermAs[Int]("legendre_symbol(b, p)")))
 				exponent := c.Have(
 					"a(b + 1) = a + ba",
 					"a * (b + 1) = a + b * a",
@@ -571,7 +577,8 @@ var GaussSumSquareDoubleSum = gaussSumSquareDoubleSumThm{family.Add(registry.Pro
 				power := comm_monoid.PowIn.Read(powers).At(ζm, a)
 				image := c.MemberOf[on.F](
 					c.TermAs[A]("«χ»(a)"),
-					characteristic_zero.IntegerMapInCarrier.Read(ring).At(c.TermAs[Int]("legendre_symbol(a, p)")))
+					characteristic_zero.IntegerMapInCarrier.Read(commutative).At(
+						c.TermAs[Int]("legendre_symbol(a, p)")))
 				c.Show(
 					"regroup, read (a/p)·g as the twisted sum, and let ζᵃ enter it",
 					CalcEq(
@@ -590,14 +597,14 @@ var GaussSumSquareDoubleSum = gaussSumSquareDoubleSumThm{family.Add(registry.Pro
 							"ζᵃ passes into the sum",
 							By(
 								termIn,
-								module.ModuleSumSmul.Read(regular).At(
+								ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).At(
 									below,
 									power,
 									c.TermAs[Fun[Nat, A]]("λb:num. «χ»(b) * monoid_pow(F.mul, F.one, ζ, b * a)")),
 								finite)),
 						FinalLeg(
 							"term by term, ζᵃ·(b/p)ζ^(ba) = (b/p)ζ^(a(b+1))",
-							By(combine, module.ModuleSumCongruence))))
+							By(combine, finite_sum.ModuleSumCongruence))))
 			}))
 		factor := arg.Have(
 			"(b/p) comes out of the sum over a",
@@ -609,13 +616,14 @@ var GaussSumSquareDoubleSum = gaussSumSquareDoubleSumThm{family.Add(registry.Pro
 				c.FixAs[Nat]("b")
 				image := c.MemberOf[on.F](
 					c.TermAs[A]("«χ»(b)"),
-					characteristic_zero.IntegerMapInCarrier.Read(ring).At(c.TermAs[Int]("legendre_symbol(b, p)")))
+					characteristic_zero.IntegerMapInCarrier.Read(commutative).At(
+						c.TermAs[Int]("legendre_symbol(b, p)")))
 				c.Show(
 					"a factor passes out of a sum",
 					By(
 						ζm,
 						comm_monoid.PowIn.Read(powers),
-						module.ModuleSumSmul.Read(regular).At(
+						ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).At(
 							below,
 							image,
 							c.TermAs[Fun[Nat, A]]("λa:num. monoid_pow(F.mul, F.one, ζ, a * (b + 1))")),
@@ -634,25 +642,25 @@ var GaussSumSquareDoubleSum = gaussSumSquareDoubleSumThm{family.Add(registry.Pro
 					By(
 						termIn,
 						GaussSumDef.At(arg.TermAs[FieldOps[A]]("F"), ζ, p),
-						module.ModuleSumSmul.Read(regular).At(below, gauss, terms),
+						ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).At(below, gauss, terms),
 						finite)),
 				Leg(
 					arg.TermAs[A]("module_sum(F.add, F.zero, {a:num | a < p}, «row»)"),
 					"term by term, g·(a/p)ζᵃ is Σ_b (b/p) ζ^(a(b+1))",
-					By(row, module.ModuleSumCongruence)),
+					By(row, finite_sum.ModuleSumCongruence)),
 				Leg(
 					arg.TermAs[A]("module_sum(F.add, F.zero, {b:num | b < p}, «column»)"),
 					"the two sums interchange",
 					By(
 						termIn,
-						module.ModuleSumSwap.Read(regular).At(
+						finite_sum.ModuleSumSwap.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
 							below,
 							below,
 							arg.TermAs[Fun2[Nat, Nat, A]]("λa:num. λb:num. «χ»(b) * monoid_pow(F.mul, F.one, ζ, a * (b + 1))")),
 						finite)),
 				FinalLeg(
 					"(b/p) comes out of each inner sum",
-					By(factor, module.ModuleSumCongruence))))
+					By(factor, finite_sum.ModuleSumCongruence))))
 	}),
 })}
 
@@ -683,7 +691,6 @@ var GaussSumSquare = gaussSumSquareThm{family.Add(registry.ProofEntry{
 		primeP, oddP, ζIn, nontrivial, root Fact,
 	) {
 		ring := field.RingOn.Read(F)
-		regular := module.RegularModuleOn.Read(ring)
 		ζm := arg.MemberOf[on.F](ζ, ζIn)
 		below := arg.TermAs[Set[Nat]]("{b:num | b < p}")
 		powerSums := arg.Have(
@@ -774,7 +781,7 @@ var GaussSumSquare = gaussSumSquareThm{family.Add(registry.ProofEntry{
 							"    {b:num | b < p}, "+
 							"    λb:num. «χ»(b) * COND(p ∣ b + 1, monoid_pow(F.add, F.zero, F.one, p), F.zero))"),
 					"term by term, the power sum is p or zero",
-					By(powerSums, module.ModuleSumCongruence)),
+					By(powerSums, finite_sum.ModuleSumCongruence)),
 				Leg(
 					arg.TermAs[A]("«χ»(p - 1) * COND(p ∣ p - 1 + 1, monoid_pow(F.add, F.zero, F.one, p), F.zero)"),
 					"only the term at b = p − 1 survives",
@@ -782,7 +789,7 @@ var GaussSumSquare = gaussSumSquareThm{family.Add(registry.ProofEntry{
 						termIn,
 						vanish,
 						bounds,
-						module.ModuleSumSingle.Read(regular).At(
+						finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 							below,
 							arg.TermAs[Nat]("p - 1"),
 							arg.TermAs[Fun[Nat, A]](

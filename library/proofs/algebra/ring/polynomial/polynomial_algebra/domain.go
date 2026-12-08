@@ -13,9 +13,9 @@ package polynomial_algebra
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
@@ -506,7 +506,7 @@ var PolynomialAlgebraLeadingCoefficientMul = polynomialAlgebraLeadingCoefficient
 							comm_ring.MulIn.Read(ring),
 							pairs.Fst,
 							pairs.Snd,
-							module.ModuleSumSingleMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+							finite_sum.ModuleSumSingle.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								a.TermAs[Set[Prod[Fun[D, Nat], Fun[D, Nat]]]]("«fibre»(λx:D. μ(x) + ν(x))"),
 								pair,
 								a.TermAs[Fun[Prod[Fun[D, Nat], Fun[D, Nat]], A]](

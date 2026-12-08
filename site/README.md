@@ -39,9 +39,11 @@ The corpus browser's pages link back to the front page by `../`, so the
 browser is written one directory under these pages.
 
 A landmark's row, and a card on the front page, links the landmark's
-page of its own in the corpus browser, `corpus/member/<family>/<Name>.html`,
+page of its own in the corpus browser, `corpus/member/<family>/<Name>`,
 which the workflow writes for every member `landmarks.json` names
-(`xugo browse --write … --landmarks site`). It is the member's page as
+(`xugo browse --write … --landmarks site`); so does a link to a landmark
+from any other page, and every link the corpus browser writes to one,
+from its search, a sidebar or a node. It is the member's page as
 any member has it, with the row's words for its title and the sidebar
 written into it, so that a search engine that runs no script reads the
 theorem there. The workflow then writes `sitemap.xml`, listing these
@@ -73,10 +75,11 @@ its row would say nothing. Nor is a result of the first years of an
 undergraduate course: calculus, linear algebra, elementary number
 theory and the first theorems on groups and rings are in the corpus and
 not on the list. Keep a subject to the results that define it; the
-chapter's README holds the rest.
+chapter's README holds the rest. A subject's opening says what its rows
+hold and how they are read, and names nothing the rows do not.
 
 A row links to the member's page of its own,
-`corpus/member/<family>/<Name>.html`, shows the id, and says what the
+`corpus/member/<family>/<Name>`, shows the id, and says what the
 member is in a reader's words, which title that page. A landmark
 stated ahead of its proof is listed on the same terms as one proved,
 and its row stays when the proof lands: its mark goes with the corpus
@@ -99,20 +102,44 @@ published, and nothing in the index or a session reads it.
 ## Links
 
 A link of these pages that stays on the site names a file the site
-holds, and a link to a theorem's page names a theorem the corpus
-browser has a page for: a unit's id, so for a member a door call
-registered with others, the id of its unit. The workflow checks both
-before it publishes. A member renamed or retired since a page was
-written fails the run, and the page is corrected here.
+holds, at the address the site serves it at: `practice` for
+`practice.html`, `corpus/` for `corpus/index.html`, `corpus/proof?m=…`
+for the corpus browser's `proof.html`. The site answers `x.html` with
+a redirect to `x`, so a link to `x.html` costs the reader a round trip
+and tells a search engine two addresses for one page. The same holds
+for a link to the site from elsewhere, the root READMEs' among them. A
+link to a theorem's page names a theorem the corpus browser has a page
+for: a unit's id, so for a member a door call registered with others,
+the id of its unit, and for a landmark its page of its own. The
+workflow checks these pages' links on all three counts before it
+publishes. A member renamed or
+retired since a page was written, or made a landmark, fails the run,
+and the page is corrected here.
 
 ## Reading the site before it is published
 
 ```sh
 go build -o xugo ./engine/cmd/xugo/
-./xugo browse --write /tmp/xugo-site/corpus
-cp -R site/. /tmp/xugo-site/ && rm /tmp/xugo-site/README.md
+./xugo browse --write /tmp/xugo-site/corpus --landmarks site
+cp -R site/. /tmp/xugo-site/ && rm /tmp/xugo-site/README.md /tmp/xugo-site/landmarks.json
 ```
 
-Then serve `/tmp/xugo-site` with any static file server, for instance
-`python3 -m http.server` run in that directory. The pages read their data
-with `fetch`, which a page opened as a file cannot do.
+Then serve `/tmp/xugo-site` with a static file server that answers `x`
+from `x.html`, as the published site does, and takes the hundreds of
+requests a search makes at once; `python3 -m http.server` alone does
+neither, and these lines teach it both:
+
+```sh
+cd /tmp/xugo-site && python3 -c '
+import http.server, os
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        file = super().translate_path(path)
+        return file + ".html" if not os.path.exists(file) and os.path.exists(file + ".html") else file
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 1024
+http.server.test(Handler, Server)'
+```
+
+The pages read their data with `fetch`, which a page opened as a file
+cannot do.

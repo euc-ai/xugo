@@ -48,6 +48,7 @@ dimensions.
 |---|---|
 | `BasisSizeUnique` | beside a finite basis, every basis is finite of the same size |
 | `IndexedBasisSizeUnique` | over a field, two indexed bases have the same length |
+| `CharacteristicZeroBasisLength` | over a ring of characteristic zero, two finite indexed bases of a module have the same length: the trace of the identity, below, is n copies of one in the one basis and d copies in the other, and characteristic zero tells the multiples of one apart |
 | `DimBasis` | `module_basis(R, M, S) ∧ finite(S) ⇒ module_dim(R, M) = card(S)` |
 | `FiniteBasisDim` | a finite basis makes `M` finite-dimensional, of dimension its size |
 | `FiniteDimensionalSpanning` | `finite_dimensional(R, M)` ⇔ a finite subset spans `M.carrier` |
@@ -74,6 +75,7 @@ dimensions.
 | `SubmoduleDim` | a submodule `N` of a finite-dimensional `M` is finite-dimensional with `module_dim(R, restrict_module(M, N)) ≤ module_dim(R, M)` |
 | `SubmoduleDimEq` | a submodule of a finite-dimensional `M` of full dimension is `M.carrier` |
 | `RankNullity` | for a finite-dimensional `M`, the kernel's and the image's dimensions, each read as a module by `restrict_module`, sum to `module_dim(R, M)` |
+| `LinearKernelVector` | A homomorphism of finite-dimensional spaces over a field into a space of smaller dimension kills a nonzero vector |
 | `ImageDim` | over a field, the image of a finite-dimensional M under a linear map is finite-dimensional, of dimension at most `module_dim(R, M)` |
 | `InjectiveImageDim` | a one-to-one linear map keeps finite dimension and the dimension |
 | `QuotientDim` | for a finite-dimensional `M`, `module_dim(R, restrict_module(M, N)) + module_dim(R, quotient_module(M, N)) = module_dim(R, M)` |
@@ -87,6 +89,7 @@ dimensions.
 | `IsomorphicDim` | over a field, an isomorphic module is finite-dimensional of the same dimension |
 | `FreeModuleDim` | over a field, `finite(S) ⇒ module_dim(R, free_module_record(R, S)) = card(S)` |
 | `FreeModuleFiniteDim` | over a field, `finite(S) ⇒` `free_module_record(R, S)` is finite-dimensional of dimension `card(S)`: the point masses are a finite basis |
+| `IndependentEmbeddingBound` | over a field, a set that a one-to-one map carries onto independent vectors of the free module on a finite `S` is finite with at most `card(S)` members |
 
 The homomorphism in `RankNullity` is
 `module_homomorphism(R, M, N, f)` between two module records over one
@@ -162,24 +165,32 @@ The coordinate and trace results hold over any commutative scalar ring; the imag
 | `ModuleTraceDef` | The common finite-basis trace of an endomorphism. |
 | `BasisCoordinatesSpec` | The chosen coefficients lie in the scalar ring, vanish off the basis and expand the vector. |
 | `BasisCoordinatesUnique` | A normalized finite-basis expansion has the chosen coefficient function. |
+| `FiniteBasisCombinations` | Over a finite basis E the members of M are exactly the combinations Σ a(e)•e with scalar coefficients, and a combination is zero only at zero coefficients. |
 | `BasisCoordinatesRestrict` | A basis of M over R that is also a basis of a part S over a subring P gives each vector of S the same coordinates over R as over P. |
 | `BasisCoordinatesAdd` | The coordinates of a sum are the pointwise sum of the coordinates. |
 | `BasisCoordinatesSmul` | The coordinates of a multiple are the pointwise multiple of the coordinates. |
 | `BasisCoordinateLinear` | Each coordinate is a linear functional on the module. |
+| `FiniteFamilySpan` | The span of a finite family of vectors is the set of its combinations, one scalar coefficient per index. |
+| `SpanCoordinateMembership` | In a finite basis, a vector belongs to the span of a finite indexed family exactly when one scalar per index solves every basis-coordinate equation. Repeated generators are allowed. |
+| `BasisCoordinatesRealized` | Every family of scalars on a finite basis is the coordinate family of a vector, its expansion over the basis. |
 | `HomBasisExpansion` | A linear map into any module is the coordinate combination of its values on a finite basis |
+| `HomSetAgreeOnBasis` | Two maps of a hom set that agree on a finite basis are equal |
+| `BasisCharacterCriterion` | Values on a finite basis of an algebra extend to a character over the scalar ring exactly when their coordinate sum sends one to one and respects the basis multiplication table. |
 | `IndexedBasisExpansion` | A vector is the sum over an indexed basis of its coordinates times the basis vectors: `v = Σ_{i<n} coord_e(v, e(i)) • e(i)` |
+| `IndexedBasisSumCoordinates` | The coordinates of a combination of an indexed basis are its coefficients; the converse of `IndexedBasisExpansion` |
 | `IndexedFunctionalExpansion` | A linear functional is the sum over an indexed basis of its values times the coordinates: `h(v) = Σ_{k<n} h(e(k)) * coord_e(v, e(k))` |
 | `IndexedImageCoordinates` | The coordinates of `f(v)` in a finite basis `E` are those of the images `f(e(k))` of an indexed basis, weighted by the coordinates of `v` |
 | `BasisCoordinateDelta` | A basis vector has its Kronecker coordinate function. |
 | `BasisTraceInCarrier` | The diagonal coordinate sum belongs to the scalar ring. |
 | `BasisTraceIndependent` | Two finite set bases give the same trace. |
 | `TraceFromBasis` | Any finite basis computes the basis-independent trace. |
+| `IndexedBasisIdentityTrace` | The trace of the identity map in a basis of length n is the sum of n copies of one. |
 | `TraceCongruence` | Endomorphisms that agree on the module have the same trace. |
 | `TraceAdd` | The trace of the pointwise sum of two endomorphisms of a finite-dimensional module is the sum of their traces |
 | `TraceScale` | The trace of a scalar multiple of an endomorphism of a finite-dimensional module is the scalar times its trace |
 | `IdempotentTraceIsRank` | The trace of an idempotent is the field multiple of one given by its image dimension. — card |
 
-### Direct sums and complements
+## Direct sums and complements
 
 | Member | Statement |
 |---|---|
@@ -189,5 +200,4 @@ The coordinate and trace results hold over any commutative scalar ring; the imag
 | `QuotientComplementDim` | over a field, a finite such T gives dim U/W = card(T) |
 | `QuotientComplementLift` | a finite-dimensional U/W has such a T with card(T) = dim U/W |
 | `QuotientDirectSumDim` | dim (U₁ + U₂)/(W₁ + W₂) = dim U₁/W₁ + dim U₂/W₂ when U₁ ∩ U₂ ⊆ {0} |
-| `HomSetAgreeOnBasis` | Two maps of a hom set that agree on a finite basis are equal |
-| `LinearKernelVector` | A homomorphism of finite-dimensional spaces over a field into a space of smaller dimension kills a nonzero vector |
+| `QuotientSpannedFinite` | over a field, U/W is finite-dimensional once U lies in the span of finitely many of its members plus W |

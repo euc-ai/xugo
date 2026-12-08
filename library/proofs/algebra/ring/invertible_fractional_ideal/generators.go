@@ -12,11 +12,12 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
@@ -161,7 +162,7 @@ var InvertiblePartitionOfUnity = invertiblePartitionOfUnityThm{family.Add(regist
 				"the sum of F is the sum of the products, term by term",
 				"module_sum(L.add, L.zero, {i:num | i < n}, F) = "+
 					"module_sum(L.add, L.zero, {i:num | i < n}, λi:num. x(i) * y(i))",
-				By(factors, module.ModuleSumCongruence))
+				By(factors, finite_sum.ModuleSumCongruence))
 			a.Take(n)
 			a.Take(x)
 			a.Take(y)
@@ -217,14 +218,14 @@ var PartitionOfUnityExpansion = partitionOfUnityExpansionThm{family.Add(registry
 						ByArith(fieldRing, members.At(i), inRange, cInL))
 				}))
 			passIn := arg.Have(
-				"c passes into the finite sum, the field a module over itself",
+				"multiplication by c distributes over the finite sum",
 				"c * module_sum(L.add, L.zero, {i:num | i < n}, λi:num. x(i) * y(i)) = "+
 					"module_sum(L.add, L.zero, {i:num | i < n}, λi:num. c * (x(i) * y(i)))",
 				By(
 					finiteBelow,
 					members,
 					comm_ring.MulIn.Read(fieldRing),
-					module.ModuleSumSmul.Read(module.RegularModuleOn.Read(fieldRing)).At(
+					ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(fieldRing)).At(
 						below, arg.MemberOf[on.L](c, cInL), arg.TermAs[Fun[Nat, A]]("λi:num. x(i) * y(i)"))))
 			arg.Show(
 				"c = c * one = c * Σ x(i) * y(i) = Σ (c * x(i)) * y(i)",
@@ -243,7 +244,7 @@ var PartitionOfUnityExpansion = partitionOfUnityExpansionThm{family.Add(registry
 						By(passIn)),
 					FinalLeg(
 						"and each term regroups",
-						By(regroup, module.ModuleSumCongruence)),
+						By(regroup, finite_sum.ModuleSumCongruence)),
 				))
 		}),
 })}

@@ -236,6 +236,15 @@ func (s *Script) Const(name string, instType core.HolType) *ext.TermWrapper {
 	return w
 }
 
+// ConstAt is the constant name at the instance instType as a value a
+// Go expression takes: Const without the registration. The parse scope
+// stays as it stands, so a name the family's vocabulary serves is read
+// by every later text as the vocabulary gives it, at the instance that
+// text needs, where Const would pin the name to this one.
+func (s *Script) ConstAt(name string, instType core.HolType) *ext.TermWrapper {
+	return ext.Const(s.ConstMeta(name), instType)
+}
+
 // Consts declares a batch of monomorphic consts in one call — the
 // map form of Const, for the statement-vocabulary preamble at the top
 // of a script. Each name goes through Const; map iteration order is
@@ -1806,7 +1815,7 @@ func (s *Script) Arith() Step { return Arith() }
 // constant elided. The rewrite beside Arith's closer: where Arith proves
 // `l = r` and says nothing about a term that is not one side of an
 // equation, RingNf puts every polynomial in one spelling. Parameterless.
-func RingNf() Step             { return _RingNormalize{} }
+func RingNf() Step             { return _RingNormalize{ctx: context.Background()} }
 func (s *Script) RingNf() Step { return RingNf() }
 
 func Basic() Step             { return _BasicTactic{} }
@@ -1906,13 +1915,30 @@ func ByContra() Step   { return _ByContra{} }
 func Symm() Step       { return _Symm{} }
 func Congr() Step      { return _Congr{} }
 
+// SplitHypConj, MembershipRead, RecordRead and NumeralRead are the steps
+// a guard discharge records beside its modus ponens (proveResident), as
+// verbs: the first conjunctive hypothesis replaced by its two conjuncts
+// (a ∀-prefix distributed over them); every membership in a set-builder
+// the leaf spells read as the condition at the point; every record
+// projection of a packed value read as the part; every numeral term with
+// no variable read as its value, a comparison with none as ⊤ or ⊥. A
+// grounding verb runs its discharge itself and a member emitted from a
+// session spells the verb (library/emit, planCiteDischarge); these
+// replay a recorded discharge no verb stands for, a step at a time. A
+// chapter's proof has no use for them: `By` conditions and reads its
+// leaf.
+func SplitHypConj() Step   { return _SplitHypConj{} }
+func MembershipRead() Step { return _MembershipRead{} }
+func RecordRead() Step     { return _RecordRead{} }
+func NumeralRead() Step    { return _NumeralRead{} }
+
 // Arith is the unified num-arithmetic ministep: tries the commutative-
 // semiring normalizer (omega.RingProveFull via tactic.RingTactic) first, then
 // falls back to ℚ-Farkas + integer extension (the strongest sound integer
 // procedure, tactic.OmegaTactic). Parameterless — determined by the goal, so
 // replay re-runs the same dispatch. emit renders it as the bare `Arith()`
 // ministep form (via `<sx>.Do(Arith())`).
-func Arith() Step { return _Arith{} }
+func Arith() Step { return _Arith{ctx: context.Background()} }
 
 // CnfRefute returns a nil-env step; env is injected by Script.Do at
 // execution time (see the env-injection switch there). This lets emit
@@ -1936,7 +1962,7 @@ func (s *Script) Witness(t TermLike) Step       { return Witness(t) }
 func (s *Script) Instantiate(t core.Term) Step  { return Instantiate(t) }
 func (s *Script) Subst(hypIdx int) Step         { return Subst(hypIdx) }
 func (s *Script) Rw(hypIdx int, flip bool) Step { return Rw(hypIdx, flip) }
-func (s *Script) Trans(t core.Term) Step        { return Trans(t) }
+func (s *Script) Trans(t TermLike) Step         { return Trans(t) }
 
 // Witness supplies the witness t: ⊢ ∃x.P(x) becomes ⊢ P(t), and
 // ⊢ ∃!x.P(x) becomes ⊢ P(t) ∧ (∀y. P(y) ⇒ y = t).
@@ -1955,8 +1981,8 @@ type SpecializeHyp = tactic.SpecializeSpec
 
 // InstHyp builds one Specialize entry: hyps[hypIdx] is ∀-headed;
 // peel its leading binders at terms (one binder per term, in order).
-func InstHyp(hypIdx int, terms ...core.Term) SpecializeHyp {
-	return SpecializeHyp{HypIndex: hypIdx, Witnesses: terms}
+func InstHyp(hypIdx int, terms ...TermLike) SpecializeHyp {
+	return SpecializeHyp{HypIndex: hypIdx, Witnesses: ext.CoreTerms(terms)}
 }
 
 // Specialize grounds one or more ∀-hyps in ONE step: for each entry the
@@ -1990,28 +2016,34 @@ func Subst(hypIdx int) Step { return _SubstStep{hypIndex: hypIdx} }
 // conclusion and all other hyps, in the hyp's written direction
 // (flip=false) or reversed (flip=true). The fixpoint,
 // direction-controlled counterpart of Subst.
-func Rw(hypIdx int, flip bool) Step { return _RwStep{hypIndex: hypIdx, flip: flip} }
+func Rw(hypIdx int, flip bool) Step {
+	return _RwStep{hypIndex: hypIdx, flip: flip, ctx: context.Background()}
+}
 
 // CongrArg / CongrFun — forward congruence on an equality hyp.
 // CongrArg supplies the function fn: hyps[hypIdx] `a = b`
 // yields the added hyp `fn(a) = fn(b)`. CongrFun supplies the argument
 // arg: hyps[hypIdx] `f = g` yields `f(arg) = g(arg)`. emit
 // renders both from StepProto_Congr{Arg,Fun}.
-func CongrArg(fn core.Term, hypIdx int) Step  { return _CongrArgStep{fn: fn, hypIndex: hypIdx} }
-func CongrFun(arg core.Term, hypIdx int) Step { return _CongrFunStep{arg: arg, hypIndex: hypIdx} }
+func CongrArg(fn TermLike, hypIdx int) Step {
+	return _CongrArgStep{fn: ext.CoreOf(fn), hypIndex: hypIdx}
+}
+func CongrFun(arg TermLike, hypIdx int) Step {
+	return _CongrFunStep{arg: ext.CoreOf(arg), hypIndex: hypIdx}
+}
 
 // ClearHyps drops the SET of hyps at hypIndices in one step (Lean's
 // `clear`; proto tag `clear_hyps`). All indices refer to
 // the same goal's hyp list — removed atomically, no sequential shifting.
 func ClearHyps(hypIndices ...int) Step { return _ClearHypsStep{hypIndices: hypIndices} }
 
-func (s *Script) CongrArg(fn core.Term, hypIdx int) Step  { return CongrArg(fn, hypIdx) }
-func (s *Script) CongrFun(arg core.Term, hypIdx int) Step { return CongrFun(arg, hypIdx) }
-func (s *Script) ClearHyps(hypIndices ...int) Step        { return ClearHyps(hypIndices...) }
+func (s *Script) CongrArg(fn TermLike, hypIdx int) Step  { return CongrArg(fn, hypIdx) }
+func (s *Script) CongrFun(arg TermLike, hypIdx int) Step { return CongrFun(arg, hypIdx) }
+func (s *Script) ClearHyps(hypIndices ...int) Step       { return ClearHyps(hypIndices...) }
 
 // Trans splits ⊢ a = c via the middle term b, producing subgoals
 // ⊢ a = b and ⊢ b = c.
-func Trans(t core.Term) Step { return _TransStep{middle: t} }
+func Trans(t TermLike) Step { return _TransStep{middle: ext.CoreOf(t)} }
 
 // Denote is the SEARCH form of the denote ministep: it names whichever
 // subterm the heuristic picks (ext.FrequentSubTerms above
@@ -2045,11 +2077,11 @@ func Denote(sizeThreshold ...int) Step {
 //
 // Panics at this step when the goal's hypotheses / negated conclusion do
 // not contain the term, or when the name is already free in them.
-func (s *Script) DenoteTerm(name string, term core.Term) Step {
+func (s *Script) DenoteTerm(name string, term TermLike) Step {
 	return DenoteTerm(name, term)
 }
-func DenoteTerm(name string, term core.Term) Step {
-	return _AutoDenote{term: term, name: name}
+func DenoteTerm(name string, term TermLike) Step {
+	return _AutoDenote{term: ext.CoreOf(term), name: name}
 }
 
 // LetTerm is the DEFINITIONAL ministep — "let name := term": the
@@ -2061,11 +2093,11 @@ func DenoteTerm(name string, term core.Term) Step {
 //	LetTerm("w", a.Term("vsub(vsmul(‖v‖_n, u), vsmul(‖u‖_n, v))"))
 //
 // Panics at this step when the name is already free in the goal.
-func (s *Script) LetTerm(name string, term core.Term) Step {
+func (s *Script) LetTerm(name string, term TermLike) Step {
 	return LetTerm(name, term)
 }
-func LetTerm(name string, term core.Term) Step {
-	return _AutoDenote{term: term, name: name, let: true}
+func LetTerm(name string, term TermLike) Step {
+	return _AutoDenote{term: ext.CoreOf(term), name: name, let: true}
 }
 
 // denoteTermOptional is DenoteTerm that declines rather than panics when
@@ -2103,11 +2135,11 @@ func HilbertDenote() Step             { return _AutoDenote{hilbert: true} }
 //
 // Panics when the term is not an ε-term, when neither the hypotheses nor
 // the conclusion contain it, or when the name is already free in them.
-func (s *Script) HilbertDenoteTerm(name string, term core.Term) Step {
+func (s *Script) HilbertDenoteTerm(name string, term TermLike) Step {
 	return HilbertDenoteTerm(name, term)
 }
-func HilbertDenoteTerm(name string, term core.Term) Step {
-	return _AutoDenote{hilbert: true, term: term, name: name}
+func HilbertDenoteTerm(name string, term TermLike) Step {
+	return _AutoDenote{hilbert: true, term: ext.CoreOf(term), name: name}
 }
 
 // LeanRw / TypeInst / Cite / ByCaseStep / AssertStep are pure
@@ -2122,7 +2154,7 @@ func (s *Script) LemmaPreserve(lemma Prop) Step  { return LemmaPreserve(lemma) }
 func (s *Script) TypeInst(source Prop) Step      { return TypeInst(source) }
 func (s *Script) CiteKnown(stronger Prop) Step   { return CiteKnown(stronger) }
 func (s *Script) CiteNode(n *GoalStackNode) Step { return CiteNode(n) }
-func (s *Script) ByCaseStep(t core.Term, cases ...Case) Step {
+func (s *Script) ByCaseStep(t TermLike, cases ...Case) Step {
 	return ByCaseStep(t, cases...)
 }
 func (s *Script) AssertStep(claim Prop, cases ...Case) Step {
@@ -2189,8 +2221,8 @@ func CiteNode(n *GoalStackNode) Step { return CiteKnown(n.PromisedThm()) }
 // which t itself holds) — the bare split the proto records, with no
 // simplification on either branch. Variadic Case args populate the
 // embedded `cases []Case` slice for Script.Do dispatch.
-func ByCaseStep(t core.Term, cases ...Case) Step {
-	return _ByCaseStep{caseTerm: t, cases: cases}
+func ByCaseStep(t TermLike, cases ...Case) Step {
+	return _ByCaseStep{caseTerm: ext.CoreOf(t), cases: cases}
 }
 
 // AssertStep introduces a hyp-free boolean claim φ at the ministep level,
@@ -2207,7 +2239,7 @@ func AssertStep(claim Prop, cases ...Case) Step {
 // `Induct` runs _TrivialSimplify on the inductive-step branch.
 // Variadic Case args populate the embedded `cases []Case` slice for
 // Script.Do dispatch.
-func (s *Script) InductStep(v core.Term, cases ...Case) Step {
+func (s *Script) InductStep(v TermLike, cases ...Case) Step {
 	iv := v.Core().(core.VarTerm)
 	return _InductionStep{
 		inductVar: iv,

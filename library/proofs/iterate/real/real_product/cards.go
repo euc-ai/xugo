@@ -22,7 +22,7 @@ var ProductOfBinomials = productOfBinomialsThm{family.Add(registry.ProofEntry{
 	},
 		"A finite product of binomials is the sum, over the subsets that take the second term, of the "+
 			"mixed products. Induct on F. The subsets of insert(v, F) are the subsets of F and their images "+
-			"under insert(v), disjointly (PowersetClauses; hypercube's SumInsert is the same split, stated "+
-			"above this chapter): on the first the factor a(v) joins the product over the complement, on the "+
+			"under insert(v), disjointly (PowersetClauses; real_sum's SubsetsSumInsert is the same split, in "+
+			"a sibling chapter): on the first the factor a(v) joins the product over the complement, on the "+
 			"second b(v) joins the product over the subset, insert(v) being injective on the subsets of F."),
 })}

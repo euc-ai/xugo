@@ -92,12 +92,19 @@ are monic division's, above, read through that scaling.
 | `DividesTrans` | divisibility is transitive |
 | `DividesRefl` | every polynomial over `c` divides itself |
 | `DividesMono` | a divisor over `K ⊆ c` is a divisor over `c` |
+| `PowDividesNextPow` | `polynomial_pow(p, n)` divides `polynomial_pow(p, suc(n))` and its derivative |
+
+## Divisibility over an integral domain
+
+| member | statement |
+|---|---|
+| `DividesDegree` | a divisor of a nonzero polynomial has at most its degree |
+| `DividesDerivativeZero` | over an integral domain, a polynomial that divides its own derivative has zero derivative |
 
 ## Divisibility over a field
 
 | member | statement |
 |---|---|
-| `DividesDegree` | a divisor of a nonzero polynomial has at most its degree |
 | `PolynomialBezout` | a monic common divisor `d = polynomial_mul(u, f) + polynomial_mul(v, g)` |
 | `IrreducibleCoprime` | an irreducible `p` that does not divide `f`: some combination of `p` and `f` over `c` is the one polynomial |
 | `IrreducibleDividesProduct` | Euclid's lemma |
@@ -116,12 +123,12 @@ ring on `c`.
 | `PolynomialCoprimeDef` | `polynomial_coprime(R, p, q)` ⇔ `polynomial_mul(u, p) + polynomial_mul(v, q) = basis_vector(0)` for some `u`, `v` over `c` |
 | `CoprimeSymm` | coprimality is symmetric |
 | `CoprimeDividesProduct`, `CoprimeProductDivides` | a divisor of `polynomial_mul(q, r)` coprime to `q` divides `r`; coprime divisors of `w` have their product dividing `w` |
-| `CoprimeDivisor` | divisors of coprime polynomials are coprime — card |
+| `CoprimeDivisor` | divisors of coprime polynomials are coprime |
 | `CoprimeSum` | `p` is coprime to `q` exactly when it is coprime to `p + q` |
 | `CoprimeAddMultiple` | adding a multiple of `p` keeps a polynomial coprime to `p` |
 | `CoprimeMono` | coprime over `K ⊆ c` is coprime over `c` |
 | `CoprimeMul` | a product of two polynomials coprime to `r` is coprime to `r` |
-| `CoprimePow` | powers of coprime polynomials are coprime — card |
+| `CoprimePow` | powers of coprime polynomials are coprime |
 
 ## The pseudo-remainder over a field
 
@@ -131,3 +138,15 @@ power of the leading coefficient that scales the dividend is invertible.
 | member | statement |
 |---|---|
 | `PseudoRemainderDivides` | over a field, when `cᵏ f = g·s + r` with `c` nonzero and `r` vanishing from the degree of `g` on, `g` divides `f` exactly when `r` is zero |
+
+## Bounded column combinations
+
+Division by a modulus bounds the witnesses of a membership in a span of
+polynomial columns: when the columns span every multiple of a nonzero `q`,
+dividing each coefficient of a combination by `q` leaves remainders below
+the degree of `q`, and the quotients' combination is bounded by
+cancellation. At `H` the degree of `q` the bounds are the exact ones.
+
+| member | statement |
+|---|---|
+| `UniformPolynomialCombination` | For polynomial columns spanning all multiples of a nonzero `q` of degree at most `H`, membership has witnesses `w = Σ uᵢCᵢ + qv`. Each `uᵢ` vanishes from `H` on, and each coordinate of `v` vanishes past `D + H`, where `D` bounds the entries of `w` and the columns. |

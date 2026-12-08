@@ -28,6 +28,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_away"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"

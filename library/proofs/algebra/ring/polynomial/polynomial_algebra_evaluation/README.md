@@ -50,6 +50,7 @@ of `S` is fixed by its values on the constants and the variables
 | `PolynomialAlgebraEvalConst`, `PolynomialAlgebraEvalVar` | a constant `a` evaluates to `φ(a)`, the variable `x` to `θ(x)` |
 | `PolynomialAlgebraEvalRestrictTarget` | evaluation into `restrict_ring(T, U)` is evaluation into `T` |
 | `PolynomialAlgebraEvalRestrictCoefficients` | evaluation with the coefficients read in `restrict_ring(R, k)` is evaluation with them read in `R` |
+| `PolynomialAlgebraEvalMapCoefficients` | evaluation along a ring homomorphism φ at values in its target is evaluation of the polynomial with its coefficients mapped by φ |
 | `PolynomialAlgebraEvalInSubring` | a polynomial evaluated along a map into a subring, at a point of it, takes its value in that subring |
 
 ## Generation and uniqueness
@@ -59,4 +60,5 @@ of `S` is fixed by its values on the constants and the variables
 | `MonomialAsProduct` | the generator at a monomial `m` of `S` is `monomial_eval` of `m` in the polynomials of `S`, at the variables |
 | `PolynomialAlgebraEvalUnique` | two ring homomorphisms out of the polynomials of `S` agreeing on the constants and on the variables of `S` agree |
 | `PolynomialAlgebraEvalNatural` | a ring map ψ after evaluation along φ at θ is evaluation along ψ∘φ at ψ∘θ |
+| `PolynomialAlgebraEvalSubstitution` | evaluating a polynomial after substituting polynomials for its variables is evaluating it at their values |
 | `VariableIdealPrime` | over an integral domain, the ideal a variable generates among the polynomials is prime |

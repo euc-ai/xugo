@@ -14,12 +14,13 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/constant_field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/principal_ideal_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/algebra_points"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -255,7 +256,7 @@ var ConstantPointExtension = constantPointExtensionThm{family.Add(registry.Proof
 						By(
 							terms,
 							finiteBasis,
-							module.ModuleSumInMonoid.Read(comm_ring.AddMonoidOn.Read(targetRing)).AsFact().At(
+							finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(targetRing)).AsFact().At(
 								E, b.TermAs[Fun[A, A]]("λe:A. φ(«coordinate»(x, e)) * e"))))
 					b.Show(
 						"and T lies in the field",
@@ -337,15 +338,13 @@ var ConstantPointExtension = constantPointExtensionThm{family.Add(registry.Proof
 							regularModule,
 							finiteBasis,
 							summandsAdd,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								add,
 								zero,
 								E,
 								b.TermAs[Fun[A, A]]("λe:A. φ(«coordinate»(x + y, e)) * e"),
 								b.TermAs[Fun[A, A]]("λe:A. φ(«coordinate»(x, e)) * e + φ(«coordinate»(y, e)) * e")),
-							module.ModuleSumAdd.At(
-								fieldRing,
-								fieldVectors,
+							finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								E,
 								b.TermAs[Fun[A, A]]("λe:A. φ(«coordinate»(x, e)) * e"),
 								b.TermAs[Fun[A, A]]("λe:A. φ(«coordinate»(y, e)) * e"))))
@@ -435,7 +434,7 @@ var ConstantPointExtension = constantPointExtensionThm{family.Add(registry.Proof
 							finiteBasis,
 							members,
 							summandsScale,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								add,
 								zero,
 								E,
@@ -490,7 +489,7 @@ var ConstantPointExtension = constantPointExtensionThm{family.Add(registry.Proof
 							summandsFixed,
 							inComposite,
 							expansion.At(b),
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								add,
 								zero,
 								E,
@@ -537,7 +536,7 @@ var ConstantPointExtension = constantPointExtensionThm{family.Add(registry.Proof
 							finiteBasis,
 							membersF,
 							fixed.At(zero),
-							module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(chartIsRing)).At(
+							finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(chartIsRing)).At(
 								add, zero, σ, E, F)))
 				}))
 			reduction := a.Have(
@@ -612,7 +611,7 @@ var ConstantPointExtension = constantPointExtensionThm{family.Add(registry.Proof
 								E,
 								y,
 								b.TermAs[Fun[A, A]]("λe:A. «coordinate»(x, e) * e")),
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								add,
 								zero,
 								E,
@@ -670,7 +669,7 @@ var ConstantPointExtension = constantPointExtensionThm{family.Add(registry.Proof
 							"module_sum(M.add, M.zero, E, λe:A. σ(y) * (φ(«coordinate»(x, e)) * e))",
 						By(
 							termsOfProduct,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								add,
 								zero,
 								E,
@@ -881,7 +880,7 @@ var ConstantChartGenerated = constantChartGeneratedThm{family.Add(registry.Proof
 					M,
 					inField,
 					lInD,
-					principal_ideal_domain.ConstantSubringSubmodule.At(ops, l, D),
+					fractional_ideal.SubringSubmodule.At(ops, l, D),
 					constant_field_extension.ConstantChartLeast.At(fieldRing, l, S, D)))
 		}),
 })}

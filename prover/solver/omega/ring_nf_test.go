@@ -5,6 +5,7 @@ package omega
 // the policy gate.
 
 import (
+	"context"
 	"testing"
 
 	"github.com/euc-ai/xugo/ext"
@@ -18,7 +19,7 @@ func nb(s string) Term { return tParse(s, dsl.NumType) }
 // allCarriers is the policy of a proof outside every foundation: the
 // unscoped policy reads the corpus's foundation closures, which the test
 // bundles do not install.
-var allCarriers = ArithPolicy{Nat: true, Real: true, Int: true}
+var allCarriers = ArithPolicy{Nat: true, Real: true, Int: true, Stop: context.Background()}
 
 func TestRingNf_PrettyForms(t *testing.T) {
 	installTestBundle(t)
@@ -33,6 +34,8 @@ func TestRingNf_PrettyForms(t *testing.T) {
 		{"a constant comes last", nb("3 + a + 1"), nb("a + 4")},
 		{"a unit coefficient and a zero constant are elided", nb("1 * a + 0"), nb("a")},
 		{"real: the same spelling", rr("(x + y) * &2"), rr("&2 * x + &2 * y")},
+		{"real: a power of a difference is its product, the difference one atom",
+			realPowT(rr("x - a"), Numeral(2)), rr("(x - a) * (x - a)")},
 	}
 	for _, r := range rows {
 		t.Run(r.name, func(t *testing.T) {
@@ -83,7 +86,7 @@ func TestRingNf_ReachesSubterms(t *testing.T) {
 // TestRingNf_PolicyGate: a carrier the policy withholds is left as written.
 func TestRingNf_PolicyGate(t *testing.T) {
 	installTestBundle(t)
-	noNat := ArithPolicy{Nat: false, Real: true, Int: true}
+	noNat := ArithPolicy{Nat: false, Real: true, Int: true, Stop: t.Context()}
 	if RingNormalizeRewriteWithPolicy(noNat)(nb("b + a + a")) != nil {
 		t.Error("the num carrier must stay as written under a policy that withholds it")
 	}

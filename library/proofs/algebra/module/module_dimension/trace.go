@@ -6,11 +6,13 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -90,14 +92,8 @@ var BasisCoordinatesSpec = basisCoordinatesSpecThm{family.Add(registry.ProofEntr
 			moduleOn module.ModuleFact[on.R, on.M],
 			E *Expr[Set[B]],
 			v *Expr[B],
-			hypotheses Fact,
+			finiteE, basisE, vInM Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"E is finite",
-				"E is a basis of M",
-				"v lies in M")
-			finiteE, basisE, vInM := given[0], given[1], given[2]
 			onE := a.Conjuncts(
 				a.Unfolded(basisE, linear_independence.ModuleBasisDef),
 				"E is independent",
@@ -169,6 +165,131 @@ var BasisCoordinatesSpec = basisCoordinatesSpecThm{family.Add(registry.ProofEntr
 		}),
 })}
 
+// FiniteBasisCombinations — over a finite basis E the members of M are
+// exactly the combinations of E with scalar coefficients, and such a
+// combination is zero exactly when every coefficient is: a member is the
+// combination of its coordinates, a combination of members lies in M, and
+// E is independent.
+var FiniteBasisCombinations = finiteBasisCombinationsThm{family.Add(registry.ProofEntry{
+	Name: "FiniteBasisCombinations",
+	Key:  "prop_8b87ba28b00689cd",
+	Build: module.ModuleOn.Law(Statement{
+		Binders: "∀E:set(B).",
+		Hypotheses: []string{
+			"finite(E)",
+			"module_basis(R, M, E)",
+		},
+		Conclusion: "(∀u:B. " +
+			"    u ∈ M.carrier ⇔ " +
+			"    ∃a:(B → A). " +
+			"        (∀e:B. e ∈ E ⇒ a(e) ∈ R.carrier) ∧ u = module_sum(M.add, M.zero, E, λe:B. a(e) • e)) ∧ " +
+			"(∀a:(B → A). " +
+			"    (∀e:B. e ∈ E ⇒ a(e) ∈ R.carrier) ⇒ " +
+			"    (module_sum(M.add, M.zero, E, λe:B. a(e) • e) = M.zero ⇔ ∀e:B. e ∈ E ⇒ a(e) = R.zero))",
+	},
+		func(
+			a *Argument,
+			moduleOn module.ModuleFact[on.R, on.M],
+			E *Expr[Set[B]],
+			finiteE, basisE Fact,
+		) {
+			independentE := a.Have(
+				"a basis is independent",
+				"module_independent(R, M, E)",
+				By(basisE, linear_independence.ModuleBasisDef))
+			eInM := a.Have(
+				"so E lies in M",
+				"E ⊆ M.carrier",
+				By(linear_independence.IndependentInCarrier.Read(independentE)))
+			members := a.Have(
+				"the members of M are the combinations of E",
+				"∀u:B. "+
+					"    u ∈ M.carrier ⇔ "+
+					"    ∃a:(B → A). "+
+					"        (∀e:B. e ∈ E ⇒ a(e) ∈ R.carrier) ∧ u = module_sum(M.add, M.zero, E, λe:B. a(e) • e)",
+				Derive(func(b *Argument) {
+					u := b.FixAs[B]("u")
+					b.Iff()
+					b.Forward(
+						"a member is the combination of its coordinates",
+						func(c *Argument, uInM Fact) {
+							c.Take(c.TermAs[Fun[B, A]]("module_basis_coordinates(R, M, E, u)"))
+							c.Show(
+								"the coordinates are scalars on E and expand u",
+								By(finiteE, basisE, BasisCoordinatesSpec.Read(moduleOn).At(E, c.MemberOf[on.M](u, uInM))))
+						})
+					b.Backward(
+						"a combination of members of M lies in M",
+						func(c *Argument, combination Fact) {
+							_, expansion := c.UnpackAs[Fun[B, A]](combination, "a")
+							parts := c.Conjuncts(
+								expansion,
+								"the coefficients are scalars",
+								"u is their combination")
+							terms := c.Have(
+								"each term is a multiple of a member of E",
+								"∀e:B. e ∈ E ⇒ a(e) • e ∈ M.carrier",
+								BySets(module.SmulIn.Read(moduleOn), eInM, parts[0]))
+							c.Show(
+								"so their finite sum lies in M",
+								By(
+									Normalized,
+									finiteE,
+									terms,
+									parts[1],
+									module.ModuleSumIn.Read(moduleOn).At(E, c.TermAs[Fun[B, B]]("λe:B. a(e) • e"))))
+						})
+				}))
+			zeros := a.Have(
+				"a combination of E is zero exactly when its coefficients are",
+				Statement{
+					Binders: "∀a:(B → A).",
+					Hypotheses: []string{
+						"∀e:B. e ∈ E ⇒ a(e) ∈ R.carrier",
+					},
+					Conclusion: "module_sum(M.add, M.zero, E, λe:B. a(e) • e) = M.zero ⇔ ∀e:B. e ∈ E ⇒ a(e) = R.zero",
+				},
+				Derive(func(b *Argument) {
+					coefficients := b.FixAs[Fun[B, A]]("a")
+					scalars := b.Assume()
+					b.Iff()
+					b.Forward(
+						"E is independent, so a vanishing combination has zero coefficients",
+						func(c *Argument, vanishing Fact) {
+							c.Show(
+								"read independence at each member of E",
+								Derive(func(d *Argument) {
+									e := d.FixAs[B]("e")
+									eIn := d.Assume()
+									d.Show(
+										"the coefficient of e vanishes",
+										By(
+											finiteE,
+											scalars,
+											vanishing,
+											eIn,
+											set_order.SubsetRefl.At(E),
+											linear_independence.IndependentVanishingCombination.Read(independentE).At(E, coefficients, e)))
+								}))
+						})
+					b.Backward(
+						"zero coefficients make every term zero",
+						func(c *Argument, allZero Fact) {
+							terms := c.Have(
+								"each term is zero",
+								"∀e:B. e ∈ E ⇒ a(e) • e = M.zero",
+								BySets(module.ZeroSmul.Read(moduleOn), allZero, eInM))
+							c.Show(
+								"so is their finite sum",
+								By(finiteE, terms, finite_sum.ModuleSumIdentity.Read(module.AddMonoidOn.Read(moduleOn))))
+						})
+				}))
+			a.Show(
+				"both halves",
+				By(members, zeros))
+		}),
+})}
+
 // BasisCoordinatesUnique — a coefficient function that is scalar on
 // the basis, R.zero off it and expands the vector is its coordinates:
 // on E the coordinates and c are the coefficients of two expansions of
@@ -194,18 +315,8 @@ var BasisCoordinatesUnique = basisCoordinatesUniqueThm{family.Add(registry.Proof
 			E *Expr[Set[B]],
 			v *Expr[B],
 			c *Arrow[B, A],
-			hypotheses Fact,
+			finiteE, basisE, vInM, cIn, cOff, cExpands Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"E is finite",
-				"E is a basis of M",
-				"v lies in M",
-				"c is a scalar on E",
-				"c is R.zero off E",
-				"c expands v over E")
-			finiteE, basisE, vInM, cIn, cOff, cExpands :=
-				given[0], given[1], given[2], given[3], given[4], given[5]
 			onE := a.Conjuncts(
 				a.Unfolded(basisE, linear_independence.ModuleBasisDef),
 				"E is independent",
@@ -301,19 +412,8 @@ var BasisCoordinatesRestrict = basisCoordinatesRestrictThm{family.Add(registry.P
 			P *Expr[Set[A]],
 			S, E *Expr[Set[B]],
 			v *Expr[B],
-			hypotheses Fact,
+			pInR, sInM, overP, finiteE, basisP, basisR, vInS Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"P lies in R",
-				"S lies in M",
-				"S is a module over P",
-				"E is finite",
-				"E is a basis of S over P",
-				"E is a basis of M over R",
-				"v lies in S")
-			pInR, sInM, overP, finiteE, basisP, basisR, vInS :=
-				given[0], given[1], given[2], given[3], given[4], given[5], given[6]
 			overSubring := a.Have(
 				"over P the coordinates of v are scalars of P on E, R.zero off E, and expand v",
 				"(∀e:B. e ∈ E ⇒ «restrictedCoordinates»(e) ∈ P) ∧ "+
@@ -364,16 +464,9 @@ var BasisCoordinatesAdd = basisCoordinatesAddThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			E *Expr[Set[B]],
 			u, v *Expr[B],
-			hypotheses Fact,
+			finiteE, basisE, uIn, vIn Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"E is finite",
-				"E is a basis of M",
-				"u lies in M",
-				"v lies in M")
-			finiteE, basisE := given[0], given[1]
-			uInM, vInM := a.MemberOf[on.M](u, given[2]), a.MemberOf[on.M](v, given[3])
+			uInM, vInM := a.MemberOf[on.M](u, uIn), a.MemberOf[on.M](v, vIn)
 			ring := module.RingOn.Read(moduleOn)
 
 			ofU := a.Conjuncts(
@@ -488,16 +581,9 @@ var BasisCoordinatesSmul = basisCoordinatesSmulThm{family.Add(registry.ProofEntr
 			E *Expr[Set[B]],
 			c *Expr[A],
 			u *Expr[B],
-			hypotheses Fact,
+			finiteE, basisE, cInR, uIn Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"E is finite",
-				"E is a basis of M",
-				"c is a scalar",
-				"u lies in M")
-			finiteE, basisE, cInR := given[0], given[1], given[2]
-			scalar, uInM := a.MemberOf[on.R](c, cInR), a.MemberOf[on.M](u, given[3])
+			scalar, uInM := a.MemberOf[on.R](c, cInR), a.MemberOf[on.M](u, uIn)
 			ring := module.RingOn.Read(moduleOn)
 
 			ofU := a.Conjuncts(
@@ -570,14 +656,8 @@ var BasisCoordinateLinear = basisCoordinateLinearThm{family.Add(registry.ProofEn
 			moduleOn module.ModuleFact[on.R, on.M],
 			E *Expr[Set[B]],
 			e *Expr[B],
-			hypotheses Fact,
+			finiteE, basisE, eInE Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"E is finite",
-				"E is a basis of M",
-				"e lies in E")
-			finiteE, basisE, eInE := given[0], given[1], given[2]
 			R := a.TermAs[RingOps[A]]("R")
 			ring := module.RingOn.Read(moduleOn)
 			sums := a.Have(
@@ -689,15 +769,9 @@ var HomBasisExpansion = homBasisExpansionThm{family.Add(registry.ProofEntry{
 			E *Expr[Set[B]],
 			h *Arrow[B, C],
 			v *Expr[B],
-			hypotheses Fact,
+			finiteE, basisE, hom, vIn Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"E is finite",
-				"E is a basis of M",
-				"h is a homomorphism of M into N",
-				"v lies in M")
-			finiteE, basisE, hom, vInM := given[0], given[1], given[2], proof.MemberOf(v, given[3])
+			vInM := proof.MemberOf(v, vIn)
 			coordinates := a.Conjuncts(
 				a.Have(
 					"the coordinates of v are scalars on E, R.zero off E, and expand v",
@@ -752,13 +826,8 @@ var IndexedBasisExpansion = indexedBasisExpansionThm{family.Add(registry.ProofEn
 		n *Expr[Nat],
 		e *Arrow[Nat, B],
 		v *Expr[B],
-		assumptions Fact,
+		moduleLaws, indexed, vIn Fact,
 	) {
-		parts := a.Conjuncts(
-			assumptions,
-			"the module laws",
-			"the indexed basis",
-			"v lies in the module")
 		image := a.Have(
 			"the image has its indexed set description",
 			"«basis» = {e(i):B | i:num | i < n}",
@@ -772,7 +841,7 @@ var IndexedBasisExpansion = indexedBasisExpansionThm{family.Add(registry.ProofEn
 				"«basis» ⊆ M.carrier",
 			image.Rw(),
 			By(
-				parts[1],
+				indexed,
 				num_segment.FiniteBelowStrict.At(n),
 				linear_independence.IndexedBasisImage.At(R, M, n, e),
 				linear_independence.BasisInCarrier.At(R, M, a.TermAs[Set[B]]("{e(i):B | i:num | i < n}"))))
@@ -783,7 +852,7 @@ var IndexedBasisExpansion = indexedBasisExpansionThm{family.Add(registry.ProofEn
 				"    «basis», "+
 				"    λx:B. M.smul(module_basis_coordinates(R, M, «basis», v, x), x)) = "+
 				"v",
-			By(parts[0], parts[2], data, BasisCoordinatesSpec.At(R, M, a.TermAs[Set[B]]("«basis»"), v)))
+			By(moduleLaws, vIn, data, BasisCoordinatesSpec.At(R, M, a.TermAs[Set[B]]("«basis»"), v)))
 		members := a.Have(
 			"the indexed expansion summands lie in the module",
 			"∀i:num. i < n ⇒ M.smul(module_basis_coordinates(R, M, «basis», v, e(i)), e(i)) ∈ M.carrier",
@@ -795,10 +864,10 @@ var IndexedBasisExpansion = indexedBasisExpansionThm{family.Add(registry.ProofEn
 					BySets(
 						inRange,
 						data,
-						parts[2],
+						vIn,
 						BasisCoordinatesSpec.At(R, M, b.TermAs[Set[B]]("«basis»"), v),
 						At(
-							module.SmulIn.Read(parts[0]),
+							module.SmulIn.Read(moduleLaws),
 							b.TermAs[A]("module_basis_coordinates(R, M, «basis», v, e(i))"),
 							e.Apply(i))))
 			}))
@@ -808,8 +877,157 @@ var IndexedBasisExpansion = indexedBasisExpansionThm{family.Add(registry.ProofEn
 				members,
 				expansion,
 				data,
-				At(module.ModuleSumImage.Read(parts[0]), a.TermAs[Set[Nat]]("«I»"), e,
+				At(
+					finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(moduleLaws)),
+					a.TermAs[Set[Nat]]("«I»"),
+					e,
 					a.TermAs[Fun[B, B]]("λx:B. M.smul(module_basis_coordinates(R, M, «basis», v, x), x)"))))
+	}),
+})}
+
+// IndexedBasisSumCoordinates — the coordinates of a combination of an
+// indexed basis are its coefficients, the converse of IndexedBasisExpansion:
+// the coefficients, carried to the basis set along the enumeration and set
+// to zero off it, expand the combination over the basis set, and the
+// coordinates are the one such expansion.
+var IndexedBasisSumCoordinates = indexedBasisSumCoordinatesThm{family.Add(registry.ProofEntry{
+	Name: "IndexedBasisSumCoordinates",
+	Key:  "prop_b48a43328a226866",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀M:module_ops(A, B). ∀n:num. ∀e:(num → B). ∀a:(num → A).",
+		Hypotheses: []string{
+			"module_on(R, M)",
+			"indexed_module_basis(R, M, n, e)",
+			"∀i:num. i < n ⇒ a(i) ∈ R.carrier",
+		},
+		Conclusion: "«sum» ∈ M.carrier ∧ " +
+			"(∀i:num. i < n ⇒ module_basis_coordinates(R, M, «basis», «sum», e(i)) = a(i))",
+		Abbrev: Abbrev{
+			{Name: "I", Text: "{i:num | i < n}"},
+			{Name: "basis", Text: "image(e, «I»)"},
+			{Name: "sum", Text: "module_sum(M.add, M.zero, «I», λi:num. M.smul(a(i), e(i)))"},
+		},
+	}, func(
+		s *Argument,
+		R *Expr[RingOps[A]],
+		M *Expr[ModuleOps[A, B]],
+		n *Expr[Nat],
+		e *Arrow[Nat, B],
+		a *Arrow[Nat, A],
+		given Fact,
+	) {
+		v, vDef := s.LetAs[B]("v", "«sum»")
+		J, jDef := s.LetAs[Set[Nat]]("J", "«I»")
+		E, eDef := s.LetAs[Set[B]]("E", "image(e, J)")
+		c, cDef := s.LetAs[Fun[B, A]]("c", "λx:B. COND(x ∈ E, a(inverse_on(J, e, x)), R.zero)")
+		finite := s.Have(
+			"the index segment is finite",
+			"finite(J)",
+			By(jDef, num_segment.FiniteBelowStrict.At(n)))
+		basis := s.Have(
+			"the basis set is finite and indexed injectively",
+			"finite(E) ∧ module_basis(R, M, E) ∧ injective_on(J, e)",
+			Derive(func(s *Argument) {
+				indexed := s.Have(
+					"the indexed basis is the generator image",
+					"E = {e(i) | i:num | i < n}",
+					BySets(eDef, jDef))
+				s.Show(
+					"the basis set is finite and indexed injectively",
+					By(indexed, jDef, given, linear_independence.IndexedBasisImage.At(R, M, n, e)))
+			}))
+		members := s.Have(
+			"the basis lies in the module carrier",
+			"E ⊆ M.carrier",
+			By(basis, linear_independence.BasisInCarrier.At(R, M, E)))
+		scalars := s.Have(
+			"each indexed vector and coefficient belongs to its carrier",
+			"∀i:num. i ∈ J ⇒ e(i) ∈ E ∧ a(i) ∈ R.carrier ∧ e(i) ∈ M.carrier",
+			BySets(given, jDef, eDef, members))
+		inverse := s.Have(
+			"the inverse index recovers the generator index",
+			"∀i:num. i ∈ J ⇒ inverse_on(J, e, e(i)) = i",
+			By(basis, At(functions.InverseOnLeft, J, e)))
+		values := s.Have(
+			"the coefficient function recovers every indexed coefficient",
+			"∀i:num. i ∈ J ⇒ c(e(i)) = a(i)",
+			By(inverse, cDef, scalars))
+		summands := s.Have(
+			"the summands lie in the module",
+			"∀i:num. i ∈ J ⇒ M.smul(a(i), e(i)) ∈ M.carrier",
+			By(given, scalars, At(module.SmulIn, R, M)))
+		contains := s.Have(
+			"the combination lies in the module",
+			"v ∈ M.carrier",
+			By(
+				Normalized,
+				given,
+				vDef,
+				finite,
+				summands,
+				jDef,
+				module.ModuleSumIn.At(R, M, J, s.TermAs[Fun[Nat, B]]("λi:num. M.smul(a(i), e(i))"))))
+		coefficients := s.Have(
+			"the coefficients lie in the ring on the basis",
+			"∀x:B. x ∈ E ⇒ c(x) ∈ R.carrier",
+			BySets(eDef, values, scalars))
+		support := s.Have(
+			"the coefficient function vanishes outside the basis",
+			"∀x:B. x ∉ E ⇒ c(x) = R.zero",
+			By(cDef))
+		products := s.Have(
+			"the pulled-back summands lie in the module",
+			"∀i:num. i ∈ J ⇒ M.smul(c(e(i)), e(i)) ∈ M.carrier",
+			By(Normalized, values, summands))
+		reindex := s.Have(
+			"the basis sum reindexes along the injective family",
+			"module_sum(M.add, M.zero, E, λx:B. M.smul(c(x), x)) = "+
+				"module_sum(M.add, M.zero, J, λi:num. M.smul(c(e(i)), e(i)))",
+			By(
+				given,
+				finite,
+				basis,
+				eDef,
+				products,
+				module.AddMonoidOn.At(R, M),
+				finite_sum.ModuleSumImage.At(
+					s.TermAs[Set[B]]("M.carrier"),
+					s.TermAs[Op[B]]("M.add"),
+					s.TermAs[B]("M.zero"),
+					J,
+					e,
+					s.TermAs[Fun[B, B]]("λx:B. M.smul(c(x), x)"))))
+		congruent := s.Have(
+			"the reindexed coefficients give the prescribed sum",
+			"module_sum(M.add, M.zero, J, λi:num. M.smul(c(e(i)), e(i))) = "+
+				"module_sum(M.add, M.zero, J, λi:num. M.smul(a(i), e(i)))",
+			By(
+				values,
+				finite_sum.ModuleSumCongruence.At(
+					s.TermAs[Op[B]]("M.add"),
+					s.TermAs[B]("M.zero"),
+					J,
+					s.TermAs[Fun[Nat, B]]("λi:num. M.smul(c(e(i)), e(i))"),
+					s.TermAs[Fun[Nat, B]]("λi:num. M.smul(a(i), e(i))"))))
+		expansion := s.Have(
+			"the basis expansion is the combination",
+			"module_sum(M.add, M.zero, E, λx:B. M.smul(c(x), x)) = v",
+			By(vDef, jDef, reindex, congruent))
+		coordinates := s.Have(
+			"uniqueness identifies the basis coordinates",
+			"module_basis_coordinates(R, M, E, v) = c",
+			By(
+				given,
+				basis,
+				contains,
+				coefficients,
+				support,
+				expansion,
+				BasisCoordinatesUnique.At(R, M, E, v, c)))
+		s.Show(
+			"the basis coordinates recover the prescribed coefficients",
+			vDef.RwRev(),
+			BySets(coordinates, contains, values, jDef, eDef))
 	}),
 })}
 
@@ -843,15 +1061,8 @@ var IndexedFunctionalExpansion = indexedFunctionalExpansionThm{family.Add(regist
 			e *Vec[B, DimN],
 			v *Expr[B],
 			h *Arrow[B, A],
-			given Fact,
+			moduleOn, indexed, vInM, functional Fact,
 		) {
-			p := a.Conjuncts(
-				given,
-				"M is a module",
-				"e is an indexed basis",
-				"v lies in M",
-				"h is a linear functional")
-			moduleOn, indexed, vInM, functional := p[0], p[1], p[2], p[3]
 			E := a.TermAs[Set[B]]("{e(i):B | i:num | i < n}")
 			indices := a.TermAs[Set[Nat]]("{i:num | i < n}")
 			data := a.Have(
@@ -917,7 +1128,7 @@ var IndexedFunctionalExpansion = indexedFunctionalExpansionThm{family.Add(regist
 				By(
 					scalars,
 					expansion,
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Op[A]]("R.add"), a.TermAs[A]("R.zero"), E, forward, reverse)))
 			indexedScalars := a.Have(
 				"the reindexed summands are scalars",
@@ -943,7 +1154,7 @@ var IndexedFunctionalExpansion = indexedFunctionalExpansionThm{family.Add(regist
 					overImage,
 					data,
 					num_segment.FiniteBelowStrict.At(n),
-					module.ModuleSumImage.Read(module.RegularModuleOn.Read(ring)).At(indices, e, forward)))
+					finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(indices, e, forward)))
 		}),
 })}
 
@@ -1030,14 +1241,8 @@ var BasisCoordinateDelta = basisCoordinateDeltaThm{family.Add(registry.ProofEntr
 			moduleOn module.ModuleFact[on.R, on.M],
 			E *Expr[Set[B]],
 			d *Expr[B],
-			hypotheses Fact,
+			finiteE, basisE, dInE Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"E is finite",
-				"E is a basis of M",
-				"d lies in E")
-			finiteE, basisE, dInE := given[0], given[1], given[2]
 			ring := module.RingOn.Read(moduleOn)
 			eInM := a.Have(
 				"a basis lies in M",
@@ -1076,7 +1281,12 @@ var BasisCoordinateDelta = basisCoordinateDeltaThm{family.Add(registry.ProofEntr
 					Leg(
 						a.TermAs[B]("R.one • d"),
 						"every term but d's vanishes, so the sum is the term at d",
-						By(finiteE, dInE, terms, vanish, module.ModuleSumSingle.Read(moduleOn).At(E, d, summand))),
+						By(
+							finiteE,
+							dInE,
+							terms,
+							vanish,
+							finite_sum.ModuleSumAtOneIndex.Read(module.AddMonoidOn.Read(moduleOn)).At(E, d, summand))),
 					FinalLeg(
 						"R.one fixes d",
 						By(module.SmulOne.Read(moduleOn).At(dInM))),
@@ -1095,7 +1305,7 @@ var BasisCoordinateDelta = basisCoordinateDeltaThm{family.Add(registry.ProofEntr
 
 // BasisTraceInCarrier — the diagonal coordinate sum belongs to the scalar
 // ring: f carries basis vectors into M, their coordinates are scalars,
-// and the finite sum lies in R, viewed as a module over itself.
+// and so is their finite sum.
 var BasisTraceInCarrier = basisTraceInCarrierThm{family.Add(registry.ProofEntry{
 	Name: "BasisTraceInCarrier",
 	Key:  "prop_4795c021545695a0",
@@ -1113,21 +1323,14 @@ var BasisTraceInCarrier = basisTraceInCarrierThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			E *Expr[Set[B]],
 			f *Arrow[B, B],
-			hypotheses Fact,
+			finiteE, basisE, hom Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"E is finite",
-				"E is a basis of M",
-				"f is an endomorphism of M")
-			finiteE, basisE, hom := given[0], given[1], given[2]
 			eInM := a.Have(
 				"a basis lies in M",
 				"E ⊆ M.carrier",
 				By(linear_independence.BasisInCarrier.Read(basisE)))
 			eachInM := a.Unfolded(eInM, set_basic.SubsetDef)
 			ring := module.RingOn.Read(moduleOn)
-			regular := module.RegularModuleOn.Read(ring)
 
 			diagonal := a.Have(
 				"each diagonal coordinate is a scalar",
@@ -1153,7 +1356,7 @@ var BasisTraceInCarrier = basisTraceInCarrierThm{family.Add(registry.ProofEntry{
 				By(
 					finiteE,
 					diagonal,
-					module.ModuleSumIn.Read(regular).At(E,
+					finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(E,
 						a.TermAs[Fun[B, A]]("λe:B. module_basis_coordinates(R, M, E, f(e), e)"))))
 			a.Show(
 				"the basis trace is that diagonal sum",
@@ -1205,38 +1408,29 @@ var BasisTraceIndependent = basisTraceIndependentThm{family.Add(registry.ProofEn
 					E, F *Expr[Set[B]],
 					f *Arrow[B, B],
 					v, j *Expr[B],
-					hypotheses Fact,
+					finiteE, basisE, finiteF, basisF, endo, vIn, jIn Fact,
 				) {
-					given := a.Conjuncts(
-						hypotheses,
-						"E is finite",
-						"E is a basis of M",
-						"F is finite",
-						"F is a basis of M",
-						"f is an endomorphism",
-						"v lies in M",
-						"j lies in F")
 					coordinate := a.TermAs[Fun[B, A]]("λu:B. module_basis_coordinates(R, M, F, u, j)")
 					regular := a.TermAs[ModuleOps[A, A]]("regular_module(R)")
 					linear := a.Have(
 						"the F-coordinate at j is a linear functional",
 						"module_homomorphism(R, M, regular_module(R), λu:B. module_basis_coordinates(R, M, F, u, j))",
-						By(given[2], given[3], given[6], BasisCoordinateLinear.Read(moduleOn).At(F, j)))
+						By(finiteF, basisF, jIn, BasisCoordinateLinear.Read(moduleOn).At(F, j)))
 					composite := a.Have(
 						"the F-coordinate after f is a linear functional",
 						"module_homomorphism(R, M, regular_module(R), λu:B. module_basis_coordinates(R, M, F, f(u), j))",
 						By(
-							given[4],
+							endo,
 							linear,
 							module_homomorphism.HomCompose.At(R, M, M, regular, f, coordinate),
 							functions.ComposeApply.At(coordinate, f)))
 					a.Show(
 						"apply that functional to the E-expansion of v",
 						By(
-							given[0],
-							given[1],
+							finiteE,
+							basisE,
 							composite,
-							given[5],
+							vIn,
 							HomBasisExpansion.At(R, M, regular, E,
 								a.TermAs[Fun[B, A]]("λu:B. module_basis_coordinates(R, M, F, f(u), j)"), v)))
 				})
@@ -1269,19 +1463,12 @@ var BasisTraceIndependent = basisTraceIndependentThm{family.Add(registry.ProofEn
 					moduleOn module.ModuleFact[on.R, on.M],
 					E, F *Expr[Set[B]],
 					f *Arrow[B, B],
-					hypotheses Fact,
+					finiteE, basisE, finiteF, basisF, endo Fact,
 				) {
-					given := a.Conjuncts(
-						hypotheses,
-						"E is finite",
-						"E is a basis of M",
-						"F is finite",
-						"F is a basis of M",
-						"f is an endomorphism")
 					fInM := a.Have(
 						"the basis F lies in M",
 						"F ⊆ M.carrier",
-						By(linear_independence.BasisInCarrier.Read(given[3])))
+						By(linear_independence.BasisInCarrier.Read(basisF)))
 					eachInM := a.Unfolded(fInM, set_basic.SubsetDef)
 					diagonal := a.Have(
 						"expand each F-diagonal coordinate along E",
@@ -1302,11 +1489,11 @@ var BasisTraceIndependent = basisTraceIndependentThm{family.Add(registry.ProofEn
 							b.Show(
 								"read the coordinate expansion at j",
 								By(
-									given[0],
-									given[1],
-									given[2],
-									given[3],
-									given[4],
+									finiteE,
+									basisE,
+									finiteF,
+									basisF,
+									endo,
 									eachInM.At(j),
 									jInF,
 									Read(mappedCoordinates, moduleOn).At(E, F, f, j, j)))
@@ -1314,7 +1501,7 @@ var BasisTraceIndependent = basisTraceIndependentThm{family.Add(registry.ProofEn
 					a.Show(
 						"the trace is the sum of those expanded diagonal coordinates",
 						Simp(Fwd(ModuleBasisTraceDef)),
-						By(diagonal, module.ModuleSumCongruence))
+						By(diagonal, finite_sum.ModuleSumCongruence))
 				})
 
 			contractExpansion := ctx.Lemma(module.ModuleOn.Statement(Statement{
@@ -1340,26 +1527,18 @@ var BasisTraceIndependent = basisTraceIndependentThm{family.Add(registry.ProofEn
 					moduleOn module.ModuleFact[on.R, on.M],
 					E, F *Expr[Set[B]],
 					v, e *Expr[B],
-					hypotheses Fact,
+					finiteE, basisE, finiteF, basisF, vIn, eIn Fact,
 				) {
-					given := a.Conjuncts(
-						hypotheses,
-						"E is finite",
-						"E is a basis of M",
-						"F is finite",
-						"F is a basis of M",
-						"v lies in M",
-						"e lies in E")
 					fInM := a.Have(
 						"the basis F lies in M",
 						"F ⊆ M.carrier",
-						By(linear_independence.BasisInCarrier.Read(given[3])))
+						By(linear_independence.BasisInCarrier.Read(basisF)))
 					eachInM := a.Unfolded(fInM, set_basic.SubsetDef)
 					coordinate := a.TermAs[Fun[B, A]]("λu:B. module_basis_coordinates(R, M, E, u, e)")
 					linear := a.Have(
 						"the E-coordinate at e is a linear functional",
 						"module_homomorphism(R, M, regular_module(R), λu:B. module_basis_coordinates(R, M, E, u, e))",
-						By(given[0], given[1], given[5], BasisCoordinateLinear.Read(moduleOn).At(E, e)))
+						By(finiteE, basisE, eIn, BasisCoordinateLinear.Read(moduleOn).At(E, e)))
 					eScalars := a.Have(
 						"the E-coordinate of every F-vector is a scalar",
 						"∀j:B. j ∈ F ⇒ module_basis_coordinates(R, M, E, j, e) ∈ R.carrier",
@@ -1367,7 +1546,7 @@ var BasisTraceIndependent = basisTraceIndependentThm{family.Add(registry.ProofEn
 					fScalars := a.Have(
 						"the F-coordinates of v are scalars",
 						"∀j:B. j ∈ F ⇒ module_basis_coordinates(R, M, F, v, j) ∈ R.carrier",
-						By(given[2], given[3], BasisCoordinatesSpec.Read(moduleOn).At(F, a.MemberOf[on.M](v, given[4]))))
+						By(finiteF, basisF, BasisCoordinatesSpec.Read(moduleOn).At(F, a.MemberOf[on.M](v, vIn))))
 					commute := a.Have(
 						"the two scalar factors commute at each F-vector",
 						Statement{
@@ -1392,10 +1571,10 @@ var BasisTraceIndependent = basisTraceIndependentThm{family.Add(registry.ProofEn
 							"    F, "+
 							"    λj:B. module_basis_coordinates(R, M, F, v, j) * module_basis_coordinates(R, M, E, j, e))",
 						By(
-							given[2],
-							given[3],
+							finiteF,
+							basisF,
 							linear,
-							given[4],
+							vIn,
 							HomBasisExpansion.At(R, M, a.TermAs[ModuleOps[A, A]]("regular_module(R)"), F, coordinate, v)))
 					a.Show(
 						"the inner sum recovers the E-coordinate of v",
@@ -1407,7 +1586,7 @@ var BasisTraceIndependent = basisTraceIndependentThm{family.Add(registry.ProofEn
 										"    F, "+
 										"    λj:B. module_basis_coordinates(R, M, F, v, j) * module_basis_coordinates(R, M, E, j, e))"),
 								"commute the scalar factors in the sum",
-								By(commute, module.ModuleSumCongruence)),
+								By(commute, finite_sum.ModuleSumCongruence)),
 							FinalLeg(
 								"the sum is the coordinate of v",
 								By(expanded)),
@@ -1422,16 +1601,8 @@ var BasisTraceIndependent = basisTraceIndependentThm{family.Add(registry.ProofEn
 					moduleOn module.ModuleFact[on.R, on.M],
 					E, F *Expr[Set[B]],
 					f *Arrow[B, B],
-					hypotheses Fact,
+					finiteE, basisE, finiteF, basisF, hom Fact,
 				) {
-					given := a.Conjuncts(
-						hypotheses,
-						"E is finite",
-						"E is a basis of M",
-						"F is finite",
-						"F is a basis of M",
-						"f is an endomorphism")
-					finiteE, basisE, finiteF, basisF, hom := given[0], given[1], given[2], given[3], given[4]
 					eInM := a.Have(
 						"the basis E lies in M",
 						"E ⊆ M.carrier",
@@ -1443,7 +1614,6 @@ var BasisTraceIndependent = basisTraceIndependentThm{family.Add(registry.ProofEn
 						By(linear_independence.BasisInCarrier.Read(basisF)))
 					eachF := a.Unfolded(fInM, set_basic.SubsetDef)
 					ring := module.RingOn.Read(moduleOn)
-					regular := module.RegularModuleOn.Read(ring)
 					images := a.Have(
 						"f carries each E-vector into M",
 						"∀e:B. e ∈ E ⇒ f(e) ∈ M.carrier",
@@ -1537,7 +1707,7 @@ var BasisTraceIndependent = basisTraceIndependentThm{family.Add(registry.ProofEn
 										"                module_basis_coordinates(R, M, F, f(e), j)))"),
 								"expand each E-diagonal coordinate as its inner sum over F",
 								Simp(Fwd(ModuleBasisTraceDef)),
-								By(contracted, module.ModuleSumCongruence)),
+								By(contracted, finite_sum.ModuleSumCongruence)),
 							Leg(
 								a.TermAs[A](
 									"module_sum(R.add, "+
@@ -1555,7 +1725,7 @@ var BasisTraceIndependent = basisTraceIndependentThm{family.Add(registry.ProofEn
 									finiteF,
 									finiteE,
 									products,
-									module.ModuleSumSwap.Read(regular).At(F, E,
+									finite_sum.ModuleSumSwap.Read(comm_ring.AddMonoidOn.Read(ring)).At(F, E,
 										a.TermAs[Fun2[B, B, A]](
 											"λj:B. λe:B. "+
 												"    module_basis_coordinates(R, M, E, j, e) * module_basis_coordinates(R, M, F, f(e), j)")))),
@@ -1587,14 +1757,8 @@ var TraceFromBasis = traceFromBasisThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			E *Expr[Set[B]],
 			f *Arrow[B, B],
-			hypotheses Fact,
+			finiteE, basisE, hom Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"E is finite",
-				"E is a basis of M",
-				"f is an endomorphism")
-			finiteE, basisE, hom := given[0], given[1], given[2]
 			possible := a.Have(
 				"E and its trace value witness the defining choice",
 				"∃r:A. ∃F:set(B). finite(F) ∧ module_basis(R, M, F) ∧ r = module_basis_trace(R, M, F, f)",
@@ -1639,6 +1803,76 @@ var TraceFromBasis = traceFromBasisThm{family.Add(registry.ProofEntry{
 						By(same)),
 				))
 		}),
+})}
+
+// IndexedBasisIdentityTrace — the identity of a module with a basis of
+// length n has trace n times one: computed in the basis, the diagonal
+// coordinates of the identity are all one, and there are n of them.
+var IndexedBasisIdentityTrace = indexedBasisIdentityTraceThm{family.Add(registry.ProofEntry{
+	Name: "IndexedBasisIdentityTrace",
+	Key:  "prop_37c30c09f77b6919",
+	Build: module.ModuleOn.Law(Statement{
+		Binders:    "∀n:num. ∀e:(num → B).",
+		Hypotheses: []string{"indexed_module_basis(R, M, n, e)"},
+		Conclusion: "module_trace(R, M, identity_map) = monoid_pow(R.add, R.zero, R.one, n)",
+	}, func(
+		a *Argument,
+		laws module.ModuleFact[on.R, on.M],
+		n *Expr[Nat],
+		e *Expr[Fun[Nat, B]],
+		basis Fact,
+	) {
+		r := a.TermAs[RingOps[A]]("R")
+		m := a.TermAs[ModuleOps[A, B]]("M")
+		E, definition := a.LetAs[Set[B]]("E", "{e(i) | i:num | i < n}")
+		data := a.Have(
+			"the basis vectors form a set of n members",
+			"finite(E) ∧ card(E) = n ∧ module_basis(R, M, E)",
+			By(definition, basis, linear_independence.IndexedBasisImage.At(r, m, n, e)))
+		tr := a.Have(
+			"the trace is computed in this basis",
+			"module_trace(R, M, identity_map) = module_basis_trace(R, M, E, identity_map)",
+			By(
+				laws,
+				data,
+				module_homomorphism.HomIdentity.At(r, m),
+				TraceFromBasis.Read(laws).At(E, a.TermAs[Fun[B, B]]("identity_map"))))
+		diag := a.TermAs[Fun[B, A]]("λx:B. module_basis_coordinates(R, M, E, x, x)")
+		ones := a.TermAs[Fun[B, A]]("λx:B. R.one")
+		diagonal := a.Have(
+			"each diagonal entry is one",
+			"∀x:B. x ∈ E ⇒ module_basis_coordinates(R, M, E, x, x) = R.one",
+			Derive(func(b *Argument) {
+				x := b.FixAs[B]("x")
+				resident := b.Assume()
+				coord := b.Have(
+					"the coordinates of a basis vector form a delta function",
+					"module_basis_coordinates(R, M, E, x) = (λy:B. COND(y = x, R.one, R.zero))",
+					By(resident, data, BasisCoordinateDelta.Read(laws).At(E, x)))
+				b.Show(
+					"at x the delta is one",
+					coord.Rw(),
+					Basic())
+			}))
+		sum := a.Have(
+			"summing the diagonal amounts to summing one on E",
+			"module_sum(R.add, R.zero, E, λx:B. module_basis_coordinates(R, M, E, x, x)) = "+
+				"module_sum(R.add, R.zero, E, λx:B. R.one)",
+			By(
+				diagonal,
+				finite_sum.ModuleSumCongruence.At(a.TermAs[Op[A]]("R.add"), a.TermAs[A]("R.zero"), E, diag, ones)))
+		ring := module.RingOn.Read(laws)
+		a.Show(
+			"the sum of n ones is the trace",
+			tr.Rw(),
+			Simp(Fwd(ModuleBasisTraceDef), Fwd(functions.IdentityApply)),
+			sum.Rw(),
+			By(
+				data,
+				comm_ring.OneIn.Read(ring),
+				finite_sum.ModuleSumConstant.Read(comm_ring.AddMonoidOn.Read(ring)).AsFact().At(
+					E, a.TermAs[A]("R.one"))))
+	}),
 })}
 
 // TraceCongruence — two maps that agree on the module have the same
@@ -1691,7 +1925,7 @@ var TraceCongruence = traceCongruenceThm{family.Add(registry.ProofEntry{
 					b.Show(
 						"so the same diagonal sum",
 						Simp(Fwd(ModuleBasisTraceDef)),
-						By(diagonal, module.ModuleSumCongruence))
+						By(diagonal, finite_sum.ModuleSumCongruence))
 				}))
 			samePredicate := a.Have(
 				"so the two maps leave the same trace values acceptable",
@@ -1723,13 +1957,12 @@ var TraceAdd = traceAddThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "module_trace(R, M, λv:B. f(v) + g(v)) = module_trace(R, M, f) + module_trace(R, M, g)",
 	},
-		func(a *Argument, moduleOn module.ModuleFact[on.R, on.M], f, g *Arrow[B, B], hypotheses Fact) {
-			given := a.Conjuncts(
-				hypotheses,
-				"M is finite-dimensional",
-				"f is an endomorphism",
-				"g is an endomorphism")
-			finiteM, homF, homG := given[0], given[1], given[2]
+		func(
+			a *Argument,
+			moduleOn module.ModuleFact[on.R, on.M],
+			f, g *Arrow[B, B],
+			finiteM, homF, homG Fact,
+		) {
 			E, finiteBasis := a.UnpackAs[Set[B]](a.Unfolded(finiteM, FiniteDimensionalDef), "E")
 			onE := a.Conjuncts(
 				finiteBasis,
@@ -1809,7 +2042,6 @@ var TraceAdd = traceAddThm{family.Add(registry.ProofEntry{
 						coordinates.Rw(),
 						Basic())
 				}))
-			regular := module.RegularModuleOn.Read(module.RingOn.Read(moduleOn))
 			basisTrace := a.Have(
 				"in E the trace of f + g is the sum of the traces of f and g",
 				"module_basis_trace(R, M, E, λv:B. f(v) + g(v)) = "+
@@ -1824,13 +2056,13 @@ var TraceAdd = traceAddThm{family.Add(registry.ProofEntry{
 								"    λe:B. "+
 								"        module_basis_coordinates(R, M, E, f(e), e) + module_basis_coordinates(R, M, E, g(e), e))"),
 						"replace each diagonal coefficient by its sum",
-						By(added, module.ModuleSumCongruence)),
+						By(added, finite_sum.ModuleSumCongruence)),
 					FinalLeg(
 						"the finite scalar sum distributes over addition",
 						By(
 							finiteE,
 							diagonal,
-							module.ModuleSumAdd.Read(regular).At(
+							finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(module.RingOn.Read(moduleOn))).At(
 								E,
 								a.TermAs[Fun[B, A]]("λe:B. module_basis_coordinates(R, M, E, f(e), e)"),
 								a.TermAs[Fun[B, A]]("λe:B. module_basis_coordinates(R, M, E, g(e), e)")))),
@@ -1891,15 +2123,9 @@ var TraceScale = traceScaleThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			c *Expr[A],
 			f *Arrow[B, B],
-			hypotheses Fact,
+			finiteM, cInR, homF Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"M is finite-dimensional",
-				"c is a scalar",
-				"f is an endomorphism")
-			finiteM, homF := given[0], given[2]
-			scalar := a.MemberOf[on.R](c, given[1])
+			scalar := a.MemberOf[on.R](c, cInR)
 			E, finiteBasis := a.UnpackAs[Set[B]](a.Unfolded(finiteM, FiniteDimensionalDef), "E")
 			onE := a.Conjuncts(
 				finiteBasis,
@@ -1961,7 +2187,6 @@ var TraceScale = traceScaleThm{family.Add(registry.ProofEntry{
 						coordinates.Rw(),
 						Basic())
 				}))
-			regular := module.RegularModuleOn.Read(module.RingOn.Read(moduleOn))
 			basisTrace := a.Have(
 				"in E the trace of c • f is c times the trace of f",
 				"module_basis_trace(R, M, E, λv:B. c • f(v)) = c * module_basis_trace(R, M, E, f)",
@@ -1970,14 +2195,14 @@ var TraceScale = traceScaleThm{family.Add(registry.ProofEntry{
 					Leg(
 						a.TermAs[A]("module_sum(R.add, R.zero, E, λe:B. c * module_basis_coordinates(R, M, E, f(e), e))"),
 						"replace each diagonal coefficient by its multiple",
-						By(multiplied, module.ModuleSumCongruence)),
+						By(multiplied, finite_sum.ModuleSumCongruence)),
 					FinalLeg(
 						"the finite scalar sum commutes with scaling",
 						By(
 							finiteE,
 							scalar,
 							diagonal,
-							module.ModuleSumSmul.Read(regular).At(E, scalar,
+							ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(module.RingOn.Read(moduleOn))).At(E, scalar,
 								a.TermAs[Fun[B, A]]("λe:B. module_basis_coordinates(R, M, E, f(e), e)")))),
 				))
 			multipleHom := a.Have(

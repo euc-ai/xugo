@@ -19,7 +19,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
-	"github.com/euc-ai/xugo/prover/proof"
 )
 
 // WellfoundedDef — a relation is well-founded when every inhabited predicate has
@@ -94,33 +93,27 @@ var Induction = inductionThm{family.Add(registry.ProofEntry{
 	Key:  "prop_25eba7383747b831",
 	Build: family.Theorem("∀R:(A → A → bool). "+
 		"    wellfounded(R) ⇔ ∀P:(A → bool). (∀x:A. (∀y:A. R(y, x) ⇒ P(y)) ⇒ P(x)) ⇒ ∀x:A. P(x)",
-		func(a *Argument, R Term) {
-			ctx := a.Ctx()
-			P := ctx.Var("P_0", MakeFun(MakeVarType("A"), TypeBool))
-			x := ctx.Var("x", MakeVarType("A"))
-			notP := x.To(Not(P.Apply(x)))
-
-			a.Do(
-				Unfold(WellfoundedDef),
-				SplitIff(
-					Forward(
-						"minimal points yield induction: a minimal ¬P-point is exactly a "+
-							"point where the closure fails, so under the closure ¬P is uninhabited",
-						StripQuant(),
-						By(At(ResidentHyp(ctx.MakePropText(
-							"∀P:(A → bool). (∃x:A. P(x)) ⇒ ∃x:A. P(x) ∧ (∀y:A. R₀(y, x) ⇒ ¬P(y))")),
-							notP)),
-					),
-					Backward(
-						"induction yields minimal points: were P inhabited with no minimal "+
-							"point, ¬P would satisfy the closure, and induction at ¬P would empty P",
-						StripQuant(),
-						By(At(ResidentHyp(ctx.MakePropText(
-							"∀P:(A → bool). (∀x:A. (∀y:A. R₀(y, x) ⇒ P(y)) ⇒ P(x)) ⇒ ∀x:A. P(x)")),
-							notP)),
-					),
-				),
-			)
+		func(a *Argument, R *Arrow2[A, A, Bool]) {
+			a.Do(Unfold(WellfoundedDef))
+			a.Iff()
+			a.Forward(
+				"minimal points yield induction",
+				func(b *Argument, minimal Fact) {
+					b.Fix("P")
+					b.Show(
+						"a minimal ¬P-point is exactly a point where the "+
+							"closure fails, so under the closure ¬P is uninhabited",
+						By(minimal.At(b.Term("λx:A. ¬P(x)"))))
+				})
+			a.Backward(
+				"induction yields minimal points",
+				func(b *Argument, induction Fact) {
+					b.Fix("P")
+					b.Show(
+						"were P inhabited with no minimal point, ¬P would "+
+							"satisfy the closure, and induction at ¬P would empty P",
+						By(induction.At(b.Term("λx:A. ¬P(x)"))))
+				})
 		}),
 })}
 
@@ -545,16 +538,22 @@ var ProperSubsetBelow = properSubsetBelowThm{family.Add(registry.ProofEntry{
 // Recursion — the well-founded recursion theorem: on a well-founded
 // relation, a recursive description whose value at x depends only on
 // values strictly below x pins down a function. The construction is
-// the classical one, carried out on the recursion GRAPH — the least
-// relation closed under "if f is already forced below x, then x is
-// forced to H(f, x)". The two lemma sections are ∀G-generalized: for
-// any closed and least G, every G-point is a rule value (inversion),
-// and well-foundedness makes G total and single-valued (unique
-// existence, by induction along R). The assembly then spells the
-// graph impredicatively — as what every rule-closed predicate must
-// contain — proves THAT G closed and least, instantiates both
-// lemmas at it, and shows the function choosing each point's graph
-// value satisfies the recursion equation.
+// the classical one, carried out on the recursion GRAPH G: the least
+// relation closed under the rule "if f lies in the graph below x, then
+// H(f, x) lies in it at x", spelled impredicatively as the pairs every
+// rule-closed relation holds at.
+//
+// The graph is rule-closed and least by its definition, and leastness
+// inverts the rule: the rule values — the pairs (x, H(f, x)) with f in
+// the graph below x — form a rule-closed relation themselves, so every
+// graph pair is one. The section proves, by induction along R, that a
+// relation closed under the rule and inverted by it is total and
+// single-valued: H at the function choosing a value below x is a value
+// at x, and two values at x come from two functions which, being in
+// the graph below x, agree there, so admissibility equates the values.
+// The function choosing each point's graph value then satisfies the
+// recursion equation: H of it at x is a graph value too, by closedness,
+// and the graph has one value at x.
 //
 // This is the invariant-carrying schema below read at the trivial
 // invariant, and the chapter proves the two in that order rather than
@@ -575,475 +574,146 @@ var Recursion = recursionThm{family.Add(registry.ProofEntry{
 		Conclusion: "∃f:(A → B). ∀x:A. f(x) = H(f, x)",
 	},
 		func(ctx *Script, headline string) *GoalStackNode {
-			// The variables the Go-built terms and the texts spell: the
-			// Skolems the strips mint (H₀ and R₀ are every section's ∀H ∀R)
-			// and the binders of the built λs.
-			vG_0 := ctx.Var("G_0", MakeFun(MakeVarType("A"), MakeFun(MakeVarType("B"), TypeBool)))
-			vH := ctx.Var(
-				"H_0",
-				MakeFun(MakeFun(MakeVarType("A"), MakeVarType("B")), MakeFun(MakeVarType("A"), MakeVarType("B"))))
-			vQ := ctx.Var("Q", MakeFun(MakeVarType("A"), MakeFun(MakeVarType("B"), TypeBool)))
-			vR := ctx.Var("R_0", MakeFun(MakeVarType("A"), MakeFun(MakeVarType("A"), TypeBool)))
-			vS := ctx.Var("S", MakeFun(MakeVarType("A"), MakeFun(MakeVarType("B"), TypeBool)))
-			va := ctx.Var("a", MakeVarType("A"))
-			vb := ctx.Var("b", MakeVarType("B"))
-			vf := ctx.Var("f", MakeFun(MakeVarType("A"), MakeVarType("B")))
-			vfʹ := ctx.Var("fʹ", MakeFun(MakeVarType("A"), MakeVarType("B")))
-			vx := ctx.Var("x", MakeVarType("A"))
-			vx_0 := ctx.Var("x_0", MakeVarType("A"))
-			vxʹ := ctx.Var("xʹ", MakeVarType("A"))
-			vy := ctx.Var("y", MakeVarType("B"))
-			vy_1 := ctx.Var("y_1", MakeVarType("B"))
-			vy_2 := ctx.Var("y_2", MakeVarType("B"))
-			vyᐸBᐳ := ctx.Var("yᐸBᐳ", MakeVarType("B"))
-			vz := ctx.Var("z", MakeVarType("A"))
-			vz_0 := ctx.Var("z_0", MakeVarType("A"))
-			vzʹ := ctx.Var("zʹ", MakeVarType("A"))
-			ctx.Var("f_0", MakeFun(MakeVarType("A"), MakeVarType("B")))
-			ctx.Var("y_0", MakeVarType("B"))
-			ctx.Var("Q_0", MakeFun(MakeVarType("A"), MakeFun(MakeVarType("B"), TypeBool)))
-			ctx.Var("α_0", MakeFun(MakeFun(MakeVarType("A"), MakeFun(MakeVarType("B"), TypeBool)), TypeBool))
-			ctx.Var("α_1", MakeVarType("B"))
-			// The rule-closure predicate-transformer — the subterm every
-			// α₀ abbreviation in the assembly texts names.
-			clo := vQ.To(ForAll(
-				vf,
-				vx)(ForAll(vz)(vR.Apply(vz, vx).Imply(vQ.Apply(vz, vf.Apply(vz)))).Imply(
-				vQ.Apply(vx, vH.Apply(vf, vx)))))
-
-			inversion := ctx.Lemma("∀H:((A → B) → A → B). ∀R:(A → A → bool). "+
-				"    ∀G:(A → (B → bool)).((∀f:(A → B).∀x:A.((∀z:A.(R(z, x) ⇒ G(z, f(z)))) ⇒ G(x, H(f, x)))) ⇒ "+
-				"        ((∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.( "+
-				"                            (∀z:A.(R(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H(f, x)))) ⇒ "+
-				"                    (∀x:A.∀y:B.(G(x, y) ⇒ Q(x, y))))) ⇒ "+
-				"            (∀x:A.∀y:B.( "+
-				"                    G(x, y) ⇒ (∃f:(A → B).((∀z:A.(R(z, x) ⇒ G(z, f(z)))) ∧ (y = H(f, x))))))))",
-				func(arg *Argument, H, R Term) {
-					arg.Do(StripQuant())
-					arg.Do(StripImp())
-					arg.Do(StripImp())
-					arg.Do(AssertStep(ctx.MakePropText(
-						"∀f:(A → B).∀x:A.((∀z:A.( "+
-							"            R₀(z, x) ⇒ (∃g:(A → B).((∀w:A.(R₀(w, z) ⇒ G₀(w, g(w)))) ∧ (f(z) = H₀(g, z)))))) ⇒ "+
-							"    (∃g:(A → B).((∀w:A.(R₀(w, x) ⇒ G₀(w, g(w)))) ∧ (H₀(f, x) = H₀(g, x)))))"),
-						Case(
-							"rule-values form a rule-closed predicate — the witness is f itself, in the graph by closedness",
-							By(ResidentHyp(ctx.MakePropText(
-								"∀f₀:(A → B).∀x₀:A.((∀z₀:A.(R₀(z₀, x₀) ⇒ G₀(z₀, f₀(z₀)))) ⇒ G₀(x₀, H₀(f₀, x₀)))"))),
-						),
-						Case(
-							"leastness at the rule-value predicate — every graph point is a rule value",
-							GroundHyp(
-								ctx.MakePropText(
-									"∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-										"    (∀x:A.∀y:B.(G₀(x, y) ⇒ Q(x, y))))"),
-								vx.To(vy.To(Exists(vf)(
-									ForAll(vz)(vR.Apply(vz, vx).Imply(vG_0.Apply(vz, vf.Apply(vz)))).And(vy.Eq(vH.Apply(vf, vx))))))),
-							Basic(),
-						),
-					))
-
-				})
-
-			goalAfter := func() Action {
-				return Chain(
-					GroundHyp(
-						ctx.MakePropText("∀P:(A → bool).((∀x:A.((∀z:A.(R₀(z, x) ⇒ P(z))) ⇒ P(x))) ⇒ (∀x:A.P(x)))"),
-						vx.To(Exists(vyᐸBᐳ)(vG_0.Apply(vx, vyᐸBᐳ)).And(
-							ForAll(vy_1, vy_2)(vG_0.Apply(vx, vy_1).Imply(vG_0.Apply(vx, vy_2).Imply(vy_1.Eq(vy_2))))))),
-					AssertStep(ctx.MakePropText(
-						"∀x:A.((∀z:A.(R₀(z, x) ⇒ "+
-							"            ((∃y:B.G₀(z, y)) ∧ (∀y₁:B.∀y₂:B.(G₀(z, y₁) ⇒ (G₀(z, y₂) ⇒ (y₁ = y₂))))))) ⇒ "+
-							"    ((∃y:B.G₀(x, y)) ∧ (∀y₁:B.∀y₂:B.(G₀(x, y₁) ⇒ (G₀(x, y₂) ⇒ (y₁ = y₂))))))"),
-						Case(
-							"existence and uniqueness of the graph value below x yield them at x",
-							StripQuant(),
-							StripImp(),
+			functional := ctx.Lemma(Statement{
+				Binders: "∀H:((A → B) → A → B). ∀R:(A → A → bool). ∀G:(A → B → bool). ∀x:A.",
+				Hypotheses: []string{
+					"wellfounded(R)",
+					"∀f g:(A → B). ∀x:A. (∀z:A. R(z, x) ⇒ f(z) = g(z)) ⇒ H(f, x) = H(g, x)",
+					"∀f:(A → B). ∀x:A. (∀z:A. R(z, x) ⇒ G(z, f(z))) ⇒ G(x, H(f, x))",
+					"∀x:A. ∀y:B. G(x, y) ⇒ ∃f:(A → B). (∀z:A. R(z, x) ⇒ G(z, f(z))) ∧ y = H(f, x)",
+				},
+				Conclusion: "(∃y:B. G(x, y)) ∧ ∀y₁ y₂:B. G(x, y₁) ∧ G(x, y₂) ⇒ y₁ = y₂",
+			}, func(
+				a *Argument,
+				H *Arrow2[Fun[A, B], A, B],
+				R *Arrow2[A, A, Bool],
+				G *Arrow2[A, B, Bool],
+				wf, admissible, closed, inverted Fact,
+			) {
+				induct := a.Have(
+					"R licenses induction along itself",
+					"∀P:(A → bool). (∀x:A. (∀y:A. R(y, x) ⇒ P(y)) ⇒ P(x)) ⇒ ∀x:A. P(x)",
+					By(wf, Induction.Inst[A]()))
+				step := a.Have(
+					"one value at every point below x gives one value at x",
+					Statement{
+						Binders: "∀x:A.",
+						Hypotheses: []string{
+							"∀z:A. R(z, x) ⇒ (∃y:B. G(z, y)) ∧ ∀y₁ y₂:B. G(z, y₁) ∧ G(z, y₂) ⇒ y₁ = y₂",
+						},
+						Conclusion: "(∃y:B. G(x, y)) ∧ ∀y₁ y₂:B. G(x, y₁) ∧ G(x, y₂) ⇒ y₁ = y₂",
+					},
+					Derive(func(b *Argument) {
+						x := b.FixAs[A]("x")
+						below := b.Assume()
+						b.Show(
+							"a value at x, and only one",
 							SplitConj(
 								Case(
-									"existence — the ε-chooser of values below x steps through the rule to a value at x",
-									By(
-										ResidentHyp(ctx.MakePropText(
-											"∀z₀:A.(R₀(z₀, x₀) ⇒ ((∃y:B.G₀(z₀, y)) ∧ (∀y₁:B.∀y₂:B.(G₀(z₀, y₁) ⇒ (G₀(z₀, y₂) ⇒ (y₁ = y₂))))))")),
-										ResidentHyp(ctx.MakePropText(
-											"∀f₀:(A → B).∀x₀:A.((∀z₀:A.(R₀(z₀, x₀) ⇒ G₀(z₀, f₀(z₀)))) ⇒ G₀(x₀, H₀(f₀, x₀)))"))),
-								),
+									"H at the function choosing a value at each point below x is a value at x",
+									By(below, closed.At(b.Term("λz:A. εy:B. G(z, y)"), x))),
 								Case(
-									"uniqueness — invert y₁ and y₂; below x the decompositions agree, so continuity equates them",
-									StripQuant(),
-									StripImp(),
-									StripImp(),
-									Derive(func(a *Argument) {
-										a.Have(
-											"decompose y₁: some f forces it at x₀",
-											ctx.MakePropText("∃f:(A → B).((∀z:A.(R₀(z, x₀) ⇒ G₀(z, f(z)))) ∧ (y₁ = H₀(f, x₀)))"),
-											By(
-												At(
-													ResidentHyp(ctx.MakePropText(
-														"∀x₀:A.∀y₀:B.( "+
-															"    G₀(x₀, y₀) ⇒ (∃f:(A → B).((∀z₀:A.(R₀(z₀, x₀) ⇒ G₀(z₀, f(z₀)))) ∧ (y₀ = H₀(f, x₀)))))")),
-													vx_0,
-													vy_1),
-												ResidentHyp(ctx.MakePropText("G₀(x₀, y₁)"))),
-										)
-										a.Have(
-											"decompose y₂ the same way",
-											ctx.MakePropText("∃f:(A → B).((∀z:A.(R₀(z, x₀) ⇒ G₀(z, f(z)))) ∧ (y₂ = H₀(f, x₀)))"),
-											By(
-												At(
-													ResidentHyp(ctx.MakePropText(
-														"∀x₀:A.∀y₀:B.( "+
-															"    G₀(x₀, y₀) ⇒ (∃f:(A → B).((∀z₀:A.(R₀(z₀, x₀) ⇒ G₀(z₀, f(z₀)))) ∧ (y₀ = H₀(f, x₀)))))")),
-													vx_0,
-													vy_2),
-												ResidentHyp(ctx.MakePropText("G₀(x₀, y₂)"))),
-										)
-										a.Show(
-											"with both decompositions resident, continuity and the below-x uniqueness close y₁ = y₂",
-											By(
-												ResidentHyp(ctx.MakePropText(
-													"∀z₀:A.(R₀(z₀, x₀) ⇒ ((∃y:B.G₀(z₀, y)) ∧ (∀y₁:B.∀y₂:B.(G₀(z₀, y₁) ⇒ (G₀(z₀, y₂) ⇒ (y₁ = y₂))))))")),
-												ResidentHyp(ctx.MakePropText(
-													"∀f:(A → B).∀g:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ (f(z) = g(z)))) ⇒ (H₀(f, x) = H₀(g, x)))")),
-												ResidentHyp(ctx.MakePropText("∃f:(A → B).((∀z:A.(R₀(z, x₀) ⇒ G₀(z, f(z)))) ∧ (y₁ = H₀(f, x₀)))")),
-												ResidentHyp(ctx.MakePropText("∃f:(A → B).((∀z:A.(R₀(z, x₀) ⇒ G₀(z, f(z)))) ∧ (y₂ = H₀(f, x₀)))"))),
-										)
-									}),
-								),
-							),
-						),
-						Case(
-							"the principle, grounded at the compound, fires on the proved step",
-							Basic(),
-						),
-					),
-				)
-			}
-
-			uniqueExistence := ctx.Lemma("∀H:((A → B) → A → B). ∀R:(A → A → bool). "+
-				"    wellfounded(R) ⇒ "+
-				"    (∀f:(A → B).∀g:(A → B).∀x:A.((∀z:A.(R(z, x) ⇒ (f(z) = g(z)))) ⇒ (H(f, x) = H(g, x)))) ⇒ "+
-				"    ∀G:(A → (B → bool)).((∀f:(A → B).∀x:A.((∀z:A.(R(z, x) ⇒ G(z, f(z)))) ⇒ G(x, H(f, x)))) ⇒ "+
-				"        ((∀x:A.∀y:B.(G(x, y) ⇒ (∃f:(A → B).((∀z:A.(R(z, x) ⇒ G(z, f(z)))) ∧ (y = H(f, x)))))) ⇒ "+
-				"            (∀x:A.((∃y:B.G(x, y)) ∧ (∀y₁:B.∀y₂:B.(G(x, y₁) ⇒ (G(x, y₂) ⇒ (y₁ = y₂))))))))",
-				func(arg *Argument, H, R Term, wf, continuity Fact) {
-					arg.Do(StripQuant())
-					arg.Do(StripImp())
-					arg.Do(StripImp())
-					arg.Do(AssertStep(ctx.MakePropText(
-						"∀P:(A → bool).((∀x:A.((∀z:A.(R₀(z, x) ⇒ P(z))) ⇒ P(x))) ⇒ (∀x:A.P(x)))"),
-						Case(
-							"wellfounded(R) is the licence to induct along R (Induction at A)",
-							By(wf, Induction.Inst[A]()),
-						),
-						Case(
-							"induction along R proves existence and uniqueness of the graph value at every point",
-							goalAfter(),
-						),
-					))
-
-				})
-
-			// The headline: the graph, proved closed and least, instantiates
-			// both lemmas, and the function choosing each point's graph value
-			// satisfies the recursion equation.
-			return ctx.Theorem(headline,
-				func(arg *Argument, H, R Term, wf, continuity Fact) {
-					arg.Do(Derive(func(a *Argument) {
-						a.Have(
-							"the graph — the intersection of all rule-closed predicates — is itself rule-closed",
-							ctx.MakePropText(
-								"∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ "+
-									"            (∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.( "+
-									"                            (∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-									"                    Q(z, f(z)))))) ⇒ "+
-									"    (∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-									"            Q(x, H₀(f, x)))))"),
-							StripQuant(),
-							StripImp(),
-							StripQuant(),
-							StripImp(),
-							By(
-								ResidentHyp(ctx.MakePropText(
-									"∀z₀:A.(R₀(z₀, x₀) ⇒ "+
-										"    (∀Q₀:(A → (B → bool)).((∀f₁:(A → B).∀x₁:A.( "+
-										"                    (∀z₁:A.(R₀(z₁, x₁) ⇒ Q₀(z₁, f₁(z₁)))) ⇒ Q₀(x₁, H₀(f₁, x₁)))) ⇒ "+
-										"            Q₀(z₀, f₀(z₀)))))")),
-								ResidentHyp(ctx.MakePropText(
-									"∀f₁:(A → B).∀x₁:A.((∀z₀:A.(R₀(z₀, x₁) ⇒ Q₀(z₀, f₁(z₀)))) ⇒ Q₀(x₁, H₀(f₁, x₁)))"))),
-						)
-						a.Have(
-							"the graph is least: it implies every rule-closed predicate",
-							ctx.MakePropText(
-								"∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-									"    (∀x:A.∀y:B.((∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.( "+
-									"                            (∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-									"                    Q(x, y))) ⇒ "+
-									"            Q(x, y))))"),
-							StripQuant(),
-							StripImp(),
-							StripQuant(),
-							StripImp(),
-							By(
-								ResidentHyp(ctx.MakePropText(
-									"∀Q₁:(A → (B → bool)).((∀f₀:(A → B).∀x₁:A.( "+
-										"            (∀z₀:A.(R₀(z₀, x₁) ⇒ Q₁(z₀, f₀(z₀)))) ⇒ Q₁(x₁, H₀(f₀, x₁)))) ⇒ "+
-										"    Q₁(x₀, y₀))")),
-								ResidentHyp(ctx.MakePropText(
-									"∀f₀:(A → B).∀x₀:A.((∀z₀:A.(R₀(z₀, x₀) ⇒ Q₀(z₀, f₀(z₀)))) ⇒ Q₀(x₀, H₀(f₀, x₀)))"))),
-						)
-						// Both cites ground the sibling section at (H₀, R₀) and the
-						// graph predicate.
-						a.Have(
-							"inversion at the graph",
-							ctx.MakePropText(
-								"∀x:A.∀y:B.((∀Q:(A → (B → bool)).( "+
-									"            (∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ Q(x, y))) ⇒ "+
-									"    (∃f:(A → B).((∀z:A.(R₀(z, x) ⇒ "+
-									"                    (∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.( "+
-									"                                    (∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-									"                            Q(z, f(z)))))) ∧ "+
-									"            (y = H₀(f, x)))))"),
-							Cite(
-								inversion,
-								vH,
-								vR,
-								va.To(vb.To(ForAll(vQ)(ForAll(
-									vf,
-									vx)(ForAll(vz)(vR.Apply(vz, vx).Imply(vQ.Apply(vz, vf.Apply(vz)))).Imply(
-									vQ.Apply(vx, vH.Apply(vf, vx)))).Imply(
-									vQ.Apply(va, vb)))))),
-							Basic(),
-						)
-						a.Have(
-							"the graph is total and single-valued",
-							ctx.MakePropText(
-								"∀x:A.((∃y:B.∀Q:(A → (B → bool)).( "+
-									"            (∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ Q(x, y))) ∧ "+
-									"    (∀y₁:B.∀y₂:B.((∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.( "+
-									"                            (∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-									"                    Q(x, y₁))) ⇒ "+
-									"            ((∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.( "+
-									"                                (∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-									"                        Q(x, y₂))) ⇒ "+
-									"                (y₁ = y₂)))))"),
-							Cite(
-								uniqueExistence,
-								vH,
-								vR,
-								va.To(vb.To(ForAll(vQ)(ForAll(
-									vf,
-									vx)(ForAll(vz)(vR.Apply(vz, vx).Imply(vQ.Apply(vz, vf.Apply(vz)))).Imply(
-									vQ.Apply(vx, vH.Apply(vf, vx)))).Imply(
-									vQ.Apply(va, vb)))))),
-							Basic(),
-						)
-						a.Show(
-							"the function choosing each point's graph value satisfies the recursion equation",
-							Witness(va.To(vb.SuchThat(ForAll(vQ)(ForAll(
-								vf,
-								vx)(ForAll(vz)(vR.Apply(vz, vx).Imply(vQ.Apply(vz, vf.Apply(vz)))).Imply(
-								vQ.Apply(vx, vH.Apply(vf, vx)))).Imply(
-								vQ.Apply(va, vb)))))),
-							StripQuant(),
-							Derive(func(b *Argument) {
-								b.Have(
-									"pointwise, the chosen value is a graph value",
-									ctx.MakePropText(
-										"∀z:A.∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-											"    Q(z, "+
-											"        εb:B.∀S:(A → (B → bool)).((∀fʹ:(A → B).∀xʹ:A.( "+
-											"                    (∀zʹ:A.(R₀(zʹ, xʹ) ⇒ S(zʹ, fʹ(zʹ)))) ⇒ S(xʹ, H₀(fʹ, xʹ)))) ⇒ "+
-											"            S(z, b))))"),
-									AssertStep(ctx.MakePropText(
-										"∀z:A.∃y:B.∀Q:(A → (B → bool)).( "+
-											"    (∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ Q(z, y))"),
-										Case(
-											"totality gives a graph value at every z",
-											StripQuant(),
-											GroundHypKeep(
-												ctx.MakePropText(
-													"∀x:A.((∃y:B.∀Q:(A → (B → bool)).( "+
-														"            (∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ Q(x, y))) ∧ "+
-														"    (∀y₁:B.∀y₂:B.((∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.( "+
-														"                            (∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-														"                    Q(x, y₁))) ⇒ "+
-														"            ((∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.( "+
-														"                                (∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-														"                        Q(x, y₂))) ⇒ "+
-														"                (y₁ = y₂)))))"),
-												vz_0),
-											Basic(),
-										),
-										Case(
-											"the ε of an inhabited graph column is in the graph",
-											TrivialNormalized(),
-										),
-									),
-								)
-								b.Have(
-									"H of the chooser is a graph value at x₀",
-									ctx.MakePropText(
-										"∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-											"    Q(x₀, "+
-											"        H₀(λa:A.(εb:B.∀S:(A → (B → bool)).((∀fʹ:(A → B).∀xʹ:A.( "+
-											"                            (∀zʹ:A.(R₀(zʹ, xʹ) ⇒ S(zʹ, fʹ(zʹ)))) ⇒ S(xʹ, H₀(fʹ, xʹ)))) ⇒ "+
-											"                    S(a, b))), "+
-											"            x₀)))"),
-									GroundHypKeep(
-										ctx.MakePropText(
-											"∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ "+
-												"            (∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.( "+
-												"                            (∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-												"                    Q(z, f(z)))))) ⇒ "+
-												"    (∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-												"            Q(x, H₀(f, x)))))"),
-										va.To(vb.SuchThat(ForAll(vQ)(ForAll(
-											vf,
-											vx)(ForAll(vz)(vR.Apply(vz, vx).Imply(vQ.Apply(vz, vf.Apply(vz)))).Imply(
-											vQ.Apply(vx, vH.Apply(vf, vx)))).Imply(
-											vQ.Apply(va, vb))))),
-										vx_0),
-									StripQuant(),
-									StripImp(),
+									"two values at x come from functions agreeing below x, so admissibility equates them",
 									Derive(func(c *Argument) {
-										c.Have(
-											"below x₀ the chooser's values are graph values",
-											ctx.MakePropText(
-												"∀z:A.(R₀(z, x₀) ⇒ "+
-													"    (∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-													"            Q(z, "+
-													"                εb:B.∀S:(A → (B → bool)).((∀fʹ:(A → B).∀xʹ:A.( "+
-													"                            (∀zʹ:A.(R₀(zʹ, xʹ) ⇒ S(zʹ, fʹ(zʹ)))) ⇒ S(xʹ, H₀(fʹ, xʹ)))) ⇒ "+
-													"                    S(z, b))))))"),
-											StripQuant(),
-											StripImp(),
-											GroundHypKeep(
-												ctx.MakePropText(
-													"∀z:A.∀Q:(A → (B → bool)).((∀f:(A → B).∀x:A.((∀z:A.(R₀(z, x) ⇒ Q(z, f(z)))) ⇒ Q(x, H₀(f, x)))) ⇒ "+
-														"    Q(z, "+
-														"        εb:B.∀S:(A → (B → bool)).((∀fʹ:(A → B).∀xʹ:A.( "+
-														"                    (∀zʹ:A.(R₀(zʹ, xʹ) ⇒ S(zʹ, fʹ(zʹ)))) ⇒ S(xʹ, H₀(fʹ, xʹ)))) ⇒ "+
-														"            S(z, b))))"),
-												vz_0),
-											TrivialNormalized(),
-										)
-										c.Do(GroundHypKeep(
-											ctx.MakePropText("∀f₀:(A → B).∀x₁:A.((∀z₀:A.(R₀(z₀, x₁) ⇒ Q₀(z₀, f₀(z₀)))) ⇒ Q₀(x₁, H₀(f₀, x₁)))"),
-											va.To(vb.SuchThat(ForAll(vS)(ForAll(
-												vfʹ,
-												vxʹ)(ForAll(vzʹ)(vR.Apply(vzʹ, vxʹ).Imply(vS.Apply(vzʹ, vfʹ.Apply(vzʹ)))).Imply(
-												vS.Apply(vxʹ, vH.Apply(vfʹ, vxʹ)))).Imply(
-												vS.Apply(va, vb))))),
-											vx_0))
-										c.Have(
-											"Q₀ — an arbitrary rule-closed predicate — holds of the chooser's values below x₀",
-											ctx.MakePropText(
-												"∀z:A.(R₀(z, x₀) ⇒ "+
-													"    Q₀(z, "+
-													"        (λa:A.(εb:B.∀S:(A → (B → bool)).((∀fʹ:(A → B).∀xʹ:A.( "+
-													"                            (∀zʹ:A.(R₀(zʹ, xʹ) ⇒ S(zʹ, fʹ(zʹ)))) ⇒ S(xʹ, H₀(fʹ, xʹ)))) ⇒ "+
-													"                    S(a, b))))(z)))"),
-											StripQuant(),
-											StripImp(),
-											Expect(Basic(),
-												Case(
-													"first Basic residual: the ε at z₀ satisfies Q₀ — "+
-														"the pointwise graph fact meets the ε-characterization",
-													DenoteTerm("α_0", clo),
-													HilbertDenote(),
-													TrivialSimplify(),
-													By(
-														ResidentHyp(ctx.MakePropText(
-															"∀z:A.∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(z, εb:B.∀S:(A → (B → bool)).(α₀(S) ⇒ S(z, b))))")),
-														ResidentHyp(ctx.MakePropText("α₀(Q₀)")),
-														ResidentHyp(ctx.MakePropText(
-															"(∃b:B.∀S₀:(A → (B → bool)).(α₀(S₀) ⇒ S₀(z₀, b))) ⇒ "+
-																"(∀S₀:(A → (B → bool)).(α₀(S₀) ⇒ S₀(z₀, α₁)))"))),
-												),
-												Case(
-													"second Basic residual: the same discharge (Basic splits the leaf in two; both close identically)",
-													DenoteTerm("α_0", clo),
-													HilbertDenote(),
-													TrivialSimplify(),
-													By(
-														ResidentHyp(ctx.MakePropText(
-															"∀z:A.∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(z, εb:B.∀S:(A → (B → bool)).(α₀(S) ⇒ S(z, b))))")),
-														ResidentHyp(ctx.MakePropText("α₀(Q₀)")),
-														ResidentHyp(ctx.MakePropText(
-															"(∃b:B.∀S₀:(A → (B → bool)).(α₀(S₀) ⇒ S₀(z₀, b))) ⇒ "+
-																"(∀S₀:(A → (B → bool)).(α₀(S₀) ⇒ S₀(z₀, α₁)))"))),
-												),
-											),
-										)
+										y1 := c.Fix("y₁")
+										y2 := c.Fix("y₂")
+										both := c.Assume()
+										f1, first := c.Unpack(GroupPremises(both, inverted.At(x, y1)), "f₁")
+										f2, second := c.Unpack(GroupPremises(both, inverted.At(x, y2)), "f₂")
 										c.Show(
-											"the grounded step premise fires — Q₀ at H(chooser, x₀)",
-											CondRewrite(),
-											Basic(),
-										)
-									}),
-								)
-								b.Show(
-									"at x₀ the chosen value and H(chooser, x₀) are both graph values; single-valuedness equates them",
-									DenoteTerm("α_0", clo),
-									HilbertDenote(),
-									TrivialSimplify(),
-									GroundHypKeep(
-										ctx.MakePropText(
-											"∀x:A.((∃y:B.∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(x, y))) ∧ "+
-												"    (∀y₁:B.∀y₂:B.((∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(x, y₁))) ⇒ "+
-												"            ((∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(x, y₂))) ⇒ (y₁ = y₂)))))"),
-										vx_0),
-									GroundHypKeep(
-										ctx.MakePropText(
-											"∀z:A.∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(z, εb:B.∀S:(A → (B → bool)).(α₀(S) ⇒ S(z, b))))"),
-										vx_0),
-									AssertStep(ctx.MakePropText(
-										"∀y₁:B.∀y₂:B.((∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(x₀, y₁))) ⇒ "+
-											"    ((∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(x₀, y₂))) ⇒ (y₁ = y₂)))"),
-										Case(
-											"single-valuedness at x₀, from the pointwise compound",
-											By(ResidentHyp(ctx.MakePropText(
-												"(∃y:B.∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(x₀, y))) ∧ "+
-													"(∀y₁:B.∀y₂:B.((∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(x₀, y₁))) ⇒ "+
-													"        ((∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(x₀, y₂))) ⇒ (y₁ = y₂))))"))),
-										),
-										Case(
-											"single-valuedness at the two graph values is the recursion equation at x₀",
-											GroundHyp(
-												ctx.MakePropText(
-													"∀y₁:B.∀y₂:B.((∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(x₀, y₁))) ⇒ "+
-														"    ((∀Q:(A → (B → bool)).(α₀(Q) ⇒ Q(x₀, y₂))) ⇒ (y₁ = y₂)))"),
-												vb.SuchThat(ForAll(vS)(ForAll(
-													vfʹ,
-													vxʹ)(ForAll(vzʹ)(vR.Apply(vzʹ, vxʹ).Imply(vS.Apply(vzʹ, vfʹ.Apply(vzʹ)))).Imply(
-													vS.Apply(vxʹ, vH.Apply(vfʹ, vxʹ)))).Imply(
-													vS.Apply(vx_0, vb)))),
-												vH.Apply(
-													va.To(vb.SuchThat(ForAll(vS)(ForAll(
-														vfʹ,
-														vxʹ)(ForAll(vzʹ)(vR.Apply(vzʹ, vxʹ).Imply(vS.Apply(vzʹ, vfʹ.Apply(vzʹ)))).Imply(
-														vS.Apply(vxʹ, vH.Apply(vfʹ, vxʹ)))).Imply(
-														vS.Apply(va, vb))))),
-													vx_0)),
-											Basic(),
-											// The grounding above re-introduces LITERAL instances of the
-											// already-abbreviated closure (inside the ε and H witnesses);
-											// the search denote re-folds them under a fresh name — an
-											// explicit DenoteTerm cannot reuse the resident α₀.
-											proof.Denote(),
-											HilbertDenote(),
-											Basic(),
-											CnfRefute(),
-										),
-									),
-								)
-							}),
-						)
+											"f₁ and f₂ take graph values below x, where the graph has one value, so H(f₁, x) = H(f₂, x)",
+											By(below, admissible.At(f1, f2, x), first, second))
+									})),
+							))
 					}))
+				a.Show(
+					"induct along R on \"G has one value here\"",
+					By(induct.At(a.Term("λx:A. (∃y:B. G(x, y)) ∧ ∀y₁ y₂:B. G(x, y₁) ∧ G(x, y₂) ⇒ y₁ = y₂")), step))
+			})
 
+			return ctx.Theorem(headline,
+				func(a *Argument, H *Arrow2[Fun[A, B], A, B], R *Arrow2[A, A, Bool], wf, admissible Fact) {
+					G, graphDef := a.LetAs[Fun2[A, B, Bool]](
+						"G",
+						"λx:A. λy:B. ∀Q:(A → B → bool). "+
+							"    (∀f:(A → B). ∀x:A. (∀z:A. R(z, x) ⇒ Q(z, f(z))) ⇒ Q(x, H(f, x))) ⇒ Q(x, y)")
+
+					closed := a.Have(
+						"the graph is rule-closed",
+						"∀f:(A → B). ∀x:A. (∀z:A. R(z, x) ⇒ G(z, f(z))) ⇒ G(x, H(f, x))",
+						graphDef.Rw(),
+						Derive(func(b *Argument) {
+							b.Fix("f")
+							b.Fix("x")
+							below := b.Assume()
+							b.Fix("Q")
+							ruleClosed := b.Assume()
+							b.Show(
+								"a rule-closed Q holding at f's values below x holds at H(f, x)",
+								By(below, ruleClosed))
+						}))
+					least := a.Have(
+						"the graph is least: it lies inside every rule-closed relation",
+						Statement{
+							Binders: "∀Q:(A → B → bool).",
+							Hypotheses: []string{
+								"∀f:(A → B). ∀x:A. (∀z:A. R(z, x) ⇒ Q(z, f(z))) ⇒ Q(x, H(f, x))",
+							},
+							Conclusion: "∀x:A. ∀y:B. G(x, y) ⇒ Q(x, y)",
+						},
+						graphDef.Rw(),
+						Derive(func(b *Argument) {
+							b.Fix("Q")
+							ruleClosed := b.Assume()
+							b.Fix("x")
+							b.Fix("y")
+							inGraph := b.Assume()
+							b.Show(
+								"every rule-closed relation holds at a graph pair, Q among them",
+								By(inGraph, ruleClosed))
+						}))
+
+					valuesClosed := a.Have(
+						"the rule values form a rule-closed relation",
+						Statement{
+							Binders: "∀f:(A → B). ∀x:A.",
+							Hypotheses: []string{
+								"∀z:A. R(z, x) ⇒ ∃g:(A → B). (∀w:A. R(w, z) ⇒ G(w, g(w))) ∧ f(z) = H(g, z)",
+							},
+							Conclusion: "∃g:(A → B). (∀w:A. R(w, x) ⇒ G(w, g(w))) ∧ H(f, x) = H(g, x)",
+						},
+						Derive(func(b *Argument) {
+							f := b.Fix("f")
+							b.Fix("x")
+							below := b.Assume()
+							b.Take(f)
+							b.Show(
+								"f is the witness: each of its values below x is a rule value, so a graph value by closedness",
+								By(below, closed))
+						}))
+					inverted := a.Have(
+						"so every graph pair is a rule value, the graph lying inside the rule values",
+						"∀x:A. ∀y:B. G(x, y) ⇒ ∃f:(A → B). (∀z:A. R(z, x) ⇒ G(z, f(z))) ∧ y = H(f, x)",
+						By(
+							valuesClosed,
+							least.At(a.Term("λx:A. λy:B. ∃f:(A → B). (∀z:A. R(z, x) ⇒ G(z, f(z))) ∧ y = H(f, x)"))))
+
+					oneValue := a.Have(
+						"the graph has exactly one value at every point",
+						"∀x:A. (∃y:B. G(x, y)) ∧ ∀y₁ y₂:B. G(x, y₁) ∧ G(x, y₂) ⇒ y₁ = y₂",
+						By(wf, admissible, closed, inverted, At(functional, H, R, G)))
+
+					f, chooserDef := a.LetAs[Fun[A, B]]("f", "λx:A. εy:B. G(x, y)")
+					onGraph := a.Have(
+						"f chooses a graph value at every point, there being one",
+						"∀x:A. G(x, f(x))",
+						By(oneValue, chooserDef))
+					a.Take(f)
+					a.Show(
+						"H(f, x) is a graph value too, f's values below x being "+
+							"graph values, and the graph's one value at x is f(x)",
+						By(onGraph, closed, oneValue))
 				})
-
 		}),
 })}
 

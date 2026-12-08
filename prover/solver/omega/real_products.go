@@ -96,7 +96,11 @@ func realProveProducts(hs []Term, goal Term) (*prop.PropWrapper, bool) {
 	if !ok {
 		return nil, false
 	}
-	all := append(slices.Clone(hs), nTerm)
+	// The comparisons that hold a divisor of known sign are hypotheses a
+	// second time, multiplied through by it (real_clear.go): a cleared
+	// comparison is a row here and a factor of a product like any other.
+	cleared := realClear(hs, nTerm)
+	all := append(slices.Concat(hs, cleared.terms), nTerm)
 	cs := realDomain.hypConstraints(slices.Values(all))
 	if !realHasProductContent(cs) {
 		return nil, false
@@ -113,7 +117,9 @@ func realProveProducts(hs []Term, goal Term) (*prop.PropWrapper, bool) {
 	// the negated goal, which is read here as a hypothesis is.
 	if facts := realProductFactsOf(cs, used); len(facts) == len(used) {
 		if R, ok := realRefuteWithProducts(all, facts); ok {
-			return finish(R.NegHyp(nTerm)), true
+			if R, ok = cleared.cut(R); ok {
+				return finish(R.NegHyp(nTerm)), true
+			}
 		}
 	}
 	// Every pair, where those do not refute: a proved row is the signed
@@ -125,6 +131,9 @@ func realProveProducts(hs []Term, goal Term) (*prop.PropWrapper, bool) {
 	}
 	R, ok := realRefuteWithProducts(all, facts)
 	if !ok {
+		return nil, false
+	}
+	if R, ok = cleared.cut(R); !ok {
 		return nil, false
 	}
 	return finish(R.NegHyp(nTerm)), true // R: {hs', nTerm} ⊢ ⊥

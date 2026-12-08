@@ -111,3 +111,8 @@ family without moving the union. Each is about a member contributing
 NOTHING, and "nothing" is ∅ for a union and 𝕌 for an intersection, so
 the ⋂ statements of the same shape are about adjoining 𝕌, which no
 chapter has had reason to state.
+
+**UnionsOfAgreeingFamilies** reads a family of sets back from a nonempty
+set of indexed families that all agree with it on Q: on Q the union of
+their values is the one common value, and off Q the family takes its
+prescribed values.

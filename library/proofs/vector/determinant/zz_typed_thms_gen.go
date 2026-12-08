@@ -15,6 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -308,42 +309,6 @@ func (th columnMultilinearHomReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], 
 	return th.fact.At(n, F, P, j)
 }
 
-type columnReplaceDefThm struct{ entry *registry.ProofEntry }
-
-func (th columnReplaceDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th columnReplaceDefThm) DepName() string { return th.entry.Name }
-
-func (th columnReplaceDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th columnReplaceDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th columnReplaceDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th columnReplaceDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], j Typed[Nat], v Typed[Fun[Nat, Type0]], r, c Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(R, n, P, j, v, r, c)
-}
-
-type coordinateVectorMemberThm struct{ entry *registry.ProofEntry }
-
-func (th coordinateVectorMemberThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th coordinateVectorMemberThm) DepName() string { return th.entry.Name }
-
-func (th coordinateVectorMemberThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th coordinateVectorMemberThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th coordinateVectorMemberThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], u Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, n, u)
-}
-
 type determinantAlternatingThm struct{ entry *registry.ProofEntry }
 
 func (th determinantAlternatingThm) Entry() *registry.ProofEntry { return th.entry }
@@ -406,6 +371,37 @@ func (th determinantChangeBasisReading[Car0]) At[Type0 TypePhantom](n Typed[Nat]
 	return th.fact.At(n, P, Q, U)
 }
 
+type determinantCofactorDerivativeThm struct{ entry *registry.ProofEntry }
+
+func (th determinantCofactorDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th determinantCofactorDerivativeThm) DepName() string { return th.entry.Name }
+
+func (th determinantCofactorDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th determinantCofactorDerivativeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th determinantCofactorDerivativeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], L Typed[Fun[Type0, Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, L, n, P)
+}
+
+type determinantCofactorDerivativeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th determinantCofactorDerivativeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th determinantCofactorDerivativeThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) determinantCofactorDerivativeReading[Car0] {
+	return determinantCofactorDerivativeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th determinantCofactorDerivativeReading[Car0]) At[Type0 TypePhantom](L Typed[Fun[Type0, Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.fact.At(L, n, P)
+}
+
 type determinantColumnMultilinearThm struct{ entry *registry.ProofEntry }
 
 func (th determinantColumnMultilinearThm) Entry() *registry.ProofEntry { return th.entry }
@@ -435,6 +431,37 @@ func (th determinantColumnMultilinearThm) Read[S interface {
 
 func (th determinantColumnMultilinearReading[Car0]) At(n Typed[Nat]) Fact {
 	return th.fact.At(n)
+}
+
+type determinantCongruentThm struct{ entry *registry.ProofEntry }
+
+func (th determinantCongruentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th determinantCongruentThm) DepName() string { return th.entry.Name }
+
+func (th determinantCongruentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th determinantCongruentThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th determinantCongruentThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], d Typed[Nat], c Typed[Type0], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, d, c, P, Q)
+}
+
+type determinantCongruentReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th determinantCongruentReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th determinantCongruentThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) determinantCongruentReading[Car0] {
+	return determinantCongruentReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th determinantCongruentReading[Car0]) At[Type0 TypePhantom](d Typed[Nat], c *Member[Type0, Car0], P, Q Typed[Fun2[Nat, Nat, Type0]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(d, c, P, Q), c)
 }
 
 type determinantDefThm struct{ entry *registry.ProofEntry }
@@ -486,6 +513,68 @@ func (th determinantDependentColumnsThm) Read[S interface {
 
 func (th determinantDependentColumnsReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], w Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
 	return th.fact.At(n, P, w, j)
+}
+
+type determinantDerivationThm struct{ entry *registry.ProofEntry }
+
+func (th determinantDerivationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th determinantDerivationThm) DepName() string { return th.entry.Name }
+
+func (th determinantDerivationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th determinantDerivationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th determinantDerivationThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], L Typed[Fun[Type0, Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, L, n, P)
+}
+
+type determinantDerivationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th determinantDerivationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th determinantDerivationThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) determinantDerivationReading[Car0] {
+	return determinantDerivationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th determinantDerivationReading[Car0]) At[Type0 TypePhantom](L Typed[Fun[Type0, Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.fact.At(L, n, P)
+}
+
+type determinantDerivativeTraceThm struct{ entry *registry.ProofEntry }
+
+func (th determinantDerivativeTraceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th determinantDerivativeTraceThm) DepName() string { return th.entry.Name }
+
+func (th determinantDerivativeTraceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th determinantDerivativeTraceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th determinantDerivativeTraceThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], L Typed[Fun[Type0, Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, L, n, P)
+}
+
+type determinantDerivativeTraceReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th determinantDerivativeTraceReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th determinantDerivativeTraceThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) determinantDerivativeTraceReading[Car0] {
+	return determinantDerivativeTraceReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th determinantDerivativeTraceReading[Car0]) At[Type0 TypePhantom](L Typed[Fun[Type0, Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.fact.At(L, n, P)
 }
 
 type determinantEqualColumnsThm struct{ entry *registry.ProofEntry }
@@ -612,6 +701,99 @@ func (th determinantMultiplicativeReading[Car0]) At[Type0 TypePhantom](n Typed[N
 	return th.fact.At(n, P, Q)
 }
 
+type determinantReplaceColumnExpansionThm struct{ entry *registry.ProofEntry }
+
+func (th determinantReplaceColumnExpansionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th determinantReplaceColumnExpansionThm) DepName() string { return th.entry.Name }
+
+func (th determinantReplaceColumnExpansionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th determinantReplaceColumnExpansionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th determinantReplaceColumnExpansionThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], j Typed[Nat], v Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(c, n, P, j, v)
+}
+
+type determinantReplaceColumnExpansionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th determinantReplaceColumnExpansionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th determinantReplaceColumnExpansionThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) determinantReplaceColumnExpansionReading[Car0] {
+	return determinantReplaceColumnExpansionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th determinantReplaceColumnExpansionReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], j Typed[Nat], v Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(n, P, j, v)
+}
+
+type determinantRingMapThm struct{ entry *registry.ProofEntry }
+
+func (th determinantRingMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th determinantRingMapThm) DepName() string { return th.entry.Name }
+
+func (th determinantRingMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th determinantRingMapThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th determinantRingMapThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, f, n, P)
+}
+
+type determinantRingMapReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th determinantRingMapReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th determinantRingMapThm) Read[S interface {
+	proof.StructurePhantom
+	ring_homomorphism.RingHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) determinantRingMapReading[Car0, Car1] {
+	return determinantRingMapReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th determinantRingMapReading[Car0, Car1]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.fact.At(n, P)
+}
+
+type determinantScaleThm struct{ entry *registry.ProofEntry }
+
+func (th determinantScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th determinantScaleThm) DepName() string { return th.entry.Name }
+
+func (th determinantScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th determinantScaleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th determinantScaleThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], d Typed[Nat], c Typed[Type0], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, d, c, P)
+}
+
+type determinantScaleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th determinantScaleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th determinantScaleThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) determinantScaleReading[Car0] {
+	return determinantScaleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th determinantScaleReading[Car0]) At[Type0 TypePhantom](d Typed[Nat], c *Member[Type0, Car0], P Typed[Fun2[Nat, Nat, Type0]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(d, c, P), c)
+}
+
 type determinantTransposeThm struct{ entry *registry.ProofEntry }
 
 func (th determinantTransposeThm) Entry() *registry.ProofEntry { return th.entry }
@@ -705,35 +887,16 @@ func (th determinantZeroIffDependentReading[Car0]) At[Type0 TypePhantom](n Typed
 	return th.fact.At(n, P)
 }
 
-type indexMapMatrixOverThm struct{ entry *registry.ProofEntry }
+type integerMatrixNonsingularLiftThm struct{ entry *registry.ProofEntry }
 
-func (th indexMapMatrixOverThm) Entry() *registry.ProofEntry { return th.entry }
+func (th integerMatrixNonsingularLiftThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th indexMapMatrixOverThm) DepName() string { return th.entry.Name }
+func (th integerMatrixNonsingularLiftThm) DepName() string { return th.entry.Name }
 
-func (th indexMapMatrixOverThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th integerMatrixNonsingularLiftThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th indexMapMatrixOverThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th indexMapMatrixOverThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], f Typed[Fun[Nat, Nat]]) Fact {
-	return th.Inst[Type0]().At(c, n, f)
-}
-
-type indexMapMatrixOverReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th indexMapMatrixOverReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th indexMapMatrixOverThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) indexMapMatrixOverReading[Car0] {
-	return indexMapMatrixOverReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th indexMapMatrixOverReading[Car0]) At(n Typed[Nat], f Typed[Fun[Nat, Nat]]) Fact {
-	return th.fact.At(n, f)
+func (th integerMatrixNonsingularLiftThm) At(n Typed[Nat], m Typed[Int], A Typed[Fun2[Nat, Nat, Int]]) Fact {
+	return At(th.entry, n, m, A)
 }
 
 type leibnizFactorsInThm struct{ entry *registry.ProofEntry }
@@ -767,145 +930,35 @@ func (th leibnizFactorsInReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Ty
 	return th.fact.At(n, P, q)
 }
 
-type matrixColumnMapLinearThm struct{ entry *registry.ProofEntry }
+type matrixColumnMapInjectiveThm struct{ entry *registry.ProofEntry }
 
-func (th matrixColumnMapLinearThm) Entry() *registry.ProofEntry { return th.entry }
+func (th matrixColumnMapInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th matrixColumnMapLinearThm) DepName() string { return th.entry.Name }
+func (th matrixColumnMapInjectiveThm) DepName() string { return th.entry.Name }
 
-func (th matrixColumnMapLinearThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th matrixColumnMapInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixColumnMapLinearThm) Inst[Type0 TypePhantom]() Fact {
+func (th matrixColumnMapInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th matrixColumnMapLinearThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(c, n, P)
+func (th matrixColumnMapInjectiveThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, P)
 }
 
-type matrixColumnMapLinearReading[Car0 on.Carrier] struct{ fact Fact }
+type matrixColumnMapInjectiveReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th matrixColumnMapLinearReading[Car0]) AsFact() Fact { return th.fact }
+func (th matrixColumnMapInjectiveReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th matrixColumnMapLinearThm) Read[S interface {
+func (th matrixColumnMapInjectiveThm) Read[S interface {
 	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) matrixColumnMapLinearReading[Car0] {
-	return matrixColumnMapLinearReading[Car0]{fact: Read(th.entry, instance)}
+	integral_domain.IntegralDomainStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) matrixColumnMapInjectiveReading[Car0] {
+	return matrixColumnMapInjectiveReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th matrixColumnMapLinearReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
+func (th matrixColumnMapInjectiveReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
 	return th.fact.At(n, P)
-}
-
-type matrixColumnMapOnDeltaThm struct{ entry *registry.ProofEntry }
-
-func (th matrixColumnMapOnDeltaThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th matrixColumnMapOnDeltaThm) DepName() string { return th.entry.Name }
-
-func (th matrixColumnMapOnDeltaThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th matrixColumnMapOnDeltaThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th matrixColumnMapOnDeltaThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], j Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(c, n, P, j)
-}
-
-type matrixColumnMapOnDeltaReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th matrixColumnMapOnDeltaReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th matrixColumnMapOnDeltaThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) matrixColumnMapOnDeltaReading[Car0] {
-	return matrixColumnMapOnDeltaReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th matrixColumnMapOnDeltaReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], j Typed[Nat]) Fact {
-	return th.fact.At(n, P, j)
-}
-
-type matrixIdentityColumnThm struct{ entry *registry.ProofEntry }
-
-func (th matrixIdentityColumnThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th matrixIdentityColumnThm) DepName() string { return th.entry.Name }
-
-func (th matrixIdentityColumnThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th matrixIdentityColumnThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th matrixIdentityColumnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, m Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(R, n, m)
-}
-
-type matrixIdentityColumnReading struct{ fact Fact }
-
-func (th matrixIdentityColumnReading) AsFact() Fact { return th.fact }
-
-func (th matrixIdentityColumnThm) Read(instance any) matrixIdentityColumnReading {
-	return matrixIdentityColumnReading{fact: Read(th.entry, instance)}
-}
-
-func (th matrixIdentityColumnReading) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
-	return th.fact.At(R)
-}
-
-type matrixIdentityDefThm struct{ entry *registry.ProofEntry }
-
-func (th matrixIdentityDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th matrixIdentityDefThm) DepName() string { return th.entry.Name }
-
-func (th matrixIdentityDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th matrixIdentityDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th matrixIdentityDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th matrixIdentityDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, i, j Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(R, n, i, j)
-}
-
-type matrixIdentityOverThm struct{ entry *registry.ProofEntry }
-
-func (th matrixIdentityOverThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th matrixIdentityOverThm) DepName() string { return th.entry.Name }
-
-func (th matrixIdentityOverThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th matrixIdentityOverThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th matrixIdentityOverThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(c, n)
-}
-
-type matrixIdentityOverReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th matrixIdentityOverReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th matrixIdentityOverThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) matrixIdentityOverReading[Car0] {
-	return matrixIdentityOverReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th matrixIdentityOverReading[Car0]) At(n Typed[Nat]) Fact {
-	return th.fact.At(n)
 }
 
 type matrixInverseThm struct{ entry *registry.ProofEntry }
@@ -959,117 +1012,35 @@ func (th matrixInverseDefThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], n 
 	return th.Inst[Type0]().At(L, n, P, i, j)
 }
 
-type matrixOverDefThm struct{ entry *registry.ProofEntry }
+type matrixRightInverseOntoThm struct{ entry *registry.ProofEntry }
 
-func (th matrixOverDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th matrixRightInverseOntoThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th matrixOverDefThm) DepName() string { return th.entry.Name }
+func (th matrixRightInverseOntoThm) DepName() string { return th.entry.Name }
 
-func (th matrixOverDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th matrixRightInverseOntoThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th matrixOverDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th matrixOverDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th matrixRightInverseOntoThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th matrixOverDefThm) At[Type0 TypePhantom, DimN DimPhantom](R Typed[RingOps[Type0]], P *Mat[Type0, DimN, DimN]) Fact {
-	return th.Inst[Type0]().At(R, proof.SameDimension(P.Rows(), P.Cols()), P)
+func (th matrixRightInverseOntoThm) At[Type0 TypePhantom, DimM, DimN DimPhantom](L Typed[FieldOps[Type0]], P *Mat[Type0, DimM, DimN], Q *Mat[Type0, DimN, DimM], y *Vec[Type0, DimM]) Fact {
+	return th.Inst[Type0]().At(L, proof.SameDimension(P.Cols(), Q.Rows()), proof.SameDimension(P.Rows(), Q.Cols(), y.Dim()), P, Q, y)
 }
 
-type matrixOverEntriesThm struct{ entry *registry.ProofEntry }
+type matrixRightInverseOntoReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th matrixOverEntriesThm) Entry() *registry.ProofEntry { return th.entry }
+func (th matrixRightInverseOntoReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th matrixOverEntriesThm) DepName() string { return th.entry.Name }
-
-func (th matrixOverEntriesThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th matrixOverEntriesThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th matrixOverEntriesThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(c, n, P)
-}
-
-type matrixOverEntriesReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th matrixOverEntriesReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th matrixOverEntriesThm) Read[S interface {
+func (th matrixRightInverseOntoThm) Read[S interface {
 	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) matrixOverEntriesReading[Car0] {
-	return matrixOverEntriesReading[Car0]{fact: Read(th.entry, instance)}
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) matrixRightInverseOntoReading[Car0] {
+	return matrixRightInverseOntoReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th matrixOverEntriesReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
-	return th.fact.At(n, P)
-}
-
-type matrixProductOverThm struct{ entry *registry.ProofEntry }
-
-func (th matrixProductOverThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th matrixProductOverThm) DepName() string { return th.entry.Name }
-
-func (th matrixProductOverThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th matrixProductOverThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th matrixProductOverThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(c, n, P, Q)
-}
-
-type matrixProductOverReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th matrixProductOverReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th matrixProductOverThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) matrixProductOverReading[Car0] {
-	return matrixProductOverReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th matrixProductOverReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
-	return th.fact.At(n, P, Q)
-}
-
-type matrixProductRightIdentityThm struct{ entry *registry.ProofEntry }
-
-func (th matrixProductRightIdentityThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th matrixProductRightIdentityThm) DepName() string { return th.entry.Name }
-
-func (th matrixProductRightIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th matrixProductRightIdentityThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th matrixProductRightIdentityThm) At[Type0 TypePhantom](c Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(c, n, P)
-}
-
-type matrixProductRightIdentityReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th matrixProductRightIdentityReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th matrixProductRightIdentityThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) matrixProductRightIdentityReading[Car0] {
-	return matrixProductRightIdentityReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th matrixProductRightIdentityReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]]) Fact {
-	return th.fact.At(n, P)
+func (th matrixRightInverseOntoReading[Car0]) At[Type0 TypePhantom, DimM, DimN DimPhantom](P *InhabitedMat[Type0, DimM, DimN], Q *InhabitedMat[Type0, DimN, DimM], y *Inhabited[Type0, DimM]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(proof.SameDimension(P.Cols(), Q.Rows()), proof.SameDimension(P.Rows(), Q.Cols(), y.Dim()), P, Q, y), P, Q, y)
 }
 
 type multilinearColumnExpansionThm struct{ entry *registry.ProofEntry }
@@ -1178,32 +1149,35 @@ func (th pinnedMapsFiniteThm) At(n, k Typed[Nat]) Fact {
 	return At(th.entry, n, k)
 }
 
-type replaceColumnMatrixOverThm struct{ entry *registry.ProofEntry }
+type rightInverseDeterminantNonzeroThm struct{ entry *registry.ProofEntry }
 
-func (th replaceColumnMatrixOverThm) Entry() *registry.ProofEntry { return th.entry }
+func (th rightInverseDeterminantNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th replaceColumnMatrixOverThm) DepName() string { return th.entry.Name }
+func (th rightInverseDeterminantNonzeroThm) DepName() string { return th.entry.Name }
 
-func (th replaceColumnMatrixOverThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th rightInverseDeterminantNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th replaceColumnMatrixOverThm) Inst[Type0 TypePhantom]() Fact {
+func (th rightInverseDeterminantNonzeroThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th replaceColumnMatrixOverThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], P Typed[Fun2[Nat, Nat, Type0]], j Typed[Nat], u Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, n, P, j, u)
+func (th rightInverseDeterminantNonzeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, P, Q)
 }
 
-type replaceColumnMatrixOverReading struct{ fact Fact }
+type rightInverseDeterminantNonzeroReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th replaceColumnMatrixOverReading) AsFact() Fact { return th.fact }
+func (th rightInverseDeterminantNonzeroReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th replaceColumnMatrixOverThm) Read(instance any) replaceColumnMatrixOverReading {
-	return replaceColumnMatrixOverReading{fact: Read(th.entry, instance)}
+func (th rightInverseDeterminantNonzeroThm) Read[S interface {
+	proof.StructurePhantom
+	integral_domain.IntegralDomainStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rightInverseDeterminantNonzeroReading[Car0] {
+	return rightInverseDeterminantNonzeroReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th replaceColumnMatrixOverReading) At[Type0 TypePhantom](j Typed[Nat], u Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(j, u)
+func (th rightInverseDeterminantNonzeroReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], P, Q Typed[Fun2[Nat, Nat, Type0]]) Fact {
+	return th.fact.At(n, P, Q)
 }
 
 type signValueAfterTranspositionThm struct{ entry *registry.ProofEntry }

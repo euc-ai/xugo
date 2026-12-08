@@ -770,6 +770,34 @@ func (th fromSubtopologyReading[Car0, Car1]) At[Type0 TypePhantom](s Typed[Set[T
 	return th.fact.At(s)
 }
 
+type fromSubtopologyAtThm struct{ entry *registry.ProofEntry }
+
+func (th fromSubtopologyAtThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fromSubtopologyAtThm) DepName() string { return th.entry.Name }
+
+func (th fromSubtopologyAtThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fromSubtopologyAtThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th fromSubtopologyAtThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], x Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, s, x)
+}
+
+type fromSubtopologyAtReading struct{ fact Fact }
+
+func (th fromSubtopologyAtReading) AsFact() Fact { return th.fact }
+
+func (th fromSubtopologyAtThm) Read(instance any) fromSubtopologyAtReading {
+	return fromSubtopologyAtReading{fact: Read(th.entry, instance)}
+}
+
+func (th fromSubtopologyAtReading) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+	return th.fact.At(s)
+}
+
 type hausdorffInjectivePreimageThm struct{ entry *registry.ProofEntry }
 
 func (th hausdorffInjectivePreimageThm) Entry() *registry.ProofEntry { return th.entry }
@@ -911,30 +939,6 @@ func (th homeomorphicDefThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th homeomorphicDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S)
-}
-
-type homeomorphicFixedPointThm struct{ entry *registry.ProofEntry }
-
-func (th homeomorphicFixedPointThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th homeomorphicFixedPointThm) DepName() string { return th.entry.Name }
-
-func (th homeomorphicFixedPointThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th homeomorphicFixedPointThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th homeomorphicFixedPointThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S)
-}
-
-type homeomorphicFixedPointReading struct{ fact Fact }
-
-func (th homeomorphicFixedPointReading) AsFact() Fact { return th.fact }
-
-func (th homeomorphicFixedPointThm) Read(instance any) homeomorphicFixedPointReading {
-	return homeomorphicFixedPointReading{fact: Read(th.entry, instance)}
 }
 
 type homeomorphicHausdorffThm struct{ entry *registry.ProofEntry }
@@ -1164,6 +1168,68 @@ func (th homeomorphismIffOpenBijectionThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th homeomorphismIffOpenBijectionThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f)
+}
+
+type homeomorphismImageClosureThm struct{ entry *registry.ProofEntry }
+
+func (th homeomorphismImageClosureThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homeomorphismImageClosureThm) DepName() string { return th.entry.Name }
+
+func (th homeomorphismImageClosureThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homeomorphismImageClosureThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th homeomorphismImageClosureThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, s)
+}
+
+type homeomorphismImageClosureReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th homeomorphismImageClosureReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th homeomorphismImageClosureThm) Read[S interface {
+	proof.StructurePhantom
+	HomeomorphicMapStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) homeomorphismImageClosureReading[Car0, Car1] {
+	return homeomorphismImageClosureReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th homeomorphismImageClosureReading[Car0, Car1]) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+	return th.fact.At(s)
+}
+
+type homeomorphismImageFrontierThm struct{ entry *registry.ProofEntry }
+
+func (th homeomorphismImageFrontierThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homeomorphismImageFrontierThm) DepName() string { return th.entry.Name }
+
+func (th homeomorphismImageFrontierThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homeomorphismImageFrontierThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th homeomorphismImageFrontierThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, s)
+}
+
+type homeomorphismImageFrontierReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th homeomorphismImageFrontierReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th homeomorphismImageFrontierThm) Read[S interface {
+	proof.StructurePhantom
+	HomeomorphicMapStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) homeomorphismImageFrontierReading[Car0, Car1] {
+	return homeomorphismImageFrontierReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th homeomorphismImageFrontierReading[Car0, Car1]) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
+	return th.fact.At(s)
 }
 
 type homeomorphismInverseThm struct{ entry *registry.ProofEntry }
@@ -1863,30 +1929,6 @@ func (th retractClosedReading[Car0]) At[Type0 TypePhantom](s Typed[Set[Type0]]) 
 	return th.fact.At(s)
 }
 
-type retractFixedPointThm struct{ entry *registry.ProofEntry }
-
-func (th retractFixedPointThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th retractFixedPointThm) DepName() string { return th.entry.Name }
-
-func (th retractFixedPointThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th retractFixedPointThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th retractFixedPointThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(T, s)
-}
-
-type retractFixedPointReading struct{ fact Fact }
-
-func (th retractFixedPointReading) AsFact() Fact { return th.fact }
-
-func (th retractFixedPointThm) Read(instance any) retractFixedPointReading {
-	return retractFixedPointReading{fact: Read(th.entry, instance)}
-}
-
 type retractOfDefThm struct{ entry *registry.ProofEntry }
 
 func (th retractOfDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1905,4 +1947,35 @@ func (th retractOfDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th retractOfDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, s)
+}
+
+type retractionFixedPointThm struct{ entry *registry.ProofEntry }
+
+func (th retractionFixedPointThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th retractionFixedPointThm) DepName() string { return th.entry.Name }
+
+func (th retractionFixedPointThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th retractionFixedPointThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th retractionFixedPointThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, g)
+}
+
+type retractionFixedPointReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th retractionFixedPointReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th retractionFixedPointThm) Read[S interface {
+	proof.StructurePhantom
+	ContinuousMapStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) retractionFixedPointReading[Car0, Car1] {
+	return retractionFixedPointReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th retractionFixedPointReading[Car0, Car1]) At[Type0, Type1 TypePhantom](g Typed[Fun[Type1, Type0]]) Fact {
+	return th.fact.At(g)
 }

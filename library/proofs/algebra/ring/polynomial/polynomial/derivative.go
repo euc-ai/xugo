@@ -11,10 +11,12 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -168,6 +170,69 @@ var DerivativeConstant = derivativeConstantThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// DerivativeBasisVector — the derivative of xⁿ is n·xⁿ⁻¹. The coefficient
+// of the derivative at i is suc(i) times the coefficient of xⁿ at suc(i),
+// which is n at suc(i) = n and zero elsewhere; at n = 0 the right side
+// vanishes too, its numeral being zero.
+var DerivativeBasisVector = derivativeBasisVectorThm{family.Add(registry.ProofEntry{
+	Name: "DerivativeBasisVector",
+	Key:  "prop_581e12318c008c9b",
+	Build: comm_ring.CommRingOn.Law(Statement{
+		Binders:    "∀n:num.",
+		Conclusion: "polynomial_derivative(basis_vector(n)) = «numeral»(n) • basis_vector(n - 1)",
+	},
+		func(arg *Argument, ring comm_ring.CommRingFact[on.R], n *Expr[Nat]) {
+			one := arg.TermAs[A]("R.one")
+			powers := comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(ring)).AsFact()
+			arg.Show(
+				"the two sequences agree at every index",
+				Funext(),
+				Simp(Fwd(PolynomialDerivativeDef), Fwd(vec_space.VecScalarMulDef), Fwd(vec_space.BasisVectorDef)),
+				Derive(func(b *Argument) {
+					b.FixAs[Nat]("i")
+					numerals := b.Have(
+						"the numerals at suc(i) and n lie in R.carrier, and the numeral at 0 is zero",
+						"«numeral»(suc(i)) ∈ R.carrier ∧ «numeral»(n) ∈ R.carrier ∧ «numeral»(0) = R.zero",
+						By(
+							comm_ring.OneIn.Read(ring),
+							powers.At(one, b.TermAs[Nat]("suc(i)")),
+							powers.At(one, n),
+							comm_monoid.MonoidPowDef))
+					b.Cases(b.TermAs[Bool]("suc(i) = n"))
+					b.When(
+						"at suc(i) = n both coefficients are the numeral n",
+						func(c *Argument, at Fact) {
+							c.Show(
+								"suc(i)·1 = n·1",
+								ByArith(ring, numerals, at))
+						})
+					b.Otherwise(
+						"elsewhere the coefficient of the derivative is zero",
+						func(c *Argument, off Fact) {
+							c.Cases(c.TermAs[Bool]("n = 0"))
+							c.When(
+								"at n = 0 the numeral n is zero",
+								func(d *Argument, zero Fact) {
+									coefficient := d.Have(
+										"the coefficient of xⁿ⁻¹ at i lies in R.carrier",
+										"COND(i = n - 1, R.one, R.zero) ∈ R.carrier",
+										By(comm_ring.OneIn.Read(ring), comm_ring.ZeroIn.Read(ring)))
+									d.Show(
+										"so both sides are zero",
+										ByArith(ring, numerals, off, zero, coefficient))
+								})
+							c.Otherwise(
+								"past n = 0, i is not n − 1 either",
+								func(d *Argument, positive Fact) {
+									d.Show(
+										"so both coefficients are zero",
+										ByArith(ring, numerals, off, positive))
+								})
+						})
+				}))
+		}),
+})}
+
 // DerivativeMul — the product rule, for any two sequences with every
 // term in c: split the weight suc(n) of each convolution term as
 // i + (suc(n) − i); the left-weighted sum, past its zero first term and
@@ -205,7 +270,6 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 			F *Arrow[Nat, A],
 			values, zero Fact,
 		) {
-			regular := module.RegularModuleOn.Read(ring)
 			forward := a.Have(
 				"successor sends the shorter prefix into the longer one",
 				"∀i:num. i ≤ n ⇒ suc(i) ≤ suc(n)",
@@ -241,7 +305,7 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 							outside,
 							values,
 							num_segment.FiniteBelow.At(a.TermAs[Nat]("suc(n)")),
-							module.ModuleSumSupport.Read(regular).At(
+							finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								a.TermAs[Set[Nat]]("«upTo»(suc(n))"), a.TermAs[Set[Nat]]("image(suc, «upTo»(n))"), F))),
 					FinalLeg(
 						"reindex along the injective successor map",
@@ -249,7 +313,7 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 							injective,
 							values,
 							num_segment.FiniteBelow.At(n),
-							module.ModuleSumImage.Read(regular).At(
+							finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								a.TermAs[Set[Nat]]("«upTo»(n)"), a.TermAs[Fun[Nat, Nat]]("suc"), F)))))
 		})
 		removeLast := ctx.Lemma(Statement{
@@ -286,19 +350,18 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 					outside,
 					values,
 					num_segment.FiniteBelow.At(a.TermAs[Nat]("suc(n)")),
-					module.ModuleSumSupport.Read(module.RegularModuleOn.Read(ring)).At(
+					finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						a.TermAs[Set[Nat]]("«upTo»(suc(n))"), a.TermAs[Set[Nat]]("«upTo»(n)"), F)))
 		})
 		return ctx.Theorem(headline, func(
 			a *Argument,
-			ring comm_ring.CommRingFact[on.R],
+			commutative comm_ring.CommRingFact[on.R],
 			p, q *Arrow[Nat, A],
 			coefficients Fact,
 		) {
-			additive := comm_ring.AddMonoidOn.Read(ring)
-			multiplicative := comm_ring.MulMonoidOn.Read(ring)
-			regular := module.RegularModuleOn.Read(ring)
-			one := a.MemberOf[on.R](a.TermAs[A]("R.one"), comm_ring.OneIn.Read(ring))
+			additive := comm_ring.AddMonoidOn.Read(commutative)
+			multiplicative := comm_ring.MulMonoidOn.Read(commutative)
+			one := a.MemberOf[on.R](a.TermAs[A]("R.one"), comm_ring.OneIn.Read(commutative))
 			numerals := a.Have(
 				"all natural-number weights lie in the ring",
 				"∀i:num. «numeral»(i) ∈ R.carrier",
@@ -306,11 +369,11 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 			products := a.Have(
 				"every product of coefficients lies in the ring",
 				"∀i j:num. p(i) * q(j) ∈ R.carrier",
-				By(coefficients, comm_ring.MulIn.Read(ring)))
+				By(coefficients, comm_ring.MulIn.Read(commutative)))
 			weighted := a.Have(
 				"a numeral times any product of coefficients lies in the ring",
 				"∀i j k:num. «numeral»(i) * (p(j) * q(k)) ∈ R.carrier",
-				By(coefficients, numerals, comm_ring.MulIn.Read(ring)))
+				By(coefficients, numerals, comm_ring.MulIn.Read(commutative)))
 			zeroWeight := a.Have(
 				"the zero index has weight zero",
 				"«numeral»(0) = R.zero",
@@ -339,7 +402,7 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 						"so the derivative weight is the sum of the two index weights",
 						"«numeral»(suc(n)) = «numeral»(i) + «numeral»(suc(n) - i)",
 						By(
-							comm_ring.OneIn.Read(ring),
+							comm_ring.OneIn.Read(commutative),
 							indexSplit,
 							comm_monoid.PowAddOn.Read(additive).AsFact().At(b.TermAs[A]("R.one"), i, remaining)))
 					b.Show(
@@ -349,7 +412,7 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 							numerals.At(i),
 							numerals.At(remaining),
 							products.At(i, remaining),
-							comm_ring.RightDistribOn.Read(ring).AsFact().At(
+							comm_ring.RightDistribOn.Read(commutative).AsFact().At(
 								b.TermAs[A]("«numeral»(i)"),
 								b.TermAs[A]("«numeral»(suc(n) - i)"),
 								b.TermAs[A]("«convolutionTerm»(n, i)"))))
@@ -363,7 +426,7 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 						"the first left-weighted term vanishes",
 						"«leftWeighted»(n, 0) = R.zero",
 						Simp(Fwd(zeroWeight)),
-						By(products, comm_ring.MulLeftZeroOn.Read(ring)))
+						By(products, comm_ring.MulLeftZeroOn.Read(commutative)))
 					shiftIndex := b.Have(
 						"successor subtraction shifts both indices down once",
 						"∀i:num. suc(n) - suc(i) = n - i",
@@ -390,11 +453,14 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 							Leg(
 								b.TermAs[A]("module_sum(R.add, R.zero, «upTo»(n), λi:num. «leftWeighted»(n, suc(i)))"),
 								"shift the left-weighted sum past its zero first term",
-								By(weighted, firstZero, Read(shift, ring).At(n, b.TermAs[Fun[Nat, A]]("«leftWeighted»(n)")))),
+								By(
+									weighted,
+									firstZero,
+									Read(shift, commutative).At(n, b.TermAs[Fun[Nat, A]]("«leftWeighted»(n)")))),
 							FinalLeg(
 								"the shifted sum is the coefficient of the convolution of p′ and q",
 								Simp(Fwd(PolynomialMulDef)),
-								By(leftTerm, module.ModuleSumCongruence))))
+								By(leftTerm, finite_sum.ModuleSumCongruence))))
 				}))
 			rightClaim := a.Have(
 				"the right-weighted sum is the coefficient at n of pq′",
@@ -409,7 +475,7 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 						"the last right-weighted term vanishes",
 						"«rightWeighted»(n, suc(n)) = R.zero",
 						Simp(Fwd(lastIndex), Fwd(zeroWeight)),
-						By(products, comm_ring.MulLeftZeroOn.Read(ring)))
+						By(products, comm_ring.MulLeftZeroOn.Read(commutative)))
 					raiseIndex := b.Have(
 						"before the last index, the second index is a successor",
 						"∀i:num. i ≤ n ⇒ suc(n) - i = suc(n - i)",
@@ -435,11 +501,14 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 							Leg(
 								b.TermAs[A]("module_sum(R.add, R.zero, «upTo»(n), «rightWeighted»(n))"),
 								"restrict the right-weighted sum past its zero last term",
-								By(weighted, lastZero, Read(removeLast, ring).At(n, b.TermAs[Fun[Nat, A]]("«rightWeighted»(n)")))),
+								By(
+									weighted,
+									lastZero,
+									Read(removeLast, commutative).At(n, b.TermAs[Fun[Nat, A]]("«rightWeighted»(n)")))),
 							FinalLeg(
 								"the restricted sum is the coefficient of the convolution of p and q′",
 								Simp(Fwd(PolynomialMulDef)),
-								By(rightTerm, module.ModuleSumCongruence))))
+								By(rightTerm, finite_sum.ModuleSumCongruence))))
 				}))
 			a.Show(
 				"the derivative coefficient is the weighted sum split in two, and the two claims read the halves",
@@ -453,7 +522,7 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 							products,
 							numerals,
 							num_segment.FiniteBelow.At(a.TermAs[Nat]("suc(n)")),
-							module.ModuleSumSmul.Read(regular).AsFact().At(
+							ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 								a.TermAs[Set[Nat]]("«upTo»(suc(n))"),
 								a.TermAs[A]("«numeral»(suc(n))"),
 								a.TermAs[Fun[Nat, A]]("«convolutionTerm»(n)")))),
@@ -461,7 +530,7 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 						a.TermAs[A](
 							"module_sum(R.add, R.zero, «upTo»(suc(n)), λi:num. «leftWeighted»(n, i) + «rightWeighted»(n, i))"),
 						"split each weight as i + (suc(n) − i)",
-						By(termSplit, module.ModuleSumCongruence)),
+						By(termSplit, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[A](
 							"module_sum(R.add, R.zero, «upTo»(suc(n)), «leftWeighted»(n)) + "+
@@ -470,7 +539,7 @@ var DerivativeMul = derivativeMulThm{family.Add(registry.ProofEntry{
 						By(
 							weighted,
 							num_segment.FiniteBelow.At(a.TermAs[Nat]("suc(n)")),
-							module.ModuleSumAdd.Read(regular).At(
+							finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
 								a.TermAs[Set[Nat]]("«upTo»(suc(n))"),
 								a.TermAs[Fun[Nat, A]]("«leftWeighted»(n)"),
 								a.TermAs[Fun[Nat, A]]("«rightWeighted»(n)")))),
@@ -805,35 +874,75 @@ var DerivativePow = derivativePowThm{family.Add(registry.ProofEntry{
 
 // PowDerivativeZero — over an integral domain, for an exponent that is
 // not zero in the ring, a power of zero derivative has a base of zero
-// derivative.
+// derivative. The power rule makes the derivative of pᵐ⁺¹ the numeral
+// m + 1 times pᵐ p′, and in a domain neither factor of that product, nor
+// the numeral, can vanish when p′ does not.
 var PowDerivativeZero = powDerivativeZeroThm{family.Add(registry.ProofEntry{
 	Name: "PowDerivativeZero",
-	Reading: "Both hypotheses are load-bearing. In characteristic ℓ the derivative of " +
-		"t^ℓ is R.zero while that of t is R.one; over ℤ/4, (1 + 2t)² = 1 has derivative " +
-		"R.zero while 1 + 2t has derivative 2, the exponent 2 not being R.zero there.",
+	Reading: "The domain and the exponent's hypothesis are load-bearing. In characteristic " +
+		"ℓ, t^ℓ has zero derivative while t has derivative one; over ℤ/4, (1 + 2t)² = 1 has " +
+		"zero derivative while 1 + 2t has derivative 2, the exponent 2 not being zero there.",
 	Key: "prop_c81938feb29d35ad",
-	Deps: []registry.EntryLike{
-		DerivativePow,
-		PolynomialPowDef,
-		comm_monoid.MonoidPowDef,
-		PolynomialPowOver,
-		PolynomialDomain,
-		integral_domain.NoZeroDivisors,
-		integral_domain.OneNotZero,
-	},
-	Build: family.Card(integral_domain.IntegralDomainOn.Statement(Statement{
+	Build: integral_domain.IntegralDomainOn.Law(Statement{
 		Binders: "∀n:num. ∀p:(num → A).",
 		Hypotheses: []string{
 			"polynomial_over(R.carrier, p)",
-			"¬(monoid_pow(R.add, R.zero, R.one, n) = R.zero)",
+			"¬(«numeral»(n) = R.zero)",
 			"polynomial_derivative(polynomial_pow(p, n)) = vec_zero",
 		},
 		Conclusion: "polynomial_derivative(p) = vec_zero",
-	}),
-		"n is not 0, the numeral at 0 being R.zero (MonoidPowDef); at n = suc(m) the power rule "+
-			"(DerivativePow) makes the numeral times polynomial_mul(polynomial_pow(p, m), "+
-			"polynomial_derivative(p)) R.zero, so the product is R.zero, the numeral being a nonzero "+
-			"element of a domain (NoZeroDivisors at each coefficient); then polynomial_pow(p, m) or "+
-			"the derivative is R.zero (PolynomialDomain), and polynomial_pow(p, m) is R.zero only "+
-			"for p = vec_zero and m > 0 (OneNotZero), whose derivative is R.zero"),
+	},
+		func(a *Argument, domain integral_domain.IntegralDomainFact[on.R], n *Expr[Nat],
+			p *Arrow[Nat, A], over, numeralNonzero, powerDerivativeZero Fact) {
+			ring := integral_domain.Ring.Read(domain)
+			derivativeNonzero := a.SupposeNot()
+			m, successor := a.ObtainAs[Nat](
+				"n has a predecessor because the numeral at zero vanishes",
+				"∃m:num. n = suc(m)",
+				By(numeralNonzero, peano.Cases.At(n), comm_monoid.MonoidPowDef))
+			powerNonzero := a.Have(
+				"pᵐ is nonzero: a nonzero derivative makes p nonzero, and the polynomials form a domain",
+				"polynomial_pow(p, m) ≠ vec_zero",
+				By(
+					over,
+					derivativeNonzero,
+					DerivativeVecZero.Read(ring),
+					PolynomialPowDef,
+					integral_domain.PowEqZero.Read(PolynomialDomain.Read(domain)).AsFact().At(p, m)))
+			scaledZero := a.Have(
+				"by the power rule, the numeral n times pᵐ p′ vanishes",
+				"«numeral»(n) • polynomial_mul(polynomial_pow(p, m), polynomial_derivative(p)) = vec_zero",
+				By(over, successor, powerDerivativeZero, DerivativePow.Read(ring).At(m, p)))
+			power := a.TermAs[Fun[Nat, A]]("polynomial_pow(p, m)")
+			derivative := a.TermAs[Fun[Nat, A]]("polynomial_derivative(p)")
+			product := a.TermAs[Fun[Nat, A]]("polynomial_mul(polynomial_pow(p, m), polynomial_derivative(p))")
+			index := a.TermAs[Nat](
+				"polynomial_degree(polynomial_pow(p, m)) + polynomial_degree(polynomial_derivative(p))")
+			coefficient := a.TermAs[A](
+				"polynomial_mul(polynomial_pow(p, m), " +
+					"    polynomial_derivative(p), " +
+					"    polynomial_degree(polynomial_pow(p, m)) + polynomial_degree(polynomial_derivative(p)))")
+			scalar := a.TermAs[A]("«numeral»(n)")
+			zero := a.TermAs[A]("R.zero")
+			additive := comm_ring.AddMonoidOn.Read(ring)
+			one := a.MemberOf[on.R](a.TermAs[A]("R.one"), comm_ring.OneIn.Read(ring))
+			a.Show(
+				"the numeral times the nonzero leading coefficient "+
+					"of pᵐ p′ is not zero, against the vanishing product",
+				By(
+					over,
+					derivativeNonzero,
+					powerNonzero,
+					numeralNonzero,
+					scaledZero,
+					PolynomialPowOver.Read(ring).At(m, p),
+					DerivativeOverCarrier.Read(ring).At(p),
+					LeadingCoefficientMulNonzero.Read(domain).At(power, derivative),
+					PolynomialMulOver.Read(ring).At(power, derivative),
+					CoefficientIn.At(zero, a.TermAs[Set[A]]("R.carrier"), product, index),
+					comm_monoid.PowIn.Read(additive).At(one, n),
+					vec_space.VecScalarMulDef.At(a.TermAs[Op[A]]("R.mul"), scalar, product, index),
+					vec_space.VecZeroDef.At(zero, index),
+					integral_domain.NoZeroDivisors.Read(domain).AsFact().At(scalar, coefficient)))
+		}),
 })}

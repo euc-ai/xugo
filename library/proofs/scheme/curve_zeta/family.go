@@ -21,13 +21,11 @@ type _Class = Set[_LatticePair]
 // _Divisor is the Go type of a closed divisor, an integer at each lattice pair.
 type _Divisor = Fun[_LatticePair, Int]
 
-// family is the family handle. The names M, K, k, t, A₀, A₁, A₀₁ are the
-// statements' binders, so a statement that binds one of them further in writes the
-// term out. K sits inside M, which is taken algebraically closed where extension
-// counts are needed, A₀ and A₁ are the two charts and A₀₁ their overlap, and a
-// "pair" is a lattice pair. A member that needs no closed field states the curve
-// at one field L, in smooth_curve's «sc…» names; a member that reads extension
-// counts keeps M and K.
+// family is the family handle. A member that reads extension counts binds the
+// curve once, ∀X:geometric_curve_on(A), its function field inside the
+// algebraically closed X.ambient, and the table's unprefixed names read X's
+// parts; a "pair" is a lattice pair. A member that needs no closed field states
+// the curve at one field L, in smooth_curve's «sc…» names.
 var family = registry.NewFamily("scheme/curve_zeta", familyCNF).WithCoerceDomain(
 	proof.RealDomain).WithOuterAbbrev(
 	smooth_curve_riemann_roch.ChapterAbbrev).WithAbbrev(Abbrev{
@@ -47,34 +45,58 @@ var family = registry.NewFamily("scheme/curve_zeta", familyCNF).WithCoerceDomain
 		"    {E:prod(set(A), set(A)) → int | " +
 		"        «scDivisor»(E) ∧ (∀P:prod(set(A), set(A)). int_of_num(0) ≤ E(P)) ∧ «scDegree»(E) = n}"},
 	{Name: "scPairDegree", Text: "curve_degree(field_ring(L), k, A₀, A₁, A₀₁)"},
-	{Name: "functionRing", Text: "restrict_ring(field_ring(M), K)"},
-	{Name: "curve", Text: "smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁)"},
-	{Name: "genus", Text: "curve_genus(«functionRing», k, A₀, A₁, A₀₁)"},
-	{Name: "numerator", Text: "curve_zeta_numerator(«functionRing», k, A₀, A₁, A₀₁)"},
-	{Name: "effective", Text: "curve_effective_count(«functionRing», k, A₀, A₁, A₀₁)"},
+	{Name: "functionRing", Text: "restrict_ring(field_ring(X.ambient), X.functions)"},
+	{Name: "genus", Text: "curve_genus(«functionRing», X.constants, X.chart0, X.chart1, X.overlap)"},
+	{Name: "numerator", Text: "curve_zeta_numerator(«functionRing», " +
+		"    X.constants, " +
+		"    X.chart0, " +
+		"    X.chart1, " +
+		"    X.overlap)"},
+	{Name: "effective", Text: "curve_effective_count(«functionRing», " +
+		"    X.constants, " +
+		"    X.chart0, " +
+		"    X.chart1, " +
+		"    X.overlap)"},
 	{Name: "zeta", Text: "λn:num. «effective»(n)"},
 	{Name: "complexZeta", Text: "λn:num. complex_of_real(«effective»(n))"},
-	{Name: "count", Text: "curve_extension_count(field_ring(M), k, A₀, A₁, A₀₁)"},
-	{Name: "q", Text: "real_of_num(card(k))"},
-	{Name: "index", Text: "curve_divisor_index(«functionRing», k, A₀, A₁, A₀₁)"},
-	{Name: "classes", Text: "curve_degree_classes(«functionRing», k, A₀, A₁, A₀₁)"},
-	{Name: "picZero", Text: "curve_pic_zero(«functionRing», k, A₀, A₁, A₀₁)"},
-	{Name: "point", Text: "curve_closed_point(«functionRing», A₀, A₁, A₀₁)"},
+	{Name: "count", Text: "curve_extension_count(field_ring(X.ambient), " +
+		"    X.constants, " +
+		"    X.chart0, " +
+		"    X.chart1, " +
+		"    X.overlap)"},
+	{Name: "q", Text: "real_of_num(card(X.constants))"},
+	{Name: "index", Text: "curve_divisor_index(«functionRing», " +
+		"    X.constants, " +
+		"    X.chart0, " +
+		"    X.chart1, " +
+		"    X.overlap)"},
+	{Name: "classes", Text: "curve_degree_classes(«functionRing», " +
+		"    X.constants, " +
+		"    X.chart0, " +
+		"    X.chart1, " +
+		"    X.overlap)"},
+	{Name: "picZero", Text: "curve_pic_zero(«functionRing», " +
+		"    X.constants, " +
+		"    X.chart0, " +
+		"    X.chart1, " +
+		"    X.overlap)"},
+	{Name: "point", Text: "curve_closed_point(«functionRing», X.chart0, X.chart1, X.overlap)"},
 	{Name: "points", Text: "{P:prod(set(A), set(A)) | «point»(P)}"},
-	{Name: "pointDegree", Text: "curve_closed_degree(«functionRing», k, A₀, A₁)"},
-	{Name: "divisor", Text: "closed_divisor(«functionRing», A₀, A₁, A₀₁)"},
-	{Name: "pair", Text: "closed_divisor_pair(«functionRing», A₀, A₁, A₀₁)"},
-	{Name: "degree", Text: "closed_divisor_degree(«functionRing», k, A₀, A₁)"},
+	{Name: "pointDegree", Text: "curve_closed_degree(«functionRing», X.constants, X.chart0, X.chart1)"},
+	{Name: "divisor", Text: "closed_divisor(«functionRing», X.chart0, X.chart1, X.overlap)"},
+	{Name: "pair", Text: "closed_divisor_pair(«functionRing», X.chart0, X.chart1, X.overlap)"},
+	{Name: "degree", Text: "closed_divisor_degree(«functionRing», X.constants, X.chart0, X.chart1)"},
 	{Name: "class", Text: "λD:(prod(set(A), set(A)) → int). " +
 		"    curve_pair_class(«functionRing», «pair»(D))"},
 	{Name: "effectiveInClass", Text: "λc:set(prod(set(A), set(A))). " +
 		"    {E:prod(set(A), set(A)) → int | " +
 		"        «divisor»(E) ∧ (∀P:prod(set(A), set(A)). int_of_num(0) ≤ E(P)) ∧ «class»(E) = c}"},
 	{Name: "sections", Text: "λD:(prod(set(A), set(A)) → int). " +
-		"    module_dim(restrict_ring(field_ring(M), k), " +
-		"        lattice_pair_h0(restrict_module(regular_module(field_ring(M)), K), «pair»(D)))"},
+		"    module_dim(restrict_ring(field_ring(X.ambient), X.constants), " +
+		"        lattice_pair_h0(restrict_module(regular_module(field_ring(X.ambient)), X.functions), " +
+		"            «pair»(D)))"},
 	{Name: "reciprocalRoots", Text: "λa:(num → complex). " +
-		"    curve_reciprocal_roots(«functionRing», k, A₀, A₁, A₀₁, a)"},
+		"    curve_reciprocal_roots(«functionRing», X.constants, X.chart0, X.chart1, X.overlap, a)"},
 	{Name: "1−T", Text: "vec_sub(real_sub, " +
 		"    basis_vector(real_of_num(0), real_of_num(1), 0), " +
 		"    basis_vector(real_of_num(0), real_of_num(1), 1))"},
@@ -85,10 +107,6 @@ var family = registry.NewFamily("scheme/curve_zeta", familyCNF).WithCoerceDomain
 		"    vec_sub(real_sub, " +
 		"        basis_vector(real_of_num(0), real_of_num(1), 0), " +
 		"        basis_vector(real_of_num(0), real_of_num(1), d))"},
-	{Name: "1−qᵈTᵈ", Text: "λd:num. " +
-		"    vec_sub(real_sub, " +
-		"        basis_vector(real_of_num(0), real_of_num(1), 0), " +
-		"        vec_scalar_mul(real_mul, «q» ^ d, basis_vector(real_of_num(0), real_of_num(1), d)))"},
 	{Name: "linearFactor", Text: "λr:complex. λn:num. " +
 		"    COND(n = 0, complex_of_real(&1), COND(n = 1, complex_neg(r), complex_of_real(&0)))"},
 	{Name: "denominator", Text: "λq:num. " +
@@ -97,27 +115,27 @@ var family = registry.NewFamily("scheme/curve_zeta", familyCNF).WithCoerceDomain
 		"        complex_mul, " +
 		"        «linearFactor»(complex_of_real(&1)), " +
 		"        «linearFactor»(complex_of_real(&q)))"},
-	{Name: "constants", Text: "λr:num. finite_constants(field_ring(M), card(k), r)"},
+	{Name: "constants", Text: "λr:num. finite_constants(field_ring(X.ambient), card(X.constants), r)"},
 	{Name: "constantChart", Text: "λr:num. λS:set(A). " +
-		"    constant_chart(field_ring(M), «constants»(r), S)"},
-	{Name: "composite", Text: "λr:num. constant_composite(M, K, «constants»(r))"},
+		"    constant_chart(field_ring(X.ambient), «constants»(r), S)"},
+	{Name: "composite", Text: "λr:num. constant_composite(X.ambient, X.functions, «constants»(r))"},
 	{Name: "extendedEffective", Text: "λr:num. " +
-		"    curve_effective_count(restrict_ring(field_ring(M), «composite»(r)), " +
+		"    curve_effective_count(restrict_ring(field_ring(X.ambient), «composite»(r)), " +
 		"        «constants»(r), " +
-		"        «constantChart»(r, A₀), " +
-		"        «constantChart»(r, A₁), " +
-		"        «constantChart»(r, A₀₁))"},
+		"        «constantChart»(r, X.chart0), " +
+		"        «constantChart»(r, X.chart1), " +
+		"        «constantChart»(r, X.overlap))"},
 	{Name: "extendedZeta", Text: "λr:num. λn:num. «extendedEffective»(r)(int_of_num(n))"},
 	{Name: "extendedNumerator", Text: "λr:num. " +
-		"    curve_zeta_numerator(restrict_ring(field_ring(M), «composite»(r)), " +
+		"    curve_zeta_numerator(restrict_ring(field_ring(X.ambient), «composite»(r)), " +
 		"        «constants»(r), " +
-		"        «constantChart»(r, A₀), " +
-		"        «constantChart»(r, A₁), " +
-		"        «constantChart»(r, A₀₁))"},
+		"        «constantChart»(r, X.chart0), " +
+		"        «constantChart»(r, X.chart1), " +
+		"        «constantChart»(r, X.overlap))"},
 	{Name: "extendedCount", Text: "λr:num. " +
-		"    curve_extension_count(field_ring(M), " +
+		"    curve_extension_count(field_ring(X.ambient), " +
 		"        «constants»(r), " +
-		"        «constantChart»(r, A₀), " +
-		"        «constantChart»(r, A₁), " +
-		"        «constantChart»(r, A₀₁))"},
+		"        «constantChart»(r, X.chart0), " +
+		"        «constantChart»(r, X.chart1), " +
+		"        «constantChart»(r, X.overlap))"},
 })

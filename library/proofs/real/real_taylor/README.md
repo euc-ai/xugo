@@ -1,6 +1,6 @@
 # real_taylor — Cauchy's mean value theorem, L'Hôpital's rule and Taylor's theorem
 
-Cauchy's mean value theorem compares the increments of two functions through their derivatives at one point. L'Hôpital's rule for a 0/0 quotient and Taylor's theorem with the Lagrange remainder both follow from it.
+Cauchy's mean value theorem compares the increments of two functions through their derivatives at one point. L'Hôpital's rule for a 0/0 quotient and Taylor's theorem with the Lagrange remainder both follow from it. A bound along a tower of derivatives, each order costing one factor, follows from the plain mean value theorem.
 
 ## The movements
 
@@ -41,6 +41,7 @@ In the table `⟦a, b⟧` abbreviates `{x | a ≤ x ∧ x ≤ b}` and
 | `TaylorLagrange` | `a < b ∧ (c = a ∧ x = b ∨ c = b ∧ x = a) ∧ (∀k. k ≤ n ⇒ real_continuous_on(⟦a, b⟧, D(k))) ∧ (∀k y. k ≤ n ∧ a < y ∧ y < b ⇒ real_derivative_at(D(k), y, D(k + 1)(y))) ⇒ ∃z. a < z ∧ z < b ∧ D(0)(x) = «taylorSum» + D(n + 1)(z) · real_pow(x − c, n + 1) / &factorial(n + 1)` |
 | `TaylorLagrangeAbove` | `c < x ∧ (∀k. k ≤ n ⇒ real_continuous_on(⟦c, x⟧, D(k))) ∧ (∀k y. k ≤ n ∧ c < y ∧ y < x ⇒ real_derivative_at(D(k), y, D(k + 1)(y))) ⇒ ∃z. c < z ∧ z < x ∧ D(0)(x) = «taylorSum» + D(n + 1)(z) · real_pow(x − c, n + 1) / &factorial(n + 1)` |
 | `TaylorLagrangeBelow` | `x < c ∧ (∀k. k ≤ n ⇒ real_continuous_on(⟦x, c⟧, D(k))) ∧ (∀k y. k ≤ n ∧ x < y ∧ y < c ⇒ real_derivative_at(D(k), y, D(k + 1)(y))) ⇒ ∃z. x < z ∧ z < c ∧ D(0)(x) = «taylorSum» + D(n + 1)(z) · real_pow(x − c, n + 1) / &factorial(n + 1)` |
+| `RealSegmentTowerBound` | For a tower H(k, u) on the unit interval over the words a predicate A admits at each level: if level q is bounded by B, the admissible functions of positive level below q vanish at 0, and each slope is at most L times any bound one level up, then for w admitted at level 0 the increment of H(0, w) is at most B·L^q |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

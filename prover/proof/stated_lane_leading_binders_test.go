@@ -44,17 +44,17 @@ func cardFixture() (card, goal Prop, tuple []Term) {
 // for, it was a partial tuple and installed in clause form.
 func TestStatedGuardsSupplied_TupleOfTheLeadingBinders(t *testing.T) {
 	card, goal, tuple := cardFixture()
-	require.True(t, statedGuardsSupplied(goal, card, tuple, rungOpts{}),
+	require.True(t, statedGuardsSupplied(goal, card, tuple, newRungOpts(t.Context(), 0)),
 		"a tuple naming the card's leading binders, its guard resident, takes the stated form")
-	require.Nil(t, unsuppliedStatedGuard(goal, card, tuple, rungOpts{}))
+	require.Nil(t, unsuppliedStatedGuard(goal, card, tuple, newRungOpts(t.Context(), 0)))
 
 	bare := prop.MakeProp(goal.Conclusion(), goal.Hyp(1))
-	require.False(t, statedGuardsSupplied(bare, card, tuple, rungOpts{}), "the guard P(a) is not resident")
-	missing := unsuppliedStatedGuard(bare, card, tuple, rungOpts{})
+	require.False(t, statedGuardsSupplied(bare, card, tuple, newRungOpts(t.Context(), 0)), "the guard P(a) is not resident")
+	missing := unsuppliedStatedGuard(bare, card, tuple, newRungOpts(t.Context(), 0))
 	require.NotNil(t, missing)
 	require.Equal(t, "P(a)", ext.PrintTerm(missing))
 
-	require.False(t, statedGuardsSupplied(goal, card, tuple[:3], rungOpts{}), "a tuple short of the leading binders stays partial")
+	require.False(t, statedGuardsSupplied(goal, card, tuple[:3], newRungOpts(t.Context(), 0)), "a tuple short of the leading binders stays partial")
 }
 
 // End to end through the By executor: the card cited at its leading

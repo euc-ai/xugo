@@ -4,17 +4,21 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/residue_points"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ideal_factorization"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_away"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/biaffine_rational_point"
+	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
@@ -48,6 +52,198 @@ var ClosedPointSwap = closedPointSwapThm{family.Add(registry.ProofEntry{
 						"the two spans being equal, the last clause moves back",
 						By(Normalized, swapped))
 				})
+		}),
+})}
+
+// ClosedPointImage — A ring automorphism of a field carries a closed point of a triple of subrings of the field, the two charts inside the overlap, to a closed point of the triple of the images: restricted to each ring the automorphism is an isomorphism onto its image, which carries maximal ideals to maximal ideals and the ideal a set generates to the ideal its image generates, sets with equal images being equal.
+var ClosedPointImage = closedPointImageThm{family.Add(registry.ProofEntry{
+	Name: "ClosedPointImage",
+	Key:  "prop_cb919444fa9d7420",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀p:permutation(A). ∀B₀ B₁ B₀₁:set(A). ∀P:prod(set(A), set(A)).",
+		Hypotheses: []string{
+			"ring_isomorphism(field_ring(L), field_ring(L), permutation_map(p))",
+			"subring(field_ring(L), B₀)",
+			"subring(field_ring(L), B₁)",
+			"subring(field_ring(L), B₀₁)",
+			"B₀ ⊆ B₀₁",
+			"B₁ ⊆ B₀₁",
+			"curve_closed_point(field_ring(L), B₀, B₁, B₀₁, P)",
+		},
+		Conclusion: "curve_closed_point(field_ring(L), " +
+			"    image(permutation_map(p), B₀), " +
+			"    image(permutation_map(p), B₁), " +
+			"    image(permutation_map(p), B₀₁), " +
+			"    lattice_pair_image(permutation_map(p), P))",
+		Abbrev: Abbrev{
+			{Name: "τ", Text: "permutation_map(permutation_inverse(p))"},
+			{Name: "R", Text: "restrict_ring(field_ring(L))"},
+		},
+	},
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			p *Expr[Permutation[A]],
+			B0, B1, B01 *Expr[Set[A]],
+			P *Expr[Prod[Set[A], Set[A]]],
+			automorphism, firstRing, secondRing, overlapRing, firstInOverlap, secondInOverlap, point Fact,
+		) {
+			fieldRing := a.TermAs[RingOps[A]]("field_ring(L)")
+			sigma := a.TermAs[Fun[A, A]]("permutation_map(p)")
+			first, second := a.TermAs[Set[A]]("fst(P)"), a.TermAs[Set[A]]("snd(P)")
+			chartFirst, chartSecond, chartOverlap :=
+				a.TermAs[RingOps[A]]("«R»(B₀)"),
+				a.TermAs[RingOps[A]]("«R»(B₁)"),
+				a.TermAs[RingOps[A]]("«R»(B₀₁)")
+			chartFirstImage, chartSecondImage, chartOverlapImage :=
+				a.TermAs[RingOps[A]]("«R»(image(permutation_map(p), B₀))"),
+				a.TermAs[RingOps[A]]("«R»(image(permutation_map(p), B₁))"),
+				a.TermAs[RingOps[A]]("«R»(image(permutation_map(p), B₀₁))")
+			clauses := a.Have(
+				"the five clauses of a closed point, read on the two charts and on the overlap",
+				"(fst(P) = B₀ ∨ maximal_ideal(«R»(B₀), fst(P))) ∧ "+
+					"(snd(P) = B₁ ∨ maximal_ideal(«R»(B₁), snd(P))) ∧ "+
+					"¬(fst(P) = B₀ ∧ snd(P) = B₁) ∧ "+
+					"ideal_span(«R»(B₀₁), fst(P)) = ideal_span(«R»(B₀₁), snd(P)) ∧ "+
+					"(fst(P) ≠ B₀ ∧ snd(P) ≠ B₁ ⇒ L.one ∉ ideal_span(«R»(B₀₁), fst(P)))",
+				By(point, At(CurveClosedPointDef.Inst[A](), fieldRing, B0, B1, B01, P)))
+			parts := a.Conjuncts(
+				clauses,
+				"on the first chart the point is the whole ring or a maximal ideal",
+				"on the second chart the point is the whole ring or a maximal ideal",
+				"the point is not the whole ring on both charts",
+				"the two ideals generate one ideal of the overlap",
+				"on both charts, the ideal generated in the overlap is proper")
+			onFirst, onSecond, notBoth, glued, proper := parts[0], parts[1], parts[2], parts[3], parts[4]
+			restricted := a.Have(
+				"restricted to each ring of the triple, the automorphism "+
+					"is an isomorphism onto the image of the ring",
+				"ring_isomorphism(«R»(B₀), «R»(image(permutation_map(p), B₀)), permutation_map(p)) ∧ "+
+					"ring_isomorphism(«R»(B₁), «R»(image(permutation_map(p), B₁)), permutation_map(p)) ∧ "+
+					"ring_isomorphism(«R»(B₀₁), «R»(image(permutation_map(p), B₀₁)), permutation_map(p))",
+				By(
+					automorphism,
+					firstRing,
+					secondRing,
+					overlapRing,
+					ring_homomorphism.IsomorphismRestrict.At(fieldRing, fieldRing, sigma, B0),
+					ring_homomorphism.IsomorphismRestrict.At(fieldRing, fieldRing, sigma, B1),
+					ring_homomorphism.IsomorphismRestrict.At(fieldRing, fieldRing, sigma, B01)))
+			firstMaximal := a.Have(
+				"the image of a maximal ideal of the first chart is maximal in the image of the chart",
+				"fst(P) = B₀ ∨ "+
+					"maximal_ideal(«R»(image(permutation_map(p), B₀)), image(permutation_map(p), fst(P)))",
+				By(
+					onFirst,
+					restricted,
+					ring_homomorphism.MaximalIdealImage.At(chartFirst, chartFirstImage, sigma, first)))
+			secondMaximal := a.Have(
+				"the image of a maximal ideal of the second chart is maximal in the image of the chart",
+				"snd(P) = B₁ ∨ "+
+					"maximal_ideal(«R»(image(permutation_map(p), B₁)), image(permutation_map(p), snd(P)))",
+				By(
+					onSecond,
+					restricted,
+					ring_homomorphism.MaximalIdealImage.At(chartSecond, chartSecondImage, sigma, second)))
+			inOverlap := a.Have(
+				"both ideals lie in the overlap: each is its chart "+
+					"or an ideal of it, and the charts lie in the overlap",
+				"fst(P) ⊆ B₀₁ ∧ snd(P) ⊆ B₀₁",
+				BySets(
+					onFirst,
+					onSecond,
+					firstInOverlap,
+					secondInOverlap,
+					ring_ideal.MaximalIdealIdeal.At(chartFirst, first),
+					ring_ideal.MaximalIdealIdeal.At(chartSecond, second),
+					ring_ideal.IdealSubset.At(chartFirst, first),
+					ring_ideal.IdealSubset.At(chartSecond, second)))
+			spanFirst := ring_homomorphism.IdealSpanImage.At(chartOverlap, chartOverlapImage, sigma, first)
+			imageGlued := a.Have(
+				"the images generate one ideal of the image of the overlap, the image of the one they generated",
+				"ideal_span(«R»(image(permutation_map(p), B₀₁)), image(permutation_map(p), fst(P))) = "+
+					"ideal_span(«R»(image(permutation_map(p), B₀₁)), image(permutation_map(p), snd(P)))",
+				By(
+					glued,
+					restricted,
+					inOverlap,
+					spanFirst,
+					ring_homomorphism.IdealSpanImage.At(chartOverlap, chartOverlapImage, sigma, second)))
+			inverseHom := a.Have(
+				"the inverse of the automorphism is a ring homomorphism of the field",
+				"ring_homomorphism(field_ring(L), field_ring(L), «τ»)",
+				By(automorphism, ring_homomorphism.AutomorphismHomomorphisms.At(fieldRing, p)))
+			properSpan := a.Have(
+				"the image of a proper generated ideal is proper, the inverse fixing the unit",
+				Statement{
+					Hypotheses: []string{
+						"fst(P) ≠ B₀",
+						"snd(P) ≠ B₁",
+					},
+					Conclusion: "L.one ∉ " +
+						"ideal_span(«R»(image(permutation_map(p), B₀₁)), image(permutation_map(p), fst(P)))",
+				},
+				By(
+					proper,
+					restricted,
+					inOverlap,
+					spanFirst,
+					At(
+						symmetric_group.PermutationImageMember,
+						p,
+						a.TermAs[Set[A]]("ideal_span(«R»(B₀₁), fst(P))"),
+						a.TermAs[A]("L.one")),
+					ring_homomorphism.MapOne.Read(inverseHom)))
+			imageFirst := a.Have(
+				"on the image of the first chart: the whole ring or a maximal ideal",
+				"image(permutation_map(p), fst(P)) = image(permutation_map(p), B₀) ∨ "+
+					"maximal_ideal(«R»(image(permutation_map(p), B₀)), image(permutation_map(p), fst(P)))",
+				By(firstMaximal, At(symmetric_group.PermutationImageEq, p, first, B0)))
+			imageSecond := a.Have(
+				"on the image of the second chart: the whole ring or a maximal ideal",
+				"image(permutation_map(p), snd(P)) = image(permutation_map(p), B₁) ∨ "+
+					"maximal_ideal(«R»(image(permutation_map(p), B₁)), image(permutation_map(p), snd(P)))",
+				By(secondMaximal, At(symmetric_group.PermutationImageEq, p, second, B1)))
+			imageNotBoth := a.Have(
+				"the image is not the whole ring on both charts",
+				"image(permutation_map(p), fst(P)) ≠ image(permutation_map(p), B₀) ∨ "+
+					"image(permutation_map(p), snd(P)) ≠ image(permutation_map(p), B₁)",
+				By(
+					Normalized,
+					notBoth,
+					At(symmetric_group.PermutationImageEq, p, first, B0),
+					At(symmetric_group.PermutationImageEq, p, second, B1)))
+			imageProper := a.Have(
+				"where the image is on both charts, the ideal it generates in the overlap is proper",
+				Statement{
+					Hypotheses: []string{
+						"image(permutation_map(p), fst(P)) ≠ image(permutation_map(p), B₀)",
+						"image(permutation_map(p), snd(P)) ≠ image(permutation_map(p), B₁)",
+					},
+					Conclusion: "L.one ∉ " +
+						"ideal_span(«R»(image(permutation_map(p), B₀₁)), image(permutation_map(p), fst(P)))",
+				},
+				By(
+					properSpan,
+					At(symmetric_group.PermutationImageEq, p, first, B0),
+					At(symmetric_group.PermutationImageEq, p, second, B1)))
+			components := invertible_lattice_pair.LatticePairImageComponents.Inst(
+				TypeBinder.BindA[A](),
+				TypeBinder.BindB[A]())
+			firstOfImage := a.Have(
+				"the first ideal of the transported pair is the image of the first ideal",
+				"fst(lattice_pair_image(permutation_map(p), P)) = image(permutation_map(p), fst(P))",
+				By(At(components, sigma, P)))
+			secondOfImage := a.Have(
+				"the second ideal of the transported pair is the image of the second ideal",
+				"snd(lattice_pair_image(permutation_map(p), P)) = image(permutation_map(p), snd(P))",
+				By(At(components, sigma, P)))
+			a.Show(
+				"the five clauses of a closed point of the images, read at the two images",
+				Unfold(CurveClosedPointDef),
+				firstOfImage.Rw(),
+				secondOfImage.Rw(),
+				By(imageFirst, imageSecond, imageNotBoth, imageGlued, imageProper))
 		}),
 })}
 
@@ -89,158 +285,20 @@ var ClosedPointMaximal = closedPointMaximalThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// ChartOverlap — the overlap of a smooth curve: it is a subring of L above the
-// chart A₀ which holds the inverse of t and is A₀ with t inverted, inside
-// itself and inside L; the powers of t lie in A₀ and invert the powers of its
-// inverse in the overlap.
-var ChartOverlap = chartOverlapThm{family.Add(registry.ProofEntry{
-	Name: "ChartOverlap",
-	Key:  "prop_b81333c4748a6304",
-	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{"«scCurve»"},
-		Conclusion: "subring(field_ring(L), A₀₁) ∧ " +
-			"A₀ ⊆ A₀₁ ∧ " +
-			"t ∈ A₀ ∧ " +
-			"t ≠ L.zero ∧ " +
-			"L.inv(t) ∈ A₀₁ ∧ " +
-			"t * L.inv(t) = L.one ∧ " +
-			"A₀₁ = ring_away(«overlap», A₀, t) ∧ " +
-			"A₀₁ = ring_away(field_ring(L), A₀, t) ∧ " +
-			"(∀j:num. «tPow»(j) ∈ A₀ ∧ «sPow»(j) ∈ A₀₁ ∧ «tPow»(j) * «sPow»(j) = L.one)",
-		Abbrev: Abbrev{
-			{Name: "tPow", Text: "λj:num. monoid_pow(L.mul, L.one, t, j)"},
-			{Name: "sPow", Text: "λj:num. monoid_pow(L.mul, L.one, L.inv(t), j)"},
-		},
-	},
-		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
-			ring := a.TermAs[RingOps[A]]("field_ring(L)")
-			inverse := a.TermAs[A]("L.inv(t)")
-			line := a.Have(
-				"the overlap is a subring above both charts, and A₀ with t inverted inside it",
-				"subring(field_ring(L), A₀₁) ∧ "+
-					"A₀ ⊆ A₀₁ ∧ "+
-					"t ∈ A₀ ∧ "+
-					"t ≠ L.zero ∧ "+
-					"L.inv(t) ∈ A₁ ∧ "+
-					"A₁ ⊆ A₀₁ ∧ "+
-					"t * L.inv(t) = L.one ∧ "+
-					"A₀₁ = ring_away(«overlap», A₀, t)",
-				By(
-					a.Unfolded(curve, SmoothFiniteFieldCurveDef),
-					algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
-			overlapRing := a.Have(
-				"the overlap is a ring under L's operations",
-				"comm_ring_on(«overlap»)",
-				By(curve, OverlapCommRing.Read(L).At(k, A0, A1, A01, t)))
-			chartRing := a.Have(
-				"the chart is a ring under L's operations",
-				"comm_ring_on(«chart»)",
-				By(curve, ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
-			coordinateIn := a.Have(
-				"t lies in the overlap",
-				"t ∈ A₀₁",
-				BySets(line))
-			inverseIn := a.Have(
-				"and so does its inverse",
-				"L.inv(t) ∈ A₀₁",
-				BySets(line))
-			powers := a.Have(
-				"the powers of t lie in A₀, those of its inverse in the overlap, and the two invert each other",
-				"∀j:num. «tPow»(j) ∈ A₀ ∧ «sPow»(j) ∈ A₀₁ ∧ «tPow»(j) * «sPow»(j) = L.one",
-				a.ForEach(func(j *Expr[Nat]) Action {
-					return By(
-						overlapRing,
-						line,
-						coordinateIn,
-						inverseIn,
-						comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(chartRing)).AsFact().At(t, j),
-						comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(overlapRing)).AsFact().At(inverse, j),
-						comm_monoid.PowInverseOn.Read(comm_ring.MulMonoidOn.Read(overlapRing)).AsFact().At(t, inverse, j))
-				}))
-			a.Show(
-				"inverting t inside the overlap and inside L give one ring, the overlap holding t and its inverse",
-				By(
-					coordinateIn,
-					inverseIn,
-					line,
-					powers,
-					field.RingOn.Read(L),
-					ring_away.RingAwayInSubring.At(ring, A01, A0, t, inverse)))
-		}),
-})}
-
-// OverlapPowerUnit — a power of t is a unit of the overlap: it lies there with
-// the same power of the inverse of t, and that power takes its multiple of an
-// element of the overlap back to the element.
-var OverlapPowerUnit = overlapPowerUnitThm{family.Add(registry.ProofEntry{
-	Name: "OverlapPowerUnit",
-	Key:  "prop_425a7264abdea2e",
-	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀j:num. ∀z:A.",
-		Hypotheses: []string{"«scCurve»", "z ∈ A₀₁"},
-		Conclusion: "«tPow»(j) ∈ A₀₁ ∧ «sPow»(j) ∈ A₀₁ ∧ z = «sPow»(j) * («tPow»(j) * z)",
-		Abbrev: Abbrev{
-			{Name: "tPow", Text: "λj:num. monoid_pow(L.mul, L.one, t, j)"},
-			{Name: "sPow", Text: "λj:num. monoid_pow(L.mul, L.one, L.inv(t), j)"},
-		},
-	},
-		func(
-			a *Argument,
-			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
-			j *Expr[Nat],
-			z *Expr[A],
-			curve, inOverlap Fact,
-		) {
-			datum := a.Conjuncts(
-				GroupPremises(curve, ChartOverlap.Read(L).At(k, A0, A1, A01, t)),
-				"the overlap is a subring of L",
-				"it contains the chart",
-				"the chart holds t",
-				"t is nonzero",
-				"the overlap holds the inverse of t",
-				"they multiply to one",
-				"the overlap is the chart with t inverted, inside itself",
-				"and inside L",
-				"the powers of t and of its inverse")
-			overlapRing := a.Have(
-				"the overlap is a ring",
-				"comm_ring_on(restrict_ring(field_ring(L), A₀₁))",
-				By(curve, OverlapCommRing.Read(L).At(k, A0, A1, A01, t)))
-			unit := a.Conjuncts(
-				datum[8].At(j),
-				"the power of t lies in the chart",
-				"the power of the inverse lies in the overlap",
-				"the two invert each other")
-			powerIn := a.Have(
-				"so the power of t lies in the overlap",
-				"«tPow»(j) ∈ A₀₁",
-				BySets(unit[0], datum[1]))
-			restored := a.Have(
-				"multiplying by the inverse power restores z",
-				"z = «sPow»(j) * («tPow»(j) * z)",
-				ByArith(overlapRing, Scaled(z, unit[2]), inOverlap, powerIn, unit[1]))
-			a.Show(
-				"so the power lies in the overlap, with the inverse power undoing it",
-				By(powerIn, unit[1], restored))
-		}),
-})}
-
-// ChartMaximalLocalizes — a maximal ideal m of a chart which avoids t extends
-// to a prime of the overlap, and that prime contracts back to m. The extension
-// lies in the saturation of m at t, so clearing denominators reads a product in
-// it as a product in the prime m, and a denominator cancels in it since t is a
-// unit of the overlap; the contraction is MaximalPowerLocalization at the first
-// power of m.
+// ChartMaximalLocalizes — in a biaffine triple inside L, a maximal ideal m of
+// chart 0 which avoids t extends to a prime of the overlap, and that prime
+// contracts back to m. The extension lies in the saturation of m at t, so
+// clearing denominators reads a product in it as a product in the prime m, and
+// a denominator cancels in it since t is a unit of the overlap; the
+// contraction is MaximalPowerLocalization at the first power of m.
 var ChartMaximalLocalizes = chartMaximalLocalizesThm{family.Add(registry.ProofEntry{
 	Name: "ChartMaximalLocalizes",
-	Key:  "prop_e8202b315edf3e25",
+	Key:  "prop_f03a704964434b2",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:set(A).",
+		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:set(A).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«overlap», A₀, A₁, t, L.inv(t))",
 			"maximal_ideal(«chart», m)",
 			"t ∉ m",
 		},
@@ -254,10 +312,10 @@ var ChartMaximalLocalizes = chartMaximalLocalizesThm{family.Add(registry.ProofEn
 		func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
+			A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			m *Expr[Set[A]],
-			curve, maximal, outside Fact,
+			inField, biaffine, maximal, outside Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			chart := a.TermAs[RingOps[A]]("«chart»")
@@ -265,9 +323,9 @@ var ChartMaximalLocalizes = chartMaximalLocalizesThm{family.Add(registry.ProofEn
 			subring := a.Have(
 				"the chart is a subring of L",
 				"subring(field_ring(L), A₀)",
-				By(curve, ChartSubring.Read(L).At(k, A0, A1, A01, t)))
+				By(inField, biaffine, invertible_lattice_pair.ChartRingsInField.Read(L).At(A0, A1, A01, t)))
 			datum := a.Conjuncts(
-				GroupPremises(curve, ChartOverlap.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(inField, biaffine, ChartOverlap.Read(L).At(A0, A1, A01, t)),
 				"the overlap is a subring of L",
 				"it contains the chart",
 				"the chart holds t",
@@ -279,13 +337,13 @@ var ChartMaximalLocalizes = chartMaximalLocalizesThm{family.Add(registry.ProofEn
 				"the powers of t and of its inverse")
 			above, tIn, away, powers := datum[1], datum[2], datum[7], datum[8]
 			chartRing := a.Have(
-				"the chart is a ring",
+				"the chart is a ring, as a subring of L",
 				"comm_ring_on(«chart»)",
-				By(curve, ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
+				By(subring, comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(A0)))
 			overlapRing := a.Have(
 				"the overlap is a ring",
 				"comm_ring_on(«overlap»)",
-				By(curve, OverlapCommRing.Read(L).At(k, A0, A1, A01, t)))
+				By(biaffine, lattice_pair.BiaffineDef))
 			ideal := a.Have(
 				"m is an ideal of the chart",
 				"ring_ideal(«chart», m)",
@@ -357,7 +415,7 @@ var ChartMaximalLocalizes = chartMaximalLocalizesThm{family.Add(registry.ProofEn
 						"z lies in the overlap",
 						"the cleared element lies in J")
 					unit := b.Conjuncts(
-						GroupPremises(curve, given[0], OverlapPowerUnit.Read(L).At(k, A0, A1, A01, t, j, z)),
+						GroupPremises(inField, biaffine, given[0], OverlapPowerUnit.Read(L).At(A0, A1, A01, t, j, z)),
 						"the power of t lies in the overlap",
 						"so does the power of the inverse",
 						"which restores z")
@@ -417,25 +475,14 @@ var ChartMaximalLocalizes = chartMaximalLocalizesThm{family.Add(registry.ProofEn
 						"x cleared lies in the chart",
 						"y cleared lies in the chart",
 						"the product cleared lies in m")
-					first := b.Conjuncts(
-						powers.At(i),
-						"the first power lies in the chart",
-						"its inverse",
-						"their product")
-					second := b.Conjuncts(
-						powers.At(j),
-						"the second power lies in the chart",
-						"its inverse",
-						"their product")
-					third := b.Conjuncts(
-						powers.At(l),
-						"the third power lies in the chart",
-						"its inverse",
-						"their product")
+					inChart := b.Have(
+						"the three powers lie in the chart",
+						"«tPow»(i) ∈ A₀ ∧ «tPow»(j) ∈ A₀ ∧ «tPow»(l) ∈ A₀",
+						By(powers.At(i), powers.At(j), powers.At(l)))
 					members := b.Have(
-						"the three powers lie in the overlap",
+						"so they lie in the overlap",
 						"«tPow»(i) ∈ A₀₁ ∧ «tPow»(j) ∈ A₀₁ ∧ «tPow»(l) ∈ A₀₁",
-						BySets(first[0], second[0], third[0], above))
+						BySets(inChart, above))
 					regrouped := b.Have(
 						"the third power times the cleared factors is a chart multiple of the cleared product",
 						"«tPow»(l) * ((«tPow»(i) * x) * («tPow»(j) * y)) = («tPow»(i) * «tPow»(j)) * («tPow»(l) * (x * y))",
@@ -443,7 +490,7 @@ var ChartMaximalLocalizes = chartMaximalLocalizesThm{family.Add(registry.ProofEn
 					multiple := b.Have(
 						"the product of the two powers lies in the chart, and so does that of the cleared factors",
 						"«tPow»(i) * «tPow»(j) ∈ A₀ ∧ («tPow»(i) * x) * («tPow»(j) * y) ∈ A₀",
-						By(cleared[0], cleared[1], first[0], second[0], comm_ring.MulIn.Read(chartRing)))
+						By(cleared[0], cleared[1], inChart, comm_ring.MulIn.Read(chartRing)))
 					product := b.Have(
 						"so the product of the cleared factors lies in the prime m, which the third power avoids",
 						"(«tPow»(i) * x) * («tPow»(j) * y) ∈ m",
@@ -453,7 +500,7 @@ var ChartMaximalLocalizes = chartMaximalLocalizesThm{family.Add(registry.ProofEn
 							prime,
 							ideal,
 							multiple,
-							third[0],
+							inChart,
 							avoided.At(l),
 							ring_ideal.IdealMul.At(
 								chart,
@@ -489,18 +536,20 @@ var ChartMaximalLocalizes = chartMaximalLocalizesThm{family.Add(registry.ProofEn
 		}),
 })}
 
-// ClosedPointChart — a closed point seen from a chart where it is proper. When
-// its other component is whole, t lies in it, as otherwise its span would be a
-// prime of the overlap holding one. When the other component is proper, t lies
-// outside it, as otherwise its span would be the whole overlap, and it is the
-// contraction of the other component's span.
+// ClosedPointChart — a closed point of a biaffine triple inside L, seen from
+// chart 0 where it is proper. When its other component is whole, t lies in
+// it, as otherwise its span would be a prime of the overlap holding one. When
+// the other component is proper, t lies outside it, as otherwise its span
+// would be the whole overlap, and it is the contraction of the other
+// component's span.
 var ClosedPointChart = closedPointChartThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointChart",
-	Key:  "prop_d662b01e7726354",
+	Key:  "prop_9bd9710d375eb198",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
+		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«overlap», A₀, A₁, t, L.inv(t))",
 			"«scPoint»(P)",
 			"fst(P) ≠ A₀",
 		},
@@ -510,16 +559,15 @@ var ClosedPointChart = closedPointChartThm{family.Add(registry.ProofEntry{
 		func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
+			A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			P *Expr[Prod[Set[A], Set[A]]],
-			curve, point, nonWhole Fact,
+			inField, biaffine, point, nonWhole Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			chart := a.TermAs[RingOps[A]]("«chart»")
 			overlap := a.TermAs[RingOps[A]]("«overlap»")
 			first := a.TermAs[Set[A]]("fst(P)")
-			inverse := a.TermAs[A]("L.inv(t)")
 			clauses := a.Conjuncts(
 				a.Unfolded(point, CurveClosedPointDef),
 				"the first component is whole or maximal",
@@ -532,18 +580,18 @@ var ClosedPointChart = closedPointChartThm{family.Add(registry.ProofEntry{
 				"the first component, not being whole, is maximal in A₀",
 				"maximal_ideal(«chart», fst(P))",
 				By(Normalized, nonWhole, clauses[0]))
-			otherCurve := a.Have(
-				"the curve read from its other chart",
-				"smooth_finite_curve(L, k, L.inv(t), A₁, A₀, A₀₁)",
-				By(curve, SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t)))
+			subrings := a.Have(
+				"the other chart and the overlap are subrings of L",
+				"subring(field_ring(L), A₁) ∧ subring(field_ring(L), A₀₁)",
+				By(inField, biaffine, invertible_lattice_pair.ChartRingsInField.Read(L).At(A0, A1, A01, t)))
 			oneIn := a.Have(
-				"the other chart is a subring of L, so it holds one",
+				"so the other chart holds one",
 				"L.one ∈ A₁",
-				By(otherCurve, ChartSubring.Read(L).At(k, A1, A0, A01, inverse), comm_ring.SubringOne.At(ring, A1)))
+				By(subrings, comm_ring.SubringOne.At(ring, A1)))
 			overlapRing := a.Have(
-				"the overlap is a ring",
+				"and the overlap is a ring",
 				"comm_ring_on(«overlap»)",
-				By(curve, OverlapCommRing.Read(L).At(k, A0, A1, A01, t)))
+				By(biaffine, lattice_pair.BiaffineDef))
 			whole := a.Have(
 				"when the second component is whole, t lies in the first",
 				"snd(P) = A₁ ⇒ t ∈ fst(P)",
@@ -553,7 +601,7 @@ var ClosedPointChart = closedPointChartThm{family.Add(registry.ProofEntry{
 					prime := b.Have(
 						"otherwise the span of the first component is prime",
 						"prime_ideal(«overlap», ideal_span(«overlap», fst(P)))",
-						By(curve, maximal, notIn, ChartMaximalLocalizes.Read(L).At(k, A0, A1, A01, t, first)))
+						By(inField, biaffine, maximal, notIn, ChartMaximalLocalizes.Read(L).At(A0, A1, A01, t, first)))
 					b.Show(
 						"but it is the span of A₁, which holds one",
 						By(
@@ -576,16 +624,15 @@ var ClosedPointChart = closedPointChartThm{family.Add(registry.ProofEntry{
 						"t lies outside the first component, whose span would otherwise be the whole overlap, holding one",
 						"t ∉ fst(P)",
 						By(
-							Normalized,
 							nonWhole,
 							second,
 							properSpan,
 							maximal,
 							ring_ideal.MaximalIdealIdeal.At(chart, first),
 							ring_ideal.IdealSubset.At(chart, first),
-							curve,
-							SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
-							algebraic_curve.CoordinateSpansOverlap.Read(L).At(k, A0, A1, A01, t, first),
+							inField,
+							biaffine,
+							algebraic_curve.CoordinateSpansOverlap.Read(L).At(A0, A1, A01, t, first),
 							comm_ring.OneIn.Read(overlapRing)))
 					b.Show(
 						"so the first component contracts from its span, which is the span of the second",
@@ -593,9 +640,10 @@ var ClosedPointChart = closedPointChartThm{family.Add(registry.ProofEntry{
 							Normalized,
 							outside,
 							spans,
-							curve,
+							inField,
+							biaffine,
 							maximal,
-							ChartMaximalLocalizes.Read(L).At(k, A0, A1, A01, t, first)))
+							ChartMaximalLocalizes.Read(L).At(A0, A1, A01, t, first)))
 				}))
 			a.Show(
 				"a whole second component puts t in the first, and a proper one puts t outside it",
@@ -603,17 +651,21 @@ var ClosedPointChart = closedPointChartThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// ClosedPointContraction — how the two components of a closed point meet t and
-// each other: a point in both charts avoids the coordinate on either side, its
-// components contracting from each other's span, and a point in one chart
-// alone holds that chart's coordinate. It is ClosedPointChart at the point and
-// at the swapped point.
+// ClosedPointContraction — how the two components of a closed point of a
+// biaffine triple inside L meet t and each other: a point in both charts
+// avoids the coordinate on either side, its components contracting from each
+// other's span, and a point in one chart alone holds that chart's coordinate.
+// It is ClosedPointChart at the point and at the swapped point.
 var ClosedPointContraction = closedPointContractionThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointContraction",
-	Key:  "prop_dbead4b6be87fb5b",
+	Key:  "prop_7cf1a803b1ef6600",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
-		Hypotheses: []string{"«scCurve»", "«scPoint»(P)"},
+		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
+		Hypotheses: []string{
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«overlap», A₀, A₁, t, L.inv(t))",
+			"«scPoint»(P)",
+		},
 		Conclusion: "(fst(P) ≠ A₀ ∧ snd(P) ≠ A₁ ⇒ " +
 			"    t ∉ fst(P) ∧ " +
 			"    L.inv(t) ∉ snd(P) ∧ " +
@@ -625,17 +677,17 @@ var ClosedPointContraction = closedPointContractionThm{family.Add(registry.Proof
 		func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
+			A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			P *Expr[Prod[Set[A], Set[A]]],
-			curve, point Fact,
+			inField, biaffine, point Fact,
 		) {
 			inverse := a.TermAs[A]("L.inv(t)")
 			swapped := a.TermAs[Prod[Set[A], Set[A]]]("(snd(P), fst(P))")
-			otherCurve := a.Have(
-				"the curve read from its other chart",
-				"smooth_finite_curve(L, k, L.inv(t), A₁, A₀, A₀₁)",
-				By(curve, SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t)))
+			otherDatum := a.Have(
+				"the triple read from its other chart",
+				"biaffine(«overlap», A₁, A₀, L.inv(t), L.inv(L.inv(t)))",
+				By(inField, biaffine, BiaffineFieldSwap.Read(L).At(A0, A1, A01, t)))
 			otherPoint := a.Have(
 				"the point read from its other chart",
 				"curve_closed_point(field_ring(L), A₁, A₀, A₀₁, (snd(P), fst(P)))",
@@ -649,7 +701,7 @@ var ClosedPointContraction = closedPointContractionThm{family.Add(registry.Proof
 					Conclusion: "(snd(P) = A₁ ⇒ t ∈ fst(P)) ∧ " +
 						"(snd(P) ≠ A₁ ⇒ t ∉ fst(P) ∧ fst(P) = A₀ ∩ ideal_span(«overlap», snd(P)))",
 				},
-				By(Normalized, curve, point, ClosedPointChart.Read(L).At(k, A0, A1, A01, t, P)))
+				By(inField, biaffine, point, ClosedPointChart.Read(L).At(A0, A1, A01, t, P)))
 			other := a.Have(
 				"the point seen from A₁",
 				Statement{
@@ -660,9 +712,10 @@ var ClosedPointContraction = closedPointContractionThm{family.Add(registry.Proof
 						"(fst(P) ≠ A₀ ⇒ L.inv(t) ∉ snd(P) ∧ snd(P) = A₁ ∩ ideal_span(«overlap», fst(P)))",
 				},
 				By(
-					otherCurve,
+					inField,
+					otherDatum,
 					otherPoint,
-					ClosedPointChart.Read(L).At(k, A1, A0, A01, inverse, swapped),
+					ClosedPointChart.Read(L).At(A1, A0, A01, inverse, swapped),
 					pairs.Fst,
 					pairs.Snd))
 			notBoth := a.Have(
@@ -675,17 +728,18 @@ var ClosedPointContraction = closedPointContractionThm{family.Add(registry.Proof
 		}),
 })}
 
-// ClosedPointSecondComponent — a closed point proper in chart 0 has for its
-// second component the meet of A₁ with the span of its first. All of A₁ lies
-// in its own span, which is the first component's; a proper second component
-// is that meet by ClosedPointContraction.
+// ClosedPointSecondComponent — a closed point of a biaffine triple under the operations of L,
+// proper in chart 0, has for its second component the meet of A₁ with the span
+// of its first: the triple makes the overlap a ring with both charts subrings
+// of it, and there the second component is read off the first
+// (ClosedPointSecondFromFirst).
 var ClosedPointSecondComponent = closedPointSecondComponentThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointSecondComponent",
-	Key:  "prop_e687e9d561520885",
+	Key:  "prop_b76e155296b59f0e",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
+		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"biaffine(«overlap», A₀, A₁, t, L.inv(t))",
 			"«scPoint»(P)",
 			"fst(P) ≠ A₀",
 		},
@@ -694,47 +748,92 @@ var ClosedPointSecondComponent = closedPointSecondComponentThm{family.Add(regist
 		func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
+			A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			P *Expr[Prod[Set[A], Set[A]]],
-			curve, point, nonWhole Fact,
+			biaffine, point, nonWhole Fact,
 		) {
-			overlap := a.TermAs[RingOps[A]]("«overlap»")
-			a.Cases(a.Term("snd(P) = A₁"))
-			a.When(
-				"the second component is all of A₁",
-				func(b *Argument, whole Fact) {
-					b.Show(
-						"A₁ lies in its own span, which is the span of the first component",
-						BySets(whole, b.Unfolded(point, CurveClosedPointDef), ring_ideal.SpanContains.At(overlap, A1)))
-				})
-			a.Otherwise(
-				"the second component is proper too",
-				func(b *Argument, proper Fact) {
-					b.Show(
-						"so the point lies in both charts, where each component "+
-							"is the meet of its chart with the other's span",
-						By(proper, nonWhole, curve, point, ClosedPointContraction.Read(L).At(k, A0, A1, A01, t, P)))
-				})
+			a.Show(
+				"the second component read off the first, in the overlap's ring",
+				By(
+					a.Unfolded(biaffine, lattice_pair.BiaffineDef),
+					point,
+					nonWhole,
+					ClosedPointSecondFromFirst.At(a.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01, P)))
 		}),
 })}
 
-// OverlapPrimeMaximal — a nonzero prime of the overlap contracts to a maximal
-// ideal of a chart: its contraction is prime, a nonzero element cleared of its
-// denominator lies in it, so it has finite colength, and a prime of finite
-// index is maximal.
+// ClosedPointFirstComponent — a closed point of a biaffine triple inside L,
+// proper in chart 1, has for its first component the meet of A₀ with the span
+// of its second: read from the other chart, glued at 1/t (BiaffineFieldSwap),
+// the point with its components exchanged (ClosedPointSwap) is proper in its
+// first chart, and ClosedPointSecondComponent applies.
+var ClosedPointFirstComponent = closedPointFirstComponentThm{family.Add(registry.ProofEntry{
+	Name: "ClosedPointFirstComponent",
+	Key:  "prop_372e2050b4cb221f",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
+		Hypotheses: []string{
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«overlap», A₀, A₁, t, L.inv(t))",
+			"«scPoint»(P)",
+			"snd(P) ≠ A₁",
+		},
+		Conclusion: "fst(P) = A₀ ∩ ideal_span(«overlap», snd(P))",
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		A0, A1, A01 *Expr[Set[A]],
+		t *Expr[A],
+		P *Expr[Prod[Set[A], Set[A]]],
+		inField, biaffine, point, proper Fact,
+	) {
+		first, second := a.TermAs[Set[A]]("fst(P)"), a.TermAs[Set[A]]("snd(P)")
+		a.Show(
+			"read from the other chart, glued at 1/t, P has its components exchanged",
+			By(
+				inField,
+				biaffine,
+				point,
+				proper,
+				ClosedPointSwap.At(a.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01, P),
+				BiaffineFieldSwap.Read(L).At(A0, A1, A01, t),
+				ClosedPointSecondComponent.Read(L).At(
+					A1,
+					A0,
+					A01,
+					a.TermAs[A]("L.inv(t)"),
+					a.TermAs[Prod[Set[A], Set[A]]]("(snd(P), fst(P))")),
+				pairs.Fst.At(second, first),
+				pairs.Snd.At(second, first)))
+	}),
+})}
+
+// OverlapPrimeMaximal — in a biaffine triple inside L whose chart A₀ holds a
+// subfield k over which its nonzero ideals have finite colength, a nonzero
+// prime of the overlap contracts to a maximal ideal of A₀: its contraction is
+// prime, a nonzero element cleared of its denominator lies in it, so it has
+// finite colength over k, and a prime of finite colength is maximal.
 var OverlapPrimeMaximal = overlapPrimeMaximalThm{family.Add(registry.ProofEntry{
 	Name: "OverlapPrimeMaximal",
-	Key:  "prop_1fa589688043ebf4",
+	Key:  "prop_21ec21345b66f8c7",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀J:set(A).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«overlap», A₀, A₁, t, L.inv(t))",
+			"subfield(L, k)",
+			"k ⊆ A₀",
+			"∀I:set(A). " +
+				"    ring_ideal(«chart», I) ∧ I ≠ {L.zero} ⇒ " +
+				"    finite_dimensional(restrict_ring(field_ring(L), k), «quotient»(I))",
 			"prime_ideal(«overlap», J)",
 			"J ≠ {L.zero}",
 		},
 		Conclusion: "maximal_ideal(«chart», A₀ ∩ J)",
 		Abbrev: Abbrev{
+			{Name: "quotient", Text: "λI:set(A). " +
+				"    quotient_module(restrict_module(regular_module(field_ring(L)), A₀), I)"},
 			{Name: "tPow", Text: "λj:num. monoid_pow(L.mul, L.one, t, j)"},
 			{Name: "sPow", Text: "λj:num. monoid_pow(L.mul, L.one, L.inv(t), j)"},
 		},
@@ -745,7 +844,7 @@ var OverlapPrimeMaximal = overlapPrimeMaximalThm{family.Add(registry.ProofEntry{
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			J *Expr[Set[A]],
-			curve, prime, nonzero Fact,
+			inField, biaffine, constants, kInChart, colengths, prime, nonzero Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			chart := a.TermAs[RingOps[A]]("«chart»")
@@ -754,9 +853,9 @@ var OverlapPrimeMaximal = overlapPrimeMaximalThm{family.Add(registry.ProofEntry{
 			subring := a.Have(
 				"the chart is a subring of L",
 				"subring(field_ring(L), A₀)",
-				By(curve, ChartSubring.Read(L).At(k, A0, A1, A01, t)))
+				By(inField, biaffine, invertible_lattice_pair.ChartRingsInField.Read(L).At(A0, A1, A01, t)))
 			datum := a.Conjuncts(
-				GroupPremises(curve, ChartOverlap.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(inField, biaffine, ChartOverlap.Read(L).At(A0, A1, A01, t)),
 				"the overlap is a subring of L",
 				"it contains the chart",
 				"the chart holds t",
@@ -767,14 +866,10 @@ var OverlapPrimeMaximal = overlapPrimeMaximalThm{family.Add(registry.ProofEntry{
 				"and inside L",
 				"the powers of t and of its inverse")
 			above, away := datum[1], datum[7]
-			chartRing := a.Have(
-				"the chart is a ring",
-				"comm_ring_on(«chart»)",
-				By(curve, ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
 			overlapRing := a.Have(
 				"the overlap is a ring",
 				"comm_ring_on(«overlap»)",
-				By(curve, OverlapCommRing.Read(L).At(k, A0, A1, A01, t)))
+				By(biaffine, lattice_pair.BiaffineDef))
 			idealJ := a.Have(
 				"J is an ideal of the overlap, missing one",
 				"ring_ideal(«overlap», J) ∧ L.one ∉ J",
@@ -818,7 +913,7 @@ var OverlapPrimeMaximal = overlapPrimeMaximalThm{family.Add(registry.ProofEntry{
 				"∃j:num. «tPow»(j) * w ∈ A₀",
 				BySets(inOverlap, away, ring_away.RingAwayDef.At(ring, A0, t)))
 			unit := a.Conjuncts(
-				GroupPremises(curve, inOverlap, OverlapPowerUnit.Read(L).At(k, A0, A1, A01, t, j, w)),
+				GroupPremises(inField, biaffine, inOverlap, OverlapPowerUnit.Read(L).At(A0, A1, A01, t, j, w)),
 				"the power of t lies in the overlap",
 				"so does the power of the inverse",
 				"which restores w")
@@ -850,32 +945,50 @@ var OverlapPrimeMaximal = overlapPrimeMaximalThm{family.Add(registry.ProofEntry{
 				"the contraction is an ideal of the chart",
 				"ring_ideal(«chart», A₀ ∩ J)",
 				By(contracted, ring_ideal.PrimeIdealIdeal.At(chart, contraction)))
+			colength := a.Have(
+				"a nonzero ideal of the chart has finite colength over k",
+				"finite_dimensional(restrict_ring(field_ring(L), k), «quotient»(A₀ ∩ J))",
+				By(nonzeroContraction, idealContraction, colengths.At(contraction)))
 			a.Show(
-				"a nonzero ideal of a chart has finite index, and a prime of finite index is maximal",
+				"and a prime of finite colength over k is maximal",
 				By(
-					curve,
-					nonzeroContraction,
-					idealContraction,
+					constants,
+					kInChart,
+					subring,
 					contracted,
-					ChartIdealFiniteQuotient.Read(L).At(k, A0, A1, A01, t, contraction),
-					quotient_ring.FiniteIndexPrimeMaximal.Read(chartRing).At(contraction)))
+					colength,
+					residue_points.FiniteResiduesPrimeMaximal.Read(L).At(k, A0, contraction)))
 		}),
 })}
 
-// ChartMaximalClosedPoint — every maximal ideal m of a chart is the first
-// component of exactly one closed point. If t lies in m the point is (m, A₁),
-// both spans being the unit ideal. If not, m extends to a nonzero prime of the
-// overlap, which contracts to a maximal ideal of A₁ with the same span, and
-// that is the second component. ClosedPointContraction leaves no other choice.
+// ChartMaximalClosedPoint — in a biaffine triple inside L whose chart A₁ holds
+// a subfield k over which its nonzero ideals have finite colength, every
+// nonzero maximal ideal m of A₀ is the first component of exactly one closed
+// point. If t lies in m the point is (m, A₁), both spans being the unit ideal.
+// If not, m extends to a nonzero prime of the overlap, which contracts to a
+// maximal ideal of A₁ with the same span, and that is the second component.
+// ClosedPointContraction leaves no other choice.
 var ChartMaximalClosedPoint = chartMaximalClosedPointThm{family.Add(registry.ProofEntry{
 	Name: "ChartMaximalClosedPoint",
-	Key:  "prop_d73b26fc11d8eb46",
+	Key:  "prop_198632051e8ebbf1",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:set(A).",
-		Hypotheses: []string{"«scCurve»", "maximal_ideal(«chart», m)"},
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:set(A).",
+		Hypotheses: []string{
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«overlap», A₀, A₁, t, L.inv(t))",
+			"subfield(L, k)",
+			"k ⊆ A₁",
+			"∀I:set(A). " +
+				"    ring_ideal(«otherChart», I) ∧ I ≠ {L.zero} ⇒ " +
+				"    finite_dimensional(restrict_ring(field_ring(L), k), «otherQuotient»(I))",
+			"maximal_ideal(«chart», m)",
+			"m ≠ {L.zero}",
+		},
 		Conclusion: "∃!P:prod(set(A), set(A)). «scPoint»(P) ∧ fst(P) = m",
 		Abbrev: Abbrev{
 			{Name: "otherChart", Text: "restrict_ring(field_ring(L), A₁)"},
+			{Name: "otherQuotient", Text: "λI:set(A). " +
+				"    quotient_module(restrict_module(regular_module(field_ring(L)), A₁), I)"},
 		},
 	},
 		func(
@@ -884,24 +997,25 @@ var ChartMaximalClosedPoint = chartMaximalClosedPointThm{family.Add(registry.Pro
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			m *Expr[Set[A]],
-			curve, maximal Fact,
+			inField, biaffine, constants, kInOther, colengths, maximal, nonzeroM Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			chart := a.TermAs[RingOps[A]]("«chart»")
 			overlap := a.TermAs[RingOps[A]]("«overlap»")
 			inverse := a.TermAs[A]("L.inv(t)")
-			otherCurve := a.Have(
-				"the curve read from its other chart",
-				"smooth_finite_curve(L, k, L.inv(t), A₁, A₀, A₀₁)",
-				By(curve, SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t)))
-			subring := a.Have(
+			otherBiaffine := a.Have(
+				"the triple read from its other chart",
+				"biaffine(«overlap», A₁, A₀, L.inv(t), L.inv(L.inv(t)))",
+				By(inField, biaffine, BiaffineFieldSwap.Read(L).At(A0, A1, A01, t)))
+			ringParts := a.Conjuncts(
+				GroupPremises(
+					inField, biaffine, invertible_lattice_pair.ChartRingsInField.Read(L).At(A0, A1, A01, t)),
+				"the chart lies in the overlap",
+				"and so does the other chart",
+				"the overlap is a subring of L",
 				"the chart is a subring of L",
-				"subring(field_ring(L), A₀)",
-				By(curve, ChartSubring.Read(L).At(k, A0, A1, A01, t)))
-			otherSubring := a.Have(
-				"so is the other chart",
-				"subring(field_ring(L), A₁)",
-				By(otherCurve, ChartSubring.Read(L).At(k, A1, A0, A01, inverse)))
+				"so is the other chart")
+			above, subring, otherSubring := ringParts[0], ringParts[3], ringParts[4]
 			otherDatum := a.Conjuncts(
 				a.Have(
 					"the overlap read from the other chart",
@@ -910,7 +1024,7 @@ var ChartMaximalClosedPoint = chartMaximalClosedPointThm{family.Add(registry.Pro
 						"L.inv(L.inv(t)) ∈ A₀₁ ∧ "+
 						"L.inv(t) * L.inv(L.inv(t)) = L.one ∧ "+
 						"A₀₁ = ring_away(«overlap», A₁, L.inv(t))",
-					By(otherCurve, ChartOverlap.Read(L).At(k, A1, A0, A01, inverse))),
+					By(inField, otherBiaffine, ChartOverlap.Read(L).At(A1, A0, A01, inverse))),
 				"the overlap contains the other chart",
 				"the other chart holds the inverse of t",
 				"the overlap holds the inverse of the inverse",
@@ -920,7 +1034,7 @@ var ChartMaximalClosedPoint = chartMaximalClosedPointThm{family.Add(registry.Pro
 			overlapRing := a.Have(
 				"the overlap is a ring",
 				"comm_ring_on(«overlap»)",
-				By(curve, OverlapCommRing.Read(L).At(k, A0, A1, A01, t)))
+				By(biaffine, lattice_pair.BiaffineDef))
 			ideal := a.Have(
 				"m is an ideal of the chart",
 				"ring_ideal(«chart», m)",
@@ -940,11 +1054,7 @@ var ChartMaximalClosedPoint = chartMaximalClosedPointThm{family.Add(registry.Pro
 			inOverlap := a.Have(
 				"m lies in the overlap, which contains the chart",
 				"m ⊆ A₀₁",
-				By(
-					inChart,
-					curve,
-					ChartOverlap.Read(L).At(k, A0, A1, A01, t),
-					set_order.SubsetTrans.At(m, A0, A01)))
+				By(inChart, above, set_order.SubsetTrans.At(m, A0, A01)))
 			oneIn := a.Have(
 				"the other chart holds one",
 				"L.one ∈ A₁",
@@ -1046,9 +1156,10 @@ var ChartMaximalClosedPoint = chartMaximalClosedPointThm{family.Add(registry.Pro
 							given[1],
 							notWhole,
 							spanDef,
-							curve,
+							inField,
+							biaffine,
 							given[0],
-							ClosedPointContraction.Read(L).At(k, A0, A1, A01, t, Q)))
+							ClosedPointContraction.Read(L).At(A0, A1, A01, t, Q)))
 				}))
 			a.Cases(a.Term("t ∈ m"))
 			a.When(
@@ -1061,11 +1172,11 @@ var ChartMaximalClosedPoint = chartMaximalClosedPointThm{family.Add(registry.Pro
 							spanDef,
 							inChart,
 							inM,
-							curve,
+							inField,
+							biaffine,
 							spanParts[2],
 							spanParts[3],
-							SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
-							algebraic_curve.CoordinateSpansOverlap.Read(L).At(k, A0, A1, A01, t, m),
+							algebraic_curve.CoordinateSpansOverlap.Read(L).At(A0, A1, A01, t, m),
 							ring_ideal.IdealOneIff.Read(overlapRing).At(b.TermAs[Set[A]]("ideal_span(«overlap», A₁)"))))
 					point := b.Have(
 						"so (m, A₁) is a closed point",
@@ -1096,23 +1207,26 @@ var ChartMaximalClosedPoint = chartMaximalClosedPointThm{family.Add(registry.Pro
 							Normalized,
 							spanDef,
 							outside,
-							curve,
+							inField,
+							biaffine,
 							maximal,
-							ChartMaximalLocalizes.Read(L).At(k, A0, A1, A01, t, m)))
+							ChartMaximalLocalizes.Read(L).At(A0, A1, A01, t, m)))
 					nonzero := b.Have(
 						"J is nonzero, since it contains the nonzero ideal m",
 						"J ≠ {L.zero}",
-						BySets(
-							containing,
-							ideal,
-							maximal,
-							curve,
-							ring_ideal.IdealZero.At(chart, m),
-							ChartMaximalNonzero.Read(L).At(k, A0, A1, A01, t, m)))
+						BySets(containing, ideal, nonzeroM, ring_ideal.IdealZero.At(chart, m)))
 					otherMaximal := b.Have(
 						"so its contraction to the other chart is maximal",
 						"maximal_ideal(«otherChart», A₁ ∩ J)",
-						By(nonzero, localized, otherCurve, OverlapPrimeMaximal.Read(L).At(k, A1, A0, A01, inverse, J)))
+						By(
+							nonzero,
+							localized,
+							inField,
+							otherBiaffine,
+							constants,
+							kInOther,
+							colengths,
+							OverlapPrimeMaximal.Read(L).At(k, A1, A0, A01, inverse, J)))
 					otherInOverlap := b.Have(
 						"the other chart is a subring of the overlap",
 						"subring(«overlap», A₁)",
@@ -1165,7 +1279,45 @@ var ChartMaximalClosedPoint = chartMaximalClosedPointThm{family.Add(registry.Pro
 		}),
 })}
 
-// DegreeOneClosedPointsRational — on a smooth finite curve, a pair of chart
+// CurveMaximalClosedPoint — on a curve over the line every maximal ideal m of
+// the chart A₀ is the first component of exactly one closed point. The charts
+// are a biaffine triple inside L holding k, their nonzero ideals have finite
+// colength over k (algebraic_curve.NonzeroIdealFiniteColength), and m is not
+// zero since t is transcendental (ChartMaximalNonzero), so
+// ChartMaximalClosedPoint applies.
+var CurveMaximalClosedPoint = curveMaximalClosedPointThm{family.Add(registry.ProofEntry{
+	Name: "CurveMaximalClosedPoint",
+	Key:  "prop_71c8b27df61362d8",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:set(A).",
+		Hypotheses: []string{
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"maximal_ideal(«chart», m)",
+		},
+		Conclusion: "∃!P:prod(set(A), set(A)). «scPoint»(P) ∧ fst(P) = m",
+	},
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			k, A0, A1, A01 *Expr[Set[A]],
+			t *Expr[A],
+			m *Expr[Set[A]],
+			curve, maximal Fact,
+		) {
+			a.Show(
+				"the curve's charts meet the hypotheses of ChartMaximalClosedPoint, and m is not zero",
+				By(
+					curve,
+					maximal,
+					algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t),
+					At(Read(algebraic_curve.NonzeroIdealFiniteColength, L), k, A0, A1, A01, t),
+					set_order.SubsetInter.At(k, A0, A1),
+					ChartMaximalNonzero.Read(L).At(k, A0, A1, A01, t, m),
+					ChartMaximalClosedPoint.Read(L).At(k, A0, A1, A01, t, m)))
+		}),
+})}
+
+// DegreeOneClosedPointsRational — on a curve over the line, a pair of chart
 // ideals is a closed point of degree one exactly when it is a rational point
 // of the biaffine datum: each proper component is a rational ideal of its
 // chart, the two agreeing on the overlap. An ideal of a chart is rational
@@ -1179,7 +1331,7 @@ var ChartMaximalClosedPoint = chartMaximalClosedPointThm{family.Add(registry.Pro
 // its ideal is rational in its chart, of colength one.
 var DegreeOneClosedPointsRational = degreeOneClosedPointsRationalThm{family.Add(registry.ProofEntry{
 	Name: "DegreeOneClosedPointsRational",
-	Key:  "prop_e13bd3064fe1b715",
+	Key:  "prop_34b262c94abf41ad",
 	Reading: "The rational point is read on the overlap ring with the two charts, as " +
 		"curve_rational_point_count and closed_point's elliptic_point_count read it. The last " +
 		"three clauses of biaffine_rational_point are those of curve_closed_point; the first two " +
@@ -1187,7 +1339,7 @@ var DegreeOneClosedPointsRational = degreeOneClosedPointsRationalThm{family.Add(
 		"ideal is a maximal ideal of residue field k, and a maximal ideal of degree one is rational.",
 	Build: family.Theorem(Statement{
 		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
-		Hypotheses: []string{"«scCurve»"},
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)"},
 		Conclusion: "«scPoint»(P) ∧ «scPointDegree»(P) = 1 ⇔ " +
 			"biaffine_rational_point(restrict_ring(field_ring(L), A₀₁), k, A₀, A₁, P)",
 		Abbrev: Abbrev{
@@ -1217,30 +1369,28 @@ var DegreeOneClosedPointsRational = degreeOneClosedPointsRationalThm{family.Add(
 						"the charts a biaffine datum, k lying in both charts",
 					"comm_ring_on(«overlap») ∧ "+
 						"ring_subfield(«overlap», L.inv, k) ∧ "+
+						"A₀₁ ⊆ L.carrier ∧ "+
 						"biaffine(«overlap», A₀, A₁, t, L.inv(t)) ∧ "+
 						"k ⊆ A₀ ∩ A₁",
 					By(
 						curve,
 						OverlapCommRing.Read(L).At(k, A0, A1, A01, t),
-						SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
 						algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t),
 						field.SubfieldRingSubfield.Read(L).At(k, A01))),
 				"the overlap is a ring",
 				"k is a field under its operations",
+				"the overlap lies in L",
 				"the charts and the overlap are a biaffine datum",
 				"k lies in both charts")
-			constants, biaffine := datum[1], datum[2]
+			constants, inField, biaffine := datum[1], datum[2], datum[3]
 			kIn := a.Have(
 				"so k lies in each chart",
 				"k ⊆ A₀ ∧ k ⊆ A₁",
-				BySets(datum[3]))
+				BySets(datum[4]))
 			charts := a.Have(
 				"both charts are subrings of L",
 				"subring(field_ring(L), A₀) ∧ subring(field_ring(L), A₁)",
-				By(
-					curve,
-					SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
-					algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
+				By(curve, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 			subrings := a.Have(
 				"and subrings of the overlap",
 				"subring(«overlap», A₀) ∧ subring(«overlap», A₁)",
@@ -1337,7 +1487,7 @@ var DegreeOneClosedPointsRational = degreeOneClosedPointsRationalThm{family.Add(
 							contraction := c.Have(
 								"snd(P) is the meet of A₁ with the ideal fst(P) spans in the overlap",
 								"snd(P) = A₁ ∩ ideal_span(«overlap», fst(P))",
-								By(proper, curve, point, ClosedPointSecondComponent.Read(L).At(k, A0, A1, A01, t, P)))
+								By(proper, inField, biaffine, point, ClosedPointSecondComponent.Read(L).At(A0, A1, A01, t, P)))
 							c.Show(
 								"so P is the point of φ, a rational point on chart 0",
 								By(
@@ -1390,5 +1540,262 @@ var DegreeOneClosedPointsRational = degreeOneClosedPointsRationalThm{family.Add(
 							module_dimension.RationalIffColengthOne.At(ring, k, inv, chart, ideal),
 							ClosedPointDegreeDef.At(ring, k, A0, A1, P)))
 				})
+		}),
+})}
+
+// ClosedPointSecondFromFirst — a closed point of a triple of rings whose
+// first ideal is proper has for its second ideal the members of A₁ in the
+// ideal the first spans in the overlap. A whole A₁ lies in its own span,
+// which is the first ideal's. A proper second ideal is maximal and lies in
+// that meet, an ideal of A₁ which the last clause of the point keeps proper.
+var ClosedPointSecondFromFirst = closedPointSecondFromFirstThm{family.Add(registry.ProofEntry{
+	Name: "ClosedPointSecondFromFirst",
+	Key:  "prop_bb93dd12a63c0787",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀A₀ A₁ A₀₁:set(A). ∀P:prod(set(A), set(A)).",
+		Hypotheses: []string{
+			"comm_ring_on(restrict_ring(R, A₀₁))",
+			"subring(restrict_ring(R, A₀₁), A₀)",
+			"subring(restrict_ring(R, A₀₁), A₁)",
+			"curve_closed_point(R, A₀, A₁, A₀₁, P)",
+			"fst(P) ≠ A₀",
+		},
+		Conclusion: "snd(P) = A₁ ∩ ideal_span(restrict_ring(R, A₀₁), fst(P))",
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			A0, A1, A01 *Expr[Set[A]],
+			P *Expr[Prod[Set[A], Set[A]]],
+			overlap, chart0, chart1, point, proper Fact,
+		) {
+			clauses := a.Conjuncts(
+				a.Unfolded(point, CurveClosedPointDef),
+				"the first ideal is all of A₀ or maximal in it",
+				"the second ideal is all of A₁ or maximal in it",
+				"the two are not both whole",
+				"they span one ideal of the overlap",
+				"when both are proper that ideal is proper")
+			a.Cases(a.Term("snd(P) = A₁"))
+			a.When(
+				"the second ideal is all of A₁",
+				func(b *Argument, whole Fact) {
+					b.Show(
+						"A₁ lies in its own span, which is the span of the first ideal",
+						BySets(whole, clauses[3], ring_ideal.SpanContains))
+				})
+			a.Otherwise(
+				"the second ideal is proper",
+				func(b *Argument, properSecond Fact) {
+					span := b.TermAs[Set[A]]("ideal_span(restrict_ring(R, A₀₁), fst(P))")
+					maximal := b.Have(
+						"both ideals are maximal in their charts",
+						"maximal_ideal(restrict_ring(R, A₀), fst(P)) ∧ maximal_ideal(restrict_ring(R, A₁), snd(P))",
+						By(Normalized, proper, properSecond, clauses[0], clauses[1]))
+					inside := b.Have(
+						"the ideals lie in their charts, and A₁ in the overlap",
+						"fst(P) ⊆ A₀₁ ∧ snd(P) ⊆ A₁ ∧ A₁ ⊆ A₀₁",
+						BySets(
+							chart0,
+							chart1,
+							maximal,
+							ring_ideal.MaximalIdealIdeal,
+							ring_ideal.IdealSubset,
+							comm_ring.SubringSubset))
+					meet := b.Have(
+						"the span of the first ideal meets A₁ in an ideal of A₁",
+						"ring_ideal(restrict_ring(R, A₁), A₁ ∩ ideal_span(restrict_ring(R, A₀₁), fst(P)))",
+						By(
+							chart1,
+							inside,
+							At(ring_ideal.SpanIdeal.Read(overlap), b.TermAs[Set[A]]("fst(P)")),
+							ring_ideal.IdealContraction.At(b.TermAs[RingOps[A]]("restrict_ring(R, A₀₁)"), A1, A01, span),
+							module_record.RestrictRingTwice))
+					holds := b.Have(
+						"the meet holds the second ideal, which lies in its own span",
+						"snd(P) ⊆ A₁ ∩ ideal_span(restrict_ring(R, A₀₁), fst(P))",
+						BySets(clauses[3], inside, ring_ideal.SpanContains))
+					b.Show(
+						"a proper ideal of A₁ above the maximal second ideal is that ideal",
+						BySets(
+							proper,
+							properSecond,
+							meet,
+							holds,
+							clauses[4],
+							maximal,
+							ring_ideal.MaximalIdealMaximal.At(
+								b.TermAs[RingOps[A]]("restrict_ring(R, A₁)"),
+								b.TermAs[Set[A]]("snd(P)"),
+								b.TermAs[Set[A]]("A₁ ∩ ideal_span(restrict_ring(R, A₀₁), fst(P))"))))
+				})
+		}),
+})}
+
+// RationalIdealClosedPoint — in a biaffine datum whose charts hold a field k,
+// a k-rational ideal m of the first chart is the first ideal of exactly one
+// closed point, and when t lies outside m the ideal m spans in the overlap is
+// proper. m is the kernel of its residue map φ, and the pair of m and the meet
+// of A₁ with that span is the rational point of φ (RationalPointHomomorphism),
+// whose ideals are maximal where proper, so a closed point; a closed point
+// over m has that second ideal (ClosedPointSecondFromFirst). Off t the span
+// has its residues in k (KernelSpanAwayFieldResidues), so it is proper.
+var RationalIdealClosedPoint = rationalIdealClosedPointThm{family.Add(registry.ProofEntry{
+	Name: "RationalIdealClosedPoint",
+	Key:  "prop_91d36d29b0f1a16",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀A₀ A₁ A₀₁:set(A). ∀t s:A. ∀k:set(A). ∀inv:(A → A). ∀m:set(A).",
+		Hypotheses: []string{
+			"biaffine(restrict_ring(R, A₀₁), A₀, A₁, t, s)",
+			"ring_subfield(restrict_ring(R, A₀₁), inv, k)",
+			"k ⊆ A₀",
+			"k ⊆ A₁",
+			"rational_ideal(R, k, A₀, m)",
+		},
+		Conclusion: "(∃!P:prod(set(A), set(A)). curve_closed_point(R, A₀, A₁, A₀₁, P) ∧ fst(P) = m) ∧ " +
+			"(t ∉ m ⇒ R.one ∉ ideal_span(restrict_ring(R, A₀₁), m))",
+		Abbrev: Abbrev{
+			// The point over m: m with the members of A₁ in the ideal m spans in the overlap.
+			{Name: "point", Text: "(m, A₁ ∩ ideal_span(restrict_ring(R, A₀₁), m))"},
+		},
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			A0, A1, A01 *Expr[Set[A]],
+			t, s *Expr[A],
+			k *Expr[Set[A]],
+			inv *Arrow[A, A],
+			m *Expr[Set[A]],
+			datum, subfieldK, kIn0, kIn1, rational Fact,
+		) {
+			overlap := a.TermAs[RingOps[A]]("restrict_ring(R, A₀₁)")
+			point := a.TermAs[Prod[Set[A], Set[A]]]("«point»")
+			charts := a.Conjuncts(
+				a.Unfolded(datum, lattice_pair.BiaffineDef),
+				"the overlap is a commutative ring",
+				"A₀ is a subring of it",
+				"and so is A₁",
+				"t lies in A₀",
+				"s lies in A₁",
+				"t s is one",
+				"the overlap is A₀ with t inverted",
+				"the overlap is A₁ with s inverted")
+			ring, subring0, subring1 := charts[0], charts[1], charts[2]
+			inOverlap := a.Have(
+				"m is a rational ideal of A₀ under the overlap's operations",
+				"rational_ideal(restrict_ring(R, A₀₁), k, A₀, m)",
+				By(rational, quotient_ring.RationalIdealDef, module_record.RestrictRingTwice))
+			φ, residue := a.UnpackAs[Fun[A, A]](
+				GroupPremises(
+					ring,
+					subfieldK,
+					subring0,
+					kIn0,
+					inOverlap,
+					quotient_ring.FieldResiduesHomomorphism.At(overlap, k, inv, A0, m)),
+				"φ")
+			residues := a.Conjuncts(
+				residue,
+				"φ is a homomorphism of A₀ to k",
+				"fixing k",
+				"whose kernel is m")
+			ofφ := a.Have(
+				"the point over m is the point of φ",
+				"∃ψ:(A → A). "+
+					"    ring_homomorphism(restrict_ring(R, A₀), restrict_ring(R, k), ψ) ∧ "+
+					"    (∀c:A. c ∈ k ⇒ ψ(c) = c) ∧ "+
+					"    «point» = "+
+					"    (ring_kernel(R.zero, A₀, ψ), "+
+					"        A₁ ∩ ideal_span(restrict_ring(R, A₀₁), ring_kernel(R.zero, A₀, ψ)))",
+				Derive(func(b *Argument) {
+					b.Take(φ)
+					b.Show(
+						"its kernel is m",
+						By(residues[0], residues[1], residues[2], module_record.RestrictRingTwice))
+				}))
+			rationalPoint := a.Have(
+				"so it is a rational point of the datum off which m is not the whole chart",
+				"biaffine_rational_point(restrict_ring(R, A₀₁), k, A₀, A₁, «point») ∧ m ≠ A₀",
+				By(
+					datum,
+					subfieldK,
+					kIn0,
+					kIn1,
+					ofφ,
+					biaffine_rational_point.RationalPointHomomorphism.At(overlap, A0, A1, t, s, k, inv, point),
+					module_record.RestrictRingTwice,
+					pairs.Fst))
+			maximal := a.Have(
+				"its ideals are maximal in their charts where proper",
+				"maximal_ideal(restrict_ring(R, A₀), m) ∧ "+
+					"(A₁ ∩ ideal_span(restrict_ring(R, A₀₁), m) ≠ A₁ ⇒ "+
+					"    maximal_ideal(restrict_ring(R, A₁), A₁ ∩ ideal_span(restrict_ring(R, A₀₁), m)))",
+				By(
+					datum,
+					subfieldK,
+					kIn0,
+					kIn1,
+					rationalPoint,
+					biaffine_rational_point.RationalPointMaximal.At(overlap, A0, A1, t, s, k, inv, point),
+					module_record.RestrictRingTwice,
+					pairs.Fst,
+					pairs.Snd))
+			closed := a.Have(
+				"so it is a closed point, its other clauses being those of the rational point",
+				"curve_closed_point(R, A₀, A₁, A₀₁, «point»)",
+				Simp(Fwd(CurveClosedPointDef)),
+				By(rationalPoint, maximal, biaffine_rational_point.BiaffineRationalPointDef, pairs.Fst, pairs.Snd))
+			a.Do(SplitConj(
+				Case(
+					"exactly one closed point lies over m",
+					Derive(func(b *Argument) {
+						b.Take(point)
+						b.Do(SplitConj(
+							Case(
+								"the point lies over m",
+								By(closed, pairs.Fst)),
+							Case(
+								"a closed point over m has the second ideal of the point",
+								b.ForEach(func(Q *Expr[Prod[Set[A], Set[A]]]) Action {
+									return By(
+										ring,
+										subring0,
+										subring1,
+										rationalPoint,
+										At(ClosedPointSecondFromFirst, R, A0, A1, A01, Q),
+										pairs.PairEta.At(Q))
+								}))))
+					})),
+				Case(
+					"off t the ideal m spans in the overlap is proper",
+					Derive(func(b *Argument) {
+						outside := b.Assume()
+						nonzero := b.Have(
+							"φ does not send t to zero, t lying in A₀ outside the kernel m",
+							"φ(t) ≠ R.zero",
+							BySets(outside, residues[2], charts[3], ring_homomorphism.RingKernelDef))
+						sIn := b.Have(
+							"s lies in the overlap",
+							"s ∈ A₀₁",
+							BySets(charts[4], subring1, comm_ring.SubringSubset))
+						b.Show(
+							"the span of the kernel away from t has its residues in k, so it is proper",
+							By(
+								ring,
+								subfieldK,
+								subring0,
+								kIn0,
+								charts[3],
+								sIn,
+								charts[5],
+								charts[6],
+								residues[0],
+								residues[1],
+								residues[2],
+								nonzero,
+								ring_away.KernelSpanAwayFieldResidues.At(overlap, k, inv, A0, t, s, φ),
+								quotient_ring.RationalIdealDef))
+					}))))
 		}),
 })}

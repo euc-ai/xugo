@@ -11,10 +11,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ring_of_integers"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_determinant"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
@@ -25,7 +25,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
-	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
+	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -519,7 +519,7 @@ var fieldNormCoordinateBound = fieldNormCoordinateBoundThm{family.Add(registry.P
 						"                integral_structure_constant(field_ring(L), n, e, i, j, k))))",
 					By(
 						terms,
-						module.ModuleSumCongruence.At(
+						finite_sum.ModuleSumCongruence.At(
 							b.TermAs[Op[A]]("L.add"),
 							b.TermAs[A]("L.zero"),
 							s,
@@ -657,7 +657,7 @@ var fieldNormCoordinateBound = fieldNormCoordinateBoundThm{family.Add(registry.P
 		matrixOver := arg.Have(
 			"the padded multiplication matrix is a matrix over the rational image",
 			"matrix_over(restrict_ring(field_ring(L), rational_image(L)), n, P)",
-			By(allEntries, padding, rationalRingOn, determinant.MatrixOverEntries.Inst[A]().At(RQ, n, P)))
+			By(allEntries, padding, rationalRingOn, matrix.MatrixOverEntries.Inst[A]().At(RQ, n, P)))
 		normDet := arg.Have(
 			"the field norm is the determinant of this multiplication matrix",
 			"field_norm(field_ring(L), rational_image(L), a) = "+

@@ -44,8 +44,13 @@ is introduced as an arbitrary function that happens to satisfy the two
 clauses one wants. `set_fold` is Hilbert's ε over exactly that
 specification, and `card` is that fold taken at the step which adds one.
 All three counting names — `set_fold`, `card`, and `has_size` as
-`finite(s) ∧ card(s) = n` — are this chapter's own definitions
-(`definitions.go`).
+`finite(s) ∧ card(s) = n` — are this chapter's own definitions.
+
+| Member | Statement |
+|---|---|
+| `SetFoldDef` | `set_fold`: (A → B → B) → set(A) → B → B |
+| `CardDef` | `card`: set(A) → num |
+| `HasSizeDef` | `has_size`: set(A) → num → bool |
 
 A definition by choice says nothing until something is there to choose
 from, and supplying that is the chapter's first member.
@@ -439,9 +444,9 @@ group.
   halves is the whole proof. Existence puts `t` inside the image and the
   containment puts the image inside `t`, so the two sets are one;
   uniqueness IS separation, read directly.
-- **`CardImageSameFibres`** — two maps with the same fibres on a finite
-  set have images of one size: each image is in one-to-one correspondence
-  with the fibres.
+- **`CardImageSameFibres`** — two maps with the same fibres on a set have
+  images of one size, once the image of one of them is finite: each image
+  is in one-to-one correspondence with the fibres.
 - **`HasSizeImageInj`** and **`HasSizeImageInjEq`** — the same question
   at `has_size`, in one direction and as the equivalence. Both take the
   chapter's cheapest move: a size unfolds into a finiteness and a count,
@@ -571,6 +576,12 @@ be.
   be the source discharges two of the general law's four hypotheses —
   the equal counts become reflexivity, the target's finiteness is the
   source's — so the member is one citation.
+
+- **`InjectiveImpImage`** — the pigeonhole on a single set as an equation
+  of sets: a map of a finite set into itself that separates its points
+  has the whole set as its image. The image of a separating map counts
+  what its source counts, and a subset of a finite set carrying the whole
+  count is that set.
 
 - **`ImageImpInjectiveGen`** — the same principle read off an image
   rather than a containment. When a map carries a finite set exactly

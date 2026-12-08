@@ -3,14 +3,18 @@
 // and quotient modules, the homomorphisms with kernels, images and
 // exactness and the five lemma, the indexed products of varying modules,
 // the free modules on a set, the chain complexes with their
-// homology and long exact sequence, the projective resolutions, the
-// tensor product and the module of homomorphisms, the derived functors
-// Tor and Ext, the extensions of a module by a module and their
-// classification by Ext¹, and the flat modules. Each is one family.
+// homology and long exact sequence, the cochain complexes with their
+// cohomology, the long exact cohomology sequence, the projective
+// resolutions, the tensor product and the module of homomorphisms, the
+// derived functors Tor and Ext, the extensions of a module by a module
+// and their classification by Ext¹, and the flat modules. Each is one
+// family.
 package module
 
 import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/flat_module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/free_complex_duality"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"

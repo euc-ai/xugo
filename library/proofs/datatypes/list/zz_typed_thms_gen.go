@@ -8,7 +8,9 @@ package list
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -188,6 +190,146 @@ func (th casesThm) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(l)
 }
 
+type commMonoidFoldThm struct{ entry *registry.ProofEntry }
+
+func (th commMonoidFoldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commMonoidFoldThm) DepName() string { return th.entry.Name }
+
+func (th commMonoidFoldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commMonoidFoldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th commMonoidFoldThm) At[Type0 TypePhantom](S Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], l Typed[List[Type0]]) Fact {
+	return th.Inst[Type0]().At(S, op, e, l)
+}
+
+type commMonoidFoldReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th commMonoidFoldReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th commMonoidFoldThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) commMonoidFoldReading[Car0] {
+	return commMonoidFoldReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th commMonoidFoldReading[Car0]) At[Type0 TypePhantom](l Typed[List[Type0]]) Fact {
+	return th.fact.At(l)
+}
+
+type commMonoidFoldAppendThm struct{ entry *registry.ProofEntry }
+
+func (th commMonoidFoldAppendThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commMonoidFoldAppendThm) DepName() string { return th.entry.Name }
+
+func (th commMonoidFoldAppendThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commMonoidFoldAppendThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th commMonoidFoldAppendThm) At[Type0 TypePhantom](S Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], l, b Typed[List[Type0]]) Fact {
+	return th.Inst[Type0]().At(S, op, e, l, b)
+}
+
+type commMonoidFoldAppendReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th commMonoidFoldAppendReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th commMonoidFoldAppendThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) commMonoidFoldAppendReading[Car0] {
+	return commMonoidFoldAppendReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th commMonoidFoldAppendReading[Car0]) At[Type0 TypePhantom](l, b Typed[List[Type0]]) Fact {
+	return th.fact.At(l, b)
+}
+
+type commMonoidFoldConsRepeatAppendThm struct{ entry *registry.ProofEntry }
+
+func (th commMonoidFoldConsRepeatAppendThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commMonoidFoldConsRepeatAppendThm) DepName() string { return th.entry.Name }
+
+func (th commMonoidFoldConsRepeatAppendThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commMonoidFoldConsRepeatAppendThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th commMonoidFoldConsRepeatAppendThm) At[Type0 TypePhantom](S Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], T Typed[Set[Type0]], x Typed[Type0], l, b Typed[List[Type0]], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, op, e, T, x, l, b, n)
+}
+
+type commMonoidFoldConsRepeatAppendReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th commMonoidFoldConsRepeatAppendReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th commMonoidFoldConsRepeatAppendThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) commMonoidFoldConsRepeatAppendReading[Car0] {
+	return commMonoidFoldConsRepeatAppendReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th commMonoidFoldConsRepeatAppendReading[Car0]) At[Type0 TypePhantom](T Typed[Set[Type0]], x Typed[Type0], l, b Typed[List[Type0]], n Typed[Nat]) Fact {
+	return th.fact.At(T, x, l, b, n)
+}
+
+type commMonoidFoldRepeatThm struct{ entry *registry.ProofEntry }
+
+func (th commMonoidFoldRepeatThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commMonoidFoldRepeatThm) DepName() string { return th.entry.Name }
+
+func (th commMonoidFoldRepeatThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commMonoidFoldRepeatThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th commMonoidFoldRepeatThm) At[Type0 TypePhantom](S Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], T Typed[Set[Type0]], l Typed[List[Type0]], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(S, op, e, T, l, n)
+}
+
+type commMonoidFoldRepeatReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th commMonoidFoldRepeatReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th commMonoidFoldRepeatThm) Read[S interface {
+	proof.StructurePhantom
+	comm_monoid.CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) commMonoidFoldRepeatReading[Car0] {
+	return commMonoidFoldRepeatReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th commMonoidFoldRepeatReading[Car0]) At[Type0 TypePhantom](T Typed[Set[Type0]], l Typed[List[Type0]], n Typed[Nat]) Fact {
+	return th.fact.At(T, l, n)
+}
+
+type concatenationLookupThm struct{ entry *registry.ProofEntry }
+
+func (th concatenationLookupThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th concatenationLookupThm) DepName() string { return th.entry.Name }
+
+func (th concatenationLookupThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th concatenationLookupThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th concatenationLookupThm) At[Type0 TypePhantom](g Typed[Nat], p, q Typed[Type0], b, d Typed[List[Type0]]) Fact {
+	return th.Inst[Type0]().At(g, p, q, b, d)
+}
+
 type consInjectiveThm struct{ entry *registry.ProofEntry }
 
 func (th consInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
@@ -202,6 +344,22 @@ func (th consInjectiveThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th consInjectiveThm) At[Type0 TypePhantom](a0 Typed[Type0], a1 Typed[List[Type0]], a0_ Typed[Type0], a1_ Typed[List[Type0]]) Fact {
 	return th.Inst[Type0]().At(a0, a1, a0_, a1_)
+}
+
+type consecutiveListThm struct{ entry *registry.ProofEntry }
+
+func (th consecutiveListThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th consecutiveListThm) DepName() string { return th.entry.Name }
+
+func (th consecutiveListThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th consecutiveListThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th consecutiveListThm) At[Type0 TypePhantom](k, g Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(k, g)
 }
 
 type constantListFoldThm struct{ entry *registry.ProofEntry }
@@ -250,6 +408,38 @@ func (th foldAppendThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th foldAppendThm) At[Type0, Type1 TypePhantom](f Typed[Fun2[Type0, Type1, Type1]], b Typed[Type1], l, m Typed[List[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, b, l, m)
+}
+
+type foldMapThm struct{ entry *registry.ProofEntry }
+
+func (th foldMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th foldMapThm) DepName() string { return th.entry.Name }
+
+func (th foldMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th foldMapThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th foldMapThm) At[Type0, Type1, Type2 TypePhantom](f Typed[Fun[Type0, Type1]], op Typed[Fun2[Type1, Type2, Type2]], e Typed[Type2], l Typed[List[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(f, op, e, l)
+}
+
+type gradedFoldFactorizationThm struct{ entry *registry.ProofEntry }
+
+func (th gradedFoldFactorizationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th gradedFoldFactorizationThm) DepName() string { return th.entry.Name }
+
+func (th gradedFoldFactorizationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th gradedFoldFactorizationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th gradedFoldFactorizationThm) At[Type0 TypePhantom](G Typed[Fun2[Nat, Type0, Bool]], T Typed[Set[Type0]], op Typed[Op[Type0]], e Typed[Type0], n Typed[Nat], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(G, T, op, e, n, x)
 }
 
 type inductionThm struct{ entry *registry.ProofEntry }
@@ -510,6 +700,26 @@ func (th listMemberDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th listMemberDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
+}
+
+type listMonoidProductDefThm struct{ entry *registry.ProofEntry }
+
+func (th listMonoidProductDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th listMonoidProductDefThm) DepName() string { return th.entry.Name }
+
+func (th listMonoidProductDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th listMonoidProductDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th listMonoidProductDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th listMonoidProductDefThm) At[Type0 TypePhantom](op Typed[Op[Type0]], e Typed[Type0], l Typed[List[Type0]]) Fact {
+	return th.Inst[Type0]().At(op, e, l)
 }
 
 type listNthDefThm struct{ entry *registry.ProofEntry }
@@ -1262,6 +1472,22 @@ func (th recursionThm) Inst(bindZ, bindA TypeBinding) Fact {
 
 func (th recursionThm) At[Type0, Type1 TypePhantom](nil_ Typed[Type0], cons_ Typed[Fun3[Type1, List[Type1], Type0, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindZ[Type0](), TypeBinder.BindA[Type1]()).At(nil_, cons_)
+}
+
+type repeatedConcatenationThm struct{ entry *registry.ProofEntry }
+
+func (th repeatedConcatenationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th repeatedConcatenationThm) DepName() string { return th.entry.Name }
+
+func (th repeatedConcatenationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th repeatedConcatenationThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th repeatedConcatenationThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], l Typed[List[Type0]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, l, n)
 }
 
 type reverseAppendThm struct{ entry *registry.ProofEntry }

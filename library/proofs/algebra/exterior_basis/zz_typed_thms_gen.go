@@ -44,6 +44,140 @@ func (th cliffordMatrixDefThm) At(r Typed[Nat], v Typed[Fun[Nat, Complex]], a, b
 	return At(th.entry, r, v, a, b)
 }
 
+type contractDefThm struct{ entry *registry.ProofEntry }
+
+func (th contractDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th contractDefThm) DepName() string { return th.entry.Name }
+
+func (th contractDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th contractDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th contractDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th contractDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, j, a, b Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, r, j, a, b)
+}
+
+type createContractInThm struct{ entry *registry.ProofEntry }
+
+func (th createContractInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th createContractInThm) DepName() string { return th.entry.Name }
+
+func (th createContractInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th createContractInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th createContractInThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, i, a, b Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, r, i, a, b)
+}
+
+type createContractInReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th createContractInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th createContractInThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) createContractInReading[Car0] {
+	return createContractInReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th createContractInReading[Car0]) At(r, i, a, b Typed[Nat]) Fact {
+	return th.fact.At(r, i, a, b)
+}
+
+type createDefThm struct{ entry *registry.ProofEntry }
+
+func (th createDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th createDefThm) DepName() string { return th.entry.Name }
+
+func (th createDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th createDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th createDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th createDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, i, a, b Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, r, i, a, b)
+}
+
+type createRaisesDegreeThm struct{ entry *registry.ProofEntry }
+
+func (th createRaisesDegreeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th createRaisesDegreeThm) DepName() string { return th.entry.Name }
+
+func (th createRaisesDegreeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th createRaisesDegreeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th createRaisesDegreeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, i, a, b Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, r, i, a, b)
+}
+
+type exteriorAnticommutatorThm struct{ entry *registry.ProofEntry }
+
+func (th exteriorAnticommutatorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th exteriorAnticommutatorThm) DepName() string { return th.entry.Name }
+
+func (th exteriorAnticommutatorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th exteriorAnticommutatorThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th exteriorAnticommutatorThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, i, j, a, b Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, r, i, j, a, b)
+}
+
+type exteriorAnticommutatorReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th exteriorAnticommutatorReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th exteriorAnticommutatorThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) exteriorAnticommutatorReading[Car0] {
+	return exteriorAnticommutatorReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th exteriorAnticommutatorReading[Car0]) At(r, i, j, a, b Typed[Nat]) Fact {
+	return th.fact.At(r, i, j, a, b)
+}
+
+type exteriorBelowDefThm struct{ entry *registry.ProofEntry }
+
+func (th exteriorBelowDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th exteriorBelowDefThm) DepName() string { return th.entry.Name }
+
+func (th exteriorBelowDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th exteriorBelowDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th exteriorBelowDefThm) At(r, a, i Typed[Nat]) Fact {
+	return At(th.entry, r, a, i)
+}
+
 type exteriorPowerIdentityThm struct{ entry *registry.ProofEntry }
 
 func (th exteriorPowerIdentityThm) Entry() *registry.ProofEntry { return th.entry }
@@ -137,18 +271,6 @@ func (th exteriorPowerTransposeReading[Car0]) At[Type0 TypePhantom](r Typed[Nat]
 	return th.fact.At(r, P)
 }
 
-type maskBijectiveThm struct{ entry *registry.ProofEntry }
-
-func (th maskBijectiveThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th maskBijectiveThm) DepName() string { return th.entry.Name }
-
-func (th maskBijectiveThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th maskBijectiveThm) At(r Typed[Nat]) Fact {
-	return At(th.entry, r)
-}
-
 type maskDefThm struct{ entry *registry.ProofEntry }
 
 func (th maskDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -187,6 +309,30 @@ func (th maskEmptyThm) At(r, a Typed[Nat]) Fact {
 	return At(th.entry, r, a)
 }
 
+type maskFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th maskFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th maskFiniteThm) DepName() string { return th.entry.Name }
+
+func (th maskFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th maskFiniteThm) At(r, a Typed[Nat]) Fact {
+	return At(th.entry, r, a)
+}
+
+type maskInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th maskInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th maskInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th maskInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th maskInjectiveThm) At(r, a, b Typed[Nat]) Fact {
+	return At(th.entry, r, a, b)
+}
+
 type maskInsertThm struct{ entry *registry.ProofEntry }
 
 func (th maskInsertThm) Entry() *registry.ProofEntry { return th.entry }
@@ -209,6 +355,30 @@ func (th maskInsertThm) Read(instance any) maskInsertReading {
 
 func (th maskInsertReading) At(a Typed[Nat]) Fact {
 	return th.fact.At(a)
+}
+
+type maskLevelCardThm struct{ entry *registry.ProofEntry }
+
+func (th maskLevelCardThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th maskLevelCardThm) DepName() string { return th.entry.Name }
+
+func (th maskLevelCardThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th maskLevelCardThm) At(r, l Typed[Nat]) Fact {
+	return At(th.entry, r, l)
+}
+
+type maskSurjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th maskSurjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th maskSurjectiveThm) DepName() string { return th.entry.Name }
+
+func (th maskSurjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th maskSurjectiveThm) At(r Typed[Nat], s Typed[Set[Nat]]) Fact {
+	return At(th.entry, r, s)
 }
 
 type maskWordBitsThm struct{ entry *registry.ProofEntry }
@@ -289,4 +459,66 @@ func (th slotSpecThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th slotSpecThm) At(r, a, k Typed[Nat]) Fact {
 	return At(th.entry, r, a, k)
+}
+
+type contractColumnThm struct{ entry *registry.ProofEntry }
+
+func (th contractColumnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th contractColumnThm) DepName() string { return th.entry.Name }
+
+func (th contractColumnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th contractColumnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th contractColumnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, j, b Typed[Nat], F Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, r, j, b, F)
+}
+
+type contractColumnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th contractColumnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th contractColumnThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) contractColumnReading[Car0] {
+	return contractColumnReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th contractColumnReading[Car0]) At[Type0 TypePhantom](r, j, b Typed[Nat], F Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(r, j, b, F)
+}
+
+type createColumnThm struct{ entry *registry.ProofEntry }
+
+func (th createColumnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th createColumnThm) DepName() string { return th.entry.Name }
+
+func (th createColumnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th createColumnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th createColumnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], r, i, b Typed[Nat], F Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, r, i, b, F)
+}
+
+type createColumnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th createColumnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th createColumnThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) createColumnReading[Car0] {
+	return createColumnReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th createColumnReading[Car0]) At[Type0 TypePhantom](r, i, b Typed[Nat], F Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(r, i, b, F)
 }

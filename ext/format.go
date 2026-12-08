@@ -1397,6 +1397,17 @@ func formatConstTemplate(
 	return "", false
 }
 
+// NotationArity is the number of arguments the term printers' notation
+// for c stands on — two for an infix, one for a prefix — and zero for a
+// constant they write by its name. At fewer arguments the printers
+// write the constant's identifier: the notation has no partial form.
+func NotationArity(c ConstTerm) int {
+	if f, ok := basicConstFmts[c.Name()]; ok && f.FmtTempl.Arity > 0 {
+		return f.FmtTempl.Arity
+	}
+	return extraConstFmts[c.Name()].FmtTempl.Arity
+}
+
 // FormatTerm renders a term as a string.
 //
 // Printer contract: if two terms produce identical output strings, they must

@@ -3,8 +3,9 @@
 // continuous bijection is one — when it carries closed sets to closed
 // sets, and in particular when its domain is compact and its target
 // Hausdorff, since then every closed set is compact, its image compact,
-// and so closed; what a homeomorphism preserves; embeddings; retracts,
-// closed in a Hausdorff space, connected or compact with the space.
+// and so closed; what a homeomorphism preserves, closures and frontiers
+// among it; embeddings; retracts, closed in a Hausdorff space, connected or
+// compact with the space, and the fixed point property passed to a retract.
 
 package continuous
 
@@ -900,6 +901,180 @@ var HomeomorphicConnected = homeomorphicConnectedThm{family.Add(registry.ProofEn
 		}),
 })}
 
+// HomeomorphismImageClosure — a homeomorphism of two topological spaces
+// carries the closure of a subset of the first to the closure of its image.
+// Being continuous, f carries the closure into the closure of the image;
+// its continuous inverse g carries the closure of the image back into the
+// closure of s, g taking the image of s back to s, and f undoes g on the
+// second space, so the closure of the image is the image of a part of the
+// closure of s.
+var HomeomorphismImageClosure = homeomorphismImageClosureThm{family.Add(registry.ProofEntry{
+	Name: "HomeomorphismImageClosure",
+	Key:  "prop_5fbdd4232c7c0add",
+	Build: HomeomorphicMap.Law(Statement{
+		Binders: "∀s:set(A).",
+		Hypotheses: []string{
+			"is_topology(T)",
+			"is_topology(S)",
+			"s ⊆ ⋃T",
+		},
+		Conclusion: "image(f, closure(T, s)) = closure(S, image(f, s))",
+	},
+		func(
+			a *Argument,
+			homeomorphism HomeomorphicMapFact[on.T, on.S],
+			s *Expr[Set[A]],
+			topologyT topological_space.IsTopologyFact[on.T],
+			topologyS topological_space.IsTopologyFact[on.S],
+			inSpace Fact,
+		) {
+			f := a.TermAs[Fun[A, B]]("f")
+			continuous := HomeomorphismContinuous.Read(homeomorphism)
+			g, inverse := a.UnpackAs[Fun[B, A]](HomeomorphismInverseMaps.Read(homeomorphism), "g")
+			parts := a.Conjuncts(
+				inverse,
+				"g is a continuous map of the second space into the first",
+				"which undoes f on the first space",
+				"and f undoes g on the second")
+			gContinuous, gUndoesF, fUndoesG := parts[0], parts[1], parts[2]
+			image := a.TermAs[Set[B]]("image(f, s)")
+			forward := a.Have(
+				"f, being continuous, carries the closure of s into the closure of its image",
+				"image(f, closure(T, s)) ⊆ closure(S, image(f, s))",
+				By(ImageClosureSubset.Read(continuous).At(s), topologyS, inSpace))
+			imageInSpace := a.Have(
+				"the image of s lies in the second space",
+				"image(f, s) ⊆ ⋃S",
+				BySets(MapsInto.Read(continuous), inSpace))
+			back := a.Have(
+				"g, being continuous, carries the closure of the image "+
+					"into the closure of g's image of the image, which is s",
+				"image(g, closure(S, image(f, s))) ⊆ closure(T, s)",
+				By(
+					Normalized,
+					ImageClosureSubset.Read(gContinuous).At(image),
+					topologyT,
+					imageInSpace,
+					set_image.ImageLeftInverse.At(f, g, a.TermAs[Set[A]]("⋃T"), s),
+					gUndoesF,
+					inSpace))
+			returned := a.Have(
+				"f undoes g on the second space, where the closure of the image lies",
+				"image(f, image(g, closure(S, image(f, s)))) = closure(S, image(f, s))",
+				By(
+					set_image.ImageLeftInverse.At(
+						g, f, a.TermAs[Set[B]]("⋃S"), a.TermAs[Set[B]]("closure(S, image(f, s))")),
+					fUndoesG,
+					topological_space.ClosureSubsetSpace.Read(topologyS).At(image),
+					imageInSpace))
+			backward := a.Have(
+				"so the closure of the image is the image of a part of the closure of s",
+				"closure(S, image(f, s)) ⊆ image(f, closure(T, s))",
+				By(
+					returned,
+					back,
+					set_image.ImageSubset.At(
+						f,
+						a.TermAs[Set[A]]("image(g, closure(S, image(f, s)))"),
+						a.TermAs[Set[A]]("closure(T, s)"))))
+			a.Show(
+				"the two sets lie each in the other",
+				By(forward, backward, set_order.SubsetAntisym))
+		}),
+})}
+
+// HomeomorphismImageFrontier — a homeomorphism of two topological spaces
+// carries the frontier of a subset of the first to the frontier of its
+// image. Each frontier is the meet of the closures of the set and of its
+// complement; f, one to one on the first space and onto the second, carries
+// the meet of the two closures to the meet of their images and the
+// complement of s to the complement of its image, and carries each closure
+// to the closure of the image.
+var HomeomorphismImageFrontier = homeomorphismImageFrontierThm{family.Add(registry.ProofEntry{
+	Name: "HomeomorphismImageFrontier",
+	Key:  "prop_7419efb0298c842d",
+	Build: HomeomorphicMap.Law(Statement{
+		Binders: "∀s:set(A).",
+		Hypotheses: []string{
+			"is_topology(T)",
+			"is_topology(S)",
+			"s ⊆ ⋃T",
+		},
+		Conclusion: "image(f, frontier(T, s)) = frontier(S, image(f, s))",
+	},
+		func(
+			a *Argument,
+			homeomorphism HomeomorphicMapFact[on.T, on.S],
+			s *Expr[Set[A]],
+			topologyT topological_space.IsTopologyFact[on.T],
+			topologyS topological_space.IsTopologyFact[on.S],
+			inSpace Fact,
+		) {
+			T := a.TermAs[Set[Set[A]]]("T")
+			S := a.TermAs[Set[Set[B]]]("S")
+			f := a.TermAs[Fun[A, B]]("f")
+			space := a.TermAs[Set[A]]("⋃T")
+			complement := a.TermAs[Set[A]]("⋃T ∖ s")
+			image := a.TermAs[Set[B]]("image(f, s)")
+			bijection := a.Conjuncts(
+				a.Have(
+					"f carries the first space onto the second, one to one",
+					"image(f, ⋃T) = ⋃S ∧ injective_on(⋃T, f)",
+					By(HomeomorphismIffOpenBijection.At(T, S, f), homeomorphism)),
+				"f carries the first space onto the second",
+				"one to one")
+			onto, injective := bijection[0], bijection[1]
+			imageInSpace := a.Have(
+				"the image of s lies in the second space",
+				"image(f, s) ⊆ ⋃S",
+				BySets(MapsInto.Read(HomeomorphismContinuous.Read(homeomorphism)), inSpace))
+			a.Show(
+				"each frontier is the meet of the closures of the set and of its complement",
+				CalcEq(
+					Leg(
+						a.TermAs[Set[B]]("image(f, closure(T, s) ∩ closure(T, ⋃T ∖ s))"),
+						"the frontier of s is the meet of the closures of s and of its complement",
+						By(topological_space.FrontierClosures.Read(topologyT).At(s), inSpace)),
+					Leg(
+						a.TermAs[Set[B]]("image(f, closure(T, s)) ∩ image(f, closure(T, ⋃T ∖ s))"),
+						"f is one to one on the first space, where both closures lie",
+						By(
+							set_image.ImageInterInjOn.At(
+								f,
+								a.TermAs[Set[A]]("closure(T, s)"),
+								a.TermAs[Set[A]]("closure(T, ⋃T ∖ s)"),
+								space),
+							injective,
+							topological_space.ClosureSubsetSpace.Read(topologyT).At(s),
+							inSpace,
+							topological_space.ClosureSubsetSpace.Read(topologyT).At(complement),
+							set_order.SubsetDiff.At(space, s))),
+					Leg(
+						a.TermAs[Set[B]]("closure(S, image(f, s)) ∩ closure(S, image(f, ⋃T ∖ s))"),
+						"f carries each closure to the closure of the image",
+						By(
+							HomeomorphismImageClosure.Read(homeomorphism).At(s),
+							HomeomorphismImageClosure.Read(homeomorphism).At(complement),
+							topologyT,
+							topologyS,
+							inSpace,
+							set_order.SubsetDiff.At(space, s))),
+					Leg(
+						a.TermAs[Set[B]]("closure(S, image(f, s)) ∩ closure(S, ⋃S ∖ image(f, s))"),
+						"f carries the complement of s in the first space onto the complement of its image in the second",
+						By(
+							Normalized,
+							onto,
+							set_image.ImageDiffInjOn.At(f, space, s, space),
+							injective,
+							set_order.SubsetRefl.At(space),
+							inSpace)),
+					FinalLeg(
+						"the frontier of the image is the meet of the closures of the image and of its complement",
+						By(topological_space.FrontierClosures.Read(topologyS).At(image), imageInSpace))))
+		}),
+})}
+
 // ---------------------------------------------------------------------------
 // Embeddings
 // ---------------------------------------------------------------------------
@@ -1052,5 +1227,56 @@ var RetractClosed = retractClosedThm{family.Add(registry.ProofEntry{
 					neighbourhoods,
 					topological_space.ClosedInDef,
 					topological_space.OpenPointwise.Read(topology)))
+		}),
+})}
+
+// RetractionFixedPoint — a space with the fixed point property passes it to
+// a second space it maps to continuously by f, when a continuous map g back
+// is undone by f there: to a retract (g the inclusion) and to a space
+// homeomorphic to it (g the inverse). A continuous map h of the second space
+// gives the continuous map g ∘ h ∘ f of the first, which fixes a point x,
+// and then h(f(x)) = f(g(h(f(x)))) = f(x).
+var RetractionFixedPoint = retractionFixedPointThm{family.Add(registry.ProofEntry{
+	Name: "RetractionFixedPoint",
+	Key:  "prop_1615121ac7af9373",
+	Build: ContinuousMap.Law(Statement{
+		Binders: "∀g:(B → A).",
+		Hypotheses: []string{
+			"continuous_map(S, T, g)",
+			"∀y:B. y ∈ ⋃S ⇒ f(g(y)) = y",
+			"fixed_point_property(T)",
+		},
+		Conclusion: "fixed_point_property(S)",
+	},
+		func(
+			a *Argument,
+			fContinuous ContinuousMapFact[on.T, on.S],
+			g *Arrow[B, A],
+			gContinuous, undoes, fixedPointsT Fact,
+		) {
+			fixes := a.Unfolded(fixedPointsT, FixedPointPropertyDef)
+			a.Do(Simp(Fwd(FixedPointPropertyDef)))
+			a.FixAs[Fun[B, B]]("h")
+			hContinuous := a.Assume()
+			loopContinuous := a.Have(
+				"the map g ∘ h ∘ f of the first space into itself is continuous, a composite of continuous maps",
+				"continuous_map(T, T, g ∘ h ∘ f)",
+				By(fContinuous, hContinuous, gContinuous, Compose))
+			x, fixed := a.UnpackAs[A](
+				GroupPremises(loopContinuous, fixes.At(a.TermAs[Fun[A, A]]("g ∘ h ∘ f"))),
+				"x")
+			parts := a.Conjuncts(
+				a.Simplified(fixed, Fwd(functions.ComposeApply)),
+				"x is a point of the first space",
+				"and g(h(f(x))) = x")
+			fx := a.TermAs[B]("f(x)")
+			inS := a.Have(
+				"f carries x into the second space",
+				"f(x) ∈ ⋃S",
+				By(MapsInto.Read(fContinuous).At(x), parts[0]))
+			a.Take(fx)
+			a.Show(
+				"f(x) lies in the second space, and h(f(x)), a point of it, is f(g(h(f(x)))) = f(x)",
+				By(Normalized, inS, MapsInto.Read(hContinuous).At(fx), undoes.At(a.TermAs[B]("h(f(x))")), parts[1]))
 		}),
 })}

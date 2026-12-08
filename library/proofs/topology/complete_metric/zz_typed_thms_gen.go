@@ -236,6 +236,34 @@ func (th cauchySubsequenceConvergesReading[Car0]) At[Type0 TypePhantom](x Typed[
 	return th.fact.At(x, σ, l)
 }
 
+type cauchyTailSelectionThm struct{ entry *registry.ProofEntry }
+
+func (th cauchyTailSelectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cauchyTailSelectionThm) DepName() string { return th.entry.Name }
+
+func (th cauchyTailSelectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cauchyTailSelectionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cauchyTailSelectionThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], x Typed[Fun[Nat, Type0]], r Typed[Fun[Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(M, d, x, r)
+}
+
+type cauchyTailSelectionReading struct{ fact Fact }
+
+func (th cauchyTailSelectionReading) AsFact() Fact { return th.fact }
+
+func (th cauchyTailSelectionThm) Read(instance any) cauchyTailSelectionReading {
+	return cauchyTailSelectionReading{fact: Read(th.entry, instance)}
+}
+
+func (th cauchyTailSelectionReading) At(r Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(r)
+}
+
 type closedBallInDenseMeetThm struct{ entry *registry.ProofEntry }
 
 func (th closedBallInDenseMeetThm) Entry() *registry.ProofEntry { return th.entry }

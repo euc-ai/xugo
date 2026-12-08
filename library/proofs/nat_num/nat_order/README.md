@@ -140,7 +140,9 @@ reading order:
   (`n < 2^n`, one cite of LessThanPowSelf, the same bound at any base
   of at least two). A power grows with its base as well:
   PowBaseMonotone (`x ≤ y ⇒ x^k ≤ y^k`), and a positive power is at
-  least its base: LessEqSelfPow (`0 < k ⇒ x ≤ x^k`).
+  least its base: LessEqSelfPow (`0 < k ⇒ x ≤ x^k`). A doubly
+  exponential passes an exponential: DoublyExponentialOvertakes
+  (`2 ≤ l ⇒ ∃k. l^(c + r·k) < 2^(l^k)`).
 
 - **Growth bounds.** The chapter compared against whole
   growth rates instead of one operation at a time: a linear function
@@ -188,7 +190,11 @@ reading order:
   counterexample, and its MAXIMALITY half is exactly the downward
   step's premise, which then puts P at that point after all. The
   four members form one chain, each the previous read from a new
-  angle. Beside them, BoundedIndexEnumeration lists a predicate
+  angle. RiseAfterMultiple reads MaximumExists at the lag
+  n + 1 − d(n) of a sequence d within g of n + 1 that rises by at most
+  one a step: the lag never falls and never passes g, so it is
+  constant from a largest value on, and d rises from some multiple of
+  l > 0 to the next number. Beside them, BoundedIndexEnumeration lists a predicate
   bounded by k by a strictly increasing map from an initial segment
   — one plain induction on k, which appends k to the listing when k
   has the property. ConsecutiveBracket finds a crossing of N by a

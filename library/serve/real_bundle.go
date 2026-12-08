@@ -13,7 +13,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
-	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 	"github.com/euc-ai/xugo/prover/solver/omega"
 )
@@ -48,14 +47,6 @@ import (
 // - HypAND0/1 + DeriveTrans: real_pow's definition is a top-level conjunction
 // (∀x. pow x 0 = &1) ∧ (∀x n. pow x (suc n) = x · pow x n); the two
 // conjuncts feed PowZero / PowSuc directly;
-// - negDivDeriver (real_bundle_neg_div.go): the six negative-divisor field-
-// clearing iffs (EqDivMulLeftNeg / LessEqDivMulLeftNeg / LessThanDivMulLeftNeg / EqDivMulRightNeg / LessEqDivMulRightNeg
-// / LessThanDivMulRightNeg) have no entry of their own; each is kernel-derived from the
-// matching positive-divisor sibling by instantiating at (z := -z, y := -y),
-// pushing every negation outward through InvNeg / real_ring.MulLeftNeg and
-// MulRightNeg / NegNeg / NegPositiveIffNegative, flipping `-A ⋈ -B → B ⋈ A` via
-// real_order_ring.LessEqNeg2 (and its locally-derived `<` and `=` twins), and
-// re-folding real_div.
 //
 // Whether this is installed in production is a separate `initEngine` decision —
 // installing it makes a degraded real leaf panic (no fabricator in production),
@@ -190,8 +181,7 @@ func InstallRealBundle() {
 
 	// Field layer (algebra/field/field, read at real_field.Field). Positive-divisor clearing wraps the iff in a
 	// `(0<z) ⇒` premise that normalizes to a CNF clause — fromGeneral on
-	// clearShape canonicalizes by Normalize key; the negative-divisor variants
-	// are kernel-derived from the positives (see negDivDeriver below).
+	// clearShape canonicalizes by Normalize key.
 	rdiv := func(a, b core.Term) core.Term { return ext.Apply(dsl.RealDivMeta.Term(), a, b) }
 	posZ := rlt(rlit(0), z)
 	clearShape := func(sign, goalAtom, cleared core.Term) core.Term {
@@ -240,17 +230,6 @@ func InstallRealBundle() {
 	posEqLdiv := fromGeneral(clearShape(posZ, eqT(rdiv(y, z), x), eqT(y, rstar(x, z))))
 	posLeLdiv := fromGeneral(clearShape(posZ, rle(rdiv(y, z), x), rle(y, rstar(x, z))))
 	posLtLdiv := fromGeneral(clearShape(posZ, rlt(rdiv(y, z), x), rlt(y, rstar(x, z))))
-	negDiv := newNegDivDeriver(
-		fromEntry(real_order_ring.NegPositiveIffNegative), // (x<&0) ⇔ (&0<-x)
-		fromReading(field.InvNeg, real_field.Field),       // inv(-x) = -inv(x)
-		fromEntry(real_ring.MulLeftNeg),                   // -(x·y) = (-x)·y
-		fromEntry(real_ring.MulRightNeg),                  // -(x·y) = x·(-y)
-		fromEntry(real_ring.NegNeg),                       // x = --x
-		fromEntry(real_order_ring.LessEqNeg2),             // (x≤y) ⇔ (-y ≤ -x)
-		defNorm("real_lt"),                                // (x<y) ⇔ ¬(y≤x)
-		defNorm("real_div"),                               // a/b = a · inv(b)
-	)
-
 	realBundle := &omega.RealLemmaBundle{
 		// ── Ring AC + identity/distribution — direct binds (realEqLeaf auto-
 		// orients; most of these normalize reversed). RightDistrib's
@@ -441,8 +420,7 @@ func InstallRealBundle() {
 		PowMonoExp:               fromGeneral(powMonoExpShape),                 // 1≤x ⇒ m≤n ⇒ xᵐ≤xⁿ
 
 		// ── Field layer (algebra/field/field read at real_field.Field). Positive-divisor clearing lemmas
-		// normalize to CNF clauses (the `(0<z)⇒...` curried shape lives in the leaf);
-		// the negative-divisor variants are derived from them (below). ──
+		// normalize to CNF clauses (the `(0<z)⇒...` curried shape lives in the leaf). ──
 		InvOne:          fromReading(field.InvOne, real_field.Field),          // inv(&1) = &1
 		DivOne:          fromReading(field.DivOne, real_field.Field),          // ∀x. x/&1 = x               (normal form reversed)
 		MulRightInverse: fromReading(field.MulRightInverse, real_field.Field), // ∀x. (x=&0) ∨ (&1 = x·inv x)
@@ -459,25 +437,8 @@ func InstallRealBundle() {
 		EqDivMulRight:       posEqLdiv,
 		LessEqDivMulRight:   posLeLdiv,
 		LessThanDivMulRight: posLtLdiv,
-		// Negative-divisor clearing `z<&0 ⇒ (… ⇔ …)`: </≤ FLIP, = does not.
-		// No entry states them; each is derived by instantiating the
-		// matching positive at (z := -z, y := -y) + neg-algebra rewrites (see
-		// negDivDeriver above + real_bundle_neg_div.go).
-		EqDivMulLeftNeg:        negDiv.derive(posEqRdiv, negDivEq),
-		LessEqDivMulLeftNeg:    negDiv.derive(posLeRdiv, negDivLe),
-		LessThanDivMulLeftNeg:  negDiv.derive(posLtRdiv, negDivLt),
-		EqDivMulRightNeg:       negDiv.derive(posEqLdiv, negDivEq),
-		LessEqDivMulRightNeg:   negDiv.derive(posLeLdiv, negDivLe),
-		LessThanDivMulRightNeg: negDiv.derive(posLtLdiv, negDivLt),
 	}
 	omega.SetRealLemmaBundle(realBundle)
-	// Explicit roots include derived negative-divisor fields, whose adapted
-	// statements do not themselves identify all source theorems.
-	negDivRoots := func(positive registry.EntryLike) []core.PropKey {
-		return entryKeys(positive,
-			real_order_ring.NegPositiveIffNegative, field.InvNeg, real_field.Field, real_ring.MulLeftNeg,
-			real_ring.MulRightNeg, real_ring.NegNeg, real_order_ring.LessEqNeg2)
-	}
 	roots, foundation := computeBundleCapability(realBundle, map[string][]core.PropKey{
 		"NotLessEq": {},
 		"GtDef":     {},
@@ -489,25 +450,19 @@ func InstallRealBundle() {
 		"SgnDef":    {},
 		// Fields read off the abstract field's laws at ℝ's instance: their
 		// statements are no entry's, so their sources are named.
-		"InvMul":                 entryKeys(field.InvMul, real_field.Field),
-		"InvInv":                 entryKeys(field.InvInv, real_field.Field),
-		"InvNeg":                 entryKeys(field.InvNeg, real_field.Field),
-		"InvDiv":                 entryKeys(field.InvDiv, real_field.Field),
-		"InvEqZero":              entryKeys(field.InvEqZero, real_field.Field),
-		"InvOne":                 entryKeys(field.InvOne, real_field.Field),
-		"DivOne":                 entryKeys(field.DivOne, real_field.Field),
-		"MulRightInverse":        entryKeys(field.MulRightInverse, real_field.Field),
-		"DivRefl":                entryKeys(field.DivRefl, real_field.Field),
-		"LessEqAntisym":          entryKeys(real_construction.LessEqAntisym),
-		"LessEqOfEqSwapped":      entryKeys(real_order_ring.LessEqOfEq),
-		"PowZero":                entryKeys(real_pow.Pow),
-		"PowSuc":                 entryKeys(real_pow.Pow),
-		"EqDivMulLeftNeg":        negDivRoots(real_order_field.EqDivMulLeft),
-		"LessEqDivMulLeftNeg":    negDivRoots(real_order_field.LessEqDivMulLeft),
-		"LessThanDivMulLeftNeg":  negDivRoots(real_order_field.LessThanDivMulLeft),
-		"EqDivMulRightNeg":       negDivRoots(real_order_field.EqDivMulLeft), // EqDivMulRight is EqDivMulLeft under a renaming; one member serves both
-		"LessEqDivMulRightNeg":   negDivRoots(real_order_field.LessEqDivMulRight),
-		"LessThanDivMulRightNeg": negDivRoots(real_order_field.LessThanDivMulRight),
+		"InvMul":            entryKeys(field.InvMul, real_field.Field),
+		"InvInv":            entryKeys(field.InvInv, real_field.Field),
+		"InvNeg":            entryKeys(field.InvNeg, real_field.Field),
+		"InvDiv":            entryKeys(field.InvDiv, real_field.Field),
+		"InvEqZero":         entryKeys(field.InvEqZero, real_field.Field),
+		"InvOne":            entryKeys(field.InvOne, real_field.Field),
+		"DivOne":            entryKeys(field.DivOne, real_field.Field),
+		"MulRightInverse":   entryKeys(field.MulRightInverse, real_field.Field),
+		"DivRefl":           entryKeys(field.DivRefl, real_field.Field),
+		"LessEqAntisym":     entryKeys(real_construction.LessEqAntisym),
+		"LessEqOfEqSwapped": entryKeys(real_order_ring.LessEqOfEq),
+		"PowZero":           entryKeys(real_pow.Pow),
+		"PowSuc":            entryKeys(real_pow.Pow),
 	})
 	omega.SetRealBundleFoundation(foundation)
 	installCapability(proof.CapabilityArithReal, roots, foundation)

@@ -12,8 +12,8 @@ import "github.com/euc-ai/xugo/ext/prop"
 // (domain.go linOf), the certificate (ring.go normalizeProof and
 // normalizeFull) and the signed normalizer (subneg.go), where a quotient
 // whose numerator carries a subtraction is FOILed as the product is. The
-// field handlers (real_ops.go: clearing `x ⋈ y/z` under z's sign, a / a)
-// go on meeting the `/` the author wrote.
+// cancellation of a / a (real_ops.go) goes on meeting the `/` the author
+// wrote, and the clearing of a divisor (real_clear.go) reads the monomial.
 //
 // A LITERAL divisor is out: `y / &k` is a linear unknown tied to y by its
 // defining equation (real_quotient.go), which is the stronger reading — it

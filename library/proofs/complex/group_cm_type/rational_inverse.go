@@ -8,11 +8,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/cyclotomic"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/roots_of_unity"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
@@ -116,7 +115,7 @@ var complexEvalBelow = complexEvalBelowThm{family.Add(registry.ProofEntry{
 				set_basic.InUniv,
 				polynomial_evaluation.EvalBelow.Read(complex_field.CommRingOn).AsFact().At(n, P, z),
 				num_segment.FiniteBelowStrict.At(n),
-				module.ModuleSumIteratedOp.Read(comm_ring.AddMonoid.Read(complex_field.CommRing))))
+				finite_sum.ModuleSumIteratedOp.Read(comm_ring.AddMonoid.Read(complex_field.CommRing))))
 	}),
 })}
 
@@ -395,7 +394,7 @@ var polynomialFourierPreimage = polynomialFourierPreimageThm{family.Add(registry
 									ψ,
 									g,
 									i),
-								roots_of_unity.FieldUnitsDef))
+								field.FieldUnitsDef))
 					}))
 				b.Show(
 					"gather the coefficient of u by exponents",

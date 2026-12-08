@@ -220,7 +220,7 @@ var structuralTacticSpecs = []_StructuralTacticSpec{
 		// fabricator, so any leaf that falls back to a placeholder panics at the
 		// seam — population bugs surface at the call site, never silently.
 		name:        "arith",
-		description: "simplify-or-decide arithmetic over num, int and real, each atom by its operand type — identity laws, atom decision (linarith + ring over the monomial basis, the integer layer, the pairwise products of the context's differences), monus (cancel + case split), nat_max/nat_min, predecessor bridge, nat_div/nat_mod (bounded-atom enrichment + common-factor cancel), a literal-exponent power read as its monomial (nat_pow, real_pow, int_pow; the term stays as written — ring_nf or nat_arith.PowTwo to spell it out), int/real sub and neg, abs/max/min/COND splits, the real field layer (one symbolic divisor per atom); closes when the conclusion reduces to ⊤",
+		description: "simplify-or-decide arithmetic over num, int and real, each atom by its operand type — identity laws, atom decision (linarith + ring over the monomial basis, the integer layer, the pairwise products of the context's differences), monus (cancel + case split), nat_max/nat_min, predecessor bridge, nat_div/nat_mod (bounded-atom enrichment + common-factor cancel), a literal-exponent power read as its monomial (nat_pow, real_pow, int_pow; the term stays as written — ring_nf or nat_arith.PowTwo to spell it out), int/real sub and neg, abs/max/min/COND splits, the real field layer (a comparison read multiplied through by its divisors of strict sign); closes when the conclusion reduces to ⊤",
 		shape:       goalHasArithContent,
 		until:       proof.ApplyArithSimplify,
 	},
@@ -414,6 +414,29 @@ var structuralTacticByName = func() map[string]*_StructuralTacticSpec {
 // actually differs (saves the agent an N-1-deep binary peel).
 func conclIsWideConj(goal core.Prop) bool {
 	return len(ext.DecomposesAND(goal.Conclusion())) >= 3
+}
+
+// outermostSplitNote is what a `split_conj` of the conclusion says where
+// the conclusion holds three or more flat conjuncts (DiagOutermostSplit):
+// the count, and how the outermost ∧ divides it between the two
+// subgoals. wide is false for a conclusion of fewer.
+func outermostSplitNote(conclusion core.Term) (note string, wide bool) {
+	left, right, isAnd := ext.MatchesAND(conclusion)
+	total := len(ext.DecomposesAND(conclusion))
+	if !isAnd || total < 3 {
+		return "", false
+	}
+	first, second := len(ext.DecomposesAND(left)), len(ext.DecomposesAND(right))
+	conjuncts := func(n int) string {
+		if n == 1 {
+			return "1 conjunct"
+		}
+		return fmt.Sprintf("%d conjuncts", n)
+	}
+	return fmt.Sprintf("the conclusion is a conjunction of %d conjuncts, and split_conj splits at the outermost ∧ only: "+
+		"the first subgoal holds %s and the second %s, none lost (`A ∧ B ∧ C` reads `(A ∧ B) ∧ C`). "+
+		"`split_conj_all` gives the %d subgoals, one a conjunct, in one move.",
+		total, conjuncts(first), conjuncts(second), total), true
 }
 
 // goalContainsCond returns true iff some subterm of the goal (any hyp or

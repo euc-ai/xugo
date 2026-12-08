@@ -4,7 +4,6 @@
 package curve_zeta
 
 import (
-	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
@@ -18,7 +17,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
+	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
@@ -29,31 +30,26 @@ import (
 // recurrence of the Euler product.
 var ComplexZetaRecurrence = complexZetaRecurrenceThm{family.Add(registry.ProofEntry{
 	Name: "ComplexZetaRecurrence",
-	Key:  "prop_f197e59747174e51",
+	Key:  "prop_c6fd9dfe1d6c0555",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
-		},
+		Binders:    "∀X:geometric_curve_on(A).",
+		Hypotheses: []string{},
 		Conclusion: "series_recurrence(complex_ring, " +
 			"    «complexZeta», " +
 			"    λm:num. complex_of_real(real_of_num(«count»(m))))",
 	}, func(
 		a *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
-		algebraicallyClosed, inField, curve Fact,
+		x Fact,
 	) {
+		curveX := smooth_curve.ReadGeometricCurve(a, x)
+		algebraicallyClosed, inField, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
 		a.Show(
 			"the recurrence of the Euler product embeds in ℂ",
 			By(
 				algebraicallyClosed,
 				inField,
 				curve,
-				ZetaEulerProductAndLogDerivative.Read(M).At(K, k, A0, A1, A01, t),
+				ZetaEulerProductAndLogDerivative.Read(x),
 				complex_field.CommRingOn,
 				complex_field.OfRealRingHomomorphism,
 				formal_series.RecurrenceRingMap.Read(real_ring.CommRingOn).At(
@@ -71,18 +67,14 @@ var ComplexZetaRecurrence = complexZetaRecurrenceThm{family.Add(registry.ProofEn
 // reciprocal linear factor at r, coefficient by coefficient.
 var ComplexZetaProduct = complexZetaProductThm{family.Add(registry.ProofEntry{
 	Name: "ComplexZetaProduct",
-	Key:  "prop_26c26d2d4831e660",
+	Key:  "prop_12403202c2cee4e1",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
-		},
+		Binders:    "∀X:geometric_curve_on(A).",
+		Hypotheses: []string{},
 		Conclusion: "polynomial_mul(complex_add, " +
 			"    complex_of_real(&0), " +
 			"    complex_mul, " +
-			"    «denominator»(card(k)), " +
+			"    «denominator»(card(X.constants)), " +
 			"    «complexZeta») = " +
 			"λn:num. complex_of_real(«numerator»(n))",
 		Abbrev: Abbrev{
@@ -92,10 +84,7 @@ var ComplexZetaProduct = complexZetaProductThm{family.Add(registry.ProofEntry{
 		},
 	}, func(
 		a *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
-		algebraicallyClosed, inField, curve Fact,
+		x Fact,
 	) {
 		rational := a.Have(
 			"over ℝ the numerator is (1 − T)(1 − qT) times the zeta series",
@@ -105,7 +94,7 @@ var ComplexZetaProduct = complexZetaProductThm{family.Add(registry.ProofEntry{
 				"    polynomial_mul(real_add, &0, real_mul, «1−T», «1−qT»), "+
 				"    «zeta») = "+
 				"«numerator»",
-			By(algebraicallyClosed, inField, curve, ZetaNumeratorRationality.Read(M).At(K, k, A0, A1, A01, t)))
+			By(ZetaNumeratorRationality.Read(x)))
 		convolution := a.Have(
 			"the embedding of ℝ in ℂ carries a real convolution to the complex one",
 			"∀p q:(num → real). "+
@@ -164,7 +153,7 @@ var ComplexZetaProduct = complexZetaProductThm{family.Add(registry.ProofEntry{
 			Fwd(vec_space.SmulOne.Read(real_ring.CommRing)))
 		denominator := a.Have(
 			"so the denominator is the embedded real polynomial (1 − T)(1 − qT)",
-			"«denominator»(card(k)) = "+
+			"«denominator»(card(X.constants)) = "+
 				"λn:num. complex_of_real(polynomial_mul(real_add, &0, real_mul, «1−T», «1−qT», n))",
 			By(
 				first,
@@ -190,28 +179,30 @@ var ComplexZetaProduct = complexZetaProductThm{family.Add(registry.ProofEntry{
 // genus is needed: the factorization holds at degree zero.
 var CurveReciprocalRootsExist = curveReciprocalRootsExistThm{family.Add(registry.ProofEntry{
 	Name: "CurveReciprocalRootsExist",
-	Key:  "prop_503c26bf8c860494",
+	Key:  "prop_f151a99ee4d177f3",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
-		},
+		Binders:    "∀X:geometric_curve_on(A).",
+		Hypotheses: []string{},
 		Conclusion: "∃a:(num → complex). «reciprocalRoots»(a)",
 		Abbrev: Abbrev{
 			{Name: "complexNumerator", Text: "λn:num. complex_of_real(«numerator»(n))"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
-		algebraicallyClosed, inField, curve Fact,
+		x Fact,
 	) {
+		curveX := smooth_curve.ReadGeometricCurve(arg, x)
+		M, K, k, A0, A1, A01, t :=
+			curveX.Ambient,
+			curveX.Functions,
+			curveX.Constants,
+			curveX.Chart0,
+			curveX.Chart1,
+			curveX.Overlap,
+			curveX.Coordinate
+		inField, curve := curveX.Subfield, curveX.Smooth
 		rational := arg.Conjuncts(
-			GroupPremises(
-				algebraicallyClosed, inField, curve, ZetaNumeratorRationality.Read(M).At(K, k, A0, A1, A01, t)),
+			GroupPremises(ZetaNumeratorRationality.Read(x)),
 			"the numerator is a polynomial with integer coefficients",
 			"its constant term is one",
 			"its degree is at most 2g",
@@ -220,20 +211,16 @@ var CurveReciprocalRootsExist = curveReciprocalRootsExistThm{family.Add(registry
 			"it is (1 − T)(1 − qT) times the effective series")
 		functionField := arg.Have(
 			"K is a field under M's operations",
-			"field_on(restrict_field(M, K))",
+			"field_on(restrict_field(X.ambient, X.functions))",
 			By(inField, field.SubfieldFieldOn.Read(M).At(K)))
 		large := arg.Have(
 			"k is a finite subfield of M, so it has more than one element",
-			"1 < card(k)",
+			"1 < card(X.constants)",
 			By(curve, ConstantsAtLeastTwo.Read(functionField).At(k, A0, A1, A01, t)))
 		top := arg.Have(
 			"the functional equation makes the top coefficient q^g",
 			"«numerator»(2 * «genus») = «q» ^ «genus»",
-			By(
-				algebraicallyClosed,
-				inField,
-				curve,
-				CurveZetaFunctionalEquation.Read(M).At(K, k, A0, A1, A01, t)))
+			By(CurveZetaFunctionalEquation.Read(x)))
 		nonzeroTop := arg.Have(
 			"which embeds as a nonzero number",
 			"«complexNumerator»(2 * «genus») ≠ complex_of_real(&0)",
@@ -309,43 +296,38 @@ var CurveReciprocalRootsExist = curveReciprocalRootsExistThm{family.Add(registry
 // with the point counts, and a recurrence determines its counting sequence.
 var PointCountPowerSum = pointCountPowerSumThm{family.Add(registry.ProofEntry{
 	Name: "PointCountPowerSum",
-	Key:  "prop_e2a013013663a657",
+	Key:  "prop_f1e546c81cf9bc8e",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀a:(num → complex). ∀m:num.",
+		Binders: "∀X:geometric_curve_on(A). ∀a:(num → complex). ∀m:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
 			"«reciprocalRoots»(a)",
 			"0 < m",
 		},
 		Conclusion: "complex_of_real(real_of_num(«count»(m))) = " +
-			"complex_sub(complex_of_real(real_of_num(card(k) ^ m + 1)), finite_power_sum(2 * «genus», a, m))",
+			"complex_sub(complex_of_real(real_of_num(card(X.constants) ^ m + 1)), " +
+			"    finite_power_sum(2 * «genus», a, m))",
 		Abbrev: Abbrev{
 			{Name: "rootCounts", Text: "λj:num. " +
 				"    COND(j = 0, " +
 				"        complex_of_real(&0), " +
-				"        complex_sub(complex_of_real(real_of_num(card(k) ^ j + 1)), " +
+				"        complex_sub(complex_of_real(real_of_num(card(X.constants) ^ j + 1)), " +
 				"            finite_power_sum(2 * «genus», a, j)))"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
+		x Fact,
 		a *Arrow[Nat, Complex],
 		m *Expr[Nat],
-		algebraicallyClosed, inField, curve, roots, positive Fact,
+		roots, positive Fact,
 	) {
+		curveX := smooth_curve.ReadGeometricCurve(arg, x)
+		algebraicallyClosed, inField, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
 		complexZeta := arg.TermAs[Fun[Nat, Complex]]("«complexZeta»")
 		factored := arg.Conjuncts(
 			arg.Unfolded(roots, CurveReciprocalRootsDef),
 			"the roots are nonzero",
 			"and the numerator is their reciprocal product")
-		product := arg.Simplified(
-			GroupPremises(
-				algebraicallyClosed, inField, curve, ComplexZetaProduct.Read(M).At(K, k, A0, A1, A01, t)),
-			Fwd(factored[1]))
+		product := arg.Simplified(GroupPremises(ComplexZetaProduct.Read(x)), Fwd(factored[1]))
 		recurrence := arg.Have(
 			"the denominator times the zeta series is their reciprocal "+
 				"product, whose logarithmic derivative recurs with the power sums",
@@ -359,7 +341,7 @@ var PointCountPowerSum = pointCountPowerSumThm{family.Add(registry.ProofEntry{
 				inField,
 				curve,
 				recurrence,
-				ComplexZetaRecurrence.Read(M).At(K, k, A0, A1, A01, t),
+				ComplexZetaRecurrence.Read(x),
 				formal_series.RecurrenceDeterminesCounts.Read(complex_field.CommRingOn).At(
 					complexZeta,
 					arg.TermAs[Fun[Nat, Complex]]("λj:num. complex_of_real(real_of_num(«count»(j)))"),
@@ -378,13 +360,10 @@ var PointCountPowerSum = pointCountPowerSumThm{family.Add(registry.ProofEntry{
 // extended curve, which is its numerator by the rationality at q^r.
 var ExtensionReciprocalRoots = extensionReciprocalRootsThm{family.Add(registry.ProofEntry{
 	Name: "ExtensionReciprocalRoots",
-	Key:  "prop_bcc7eb5e7a0b2bb9",
+	Key:  "prop_ae987242d7a9aa81",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀a:(num → complex). ∀r:num.",
+		Binders: "∀X:geometric_curve_on(A). ∀a:(num → complex). ∀r:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
 			"«reciprocalRoots»(a)",
 			"0 < r",
 		},
@@ -397,59 +376,47 @@ var ExtensionReciprocalRoots = extensionReciprocalRootsThm{family.Add(registry.P
 			{Name: "powerCounts", Text: "λj:num. " +
 				"    COND(j = 0, " +
 				"        complex_of_real(&0), " +
-				"        complex_sub(complex_of_real(real_of_num((card(k) ^ r) ^ j + 1)), " +
+				"        complex_sub(complex_of_real(real_of_num((card(X.constants) ^ r) ^ j + 1)), " +
 				"            finite_power_sum(2 * «genus», «powers», j)))"},
 		},
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
+		x Fact,
 		a *Arrow[Nat, Complex],
 		r *Expr[Nat],
-		algebraicallyClosed, inField, curve, roots, positive Fact,
+		roots, positive Fact,
 	) {
-		constants := arg.TermAs[Set[A]]("«constants»(r)")
-		composite := arg.TermAs[Set[A]]("«composite»(r)")
-		chart0, chart1, chart01 :=
-			arg.TermAs[Set[A]]("«constantChart»(r, A₀)"),
-			arg.TermAs[Set[A]]("«constantChart»(r, A₁)"),
-			arg.TermAs[Set[A]]("«constantChart»(r, A₀₁)")
-		extension := arg.Conjuncts(
-			GroupPremises(
-				algebraicallyClosed,
-				inField,
-				curve,
-				positive,
-				ConstantExtensionCurve.Read(M).At(K, k, A0, A1, A01, t, r)),
-			"the composite of K with the constants of q^r elements is a subfield of M",
-			"over those constants the charts are a smooth curve",
-			"and the constants have q^r elements")
-		compositeField, extended, extendedConstantCount := extension[0], extension[1], extension[2]
+		curveX := smooth_curve.ReadGeometricCurve(arg, x)
+		algebraicallyClosed, inField, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
+		extendedConstantCount := arg.Have(
+			"the constants of the extended curve have q^r elements",
+			"card(«constants»(r)) = card(X.constants) ^ r",
+			By(positive, curve_constant_extension.ConstantExtensionCurve.Read(x).At(r)))
+		extendedCurve := arg.Have(
+			"the curve over the constants of q^r elements is a geometric curve",
+			"geometric_curve_on(mk_curve(X.ambient, "+
+				"        «composite»(r), "+
+				"        «constants»(r), "+
+				"        «constantChart»(r, X.chart0), "+
+				"        «constantChart»(r, X.chart1), "+
+				"        «constantChart»(r, X.overlap), "+
+				"        X.coordinate))",
+			By(positive, At(Read(curve_constant_extension.GeometricCurveConstantExtension, x), r)))
 		recurrence := arg.Have(
 			"the zeta series of the extended curve recurs with its point counts",
 			"series_recurrence(complex_ring, "+
 				"    «complexExtendedZeta», "+
 				"    λm:num. complex_of_real(real_of_num(«extendedCount»(r)(m))))",
-			By(
-				algebraicallyClosed,
-				compositeField,
-				extended,
-				ComplexZetaRecurrence.Read(M).At(composite, constants, chart0, chart1, chart01, t)))
+			By(ComplexZetaRecurrence.Read(extendedCurve)))
 		product := arg.Have(
 			"the rationality of the extended curve over ℂ, whose constants have q^r elements",
 			"polynomial_mul(complex_add, "+
 				"    complex_of_real(&0), "+
 				"    complex_mul, "+
-				"    «denominator»(card(k) ^ r), "+
+				"    «denominator»(card(X.constants) ^ r), "+
 				"    «complexExtendedZeta») = "+
 				"λn:num. complex_of_real(«extendedNumerator»(r)(n))",
-			By(
-				algebraicallyClosed,
-				compositeField,
-				extended,
-				extendedConstantCount,
-				ComplexZetaProduct.Read(M).At(composite, constants, chart0, chart1, chart01, t)))
+			By(extendedConstantCount, ComplexZetaProduct.Read(extendedCurve)))
 		sums := arg.Have(
 			"the power sum of the a(i) at r·m is the power sum of the a(i)^r at m",
 			"∀m:num. finite_power_sum(2 * «genus», a, r * m) = finite_power_sum(2 * «genus», «powers», m)",
@@ -483,11 +450,11 @@ var ExtensionReciprocalRoots = extensionReciprocalRootsThm{family.Add(registry.P
 						curve,
 						positive,
 						positiveIndex,
-						curve_point_count.ExtensionCountBaseChange.Read(M).At(K, k, A0, A1, A01, t, r, m)))
+						curve_point_count.ExtensionCountBaseChange.Read(x).At(r, m)))
 				trace := b.Have(
 					"where the trace formula applies",
 					"complex_of_real(real_of_num(«count»(r * m))) = "+
-						"complex_sub(complex_of_real(real_of_num(card(k) ^ (r * m) + 1)), "+
+						"complex_sub(complex_of_real(real_of_num(card(X.constants) ^ (r * m) + 1)), "+
 						"    finite_power_sum(2 * «genus», a, r * m))",
 					By(
 						algebraicallyClosed,
@@ -495,7 +462,7 @@ var ExtensionReciprocalRoots = extensionReciprocalRootsThm{family.Add(registry.P
 						curve,
 						roots,
 						positiveScaled,
-						PointCountPowerSum.Read(M).At(K, k, A0, A1, A01, t, a, b.TermAs[Nat]("r * m"))))
+						PointCountPowerSum.Read(x).At(a, b.TermAs[Nat]("r * m"))))
 				b.Show(
 					"q^(rm) is (q^r)^m, and the power sums agree",
 					ByArith(
@@ -503,7 +470,7 @@ var ExtensionReciprocalRoots = extensionReciprocalRootsThm{family.Add(registry.P
 						baseChange,
 						trace,
 						sums.At(m),
-						nat_arith.PowPow.At(b.TermAs[Nat]("card(k)"), r, m)))
+						nat_arith.PowPow.At(b.TermAs[Nat]("card(X.constants)"), r, m)))
 			}))
 		powerRecurrence := arg.Have(
 			"so the extended zeta series recurs with the power sums of the a(i)^r",
@@ -516,7 +483,7 @@ var ExtensionReciprocalRoots = extensionReciprocalRootsThm{family.Add(registry.P
 			By(
 				powerRecurrence,
 				finite_spectrum.ReciprocalProductOfCounts.At(
-					arg.TermAs[Nat]("card(k) ^ r"),
+					arg.TermAs[Nat]("card(X.constants) ^ r"),
 					arg.TermAs[Nat]("2 * «genus»"),
 					arg.TermAs[Fun[Nat, Complex]]("«powers»"),
 					arg.TermAs[Fun[Nat, Complex]]("«complexExtendedZeta»"))))
@@ -531,24 +498,20 @@ var ExtensionReciprocalRoots = extensionReciprocalRootsThm{family.Add(registry.P
 // degree 2g; the reversed numerator is the reversal of the reciprocal product.
 var CurvePointCountTraceFormula = curvePointCountTraceFormulaThm{family.Add(registry.ProofEntry{
 	Name: "CurvePointCountTraceFormula",
-	Key:  "prop_15fe3e2ed4212f6c",
+	Key:  "prop_6c1581b30db087cd",
 	Reading: "The reversed numerator has integer coefficients and leading coefficient " +
 		"one, and every a(i) is a root of it, so the reciprocal roots are algebraic " +
 		"integers: an output of this theorem, not part of the chosen-root predicate.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
-		},
+		Binders:    "∀X:geometric_curve_on(A).",
+		Hypotheses: []string{},
 		Conclusion: "(∃a:(num → complex). «reciprocalRoots»(a)) ∧ " +
 			"(∀a:(num → complex). " +
 			"    «reciprocalRoots»(a) ⇒ " +
 			"    (∀m:num. " +
 			"        0 < m ⇒ " +
 			"        complex_of_real(real_of_num(«count»(m))) = " +
-			"        complex_sub(complex_of_real(real_of_num(card(k) ^ m + 1)), " +
+			"        complex_sub(complex_of_real(real_of_num(card(X.constants) ^ m + 1)), " +
 			"            finite_power_sum(2 * «genus», a, m))) ∧ " +
 			"    product({i:num | i < 2 * «genus»}, a) = complex_of_real(«q» ^ «genus») ∧ " +
 			"    (∀r:num. " +
@@ -570,19 +533,14 @@ var CurvePointCountTraceFormula = curvePointCountTraceFormulaThm{family.Add(regi
 			"        complex_of_real(real_of_num(0))))",
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
-		algebraicallyClosed, inField, curve Fact,
+		x Fact,
 	) {
+		curveX := smooth_curve.ReadGeometricCurve(arg, x)
+		algebraicallyClosed, inField, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
 		arg.Do(SplitConj(
 			Case(
 				"complex factorization supplies reciprocal roots",
-				By(
-					algebraicallyClosed,
-					inField,
-					curve,
-					CurveReciprocalRootsExist.Read(M).At(K, k, A0, A1, A01, t))),
+				By(CurveReciprocalRootsExist.Read(x))),
 			Case(
 				"and every family of them computes the curve",
 				Derive(func(b *Argument) {
@@ -600,18 +558,14 @@ var CurvePointCountTraceFormula = curvePointCountTraceFormulaThm{family.Add(regi
 					b.Do(SplitConjAll(
 						Case(
 							"the point counts are the trace formula",
-							By(algebraicallyClosed, inField, curve, roots, PointCountPowerSum.Read(M))),
+							By(algebraicallyClosed, inField, curve, roots, PointCountPowerSum.Read(x))),
 						Case(
 							"the product of the roots is q^g",
 							Derive(func(c *Argument) {
 								top := c.Have(
 									"the top coefficient of the numerator is q^g",
 									"«numerator»(2 * «genus») = «q» ^ «genus»",
-									By(
-										algebraicallyClosed,
-										inField,
-										curve,
-										CurveZetaFunctionalEquation.Read(M).At(K, k, A0, A1, A01, t)))
+									By(CurveZetaFunctionalEquation.Read(x)))
 								one := c.TermAs[Complex]("complex_of_real(&1)")
 								sign := c.Have(
 									"an even power of −1 is one",
@@ -630,7 +584,7 @@ var CurvePointCountTraceFormula = curvePointCountTraceFormulaThm{family.Add(regi
 							})),
 						Case(
 							"the powers of the roots are the reciprocal roots over the extensions",
-							By(algebraicallyClosed, inField, curve, roots, ExtensionReciprocalRoots.Read(M))),
+							By(algebraicallyClosed, inField, curve, roots, ExtensionReciprocalRoots.Read(x))),
 						Case(
 							"the roots are roots of the reversed numerator",
 							Derive(func(c *Argument) {

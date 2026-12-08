@@ -46,8 +46,10 @@
 package proof
 
 import (
+	"context"
 	"fmt"
 	"github.com/euc-ai/xugo/prover/solver/ematch"
+	"maps"
 	"slices"
 	"strings"
 	"unicode"
@@ -825,26 +827,21 @@ func (a *Argument) parseClaimBinding(verb, raw string, binders map[string]bool) 
 	return substituteProp(p, substs)
 }
 
-// claimScope is scope with only the variables the block's goal states
-// and its surface names, as the session's claim door reads a claim with
-// its goal's: a variable the script registered for another section or
-// branch, which no goal of this block states, is not the claim's to read
-// — beside it a symbol the claim's own structure binds would meet a
-// second record. A copy where anything is set aside; the Script's own
-// scope is shared.
+// claimScope is scope with the variables the block's goal states and
+// its surface names, and no other, as the session's claim door reads a
+// claim with its goal's: a variable the script registered for another
+// section or branch, which no goal of this block states, is not the
+// claim's to read — beside it a symbol the claim's own structure binds
+// would meet a second record — and a variable of the goal the script
+// does not declare is read as the goal holds it (goalVariables). A copy
+// where anything is set aside; the Script's own scope is shared.
 func (a *Argument) claimScope(scope *dsl.ParseScope) *dsl.ParseScope {
 	if a.cur == nil || a.cur.Goal == nil {
 		return scope
 	}
 	keep := map[string]bool{}
-	goal := a.cur.Goal
-	for _, v := range goal.Conclusion().Frees(nil) {
+	for _, v := range sequentVariables(a.cur.Goal) {
 		keep[string(v.Name())] = true
-	}
-	for i := range goal.NumHyps() {
-		for _, v := range goal.Hyp(i).Frees(nil) {
-			keep[string(v.Name())] = true
-		}
 	}
 	for n := range a.surfaceAliases() {
 		keep[n] = true
@@ -857,7 +854,7 @@ func (a *Argument) claimScope(scope *dsl.ParseScope) *dsl.ParseScope {
 		}
 	}
 	if !drop {
-		return scope
+		return a.goalVariables(scope)
 	}
 	narrowed := *scope
 	narrowed.Vars = make(map[string]core.HolType, len(keep))
@@ -866,7 +863,50 @@ func (a *Argument) claimScope(scope *dsl.ParseScope) *dsl.ParseScope {
 			narrowed.Vars[n] = ty
 		}
 	}
-	return &narrowed
+	return a.goalVariables(&narrowed)
+}
+
+// goalVariables is scope with the free variables of the block's goal
+// that it does not declare, each at its own type. A text of the block
+// speaks its goal's names, whichever step fixed them: a strip one of
+// the block's verbs made declares its variable (declare), and one run
+// as a plain step — `a.Do(StripQuant())`, a step of a Case — declares
+// nothing, though its variable is the goal's all the same. A name the
+// scope declares keeps that declaration, at whatever type, and a name
+// the goal holds at two types is no one variable's: neither is added.
+// A copy where anything is added; the Script's own scope is shared.
+func (a *Argument) goalVariables(scope *dsl.ParseScope) *dsl.ParseScope {
+	if a.cur == nil || a.cur.Goal == nil {
+		return scope
+	}
+	held := map[string]core.HolType{}
+	twice := map[string]bool{}
+	for _, v := range sequentVariables(a.cur.Goal) {
+		name := string(v.Name())
+		if ty, seen := held[name]; seen && !ty.Equals(v.Type()) {
+			twice[name] = true
+		}
+		held[name] = v.Type()
+	}
+	var with *dsl.ParseScope
+	for name, ty := range held {
+		if _, declared := scope.Vars[name]; declared || twice[name] {
+			continue
+		}
+		if with == nil {
+			copied := *scope
+			copied.Vars = maps.Clone(scope.Vars)
+			if copied.Vars == nil {
+				copied.Vars = map[string]core.HolType{}
+			}
+			with = &copied
+		}
+		with.Vars[name] = ty
+	}
+	if with == nil {
+		return scope
+	}
+	return with
 }
 
 // withResidentFacts is scope with the block's goal hypotheses as the
@@ -896,8 +936,9 @@ func substituteProp(p Prop, substs []core.TermSubst) Prop {
 }
 
 // Term parses a TERM text against the block's scope — Script.TermText
-// with the block's surface aliases applied, for the places a verb takes
-// a Term (a Take witness, a Calc leg, an At ground witness):
+// with the block's surface aliases applied and the variables of its
+// goal the script does not declare (goalVariables), for the places a
+// verb takes a Term (a Take witness, a Calc leg, an At ground witness):
 //
 //	a.Take(a.Term("q + 1"))
 //
@@ -915,7 +956,7 @@ func (a *Argument) Term(raw string) *ext.TermWrapper {
 func (a *Argument) termAt(verb, raw string, expected core.HolType) *ext.TermWrapper {
 	a.guardRead(verb)
 	scope, substs := a.s.parseScopeWithAliases(a.surfaceAliases())
-	scope = a.withResidentFacts(scope)
+	scope = a.goalVariables(a.withResidentFacts(scope))
 	res := dsl.ParseTermTextInScope(raw, nil, scope, expected)
 	if len(res.Errors) > 0 {
 		panic(a.withAliasLegend(fmt.Sprintf("Argument.%s: %q: %s%s", verb, raw, res.Errors[0].Message, a.s.forEachNote(raw))))
@@ -1017,6 +1058,17 @@ func sequentFrees(g Prop) map[string]bool {
 		collect(g.Hyp(i))
 	}
 	return m
+}
+
+// sequentVariables is the free variables of g's conclusion and
+// hypotheses, a variable once for each term that holds it.
+func sequentVariables(g Prop) []core.VarTerm {
+	all := func(core.VarTerm) bool { return true }
+	vars := g.Conclusion().Frees(all)
+	for i := 0; i < g.NumHyps(); i++ {
+		vars = append(vars, g.Hyp(i).Frees(all)...)
+	}
+	return vars
 }
 
 func freeVarKey(v core.VarTerm) string {
@@ -1218,7 +1270,8 @@ func unsuppliedGuardNote(leaf *GoalStackNode, instance core.Term) string {
 	if leaf == nil {
 		return note
 	}
-	for _, piece := range unsuppliedPieces(leaf.Goal, guard, true, rungOpts{depth: byAssumption, scope: leaf.proofScope}) {
+	rung := rungOpts{depth: byAssumption, scope: leaf.proofScope, ctx: context.Background(), discharge: context.Background()}
+	for _, piece := range unsuppliedPieces(leaf.Goal, guard, true, rung) {
 		note += fmt.Sprintf("\n  the context does not supply %s%s", clipRunes(ext.PrintTerm(piece), 80),
 			rewrittenAwayNote(leaf, piece))
 	}

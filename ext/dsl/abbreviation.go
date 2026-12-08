@@ -406,7 +406,7 @@ func children(n astNode) []astNode {
 	case *astCong:
 		return []astNode{x.left, x.right, x.modulus}
 	case *astTendsAt:
-		return []astNode{x.fn, x.limit, x.point}
+		return x.operands
 	case *astNotNode:
 		return []astNode{x.body}
 	case *astCoerce:
@@ -462,7 +462,11 @@ func cloneNode(node astNode, pos int) astNode {
 	case *astCong:
 		return &astCong{left: cloneNode(n.left, pos), right: cloneNode(n.right, pos), modulus: cloneNode(n.modulus, pos), pos: pos}
 	case *astTendsAt:
-		return &astTendsAt{fn: cloneNode(n.fn, pos), limit: cloneNode(n.limit, pos), point: cloneNode(n.point, pos), pos: pos}
+		out := &astTendsAt{form: n.form, pos: pos}
+		for _, o := range n.operands {
+			out.operands = append(out.operands, cloneNode(o, pos))
+		}
+		return out
 	case *astNotNode:
 		return &astNotNode{body: cloneNode(n.body, pos), pos: pos}
 	case *astCoerce:
@@ -685,12 +689,12 @@ func (x *abbrevExpansion) expandNode(node astNode, stack []abbrevBinding) (astNo
 		}
 		return n, nil
 	case *astTendsAt:
-		for _, slot := range []*astNode{&n.fn, &n.limit, &n.point} {
-			out, diag := x.expandNode(*slot, stack)
+		for i, o := range n.operands {
+			out, diag := x.expandNode(o, stack)
 			if diag != nil {
 				return nil, diag
 			}
-			*slot = out
+			n.operands[i] = out
 		}
 		return n, nil
 	case *astNotNode:

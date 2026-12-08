@@ -28,6 +28,9 @@ K through those coordinates.
 | `ConstantCompositeTensor` | When the composite Kl has degree [l : k] over K, multiplication is an l-linear isomorphism l ⊗ₖ K ≅ Kl |
 | `RegularConstantExtension` | A finite constant extension l of a regular function field K stays regular, multiplication identifies l ⊗ₖ K with the composite Kl, and a separating parameter of K stays one of Kl with the same degree |
 | `ConstantCompositeSubfield` | The composite of two subfields is a subfield holding both |
+| `ConstantCompositeMono` | The composite K(k) lies in K(l) when k lies in l |
+| `ConstantCompositeAbsorb` | Adjoining l to K(k) gives K(l) when k lies in l |
+| `ClosedConstantCompositeUnion` | The composite of K with the algebraic closure of a finite subfield k is the union of its composites with the fields of card(k)^r elements, r > 0 |
 | `ConstantCompositeBasis` | A k-basis of l stays a K-basis of the composite K(l) |
 | `ConstantExtensionData` | What a k-basis of l gives the composite of K and l |
 | `ConstantCoordinateProduct` | The coordinates of a member of the composite lie in K, and a factor from K comes out of them |

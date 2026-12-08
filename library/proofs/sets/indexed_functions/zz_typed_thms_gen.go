@@ -164,6 +164,66 @@ func (th indexedFunctionsFiniteReading) At[Type0, Type1 TypePhantom](z Typed[Fun
 	return th.fact.At(z, X)
 }
 
+type indexedFunctionsInactiveThm struct{ entry *registry.ProofEntry }
+
+func (th indexedFunctionsInactiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedFunctionsInactiveThm) DepName() string { return th.entry.Name }
+
+func (th indexedFunctionsInactiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedFunctionsInactiveThm) Inst(bindI, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindI, bindA)
+}
+
+func (th indexedFunctionsInactiveThm) At[Type0, Type1 TypePhantom](J Typed[Set[Type0]], z Typed[Fun[Type0, Type1]], X Typed[Fun2[Type0, Type1, Bool]], i Typed[Type0], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(J, z, X, i, f)
+}
+
+type indexedFunctionsInsertThm struct{ entry *registry.ProofEntry }
+
+func (th indexedFunctionsInsertThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedFunctionsInsertThm) DepName() string { return th.entry.Name }
+
+func (th indexedFunctionsInsertThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedFunctionsInsertThm) Inst(bindI, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindI, bindA)
+}
+
+func (th indexedFunctionsInsertThm) At[Type0, Type1 TypePhantom](K Typed[Set[Type0]], a Typed[Type0], z Typed[Fun[Type0, Type1]], X Typed[Fun2[Type0, Type1, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(K, a, z, X)
+}
+
+type indexedFunctionsSingletonFactorsThm struct{ entry *registry.ProofEntry }
+
+func (th indexedFunctionsSingletonFactorsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedFunctionsSingletonFactorsThm) DepName() string { return th.entry.Name }
+
+func (th indexedFunctionsSingletonFactorsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedFunctionsSingletonFactorsThm) Inst(bindI, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindI, bindA)
+}
+
+func (th indexedFunctionsSingletonFactorsThm) At[Type0, Type1 TypePhantom](J, K Typed[Set[Type0]], z Typed[Fun[Type0, Type1]], X Typed[Fun2[Type0, Type1, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(J, K, z, X)
+}
+
+type indexedFunctionsSingletonFactorsReading struct{ fact Fact }
+
+func (th indexedFunctionsSingletonFactorsReading) AsFact() Fact { return th.fact }
+
+func (th indexedFunctionsSingletonFactorsThm) Read(instance any) indexedFunctionsSingletonFactorsReading {
+	return indexedFunctionsSingletonFactorsReading{fact: Read(th.entry, instance)}
+}
+
+func (th indexedFunctionsSingletonFactorsReading) At[Type0, Type1 TypePhantom](z Typed[Fun[Type0, Type1]], X Typed[Fun2[Type0, Type1, Bool]]) Fact {
+	return th.fact.At(z, X)
+}
+
 type overrideIndexedFunctionsThm struct{ entry *registry.ProofEntry }
 
 func (th overrideIndexedFunctionsThm) Entry() *registry.ProofEntry { return th.entry }

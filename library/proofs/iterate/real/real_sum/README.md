@@ -79,12 +79,19 @@ The subsets of a set are an index set of their own: the points of a cube, a subs
 being the coordinates that are set. A function that changes sign when a point is toggled sums
 to zero over them, a sum over the subsets of a disjoint union is a double sum over the subsets
 of its parts, and a sum over sets of pairs with one second coordinate is a sum over subsets.
+A new point m splits the subsets of insert(m, J) into the subsets of J and their insertions of
+m, and the sums over those holding m, or holding a point of J, fold onto the subsets of J.
 
 | Member | Statement |
 |---|---|
 | `SubsetsSumToggleOdd` | a function on the subsets of S that changes sign when a point of S is toggled sums to 0 — card |
 | `SubsetsSumDisjointUnion` | the sum over the subsets of a disjoint union J ∪ K is the double sum over the subsets Y of J and Z of K, read at Y ∪ Z — card |
 | `SubsetsSumCrossSingleton` | a sum over the sets of pairs of J × {b} is the sum over the subsets of J, each set read through its slice at b |
+| `SubsetsSumInsert` | a sum over the subsets of insert(m, J), m new to the finite J, is the sum over the subsets X of J plus the sum of f(insert(m, X)) over them |
+| `SubsetsSumFold` | a sum over the subsets of insert(m, J), m new, is the sum over the subsets X of J of f(X) + f(insert(m, X)) |
+| `SubsetsSumHoldingNew` | a sum over the subsets of insert(m, J) holding m, m new, is the sum of f(insert(m, X)) over the subsets X of J |
+| `SubsetsSumHoldingOld` | a sum over the subsets of insert(m, J) holding a point i of J folds onto the subsets of J holding i |
+| `SubsetsSumPair` | a sum over the subsets of a pair {i, j} of distinct points is its four terms f(∅) + f({i}) + f({j}) + f({i, j}) |
 
 ## A bound on naturals
 

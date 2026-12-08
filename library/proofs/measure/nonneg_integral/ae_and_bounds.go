@@ -52,12 +52,7 @@ var NonnegIntegralAE = nonnegIntegralAEThm{family.Add(registry.ProofEntry{
 			Conclusion: "nonneg_integral(Ω, S, μ, f) ≤ nonneg_integral(Ω, S, μ, g)",
 		}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 			f, g *Arrow[A, ExtendedNonnegReal], measure, equal Fact) {
-			laws := a.Conjuncts(
-				a.Unfolded(measure, measure_space.MeasureOn),
-				"the measurable sets form a sigma algebra",
-				"the empty set has measure zero",
-				"countable disjoint unions have the series of their measures")
-			sigma := laws[0]
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			closure := a.Unfolded(sigma, sigma_algebra.SigmaAlgebraOnDef)
 			exceptional := a.Conjuncts(
 				a.Unfolded(
@@ -245,15 +240,13 @@ var Markov = markovThm{family.Add(registry.ProofEntry{
 		},
 	}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 		f *Arrow[A, ExtendedNonnegReal], t *Expr[Real], measure, measurable, positive Fact) {
-		laws := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")
 		measurableLevel := a.Have(
 			"the set where f is at least t is measurable",
 			"«level» ∈ S",
-			By(laws[0], measurable, measurable_function.ExtendedMeasurableAtLeast.At(Ω, S, f, t)))
+			By(
+				measure_space.MeasureSigmaAlgebra.Read(measure),
+				measurable,
+				measurable_function.ExtendedMeasurableAtLeast.At(Ω, S, f, t)))
 		nonnegative := a.Have(
 			"t is nonnegative",
 			"&0 ≤ t",
@@ -316,12 +309,7 @@ var IntegralZeroIffAE = integralZeroIffAEThm{family.Add(registry.ProofEntry{
 		a.Forward(
 			"an integral of 0 leaves no mass above any positive level",
 			func(b *Argument, zero Fact) {
-				laws := b.Conjuncts(
-					b.Unfolded(measure, measure_space.MeasureOn),
-					"the measurable sets form a sigma algebra",
-					"the empty set has measure zero",
-					"countable disjoint unions have the series of their measures")
-				sigma := laws[0]
+				sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 				rays := b.Have(
 					"f pulls back every ray above a real level into S",
 					"∀r:real. {x:A | x ∈ Ω ∧ extended_of_real(r) < f(x)} ∈ S",
@@ -490,12 +478,7 @@ var FiniteIntegralAEFinite = finiteIntegralAEFiniteThm{family.Add(registry.Proof
 		},
 	}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 		f *Arrow[A, ExtendedNonnegReal], measure, measurable, finite Fact) {
-		laws := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")
-		sigma := laws[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		inside := a.Have(
 			"the set where f is ∞ lies in Ω",
 			"«infinite» ⊆ Ω",
@@ -645,12 +628,7 @@ var SubSigmaIntegral = subSigmaIntegralThm{family.Add(registry.ProofEntry{
 		},
 	}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 		G *Expr[Set[Set[A]]], f *Arrow[A, ExtendedNonnegReal], measure, sigmaG, sub, measurable Fact) {
-		laws := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")
-		sigmaS := laws[0]
+		sigmaS := measure_space.MeasureSigmaAlgebra.Read(measure)
 		subMeasure := a.Have(
 			"μ is a measure on G",
 			"measure_on(Ω, G, μ)",
@@ -922,12 +900,7 @@ var Chebyshev = chebyshevThm{family.Add(registry.ProofEntry{
 		},
 	}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 		f *Arrow[A, Real], t *Expr[Real], measure, measurable, positive Fact) {
-		laws := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")
-		sigma := laws[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		measurableLevel := a.Have(
 			"where |f| is at least t is a measurable set, |f| being measurable",
 			"«level» ∈ S",

@@ -315,7 +315,7 @@ var OptionalStoppingIntegrableTime = optionalStoppingIntegrableTimeThm{family.Ad
 			measurable := a.Have(
 				"the real finite part and extended time are measurable",
 				"real_measurable(Ω, S, «τ») ∧ extended_measurable(Ω, S, λx:A. stopping_time_extended(T(x)))",
-				By(h, measure_space.MeasureOn.At(Ω, S, μ), At(timeMeasurable, Ω, S, T)))
+				By(h, measure_space.MeasureSigmaAlgebra.At(Ω, S, μ), At(timeMeasurable, Ω, S, T)))
 			bound := a.Have(
 				"the absolute finite part has no larger integral than the extended time",
 				"nonneg_integral(Ω, S, μ, λx:A. extended_of_real(|«τ»(x)|)) ≤ "+
@@ -488,7 +488,7 @@ var OptionalStoppingIntegrableTime = optionalStoppingIntegrableTimeThm{family.Ad
 				By(
 					h,
 					measure_integral.IntegrableAbs,
-					measure_space.MeasureOn.At(Ω, S, μ),
+					measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
 					measure_integral.IntegrableScale))
 			a.Show(
 				"adding the two integrable parts gives the envelope",

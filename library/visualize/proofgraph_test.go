@@ -4,11 +4,13 @@ import (
 	"path"
 	"slices"
 	"sort"
+	"strings"
 	"testing"
 	"unicode/utf8"
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/euc-ai/xugo/library/index"
 )
 
@@ -315,12 +317,50 @@ func TestProofGraph(t *testing.T) {
 // stated is a member's statement as a node carries it, read from the
 // index the plain way.
 func stated(c *index.Corpus, m *index.Member) ProofStatement {
-	st := ProofStatement{Member: path.Ext(m.ID)[1:], Text: m.Statement, Abbreviations: m.Abbreviations,
-		Reading: m.Reading, Shape: m.Shape, Type: m.DefinesType}
+	st := ProofStatement{Member: path.Ext(m.ID)[1:], Text: m.Statement, Parts: statementParts(m.Statement), Abbreviations: m.Abbreviations,
+		Reading: m.Reading, Note: m.Note, NoteLinks: noteLinks(m), Shape: m.Shape, Type: m.DefinesType}
 	for _, name := range m.Defines {
 		st.Defines = append(st.Defines, ProofConstant{Name: name, Notation: c.DefinitionOf(name).Notation})
 	}
 	return st
+}
+
+// A statement's parts are the statement: over the corpus, every
+// theorem's parts joined again are its text in the canonical spelling,
+// and every theorem that opens with binders has them. A card's note links are names the note writes, each
+// resolved to a member of the corpus.
+func TestStatementPartsAndNoteLinks(t *testing.T) {
+	c, fold := load(t)
+	theorems, split, linked := 0, 0, 0
+	for _, m := range c.Members {
+		if fold.theorem(m.ID) {
+			theorems++
+			p := statementParts(m.Statement)
+			if strings.HasPrefix(m.Statement, "∀") {
+				require.NotNil(t, p, "%s states %q and has no parts", m.ID, m.Statement)
+			}
+			if p != nil {
+				split++
+				text := strings.Join(p.Conclusion, " ∧ ")
+				if len(p.Hypotheses) > 0 {
+					text = strings.Join(p.Hypotheses, " ∧ ") + " ⇒ " + text
+				}
+				if p.Binders != "" {
+					text = p.Binders + " " + text
+				}
+				canonical, err := dsl.FormatStmtText(m.Statement)
+				require.NoError(t, err, m.ID)
+				require.Equal(t, canonical, text, m.ID)
+			}
+		}
+		for name, id := range noteLinks(m) {
+			linked++
+			require.Contains(t, m.Note, name, m.ID)
+			require.NotNil(t, fold.byID[id], "%s's note names %s as %s, which is no member", m.ID, name, id)
+		}
+	}
+	require.Greater(t, split, theorems/2, "most theorems bind or assume")
+	require.Positive(t, linked, "no card's note names a member")
 }
 
 // A theorem that stands on nothing is drawn alone; a member a door call

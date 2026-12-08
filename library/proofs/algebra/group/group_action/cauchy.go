@@ -231,7 +231,7 @@ var RotationFixedIsConstant = rotationFixedIsConstantThm{family.Add(registry.Pro
 // rotating by j + k mod n (nat_div_mod.ModAddAssoc), two lists of length n
 // with one entry at every position being one list. Rotating by 1 moves the
 // head to the end, which keeps the product G.one
-// (group.RotateProductOne), and rotating by k + 1 is rotating by k and
+// (RotateProductOne), and rotating by k + 1 is rotating by k and
 // then by 1.
 var RotationAction = rotationActionThm{family.Add(registry.ProofEntry{
 	Name: "RotationAction",
@@ -476,7 +476,7 @@ var RotationAction = rotationActionThm{family.Add(registry.ProofEntry{
 					movedProduct := b.Have(
 						"and its product is G.one",
 						"list_fold(G.mul, list_append(t, cons(h, nil)), G.one) = G.one",
-						By(pieces[2], pieces[3], product, group.RotateProductOne.Read(grp)))
+						By(pieces[2], pieces[3], product, RotateProductOne.Read(grp)))
 					b.Do(pieces[0].Rw(), GroupPremises(tailLength, rotOne.At(h, t)).Rw())
 					b.Show(
 						"so the rotated list, t with h at the end, is one of the lists",
@@ -610,7 +610,7 @@ var ProductOneListsCount = productOneListsCountThm{family.Add(registry.ProofEntr
 							hm := c.MemberOf[on.G](h, pieces[2])
 							tm := c.MemberOf[on.G](
 								c.TermAs[A]("list_fold(G.mul, t, G.one)"),
-								GroupPremises(pieces[3], group.FoldIn.Read(grp).At(t)))
+								GroupPremises(pieces[3], FoldIn.Read(grp).At(t)))
 							inverse := c.Have(
 								"h times the tail's product is G.one, so h is its inverse",
 								"h = G.inv(list_fold(G.mul, t, G.one))",
@@ -636,7 +636,7 @@ var ProductOneListsCount = productOneListsCountThm{family.Add(registry.ProofEntr
 								"its entries lie in G.carrier")
 							product := c.MemberOf[on.G](
 								c.TermAs[A]("list_fold(G.mul, m, G.one)"),
-								GroupPremises(pieces[1], group.FoldIn.Read(grp).At(m)))
+								GroupPremises(pieces[1], FoldIn.Read(grp).At(m)))
 							length := c.Have(
 								"l has length n + 1",
 								"list_length(l) = suc(n)",

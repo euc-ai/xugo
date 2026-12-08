@@ -9,6 +9,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -108,7 +109,7 @@ var FrobeniusTwistSum = frobeniusTwistSumThm{family.Add(registry.ProofEntry{
 						"the involution undoes the double power of v",
 						By(
 							factors,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								arg.TermAs[Op[A]]("M.add"),
 								arg.TermAs[A]("M.zero"),
 								I,
@@ -464,7 +465,9 @@ var FrobeniusSwapEvaluation = frobeniusSwapEvaluationThm{family.Add(registry.Pro
 					tensorTerms := d.Have(
 						"which fixes the coefficients and commutes with the power of y",
 						"«sum»(«imageOfTensor») = «sum»(«valuedTensor»)",
-						By(valuesOfFactors, module.ModuleSumCongruence.At(add, zero, cross, imageOfTensor, valuedTensor)))
+						By(
+							valuesOfFactors,
+							finite_sum.ModuleSumCongruence.At(add, zero, cross, imageOfTensor, valuedTensor)))
 					swapValue := d.Have(
 						"likewise it takes the swap term by term",
 						"«value»(«sum»(«swapTerm»)) = «sum»(«imageOfSwap»)",
@@ -480,7 +483,7 @@ var FrobeniusSwapEvaluation = frobeniusSwapEvaluationThm{family.Add(registry.Pro
 					swapTerms := d.Have(
 						"which fixes the twisted coefficients and commutes with the power of x",
 						"«sum»(«imageOfSwap») = «sum»(«valuedSwap»)",
-						By(valuesOfFactors, module.ModuleSumCongruence.At(add, zero, cross, imageOfSwap, valuedSwap)))
+						By(valuesOfFactors, finite_sum.ModuleSumCongruence.At(add, zero, cross, imageOfSwap, valuedSwap)))
 					d.Show(
 						"evaluate the tensor, take the power, and evaluate the swap back",
 						CalcEq(
@@ -690,7 +693,7 @@ var FrobeniusEntryKernel = frobeniusEntryKernelThm{family.Add(registry.ProofEntr
 					support,
 					terms,
 					offSupport,
-					module.ModuleSumSupport.Read(targetOn).AsFact().At(
+					finite_sum.ModuleSumSupport.Read(module.AddMonoidOn.Read(targetOn)).AsFact().At(
 						cross,
 						arg.TermAs[Set[Prod[A, A]]]("fun_support(L.zero, d)"),
 						arg.TermAs[Fun[Prod[A, A], A]]("«kernelTerm»"))))
@@ -887,7 +890,7 @@ var FrobeniusSwapKernel = frobeniusSwapKernelThm{family.Add(registry.ProofEntry{
 						"term by term, twisting c gives d back",
 						By(
 							undone,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								add, zero, cross, swapTerm, arg.TermAs[Fun[Prod[A, A], A]]("«kernelTerm»")))),
 					FinalLeg(
 						"which is zero",

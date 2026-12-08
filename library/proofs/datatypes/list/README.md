@@ -38,7 +38,7 @@ constructors:
 | `list_fold(f, l, b)` | the fold from the right: `f(a₁, f(a₂, … f(aₙ, b)))` |
 | `list_nth(l, i)` | the element at position `i`, counting from 0; past the end, one fixed element of the type |
 
-Four more constants complete the chapter. `list_distinct(l)` says no element occurs twice — the head is not in the tail, and the
+Five more constants complete the chapter. `list_distinct(l)` says no element occurs twice — the head is not in the tail, and the
 tail is distinct. `list_sum(l)`, for a list of naturals, is the fold
 at addition started at 0, the list-side twin of `nat_sum = iterated_op(+)`;
 through `list_fold`'s clauses it is the recursion a reader expects,
@@ -53,7 +53,10 @@ same elements, each as often, in some order; it is a relation defined
 by rules rather than an operation defined by recursion, and has a part
 of its own below. Those two exist for factorization into primes
 (`nat_num/nat_prime`), which is unique only up to the order of the
-factors — the statement a permutation makes.
+factors — the statement a permutation makes. `list_monoid_product(op, e, l)`
+is the product of a list in a monoid with operation `op` and unit `e`: the
+fold at `op` with its arguments exchanged, started at `e`, so that each entry
+multiplies on the right — `list_product`'s twin over any monoid.
 
 ## The structure
 
@@ -114,8 +117,9 @@ of the chapter where two element types meet: a statement over
 A position is a natural number below the length, and `list_nth` reads
 the list there. These laws say where an element sits after a cons, a
 map or a concatenation, that the members are the elements at positions,
-that a list is fixed by its length and its elements, and that every
-finite sequence is some list's.
+that a list is fixed by its length and its elements, that every
+finite sequence is some list's, and that a list is read back by a map of
+its positions.
 
 | member | statement |
 |---|---|
@@ -127,6 +131,8 @@ finite sequence is some list's.
 | `MemberNth` | the members are the elements at positions |
 | `NthExtensionality` | two lists of one length with the same element at every position are equal |
 | `TabulatedList` | every sequence of `n` elements is the list of some list's positions |
+| `ConsecutiveList` | the list k, k + 1, …, k + g − 1 of the g numbers from k: its entry at position i is k + i, and a map that reads a list w of length g at k + i carries it to w |
+| `ConcatenationLookup` | two entries p, q and two lists b, d of length g are read by one map of the positions — p at 0, q at 1, b from 2, d from g + 2 — every value one of them |
 
 ## Membership
 
@@ -146,7 +152,10 @@ counts a list's set.
 
 ## The fold
 
-`list_fold` is the general fold from the right; `list_sum` is that fold at
+`list_fold` is the general fold from the right. Folding the image of a
+list under a map is folding the list with the map applied at each step; in
+a commutative monoid the product of a list of members (`list_monoid_product`)
+is a member, and it multiplies over concatenation and over repetition. `list_sum` is the fold at
 addition, started at 0. Its three laws are the recursion a consumer
 computes with, the split over a concatenation, and the fact that a sum
 does not change under reversal. The last is where the chapter spends
@@ -156,7 +165,13 @@ is the fold at multiplication, started at 1, and has its recursion.
 | member | statement |
 |---|---|
 | `FoldAppend` | `list_fold(f, list_append(l, m), b) = list_fold(f, l, list_fold(f, m, b))` — a fold over a concatenation is the outer fold started at the inner one |
+| `FoldMap` | `list_fold(op, list_map(f, l), e) = list_fold(λa z. op(f(a), z), l, e)` — folding the image of a list is folding the list with f applied at each step |
 | `ConstantListFold` | `list_fold(op, l, e) = monoid_pow(op, e, x, list_length(l))` when every entry of l is x |
+| `CommMonoidFold` | in a commutative monoid, the product of a list of members is a member, and the product started at a member a is a times the product |
+| `CommMonoidFoldAppend` | in a commutative monoid, the product of a concatenation of lists of members is the product of the two products |
+| `CommMonoidFoldRepeat` | in a commutative monoid, the n-fold repetition of a list of members has n times its length and its product is the n-th power of the list's |
+| `CommMonoidFoldConsRepeatAppend` | in a commutative monoid, a member x in front of the n-fold repetition of a list b before a list l is one longer than l and n copies of b, and its product is x times the product of l times the n-th power of the product of b |
+| `GradedFoldFactorization` | if e is the only element of grade 0 and every element of grade n + 1 is `op(y, p)` with y of grade n and p in T, every element of grade n is the product `list_monoid_product(op, e, l)` of a list l of n elements of T |
 | `ListSumClauses` | `list_sum(nil) = 0` and `list_sum(cons(h, t)) = h + list_sum(t)` |
 | `ListSumAppend` | `list_sum` is additive over concatenation |
 | `ListSumReverse` | `list_sum(list_reverse(l)) = list_sum(l)` |
@@ -213,6 +228,7 @@ repeats of a monotone map through it.
 | `AscendingListSorted` | the listing is ascending |
 | `ListAscendingExt` | ascending lists with identical members are equal |
 | `AscendingListUnique` | an ascending list with exactly those members is the listing |
+| `RepeatedConcatenation` | Repeating a word scales its length, introduces no new letters, and commutes with applying a map to every letter. |
 
 ## Two habits
 

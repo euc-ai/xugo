@@ -19,7 +19,7 @@ import (
 	_ "embed"
 
 	. "github.com/euc-ai/xugo/library/authoring"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	_ "github.com/euc-ai/xugo/library/proofs/real/lebesgue_integral"

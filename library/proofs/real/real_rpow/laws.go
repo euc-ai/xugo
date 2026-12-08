@@ -2,13 +2,18 @@
 // 1, the bases 0 and 1, the exponent laws, the powers of a product and of
 // a reciprocal, the natural powers and the square root. For a positive
 // base every law is a law of exp and log read through x^a = exp(a·log x);
-// at the base 0 the definition's values are checked case by case.
+// at the base 0 the definition's values are checked case by case. A
+// nondecreasing completely multiplicative function on the positive
+// integers is a power.
 
 package real_rpow
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
+	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
@@ -561,5 +566,152 @@ var RpowSqrt = rpowSqrtThm{family.Add(registry.ProofEntry{
 			arg.Show(
 				"a nonnegative number whose square is x is the square root of x",
 				By(square, rootNonneg, real_sqrt.SqrtUnique.At(x, root)))
+		}),
+})}
+
+// MonotoneMultiplicativePower — a function on the positive integers that is
+// nondecreasing, completely multiplicative and 1 at 1 is the power n ↦ n^c,
+// c = log f(2) / log 2. Multiplicativity carries powers to powers. For each k,
+// nᵏ lies between consecutive powers 2ᵐ and 2ᵐ⁺¹, so monotonicity puts
+// k·log f(n) between m·log f(2) and (m + 1)·log f(2), and the same powers put
+// k·c·log n there too: k times the gap between log f(n) and c·log n is at most
+// log f(2) for every k, and by the Archimedean property the gap is zero.
+var MonotoneMultiplicativePower = monotoneMultiplicativePowerThm{family.Add(registry.ProofEntry{
+	Name: "MonotoneMultiplicativePower",
+	Key:  "prop_763fe2a4b9f23740",
+	Build: family.Sections(Statement{
+		Binders: "∀f:(num → real). ∀n:num.",
+		Hypotheses: []string{
+			"∀a b:num. 0 < a ∧ a ≤ b ⇒ f(a) ≤ f(b)",
+			"∀a b:num. 0 < a ∧ 0 < b ⇒ f(a * b) = f(a) * f(b)",
+			"f(1) = &1",
+			"0 < n",
+		},
+		Conclusion: "f(n) = real_rpow(&n, log(f(2)) / log(&2))",
+	},
+		func(ctx *Script, headline string) *GoalStackNode {
+			powers := ctx.Lemma(Statement{
+				Binders: "∀f:(num → real). ∀m k:num.",
+				Hypotheses: []string{
+					"∀a b:num. 0 < a ∧ 0 < b ⇒ f(a * b) = f(a) * f(b)",
+					"f(1) = &1",
+					"0 < m",
+				},
+				Conclusion: "f(m ^ k) = f(m) ^ k",
+			},
+				func(a *Argument, f *Arrow[Nat, Real], m, k *Expr[Nat], multiplicative, unit, positive Fact) {
+					a.Induct("k")
+					a.Base(
+						"m⁰ = 1 and f(1) = 1 = f(m)⁰",
+						ByArith(unit))
+					a.Step(
+						"m·mᵏ splits under f, since mᵏ is positive",
+						func(b *Argument, ih Fact) {
+							b.Do(Simp(Fwd(nat_arith.NatPow), Fwd(real_pow.Pow)))
+							b.Show(
+								"f(m·mᵏ) = f(m)·f(mᵏ) = f(m)·f(m)ᵏ",
+								ByArith(multiplicative.At(m, b.TermAs[Nat]("m ^ k")), positive, ih))
+						})
+				})
+
+			return ctx.Theorem(headline,
+				func(
+					a *Argument,
+					f *Arrow[Nat, Real],
+					n *Expr[Nat],
+					monotone, multiplicative, unit, positive Fact,
+				) {
+					one, two := a.Ctx().Nat(1), a.Ctx().Nat(2)
+					c, cDef := a.LetAs[Real]("c", "log(f(2)) / log(&2)")
+					aboveOne := a.Have(
+						"f is nondecreasing from f(1) = 1",
+						"&1 ≤ f(2) ∧ &1 ≤ f(n)",
+						ByArith(monotone.At(one, two), monotone.At(one, n), positive, unit))
+					logTwo := a.Have(
+						"2 exceeds 1, so its log is positive",
+						"&0 < log(&2)",
+						By(real_exp_log.LogPos.At(a.TermAs[Real]("&2"))))
+					exponent := a.Have(
+						"c is log f(2) over log 2",
+						"c * log(&2) = log(f(2))",
+						ByArith(cDef, logTwo))
+					exponentNonneg := a.Have(
+						"c is nonnegative, as log f(2) is",
+						"&0 ≤ c",
+						ByArith(exponent, logTwo, aboveOne, real_exp_log.LogNonneg.At(a.TermAs[Real]("f(2)"))))
+					powersOfTwo := a.Have(
+						"f carries the powers of 2 to the powers of f(2)",
+						"∀m:num. f(2 ^ m) = f(2) ^ m",
+						By(At(powers, f, two), multiplicative, unit))
+
+					sandwich := a.Have(
+						"for every k, k times the gap between log f(n) and c·log n is at most log f(2)",
+						"∀k:num. &k * |log(f(n)) - c * log(&n)| ≤ log(f(2))",
+						Derive(func(b *Argument) {
+							k := b.FixAs[Nat]("k")
+							m, bracket := b.ObtainAs[Nat](
+								"nᵏ lies between consecutive powers of 2",
+								"∃m:num. 2 ^ m ≤ n ^ k ∧ n ^ k < 2 ^ (m + 1)",
+								ByArith(nat_order.PowerBracket.At(two, b.TermAs[Nat]("n ^ k")), positive))
+							next := b.TermAs[Nat]("m + 1")
+							values := b.Have(
+								"f is nondecreasing and carries powers to powers",
+								"f(2) ^ m ≤ f(n) ^ k ∧ f(n) ^ k ≤ f(2) ^ (m + 1)",
+								ByArith(
+									monotone.At(b.TermAs[Nat]("2 ^ m"), b.TermAs[Nat]("n ^ k")),
+									monotone.At(b.TermAs[Nat]("n ^ k"), b.TermAs[Nat]("2 ^ (m + 1)")),
+									bracket,
+									positive,
+									powersOfTwo.At(m),
+									powersOfTwo.At(next),
+									At(powers, f, n, k),
+									multiplicative,
+									unit))
+							logValues := b.Have(
+								"log is increasing and turns a power into a multiple",
+								"&m * log(f(2)) ≤ &k * log(f(n)) ∧ &k * log(f(n)) ≤ &(m + 1) * log(f(2))",
+								ByArith(
+									values,
+									aboveOne,
+									real_exp_log.LogLessIff.At(b.TermAs[Real]("f(n) ^ k"), b.TermAs[Real]("f(2) ^ m")),
+									real_exp_log.LogLessIff.At(b.TermAs[Real]("f(2) ^ (m + 1)"), b.TermAs[Real]("f(n) ^ k")),
+									real_exp_log.LogPow.At(b.TermAs[Real]("f(2)"), m),
+									real_exp_log.LogPow.At(b.TermAs[Real]("f(n)"), k),
+									real_exp_log.LogPow.At(b.TermAs[Real]("f(2)"), next)))
+							logArguments := b.Have(
+								"the same powers of n and 2, under log",
+								"&m * log(&2) ≤ &k * log(&n) ∧ &k * log(&n) ≤ &(m + 1) * log(&2)",
+								ByArith(
+									real_exp_log.LogPowerLessEq.At(two, n, m, k),
+									real_exp_log.LogPowerLessEq.At(n, two, k, next),
+									bracket,
+									positive))
+							b.Show(
+								"scaled by c, the last puts k·c·log n in the interval of length log f(2) that holds k·log f(n)",
+								ByArith(
+									logValues,
+									logArguments,
+									Scaled(b.TermAs[Real]("&m"), exponent),
+									Scaled(b.TermAs[Real]("&(m + 1)"), exponent),
+									exponentNonneg))
+						}))
+
+					logs := a.Have(
+						"the gap is zero: its multiples are bounded, by the Archimedean property",
+						"log(f(n)) = c * log(&n)",
+						ByArith(
+							sandwich,
+							real_archimedean.NonposOfBoundedMultiples.At(
+								a.TermAs[Real]("|log(f(n)) - c * log(&n)|"),
+								a.TermAs[Real]("log(f(2))"))))
+					a.Show(
+						"f(n) = exp(log f(n)) = exp(c·log n) = n^c",
+						ByArith(
+							logs,
+							aboveOne,
+							positive,
+							real_exp_log.ExpLog.At(a.TermAs[Real]("f(n)")),
+							RpowExp.At(a.TermAs[Real]("&n"), c)))
+				})
 		}),
 })}

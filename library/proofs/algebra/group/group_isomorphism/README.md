@@ -52,9 +52,10 @@ chapter reads the lemma at the double series of two subnormal series.
 |---|---|
 | `GroupIsomorphicDef` | `group_isomorphic(G, H)` ⇔ some `f` is an isomorphism |
 | `IsomorphismInverse` | `inverse_on(G.carrier, f)` is a group isomorphism in the reverse direction |
-| `IsomorphismCompose` | the composite of isomorphisms is an isomorphism — card |
+| `IsomorphismCompose` | the composite of isomorphisms is an isomorphism |
 | `IsomorphismFiniteCard` | an isomorphism's carriers are finite together, and then of equal card |
-| `IsomorphicRefl`, `IsomorphicSym`, `IsomorphicTrans` | an equivalence — card |
+| `IsomorphicRefl` | a group on a set is isomorphic to itself, by the identity — card |
+| `IsomorphicSym`, `IsomorphicTrans` | isomorphism is symmetric and transitive |
 | `IsomorphicTrivial` | isomorphic groups are trivial together — card |
 | `ZassenhausSubgroup` | `subgroup(restrict_group(G, a), a'(a ∩ b))` (no `b'` needed) — card |
 | `ZassenhausNormal` | `normal_subgroup(restrict_group(G, a'(a ∩ b)), a'(a ∩ b'))` — card |

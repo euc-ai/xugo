@@ -14,10 +14,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/lefschetz"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_congruence"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
@@ -166,7 +167,7 @@ var RootOfUnityPowerSum = rootOfUnityPowerSumThm{family.Add(registry.ProofEntry{
 			"the a-th term is wᵃ, ζ^(a·k) being (ζᵏ)ᵃ",
 			"module_sum(F.add, F.zero, {a:num | a < p}, λa:num. monoid_pow(F.mul, F.one, ζ, a * k)) = "+
 				"«powerSum»(w)",
-			By(module.ModuleSumCongruence, wDef, ζm, comm_monoid.PowPowOn.Read(powers), nat_arith.MulSym))
+			By(finite_sum.ModuleSumCongruence, wDef, ζm, comm_monoid.PowPowOn.Read(powers), nat_arith.MulSym))
 		arg.Do(terms.Rw())
 		arg.Cases(arg.Term("p ∣ k"))
 		arg.When(
@@ -181,7 +182,7 @@ var RootOfUnityPowerSum = rootOfUnityPowerSumThm{family.Add(registry.ProofEntry{
 					one.Rw(),
 					Simp(Fwd(comm_monoid.IdentityPowOn.Read(powers))),
 					By(
-						module.ModuleSumConstantMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+						finite_sum.ModuleSumConstant.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 							b.TermAs[Set[Nat]]("{a:num | a < p}"),
 							oneM),
 						num_segment.FiniteBelowStrict.At(p),
@@ -203,7 +204,7 @@ var RootOfUnityPowerSum = rootOfUnityPowerSumThm{family.Add(registry.ProofEntry{
 					"so does the sum of its powers",
 					"«powerSum»(w) ∈ F.carrier",
 					By(
-						module.ModuleSumIn.Read(module.RegularModuleOn.Read(ring)).At(
+						finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 							b.TermAs[Set[Nat]]("{a:num | a < p}"),
 							b.TermAs[Fun[Nat, A]]("λa:num. monoid_pow(F.mul, F.one, w, a)")),
 						num_segment.FiniteBelowStrict,
@@ -212,7 +213,7 @@ var RootOfUnityPowerSum = rootOfUnityPowerSumThm{family.Add(registry.ProofEntry{
 				telescoped := b.Have(
 					"the geometric sum telescopes",
 					"(w - F.one) * «powerSum»(w) = monoid_pow(F.mul, F.one, w, p) - F.one",
-					By(module.GeometricSum.Read(ring).At(wm, p)))
+					By(comm_ring.GeometricSum.Read(ring).At(wm, p)))
 				periodic := b.Have(
 					"w = ζᵏ is again a p-th root of unity",
 					"monoid_pow(F.mul, F.one, w, p) = F.one",
@@ -266,14 +267,14 @@ var RootOfUnityInClosedField = rootOfUnityInClosedFieldThm{family.Add(registry.P
 		p, q *Expr[Nat],
 		closed, characteristic, prime, distinct Fact,
 	) {
-		ring := field.RingOn.Read(M)
+		fieldRing := field.RingOn.Read(M)
 		cyclotomic := arg.TermAs[Fun[Nat, A]]("«Φ»")
 		bounds := arg.Have(
 			"p is at least two",
 			"0 < p ∧ 1 < p",
 			ByArith(prime, nat_prime.PrimeAtLeastTwo.At(p)))
 		parts := arg.Conjuncts(
-			GroupPremises(bounds, polynomial_evaluation.GeometricFactorization.Read(ring).At(p)),
+			GroupPremises(bounds, polynomial_evaluation.GeometricFactorization.Read(fieldRing).At(p)),
 			"1 − X is a polynomial over the field",
 			"so is Φ",
 			"(1 − X)·Φ is 1 − X^p",
@@ -304,7 +305,7 @@ var RootOfUnityInClosedField = rootOfUnityInClosedFieldThm{family.Add(registry.P
 			"so 1 − X^p, the multiple (1 − X)·Φ, vanishes at ζ",
 			"polynomial_eval(basis_vector(0) - basis_vector(p), ζ) = M.zero",
 			By(
-				polynomial_evaluation.EvalMulRoot.Read(ring).At(cyclotomic, linear, ζm),
+				polynomial_evaluation.EvalMulRoot.Read(fieldRing).At(cyclotomic, linear, ζm),
 				linearOver,
 				cyclotomicOver,
 				vanishesAtRoot,
@@ -316,14 +317,14 @@ var RootOfUnityInClosedField = rootOfUnityInClosedFieldThm{family.Add(registry.P
 				M,
 				binomialVanishes,
 				ζm,
-				polynomial_evaluation.EvalSub.Read(ring).At(
+				polynomial_evaluation.EvalSub.Read(fieldRing).At(
 					arg.TermAs[Fun[Nat, A]]("basis_vector(0)"),
 					arg.TermAs[Fun[Nat, A]]("basis_vector(p)"),
 					ζm),
-				polynomial.BasisVectorOver.Read(ring),
-				polynomial_evaluation.EvalBasisVector.Read(ring).At(arg.TermAs[Nat]("0"), ζm),
-				polynomial_evaluation.EvalBasisVector.Read(ring).At(p, ζm)))
-		oneM := arg.MemberOf[on.M](arg.TermAs[A]("M.one"), comm_ring.OneIn.Read(ring))
+				polynomial.BasisVectorOver.Read(fieldRing),
+				polynomial_evaluation.EvalBasisVector.Read(fieldRing).At(arg.TermAs[Nat]("0"), ζm),
+				polynomial_evaluation.EvalBasisVector.Read(fieldRing).At(p, ζm)))
+		oneM := arg.MemberOf[on.M](arg.TermAs[A]("M.one"), comm_ring.OneIn.Read(fieldRing))
 		numeral := arg.Have(
 			"p·1 is not zero: one has additive order q, and q does not divide the prime p ≠ q",
 			"monoid_pow(M.add, M.zero, M.one, p) ≠ M.zero",
@@ -331,8 +332,8 @@ var RootOfUnityInClosedField = rootOfUnityInClosedFieldThm{family.Add(registry.P
 				characteristic,
 				prime,
 				distinct,
-				finite_field.PrimeCharacteristicDef,
-				PowIdentityIffPrimeDivides.Read(comm_ring.AddMonoidOn.Read(ring)).At(oneM, q, p),
+				ring.PrimeCharacteristicDef,
+				PowIdentityIffPrimeDivides.Read(comm_ring.AddMonoidOn.Read(fieldRing)).At(oneM, q, p),
 				field.OneNotZeroOn.Read(M),
 				nat_prime.PrimeDividesPrime.At(q, p)))
 		nontrivial := arg.Have(

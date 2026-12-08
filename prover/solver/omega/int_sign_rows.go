@@ -315,14 +315,11 @@ func intMonomialSignConstraints(cs []LinConstraint) []LinConstraint {
 // (realMonomialSignRows): one set for the linear refutation, the model's
 // rows over the context's signs for the products pass.
 func intMonomialSignRows(facts, over []LinConstraint) []LinConstraint {
-	// A power left one unknown for its sub/neg base gets its expansion
-	// (subneg.go powExpansionRow), whether or not a product is in the set.
-	all := intDomain.atomsOf(over)
-	extra := intSubneg.powExpansionRows(all)
-	atoms := intSignAtoms(all)
+	atoms := intSignAtoms(intDomain.atomsOf(over))
 	if len(atoms) == 0 {
-		return extra
+		return nil
 	}
+	var extra []LinConstraint
 	signs := intCastFactorSigns(intFactorSigns(facts), atoms)
 	folds := intFoldsUnder(signs)
 	for _, m := range atoms {

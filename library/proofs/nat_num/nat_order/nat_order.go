@@ -613,23 +613,10 @@ var LessEqAntisym = lessEqAntisymThm{family.Add(registry.ProofEntry{
 				"suc m = n ⇔ (suc m ≤ n ∧ n ≤ suc m) — case analysis "+
 					"on n by a nested induction (the inner IH goes unused)",
 				a.Ctx().InductStep(Var("n", NumType),
-					// suc_not_zero's first cite fires: it rewrites suc m = 0 to
-					// ⊥, contraposing the iff into ground hyps, and is
-					// consumed — the second cite re-arms it for the
-					// refuter. Grounding the zero clause at suc m then
-					// lets Basic rewrite suc m ≤ 0 into suc m = 0, where
-					// suc_not_zero bites.
 					Case(
-						"both sides false — the zero clause turns suc m ≤ 0 into suc "+
-							"m = 0, and suc_not_zero (cited twice) refutes both equations",
-						Cite(LessEqZeroClause),
-						Cite(peano.SucNotZero),
-						Cite(peano.SucNotZero),
-						// content-addressed grounding of the zero clause at
-						// suc m (no positional hyp index — the re-arm
-						// re-sorts hyps).
-						GroundHyp(LessEqZeroClause, sucM),
-						Basic(),
+						"both sides false — the zero clause at suc m turns "+
+							"suc m ≤ 0 into suc m = 0, which suc_not_zero refutes",
+						By(At(LessEqZeroClause, sucM), At(peano.SucNotZero, m)),
 					),
 					Case(
 						"suc_injective and SucLessEqSucIff strip one suc from every atom, "+
@@ -2051,6 +2038,21 @@ var PowPositive = powPositiveThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// MulPositive — a product is positive exactly when both factors are:
+// positivity on ℕ is non-zeroness (PosIffNonzero), and a product vanishes
+// exactly when a factor does (nat_arith.MulEqZero).
+var MulPositive = mulPositiveThm{family.Add(registry.ProofEntry{
+	Name: "MulPositive",
+	Key:  "prop_329e20a09b6d28b2",
+	Build: family.Theorem("∀m n:num. 0 < m * n ⇔ 0 < m ∧ 0 < n",
+		func(a *Argument) {
+			a.Show(
+				"positivity is non-zeroness at the product and at its "+
+					"factors, and MulEqZero says when the product vanishes",
+				By(Normalized, nat_arith.MulEqZero, PosIffNonzero))
+		}),
+})}
+
 // LessThanPow — when one power strictly exceeds another of the same
 // base: only in the strict regime 2 ≤ x with a rising exponent, or in
 // the one degenerate drop at base zero, 0ᵐ < 0⁰ (m ≠ 0, n = 0). The
@@ -2452,6 +2454,64 @@ var PowBaseMonotone = powBaseMonotoneThm{family.Add(registry.ProofEntry{
 							LessEqMul2.At(x, y, b.TermAs[Nat]("x ^ k"), b.TermAs[Nat]("y ^ k"))))
 				})
 		}),
+})}
+
+// DoublyExponentialOvertakes — for a base l of at least two, the doubly exponential 2^(l^k) passes the
+// exponential l^(c + r·k) at some k. Take k = 2T with T = l·(c + 2r) + 1: then l·(c + r·k) < (T + 1)² ≤
+// 2^k ≤ l^k, and l^(c + r·k) ≤ 2^(l·(c + r·k)) < 2^(l^k).
+var DoublyExponentialOvertakes = doublyExponentialOvertakesThm{family.Add(registry.ProofEntry{
+	Name: "DoublyExponentialOvertakes",
+	Key:  "prop_3ea1eddee04a33b7",
+	Build: family.Theorem(Statement{
+		Binders:    "∀l c r:num.",
+		Hypotheses: []string{"2 ≤ l"},
+		Conclusion: "∃k:num. l ^ (c + r * k) < 2 ^ (l ^ k)",
+		Abbrev: Abbrev{
+			{Name: "threshold", Text: "l * (c + 2 * r) + 1"},
+			{Name: "exponent", Text: "«threshold» + «threshold»"},
+			{Name: "linear", Text: "c + r * «exponent»"},
+		},
+	}, func(a *Argument, l, c, r *Expr[Nat], largeBase Fact) {
+		thresholdBounds := a.Have(
+			"The threshold dominates both coefficients of the linear exponent",
+			"l * c ≤ «threshold» ∧ l * (2 * r) ≤ «threshold»",
+			ByArith())
+		quadraticBound := a.Have(
+			"Its square dominates the exponent at the chosen index",
+			"l * «linear» < («threshold» + 1) * («threshold» + 1)",
+			ByArith(thresholdBounds))
+		squareBound := a.Have(
+			"The square is bounded by the product of two powers of two",
+			"(«threshold» + 1) * («threshold» + 1) ≤ (2 ^ «threshold») * (2 ^ «threshold»)",
+			ByArith(LessThanPowTwoSelf.At(a.TermAs[Nat]("«threshold»"))))
+		exponentGap := a.Have(
+			"l to the exponent exceeds l times the linear exponent",
+			"l * «linear» < l ^ «exponent»",
+			ByArith(
+				largeBase,
+				quadraticBound,
+				squareBound,
+				nat_arith.PowAdd.At(a.TermAs[Nat]("2"), a.TermAs[Nat]("«threshold»"), a.TermAs[Nat]("«threshold»")),
+				PowBaseMonotone.At(a.TermAs[Nat]("2"), l, a.TermAs[Nat]("«exponent»"))))
+		baseBound := a.Have(
+			"l is at most 2^l",
+			"l ≤ 2 ^ l",
+			ByArith(LessThanPowTwoSelf.At(l)))
+		powerBound := a.Have(
+			"l to the linear exponent is at most 2 to the l-fold exponent",
+			"l ^ «linear» ≤ 2 ^ (l * «linear»)",
+			ByArith(
+				baseBound,
+				PowBaseMonotone.At(l, a.TermAs[Nat]("2 ^ l"), a.TermAs[Nat]("«linear»")),
+				nat_arith.PowPow.At(a.TermAs[Nat]("2"), l, a.TermAs[Nat]("«linear»"))))
+		a.Take(a.TermAs[Nat]("«exponent»"))
+		a.Show(
+			"take k to be the exponent and chain the comparisons",
+			ByArith(
+				powerBound,
+				exponentGap,
+				LessThanPow.At(a.TermAs[Nat]("2"), a.TermAs[Nat]("l * «linear»"), a.TermAs[Nat]("l ^ «exponent»"))))
+	}),
 })}
 
 // ---------------------------------------------------------------------------
@@ -3343,6 +3403,165 @@ var SquareBracket = squareBracketThm{family.Add(registry.ProofEntry{
 					nat_arith.MulLeftZeroClause,
 					ConsecutiveBracket.At(a.TermAs[Fun[Nat, Nat]]("λm:num. m * m"), n)))
 		}),
+})}
+
+// RiseAfterMultiple — a sequence of numbers d that stays within g of n + 1
+// and rises by at most one at each step rises from some multiple of l, l > 0,
+// to the next number. The lag n + 1 − d(n) never falls and never passes g,
+// so it takes a largest value at some j; it has that value at the multiple
+// l·j beyond j already and cannot grow by l·j + 1, so d rises there.
+var RiseAfterMultiple = riseAfterMultipleThm{family.Add(registry.ProofEntry{
+	Name: "RiseAfterMultiple",
+	Key:  "prop_420939f1b011f490",
+	Build: family.Theorem(Statement{
+		Binders: "∀d:(num → num). ∀g l:num.",
+		Hypotheses: []string{
+			"∀n:num. d(n) ≤ n + 1 ∧ n + 1 ≤ d(n) + g ∧ d(n + 1) ≤ d(n) + 1",
+			"0 < l",
+		},
+		Conclusion: "∃a:num. d(l * a) < d(l * a + 1)",
+	}, func(a *Argument, d *Expr[Fun[Nat, Nat]], g, l *Expr[Nat], bounds, positive Fact) {
+		w, wDef := a.LetAs[Fun[Nat, Nat]]("w", "λn:num. n + 1 - d(n)")
+		bounded := a.Have(
+			"the lag never passes g",
+			"∀n:num. w(n) ≤ g",
+			Derive(func(b *Argument) {
+				n := b.FixAs[Nat]("n")
+				b.Show(
+					"subtract the lower bound on d(n)",
+					Simp(Fwd(wDef)),
+					ByArith(bounds.At(n)))
+			}))
+		successive := a.Have(
+			"the lag does not fall from one number to the next",
+			"∀n:num. w(n) ≤ w(n + 1)",
+			Derive(func(b *Argument) {
+				n := b.FixAs[Nat]("n")
+				b.Show(
+					"d rises by at most one",
+					Simp(Fwd(wDef)),
+					ByArith(bounds.At(n), bounds.At(b.TermAs[Nat]("n + 1"))))
+			}))
+		monotone := a.Have(
+			"the lag does not fall along the order",
+			"∀j i:num. i ≤ j ⇒ w(i) ≤ w(j)",
+			Derive(func(b *Argument) {
+				b.Induct("j")
+				b.Base(
+					"only zero lies at or below zero",
+					func(c *Argument) {
+						c.FixAs[Nat]("i")
+						atZero := c.Assume()
+						equality := c.Have(
+							"a number at most zero is zero",
+							"i = 0",
+							ByArith(atZero))
+						c.Show(
+							"the indices agree",
+							Simp(Fwd(equality)),
+							ByArith())
+					})
+				b.Step(
+					"pass to the next index",
+					func(c *Argument, ih Fact) {
+						i := c.FixAs[Nat]("i")
+						le := c.Assume()
+						j := c.TermAs[Nat]("j")
+						next := c.Have(
+							"the successor adds one",
+							"suc(j) = j + 1",
+							ByArith())
+						c.Cases(c.Term("i ≤ j"))
+						c.When(
+							"the preceding index already bounds i",
+							func(q *Argument, before Fact) {
+								q.Show(
+									"one more step does not lower the lag",
+									ByArith(before, ih.At(i), successive.At(j), next))
+							})
+						c.Otherwise(
+							"i is the successor itself",
+							func(q *Argument, after Fact) {
+								here := q.Have(
+									"the index equals the successor",
+									"i = suc(j)",
+									ByArith(le, after))
+								q.Show(
+									"the same value bounds itself",
+									Simp(Fwd(here)),
+									ByArith())
+							})
+					})
+			}))
+		some := a.Have(
+			"the lag takes some value",
+			"∃u j:num. u = w(j)",
+			Derive(func(b *Argument) {
+				b.Take(b.TermAs[Nat]("w(0)"))
+				b.Take(b.TermAs[Nat]("0"))
+				b.Show(
+					"its value at zero",
+					Refl())
+			}))
+		someBound := a.Have(
+			"its values are bounded",
+			"∃b:num. ∀u:num. (∃j:num. u = w(j)) ⇒ u ≤ b",
+			Derive(func(b *Argument) {
+				b.Take(g)
+				b.FixAs[Nat]("u")
+				j, value := b.UnpackAs[Nat](b.Assume(), "j")
+				b.Show(
+					"by the bound at the index taking it",
+					By(Normalized, value, bounded.At(j)))
+			}))
+		values := a.TermAs[Fun[Nat, Bool]]("λu:num. ∃j:num. u = w(j)")
+		_, maximum := a.ObtainAs[Nat](
+			"take the largest value of the lag",
+			"∃m:num. (∃j:num. m = w(j)) ∧ (∀u:num. (∃j:num. u = w(j)) ⇒ u ≤ m)",
+			By(some, someBound, MaximumExists.At(values)))
+		j, atMax := a.ObtainAs[Nat](
+			"and an index taking it",
+			"∃j:num. m = w(j)",
+			By(maximum))
+		later := a.Have(
+			"the multiple of l lies at or beyond that index",
+			"j ≤ l * j",
+			ByArith(positive, LessEqSelfMul.At(j, l), nat_arith.MulSym.At(l, j)))
+		le := a.Have(
+			"so the lag at the multiple has reached the largest value",
+			"w(j) ≤ w(l * j)",
+			By(later, monotone.At(a.TermAs[Nat]("l * j"), j)))
+		all := a.Have(
+			"the largest value bounds every value",
+			"∀u:num. (∃j:num. u = w(j)) ⇒ u ≤ m",
+			By(maximum))
+		attained := a.Have(
+			"the lag one past the multiple is a value",
+			"∃i:num. w(l * j + 1) = w(i)",
+			Derive(func(b *Argument) {
+				b.Take(b.TermAs[Nat]("l * j + 1"))
+				b.Show(
+					"taken there",
+					Refl())
+			}))
+		next := a.Have(
+			"the lag one past the multiple cannot exceed the largest value",
+			"w(l * j + 1) ≤ w(j)",
+			By(attained, atMax, all.At(a.TermAs[Nat]("w(l * j + 1)"))))
+		constant := a.Have(
+			"so the lag stays constant over this step",
+			"w(l * j + 1) = w(l * j)",
+			ByArith(next, le, successive.At(a.TermAs[Nat]("l * j"))))
+		a.Take(j)
+		a.Show(
+			"a constant lag makes d rise",
+			ByArith(
+				a.Simplified(constant, Fwd(wDef)),
+				bounds.At(a.TermAs[Nat]("l * j")),
+				bounds.At(a.TermAs[Nat]("l * j + 1"))))
+		_ = w
+		_ = d
+	}),
 })}
 
 // BoundedIndexEnumeration — the indices below k of a property are listed

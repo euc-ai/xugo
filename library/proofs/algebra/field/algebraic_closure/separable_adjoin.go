@@ -60,7 +60,6 @@ var FieldEmbeddingReflectsSeparable = fieldEmbeddingReflectsSeparableThm{family.
 		imageRecord := a.TermAs[FieldOps[B]]("«imageField»")
 		sourceRing := a.TermAs[module_record.RingOps[A]]("field_ring(F)")
 		targetRing := a.TermAs[module_record.RingOps[B]]("field_ring(G)")
-		imageRing := a.TermAs[module_record.RingOps[B]]("field_ring(«imageField»)")
 		sourceCarrier := a.TermAs[Set[A]]("F.carrier")
 		imageCarrier := a.TermAs[Set[B]]("image(ι, F.carrier)")
 		imageK := a.TermAs[Set[B]]("image(ι, k)")
@@ -89,17 +88,19 @@ var FieldEmbeddingReflectsSeparable = fieldEmbeddingReflectsSeparableThm{family.
 				set_image.FunInImage,
 				ring_homomorphism.RingHomCorestrict.At(sourceRing, targetRing, ι, imageCarrier),
 				field.RestrictFieldRing.At(targetRecord, imageCarrier)))
-		isomorphism := a.Have(
-			"one-to-one and onto, it is an isomorphism",
-			"ring_isomorphism(field_ring(F), field_ring(«imageField»), ι)",
-			By(toImage, injective, ring_homomorphism.RingIsomorphismDef.At(sourceRing, imageRing, ι)))
 		backHom := a.Have(
-			"so its inverse is a homomorphism of the image field into F",
+			"its inverse is a homomorphism of the image field into F",
 			"ring_homomorphism(field_ring(«imageField»), field_ring(F), inverse_on(F.carrier, ι))",
 			By(
-				isomorphism,
-				ring_homomorphism.IsomorphismInverse.At(sourceRing, imageRing, ι),
-				ring_homomorphism.RingIsomorphismDef.At(imageRing, sourceRing, back)))
+				Normalized,
+				F,
+				G,
+				hom,
+				field.CarrierSubfield.Read(F),
+				module_record.RestrictRingCarrier.At(sourceRing),
+				field.FieldRingDef.At(sourceRecord),
+				ring_homomorphism.FieldEmbeddingInverse.At(sourceRecord, targetRecord, sourceCarrier, ι),
+				field.RestrictFieldRing.At(targetRecord, imageCarrier)))
 		imageKSubfield := a.Have(
 			"image(ι, k) is a subfield of the image field",
 			"subfield(«imageField», image(ι, k))",

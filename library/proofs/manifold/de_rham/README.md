@@ -20,7 +20,7 @@ same pointwise operations in every degree. The form-module and
 exterior-derivative laws make this a nonnegative cochain complex.
 
 The chapter uses the generic cocycles, coboundaries and quotient
-modules from [chain_complex](../../algebra/module/chain_complex/README.md).
+modules from [cochain_complex](../../algebra/module/cochain_complex/README.md).
 `de_rham_cohomology_module` is that cohomology module, and
 `de_rham_class` takes a form to its coset by the coboundaries. A class
 is a set of whole normalized forms, not a selected representative.

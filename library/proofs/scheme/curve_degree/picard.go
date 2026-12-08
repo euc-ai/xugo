@@ -1,8 +1,9 @@
 // picard.go — Pic⁰ of a curve over the projective line: the quotient of
 // the invertible pairs by "is a nonzero multiple of" — up to isomorphism,
 // by InvertibleIsoIffScale — with the product of classes, the classes of
-// degree zero, and the class O(P − E) of a regular point P against a
-// regular base point E, the twist of E's ideal pair at P.
+// degree zero, the Picard group and Pic⁰ as group records, and the class
+// O(P − E) of a regular point P against a regular base point E, the twist
+// of E's ideal pair at P.
 
 package curve_degree
 
@@ -11,7 +12,10 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_torsion"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
@@ -19,6 +23,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair_twist"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -64,6 +70,22 @@ var CurvePairClassDef = curvePairClassDefThm{family.Define(registry.DefEntry{
 		"class: a point of the Picard group, no representative chosen. M itself is " +
 		"a member when its charts lie in the field, as one · M = M there.",
 	Deps: []registry.EntryLike{curvePairMultipleDef},
+})}
+
+// InPairClass — a lattice pair belongs to the class of M precisely when
+// it is obtained by scaling both components of M by one nonzero scalar.
+var InPairClass = inPairClassThm{family.Add(registry.ProofEntry{
+	Name: "InPairClass",
+	Key:  "prop_7b1c2a3f59db663a",
+	Build: family.Theorem(
+		"∀R:ring_ops(A). ∀M N:prod(set(A), set(A)). "+
+			"    N ∈ curve_pair_class(R, M) ⇔ "+
+			"    ∃u:A. u ∈ R.carrier ∧ u ≠ R.zero ∧ N = lattice_pair_scale(R.mul, u, M)",
+		func(a *Argument) {
+			a.Do(
+				Simp(Fwd(CurvePairClassDef), Fwd(equivalence.EquivalenceClassDef), Fwd(curvePairMultipleDef)),
+				BySets())
+		}),
 })}
 
 // CurveClassMulDef — `curve_class_mul(L, A₀, A₁, X, Y)`: the products
@@ -138,6 +160,61 @@ var CurvePicZeroDef = curvePicZeroDefThm{family.Define(registry.DefEntry{
 		"DegreeScale), so a member is the class curve_pair_class of such a pair (InPicZero). The group " +
 		"law is the product of classes, its unit the class of the structure pair (PicZeroGroupOn).",
 	Deps: []registry.EntryLike{curvePairMultipleDef},
+})}
+
+// CurvePicGroupDef — `curve_pic_group(R, A₀, A₁, A₀₁)`: the classes of the
+// invertible pairs, with the product and the inverse of classes.
+var CurvePicGroupDef = curvePicGroupDefThm{family.Define(registry.DefEntry{
+	Name:  "CurvePicGroupDef",
+	Key:   "prop_55f01aeff9e40d23",
+	Const: "curve_pic_group",
+	Type:  "ring_ops(A) → set(A) → set(A) → set(A) → group_ops(set(prod(set(A), set(A))))",
+	Equations: []string{
+		"∀R:ring_ops(A). ∀A₀ A₁ A₀₁:set(A). " +
+			"    curve_pic_group(R, A₀, A₁, A₀₁) = " +
+			"    mk_group(λX:set(prod(set(A), set(A))). λY:set(prod(set(A), set(A))). " +
+			"            curve_class_mul(R, A₀, A₁, X, Y), " +
+			"        curve_pair_class(R, (A₀, A₁)), " +
+			"        λX:set(prod(set(A), set(A))). curve_class_inverse(R, A₀, A₁, X), " +
+			"        quotient_on({N:prod(set(A), set(A)) | invertible_lattice_pair(R, A₀, A₁, A₀₁, N)}, " +
+			"            curve_pair_multiple(R)))",
+	},
+	Reading: "The Picard group of the curve as a group record: a point is a class " +
+		"of invertible pairs under nonzero multiples, no degree asked. The operations " +
+		"are those of curve_pic_zero_group, whose carrier is the classes of degree zero.",
+	Deps: []registry.EntryLike{
+		curvePairMultipleDef,
+		CurvePairClassDef,
+		CurveClassMulDef,
+		CurveClassInverseDef,
+	},
+})}
+
+// CurvePicZeroGroupDef — `curve_pic_zero_group(R, k, A₀, A₁, A₀₁)`: Pic⁰
+// with the product and the inverse of classes.
+var CurvePicZeroGroupDef = curvePicZeroGroupDefThm{family.Define(registry.DefEntry{
+	Name:  "CurvePicZeroGroupDef",
+	Key:   "prop_ed1bde1dfcf61381",
+	Const: "curve_pic_zero_group",
+	Type:  "ring_ops(A) → set(A) → set(A) → set(A) → set(A) → group_ops(set(prod(set(A), set(A))))",
+	Equations: []string{
+		"∀R:ring_ops(A). ∀k A₀ A₁ A₀₁:set(A). " +
+			"    curve_pic_zero_group(R, k, A₀, A₁, A₀₁) = " +
+			"    mk_group(λX:set(prod(set(A), set(A))). λY:set(prod(set(A), set(A))). " +
+			"            curve_class_mul(R, A₀, A₁, X, Y), " +
+			"        curve_pair_class(R, (A₀, A₁)), " +
+			"        λX:set(prod(set(A), set(A))). curve_class_inverse(R, A₀, A₁, X), " +
+			"        curve_pic_zero(R, k, A₀, A₁, A₀₁))",
+	},
+	Reading: "Pic⁰ as a group record, a group by PicZeroGroupOn and an abelian " +
+		"one by PicZeroAbelian: the unit is the class of the structure pair and the " +
+		"carrier is curve_pic_zero. The constants k enter only through the degree.",
+	Deps: []registry.EntryLike{
+		CurvePairClassDef,
+		CurveClassMulDef,
+		CurveClassInverseDef,
+		CurvePicZeroDef,
+	},
 })}
 
 // PairMultipleEquivalenceOn — being a nonzero multiple is an equivalence
@@ -331,25 +408,22 @@ var PairMultipleInvertible = pairMultipleInvertibleThm{family.Add(registry.Proof
 		}),
 })}
 
-// InPicZero — a member of Pic⁰ is the class of an invertible pair of
-// degree zero, and every such class is a member: those pairs are closed
+// InPicZero — a member of the group Pic⁰ is the class of an invertible pair
+// of degree zero, and every such class is a member: the carrier of the group
+// is the quotient of those pairs by being a nonzero multiple; they are closed
 // under nonzero multiples, since scaling by a nonzero member of the field
 // keeps invertibility (PairMultipleInvertible) and the degree
 // (DegreeScale), so a member of their quotient is the class of one of
 // them (equivalence.InQuotientOnClosed).
 var InPicZero = inPicZeroThm{family.Add(registry.ProofEntry{
 	Name: "InPicZero",
-	Key:  "prop_5a60547780f5816d",
+	Key:  "prop_e71b46bbdd3325c5",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀X:set(prod(set(A), set(A))).",
-		Hypotheses: []string{
-			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-		},
-		Conclusion: "X ∈ curve_pic_zero(field_ring(L), k, A₀, A₁, A₀₁) ⇔ " +
+		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀X:set(prod(set(A), set(A))).",
+		Hypotheses: []string{"«wcDatum»"},
+		Conclusion: "X ∈ curve_pic_zero_group(field_ring(L), k, A₀, A₁, A₀₁).carrier ⇔ " +
 			"∃M:prod(set(A), set(A)). " +
-			"    invertible_lattice_pair(field_ring(L), A₀, A₁, A₀₁, M) ∧ " +
-			"    curve_degree(field_ring(L), k, A₀, A₁, A₀₁, M) = &0 ∧ " +
-			"    X = curve_pair_class(field_ring(L), M)",
+			"    «wdInvertible»(M) ∧ «wdDegree»(M) = &0 ∧ X = curve_pair_class(field_ring(L), M)",
 	},
 		func(
 			a *Argument,
@@ -404,8 +478,380 @@ var InPicZero = inPicZeroThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"Pic⁰ is the quotient of those pairs by being a nonzero "+
 					"multiple, so its members are the classes of the pairs",
-				Simp(Fwd(CurvePicZeroDef), Fwd(CurvePairClassDef)),
+				Simp(
+					Fwd(CurvePicZeroGroupDef),
+					Fwd(group.GroupCarrierDef),
+					Fwd(CurvePicZeroDef),
+					Fwd(CurvePairClassDef)),
 				BySets(closed, equivalence.InQuotientOnClosed.At(degreeZero, multiple, X)))
+		}),
+})}
+
+// PicZeroImage — Pic⁰ is the set of classes of the invertible pairs of
+// degree zero: a member of Pic⁰ is the class of such a pair, and the class
+// of such a pair is a member (InPicZero).
+var PicZeroImage = picZeroImageThm{family.Add(registry.ProofEntry{
+	Name: "PicZeroImage",
+	Key:  "prop_b256b1841636f796",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
+		Hypotheses: []string{"«wcDatum»"},
+		Conclusion: "curve_pic_zero_group(field_ring(L), k, A₀, A₁, A₀₁).carrier = " +
+			"image(curve_pair_class(field_ring(L)), «degreeZeroPairs»)",
+		Abbrev: Abbrev{
+			{Name: "degreeZeroPairs", Text: "{M:prod(set(A), set(A)) | " +
+				"    «wdInvertible»(M) ∧ «wdDegree»(M) = &0}"},
+		},
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		k, A0, A1, A01 *Expr[Set[A]],
+		t *Expr[A],
+		curve Fact,
+	) {
+		classMap := a.TermAs[Fun[_LatticePair, Set[_LatticePair]]]("curve_pair_class(field_ring(L))")
+		zeroPairs := a.TermAs[Set[_LatticePair]]("«degreeZeroPairs»")
+		a.Show(
+			"the two sets have the same members",
+			Simp(Fwd(set_basic.Extension)),
+			Derive(func(b *Argument) {
+				X := b.FixAs[Set[_LatticePair]]("X")
+				b.Show(
+					"on both sides a class has a degree-zero invertible representative",
+					By(curve, InPicZero.Read(L).At(k, A0, A1, A01, t, X), set_basic.InImage.At(classMap, zeroPairs, X)))
+			}))
+	}),
+})}
+
+// PairClassHomomorphism — for two biaffine charts with their overlap in the
+// field, passing to classes is a homomorphism from the group of invertible
+// pairs onto the Picard group. A nonzero multiple of
+// an invertible pair is invertible, so the quotient of the invertible
+// pairs is the set of their classes; the class of a product or an inverse
+// is the product or the inverse of the classes (PairClassMul,
+// PairClassInverse), so the classes form an abelian group, the image of
+// the abelian group of pairs.
+var PairClassHomomorphism = pairClassHomomorphismThm{family.Add(registry.ProofEntry{
+	Name: "PairClassHomomorphism",
+	Key:  "prop_3760ae9f7df8bd57",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A.",
+		Hypotheses: []string{"A₀₁ ⊆ L.carrier", "biaffine(«wcOverlap», A₀, A₁, t, L.inv(t))"},
+		Conclusion: "group_homomorphism(«pairGroup», «pic», curve_pair_class(field_ring(L))) ∧ " +
+			"image(curve_pair_class(field_ring(L)), «invertiblePairs») = «pic».carrier",
+		Abbrev: Abbrev{
+			{Name: "invertiblePairs", Text: "{M:prod(set(A), set(A)) | «wdInvertible»(M)}"},
+			{Name: "pairGroup", Text: "invertible_pair_group(field_ring(L), A₀, A₁, A₀₁)"},
+			{Name: "pic", Text: "curve_pic_group(field_ring(L), A₀, A₁, A₀₁)"},
+		},
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		A0, A1, A01 *Expr[Set[A]],
+		t *Expr[A],
+		datum Fact,
+	) {
+		fieldRing := a.TermAs[RingOps[A]]("field_ring(L)")
+		classMap := a.TermAs[Fun[_LatticePair, Set[_LatticePair]]]("curve_pair_class(field_ring(L))")
+		pairGroup := a.TermAs[group.GroupOps[_LatticePair]]("«pairGroup»")
+		pairRecord := invertible_lattice_pair.InvertiblePairGroupDef.At(fieldRing, A0, A1, A01)
+		pic := a.TermAs[group.GroupOps[Set[_LatticePair]]]("«pic»")
+		pairsAbelian := a.Have(
+			"the invertible pairs form an abelian group",
+			"abelian_group_on(«pairGroup»)",
+			By(datum, invertible_lattice_pair.InvertiblePairsGroup.Read(L).At(A0, A1, A01, t)))
+		closed := a.Have(
+			"a nonzero multiple of an invertible pair is invertible",
+			Statement{
+				Binders:    "∀M N:prod(set(A), set(A)).",
+				Hypotheses: []string{"«wdInvertible»(M)", "curve_pair_multiple(field_ring(L), M, N)"},
+				Conclusion: "«wdInvertible»(N)",
+			},
+			By(datum, PairMultipleInvertible.Read(L).AsFact().At(A0, A1, A01, t)))
+		quotient := a.Have(
+			"so the quotient of the invertible pairs is the set of their classes",
+			"quotient_on(«invertiblePairs», curve_pair_multiple(field_ring(L))) = "+
+				"image(equivalence_class(curve_pair_multiple(field_ring(L))), «invertiblePairs»)",
+			BySets(
+				closed,
+				equivalence.QuotientOnClosed.At(
+					a.TermAs[Set[_LatticePair]]("«invertiblePairs»"),
+					a.TermAs[Fun2[_LatticePair, _LatticePair, Bool]]("curve_pair_multiple(field_ring(L))"))))
+		onto := a.Have(
+			"the Picard group is the set of classes of invertible pairs",
+			"image(curve_pair_class(field_ring(L)), «invertiblePairs») = «pic».carrier",
+			By(
+				quotient,
+				CurvePicGroupDef.At(fieldRing, A0, A1, A01),
+				At(CurvePairClassDef.Inst[A](), fieldRing)))
+		products := a.Have(
+			"the class of a product of invertible pairs is the product of their classes",
+			Statement{
+				Binders:    "∀M N:prod(set(A), set(A)).",
+				Hypotheses: []string{"M ∈ «invertiblePairs»", "N ∈ «invertiblePairs»"},
+				Conclusion: "curve_pair_class(field_ring(L), «wdMul»(M, N)) = " +
+					"curve_class_mul(field_ring(L), " +
+					"    A₀, " +
+					"    A₁, " +
+					"    curve_pair_class(field_ring(L), M), " +
+					"    curve_pair_class(field_ring(L), N))",
+			},
+			BySets(datum, PairClassMul.Read(L).AsFact().At(A0, A1, A01, t)))
+		inverses := a.Have(
+			"the class of the inverse pair is the inverse of the class",
+			Statement{
+				Binders:    "∀M:prod(set(A), set(A)).",
+				Hypotheses: []string{"M ∈ «invertiblePairs»"},
+				Conclusion: "curve_pair_class(field_ring(L), «wdInverse»(M)) = " +
+					"curve_class_inverse(field_ring(L), A₀, A₁, curve_pair_class(field_ring(L), M))",
+			},
+			BySets(PairClassInverse.Read(L).AsFact().At(A0, A1, A01)))
+		picAbelian := a.Have(
+			"so the classes form an abelian group, the image of the group of pairs",
+			"abelian_group_on(«pic»)",
+			By(
+				pairsAbelian,
+				onto,
+				products,
+				inverses,
+				pairRecord,
+				group_homomorphism.ImageAbelianGroupOn.At(pairGroup, pic, classMap),
+				CurvePicGroupDef.At(fieldRing, A0, A1, A01)))
+		groupProducts := a.Have(
+			"in the two group records, the class map carries products to products",
+			Statement{
+				Binders:    "∀M N:prod(set(A), set(A)).",
+				Hypotheses: []string{"M ∈ «invertiblePairs»", "N ∈ «invertiblePairs»"},
+				Conclusion: "curve_pair_class(field_ring(L), «wdMul»(M, N)) = " +
+					"«pic».mul(curve_pair_class(field_ring(L), M), curve_pair_class(field_ring(L), N))",
+			},
+			By(products, CurvePicGroupDef.At(fieldRing, A0, A1, A01)))
+		classes := a.Have(
+			"the class of an invertible pair lies in the Picard group",
+			Statement{
+				Binders:    "∀M:prod(set(A), set(A)).",
+				Hypotheses: []string{"M ∈ «invertiblePairs»"},
+				Conclusion: "curve_pair_class(field_ring(L), M) ∈ «pic».carrier",
+			},
+			Derive(func(b *Argument) {
+				M := b.FixAs[_LatticePair]("M")
+				member := b.Assume()
+				b.Show(
+					"it is a value of the class map on the invertible pairs",
+					By(
+						onto,
+						member,
+						set_image.FunInImage.At(classMap, b.TermAs[Set[_LatticePair]]("«invertiblePairs»"), M)))
+			}))
+		a.Show(
+			"two groups and a map into the second carrying products to products",
+			By(
+				onto,
+				pairsAbelian,
+				picAbelian,
+				classes,
+				groupProducts,
+				pairRecord,
+				abelian_group.GroupOn.At(pairGroup),
+				abelian_group.GroupOn.At(pic),
+				group_homomorphism.GroupHomomorphism.At(pairGroup, pic, classMap)))
+	}),
+})}
+
+// PicGroups — the classes of invertible pairs of a curve form an abelian
+// group, those of degree zero an abelian subgroup. The Picard group is
+// the image of the abelian group of invertible pairs under the class map,
+// a homomorphism onto it (PairClassHomomorphism), so it is abelian; Pic⁰
+// is abelian (PicZeroAbelian), and it lies in the Picard group, being the
+// set of classes of the pairs of degree zero (PicZeroImage).
+var PicGroups = picGroupsThm{family.Add(registry.ProofEntry{
+	Name: "PicGroups",
+	Key:  "prop_7ad835081acf95ec",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
+		Hypotheses: []string{"«wcDatum»"},
+		Conclusion: "abelian_group_on(«pic») ∧ " +
+			"abelian_group_on(«picZero») ∧ " +
+			"subgroup(«pic», «picZero».carrier)",
+		Abbrev: Abbrev{
+			{Name: "invertiblePairs", Text: "{M:prod(set(A), set(A)) | «wdInvertible»(M)}"},
+			{Name: "pairGroup", Text: "invertible_pair_group(field_ring(L), A₀, A₁, A₀₁)"},
+			{Name: "pic", Text: "curve_pic_group(field_ring(L), A₀, A₁, A₀₁)"},
+			{Name: "picZero", Text: "curve_pic_zero_group(field_ring(L), k, A₀, A₁, A₀₁)"},
+			{Name: "degreeZeroPairs", Text: "{M:prod(set(A), set(A)) | " +
+				"    «wdInvertible»(M) ∧ «wdDegree»(M) = &0}"},
+		},
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		k, A0, A1, A01 *Expr[Set[A]],
+		t *Expr[A],
+		curve Fact,
+	) {
+		fieldRing := a.TermAs[RingOps[A]]("field_ring(L)")
+		classMap := a.TermAs[Fun[_LatticePair, Set[_LatticePair]]]("curve_pair_class(field_ring(L))")
+		pairGroup := a.TermAs[group.GroupOps[_LatticePair]]("«pairGroup»")
+		pic := a.TermAs[group.GroupOps[Set[_LatticePair]]]("«pic»")
+		picZero := a.TermAs[group.GroupOps[Set[_LatticePair]]]("«picZero»")
+		picZeroCarrier := a.TermAs[Set[Set[_LatticePair]]]("«picZero».carrier")
+		datum := a.Have(
+			"the charts are biaffine, their overlap in the field",
+			"A₀₁ ⊆ L.carrier ∧ biaffine(«wcOverlap», A₀, A₁, t, L.inv(t))",
+			By(curve, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)))
+		classes := a.Conjuncts(
+			GroupPremises(datum, PairClassHomomorphism.Read(L).At(A0, A1, A01, t)),
+			"passing to classes is a homomorphism of groups",
+			"onto the Picard group")
+		pairsAbelian := a.Have(
+			"the invertible pairs form an abelian group",
+			"abelian_group_on(«pairGroup»)",
+			By(datum, invertible_lattice_pair.InvertiblePairsGroup.Read(L).At(A0, A1, A01, t)))
+		picAbelian := a.Have(
+			"so is its image, the Picard group",
+			"abelian_group_on(«pic»)",
+			By(
+				pairsAbelian,
+				classes[1],
+				group_homomorphism.MapMul.Read(classes[0]),
+				group_homomorphism.MapOne.Read(classes[0]),
+				group_homomorphism.MapInv.Read(classes[0]),
+				invertible_lattice_pair.InvertiblePairGroupDef.At(fieldRing, A0, A1, A01),
+				group_homomorphism.ImageAbelianGroupOn.At(pairGroup, pic, classMap)))
+		picZeroAbelian := a.Have(
+			"the classes of degree zero form an abelian group",
+			"abelian_group_on(«picZero»)",
+			By(curve, PicZeroAbelian.Read(L).At(k, A0, A1, A01, t)))
+		fewerPairs := a.Have(
+			"the pairs of degree zero are among the invertible pairs",
+			"«degreeZeroPairs» ⊆ «invertiblePairs»",
+			BySets())
+		inclusion := a.Have(
+			"so every class of degree zero is the class of an invertible pair",
+			"«picZero».carrier ⊆ «pic».carrier",
+			By(
+				curve,
+				classes[1],
+				fewerPairs,
+				PicZeroImage.Read(L).At(k, A0, A1, A01, t),
+				set_image.ImageSubset.At(
+					classMap,
+					a.TermAs[Set[_LatticePair]]("«degreeZeroPairs»"),
+					a.TermAs[Set[_LatticePair]]("«invertiblePairs»"))))
+		restriction := a.Have(
+			"the Picard group restricted to the classes of degree zero is Pic⁰",
+			"restrict_group(«pic», «picZero».carrier) = «picZero»",
+			By(
+				group.RestrictGroupDef.At(pic, picZeroCarrier),
+				CurvePicZeroGroupDef.At(fieldRing, k, A0, A1, A01),
+				CurvePicGroupDef.At(fieldRing, A0, A1, A01)))
+		restrictedGroup := a.Have(
+			"which is a group",
+			"group_on(restrict_group(«pic», «picZero».carrier))",
+			By(restriction, picZeroAbelian, abelian_group.GroupOn.At(picZero)))
+		a.Show(
+			"a subset of the Picard group that is a group under its operations is a subgroup",
+			By(
+				picAbelian,
+				picZeroAbelian,
+				inclusion,
+				restrictedGroup,
+				abelian_group.GroupOn.At(pic),
+				group.SubgroupGroupOn.At(pic, picZeroCarrier)))
+	}),
+})}
+
+// TorsionInPicZero — on a curve a class of pairs killed by a positive n has
+// degree zero. An invertible representative P of the class has its n-th
+// power in the class of the structure pair, so Pⁿ is a nonzero multiple of
+// (A₀, A₁) and has degree zero; that degree is n times the degree of P
+// (PairPowerDegree), so P has degree zero.
+var TorsionInPicZero = torsionInPicZeroThm{family.Add(registry.ProofEntry{
+	Name: "TorsionInPicZero",
+	Key:  "prop_1c96fdfd5228b99f",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀n:num. ∀X:set(prod(set(A), set(A))).",
+		Hypotheses: []string{
+			"«wcDatum»",
+			"0 < n",
+			"X ∈ group_torsion(«pic», n)",
+		},
+		Conclusion: "X ∈ curve_pic_zero_group(field_ring(L), k, A₀, A₁, A₀₁).carrier",
+		Abbrev: Abbrev{
+			{Name: "pic", Text: "curve_pic_group(field_ring(L), A₀, A₁, A₀₁)"},
+			{Name: "invertiblePairs", Text: "{M:prod(set(A), set(A)) | «wdInvertible»(M)}"},
+			{Name: "pairPower", Text: "monoid_pow(«wdMul», (A₀, A₁))"},
+		},
+	},
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			k, A0, A1, A01 *Expr[Set[A]],
+			t *Expr[A],
+			n *Expr[Nat],
+			X *Expr[Set[_LatticePair]],
+			curve, positive, torsion Fact,
+		) {
+			datum := algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)
+			pic := a.TermAs[group.GroupOps[Set[_LatticePair]]]("«pic»")
+			trivial := a.Have(
+				"the n-th power of X is trivial in the group of classes",
+				"X ∈ «pic».carrier ∧ monoid_pow(«pic».mul, «pic».one, X, n) = «pic».one",
+				BySets(torsion, abelian_torsion.GroupTorsionDef.At(pic, n)))
+			closed := a.Have(
+				"a nonzero multiple of an invertible pair is invertible",
+				Statement{
+					Binders: "∀M N:prod(set(A), set(A)).",
+					Hypotheses: []string{
+						"M ∈ «invertiblePairs»",
+						"curve_pair_multiple(field_ring(L), M, N)",
+					},
+					Conclusion: "N ∈ «invertiblePairs»",
+				},
+				By(curve, datum, PairMultipleInvertible.Read(L).AsFact().At(A0, A1, A01, t)))
+			P, represented := a.ObtainAs[_LatticePair](
+				"take an invertible representative P of X",
+				"∃P:prod(set(A), set(A)). X = curve_pair_class(field_ring(L), P) ∧ «wdInvertible»(P)",
+				BySets(
+					closed,
+					trivial,
+					equivalence.InQuotientOnClosed.At(
+						a.TermAs[Set[_LatticePair]]("«invertiblePairs»"),
+						a.TermAs[Fun2[_LatticePair, _LatticePair, Bool]]("curve_pair_multiple(field_ring(L))"),
+						X),
+					CurvePairClassDef))
+			structure, power := a.TermAs[_LatticePair]("(A₀, A₁)"), a.TermAs[_LatticePair]("«pairPower»(P, n)")
+			powers := a.Conjuncts(
+				GroupPremises(curve, represented, PairPowerDegree.Read(L).At(k, A0, A1, A01, t, P, n)),
+				"the n-th power of P is invertible",
+				"of n times the degree of P")
+			invertible := a.Have(
+				"the structure pair and the n-th power are invertible",
+				"«wdInvertible»((A₀, A₁)) ∧ «wdInvertible»(«pairPower»(P, n))",
+				By(datum, curve, powers[0]))
+			same := a.Have(
+				"the power represents the class of the structure pair",
+				"curve_pair_class(field_ring(L), «pairPower»(P, n)) = curve_pair_class(field_ring(L), (A₀, A₁))",
+				By(datum, curve, represented, trivial, PairClassPow.Read(L).At(A0, A1, A01, t, P, n)))
+			scalar, scaled := a.ObtainAs[A](
+				"the power is a nonzero multiple of the structure pair",
+				"∃a:A. a ∈ L.carrier ∧ a ≠ L.zero ∧ «pairPower»(P, n) = lattice_pair_scale(L.mul, a, (A₀, A₁))",
+				By(datum, curve, invertible, same, PairClassEqIff.Read(L).At(A0, A1, A01, t, structure, power)))
+			zero := a.Have(
+				"so it has degree zero, as the structure pair has",
+				"«wdDegree»(«pairPower»(P, n)) = &0",
+				By(
+					curve,
+					invertible,
+					scaled,
+					DegreeScale.Read(L).AsFact().At(k, A0, A1, A01, t, scalar, structure),
+					DegreeStructure.Read(L).At(k, A0, A1, A01)))
+			degree := a.Have(
+				"n times the degree of P is zero, and n is positive",
+				"«wdDegree»(P) = &0",
+				ByArith(positive, powers[1], zero))
+			a.Show(
+				"P is an invertible pair of degree zero representing X",
+				By(curve, represented, degree, InPicZero.Read(L).At(k, A0, A1, A01, t, X)))
 		}),
 })}
 
@@ -670,6 +1116,68 @@ var PairClassMul = pairClassMulThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// PairClassPow — taking the class of a natural power of an invertible
+// lattice pair gives the same power of its class.
+var PairClassPow = pairClassPowThm{family.Add(registry.ProofEntry{
+	Name: "PairClassPow",
+	Key:  "prop_e1aae084ebd37987",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A. ∀M:prod(set(A), set(A)). ∀j:num.",
+		Hypotheses: []string{
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«wcOverlap», A₀, A₁, t, L.inv(t))",
+			"«wdInvertible»(M)",
+		},
+		Conclusion: "curve_pair_class(field_ring(L), monoid_pow(«wdMul», (A₀, A₁), M, j)) = " +
+			"monoid_pow(curve_class_mul(field_ring(L), A₀, A₁), " +
+			"    curve_pair_class(field_ring(L), (A₀, A₁)), " +
+			"    curve_pair_class(field_ring(L), M), " +
+			"    j)",
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		A0, A1, A01 *Expr[Set[A]],
+		t *Expr[A],
+		M *Expr[_LatticePair],
+		j *Expr[Nat],
+		datum Fact,
+	) {
+		a.Induct(j)
+		a.Base(
+			"both zeroth powers are the class of the structure pair",
+			Simp(
+				Fwd(comm_monoid.MonoidPowDef.Inst[_LatticePair]()),
+				Fwd(comm_monoid.MonoidPowDef.Inst[Set[_LatticePair]]())),
+			Refl())
+		a.Step(
+			"multiplying by one more copy of M multiplies the class by that of M",
+			func(b *Argument, ih Fact) {
+				pairsAbelian := b.Have(
+					"the invertible lattice pairs form an abelian group",
+					"abelian_group_on( "+
+						"    mk_group(«wdMul», (A₀, A₁), «wdInverse», {I:prod(set(A), set(A)) | «wdInvertible»(I)}))",
+					By(
+						datum,
+						invertible_lattice_pair.InvertiblePairsGroup.Read(L).At(A0, A1, A01, t),
+						invertible_lattice_pair.InvertiblePairGroupDef.At(
+							b.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01)))
+				power := b.TermAs[_LatticePair]("monoid_pow(«wdMul», (A₀, A₁), M, j)")
+				invertiblePower := b.Have(
+					"the preceding power is still invertible",
+					"«wdInvertible»(monoid_pow(«wdMul», (A₀, A₁), M, j))",
+					BySets(
+						datum,
+						group.PowIn.Read(abelian_group.GroupOn.Read(pairsAbelian)).AsFact().At(M, b.TermAs[Nat]("j"))))
+				b.Show(
+					"the product of the two classes is the class of their product",
+					Simp(
+						Fwd(comm_monoid.MonoidPowDef.Inst[_LatticePair]()),
+						Fwd(comm_monoid.MonoidPowDef.Inst[Set[_LatticePair]]())),
+					By(datum, ih, invertiblePower, PairClassMul.Read(L).At(A0, A1, A01, t, M, power)))
+			})
+	}),
+})}
+
 // PairClassInverse — the inverse of the class of an invertible pair is the
 // class of its inverse: chart by chart (a · M)⁻¹ = inv(a) · M⁻¹ for a
 // nonzero a in the field (fractional_ideal.FractionalInverseScale), and
@@ -744,120 +1252,506 @@ var PairClassInverse = pairClassInverseThm{family.Add(registry.ProofEntry{
 // the inverse as inverse.
 var PicZeroGroupOn = picZeroGroupOnThm{family.Add(registry.ProofEntry{
 	Name: "PicZeroGroupOn",
-	Key:  "prop_d86c978c214eeb44",
-	Reading: "Every member of Pic⁰ is the class of an invertible pair of degree zero, and " +
-		"the operations on classes are the operations on pairs (PairClassMul, PairClassInverse): " +
-		"the group axioms are the laws of the product of invertible pairs, and degree zero is " +
-		"kept because the degree adds (DegreeAdditive, DegreeInverse). Any curve over the " +
-		"projective line; no rational point is asked. The unit class(A₀, A₁) lies in Pic⁰ " +
-		"because (A₀, A₁) is invertible (CurveLatticeData) of degree zero (DegreeStructure); the " +
-		"inverse law M⁻¹ · M = (A₀, A₁) is InvertibleLatticeInverse with MulComm.",
-	Deps: []registry.EntryLike{
-		InPicZero,
-		PairClassMul,
-		PairClassInverse,
-		PairClassEqIff,
-		group.GroupOn,
-		algebraic_curve.CurveLatticeData,
-		DegreeStructure,
-		DegreeAdditive,
-		DegreeInverse,
-		invertible_lattice_pair.InvertibleLatticeProduct,
-		invertible_lattice_pair.InvertibleLatticeInverse,
-		invertible_lattice_pair.MulAssoc,
-		invertible_lattice_pair.MulComm,
-		invertible_lattice_pair.MulOne,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{
-			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+	Key:  "prop_6f733e7a739c7b2a",
+	Reading: "Degree carries products to sums and inverses to negatives, so " +
+		"the invertible pairs of degree zero form a subgroup. Pic⁰ is its image " +
+		"under the class map, which preserves the product, the unit and inverses.",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
+		Hypotheses: []string{"«wcDatum»"},
+		Conclusion: "group_on(curve_pic_zero_group(field_ring(L), k, A₀, A₁, A₀₁))",
+		Abbrev: Abbrev{
+			{Name: "degreeZeroPairs", Text: "{M:prod(set(A), set(A)) | " +
+				"    «wdInvertible»(M) ∧ «wdDegree»(M) = &0}"},
+			{Name: "pairGroup", Text: "mk_group(«wdMul», " +
+				"    (A₀, A₁), " +
+				"    «wdInverse», " +
+				"    {M:prod(set(A), set(A)) | «wdInvertible»(M)})"},
 		},
-		Conclusion: "group_on(mk_group(λX:set(prod(set(A), set(A))). λY:set(prod(set(A), set(A))). " +
-			"            curve_class_mul(field_ring(L), A₀, A₁, X, Y), " +
-			"        curve_pair_class(field_ring(L), (A₀, A₁)), " +
-			"        λX:set(prod(set(A), set(A))). curve_class_inverse(field_ring(L), A₀, A₁, X), " +
-			"        curve_pic_zero(field_ring(L), k, A₀, A₁, A₀₁)))",
-	},
-		"unfold group_on (GroupOn) and curve_pic_zero; the members are classes of invertible "+
-			"pairs of degree zero. The unit: (A₀, A₁) is invertible (CurveLatticeData) of degree "+
-			"zero (DegreeStructure). Closure: class(M) · class(N) = class(M · N) (PairClassMul) "+
-			"with M · N invertible (InvertibleLatticeProduct) of degree zero (DegreeAdditive); "+
-			"inverses: class(M)⁻¹ = class(M⁻¹) (PairClassInverse) with M⁻¹ invertible "+
-			"(InvertibleLatticeInverse) of degree zero (DegreeInverse). Associativity, the unit "+
-			"and the inverse law hold of representatives (MulAssoc; MulOne; M⁻¹ · M = (A₀, A₁) "+
-			"by InvertibleLatticeInverse and MulComm) and pass to classes through PairClassMul"),
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		k, A0, A1, A01 *Expr[Set[A]],
+		t *Expr[A],
+		curve Fact,
+	) {
+		datum := algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)
+		pairGroupOn := a.Have(
+			"the invertible lattice pairs form a group",
+			"group_on(«pairGroup»)",
+			By(
+				curve,
+				datum,
+				invertible_lattice_pair.InvertiblePairsGroup.Read(L).At(A0, A1, A01, t),
+				invertible_lattice_pair.InvertiblePairGroupDef.At(
+					a.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01),
+				abelian_group.GroupOn.At(a.TermAs[group.GroupOps[_LatticePair]]("«pairGroup»"))))
+		subgroup := a.Have(
+			"the pairs of degree zero form a subgroup",
+			"subgroup(«pairGroup», «degreeZeroPairs»)",
+			Simp(Fwd(group.SubgroupDef)),
+			SplitConjAll(
+				Case(
+					"each degree-zero pair in the subset is invertible",
+					BySets()),
+				Case(
+					"the structure pair is invertible and has degree zero",
+					BySets(curve, datum, DegreeStructure.Read(L).At(k, A0, A1, A01))),
+				Case(
+					"a product of invertible pairs of degree zero is invertible of degree zero",
+					Derive(func(b *Argument) {
+						M, N := b.FixAs[_LatticePair]("M"), b.FixAs[_LatticePair]("N")
+						degreeZero := b.Assume()
+						b.Show(
+							"the degree of the product is the sum of the two zero degrees",
+							ByArith(
+								degreeZero,
+								curve,
+								datum,
+								invertible_lattice_pair.InvertibleLatticeProduct.Read(L).At(A0, A1, A01, t, M, N),
+								DegreeAdditive.Read(L).At(k, A0, A1, A01, t, M, N)))
+					})),
+				Case(
+					"the inverse of an invertible pair of degree zero is invertible of degree zero",
+					Derive(func(b *Argument) {
+						M := b.FixAs[_LatticePair]("M")
+						degreeZero := b.Assume()
+						b.Show(
+							"the degree of the inverse is the negative of zero",
+							ByArith(
+								degreeZero,
+								curve,
+								datum,
+								invertible_lattice_pair.InvertibleLatticeInverse.Read(L).At(A0, A1, A01, t, M),
+								DegreeInverse.Read(L).At(k, A0, A1, A01, t, M)))
+					}))))
+		zeroPairs := a.TermAs[Set[_LatticePair]]("«degreeZeroPairs»")
+		degreeZeroGroup := a.Have(
+			"the group operations restrict to those pairs",
+			"group_on(restrict_group(«pairGroup», «degreeZeroPairs»))",
+			By(subgroup, group.SubgroupGroupOn.Read(pairGroupOn).At(zeroPairs)))
+		classMap := a.TermAs[Fun[_LatticePair, Set[_LatticePair]]]("curve_pair_class(field_ring(L))")
+		product := a.Have(
+			"taking classes preserves the product of invertible pairs",
+			Statement{
+				Binders:    "∀M N:prod(set(A), set(A)).",
+				Hypotheses: []string{"«wdInvertible»(M)", "«wdInvertible»(N)"},
+				Conclusion: "curve_pair_class(field_ring(L), «wdMul»(M, N)) = " +
+					"curve_class_mul(field_ring(L), " +
+					"    A₀, " +
+					"    A₁, " +
+					"    curve_pair_class(field_ring(L), M), " +
+					"    curve_pair_class(field_ring(L), N))",
+			},
+			Derive(func(b *Argument) {
+				M, N := b.FixAs[_LatticePair]("M"), b.FixAs[_LatticePair]("N")
+				invertible := b.Assume()
+				b.Show(
+					"multiplication of the two classes is induced by multiplication of their representatives",
+					By(invertible, curve, datum, PairClassMul.Read(L).At(A0, A1, A01, t, M, N)))
+			}))
+		pic := a.TermAs[group.GroupOps[Set[_LatticePair]]](
+			"curve_pic_zero_group(field_ring(L), k, A₀, A₁, A₀₁)")
+		transported := a.Unfolded(
+			group_homomorphism.ImageGroupOn.Read(degreeZeroGroup).At(pic, classMap),
+			CurvePicZeroGroupDef)
+		a.Show(
+			"the image is a group since taking classes also "+
+				"preserves inverses and the structure class is its unit",
+			Unfold(CurvePicZeroGroupDef),
+			By(
+				product,
+				curve,
+				PicZeroImage.Read(L).At(k, A0, A1, A01, t),
+				PairClassInverse.Read(L).AsFact().At(A0, A1, A01),
+				transported))
+	}),
 })}
 
-// PicZeroAbelian — Pic⁰ of a curve is an abelian group.
+// PicZeroAbelian — Pic⁰ of a curve is an abelian group. On invertible
+// representatives, exchanging the factors preserves the product of pairs.
 var PicZeroAbelian = picZeroAbelianThm{family.Add(registry.ProofEntry{
 	Name: "PicZeroAbelian",
-	Key:  "prop_15cbd57569e507ef",
-	Deps: []registry.EntryLike{
-		PicZeroGroupOn,
-		PairClassMul,
-		abelian_group.AbelianGroupOn,
-		invertible_lattice_pair.MulComm,
-		InPicZero,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{
-			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+	Key:  "prop_332c8673b142d907",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
+		Hypotheses: []string{"«wcDatum»"},
+		Conclusion: "abelian_group_on(curve_pic_zero_group(field_ring(L), k, A₀, A₁, A₀₁))",
+		Abbrev: Abbrev{
+			{Name: "classMul", Text: "curve_class_mul(field_ring(L), A₀, A₁)"},
+			{Name: "picZero", Text: "curve_pic_zero(field_ring(L), k, A₀, A₁, A₀₁)"},
 		},
-		Conclusion: "abelian_group_on(mk_group(λX:set(prod(set(A), set(A))). " +
-			"        λY:set(prod(set(A), set(A))). " +
-			"            curve_class_mul(field_ring(L), A₀, A₁, X, Y), " +
-			"        curve_pair_class(field_ring(L), (A₀, A₁)), " +
-			"        λX:set(prod(set(A), set(A))). curve_class_inverse(field_ring(L), A₀, A₁, X), " +
-			"        curve_pic_zero(field_ring(L), k, A₀, A₁, A₀₁)))",
-	},
-		"unfold abelian_group_on (AbelianGroupOn): the group is PicZeroGroupOn, and class(M) · "+
-			"class(N) = class(M · N) = class(N · M) = class(N) · class(M) by PairClassMul and MulComm"),
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		k, A0, A1, A01 *Expr[Set[A]],
+		t *Expr[A],
+		curve Fact,
+	) {
+		commutes := a.Have(
+			"the product of any two classes in Pic⁰ commutes",
+			Statement{
+				Binders:    "∀X Y:set(prod(set(A), set(A))).",
+				Hypotheses: []string{"X ∈ «picZero»", "Y ∈ «picZero»"},
+				Conclusion: "«classMul»(X, Y) = «classMul»(Y, X)",
+			},
+			Derive(func(b *Argument) {
+				X := b.FixAs[Set[_LatticePair]]("X")
+				Y := b.FixAs[Set[_LatticePair]]("Y")
+				members := b.Conjuncts(
+					b.Assume(),
+					"X lies in Pic⁰",
+					"Y lies in Pic⁰")
+				M, representsX := b.ObtainAs[_LatticePair](
+					"choose an invertible pair M representing X",
+					"∃M:prod(set(A), set(A)). «wdInvertible»(M) ∧ X = curve_pair_class(field_ring(L), M)",
+					By(members[0], curve, InPicZero.Read(L).At(k, A0, A1, A01, t, X)))
+				N, representsY := b.ObtainAs[_LatticePair](
+					"choose an invertible pair N representing Y",
+					"∃N:prod(set(A), set(A)). «wdInvertible»(N) ∧ Y = curve_pair_class(field_ring(L), N)",
+					By(members[1], curve, InPicZero.Read(L).At(k, A0, A1, A01, t, Y)))
+				pairsCommute := b.Have(
+					"the charts of M and N lie in L, so their pair products agree",
+					"«wdMul»(M, N) = «wdMul»(N, M)",
+					By(
+						representsX,
+						representsY,
+						invertible_lattice_pair.InvertibleChartsInField.Read(L).At(A0, A1, A01, M),
+						invertible_lattice_pair.InvertibleChartsInField.Read(L).At(A0, A1, A01, N),
+						invertible_lattice_pair.MulComm.Read(L).At(A0, A1, M, N)))
+				b.Show(
+					"the products of X and Y in either order are the classes of these equal pairs",
+					By(
+						pairsCommute,
+						representsX,
+						representsY,
+						curve,
+						algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t),
+						PairClassMul.Read(L).At(A0, A1, A01, t, M, N),
+						PairClassMul.Read(L).At(A0, A1, A01, t, N, M)))
+			}))
+		groupOn := a.Unfolded(
+			GroupPremises(curve, PicZeroGroupOn.Read(L).At(k, A0, A1, A01, t)),
+			CurvePicZeroGroupDef)
+		a.Show(
+			"the group Pic⁰ has commutative multiplication",
+			Unfold(CurvePicZeroGroupDef),
+			By(commutes, groupOn, abelian_group.AbelianGroupOn))
+	}),
 })}
 
 // PointClassDegreeZero — for regular points E and P, O(P − E) is an
-// invertible pair of degree zero, and its class lies in Pic⁰.
+// invertible pair of degree zero, and its class lies in Pic⁰: E has degree
+// −1, and twisting it at P adds one.
 var PointClassDegreeZero = pointClassDegreeZeroThm{family.Add(registry.ProofEntry{
 	Name: "PointClassDegreeZero",
-	Key:  "prop_86f99d5d6760efc2",
-	Reading: "deg E = −1 and twisting at P adds one. Both points must be regular: twisting at a " +
-		"point whose ideals are not invertible does not raise the degree by one, and a non-invertible " +
-		"E is no member of an invertible class. deg E = −1 comes from E regular alone: (A₀, A₁) " +
-		"twisted at E is E⁻¹, of degree one (DegreeTwist), and DegreeInverse turns that into −1.",
-	Deps: []registry.EntryLike{
-		CurvePointClassDef,
-		InPicZero,
-		lattice_pair_twist.TwistInvertible,
-		lattice_pair_twist.BiaffineRegularPointDef,
-		lattice_pair_twist.LatticePairTwistDef,
-		invertible_lattice_pair.InvertibleLatticeInverse,
-		invertible_lattice_pair.MulComm,
-		invertible_lattice_pair.MulOne,
-		DegreeTwist,
-		DegreeInverse,
-		DegreeStructure,
-		algebraic_curve.CurveLatticeData,
-	},
-	Build: family.Card(Statement{
+	Key:  "prop_b1c215e89678a430",
+	Reading: "Both points must be regular: twisting at a point whose ideals are not invertible " +
+		"does not raise the degree by one, and a non-invertible E is no member of an invertible class.",
+	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀E P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-			"biaffine_regular_point(field_ring(L), k, A₀, A₁, A₀₁, E)",
-			"biaffine_regular_point(field_ring(L), k, A₀, A₁, A₀₁, P)",
+			"«wcDatum»",
+			"«wdPoint»(E)",
+			"«wdPoint»(P)",
 		},
-		Conclusion: "invertible_lattice_pair(field_ring(L), " +
-			"    A₀, " +
-			"    A₁, " +
-			"    A₀₁, " +
-			"    lattice_pair_twist(field_ring(L), A₀, A₁, E, P)) ∧ " +
-			"curve_degree(field_ring(L), k, A₀, A₁, A₀₁, lattice_pair_twist(field_ring(L), A₀, A₁, E, P)) = " +
-			"&0 ∧ " +
-			"curve_point_class(field_ring(L), A₀, A₁, E, P) ∈ curve_pic_zero(field_ring(L), k, A₀, A₁, A₀₁)",
-	},
-		"E and P are invertible (BiaffineRegularPointDef), so E(P) is (TwistInvertible); deg "+
-			"E(P) = deg E + &1 (DegreeTwist); E⁻¹ = (A₀, A₁)(E) (LatticePairTwistDef, MulComm, "+
-			"MulOne) has degree deg O + &1 = &1 (DegreeTwist, DegreeStructure), and deg E = −deg "+
-			"E⁻¹ = −&1 (DegreeInverse at E⁻¹, (E⁻¹)⁻¹ = E by InvertibleLatticeInverse); so deg "+
-			"E(P) = &0, and its class is in Pic⁰ (InPicZero, CurvePointClassDef)"),
+		Conclusion: "«wdInvertible»(«wdTwist»(E, P)) ∧ " +
+			"«wdDegree»(«wdTwist»(E, P)) = &0 ∧ " +
+			"curve_point_class(field_ring(L), A₀, A₁, E, P) ∈ " +
+			"curve_pic_zero_group(field_ring(L), k, A₀, A₁, A₀₁).carrier",
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		k, A0, A1, A01 *Expr[Set[A]],
+		t *Expr[A],
+		E, P *Expr[_LatticePair],
+		curve, regularE, regularP Fact,
+	) {
+		ring := a.TermAs[RingOps[A]]("field_ring(L)")
+		class := a.TermAs[Set[_LatticePair]]("curve_point_class(field_ring(L), A₀, A₁, E, P)")
+		invertible := a.Have(
+			"a regular point is invertible, so E and P are",
+			"«wdInvertible»(E) ∧ «wdInvertible»(P)",
+			By(
+				regularE,
+				regularP,
+				lattice_pair_twist.BiaffineRegularPointDef.At(ring, k, A0, A1, A01, E),
+				lattice_pair_twist.BiaffineRegularPointDef.At(ring, k, A0, A1, A01, P)))
+		twisted := a.Have(
+			"so is the twist E(P)",
+			"«wdInvertible»(«wdTwist»(E, P))",
+			By(
+				curve,
+				invertible,
+				algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t),
+				lattice_pair_twist.TwistInvertible.Read(L).At(A0, A1, A01, t, E, P)))
+		degreeZero := a.Have(
+			"so E(P) has degree −1 + 1 = 0",
+			"«wdDegree»(«wdTwist»(E, P)) = &0",
+			ByArith(
+				curve,
+				invertible,
+				regularE,
+				regularP,
+				RegularPointDegree.Read(L).At(k, A0, A1, A01, t, E),
+				DegreeTwist.Read(L).At(k, A0, A1, A01, t, E, P)))
+		a.Show(
+			"the class of E and P is the class of E(P), an invertible pair of degree zero, so it lies in Pic⁰",
+			By(
+				twisted,
+				degreeZero,
+				curve,
+				InPicZero.Read(L).At(k, A0, A1, A01, t, class),
+				CurvePointClassDef.At(ring, A0, A1, E, P)))
+	}),
+})}
+
+// QuotientClassInPicZero — for invertible pairs I and J of one degree, the
+// class of the twist J(I) = I⁻¹ · J lies in Pic⁰: the twist is invertible, and
+// its degree is deg J − deg I = 0 (DegreeInverse, DegreeAdditive).
+var QuotientClassInPicZero = quotientClassInPicZeroThm{family.Add(registry.ProofEntry{
+	Name: "QuotientClassInPicZero",
+	Key:  "prop_386be6710fafb58c",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀I J:prod(set(A), set(A)).",
+		Hypotheses: []string{
+			"«wcDatum»",
+			"«wdInvertible»(I)",
+			"«wdInvertible»(J)",
+			"«wdDegree»(I) = «wdDegree»(J)",
+		},
+		Conclusion: "curve_pair_class(field_ring(L), «wdTwist»(J, I)) ∈ " +
+			"curve_pic_zero_group(field_ring(L), k, A₀, A₁, A₀₁).carrier",
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		k, A0, A1, A01 *Expr[Set[A]],
+		t *Expr[A],
+		curve Fact,
+		I, J *Expr[_LatticePair],
+		given Fact,
+	) {
+		inverse := a.TermAs[_LatticePair]("«wdInverse»(I)")
+		class := a.TermAs[Set[_LatticePair]]("curve_pair_class(field_ring(L), «wdTwist»(J, I))")
+		charts := a.Have(
+			"the overlap lies in L, and the charts are biaffine",
+			"A₀₁ ⊆ L.carrier ∧ biaffine(«wcOverlap», A₀, A₁, t, L.inv(t))",
+			By(curve, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)))
+		invertible := a.Have(
+			"I⁻¹ and the twist J(I) are invertible",
+			"«wdInvertible»(«wdInverse»(I)) ∧ «wdInvertible»(«wdTwist»(J, I))",
+			By(
+				charts,
+				given,
+				invertible_lattice_pair.InvertibleLatticeInverse.Read(L).At(A0, A1, A01, t, I),
+				lattice_pair_twist.TwistInvertible.Read(L).At(A0, A1, A01, t, J, I)))
+		degreeZero := a.Have(
+			"J(I) is I⁻¹ · J, of degree deg J − deg I, which is zero",
+			"«wdDegree»(«wdTwist»(J, I)) = &0",
+			Simp(Fwd(lattice_pair_twist.LatticePairTwistDef)),
+			ByArith(
+				curve,
+				given,
+				invertible,
+				DegreeInverse.Read(L).At(k, A0, A1, A01, t, I),
+				DegreeAdditive.Read(L).At(k, A0, A1, A01, t, inverse, J)))
+		a.Show(
+			"so its class lies in Pic⁰",
+			By(invertible, degreeZero, curve, InPicZero.Read(L).At(k, A0, A1, A01, t, class)))
+	}),
+})}
+
+// PointClassQuotientsCleared — for invertible pairs P, Q, D, E and W, the
+// class O(P − Q) of the twist Q(P) = P⁻¹ · Q is the class of the twist W(D)
+// times the n-th power of the class of W(E) in Pic⁰ exactly when Q · (D · Eⁿ)
+// and P · (W · Wⁿ) have one class. In the abelian Picard group (PicGroups) the
+// class of Q is that of P times that of Q(P), and the class of W that of D
+// times that of W(D) and that of E times that of W(E), so the denominators clear
+// (abelian_group.ClearDenominators); classes multiply as the pairs do
+// (PairClassMul, PairClassPow), and Pic⁰ multiplies as the Picard group.
+var PointClassQuotientsCleared = pointClassQuotientsClearedThm{family.Add(registry.ProofEntry{
+	Name: "PointClassQuotientsCleared",
+	Key:  "prop_64ff8a0a5c5dda6d",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P Q D E W:prod(set(A), set(A)). ∀n:num.",
+		Hypotheses: []string{
+			"«wcDatum»",
+			"«wdInvertible»(P)",
+			"«wdInvertible»(Q)",
+			"«wdInvertible»(D)",
+			"«wdInvertible»(E)",
+			"«wdInvertible»(W)",
+		},
+		Conclusion: "curve_point_class(field_ring(L), A₀, A₁, Q, P) = " +
+			"«picZero».mul(curve_pair_class(field_ring(L), «wdTwist»(W, D)), " +
+			"    monoid_pow(«picZero».mul, " +
+			"        «picZero».one, " +
+			"        curve_pair_class(field_ring(L), «wdTwist»(W, E)), " +
+			"        n)) ⇔ " +
+			"curve_pair_class(field_ring(L), «wdMul»(Q, «wdMul»(D, «power»(E)))) = " +
+			"curve_pair_class(field_ring(L), «wdMul»(P, «wdMul»(W, «power»(W))))",
+		Abbrev: Abbrev{
+			{Name: "picZero", Text: "curve_pic_zero_group(field_ring(L), k, A₀, A₁, A₀₁)"},
+			{Name: "power", Text: "λX:prod(set(A), set(A)). monoid_pow(«wdMul», (A₀, A₁), X, n)"},
+			{Name: "pic", Text: "curve_pic_group(field_ring(L), A₀, A₁, A₀₁)"},
+			{Name: "classMul", Text: "curve_class_mul(field_ring(L), A₀, A₁)"},
+			{Name: "classPower", Text: "λZ:set(prod(set(A), set(A))). " +
+				"    monoid_pow(«classMul», curve_pair_class(field_ring(L), (A₀, A₁)), Z, n)"},
+		},
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		k, A0, A1, A01 *Expr[Set[A]],
+		t *Expr[A],
+		curve Fact,
+		P, Q, D, E, W *Expr[_LatticePair],
+		invertible Fact,
+		n *Expr[Nat],
+	) {
+		ring := a.TermAs[RingOps[A]]("field_ring(L)")
+		classMap := a.TermAs[Fun[_LatticePair, Set[_LatticePair]]]("curve_pair_class(field_ring(L))")
+		invertiblePairs := a.TermAs[Set[_LatticePair]]("{M:prod(set(A), set(A)) | «wdInvertible»(M)}")
+		charts := a.Have(
+			"the overlap lies in L, and the charts are biaffine",
+			"A₀₁ ⊆ L.carrier ∧ biaffine(«wcOverlap», A₀, A₁, t, L.inv(t))",
+			By(curve, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)))
+		abelian := a.Have(
+			"the classes of the invertible pairs form an abelian group, the Picard group",
+			"abelian_group_on(«pic»)",
+			By(curve, PicGroups.Read(L).At(k, A0, A1, A01, t)))
+		operations := a.Have(
+			"the Picard group and Pic⁰ multiply classes, with the class of (A₀, A₁) as unit",
+			"«pic».mul = «classMul» ∧ "+
+				"«pic».one = curve_pair_class(field_ring(L), (A₀, A₁)) ∧ "+
+				"«picZero».mul = «classMul» ∧ "+
+				"«picZero».one = curve_pair_class(field_ring(L), (A₀, A₁))",
+			By(CurvePicGroupDef.At(ring, A0, A1, A01), CurvePicZeroGroupDef.At(ring, k, A0, A1, A01)))
+		classes := a.Have(
+			"the class of an invertible pair lies in the Picard group",
+			"∀X:prod(set(A), set(A)). «wdInvertible»(X) ⇒ curve_pair_class(field_ring(L), X) ∈ «pic».carrier",
+			Derive(func(b *Argument) {
+				X := b.FixAs[_LatticePair]("X")
+				given := b.Assume()
+				b.Show(
+					"it is the image of an invertible pair under the class map, which is onto the Picard group",
+					By(
+						given,
+						charts,
+						PairClassHomomorphism.Read(L).At(A0, A1, A01, t),
+						set_image.FunInImage.At(classMap, invertiblePairs, X)))
+			}))
+		pairGroup := a.Have(
+			"the invertible pairs form an abelian group under the product of pairs",
+			"abelian_group_on( "+
+				"    mk_group(«wdMul», (A₀, A₁), «wdInverse», {I:prod(set(A), set(A)) | «wdInvertible»(I)}))",
+			By(
+				charts,
+				invertible_lattice_pair.InvertiblePairsGroup.Read(L).At(A0, A1, A01, t),
+				invertible_lattice_pair.InvertiblePairGroupDef.At(ring, A0, A1, A01)))
+		divides := a.Have(
+			"for invertible X and Y, the class of Y is that of X times that of the twist Y(X) = X⁻¹ · Y",
+			Statement{
+				Binders:    "∀X Y:prod(set(A), set(A)).",
+				Hypotheses: []string{"«wdInvertible»(X)", "«wdInvertible»(Y)"},
+				Conclusion: "«classMul»(curve_pair_class(field_ring(L), X), " +
+					"    curve_pair_class(field_ring(L), «wdTwist»(Y, X))) = " +
+					"curve_pair_class(field_ring(L), Y)",
+			},
+			Derive(func(b *Argument) {
+				X := b.FixAs[_LatticePair]("X")
+				Y := b.FixAs[_LatticePair]("Y")
+				given := b.Assume()
+				quotient := b.TermAs[_LatticePair]("«wdTwist»(Y, X)")
+				invertibleQuotient := b.Have(
+					"Y(X) is invertible",
+					"«wdInvertible»(«wdTwist»(Y, X))",
+					By(charts, given, lattice_pair_twist.TwistInvertible.Read(L).At(A0, A1, A01, t, Y, X)))
+				cancel := b.Have(
+					"X · Y(X) = X · (X⁻¹ · Y) is Y in the group of invertible pairs",
+					"«wdMul»(X, «wdTwist»(Y, X)) = Y",
+					Simp(Fwd(lattice_pair_twist.LatticePairTwistDef)),
+					BySets(
+						given,
+						group.MulInvCancelLeftOn.Read(abelian_group.GroupOn.Read(pairGroup)).AsFact().At(X, Y)))
+				b.Show(
+					"the class of a product is the product of the classes",
+					By(cancel, charts, given, invertibleQuotient, PairClassMul.Read(L).At(A0, A1, A01, t, X, quotient)))
+			}))
+		quotients := a.Have(
+			"the twists Q(P), W(D) and W(E) are invertible, and so are Eⁿ, Wⁿ, D · Eⁿ and W · Wⁿ",
+			"«wdInvertible»(«wdTwist»(Q, P)) ∧ "+
+				"«wdInvertible»(«wdTwist»(W, D)) ∧ "+
+				"«wdInvertible»(«wdTwist»(W, E)) ∧ "+
+				"«wdInvertible»(«power»(E)) ∧ "+
+				"«wdInvertible»(«power»(W)) ∧ "+
+				"«wdInvertible»(«wdMul»(D, «power»(E))) ∧ "+
+				"«wdInvertible»(«wdMul»(W, «power»(W)))",
+			By(
+				charts,
+				curve,
+				invertible,
+				At(lattice_pair_twist.TwistInvertible.Read(L), A0, A1, A01, t),
+				At(invertible_lattice_pair.InvertibleLatticeProduct.Read(L), A0, A1, A01, t),
+				PairPowerDegree.Read(L).At(k, A0, A1, A01, t, E, n),
+				PairPowerDegree.Read(L).At(k, A0, A1, A01, t, W, n)))
+		classP := a.TermAs[Set[_LatticePair]]("curve_pair_class(field_ring(L), P)")
+		classQ := a.TermAs[Set[_LatticePair]]("curve_pair_class(field_ring(L), Q)")
+		classD := a.TermAs[Set[_LatticePair]]("curve_pair_class(field_ring(L), D)")
+		classE := a.TermAs[Set[_LatticePair]]("curve_pair_class(field_ring(L), E)")
+		classW := a.TermAs[Set[_LatticePair]]("curve_pair_class(field_ring(L), W)")
+		quotientPQ := a.TermAs[Set[_LatticePair]]("curve_pair_class(field_ring(L), «wdTwist»(Q, P))")
+		quotientDW := a.TermAs[Set[_LatticePair]]("curve_pair_class(field_ring(L), «wdTwist»(W, D))")
+		quotientEW := a.TermAs[Set[_LatticePair]]("curve_pair_class(field_ring(L), «wdTwist»(W, E))")
+		cleared := a.Have(
+			"in the Picard group the denominators clear",
+			"curve_pair_class(field_ring(L), «wdTwist»(Q, P)) = "+
+				"«classMul»(curve_pair_class(field_ring(L), «wdTwist»(W, D)), "+
+				"    «classPower»(curve_pair_class(field_ring(L), «wdTwist»(W, E)))) ⇔ "+
+				"«classMul»(curve_pair_class(field_ring(L), Q), "+
+				"    «classMul»(curve_pair_class(field_ring(L), D), "+
+				"        «classPower»(curve_pair_class(field_ring(L), E)))) = "+
+				"«classMul»(curve_pair_class(field_ring(L), P), "+
+				"    «classMul»(curve_pair_class(field_ring(L), W), "+
+				"        «classPower»(curve_pair_class(field_ring(L), W))))",
+			By(
+				operations,
+				invertible,
+				quotients,
+				classes,
+				divides,
+				At(
+					Read(abelian_group.ClearDenominators, abelian),
+					classP,
+					classQ,
+					classD,
+					classE,
+					classW,
+					quotientPQ,
+					quotientDW,
+					quotientEW,
+					n)))
+		products := a.Have(
+			"the classes of Q · (D · Eⁿ) and P · (W · Wⁿ) are the products of the classes",
+			"«classMul»(curve_pair_class(field_ring(L), Q), "+
+				"    «classMul»(curve_pair_class(field_ring(L), D), "+
+				"        «classPower»(curve_pair_class(field_ring(L), E)))) = "+
+				"curve_pair_class(field_ring(L), «wdMul»(Q, «wdMul»(D, «power»(E)))) ∧ "+
+				"«classMul»(curve_pair_class(field_ring(L), P), "+
+				"    «classMul»(curve_pair_class(field_ring(L), W), "+
+				"        «classPower»(curve_pair_class(field_ring(L), W)))) = "+
+				"curve_pair_class(field_ring(L), «wdMul»(P, «wdMul»(W, «power»(W))))",
+			By(
+				charts,
+				invertible,
+				quotients,
+				PairClassPow.Read(L).At(A0, A1, A01, t, E, n),
+				PairClassPow.Read(L).At(A0, A1, A01, t, W, n),
+				PairClassMul.Read(L).At(A0, A1, A01, t, D, a.TermAs[_LatticePair]("«power»(E)")),
+				PairClassMul.Read(L).At(A0, A1, A01, t, W, a.TermAs[_LatticePair]("«power»(W)")),
+				PairClassMul.Read(L).At(A0, A1, A01, t, Q, a.TermAs[_LatticePair]("«wdMul»(D, «power»(E))")),
+				PairClassMul.Read(L).At(A0, A1, A01, t, P, a.TermAs[_LatticePair]("«wdMul»(W, «power»(W))"))))
+		a.Show(
+			"O(P − Q) is the class of Q(P), and Pic⁰ multiplies as the Picard group",
+			By(operations, cleared, products, CurvePointClassDef.At(ring, A0, A1, Q, P)))
+	}),
 })}

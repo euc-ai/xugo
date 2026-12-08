@@ -65,7 +65,7 @@ func (f instanceFixture) conjuncts() (first, second, third core.Prop) {
 // binary steps, and the three branches closed —
 //
 //   - the first by one step that needs nothing;
-//   - the second by a witness, a Go value the body must bind;
+//   - the second through a bridge term, a Go value the body must bind;
 //   - the third by two asserted facts and a close, a deduction.
 func (f instanceFixture) section() *proof.DetailedProofProto {
 	first, second, third := f.conjuncts()
@@ -97,7 +97,7 @@ func (f instanceFixture) section() *proof.DetailedProofProto {
 		&proof.StepProto{
 			Goal:     pb.PropRef(second),
 			SubGoals: []*ext.HolPropProto{pb.PropRef(second)},
-			Step:     &proof.StepProto_Witness{Witness: pb.TermRef(f.point)},
+			Step:     &proof.StepProto_Trans{Trans: pb.TermRef(f.point)},
 		},
 		&proof.StepProto{Goal: pb.PropRef(second), Step: &proof.StepProto_TrivialSimplify{}},
 		&proof.StepProto{
@@ -166,10 +166,10 @@ func TestEmit_InstanceDoor(t *testing.T) {
 			"\t\t\tDerive(func(a *Argument) {\n" +
 			"\t\t\t\tctx := a.Ctx()\n" +
 			"\t\t\t\t// === Constants ===\n" +
-			"\t\t\t\tzz_point := ctx.Const(\"zz_point\", MakeType(\"ind\"))\n" +
+			"\t\t\t\tzz_point := ctx.ConstAt(\"zz_point\", MakeType(\"ind\"))\n" +
 			"\n" +
 			"\t\t\t\ta.Do(\n" +
-			"\t\t\t\t\tWitness(zz_point),\n" +
+			"\t\t\t\t\tTrans(zz_point),\n" +
 			"\t\t\t\t\tTrivialSimplify(),\n" +
 			"\t\t\t\t)\n" +
 			"\t\t\t}),\n" +
@@ -203,7 +203,7 @@ func TestEmit_InstanceDoor(t *testing.T) {
 			t.Errorf("instance output still renders %q\n--- source: ---\n%s", banned, src)
 		}
 	}
-	if got := strings.Count(src, `ctx.Const("zz_point"`); got != 1 {
+	if got := strings.Count(src, `ctx.ConstAt("zz_point"`); got != 1 {
 		t.Errorf("zz_point is bound in %d Cases, want the one that names it\n--- source: ---\n%s", got, src)
 	}
 

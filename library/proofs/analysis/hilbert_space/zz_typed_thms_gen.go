@@ -184,6 +184,37 @@ func (th closedSubspaceReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]])
 	return th.fact.At(S)
 }
 
+type closedSubspaceNearestPointThm struct{ entry *registry.ProofEntry }
+
+func (th closedSubspaceNearestPointThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedSubspaceNearestPointThm) DepName() string { return th.entry.Name }
+
+func (th closedSubspaceNearestPointThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedSubspaceNearestPointThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th closedSubspaceNearestPointThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, p, S, x)
+}
+
+type closedSubspaceNearestPointReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th closedSubspaceNearestPointReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th closedSubspaceNearestPointThm) Read[S interface {
+	proof.StructurePhantom
+	HilbertSpaceStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedSubspaceNearestPointReading[Car0] {
+	return closedSubspaceNearestPointReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th closedSubspaceNearestPointReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(S, x), x)
+}
+
 type finiteDimensionalClosedThm struct{ entry *registry.ProofEntry }
 
 func (th finiteDimensionalClosedThm) Entry() *registry.ProofEntry { return th.entry }
@@ -348,6 +379,29 @@ func (th innerProductSpaceThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, 
 	return th.Inst[Type0]().At(M, p)
 }
 
+type innerSpaceSemiInnerThm struct{ entry *registry.ProofEntry }
+
+func (th innerSpaceSemiInnerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th innerSpaceSemiInnerThm) DepName() string { return th.entry.Name }
+
+func (th innerSpaceSemiInnerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th innerSpaceSemiInnerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th innerSpaceSemiInnerThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, p)
+}
+
+func (th innerSpaceSemiInnerThm) Read[S interface {
+	proof.StructurePhantom
+	InnerProductSpaceStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) SemiInnerDefFact[Car0] {
+	return proof.ReadAs(SemiInnerDefFact[Car0]{}, th.entry, th.entry.Statement().Prop, instance)
+}
+
 type normDistanceDefThm struct{ entry *registry.ProofEntry }
 
 func (th normDistanceDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -366,6 +420,38 @@ func (th normDistanceDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th normDistanceDefThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]], x, y Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(M, v, x, y)
+}
+
+type normDistanceRestrictThm struct{ entry *registry.ProofEntry }
+
+func (th normDistanceRestrictThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normDistanceRestrictThm) DepName() string { return th.entry.Name }
+
+func (th normDistanceRestrictThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normDistanceRestrictThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th normDistanceRestrictThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]], S Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, v, S)
+}
+
+type normDistanceZeroThm struct{ entry *registry.ProofEntry }
+
+func (th normDistanceZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normDistanceZeroThm) DepName() string { return th.entry.Name }
+
+func (th normDistanceZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normDistanceZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th normDistanceZeroThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], v Typed[Fun[Type0, Real]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, v, x)
 }
 
 type normMetricThm struct{ entry *registry.ProofEntry }
@@ -478,6 +564,37 @@ func (th orthogonalComplementDefThm) At[Type0 TypePhantom](M Typed[ModuleOps[Com
 	return th.Inst[Type0]().At(M, p, S)
 }
 
+type orthogonalComplementSubmoduleThm struct{ entry *registry.ProofEntry }
+
+func (th orthogonalComplementSubmoduleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orthogonalComplementSubmoduleThm) DepName() string { return th.entry.Name }
+
+func (th orthogonalComplementSubmoduleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orthogonalComplementSubmoduleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th orthogonalComplementSubmoduleThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, p, S)
+}
+
+type orthogonalComplementSubmoduleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th orthogonalComplementSubmoduleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th orthogonalComplementSubmoduleThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) orthogonalComplementSubmoduleReading[Car0] {
+	return orthogonalComplementSubmoduleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th orthogonalComplementSubmoduleReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+	return th.fact.At(S)
+}
+
 type orthogonalDecompositionThm struct{ entry *registry.ProofEntry }
 
 func (th orthogonalDecompositionThm) Entry() *registry.ProofEntry { return th.entry }
@@ -507,6 +624,37 @@ func (th orthogonalDecompositionThm) Read[S interface {
 
 func (th orthogonalDecompositionReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(S, x), x)
+}
+
+type orthogonalDecompositionUniqueThm struct{ entry *registry.ProofEntry }
+
+func (th orthogonalDecompositionUniqueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orthogonalDecompositionUniqueThm) DepName() string { return th.entry.Name }
+
+func (th orthogonalDecompositionUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orthogonalDecompositionUniqueThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th orthogonalDecompositionUniqueThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]], x, y, z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, p, S, x, y, z)
+}
+
+type orthogonalDecompositionUniqueReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th orthogonalDecompositionUniqueReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th orthogonalDecompositionUniqueThm) Read[S interface {
+	proof.StructurePhantom
+	InnerProductSpaceStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) orthogonalDecompositionUniqueReading[Car0] {
+	return orthogonalDecompositionUniqueReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th orthogonalDecompositionUniqueReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], x *Member[Type0, Car0], y, z Typed[Type0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(S, x, y, z), x)
 }
 
 type orthogonalProjectionDefThm struct{ entry *registry.ProofEntry }
@@ -580,6 +728,37 @@ func (th productInnerDefThm) At[Type0, Type1 TypePhantom](p Typed[Fun2[Type0, Ty
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(p, q, x, y)
 }
 
+type projectionCharacterizationThm struct{ entry *registry.ProofEntry }
+
+func (th projectionCharacterizationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th projectionCharacterizationThm) DepName() string { return th.entry.Name }
+
+func (th projectionCharacterizationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th projectionCharacterizationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th projectionCharacterizationThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], S Typed[Set[Type0]], x, y Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, p, S, x, y)
+}
+
+type projectionCharacterizationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th projectionCharacterizationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th projectionCharacterizationThm) Read[S interface {
+	proof.StructurePhantom
+	HilbertSpaceStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) projectionCharacterizationReading[Car0] {
+	return projectionCharacterizationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th projectionCharacterizationReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], x *Member[Type0, Car0], y Typed[Type0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(S, x, y), x)
+}
+
 type projectionLinearContractionThm struct{ entry *registry.ProofEntry }
 
 func (th projectionLinearContractionThm) Entry() *registry.ProofEntry { return th.entry }
@@ -651,6 +830,37 @@ func (th quotientNormDefThm) At[Type0 TypePhantom](v Typed[Fun[Type0, Real]], Q 
 	return th.Inst[Type0]().At(v, Q)
 }
 
+type semiInnerAddRightThm struct{ entry *registry.ProofEntry }
+
+func (th semiInnerAddRightThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th semiInnerAddRightThm) DepName() string { return th.entry.Name }
+
+func (th semiInnerAddRightThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th semiInnerAddRightThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th semiInnerAddRightThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x, y, z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, p, x, y, z)
+}
+
+type semiInnerAddRightReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th semiInnerAddRightReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th semiInnerAddRightThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) semiInnerAddRightReading[Car0] {
+	return semiInnerAddRightReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th semiInnerAddRightReading[Car0]) At[Type0 TypePhantom](x, y, z *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, z), x, y, z)
+}
+
 type semiInnerDefThm struct{ *registry.Structure }
 
 func (th semiInnerDefThm) Entry() *registry.ProofEntry { return th.ProofEntry }
@@ -665,6 +875,285 @@ func (th semiInnerDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th semiInnerDefThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(M, p)
+}
+
+type semiInnerDiagonalThm struct{ entry *registry.ProofEntry }
+
+func (th semiInnerDiagonalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th semiInnerDiagonalThm) DepName() string { return th.entry.Name }
+
+func (th semiInnerDiagonalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th semiInnerDiagonalThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th semiInnerDiagonalThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, p, x)
+}
+
+type semiInnerDiagonalReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th semiInnerDiagonalReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th semiInnerDiagonalThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) semiInnerDiagonalReading[Car0] {
+	return semiInnerDiagonalReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th semiInnerDiagonalReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x), x)
+}
+
+type semiInnerDiagonalAddThm struct{ entry *registry.ProofEntry }
+
+func (th semiInnerDiagonalAddThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th semiInnerDiagonalAddThm) DepName() string { return th.entry.Name }
+
+func (th semiInnerDiagonalAddThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th semiInnerDiagonalAddThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th semiInnerDiagonalAddThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x, y Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, p, x, y)
+}
+
+type semiInnerDiagonalAddReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th semiInnerDiagonalAddReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th semiInnerDiagonalAddThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) semiInnerDiagonalAddReading[Car0] {
+	return semiInnerDiagonalAddReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th semiInnerDiagonalAddReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y), x, y)
+}
+
+type semiInnerDiagonalAddSmulThm struct{ entry *registry.ProofEntry }
+
+func (th semiInnerDiagonalAddSmulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th semiInnerDiagonalAddSmulThm) DepName() string { return th.entry.Name }
+
+func (th semiInnerDiagonalAddSmulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th semiInnerDiagonalAddSmulThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th semiInnerDiagonalAddSmulThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x, y Typed[Type0], c Typed[Complex]) Fact {
+	return th.Inst[Type0]().At(M, p, x, y, c)
+}
+
+type semiInnerDiagonalAddSmulReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th semiInnerDiagonalAddSmulReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th semiInnerDiagonalAddSmulThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) semiInnerDiagonalAddSmulReading[Car0] {
+	return semiInnerDiagonalAddSmulReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th semiInnerDiagonalAddSmulReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0], c Typed[Complex]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, c), x, y)
+}
+
+type semiInnerDiagonalQuadraticThm struct{ entry *registry.ProofEntry }
+
+func (th semiInnerDiagonalQuadraticThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th semiInnerDiagonalQuadraticThm) DepName() string { return th.entry.Name }
+
+func (th semiInnerDiagonalQuadraticThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th semiInnerDiagonalQuadraticThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th semiInnerDiagonalQuadraticThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x, y Typed[Type0], s Typed[Real]) Fact {
+	return th.Inst[Type0]().At(M, p, x, y, s)
+}
+
+type semiInnerDiagonalQuadraticReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th semiInnerDiagonalQuadraticReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th semiInnerDiagonalQuadraticThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) semiInnerDiagonalQuadraticReading[Car0] {
+	return semiInnerDiagonalQuadraticReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th semiInnerDiagonalQuadraticReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0], s Typed[Real]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, y, s), x, y)
+}
+
+type semiInnerDiagonalSmulThm struct{ entry *registry.ProofEntry }
+
+func (th semiInnerDiagonalSmulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th semiInnerDiagonalSmulThm) DepName() string { return th.entry.Name }
+
+func (th semiInnerDiagonalSmulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th semiInnerDiagonalSmulThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th semiInnerDiagonalSmulThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], c Typed[Complex], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, p, c, x)
+}
+
+type semiInnerDiagonalSmulReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th semiInnerDiagonalSmulReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th semiInnerDiagonalSmulThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) semiInnerDiagonalSmulReading[Car0] {
+	return semiInnerDiagonalSmulReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th semiInnerDiagonalSmulReading[Car0]) At[Type0 TypePhantom](c Typed[Complex], x *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(c, x), x)
+}
+
+type semiInnerNormNonnegThm struct{ entry *registry.ProofEntry }
+
+func (th semiInnerNormNonnegThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th semiInnerNormNonnegThm) DepName() string { return th.entry.Name }
+
+func (th semiInnerNormNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th semiInnerNormNonnegThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th semiInnerNormNonnegThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, p, x)
+}
+
+type semiInnerNormNonnegReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th semiInnerNormNonnegReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th semiInnerNormNonnegThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) semiInnerNormNonnegReading[Car0] {
+	return semiInnerNormNonnegReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th semiInnerNormNonnegReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x), x)
+}
+
+type semiInnerNormSquareThm struct{ entry *registry.ProofEntry }
+
+func (th semiInnerNormSquareThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th semiInnerNormSquareThm) DepName() string { return th.entry.Name }
+
+func (th semiInnerNormSquareThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th semiInnerNormSquareThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th semiInnerNormSquareThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, p, x)
+}
+
+type semiInnerNormSquareReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th semiInnerNormSquareReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th semiInnerNormSquareThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) semiInnerNormSquareReading[Car0] {
+	return semiInnerNormSquareReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th semiInnerNormSquareReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x), x)
+}
+
+type semiInnerOrthogonalLimitThm struct{ entry *registry.ProofEntry }
+
+func (th semiInnerOrthogonalLimitThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th semiInnerOrthogonalLimitThm) DepName() string { return th.entry.Name }
+
+func (th semiInnerOrthogonalLimitThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th semiInnerOrthogonalLimitThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th semiInnerOrthogonalLimitThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], f Typed[Fun[Nat, Type0]], l, y Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, p, f, l, y)
+}
+
+type semiInnerOrthogonalLimitReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th semiInnerOrthogonalLimitReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th semiInnerOrthogonalLimitThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) semiInnerOrthogonalLimitReading[Car0] {
+	return semiInnerOrthogonalLimitReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th semiInnerOrthogonalLimitReading[Car0]) At[Type0 TypePhantom](f Typed[Fun[Nat, Type0]], l Typed[Type0], y *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(f, l, y), y)
+}
+
+type semiInnerParallelogramThm struct{ entry *registry.ProofEntry }
+
+func (th semiInnerParallelogramThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th semiInnerParallelogramThm) DepName() string { return th.entry.Name }
+
+func (th semiInnerParallelogramThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th semiInnerParallelogramThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th semiInnerParallelogramThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], u, v Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, p, u, v)
+}
+
+type semiInnerParallelogramReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th semiInnerParallelogramReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th semiInnerParallelogramThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) semiInnerParallelogramReading[Car0] {
+	return semiInnerParallelogramReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th semiInnerParallelogramReading[Car0]) At[Type0 TypePhantom](u, v *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(u, v), u, v)
 }
 
 type semiInnerQuotientThm struct{ entry *registry.ProofEntry }
@@ -692,6 +1181,60 @@ func (th semiInnerQuotientThm) Read[S interface {
 	SemiInnerDefStructure | proof.AnyStructure
 }, Car0 on.Carrier](instance proof.Instance[S, Car0]) semiInnerQuotientReading[Car0] {
 	return semiInnerQuotientReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type semiInnerSeminormThm struct{ entry *registry.ProofEntry }
+
+func (th semiInnerSeminormThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th semiInnerSeminormThm) DepName() string { return th.entry.Name }
+
+func (th semiInnerSeminormThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th semiInnerSeminormThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th semiInnerSeminormThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]]) Fact {
+	return th.Inst[Type0]().At(M, p)
+}
+
+func (th semiInnerSeminormThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) SeminormDefFact[Car0] {
+	return proof.ReadAs(SeminormDefFact[Car0]{}, th.entry, th.entry.Statement().Prop, instance)
+}
+
+type semiInnerSmulRightThm struct{ entry *registry.ProofEntry }
+
+func (th semiInnerSmulRightThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th semiInnerSmulRightThm) DepName() string { return th.entry.Name }
+
+func (th semiInnerSmulRightThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th semiInnerSmulRightThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th semiInnerSmulRightThm) At[Type0 TypePhantom](M Typed[ModuleOps[Complex, Type0]], p Typed[Fun2[Type0, Type0, Complex]], c Typed[Complex], x, y Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, p, c, x, y)
+}
+
+type semiInnerSmulRightReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th semiInnerSmulRightReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th semiInnerSmulRightThm) Read[S interface {
+	proof.StructurePhantom
+	SemiInnerDefStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) semiInnerSmulRightReading[Car0] {
+	return semiInnerSmulRightReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th semiInnerSmulRightReading[Car0]) At[Type0 TypePhantom](c Typed[Complex], x, y *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(c, x, y), x, y)
 }
 
 type seminormDefThm struct{ *registry.Structure }

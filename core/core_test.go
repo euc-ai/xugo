@@ -1829,9 +1829,9 @@ func TestIsPromised(t *testing.T) {
 }
 
 // A derived promise (produced by a primitive over an unforced promise) snaps to
-// proved the moment its dependency is realized — no recompute. Here the root is
+// proved the moment its root is realized — no recompute. Here the root is
 // forced directly; the derived promise then settles via the non-blocking
-// Proved()/tryRealizeReadyDeps path, not via its own Force.
+// Proved()/realizeIfRootsProved path, not via its own Force.
 func TestDerivedPromise_SnapsWhenRootForced(t *testing.T) {
 	l, r := Var("a", TypeBool()), Var("b", TypeBool())
 	stmt := MakeProp(Eq(l, r)) // ⊢ a = b
@@ -1866,11 +1866,11 @@ func TestDerivedPromise_ForcedThroughBuilderRoot(t *testing.T) {
 }
 
 // Proved() on a deep SHARED promise DAG must return promptly and false while
-// the base is pending: the tryRealizeReadyDeps walk early-returns at the first
-// unproved dep, so a doubling EqTrans chain (deps=[p,p], depth 48 → 2^48 naive
-// re-walk) stays linear. The exponential walk was once suspected and
-// measured absent; this pins it down so a full
-// re-walk is never reintroduced. Proved() must also never run the builder.
+// the base is pending: a derived cell asks the roots it stands on, here the
+// one base, and walks no premise, so a doubling EqTrans chain (premises
+// [p, p], depth 48 → 2^48 paths to the base) costs one look. This pins it
+// down so a walk of the premises is never introduced. Proved() must also
+// never run the builder.
 func TestDerivedPromise_SharedDAGProvedWalkBounded(t *testing.T) {
 	v := Var("v", TypeBool())
 	stmt := MakeProp(Eq(v, v))
@@ -1879,7 +1879,7 @@ func TestDerivedPromise_SharedDAGProvedWalkBounded(t *testing.T) {
 	})
 	p := Prop(base)
 	for range 48 {
-		p = EqTrans(p, p) // deps = [p, p] — doubles the reference count
+		p = EqTrans(p, p) // premises [p, p] — doubles the paths to the base
 	}
 	root, ok := p.(ThmPromise)
 	assert.True(t, ok, "EqTrans over a promise yields a derived promise")

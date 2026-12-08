@@ -7,7 +7,7 @@ package complex_series
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -74,7 +74,10 @@ var AbsSumLessEq = absSumLessEqThm{family.Add(registry.ProofEntry{
 		addition := comm_ring.AddMonoid.Read(complex_field.CommRing)
 		a.Show(
 			"the module sum at complex addition is the finite sum",
-			By(finite, complex_abs.AbsSumTriangle.At(s, f), module.ModuleSumIteratedOp.Read(addition).At(s, f)))
+			By(
+				finite,
+				complex_abs.AbsSumTriangle.At(s, f),
+				finite_sum.ModuleSumIteratedOp.Read(addition).At(s, f)))
 	}),
 })}
 

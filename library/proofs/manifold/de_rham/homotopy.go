@@ -4,7 +4,7 @@ package de_rham
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/manifold/differential_form"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/proofs/real/real_integral"
@@ -238,7 +238,7 @@ var EndpointCochainHomotopy = endpointCochainHomotopyThm{family.Add(registry.Pro
 		HomotopyLinear,
 		HomotopyOperator,
 		HomotopyOperatorZeroDegree,
-		chain_complex.CochainHomotopyDef,
+		cochain_complex.CochainHomotopyDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀J:set(num → real).",

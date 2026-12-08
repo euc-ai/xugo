@@ -12,8 +12,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ideal_factorization"
@@ -34,10 +34,13 @@ import (
 // and the chart holds 1, so c is that member.
 var InvertibleChartMember = invertibleChartMemberThm{family.Add(registry.ProofEntry{
 	Name: "InvertibleChartMember",
-	Key:  "prop_f95930e5d453b04b",
+	Key:  "prop_c8b1b20c52d44460",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀J:set(A).",
-		Hypotheses: []string{"«scCurve»", "invertible_fractional(field_ring(L), A₀, J)"},
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀J:set(A).",
+		Hypotheses: []string{
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"invertible_fractional(field_ring(L), A₀, J)",
+		},
 		Conclusion: "∃c:A. c ∈ J ∧ c ∈ A₀ ∧ c ≠ L.zero",
 	},
 		func(
@@ -46,20 +49,19 @@ var InvertibleChartMember = invertibleChartMemberThm{family.Add(registry.ProofEn
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			J *Expr[Set[A]],
-			curve, invertible Fact,
+			line, invertible Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			subring := a.Have(
 				"the chart is a subring of L",
 				"subring(field_ring(L), A₀)",
-				By(curve, smooth_curve.ChartSubring.Read(L).At(k, A0, A1, A01, t)))
+				By(line, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 			principal := a.Have(
 				"a nonzero multiple of the chart lies in J",
 				"∃c:A. c ∈ A₀ ∧ c ≠ L.zero ∧ image(L.mul(c), A₀) ⊆ J",
 				By(
 					subring,
-					a.Unfolded(
-						a.Unfolded(curve, smooth_curve.SmoothFiniteFieldCurveDef), algebraic_curve.CurveOverLineDef),
+					a.Unfolded(line, algebraic_curve.CurveOverLineDef),
 					invertible,
 					invertible_fractional_ideal.InvertibleContainsPrincipal.Read(L).At(A0, J)))
 			c, multiple := a.UnpackAs[A](principal)
@@ -96,11 +98,11 @@ var InvertibleChartMember = invertibleChartMemberThm{family.Add(registry.ProofEn
 // multiple of the whole chart lies in it.
 var InvertibleChartIdeal = invertibleChartIdealThm{family.Add(registry.ProofEntry{
 	Name: "InvertibleChartIdeal",
-	Key:  "prop_727b9ed85e44d931",
+	Key:  "prop_26dff4a2807530cd",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀H:set(A).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
 			"invertible_fractional(field_ring(L), A₀, H)",
 			"H ⊆ A₀",
 		},
@@ -112,20 +114,20 @@ var InvertibleChartIdeal = invertibleChartIdealThm{family.Add(registry.ProofEntr
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			H *Expr[Set[A]],
-			curve, invertible, inChart Fact,
+			line, invertible, inChart Fact,
 		) {
 			ideal := a.Have(
 				"a module over the chart inside the chart is an ideal",
 				"ring_ideal(restrict_ring(field_ring(L), A₀), H)",
 				By(
-					curve,
-					smooth_curve.ChartSubring.Read(L).At(k, A0, A1, A01, t),
+					line,
+					algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t),
 					invertible,
 					inChart,
 					fractional_ideal.IntegralIdealFractional.Read(L).At(A0, H),
 					fractional_ideal.InvertibleFractionalDef.At(a.TermAs[RingOps[A]]("field_ring(L)"), A0, H)))
 			_, member := a.UnpackAs[A](
-				GroupPremises(curve, invertible, InvertibleChartMember.Read(L).At(k, A0, A1, A01, t, H)))
+				GroupPremises(line, invertible, InvertibleChartMember.Read(L).At(k, A0, A1, A01, t, H)))
 			a.Show(
 				"H holds a nonzero member of the chart, so it is not the zero ideal",
 				BySets(ideal, member))
@@ -138,11 +140,12 @@ var InvertibleChartIdeal = invertibleChartIdealThm{family.Add(registry.ProofEntr
 // contraction of the ideal the first generates, and PairBelowContraction applies.
 var PairBelowClosedPoint = pairBelowClosedPointThm{family.Add(registry.ProofEntry{
 	Name: "PairBelowClosedPoint",
-	Key:  "prop_55807d100af57454",
+	Key:  "prop_7cfbcaab83da695d",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀I P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scInvertible»(I)",
 			"snd(I) ⊆ A₁",
 			"«scPoint»(P)",
@@ -157,8 +160,9 @@ var PairBelowClosedPoint = pairBelowClosedPointThm{family.Add(registry.ProofEntr
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			I, P *Expr[_IdealPair],
-			curve, invertible, inChart1, point, proper, below Fact,
+			line, charts, invertible, inChart1, point, proper, below Fact,
 		) {
+			parts := dedekindParts(a, charts)
 			a.Cases(a.TermAs[Bool]("snd(P) = A₁"))
 			a.When(
 				"where P is off chart 1 its component is the whole chart",
@@ -175,39 +179,33 @@ var PairBelowClosedPoint = pairBelowClosedPointThm{family.Add(registry.ProofEntr
 					contracted := b.Have(
 						"snd(P) is chart 1 inside the ideal fst(P) generates in the overlap",
 						"snd(P) = A₁ ∩ ideal_span(restrict_ring(field_ring(L), A₀₁), fst(P))",
-						By(
-							curve,
-							point,
-							proper,
-							notWhole,
-							smooth_curve.ClosedPointContraction.Read(L).At(k, A0, A1, A01, t, P)))
+						By(point, proper, notWhole, parts[4].At(P)))
 					pair := b.Conjuncts(
 						b.Unfolded(invertible, invertible_lattice_pair.InvertibleLatticePairDef),
 						"fst(I) is invertible",
 						"snd(I) is invertible",
 						"I is a lattice pair")[2]
-					line := b.Have(
+					rings := b.Have(
 						"the overlap is a subring of L holding chart 0",
 						"subring(field_ring(L), A₀₁) ∧ A₀ ⊆ A₀₁",
-						By(
-							b.Unfolded(curve, smooth_curve.SmoothFiniteFieldCurveDef),
-							algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
+						By(line, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 					inChart0 := b.Have(
 						"fst(P) lies in chart 0",
 						"fst(P) ⊆ A₀",
 						By(
-							curve,
+							line,
+							charts,
 							b.Unfolded(point, smooth_curve.CurveClosedPointDef),
 							ChartPointInvertible.Read(L).At(k, A0, A1, A01, t, fstP)))
 					inOverlap := b.Have(
 						"so fst(P) lies in the overlap",
 						"fst(P) ⊆ A₀₁",
-						BySets(inChart0, line))
+						BySets(inChart0, rings))
 					b.Show(
 						"so snd(I) lies in the contraction",
 						By(
 							L,
-							line,
+							rings,
 							pair,
 							inChart1,
 							inOverlap,
@@ -224,11 +222,12 @@ var PairBelowClosedPoint = pairBelowClosedPointThm{family.Add(registry.ProofEntr
 // first component of a closed point.
 var ProperChartBelowPoint = properChartBelowPointThm{family.Add(registry.ProofEntry{
 	Name: "ProperChartBelowPoint",
-	Key:  "prop_3d65c7f7bed44f13",
+	Key:  "prop_122836473f9636ae",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀I:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scInvertible»(I)",
 			"fst(I) ⊆ A₀",
 			"snd(I) ⊆ A₁",
@@ -243,24 +242,24 @@ var ProperChartBelowPoint = properChartBelowPointThm{family.Add(registry.ProofEn
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			I *Expr[_IdealPair],
-			curve, invertible, inChart0, inChart1, proper Fact,
+			line, charts, invertible, inChart0, inChart1, proper Fact,
 		) {
+			parts := dedekindParts(a, charts)
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			fstI := a.TermAs[Set[A]]("fst(I)")
-			subring := a.Conjuncts(
-				GroupPremises(curve, smooth_curve.ChartSubring.Read(L).At(k, A0, A1, A01, t)),
-				"the constants are a subfield of L",
-				"the constants lie in the chart",
-				"the chart is a subring of L")[2]
+			subring := a.Have(
+				"the chart is a subring of L",
+				"subring(field_ring(L), A₀)",
+				By(line, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 			chartRing := a.Have(
 				"the chart is a commutative ring",
 				"comm_ring_on(«chart»)",
-				By(curve, smooth_curve.ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
+				By(subring, comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(A0)))
 			ideal := a.Have(
 				"fst(I) is an ideal of the chart",
 				"ring_ideal(«chart», fst(I))",
 				By(
-					curve,
+					line,
 					a.Unfolded(invertible, invertible_lattice_pair.InvertibleLatticePairDef),
 					inChart0,
 					InvertibleChartIdeal.Read(L).At(k, A0, A1, A01, t, fstI)))
@@ -277,16 +276,13 @@ var ProperChartBelowPoint = properChartBelowPointThm{family.Add(registry.ProofEn
 				maximal,
 				"m is maximal in the chart",
 				"m lies above fst(I)")
-			unique := a.Have(
+			P, center := a.ObtainAs[_IdealPair](
 				"m is the first component of a closed point",
-				"∃!P:prod(set(A), set(A)). «scPoint»(P) ∧ fst(P) = m",
-				By(curve, above[0], smooth_curve.ChartMaximalClosedPoint.Read(L).At(k, A0, A1, A01, t, m)))
-			P, center := a.UnpackAs[_IdealPair](unique, "P")
+				"∃P:prod(set(A), set(A)). «scPoint»(P) ∧ fst(P) = m",
+				By(above[0], parts[2].At(m)),
+				Named("P"))
 			over := a.Conjuncts(
-				a.Have(
-					"P is that point",
-					"«scPoint»(P) ∧ fst(P) = m",
-					By(center.At(P))),
+				center,
 				"P is a closed point",
 				"its first component is m")
 			notWhole := a.Have(
@@ -303,12 +299,12 @@ var ProperChartBelowPoint = properChartBelowPointThm{family.Add(registry.ProofEn
 			a.Show(
 				"P lies above the pair in chart 1 as well",
 				By(
-					Normalized,
 					over[0],
 					over[1],
 					above[1],
 					notWhole,
-					curve,
+					line,
+					charts,
 					invertible,
 					inChart1,
 					PairBelowClosedPoint.Read(L).At(k, A0, A1, A01, t, I, P)))
@@ -320,11 +316,12 @@ var ProperChartBelowPoint = properChartBelowPointThm{family.Add(registry.ProofEn
 // and the second is the first read from the other chart.
 var ProperPairBelowPoint = properPairBelowPointThm{family.Add(registry.ProofEntry{
 	Name: "ProperPairBelowPoint",
-	Key:  "prop_d2f27191cf908d67",
+	Key:  "prop_3a57cfab02186420",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀I:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scInvertible»(I)",
 			"fst(I) ⊆ A₀",
 			"snd(I) ⊆ A₁",
@@ -338,21 +335,26 @@ var ProperPairBelowPoint = properPairBelowPointThm{family.Add(registry.ProofEntr
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			I *Expr[_IdealPair],
-			curve, invertible, inChart0, inChart1, proper Fact,
+			line, charts, invertible, inChart0, inChart1, proper Fact,
 		) {
 			a.Cases(a.TermAs[Bool]("fst(I) = A₀"))
 			a.Otherwise(
 				"chart 0 sees a proper first component",
 				func(b *Argument, notWhole Fact) {
-					b.Show(
-						"this is the chart's own point",
+					point := b.Have(
+						"the pair lies under a closed point proper in chart 0",
+						"∃P:prod(set(A), set(A)). «scPoint»(P) ∧ fst(P) ≠ A₀ ∧ fst(I) ⊆ fst(P) ∧ snd(I) ⊆ snd(P)",
 						By(
-							curve,
+							line,
+							charts,
 							invertible,
 							inChart0,
 							inChart1,
 							notWhole,
 							ProperChartBelowPoint.Read(L).At(k, A0, A1, A01, t, I)))
+					b.Show(
+						"which is a closed point above the pair",
+						By(point))
 				})
 			a.When(
 				"with the whole of chart 0 the second component is proper, so read the pair from chart 1",
@@ -365,20 +367,24 @@ var ProperPairBelowPoint = properPairBelowPointThm{family.Add(registry.ProofEntr
 						"the pair with its components exchanged is invertible",
 						"invertible_lattice_pair(field_ring(L), A₁, A₀, A₀₁, (snd(I), fst(I)))",
 						By(invertible, invertible_lattice_pair.InvertiblePairSwap.Read(L).At(A0, A1, A01, I)))
+					swappedLine, swappedCharts := otherChart(b, L, k, A0, A1, A01, t, line, charts)
+					fstI, sndI := b.TermAs[Set[A]]("fst(I)"), b.TermAs[Set[A]]("snd(I)")
+					components := b.Have(
+						"the exchanged pair lies inside the exchanged charts, proper in the first",
+						"fst((snd(I), fst(I))) ⊆ A₁ ∧ snd((snd(I), fst(I))) ⊆ A₀ ∧ fst((snd(I), fst(I))) ≠ A₁",
+						By(inChart1, inChart0, notWhole, pairs.Fst.At(sndI, fstI), pairs.Snd.At(sndI, fstI)))
 					Q, other := b.ObtainAs[_IdealPair](
 						"the exchanged pair lies under a point of the exchanged curve",
 						"∃Q:prod(set(A), set(A)). "+
-							"    curve_closed_point(field_ring(L), A₁, A₀, A₀₁, Q) ∧ snd(I) ⊆ fst(Q) ∧ fst(I) ⊆ snd(Q)",
+							"    curve_closed_point(field_ring(L), A₁, A₀, A₀₁, Q) ∧ "+
+							"    fst(Q) ≠ A₁ ∧ "+
+							"    fst((snd(I), fst(I))) ⊆ fst(Q) ∧ "+
+							"    snd((snd(I), fst(I))) ⊆ snd(Q)",
 						By(
-							Normalized,
-							curve,
-							smooth_curve.SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t),
+							swappedLine,
+							swappedCharts,
 							swapped,
-							inChart1,
-							inChart0,
-							notWhole,
-							pairs.Fst,
-							pairs.Snd,
+							components,
 							ProperChartBelowPoint.Read(L).At(
 								k,
 								A1,
@@ -389,6 +395,7 @@ var ProperPairBelowPoint = properPairBelowPointThm{family.Add(registry.ProofEntr
 					exchanged := b.Conjuncts(
 						other,
 						"Q is a closed point of the exchanged curve",
+						"proper in its first chart",
 						"above the second component",
 						"above the first component")
 					b.Take(b.TermAs[_IdealPair]("(snd(Q), fst(Q))"))
@@ -396,8 +403,8 @@ var ProperPairBelowPoint = properPairBelowPointThm{family.Add(registry.ProofEntr
 						"exchanged back, Q is a closed point above the pair",
 						By(
 							exchanged[0],
-							exchanged[1],
 							exchanged[2],
+							exchanged[3],
 							smooth_curve.ClosedPointSwap.At(b.TermAs[RingOps[A]]("field_ring(L)"), A1, A0, A01, Q),
 							pairs.Fst,
 							pairs.Snd))
@@ -406,23 +413,17 @@ var ProperPairBelowPoint = properPairBelowPointThm{family.Add(registry.ProofEntr
 })}
 
 // ClosedPointInCharts — the two components of a closed point lie inside the two
-// charts: each is the chart or a maximal ideal of it.
+// charts: each is the chart or a maximal ideal of it, and an ideal of a chart
+// lies in the chart.
 var ClosedPointInCharts = closedPointInChartsThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointInCharts",
-	Key:  "prop_7c18bf2f977f7069",
+	Key:  "prop_43bb943de7d5c5d4",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
-		Hypotheses: []string{"«scCurve»", "«scPoint»(P)"},
+		Binders:    "∀R:ring_ops(A). ∀A₀ A₁ A₀₁:set(A). ∀P:prod(set(A), set(A)).",
+		Hypotheses: []string{"curve_closed_point(R, A₀, A₁, A₀₁, P)"},
 		Conclusion: "fst(P) ⊆ A₀ ∧ snd(P) ⊆ A₁",
 	},
-		func(
-			a *Argument,
-			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
-			P *Expr[_IdealPair],
-			curve, point Fact,
-		) {
+		func(a *Argument, R *Expr[RingOps[A]], A0, A1, A01 *Expr[Set[A]], P *Expr[_IdealPair], point Fact) {
 			clauses := a.Conjuncts(
 				a.Unfolded(point, smooth_curve.CurveClosedPointDef),
 				"fst(P) is chart 0 or maximal in it",
@@ -430,21 +431,20 @@ var ClosedPointInCharts = closedPointInChartsThm{family.Add(registry.ProofEntry{
 				"P is not the structure pair",
 				"its two ideals generate one ideal of the overlap",
 				"which is proper where P lies on both charts")
+			chart0 := a.TermAs[RingOps[A]]("restrict_ring(R, A₀)")
+			chart1 := a.TermAs[RingOps[A]]("restrict_ring(R, A₁)")
+			first, second := a.TermAs[Set[A]]("fst(P)"), a.TermAs[Set[A]]("snd(P)")
 			a.Show(
-				"each is the statement at its chart, the second read from chart 1",
+				"a maximal ideal of a chart is an ideal of it, inside its carrier",
 				By(
-					curve,
+					Normalized,
 					clauses[0],
 					clauses[1],
-					smooth_curve.SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t),
-					ChartPointInvertible.Read(L).At(k, A0, A1, A01, t, a.TermAs[Set[A]]("fst(P)")),
-					ChartPointInvertible.Read(L).At(
-						k,
-						A1,
-						A0,
-						A01,
-						a.TermAs[A]("L.inv(t)"),
-						a.TermAs[Set[A]]("snd(P)"))))
+					ring_ideal.MaximalIdealIdeal.At(chart0, first),
+					ring_ideal.MaximalIdealIdeal.At(chart1, second),
+					ring_ideal.IdealSubset.At(chart0, first),
+					ring_ideal.IdealSubset.At(chart1, second),
+					set_order.SubsetRefl))
 		}),
 })}
 
@@ -452,22 +452,15 @@ var ClosedPointInCharts = closedPointInChartsThm{family.Add(registry.ProofEntry{
 // point lies inside the two charts and is not the pair of the two charts.
 var ClosedPointProper = closedPointProperThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointProper",
-	Key:  "prop_834a53899df2b6dc",
+	Key:  "prop_ab473e09d36ec620",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
-		Hypotheses: []string{"«scCurve»", "«scPoint»(P)"},
+		Binders:    "∀R:ring_ops(A). ∀A₀ A₁ A₀₁:set(A). ∀P:prod(set(A), set(A)).",
+		Hypotheses: []string{"curve_closed_point(R, A₀, A₁, A₀₁, P)"},
 		Conclusion: "¬(A₀ ⊆ fst(P) ∧ A₁ ⊆ snd(P))",
 	},
-		func(
-			a *Argument,
-			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
-			P *Expr[_IdealPair],
-			curve, point Fact,
-		) {
+		func(a *Argument, R *Expr[RingOps[A]], A0, A1, A01 *Expr[Set[A]], P *Expr[_IdealPair], point Fact) {
 			inCharts := a.Conjuncts(
-				GroupPremises(curve, point, ClosedPointInCharts.Read(L).At(k, A0, A1, A01, t, P)),
+				GroupPremises(point, ClosedPointInCharts.At(R, A0, A1, A01, P)),
 				"fst(P) lies in chart 0",
 				"snd(P) lies in chart 1")
 			notStructure := a.Conjuncts(
@@ -494,11 +487,12 @@ var ClosedPointProper = closedPointProperThm{family.Add(registry.ProofEntry{
 // first components agree, and a maximal ideal has one closed point.
 var ClosedPointChartBelow = closedPointChartBelowThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointChartBelow",
-	Key:  "prop_c552eeed7bf9a5f9",
+	Key:  "prop_3daae258287717ad",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀Q P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scPoint»(Q)",
 			"«scPoint»(P)",
 			"fst(P) ≠ A₀",
@@ -512,15 +506,31 @@ var ClosedPointChartBelow = closedPointChartBelowThm{family.Add(registry.ProofEn
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			Q, P *Expr[_IdealPair],
-			curve, pointQ, pointP, proper, below Fact,
+			line, charts, pointQ, pointP, proper, below Fact,
 		) {
+			parts := dedekindParts(a, charts)
+			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			chart := a.TermAs[RingOps[A]]("«chart»")
 			fstQ := a.TermAs[Set[A]]("fst(Q)")
 			fstP := a.TermAs[Set[A]]("fst(P)")
+			clausesP := a.Conjuncts(
+				a.Unfolded(pointP, smooth_curve.CurveClosedPointDef),
+				"fst(P) is chart 0 or maximal in it",
+				"snd(P) is chart 1 or maximal in it",
+				"P is not the structure pair",
+				"its two ideals generate one ideal of the overlap",
+				"which is proper where P lies on both charts")
+			clausesQ := a.Conjuncts(
+				a.Unfolded(pointQ, smooth_curve.CurveClosedPointDef),
+				"fst(Q) is chart 0 or maximal in it",
+				"snd(Q) is chart 1 or maximal in it",
+				"Q is not the structure pair",
+				"its two ideals generate one ideal of the overlap",
+				"which is proper where Q lies on both charts")
 			maximalP := a.Have(
 				"so fst(P) is maximal in the chart",
 				"maximal_ideal(«chart», fst(P))",
-				By(Normalized, a.Unfolded(pointP, smooth_curve.CurveClosedPointDef), proper))
+				By(Normalized, clausesP[0], proper))
 			notWhole := a.Have(
 				"fst(Q), under fst(P), is not the whole chart",
 				"fst(Q) ≠ A₀",
@@ -528,14 +538,13 @@ var ClosedPointChartBelow = closedPointChartBelowThm{family.Add(registry.ProofEn
 					Normalized,
 					proper,
 					below,
-					curve,
 					pointP,
-					ClosedPointInCharts.Read(L).At(k, A0, A1, A01, t, P),
+					ClosedPointInCharts.At(a.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01, P),
 					set_order.SubsetAntisym.At(fstP, A0)))
 			maximalQ := a.Have(
 				"so fst(Q) is maximal as well",
 				"maximal_ideal(«chart», fst(Q))",
-				By(Normalized, a.Unfolded(pointQ, smooth_curve.CurveClosedPointDef), notWhole))
+				By(Normalized, clausesQ[0], notWhole))
 			equal := a.Have(
 				"a maximal ideal under a proper ideal is that ideal",
 				"fst(P) = fst(Q)",
@@ -547,14 +556,52 @@ var ClosedPointChartBelow = closedPointChartBelowThm{family.Add(registry.ProofEn
 					ring_ideal.MaximalIdealIdeal.At(chart, fstP),
 					ring_ideal.MaximalIdealProper.At(chart, fstP),
 					ring_ideal.MaximalIdealMaximal.At(chart, fstQ, fstP)))
-			unique := a.Have(
-				"a maximal ideal is the first component of one closed point",
-				"∃!X:prod(set(A), set(A)). «scPoint»(X) ∧ fst(X) = fst(P)",
-				By(curve, maximalP, smooth_curve.ChartMaximalClosedPoint.Read(L).At(k, A0, A1, A01, t, fstP)))
-			_, center := a.UnpackAs[_IdealPair](unique, "c")
+			rings := a.Have(
+				"chart 1 is a subring of L inside the overlap",
+				"subring(field_ring(L), A₁) ∧ A₁ ⊆ A₀₁",
+				By(line, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
+			unit := a.Have(
+				"the ideal chart 1 generates on the overlap holds one",
+				"field_ring(L).one ∈ ideal_span(«overlap», A₁)",
+				BySets(
+					rings,
+					comm_ring.SubringOne.At(ring, A1),
+					ring_ideal.SpanContains.At(a.TermAs[RingOps[A]]("«overlap»"), A1)))
+			second := a.Have(
+				"the second components agree",
+				"snd(Q) = snd(P)",
+				Derive(func(b *Argument) {
+					b.Cases(b.TermAs[Bool]("snd(P) = A₁"))
+					b.When(
+						"off chart 1 the ideal fst(P) generates holds one, so Q is off chart 1 as well",
+						func(c *Argument, whole Fact) {
+							c.Show(
+								"on chart 1 the ideal fst(Q) = fst(P) generates would miss one",
+								By(Normalized, whole, equal, notWhole, unit, clausesP[3], clausesQ[3], clausesQ[4]))
+						})
+					b.Otherwise(
+						"on chart 1 the second components are cut from one ideal",
+						func(c *Argument, onChart Fact) {
+							c.Cases(c.TermAs[Bool]("snd(Q) = A₁"))
+							c.When(
+								"Q off chart 1 would make the ideal fst(P) generates hold one",
+								func(d *Argument, whole Fact) {
+									d.Show(
+										"and on chart 1 it misses one",
+										By(Normalized, whole, onChart, equal, proper, unit, clausesP[3], clausesP[4], clausesQ[3]))
+								})
+							c.Otherwise(
+								"both points lie on both charts",
+								func(d *Argument, onChartQ Fact) {
+									d.Show(
+										"each second component is chart 1 inside the ideal of the first",
+										By(onChart, onChartQ, proper, notWhole, equal, pointP, pointQ, parts[4].At(P), parts[4].At(Q)))
+								})
+						})
+				}))
 			a.Show(
-				"Q and P both are that point",
-				By(Normalized, pointQ, pointP, equal, center.At(Q), center.At(P)))
+				"Q and P agree in both components",
+				By(equal, second, pairs.PairEq, pairs.PairEta.At(Q), pairs.PairEta.At(P)))
 		}),
 })}
 
@@ -563,11 +610,12 @@ var ClosedPointChartBelow = closedPointChartBelowThm{family.Add(registry.ProofEn
 // read alike through the swap.
 var ClosedPointBelowPoint = closedPointBelowPointThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointBelowPoint",
-	Key:  "prop_1f3eb773baaa535c",
+	Key:  "prop_7fd8150ad719116c",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀Q P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scPoint»(Q)",
 			"«scPoint»(P)",
 			"fst(Q) ⊆ fst(P)",
@@ -581,7 +629,7 @@ var ClosedPointBelowPoint = closedPointBelowPointThm{family.Add(registry.ProofEn
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			Q, P *Expr[_IdealPair],
-			curve, pointQ, pointP, below0, below1 Fact,
+			line, charts, pointQ, pointP, below0, below1 Fact,
 		) {
 			a.Cases(a.TermAs[Bool]("fst(P) = A₀"))
 			a.Otherwise(
@@ -590,7 +638,8 @@ var ClosedPointBelowPoint = closedPointBelowPointThm{family.Add(registry.ProofEn
 					b.Show(
 						"this is the statement at chart 0",
 						By(
-							curve,
+							line,
+							charts,
 							pointQ,
 							pointP,
 							proper,
@@ -621,12 +670,13 @@ var ClosedPointBelowPoint = closedPointBelowPointThm{family.Add(registry.ProofEn
 							pointP,
 							smooth_curve.ClosedPointSwap.At(ring, A0, A1, A01, Q),
 							smooth_curve.ClosedPointSwap.At(ring, A0, A1, A01, P)))
+					swappedLine, swappedCharts := otherChart(b, L, k, A0, A1, A01, t, line, charts)
 					equal := b.Have(
 						"read from chart 1 they are one point",
 						"(snd(Q), fst(Q)) = (snd(P), fst(P))",
 						By(
-							smooth_curve.SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t),
-							curve,
+							swappedLine,
+							swappedCharts,
 							swappedPairs,
 							proper,
 							below1,
@@ -650,11 +700,11 @@ var ClosedPointBelowPoint = closedPointBelowPointThm{family.Add(registry.ProofEn
 // chart lies in the second, and a maximal ideal above it lies above one of them.
 var ChartIdealProduct = chartIdealProductThm{family.Add(registry.ProofEntry{
 	Name: "ChartIdealProduct",
-	Key:  "prop_d0671f07dc4e440c",
+	Key:  "prop_8900397ffeb8d926",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀H₁ H₂:set(A).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
 			"invertible_fractional(field_ring(L), A₀, H₁)",
 			"H₁ ⊆ A₀",
 			"invertible_fractional(field_ring(L), A₀, H₂)",
@@ -670,22 +720,22 @@ var ChartIdealProduct = chartIdealProductThm{family.Add(registry.ProofEntry{
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			H1, H2 *Expr[Set[A]],
-			curve, invertible1, inChart1, invertible2, inChart2 Fact,
+			line, invertible1, inChart1, invertible2, inChart2 Fact,
 		) {
 			subring := a.Have(
 				"the chart is a subring of L",
 				"subring(field_ring(L), A₀)",
-				By(curve, smooth_curve.ChartSubring.Read(L).At(k, A0, A1, A01, t)))
+				By(line, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 			chartRing := a.Have(
 				"the chart is a commutative ring",
 				"comm_ring_on(«chart»)",
-				By(curve, smooth_curve.ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
+				By(subring, comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(A0)))
 			ideals := a.Conjuncts(
 				a.Have(
 					"both are ideals of the chart",
 					"ring_ideal(«chart», H₁) ∧ ring_ideal(«chart», H₂)",
 					By(
-						curve,
+						line,
 						invertible1,
 						inChart1,
 						invertible2,
@@ -736,11 +786,12 @@ var ChartIdealProduct = chartIdealProductThm{family.Add(registry.ProofEntry{
 // chart where the point is proper, and in the other chart the point follows.
 var ClosedPointPrime = closedPointPrimeThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointPrime",
-	Key:  "prop_171fac8dd26302ba",
+	Key:  "prop_7963d6d70fd3bdd3",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀X Y P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scInvertible»(X)",
 			"fst(X) ⊆ A₀",
 			"snd(X) ⊆ A₁",
@@ -759,7 +810,7 @@ var ClosedPointPrime = closedPointPrimeThm{family.Add(registry.ProofEntry{
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			X, Y, P *Expr[_IdealPair],
-			curve, invertibleX, x0, x1, invertibleY, y0, y1, point, below0, below1 Fact,
+			line, charts, invertibleX, x0, x1, invertibleY, y0, y1, point, below0, below1 Fact,
 		) {
 			fstX := a.TermAs[Set[A]]("fst(X)")
 			fstY := a.TermAs[Set[A]]("fst(Y)")
@@ -815,8 +866,8 @@ var ClosedPointPrime = closedPointPrimeThm{family.Add(registry.ProofEntry{
 						"so snd(P) lies above snd(X) or snd(Y)",
 						"snd(X) ⊆ snd(P) ∨ snd(Y) ⊆ snd(P)",
 						By(
-							curve,
-							smooth_curve.SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t),
+							line,
+							algebraic_curve.CurveSwap.Read(L).At(k, A0, A1, A01, t),
 							componentsX[1],
 							x1,
 							componentsY[1],
@@ -840,7 +891,7 @@ var ClosedPointPrime = closedPointPrimeThm{family.Add(registry.ProofEntry{
 						"so fst(P) lies above fst(X) or fst(Y)",
 						"fst(X) ⊆ fst(P) ∨ fst(Y) ⊆ fst(P)",
 						By(
-							curve,
+							line,
 							componentsX[0],
 							x0,
 							componentsY[0],
@@ -851,9 +902,9 @@ var ClosedPointPrime = closedPointPrimeThm{family.Add(registry.ProofEntry{
 					b.Show(
 						"and an invertible pair under P in chart 0 lies under it in chart 1",
 						By(
-							Normalized,
 							factor,
-							curve,
+							line,
+							charts,
 							invertibleX,
 							x1,
 							invertibleY,
@@ -871,11 +922,11 @@ var ClosedPointPrime = closedPointPrimeThm{family.Add(registry.ProofEntry{
 // constants does not grow, and strictly drops unless the divisor is the chart.
 var ChartDivideByIdeal = chartDivideByIdealThm{family.Add(registry.ProofEntry{
 	Name: "ChartDivideByIdeal",
-	Key:  "prop_d459f6bcceea75b",
+	Key:  "prop_dbecb6af304bb1e2",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀H Q:set(A).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
 			"invertible_fractional(field_ring(L), A₀, H)",
 			"H ⊆ A₀",
 			"invertible_fractional(field_ring(L), A₀, Q)",
@@ -896,31 +947,35 @@ var ChartDivideByIdeal = chartDivideByIdealThm{family.Add(registry.ProofEntry{
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			H, Q *Expr[Set[A]],
-			curve, invertibleH, inChartH, invertibleQ, inChartQ, below Fact,
+			line, invertibleH, inChartH, invertibleQ, inChartQ, below Fact,
 		) {
 			chart := a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), A₀)")
 			J := a.TermAs[Set[A]]("«J»")
 			constants := a.Conjuncts(
-				GroupPremises(curve, smooth_curve.ChartSubring.Read(L).At(k, A0, A1, A01, t)),
+				a.Have(
+					"the constants are a subfield of L inside the chart, a subring of L",
+					"subfield(L, k) ∧ k ⊆ A₀ ∧ subring(field_ring(L), A₀)",
+					BySets(line, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t))),
 				"the constants are a subfield of L",
 				"the constants lie in the chart",
 				"the chart is a subring of L")
 			idealH := a.Conjuncts(
-				GroupPremises(curve, invertibleH, inChartH, InvertibleChartIdeal.Read(L).At(k, A0, A1, A01, t, H)),
+				GroupPremises(line, invertibleH, inChartH, InvertibleChartIdeal.Read(L).At(k, A0, A1, A01, t, H)),
 				"H is an ideal of the chart",
 				"H is nonzero")
 			idealQ := a.Conjuncts(
-				GroupPremises(curve, invertibleQ, inChartQ, InvertibleChartIdeal.Read(L).At(k, A0, A1, A01, t, Q)),
+				GroupPremises(line, invertibleQ, inChartQ, InvertibleChartIdeal.Read(L).At(k, A0, A1, A01, t, Q)),
 				"Q is an ideal of the chart",
 				"Q is nonzero")
-			finite := a.Conjuncts(
-				GroupPremises(
-					curve,
+			finite := a.Have(
+				"the chart modulo the nonzero ideal H is finite-dimensional",
+				"finite_dimensional(restrict_ring(field_ring(L), k), "+
+					"    quotient_module(restrict_module(regular_module(field_ring(L)), A₀), H))",
+				By(
+					line,
 					idealH[0],
 					idealH[1],
-					smooth_curve.ChartIdealFiniteQuotient.Read(L).At(k, A0, A1, A01, t, H)),
-				"the chart modulo H is finite-dimensional",
-				"and has finitely many cosets")
+					algebraic_curve.NonzeroIdealFiniteColength.Read(L).At(k, A0, A1, A01, t, H)))
 			a.Show(
 				"the quotient is an ideal of the chart, so it lies in the chart",
 				By(
@@ -933,7 +988,7 @@ var ChartDivideByIdeal = chartDivideByIdealThm{family.Add(registry.ProofEntry{
 					idealQ[0],
 					invertibleQ,
 					below,
-					finite[0],
+					finite,
 					ideal_factorization.DivisionShrinksColength.Read(L).At(k, A0, H, Q),
 					ring_ideal.IdealSubset.At(chart, J)))
 		}),
@@ -944,11 +999,11 @@ var ChartDivideByIdeal = chartDivideByIdealThm{family.Add(registry.ProofEntry{
 // invertible pairs form.
 var PairQuotient = pairQuotientThm{family.Add(registry.ProofEntry{
 	Name: "PairQuotient",
-	Key:  "prop_ddc34197168ff749",
+	Key:  "prop_d54c628d0472a386",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀X Y:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
 			"«scInvertible»(X)",
 			"«scInvertible»(Y)",
 		},
@@ -962,18 +1017,20 @@ var PairQuotient = pairQuotientThm{family.Add(registry.ProofEntry{
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			X, Y *Expr[_IdealPair],
-			curve, invertibleX, invertibleY Fact,
+			line, invertibleX, invertibleY Fact,
 		) {
 			datum := a.Have(
 				"the charts and their overlap are a biaffine datum inside L",
 				"A₀₁ ⊆ L.carrier ∧ biaffine(restrict_ring(field_ring(L), A₀₁), A₀, A₁, t, L.inv(t))",
-				By(
-					a.Unfolded(curve, smooth_curve.SmoothFiniteFieldCurveDef),
-					algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)))
+				By(line, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)))
 			invertibles := abelian_group.GroupOn.Read(a.Have(
 				"the invertible pairs are an abelian group",
 				"abelian_group_on(mk_group(«scMul», (A₀, A₁), «scInverse», «scInvertibles»))",
-				By(datum, invertible_lattice_pair.InvertiblePairsGroup.Read(L).At(A0, A1, A01, t))))
+				By(
+					datum,
+					invertible_lattice_pair.InvertiblePairsGroup.Read(L).At(A0, A1, A01, t),
+					invertible_lattice_pair.InvertiblePairGroupDef.At(
+						a.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01))))
 			a.Show(
 				"so X over Y is invertible, times Y it is X, and X times Y over Y is X",
 				By(
@@ -992,11 +1049,12 @@ var PairQuotient = pairQuotientThm{family.Add(registry.ProofEntry{
 // the colength drops in a chart where P is proper.
 var PairDivideByPoint = pairDivideByPointThm{family.Add(registry.ProofEntry{
 	Name: "PairDivideByPoint",
-	Key:  "prop_aa71047d8897bc3d",
+	Key:  "prop_2ef61b9763658bf5",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀I P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scInvertible»(I)",
 			"fst(I) ⊆ A₀",
 			"snd(I) ⊆ A₁",
@@ -1023,7 +1081,7 @@ var PairDivideByPoint = pairDivideByPointThm{family.Add(registry.ProofEntry{
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			I, P *Expr[_IdealPair],
-			curve, invertible, inChart0, inChart1, point, below0, below1 Fact,
+			line, charts, invertible, inChart0, inChart1, point, below0, below1 Fact,
 		) {
 			fstI := a.TermAs[Set[A]]("fst(I)")
 			sndI := a.TermAs[Set[A]]("snd(I)")
@@ -1044,24 +1102,25 @@ var PairDivideByPoint = pairDivideByPointThm{family.Add(registry.ProofEntry{
 			pInvertible := a.Have(
 				"P is an invertible pair",
 				"«scInvertible»(P)",
-				By(curve, point, ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, P)))
+				By(line, charts, point, ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, P)))
 			invertibleP := a.Conjuncts(
 				a.Unfolded(pInvertible, invertible_lattice_pair.InvertibleLatticePairDef),
 				"fst(P) is invertible",
 				"snd(P) is invertible",
 				"P is a lattice pair")
 			pInCharts := a.Conjuncts(
-				GroupPremises(curve, point, ClosedPointInCharts.Read(L).At(k, A0, A1, A01, t, P)),
+				GroupPremises(
+					point, ClosedPointInCharts.At(a.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01, P)),
 				"fst(P) lies in chart 0",
 				"snd(P) lies in chart 1")
 			quotient := a.Conjuncts(
-				GroupPremises(curve, invertible, pInvertible, PairQuotient.Read(L).At(k, A0, A1, A01, t, I, P)),
+				GroupPremises(line, invertible, pInvertible, PairQuotient.Read(L).At(k, A0, A1, A01, t, I, P)),
 				"J is invertible",
 				"J times P is I",
 				"I times P over P is I")
 			first := a.Conjuncts(
 				GroupPremises(
-					curve,
+					line,
 					inChart0,
 					below0,
 					invertibleI[0],
@@ -1071,10 +1130,10 @@ var PairDivideByPoint = pairDivideByPointThm{family.Add(registry.ProofEntry{
 				"the quotient lies in chart 0",
 				"its colength is no larger",
 				"and smaller unless P is off chart 0")
-			otherChart := a.Have(
-				"the curve reads the same from chart 1",
-				"smooth_finite_curve(L, k, L.inv(t), A₁, A₀, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t)))
+			otherLine := a.Have(
+				"the curve read from chart 1 lies over the line of L.inv(t)",
+				"curve_over_line(L, k, L.inv(t), A₁, A₀, A₀₁)",
+				By(line, algebraic_curve.CurveSwap.Read(L).At(k, A0, A1, A01, t)))
 			second := a.Conjuncts(
 				GroupPremises(
 					inChart1,
@@ -1082,7 +1141,7 @@ var PairDivideByPoint = pairDivideByPointThm{family.Add(registry.ProofEntry{
 					invertibleI[1],
 					invertibleP[1],
 					pInCharts[1],
-					otherChart,
+					otherLine,
 					ChartDivideByIdeal.Read(L).At(k, A1, A0, A01, a.TermAs[A]("L.inv(t)"), sndI, sndP)),
 				"the quotient lies in chart 1",
 				"its colength is no larger",
@@ -1161,7 +1220,7 @@ var PairDivideByPoint = pairDivideByPointThm{family.Add(registry.ProofEntry{
 // the positive powers of those points.
 var EffectivePairIn = effectivePairInThm{family.Add(registry.ProofEntry{
 	Name: "EffectivePairIn",
-	Key:  "prop_6f4a9a5324b89fe0",
+	Key:  "prop_52a402a07c994c85",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). " +
 			"∀k A₀ A₁ A₀₁:set(A). " +
@@ -1169,7 +1228,8 @@ var EffectivePairIn = effectivePairInThm{family.Add(registry.ProofEntry{
 			"∀T:set(prod(set(A), set(A))). " +
 			"∀E:(prod(set(A), set(A)) → int).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"∀X:prod(set(A), set(A)). X ∈ T ⇒ «scInvertible»(X)",
 			"(A₀, A₁) ∈ T",
 			"∀X Y:prod(set(A), set(A)). X ∈ T ∧ Y ∈ T ⇒ «scMul»(X, Y) ∈ T",
@@ -1186,10 +1246,10 @@ var EffectivePairIn = effectivePairInThm{family.Add(registry.ProofEntry{
 			t *Expr[A],
 			T *Expr[Set[_IdealPair]],
 			E *Arrow[_IdealPair, Int],
-			curve, invertible, identity, closed, divisor, nonnegative, points Fact,
+			line, charts, invertible, identity, closed, divisor, nonnegative, points Fact,
 		) {
 			products := a.Conjuncts(
-				GroupPremises(curve, ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, charts, ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
 				"the invertible pairs are a commutative monoid",
 				"inverses are unique",
 				"the integer powers at a closed point",
@@ -1212,7 +1272,7 @@ var EffectivePairIn = effectivePairInThm{family.Add(registry.ProofEntry{
 				By(identity, closed, members, ambient[2], ambient[3], ambient[4]))
 			negated := a.TermAs[Fun[_IdealPair, Int]]("λP:prod(set(A), set(A)). -E(P)")
 			negative := a.Conjuncts(
-				GroupPremises(curve, divisor, ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, E)),
+				GroupPremises(line, charts, divisor, ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, E)),
 				"-E is a divisor",
 				"the pair of E is invertible",
 				"the pair of -E is its inverse",
@@ -1263,7 +1323,7 @@ var EffectivePairIn = effectivePairInThm{family.Add(registry.ProofEntry{
 					"    fun_support(int_of_num(0), λP:prod(set(A), set(A)). -E(P)), "+
 					"    λP:prod(set(A), set(A)). «scPower»(P, -E(P))) ∈ "+
 					"T",
-				By(support[0], powers, module.ModuleSumInMonoid.Read(monoid).At(index, term)))
+				By(support[0], powers, finite_sum.ModuleSumIn.Read(monoid).At(index, term)))
 			a.Show(
 				"and that product is the pair of -E",
 				fold[1].Rw(),
@@ -1275,11 +1335,11 @@ var EffectivePairIn = effectivePairInThm{family.Add(registry.ProofEntry{
 // is an invertible pair lying under the second factor.
 var PairProductIntegral = pairProductIntegralThm{family.Add(registry.ProofEntry{
 	Name: "PairProductIntegral",
-	Key:  "prop_f00452710cdf2b21",
+	Key:  "prop_cd652d5ff5a75d58",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀X Y:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
 			"«scInvertible»(X)",
 			"fst(X) ⊆ A₀",
 			"snd(X) ⊆ A₁",
@@ -1297,7 +1357,7 @@ var PairProductIntegral = pairProductIntegralThm{family.Add(registry.ProofEntry{
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			X, Y *Expr[_IdealPair],
-			curve, invertibleX, x0, x1, invertibleY, y0, y1 Fact,
+			line, invertibleX, x0, x1, invertibleY, y0, y1 Fact,
 		) {
 			fstX := a.TermAs[Set[A]]("fst(X)")
 			fstY := a.TermAs[Set[A]]("fst(Y)")
@@ -1313,24 +1373,15 @@ var PairProductIntegral = pairProductIntegralThm{family.Add(registry.ProofEntry{
 				"fst(Y) is invertible",
 				"snd(Y) is invertible",
 				"Y is a lattice pair")
-			monoid := a.Conjuncts(
-				GroupPremises(curve, ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
-				"the invertible pairs are a commutative monoid",
-				"inverses are unique",
-				"the integer powers at a closed point",
-				"a closed divisor's pair is the product of its powers")[0]
-			members := a.Have(
-				"X and Y are invertible pairs",
-				"X ∈ «scInvertibles» ∧ Y ∈ «scInvertibles»",
-				BySets(invertibleX, invertibleY))
-			product := a.Have(
-				"their product is an invertible pair",
-				"«scMul»(X, Y) ∈ «scInvertibles»",
-				By(members, comm_monoid.OpIn.Read(monoid).AsFact().At(X, Y)))
 			invertible := a.Have(
-				"that is, invertible",
+				"their product is an invertible pair",
 				"«scInvertible»(«scMul»(X, Y))",
-				BySets(product))
+				By(
+					invertibleX,
+					invertibleY,
+					line,
+					algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t),
+					invertible_lattice_pair.InvertibleLatticeProduct.Read(L).At(A0, A1, A01, t, X, Y)))
 			parts := a.Conjuncts(
 				a.Have(
 					"the product is taken chart by chart",
@@ -1340,13 +1391,13 @@ var PairProductIntegral = pairProductIntegralThm{family.Add(registry.ProofEntry{
 					Basic()),
 				"the first component",
 				"the second component")
-			otherChart := a.Have(
-				"the curve reads the same from chart 1",
-				"smooth_finite_curve(L, k, L.inv(t), A₁, A₀, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t)))
+			otherLine := a.Have(
+				"the curve read from chart 1 lies over the line of L.inv(t)",
+				"curve_over_line(L, k, L.inv(t), A₁, A₀, A₀₁)",
+				By(line, algebraic_curve.CurveSwap.Read(L).At(k, A0, A1, A01, t)))
 			first := a.Conjuncts(
 				GroupPremises(
-					curve, x0, y0, xParts[0], yParts[0], ChartIdealProduct.Read(L).At(k, A0, A1, A01, t, fstX, fstY)),
+					line, x0, y0, xParts[0], yParts[0], ChartIdealProduct.Read(L).At(k, A0, A1, A01, t, fstX, fstY)),
 				"in chart 0 the product lies in fst(Y)",
 				"and a maximal ideal above it lies above a factor")
 			second := a.Conjuncts(
@@ -1355,7 +1406,7 @@ var PairProductIntegral = pairProductIntegralThm{family.Add(registry.ProofEntry{
 					y1,
 					xParts[1],
 					yParts[1],
-					otherChart,
+					otherLine,
 					ChartIdealProduct.Read(L).At(k, A1, A0, A01, a.TermAs[A]("L.inv(t)"), sndX, sndY)),
 				"in chart 1 the product lies in snd(Y)",
 				"and a maximal ideal above it lies above a factor")
@@ -1379,11 +1430,12 @@ var PairProductIntegral = pairProductIntegralThm{family.Add(registry.ProofEntry{
 // pair inside the charts: such pairs are a submonoid holding the closed points.
 var EffectivePairIntegral = effectivePairIntegralThm{family.Add(registry.ProofEntry{
 	Name: "EffectivePairIntegral",
-	Key:  "prop_7f1d7d98736ecfdb",
+	Key:  "prop_61c19ad3b0f9020b",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀E:(prod(set(A), set(A)) → int).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scDivisor»(E)",
 			"∀P:prod(set(A), set(A)). 0 ≤ E(P)",
 		},
@@ -1400,7 +1452,7 @@ var EffectivePairIntegral = effectivePairIntegralThm{family.Add(registry.ProofEn
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			E *Arrow[_IdealPair, Int],
-			curve, divisor, nonnegative Fact,
+			line, charts, divisor, nonnegative Fact,
 		) {
 			integral := a.TermAs[Set[_IdealPair]]("«integral»")
 			structurePair := a.TermAs[_IdealPair]("(A₀, A₁)")
@@ -1413,7 +1465,7 @@ var EffectivePairIntegral = effectivePairIntegralThm{family.Add(registry.ProofEn
 				"∀X:prod(set(A), set(A)). X ∈ «integral» ⇒ «scInvertible»(X)",
 				a.ForEach(func(X *Expr[_IdealPair]) Action { return By(clause.At(X)) }))
 			monoid := a.Conjuncts(
-				GroupPremises(curve, ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, charts, ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
 				"the invertible pairs are a commutative monoid",
 				"inverses are unique",
 				"the integer powers at a closed point",
@@ -1455,7 +1507,7 @@ var EffectivePairIntegral = effectivePairIntegralThm{family.Add(registry.ProofEn
 						"snd(Y) lies in chart 1")
 					product := b.Conjuncts(
 						GroupPremises(
-							curve,
+							line,
 							factorX[0],
 							factorX[1],
 							factorX[2],
@@ -1496,15 +1548,17 @@ var EffectivePairIntegral = effectivePairIntegralThm{family.Add(registry.ProofEn
 							nonzero,
 							point,
 							clause.At(P),
-							curve,
+							line,
+							charts,
 							ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, P),
-							ClosedPointInCharts.Read(L).At(k, A0, A1, A01, t, P)))
+							ClosedPointInCharts.At(b.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01, P)))
 				}))
 			inIntegral := a.Have(
 				"so the pair of the effective divisor E is integral",
 				"«pair» ∈ «integral»",
 				By(
-					curve,
+					line,
+					charts,
 					invertible,
 					identity,
 					closed,
@@ -1523,7 +1577,7 @@ var EffectivePairIntegral = effectivePairIntegralThm{family.Add(registry.ProofEn
 // under that point are a submonoid, by primality, holding the other closed points.
 var EffectivePairAvoidsPoint = effectivePairAvoidsPointThm{family.Add(registry.ProofEntry{
 	Name: "EffectivePairAvoidsPoint",
-	Key:  "prop_6a1d931619120fc5",
+	Key:  "prop_6a3e54a03071078a",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). " +
 			"∀k A₀ A₁ A₀₁:set(A). " +
@@ -1531,7 +1585,8 @@ var EffectivePairAvoidsPoint = effectivePairAvoidsPointThm{family.Add(registry.P
 			"∀E:(prod(set(A), set(A)) → int). " +
 			"∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scDivisor»(E)",
 			"∀Q:prod(set(A), set(A)). 0 ≤ E(Q)",
 			"«scPoint»(P)",
@@ -1551,7 +1606,7 @@ var EffectivePairAvoidsPoint = effectivePairAvoidsPointThm{family.Add(registry.P
 			t *Expr[A],
 			E *Arrow[_IdealPair, Int],
 			P *Expr[_IdealPair],
-			curve, divisor, nonnegative, point, outside Fact,
+			line, charts, divisor, nonnegative, point, outside Fact,
 		) {
 			away := a.TermAs[Set[_IdealPair]]("«away»")
 			structurePair := a.TermAs[_IdealPair]("(A₀, A₁)")
@@ -1566,7 +1621,7 @@ var EffectivePairAvoidsPoint = effectivePairAvoidsPointThm{family.Add(registry.P
 				"∀X:prod(set(A), set(A)). X ∈ «away» ⇒ «scInvertible»(X)",
 				a.ForEach(func(X *Expr[_IdealPair]) Action { return By(clause.At(X)) }))
 			monoid := a.Conjuncts(
-				GroupPremises(curve, ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, charts, ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
 				"the invertible pairs are a commutative monoid",
 				"inverses are unique",
 				"the integer powers at a closed point",
@@ -1577,9 +1632,8 @@ var EffectivePairAvoidsPoint = effectivePairAvoidsPointThm{family.Add(registry.P
 				By(
 					clause.At(structurePair),
 					comm_monoid.IdentityIn.Read(monoid),
-					curve,
 					point,
-					ClosedPointProper.Read(L).At(k, A0, A1, A01, t, P),
+					ClosedPointProper.At(a.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01, P),
 					pairs.Fst,
 					pairs.Snd,
 					set_order.SubsetRefl))
@@ -1613,7 +1667,7 @@ var EffectivePairAvoidsPoint = effectivePairAvoidsPointThm{family.Add(registry.P
 						"Y is not under P")
 					product := b.Conjuncts(
 						GroupPremises(
-							curve,
+							line,
 							factorX[0],
 							factorX[1],
 							factorX[2],
@@ -1628,7 +1682,8 @@ var EffectivePairAvoidsPoint = effectivePairAvoidsPointThm{family.Add(registry.P
 						"a closed point above the product lies above a factor, so the product is not under P",
 						"¬(fst(«scMul»(X, Y)) ⊆ fst(P) ∧ snd(«scMul»(X, Y)) ⊆ snd(P))",
 						By(
-							curve,
+							line,
+							charts,
 							factorX[0],
 							factorX[1],
 							factorX[2],
@@ -1670,10 +1725,10 @@ var EffectivePairAvoidsPoint = effectivePairAvoidsPointThm{family.Add(registry.P
 						"closed points are incomparable and E vanishes at P, so Q is not under P",
 						"¬(fst(Q) ⊆ fst(P) ∧ snd(Q) ⊆ snd(P))",
 						By(
-							Normalized,
 							nonzero,
 							outside,
-							curve,
+							line,
+							charts,
 							other,
 							point,
 							ClosedPointBelowPoint.Read(L).At(k, A0, A1, A01, t, Q, P)))
@@ -1682,16 +1737,18 @@ var EffectivePairAvoidsPoint = effectivePairAvoidsPointThm{family.Add(registry.P
 						By(
 							clause.At(Q),
 							notUnder,
-							curve,
+							line,
+							charts,
 							other,
 							ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, Q),
-							ClosedPointInCharts.Read(L).At(k, A0, A1, A01, t, Q)))
+							ClosedPointInCharts.At(b.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01, Q)))
 				}))
 			inAway := a.Have(
 				"so the pair of the effective divisor E is away from P",
 				"«pair» ∈ «away»",
 				By(
-					curve,
+					line,
+					charts,
 					invertible,
 					identity,
 					closed,
@@ -1709,7 +1766,7 @@ var EffectivePairAvoidsPoint = effectivePairAvoidsPointThm{family.Add(registry.P
 // pair of its negative by that point.
 var ClosedDivisorShift = closedDivisorShiftThm{family.Add(registry.ProofEntry{
 	Name: "ClosedDivisorShift",
-	Key:  "prop_18fc94fb1e740d98",
+	Key:  "prop_9daa412db42c73f0",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). " +
 			"∀k A₀ A₁ A₀₁:set(A). " +
@@ -1717,7 +1774,8 @@ var ClosedDivisorShift = closedDivisorShiftThm{family.Add(registry.ProofEntry{
 			"∀D:(prod(set(A), set(A)) → int). " +
 			"∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scDivisor»(D)",
 			"«scPoint»(P)",
 		},
@@ -1732,7 +1790,7 @@ var ClosedDivisorShift = closedDivisorShiftThm{family.Add(registry.ProofEntry{
 			t *Expr[A],
 			D *Arrow[_IdealPair, Int],
 			P *Expr[_IdealPair],
-			curve, divisor, point Fact,
+			line, charts, divisor, point Fact,
 		) {
 			one := a.TermAs[Int]("1")
 			minusOne := a.TermAs[Int]("-1")
@@ -1742,26 +1800,31 @@ var ClosedDivisorShift = closedDivisorShiftThm{family.Add(registry.ProofEntry{
 			pClosed := a.Have(
 				"P is a closed divisor",
 				"«scDivisor»(λQ:prod(set(A), set(A)). COND(Q = P, int_of_num(1), 0))",
-				By(curve, point, ClosedDivisorPoint.Read(L).At(k, A0, A1, A01, t, P, one)))
+				By(line, charts, point, ClosedDivisorPoint.Read(L).At(k, A0, A1, A01, t, P, one)))
 			lowered := a.Conjuncts(
-				GroupPremises(curve, point, ClosedDivisorPoint.Read(L).At(k, A0, A1, A01, t, P, minusOne)),
+				GroupPremises(line, charts, point, ClosedDivisorPoint.Read(L).At(k, A0, A1, A01, t, P, minusOne)),
 				"-P is a closed divisor",
 				"of minus the degree of P",
 				"with pair P")
 			sum := a.Conjuncts(
-				GroupPremises(curve, divisor, pClosed, ClosedDivisorAdd.Read(L).At(k, A0, A1, A01, t, D, up)),
+				GroupPremises(
+					line, charts, divisor, pClosed, ClosedDivisorAdd.Read(L).At(k, A0, A1, A01, t, D, up)),
 				"D + P is a closed divisor",
 				"its pair is the product",
 				"its degree is the sum")
 			negatedD := a.Conjuncts(
-				GroupPremises(curve, divisor, ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, D)),
+				GroupPremises(line, charts, divisor, ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, D)),
 				"-D is a closed divisor",
 				"the pair of D is invertible",
 				"the pair of -D is its inverse",
 				"and the degree changes sign")
 			difference := a.Conjuncts(
 				GroupPremises(
-					curve, lowered[0], negatedD[0], ClosedDivisorAdd.Read(L).At(k, A0, A1, A01, t, negated, down)),
+					line,
+					charts,
+					lowered[0],
+					negatedD[0],
+					ClosedDivisorAdd.Read(L).At(k, A0, A1, A01, t, negated, down)),
 				"-D - P is a closed divisor",
 				"its pair is the product of the pairs of -D and -P",
 				"its degree is the difference")
@@ -1805,7 +1868,7 @@ var ClosedDivisorShift = closedDivisorShiftThm{family.Add(registry.ProofEntry{
 // the point, and raising undoes the lowering.
 var EffectiveDivisorLower = effectiveDivisorLowerThm{family.Add(registry.ProofEntry{
 	Name: "EffectiveDivisorLower",
-	Key:  "prop_29ae156a24f2b650",
+	Key:  "prop_4c49f809409466dd",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). " +
 			"∀k A₀ A₁ A₀₁:set(A). " +
@@ -1813,7 +1876,8 @@ var EffectiveDivisorLower = effectiveDivisorLowerThm{family.Add(registry.ProofEn
 			"∀E:(prod(set(A), set(A)) → int). " +
 			"∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scDivisor»(E)",
 			"∀Q:prod(set(A), set(A)). 0 ≤ E(Q)",
 			"E(P) ≠ 0",
@@ -1834,7 +1898,7 @@ var EffectiveDivisorLower = effectiveDivisorLowerThm{family.Add(registry.ProofEn
 			t *Expr[A],
 			E *Arrow[_IdealPair, Int],
 			P *Expr[_IdealPair],
-			curve, divisor, nonnegative, nonzero Fact,
+			line, charts, divisor, nonnegative, nonzero Fact,
 		) {
 			minusOne := a.TermAs[Int]("-1")
 			down := a.TermAs[Fun[_IdealPair, Int]]("λQ:prod(set(A), set(A)). COND(Q = P, -int_of_num(1), 0)")
@@ -1848,12 +1912,14 @@ var EffectiveDivisorLower = effectiveDivisorLowerThm{family.Add(registry.ProofEn
 				"«scPoint»(P)",
 				By(nonzero, support[1].At(P)))
 			minusP := a.Conjuncts(
-				GroupPremises(curve, closedPoint, ClosedDivisorPoint.Read(L).At(k, A0, A1, A01, t, P, minusOne)),
+				GroupPremises(
+					line, charts, closedPoint, ClosedDivisorPoint.Read(L).At(k, A0, A1, A01, t, P, minusOne)),
 				"-P is a closed divisor",
 				"of minus the degree of P",
 				"with pair P")
 			lower := a.Conjuncts(
-				GroupPremises(curve, divisor, minusP[0], ClosedDivisorAdd.Read(L).At(k, A0, A1, A01, t, E, down)),
+				GroupPremises(
+					line, charts, divisor, minusP[0], ClosedDivisorAdd.Read(L).At(k, A0, A1, A01, t, E, down)),
 				"E - P is a closed divisor",
 				"its pair is the product",
 				"its degree is the difference")
@@ -1912,7 +1978,7 @@ var EffectiveDivisorLower = effectiveDivisorLowerThm{family.Add(registry.ProofEn
 				a.ForEach(func(Q *Expr[_IdealPair]) Action { return ByArith(agrees.At(Q)) }))
 			shift := a.Conjuncts(
 				GroupPremises(
-					curve, lower[0], closedPoint, ClosedDivisorShift.Read(L).At(k, A0, A1, A01, t, lowered, P)),
+					line, charts, lower[0], closedPoint, ClosedDivisorShift.Read(L).At(k, A0, A1, A01, t, lowered, P)),
 				"the raised lowering is a closed divisor",
 				"whose negative has the shifted pair")
 			pair := a.Have(
@@ -1932,7 +1998,7 @@ var EffectiveDivisorLower = effectiveDivisorLowerThm{family.Add(registry.ProofEn
 // each point of its support: it is an integral pair times that point.
 var EffectivePairBelowSupport = effectivePairBelowSupportThm{family.Add(registry.ProofEntry{
 	Name: "EffectivePairBelowSupport",
-	Key:  "prop_287138d7a46c99f4",
+	Key:  "prop_150ec91fa1a9ec8d",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). " +
 			"∀k A₀ A₁ A₀₁:set(A). " +
@@ -1940,7 +2006,8 @@ var EffectivePairBelowSupport = effectivePairBelowSupportThm{family.Add(registry
 			"∀E:(prod(set(A), set(A)) → int). " +
 			"∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scDivisor»(E)",
 			"∀Q:prod(set(A), set(A)). 0 ≤ E(Q)",
 			"E(P) ≠ 0",
@@ -1958,7 +2025,7 @@ var EffectivePairBelowSupport = effectivePairBelowSupportThm{family.Add(registry
 			t *Expr[A],
 			E *Arrow[_IdealPair, Int],
 			P *Expr[_IdealPair],
-			curve, divisor, nonnegative, nonzero Fact,
+			line, charts, divisor, nonnegative, nonzero Fact,
 		) {
 			lowered := a.TermAs[Fun[_IdealPair, Int]]("«lowered»")
 			point := a.Have(
@@ -1972,27 +2039,33 @@ var EffectivePairBelowSupport = effectivePairBelowSupportThm{family.Add(registry
 						"and made of closed points")[1].At(P)))
 			step := a.Conjuncts(
 				GroupPremises(
-					curve, divisor, nonnegative, nonzero, EffectiveDivisorLower.Read(L).At(k, A0, A1, A01, t, E, P)),
+					line,
+					charts,
+					divisor,
+					nonnegative,
+					nonzero,
+					EffectiveDivisorLower.Read(L).At(k, A0, A1, A01, t, E, P)),
 				"the lowering is a closed divisor",
 				"it is effective",
 				"the pair of -E is that of the lowering, times P",
 				"raising undoes the lowering, point by point")
 			loweringPair := a.Conjuncts(
 				GroupPremises(
-					step[1], curve, step[0], EffectivePairIntegral.Read(L).At(k, A0, A1, A01, t, lowered)),
+					step[1], line, charts, step[0], EffectivePairIntegral.Read(L).At(k, A0, A1, A01, t, lowered)),
 				"the pair of the lowering is invertible",
 				"it lies in chart 0",
 				"it lies in chart 1")
 			invertibleP := a.Have(
 				"P is invertible",
 				"«scInvertible»(P)",
-				By(curve, point, ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, P)))
+				By(line, charts, point, ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, P)))
 			pInCharts := a.Conjuncts(
-				GroupPremises(curve, point, ClosedPointInCharts.Read(L).At(k, A0, A1, A01, t, P)),
+				GroupPremises(
+					point, ClosedPointInCharts.At(a.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01, P)),
 				"fst(P) lies in chart 0",
 				"snd(P) lies in chart 1")
 			product := a.Conjuncts(
-				GroupPremises(curve, loweringPair[0], loweringPair[1], loweringPair[2], invertibleP, pInCharts[0], pInCharts[1], PairProductIntegral.Read(
+				GroupPremises(line, loweringPair[0], loweringPair[1], loweringPair[2], invertibleP, pInCharts[0], pInCharts[1], PairProductIntegral.Read(
 					L).At(
 					k,
 					A0,
@@ -2019,11 +2092,12 @@ var EffectivePairBelowSupport = effectivePairBelowSupportThm{family.Add(registry
 // divisor of the quotient.
 var IntegralPairHasDivisor = integralPairHasDivisorThm{family.Add(registry.ProofEntry{
 	Name: "IntegralPairHasDivisor",
-	Key:  "prop_52d139434f0327a0",
+	Key:  "prop_4980b21f5c157d91",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀I:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scInvertible»(I)",
 			"fst(I) ⊆ A₀",
 			"snd(I) ⊆ A₁",
@@ -2048,7 +2122,7 @@ var IntegralPairHasDivisor = integralPairHasDivisorThm{family.Add(registry.Proof
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			I *Expr[_IdealPair],
-			curve, invertible, inChart0, inChart1 Fact,
+			line, charts, invertible, inChart0, inChart1 Fact,
 		) {
 			indexed := a.Have(
 				"every invertible pair inside the charts has its one divisor, at each colength",
@@ -2081,7 +2155,7 @@ var IntegralPairHasDivisor = integralPairHasDivisorThm{family.Add(registry.Proof
 								func(c *Argument, whole Fact) {
 									zero := c.TermAs[Fun[_IdealPair, Int]]("λP:prod(set(A), set(A)). 0")
 									trivial := c.Conjuncts(
-										GroupPremises(curve, ClosedDivisorZero.Read(L).At(k, A0, A1, A01, t)),
+										GroupPremises(line, ClosedDivisorZero.Read(L).At(k, A0, A1, A01, t)),
 										"the zero divisor is a closed divisor",
 										"its pair is the structure pair",
 										"its degree is 0")
@@ -2114,7 +2188,12 @@ var IntegralPairHasDivisor = integralPairHasDivisorThm{family.Add(registry.Proof
 												nonzero := d.SupposeNot()
 												under := d.Conjuncts(
 													GroupPremises(
-														curve, given[0], given[1], nonzero, EffectivePairBelowSupport.Read(L).At(k, A0, A1, A01, t, E, Q)),
+														line,
+														charts,
+														given[0],
+														given[1],
+														nonzero,
+														EffectivePairBelowSupport.Read(L).At(k, A0, A1, A01, t, E, Q)),
 													"the pair lies under Q in chart 0",
 													"and in chart 1")
 												point := d.Conjuncts(
@@ -2124,7 +2203,10 @@ var IntegralPairHasDivisor = integralPairHasDivisorThm{family.Add(registry.Proof
 												proper := d.Have(
 													"Q is a closed point, so the structure pair is not under it",
 													"¬(A₀ ⊆ fst(Q) ∧ A₁ ⊆ snd(Q))",
-													By(curve, nonzero, point.At(Q), ClosedPointProper.Read(L).At(k, A0, A1, A01, t, Q)))
+													By(
+														nonzero,
+														point.At(Q),
+														ClosedPointProper.At(d.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01, Q)))
 												d.Show(
 													"yet the structure pair is the pair of E",
 													By(Normalized, proper, under[0], under[1], given[2], whole, pairs.Fst, pairs.Snd))
@@ -2137,7 +2219,8 @@ var IntegralPairHasDivisor = integralPairHasDivisorThm{family.Add(registry.Proof
 										"a closed point lies above X",
 										"∃P:prod(set(A), set(A)). «scPoint»(P) ∧ fst(X) ⊆ fst(P) ∧ snd(X) ⊆ snd(P)",
 										By(
-											curve,
+											line,
+											charts,
 											datum[0],
 											datum[1],
 											datum[2],
@@ -2151,7 +2234,7 @@ var IntegralPairHasDivisor = integralPairHasDivisorThm{family.Add(registry.Proof
 										"and in chart 1")
 									quotient := c.Conjuncts(
 										GroupPremises(
-											curve,
+											line, charts,
 											datum[0],
 											datum[1],
 											datum[2],
@@ -2190,7 +2273,8 @@ var IntegralPairHasDivisor = integralPairHasDivisorThm{family.Add(registry.Proof
 									raised := c.TermAs[Fun[_IdealPair, Int]](
 										"λQ:prod(set(A), set(A)). C(Q) + COND(Q = P, int_of_num(1), 0)")
 									shift := c.Conjuncts(
-										GroupPremises(curve, own[0], under[0], ClosedDivisorShift.Read(L).At(k, A0, A1, A01, t, C, P)),
+										GroupPremises(
+											line, charts, own[0], under[0], ClosedDivisorShift.Read(L).At(k, A0, A1, A01, t, C, P)),
 										"C raised at P is a closed divisor",
 										"whose negative has the pair of -C times P")
 									effective := c.Have(
@@ -2236,8 +2320,8 @@ var IntegralPairHasDivisor = integralPairHasDivisorThm{family.Add(registry.Proof
 													"E does not vanish at P, the pair of E lying under P",
 													"E(P) ≠ 0",
 													By(
-														Normalized,
-														curve,
+														line,
+														charts,
 														given[0],
 														given[1],
 														under[0],
@@ -2249,7 +2333,12 @@ var IntegralPairHasDivisor = integralPairHasDivisorThm{family.Add(registry.Proof
 													"λQ:prod(set(A), set(A)). E(Q) + COND(Q = P, -int_of_num(1), 0)")
 												step := d.Conjuncts(
 													GroupPremises(
-														curve, given[0], given[1], nonzeroAtP, EffectiveDivisorLower.Read(L).At(k, A0, A1, A01, t, E, P)),
+														line,
+														charts,
+														given[0],
+														given[1],
+														nonzeroAtP,
+														EffectiveDivisorLower.Read(L).At(k, A0, A1, A01, t, E, P)),
 													"E lowered at P is a closed divisor",
 													"it is effective",
 													"the pair of -E is its pair times P",
@@ -2258,17 +2347,17 @@ var IntegralPairHasDivisor = integralPairHasDivisorThm{family.Add(registry.Proof
 													"«scPair»(λQ:prod(set(A), set(A)). -(E(Q) + COND(Q = P, -int_of_num(1), 0)))")
 												integral := d.Conjuncts(
 													GroupPremises(
-														step[1], curve, step[0], EffectivePairIntegral.Read(L).At(k, A0, A1, A01, t, lowered)),
+														step[1], line, charts, step[0], EffectivePairIntegral.Read(L).At(k, A0, A1, A01, t, lowered)),
 													"the pair of the lowering is invertible",
 													"it lies in chart 0",
 													"it lies in chart 1")
 												invertibleP := d.Have(
 													"P is invertible",
 													"«scInvertible»(P)",
-													By(curve, under[0], ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, P)))
+													By(line, charts, under[0], ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, P)))
 												cancels := d.Conjuncts(
 													GroupPremises(
-														curve, integral[0], invertibleP, PairQuotient.Read(L).At(k, A0, A1, A01, t, factor, P)),
+														line, integral[0], invertibleP, PairQuotient.Read(L).At(k, A0, A1, A01, t, factor, P)),
 													"the quotient by P is invertible",
 													"multiplying back recovers it",
 													"and dividing a product by P recovers the factor")
@@ -2298,14 +2387,16 @@ var IntegralPairHasDivisor = integralPairHasDivisorThm{family.Add(registry.Proof
 
 // ClosedDivisorFactorization — closed points are invertible pairs, and an
 // invertible pair inside the charts is the ideal pair of exactly one effective
-// closed divisor: the ideals of a smooth curve factor uniquely into closed points.
+// closed divisor: the ideals of a curve with Dedekind charts factor uniquely
+// into closed points.
 var ClosedDivisorFactorization = closedDivisorFactorizationThm{family.Add(registry.ProofEntry{
 	Name: "ClosedDivisorFactorization",
-	Key:  "prop_e4661d40ddaed33f",
+	Key:  "prop_bc9dd9816e21fa78",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 		},
 		Conclusion: "(∀P:prod(set(A), set(A)). «scPoint»(P) ⇒ «scInvertible»(P)) ∧ " +
 			"(∀I:prod(set(A), set(A)). " +
@@ -2315,12 +2406,19 @@ var ClosedDivisorFactorization = closedDivisorFactorizationThm{family.Add(regist
 			"        (∀P:prod(set(A), set(A)). 0 ≤ D(P)) ∧ " +
 			"        I = «scPair»(λP:prod(set(A), set(A)). -D(P)))",
 	},
-		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			k, A0, A1, A01 *Expr[Set[A]],
+			t *Expr[A],
+			line, charts Fact,
+		) {
 			a.Show(
 				"closed points are invertible, and an invertible pair "+
 					"inside the charts has exactly one effective divisor",
 				By(
-					curve,
+					line,
+					charts,
 					At(Read(ClosedPointInvertible, L), k, A0, A1, A01, t),
 					At(Read(IntegralPairHasDivisor, L), k, A0, A1, A01, t)))
 		}),

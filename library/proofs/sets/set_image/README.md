@@ -67,7 +67,9 @@ reverse fails as soon as `f` identifies two points — one in `s`, one in
 `ImageInterInjOn` (injectivity on a set holding both; `ImageInterInj` is
 its form for a map one-to-one outright), `ImageDiffInj` and
 `ImageDeleteInj` are the constructions that need it, each stating the
-hypothesis it actually requires. `IntersImage` is the ⋂
+hypothesis it actually requires. `ImageDiffInjOn` is `ImageDiffInj` under
+injectivity on a set holding both, the form `ImageInterInjOn` takes for
+the meet. `IntersImage` is the ⋂
 counterpart of `UnionsImage`, and it is an equation because there the
 intersection is taken over the family after `f` has already produced it,
 so no two members' points ever have to be told apart.
@@ -108,6 +110,18 @@ results are read through. `SurjectiveImageEq` is the criterion for a set
 to BE an image — membership matching pointwise is enough — and
 `SurjectiveImageThm` says the same characterization as `SurjectiveImage`
 with comprehensions in place of arbitrary sets.
+
+A map g that undoes f on a set u takes f's image of a part of u back to
+that part (`ImageLeftInverse`).
+
+Two ways round a square that commutes on a set carry it to one set
+(`ImageSquare`), and a map carrying t into s, with a section carrying s
+into t that it undoes, carries t onto s (`ImageEqOfSection`). A map h
+carrying each set d(x), x in S, onto e(h(x)) carries their union onto
+the union of the sets e(y) over the image of S (`UnionsImageSquare`),
+and a map carrying each product u(x, y) to v(h(x), h(y)) carries the
+set of products onto the set of products of the images
+(`ImageOfProducts`).
 
 ## Pulling back
 

@@ -1,6 +1,6 @@
-# divisor_lattice_correspondence — closed divisors and invertible lattice pairs correspond on a smooth finite-field curve: lattice degree, local order and principal divisors
+# divisor_lattice_correspondence — closed divisors and invertible lattice pairs correspond on a curve over the line with Dedekind charts: lattice degree, local order and principal divisors
 
-On a smooth finite-field curve the pair of a closed divisor (scheme/closed_divisor) has the divisor's degree for its lattice degree, the degree of scheme/curve_degree, and extension to the local ring at a closed point reads the divisor's coefficient there. So closed divisors correspond to invertible lattice pairs, degree to lattice degree, principal divisors to the scalings of the structure pair, linear equivalence to pair classes, and coefficients to orders.
+On a curve over the line with Dedekind charts (scheme/closed_divisor), a smooth finite-field curve among them, the pair of a closed divisor has the divisor's degree for its lattice degree, the degree of scheme/curve_degree, and extension to the local ring at a closed point reads the divisor's coefficient there. So closed divisors correspond to invertible lattice pairs, degree to lattice degree, principal divisors to the scalings of the structure pair, linear equivalence to pair classes, and coefficients to orders.
 
 ## Definitions
 

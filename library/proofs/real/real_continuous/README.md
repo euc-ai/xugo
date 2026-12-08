@@ -93,7 +93,9 @@ two sequences. Compactness gives a subsequence of the first tending to
 a point l of s, and the second follows it there, its distance from the
 first being below $\frac{1}{k+1}$ along the subsequence. Continuity at l then
 puts the two values within ε of each other after all. On a closed
-interval this is the form the integral reads. Order alone makes an
+interval this is the form the integral reads. Clamping to ⟦a, b⟧ moves
+no two points further apart, so it is a continuous map of the line
+(`ClampContinuous`). Order alone makes an
 inverse continuous: a local right inverse g of a function f strictly
 increasing on a set holding a ball about g(c) is continuous at c. f puts
 c strictly between its values at g(c) ± r, and a strictly increasing f
@@ -112,6 +114,7 @@ between g(c) − r and g(c) + r.
 | `RealStrictlyDecreasingOnDef` | `real_strictly_decreasing_on(s, f) ⇔ ∀x y. x ∈ s ∧ y ∈ s ∧ x < y ⇒ f(y) < f(x)` |
 | `ContinuousAtIffLimit` | `real_continuous_at(f, c) ⇔ f ⟶ f(c) (at c)` |
 | `ContinuousAtSequential` | `real_continuous_at(f, c) ∧ a ⟶ c ⇒ f ∘ a ⟶ f(c)` |
+| `SqrtContinuousAtZero` | `real_continuous_at(real_sqrt, &0)`: the square root is continuous at 0 |
 | `ContinuousAtOn` | `(∀c. c ∈ s ⇒ real_continuous_at(f, c)) ⇒ real_continuous_on(s, f)` |
 | `ContinuousAtInterior` | `real_continuous_on(s, f) ∧ &0 < δ ∧ (∀x. real_abs(x − c) < δ ⇒ x ∈ s) ⇒ real_continuous_at(f, c)` |
 | `ContinuousOnSubset` | `real_continuous_on(s, f) ∧ t ⊆ s ⇒ real_continuous_on(t, f)` |
@@ -148,6 +151,7 @@ between g(c) − r and g(c) + r.
 | `ContinuousCompactUniformlyContinuous` | `compact_in(s) ∧ real_continuous_on(s, f) ⇒ real_uniformly_continuous_on(s, f)` |
 | `ContinuousClosedIntervalUniformlyContinuous` | `a ≤ b ∧ real_continuous_on(⟦a, b⟧, f) ⇒ real_uniformly_continuous_on(⟦a, b⟧, f)` |
 | `NonexpansiveUniformlyContinuous` | `(∀x y. \|f(x) - f(y)\| ≤ \|x - y\|) ⇒ real_uniformly_continuous_on(𝕌, f)` |
+| `ClampContinuous` | `continuous_map(real_topology, real_topology, λz. max(a, min(b, z)))` |
 | `ClampedUniformlyContinuous` | `a ≤ b ∧ real_continuous_on(⟦a, b⟧, f) ⇒ real_uniformly_continuous_on(𝕌, λx. f(max(a, min(b, x))))` |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are

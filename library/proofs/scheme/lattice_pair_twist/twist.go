@@ -186,20 +186,14 @@ var TwistCommute = twistCommuteThm{family.Add(registry.ProofEntry{
 })}
 
 // TwistInverseTwist — twisting at P and multiplying by P undo each
-// other: M(P) · P = M and (M · P)(P) = M.
+// other: M(P) · P = M and (M · P)(P) = M. Both are P⁻¹ · (M · P), which
+// the product's commutativity and associativity rearrange to (P · P⁻¹) · M,
+// the structure pair times M.
 var TwistInverseTwist = twistInverseTwistThm{family.Add(registry.ProofEntry{
 	Name:    "TwistInverseTwist",
 	Key:     "prop_392d8836e72caf8a",
 	Reading: "P need only be invertible; M need only be a lattice pair, which (A₀, A₁) · M = M asks.",
-	Deps: []registry.EntryLike{
-		LatticePairTwistDef,
-		invertible_lattice_pair.MulAssoc,
-		invertible_lattice_pair.MulComm,
-		invertible_lattice_pair.MulOne,
-		invertible_lattice_pair.InvertibleLatticeInverse,
-		invertible_lattice_pair.InvertibleLatticePairDef,
-	},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A. ∀M P:prod(set(A), set(A)).",
 		Hypotheses: []string{
 			"A₀₁ ⊆ L.carrier",
@@ -209,8 +203,82 @@ var TwistInverseTwist = twistInverseTwistThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "«wbMul»(«wbTwist»(M, P), P) = M ∧ «wbTwist»(«wbMul»(M, P), P) = M",
 	},
-		"(P⁻¹ · M) · P = (P · P⁻¹) · M and P⁻¹ · (M · P) = (P · P⁻¹) · M by MulAssoc "+
-			"and MulComm; P · P⁻¹ = (A₀, A₁) (InvertibleLatticeInverse) and MulOne"),
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			A0, A1, A01 *Expr[Set[A]],
+			t *Expr[A],
+			M, P *Expr[Prod[Set[A], Set[A]]],
+			given Fact,
+		) {
+			parts := a.Conjuncts(
+				given,
+				"the overlap lies in L",
+				"the two charts form the biaffine datum",
+				"M is a lattice pair in L",
+				"P is invertible")
+			overlapInL, datum, pairM, invertibleP := parts[0], parts[1], parts[2], parts[3]
+			inverseP := a.TermAs[Prod[Set[A], Set[A]]]("«wbInverse»(P)")
+			inverse := a.Have(
+				"P · P⁻¹ is the structure pair",
+				"«wbInvertible»(«wbInverse»(P)) ∧ «wbMul»(P, «wbInverse»(P)) = (A₀, A₁)",
+				By(
+					overlapInL,
+					datum,
+					invertibleP,
+					invertible_lattice_pair.InvertibleLatticeInverse.Read(L).At(A0, A1, A01, t, P)))
+			inField := a.Have(
+				"the charts are subrings of L, and M, P and P⁻¹ lie in L",
+				"subring(field_ring(L), A₀) ∧ "+
+					"subring(field_ring(L), A₁) ∧ "+
+					"fst(M) ⊆ L.carrier ∧ "+
+					"snd(M) ⊆ L.carrier ∧ "+
+					"fst(P) ⊆ L.carrier ∧ "+
+					"snd(P) ⊆ L.carrier ∧ "+
+					"fst(«wbInverse»(P)) ⊆ L.carrier ∧ "+
+					"snd(«wbInverse»(P)) ⊆ L.carrier",
+				By(
+					overlapInL,
+					datum,
+					pairM,
+					invertibleP,
+					inverse,
+					invertible_lattice_pair.ChartRingsInField.Read(L).At(A0, A1, A01, t),
+					invertible_lattice_pair.LatticePairChartsInField.Read(L).At(A0, A1, A01, M),
+					invertible_lattice_pair.InvertibleChartsInField.Read(L).At(A0, A1, A01, P),
+					invertible_lattice_pair.InvertibleChartsInField.Read(L).At(A0, A1, A01, inverseP)))
+			cancel := a.Have(
+				"P⁻¹ cancels P from M · P",
+				"«wbMul»(«wbInverse»(P), «wbMul»(M, P)) = M",
+				CalcEq(
+					Leg(
+						a.Term("«wbMul»(«wbInverse»(P), «wbMul»(P, M))"),
+						"the product commutes",
+						By(Normalized, inField, invertible_lattice_pair.MulComm.Read(L).At(A0, A1, M, P))),
+					Leg(
+						a.Term("«wbMul»(«wbMul»(«wbInverse»(P), P), M)"),
+						"and associates",
+						By(inField, invertible_lattice_pair.MulAssoc.Read(L).At(A0, A1, inverseP, P, M))),
+					Leg(
+						a.Term("«wbMul»(«wbMul»(P, «wbInverse»(P)), M)"),
+						"P⁻¹ commutes with P",
+						By(inField, invertible_lattice_pair.MulComm.Read(L).At(A0, A1, inverseP, P))),
+					Leg(
+						a.Term("«wbMul»((A₀, A₁), M)"),
+						"P · P⁻¹ is the structure pair",
+						By(inverse)),
+					FinalLeg(
+						"which is the unit of the product",
+						By(overlapInL, datum, pairM, invertible_lattice_pair.MulOne.Read(L).At(A0, A1, A01, t, M)))))
+			a.Show(
+				"both sides are P⁻¹ · (M · P)",
+				Simp(Fwd(LatticePairTwistDef)),
+				By(
+					Normalized,
+					cancel,
+					inField,
+					invertible_lattice_pair.MulAssoc.Read(L).At(A0, A1, inverseP, M, P)))
+		}),
 })}
 
 // ---------------------------------------------------------------------------

@@ -215,9 +215,8 @@ var IntegrableIndicator = integrableIndicatorThm{family.Add(registry.ProofEntry{
 			"the cut of a constant to a measurable set is measurable",
 			"real_measurable(Ω, S, λx:A. COND(x ∈ E, c, &0))",
 			By(
-				measure,
+				measure_space.MeasureSigmaAlgebra.Read(measure),
 				event,
-				measure_space.MeasureOn.At(Ω, S, μ),
 				measurable_function.RealMeasurableIndicator))
 		a.Show(
 			"the cut has finite absolute integral |c|·μ(E)",
@@ -657,11 +656,7 @@ var IntegralNonnegDifference = integralNonnegDifferenceThm{family.Add(registry.P
 		f, u, v *Arrow[A, Real],
 		uMeasurable, vMeasurable, uNonneg, vNonneg, uFinite, vFinite, difference Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		embedU := a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(u(x))")
 		embedV := a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(v(x))")
 		embedW := a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(u(x) + -v(x))")
@@ -866,11 +861,7 @@ var IntegralAdd = integralAddThm{family.Add(registry.ProofEntry{
 		f, g *Arrow[A, Real],
 		integrableF, integrableG Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		embedF := a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(f(x))")
 		embedG := a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(g(x))")
 		embedNegativeF := a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(-f(x))")
@@ -1056,7 +1047,7 @@ var IntegralFiniteSum = integralFiniteSumThm{family.Add(registry.ProofEntry{
 					By(
 						Normalized,
 						measure,
-						measure_space.MeasureOn.At(Ω, S, μ),
+						measure_space.MeasureSigmaAlgebra.Read(measure),
 						measurable_function.RealMeasurableConst.At(Ω, S, b.TermAs[Real]("&0")),
 						real_sgn_abs.AbsOfZero,
 						nonneg_integral.NonnegIntegralZero.At(Ω, S, μ),
@@ -1135,11 +1126,7 @@ var SquareIntegrableSum = squareIntegrableSumThm{family.Add(registry.ProofEntry{
 			"real_integrable(Ω, S, μ, λx:A. (Σ_{i<n} z(i, x)) * Σ_{i<n} z(i, x))",
 	}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 		measure Fact, z *Arrow2[Nat, A, Real], n *Expr[Nat]) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		a.Induct(n)
 		a.Base(
 			"the empty sum is the zero function, measurable and integrable",

@@ -1,16 +1,19 @@
 // stated_head.go — a stated form prepared to be read as a head.
 //
 // `retrieve` reads a goal against every member's statement and against
-// every law readable through a projection (registry.Readables), by the
-// apply rung's own plan. What the plan costs at one stated form is the
-// type instances it enumerates and the matches it runs; what it decides
-// before either depends on the stated form alone and on little of the
-// goal — the rigid skeleton of the conclusion, with its types, and
-// whether anything could pin the binders the conclusion does not spell
-// — so a StatedHead computes it once per stated form, off the request
-// path, and a scan declines most of its candidates at the cost of a
-// lookup. The registry keeps one per readable law (under its rigid
-// head, the index) and per member statement.
+// the laws readable through a projection from a structure fact the
+// goal has (registry.ProjectedFrom), by the apply rung's own plan.
+// What the plan costs at one stated form is the type instances it
+// enumerates and the matches it runs; what it decides before either
+// depends on the stated form alone and on little of the goal — the
+// rigid skeleton of the conclusion, with its types, and whether
+// anything could pin the binders the conclusion does not spell — so a
+// StatedHead computes it once per stated form, off the request path,
+// and a scan declines most of its candidates at the cost of a lookup.
+// The registry keeps one per member statement. A law read at a
+// structure fact is derived for the goal at hand, and what is decided
+// of it before that derivation is decided from the law's own prepared
+// statement and the fact (MayReadAt).
 //
 // A law stated at a structure record — `∀R:ring_ops(A). comm_ring(R) ⇒
 // ∀x:A. R.zero * x = R.zero`, raw `ring_mul(R, ring_zero(R), x) =
@@ -50,19 +53,28 @@ import (
 // StatedHead is a stated form prepared to be read as a head at any
 // goal: the form with its free variables ∀-closed (an install closes
 // them too; the binder order differs, and nothing reads the order),
-// the conclusions the plan reads it at with the rigid head at the top
-// of each, and what its binders are pinned by — the conclusion for the
+// the conclusions the plan reads it at, and what its binders are pinned
+// by — the conclusion for the
 // ones it spells, and for the rest the antecedent pieces that spell
 // them, by the constant at each piece's head.
 type StatedHead struct {
 	closed core.Prop
+	// reading marks a law read at a structure fact (ReadingHeadOf):
+	// fixed are the variables it is closed over, which a reading at a
+	// goal leaves as they are, and underFact says its first antecedent is
+	// that fact. With its components pinned by an entry's fact it may
+	// state a fact outright, no binder and no antecedent left, and Read
+	// then reads it as that fact.
+	reading   bool
+	fixed     []core.VarTerm
+	underFact bool
 	// conclusions are the plan's readings of the matrix — the
 	// conclusion under the guarded ∀s, its leading antecedents stripped
 	// — as matchHeadSpelling lists them: the matrix whole; each
 	// conjunct, where it is a conjunction; and either side, where it is
 	// an ⇔, the other side joining the antecedents, and each conjunct
 	// of a side that is a conjunction.
-	conclusions []_HeadConclusion
+	conclusions []core.Term
 	// binders are the telescope's, as stated; spelled are the names
 	// occurring in the conclusion, bound or free — the binders its match
 	// can pin are among them.
@@ -79,13 +91,6 @@ type StatedHead struct {
 	takenWhole map[core.TermName][]_ArgAt
 }
 
-// _HeadConclusion is one reading of the conclusion, with its rigid
-// head.
-type _HeadConclusion struct {
-	term  core.Term
-	rigid RigidHead
-}
-
 // _HeadPiece is one conjunct of an antecedent, as the plan pins binders
 // from it: the constants at its head — as spelled and in the membership
 // normal form, "" for a piece headed by a slot — and the names
@@ -93,6 +98,10 @@ type _HeadConclusion struct {
 type _HeadPiece struct {
 	heads  []core.TermName
 	spells []core.TermName
+	// whole holds, per argument of the constant at the piece's head, the
+	// binder the piece takes whole there, "" where the argument is no
+	// bare binder; nil for a piece headed by a slot.
+	whole []core.TermName
 }
 
 // _ArgAt is a position an antecedent piece takes a binder at: the
@@ -104,14 +113,55 @@ type _ArgAt struct {
 
 // StatedHeadOf prepares a stated form. A sequent is prepared as it
 // stands: Read declines it, and a variable free in its hypotheses is
-// not closed over them. The rigid heads are read in the instance normal
-// form installed now (decidedByInstance), the one the registry's view
-// of readings is computed at.
+// not closed over them.
 func StatedHeadOf(stated core.Prop) *StatedHead {
 	closed := prop.WrapProp(stated)
 	if stated.NumHyps() == 0 && !closed.Conclusion().AllFree(noVariable) {
 		closed = closed.ConclForAllList(closed.Conclusion().Frees(nil)...)
 	}
+	return headOf(closed)
+}
+
+// ReadingHeadOf prepares a law read at a structure fact — the derived
+// sequent `Γ ⊢ body`, Γ the fact where the goal holds it and empty
+// where an entry states it (ReadLawStated) — to be read at that goal.
+// The reading is prepared as the law it is under its fact
+// (ReadingUnderItsFact), and read with the fact's variables fixed: they
+// are the goal's own, so the law is read at that fact and at no other.
+func ReadingHeadOf(reading core.Prop) *StatedHead {
+	stated, fixed := ReadingUnderItsFact(reading)
+	h := headOf(stated)
+	h.reading, h.fixed, h.underFact = true, fixed, reading.NumHyps() > 0
+	return h
+}
+
+// ReadingUnderItsFact writes a law read at a structure fact back as one
+// statement: the body of a reading no hypothesis stands over, and
+// `∀vars. fact ⇒ body` for `fact ⊢ body`, over the variables free in
+// it, which it returns — the fact's first, in order of occurrence.
+func ReadingUnderItsFact(reading core.Prop) (stated core.Prop, vars []core.VarTerm) {
+	if reading.NumHyps() == 0 {
+		return prop.MakeProp(reading.Conclusion()), nil
+	}
+	if reading.NumHyps() != 1 {
+		panic("ReadingUnderItsFact: a law read at one fact stands under one hypothesis (engine invariant)")
+	}
+	fact := reading.Hyp(0)
+	vars = fact.Frees(nil)
+	for _, v := range reading.Conclusion().Frees(nil) {
+		if !slices.ContainsFunc(vars, func(w core.VarTerm) bool { return w.Name() == v.Name() }) {
+			vars = append(vars, v)
+		}
+	}
+	t := core.Term(ext.WrapTerm(fact).Imply(reading.Conclusion()))
+	for i := len(vars) - 1; i >= 0; i-- {
+		t = ext.ForAll(vars[i])(t)
+	}
+	return prop.MakeProp(t), vars
+}
+
+// headOf prepares a form as it stands.
+func headOf(closed core.Prop) *StatedHead {
 	binders, antes, matrix := telescopeStated(closed.Conclusion())
 	h := &StatedHead{closed: closed, binders: binders, takenWhole: map[core.TermName][]_ArgAt{}}
 	read := []core.Term{matrix}
@@ -127,7 +177,7 @@ func StatedHeadOf(stated core.Prop) *StatedHead {
 		}
 	}
 	for _, c := range read {
-		h.conclusions = append(h.conclusions, _HeadConclusion{term: c, rigid: h.rigidOf(c)})
+		h.conclusions = append(h.conclusions, c)
 	}
 	h.spelled = ext.CollectVarNames(matrix, nil)
 	for _, a := range antes {
@@ -136,23 +186,26 @@ func StatedHeadOf(stated core.Prop) *StatedHead {
 			// The rung's reading moves a piece's head where the piece is
 			// itself a membership, `x ∈ {p | φ}` read as φ, or a projection
 			// of a packed value, read as the part.
-			if read := (rungReader{}).reading(piece); !read.Equals(piece) {
+			if read := plainReader.reading(piece); !read.Equals(piece) {
 				if head := pieceHead(read); head != p.heads[0] {
 					p.heads = append(p.heads, head)
 				}
 			}
-			h.pieces = append(h.pieces, p)
 			if p.heads[0] == "" {
+				h.pieces = append(h.pieces, p)
 				continue
 			}
 			whole := map[core.TermName]bool{}
 			_, args := ext.MatchesApply(piece)
+			p.whole = make([]core.TermName, len(args))
 			for i, arg := range args {
 				if v, ok := arg.AsVar(); ok && h.isBinder(v.Name()) && !whole[v.Name()] {
 					whole[v.Name()] = true
+					p.whole[i] = v.Name()
 					h.takenWhole[v.Name()] = append(h.takenWhole[v.Name()], _ArgAt{head: p.heads[0], index: i})
 				}
 			}
+			h.pieces = append(h.pieces, p)
 		}
 	}
 	return h
@@ -175,29 +228,6 @@ func noVariable(core.VarTerm) bool { return false }
 
 // Stated is the prepared form, closed.
 func (h *StatedHead) Stated() core.Prop { return h.closed }
-
-// Rigids lists the rigid heads of the conclusions the plan reads the
-// form at, the matrix's first, each once: what an index keys the head
-// under.
-func (h *StatedHead) Rigids() []RigidHead {
-	var out []RigidHead
-	for _, c := range h.conclusions {
-		if !slices.Contains(out, c.rigid) {
-			out = append(out, c.rigid)
-		}
-	}
-	return out
-}
-
-// rigidOf is a reading's rigid head: wild where the instance decides
-// the node at its top.
-func (h *StatedHead) rigidOf(t core.Term) RigidHead {
-	head, args := rigidHead(t)
-	if h.decidedByInstance(head, args) {
-		return RigidHead{}
-	}
-	return head
-}
 
 // isBinder reports whether name is one of the stated form's binders.
 func (h *StatedHead) isBinder(name core.TermName) bool {
@@ -274,7 +304,7 @@ func HeadGoalOf(goal Prop, facts *FactSource) *HeadGoal {
 	for i := range goal.NumHyps() {
 		h := goal.Hyp(i)
 		add(h)
-		if read := (rungReader{}).reading(h); !read.Equals(h) {
+		if read := plainReader.reading(h); !read.Equals(h) {
 			add(read)
 		}
 	}
@@ -362,10 +392,27 @@ func (h *StatedHead) mayRead(g *HeadGoal) (may, atAnInstance bool) {
 	if h.closed.NumHyps() > 0 || !h.pinnable(g) {
 		return false, false
 	}
+	return h.mayConclude(g, nil, _Offered{values: func(name core.TermName) []core.Term { return h.offeredFor(g, name) }})
+}
+
+// _Offered is what a pre-read reads the stated form's binders at: the
+// record values offered each binder a piece takes whole, and, where the
+// form is read at one fact of its structure (MayReadAt), the components
+// that fact pins.
+type _Offered struct {
+	values     func(core.TermName) []core.Term
+	components map[core.TermName]core.Term
+}
+
+// mayConclude is the conclusion's half of mayRead: whether the rigid
+// skeleton of one of the plan's readings of the conclusion sits against
+// one of the goal's targets, its projection nodes read at the record
+// values offered each binder, with the type letters already fixed.
+func (h *StatedHead) mayConclude(g *HeadGoal, letters []core.TypeSubst, offered _Offered) (may, atAnInstance bool) {
 	for _, c := range h.conclusions {
 		for _, target := range g.targets {
-			sk := &_Skeleton{head: h}
-			if !sk.mayMatch(c.term, target) || !h.instancesMayMatch(g, sk.deferred, sk.letters, nil) {
+			sk := &_Skeleton{head: h, letters: slices.Clone(letters), components: offered.components}
+			if !sk.slotAppliedMayMatch(c, target) || !sk.mayMatch(c, target) || !h.instancesMayMatch(g, offered, sk.deferred, sk.letters, nil) {
 				continue
 			}
 			if len(sk.deferred) > 0 {
@@ -375,6 +422,87 @@ func (h *StatedHead) mayRead(g *HeadGoal) (may, atAnInstance bool) {
 		}
 	}
 	return may, false
+}
+
+// MayConclude is the conclusion's half of MayRead alone, at the record
+// values the goal's hypotheses and its facts offer: it leaves out what
+// pins the binders the conclusion does not spell. A scan that reads a
+// structure law at facts of its own deriving (the registry's
+// ProjectedFrom) hands them to the goal as its facts and asks this of
+// the law's statement first, of all those facts at once, and MayReadAt
+// of each fact after.
+func (h *StatedHead) MayConclude(g *HeadGoal) bool {
+	if h.closed.NumHyps() > 0 {
+		return false
+	}
+	may, _ := h.mayConclude(g, nil, _Offered{values: func(name core.TermName) []core.Term { return h.offeredFor(g, name) }})
+	return may
+}
+
+// MayReadAt is a necessary condition of reading a structure law at one
+// fact of its structure — of ReadingHeadOf(the law read at fact).Read
+// — decided from the law's statement as prepared, before the reading
+// is derived. The fact pins the law's components: the binders the
+// antecedent piece it discharges takes whole are read at the fact's
+// arguments there, which fixes their type letters. Then the
+// conclusion must sit against one of the goal's targets at those types
+// (mayConclude), its projection nodes read at the fact's components;
+// and every other binder the conclusion does not spell must be spelled
+// by an antecedent piece the goal could match once the reading
+// respells it — a piece at a head the goal's hypotheses or facts
+// carry, or, where the goal has a hypothesis, one headed by a slot, by
+// a record's projection or by membership, whose head the reading at
+// the fact decides.
+func (h *StatedHead) MayReadAt(g *HeadGoal, fact core.Term) bool {
+	if h.closed.NumHyps() > 0 {
+		return false
+	}
+	at := pieceHead(fact)
+	_, args := ext.MatchesApply(fact)
+	// The piece the fact discharges is the one a reading reads first
+	// (prop.LawTelescopeAt): the first at the fact's predicate, with as
+	// many arguments, every binder it spells an argument of its own.
+	structure := slices.IndexFunc(h.pieces, func(p _HeadPiece) bool {
+		return at != "" && p.heads[0] == at && len(p.whole) == len(args) &&
+			!slices.ContainsFunc(p.spells, func(name core.TermName) bool { return h.isBinder(name) && !slices.Contains(p.whole, name) })
+	})
+	if structure < 0 {
+		return false
+	}
+	components := map[core.TermName]core.Term{}
+	var letters []core.TypeSubst
+	for i, name := range h.pieces[structure].whole {
+		if name == "" || i >= len(args) {
+			continue
+		}
+		b := h.binders[slices.IndexFunc(h.binders, func(b core.VarTerm) bool { return b.Name() == name })]
+		if !core.MatchTypeInto(b.Type(), args[i].Type(), anyLetter, &letters) {
+			return false
+		}
+		components[name] = args[i]
+	}
+	for _, b := range h.binders {
+		if _, component := components[b.Name()]; component || containsName(h.spelled, b.Name()) {
+			continue
+		}
+		if !slices.ContainsFunc(h.pieces, func(p _HeadPiece) bool {
+			return containsName(p.spells, b.Name()) && slices.ContainsFunc(p.heads, func(head core.TermName) bool {
+				if head == "" || head == setMemberName || tactic.IsRecordProjection(head) {
+					return g.hyps
+				}
+				return g.heads.Has(head)
+			})
+		}) {
+			return false
+		}
+	}
+	may, _ := h.mayConclude(g, letters, _Offered{components: components, values: func(name core.TermName) []core.Term {
+		if c, component := components[name]; component {
+			return []core.Term{c}
+		}
+		return h.offeredFor(g, name)
+	}})
+	return may
 }
 
 func (h *StatedHead) pinnable(g *HeadGoal) bool {
@@ -426,7 +554,7 @@ func containsName(names []core.TermName, name core.TermName) bool {
 // variable or an abstraction decides nothing; nor does a node whose
 // record is compound, which the skeleton cannot read without building
 // the instance.
-func (h *StatedHead) instancesMayMatch(g *HeadGoal, pending []_Deferred, letters []core.TypeSubst, at map[core.TermName]core.Term) bool {
+func (h *StatedHead) instancesMayMatch(g *HeadGoal, offered _Offered, pending []_Deferred, letters []core.TypeSubst, at map[core.TermName]core.Term) bool {
 	if len(pending) == 0 {
 		return true
 	}
@@ -434,15 +562,15 @@ func (h *StatedHead) instancesMayMatch(g *HeadGoal, pending []_Deferred, letters
 	binder, bare := d.record.AsVar()
 	if !bare {
 		for _, v := range d.record.Frees(nil) {
-			if h.isBinder(v.Name()) && len(h.offeredFor(g, v.Name())) == 0 {
+			if h.isBinder(v.Name()) && len(offered.values(v.Name())) == 0 {
 				return false
 			}
 		}
-		return h.instancesMayMatch(g, rest, letters, at)
+		return h.instancesMayMatch(g, offered, rest, letters, at)
 	}
 	values, assigned := []core.Term{at[binder.Name()]}, at[binder.Name()] != nil
 	if !assigned {
-		values = h.offeredFor(g, binder.Name())
+		values = offered.values(binder.Name())
 	}
 	for _, v := range values {
 		sub := slices.Clone(letters)
@@ -460,7 +588,7 @@ func (h *StatedHead) instancesMayMatch(g *HeadGoal, pending []_Deferred, letters
 		part := g.partAt(d.projection, v)
 		head, own := rigidHead(part)
 		if head.Wild() || head.Abs {
-			if h.instancesMayMatch(g, rest, sub, next) {
+			if h.instancesMayMatch(g, offered, rest, sub, next) {
 				return true
 			}
 			continue
@@ -469,7 +597,7 @@ func (h *StatedHead) instancesMayMatch(g *HeadGoal, pending []_Deferred, letters
 		if targetHead.Abs || targetHead.Const != head.Const || targetHead.Args != len(own)+len(d.further) {
 			continue
 		}
-		sk := &_Skeleton{head: h, letters: sub}
+		sk := &_Skeleton{head: h, letters: sub, components: offered.components}
 		matched := true
 		for i, a := range d.further {
 			if !sk.mayMatch(a, targetArgs[len(own)+i]) {
@@ -477,7 +605,7 @@ func (h *StatedHead) instancesMayMatch(g *HeadGoal, pending []_Deferred, letters
 				break
 			}
 		}
-		if matched && h.instancesMayMatch(g, append(sk.deferred, rest...), sk.letters, next) {
+		if matched && h.instancesMayMatch(g, offered, append(sk.deferred, rest...), sk.letters, next) {
 			return true
 		}
 	}
@@ -522,6 +650,9 @@ func (h *StatedHead) offeredFor(g *HeadGoal, name core.TermName) []core.Term {
 // every goal and pins nothing from it, and the rung only ever fires it
 // where assumption already closed.
 func (h *StatedHead) Read(g *HeadGoal) (*HeadReading, bool) {
+	if h.reading {
+		return h.readAtItsFact(g)
+	}
 	may, atAnInstance := h.mayRead(g)
 	if !may {
 		return nil, false
@@ -558,6 +689,54 @@ func (h *StatedHead) Read(g *HeadGoal) (*HeadReading, bool) {
 	return nil, false
 }
 
+// readAtItsFact is Read for a law read at a structure fact: the plan
+// run with the fact's variables seeded at themselves, at the reading's
+// own type instance first (readingCandidates), and read off without
+// them — the witnesses are the law's remaining binders, the premises
+// its remaining antecedents; the fact is the caller's to report.
+func (h *StatedHead) readAtItsFact(g *HeadGoal) (*HeadReading, bool) {
+	if len(h.binders) == 0 && len(h.pieces) == 0 {
+		return h.readAsAFact(g)
+	}
+	if may, _ := h.mayRead(g); !may {
+		return nil, false
+	}
+	seeds := make([]NamedWitness, len(h.fixed))
+	for i, v := range h.fixed {
+		seeds[i] = NamedWitness{Binder: string(v.Name()), Witness: v}
+	}
+	for _, cand := range readingCandidates(h.closed, g.goal) {
+		reading, ok := readPlan(g.goal, cand.Conclusion(), seeds, g.facts)
+		if !ok {
+			continue
+		}
+		reading.Witnesses = reading.Witnesses[len(h.fixed):]
+		if h.underFact {
+			reading.Premises = reading.Premises[1:]
+		}
+		return reading, true
+	}
+	return nil, false
+}
+
+// readAsAFact reads a reading that states a fact outright — a law
+// whose every binder its structure fact pinned, `subgroup(G, {G.one})`
+// at a group: it applies where one of the plan's readings of it is one
+// of the goal's targets, as spelled or in the rung's reading, with
+// nothing left to pin and no premise but the structure fact. A member
+// stating a bare fact is the exact match's, by key; a reading has no
+// key to be found by.
+func (h *StatedHead) readAsAFact(g *HeadGoal) (*HeadReading, bool) {
+	for _, c := range h.conclusions {
+		for _, target := range g.targets {
+			if c.AlphaEquals(target) || plainReader.reading(c).AlphaEquals(plainReader.reading(target)) {
+				return &HeadReading{}, true
+			}
+		}
+	}
+	return nil, false
+}
+
 // readPlan is the plan at one instance of the head, seeded with the
 // binders named, read off as the witnesses and the antecedents at them.
 func readPlan(goal Prop, head core.Term, seeds []NamedWitness, facts *FactSource) (*HeadReading, bool) {
@@ -581,7 +760,7 @@ func readPlan(goal Prop, head core.Term, seeds []NamedWitness, facts *FactSource
 	ctx := context.Background()
 	for _, a := range plan.antes {
 		inst := tactic.InstanceNormalTerm(ext.BetaCollapse(ctx, a.Substitute(subs...)))
-		reading.Premises = append(reading.Premises, HeadPremise{Term: inst, Resident: structurallyResident(goal, inst, rungOpts{})})
+		reading.Premises = append(reading.Premises, HeadPremise{Term: inst, Resident: structurallyResident(goal, inst, newRungOpts(context.Background(), 0))})
 	}
 	return reading, true
 }
@@ -612,7 +791,7 @@ func (h *StatedHead) recordBinders() []core.TermName {
 		}
 	}
 	for _, c := range h.conclusions {
-		walk(c.term)
+		walk(c)
 	}
 	return out
 }
@@ -722,35 +901,15 @@ func sameBindings(a, b unify.MatchBindings) bool {
 // _Skeleton.mayMatch decides: the constant at the head of the
 // application spine with its number of arguments, an abstraction, or
 // the zero value for a term headed by a variable — a slot, a bound
-// variable — which decides nothing. A stated form's are read once off
-// the plan's readings of its conclusion (StatedHead.Rigids), a reading
-// topped by a projection node the instance decides wild like a
-// variable's, and a goal's off its conclusion as it stands
-// (RigidHeadOf), so a scan over many stated forms keeps them under an
-// index by head (registry.ReadablesFor) and reads, at a goal, the wild
-// ones and the ones at the goal's own head alone: Read declines every
-// other before anything else.
+// variable — which decides nothing.
 type RigidHead struct {
 	Const core.TermName
 	Args  int
 	Abs   bool
 }
 
-// RigidHeadOf reads a term's rigid head.
-func RigidHeadOf(t core.Term) RigidHead {
-	head, _ := rigidHead(t)
-	return head
-}
-
 // Wild reports the head that decides nothing: a variable's.
 func (h RigidHead) Wild() bool { return h == RigidHead{} }
-
-// MayMatch is what the skeleton decides at its top: a wild head sits
-// against anything, an abstraction against an abstraction alone, and a
-// constant against the same constant at as many arguments.
-func (h RigidHead) MayMatch(target core.Term) bool {
-	return h.Wild() || RigidHeadOf(target) == h
-}
 
 // rigidHead reads a term's rigid head, with the spine's arguments
 // under a constant.
@@ -827,6 +986,9 @@ type _Skeleton struct {
 	head     *StatedHead
 	letters  []core.TypeSubst
 	deferred []_Deferred
+	// components are the binders one fact pins (MayReadAt): a node
+	// headed by one is read at its value.
+	components map[core.TermName]core.Term
 }
 
 // _Deferred is a projection node the instance decides, against the
@@ -839,18 +1001,127 @@ type _Deferred struct {
 	target     core.Term
 }
 
-// mayMatch decides the skeleton top down: the types, the heads
-// (RigidHead.MayMatch), then an abstraction's bodies or a constant's
-// arguments position by position. A projection node the instance
-// decides (StatedHead.decidedByInstance) at a subterm of another head
-// is deferred rather than declined.
+// slotAppliedMayMatch decides a reading of the conclusion that is a
+// slot applied to arguments — `P(x)`, an induction principle's — which
+// the skeleton below reads as a node that decides nothing. At the top
+// of the conclusion the slot is unbound, and the match reads such an
+// application in one of two ways (unify's matchFlexibleSpelled): first
+// order, the slot at the target's head applied to its leading
+// arguments and the node's arguments against the target's last ones;
+// or, where no argument spells a slot, by abstracting the arguments
+// out of the target. So where an argument spells a binder nothing has
+// pinned, the target must carry at least as many arguments, its last
+// ones meeting the node's. A component a fact pins is no slot
+// (componentMayMatch reads a node it heads), and an argument spelling
+// components alone is closed at the fact.
+func (sk *_Skeleton) slotAppliedMayMatch(pattern, target core.Term) bool {
+	node, args := ext.MatchesApply(pattern)
+	v, isVar := node.AsVar()
+	if !isVar || len(args) == 0 || sk.head == nil || !sk.head.isBinder(v.Name()) {
+		return true
+	}
+	if _, pinned := sk.components[v.Name()]; pinned {
+		return true
+	}
+	closed := func(f core.VarTerm) bool {
+		_, pinned := sk.components[f.Name()]
+		return pinned || !sk.head.isBinder(f.Name())
+	}
+	if !slices.ContainsFunc(args, func(a core.Term) bool { return !a.AllFree(closed) }) {
+		return true
+	}
+	_, targetArgs := ext.MatchesApply(target)
+	leading := len(targetArgs) - len(args)
+	if leading < 0 {
+		return false
+	}
+	at := &_Skeleton{head: sk.head, letters: slices.Clone(sk.letters), components: sk.components}
+	for i, a := range args {
+		if !at.mayMatch(a, targetArgs[leading+i]) {
+			return false
+		}
+	}
+	return true
+}
+
+// componentMayMatch decides a node headed by a variable where that
+// variable is a component one fact pins: the node is the component's
+// value applied to the node's arguments, and it sits against the
+// target only where that application does. A value headed by a
+// constant heads the target with it, its own arguments first and the
+// node's after, which the skeleton reads on; a value headed by a
+// variable is the goal's own variable, and heads the target as itself;
+// and an abstraction taking every argument of the node is its body
+// once β reduces it, whose constant head and number of arguments the
+// target must carry. Any other node headed by a variable — a slot, a
+// bound variable, an abstraction β leaves standing — decides nothing.
+func (sk *_Skeleton) componentMayMatch(pattern, target core.Term) bool {
+	node, args := ext.MatchesApply(pattern)
+	v, isVar := node.AsVar()
+	if !isVar {
+		return true
+	}
+	value, pinned := sk.components[v.Name()]
+	if !pinned {
+		return true
+	}
+	targetNode, targetArgs := ext.MatchesApply(target)
+	valueNode, own := ext.MatchesApply(value)
+	if abs, isAbs := value.AsAbsTerm(); isAbs {
+		taken := 0
+		body := core.Term(abs)
+		for taken < len(args) {
+			inner, isAbs := body.AsAbsTerm()
+			if !isAbs {
+				break
+			}
+			body, taken = inner.Body(), taken+1
+		}
+		bodyNode, bodyArgs := ext.MatchesApply(body)
+		c, isConst := bodyNode.AsConst()
+		if _, standing := body.AsAbsTerm(); standing || !isConst {
+			return true
+		}
+		tc, ok := targetNode.AsConst()
+		return ok && tc.Name() == c.Name() && len(targetArgs) == len(bodyArgs)+len(args)-taken
+	}
+	if len(targetArgs) != len(own)+len(args) {
+		return false
+	}
+	if c, isConst := valueNode.AsConst(); isConst {
+		tc, ok := targetNode.AsConst()
+		if !ok || tc.Name() != c.Name() {
+			return false
+		}
+	} else if w, isVar := valueNode.AsVar(); isVar {
+		tw, ok := targetNode.AsVar()
+		if !ok || tw.Name() != w.Name() {
+			return false
+		}
+	} else {
+		return true
+	}
+	for i, a := range args {
+		if !sk.mayMatch(a, targetArgs[len(own)+i]) {
+			return false
+		}
+	}
+	return true
+}
+
+// mayMatch decides the skeleton top down: the types, the heads — a
+// node headed by a variable decides nothing, unless the variable is a
+// component a fact pins (componentMayMatch) — then an abstraction's
+// bodies or a constant's arguments position by position. A projection
+// node the instance decides (StatedHead.decidedByInstance) at a subterm
+// of another head is deferred rather than declined.
 func (sk *_Skeleton) mayMatch(pattern core.Term, target core.Term) bool {
 	if !core.MatchTypeInto(pattern.Type(), target.Type(), anyLetter, &sk.letters) {
 		return false
 	}
 	head, args := rigidHead(pattern)
 	if head.Wild() {
-		return true
+		return sk.componentMayMatch(pattern, target)
 	}
 	if head.Abs {
 		pAbs, _ := pattern.AsAbsTerm()

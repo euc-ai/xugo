@@ -32,7 +32,7 @@ traces of the base.
 |---|---|
 | `SecondCountableImpSeparable` | `is_topology(T) ∧ second_countable_space(T) ⇒ separable_space(T)` |
 | `SecondCountableImpLindelof` | `second_countable_space(T) ⇒ lindelof_space(T)` |
-| `SecondCountableSubtopology` | `second_countable_space(T) ⇒ second_countable_space(subtopology(T, s))` — card |
+| `SecondCountableSubtopology` | `second_countable_space(T) ⇒ second_countable_space(subtopology(T, s))` |
 | `SecondCountableOpenCover` | a countable open cover by second countable subspaces makes the space second countable — card |
 
 For a countable open cover, the countable bases of its subspaces
@@ -49,9 +49,9 @@ of the other leaves disjoint open sets around the two.
 
 | member | statement |
 |---|---|
-| `CompactImpLindelof` | `compact_in(T, ⋃T) ⇒ lindelof_space(T)` — card |
+| `CompactImpLindelof` | `compact_in(T, ⋃T) ⇒ lindelof_space(T)` |
 | `RegularLindelofNormal` | `is_topology(T) ∧ regular_space(T) ∧ lindelof_space(T) ⇒ normal_space(T)` — card |
-| `LindelofCountableCover` | a countable cover by Lindelöf subspaces makes the space Lindelöf — card |
+| `LindelofCountableCover` | a countable cover by Lindelöf subspaces makes the space Lindelöf |
 
 The Lindelöf conclusion needs no openness of the covering subspaces.
 Trace an ambient open cover on each subspace and collect the chosen

@@ -6,8 +6,15 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
+	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
+	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
+	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
+	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -28,17 +35,203 @@ var OpenBoxDef = openBoxDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+// OpenBoxOpen — a coordinate box is a finite intersection of open sets.
 var OpenBoxOpen = openBoxOpenThm{family.Add(registry.ProofEntry{
 	Name: "OpenBoxOpen",
 	Key:  "prop_9933dcb837474029",
-	Deps: []registry.EntryLike{OpenBoxDef, CoordinateContinuous, EuclideanTopology},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders:    "∀n:num. ∀a b:(num → real).",
-		Hypotheses: []string{},
 		Conclusion: "euclidean_open_box⟨n⟩(a, b) ∈ euclidean_topology(n)",
-	}, "The box is the Euclidean carrier intersected with finitely many inverse images of "+
-		"open real intervals under coordinate maps. These inverse images are open, as is their "+
-		"finite intersection; the empty intersection at n=0 is the whole zero-dimensional carrier."),
+	}, func(arg *Argument, n *Expr[Nat], a, b *Arrow[Nat, Real]) {
+		type point = Fun[Nat, Real]
+		T := arg.TermAs[Set[Set[point]]]("euclidean_topology(n)")
+		S, spaceDef := arg.LetAs[Set[point]]("S", "⋃euclidean_topology(n)")
+		V, preimages := arg.LetAs[Fun[Nat, Set[point]]](
+			"V", "λi:num. preimage_on(S, λx:(num → real). x(i), ⟬a(i), b(i)⟭)")
+		F, familyDef := arg.LetAs[Set[Set[point]]]("F", "insert(S, image(V, {i:num | i < n}))")
+		indices := arg.TermAs[Set[Nat]]("{i:num | i < n}")
+		image := arg.TermAs[Set[Set[point]]]("image(V, {i:num | i < n})")
+		topology := arg.Have(
+			"the Euclidean open sets form a topology",
+			"is_topology(euclidean_topology(n))",
+			By(EuclideanTopology.At(n)))
+		carrier := arg.Have(
+			"the Euclidean carrier is the set of n-vectors",
+			"S = {x:(num → real) | vec⟨n⟩(x)}",
+			By(spaceDef, EuclideanSpace.At(n)))
+		ambient := arg.Have(
+			"the Euclidean carrier is open",
+			"S ∈ euclidean_topology(n)",
+			By(carrier, EuclideanSpaceOpen.At(n)))
+		finiteImage := arg.Have(
+			"there are only finitely many coordinate preimages",
+			"finite(image(V, {i:num | i < n}))",
+			By(num_segment.FiniteBelowStrict.At(n), finite_set.FiniteImage.At(V, indices)))
+		finite := arg.Have(
+			"adjoining the carrier leaves a finite family",
+			"finite(F)",
+			By(familyDef, finiteImage, finite_set.FiniteInsert.At(S, image)))
+		nonempty := arg.Have(
+			"the family includes the carrier even in dimension zero",
+			"F ≠ ∅",
+			BySets(familyDef))
+		allOpen := arg.Have(
+			"every coordinate preimage is open",
+			"∀i:num. V(i) ∈ euclidean_topology(n)",
+			Derive(func(c *Argument) {
+				i := c.FixAs[Nat]("i")
+				interval := c.TermAs[Set[Real]]("⟬a(i), b(i)⟭")
+				open := real_topology.OpenIntervalOpen.At(a.Apply(i), b.Apply(i))
+				projection := c.Have(
+					"the coordinate projection is continuous",
+					"continuous_map(euclidean_topology(n), real_topology, λx:(num → real). x(i))",
+					By(CoordinateContinuous.At(n, i)))
+				c.Show(
+					"take the open interval's preimage under the continuous projection",
+					By(spaceDef, preimages, open, At(continuous.PreimageOpen.Read(projection), interval)))
+			}))
+		imageOpen := arg.Have(
+			"the image only contains open sets",
+			"image(V, {i:num | i < n}) ⊆ euclidean_topology(n)",
+			By(allOpen, set_image.ImageSubsetIff.At(V, indices, T)))
+		familyOpen := arg.Have(
+			"every member of the family is open",
+			"F ⊆ euclidean_topology(n)",
+			By(familyDef, ambient, imageOpen, set_order.InsertSubset.At(image, T, S)))
+		meet := arg.Have(
+			"the nonempty finite intersection is open",
+			"⋂F ∈ euclidean_topology(n)",
+			By(finite, nonempty, familyOpen, At(topological_space.IntersOpen.Read(topology), F)))
+
+		inPreimage := arg.Have(
+			"a coordinate preimage imposes exactly one interval constraint on a vector",
+			"∀i:num. ∀x:(num → real). x ∈ V(i) ⇔ vec⟨n⟩(x) ∧ a(i) < x(i) ∧ x(i) < b(i)",
+			BySets(preimages, carrier))
+		inFamily := arg.Have(
+			"each active coordinate contributes its preimage to the family",
+			"∀i:num. i < n ⇒ V(i) ∈ F",
+			Derive(func(c *Argument) {
+				c.FixAs[Nat]("i")
+				below := c.Assume()
+				index := c.Have(
+					"i is in the coordinate index set",
+					"i ∈ {k:num | k < n}",
+					BySets(below))
+				U := c.TermAs[Set[point]]("V(i)")
+				c.Show(
+					"its preimage belongs to the enlarged image",
+					By(familyDef, index, set_basic.InImage.At(V, indices, U), set_basic.InInsert.At(image, S, U)))
+			}))
+		hasCarrier := arg.Have(
+			"the family includes the Euclidean carrier",
+			"S ∈ F",
+			BySets(familyDef))
+		classify := arg.Have(
+			"each family member is the carrier or a preimage for an active coordinate",
+			"∀U:set(num → real). U ∈ F ⇒ U = S ∨ (∃i:num. i ∈ {k:num | k < n} ∧ U = V(i))",
+			Derive(func(c *Argument) {
+				U := c.FixAs[Set[point]]("U")
+				member := c.Assume()
+				c.Show(
+					"a member of the image has an index as witness",
+					By(member, familyDef, set_basic.InImage.At(V, indices, U), set_basic.InInsert.At(image, S, U)))
+			}))
+		box := arg.Have(
+			"the intersection is the coordinate box",
+			"euclidean_open_box⟨n⟩(a, b) = ⋂F",
+			Derive(func(c *Argument) {
+				c.Do(Simp(Fwd(set_basic.Extension)))
+				x := c.FixAs[point]("x")
+				inMeet := set_basic.InInters.At(F, x)
+				c.Iff()
+				c.Forward(
+					"a point in the box belongs to every member of the family",
+					func(d *Argument, inBox Fact) {
+						conditions := d.Have(
+							"a point in the box is a vector with all its coordinates in range",
+							"vec⟨n⟩(x) ∧ (∀i:num. i < n ⇒ a(i) < x(i) ∧ x(i) < b(i))",
+							BySets(inBox, At(OpenBoxDef, n, a, b)))
+						inSpace := d.Have(
+							"the point belongs to the carrier",
+							"x ∈ S",
+							BySets(carrier, conditions))
+						every := d.Have(
+							"the point lies in each set of the family",
+							"∀U:set(num → real). U ∈ F ⇒ x ∈ U",
+							Derive(func(e *Argument) {
+								U := e.FixAs[Set[point]]("U")
+								member := e.Assume()
+								e.Cases(e.Term("U = S"))
+								e.When(
+									"the point belongs to the carrier",
+									func(f *Argument, isCarrier Fact) {
+										f.Show(
+											"use the vector condition of the box",
+											By(isCarrier, inSpace))
+									})
+								e.Otherwise(
+									"a coordinate preimage uses the matching coordinate constraint",
+									func(f *Argument, other Fact) {
+										i, which := f.ObtainAs[Nat](
+											"U is the preimage for coordinate i",
+											"∃i:num. i ∈ {k:num | k < n} ∧ U = V(i)",
+											By(member, other, classify.At(U)),
+											Named("i"))
+										below := f.Have(
+											"the preimage's index is below n",
+											"i < n",
+											BySets(which))
+										f.Show(
+											"the point has the required coordinate value",
+											By(which, below, inPreimage.At(i, x), conditions))
+									})
+							}))
+						d.Show(
+							"the point is in the intersection",
+							By(every, inMeet))
+					})
+				c.Backward(
+					"the carrier and each coordinate preimage supply the box conditions",
+					func(d *Argument, member Fact) {
+						every := d.Have(
+							"the point lies in every intersected set",
+							"∀U:set(num → real). U ∈ F ⇒ x ∈ U",
+							By(member, inMeet))
+						inSpace := d.Have(
+							"the point lies in the carrier",
+							"x ∈ S",
+							By(hasCarrier, every.At(S)))
+						vector := d.Have(
+							"the point is an n-vector",
+							"vec⟨n⟩(x)",
+							BySets(carrier, inSpace))
+						gaps := d.Have(
+							"each active coordinate lies between its bounds",
+							"∀i:num. i < n ⇒ a(i) < x(i) ∧ x(i) < b(i)",
+							Derive(func(e *Argument) {
+								i := e.FixAs[Nat]("i")
+								below := e.Assume()
+								member := e.Have(
+									"the coordinate preimage belongs to the family",
+									"V(i) ∈ F",
+									By(below, inFamily.At(i)))
+								hit := e.Have(
+									"the point belongs to the coordinate preimage",
+									"x ∈ V(i)",
+									By(member, every.At(e.TermAs[Set[point]]("V(i)"))))
+								e.Show(
+									"read the two interval inequalities",
+									By(hit, inPreimage.At(i, x)))
+							}))
+						d.Show(
+							"the vector and all coordinate conditions give box membership",
+							BySets(vector, gaps, At(OpenBoxDef, n, a, b)))
+					})
+			}))
+		arg.Show(
+			"the box is open as the finite intersection above",
+			By(box, meet))
+	}),
 })}
 
 var OpenBoxIntersection = openBoxIntersectionThm{family.Add(registry.ProofEntry{

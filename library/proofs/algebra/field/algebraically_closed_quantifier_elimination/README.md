@@ -30,3 +30,5 @@ The parameter polynomials are the polynomial algebra on `U`, `polynomial_algebra
 | `ZeroConditionFormula` | Every set of zero patterns of a list of valid polynomials is cut out by a valid quantifier-free formula in their variables. |
 | `OneVariableElimination` | Eliminate one existential over algebraically closed fields without adding free variables. |
 | `QuantifierElimination` | Every ring formula has a uniform support-preserving quantifier-free equivalent over algebraically closed fields. |
+| `FormulaFiniteOrCofinite` | Over a closed field, when every polynomial atom is finite or cofinite along a set of assignments, so is every ring formula. |
+| `FormulaOnRationalPoints` | A formula in the coordinates of rational points is finite or cofinite on them when each chart function vanishes at finitely or cofinitely many of them. |

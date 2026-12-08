@@ -1,5 +1,7 @@
-// measurable.go — measurability of sums, multiples, products, conjugates and
-// moduli of complex functions.
+// measurable.go — measurability of sums, differences, multiples, products,
+// conjugates and moduli of complex functions, and of limits off a measurable
+// exceptional set; and the approximation of a measurable complex function by
+// measurable functions with finitely many values.
 
 package complex_measure_integral
 
@@ -7,8 +9,11 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/complex/complex_topology"
 	"github.com/euc-ai/xugo/library/proofs/measure/measurable_function"
+	"github.com/euc-ai/xugo/library/proofs/measure/measure_simple"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
+	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -41,6 +46,41 @@ var ComplexMeasurableAdd = complexMeasurableAddThm{family.Add(registry.ProofEntr
 			"the parts of f + g are the sums of the parts of f and g",
 			Simp(Fwd(ComplexMeasurableDef), Fwd(complex_field.PartsAdd)),
 			By(sigma, fParts, gParts, measurable_function.RealMeasurableAdd))
+	}),
+})}
+
+// ComplexMeasurableSub — the difference of two measurable complex functions
+// is measurable: its parts are the differences of their parts, each a sum
+// with a negative.
+var ComplexMeasurableSub = complexMeasurableSubThm{family.Add(registry.ProofEntry{
+	Name: "ComplexMeasurableSub",
+	Key:  "prop_9a899d26ebeffc0d",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω:set(A). ∀S:set(set(A)). ∀f g:(A → complex).",
+		Hypotheses: []string{
+			"sigma_algebra_on(Ω, S)",
+			"complex_measurable(Ω, S, f)",
+			"complex_measurable(Ω, S, g)",
+		},
+		Conclusion: "complex_measurable(Ω, S, λx:A. f(x) - g(x))",
+	}, func(
+		a *Argument,
+		Ω *Expr[Set[A]],
+		S *Expr[Set[Set[A]]],
+		f, g *Arrow[A, Complex],
+		sigma, fMeasurable, gMeasurable Fact,
+	) {
+		fParts := a.Unfolded(fMeasurable, ComplexMeasurableDef)
+		gParts := a.Unfolded(gMeasurable, ComplexMeasurableDef)
+		a.Show(
+			"the parts of f − g are the differences of the parts of f and g",
+			Simp(Fwd(ComplexMeasurableDef), Fwd(complex_field.PartsSub), Fwd(real_ring.RealSubDef)),
+			By(
+				sigma,
+				fParts,
+				gParts,
+				measurable_function.RealMeasurableNeg,
+				measurable_function.RealMeasurableAdd))
 	}),
 })}
 
@@ -210,5 +250,243 @@ var ComplexMeasurableAbs = complexMeasurableAbsThm{family.Add(registry.ProofEntr
 				rays,
 				complex_abs.AbsNonneg,
 				measurable_function.RealMeasurableIffNonnegRay.At(Ω, S, a.TermAs[Fun[A, Real]]("λx:A. |f(x)|"))))
+	}),
+})}
+
+// ComplexMeasurableLimitOffNull — a sequence of measurable complex functions
+// that converges at every point of Ω off a measurable set N has a measurable
+// limit there, one that is zero outside Ω. Let g(x) be the chosen limit of the
+// f(n, x) at those points and zero elsewhere. Off N the parts of the f(n, x)
+// tend to the parts of g(x), on N both parts of g vanish, and the parts of
+// every f(n) are measurable, so each part of g is measurable by
+// measurable_function.RealMeasurableLimitOffNull.
+var ComplexMeasurableLimitOffNull = complexMeasurableLimitOffNullThm{family.Add(registry.ProofEntry{
+	Name: "ComplexMeasurableLimitOffNull",
+	Key:  "prop_60a5cf8538ca3669",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω N:set(A). ∀G:set(set(A)). ∀f:(num → A → complex).",
+		Hypotheses: []string{
+			"sigma_algebra_on(Ω, G)",
+			"N ∈ G",
+			"∀n:num. complex_measurable(Ω, G, f(n))",
+			"∀x:A. x ∈ Ω ∧ x ∉ N ⇒ ∃z:complex. (λn:num. f(n, x)) ⟶ z",
+		},
+		Conclusion: "∃g:(A → complex). " +
+			"    complex_measurable(Ω, G, g) ∧ " +
+			"    (∀x:A. x ∉ Ω ⇒ g(x) = &0) ∧ " +
+			"    (∀x:A. x ∈ Ω ∧ x ∉ N ⇒ (λn:num. f(n, x)) ⟶ g(x))",
+	}, func(
+		a *Argument,
+		Ω, N *Expr[Set[A]],
+		G *Expr[Set[Set[A]]],
+		f *Arrow[Nat, Fun[A, Complex]],
+		sigma, event, measurable, convergent Fact,
+	) {
+		g, gDef := a.LetAs[Fun[A, Complex]](
+			"g", "λx:A. COND(x ∈ Ω ∧ x ∉ N, εz:complex. (λn:num. f(n, x)) ⟶ z, &0)")
+		limit := a.Have(
+			"off N, g(x) is the chosen limit of the values f(n, x), which have one",
+			"∀x:A. x ∈ Ω ∧ x ∉ N ⇒ (λn:num. f(n, x)) ⟶ g(x)",
+			Simp(Fwd(gDef)),
+			a.ForEach(func(x *Expr[A]) Action { return By(convergent.At(x)) }))
+		partsConverge := a.Have(
+			"so off N the real and imaginary parts of the f(n, x) tend to those of g(x)",
+			"∀x:A. x ∈ Ω ∧ x ∉ N ⇒ (λn:num. re(f(n, x))) ⟶ re(g(x)) ∧ (λn:num. im(f(n, x))) ⟶ im(g(x))",
+			By(limit, complex_topology.ConvergesIffParts))
+		partsVanish := a.Have(
+			"on N, g(x) is zero, and so are both of its parts",
+			"∀x:A. x ∈ Ω ∧ x ∈ N ⇒ re(g(x)) = &0 ∧ im(g(x)) = &0",
+			Simp(Fwd(gDef)),
+			a.ForEach(func(x *Expr[A]) Action { return By(complex_field.PartsOfReal) }))
+		partsMeasurable := a.Unfolded(measurable, ComplexMeasurableDef)
+		measurableG := a.Have(
+			"g is measurable: each of its parts is a limit off N of measurable functions, and zero on N",
+			"complex_measurable(Ω, G, g)",
+			Unfold(ComplexMeasurableDef),
+			By(
+				sigma,
+				event,
+				partsMeasurable,
+				partsConverge,
+				partsVanish,
+				measurable_function.RealMeasurableLimitOffNull.At(
+					Ω,
+					N,
+					G,
+					a.TermAs[Fun2[Nat, A, Real]]("λn:num. λx:A. re(f(n, x))"),
+					a.TermAs[Fun[A, Real]]("λx:A. re(g(x))")),
+				measurable_function.RealMeasurableLimitOffNull.At(
+					Ω,
+					N,
+					G,
+					a.TermAs[Fun2[Nat, A, Real]]("λn:num. λx:A. im(f(n, x))"),
+					a.TermAs[Fun[A, Real]]("λx:A. im(g(x))"))))
+		a.Take(g)
+		a.Show(
+			"g is measurable, zero outside Ω by its definition, and the limit off N",
+			By(measurableG, limit, gDef))
+	}),
+})}
+
+// ComplexSimpleApproximation — a measurable complex function f is the
+// pointwise limit of measurable functions sₙ with finitely many values on
+// Ω, zero off it, whose errors |f − sₙ| stay below 2|f|. Approximate the
+// real and imaginary parts of f by SignedSimpleApproximation and pair the
+// approximants, sₙ = aₙ + i·bₙ: the modulus of the error is at most the sum
+// of the errors of the parts, each at most |re f| or |im f|, so at most
+// 2|f|; and sₙ(x) → f(x), its parts converging to those of f(x).
+var ComplexSimpleApproximation = complexSimpleApproximationThm{family.Add(registry.ProofEntry{
+	Name: "ComplexSimpleApproximation",
+	Key:  "prop_d69b796a5ec9c93a",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω:set(A). ∀S:set(set(A)). ∀f:(A → complex).",
+		Hypotheses: []string{
+			"sigma_algebra_on(Ω, S)",
+			"complex_measurable(Ω, S, f)",
+		},
+		Conclusion: "∃s:(num → A → complex). " +
+			"    (∀n:num. complex_measurable(Ω, S, s(n)) ∧ finite(image(s(n), Ω))) ∧ " +
+			"    (∀n:num. ∀x:A. x ∉ Ω ⇒ s(n, x) = &0) ∧ " +
+			"    (∀n:num. ∀x:A. x ∈ Ω ⇒ |f(x) - s(n, x)| ≤ &2 * |f(x)|) ∧ " +
+			"    (∀x:A. x ∈ Ω ⇒ (λn:num. |f(x) - s(n, x)|) ⟶ &0)",
+	}, func(
+		a *Argument,
+		Ω *Expr[Set[A]],
+		S *Expr[Set[Set[A]]],
+		f *Arrow[A, Complex],
+		sigma, measurable Fact,
+	) {
+		parts := a.Conjuncts(
+			a.Unfolded(measurable, ComplexMeasurableDef),
+			"the real part of f is measurable",
+			"and so is its imaginary part")
+		_, realApproximation := a.UnpackAs[Fun[Nat, Fun[A, Real]]](
+			GroupPremises(
+				sigma,
+				parts[0],
+				measure_simple.SignedSimpleApproximation.At(Ω, S, a.TermAs[Fun[A, Real]]("λx:A. re(f(x))"))),
+			"a")
+		_, imaginaryApproximation := a.UnpackAs[Fun[Nat, Fun[A, Real]]](
+			GroupPremises(
+				sigma,
+				parts[1],
+				measure_simple.SignedSimpleApproximation.At(Ω, S, a.TermAs[Fun[A, Real]]("λx:A. im(f(x))"))),
+			"b")
+		aParts := a.Conjuncts(
+			realApproximation,
+			"each aₙ is measurable with finitely many values on Ω",
+			"and 0 off Ω",
+			"within |re f| of re f on Ω",
+			"and converges to re f there")
+		bParts := a.Conjuncts(
+			imaginaryApproximation,
+			"each bₙ is measurable with finitely many values on Ω",
+			"and 0 off Ω",
+			"within |im f| of im f on Ω",
+			"and converges to im f there")
+		regular := a.Have(
+			"each sₙ is measurable, its parts aₙ and bₙ being so, and takes finitely many values on Ω",
+			"∀n:num. "+
+				"    complex_measurable(Ω, S, λx:A. complex(a(n, x), b(n, x))) ∧ "+
+				"    finite(image(λx:A. complex(a(n, x), b(n, x)), Ω))",
+			Derive(func(c *Argument) {
+				n := c.FixAs[Nat]("n")
+				measurableS := c.Have(
+					"sₙ is measurable, its parts aₙ and bₙ being so",
+					"complex_measurable(Ω, S, λx:A. complex(a(n, x), b(n, x)))",
+					Simp(Fwd(ComplexMeasurableDef)),
+					By(aParts[0].At(n), bParts[0].At(n)))
+				c.Show(
+					"and its values on Ω pair the finitely many values of aₙ and bₙ",
+					By(
+						measurableS,
+						aParts[0].At(n),
+						bParts[0].At(n),
+						finite_set.FiniteImageCombine.At(
+							c.TermAs[Fun[A, Real]]("a(n)"),
+							c.TermAs[Fun[A, Real]]("b(n)"),
+							c.TermAs[Fun2[Real, Real, Complex]]("complex"),
+							Ω)))
+			}))
+		vanishes := a.Have(
+			"each sₙ is 0 off Ω, as both its parts are",
+			"∀n:num. ∀x:A. x ∉ Ω ⇒ complex(a(n, x), b(n, x)) = &0",
+			Derive(func(c *Argument) {
+				n := c.FixAs[Nat]("n")
+				x := c.FixAs[A]("x")
+				outside := c.Assume()
+				c.Show(
+					"aₙ(x) = bₙ(x) = 0, and 0 is complex(0, 0)",
+					By(
+						Normalized,
+						outside,
+						aParts[1].At(n, x),
+						bParts[1].At(n, x),
+						complex_field.ComplexOfRealDef.At(c.TermAs[Real]("&0"))))
+			}))
+		bounded := a.Have(
+			"|f − sₙ| ≤ 2|f| on Ω",
+			"∀n:num. ∀x:A. x ∈ Ω ⇒ |f(x) - complex(a(n, x), b(n, x))| ≤ &2 * |f(x)|",
+			Derive(func(c *Argument) {
+				n := c.FixAs[Nat]("n")
+				x := c.FixAs[A]("x")
+				inΩ := c.Assume()
+				fx := f.Apply(x)
+				sx := c.TermAs[Complex]("complex(a(n, x), b(n, x))")
+				coordinates := c.Have(
+					"the parts of the error are within |re f(x)| and |im f(x)|",
+					"|re(f(x)) - a(n, x)| ≤ |re(f(x))| ∧ |im(f(x)) - b(n, x)| ≤ |im(f(x))|",
+					By(inΩ, aParts[2].At(n, x), bParts[2].At(n, x)))
+				c.Show(
+					"|f(x) − sₙ(x)| is at most the sum of the moduli of its parts, each at most |f(x)|",
+					ByArith(
+						coordinates,
+						complex_field.PartsSub.At(fx, sx),
+						complex_field.ComplexReDef,
+						complex_field.ComplexImDef,
+						complex_abs.AbsLeParts.At(c.TermAs[Complex]("f(x) - complex(a(n, x), b(n, x))")),
+						complex_abs.ReLessEqAbs.At(fx),
+						complex_abs.ImLessEqAbs.At(fx)))
+			}))
+		converges := a.Have(
+			"and the errors tend to 0 on Ω",
+			"∀x:A. x ∈ Ω ⇒ (λn:num. |f(x) - complex(a(n, x), b(n, x))|) ⟶ &0",
+			Derive(func(c *Argument) {
+				x := c.FixAs[A]("x")
+				inΩ := c.Assume()
+				fx := f.Apply(x)
+				pairs := c.Have(
+					"sₙ(x) → f(x), its parts converging to those of f(x)",
+					"(λn:num. complex(a(n, x), b(n, x))) ⟶ f(x)",
+					Simp(Fwd(complex_topology.ConvergesIffParts)),
+					By(inΩ, aParts[3], bParts[3]))
+				errors := c.Have(
+					"so f(x) − sₙ(x) → f(x) − f(x)",
+					"(λn:num. f(x) - complex(a(n, x), b(n, x))) ⟶ f(x) - f(x)",
+					By(
+						pairs,
+						complex_topology.LimitConst.At(fx),
+						complex_topology.LimitSub.At(
+							c.TermAs[Fun[Nat, Complex]]("λn:num. f(x)"),
+							c.TermAs[Fun[Nat, Complex]]("λn:num. complex(a(n, x), b(n, x))"),
+							fx,
+							fx)))
+				vanishing := c.Have(
+					"and f(x) − f(x) has modulus 0",
+					"|f(x) - f(x)| = &0",
+					ByArith())
+				c.Show(
+					"so the moduli of the errors tend to 0",
+					By(
+						errors,
+						vanishing,
+						complex_topology.LimitAbs.At(
+							c.TermAs[Fun[Nat, Complex]]("λn:num. f(x) - complex(a(n, x), b(n, x))"),
+							c.TermAs[Complex]("f(x) - f(x)"))))
+			}))
+		a.Take(a.TermAs[Fun[Nat, Fun[A, Complex]]]("λn:num. λx:A. complex(a(n, x), b(n, x))"))
+		a.Show(
+			"the sₙ are measurable with finitely many values, zero off Ω, within 2|f| of f and converge to it",
+			By(regular, vanishes, bounded, converges))
 	}),
 })}

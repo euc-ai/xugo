@@ -14,16 +14,16 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/subring_localization"
-	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/biaffine_rational_point"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// EvaluationAtRationalPoint — the local ring at a rational point has residue
-// field k: each function regular at P differs from one constant of k by a
-// member of the maximal ideal 𝔪, and taking that constant is a ring map onto k
-// fixing k whose kernel is 𝔪. P's ideal is the ideal of a k-rational point of
+// EvaluationAtRationalPoint — at a rational point P of two charts that are
+// subrings of L holding the subfield k, the local ring has residue field k:
+// each function regular at P differs from one constant of k by a member of the
+// maximal ideal 𝔪, and taking that constant is a ring map onto k fixing k
+// whose kernel is 𝔪. P's ideal is the ideal of a k-rational point of
 // P's chart (biaffine_rational_point.RationalPointChart), so maximal there. 𝔪,
 // which P's ideal generates in the local ring, is the set of members of L that
 // a denominator off P's ideal brings into it
@@ -36,45 +36,45 @@ var EvaluationAtRationalPoint = evaluationAtRationalPointThm{family.Add(registry
 	Name: "EvaluationAtRationalPoint",
 	Reading: "Rationality of P's ideal, with k inside both charts, is load-bearing; " +
 		"regularity is not asked: a singular rational point has residue field k too.",
-	Key: "prop_d10aea6eb6de138f",
+	Key: "prop_94adb611e0df1023",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-			"biaffine_rational_point(restrict_ring(field_ring(L), A₀₁), k, A₀, A₁, P)",
+			"subfield(L, k)",
+			"subring(field_ring(L), A₀)",
+			"subring(field_ring(L), A₁)",
+			"k ⊆ A₀",
+			"k ⊆ A₁",
+			"biaffine_rational_point(«overlap», k, A₀, A₁, P)",
 		},
-		Conclusion: "(∀f:A. f ∈ «local» ⇒ «evaluation»(f) ∈ k ∧ f - «evaluation»(f) ∈ «maximal») ∧ " +
+		Conclusion: "(∀f:A. " +
+			"    f ∈ «local» ⇒ «rpEvaluation»(P, f) ∈ k ∧ f - «rpEvaluation»(P, f) ∈ «maximal») ∧ " +
 			"ring_homomorphism(restrict_ring(field_ring(L), «local»), " +
 			"    restrict_ring(field_ring(L), k), " +
-			"    «evaluation») ∧ " +
-			"(∀a:A. a ∈ k ⇒ «evaluation»(a) = a) ∧ " +
-			"{a:A | a ∈ «local» ∧ «evaluation»(a) = L.zero} = «maximal»",
-		Abbrev: Abbrev{
-			{Name: "local", Text: "point_local_ring(field_ring(L), A₀, A₁, P)"},
-			{Name: "maximal", Text: "ideal_span(restrict_ring(field_ring(L), «local»), point_ideal(A₀, P))"},
-			{Name: "evaluation", Text: "regular_point_evaluation(field_ring(L), k, A₀, A₁, P)"},
-		},
+			"    «rpEvaluation»(P)) ∧ " +
+			"(∀a:A. a ∈ k ⇒ «rpEvaluation»(P, a) = a) ∧ " +
+			"{a:A | a ∈ «local» ∧ «rpEvaluation»(P, a) = L.zero} = «maximal»",
 	},
 		func(
 			a *Argument,
 			L field.FieldFact[on.L],
 			k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
 			P *Expr[Prod[Set[A], Set[A]]],
-			curve, point Fact,
+			subfield, subring0, subring1, kIn0, kIn1, point Fact,
 		) {
 			fieldOps := a.TermAs[FieldOps[A]]("L")
 			ringOps := a.TermAs[RingOps[A]]("field_ring(L)")
 			ring := field.RingOn.Read(L)
-			charts := a.Have(
-				"the charts are subrings of L holding the subfield k",
-				"subring(field_ring(L), A₀) ∧ subring(field_ring(L), A₁) ∧ k ⊆ A₀ ∧ k ⊆ A₁ ∧ subfield(L, k)",
-				BySets(curve, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 			// P's chart and its ideal there.
 			chart, ideal := a.TermAs[Set[A]]("point_chart(A₀, A₁, P)"), a.TermAs[Set[A]]("point_ideal(A₀, P)")
 			onChart := a.Conjuncts(
 				GroupPremises(
-					charts, point, biaffine_rational_point.RationalPointChart.Read(L).At(k, A0, A1, A01, P)),
+					subring0,
+					subring1,
+					kIn0,
+					kIn1,
+					point,
+					biaffine_rational_point.RationalPointChart.Read(L).At(k, A0, A1, A01, P)),
 				"P's chart is a subring of L",
 				"k lies in it",
 				"P's ideal is the ideal of a k-rational point of it")
@@ -86,7 +86,7 @@ var EvaluationAtRationalPoint = evaluationAtRationalPointThm{family.Add(registry
 				By(
 					subringChart,
 					kInChart,
-					charts,
+					subfield,
 					rationalChart,
 					quotient_ring.FieldResiduesMaximal.At(ringOps, k, invOp, chart, ideal),
 					ring,
@@ -229,7 +229,7 @@ var EvaluationAtRationalPoint = evaluationAtRationalPointThm{family.Add(registry
 							"β * L.inv(β) = L.one ∧ L.inv(β) ∈ L.carrier ∧ α * L.inv(β) ∈ k ∧ -(α * L.inv(β)) ∈ k",
 							By(
 								nonzero,
-								charts,
+								subfield,
 								alphaParts[0],
 								betaParts[0],
 								members,
@@ -282,7 +282,7 @@ var EvaluationAtRationalPoint = evaluationAtRationalPointThm{family.Add(registry
 					"    (∀c:A. c ∈ k ⇒ φ(c) = c) ∧ "+
 					"    «maximal» = ring_kernel(L.zero, «local», φ)",
 				By(
-					charts,
+					subfield,
 					local[0],
 					kInChart,
 					local[1],
@@ -300,7 +300,7 @@ var EvaluationAtRationalPoint = evaluationAtRationalPointThm{family.Add(registry
 			hom, fixed, kernel := residueParts[0], residueParts[1], residueParts[2]
 			evaluates := a.Have(
 				"each f in the local ring is congruent modulo 𝔪 to its evaluation, a constant of k",
-				"∀f:A. f ∈ «local» ⇒ «evaluation»(f) ∈ k ∧ f - «evaluation»(f) ∈ «maximal»",
+				"∀f:A. f ∈ «local» ⇒ «rpEvaluation»(P, f) ∈ k ∧ f - «rpEvaluation»(P, f) ∈ «maximal»",
 				Derive(func(b *Argument) {
 					f := b.FixAs[A]("f")
 					fIn := b.Assume()
@@ -320,7 +320,7 @@ var EvaluationAtRationalPoint = evaluationAtRationalPointThm{family.Add(registry
 						}))
 					choice := b.Have(
 						"the evaluation of f chooses a constant of k congruent to f modulo 𝔪",
-						"«evaluation»(f) = εc:A. c ∈ k ∧ f - c ∈ «maximal»",
+						"«rpEvaluation»(P, f) = εc:A. c ∈ k ∧ f - c ∈ «maximal»",
 						Unfold(RegularPointEvaluationDef))
 					b.Show(
 						"and it chooses one",
@@ -329,26 +329,26 @@ var EvaluationAtRationalPoint = evaluationAtRationalPointThm{family.Add(registry
 			kOps := a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), k)")
 			agree := a.Have(
 				"the evaluation is φ on the local ring",
-				"∀f:A. f ∈ «local» ⇒ «evaluation»(f) = φ(f)",
+				"∀f:A. f ∈ «local» ⇒ «rpEvaluation»(P, f) = φ(f)",
 				Derive(func(b *Argument) {
 					f := b.FixAs[A]("f")
 					fIn := b.Assume()
-					value := b.TermAs[A]("«evaluation»(f)")
+					value := b.TermAs[A]("«rpEvaluation»(P, f)")
 					valueIn := b.Have(
 						"the evaluation of f lies in k and in the local ring",
-						"«evaluation»(f) ∈ k ∧ «evaluation»(f) ∈ «local»",
+						"«rpEvaluation»(P, f) ∈ k ∧ «rpEvaluation»(P, f) ∈ «local»",
 						BySets(evaluates.At(f), fIn, kInChart, local[1]))
 					killed := b.Have(
 						"φ kills f minus its evaluation, a member of 𝔪",
-						"φ(f - «evaluation»(f)) = L.zero",
+						"φ(f - «rpEvaluation»(P, f)) = L.zero",
 						BySets(
 							evaluates.At(f),
 							kernel,
 							fIn,
 							ring_homomorphism.RingKernelDef.At(b.TermAs[A]("L.zero"), localSet, phi)))
 					difference := b.Have(
-						"so φ(f) - «evaluation»(f) = 0, φ fixing the evaluation",
-						"φ(f) - «evaluation»(f) = L.zero",
+						"so φ(f) - «rpEvaluation»(P, f) = 0, φ fixing the evaluation",
+						"φ(f) - «rpEvaluation»(P, f) = L.zero",
 						By(
 							hom,
 							fixed.At(value),
@@ -358,7 +358,7 @@ var EvaluationAtRationalPoint = evaluationAtRationalPointThm{family.Add(registry
 							ring_homomorphism.MapSub.At(localOps, kOps, phi, f, value)))
 					members := b.Have(
 						"φ(f) and the evaluation of f lie in L",
-						"φ(f) ∈ L.carrier ∧ «evaluation»(f) ∈ L.carrier",
+						"φ(f) ∈ L.carrier ∧ «rpEvaluation»(P, f) ∈ L.carrier",
 						BySets(
 							fIn,
 							inL,
@@ -371,20 +371,20 @@ var EvaluationAtRationalPoint = evaluationAtRationalPointThm{family.Add(registry
 						"so the two agree",
 						ByArith(L, difference, members))
 				}))
-			evaluation := a.TermAs[Fun[A, A]]("«evaluation»")
+			evaluation := a.TermAs[Fun[A, A]]("«rpEvaluation»(P)")
 			homomorphism := a.Have(
 				"so the evaluation is a ring map onto k, as φ is",
 				"ring_homomorphism(restrict_ring(field_ring(L), «local»), "+
 					"    restrict_ring(field_ring(L), k), "+
-					"    «evaluation»)",
+					"    «rpEvaluation»(P))",
 				By(agree, hom, ring_homomorphism.RingHomCongruence.At(localOps, kOps, phi, evaluation)))
 			fixes := a.Have(
 				"it fixes k, as φ does",
-				"∀a:A. a ∈ k ⇒ «evaluation»(a) = a",
+				"∀a:A. a ∈ k ⇒ «rpEvaluation»(P, a) = a",
 				BySets(agree, fixed, kInChart, local[1]))
 			kernelEq := a.Have(
 				"its kernel is φ's, which is 𝔪",
-				"{a:A | a ∈ «local» ∧ «evaluation»(a) = L.zero} = «maximal»",
+				"{a:A | a ∈ «local» ∧ «rpEvaluation»(P, a) = L.zero} = «maximal»",
 				BySets(agree, kernel, ring_homomorphism.RingKernelDef.At(a.TermAs[A]("L.zero"), localSet, phi)))
 			a.Show(
 				"the evaluation is the residue map of the local ring onto k",

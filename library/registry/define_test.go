@@ -246,6 +246,84 @@ func TestFamilyDefine_LimitMixfixNotation(t *testing.T) {
 	require.Contains(t, spelled, "f ⟶ f(c) (at c + c) ∧ ¬(f ⟶ c (at c))")
 }
 
+// TestFamilyDefine_LimitClauseNotations: the limit mixfix's other
+// clause forms are declared notations like `(at c)` — a limit within a
+// set at four holes, the limits at +∞ and -∞ each under its own
+// operator — a later definition's equation reads each to the
+// longhand's statement, the chapter spelling folds the longhand back,
+// and the bare `a ⟶ l` at a function finds none of them.
+func TestFamilyDefine_LimitClauseNotations(t *testing.T) {
+	fam := NewFamily("zz_define_limit_clause_test", nil)
+	within := fam.Define(DefEntry{
+		Name:     "LimitWithinDef",
+		Const:    "zz_reg_limit_within",
+		Type:     "(real → real) → real → set(real) → real → bool",
+		Notation: "f ⟶ l (at c within s)",
+		Equations: []string{"∀f:(real → real). ∀c:real. ∀s:set(real). ∀l:real. " +
+			"zz_reg_limit_within(f, c, s, l) ⇔ ∀x:real. x ∈ s ⇒ f(x) = l"},
+	})
+	plus := fam.Define(DefEntry{
+		Name:      "LimitPosInfinityDef",
+		Const:     "zz_reg_limit_pos_infinity",
+		Type:      "(real → real) → real → bool",
+		Notation:  "f ⟶ l (at +∞)",
+		Equations: []string{"∀f:(real → real). ∀l:real. zz_reg_limit_pos_infinity(f, l) ⇔ ∃M:real. ∀x:real. M < x ⇒ f(x) = l"},
+	})
+	minus := fam.Define(DefEntry{
+		Name:      "LimitNegInfinityDef",
+		Const:     "zz_reg_limit_neg_infinity",
+		Type:      "(real → real) → real → bool",
+		Notation:  "f ⟶ l (at -∞)",
+		Equations: []string{"∀f:(real → real). ∀l:real. zz_reg_limit_neg_infinity(f, l) ⇔ ∃M:real. ∀x:real. x < M ⇒ f(x) = l"},
+	})
+	deps := []EntryLike{within, plus, minus}
+	long := fam.Define(DefEntry{
+		Name:  "TailsLongDef",
+		Const: "zz_reg_tails_long",
+		Type:  "(real → real) → real → bool",
+		Equations: []string{"∀f:(real → real). ∀c:real. zz_reg_tails_long(f, c) ⇔ " +
+			"zz_reg_limit_within(f, c, {x:real | c < x}, f(c)) ∧ zz_reg_limit_pos_infinity(f, c) ∧ zz_reg_limit_neg_infinity(f, c + c)"},
+		Deps: deps,
+	})
+	short := fam.Define(DefEntry{
+		Name:  "TailsDef",
+		Const: "zz_reg_tails",
+		Type:  "(real → real) → real → bool",
+		Equations: []string{"∀f:(real → real). ∀c:real. zz_reg_tails(f, c) ⇔ " +
+			"f ⟶ f(c) (at c within {x:real | c < x}) ∧ f ⟶ c (at +∞) ∧ f ⟶ c + c (at -∞)"},
+		Deps: deps,
+	})
+	mask := func(s, name string) string { return strings.ReplaceAll(s, name, "DEFINIENDUM") }
+	require.Equal(t,
+		mask(ext.PrintTerm(long.Statement().Prop.Conclusion()), "zz_reg_tails_long"),
+		mask(ext.PrintTerm(short.Statement().Prop.Conclusion()), "zz_reg_tails"),
+		"the clause notations read to the longhand's statement")
+	spelled, err := dsl.ChapterSpelling("f:(real → real), c:real, s:set(real) ⊢ zz_reg_limit_within(f, c, s, f(c)) ∧ "+
+		"zz_reg_limit_pos_infinity(f, c) ∧ ¬zz_reg_limit_neg_infinity(f, c + c)",
+		GetConstMetaManager(), nil)
+	require.NoError(t, err)
+	require.Contains(t, spelled, "f ⟶ f(c) (at c within s) ∧ f ⟶ c (at +∞) ∧ ¬(f ⟶ c + c (at -∞))")
+	// The bare relation at a function is none of the clause forms, and an
+	// infinity form at a sequence is none of them either.
+	mgr := GetConstMetaManager()
+	scope := &dsl.ParseScope{
+		ConstResolver: func(name string) core.ConstTermMeta {
+			meta, _ := mgr.LoadConstMeta(core.TermName(name))
+			return meta
+		},
+		Syntax:       mgr,
+		TypeResolver: mgr.TypeArity,
+	}
+	for text, want := range map[string]string{
+		"∀f:(real → real). ∀l:real. f ⟶ l":        "operator ⟶ has no instance for operand types (real → real) and real",
+		"∀a:(num → real). ∀l:real. a ⟶ l (at +∞)": "operator ⟶ (at +∞) has no instance for operand types (num → real) and real",
+	} {
+		res := dsl.ParsePropTextInScope(text, scope)
+		require.NotEmpty(t, res.Errors, text)
+		require.Contains(t, res.Errors[0].Message, want, text)
+	}
+}
+
 // A definition's key is the one its source spells, read as spelled: the
 // doors that register one entry from one literal compute none, and the
 // key gate is what compares it with the statement's.

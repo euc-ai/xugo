@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package convex_topology — convex sets of ℝⁿ as spaces: contractible, retracts of ℝⁿ by the nearest point, and Brouwer's fixed point theorem on compact convex sets and the ball.
+// Package convex_topology — contraction, nearest points, and Brouwer's theorem on compact convex sets and the ball.
 package convex_topology
 
 import (
@@ -34,30 +34,6 @@ func (th ballFixedPointThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th ballFixedPointThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
-}
-
-type boxFixedPointThm struct{ entry *registry.ProofEntry }
-
-func (th boxFixedPointThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th boxFixedPointThm) DepName() string { return th.entry.Name }
-
-func (th boxFixedPointThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th boxFixedPointThm) At(n Typed[Nat], a, b Typed[Real]) Fact {
-	return At(th.entry, n, a, b)
-}
-
-type boxFixedPointReading struct{ fact Fact }
-
-func (th boxFixedPointReading) AsFact() Fact { return th.fact }
-
-func (th boxFixedPointThm) Read(instance any) boxFixedPointReading {
-	return boxFixedPointReading{fact: Read(th.entry, instance)}
-}
-
-func (th boxFixedPointReading) At(n Typed[Nat]) Fact {
-	return th.fact.At(n)
 }
 
 type closedConvexRetractThm struct{ entry *registry.ProofEntry }
@@ -132,6 +108,30 @@ func (th convexContractibleReading) At(n Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
+type convexPathConnectedThm struct{ entry *registry.ProofEntry }
+
+func (th convexPathConnectedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th convexPathConnectedThm) DepName() string { return th.entry.Name }
+
+func (th convexPathConnectedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th convexPathConnectedThm) At(n Typed[Nat], k Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, k)
+}
+
+type convexPathConnectedReading struct{ fact Fact }
+
+func (th convexPathConnectedReading) AsFact() Fact { return th.fact }
+
+func (th convexPathConnectedThm) Read(instance any) convexPathConnectedReading {
+	return convexPathConnectedReading{fact: Read(th.entry, instance)}
+}
+
+func (th convexPathConnectedReading) At(n Typed[Nat]) Fact {
+	return th.fact.At(n)
+}
+
 type nearestPointExistsThm struct{ entry *registry.ProofEntry }
 
 func (th nearestPointExistsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -152,8 +152,20 @@ func (th nearestPointNonexpansiveThm) DepName() string { return th.entry.Name }
 
 func (th nearestPointNonexpansiveThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th nearestPointNonexpansiveThm) At[DimN DimPhantom](k Typed[Set[Fun[Nat, Real]]], x, x_ *Inhabited[Real, DimN], y, y_ *Vec[Real, DimN]) proof.PremiseGroup {
-	return GroupPremises(x, x_, At(th.entry, proof.SameDimension(x.Dim(), x_.Dim(), y.Dim(), y_.Dim()), k, x, x_, y, y_))
+func (th nearestPointNonexpansiveThm) At[DimN DimPhantom](k Typed[Set[Fun[Nat, Real]]], x, x_, y, y_ *Vec[Real, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(x.Dim(), x_.Dim(), y.Dim(), y_.Dim()), k, x, x_, y, y_)
+}
+
+type nearestPointNonexpansiveReading struct{ fact Fact }
+
+func (th nearestPointNonexpansiveReading) AsFact() Fact { return th.fact }
+
+func (th nearestPointNonexpansiveThm) Read(instance any) nearestPointNonexpansiveReading {
+	return nearestPointNonexpansiveReading{fact: Read(th.entry, instance)}
+}
+
+func (th nearestPointNonexpansiveReading) At[DimN DimPhantom](x, x_, y, y_ *Vec[Real, DimN]) Fact {
+	return th.fact.At(proof.SameDimension(x.Dim(), x_.Dim(), y.Dim(), y_.Dim()), x, x_, y, y_)
 }
 
 type nearestPointVariationalThm struct{ entry *registry.ProofEntry }

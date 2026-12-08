@@ -40,7 +40,6 @@ The rationality of the zeta series comes first and needs no divisor of degree on
 | `EffectiveCountOverClasses` | The effective count of degree n is the cast of the sum, over the classes of degree n, of the effective divisors each class holds |
 | `EffectiveCountTail` | Past degree 2g − 2, in a degree the index divides, q − 1 times the effective count is $h(q^{n+1-g} - 1)$ |
 | `ZetaSimplePole` | With d the index, the series of effective counts has a simple pole at one, is cleared to a polynomial by 1 − Tᵈ and 1 − qᵈTᵈ, and vanishes off the multiples of d |
-| `ConstantExtensionCurve` | The curve over the constants with q^r elements is a smooth curve in the composite field, and those constants have q^r elements |
 | `IndexBaseChangeZetaIdentity` | For r dividing the divisor index, the zeta series of the curve over the constants with q^r elements, read at T^r, is the r-th power of its zeta series |
 | `DegreeOneDivisorExists` | The divisor index of a smooth curve over a finite field is one, so the curve has a closed divisor of degree one |
 

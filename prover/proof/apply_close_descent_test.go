@@ -92,7 +92,7 @@ func TestApplyClose_DescentWorkIsLinearInTheBody(t *testing.T) {
 		sec := NewScript(makeStepTestEnv()).Section(goal)
 		var claims []*GoalStackNode
 		var work rungWork
-		closed, miss := applyClose(sec, &claims, heads, rungOpts{depth: antecedentApplies, work: &work})
+		closed, miss := applyClose(sec, &claims, heads, rungOpts{depth: antecedentApplies, work: &work, ctx: t.Context(), discharge: context.Background()})
 		require.True(t, closed, "e%d: %s", i+1, miss)
 		require.Empty(t, byWorkingLeaves(sec, claims), "e%d: closed up to the heads' claims", i+1)
 		ops := descentOperators(body)
@@ -122,7 +122,7 @@ func TestApplyClose_DescentStopsAtTheDeadline(t *testing.T) {
 		var work rungWork
 		raised := func() (r any) {
 			defer func() { r = recover() }()
-			applyClose(sec, &claims, heads, rungOpts{depth: antecedentApplies, ctx: ctx, work: &work})
+			applyClose(sec, &claims, heads, rungOpts{depth: antecedentApplies, ctx: ctx, work: &work, discharge: context.Background()})
 			return nil
 		}()
 		cut, isCut := utils.AsCut(raised)

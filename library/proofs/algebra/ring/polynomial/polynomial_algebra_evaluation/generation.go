@@ -16,7 +16,7 @@ package polynomial_algebra_evaluation
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
@@ -149,7 +149,7 @@ var MonomialAsProduct = monomialAsProductThm{family.Add(registry.ProofEntry{
 						"the empty product is the one polynomial, the generator at the monomial of the constants",
 						Simp(Fwd(MonomialEvalDef)),
 						empty.Rw(),
-						Simp(Fwd(module.ModuleSumEmpty), Fwd(polynomial_algebra.PolynomialAlgebraOneDef)),
+						Simp(Fwd(finite_sum.ModuleSumEmpty), Fwd(polynomial_algebra.PolynomialAlgebraOneDef)),
 						zero.Rw(),
 						Basic())
 				}))

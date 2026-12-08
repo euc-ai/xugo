@@ -258,3 +258,65 @@ var MapTransposition = mapTranspositionThm{family.Add(registry.ProofEntry{
 				By(swapBijective, MapOfBijection))
 		}),
 })}
+
+// ---------------------------------------------------------------------------
+// Restriction to a set
+// ---------------------------------------------------------------------------
+
+// PermutationRestrictDef — the restriction of a permutation p to a set E:
+// a permutation that moves no point outside E and agrees with p on E,
+// chosen. Where one exists the choice is it (PermutationRestrictUnique);
+// a p with no such permutation has an unspecified restriction.
+var PermutationRestrictDef = permutationRestrictDefThm{family.Define(registry.DefEntry{
+	Name:  "PermutationRestrictDef",
+	Key:   "prop_bb8089a8942a6363",
+	Const: "permutation_restrict",
+	Type:  "set(A) → permutation(A) → permutation(A)",
+	Equations: []string{
+		"∀E:set(A). ∀p:permutation(A). " +
+			"    permutation_restrict(E, p) = " +
+			"    εq:permutation(A). " +
+			"        q ∈ symmetric_group(E) ∧ (∀x:A. x ∈ E ⇒ permutation_map(q, x) = permutation_map(p, x))",
+	},
+	Deps: []registry.EntryLike{PermutationDef.Retraction, SymmetricGroupDef},
+})}
+
+// PermutationRestrictUnique — a permutation q that moves no point outside
+// E and agrees with p on E is the restriction of p to E: the choice in the
+// definition meets the same description, and two permutations moving
+// nothing outside E and agreeing on E are equal.
+var PermutationRestrictUnique = permutationRestrictUniqueThm{family.Add(registry.ProofEntry{
+	Name: "PermutationRestrictUnique",
+	Key:  "prop_7d2d4a75216eb3a9",
+	Build: family.Theorem(Statement{
+		Binders: "∀E:set(A). ∀p q:permutation(A).",
+		Hypotheses: []string{
+			"q ∈ symmetric_group(E)",
+			"∀x:A. x ∈ E ⇒ permutation_map(q, x) = permutation_map(p, x)",
+		},
+		Conclusion: "permutation_restrict(E, p) = q",
+	},
+		func(a *Argument, E *Expr[Set[A]], p, q *Expr[Permutation[A]], supported, agrees Fact) {
+			met := a.Have(
+				"q meets the description of the restriction",
+				"∃r:permutation(A). "+
+					"    r ∈ symmetric_group(E) ∧ (∀x:A. x ∈ E ⇒ permutation_map(r, x) = permutation_map(p, x))",
+				Witness(q),
+				By(supported, agrees))
+			_, chosen := a.ObtainChosen(
+				"so the choice in the definition meets it",
+				"∃r:permutation(A). "+
+					"    r ∈ symmetric_group(E) ∧ (∀x:A. x ∈ E ⇒ permutation_map(r, x) = permutation_map(p, x))",
+				met)
+			a.Show(
+				"the restriction and q both move nothing outside E and agree with p on E, so they are equal",
+				Simp(Fwd(PermutationEq)),
+				By(
+					chosen,
+					supported,
+					agrees,
+					PermutationRestrictDef.At(E, p),
+					InSymmetricGroup.At(E, a.TermAs[Permutation[A]]("permutation_restrict(E, p)")),
+					InSymmetricGroup.At(E, q)))
+		}),
+})}

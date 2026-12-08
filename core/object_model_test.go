@@ -173,8 +173,8 @@ func TestAHandleIsACopy(t *testing.T) {
 	require.False(t, node.IsZero())
 	require.True(t, cert.AlphaEquals(core.Refl(x)))
 
-	// A derived promise forces the dependency it was derived over, whatever
-	// a holder does with its own copy of that dependency's handle.
+	// A derived promise forces the root it was derived over, whatever a
+	// holder does with its own copy of that root's handle.
 	lie := core.Promise(core.MakeProp(core.Eq(x, y)), func(core.Forcer) core.ThmCert { panic("unprovable") })
 	derived := core.EqSym(lie)
 	lie = core.Promise(core.MakeProp(core.Eq(x, x)), func(core.Forcer) core.ThmCert { return core.Refl(x) })
@@ -253,7 +253,7 @@ func reachedLists() []string {
 // whether the value may be set. The lists a kernel value reaches are the
 // six below, all slices, and the zero of each element type is no kernel
 // value. So a cleared list keeps its length — no hypothesis, assumption
-// or dependency is dropped — and holds nothing the kernel reads past:
+// or root is dropped — and holds nothing the kernel reads past:
 // the node proves nothing it did not, and what next reads it panics.
 func TestReflectClearLeavesAListTheKernelPanicsOn(t *testing.T) {
 	require.Equal(t, []string{
@@ -261,7 +261,7 @@ func TestReflectClearLeavesAListTheKernelPanicsOn(t *testing.T) {
 		"_CompositeTypeNode.subTypes",
 		"_ConstTermNode.typeSubsts",
 		"_ForceBoundary.hit",
-		"_PromiseCell.deps",
+		"_Roots.members",
 		"_Statement.hyps",
 	}, reachedLists(), "the lists Value.Clear reaches from a kernel value: each is cleared below")
 
@@ -302,14 +302,28 @@ func TestReflectClearLeavesAListTheKernelPanicsOn(t *testing.T) {
 	zero(reflect.ValueOf(atBool).FieldByName("typeSubsts"))
 	require.Panics(t, func() { atBool.DefThm() })
 
-	// A derived promise's dependencies: it is not settled without them,
-	// before its dependency is proved or after.
+	// A derived promise's roots: it is not settled without them, by a
+	// force or by a readiness check, before its root is proved or after,
+	// and no rule derives from it.
 	root := core.Promise(core.MakeProp(core.Eq(x, x)), func(core.Forcer) core.ThmCert { return core.Refl(x) })
 	derived := core.AsThm(core.EqSym(root))
-	zero(reflect.ValueOf(derived).FieldByName("deps"))
+	zero(reflect.ValueOf(derived).FieldByName("roots").Elem().FieldByName("members"))
 	require.Panics(t, func() { core.Force(ctx, derived) })
+	require.Panics(t, func() { derived.Proved() })
 	require.True(t, core.Force(ctx, root).Proved())
 	require.Panics(t, func() { core.Force(ctx, derived) })
+	require.Panics(t, func() { derived.Proved() })
+	require.Panics(t, func() { core.EqSym(derived) })
+
+	// What a derived promise's proved premises assumed: the certificate
+	// it settles with does not come to assume nothing.
+	premise := core.TestThm(core.Eq(other, x))
+	pending := core.Promise(core.MakeProp(core.Eq(x, x)), func(core.Forcer) core.ThmCert { return core.Refl(x) })
+	overPremise := core.AsThm(core.EqTrans(premise, pending))
+	require.True(t, core.IsPromised(overPremise))
+	zero(reflect.ValueOf(overPremise).FieldByName("assumes").Elem().FieldByName("members"))
+	settledOver := core.Force(ctx, overPremise)
+	require.Panics(t, func() { settledOver.Assumes() })
 
 	// A certificate's assumptions: it does not come to assume nothing,
 	// and neither does a certificate a rule derives from it.

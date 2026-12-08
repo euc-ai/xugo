@@ -58,6 +58,8 @@ alone; and the laws under a homomorphism are read under
 | `CombinationPair` | for distinct `u, v` in `M.carrier` and scalars `a(u)`, `a(v)`, `Σ_{x∈{u, v}} a(x) • x = a(u) • u + a(v) • v` |
 | `SpanCombinations` | `S ⊆ M.carrier ⇒ module_span(R, M, S)` = the finite combinations of `S` |
 | `SpanMembership` | `S ⊆ M.carrier ⇒ (v ∈ module_span(R, M, S) ⇔` `v` is a combination over a finite `T ⊆ S` with coefficients in `R.carrier`) |
+| `SpanFiniteScalars` | for `S ⊆ M.carrier`, a vector of `module_span(R, M, S)` takes finitely many scalars: a finite `D ⊆ R.carrier` with the vector in `module_span(R', M, S)` for every ring `R'` acting on `M` whose carrier holds `D` |
+| `SpanFiniteScalarsJointly` | the same for a finite `P ⊆ module_span(R, M, S)`: one finite `D ⊆ R.carrier` with `P ⊆ module_span(R', M, S)` for every such `R'` |
 | `SpanRestrict` | for `S ⊆ N` a submodule, the span of `S` in `restrict_module(M, N)` is its span in `M` |
 | `SpanningRestrict` | for a submodule `N`, `module_span(R, restrict_module(M, N), E) = N ⇔ E ⊆ N ∧ module_span(R, M, E) = N` |
 
@@ -123,5 +125,7 @@ to be nonzero. `BasisExtends` reads it at `U = M.carrier`,
 | `IndexedBasisImage` | the vectors `{e(i) \| i < n}` of an indexed basis form a finite basis of n members, indexed one-to-one by `{i \| i < n}` |
 | `IndexedBasisInCarrier` | each vector `e(i)`, `i < n`, of an indexed basis lies in `M.carrier` |
 | `FiniteBasisIndexed` | a finite basis `E` is the vector set of an indexed basis of `card(E)` vectors |
+| `IndexedBasisTransport` | an isomorphism `f : M → N` carries an indexed basis `e` of M to the indexed basis `f ∘ e` of N |
 | `IndependentImageCriterion` | a family `e` into `M`, one-to-one on `X`, has an independent image once its combinations over the finite parts of `X` vanish only with zero coefficients |
 | `CharactersIndependent` | finitely many maps into an integral domain, keeping one and the product on `G` and differing pairwise on `G`, have only the zero combination vanishing on `G` |
+| `BilinearMapsAgreeOnGenerators` | linearity in one argument at a time extends equality on a product of generating sets to equality on the whole product. |

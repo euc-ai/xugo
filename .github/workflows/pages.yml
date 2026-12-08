@@ -59,10 +59,13 @@ jobs:
           rm "$site/README.md" "$site/landmarks.json"
 
       # Every link of a hand-written page that stays on the site names a
-      # file the site holds, and a link to a theorem's page names a
-      # theorem the corpus browser has a page for. A member renamed or
-      # retired since the page was written fails the run here, before
-      # anything is published.
+      # file the site holds, at the address the site serves it at, x for
+      # x.html and the directory for its index.html: a link to x.html is
+      # answered with a redirect, and fails the run. A link to a
+      # theorem's page names a theorem the corpus browser has a page for,
+      # its page of its own where the site writes one. A member renamed
+      # or retired since the page was written, or made a landmark, fails
+      # the run here, before anything is published.
       - name: Check the hand-written pages' links
         run: |
           cd "$RUNNER_TEMP/site"
@@ -73,19 +76,34 @@ jobs:
               case "$ref" in *://*|'#'*|mailto:*) continue ;; esac
               links=$((links + 1))
               path=${ref%%[?#]*}
+              case "$path" in
+                *.html)
+                  echo "::error file=site/${page#./}::$ref: the site serves the page without .html, the directory for an index.html"
+                  status=1
+                  continue
+                  ;;
+              esac
               target="$dir/$path"
-              [ -d "$target" ] && target="$target/index.html"
+              if [ -d "$target" ]; then
+                target="$target/index.html"
+              elif [ ! -e "$target" ] && [ -f "$target.html" ]; then
+                target="$target.html"
+              fi
               if [ ! -e "$target" ]; then
                 echo "::error file=site/${page#./}::$ref: the site holds no such file"
                 status=1
                 continue
               fi
               case "$ref" in
-                *proof.html\?m=*)
+                *proof\?m=*)
                   id=${ref#*\?m=}
                   id=${id%%[&#]*}
+                  own="member/${id%.*}/${id##*.}"
                   if [ ! -f "$(dirname "$target")/data/proof/$id.json" ]; then
                     echo "::error file=site/${page#./}::$ref: the corpus has no page for $id"
+                    status=1
+                  elif [ -f "$(dirname "$target")/$own.html" ]; then
+                    echo "::error file=site/${page#./}::$ref: $id has a page of its own, corpus/$own"
                     status=1
                   fi
                   ;;

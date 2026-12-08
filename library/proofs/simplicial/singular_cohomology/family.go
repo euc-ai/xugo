@@ -3,6 +3,8 @@ package singular_cohomology
 import (
 	_ "embed"
 	. "github.com/euc-ai/xugo/library/authoring"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"

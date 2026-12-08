@@ -19,6 +19,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -153,7 +155,7 @@ var FreeDualCochainComplex = freeDualCochainComplexThm{family.Add(registry.Proof
 		BasedExpandHom,
 		BasedCoordinatesHom,
 		BasedExpandCoordinates,
-		chain_complex.CochainComplex,
+		cochain_complex.CochainComplex,
 		chain_complex.ComplexBoundaryHom,
 		chain_complex.ComplexBoundaryTwice,
 		function_module.FunModuleOn,
@@ -220,7 +222,7 @@ var FreeDualCochainMap = freeDualCochainMapThm{family.Add(registry.ProofEntry{
 		BasedExpandCoordinates,
 		chain_complex.ChainMapHom,
 		chain_complex.ChainMapSquare,
-		chain_complex.CochainMapDef,
+		cochain_complex.CochainMapDef,
 		module_homomorphism.HomCompose,
 	},
 	Build: family.Card(BasedChainComplex.Statement(Statement{
@@ -314,7 +316,7 @@ var FreeDualHomotopy = freeDualHomotopyThm{family.Add(registry.ProofEntry{
 		BasedCoordinatesHom,
 		BasedExpandCoordinates,
 		chain_complex.ChainHomotopyDef,
-		chain_complex.CochainHomotopyDef,
+		cochain_complex.CochainHomotopyDef,
 		chain_complex.ChainMapHom,
 		module_homomorphism.HomCompose,
 	},
@@ -485,7 +487,7 @@ var FreeDualHomotopyEquivalence = freeDualHomotopyEquivalenceThm{family.Add(regi
 					"        free_dual_map(R, N, S, e, r', f, n, free_dual_map(R, N, S', e', r, g, n, y))), "+
 					"    (λn:num. λy:(I → C). y), "+
 					"    free_dual_homotopy(R, N, S, e, r, k))",
-				By(chain_complex.CochainHomotopyCongruence, kTransposed, agreeOnP))
+				By(cochain_complex.CochainHomotopyCongruence, kTransposed, agreeOnP))
 
 			// On Q: likewise with f ∘ g and l.
 			fg := a.TermAs[Fun2[Nat, D, D]]("λn:num. λy:D. f(n)(g(n)(y))")
@@ -545,12 +547,12 @@ var FreeDualHomotopyEquivalence = freeDualHomotopyEquivalenceThm{family.Add(regi
 					"        free_dual_map(R, N, S', e', r, g, n, free_dual_map(R, N, S, e, r', f, n, x))), "+
 					"    (λn:num. λx:(E → C). x), "+
 					"    free_dual_homotopy(R, N, S', e', r', l))",
-				By(chain_complex.CochainHomotopyCongruence, lTransposed, agreeOnQ))
+				By(cochain_complex.CochainHomotopyCongruence, lTransposed, agreeOnQ))
 
 			a.Show(
 				"so the two transposes, with the transposes of l and k "+
 					"as the homotopies, are a cochain homotopy equivalence",
-				Unfold(chain_complex.CochainHomotopyEquivalenceDef),
+				Unfold(cochain_complex.CochainHomotopyEquivalenceDef),
 				By(fDual, gDual, homotopyOnDualQ, homotopyOnDualP))
 		}),
 })}
@@ -568,7 +570,7 @@ var FreeDualQuasiIsomorphism = freeDualQuasiIsomorphismThm{family.Add(registry.P
 		BasedQuasiIsomorphismHomotopyEquivalence,
 		FreeDualHomotopyEquivalence,
 		FreeDualCochainComplex,
-		chain_complex.CochainHomotopyEquivalenceIsomorphism,
+		cochain_complex.CochainHomotopyEquivalenceIsomorphism,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +
@@ -630,7 +632,7 @@ var FreeDualSplitShortExact = freeDualSplitShortExactThm{family.Add(registry.Pro
 		FreeDualComplexDef,
 		BasedExpandCoordinates,
 		chain_complex.ShortExactComplexes,
-		chain_complex.ShortExactCochainComplexes,
+		cohomology_long_exact.ShortExactCochainComplexes,
 		chain_complex.ExactComplexesDef,
 		module_homomorphism.ExactAtDef,
 		module_homomorphism.ExactComposeZero,
@@ -899,7 +901,7 @@ var FreeDualCoefficientShortExact = freeDualCoefficientShortExactThm{family.Add(
 						By(free_module.HomPrecomposeCoefficientNatural, moduleN, moduleNʹ, linear, coordinates))
 					a.Show(
 						"so composition with k is a cochain map",
-						By(chain_complex.CochainMapDef, degrees, squares))
+						By(cochain_complex.CochainMapDef, degrees, squares))
 				})
 
 			return ctx.Theorem(headline, func(
@@ -1138,7 +1140,14 @@ var FreeDualCoefficientShortExact = freeDualCoefficientShortExactThm{family.Add(
 					}))
 				a.Show(
 					"the three duals and the two cochain maps form a short exact sequence",
-					By(chain_complex.ShortExactCochainComplexes, dualʹ, dual, dualʺ, inclusion, projection, exactness))
+					By(
+						cohomology_long_exact.ShortExactCochainComplexes,
+						dualʹ,
+						dual,
+						dualʺ,
+						inclusion,
+						projection,
+						exactness))
 			})
 		}),
 })}
@@ -1160,23 +1169,23 @@ var SplitZigzagDualLongExact = splitZigzagDualLongExactThm{family.Add(registry.P
 		"a genuine inverse there since (c^∨)_* is a bijection, and off the classes the value is never " +
 		"read. A strict square c ∘ p ∘ b = ψ meets the second homotopy hypothesis with the zero homotopy.",
 	Deps: []registry.EntryLike{
-		chain_complex.CohomologyMapCompose,
-		chain_complex.CohomologyMapCongruence,
-		chain_complex.CoLongExactStart,
+		cochain_complex.CohomologyMapCompose,
+		cochain_complex.CohomologyMapCongruence,
+		cohomology_long_exact.CoLongExactStart,
 		FreeDualSplitShortExact,
 		FreeDualQuasiIsomorphism,
 		FreeDualCochainMap,
 		FreeDualMapCompose,
 		FreeDualHomotopy,
 		FreeDualCochainComplex,
-		chain_complex.CoLongExactMiddle,
-		chain_complex.CoLongExactQuotient,
-		chain_complex.CoLongExactSub,
-		chain_complex.CoconnectingHom,
-		chain_complex.HomotopicSameCohomologyMap,
-		chain_complex.CohomologyMapHom,
-		chain_complex.CoboundariesDef,
-		chain_complex.CohomologyModuleDef,
+		cohomology_long_exact.CoLongExactMiddle,
+		cohomology_long_exact.CoLongExactQuotient,
+		cohomology_long_exact.CoLongExactSub,
+		cohomology_long_exact.CoconnectingHom,
+		cochain_complex.HomotopicSameCohomologyMap,
+		cochain_complex.CohomologyMapHom,
+		cochain_complex.CoboundariesDef,
+		cochain_complex.CohomologyModuleDef,
 		chain_complex.QuasiIsomorphismDef,
 		chain_complex.ChainMapDef,
 		module_homomorphism.ExactAtIsomorphism,

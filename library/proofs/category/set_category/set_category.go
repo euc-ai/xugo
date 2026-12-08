@@ -3,9 +3,11 @@
 // M → M carrying S into T, normalized with junk off S so that two maps
 // agreeing on S are one morphism; the identity at S is the identity
 // map normalized, and the composite the composite of maps normalized
-// again, since g ∘ f off S is g at junk. The category is assembled
-// from this hom data, and an isomorphism in it is a map that is a
-// bijection of S onto T. Its morphisms, and a functor into it, are
+// again, since g ∘ f off S is g at junk. Hom data of normalized maps
+// between the sets objects carry is a category as soon as it holds the
+// normalized identities and composites, the unit and associative laws
+// holding on the source set; the subsets of a type are such data, and an
+// isomorphism of sets is a map that is a bijection of S onto T. Its morphisms, and a functor into it, are
 // read on elements: a morphism maps its source into its target, the
 // identity fixes elements, and a composite is the composite of the
 // maps there.
@@ -38,9 +40,154 @@ var SetCategoryDef = setCategoryDefThm{family.Define(registry.DefEntry{
 		"framed map, mk_morphism(S, T, f), whose map is normalized: a map into T on S and junk off it.",
 })}
 
-// SetCategory — the subsets of a type form a category: normalized
-// maps are closed under identities and composition, and their equations
-// are determined on the source set.
+// NormalizedMapsCategory — hom data of normalized maps form a category as
+// soon as they hold the normalized identities and composites. Each object X
+// carries a set σ(X); a datum from X to Y carries σ(X) into σ(Y) and is
+// normalized with junk off σ(X); the identity at X and a composite are the
+// identity map and the composite map, normalized off the source. The unit
+// and associativity laws then hold on the source set, where each
+// normalization keeps its values (category.CategoryFromHom).
+var NormalizedMapsCategory = normalizedMapsCategoryThm{family.Add(registry.ProofEntry{
+	Name: "NormalizedMapsCategory",
+	Key:  "prop_b219bae5346f019c",
+	Build: family.Theorem(Statement{
+		Binders: "∀O:set(A). ∀σ:(A → set(B)). ∀H:(A → A → set(B → B)).",
+		Hypotheses: []string{
+			"∀X Y:A. ∀f:(B → B). " +
+				"    X ∈ O ∧ Y ∈ O ∧ f ∈ H(X, Y) ⇒ " +
+				"    (∀u:B. u ∈ σ(X) ⇒ f(u) ∈ σ(Y)) ∧ normalize_on(σ(X), junk, f) = f",
+			"∀X:A. X ∈ O ⇒ «unit»(X) ∈ H(X, X)",
+			"∀X Y Z:A. ∀f g:(B → B). " +
+				"    X ∈ O ∧ Y ∈ O ∧ Z ∈ O ∧ f ∈ H(X, Y) ∧ g ∈ H(Y, Z) ⇒ «composite»(X, Y, Z, g, f) ∈ H(X, Z)",
+		},
+		Conclusion: "category(category_from_hom(O, H, «unit», «composite»))",
+		Abbrev: Abbrev{
+			{Name: "unit", Text: "λX:A. normalize_on(σ(X), junk, λu:B. u)"},
+			{Name: "composite", Text: "λX:A. λY:A. λZ:A. λg:(B → B). λf:(B → B). " +
+				"    normalize_on(σ(X), junk, g ∘ f)"},
+		},
+	}, func(
+		a *Argument,
+		O *Expr[Set[A]],
+		σ *Arrow[A, Set[B]],
+		H *Arrow2[A, A, Set[Fun[B, B]]],
+		maps, identities, composites Fact,
+	) {
+		junk := a.TermAs[B]("junk")
+		identity := a.TermAs[Fun[B, B]]("λu:B. u")
+		inner := functions.NormalizeOnComposeInner.Inst(
+			TypeBinder.BindA[B](), TypeBinder.BindB[B](), TypeBinder.BindC[B]())
+		leftUnit := a.Have(
+			"the identity of the target is a left unit",
+			"∀X Y:A. ∀f:(B → B). X ∈ O ∧ Y ∈ O ∧ f ∈ H(X, Y) ⇒ «composite»(X, Y, Y, «unit»(Y), f) = f",
+			Derive(func(b *Argument) {
+				X := b.FixAs[A]("X")
+				Y := b.FixAs[A]("Y")
+				f := b.FixAs[Fun[B, B]]("f")
+				morphism := b.Assume()
+				datum := b.Have(
+					"f carries σ(X) into σ(Y) and is normalized off σ(X)",
+					"(∀u:B. u ∈ σ(X) ⇒ f(u) ∈ σ(Y)) ∧ normalize_on(σ(X), junk, f) = f",
+					By(morphism, maps.At(X, Y, f)))
+				target := b.TermAs[Set[B]]("σ(Y)")
+				b.Show(
+					"the composite agrees with f on σ(X), and f is normalized",
+					CalcEq(
+						Leg(
+							b.TermAs[Fun[B, B]]("normalize_on(σ(X), junk, f)").Core(),
+							"the two normalized maps agree on σ(X)",
+							Simp(Fwd(functions.NormalizeOnEqIff)),
+							Derive(func(c *Argument) {
+								c.FixAs[B]("x")
+								inSource := c.Assume()
+								imageIn := c.Have(
+									"f sends x into σ(Y)",
+									"f(x) ∈ σ(Y)",
+									By(inSource, datum))
+								c.Show(
+									"the identity normalized off σ(Y) fixes f(x)",
+									Simp(Fwd(functions.ComposeApply)),
+									By(imageIn, functions.NormalizeOnIn.At(target, junk, identity, c.TermAs[B]("f(x)"))))
+							})),
+						FinalLeg(
+							"f is already normalized",
+							By(datum))))
+			}))
+		rightUnit := a.Have(
+			"the identity of the source is a right unit",
+			"∀X Y:A. ∀f:(B → B). X ∈ O ∧ Y ∈ O ∧ f ∈ H(X, Y) ⇒ «composite»(X, X, Y, f, «unit»(X)) = f",
+			Derive(func(b *Argument) {
+				X := b.FixAs[A]("X")
+				Y := b.FixAs[A]("Y")
+				f := b.FixAs[Fun[B, B]]("f")
+				morphism := b.Assume()
+				b.Show(
+					"normalizing the inner identity off σ(X) changes nothing, and f is normalized",
+					Simp(Fwd(inner), Fwd(functions.ComposeApply)),
+					By(morphism, maps.At(X, Y, f)))
+			}))
+		associativity := a.Have(
+			"normalized composition is associative",
+			Statement{
+				Binders: "∀X Y Z W:A. ∀f g h:(B → B).",
+				Hypotheses: []string{
+					"X ∈ O",
+					"Y ∈ O",
+					"Z ∈ O",
+					"W ∈ O",
+					"f ∈ H(X, Y)",
+					"g ∈ H(Y, Z)",
+					"h ∈ H(Z, W)",
+				},
+				Conclusion: "«composite»(X, Z, W, h, «composite»(X, Y, Z, g, f)) = " +
+					"«composite»(X, Y, W, «composite»(Y, Z, W, h, g), f)",
+			},
+			Derive(func(b *Argument) {
+				X := b.FixAs[A]("X")
+				Y := b.FixAs[A]("Y")
+				b.FixAs[A]("Z")
+				b.FixAs[A]("W")
+				f := b.FixAs[Fun[B, B]]("f")
+				b.FixAs[Fun[B, B]]("g")
+				b.FixAs[Fun[B, B]]("h")
+				morphisms := b.Assume()
+				datum := b.Have(
+					"f carries σ(X) into σ(Y)",
+					"∀u:B. u ∈ σ(X) ⇒ f(u) ∈ σ(Y)",
+					By(morphisms, maps.At(X, Y, f)))
+				b.Do(Simp(Fwd(inner), Fwd(functions.NormalizeOnEqIff), Fwd(functions.ComposeApply)))
+				b.FixAs[B]("x")
+				inSource := b.Assume()
+				imageIn := b.Have(
+					"f sends x into σ(Y)",
+					"f(x) ∈ σ(Y)",
+					By(inSource, datum))
+				b.Show(
+					"both parenthesizations have value h applied to g applied to f at x",
+					By(
+						imageIn,
+						functions.NormalizeOnIn.At(
+							b.TermAs[Set[B]]("σ(Y)"), junk, b.TermAs[Fun[B, B]]("λv:B. h(g(v))"), b.TermAs[B]("f(x)"))))
+			}))
+		a.Show(
+			"the five hom-data laws give the category",
+			By(
+				identities,
+				composites,
+				leftUnit,
+				rightUnit,
+				associativity,
+				category.CategoryFromHom.At(
+					O,
+					H,
+					a.TermAs[Fun[A, Fun[B, B]]]("«unit»"),
+					a.TermAs[Fun[A, Fun[A, Fun3[A, Fun[B, B], Fun[B, B], Fun[B, B]]]]]("«composite»"))))
+	}),
+})}
+
+// SetCategory — the subsets of a type form a category: the normalized
+// maps between them hold the normalized identities and composites, which
+// is all NormalizedMapsCategory asks.
 var SetCategory = setCategoryThm{family.Add(registry.ProofEntry{
 	Name: "SetCategory",
 	Key:  "prop_a72fc0301deea531",
@@ -50,8 +197,6 @@ var SetCategory = setCategoryThm{family.Add(registry.ProofEntry{
 			junk := a.TermAs[A]("junk")
 			identity := a.TermAs[Fun[A, A]]("λx:A. x")
 			onSource := functions.NormalizeOnIn.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[A]())
-			inner := functions.NormalizeOnComposeInner.Inst(
-				TypeBinder.BindA[A](), TypeBinder.BindB[A](), TypeBinder.BindC[A]())
 			identities := a.Have(
 				"normalized identities are endomorphisms",
 				Statement{
@@ -103,125 +248,40 @@ var SetCategory = setCategoryThm{family.Add(registry.ProofEntry{
 								BySets(inS, morphisms))
 							c.Show(
 								"normalization keeps the composite value on S",
-								By(inS, images, functions.NormalizeOnIn.At(S, junk, composite, x), functions.ComposeApply.At(g, f)))
+								By(
+									Normalized,
+									inS,
+									images,
+									functions.NormalizeOnIn.At(S, junk, composite, x),
+									functions.ComposeApply.At(g, f)))
 						}))
 					b.Show(
 						"the composite maps into V and is normalized",
 						BySets(mapsInto, functions.NormalizeOnIdempotent.At(S, junk, composite)))
 				}))
-			leftUnit := a.Have(
-				"the target identity is a left unit",
-				Statement{
-					Binders: "∀S T:set(A). ∀f:(A → A).",
-					Hypotheses: []string{
-						"S ∈ 𝕌",
-						"T ∈ 𝕌",
-						"f ∈ {k:A → A | (∀u:A. u ∈ S ⇒ k(u) ∈ T) ∧ normalize_on(S, junk, k) = k}",
-					},
-					Conclusion: "normalize_on(S, junk, normalize_on(T, junk, λx:A. x) ∘ f) = f",
-				},
-				Derive(func(b *Argument) {
-					b.FixAs[Set[A]]("S")
-					T := b.FixAs[Set[A]]("T")
-					b.FixAs[Fun[A, A]]("f")
-					morphism := b.Assume()
-					normalized := b.TermAs[Fun[A, A]]("normalize_on(S, junk, f)")
-					b.Show(
-						"the composite agrees with f on S and f is normalized",
-						CalcEq(
-							Leg(
-								normalized.Core(),
-								"the normalized maps agree on S",
-								Simp(Fwd(functions.NormalizeOnEqIff)),
-								Derive(func(c *Argument) {
-									c.FixAs[A]("x")
-									inS := c.Assume()
-									imageIn := c.Have(
-										"f sends x into T",
-										"f(x) ∈ T",
-										BySets(inS, morphism))
-									c.Show(
-										"the normalized target identity fixes f(x)",
-										Simp(Fwd(functions.ComposeApply)),
-										By(imageIn, functions.NormalizeOnIn.At(T, junk, identity, c.TermAs[A]("f(x)"))))
-								})),
-							FinalLeg(
-								"f already is normalized",
-								BySets(morphism))))
-				}))
-			rightUnit := a.Have(
-				"the source identity is a right unit",
-				Statement{
-					Binders: "∀S T:set(A). ∀f:(A → A).",
-					Hypotheses: []string{
-						"S ∈ 𝕌",
-						"T ∈ 𝕌",
-						"f ∈ {k:A → A | (∀u:A. u ∈ S ⇒ k(u) ∈ T) ∧ normalize_on(S, junk, k) = k}",
-					},
-					Conclusion: "normalize_on(S, junk, f ∘ normalize_on(S, junk, λx:A. x)) = f",
-				},
-				Derive(func(b *Argument) {
-					b.FixAs[Set[A]]("S")
-					b.FixAs[Set[A]]("T")
-					b.FixAs[Fun[A, A]]("f")
-					morphism := b.Assume()
-					b.Show(
-						"inner normalization leaves the normalized composite unchanged",
-						Simp(Fwd(inner), Fwd(functions.ComposeApply)),
-						BySets(morphism))
-				}))
-			associativity := a.Have(
-				"normalized composition is associative",
-				Statement{
-					Binders: "∀S T V W:set(A). ∀f g h:(A → A).",
-					Hypotheses: []string{
-						"S ∈ 𝕌",
-						"T ∈ 𝕌",
-						"V ∈ 𝕌",
-						"W ∈ 𝕌",
-						"f ∈ {k:A → A | (∀u:A. u ∈ S ⇒ k(u) ∈ T) ∧ normalize_on(S, junk, k) = k}",
-						"g ∈ {k:A → A | (∀u:A. u ∈ T ⇒ k(u) ∈ V) ∧ normalize_on(T, junk, k) = k}",
-						"h ∈ {k:A → A | (∀u:A. u ∈ V ⇒ k(u) ∈ W) ∧ normalize_on(V, junk, k) = k}",
-					},
-					Conclusion: "normalize_on(S, junk, h ∘ normalize_on(S, junk, g ∘ f)) = " +
-						"normalize_on(S, junk, normalize_on(T, junk, h ∘ g) ∘ f)",
-				},
-				Derive(func(b *Argument) {
-					b.FixAs[Set[A]]("S")
-					T := b.FixAs[Set[A]]("T")
-					b.FixAs[Set[A]]("V")
-					b.FixAs[Set[A]]("W")
-					b.FixAs[Fun[A, A]]("f")
-					b.FixAs[Fun[A, A]]("g")
-					b.FixAs[Fun[A, A]]("h")
-					morphisms := b.Assume()
-					b.Do(Simp(Fwd(inner), Fwd(functions.NormalizeOnEqIff), Fwd(functions.ComposeApply)))
-					b.FixAs[A]("x")
-					inS := b.Assume()
-					imageIn := b.Have(
-						"f sends x into T",
-						"f(x) ∈ T",
-						BySets(inS, morphisms))
-					hg := b.TermAs[Fun[A, A]]("λu:A. h(g(u))")
-					b.Show(
-						"both parenthesizations have value h applied to g applied to f at x",
-						By(imageIn, functions.NormalizeOnIn.At(T, junk, hg, b.TermAs[A]("f(x)"))))
-				}))
-			objects := a.TermAs[Set[Set[A]]]("𝕌")
 			hom := a.TermAs[Fun3[Set[A], Set[A], Fun[A, A], Bool]](
 				"λS:set(A). λT:set(A). {f:A → A | (∀x:A. x ∈ S ⇒ f(x) ∈ T) ∧ normalize_on(S, junk, f) = f}")
-			units := a.TermAs[Fun[Set[A], Fun[A, A]]]("λS:set(A). normalize_on(S, junk, λx:A. x)")
-			compose := a.TermAs[Fun[Set[A], Fun[Set[A], Fun3[Set[A], Fun[A, A], Fun[A, A], Fun[A, A]]]]](
-				"λS:set(A). λT:set(A). λV:set(A). λg:(A → A). λf:(A → A). normalize_on(S, junk, g ∘ f)")
+			maps := a.Have(
+				"a datum from S to T carries S into T and is normalized off S",
+				Statement{
+					Binders: "∀S T:set(A). ∀f:(A → A).",
+					Hypotheses: []string{
+						"S ∈ 𝕌",
+						"T ∈ 𝕌",
+						"f ∈ {k:A → A | (∀u:A. u ∈ S ⇒ k(u) ∈ T) ∧ normalize_on(S, junk, k) = k}",
+					},
+					Conclusion: "(∀u:A. u ∈ S ⇒ f(u) ∈ T) ∧ normalize_on(S, junk, f) = f",
+				},
+				BySets())
 			a.Show(
-				"the five hom-data laws give the category",
+				"normalized maps closed under the normalized identities and composites form a category",
 				By(
+					maps,
 					identities,
 					composites,
-					leftUnit,
-					rightUnit,
-					associativity,
-					category.CategoryFromHom.At(objects, hom, units, compose)))
+					NormalizedMapsCategory.At(a.TermAs[Set[Set[A]]]("𝕌"),
+						a.TermAs[Fun[Set[A], Set[A]]]("λS:set(A). S"),
+						hom)))
 		}),
 })}
 

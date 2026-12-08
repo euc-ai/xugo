@@ -292,3 +292,51 @@ var ConjugateIsSylow = conjugateIsSylowThm{family.Add(registry.ProofEntry{
 				By(conjugatePSub, index, indivisible, SylowSubgroupDef.At(G, p, conjugate)))
 		}),
 })}
+
+// PSubgroupInNormalSylow — a normal Sylow p-subgroup P of a finite group
+// holds every p-subgroup Q: Q lies in some conjugate gPg⁻¹ of P
+// (PSubgroupInConjugate), and P, being normal, holds every conjugate of
+// each of its points, so gPg⁻¹ lies in P.
+var PSubgroupInNormalSylow = pSubgroupInNormalSylowThm{family.Add(registry.ProofEntry{
+	Name: "PSubgroupInNormalSylow",
+	Key:  "prop_2b17d8984b650c54",
+	Build: group.GroupOn.Law(Statement{
+		Binders: "∀p:num. ∀P Q:set(A).",
+		Hypotheses: []string{
+			"finite(G.carrier)",
+			"nat_prime(p)",
+			"sylow_subgroup(G, p, P)",
+			"normal_subgroup(G, P)",
+			"p_subgroup(G, p, Q)",
+		},
+		Conclusion: "Q ⊆ P",
+	},
+		func(a *Argument, grp group.GroupFact[on.G], p *Expr[Nat], P, Q *Expr[Set[A]],
+			finiteG, prime, sylow, normal, pSubQ Fact) {
+			G := a.TermAs[GroupOps[A]]("G")
+			g, conjugate := a.ObtainAs[A](
+				"Q, a p-subgroup, lies in a conjugate gPg⁻¹ of P",
+				"∃g:A. g ∈ G.carrier ∧ Q ⊆ group_conjugate(G, g, P)",
+				By(
+					finiteG,
+					prime,
+					SylowSubgroupSubgroup.Read(sylow),
+					SylowSubgroupIndexNotDivisible.Read(sylow),
+					pSubQ,
+					quotient_group.LeftCosetsFinite.At(a.TermAs[Op[A]]("G.mul"), a.TermAs[Set[A]]("G.carrier"), P),
+					PSubgroupInConjugate.Read(grp).At(p, P, Q)))
+			gParts := a.Conjuncts(
+				conjugate,
+				"g lies in the carrier",
+				"Q lies in gPg⁻¹")
+			conjugates := a.Have(
+				"P, being normal, holds the conjugate by g of each of its points",
+				"∀y:A. y ∈ P ⇒ G.mul(G.mul(g, y), G.inv(g)) ∈ P",
+				a.ForEach(func(y *Expr[A]) Action {
+					return By(normal, gParts[0], group.NormalSubgroupConjugate.AsFact().At(G, P, g, y))
+				}))
+			a.Show(
+				"so gPg⁻¹ lies in P, and Q with it",
+				BySets(gParts[1], conjugates, group_action.GroupConjugateDef.At(G, g, P)))
+		}),
+})}

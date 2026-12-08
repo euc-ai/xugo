@@ -279,10 +279,6 @@ func archLemmaYLeqX(
 			"∀n:num. nadd_of_num(n) * d_0 ≤ z",
 			By(bounded, gap, At(cancelBound, x, y, z, d_0)))
 
-		// Drop the spent boundedness premise so the ArchZero chain below
-		// doesn't refute-poison.
-		a.Do(Clear(bounded))
-
 		a.Do(
 			// ArchZero @ (d_0, z): its guard ∀n. n·d_0 ≤ z is resident, so
 			// the cite lands nadd_eq(d_0, 0) itself.
@@ -867,13 +863,13 @@ var HrealComplete = hrealCompleteThm{family.Add(registry.ProofEntry{
 
 					clsX := a.Have(
 						"x₀ is the class of a slope (every hreal is)",
-						ctx.MakePropText("∃xn:nadd. x₀ = hreal_of_nadd(xn)"),
+						"∃xn:nadd. x₀ = hreal_of_nadd(xn)",
 						By(nonneg_real.HrealDef.Surjectivity))
 					a.Do(StripQuant()) // Skolemize the representative xn₀
 
 					clsM := a.Have(
 						"M₀ is the class of a slope",
-						ctx.MakePropText("∃Mn:nadd. M₀ = hreal_of_nadd(Mn)"),
+						"∃Mn:nadd. M₀ = hreal_of_nadd(Mn)",
 						By(nonneg_real.HrealDef.Surjectivity))
 
 					a.Do(StripQuant()) // Skolemize the representative Mn₀
@@ -896,7 +892,7 @@ var HrealComplete = hrealCompleteThm{family.Add(registry.ProofEntry{
 
 					clsMp := a.Have(
 						"M'₀ is the class of a slope",
-						ctx.MakePropText("∃Mn:nadd. M'₀ = hreal_of_nadd(Mn)"),
+						"∃Mn:nadd. M'₀ = hreal_of_nadd(Mn)",
 						By(nonneg_real.HrealDef.Surjectivity))
 
 					a.Do(
@@ -1003,7 +999,7 @@ var RealHrealLemma1 = realHrealLemma1Thm{family.Add(registry.ProofEntry{
 				func(a *Argument, y Term) {
 					trealLe := a.Have(
 						"treal_le unfolds to (0+0 ≤ y_0+0); the additive identities + LessEqSelfAdd@(0, y_0) close",
-						ctx.MakePropText("(hreal_of_num(0), hreal_of_num(0)) ≤ (y₀, hreal_of_num(0))"),
+						"(hreal_of_num(0), hreal_of_num(0)) ≤ (y₀, hreal_of_num(0))",
 						Unfold(nonneg_real_formal_diff.TrealLeDef),
 						// Fst alone keeps the destructive install: its equation has
 						// to rewrite the RESIDENT pair, which is the whole-context
@@ -1054,13 +1050,13 @@ var RealHrealLemma1 = realHrealLemma1Thm{family.Add(registry.ProofEntry{
 					// x₀ is the class of a pre-real (every real is).
 					_, classOfX := a.Obtain(
 						"x₀ is the class of a pre-real p₀",
-						ctx.MakePropText("∃p:prod(hreal, hreal). x₀ = real_of_treal(p)"),
+						"∃p:prod(hreal, hreal). x₀ = real_of_treal(p)",
 						By(real_construction.RealDef.Surjectivity))
 
 					a.Have(
 						"transport the nonneg hyp: the order at classes + "+
 							"real_of_num-def turn &0 ≤ x_0 into (treal_of_num(0) ≤ p_0)",
-						ctx.MakePropText("treal_of_num(0) ≤ p₀"),
+						"treal_of_num(0) ≤ p₀",
 						Cite(real_construction.RealLeDef),
 						Unfold(real_construction.RealOfNumDef),
 						CnfRefute())
@@ -1068,7 +1064,7 @@ var RealHrealLemma1 = realHrealLemma1Thm{family.Add(registry.ProofEntry{
 					components := a.Have(
 						"read the order on components: treal_le/treal_of_num "+
 							"unfold + additive identities give snd(p_0) ≤ fst(p_0)",
-						ctx.MakePropText("snd(p₀) ≤ fst(p₀)"),
+						"snd(p₀) ≤ fst(p₀)",
 						Unfold(nonneg_real_formal_diff.TrealLeDef),
 						Unfold(nonneg_real_formal_diff.TrealOfNumDef),
 						Cite(pairs.Fst),
@@ -1082,13 +1078,13 @@ var RealHrealLemma1 = realHrealLemma1Thm{family.Add(registry.ProofEntry{
 					// with fst(p_0) = snd(p_0) + d.
 					d0, _ := a.Obtain(
 						"the component order realizes the gap fst(p₀) − snd(p₀)",
-						ctx.MakePropText("∃d:hreal. fst(p₀) = snd(p₀) + d"),
+						"∃d:hreal. fst(p₀) = snd(p₀) + d",
 						By(components, ctx.Dep(nonneg_real.LessEqExists)))
 
 					canonical := a.Have(
 						"p_0 is treal_eq to the canonical pair at the gap: cross-sums "+
 							"fst(p_0)+0 and d_0+snd(p_0) coincide by the gap equation + AddSym",
-						ctx.MakePropText("treal_eq(p₀, (d₀, hreal_of_num(0)))"),
+						"treal_eq(p₀, (d₀, hreal_of_num(0)))",
 						Unfold(nonneg_real_formal_diff.TrealEqDef),
 						Cite(pairs.Fst),
 						Cite(pairs.Snd),

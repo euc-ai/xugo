@@ -4,7 +4,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
@@ -77,7 +77,7 @@ var SquarefreeMonomialEval = squarefreeMonomialEvalThm{family.Add(registry.Proof
 					By(
 						finite,
 						factors,
-						module.ModuleSumIdentityMonoid.Read(comm_ring.MulMonoidOn.Read(ring)).At(
+						finite_sum.ModuleSumIdentity.Read(comm_ring.MulMonoidOn.Read(ring)).At(
 							T, b.TermAs[Fun[B, A]]("«powers»"))))
 				b.Do(Unfold(polynomial_algebra_evaluation.MonomialEvalDef), By(
 					inside,
@@ -361,7 +361,7 @@ var SquarefreePolynomialEval = squarefreePolynomialEvalThm{family.Add(registry.P
 				finiteSubsets,
 				injection,
 				termsIn,
-				module.ModuleSumImageMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(subsets, exponent, term)))
+				finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(subsets, exponent, term)))
 		withinU := a.Have(
 			"every subset of X is a subset of U",
 			"«subsetsOf»(X) ⊆ «subsetsOf»(U)",
@@ -379,7 +379,8 @@ var SquarefreePolynomialEval = squarefreePolynomialEvalThm{family.Add(registry.P
 				withinU,
 				termsIn,
 				silent,
-				module.ModuleSumSupportMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(subsets, active, onSet)))
+				finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+					subsets, active, onSet)))
 		retained := a.Have(
 			"the surviving terms are the original coefficients",
 			"∀T:set(B). T ∈ «subsetsOf»(X) ⇒ «termOn»(T) = c(T)",
@@ -390,7 +391,8 @@ var SquarefreePolynomialEval = squarefreePolynomialEvalThm{family.Add(registry.P
 				"module_sum(R.add, R.zero, «subsetsOf»(X), c)",
 			By(
 				retained,
-				module.ModuleSumCongruence.At(a.TermAs[Op[A]]("R.add"), a.TermAs[A]("R.zero"), active, onSet, c)))
+				finite_sum.ModuleSumCongruence.At(
+					a.TermAs[Op[A]]("R.add"), a.TermAs[A]("R.zero"), active, onSet, c)))
 		a.Do(Unfold(MultilinearEvalDef), By(restrict, reindex, expansion, sum))
 	}),
 })}

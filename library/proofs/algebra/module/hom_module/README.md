@@ -45,6 +45,9 @@ such a value.
 |---|---|
 | `RestrictScalarsModuleOn` | for a ring map `f: R → T` and `module_on(T, N)`, `scalar_restriction(f, N)` is a module over `R` |
 | `ScalarRestrictionIndependent` | a set is independent over `R` acting through a one-to-one ring map `f` exactly when it is independent over the image of `f` |
+| `RestrictLinearMap` | a linear map remains linear when scalars on both modules are restricted along the same ring homomorphism. |
+| `ScalarRestrictedProductLinear` | multiplication by a fixed ring element is linear over any scalar ring acting through a ring homomorphism. |
+| `RingMapOverScalars` | A ring map of algebras is scalar-linear exactly when its restriction to the image of the scalar ring agrees with the structure map. |
 | `CoextendScalarsDef` | `coextend_scalars(R, T, f, M)`: the R-linear maps `T → M` (T over R through f), zero off `T`, added pointwise, `(t · φ)(x) = φ(t * x)` on `T` |
 | `CoextendScalarsModuleOn` | `f` a ring map, `module_on(R, M)` ⇒ `module_on(T, coextend_scalars(R, T, f, M))` |
 | `CoextendScalarsAdjunction` | for `module_on(T, N)`, `φ ↦ (n ↦ φ(n)(T.one))` is an isomorphism over `R` from `Hom_T(N, coextend_scalars(R, T, f, M))` to `Hom_R(N, M)`, `N` read over `R` through `f` |

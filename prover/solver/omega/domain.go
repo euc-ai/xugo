@@ -137,12 +137,12 @@ type Domain struct {
 	polyMul func(la, lb linForm) (linForm, bool)
 
 	// matchPow recognizes this domain's exponentiation `pow(base, n)` with a
-	// num exponent. Set for real and int, whose unfold (real_ops.go
-	// realPowUnfold, int.go intPowUnfold) proves `pow(m, c) = powChain(m, c)`
-	// for every literal c within powChainMax — the shape contract linOf and
-	// normalizeProof both lean on. NOT set for num: `expUnfold` shortcuts c=1
-	// and c=2 to their own shapes (`m`, `m·m`), so nat_pow has no single chain to
-	// share, and a nat_pow term stays the opaque atom it has always been.
+	// num exponent. A domain that sets it has an unfold (real_ops.go
+	// realPowUnfold, int.go intPowUnfold, nat_exp.go natPowChainUnfold, a
+	// structure ring's own in structure_ring.go) that proves
+	// `pow(m, c) = powChain(m, c)` for every literal c within powChainMax —
+	// the shape contract linOf, normalizeProof and the signed normalizer
+	// lean on.
 	matchPow func(Term) (Term, Term, bool)
 
 	// quotientProduct reads a quotient by a SYMBOLIC divisor as the product
@@ -510,47 +510,6 @@ func (d *Domain) powChainOf(t Term) (Term, bool) {
 	return d.powChain(base, c), true
 }
 
-// carriesSubNeg reports whether t mentions this domain's total subtraction or
-// negation anywhere.
-//
-// linOf reads neither: positivizing them is the signed normalizer's job
-// (subneg.go), and that runs on HYPOTHESES only, through moveAcrossHyp. So a
-// term whose sub survives into a product is read TWO ways in one refutation —
-// expanded where the signed normalizer reaches it, unexpanded where it does
-// not. That asymmetry predates the pow basis (a written-out `(x−w)·(x−w)`
-// has it too), and the basis must not widen it: a power whose base carries a
-// sub stays the opaque atom it was, so both sides go on agreeing about it.
-// real_sqrt.ApproachFromAbove is the corpus witness — its `real_pow(x−w, 2)`
-// is linked to the expansion by a hypothesis that the signed normalizer turns
-// into a tautology the moment the power expands too.
-func (d *Domain) carriesSubNeg(t Term) bool {
-	if d.matchNeg != nil {
-		if _, ok := d.matchNeg(t); ok {
-			return true
-		}
-	}
-	if d.matchSub != nil {
-		if _, _, ok := d.matchSub(t); ok {
-			return true
-		}
-	}
-	if l, r, ok := d.matchPlus(t); ok {
-		return d.carriesSubNeg(l) || d.carriesSubNeg(r)
-	}
-	if l, r, ok := d.matchStar(t); ok {
-		return d.carriesSubNeg(l) || d.carriesSubNeg(r)
-	}
-	if d.matchPow != nil {
-		if base, _, ok := d.matchPow(t); ok {
-			return d.carriesSubNeg(base)
-		}
-	}
-	if product, ok := d.fieldProduct(t); ok {
-		return d.carriesSubNeg(product)
-	}
-	return false
-}
-
 // inverseProduct reads the inverse of a product as the product of the
 // inverses it denotes, `inv(a·b) ↦ inv(a)·inv(b)`; ok=false for any other
 // term, and in a domain without an inverse.
@@ -582,17 +541,17 @@ func (d *Domain) fieldProduct(t Term) (Term, bool) {
 	return d.inverseProduct(t)
 }
 
-// powLiteral peels a power with a literal exponent within the cap, declining a
-// base that carries sub/neg (carriesSubNeg).
+// powLiteral peels a power with a literal exponent within the cap, whatever
+// its base is: a base that carries a subtraction or a negation is read as
+// the same base standing in a written-out product is, by linOf as the
+// factor it atomizes and by the signed normalizer (subneg.go) as the
+// difference it multiplies out.
 func (d *Domain) powLiteral(t Term) (Term, uint64, bool) {
 	if d.matchPow == nil {
 		return nil, 0, false
 	}
 	base, exponent, ok := d.matchPow(t)
 	if !ok {
-		return nil, 0, false
-	}
-	if d.carriesSubNeg(base) {
 		return nil, 0, false
 	}
 	c, ok := BitsToUint(exponent)

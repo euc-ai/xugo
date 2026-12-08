@@ -3,6 +3,7 @@ package int_lattice
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
@@ -19,6 +20,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_product"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -887,6 +889,80 @@ var SubmoduleFreeTriangular = submoduleFreeTriangularThm{family.Add(registry.Pro
 	}),
 })}
 
+// FullRankTriangularBasis — a submodule of ℤⁿ with a finite basis of n
+// vectors has a triangular basis of n rows whose pivots are the diagonal
+// coordinates. The triangular basis of the submodule is a second finite
+// basis, so it has n rows as well, and n strictly increasing pivots below n
+// are 0, 1, …, n − 1.
+var FullRankTriangularBasis = fullRankTriangularBasisThm{family.Add(registry.ProofEntry{
+	Name: "FullRankTriangularBasis",
+	Key:  "prop_4cab3bf66c7e7b2f",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀M E:set(num → int).",
+		Hypotheses: []string{
+			"submodule(int_ring, «ℤⁿ», M)",
+			"finite(E)",
+			"module_basis(int_ring, restrict_module(«ℤⁿ», M), E)",
+			"card(E) = n",
+		},
+		Conclusion: "∃b:(num → num → int). integer_triangular_basis(n, M, n, b, λi:num. i)",
+	}, func(a *Argument, n *Expr[Nat], M, E *Expr[Set[Fun[Nat, Int]]], given Fact) {
+		R := a.TermAs[RingOps[Int]]("int_ring")
+		I := a.TermAs[Set[Nat]]("{i:num | i < n}")
+		V := a.TermAs[ModuleOps[Int, Fun[Nat, Int]]]("«ℤⁿ»")
+		T, tDef := a.LetAs[ModuleOps[Int, Fun[Nat, Int]]]("T", "restrict_module(«ℤⁿ», M)")
+		r, b, p, triangular := a.Obtain3As[Nat, Fun2[Nat, Nat, Int], Fun[Nat, Nat]](
+			"choose a triangular basis of the submodule",
+			"∃r:num. ∃b:(num → num → int). ∃p:(num → num). r ≤ n ∧ integer_triangular_basis(n, M, r, b, p)",
+			By(given, SubmoduleFreeTriangular.At(n, M)),
+			Named("r", "b", "p"))
+		indexed := a.Have(
+			"the triangular family is an indexed basis",
+			"indexed_module_basis(int_ring, T, r, b)",
+			By(tDef, triangular, IntegerTriangularBasisDef.At(n, r, M, b, p)))
+		rows := a.TermAs[Set[Fun[Nat, Int]]]("{b(i):num → int | i:num | i < r}")
+		rowBasis := a.Simplified(
+			GroupPremises(indexed, linear_independence.IndexedBasisImage.At(R, T, r, b)))
+		onV := a.Simplified(GroupPremises(int_real_lift.CommRingOn, free_module.FreeModuleOn.At(R, I)))
+		onT := a.Have(
+			"the restricted lattice is an integer module",
+			"module_on(int_ring, T)",
+			By(tDef, given, onV, submodule.SubmoduleModuleOn.At(R, V, M)))
+		full := a.Have(
+			"the two finite bases of the lattice have the same size",
+			"r = n",
+			By(tDef, given, onT, rowBasis, IntegerBasisSizeUnique.At(T, rows, E)))
+		triangle := a.Simplified(triangular, Fwd(full))
+		facts := a.Unfolded(triangle, IntegerTriangularBasisDef)
+		pivots := a.Conjuncts(
+			a.Have(
+				"the full pivot sequence increases within the first n coordinates",
+				"(∀i:num. i < n ⇒ p(i) < n) ∧ (∀i j:num. i < j ∧ j < n ⇒ p(i) < p(j))",
+				By(facts)),
+			"each pivot lies below n",
+			"the pivot indices increase")
+		climbs := a.Have(
+			"the pivot sequence climbs at every step",
+			"∀j:num. suc(j) < n ⇒ p(j) < p(suc(j))",
+			Derive(func(c *Argument) {
+				j := c.FixAs[Nat]("j")
+				inside := c.Assume()
+				c.Show(
+					"apply strict increase to consecutive indices",
+					ByArith(inside, pivots[1].At(j, c.TermAs[Nat]("suc(j)"))))
+			}))
+		identity := a.Have(
+			"a strictly increasing self-map of the finite segment fixes its members",
+			"∀i:num. i < n ⇒ p(i) = i",
+			By(pivots[0], climbs, At(num_segment.IncreasingSelfMapIsIdentity, n, p)))
+		a.Take(b)
+		a.Show(
+			"the pivots are the diagonal coordinates",
+			Simp(Fwd(IntegerTriangularBasisDef)),
+			By(facts, identity))
+	}),
+})}
+
 // LinearCombinationCoordinate — a coordinate of an integer combination of
 // integer vectors is the same combination of their coordinates: evaluation
 // at j passes through the finite sum, each summand read as an integer.
@@ -1262,8 +1338,8 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 					indexed,
 					summands,
 					num_segment.FiniteBelowStrict.At(n),
-					module.ModuleSumImage.At(
-						R, V, I, b, a.TermAs[Fun[Fun[Nat, Int], Fun[Nat, Int]]]("λe:(num → int). «V».smul(«C»(e), e)"))))
+					finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(onV)).At(
+						I, b, a.TermAs[Fun[Fun[Nat, Int], Fun[Nat, Int]]]("λe:(num → int). «V».smul(«C»(e), e)"))))
 			a.Show(
 				"use the indexed coordinate coefficients",
 				Witness(a.TermAs[Fun[Nat, Int]]("λi:num. «C»(b(i))")),
@@ -1381,7 +1457,8 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 						"module_sum(int_add, 0, {i:num | i < n}, λi:num. a(i) * b(i,j)) = a(j) * b(j,j)",
 						By(
 							singleGuard,
-							module.ModuleSumSingle.Read(characteristic_zero.IntegerRingRegularModule).At(
+							finite_sum.ModuleSumAtOneIndex.Read(
+								module.AddMonoidOn.Read(characteristic_zero.IntegerRingRegularModule)).At(
 								c.TermAs[Set[Nat]]("{i:num | i < n}"), j, c.TermAs[Fun[Nat, Int]]("λi:num. a(i) * b(i,j)"))))
 					pivotDifference := c.Have(
 						"the remainder difference is the diagonal multiple",
@@ -1420,7 +1497,8 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 				BySets(
 					terms,
 					num_segment.FiniteBelowStrict.At(n),
-					module.ModuleSumZero.Read(characteristic_zero.IntegerRingRegularModule).At(
+					finite_sum.ModuleSumIdentity.Read(
+						module.AddMonoidOn.Read(characteristic_zero.IntegerRingRegularModule)).At(
 						arg.TermAs[Set[Nat]]("{i:num | i < n}"), arg.TermAs[Fun[Nat, Int]]("λi:num. a(i) * f(i)"))))
 		})
 		unique := ctx.Lemma(Statement{
@@ -1684,7 +1762,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 // appending one bounded coordinate multiplies the box size by its interval length.
 var TriangularIndexProduct = triangularIndexProductThm{family.Add(registry.ProofEntry{
 	Name: "TriangularIndexProduct",
-	Key:  "prop_671349c6270bae5a",
+	Key:  "prop_23c9b47a90c710a0",
 	Build: family.Sections(Statement{
 		Binders: "∀n:num. ∀M:set(num → int). ∀b:(num → num → int).",
 		Hypotheses: []string{
@@ -1692,8 +1770,7 @@ var TriangularIndexProduct = triangularIndexProductThm{family.Add(registry.Proof
 			"integer_triangular_basis(n, M, n, b, λi:num. i)",
 		},
 		Conclusion: "finite(left_cosets(«ℤⁿ».add, «ℤⁿ».carrier, M)) ∧ " +
-			"card(left_cosets(«ℤⁿ».add, «ℤⁿ».carrier, M)) = " +
-			"set_fold(λi:num. λa:num. num_of_int(b(i, i)) * a, {i:num | i < n}, 1)",
+			"card(left_cosets(«ℤⁿ».add, «ℤⁿ».carrier, M)) = Π_{i<n} num_of_int(b(i, i))",
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		supported := ctx.Lemma("∀n:num. ∀v:(num → int). "+
 			"    v ∈ «ℤⁿ».carrier ⇔ ∀j:num. ¬(j < n) ⇒ v(j) = 0", func(a *Argument) {
@@ -1744,33 +1821,15 @@ var TriangularIndexProduct = triangularIndexProductThm{family.Add(registry.Proof
 					cardinality.HasSizeDef))
 		})
 		productClauses := ctx.Lemma("∀d:(num → int). "+
-			"    set_fold(λi:num. λa:num. num_of_int(d(i)) * a, {i:num | i < 0}, 1) = 1 ∧ "+
-			"    (∀n:num. "+
-			"        set_fold(λi:num. λa:num. num_of_int(d(i)) * a, {i:num | i < suc(n)}, 1) = "+
-			"        num_of_int(d(n)) * "+
-			"        set_fold(λi:num. λa:num. num_of_int(d(i)) * a, {i:num | i < n}, 1))", func(
+			"    Π_{i<0} num_of_int(d(i)) = 1 ∧ "+
+			"    (∀n:num. Π_{i<suc(n)} num_of_int(d(i)) = num_of_int(d(n)) * Π_{i<n} num_of_int(d(i)))", func(
 			a *Argument,
 			d *Arrow[Nat, Int],
 		) {
-			commutes := a.Have(
-				"multiplication steps commute in the finite fold",
-				Statement{
-					Binders: "∀i j a:num.",
-					Hypotheses: []string{
-						"i ≠ j",
-					},
-					Conclusion: "num_of_int(d(i)) * (num_of_int(d(j)) * a) = num_of_int(d(j)) * (num_of_int(d(i)) * a)",
-				},
-				ByArith())
 			a.Show(
 				"an empty product is one and insertion adds the next factor",
 				Simp(Fwd(num_segment.BelowStrictClauses)),
-				BySets(
-					commutes,
-					cardinality.FiniteRecursion.At(
-						a.TermAs[Fun2[Nat, Nat, Nat]]("λi:num. λa:num. num_of_int(d(i)) * a"), a.TermAs[Nat]("1")),
-					num_segment.FiniteBelowStrict,
-					nat_order.LessThanIrrefl))
+				By(nat_product.NatProductClauses, num_segment.FiniteBelowStrict, nat_order.LessThanIrrefl))
 		})
 		appendIn := ctx.Lemma(Statement{
 			Binders: "∀n:num. ∀d w:(num → int). ∀z:int.",
@@ -1885,8 +1944,7 @@ var TriangularIndexProduct = triangularIndexProductThm{family.Add(registry.Proof
 			Hypotheses: []string{
 				"∀i:num. i < n ⇒ 0 < d(i)",
 			},
-			Conclusion: "has_size(integer_remainder_box(n, d), " +
-				"    set_fold(λi:num. λa:num. num_of_int(d(i)) * a, {i:num | i < n}, 1))",
+			Conclusion: "has_size(integer_remainder_box(n, d), Π_{i<n} num_of_int(d(i)))",
 		}, func(a *Argument) {
 			n := a.Binder("n")
 			a.Induct(n)
@@ -1910,8 +1968,7 @@ var TriangularIndexProduct = triangularIndexProductThm{family.Add(registry.Proof
 						By(positive, nat_order.LessThanSucClause))
 					oldSize := b.Have(
 						"the induction hypothesis counts the old box",
-						"has_size(integer_remainder_box(n, d), "+
-							"    set_fold(λi:num. λa:num. num_of_int(d(i)) * a, {i:num | i < n}, 1))",
+						"has_size(integer_remainder_box(n, d), Π_{i<n} num_of_int(d(i)))",
 						By(ih.At(d), lowerPositive))
 					lastPositive := b.Have(
 						"the new diagonal entry is positive",
@@ -1935,7 +1992,7 @@ var TriangularIndexProduct = triangularIndexProductThm{family.Add(registry.Proof
 							Conclusion: "w = u ∧ z = y",
 						},
 						By(At(appendCoordinateInjective, n, d)))
-					oldProduct := b.TermAs[Nat]("set_fold(λi:num. λa:num. num_of_int(d(i)) * a, {i:num | i < n}, 1)")
+					oldProduct := b.TermAs[Nat]("Π_{i<n} num_of_int(d(i))")
 					lastLength := b.TermAs[Nat]("num_of_int(d(n))")
 					oldBox := b.TermAs[Set[Fun[Nat, Int]]]("integer_remainder_box(n, d)")
 					lastInterval := b.TermAs[Set[Int]]("{t:int | 0 ≤ t ∧ t < d(n)}")
@@ -1947,7 +2004,7 @@ var TriangularIndexProduct = triangularIndexProductThm{family.Add(registry.Proof
 							"        w:(num → int), "+
 							"        z:int | "+
 							"        w ∈ integer_remainder_box(n, d) ∧ z ∈ {t:int | 0 ≤ t ∧ t < d(n)}}, "+
-							"    set_fold(λi:num. λa:num. num_of_int(d(i)) * a, {i:num | i < n}, 1) * num_of_int(d(n)))",
+							"    (Π_{i<n} num_of_int(d(i))) * num_of_int(d(n)))",
 						By(
 							injective,
 							oldSize,
@@ -1969,8 +2026,7 @@ var TriangularIndexProduct = triangularIndexProductThm{family.Add(registry.Proof
 						Derive(func(c *Argument) {
 							order := c.Have(
 								"the two product orders agree",
-								"num_of_int(d(n)) * set_fold(λi:num. λa:num. num_of_int(d(i)) * a, {i:num | i < n}, 1) = "+
-									"set_fold(λi:num. λa:num. num_of_int(d(i)) * a, {i:num | i < n}, 1) * num_of_int(d(n))",
+								"num_of_int(d(n)) * Π_{i<n} num_of_int(d(i)) = (Π_{i<n} num_of_int(d(i))) * num_of_int(d(n))",
 								ByArith())
 							c.Show(
 								"use the counted product image",
@@ -1994,7 +2050,7 @@ var TriangularIndexProduct = triangularIndexProductThm{family.Add(registry.Proof
 			ambient := a.TermAs[ModuleOps[Int, Fun[Nat, Int]]]("«ℤⁿ»")
 			diagonal := a.TermAs[Fun[Nat, Int]]("λi:num. b(i, i)")
 			box := a.TermAs[Set[Fun[Nat, Int]]]("integer_remainder_box(n, λi:num. b(i, i))")
-			product := a.TermAs[Nat]("set_fold(λi:num. λa:num. num_of_int(b(i, i)) * a, {i:num | i < n}, 1)")
+			product := a.TermAs[Nat]("Π_{i<n} num_of_int(b(i, i))")
 			quotient := a.TermAs[Set[Set[Fun[Nat, Int]]]]("left_cosets(«ℤⁿ».add, «ℤⁿ».carrier, M)")
 			onFn := a.Have(
 				"the ambient vectors form a module",
@@ -2012,8 +2068,7 @@ var TriangularIndexProduct = triangularIndexProductThm{family.Add(registry.Proof
 				By(parts[1], IntegerTriangularBasisDef.At(n, n, M, b, a.TermAs[Fun[Nat, Nat]]("λi:num. i"))))
 			size := a.Have(
 				"the remainder box has the diagonal product size",
-				"has_size(integer_remainder_box(n, λi:num. b(i, i)), "+
-					"    set_fold(λi:num. λa:num. num_of_int(b(i, i)) * a, {i:num | i < n}, 1))",
+				"has_size(integer_remainder_box(n, λi:num. b(i, i)), Π_{i<n} num_of_int(b(i, i)))",
 				By(positive, At(boxSize, n, diagonal)))
 			representatives := a.Have(
 				"the box gives one representative in each coset",
@@ -2030,8 +2085,7 @@ var TriangularIndexProduct = triangularIndexProductThm{family.Add(registry.Proof
 				By(given, At(TriangularQuotientRepresentatives, n, M, b)))
 			quotientSize := a.Have(
 				"the quotient has the same diagonal product size",
-				"has_size(left_cosets(«ℤⁿ».add, «ℤⁿ».carrier, M), "+
-					"    set_fold(λi:num. λa:num. num_of_int(b(i, i)) * a, {i:num | i < n}, 1))",
+				"has_size(left_cosets(«ℤⁿ».add, «ℤⁿ».carrier, M), Π_{i<n} num_of_int(b(i, i)))",
 				By(
 					parts[0],
 					submodule.SubmoduleDef.At(R, ambient, M),

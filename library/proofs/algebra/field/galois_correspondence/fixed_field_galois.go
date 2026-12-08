@@ -435,14 +435,6 @@ var GaloisIffFixed = galoisIffFixedThm{family.Add(registry.ProofEntry{
 								"the automorphisms fixing K form a subgroup",
 								"subgroup(permutation_group, H)",
 								By(Normalized, hDef, field_automorphism.AutomorphismsSubgroup.Read(L).At(K, M)))
-							automorphisms := b.Have(
-								"every member of H is an automorphism of M",
-								"H ⊆ field_automorphisms(L, ∅, M)",
-								By(
-									Normalized,
-									hDef,
-									set_order.EmptySubset,
-									field_automorphism.AutomorphismsAntitone.Read(L).At(b.TermAs[Set[A]]("∅"), K, M)))
 							polynomials := b.Have(
 								"each element is a root of a separable polynomial over K that splits over M",
 								Statement{
@@ -468,9 +460,10 @@ var GaloisIffFixed = galoisIffFixedThm{family.Add(registry.ProofEntry{
 											finiteH,
 											inM,
 											subgroup,
-											automorphisms,
+											hDef,
+											set_order.SubsetRefl.At(H),
 											extension,
-											field_automorphism.FiniteOrbitPolynomial.Read(L).At(M, H, x)))
+											field_automorphism.FiniteOrbitPolynomial.Read(L).At(K, M, H, x)))
 									c.Take(p)
 									c.Show(
 										"the fixed field is K and the identity makes x a root",
@@ -512,23 +505,16 @@ var GaloisIffCard = galoisIffCardThm{family.Add(registry.ProofEntry{
 				"these automorphisms form a subgroup of the permutations",
 				"subgroup(permutation_group, H)",
 				By(Normalized, L, hDef, field_automorphism.AutomorphismsSubgroup))
-			automorphisms := a.Have(
-				"every member of H is an automorphism of M",
-				"H ⊆ field_automorphisms(L, ∅, M)",
-				By(
-					Normalized,
-					hDef,
-					set_order.EmptySubset,
-					field_automorphism.AutomorphismsAntitone.Read(L).At(a.TermAs[Set[A]]("∅"), K, M)))
 			fixedSubfield := a.Have(
 				"the fixed field E is a subfield of L",
 				"subfield(L, E)",
 				By(
 					Normalized,
 					eDef,
+					hDef,
+					set_order.SubsetRefl.At(H),
 					extension,
-					automorphisms,
-					field_automorphism.FixedFieldSubfield.Read(L).At(M, H)))
+					field_automorphism.FixedFieldSubfield.Read(L).At(K, M, H)))
 			kInE := a.Have(
 				"H fixes K, so K lies in E",
 				"K ⊆ E",
@@ -546,8 +532,9 @@ var GaloisIffCard = galoisIffCardThm{family.Add(registry.ProofEntry{
 					extension,
 					finiteH,
 					subgroupH,
-					automorphisms,
-					field_automorphism.ArtinFixedField.Read(L).At(M, H)))
+					hDef,
+					set_order.SubsetRefl.At(H),
+					field_automorphism.ArtinFixedField.Read(L).At(K, M, H)))
 
 			a.Iff()
 			a.Forward(
@@ -626,26 +613,26 @@ var GaloisIffCard = galoisIffCardThm{family.Add(registry.ProofEntry{
 })}
 
 // FixedFieldGalois — M is Galois over the field F a finite group H of its
-// automorphisms fixes: by Artin, M is finite over F and the automorphisms
-// of M fixing F are H itself, whose fixed field is F, so the fixed-field
-// criterion makes the extension Galois.
+// automorphisms, over any base K, fixes: by Artin, M is finite over F and the
+// automorphisms of M fixing F are H itself, whose fixed field is F, so the
+// fixed-field criterion makes the extension Galois.
 var FixedFieldGalois = fixedFieldGaloisThm{family.Add(registry.ProofEntry{
 	Name: "FixedFieldGalois",
-	Key:  "prop_2bfa9c2d3e5d5011",
+	Key:  "prop_8bd65411b8551cfa",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀M:set(A). ∀H:set(permutation(A)).",
+		Binders: "∀L:field_on(A). ∀K M:set(A). ∀H:set(permutation(A)).",
 		Hypotheses: []string{
 			"subfield(L, M)",
 			"finite(H)",
 			"subgroup(permutation_group, H)",
-			"H ⊆ field_automorphisms(L, ∅, M)",
+			"H ⊆ field_automorphisms(L, K, M)",
 		},
 		Conclusion: "galois_over(L, fixed_field(M, H), M)",
 	},
 		func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			M *Expr[Set[A]],
+			K, M *Expr[Set[A]],
 			H *Expr[Set[Permutation[A]]],
 			finiteGroup Fact,
 		) {
@@ -660,9 +647,9 @@ var FixedFieldGalois = fixedFieldGaloisThm{family.Add(registry.ProofEntry{
 					Normalized,
 					finiteGroup,
 					inM,
-					field_automorphism.FixedFieldSubfield.Read(L).At(M, H),
-					field_automorphism.ArtinFixedField.Read(L).At(M, H),
-					field_automorphism.ArtinAutomorphisms.Read(L).At(M, H),
+					field_automorphism.FixedFieldSubfield.Read(L).At(K, M, H),
+					field_automorphism.ArtinFixedField.Read(L).At(K, M, H),
+					field_automorphism.ArtinAutomorphisms.Read(L).At(K, M, H),
 					GaloisIffFixed.Read(L).At(F, M)))
 		}),
 })}

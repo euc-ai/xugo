@@ -35,6 +35,30 @@ var ringEqualityFormulaDef = ringEqualityFormulaDefThm{family.Define(registry.De
 	},
 })}
 
+// RingDefinableDef — a predicate P on the environments over a field is
+// definable above slot n on a class V when, for every slot c from n on, one
+// ring formula with its parameters fixed in a block starting at c tests P
+// on every field-valued environment of V that carries those parameters.
+var RingDefinableDef = ringDefinableDefThm{family.Define(registry.DefEntry{
+	Name:  "RingDefinableDef",
+	Key:   "prop_a934de8592a455a4",
+	Const: "ring_definable",
+	Type:  "field_ops(A) → num → ((num → A) → bool) → ((num → A) → bool) → bool",
+	Equations: []string{
+		"∀F:field_ops(A). ∀n:num. ∀V P:((num → A) → bool). " +
+			"    ring_definable(F, n, V, P) ⇔ " +
+			"    ∀c:num. " +
+			"        n ≤ c ⇒ " +
+			"        ∃b:num. ∃σ:(num → A). ∃φ:fo_formula((num → num) → int). " +
+			"            c ≤ b ∧ " +
+			"            fo_env_ok(F.carrier, 𝕌, σ) ∧ " +
+			"            polynomial_formula_wf(φ) ∧ " +
+			"            (∀ρ:(num → A). " +
+			"                fo_env_ok(F.carrier, 𝕌, ρ) ∧ (∀i:num. c ≤ i ∧ i < b ⇒ ρ(i) = σ(i)) ∧ V(ρ) ⇒ " +
+			"                (ring_formula_eval(F, ρ, φ) ⇔ P(ρ)))",
+	},
+})}
+
 // RingTrueFormulaSupport — the true formula is a well-formed atom with no free variables: it is
 // the atom of the zero polynomial, a valid polynomial with no variable.
 var RingTrueFormulaSupport = ringTrueFormulaSupportThm{family.Add(registry.ProofEntry{

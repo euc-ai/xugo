@@ -12,9 +12,9 @@ package polynomial_formula
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
@@ -596,11 +596,11 @@ var EvaluationCongruence = evaluationCongruenceThm{family.Add(registry.ProofEntr
 					Conclusion: "monomial_eval(R, ρ, m) = monomial_eval(R, σ, m)",
 				},
 				Simp(Fwd(polynomial_algebra_evaluation.MonomialEvalDef)),
-				BySets(agree, module.ModuleSumCongruence, PolynomialVarsDef))
+				BySets(agree, finite_sum.ModuleSumCongruence, PolynomialVarsDef))
 			a.Show(
 				"so the two sums over the support of p agree term by term",
 				Simp(Fwd(IntegerPolynomialEvalDef), Fwd(polynomial_algebra_evaluation.PolynomialAlgebraEvalDef)),
-				By(monomials, module.ModuleSumCongruence))
+				By(monomials, finite_sum.ModuleSumCongruence))
 		}),
 })}
 
@@ -789,7 +789,7 @@ var ZeroPolynomialValue = zeroPolynomialValueThm{family.Add(registry.ProofEntry{
 					Fwd(polynomial_algebra_evaluation.PolynomialAlgebraEvalDef),
 					Fwd(int_real_lift.IntRingDef),
 					Fwd(support),
-					Fwd(module.ModuleSumEmpty)),
+					Fwd(finite_sum.ModuleSumEmpty)),
 				Refl())
 		}),
 })}

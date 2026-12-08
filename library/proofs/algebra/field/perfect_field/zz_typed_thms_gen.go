@@ -148,6 +148,37 @@ func (th frobeniusSurjectivePerfectReading[Car0]) At(p Typed[Nat]) Fact {
 	return th.fact.At(p)
 }
 
+type inseparablePowerDegreeThm struct{ entry *registry.ProofEntry }
+
+func (th inseparablePowerDegreeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th inseparablePowerDegreeThm) DepName() string { return th.entry.Name }
+
+func (th inseparablePowerDegreeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th inseparablePowerDegreeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th inseparablePowerDegreeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], F Typed[Set[Type0]], x Typed[Type0], p Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, F, x, p)
+}
+
+type inseparablePowerDegreeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th inseparablePowerDegreeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th inseparablePowerDegreeThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) inseparablePowerDegreeReading[Car0] {
+	return inseparablePowerDegreeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th inseparablePowerDegreeReading[Car0]) At[Type0 TypePhantom](F Typed[Set[Type0]], x *Member[Type0, Car0], p Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(F, x, p), x)
+}
+
 type perfectFieldDefThm struct{ entry *registry.ProofEntry }
 
 func (th perfectFieldDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -323,6 +354,37 @@ func (th primeRootDegreeReading[Car0]) At[Type0 TypePhantom](P Typed[Set[Type0]]
 	return WithMembers(th.fact.At(P, p, t), t)
 }
 
+type separablePrimeRootThm struct{ entry *registry.ProofEntry }
+
+func (th separablePrimeRootThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th separablePrimeRootThm) DepName() string { return th.entry.Name }
+
+func (th separablePrimeRootThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th separablePrimeRootThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th separablePrimeRootThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], P Typed[Set[Type0]], p Typed[Nat], t Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, P, p, t)
+}
+
+type separablePrimeRootReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th separablePrimeRootReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th separablePrimeRootThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) separablePrimeRootReading[Car0] {
+	return separablePrimeRootReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th separablePrimeRootReading[Car0]) At[Type0 TypePhantom](P Typed[Set[Type0]], p Typed[Nat], t *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(P, p, t), t)
+}
+
 type zeroDerivativeCoefficientsThm struct{ entry *registry.ProofEntry }
 
 func (th zeroDerivativeCoefficientsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -352,4 +414,35 @@ func (th zeroDerivativeCoefficientsThm) Read[S interface {
 
 func (th zeroDerivativeCoefficientsReading[Car0]) At[Type0 TypePhantom](p Typed[Nat], f Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
 	return th.fact.At(p, f, i)
+}
+
+type powerMinusConstantDivisorThm struct{ entry *registry.ProofEntry }
+
+func (th powerMinusConstantDivisorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powerMinusConstantDivisorThm) DepName() string { return th.entry.Name }
+
+func (th powerMinusConstantDivisorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powerMinusConstantDivisorThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th powerMinusConstantDivisorThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Nat], a Typed[Type0], q Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(F, p, a, q)
+}
+
+type powerMinusConstantDivisorReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th powerMinusConstantDivisorReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th powerMinusConstantDivisorThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerMinusConstantDivisorReading[Car0] {
+	return powerMinusConstantDivisorReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th powerMinusConstantDivisorReading[Car0]) At[Type0 TypePhantom](p Typed[Nat], a *Member[Type0, Car0], q Typed[Fun[Nat, Type0]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(p, a, q), a)
 }

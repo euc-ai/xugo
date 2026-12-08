@@ -5,6 +5,7 @@ package de_rham
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/manifold/differential_form"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
@@ -21,7 +22,7 @@ var PullbackCochain = pullbackCochainThm{family.Add(registry.ProofEntry{
 		ComplexDef,
 		differential_form.PullbackLinear,
 		differential_form.PullbackExteriorDerivative,
-		chain_complex.CochainMapDef,
+		cochain_complex.CochainMapDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n m:num. " +
@@ -95,7 +96,7 @@ var PullbackCocycle = pullbackCocycleThm{family.Add(registry.ProofEntry{
 					source,
 					pullback,
 					cocycle,
-					chain_complex.CochainMapCocycles.Read(target).At(
+					cochain_complex.CochainMapCocycles.Read(target).At(
 						a.TermAs[chain_complex.ComplexOps[
 							Real,
 							Fun3[Prod[Set[A], Fun2[A, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real],
@@ -117,7 +118,7 @@ var PullbackHom = pullbackHomThm{family.Add(registry.ProofEntry{
 		PullbackCochain,
 		PullbackDef,
 		CohomologyModuleDef,
-		chain_complex.CohomologyMapHom,
+		cochain_complex.CohomologyMapHom,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n m:num. " +
@@ -145,8 +146,8 @@ var PullbackClass = pullbackClassThm{family.Add(registry.ProofEntry{
 		PullbackCochain,
 		PullbackDef,
 		ClassDef,
-		chain_complex.CocyclesDef,
-		chain_complex.CohomologyMapCoset,
+		cochain_complex.CocyclesDef,
+		cochain_complex.CohomologyMapCoset,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n m:num. " +
@@ -182,7 +183,7 @@ var PullbackCongruence = pullbackCongruenceThm{family.Add(registry.ProofEntry{
 		CohomologyModuleDef,
 		differential_form.PullbackCoordinate,
 		vec_smooth.PartialDerivativeLocal,
-		chain_complex.CohomologyMapCongruence,
+		cochain_complex.CohomologyMapCongruence,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n m:num. " +
@@ -217,8 +218,8 @@ var PullbackIdentity = pullbackIdentityThm{family.Add(registry.ProofEntry{
 		CohomologyModuleDef,
 		smooth_manifold.SmoothMapIdentity,
 		differential_form.PullbackIdentity,
-		chain_complex.CohomologyMapCongruence,
-		chain_complex.CohomologyMapIdentity,
+		cochain_complex.CohomologyMapCongruence,
+		cochain_complex.CohomologyMapIdentity,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n:num. " +
@@ -247,8 +248,8 @@ var PullbackCompose = pullbackComposeThm{family.Add(registry.ProofEntry{
 		CohomologyModuleDef,
 		smooth_manifold.SmoothMapCompose,
 		differential_form.PullbackCompose,
-		chain_complex.CohomologyMapCongruence,
-		chain_complex.CohomologyMapCompose,
+		cochain_complex.CohomologyMapCongruence,
+		cochain_complex.CohomologyMapCompose,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n m:num. " +

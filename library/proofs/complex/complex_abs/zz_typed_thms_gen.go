@@ -344,6 +344,18 @@ func (th imLessEqAbsThm) At(z Typed[Complex]) Fact {
 	return At(th.entry, z)
 }
 
+type mulConjAbsThm struct{ entry *registry.ProofEntry }
+
+func (th mulConjAbsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mulConjAbsThm) DepName() string { return th.entry.Name }
+
+func (th mulConjAbsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mulConjAbsThm) At(z Typed[Complex]) Fact {
+	return At(th.entry, z)
+}
+
 type partsNonexpandingThm struct{ entry *registry.ProofEntry }
 
 func (th partsNonexpandingThm) Entry() *registry.ProofEntry { return th.entry }

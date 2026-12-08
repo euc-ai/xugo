@@ -97,6 +97,18 @@ func (th consecutiveBracketThm) At(f Typed[Fun[Nat, Nat]], N Typed[Nat]) Fact {
 	return At(th.entry, f, N)
 }
 
+type doublyExponentialOvertakesThm struct{ entry *registry.ProofEntry }
+
+func (th doublyExponentialOvertakesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th doublyExponentialOvertakesThm) DepName() string { return th.entry.Name }
+
+func (th doublyExponentialOvertakesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th doublyExponentialOvertakesThm) At(l, c, r Typed[Nat]) Fact {
+	return At(th.entry, l, c, r)
+}
+
 type downwardInductionThm struct{ entry *registry.ProofEntry }
 
 func (th downwardInductionThm) Entry() *registry.ProofEntry { return th.entry }
@@ -805,6 +817,18 @@ func (th maximumExistsThm) At(P Typed[Set[Nat]]) Fact {
 	return At(th.entry, P)
 }
 
+type mulPositiveThm struct{ entry *registry.ProofEntry }
+
+func (th mulPositiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mulPositiveThm) DepName() string { return th.entry.Name }
+
+func (th mulPositiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mulPositiveThm) At(m, n Typed[Nat]) Fact {
+	return At(th.entry, m, n)
+}
+
 type natMaxDefThm struct{ entry *registry.ProofEntry }
 
 func (th natMaxDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -979,6 +1003,18 @@ func (th powerBracketThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th powerBracketThm) At(b, N Typed[Nat]) Fact {
 	return At(th.entry, b, N)
+}
+
+type riseAfterMultipleThm struct{ entry *registry.ProofEntry }
+
+func (th riseAfterMultipleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th riseAfterMultipleThm) DepName() string { return th.entry.Name }
+
+func (th riseAfterMultipleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th riseAfterMultipleThm) At(d Typed[Fun[Nat, Nat]], g, l Typed[Nat]) Fact {
+	return At(th.entry, d, g, l)
 }
 
 type squareBracketThm struct{ entry *registry.ProofEntry }

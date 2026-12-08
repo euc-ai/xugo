@@ -964,6 +964,18 @@ func (th finiteSumBoundedNearReading) At[Type0 TypePhantom](F Typed[Fun2[Type0, 
 	return th.fact.At(F, a)
 }
 
+type geometricStepsConvergeThm struct{ entry *registry.ProofEntry }
+
+func (th geometricStepsConvergeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th geometricStepsConvergeThm) DepName() string { return th.entry.Name }
+
+func (th geometricStepsConvergeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th geometricStepsConvergeThm) At(a Typed[Fun[Nat, Complex]], q Typed[Real], N Typed[Nat]) Fact {
+	return At(th.entry, a, q, N)
+}
+
 type invEstimateThm struct{ entry *registry.ProofEntry }
 
 func (th invEstimateThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1282,6 +1294,18 @@ func (th limitConstThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th limitConstThm) At(c Typed[Complex]) Fact {
 	return At(th.entry, c)
+}
+
+type limitIffDistanceToZeroThm struct{ entry *registry.ProofEntry }
+
+func (th limitIffDistanceToZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th limitIffDistanceToZeroThm) DepName() string { return th.entry.Name }
+
+func (th limitIffDistanceToZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th limitIffDistanceToZeroThm) At(a Typed[Fun[Nat, Complex]], l Typed[Complex]) Fact {
+	return At(th.entry, a, l)
 }
 
 type limitInvThm struct{ entry *registry.ProofEntry }

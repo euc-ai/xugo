@@ -7,6 +7,7 @@
 package jordan_curve
 
 import (
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -24,6 +25,78 @@ func (th arcComplementPathConnectedThm) At(s Typed[Set[Fun[Nat, Real]]]) Fact {
 	return At(th.entry, s)
 }
 
+type closedBarrierMeetsRegionThm struct{ entry *registry.ProofEntry }
+
+func (th closedBarrierMeetsRegionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedBarrierMeetsRegionThm) DepName() string { return th.entry.Name }
+
+func (th closedBarrierMeetsRegionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedBarrierMeetsRegionThm) At(l, r, b, t Typed[Real], w, p Typed[Set[Fun[Nat, Real]]], a, e Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, l, r, b, t, w, p, a, e)
+}
+
+type coordBoxOpenClosedThm struct{ entry *registry.ProofEntry }
+
+func (th coordBoxOpenClosedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coordBoxOpenClosedThm) DepName() string { return th.entry.Name }
+
+func (th coordBoxOpenClosedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coordBoxOpenClosedThm) At(s, t Typed[Set[Real]]) Fact {
+	return At(th.entry, s, t)
+}
+
+type curveComplementComponentFrontierThm struct{ entry *registry.ProofEntry }
+
+func (th curveComplementComponentFrontierThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th curveComplementComponentFrontierThm) DepName() string { return th.entry.Name }
+
+func (th curveComplementComponentFrontierThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th curveComplementComponentFrontierThm) At(c, u Typed[Set[Fun[Nat, Real]]], x, y Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, c, u, x, y)
+}
+
+type curveComplementComponentFrontierReading struct{ fact Fact }
+
+func (th curveComplementComponentFrontierReading) AsFact() Fact { return th.fact }
+
+func (th curveComplementComponentFrontierThm) Read(instance any) curveComplementComponentFrontierReading {
+	return curveComplementComponentFrontierReading{fact: Read(th.entry, instance)}
+}
+
+func (th curveComplementComponentFrontierReading) At(c Typed[Set[Fun[Nat, Real]]], y Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(c, y)
+}
+
+type jordanComplementPartitionThm struct{ entry *registry.ProofEntry }
+
+func (th jordanComplementPartitionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th jordanComplementPartitionThm) DepName() string { return th.entry.Name }
+
+func (th jordanComplementPartitionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th jordanComplementPartitionThm) At(l, r, b, t Typed[Real], C Typed[Set[Fun[Nat, Real]]], a, e, z, w, n, s Typed[Fun[Nat, Real]], P Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, l, r, b, t, C, a, e, z, w, n, s, P)
+}
+
+type jordanComplementPartitionReading struct{ fact Fact }
+
+func (th jordanComplementPartitionReading) AsFact() Fact { return th.fact }
+
+func (th jordanComplementPartitionThm) Read(instance any) jordanComplementPartitionReading {
+	return jordanComplementPartitionReading{fact: Read(th.entry, instance)}
+}
+
+func (th jordanComplementPartitionReading) At(l, r, b, t Typed[Real], e *Member[Fun[Nat, Real], on.Any], z, w, n, s Typed[Fun[Nat, Real]], P Typed[Set[Fun[Nat, Real]]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(l, r, b, t, e, z, w, n, s, P), e)
+}
+
 type jordanCurveThm struct{ entry *registry.ProofEntry }
 
 func (th jordanCurveThm) Entry() *registry.ProofEntry { return th.entry }
@@ -36,6 +109,78 @@ func (th jordanCurveThm) At(c Typed[Set[Fun[Nat, Real]]]) Fact {
 	return At(th.entry, c)
 }
 
+type normalizeCurveArcsThm struct{ entry *registry.ProofEntry }
+
+func (th normalizeCurveArcsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalizeCurveArcsThm) DepName() string { return th.entry.Name }
+
+func (th normalizeCurveArcsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalizeCurveArcsThm) At(c Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, c)
+}
+
+type orientedCurveBarrierThm struct{ entry *registry.ProofEntry }
+
+func (th orientedCurveBarrierThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orientedCurveBarrierThm) DepName() string { return th.entry.Name }
+
+func (th orientedCurveBarrierThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orientedCurveBarrierThm) At(l, r, b, t, h Typed[Real], C, A, B Typed[Set[Fun[Nat, Real]]], a, e Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, l, r, b, t, h, C, A, B, a, e)
+}
+
+type orientedCurveBarrierReading struct{ fact Fact }
+
+func (th orientedCurveBarrierReading) AsFact() Fact { return th.fact }
+
+func (th orientedCurveBarrierThm) Read(instance any) orientedCurveBarrierReading {
+	return orientedCurveBarrierReading{fact: Read(th.entry, instance)}
+}
+
+func (th orientedCurveBarrierReading) At(b, t, h Typed[Real], C, A, B Typed[Set[Fun[Nat, Real]]], a, e Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(b, t, h, C, A, B, a, e)
+}
+
+type pathConnectedRectangleCrossingThm struct{ entry *registry.ProofEntry }
+
+func (th pathConnectedRectangleCrossingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pathConnectedRectangleCrossingThm) DepName() string { return th.entry.Name }
+
+func (th pathConnectedRectangleCrossingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pathConnectedRectangleCrossingThm) At(l, r, b, t Typed[Real], h, v Typed[Set[Fun[Nat, Real]]], hl, hr, vb, vt Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, l, r, b, t, h, v, hl, hr, vb, vt)
+}
+
+type pathConnectedRectangleCrossingReading struct{ fact Fact }
+
+func (th pathConnectedRectangleCrossingReading) AsFact() Fact { return th.fact }
+
+func (th pathConnectedRectangleCrossingThm) Read(instance any) pathConnectedRectangleCrossingReading {
+	return pathConnectedRectangleCrossingReading{fact: Read(th.entry, instance)}
+}
+
+func (th pathConnectedRectangleCrossingReading) At(l, r, b, t Typed[Real], v Typed[Set[Fun[Nat, Real]]], hr *Member[Fun[Nat, Real], on.Any], vb, vt Typed[Fun[Nat, Real]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(l, r, b, t, v, hr, vb, vt), hr)
+}
+
+type rectangleCompactThm struct{ entry *registry.ProofEntry }
+
+func (th rectangleCompactThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rectangleCompactThm) DepName() string { return th.entry.Name }
+
+func (th rectangleCompactThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rectangleCompactThm) At(l, r, b, t Typed[Real]) Fact {
+	return At(th.entry, l, r, b, t)
+}
+
 type rectangleCrossingThm struct{ entry *registry.ProofEntry }
 
 func (th rectangleCrossingThm) Entry() *registry.ProofEntry { return th.entry }
@@ -44,6 +189,18 @@ func (th rectangleCrossingThm) DepName() string { return th.entry.Name }
 
 func (th rectangleCrossingThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rectangleCrossingThm) At(a, b, c, d Typed[Real], f, g Typed[Fun2[Real, Nat, Real]]) Fact {
-	return At(th.entry, a, b, c, d, f, g)
+func (th rectangleCrossingThm) At(l, r, b, t Typed[Real], f, g Typed[Fun2[Real, Nat, Real]]) Fact {
+	return At(th.entry, l, r, b, t, f, g)
+}
+
+type rectangleExteriorPathConnectedThm struct{ entry *registry.ProofEntry }
+
+func (th rectangleExteriorPathConnectedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rectangleExteriorPathConnectedThm) DepName() string { return th.entry.Name }
+
+func (th rectangleExteriorPathConnectedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rectangleExteriorPathConnectedThm) At(l, r, b, t Typed[Real]) Fact {
+	return At(th.entry, l, r, b, t)
 }

@@ -17,8 +17,12 @@ L(·, χ²) continuous there, and a function differentiable at 1 that meets
 that bound against one continuous at 1 does not vanish at 1
 (`riemann_zeta.MertensNonvanishing`). For a real character χ² is
 principal and that count fails; the argument is Monsky's. The divisor
-sums $c(n) = \sum_{d \mid n} \chi(d)$, the table's `«divisorSum»`, are nonnegative and at
-least 1 at the squares, so the power series Σ c(n)·tⁿ is unbounded as
+sums $c(n) = \sum_{d \mid n} \chi(d)$, the table's `«divisorSum»`, are multiplicative —
+the sum of a real function multiplicative at coprime arguments over the
+divisors of m·n, for coprime m and n, is the product of its sums over the
+divisors of m and of n (`DivisorSumMultiplicative`) — and nonnegative at
+the prime powers and at least 1 at their even powers, hence nonnegative
+and at least 1 at the squares, so the power series Σ c(n)·tⁿ is unbounded as
 t → 1⁻ (`real_series.SquarePowersUnbounded`). It is also the Lambert
 series $\sum \chi(n) \cdot \frac{t^n}{1-t^n}$ (`real_power_series.LambertExpansion`, read at the
 real part of χ), and if the L-series vanished at 1 that would be minus
@@ -45,6 +49,7 @@ extends to a function continuous at 1 (`NonprincipalMangoldtContinuous`).
 
 | member | statement |
 |---|---|
+| `DivisorSumMultiplicative` | `∀f:(num → real). ∀m n:num. (∀a b:num. nat_coprime(a, b) ⇒ f(a * b) = f(a) * f(b)) ∧ nat_coprime(m, n) ∧ 0 < m ∧ 0 < n ⇒ Σ_{d∈{d:num \| d ∣ m * n}} f(d) = (Σ_{d∈{d:num \| d ∣ m}} f(d)) * Σ_{d∈{d:num \| d ∣ n}} f(d)` |
 | `CharacterDivisorSumPrimePowerNonneg` | `∀q p k:num. ∀χ:(num → complex). dirichlet_character(q, χ) ∧ 0 < q ∧ (∀n:num. im(χ(n)) = &0) ∧ nat_prime(p) ⇒ &0 ≤ «divisorSum»(χ, p ^ k)` |
 | `CharacterDivisorSumEvenPrimePowerAtLeastOne` | `∀q p k:num. ∀χ:(num → complex). dirichlet_character(q, χ) ∧ 0 < q ∧ (∀n:num. im(χ(n)) = &0) ∧ nat_prime(p) ⇒ &1 ≤ «divisorSum»(χ, p ^ (2 * k))` |
 | `CharacterDivisorSumNonneg` | `∀q n:num. ∀χ:(num → complex). dirichlet_character(q, χ) ∧ 0 < q ∧ (∀k:num. im(χ(k)) = &0) ∧ 0 < n ⇒ &0 ≤ «divisorSum»(χ, n)` |

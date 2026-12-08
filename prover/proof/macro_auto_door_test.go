@@ -21,12 +21,22 @@
 //  3. Pre-door rows replay untouched: a certificate recorded by
 //     the HISTORICAL loop (pipeline + bare per-leaf refute) still
 //     closes at strict replay through rung 1's cache-only probe.
+//  4. A leaf the conditioning stage SPLITS — the Basic() after its
+//     denote takes a disjunctive hypothesis to its cases — is closed
+//     when the refuter closes every case, and declined when one stays
+//     open; a strict replay closes it from the plan and the cases'
+//     certificates.
 package proof
 
 import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext"
+	"github.com/euc-ai/xugo/ext/dsl"
+	"github.com/euc-ai/xugo/ext/prop"
 )
 
 func TestAutoDoor_LiveBareFirstRecordsNoPlan(t *testing.T) {
@@ -105,4 +115,143 @@ func TestAutoDoor_BareRecordedRowReplaysUntouched(t *testing.T) {
 	require.True(t, strict.AutoExpand().Apply(n2),
 		"the laddered macro must replay the bare-keyed certificate via the rung-1 probe")
 	require.True(t, n2.Proved())
+}
+
+// autoSplitScope is the vocabulary of the leaves below. P, K, h, fin, a
+// and q spell the two leaves built for the conditioned attempt; IF, J,
+// S, L, Z, y, o, one and zero spell a leaf of a chapter on indexed
+// products, the chapter's constants standing as variables of their
+// types.
+func autoSplitScope() *dsl.ParseScope {
+	num := ext.NumType
+	fn := core.MakeFun(num, num)
+	family := core.MakeFun(num, fn)
+	set := func(of core.HolType) core.HolType { return core.MakeFun(of, core.TypeBool()) }
+	return &dsl.ParseScope{
+		Vars: map[string]core.HolType{
+			"P":   set(num),
+			"K":   core.MakeFun(fn, set(num)),
+			"h":   fn,
+			"fin": set(set(num)),
+			"a":   num,
+			"q":   core.TypeBool(),
+
+			"IF":   core.MakeFun(set(num), core.MakeFun(family, core.MakeFun(core.MakeFun(num, set(fn)), set(family)))),
+			"J":    set(num),
+			"S":    set(num),
+			"L":    set(fn),
+			"Z":    set(fn),
+			"y":    family,
+			"o":    num,
+			"one":  TypeInd,
+			"zero": TypeInd,
+		},
+		ConstMetas: setBuilderVocabulary(),
+	}
+}
+
+func autoSplitLeaf(t *testing.T, conclusion string, hyps ...string) Prop {
+	t.Helper()
+	parse := func(text string) core.Term {
+		res := dsl.ParsePropTextInScope(text, autoSplitScope())
+		require.Empty(t, res.Errors, "%s: %v", text, res.Errors)
+		return res.Prop.Conclusion()
+	}
+	terms := make([]core.Term, len(hyps))
+	for i, h := range hyps {
+		terms[i] = parse(h)
+	}
+	return prop.MakeProp(parse(conclusion), terms...)
+}
+
+// autoSplitEnv is a test environment whose const-meta service serves the
+// set-builder's constants: a plan the stage persists spells set_member,
+// and reading the plan back resolves the constant by name.
+func autoSplitEnv() *ProverEnv {
+	env := makeStepTestEnv()
+	for _, meta := range setBuilderVocabulary() {
+		_, _ = env.ProofService.LoadOrStoreConstMeta(meta)
+	}
+	return env
+}
+
+// The parts of the two leaves built for the conditioned attempt. The
+// set-builder is what the stage denotes, so its Basic() runs and splits
+// the disjunction the leaf carries into its cases. A case that is
+// autoSplitWitness closes by the law at the witness, which the refuter
+// reaches and Basic() does not.
+const (
+	autoSplitLaw     = "∀x:num. P(x) ⇒ K(h, x)"
+	autoSplitDenoted = "fin({x:num | P(x)})"
+	autoSplitWitness = "∃z:num. P(h(z)) ∧ ¬K(h, h(z))"
+)
+
+// refutedLeaves counts the leaves under n that the refuter closed.
+func refutedLeaves(n *GoalStackNode) int {
+	count := 0
+	for _, node := range n.preorderTraverse() {
+		if _, ok := node.miniStep.(_CNFRefute); ok && node.Proved() {
+			count++
+		}
+	}
+	return count
+}
+
+// TestAutoConditionedRefute_ClosesEveryLeafOfASplit: the conditioned
+// attempt on a leaf its stage splits in two refutes both cases, and its
+// answer is the root closed.
+func TestAutoConditionedRefute_ClosesEveryLeafOfASplit(t *testing.T) {
+	goal := autoSplitLeaf(t, "q", autoSplitLaw,
+		"("+autoSplitWitness+") ∨ (∃z:num. P(h(h(z))) ∧ ¬K(h, h(h(z))))", autoSplitDenoted)
+	root := CreateGoalStack(goal)
+	ok, changed := autoConditionedRefute(makeStepTestEnv(), t.Context(), root)
+	require.True(t, changed, "the stage denotes the set-builder")
+	require.True(t, ok, "the refuter closes both cases; open:\n%s", openLeaves(root))
+	require.True(t, root.Proved(), "the attempt's yes is the root closed; open:\n%s", openLeaves(root))
+	require.Equal(t, 2, refutedLeaves(root), "each case is a leaf of its own")
+}
+
+// TestAutoConditionedRefute_DeclinesWhereALeafOfASplitStaysOpen: the
+// refuter closes the cases the witness is in and not the one left with
+// `P(a)` alone, and the attempt declines the leaf.
+func TestAutoConditionedRefute_DeclinesWhereALeafOfASplitStaysOpen(t *testing.T) {
+	goal := autoSplitLeaf(t, "q", autoSplitLaw, "("+autoSplitWitness+") ∨ P(a)", autoSplitDenoted)
+	root := CreateGoalStack(goal)
+	ok, _ := autoConditionedRefute(makeStepTestEnv(), t.Context(), root)
+	require.NotZero(t, refutedLeaves(root), "the refuter closed the cases ahead of the one it declines")
+	require.Len(t, byWorkingLeaves(root, nil), 1, "open:\n%s", openLeaves(root))
+	require.False(t, ok, "one case of the split is open")
+	require.False(t, root.Proved())
+}
+
+// TestAutoDoor_ClosesALeafItsConditioningSplits: a leaf the bare refute
+// does not close and the conditioned attempt does, case by case. The
+// stage grounds the ∀-hypothesis at the leaf's functions, denotes, and
+// its Basic() splits each instance `a ∈ L ⇒ …` in two; the door closes
+// the leaf when the refuter has closed every case, and a strict replay
+// closes it from the plan and the certificates of the cases.
+func TestAutoDoor_ClosesALeafItsConditioningSplits(t *testing.T) {
+	const product = "IF(J, λs:num. λk:num. o, λs:num. COND(s ∈ S, L, Z))"
+	goal := autoSplitLeaf(t,
+		"COND(∃l:(num → num). l ∈ L ∧ y = (λs:num. COND(s ∈ S, l, λk:num. o)), one, zero) = zero",
+		"y ∉ "+product,
+		"∀l:(num → num). l ∈ L ⇒ (λs:num. COND(s ∈ S, l, λk:num. o)) ∈ "+product)
+	st := newGroundByStore()
+
+	rec := autoSplitEnv()
+	st.wire(rec, true)
+	n := CreateGoalStack(goal)
+	require.True(t, rec.AutoExpand().Apply(n), "the door closes the leaf; open:\n%s", openLeaves(n))
+	require.True(t, n.Proved())
+	require.Greater(t, refutedLeaves(n), 1, "the conditioned attempt closed the leaf as the cases of a split")
+	require.Len(t, st.Plans(), 1, "the grounding persisted its plan under the bare leaf key")
+
+	strict := autoSplitEnv()
+	st.wire(strict, true)
+	strict.RequireCNFCacheHit = true
+	n2 := CreateGoalStack(goal)
+	require.True(t, strict.AutoExpand().Apply(n2),
+		"strict replay closes from the recorded plan and the certificate of each case")
+	require.True(t, n2.Proved())
+	require.Equal(t, refutedLeaves(n), refutedLeaves(n2))
 }

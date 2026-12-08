@@ -88,10 +88,8 @@ var ProductDef = productDefThm{family.Define(registry.DefEntry{
 			"∀a b:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"    compact_de_rham_product(n, T, 𝒜, p, q, a, b) = " +
 			"    induced_map(λα:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
-			"            induced_map(λβ:(prod(set(A), A → num → real) → " +
-			"                        (num → real) → " +
-			"                        (num → num → real) → " +
-			"                        real). " +
+			"            induced_map( " +
+			"                λβ:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real). " +
 			"                    compact_de_rham_class(n, " +
 			"                        T, " +
 			"                        𝒜, " +

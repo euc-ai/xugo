@@ -104,7 +104,7 @@ var AbelJacobiInjective = abelJacobiInjectiveThm{family.Add(registry.ProofEntry{
 // every class of Pic⁰ is the class O(P − O) of a regular point P.
 var AbelJacobiSurjective = abelJacobiSurjectiveThm{family.Add(registry.ProofEntry{
 	Name: "AbelJacobiSurjective",
-	Key:  "prop_829db7781df10357",
+	Key:  "prop_a1c7bff1771eee16",
 	Reading: "Riemann–Roch at degree one: twisting a pair of degree zero at the origin gives " +
 		"degree one = g, which has a nonzero section (LargeDegreeHasSection), and a pair of " +
 		"degree one with a section is a multiple of O(P) (DegreeOneSectionIsPoint). The point " +
@@ -137,11 +137,11 @@ var AbelJacobiSurjective = abelJacobiSurjectiveThm{family.Add(registry.ProofEntr
 		Hypotheses: []string{
 			"weierstrass(L, k, x, y, a, b)",
 			"X ∈ " +
-				"curve_pic_zero(field_ring(L), " +
+				"curve_pic_zero_group(field_ring(L), " +
 				"    k, " +
 				"    weierstrass_chart_zero(field_ring(L), k, x, y), " +
 				"    weierstrass_chart_one(L, k, x, y), " +
-				"    ring_away(field_ring(L), weierstrass_chart_zero(field_ring(L), k, x, y), x))",
+				"    ring_away(field_ring(L), weierstrass_chart_zero(field_ring(L), k, x, y), x)).carrier",
 		},
 		Conclusion: "∃P:prod(set(A), set(A)). " +
 			"    biaffine_regular_point(field_ring(L), " +
@@ -170,7 +170,7 @@ var AbelJacobiSurjective = abelJacobiSurjectiveThm{family.Add(registry.ProofEntr
 // O(P − O) is a bijection from the rational points onto Pic⁰: E(k) ≅ Pic⁰(E).
 var AbelJacobiBijection = abelJacobiBijectionThm{family.Add(registry.ProofEntry{
 	Name: "AbelJacobiBijection",
-	Key:  "prop_9cd5073d55178cfe",
+	Key:  "prop_c9a70b97b15db9c7",
 	Reading: "2 ≠ 0 and 4a³ + 27b² ≠ 0 make every rational point regular " +
 		"(AllRationalPointsRegular), so the rational points are the regular points " +
 		"AbelJacobiInjective and AbelJacobiSurjective read. On a singular cubic the " +
@@ -216,11 +216,11 @@ var AbelJacobiBijection = abelJacobiBijectionThm{family.Add(registry.ProofEntry{
 			"            weierstrass_chart_zero(field_ring(L), k, x, y), " +
 			"            weierstrass_chart_one(L, k, x, y), " +
 			"            P)}) = " +
-			"curve_pic_zero(field_ring(L), " +
+			"curve_pic_zero_group(field_ring(L), " +
 			"    k, " +
 			"    weierstrass_chart_zero(field_ring(L), k, x, y), " +
 			"    weierstrass_chart_one(L, k, x, y), " +
-			"    ring_away(field_ring(L), weierstrass_chart_zero(field_ring(L), k, x, y), x))",
+			"    ring_away(field_ring(L), weierstrass_chart_zero(field_ring(L), k, x, y), x)).carrier",
 	},
 		"a rational point is regular (AllRationalPointsRegular) and a regular point rational "+
 			"(BiaffineRegularPointDef); one-to-one by AbelJacobiInjective; the image lies in "+

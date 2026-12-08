@@ -1,6 +1,7 @@
 package proof
 
 import (
+	"context"
 	"strings"
 	"sync"
 	"testing"
@@ -72,7 +73,7 @@ func TestProofScopeRefusals(t *testing.T) {
 		t.Fatalf("witness denial: int=%v nat=%v", byWitness.allows(CapabilityArithInt), byWitness.allows(CapabilityArithNat))
 	}
 	open := NewProofScope(free)
-	if got := open.ArithPolicy(); got != (omega.ArithPolicy{Nat: true, Real: true, Int: true}) {
+	if got := open.ArithPolicy(); got != (omega.ArithPolicy{Nat: true, Real: true, Int: true, Stop: context.Background()}) {
 		t.Fatalf("an unwitnessed, unexcluded target outside every foundation must use everything; got %+v", got)
 	}
 	if open.allows("int_of_real:prop_never_installed") {
@@ -128,6 +129,42 @@ func TestProofScopeRecordsUse(t *testing.T) {
 	}()
 	refused.RecordArith(realGoal)
 	refused.RequireCapability(circularLift)
+}
+
+// A trial is the proof's scope with a record of its own: what it uses
+// and unfolds reaches the proof only when the proof accepts it, and it
+// reads the library through the proof's reader, so a structure ring it
+// builds is the proof's to reuse.
+func TestProofScopeTrial(t *testing.T) {
+	installTestArith()
+	scope := NewProofScope("prop_scope_trial")
+	scope.cite = func(name string) ThmCert { panic("no library theorem is read here: " + name) }
+
+	trial := scope.trial()
+	if trial.Target != scope.Target || trial.ArithPolicy() != scope.ArithPolicy() {
+		t.Fatalf("a trial answers for the proof's target under its policy: %s %+v", trial.Target, trial.ArithPolicy())
+	}
+	if libraryReader(trial) == nil || libraryReader(trial) != libraryReader(scope) {
+		t.Fatal("a trial reads the library through the proof's reader")
+	}
+	trial.note(CapabilityArithNat)
+	trial.noteUnfolded("zz_scope_trial_constant")
+	if len(scope.Used()) != 0 || len(scope.Unfolded()) != 0 {
+		t.Fatalf("a trial's record reached the proof before it was accepted: %v %v", scope.Used(), scope.Unfolded())
+	}
+	scope.acceptTrial(trial)
+	if got := strings.Join(scope.Used(), " "); got != CapabilityArithNat {
+		t.Fatalf("an accepted trial's uses are the proof's; got %q", got)
+	}
+	if got := strings.Join(scope.Unfolded(), " "); got != "zz_scope_trial_constant" {
+		t.Fatalf("an accepted trial's unfolds are the proof's; got %q", got)
+	}
+
+	var none *ProofScope
+	if none.trial() != nil {
+		t.Fatal("a proof with no scope has no trial")
+	}
+	none.acceptTrial(none.trial())
 }
 
 // With no table installed — the state library/cmd/policy_gen itself runs
@@ -218,8 +255,8 @@ func TestProofScopeArithPolicyIsLexical(t *testing.T) {
 		}
 	}
 	wg.Add(2)
-	go check(natScope, omega.ArithPolicy{Nat: false, Real: true, Int: true})
-	go check(realScope, omega.ArithPolicy{Nat: true, Real: false, Int: true})
+	go check(natScope, omega.ArithPolicy{Nat: false, Real: true, Int: true, Stop: context.Background()})
+	go check(realScope, omega.ArithPolicy{Nat: true, Real: false, Int: true, Stop: context.Background()})
 	wg.Wait()
 	close(errs)
 	for err := range errs {

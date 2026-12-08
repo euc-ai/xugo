@@ -42,16 +42,16 @@ var conormalFactorSetDef = conormalFactorSetDefThm{family.Define(registry.DefEnt
 			"    conormal_factor_set(R, S, f, N, h) = " +
 			"    (λp:prod(B, B). " +
 			"        COND(p ∈ set_cross(S.carrier, S.carrier), " +
-			"            h(universe_algebra_ring(R, standard_names(R, S, 0)).sub(universe_algebra_ring(R, " +
-			"                        standard_names(R, S, 0)).add( " +
+			"            h(universe_algebra_ring(R, standard_names(R, S, 0)).sub( " +
+			"                    universe_algebra_ring(R, standard_names(R, S, 0)).add( " +
 			"                        universe_algebra_var(R, carrier_tag(S.carrier, fst(p))), " +
 			"                        universe_algebra_var(R, carrier_tag(S.carrier, snd(p)))), " +
 			"                    universe_algebra_var(R, carrier_tag(S.carrier, S.add(fst(p), snd(p)))))), " +
 			"            N.zero), " +
 			"    (λp:prod(B, B). " +
 			"        COND(p ∈ set_cross(S.carrier, S.carrier), " +
-			"            h(universe_algebra_ring(R, standard_names(R, S, 0)).sub(universe_algebra_ring(R, " +
-			"                        standard_names(R, S, 0)).mul( " +
+			"            h(universe_algebra_ring(R, standard_names(R, S, 0)).sub( " +
+			"                    universe_algebra_ring(R, standard_names(R, S, 0)).mul( " +
 			"                        universe_algebra_var(R, carrier_tag(S.carrier, fst(p))), " +
 			"                        universe_algebra_var(R, carrier_tag(S.carrier, snd(p)))), " +
 			"                    universe_algebra_var(R, carrier_tag(S.carrier, S.mul(fst(p), snd(p)))))), " +

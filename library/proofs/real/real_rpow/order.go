@@ -1,8 +1,10 @@
 // order.go — the power increases in its base at a positive exponent,
-// decreases strictly at a negative exponent and weakly at an exponent at
-// most 0; it increases in its exponent, strictly at a base above 1 and
-// weakly at a base at least 1. Exp and log preserve order, and positive
-// reciprocals reverse it.
+// strictly and weakly, and so determines a nonnegative base; it decreases
+// strictly at a negative exponent and weakly at an exponent at most 0; it
+// increases in its exponent, strictly at a base above 1 and weakly at a
+// base at least 1. Exp and log preserve order, and positive reciprocals
+// reverse it. So a positive power of a nonnegative sequence tending to 0
+// tends to 0.
 
 package real_rpow
 
@@ -11,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
+	"github.com/euc-ai/xugo/library/proofs/real/real_sequences"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -61,6 +64,107 @@ var RpowLessBase = rpowLessBaseThm{family.Add(registry.ProofEntry{
 						"0^a = 0, a being nonzero, and y^a is positive",
 						ByArith(zero, positiveA, positiveY, RpowZeroBase.At(a), RpowPositive.At(y, a)))
 				})
+		}),
+})}
+
+// RpowLessEqBase — at a positive exponent the power is increasing in a
+// nonnegative base. Equal bases give equal powers, and distinct ordered
+// bases are strictly ordered, where RpowLessBase orders their powers.
+var RpowLessEqBase = rpowLessEqBaseThm{family.Add(registry.ProofEntry{
+	Name: "RpowLessEqBase",
+	Key:  "prop_316bcb67781150e1",
+	Build: family.Theorem(Statement{
+		Binders: "∀x y a:real.",
+		Hypotheses: []string{
+			"&0 ≤ x",
+			"x ≤ y",
+			"&0 < a",
+		},
+		Conclusion: "real_rpow(x, a) ≤ real_rpow(y, a)",
+	},
+		func(arg *Argument, x, y, a *Expr[Real], nonneg, ordered, positiveA Fact) {
+			arg.Show(
+				"equal bases give equal powers, and below y the power of x is strictly smaller",
+				ByArith(nonneg, ordered, positiveA, RpowLessBase.At(x, y, a)))
+		}),
+})}
+
+// RpowBaseInjective — at a positive exponent two nonnegative bases with
+// the same power are equal. Were they different, the smaller would have
+// the strictly smaller power by RpowLessBase.
+var RpowBaseInjective = rpowBaseInjectiveThm{family.Add(registry.ProofEntry{
+	Name: "RpowBaseInjective",
+	Key:  "prop_5a548f0f4de2b893",
+	Build: family.Theorem(Statement{
+		Binders: "∀x y a:real.",
+		Hypotheses: []string{
+			"&0 ≤ x",
+			"&0 ≤ y",
+			"&0 < a",
+			"real_rpow(x, a) = real_rpow(y, a)",
+		},
+		Conclusion: "x = y",
+	},
+		func(arg *Argument, x, y, a *Expr[Real], nonnegX, nonnegY, positiveA, equal Fact) {
+			arg.Show(
+				"neither base is below the other, since the smaller would have the strictly smaller power",
+				ByArith(nonnegX, nonnegY, positiveA, equal, RpowLessBase.At(x, y, a), RpowLessBase.At(y, x, a)))
+		}),
+})}
+
+// RpowTendsToZero — at a positive exponent the powers of a nonnegative
+// sequence tending to 0 tend to 0: given ε > 0, from the index where u(n)
+// falls below r = ε^(1/a), the power u(n)^a falls below r^a = ε.
+var RpowTendsToZero = rpowTendsToZeroThm{family.Add(registry.ProofEntry{
+	Name: "RpowTendsToZero",
+	Key:  "prop_4939d6e665368a2d",
+	Build: family.Theorem(Statement{
+		Binders: "∀u:(num → real). ∀a:real.",
+		Hypotheses: []string{
+			"&0 < a",
+			"∀n:num. &0 ≤ u(n)",
+			"u ⟶ &0",
+		},
+		Conclusion: "(λn:num. real_rpow(u(n), a)) ⟶ &0",
+	},
+		func(arg *Argument, u *Arrow[Nat, Real], a *Expr[Real], positive, nonneg, null Fact) {
+			near := arg.Unfolded(null, real_sequences.RealConvergesToDef)
+			arg.Do(Unfold(real_sequences.RealConvergesToDef))
+			ε := arg.FixAs[Real]("ε")
+			positiveError := arg.Assume()
+			inverse := arg.TermAs[Real]("real_inv(a)")
+			r, rDef := arg.LetAs[Real]("r", "real_rpow(ε, real_inv(a))")
+			reciprocal := arg.Have(
+				"1/a and a are reciprocal",
+				"real_inv(a) * a = &1",
+				ByArith(positive))
+			root := arg.Have(
+				"r is positive and its ath power is ε",
+				"&0 < r ∧ real_rpow(r, a) = ε",
+				ByArith(
+					rDef,
+					positiveError,
+					reciprocal,
+					RpowPositive.At(ε, inverse),
+					RpowRpow.At(ε, inverse, a),
+					RpowOneExponent.At(ε)))
+			N, tail := arg.ObtainAs[Nat](
+				"u falls below r from some N on",
+				"∃N:num. ∀n:num. N ≤ n ⇒ |u(n) - &0| < r",
+				By(root, near.At(r)))
+			arg.Take(N)
+			n := arg.FixAs[Nat]("n")
+			past := arg.Assume()
+			arg.Show(
+				"so u(n)^a < r^a = ε",
+				ByArith(
+					past,
+					positive,
+					root,
+					tail.At(n),
+					nonneg.At(n),
+					RpowLessBase.At(u.Apply(n), r, a),
+					RpowNonneg.At(u.Apply(n), a)))
 		}),
 })}
 
@@ -157,20 +261,13 @@ var RpowLessExponent = rpowLessExponentThm{family.Add(registry.ProofEntry{
 		Conclusion: "real_rpow(x, a) < real_rpow(x, b)",
 	},
 		func(arg *Argument, x, a, b *Expr[Real], aboveOne, below Fact) {
-			positive := arg.Have(
-				"x is positive",
-				"&0 < x",
-				ByArith(aboveOne))
-			logPositive := arg.Have(
-				"log x > log 1 = 0, log being increasing",
-				"&0 < log(x)",
-				By(positive, aboveOne, real_exp_log.LogLessIff.At(arg.TermAs[Real]("&1"), x), real_exp_log.LogOne))
 			arg.Show(
-				"a·log x < b·log x, log x being positive, and exp is increasing",
+				"a·log x < b·log x, log x being positive as x exceeds 1, and exp is increasing",
 				Simp(Fwd(RealRpowDef)),
 				ByArith(
 					below,
-					logPositive,
+					aboveOne,
+					real_exp_log.LogPos.At(x),
 					real_exp_log.ExpLessIff.At(arg.TermAs[Real]("a * log(x)"), arg.TermAs[Real]("b * log(x)"))))
 		}),
 })}

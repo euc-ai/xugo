@@ -291,9 +291,8 @@ var PrimitiveElement = primitiveElementThm{family.Add(registry.ProofEntry{
 							aInN,
 							bInN,
 							field_automorphism.AutomorphismsAntitone.Read(L).At(B, D, N),
-							field_automorphism.FieldAutomorphismsDef.At(l, D, N),
-							symmetric_group.SymmetricGroupMapsInto.At(N, σ, a),
-							symmetric_group.SymmetricGroupMapsInto.At(N, σ, b)))
+							field_automorphism.AutomorphismMapsInto.At(l, D, N, σ, a),
+							field_automorphism.AutomorphismMapsInto.At(l, D, N, σ, b)))
 					fixesC := d.Have(
 						"σ fixes c = a + r·b, as c ∈ D and r ∈ B ⊆ D",
 						"permutation_map(σ, a) + r * permutation_map(σ, b) = a + r * b",

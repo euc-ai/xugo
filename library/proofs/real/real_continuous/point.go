@@ -7,8 +7,10 @@ package real_continuous
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_function_limits"
+	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sequences"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
+	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -178,6 +180,42 @@ var ContinuousAtSequential = continuousAtSequentialThm{family.Add(registry.Proof
 				"past N₀ the term a(n) lies within δ₀ of c, so f carries it within ε of f(c)",
 				By(held[1].At(a.Apply(n)), tail.At(n), past))
 		}),
+})}
+
+// SqrtContinuousAtZero — the square root is continuous at 0.
+//
+// The radius ε² answers ε. Whatever the sign of x, its root squares to
+// |x| (real_sqrt.Works), so within ε² of 0 the root squares to less than
+// ε²; sizes compare as their squares do, so |√x| < ε, and √0 = 0.
+var SqrtContinuousAtZero = sqrtContinuousAtZeroThm{family.Add(registry.ProofEntry{
+	Name: "SqrtContinuousAtZero",
+	Key:  "prop_bfa15483f8464009",
+	Build: family.Theorem("real_continuous_at(real_sqrt, &0)", func(a *Argument) {
+		a.Do(Unfold(RealContinuousAtDef))
+		eps := a.FixAs[Real]("ε")
+		positive := a.Assume()
+		a.Take(a.TermAs[Real]("ε * ε"))
+		a.Show(
+			"the radius ε² answers ε",
+			SplitConjAll(
+				Case(
+					"ε² is positive",
+					ByArith(positive)),
+				Case(
+					"within ε² of 0 the root is within ε of √0 = 0",
+					Derive(func(b *Argument) {
+						x := b.FixAs[Real]("x")
+						near := b.Assume()
+						b.Show(
+							"(√x)² = |x| is below ε², and sizes compare as their squares do, so |√x| is below ε",
+							ByArith(
+								near,
+								positive,
+								real_sqrt.Works.At(x),
+								real_sqrt.SqrtZero,
+								real_pow.AbsLessEqIffPowTwoLessEq.At(eps, b.TermAs[Real]("real_sqrt(x)"))))
+					}))))
+	}),
 })}
 
 // ---------------------------------------------------------------------------

@@ -460,7 +460,7 @@ var isFaultID = regexp.MustCompile(`^\d{8}T\d{6}Z-[0-9a-f]{8}$`).MatchString
 
 func faultRecordPath(store, id string) string { return filepath.Join(store, id+".json") }
 
-// writeFaultRecord writes the record atomically (temp + rename).
+// writeFaultRecord writes the record whole (writeFileWhole).
 func writeFaultRecord(path string, record *FaultRecord) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
@@ -469,6 +469,15 @@ func writeFaultRecord(path string, record *FaultRecord) error {
 	if err != nil {
 		return err
 	}
+	return writeFileWhole(path, data)
+}
+
+// writeFileWhole puts data at path in one step: written under the
+// temporary name path+".tmp" and renamed onto path. Whatever reads path
+// meets the file as it was before or as it is after, never empty or
+// part-written, and a process stopped inside the write leaves path as
+// it was, beside the temporary file.
+func writeFileWhole(path string, data []byte) error {
 	tmp := path + ".tmp"
 	if err := os.WriteFile(tmp, data, 0o644); err != nil {
 		return err

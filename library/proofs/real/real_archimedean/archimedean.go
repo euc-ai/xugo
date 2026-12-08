@@ -4,9 +4,11 @@
 // README §"The chapter's arc", movements 1–5: the unbounded statement
 // itself, its strict form, the property as classically stated, the same
 // fact read backwards as a statement about how small 1/n gets, and its
-// 1/(n + 1) form. The set-theoretic reading of the same embedding is
-// here too: the reals are infinite, because the naturals are and &
-// never identifies two of them.
+// 1/(n + 1) form. After them the property is read as a bound: a real whose
+// multiples by the positive naturals stay below one bound is at most 0.
+// The set-theoretic reading of the same embedding is here too: the reals
+// are infinite, because the naturals are and & never identifies two of
+// them.
 
 package real_archimedean
 
@@ -357,6 +359,31 @@ var ExistsReciprocalBelow = existsReciprocalBelowThm{family.Add(registry.ProofEn
 				small,
 				real_order_field.InvPos.At(mReal),
 				real_order_field.InvAntitone.At(mReal, a.TermAs[Real]("&m + &1"))))
+	}),
+})}
+
+// NonposOfBoundedMultiples — a real whose multiples by the positive
+// naturals all stay at or below one bound C is at most 0: were it positive,
+// the Archimedean property would carry some multiple N·x past C, and the
+// next multiple (N + 1)·x, larger still, is one of those at or below C.
+var NonposOfBoundedMultiples = nonposOfBoundedMultiplesThm{family.Add(registry.ProofEntry{
+	Name: "NonposOfBoundedMultiples",
+	Key:  "prop_1a48f2601e86ef65",
+	Build: family.Theorem(Statement{
+		Binders: "∀x C:real.",
+		Hypotheses: []string{
+			"∀n:num. 1 ≤ n ⇒ &n * x ≤ C",
+		},
+		Conclusion: "x ≤ &0",
+	}, func(a *Argument, x, C *Expr[Real], bounded Fact) {
+		positive := a.SupposeNot()
+		_, far := a.ObtainAs[Nat](
+			"x is positive, so some multiple N·x passes C",
+			"∃N:num. C < &N * x",
+			ByArith(positive, Archimedean.At(x, C)))
+		a.Show(
+			"but (N + 1)·x exceeds N·x and is at most C",
+			ByArith(positive, far, bounded.At(a.TermAs[Nat]("N + 1"))))
 	}),
 })}
 

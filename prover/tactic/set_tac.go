@@ -59,9 +59,13 @@ func SetTacExpand(ctx context.Context, goal Prop, consts []core.TermName) *SubGo
 				continue
 			}
 			if prop.IsHilbertConstDef(c) {
-				// ε-shaped definition (nat_mod/nat_div class): unfolding to the ε
-				// equation is a dead-end rewrite, and the set vocabulary
-				// has no such consts anyway. Defensive skip.
+				// A choice constant stays folded. The set vocabulary holds
+				// none (direct definitions and set-builder membership
+				// reads), so this acts only on one a caller names. Opened, c
+				// is εx.P(x), and the refute's normalizer reads P(εx.P(x)) as
+				// ∃x.P(x): a hypothesis P(c) becomes a fact about a fresh
+				// witness. Opening a choice constant against its existence
+				// is Unfold's.
 				continue
 			}
 			sg := TryDefExpand(defThm, p)

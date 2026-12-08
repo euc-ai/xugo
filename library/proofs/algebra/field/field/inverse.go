@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -493,6 +494,41 @@ var InvEqZero = invEqZeroThm{family.Add(registry.ProofEntry{
 	Name:  "InvEqZero",
 	Key:   "prop_d677bacdf35be3b9",
 	Build: FieldAtUniverse.Law("∀x:A. F.inv(x) = F.zero ⇔ x = F.zero", InvEqZeroOn),
+})}
+
+// UnitIffNonzeroOn — the units of a field's ring are its nonzero members:
+// a unit times some member is one, which zero times anything is not, and a
+// nonzero member has its inverse.
+var UnitIffNonzeroOn = unitIffNonzeroOnThm{family.Add(registry.ProofEntry{
+	Name: "UnitIffNonzeroOn",
+	Key:  "prop_bbba258159dea5c9",
+	Build: FieldOn.Law(Statement{
+		Binders:    "∀u:A.",
+		Conclusion: "ring_unit(field_ring(F), u) ⇔ u ∈ F.carrier ∧ u ≠ F.zero",
+	},
+		func(a *Argument, field FieldFact[on.F], u *Expr[A]) {
+			ring := RingOn.Read(field)
+			unit := ring_ideal.RingUnitDef.At(a.TermAs[RingOps[A]]("field_ring(F)"), u)
+			a.Iff()
+			a.Forward(
+				"a unit cannot be zero",
+				func(b *Argument, isUnit Fact) {
+					product := b.Have(
+						"u multiplies a member of F to one",
+						"u ∈ F.carrier ∧ (∃v:A. v ∈ F.carrier ∧ F.mul(u, v) = F.one)",
+						By(isUnit, unit))
+					b.Show(
+						"zero times every member of F is zero",
+						By(product, comm_ring.MulLeftZeroOn.Read(ring), OneNotZeroOn.Read(field)))
+				})
+			a.Backward(
+				"a nonzero member has a multiplicative inverse",
+				func(b *Argument, member Fact) {
+					b.Show(
+						"use the field inverse",
+						By(member, InvIn.Read(field).AsFact().At(u), MulRightInverseOn.Read(field).AsFact().At(u), unit))
+				})
+		}),
 })}
 
 // MulEqZeroOn — a field has no zero divisors: a product of members is

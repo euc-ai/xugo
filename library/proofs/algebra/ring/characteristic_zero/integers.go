@@ -3,7 +3,7 @@
 // ring homomorphism into, the integer sums and powers it carries to sums and powers, and
 // integer_value inverting the map on that image; in characteristic zero the map is injective,
 // integer_value undoes it, and the integers of the ring map homomorphically into any commutative
-// ring through ℤ; and the integer ring itself as a module over itself.
+// ring through ℤ; and the integer ring itself, of characteristic zero and a module over itself.
 
 package characteristic_zero
 
@@ -11,9 +11,11 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
@@ -606,12 +608,13 @@ var IntegerMapSum = integerMapSumThm{family.Add(registry.ProofEntry{
 					int_real_lift.IntegerRingCarrierUniversal,
 					ring_homomorphism.MapZero.Read(homomorphism),
 					ring_homomorphism.MapAdd.Read(homomorphism),
-					module.ModuleSumIteratedOp.At(
+					finite_sum.ModuleSumIteratedOp.At(
 						arg.TermAs[Op[Int]]("int_add"),
 						arg.TermAs[Int]("0"),
 						s,
 						f),
-					module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(int_real_lift.CommRingOn)).At(
+					finite_sum.ModuleSumMonoidHomomorphism.Read(
+						comm_ring.AddMonoidOn.Read(int_real_lift.CommRingOn)).At(
 						arg.TermAs[Op[A]]("R.add"),
 						arg.TermAs[A]("R.zero"),
 						arg.TermAs[Fun[Int, A]]("integer_map(R)"),
@@ -680,7 +683,7 @@ var IntegerMapPositiveNonzero = integerMapPositiveNonzeroThm{family.Add(registry
 			By(
 				Normalized,
 				h,
-				comm_ring.CharacteristicZeroDef.At(a.TermAs[RingOps[A]]("R")),
+				ring.CharacteristicZeroDef.At(a.TermAs[RingOps[A]]("R")),
 				IntegerMapOfNum.Read(R).At(n)))
 	}),
 })}
@@ -713,7 +716,7 @@ var IntegerMapInjective = integerMapInjectiveThm{family.Add(registry.ProofEntry{
 				positivePowers := a.Have(
 					"a positive number of copies of one cannot vanish",
 					"∀n:num. 0 < n ⇒ monoid_pow(R.add, R.zero, R.one, n) ≠ R.zero",
-					By(charZero, comm_ring.CharacteristicZeroDef.At(a.TermAs[RingOps[A]]("R"))))
+					By(charZero, ring.CharacteristicZeroDef.At(a.TermAs[RingOps[A]]("R"))))
 				n, signs := a.ObtainAs[Nat](
 					"write the integer with a natural magnitude",
 					"∃n:num. z = n ∨ z = -n",
@@ -765,7 +768,7 @@ var IntegerMapInjective = integerMapInjectiveThm{family.Add(registry.ProofEntry{
 				hypotheses,
 				"the operations form a ring",
 				"the ring has characteristic zero")
-			ring := parts[0]
+			commutativeRing := parts[0]
 			a.Do(Simp(Fwd(functions.InjectiveOnDef)))
 			a.FixAs[Int]("x")
 			a.FixAs[Int]("y")
@@ -773,7 +776,7 @@ var IntegerMapInjective = integerMapInjectiveThm{family.Add(registry.ProofEntry{
 			imagesIn := a.Have(
 				"the two images lie in the ring",
 				"integer_map(R, x) ∈ R.carrier ∧ integer_map(R, y) ∈ R.carrier",
-				BySets(ring, IntegerMapHom.At(R)))
+				BySets(commutativeRing, IntegerMapHom.At(R)))
 			differenceImage := a.Have(
 				"the integer map preserves the difference",
 				"integer_map(R, x + -y) = integer_map(R, x) + -integer_map(R, y)",
@@ -783,7 +786,7 @@ var IntegerMapInjective = integerMapInjectiveThm{family.Add(registry.ProofEntry{
 				"equality of the images kills the difference",
 				"integer_map(R, x + -y) = R.zero",
 				differenceImage.Rw(),
-				ByArith(ring, imagesIn, equalImages))
+				ByArith(commutativeRing, imagesIn, equalImages))
 			zeroDifference := a.Have(
 				"the difference lies in the zero kernel",
 				"x + -y = 0",
@@ -891,6 +894,47 @@ var IntegerReduction = integerReductionThm{family.Add(registry.ProofEntry{
 					target,
 					a.TermAs[Fun[A, B]]("λa:A. integer_map(S, inverse_on(𝕌, integer_map(R), a))"),
 					a.TermAs[Fun[A, B]]("λc:A. integer_map(S, integer_value(R, c))"))))
+	}),
+})}
+
+// IntegerRingCharacteristicZero — the integer ring has characteristic
+// zero: n copies of one add up to the integer n, which is not zero for a
+// positive n.
+var IntegerRingCharacteristicZero = integerRingCharacteristicZeroThm{family.Add(registry.ProofEntry{
+	Name: "IntegerRingCharacteristicZero",
+	Key:  "prop_ea120260de55c3d1",
+	Build: family.Theorem("characteristic_zero(int_ring)", func(a *Argument) {
+		multiples := a.Have(
+			"the natural multiples of the integer one are the embedded naturals",
+			"∀m:num. monoid_pow(int_add, int_of_num(0), int_of_num(1), m) = int_of_num(m)",
+			Derive(func(b *Argument) {
+				b.Induct("m")
+				b.Base(
+					"zero copies give zero",
+					func(d *Argument) {
+						d.Show(
+							"the base of the additive recursion",
+							Simp(Fwd(comm_monoid.MonoidPowDef)),
+							Basic())
+					})
+				b.Step(
+					"add another one",
+					func(d *Argument, ih Fact) {
+						d.Show(
+							"the embedding carries successor to addition of one",
+							Simp(Fwd(comm_monoid.MonoidPowDef)),
+							By(ih, int_embed.OfNumSuc, int_real_lift.AddSym))
+					})
+			}))
+		a.Show(
+			"no positive multiple of one vanishes in the integers",
+			Simp(Fwd(int_real_lift.IntRingDef), Fwd(ring.CharacteristicZeroDef)),
+			Derive(func(b *Argument) {
+				j := b.FixAs[Nat]("j")
+				b.Show(
+					"the natural number embedding reflects equality to zero",
+					ByArith(multiples, int_embed.OfNumEq.At(j, b.TermAs[Nat]("0"))))
+			}))
 	}),
 })}
 

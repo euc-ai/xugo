@@ -69,6 +69,50 @@ func TestParseNotation(t *testing.T) {
 			t.Errorf("%q: got %v, want %q", pattern, err, want)
 		}
 	}
+	// Within a set: four holes, `⟶` at arity four, read in the
+	// notation's order (function, limit, point, set) against the
+	// constant's (function, point, set, limit).
+	_, op, err = parseNotation("f ⟶ l (at c within s)", []string{"f", "c", "s", "l"})
+	if err != nil || op.Symbol != "⟶" || op.Arity() != 4 || op.Args[0] != 0 || op.Args[1] != 3 || op.Args[2] != 1 || op.Args[3] != 2 {
+		t.Fatalf("f ⟶ l (at c within s) read as %+v (%v)", op, err)
+	}
+	// The infinities: two holes, each under a symbol of its own — never
+	// the infix `⟶` the bare `a ⟶ l` is read at.
+	for _, pattern := range []string{"f ⟶ l (at +∞)", "f ⟶ l (at -∞)"} {
+		_, op, err = parseNotation(pattern, []string{"f", "l"})
+		if err != nil || op.Arity() != 2 || op.Args[0] != 0 || op.Args[1] != 1 || op.Symbol == "⟶" || dsl.OperatorSymbolOK(op.Symbol, 2) {
+			t.Fatalf("%s read as %+v (%v)", pattern, op, err)
+		}
+	}
+	_, plus, _ := parseNotation("f ⟶ l (at +∞)", []string{"f", "l"})
+	_, minus, _ := parseNotation("f ⟶ l (at -∞)", []string{"f", "l"})
+	if plus.Symbol == minus.Symbol {
+		t.Fatalf("+∞ and -∞ share the symbol %q", plus.Symbol)
+	}
+	for pattern, want := range map[string]string{
+		"f ⟶ l (at c within)":     "no point clause of the limit mixfix",
+		"f ⟶ l (at c beside s)":   "no point clause of the limit mixfix",
+		"f ⟶ l (at ∞)":            "not one of the constant's explicit binders",
+		"f ⟶ l (at +∞ within s)":  "no point clause of the limit mixfix",
+		"f ⟶ l (at c within c)":   "used twice",
+		"f ⟶ l (at c within x)":   "not one of the constant's explicit binders",
+		"f ⟶ l (at c)":            "s is missing",
+		"f ⟶ l (at c within s) x": "no point clause of the limit mixfix",
+	} {
+		if _, _, err := parseNotation(pattern, []string{"f", "c", "s", "l"}); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%q: got %v, want %q", pattern, err, want)
+		}
+	}
+	if _, _, err := parseNotation("f ⟶ l (at +∞)", []string{"f", "c", "l"}); err == nil || !strings.Contains(err.Error(), "c is missing") {
+		t.Errorf("f ⟶ l (at +∞) over [f c l]: got %v", err)
+	}
+	// The refusal names every form.
+	_, _, err = parseNotation("f ⟶ l (by c)", []string{"f", "c", "l"})
+	for _, form := range []string{"f ⟶ l (at c)", "f ⟶ l (at c within s)", "f ⟶ l (at +∞)", "f ⟶ l (at -∞)"} {
+		if err == nil || !strings.Contains(err.Error(), form) {
+			t.Errorf("the refusal of (by c) does not name %s: %v", form, err)
+		}
+	}
 	// The class brackets are an outfix pair: a quotient's class map
 	// declares `⁅x⁆`.
 	if outfix, _, err := parseNotation("⁅u⁆", []string{"u"}); err != nil || outfix == nil || outfix.Open != "⁅" || outfix.Close != "⁆" {

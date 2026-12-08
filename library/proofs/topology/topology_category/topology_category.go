@@ -39,155 +39,71 @@ var TopologyCategoryDef = topologyCategoryDefThm{family.Define(registry.DefEntry
 })}
 
 // TopologyCategory — topologies on subsets of a type form a category:
-// continuous hom sets contain normalized identities and composites, and
-// the unit and associative laws follow by equality on the source space.
+// continuous hom sets hold the normalized identities and composites, and a
+// continuous datum maps the points of its source into those of its target,
+// normalized off them, so set_category.NormalizedMapsCategory gives the
+// unit and associative laws.
 var TopologyCategory = topologyCategoryThm{family.Add(registry.ProofEntry{
 	Name: "TopologyCategory",
 	Key:  "prop_98f644ef151b92a3",
-	Build: family.Theorem("category(topology_category⟨M:A⟩)",
+	Build: family.Theorem(Statement{
+		Conclusion: "category(topology_category⟨M:A⟩)",
+		Abbrev:     Abbrev{{Name: "topologies", Text: "{T:set(set(A)) | is_topology(T)}"}},
+	},
 		func(a *Argument) {
-			a.Do(Unfold(TopologyCategoryDef))
-			junk := a.TermAs[A]("junk")
-			identity := a.TermAs[Fun[A, A]]("λx:A. x")
-			inner := functions.NormalizeOnComposeInner.Inst(
-				TypeBinder.BindA[A](), TypeBinder.BindB[A](), TypeBinder.BindC[A]())
+			a.Do(Unfold(TopologyCategoryDef), Simp(Fwd(functions.IdentityApply)))
+			maps := a.Have(
+				"a continuous datum carries the points of its source "+
+					"into those of its target and is normalized off them",
+				Statement{
+					Binders:    "∀T S:set(set(A)). ∀f:(A → A).",
+					Hypotheses: []string{"T ∈ «topologies»", "S ∈ «topologies»", "f ∈ continuous_hom_set(T, S)"},
+					Conclusion: "(∀u:A. u ∈ ⋃T ⇒ f(u) ∈ ⋃S) ∧ normalize_on(⋃T, junk, f) = f",
+				},
+				Derive(func(b *Argument) {
+					b.FixAs[Set[Set[A]]]("T")
+					b.FixAs[Set[Set[A]]]("S")
+					b.FixAs[Fun[A, A]]("f")
+					morphism := b.Assume()
+					membership := b.Unfolded(morphism, continuous.ContinuousHomSetDef)
+					continuousMap := b.Have(
+						"the datum is continuous",
+						"continuous_map(T, S, f)",
+						BySets(membership))
+					b.Show(
+						"a continuous map carries the points of T into those of S",
+						BySets(membership, continuous.MapsInto.Read(continuousMap)))
+				}))
 			identities := a.Have(
 				"normalized identities are continuous endomorphisms",
-				"∀T:set(set(A)). normalize_on(⋃T, junk, identity_map) ∈ continuous_hom_set(T, T)",
-				Cite(continuous.HomSetIdentity))
+				"∀T:set(set(A)). T ∈ «topologies» ⇒ normalize_on(⋃T, junk, λu:A. u) ∈ continuous_hom_set(T, T)",
+				By(continuous.HomSetIdentity, functions.IdentityApply))
 			composites := a.Have(
 				"normalized composites belong to their continuous hom sets",
 				Statement{
 					Binders: "∀T S R:set(set(A)). ∀f g:(A → A).",
 					Hypotheses: []string{
+						"T ∈ «topologies»",
+						"S ∈ «topologies»",
+						"R ∈ «topologies»",
 						"f ∈ continuous_hom_set(T, S)",
 						"g ∈ continuous_hom_set(S, R)",
 					},
 					Conclusion: "normalize_on(⋃T, junk, g ∘ f) ∈ continuous_hom_set(T, R)",
 				},
-				Cite(
-					continuous.HomSetCompose.Inst(TypeBinder.BindA[A](), TypeBinder.BindB[A](), TypeBinder.BindC[A]())))
-			leftUnit := a.Have(
-				"the target identity is a left unit",
-				Statement{
-					Binders: "∀T S:set(set(A)). ∀f:(A → A).",
-					Hypotheses: []string{
-						"f ∈ continuous_hom_set(T, S)",
-					},
-					Conclusion: "normalize_on(⋃T, junk, normalize_on(⋃S, junk, identity_map) ∘ f) = f",
-				},
-				Derive(func(b *Argument) {
-					b.FixAs[Set[Set[A]]]("T")
-					b.FixAs[Set[Set[A]]]("S")
-					b.FixAs[Fun[A, A]]("f")
-					morphism := b.Assume()
-					membership := b.Unfolded(morphism, continuous.ContinuousHomSetDef)
-					normalized := b.TermAs[Fun[A, A]]("normalize_on(⋃T, junk, f)")
-					b.Show(
-						"the composite agrees with the normalized representative",
-						CalcEq(
-							Leg(
-								normalized.Core(),
-								"compare the maps on their source space",
-								Simp(Fwd(functions.NormalizeOnEqIff), Fwd(functions.ComposeApply), Fwd(functions.IdentityApply)),
-								Derive(func(c *Argument) {
-									x := c.FixAs[A]("x")
-									inSource := c.Assume()
-									continuousMap := c.Have(
-										"the representative is continuous",
-										"continuous_map(T, S, f)",
-										BySets(membership))
-									imageIn := c.Have(
-										"the image lies in the target space",
-										"f(x) ∈ ⋃S",
-										By(inSource, continuous.MapsInto.Read(continuousMap).At(x)))
-									c.Show(
-										"the normalized target identity fixes the image",
-										By(
-											imageIn,
-											functions.NormalizeOnIn.At(c.TermAs[Set[A]]("⋃S"), junk, identity, c.TermAs[A]("f(x)"))))
-								})),
-							FinalLeg(
-								"the representative is already normalized",
-								BySets(membership))))
-				}))
-			rightUnit := a.Have(
-				"the source identity is a right unit",
-				Statement{
-					Binders: "∀T S:set(set(A)). ∀f:(A → A).",
-					Hypotheses: []string{
-						"f ∈ continuous_hom_set(T, S)",
-					},
-					Conclusion: "normalize_on(⋃T, junk, f ∘ normalize_on(⋃T, junk, identity_map)) = f",
-				},
-				Derive(func(b *Argument) {
-					b.FixAs[Set[Set[A]]]("T")
-					b.FixAs[Set[Set[A]]]("S")
-					b.FixAs[Fun[A, A]]("f")
-					morphism := b.Assume()
-					b.Do(Simp(Fwd(inner), Fwd(functions.ComposeApply), Fwd(functions.IdentityApply)))
-					membership := b.Unfolded(morphism, continuous.ContinuousHomSetDef)
-					b.Show(
-						"inner normalization leaves the normalized representative unchanged",
-						BySets(membership))
-				}))
-			associativity := a.Have(
-				"normalized composition is associative",
-				Statement{
-					Binders: "∀T S R V:set(set(A)). ∀f g h:(A → A).",
-					Hypotheses: []string{
-						"f ∈ continuous_hom_set(T, S)",
-						"g ∈ continuous_hom_set(S, R)",
-						"h ∈ continuous_hom_set(R, V)",
-					},
-					Conclusion: "normalize_on(⋃T, junk, h ∘ normalize_on(⋃T, junk, g ∘ f)) = " +
-						"normalize_on(⋃T, junk, normalize_on(⋃S, junk, h ∘ g) ∘ f)",
-				},
-				Derive(func(b *Argument) {
-					b.FixAs[Set[Set[A]]]("T")
-					b.FixAs[Set[Set[A]]]("S")
-					b.FixAs[Set[Set[A]]]("R")
-					b.FixAs[Set[Set[A]]]("V")
-					b.FixAs[Fun[A, A]]("f")
-					b.FixAs[Fun[A, A]]("g")
-					b.FixAs[Fun[A, A]]("h")
-					morphisms := b.Assume()
-					b.Do(Simp(Fwd(inner), Fwd(functions.NormalizeOnEqIff), Fwd(functions.ComposeApply)))
-					x := b.FixAs[A]("x")
-					inSource := b.Assume()
-					membership := b.Unfolded(morphisms, continuous.ContinuousHomSetDef)
-					continuousMap := b.Have(
-						"the first representative is continuous",
-						"continuous_map(T, S, f)",
-						BySets(membership))
-					imageIn := b.Have(
-						"the first image lies in the middle space",
-						"f(x) ∈ ⋃S",
-						By(inSource, continuous.MapsInto.Read(continuousMap).At(x)))
-					b.Show(
-						"both parenthesizations have value h applied to g applied to f at x",
-						By(
-							imageIn,
-							functions.NormalizeOnIn.At(b.TermAs[Set[A]]("⋃S"), junk,
-								b.TermAs[Fun[A, A]]("λu:A. h(g(u))"), b.TermAs[A]("f(x)"))))
-				}))
-			objects := a.TermAs[Set[Set[Set[A]]]]("{T:set(set(A)) | is_topology(T)}")
-			hom := a.TermAs[Fun[Set[Set[A]], Fun[Set[Set[A]], Set[Fun[A, A]]]]](
-				"λT:set(set(A)). λS:set(set(A)). continuous_hom_set(T, S)")
-			units := a.TermAs[Fun[Set[Set[A]], Fun[A, A]]](
-				"λT:set(set(A)). normalize_on(⋃T, junk, identity_map)")
-			compose := a.TermAs[Fun[Set[Set[A]], Fun[Set[Set[A]], Fun3[Set[Set[A]], Fun[A, A], Fun[A, A], Fun[A, A]]]]](
-				"λT:set(set(A)). λS:set(set(A)). λR:set(set(A)). λg:(A → A). λf:(A → A). " +
-					"    normalize_on(⋃T, junk, g ∘ f)")
+				By(continuous.HomSetCompose.Inst(
+					TypeBinder.BindA[A](), TypeBinder.BindB[A](), TypeBinder.BindC[A]())))
 			a.Show(
-				"the five hom-data laws assemble the topology category",
+				"continuous normalized maps closed under identities and composites form a category",
 				By(
-					rightUnit,
-					leftUnit,
-					composites,
-					associativity,
+					maps,
 					identities,
-					category.CategoryFromHom.At(objects, hom, units, compose)))
+					composites,
+					set_category.NormalizedMapsCategory.At(
+						a.TermAs[Set[Set[Set[A]]]]("«topologies»"),
+						a.TermAs[Fun[Set[Set[A]], Set[A]]]("λT:set(set(A)). ⋃T"),
+						a.TermAs[Fun[Set[Set[A]], Fun[Set[Set[A]], Set[Fun[A, A]]]]](
+							"λT:set(set(A)). λS:set(set(A)). continuous_hom_set(T, S)"))))
 		}),
 })}
 

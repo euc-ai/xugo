@@ -10,6 +10,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_automorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
@@ -157,8 +158,8 @@ var GaloisTraceLinear = galoisTraceLinearThm{family.Add(registry.ProofEntry{
 							finiteG,
 							members,
 							conjugates,
-							module.ModuleSumCongruence.At(add, zero, G, summand, split),
-							module.ModuleSumAdd.Read(moduleC).AsFact().At(G, left, right)))
+							finite_sum.ModuleSumCongruence.At(add, zero, G, summand, split),
+							finite_sum.ModuleSumAdd.Read(module.AddMonoidOn.Read(moduleC)).AsFact().At(G, left, right)))
 				}))
 			scales := a.Have(
 				"each automorphism fixes a scalar of K, so the sum of the conjugates takes it out",
@@ -198,7 +199,7 @@ var GaloisTraceLinear = galoisTraceLinearThm{family.Add(registry.ProofEntry{
 							finiteG,
 							members,
 							conjugates,
-							module.ModuleSumCongruence.At(add, zero, G, summand, scaled),
+							finite_sum.ModuleSumCongruence.At(add, zero, G, summand, scaled),
 							module.ModuleSumSmul.Read(moduleC).AsFact().At(G, scalar, conjugate)))
 				}))
 			a.Show(

@@ -8,6 +8,7 @@ package simplicial_module
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
@@ -64,7 +65,7 @@ var BisimplicialModuleDoubleComplex = bisimplicialModuleDoubleComplexThm{family.
 		simplicial_homotopy.BisimplicialSet,
 		module_homomorphism.HomSum,
 		module_homomorphism.HomSmul,
-		module.ModuleSumSwap,
+		finite_sum.ModuleSumSwap,
 		module.ModuleSumSmul,
 	},
 	Build: family.Card(

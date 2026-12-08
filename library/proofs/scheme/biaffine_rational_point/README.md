@@ -44,3 +44,5 @@ its ideal there, are read off whether its first component is all of A₀.
 | `PointOffChartZero` | a point whose first ideal is all of A₀ lies on chart A₁, with ideal snd(P) there |
 | `PointOnChartZero` | a point whose first ideal is not all of A₀ lies on chart A₀, with ideal fst(P) there |
 | `RationalPointChart` | inside a field whose charts are subrings holding k, a rational point's chart is a subring holding k, where the point's ideal is the ideal of a k-rational point |
+| `AffineCharacterTransition` | Above zero the second chart ideal is the whole chart. Else the first character extends to the overlap, where every function with a cleared denominator is evaluated from its numerator and the inverse coordinate. |
+| `TransitionCoordinateRows` | One denominator exponent for each function on the second chart suffices for all first-chart characters. Its residue on the overlap is a power of the inverse coordinate times the value of the numerator's parameter polynomial. |

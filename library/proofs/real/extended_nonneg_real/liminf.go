@@ -207,3 +207,48 @@ var LimitLeLiminf = limitLeLiminfThm{family.Add(registry.ProofEntry{
 			By(scaled, LeOfScaledLe.At(arg.TermAs[ExtendedNonnegReal]("extended_of_real(l)"), liminf)))
 	}),
 })}
+
+// LiminfLeEventualBound — a sequence eventually at most B has lower limit
+// at most B. The tail from any k holds the term a(k + N), which lies past
+// N and so below B, and the infimum of the tail lies below that term; the
+// lower limit is the supremum of those infima.
+var LiminfLeEventualBound = liminfLeEventualBoundThm{family.Add(registry.ProofEntry{
+	Name: "LiminfLeEventualBound",
+	Key:  "prop_5e8ee084916a066b",
+	Build: family.Theorem(Statement{
+		Binders:    "∀a:(num → extended_nonneg_real). ∀B:extended_nonneg_real. ∀N:num.",
+		Hypotheses: []string{"∀n:num. N ≤ n ⇒ a(n) ≤ B"},
+		Conclusion: "extended_liminf(a) ≤ B",
+	}, func(
+		arg *Argument,
+		a *Arrow[Nat, ExtendedNonnegReal],
+		B *Expr[ExtendedNonnegReal],
+		N *Expr[Nat],
+		eventually Fact,
+	) {
+		tailInfima := arg.Have(
+			"the infimum of every tail lies below B",
+			"∀k:num. extended_inf(image(λj:num. a(k + j), 𝕌)) ≤ B",
+			Derive(func(b *Argument) {
+				b.FixAs[Nat]("k")
+				tail := b.TermAs[Fun[Nat, ExtendedNonnegReal]]("λj:num. a(k + j)")
+				b.Show(
+					"the tail from k holds the term a(k + N), which lies past N and so below B",
+					ByArith(
+						eventually.At(b.TermAs[Nat]("k + N")),
+						set_image.FunInRange.At(tail, N),
+						InfLower.At(
+							b.TermAs[Set[ExtendedNonnegReal]]("image(λj:num. a(k + j), 𝕌)"),
+							b.TermAs[ExtendedNonnegReal]("a(k + N)")),
+						LeTrans))
+			}))
+		arg.Show(
+			"so does their supremum, the lower limit",
+			Unfold(ExtendedLiminfDef),
+			By(
+				tailInfima,
+				SupSequenceLeast.At(
+					arg.TermAs[Fun[Nat, ExtendedNonnegReal]]("λk:num. extended_inf(image(λj:num. a(k + j), 𝕌))"),
+					B)))
+	}),
+})}

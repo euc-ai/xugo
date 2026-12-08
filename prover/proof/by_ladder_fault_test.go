@@ -87,7 +87,7 @@ func TestBy_AFaultInsideARungIsRaisedNotClosedOver(t *testing.T) {
 	}{
 		{"a failed assertion", func() { utils.Assert(false) }, utils.IsAssertionFailure},
 		{"a search fault", func() { panic(searchFault) }, func(r any) bool { return r == any(searchFault) }},
-		{"a nil dereference", func() { var p *core.PropKey; _ = *p }, func(r any) bool { _, ok := r.(runtime.Error); return ok }},
+		{"a failed type assertion", func() { var v any = 0; _ = v.(string) }, func(r any) bool { _, ok := r.(runtime.Error); return ok }},
 	} {
 		for nth := int32(1); nth <= 2; nth++ {
 			goal := threeLinkChain()

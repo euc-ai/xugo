@@ -80,6 +80,18 @@ func (th infiniteThm) DepName() string { return th.entry.Name }
 
 func (th infiniteThm) AsFact() Fact { return proof.NamedFact(th) }
 
+type nonposOfBoundedMultiplesThm struct{ entry *registry.ProofEntry }
+
+func (th nonposOfBoundedMultiplesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonposOfBoundedMultiplesThm) DepName() string { return th.entry.Name }
+
+func (th nonposOfBoundedMultiplesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonposOfBoundedMultiplesThm) At(x, C Typed[Real]) Fact {
+	return At(th.entry, x, C)
+}
+
 type posIffExistsSmallInvThm struct{ entry *registry.ProofEntry }
 
 func (th posIffExistsSmallInvThm) Entry() *registry.ProofEntry { return th.entry }

@@ -105,6 +105,7 @@ Inside a ring, take a subring S containing a field k under the ring's operations
 | `ProperIdealMeetsFieldAtZero` | a proper ideal of S ⊇ k meets the field k only at zero |
 | `FieldResiduesHomomorphism` | the ideal of a k-rational point of S ⊇ k is the kernel of a ring map S → k fixing k |
 | `KernelFieldResidues` | the kernel of a ring map S → k fixing k is the ideal of a k-rational point of S, each member congruent modulo it to its value |
+| `RationalIdealPreimage` | a ring map of subrings that fixes k pulls the ideal of a k-rational point back to the ideal of a k-rational point |
 
 ## The index of an ideal
 

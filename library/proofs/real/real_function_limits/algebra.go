@@ -3,8 +3,10 @@
 // identity, then the negative, the sum, the difference, the product, the
 // scalar multiple and the reciprocal of functions with limits.
 //
-// The two engine facts every ε-δ body here obeys are stated once, in
-// definitions.go's header.
+// The two engine facts every ε-δ body here obeys — unfolding the goal's
+// real_limit_at opens every resident hypothesis it occurs in as well, and
+// a radius obtained with its positivity arrives conjoined with it — are
+// stated once, with the definitions.
 
 package real_function_limits
 

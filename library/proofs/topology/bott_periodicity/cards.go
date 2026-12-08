@@ -2,7 +2,7 @@ package bott_periodicity
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_topology"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
 	"github.com/euc-ai/xugo/library/proofs/topology/compact"
@@ -44,14 +44,14 @@ var BottTriple = bottTripleThm{family.Add(registry.ProofEntry{
 		projection_bundle.TrivialBundle,
 		continuous.Identity,
 		continuous.Constant,
-		module.ModuleSumSingle,
+		finite_sum.ModuleSumAtOneIndex,
 		compact.FiniteCompact,
 	},
 	Build: family.Card("kc_supported_in(complex_topology, {complex_of_real(&0)}, bott_triple)",
 		"Multiplication by z is invertible away from zero, with inverse multiplication by its "+
-			"reciprocal. Both projections are the trivial line (TrivialBundle); the map's one entry is "+
-			"z itself and the others are zero (continuous.Identity, continuous.Constant), its products "+
-			"with the projections have one term (ModuleSumSingle), and {0} is compact (FiniteCompact)."),
+			"reciprocal. Both projections are the trivial line (TrivialBundle); the map's one entry is z "+
+			"itself and the others are zero (continuous.Identity, continuous.Constant), its products with "+
+			"the projections have one term (ModuleSumAtOneIndex), and {0} is compact (FiniteCompact)."),
 })}
 
 var ClutchingTriple = clutchingTripleThm{family.Add(registry.ProofEntry{

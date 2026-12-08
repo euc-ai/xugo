@@ -5,6 +5,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
@@ -17,11 +18,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
-	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
+	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_product"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/rational"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
@@ -30,6 +32,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
+	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -187,10 +190,10 @@ var IntegerBasisChangeDetUnit = integerBasisChangeDetUnitThm{family.Add(registry
 //
 // The argument has four phases. (1) The e-coordinates identify V with the
 // integer vectors supported below n, N with a submodule K of them, and M/N
-// with the quotient by K, finite because N has full rank. (2) K has a
-// triangular basis b with r rows; the coordinates carry the n-element basis
-// f of N to a basis of K, so r = n by uniqueness of basis size, and the n
-// strictly increasing pivots below n are the identity. (3) The index of a
+// with the quotient by K, finite because N has full rank. (2) The
+// coordinates carry the n-element basis f of N to a basis of K, so K has
+// full rank, and a full-rank submodule has a triangular basis b whose pivots
+// are the diagonal. (3) The index of a
 // full triangular submodule is the product of its diagonal; pulling b back
 // to a basis g of N makes the change from e to g the transposed triangle
 // mapped into L, with that product as its determinant. (4) The change from
@@ -333,7 +336,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 			mappedOutside := a.Have(
 				"mapped coordinates vanish off the basis",
 				"∀x:B. x ∉ E ⇒ integer_map(R, c(x)) = Z.zero",
-				By(Normalized, nativeSpec, nativeZero, mapZero, imageOps))
+				By(nativeSpec, nativeZero, mapZero, imageOps))
 			mappedExpansion := a.Have(
 				"mapping the native coefficients preserves the module expansion",
 				"module_sum(M.add, M.zero, E, λx:B. M.smul(integer_map(R, c(x)), x)) = v",
@@ -415,108 +418,12 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 			a.Show(
 				"the indexed image is a basis",
 				By(
-					Normalized,
 					image,
 					independent,
 					span,
 					indexing,
 					linear_independence.IndexedModuleBasisDef,
 					linear_independence.ModuleBasisDef))
-		})
-
-		integerMapNaturalLaws := ctx.Lemma(
-			"∀R:comm_ring_on(A). "+
-				"    (∀n:num. integer_map(R, n) ∈ R.carrier) ∧ "+
-				"    integer_map(R, 1) = R.one ∧ "+
-				"    (∀m n:num. integer_map(R, m * n) = integer_map(R, m) * integer_map(R, n))",
-			func(a *Argument, R comm_ring.CommRingFact[on.R]) {
-				a.Do(SplitConjAll(
-					Case(
-						"natural integer images belong to the ring",
-						BySets(characteristic_zero.IntegerMapHom.Read(R))),
-					Case(
-						"the integer image of one is the ring identity",
-						By(characteristic_zero.IntegerMapHom.Read(R))),
-					Case(
-						"natural integer images preserve multiplication",
-						By(characteristic_zero.IntegerMapHom.Read(R), int_embed.OfNumMul)),
-				))
-			})
-
-		naturalProductStepsCommute := ctx.Lemma(Statement{
-			Binders:    "∀d:(num → num). ∀x y z:num.",
-			Hypotheses: []string{"x ≠ y"},
-			Conclusion: "d(x) * (d(y) * z) = d(y) * (d(x) * z)",
-		}, By(nat_arith.MulAssoc, nat_arith.MulSym))
-
-		naturalProductRecursion := ctx.Lemma(
-			"∀d:(num → num). "+
-				"    set_fold(λi:num. λa:num. d(i) * a, ∅, 1) = 1 ∧ "+
-				"    (∀x:num. ∀s:set(num). "+
-				"        finite(s) ⇒ "+
-				"        set_fold(λi:num. λa:num. d(i) * a, insert(x, s), 1) = "+
-				"        COND(x ∈ s, "+
-				"            set_fold(λi:num. λa:num. d(i) * a, s, 1), "+
-				"            d(x) * set_fold(λi:num. λa:num. d(i) * a, s, 1)))",
-			func(a *Argument, d *Arrow[Nat, Nat]) {
-				a.Show(
-					"natural products obey finite fold recursion",
-					By(
-						naturalProductStepsCommute,
-						cardinality.FiniteRecursion.At(
-							a.TermAs[Op[Nat]]("λi:num. λa:num. d(i) * a"),
-							a.TermAs[Nat]("1"))))
-			})
-
-		integerMapNaturalProduct := ctx.Lemma(Statement{
-			Binders: "∀R:ring_ops(A). ∀S:set(num). ∀d:(num → num).",
-			Hypotheses: []string{
-				"comm_ring_on(R)",
-				"finite(S)",
-			},
-			Conclusion: "module_sum(R.mul, R.one, S, λi:num. integer_map(R, int_of_num(d(i)))) = " +
-				"integer_map(R, int_of_num(set_fold(λi:num. λa:num. d(i) * a, S, 1)))",
-		}, func(
-			a *Argument,
-			R *Expr[module_record.RingOps[A]],
-			S *Expr[Set[Nat]],
-			d *Arrow[Nat, Nat],
-			given Fact,
-		) {
-			ring := a.Have(
-				"the ring is commutative",
-				"comm_ring_on(R)",
-				By(given))
-			laws := At(ctx.AtTypeVars(integerMapNaturalLaws, TypeBinder.BindA[A]()), R)
-			factors := a.TermAs[Fun[Nat, A]]("λi:num. integer_map(R, int_of_num(d(i)))")
-			a.Show(
-				"integer images commute with finite natural products",
-				ByInduction(
-					finite_set.FiniteInductFresh,
-					given,
-					Case(
-						"the empty product maps to the identity",
-						By(
-							ring,
-							module.ModuleSumEmpty.At(a.TermAs[Op[A]]("R.mul"), a.TermAs[A]("R.one"), factors),
-							At(naturalProductRecursion, d),
-							laws)),
-					Case(
-						"a fresh insertion multiplies both products by the same integer image",
-						Derive(func(b *Argument) {
-							x := b.FixAs[Nat]("x")
-							s := b.FixAs[Set[Nat]]("s")
-							induction := b.Assume()
-							b.Show(
-								"preservation of multiplication carries the induction step",
-								By(
-									ring,
-									induction,
-									At(naturalProductRecursion, d),
-									laws,
-									module.ModuleSumInsertMonoid.Read(comm_ring.MulMonoidOn.Read(ring)).At(s, x, factors)))
-						})),
-				))
 		})
 
 		return ctx.Theorem(headline, func(
@@ -584,7 +491,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 			bases := a.Have(
 				"e and f are injective on I, and their images E and F are bases of U and W",
 				"injective_on(I, e) ∧ injective_on(I, f) ∧ module_basis(R, U, E) ∧ module_basis(R, W, F)",
-				By(Normalized, iDef, eDef, fDef, given, linear_independence.IndexedModuleBasisDef))
+				By(iDef, eDef, fDef, given, linear_independence.IndexedModuleBasisDef))
 			images := a.Have(
 				"the basis sets are their indexed images",
 				"E = image(e, I) ∧ F = image(f, I)",
@@ -652,7 +559,6 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 					"module_basis(int_ring, V, E) ∧ "+
 					"module_basis(int_ring, restrict_module(V, N), F)",
 				By(
-					Normalized,
 					rDef,
 					vDef,
 					rings,
@@ -762,20 +668,8 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 				"N is a native submodule of V",
 				"E is a native basis of V",
 				"F is a native basis of N")
-			onV, subN := nativeParts[0], nativeParts[1]
+			subN := nativeParts[1]
 			m, mDef := a.LetAs[Nat]("m", "card(left_cosets(V.add, V.carrier, N))")
-			onZnAndRing := a.Have(
-				"the native scalars form a commutative ring, and Zn is a native module",
-				"comm_ring_on(int_ring) ∧ module_on(int_ring, Zn)",
-				By(
-					onV,
-					isoParts,
-					module.RingOn.At(integerRing, V),
-					module_homomorphism.HomTarget.At(integerRing, V, Zn, C)))
-			onZn := a.Have(
-				"Zn is a native module",
-				"module_on(int_ring, Zn)",
-				By(onZnAndRing))
 			freeCarrier := a.Have(
 				"the coordinate module has finite support carrier",
 				"Zn.carrier = finite_supp(int_of_num(0), 𝕌, I)",
@@ -796,23 +690,10 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 				Simp(Fwd(module_record.RestrictModuleDef), Fwd(module_record.ModCarrierDef)),
 				Basic())
 
-			// Phase 2 — a full triangular basis of K. K has a triangular basis b with r
-			// rows and pivots p; C carries the n-element basis F of N to a basis of K,
-			// so r = n, and n strictly increasing pivots below n are the identity.
-			r, b, p, triangular := a.Obtain3As[Nat, Fun2[Nat, Nat, Int], Fun[Nat, Nat]](
-				"choose a triangular basis of the image submodule",
-				"∃r:num. ∃b:(num → num → int). ∃p:(num → num). r ≤ n ∧ integer_triangular_basis(n, K, r, b, p)",
-				By(Normalized, iDef, znDef, subK, int_lattice.SubmoduleFreeTriangular.At(n, K)),
-				Named("r", "b", "p"))
+			// Phase 2 — a full triangular basis of K. C carries the n-element basis F
+			// of N to a basis of K, so K has full rank, and a full-rank submodule has a
+			// triangular basis b whose pivots are the diagonal.
 			T, tDef := a.LetAs[ModuleOps[Int, Fun[Nat, Int]]]("T", "restrict_module(Zn, K)")
-			onT := a.Have(
-				"the triangular image is a module",
-				"module_on(int_ring, T)",
-				By(Normalized, tDef, onZn, subK, submodule.SubmoduleModuleOn.At(integerRing, Zn, K)))
-			triIndexed := a.Have(
-				"the triangular vectors are an indexed basis",
-				"indexed_module_basis(int_ring, T, r, b)",
-				By(tDef, znDef, iDef, triangular, int_lattice.IntegerTriangularBasisDef.At(n, r, K, b, p)))
 			tOps := a.Have(
 				"T inherits Zn's operations and has carrier K",
 				"T.add = Zn.add ∧ T.zero = Zn.zero ∧ T.smul = Zn.smul ∧ T.carrier = K",
@@ -824,11 +705,6 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 					Fwd(module_record.ModSmulDef),
 					Fwd(module_record.ModCarrierDef)),
 				Basic())
-			pivotRows := a.Have(
-				"the triangular basis has increasing positive pivots",
-				"(∀i:num. i < r ⇒ p(i) < n ∧ &0 < b(i, p(i)) ∧ (∀k:num. p(i) < k ⇒ b(i, k) = &0)) ∧ "+
-					"(∀i k:num. i < k ∧ k < r ⇒ p(i) < p(k))",
-				By(Normalized, triangular, int_lattice.IntegerTriangularBasisDef.At(n, r, K, b, p)))
 			onN := a.Have(
 				"the coordinate map restricts to an injective homomorphism on N",
 				"module_homomorphism(int_ring, restrict_module(V, N), Zn, C) ∧ injective_on(N, C)",
@@ -850,70 +726,31 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 					kDef,
 					tDef,
 					linear_independence.InjectiveImageBasis.At(integerRing, nativeN, Zn, C, F)))
-			triangle := a.Have(
-				"the triangular vectors form a basis of K with r members",
-				"finite({b(i):num → int | i:num | i < r}) ∧ "+
-					"card({b(i):num → int | i:num | i < r}) = r ∧ "+
-					"module_basis(int_ring, T, {b(i):num → int | i:num | i < r})",
-				By(triIndexed, linear_independence.IndexedBasisImage.At(integerRing, T, r, b)))
-			fullRows := a.Have(
-				"two bases of K have the same size, so the triangular basis has all n rows",
-				"r = n",
+			b, fullTriangular := a.ObtainAs[Fun2[Nat, Nat, Int]](
+				"so K has a triangular basis whose pivots are the diagonal",
+				"∃b:(num → num → int). integer_triangular_basis(n, K, n, b, λi:num. i)",
 				By(
-					onT,
-					transported,
-					triangle,
-					int_lattice.IntegerBasisSizeUnique.At(
-						T,
-						a.TermAs[Set[Fun[Nat, Int]]]("image(C, F)"),
-						a.TermAs[Set[Fun[Nat, Int]]]("{b(i):num → int | i:num | i < r}"))))
-			fullPivotRange := a.Have(
-				"all full pivots lie in the n coordinate range",
-				"∀i:num. i < n ⇒ p(i) < n",
-				By(Normalized, fullRows, pivotRows))
-			rowParts := a.Conjuncts(
-				pivotRows,
-				"each row has a positive pivot below n that ends the row",
-				"the pivots increase strictly")
-			fullPivotClimbs := a.Have(
-				"the full pivot sequence climbs at every step below n",
-				"∀j:num. suc(j) < n ⇒ p(j) < p(suc(j))",
-				Derive(func(c *Argument) {
-					j := c.FixAs[Nat]("j")
-					inside := c.Assume()
-					c.Show(
-						"j lies below its successor",
-						ByArith(inside, fullRows, rowParts[1].At(j, c.TermAs[Nat]("suc(j)"))))
-				}))
-			pivotIdentity := a.Have(
-				"strictly increasing full pivots are the identity",
-				"∀i:num. i < n ⇒ p(i) = i",
-				By(fullPivotRange, fullPivotClimbs, At(num_segment.IncreasingSelfMapIsIdentity, n, p)))
-			diagonalRows := a.Have(
-				"the full triangular basis has positive diagonal and zero right tails",
-				"∀i:num. i < n ⇒ &0 < b(i, i) ∧ (∀k:num. i < k ⇒ b(i, k) = &0)",
-				Derive(func(c *Argument) {
-					i := c.FixAs[Nat]("i")
-					inside := c.Assume()
-					c.Show(
-						"replace the pivot by its row index",
-						By(Normalized, Broadcast, fullRows, inside, pivotIdentity.At(i), rowParts[0].At(i)))
-				}))
-			fullIndexed := a.Have(
-				"b is an indexed native basis with length n",
-				"indexed_module_basis(int_ring, T, n, b)",
-				By(Normalized, fullRows, triIndexed))
-			fullTriangular := a.Have(
-				"the image submodule has a full triangular basis",
-				"integer_triangular_basis(n, K, n, b, λi:num. i)",
-				By(
-					Normalized,
 					iDef,
 					znDef,
 					tDef,
-					fullIndexed,
-					diagonalRows,
-					int_lattice.IntegerTriangularBasisDef.At(n, n, K, b, a.TermAs[Fun[Nat, Nat]]("λi:num. i"))))
+					subK,
+					transported,
+					int_lattice.FullRankTriangularBasis.At(n, K, a.TermAs[Set[Fun[Nat, Int]]]("image(C, F)"))),
+				Named("b"))
+			triangleRows := a.Conjuncts(
+				a.Have(
+					"b is an indexed basis of K with positive diagonal and zero right tails",
+					"indexed_module_basis(int_ring, T, n, b) ∧ "+
+						"(∀i:num. i < n ⇒ &0 < b(i, i) ∧ (∀k:num. i < k ⇒ b(i, k) = &0))",
+					By(
+						iDef,
+						znDef,
+						tDef,
+						fullTriangular,
+						int_lattice.IntegerTriangularBasisDef.At(n, n, K, b, a.TermAs[Fun[Nat, Nat]]("λi:num. i")))),
+				"b is an indexed basis of K",
+				"its diagonal is positive and each row vanishes right of it")
+			fullIndexed, diagonalRows := triangleRows[0], triangleRows[1]
 
 			// Phase 3 — the index as a determinant. The index of a full triangular
 			// submodule of Zn is the product of its diagonal. S pulls b back to a basis g
@@ -921,7 +758,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 			// upper triangular, and det P is m mapped into L.
 			indexProduct := a.Have(
 				"the index equals the positive diagonal product",
-				"m = set_fold(λi:num. λa:num. num_of_int(b(i, i)) * a, I, 1)",
+				"m = Π_{i∈I} num_of_int(b(i, i))",
 				Derive(func(c *Argument) {
 					nativeAdd := c.Have(
 						"the native ring addition is integer addition",
@@ -1019,18 +856,11 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 			gNativeBasis := a.Have(
 				"the pulled-back family is an injectively indexed native basis",
 				"injective_on(I, g) ∧ module_basis(int_ring, restrict_module(V, N), {g(i):A | i:num | i < n})",
-				By(Normalized, iDef, gNativeIndexed, linear_independence.IndexedModuleBasisDef))
+				By(iDef, gNativeIndexed, linear_independence.IndexedModuleBasisDef))
 			gHostBasis := a.Have(
 				"scalar restriction transfers this basis back to the host integer image",
 				"module_basis(R, W, {g(i):A | i:num | i < n})",
-				By(
-					Normalized,
-					gNativeBasis,
-					rings,
-					modules,
-					rDef,
-					additive,
-					int_lattice.IntegerScalarRestriction.At(host, W)))
+				By(gNativeBasis, rings, modules, rDef, additive, int_lattice.IntegerScalarRestriction.At(host, W)))
 			gHostIndexed := a.Have(
 				"g is an indexed R basis of N",
 				"indexed_module_basis(R, W, n, g)",
@@ -1094,7 +924,6 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 						"λx:A. integer_map(field_ring(L), module_basis_coordinates(int_ring, V, E, g(j), x))",
 				},
 				By(
-					Normalized,
 					rings,
 					rDef,
 					vDef,
@@ -1144,7 +973,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 									sDef,
 									vectorDef,
 									iDef,
-									module.ModuleSumCongruence.At(
+									finite_sum.ModuleSumCongruence.At(
 										c.TermAs[Op[A]]("V.add"),
 										c.TermAs[A]("V.zero"),
 										I,
@@ -1190,14 +1019,13 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 						By(inside, gIn.At(j), gCoordinates.At(j), coordinates.At(c.TermAs[A]("g(j)"))))
 					c.Show(
 						"the host coordinate is the integer image of the native one",
-						By(Normalized, inside, nativeEntries, hostCoordinates.At(j)))
+						By(inside, nativeEntries, hostCoordinates.At(j)))
 				}))
 			P, pDef := a.LetAs[Fun2[Nat, Nat, A]]("P", "basis_change_matrix(R, U, n, e, g)")
 			entries := a.Have(
 				"the change matrix is the transpose of the mapped triangular basis",
 				"∀i j:num. P(i, j) = COND(i < n ∧ j < n, integer_map(field_ring(L), b(j, i)), R.zero)",
 				By(
-					Normalized,
 					pDef,
 					eDef,
 					coordinateEntries,
@@ -1273,7 +1101,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 			matrixP := a.Have(
 				"P is a matrix over R",
 				"matrix_over(R, n, P)",
-				By(scalarEntries, padding, determinant.MatrixOverEntries.Read(ringR).At(n, P)))
+				By(scalarEntries, padding, matrix.MatrixOverEntries.Read(ringR).At(n, P)))
 			upper := a.Have(
 				"P is upper triangular",
 				"∀i j:num. j < i ∧ i < n ⇒ P(i, j) = R.zero",
@@ -1287,7 +1115,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 					zero := c.Have(
 						"the corresponding triangular row entry is zero",
 						"b(j, i) = &0",
-						By(Normalized, diagonalRows.At(j), jIn, inside))
+						By(diagonalRows.At(j), jIn, inside))
 					c.Show(
 						"the mapped entry vanishes",
 						By(Normalized, entries.At(i, j), zero, jIn, inside, mappedZero))
@@ -1296,81 +1124,69 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 				"the determinant of P is its diagonal product",
 				"determinant(R, n, P) = module_sum(R.mul, R.one, I, λi:num. P(i, i))",
 				By(rings, matrixP, upper, iDef, determinant.DeterminantTriangular.At(R, n, P)))
-			diagonal, diagonalDef := a.LetAs[Fun[Nat, Nat]]("d", "λi:num. COND(i < n, num_of_int(b(i, i)), 0)")
-			diagonalLift := a.Have(
-				"the positive diagonal entries are natural integer lifts",
-				"∀i:num. i < n ⇒ int_of_num(d(i)) = b(i, i)",
+			diagonalEntries := a.Have(
+				"each diagonal entry of P is the image of its natural pivot",
+				"∀i:num. i ∈ I ⇒ P(i, i) = integer_map(field_ring(L), int_of_num(num_of_int(b(i, i))))",
 				Derive(func(c *Argument) {
 					i := c.FixAs[Nat]("i")
 					inside := c.Assume()
-					c.Do(Simp(Fwd(diagonalDef), Fwd(inside)))
+					inRange := c.Have(
+						"the index lies below n",
+						"i < n",
+						BySets(inside, iDef))
 					nonnegative := c.Have(
 						"the positive pivot is nonnegative",
 						"&0 ≤ b(i, i)",
-						ByArith(diagonalRows.At(i), inside))
+						ByArith(diagonalRows.At(i), inRange))
 					c.Show(
-						"num_of_int inverts the nonnegative integer lift",
-						By(nonnegative, int_embed.NumOfIntSection.At(c.TermAs[Int]("b(i, i)"))))
-				}))
-			mappedDiagonal := a.Have(
-				"every diagonal entry is the image of d",
-				"∀i:num. P(i, i) = integer_map(field_ring(L), int_of_num(d(i)))",
-				Derive(func(c *Argument) {
-					i := c.FixAs[Nat]("i")
-					c.Cases(c.TermAs[Bool]("i < n"))
-					c.When(
-						"within the diagonal",
-						func(d *Argument, inside Fact) {
-							d.Show(
-								"map the positive pivot",
-								By(Normalized, inside, diagonalLift.At(i), entries.At(i, i)))
-						})
-					c.Otherwise(
-						"outside the diagonal",
-						func(d *Argument, outside Fact) {
-							d.Show(
-								"both padded values are zero",
-								Simp(Fwd(diagonalDef), Fwd(outside)),
-								By(Normalized, outside, mappedZero, entries.At(i, i)))
-						})
-				}))
-			agreeingSteps := a.Have(
-				"the two natural product steps agree on I",
-				"∀i:num. i ∈ I ⇒ (λa:num. num_of_int(b(i, i)) * a) = λa:num. d(i) * a",
-				BySets(Normalized, iDef, diagonalDef))
-			naturalProduct := a.Have(
-				"the natural diagonal product is the index",
-				"m = set_fold(λi:num. λa:num. d(i) * a, I, 1)",
-				Derive(func(c *Argument) {
-					law := c.Simplified(cardinality.FoldOfAgreeingSteps.Inst(
-						TypeBinder.BindA[Nat](), TypeBinder.BindB[Nat]()).At(
-						I,
-						c.TermAs[Op[Nat]]("λi:num. λa:num. num_of_int(b(i, i)) * a"),
-						c.TermAs[Op[Nat]]("λi:num. λa:num. d(i) * a"),
-						c.TermAs[Nat]("1")))
-					c.Show(
-						"the two folds take the same step at every index of I, so they are equal",
+						"num_of_int inverts the nonnegative pivot that P carries on its diagonal",
 						By(
-							indexProduct,
-							finiteI,
-							agreeingSteps,
-							law,
-							At(naturalProductStepsCommute, c.TermAs[Fun[Nat, Nat]]("λi:num. num_of_int(b(i, i))")),
-							At(naturalProductStepsCommute, diagonal)))
+							Normalized,
+							inRange,
+							nonnegative,
+							entries.At(i, i),
+							int_embed.NumOfIntSection.At(c.TermAs[Int]("b(i, i)"))))
 				}))
+			liftedIndex := a.Have(
+				"the integer lift of the index is the product of the lifted pivots",
+				"module_sum(int_ring.mul, int_ring.one, I, λi:num. int_of_num(num_of_int(b(i, i)))) = "+
+					"int_of_num(m)",
+				Simp(Fwd(int_real_lift.IntRingDef), Fwd(module_record.RingMulDef), Fwd(module_record.RingOneDef)),
+				By(
+					indexProduct,
+					finiteI,
+					finite_sum.ModuleSumIteratedOp.Read(int_real_lift.MulMonoid).At(
+						I, a.TermAs[Fun[Nat, Int]]("λi:num. int_of_num(num_of_int(b(i, i)))")),
+					int_product.IntOfNatProduct.At(I, a.TermAs[Fun[Nat, Nat]]("λi:num. num_of_int(b(i, i))")),
+					int_product.IntProductDef))
 			hostRing := a.Have(
 				"the host field ring is commutative",
 				"comm_ring_on(field_ring(L))",
 				By(rings))
+			homomorphism := a.Have(
+				"the integer map is a ring homomorphism into L",
+				"ring_homomorphism(int_ring, field_ring(L), integer_map(field_ring(L)))",
+				By(hostRing, characteristic_zero.IntegerMapHomomorphism.At(host)))
 			mappedProduct := a.Have(
-				"mapping the natural diagonal product gives the host product",
-				"module_sum(L.mul, L.one, I, λi:num. integer_map(field_ring(L), int_of_num(d(i)))) = "+
+				"the integer map carries that product to the product of the images",
+				"module_sum(field_ring(L).mul, "+
+					"    field_ring(L).one, "+
+					"    I, "+
+					"    λi:num. integer_map(field_ring(L), int_of_num(num_of_int(b(i, i))))) = "+
 					"integer_map(field_ring(L), int_of_num(m))",
 				By(
-					hostRing,
+					liftedIndex,
 					finiteI,
-					naturalProduct,
-					At(ctx.AtTypeVars(integerMapNaturalProduct, TypeBinder.BindA[A]()), host, I, diagonal)))
+					int_real_lift.IntegerRingCarrierUniversal,
+					ring_homomorphism.MapOne.Read(homomorphism),
+					ring_homomorphism.MapMul.Read(homomorphism),
+					finite_sum.ModuleSumMonoidHomomorphism.Read(
+						comm_ring.MulMonoidOn.Read(int_real_lift.CommRingOn)).At(
+						a.TermAs[Op[A]]("field_ring(L).mul"),
+						a.TermAs[A]("field_ring(L).one"),
+						a.TermAs[Fun[Int, A]]("integer_map(field_ring(L))"),
+						I,
+						a.TermAs[Fun[Nat, Int]]("λi:num. int_of_num(num_of_int(b(i, i)))"))))
 			hostProducts := a.Have(
 				"R multiplication and one are the host field operations",
 				"R.mul = L.mul ∧ R.one = L.one",
@@ -1381,11 +1197,31 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 					Fwd(module_record.RingMulDef),
 					Fwd(module_record.RingOneDef)),
 				Basic())
+			pivotImages := a.TermAs[Fun[Nat, A]](
+				"λi:num. integer_map(field_ring(L), int_of_num(num_of_int(b(i, i))))")
 			determinantP := a.Have(
 				"the triangular change determinant is the integer image of the index",
 				"determinant(R, n, P) = integer_map(field_ring(L), m)",
-				triangularDet.Simp(Fwd(hostProducts), Fwd(mappedDiagonal)),
-				By(triangularDet, mappedProduct))
+				CalcEq(
+					Leg(
+						a.TermAs[A]("module_sum(R.mul, R.one, I, λi:num. P(i, i))"),
+						"P is upper triangular",
+						By(triangularDet)),
+					Leg(
+						a.TermAs[A](
+							"module_sum(R.mul, R.one, I, λi:num. integer_map(field_ring(L), int_of_num(num_of_int(b(i, i)))))"),
+						"each diagonal entry is the image of its pivot",
+						By(
+							diagonalEntries,
+							finite_sum.ModuleSumCongruence.At(
+								a.TermAs[Op[A]]("R.mul"),
+								a.TermAs[A]("R.one"),
+								I,
+								a.TermAs[Fun[Nat, A]]("λi:num. P(i, i)"),
+								pivotImages))),
+					FinalLeg(
+						"R multiplies as L does, and the integer map carries the product of the pivots",
+						By(rOps, mappedProduct))))
 
 			// Phase 4 — from g to f. The change from g to f is an integer change of basis,
 			// of determinant ±1; the change from e to f is the product of the two, so its
@@ -1418,7 +1254,6 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 				"the two basis changes compose to the original one",
 				"matrix_product(R, n, P, basis_change_matrix(R, W, n, g, f)) = basis_change_matrix(R, U, n, e, f)",
 				By(
-					Normalized,
 					pDef,
 					additive,
 					modules,
@@ -1478,7 +1313,6 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 				"the two index signs are rational images",
 				"rational_map(L, real_of_num(m)) = μ ∧ rational_map(L, -real_of_num(m)) = L.neg(μ)",
 				By(
-					Normalized,
 					indexImageDef,
 					rings,
 					characteristic_zero.RationalEmbedding.Read(L),
@@ -1492,7 +1326,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 			values := a.Have(
 				"rational_value recovers the two signed indices",
 				"rational_value(L, μ) = real_of_num(m) ∧ rational_value(L, L.neg(μ)) = -real_of_num(m)",
-				By(Normalized, rationalSigns, mapSigns, rings, characteristic_zero.RationalEmbedding.Read(L)))
+				By(rationalSigns, mapSigns, rings, characteristic_zero.RationalEmbedding.Read(L)))
 			valueSign := a.Have(
 				"the determinant value is the signed index",
 				"rational_value(L, D) = real_of_num(m) ∨ rational_value(L, D) = -real_of_num(m)",

@@ -17,9 +17,8 @@ import (
 // clause-shaped goal's folded disjuncts) still fuses into ONE cite call.
 //
 // A pure before/after diff is ambiguous here; declining the fusion
-// renders `Specialize(InstHyp(0, w…))`, whose bare index trips the gate
-// suite's TestLintNoPositionalHypIndices.
-// One session move must render as one thing.
+// renders the install and its grounding as two steps, where the session
+// made one move. One session move must render as one thing.
 func TestEmit_CiteSpecializeFusesAtAbsorptionSite(t *testing.T) {
 	defer goleak.VerifyNone(t)
 
@@ -108,7 +107,7 @@ func TestEmit_CiteSpecializeFusesAtAbsorptionSite(t *testing.T) {
 	if !strings.Contains(src, `c := ctx.Var("c", `) {
 		t.Errorf("the witness is not declared\n--- source: ---\n%s", src)
 	}
-	if strings.Contains(src, "InstHyp(") {
-		t.Errorf("absorption-site cite still renders a positional InstHyp\n--- source: ---\n%s", src)
+	if strings.Contains(src, "SpecializeResident(") {
+		t.Errorf("absorption-site cite still renders its grounding apart\n--- source: ---\n%s", src)
 	}
 }

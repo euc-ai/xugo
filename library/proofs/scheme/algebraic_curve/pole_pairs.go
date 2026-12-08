@@ -15,6 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/laurent_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
@@ -100,7 +101,8 @@ var PolePairLattice = polePairLatticeThm{family.Add(registry.ProofEntry{
 			By(
 				datum,
 				powerInField,
-				fractional_ideal.SubringSubmodule.Read(L).At(A1),
+				fractional_ideal.SubringSubmodule.Read(L).At(A1, A1),
+				set_order.SubsetRefl.At(A1),
 				At(fractional_ideal.ScaleSubmodule.Read(L), A1, A1, power)))
 		scaledInOverlap := a.Have(
 			"tʲ · A₁ lies in the overlap and holds tʲ = tʲ · one",
@@ -410,7 +412,6 @@ var PolePairH1Vanishes = polePairH1VanishesThm{family.Add(registry.ProofEntry{
 		polynomialOps, inverseOps :=
 			a.TermAs[RingOps[A]]("«wcRing»(«wcPolynomials»)"),
 			a.TermAs[RingOps[A]]("«wcRing»(«wcInversePolynomials»)")
-		chartRing := a.TermAs[RingOps[A]]("«wcRing»(A₀)")
 		vectors, chartVectors :=
 			a.TermAs[module_record.ModuleOps[A, A]]("«wcField»"),
 			a.TermAs[module_record.ModuleOps[A, A]]("«wcVectors»(A₀)")
@@ -469,10 +470,7 @@ var PolePairH1Vanishes = polePairH1VanishesThm{family.Add(registry.ProofEntry{
 		chartSubmodule := a.Have(
 			"A₀ is a k[t]-submodule of L",
 			"submodule(«wcRing»(«wcPolynomials»), «wcField», A₀)",
-			By(
-				datum,
-				fractional_ideal.SubringSubmodule.Read(L).At(A0),
-				submodule.SubmoduleRestrictScalars.At(chartRing, vectors, A0, polynomialOps)))
+			By(datum, fractional_ideal.SubringSubmodule.Read(L).At(a.TermAs[Set[A]]("«wcPolynomials»"), A0)))
 		spanned := a.Have(
 			"so E spans A₀ over k[t] inside L",
 			"module_span(«wcRing»(«wcPolynomials»), «wcField», E) = A₀",
@@ -821,5 +819,184 @@ var PolePairSections = polePairSectionsThm{family.Add(registry.ProofEntry{
 				int_embed.OfNumAdd.At(sections, genus),
 				int_embed.OfNumAdd.At(a.TermAs[Nat]("j * «zeroDegree»"), a.TermAs[Nat]("1")),
 				int_embed.OfNumMul.At(j, zeroDegree)))
+	}),
+})}
+
+// PolePairSectionBasis — the sections of (A₀, tʲ·A₁), the members u of A₀
+// with inv(t)ʲ · u in A₁, have a finite basis E over k: they are the
+// combinations of E with coefficients in k, and such a combination is zero
+// only when every coefficient is. The sections form a submodule of L over k
+// of finite dimension (PolePairEuler), so a finite basis exists, and its
+// combinations are read in L (FiniteBasisCombinations).
+var PolePairSectionBasis = polePairSectionBasisThm{family.Add(registry.ProofEntry{
+	Name: "PolePairSectionBasis",
+	Key:  "prop_87dc25d4efc04efc",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀j:num.",
+		Hypotheses: []string{"«wcDatum»"},
+		Conclusion: "∃E:set(A). " +
+			"    finite(E) ∧ " +
+			"    E ⊆ A₀ ∧ " +
+			"    (∀e:A. e ∈ E ⇒ «inversePower» * e ∈ A₁) ∧ " +
+			"    (∀u:A. " +
+			"        u ∈ A₀ ∧ «inversePower» * u ∈ A₁ ⇔ " +
+			"        ∃a:(A → A). " +
+			"            (∀e:A. e ∈ E ⇒ a(e) ∈ k) ∧ u = module_sum(L.add, L.zero, E, λe:A. a(e) * e)) ∧ " +
+			"    (∀a:(A → A). " +
+			"        (∀e:A. e ∈ E ⇒ a(e) ∈ k) ⇒ " +
+			"        (module_sum(L.add, L.zero, E, λe:A. a(e) * e) = L.zero ⇔ ∀e:A. e ∈ E ⇒ a(e) = L.zero))",
+		Abbrev: Abbrev{
+			// inv(t)ʲ, the weight a section's second chart is read at.
+			{Name: "inversePower", Text: "monoid_pow(L.mul, L.one, L.inv(t), j)"},
+			// tʲ · A₁, and the sections of (A₀, tʲ·A₁) as a module over k.
+			{Name: "poleChart", Text: "image(L.mul(monoid_pow(L.mul, L.one, t, j)), A₁)"},
+			{Name: "sections", Text: "«wcVectors»(A₀ ∩ «poleChart»)"},
+		},
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		k, A0, A1, A01 *Expr[Set[A]],
+		t *Expr[A],
+		j *Expr[Nat],
+		curve Fact,
+	) {
+		datum := a.Simplified(GroupPremises(curve, CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
+		structure := a.Simplified(GroupPremises(curve, CurveLatticeData.Read(L).At(k, A0, A1, A01, t)))
+		invT := a.TermAs[A]("L.inv(t)")
+		power, inversePower := a.TermAs[A]("monoid_pow(L.mul, L.one, t, j)"), a.TermAs[A]("«inversePower»")
+		inField := a.Have(
+			"t, its inverse and both charts lie in L, and k in both charts",
+			"t ∈ L.carrier ∧ L.inv(t) ∈ L.carrier ∧ A₀ ⊆ L.carrier ∧ A₁ ⊆ L.carrier ∧ k ⊆ A₀ ∧ k ⊆ A₁",
+			BySets(datum, structure))
+		powers := comm_ring.MulMonoidOn.Read(field.RingOn.Read(L))
+		unit := a.Have(
+			"tʲ and inv(t)ʲ lie in L, and their product is one",
+			"monoid_pow(L.mul, L.one, t, j) ∈ L.carrier ∧ "+
+				"«inversePower» ∈ L.carrier ∧ "+
+				"monoid_pow(L.mul, L.one, t, j) * «inversePower» = L.one",
+			By(
+				inField,
+				datum,
+				At(comm_monoid.PowIn.Read(powers), t, j),
+				At(comm_monoid.PowIn.Read(powers), invT, j),
+				At(comm_monoid.PowInverseOn.Read(powers), t, invT, j)))
+		cancel := a.Have(
+			"multiplying by tʲ and by inv(t)ʲ undo each other on L",
+			Statement{
+				Binders: "∀u:A.",
+				Hypotheses: []string{
+					"u ∈ L.carrier",
+				},
+				Conclusion: "monoid_pow(L.mul, L.one, t, j) * («inversePower» * u) = u ∧ " +
+					"«inversePower» * (monoid_pow(L.mul, L.one, t, j) * u) = u",
+			},
+			Derive(func(b *Argument) {
+				u := b.FixAs[A]("u")
+				uIn := b.Assume()
+				b.Show(
+					"regroup, and tʲ · inv(t)ʲ is one",
+					By(
+						uIn,
+						unit,
+						At(comm_monoid.AssocOn.Read(powers), power, inversePower, u),
+						At(comm_monoid.AssocOn.Read(powers), inversePower, power, u),
+						At(comm_monoid.CommOn.Read(powers), power, inversePower),
+						At(comm_monoid.LeftIdentityOn.Read(powers), u)))
+			}))
+		described := a.Have(
+			"a member of A₀ lies in tʲ·A₁ exactly when inv(t)ʲ carries it into A₁",
+			"∀u:A. u ∈ A₀ ∩ «poleChart» ⇔ u ∈ A₀ ∧ «inversePower» * u ∈ A₁",
+			BySets(cancel, unit, inField))
+		euler := a.Conjuncts(
+			GroupPremises(curve, PolePairEuler.Read(L).At(k, A0, A1, A01, t, j)),
+			"the pole pair has finite cohomology",
+			"and its Euler characteristic")
+		cohomology := a.Conjuncts(
+			a.Simplified(
+				euler[0],
+				Fwd(lattice_pair.LatticePairFiniteDef),
+				Fwd(lattice_pair.LatticePairH0Def),
+				Fwd(pairs.Fst),
+				Fwd(pairs.Snd),
+				Fwd(module_record.RestrictRingTwice)),
+			"the sections of the pole pair are finite-dimensional over k",
+			"and so is its first cohomology")
+		finiteDim := cohomology[0]
+		overlap := a.TermAs[RingOps[A]]("«wcOverlap»")
+		vectors := a.TermAs[module_record.ModuleOps[A, A]]("«wcField»")
+		polePair := a.TermAs[Prod[Set[A], Set[A]]]("(A₀, «poleChart»)")
+		kModule := a.Have(
+			"they are a submodule of L over k, so a module over k",
+			"module_on(«wcRing»(k), «sections»)",
+			By(
+				curve,
+				inField,
+				structure,
+				module.RegularModuleOverSubring.Read(field.RingOn.Read(L)).At(k),
+				field.SubfieldSubring.Read(L).At(k),
+				PolePairLattice.Read(L).At(k, A0, A1, A01, t, j),
+				lattice_pair.H0Submodule.At(overlap, A0, A1, k, vectors, polePair),
+				module_record.RestrictRingTwice,
+				pairs.Fst,
+				pairs.Snd,
+				submodule.SubmoduleModuleOn))
+		components := a.Have(
+			"the sections add, scale and vanish as in L, and k's ring has L's zero",
+			"«sections».carrier = A₀ ∩ «poleChart» ∧ "+
+				"«sections».add = L.add ∧ "+
+				"«sections».zero = L.zero ∧ "+
+				"«sections».smul = L.mul ∧ "+
+				"«wcRing»(k).carrier = k ∧ "+
+				"«wcRing»(k).zero = L.zero",
+			Simp(
+				Fwd(module_record.RestrictModuleDef),
+				Fwd(module_record.RegularModuleDef),
+				Fwd(module_record.RestrictRingDef),
+				Fwd(field.FieldRingDef),
+				Fwd(module_record.ModCarrierDef),
+				Fwd(module_record.ModAddDef),
+				Fwd(module_record.ModZeroDef),
+				Fwd(module_record.ModSmulDef),
+				Fwd(module_record.RingCarrierDef),
+				Fwd(module_record.RingAddDef),
+				Fwd(module_record.RingZeroDef),
+				Fwd(module_record.RingMulDef)),
+			Basic())
+		E, basis := a.ObtainAs[Set[A]](
+			"take a finite basis E of the sections",
+			"∃E:set(A). finite(E) ∧ module_basis(«wcRing»(k), «sections», E)",
+			By(finiteDim, module_dimension.FiniteDimensionalDef),
+			Named("E"))
+		combinations := a.Have(
+			"the sections are the combinations of E over k, zero only at zero coefficients",
+			"(∀u:A. "+
+				"    u ∈ A₀ ∩ «poleChart» ⇔ "+
+				"    ∃a:(A → A). (∀e:A. e ∈ E ⇒ a(e) ∈ k) ∧ u = module_sum(L.add, L.zero, E, λe:A. a(e) * e)) ∧ "+
+				"(∀a:(A → A). "+
+				"    (∀e:A. e ∈ E ⇒ a(e) ∈ k) ⇒ "+
+				"    (module_sum(L.add, L.zero, E, λe:A. a(e) * e) = L.zero ⇔ ∀e:A. e ∈ E ⇒ a(e) = L.zero))",
+			By(basis, components, At(Read(module_dimension.FiniteBasisCombinations, kModule), E)))
+		combined := a.Conjuncts(
+			combinations,
+			"the sections are the combinations of E",
+			"a combination of E is zero exactly when its coefficients are")
+		inSections := a.Have(
+			"E lies among the sections",
+			"E ⊆ A₀ ∩ «poleChart»",
+			By(kModule, basis, components, linear_independence.BasisInCarrier))
+		onCharts := a.Have(
+			"so E lies in A₀ and inv(t)ʲ carries it into A₁",
+			"finite(E) ∧ E ⊆ A₀ ∧ (∀e:A. e ∈ E ⇒ «inversePower» * e ∈ A₁)",
+			BySets(described, inSections, basis))
+		members := a.Have(
+			"the members of A₀ that inv(t)ʲ carries into A₁ are the combinations of E",
+			"∀u:A. "+
+				"    u ∈ A₀ ∧ «inversePower» * u ∈ A₁ ⇔ "+
+				"    ∃a:(A → A). (∀e:A. e ∈ E ⇒ a(e) ∈ k) ∧ u = module_sum(L.add, L.zero, E, λe:A. a(e) * e)",
+			a.ForEach(func(u *Expr[A]) Action { return By(described.At(u), combined[0].At(u)) }))
+		a.Take(E)
+		a.Show(
+			"E is the basis",
+			By(onCharts, members, combined[1]))
 	}),
 })}

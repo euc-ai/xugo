@@ -27,6 +27,34 @@ type (
 	RingOps[X TypePhantom]  = module_record.RingOps[X]
 )
 
+type affineCharacterTransitionThm struct{ entry *registry.ProofEntry }
+
+func (th affineCharacterTransitionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th affineCharacterTransitionThm) DepName() string { return th.entry.Name }
+
+func (th affineCharacterTransitionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th affineCharacterTransitionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th affineCharacterTransitionThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U, V Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], inv, a Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, U, V, t, s, k, inv, a)
+}
+
+type affineCharacterTransitionReading struct{ fact Fact }
+
+func (th affineCharacterTransitionReading) AsFact() Fact { return th.fact }
+
+func (th affineCharacterTransitionThm) Read(instance any) affineCharacterTransitionReading {
+	return affineCharacterTransitionReading{fact: Read(th.entry, instance)}
+}
+
+func (th affineCharacterTransitionReading) At[Type0 TypePhantom](k Typed[Set[Type0]], inv, a Typed[Fun[Type0, Type0]]) Fact {
+	return th.fact.At(k, inv, a)
+}
+
 type biaffineRationalPointDefThm struct{ entry *registry.ProofEntry }
 
 func (th biaffineRationalPointDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -396,4 +424,32 @@ func (th rationalPointsSeparateThm) Read(instance any) rationalPointsSeparateRea
 
 func (th rationalPointsSeparateReading) At[Type0 TypePhantom](k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], P, Q Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
 	return th.fact.At(k, inv, P, Q)
+}
+
+type transitionCoordinateRowsThm struct{ entry *registry.ProofEntry }
+
+func (th transitionCoordinateRowsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th transitionCoordinateRowsThm) DepName() string { return th.entry.Name }
+
+func (th transitionCoordinateRowsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th transitionCoordinateRowsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th transitionCoordinateRowsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], U, V Typed[Set[Type0]], t, s Typed[Type0], k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], S Typed[Set[Nat]], i Typed[Nat], Q Typed[Fun2[Type0, Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, U, V, t, s, k, inv, S, i, Q)
+}
+
+type transitionCoordinateRowsReading struct{ fact Fact }
+
+func (th transitionCoordinateRowsReading) AsFact() Fact { return th.fact }
+
+func (th transitionCoordinateRowsThm) Read(instance any) transitionCoordinateRowsReading {
+	return transitionCoordinateRowsReading{fact: Read(th.entry, instance)}
+}
+
+func (th transitionCoordinateRowsReading) At[Type0 TypePhantom](k Typed[Set[Type0]], inv Typed[Fun[Type0, Type0]], S Typed[Set[Nat]], i Typed[Nat], Q Typed[Fun2[Type0, Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(k, inv, S, i, Q)
 }

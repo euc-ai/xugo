@@ -89,6 +89,37 @@ func (th chartBasisSpansFunctionFieldReading[Car0]) At[Type0 TypePhantom](k, A_0
 	return th.fact.At(k, A_0, A_1, A_01, t, E)
 }
 
+type chartMaximalFibresThm struct{ entry *registry.ProofEntry }
+
+func (th chartMaximalFibresThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartMaximalFibresThm) DepName() string { return th.entry.Name }
+
+func (th chartMaximalFibresThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartMaximalFibresThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartMaximalFibresThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
+}
+
+type chartMaximalFibresReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th chartMaximalFibresReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th chartMaximalFibresThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) chartMaximalFibresReading[Car0] {
+	return chartMaximalFibresReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th chartMaximalFibresReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+	return th.fact.At(k, A_0, A_1, A_01, t)
+}
+
 type coordinateSpansOverlapThm struct{ entry *registry.ProofEntry }
 
 func (th coordinateSpansOverlapThm) Entry() *registry.ProofEntry { return th.entry }
@@ -101,8 +132,8 @@ func (th coordinateSpansOverlapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coordinateSpansOverlapThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, m)
+func (th coordinateSpansOverlapThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, A_0, A_1, A_01, t, m)
 }
 
 type coordinateSpansOverlapReading[Car0 on.Carrier] struct{ fact Fact }
@@ -116,8 +147,8 @@ func (th coordinateSpansOverlapThm) Read[S interface {
 	return coordinateSpansOverlapReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th coordinateSpansOverlapReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Set[Type0]]) Fact {
-	return th.fact.At(k, A_0, A_1, A_01, t, m)
+func (th coordinateSpansOverlapReading[Car0]) At[Type0 TypePhantom](A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Set[Type0]]) Fact {
+	return th.fact.At(A_0, A_1, A_01, t, m)
 }
 
 type curveGenusDefThm struct{ entry *registry.ProofEntry }
@@ -202,6 +233,37 @@ func (th curveOverItsLineReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 
 	return th.fact.At(k, A_0, A_1, A_01, t)
 }
 
+type curveOverLineChartsInFieldThm struct{ entry *registry.ProofEntry }
+
+func (th curveOverLineChartsInFieldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th curveOverLineChartsInFieldThm) DepName() string { return th.entry.Name }
+
+func (th curveOverLineChartsInFieldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th curveOverLineChartsInFieldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th curveOverLineChartsInFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
+}
+
+type curveOverLineChartsInFieldReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th curveOverLineChartsInFieldReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th curveOverLineChartsInFieldThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) curveOverLineChartsInFieldReading[Car0] {
+	return curveOverLineChartsInFieldReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th curveOverLineChartsInFieldReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+	return th.fact.At(K, k, A_0, A_1, A_01, t)
+}
+
 type curveOverLineDefThm struct{ entry *registry.ProofEntry }
 
 func (th curveOverLineDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -220,6 +282,37 @@ func (th curveOverLineDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th curveOverLineDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, k, t, A_0, A_1, A_01)
+}
+
+type curveOverLineFirstChartThm struct{ entry *registry.ProofEntry }
+
+func (th curveOverLineFirstChartThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th curveOverLineFirstChartThm) DepName() string { return th.entry.Name }
+
+func (th curveOverLineFirstChartThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th curveOverLineFirstChartThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th curveOverLineFirstChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
+}
+
+type curveOverLineFirstChartReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th curveOverLineFirstChartReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th curveOverLineFirstChartThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) curveOverLineFirstChartReading[Car0] {
+	return curveOverLineFirstChartReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th curveOverLineFirstChartReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+	return th.fact.At(K, k, A_0, A_1, A_01, t)
 }
 
 type curvePairOnLineThm struct{ entry *registry.ProofEntry }
@@ -746,6 +839,37 @@ func (th polePairLatticeThm) Read[S interface {
 }
 
 func (th polePairLatticeReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], j Typed[Nat]) Fact {
+	return th.fact.At(k, A_0, A_1, A_01, t, j)
+}
+
+type polePairSectionBasisThm struct{ entry *registry.ProofEntry }
+
+func (th polePairSectionBasisThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polePairSectionBasisThm) DepName() string { return th.entry.Name }
+
+func (th polePairSectionBasisThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polePairSectionBasisThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polePairSectionBasisThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], j Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, j)
+}
+
+type polePairSectionBasisReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polePairSectionBasisReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polePairSectionBasisThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polePairSectionBasisReading[Car0] {
+	return polePairSectionBasisReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polePairSectionBasisReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], j Typed[Nat]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, j)
 }
 

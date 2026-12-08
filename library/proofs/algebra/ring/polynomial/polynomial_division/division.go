@@ -547,23 +547,15 @@ var MonicDivisionUnique = monicDivisionUniqueThm{family.Add(registry.ProofEntry{
 				"r vanishes from g's degree on",
 				"so does r₂",
 				"the decompositions agree")
-			gOver, monic, shortR, shortR2, equation := parts[0], parts[1], parts[6], parts[7], parts[8]
-			members := a.Have(
-				"the divisor, quotients and remainders belong to the polynomial ring",
-				"g ∈ «polynomialRingCarrier» ∧ "+
-					"q ∈ «polynomialRingCarrier» ∧ "+
-					"q₂ ∈ «polynomialRingCarrier» ∧ "+
-					"r ∈ «polynomialRingCarrier» ∧ "+
-					"r₂ ∈ «polynomialRingCarrier»",
-				BySets(given))
+			gOver, monic, shortR, shortR2 := parts[0], parts[1], parts[6], parts[7]
 			productDifference := a.Have(
 				"the product of the quotient difference is the remainder difference",
 				"polynomial_mul(g, q - q₂) = r₂ - r",
-				ByArith(polynomialRing, equation, members))
+				ByArith(polynomialRing, given))
 			differenceOver := a.Have(
 				"the quotient difference is a polynomial over the ring",
 				"polynomial_over(R.carrier, q - q₂)",
-				BySets(comm_ring.SubIn.Read(polynomialRing), members))
+				BySets(comm_ring.SubIn.Read(polynomialRing), given))
 			v, differenceDefinition := a.LetAs[Fun[Nat, A]]("v", "q - q₂")
 			productShort := a.Have(
 				"so does the product, the difference of the remainders",
@@ -626,11 +618,11 @@ var MonicDivisionUnique = monicDivisionUniqueThm{family.Add(registry.ProofEntry{
 			quotientsEqual := a.Have(
 				"the quotients are equal",
 				"q = q₂",
-				ByArith(polynomialRing, zeroDifference, members))
+				ByArith(polynomialRing, zeroDifference, given))
 			remaindersEqual := a.Have(
 				"equal quotients leave equal remainders",
 				"r = r₂",
-				ByArith(polynomialRing, members, equation, Scaled(g, quotientsEqual)))
+				ByArith(polynomialRing, given, Scaled(g, quotientsEqual)))
 			a.Show(
 				"both parts of the decomposition are unique",
 				By(quotientsEqual, remaindersEqual))
@@ -1149,31 +1141,102 @@ var DividesMono = dividesMonoThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// PowDividesNextPow — a power of a polynomial divides the next power and
+// that power's derivative: pⁿ⁺¹ is pⁿ times p, and by the power rule its
+// derivative is pⁿ times the exponent times p′.
+var PowDividesNextPow = powDividesNextPowThm{family.Add(registry.ProofEntry{
+	Name: "PowDividesNextPow",
+	Key:  "prop_f673bdc08f29908f",
+	Build: comm_ring.CommRingOn.Law(Statement{
+		Binders: "∀n:num. ∀p:(num → A).",
+		Hypotheses: []string{
+			"polynomial_over(R.carrier, p)",
+		},
+		Conclusion: "polynomial_divides(R, polynomial_pow(p, n), polynomial_pow(p, suc(n))) ∧ " +
+			"polynomial_divides(R, polynomial_pow(p, n), polynomial_derivative(polynomial_pow(p, suc(n))))",
+	},
+		func(a *Argument, ring comm_ring.CommRingFact[on.R], n *Expr[Nat], p *Arrow[Nat, A], over Fact) {
+			power := a.TermAs[Fun[Nat, A]]("polynomial_pow(p, n)")
+			powerOver := polynomial.PolynomialPowOver.Read(ring).At(n, p)
+			derivative := a.TermAs[Fun[Nat, A]]("polynomial_derivative(p)")
+			derivativeOver := polynomial.DerivativeOverCarrier.Read(ring).At(p)
+			exponent := a.TermAs[A]("monoid_pow(R.add, R.zero, R.one, suc(n))")
+			one := a.MemberOf[on.R](a.TermAs[A]("R.one"), comm_ring.OneIn.Read(ring))
+			exponentIn := comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+				one, a.TermAs[Nat]("suc(n)"))
+			a.Show(
+				"exhibit each quotient",
+				SplitConj(
+					Case(
+						"the next power is the power times p",
+						Simp(Fwd(PolynomialDividesDef)),
+						Witness(p),
+						By(
+							over,
+							powerOver,
+							polynomial.PolynomialOverDef,
+							polynomial.PolynomialPowSuc.Read(ring).At(n, p),
+							polynomial.PolynomialMulComm.Read(ring).At(p, power))),
+					Case(
+						"by the power rule its derivative is the power times the exponent times p′",
+						Simp(Fwd(PolynomialDividesDef)),
+						Witness(
+							a.TermAs[Fun[Nat, A]]("monoid_pow(R.add, R.zero, R.one, suc(n)) • polynomial_derivative(p)")),
+						Derive(func(b *Argument) {
+							quotientOver := b.Have(
+								"p′ scaled by the exponent is a polynomial over c",
+								"polynomial_over(R.carrier, monoid_pow(R.add, R.zero, R.one, suc(n)) • polynomial_derivative(p))",
+								BySets(
+									exponentIn,
+									over,
+									derivativeOver,
+									module.SmulIn.Read(polynomial.PolynomialModuleOn.Read(ring)).AsFact().At(
+										exponent, derivative)))
+							b.Show(
+								"move the scalar onto p′ inside the product",
+								By(
+									exponentIn,
+									over,
+									quotientOver,
+									powerOver,
+									derivativeOver,
+									polynomial.PolynomialOverDef,
+									polynomial.DerivativePow.Read(ring).At(n, p),
+									polynomial.PolynomialMulScalar.Read(ring).AsFact().At(exponent, power, derivative)))
+						}))))
+		}),
+})}
+
 // ---------------------------------------------------------------------------
-// Divisibility over a field
+// Divisibility over an integral domain
 // ---------------------------------------------------------------------------
 
-// DividesDegree — over a field a divisor of a nonzero polynomial has at
+// DividesDegree — over an integral domain a divisor of a nonzero polynomial has at
 // most its degree: both factors in the divisibility equation are nonzero,
 // so their degrees add to the dividend's degree.
 var DividesDegree = dividesDegreeThm{family.Add(registry.ProofEntry{
 	Name:    "DividesDegree",
-	Key:     "prop_20056d2b15aa821",
+	Key:     "prop_66b17d1a7b92629d",
 	Reading: "q ≠ vec_zero is load-bearing: every polynomial divides vec_zero.",
-	Build: field.FieldOn.Law(Statement{
+	Build: integral_domain.IntegralDomainOn.Law(Statement{
 		Binders: "∀p q:(num → A).",
 		Hypotheses: []string{
-			"polynomial_over(F.carrier, p)",
+			"polynomial_over(R.carrier, p)",
 			"q ≠ vec_zero",
-			"polynomial_divides(field_ring(F), p, q)",
+			"polynomial_divides(R, p, q)",
 		},
 		Conclusion: "polynomial_degree(p) ≤ polynomial_degree(q)",
 	},
-		func(a *Argument, fieldOn field.FieldFact[on.F], p, q *Arrow[Nat, A], hypotheses Fact) {
-			polynomialRing := polynomial.PolynomialRingOn.Read(field.RingOn.Read(fieldOn))
+		func(
+			a *Argument,
+			domain integral_domain.IntegralDomainFact[on.R],
+			p, q *Arrow[Nat, A],
+			hypotheses Fact,
+		) {
+			polynomialRing := polynomial.PolynomialRingOn.Read(integral_domain.Ring.Read(domain))
 			parts := a.Conjuncts(
 				hypotheses,
-				"p is a polynomial over the field",
+				"p is a polynomial over the domain",
 				"q is nonzero",
 				"p divides q")
 			pOver, qNonzero, divides := parts[0], parts[1], parts[2]
@@ -1194,12 +1257,7 @@ var DividesDegree = dividesDegreeThm{family.Add(registry.ProofEntry{
 			degrees := a.Have(
 				"the degrees of the nonzero factors add to the degree of q",
 				"polynomial_degree(q) = polynomial_degree(p) + polynomial_degree(r)",
-				By(
-					pNonzero,
-					rNonzero,
-					divided,
-					pOver,
-					polynomial.DegreeMul.Read(integral_domain.FieldIntegralDomain.Read(fieldOn)).At(p, r)))
+				By(pNonzero, rNonzero, divided, pOver, polynomial.DegreeMul.Read(domain).At(p, r)))
 			a.Show(
 				"the degree of p is at most that sum",
 				By(
@@ -1208,6 +1266,47 @@ var DividesDegree = dividesDegreeThm{family.Add(registry.ProofEntry{
 						a.TermAs[Nat]("polynomial_degree(p)"), a.TermAs[Nat]("polynomial_degree(r)"))))
 		}),
 })}
+
+// DividesDerivativeZero — over an integral domain, a polynomial that
+// divides its own derivative has zero derivative: a nonzero derivative
+// has degree below the polynomial's, too small for a multiple of it.
+var DividesDerivativeZero = dividesDerivativeZeroThm{family.Add(registry.ProofEntry{
+	Name: "DividesDerivativeZero",
+	Key:  "prop_aa60835da13e30ca",
+	Reading: "The domain is load-bearing: over ℤ/4, 1 + " +
+		"2t is its own inverse, so it divides its derivative 2.",
+	Build: integral_domain.IntegralDomainOn.Law(Statement{
+		Binders: "∀p:(num → A).",
+		Hypotheses: []string{
+			"polynomial_over(R.carrier, p)",
+			"polynomial_divides(R, p, polynomial_derivative(p))",
+		},
+		Conclusion: "polynomial_derivative(p) = vec_zero",
+	},
+		func(
+			a *Argument,
+			domain integral_domain.IntegralDomainFact[on.R],
+			p *Arrow[Nat, A],
+			over, divides Fact,
+		) {
+			derivative := a.TermAs[Fun[Nat, A]]("polynomial_derivative(p)")
+			nonzero := a.SupposeNot()
+			a.Show(
+				"a nonzero derivative would have degree at least that of p, and below it",
+				ByArith(
+					over,
+					divides,
+					nonzero,
+					DividesDegree.Read(domain).At(p, derivative),
+					polynomial.DerivativeVec.Read(integral_domain.Ring.Read(domain)).At(p),
+					polynomial.DegreeBelow.Inst[A]().At(
+						a.TermAs[A]("R.zero"), derivative, a.TermAs[Nat]("polynomial_degree(p)"))))
+		}),
+})}
+
+// ---------------------------------------------------------------------------
+// Divisibility over a field
+// ---------------------------------------------------------------------------
 
 // PolynomialBezout — over a field two polynomials not both zero have a
 // monic common divisor that is a combination of them: their greatest
@@ -1255,18 +1354,14 @@ var PolynomialBezout = polynomialBezoutThm{family.Add(registry.ProofEntry{
 				"so is g",
 				"f and g are not both zero")
 			fOver, gOver, notBothZero := parts[0], parts[1], parts[2]
-			fgMembers := arg.Have(
-				"f and g lie in the ring of polynomials over c",
-				"f ∈ «fieldPolynomials» ∧ g ∈ «fieldPolynomials»",
-				BySets(fOver, gOver))
 			fCombination := arg.Have(
 				"f is 1 f + 0 g",
 				"f = polynomial_mul(basis_vector(0), f) + polynomial_mul(vec_zero, g)",
-				ByArith(polynomialRing, fgMembers))
+				ByArith(polynomialRing, fOver, gOver))
 			gCombination := arg.Have(
 				"g is 0 f + 1 g",
 				"g = polynomial_mul(vec_zero, f) + polynomial_mul(basis_vector(0), g)",
-				ByArith(polynomialRing, fgMembers))
+				ByArith(polynomialRing, fOver, gOver))
 
 			attained := arg.Have(
 				"some nonzero combination of f and g has a degree: "+
@@ -1472,14 +1567,6 @@ var PolynomialBezout = polynomialBezoutThm{family.Add(registry.ProofEntry{
 						"r vanishes from the degree of a • h on",
 						"p = (a • h) q + r")
 					qOver, rOver, rShort, pDivided := divided[0], divided[1], divided[2], divided[3]
-					inRing := b.Have(
-						"p, u, v, q and r lie in the ring of polynomials over c",
-						"p ∈ «fieldPolynomials» ∧ "+
-							"u ∈ «fieldPolynomials» ∧ "+
-							"v ∈ «fieldPolynomials» ∧ "+
-							"q ∈ «fieldPolynomials» ∧ "+
-							"r ∈ «fieldPolynomials»",
-						BySets(pOver, uOver, vOver, qOver, rOver))
 					remainderZero := b.Have(
 						"the remainder r is zero",
 						"r = vec_zero",
@@ -1496,13 +1583,29 @@ var PolynomialBezout = polynomialBezoutThm{family.Add(registry.ProofEntry{
 								"polynomial_over(F.carrier, s) ∧ polynomial_over(F.carrier, t)",
 								sCofactor.Rw(),
 								tCofactor.Rw(),
-								BySets(members, inRing, comm_ring.SubIn.Read(polynomialRing), comm_ring.MulIn.Read(polynomialRing)))
+								BySets(
+									members,
+									uOver,
+									vOver,
+									qOver,
+									comm_ring.SubIn.Read(polynomialRing),
+									comm_ring.MulIn.Read(polynomialRing)))
 							rCombination := e.Have(
 								"r = p - (a • h) q is the combination s f + t g",
 								"r = polynomial_mul(s, f) + polynomial_mul(t, g)",
 								sCofactor.Rw(),
 								tCofactor.Rw(),
-								ByArith(polynomialRing, members, inRing, pDivided, pCombination, Scaled(q, monicCombination)))
+								ByArith(
+									polynomialRing,
+									members,
+									pOver,
+									uOver,
+									vOver,
+									qOver,
+									rOver,
+									pDivided,
+									pCombination,
+									Scaled(q, monicCombination)))
 							atLeast := e.Have(
 								"so r, a nonzero combination of f and g, has degree at least n",
 								"n ≤ polynomial_degree(r)",
@@ -1519,7 +1622,7 @@ var PolynomialBezout = polynomialBezoutThm{family.Add(registry.ProofEntry{
 					quotient := b.Have(
 						"so p = (a • h) q",
 						"p = polynomial_mul(a • h, q)",
-						ByArith(polynomialRing, members, inRing, pDivided, remainderZero))
+						ByArith(polynomialRing, members, pOver, qOver, rOver, pDivided, remainderZero))
 					b.Show(
 						"q is the quotient of p by a • h",
 						Unfold(PolynomialDividesDef),
@@ -1646,16 +1749,12 @@ var IrreducibleCoprime = irreducibleCoprimeThm{family.Add(registry.ProofEntry{
 						b.Term("r = vec_zero"),
 						"were r zero, so would be p = d r",
 						Given(func(e *Argument, rZero Fact) {
-							dMember := e.Have(
-								"d is a polynomial over c",
-								"d ∈ «fieldPolynomials»",
-								BySets(dOver))
 							pZero := e.Have(
 								"so p = d 0 = 0 in the ring of polynomials",
 								"p = vec_zero",
 								pEq.Rw(),
 								rZero.Rw(),
-								ByArith(polynomialRing, dMember))
+								ByArith(polynomialRing, dOver))
 							e.Show(
 								"against p being nonzero",
 								By(Normalized, pNonzero, pZero))
@@ -1726,14 +1825,10 @@ var IrreducibleCoprime = irreducibleCoprimeThm{family.Add(registry.ProofEntry{
 								"and one scales nothing",
 								By(oneCoefficients, vec_space.SmulOneOn.Read(ring).At(onePolynomial))),
 						))
-					members := b.Have(
-						"p, d, r and w are polynomials over c",
-						"p ∈ «fieldPolynomials» ∧ d ∈ «fieldPolynomials» ∧ r ∈ «fieldPolynomials» ∧ w ∈ «fieldPolynomials»",
-						BySets(pOver, dOver, rOver, wOver))
 					dIsPW := b.Have(
 						"d = d r w = p w",
 						"d = polynomial_mul(p, w)",
-						ByArith(polynomialRing, members, Scaled(w, pEq), Scaled(d, rUnit)))
+						ByArith(polynomialRing, pOver, dOver, rOver, wOver, Scaled(w, pEq), Scaled(d, rUnit)))
 					pDividesD := b.Have(
 						"so p divides d, with the quotient w",
 						"polynomial_divides(field_ring(F), p, d)",
@@ -1945,17 +2040,10 @@ var CoprimeSymm = coprimeSymmThm{family.Add(registry.ProofEntry{
 				"p and q are coprime")
 			u, v, bezout := a.Unpack2As[Fun[Nat, A], Fun[Nat, A]](
 				a.Unfolded(given[2], PolynomialCoprimeDef), "u", "v")
-			atoms := a.Have(
-				"the four polynomials lie in the polynomial ring",
-				"u ∈ «polynomialRingCarrier» ∧ "+
-					"p ∈ «polynomialRingCarrier» ∧ "+
-					"v ∈ «polynomialRingCarrier» ∧ "+
-					"q ∈ «polynomialRingCarrier»",
-				By(hypotheses, bezout))
 			commute := a.Have(
 				"addition interchanges the two Bézout products",
 				"polynomial_mul(v, q) + polynomial_mul(u, p) = polynomial_mul(u, p) + polynomial_mul(v, q)",
-				ByArith(polynomial.PolynomialRingOn.Read(ring), atoms))
+				ByArith(polynomial.PolynomialRingOn.Read(ring), hypotheses, bezout))
 			a.Do(Simp(Fwd(PolynomialCoprimeDef)))
 			a.Take(v)
 			a.Take(u)
@@ -2004,24 +2092,21 @@ var CoprimeDividesProduct = coprimeDividesProductThm{family.Add(registry.ProofEn
 				"s is over the carrier",
 				"q r = p s")
 			polynomials := polynomial.PolynomialRingOn.Read(ring)
-			atoms := a.Have(
-				"p, q, r, u, v and s lie in the polynomial ring",
-				"p ∈ «polynomialRingCarrier» ∧ "+
-					"q ∈ «polynomialRingCarrier» ∧ "+
-					"r ∈ «polynomialRingCarrier» ∧ "+
-					"u ∈ «polynomialRingCarrier» ∧ "+
-					"v ∈ «polynomialRingCarrier» ∧ "+
-					"s ∈ «polynomialRingCarrier»",
-				By(hypotheses, bezout, sFactor))
 			quotient := a.Have(
 				"r is r times u p + v q, and with q r = p s that is p times u r + v s",
 				"r = polynomial_mul(p, polynomial_mul(u, r) + polynomial_mul(v, s))",
-				ByArith(polynomials, atoms, Scaled(r, bezoutParts[2]), Scaled(v, sParts[1])))
+				ByArith(polynomials, hypotheses, bezout, sFactor, Scaled(r, bezoutParts[2]), Scaled(v, sParts[1])))
 			a.Show(
 				"the quotient u r + v s is a polynomial over the carrier, so p divides r",
 				Simp(Fwd(PolynomialDividesDef)),
 				Witness(a.TermAs[Fun[Nat, A]]("polynomial_mul(u, r) + polynomial_mul(v, s)")),
-				By(quotient, atoms, comm_ring.AddIn.Read(polynomials), comm_ring.MulIn.Read(polynomials)))
+				By(
+					quotient,
+					hypotheses,
+					bezout,
+					sFactor,
+					comm_ring.AddIn.Read(polynomials),
+					comm_ring.MulIn.Read(polynomials)))
 		}),
 })}
 
@@ -2071,22 +2156,15 @@ var CoprimeProductDivides = coprimeProductDividesThm{family.Add(registry.ProofEn
 				"t is over the carrier",
 				"w = q t")
 			polynomials := polynomial.PolynomialRingOn.Read(ring)
-			atoms := a.Have(
-				"p, q, w, u, v, s and t lie in the polynomial ring",
-				"p ∈ «polynomialRingCarrier» ∧ "+
-					"q ∈ «polynomialRingCarrier» ∧ "+
-					"w ∈ «polynomialRingCarrier» ∧ "+
-					"u ∈ «polynomialRingCarrier» ∧ "+
-					"v ∈ «polynomialRingCarrier» ∧ "+
-					"s ∈ «polynomialRingCarrier» ∧ "+
-					"t ∈ «polynomialRingCarrier»",
-				By(hypotheses, bezout, sFactor, tFactor))
 			quotient := a.Have(
 				"w is w times u p + v q, which is u p times q t plus v q times p s, so p q times u t + v s",
 				"w = polynomial_mul(polynomial_mul(p, q), polynomial_mul(u, t) + polynomial_mul(v, s))",
 				ByArith(
 					polynomials,
-					atoms,
+					hypotheses,
+					bezout,
+					sFactor,
+					tFactor,
 					Scaled(w, bezoutParts[2]),
 					Scaled(a.TermAs[Fun[Nat, A]]("polynomial_mul(u, p)"), tParts[1]),
 					Scaled(a.TermAs[Fun[Nat, A]]("polynomial_mul(v, q)"), sParts[1])))
@@ -2094,25 +2172,26 @@ var CoprimeProductDivides = coprimeProductDividesThm{family.Add(registry.ProofEn
 				"the quotient u t + v s is a polynomial over the carrier, so p q divides w",
 				Simp(Fwd(PolynomialDividesDef)),
 				Witness(a.TermAs[Fun[Nat, A]]("polynomial_mul(u, t) + polynomial_mul(v, s)")),
-				By(quotient, atoms, comm_ring.AddIn.Read(polynomials), comm_ring.MulIn.Read(polynomials)))
+				By(
+					quotient,
+					hypotheses,
+					bezout,
+					sFactor,
+					tFactor,
+					comm_ring.AddIn.Read(polynomials),
+					comm_ring.MulIn.Read(polynomials)))
 		}),
 })}
 
-// CoprimeDivisor — divisors of two coprime polynomials are coprime.
+// CoprimeDivisor — divisors of two coprime polynomials are coprime: the
+// Bézout coefficients of p and q, each times its quotient, are Bézout
+// coefficients of d and e.
 var CoprimeDivisor = coprimeDivisorThm{family.Add(registry.ProofEntry{
 	Name: "CoprimeDivisor",
-	Key:  "prop_35f3ce881eff9f5e",
-	Deps: []registry.EntryLike{
-		PolynomialCoprimeDef,
-		PolynomialDividesDef,
-		polynomial.PolynomialRingOn,
-		polynomial.PolynomialMulOver,
-	},
-	Build: family.Card(comm_ring.CommRingOn.Statement(Statement{
+	Key:  "prop_6d3e2e1335d1eac9",
+	Build: comm_ring.CommRingOn.Law(Statement{
 		Binders: "∀p q d e:(num → A).",
 		Hypotheses: []string{
-			"polynomial_over(R.carrier, p)",
-			"polynomial_over(R.carrier, q)",
 			"polynomial_over(R.carrier, d)",
 			"polynomial_over(R.carrier, e)",
 			"polynomial_coprime(R, p, q)",
@@ -2120,11 +2199,32 @@ var CoprimeDivisor = coprimeDivisorThm{family.Add(registry.ProofEntry{
 			"polynomial_divides(R, e, q)",
 		},
 		Conclusion: "polynomial_coprime(R, d, e)",
-	}),
-		"with p = polynomial_mul(d, r) and q = polynomial_mul(e, s), the combination "+
-			"polynomial_mul(u, p) + polynomial_mul(v, q) is "+
-			"polynomial_mul(polynomial_mul(u, r), d) + polynomial_mul(polynomial_mul(v, "+
-			"s), e), its coefficients over R.carrier (PolynomialMulOver, PolynomialRingOn)"),
+	},
+		func(a *Argument, ring comm_ring.CommRingFact[on.R], p, q, d, e *Arrow[Nat, A], hypotheses Fact) {
+			given := a.Conjuncts(
+				hypotheses,
+				"d is over the carrier",
+				"e is over the carrier",
+				"p and q are coprime",
+				"d divides p",
+				"e divides q")
+			u, v, bezout := a.Unpack2As[Fun[Nat, A], Fun[Nat, A]](
+				a.Unfolded(given[2], PolynomialCoprimeDef), "u", "v")
+			r, pFactor := a.UnpackAs[Fun[Nat, A]](a.Unfolded(given[3], PolynomialDividesDef), "r")
+			s, qFactor := a.UnpackAs[Fun[Nat, A]](a.Unfolded(given[4], PolynomialDividesDef), "s")
+			regroup := a.Have(
+				"regrouping each product pairs the Bézout coefficient with the quotient",
+				"polynomial_mul(polynomial_mul(u, r), d) + polynomial_mul(polynomial_mul(v, s), e) = "+
+					"polynomial_mul(u, polynomial_mul(d, r)) + polynomial_mul(v, polynomial_mul(e, s))",
+				ByArith(polynomial.PolynomialRingOn.Read(ring), hypotheses, bezout, pFactor, qFactor))
+			productsOver := polynomial.PolynomialMulOver.Read(ring)
+			a.Show(
+				"the new coefficients give the same Bézout identity for d and e",
+				Simp(Fwd(PolynomialCoprimeDef)),
+				Witness(a.TermAs[Fun[Nat, A]]("polynomial_mul(u, r)")),
+				Witness(a.TermAs[Fun[Nat, A]]("polynomial_mul(v, s)")),
+				By(regroup, bezout, pFactor, qFactor, productsOver.At(u, r), productsOver.At(v, s)))
+		}),
 })}
 
 // CoprimeSum — p is coprime to q exactly when it is coprime to p + q: each
@@ -2143,10 +2243,6 @@ var CoprimeSum = coprimeSumThm{family.Add(registry.ProofEntry{
 	},
 		func(a *Argument, ring comm_ring.CommRingFact[on.R], p, q *Arrow[Nat, A], hypotheses Fact) {
 			polynomials := polynomial.PolynomialRingOn.Read(ring)
-			atoms := a.Have(
-				"p and q lie in the polynomial ring",
-				"p ∈ «polynomialRingCarrier» ∧ q ∈ «polynomialRingCarrier»",
-				By(hypotheses))
 			unit := a.TermAs[Fun[Nat, A]]("basis_vector(0)")
 			negativeUnit := a.TermAs[Fun[Nat, A]]("vec_neg(basis_vector(0))")
 			sum := a.TermAs[Fun[Nat, A]]("p + q")
@@ -2156,18 +2252,18 @@ var CoprimeSum = coprimeSumThm{family.Add(registry.ProofEntry{
 					"polynomial_over(R.carrier, vec_neg(basis_vector(0))) ∧ "+
 					"polynomial_over(R.carrier, p + q)",
 				By(
-					atoms,
+					hypotheses,
 					polynomial.BasisVectorOver.Read(ring),
 					comm_ring.NegIn.Read(polynomials),
 					comm_ring.AddIn.Read(polynomials)))
 			addP := a.Have(
 				"adding p to q is adding the multiple of p by the unit",
 				"q + polynomial_mul(p, basis_vector(0)) = p + q",
-				ByArith(polynomials, atoms))
+				ByArith(polynomials, hypotheses))
 			takeP := a.Have(
 				"taking p back is adding the multiple of p by the negative unit",
 				"p + q + polynomial_mul(p, vec_neg(basis_vector(0))) = q",
-				ByArith(polynomials, atoms))
+				ByArith(polynomials, hypotheses))
 			a.Iff()
 			a.Forward(
 				"coprime to q, p is coprime to q plus a multiple of p",
@@ -2217,26 +2313,18 @@ var CoprimeAddMultiple = coprimeAddMultipleThm{family.Add(registry.ProofEntry{
 				"p and r are coprime")
 			_, v, bezout := a.Unpack2As[Fun[Nat, A], Fun[Nat, A]](
 				a.Unfolded(given[3], PolynomialCoprimeDef), "u", "v")
-			atoms := a.Have(
-				"the polynomials in the Bézout identity lie in the polynomial ring",
-				"p ∈ «polynomialRingCarrier» ∧ "+
-					"r ∈ «polynomialRingCarrier» ∧ "+
-					"s ∈ «polynomialRingCarrier» ∧ "+
-					"u ∈ «polynomialRingCarrier» ∧ "+
-					"v ∈ «polynomialRingCarrier»",
-				By(hypotheses, bezout))
 			identity := a.Have(
 				"subtracting the added multiple from the first coefficient preserves the Bézout identity",
 				"polynomial_mul(u - polynomial_mul(v, s), p) + polynomial_mul(v, r + polynomial_mul(p, s)) = "+
 					"basis_vector(0)",
-				ByArith(polynomial.PolynomialRingOn.Read(ring), atoms, bezout))
+				ByArith(polynomial.PolynomialRingOn.Read(ring), hypotheses, bezout))
 			coefficient := a.Have(
 				"the adjusted coefficient is a polynomial over the carrier",
 				"polynomial_over(R.carrier, u - polynomial_mul(v, s))",
 				By(
 					comm_ring.SubIn.Read(polynomial.PolynomialRingOn.Read(ring)),
-					atoms,
 					hypotheses,
+					bezout,
 					polynomial.PolynomialMulOver.Read(ring).At(v, s)))
 			a.Do(Simp(Fwd(PolynomialCoprimeDef)))
 			a.Take(a.TermAs[Fun[Nat, A]]("u - polynomial_mul(v, s)"))
@@ -2317,16 +2405,6 @@ var CoprimeMul = coprimeMulThm{family.Add(registry.ProofEntry{
 				"u is over the carrier",
 				"v is over the carrier",
 				"u p plus v r is the one polynomial")
-			atoms := a.Have(
-				"the polynomials in both Bézout identities lie in the polynomial ring",
-				"p ∈ «polynomialRingCarrier» ∧ "+
-					"q ∈ «polynomialRingCarrier» ∧ "+
-					"r ∈ «polynomialRingCarrier» ∧ "+
-					"u ∈ «polynomialRingCarrier» ∧ "+
-					"v ∈ «polynomialRingCarrier» ∧ "+
-					"s ∈ «polynomialRingCarrier» ∧ "+
-					"t ∈ «polynomialRingCarrier»",
-				By(hypotheses, bezoutP, bezoutQ))
 			polynomials := polynomial.PolynomialRingOn.Read(ring)
 			sq := a.TermAs[Fun[Nat, A]]("polynomial_mul(s, q)")
 			identity := a.Have(
@@ -2335,13 +2413,19 @@ var CoprimeMul = coprimeMulThm{family.Add(registry.ProofEntry{
 				"polynomial_mul(polynomial_mul(u, s), polynomial_mul(p, q)) + "+
 					"polynomial_mul(polynomial_mul(polynomial_mul(v, s), q) + t, r) = "+
 					"basis_vector(0)",
-				ByArith(polynomials, atoms, Scaled(sq, first[2]), bezoutQ))
+				ByArith(polynomials, hypotheses, bezoutP, Scaled(sq, first[2]), bezoutQ))
 			a.Do(Simp(Fwd(PolynomialCoprimeDef)))
 			a.Take(a.TermAs[Fun[Nat, A]]("polynomial_mul(u, s)"))
 			a.Take(a.TermAs[Fun[Nat, A]]("polynomial_mul(polynomial_mul(v, s), q) + t"))
 			a.Show(
 				"the constructed polynomial coefficients prove coprimality of p q and r",
-				By(comm_ring.MulIn.Read(polynomials), comm_ring.AddIn.Read(polynomials), identity, atoms))
+				By(
+					comm_ring.MulIn.Read(polynomials),
+					comm_ring.AddIn.Read(polynomials),
+					identity,
+					hypotheses,
+					bezoutP,
+					bezoutQ))
 		}),
 })}
 
@@ -2349,16 +2433,7 @@ var CoprimeMul = coprimeMulThm{family.Add(registry.ProofEntry{
 var CoprimePow = coprimePowThm{family.Add(registry.ProofEntry{
 	Name: "CoprimePow",
 	Key:  "prop_d1673a4d56a8243",
-	Deps: []registry.EntryLike{
-		CoprimeMul,
-		CoprimeSymm,
-		polynomial.PolynomialPowZero,
-		polynomial.PolynomialPowSuc,
-		polynomial.PolynomialPowOver,
-		polynomial.BasisVectorOver,
-		polynomial.PolynomialOneMul,
-	},
-	Build: family.Card(comm_ring.CommRingOn.Statement(Statement{
+	Build: family.Sections(comm_ring.CommRingOn.Statement(Statement{
 		Binders: "∀m n:num. ∀p q:(num → A).",
 		Hypotheses: []string{
 			"polynomial_over(R.carrier, p)",
@@ -2366,12 +2441,80 @@ var CoprimePow = coprimePowThm{family.Add(registry.ProofEntry{
 			"polynomial_coprime(R, p, q)",
 		},
 		Conclusion: "polynomial_coprime(R, polynomial_pow(p, m), polynomial_pow(q, n))",
+	}), func(ctx *Script, headline string) *GoalStackNode {
+		coprimePower := ctx.Lemma(comm_ring.CommRingOn.Statement(Statement{
+			Binders: "∀p q:(num → A). ∀k:num.",
+			Hypotheses: []string{
+				"polynomial_over(R.carrier, p)",
+				"polynomial_over(R.carrier, q)",
+				"polynomial_coprime(R, p, q)",
+			},
+			Conclusion: "polynomial_coprime(R, polynomial_pow(p, k), q)",
+		}), func(
+			a *Argument,
+			ring comm_ring.CommRingFact[on.R],
+			p, q *Arrow[Nat, A],
+			k *Expr[Nat],
+			hypotheses Fact,
+		) {
+			a.Induct(k)
+			a.Base(
+				"the zeroth power is coprime to q by the Bézout coefficients one and zero",
+				func(b *Argument) {
+					bezout := b.Have(
+						"one times one plus zero times q is one",
+						"polynomial_mul(basis_vector(0), basis_vector(0)) + polynomial_mul(vec_zero, q) = basis_vector(0)",
+						ByArith(polynomial.PolynomialRingOn.Read(ring), hypotheses))
+					b.Show(
+						"the Bézout identity proves coprimality of the zeroth power and q",
+						Simp(Fwd(polynomial.PolynomialPowZero.Read(ring)), Fwd(PolynomialCoprimeDef)),
+						Witness(b.TermAs[Fun[Nat, A]]("basis_vector(0)")),
+						Witness(b.TermAs[Fun[Nat, A]]("vec_zero")),
+						By(
+							polynomial.BasisVectorOver.Read(ring).At(b.TermAs[Nat]("0")),
+							polynomial.VecZeroOver.Read(ring),
+							bezout))
+				})
+			a.Step(
+				"multiplying by p preserves coprimality to q",
+				func(b *Argument, previous Fact) {
+					power := b.TermAs[Fun[Nat, A]]("polynomial_pow(p, k)")
+					b.Show(
+						"the next power, p times the k-th, is coprime to q as both factors are",
+						Simp(Fwd(polynomial.PolynomialPowSuc.Read(ring))),
+						By(
+							hypotheses,
+							previous,
+							polynomial.PolynomialPowOver.Read(ring).At(k, p),
+							CoprimeMul.Read(ring).At(p, power, q)))
+				})
+		})
+		return ctx.Theorem(headline, func(
+			a *Argument,
+			ring comm_ring.CommRingFact[on.R],
+			m, n *Expr[Nat],
+			p, q *Arrow[Nat, A],
+			hypotheses Fact,
+		) {
+			pPower := a.TermAs[Fun[Nat, A]]("polynomial_pow(p, m)")
+			qPower := a.TermAs[Fun[Nat, A]]("polynomial_pow(q, n)")
+			pPowerOver := polynomial.PolynomialPowOver.Read(ring).At(m, p)
+			powerCoprime := Read(coprimePower, ring)
+			swapped := a.Have(
+				"taking the power of p and using symmetry makes q coprime to that power",
+				"polynomial_coprime(R, q, polynomial_pow(p, m))",
+				By(hypotheses, powerCoprime.At(p, q, m), pPowerOver, CoprimeSymm.Read(ring).At(pPower, q)))
+			a.Show(
+				"taking the power of q and using symmetry gives the result",
+				By(
+					hypotheses,
+					swapped,
+					powerCoprime.At(q, pPower, n),
+					pPowerOver,
+					polynomial.PolynomialPowOver.Read(ring).At(n, q),
+					CoprimeSymm.Read(ring).At(qPower, pPower)))
+		})
 	}),
-		"the one polynomial, the zeroth power (PolynomialPowZero), is coprime to every q, "+
-			"by polynomial_mul(basis_vector(0), basis_vector(0)) + polynomial_mul(vec_zero, "+
-			"q); induction on m by CoprimeMul, polynomial_pow(p, suc(m)) being "+
-			"polynomial_mul(p, polynomial_pow(p, m)) (PolynomialPowSuc), makes "+
-			"polynomial_pow(p, m) coprime to q; then the same induction on n after CoprimeSymm"),
 })}
 
 // ---------------------------------------------------------------------------
@@ -2473,7 +2616,7 @@ var PseudoRemainderDivides = pseudoRemainderDividesThm{family.Add(registry.Proof
 						dividesR,
 						gOver,
 						below,
-						DividesDegree.Read(fieldOn).AsFact().At(g, r),
+						DividesDegree.Read(integral_domain.FieldIntegralDomain.Read(fieldOn)).AsFact().At(g, r),
 						polynomial.DegreeBelow.At(b.TermAs[A]("F.zero"), proof.InhabitFrom(r, below)),
 						nat_order.NotLessEq))
 			})

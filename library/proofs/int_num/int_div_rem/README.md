@@ -56,12 +56,10 @@ where `RemNonnegIff`'s says nothing about it.
 Two more sit just off that list rather than on it, and they are a
 matched pair — one per side of the quotient/remainder split. Neither is
 a statement a reader looks up; both are how the chapter's later laws
-reach what is below them, which is why both are unexported.
-
-| tool | says | reaches |
-|---|---|---|
-| `divExact` | at a nonzero divisor, `m = q·n` forces `int_div(m,n) = q` | the uniqueness |
-| `remDiv` | `int_rem(m,n) = m − int_div(m,n)·n` | the identity |
+reach what is below them, which is why both are unexported. `divExact`
+— at a nonzero divisor, `m = q·n` forces `int_div(m,n) = q` — reaches
+the uniqueness, and `remDiv` — `int_rem(m,n) = m − int_div(m,n)·n` —
+reaches the identity.
 
 `divExact` is the uniqueness with the remainder fixed at `0`: its three
 conditions then collapse, the lower bound saying nothing and the upper
@@ -75,7 +73,7 @@ needs no guard where `DivisionAlgorithm` does: the bound is the part
 that fails at a zero divisor, and the equation is not.
 
 The algorithm's first consequence is about a set of integers rather
-than a pair, and it is the chapter's one statement in group vocabulary:
+than a pair.
 
 | member | says |
 |---|---|
@@ -141,6 +139,8 @@ that fails at a zero divisor has to be disposed of first.
 | `DivEqZero`, `RemEqSelf` | nothing comes out, and all of it stays, exactly when the dividend was already too small |
 | `DivOfSmall`, `RemOfSmall` | the same, on the hypothesis a caller usually holds: the dividend below the DIVISOR rather than below its size |
 | `RemRem` | taking a remainder twice is taking it once |
+| `DivMulAdd`, `RemMulAdd` | a multiple of the divisor added to the dividend adds its coefficient to the quotient, at a nonzero divisor, and leaves the remainder alone |
+| `DivMulAddClauses`, `RemMulAddClauses` | the same two laws packed with their three rearrangements: the multiple's factors transposed, the multiple added on the right, and both |
 
 Most of these come in twos, and the pairing is about work rather than
 symmetry: only the QUOTIENT half needs a candidate argument, and the
@@ -275,6 +275,7 @@ above. What `n · p` leaves over is then everything below its own place:
 | `RemByProduct` | `int_rem(m, n·p) = n · int_rem(int_div(m,n), p) + int_rem(m,n)` — the two lower digits |
 | `DivByProduct` | `int_div(m, n·p) = int_div(int_div(m,n), p)` — the top digit: dividing by the product IS dividing twice |
 | `RemDivExchange` | `int_rem(int_div(m,n), p) = int_div(int_rem(m, n·p), n)` — the middle digit read back out |
+| `RemRemByMultiple` | `int_rem(int_rem(m, n·p), n) = int_rem(m, n)` — the units digit read back out, at every `n` and `p` |
 
 `RemByProduct` is the chapter's second real argument, after
 `divModExists`. It exhibits the pair and hands it to the uniqueness, and
@@ -305,6 +306,7 @@ its own quotient.
 | member | says |
 |---|---|
 | `DividesIffRemZero` | `int_rem(m, n) = &0 ⇔ n ∣ m` |
+| `OfNumDividesIffRemZero` | the same at two naturals, with ℕ's divisibility on the right: `int_rem(&m, &n) = &0 ⇔ n ∣ m` |
 | `DividesIffQuotientExact` | `n · int_div(m, n) = m ⇔ n ∣ m`, in both factor orders |
 | `DividesQuotient` | dividing by a divisor loses nothing: `e ∣ int_div(n, d) ⇔ d · e ∣ n` |
 | `QuotientDivides` | and the same read the other way |
@@ -341,6 +343,7 @@ member is then one sentence about that quotient.
 
 | member | says |
 |---|---|
+| `IntLcmDef` | `int_lcm`: prod(int, int) → int |
 | `LcmNonneg` | `&0 ≤ lcm(m, n)` — a size over a gcd, both nonnegative |
 | `GcdTimesLcm` | `gcd(m, n) · lcm(m, n) = \|m · n\|` |
 | `DividesLcmIff` | what divides the lcm: `d ∣ lcm(m, n) ⇔ d · gcd(m, n) ∣ m · n` |
@@ -417,6 +420,11 @@ they exhibit ℕ's pair to THIS chapter's uniqueness law, so they sit
 above the chapter core, citing `int_embed` for the embedding alone —
 the direction that keeps the package graph matching the theorem
 layering.
+
+| member | says |
+|---|---|
+| `OfNumDiv` | the quotient of two naturals, read in ℤ: `&div(m, n) = int_div(&m, &n)` |
+| `OfNumRem` | and their remainder: `&rem(m, n) = int_rem(&m, &n)` |
 
 Everything else that STATES something about `int_div` or `int_rem` is this
 chapter's — the order, negation, multiplicative, nesting and mod-2

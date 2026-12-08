@@ -37,8 +37,8 @@ var familyGraphTemplate string
 var proofGraphTemplate string
 
 // siteFragment is what the two pages share: the reading of the site's
-// files, the links from a page to another, and the search, with its
-// style.
+// files, the links from a page to another, the search, with its style,
+// and the look of the top bar and the sidebar both pages hold.
 //
 //go:embed site.html.tmpl
 var siteFragment string
@@ -49,6 +49,11 @@ const (
 	pageNoticeSlot = "<!--NOTICE-->"
 	pageSharedSlot = "<!--SHARED-->"
 )
+
+// The slot of what the pages share where the ids of the units given a
+// page of their own (Site.Own) are written, as a list the script reads
+// as a value.
+const siteOwnSlot = "/*OWN*/"
 
 // The member's page's two slots of its own: the head's lines that tell
 // one page from another, its title among them, and the sidebar as

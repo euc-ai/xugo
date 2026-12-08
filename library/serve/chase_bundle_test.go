@@ -7,6 +7,7 @@ import (
 	"github.com/euc-ai/xugo/ext/prop"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -39,7 +40,7 @@ func TestChaseBundle_InstallsTheChaptersLaws(t *testing.T) {
 		module.RingOn, module.SmulAddLeft, module.SmulAddRight, module.SmulMul, module.SmulOne, module.ZeroSmul, module.SmulZero, module_homomorphism.HomSmul,
 		module_record.RingCarrierDef, module_record.ModCarrierDef,
 		chain_complex.ComplexTermsDef, chain_complex.ComplexModuleDef, chain_complex.HomologyModuleDef, chain_complex.HomologyDef,
-		module_record.RestrictModuleDef, submodule.QuotientModuleDef, chain_complex.CohomologyModuleDef, chain_complex.CohomologyDef) {
+		module_record.RestrictModuleDef, submodule.QuotientModuleDef, cochain_complex.CohomologyModuleDef, cochain_complex.CohomologyDef) {
 		require.Contains(t, spec.Roots, k)
 		require.True(t, spec.Foundation[k])
 		require.False(t, chase.AllowsTarget(k), "a law the closer reads may use the closer")

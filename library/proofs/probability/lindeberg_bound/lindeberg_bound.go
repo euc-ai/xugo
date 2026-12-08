@@ -91,7 +91,7 @@ var MartingaleLindebergBound = martingaleLindebergBoundThm{family.Add(registry.P
 				By(
 					probability,
 					probability_space.ProbabilityOnDef.At(Ω, S, μ),
-					measure_space.MeasureOn.At(Ω, S, μ)))
+					measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 			unitScale := a.Have(
 				"at the clock 1 the normal variable has scale √1 = 1",
 				"(λy:real. D(0)(real_sqrt(&1) * y)) = D(0)",

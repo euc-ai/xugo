@@ -69,7 +69,7 @@ var ConstantTwistAutomorphismDef = constantTwistAutomorphismDefThm{family.Define
 
 var ConstantTwistFieldDef = constantTwistFieldDefThm{family.Define(registry.DefEntry{
 	Name: "ConstantTwistFieldDef",
-	Key:  "prop_b2e5709134db1cc9",
+	Key:  "prop_57c1c4790baeeaa3",
 	Reading: "The constant twist of L by s: the subfield of the " +
 		"composite of L and l fixed by the powers of φ below the order e of s.",
 	Deps:  []registry.EntryLike{ConstantTwistAutomorphismDef},
@@ -81,11 +81,7 @@ var ConstantTwistFieldDef = constantTwistFieldDefThm{family.Define(registry.DefE
 			"    fixed_field(constant_composite(R, " +
 			"            L, " +
 			"            finite_constants(field_ring(R), card(k), permutation_order(s))), " +
-			"        {monoid_pow⟨A:permutation(A)⟩( " +
-			"                (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-			"                permutation_identity⟨A:A⟩, " +
-			"                constant_twist_automorphism(R, k, L, s), " +
-			"                j) | " +
+			"        {permutation_pow(constant_twist_automorphism(R, k, L, s), j) | " +
 			"            j:num | " +
 			"            j < permutation_order(s)})",
 	},

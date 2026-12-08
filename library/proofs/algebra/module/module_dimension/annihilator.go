@@ -17,6 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
@@ -135,7 +136,7 @@ var StandardPairingBilinear = standardPairingBilinearThm{family.Add(registry.Pro
 							By(
 								aIn,
 								uIn,
-								module.ModuleSumCongruence,
+								finite_sum.ModuleSumCongruence,
 								comm_monoid.CommOn.Read(comm_ring.MulMonoidOn.Read(R)),
 								function_module.FiniteSuppMember))
 					}))
@@ -1239,18 +1240,9 @@ var SmallRowsKernel = smallRowsKernelThm{family.Add(registry.ProofEntry{
 		scalars := ctx.Lemma("ring_subfield(real_ring, "+
 			"    real_field_ops.inv, "+
 			"    real_ring.carrier)", func(a *Argument) {
-			F := a.TermAs[field.FieldOps[Real]]("real_field_ops")
-			on := a.Have(
-				"the real field laws hold on the whole real line",
-				"field_on(restrict_field(real_field_ops,𝕌))",
-				By(real_field.Field, field.FieldOnUniverse.At(F)))
-			same := a.Have(
-				"restricting the real field to its entire carrier gives the same field",
-				"restrict_field(real_field_ops,𝕌) = real_field_ops",
-				By(field.RestrictFieldDef.At(F, a.TermAs[Set[Real]]("𝕌")), real_field.RealFieldOpsDef))
 			a.Show(
-				"the scalars form a field on the real ring",
-				By(Normalized, on, same, field.FieldRingSubfield.At(F), real_field.RealFieldRing))
+				"the scalars form a field on the real ring, the ring of the real field",
+				By(Normalized, field.FieldRingSubfield.Read(real_field.FieldOn), real_field.RealFieldRing))
 		})
 		return ctx.Theorem(headline, func(
 			a *Argument,

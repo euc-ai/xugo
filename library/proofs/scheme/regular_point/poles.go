@@ -11,10 +11,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/valuation_order"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/filtered_space"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
@@ -158,9 +158,6 @@ var PoleSpaceModule = poleSpaceModuleThm{family.Add(registry.ProofEntry{
 			"«rpPoint»(P)",
 		},
 		Conclusion: "module_on(«rpScalars», «rpPoles»(n))",
-		Abbrev: Abbrev{
-			{Name: "sections", Text: "fst(«rpPolePair»(n)) ∩ snd(«rpPolePair»(n))"},
-		},
 	},
 		func(
 			a *Argument,
@@ -173,7 +170,7 @@ var PoleSpaceModule = poleSpaceModuleThm{family.Add(registry.ProofEntry{
 		) {
 			restriction := a.Have(
 				"the pole space is the function field restricted to its carrier",
-				"restrict_module(regular_module(field_ring(L)), «sections») = «rpPoles»(n)",
+				"restrict_module(regular_module(field_ring(L)), «sections»(n)) = «rpPoles»(n)",
 				Simp(Fwd(SinglePointPoleSpaceDef), Fwd(lattice_pair.LatticePairH0Def)),
 				Refl())
 			a.Show(
@@ -189,7 +186,7 @@ var PoleSpaceModule = poleSpaceModuleThm{family.Add(registry.ProofEntry{
 					submodule.SubmoduleModuleOn.At(
 						a.TermAs[RingOps[A]]("«rpScalars»"),
 						a.TermAs[module_record.ModuleOps[A, A]]("regular_module(field_ring(L))"),
-						a.TermAs[Set[A]]("«sections»"))))
+						a.TermAs[Set[A]]("«sections»(n)"))))
 		}),
 })}
 
@@ -207,9 +204,6 @@ var PoleSpacesNested = poleSpacesNestedThm{family.Add(registry.ProofEntry{
 			"m ≤ n",
 		},
 		Conclusion: "«rpPoles»(m).carrier ⊆ «rpPoles»(n).carrier",
-		Abbrev: Abbrev{
-			{Name: "sections", Text: "λn:num. fst(«rpPolePair»(n)) ∩ snd(«rpPolePair»(n))"},
-		},
 	},
 		func(
 			a *Argument,
@@ -296,9 +290,6 @@ var SinglePointPoleFiltration = singlePointPoleFiltrationThm{family.Add(registry
 			"    «rpPoleDim»(n) ≤ n + 1 ∧ " +
 			"    int_of_num(n) + int_of_num(1) - int_of_num(«rpGenus») ≤ int_of_num(«rpPoleDim»(n))) ∧ " +
 			"(∀n:num. 0 < n ⇒ «rpPoleDim»(n - 1) ≤ «rpPoleDim»(n) ∧ «rpPoleDim»(n) ≤ «rpPoleDim»(n - 1) + 1)",
-		Abbrev: Abbrev{
-			{Name: "sections", Text: "λn:num. fst(«rpPolePair»(n)) ∩ snd(«rpPolePair»(n))"},
-		},
 	},
 		func(
 			a *Argument,
@@ -691,9 +682,8 @@ var PoleOrderAdaptedBasis = poleOrderAdaptedBasisThm{family.Add(registry.ProofEn
 			"    injective_on(E, «rpOrder») ∧ " +
 			"    (∀x:A. x ∈ E ⇒ -a ≤ «rpOrder»(x) ∧ «rpOrder»(x) ≤ 0)",
 		Abbrev: Abbrev{
-			{Name: "functions", Text: "regular_module(field_ring(L))"},
-			{Name: "poleSet", Text: "λi:num. fst(«rpPolePair»(i)) ∩ snd(«rpPolePair»(i))"},
-			{Name: "poleModule", Text: "restrict_module(«functions», «poleSet»(a))"},
+			{Name: "functionModule", Text: "regular_module(field_ring(L))"},
+			{Name: "poleModule", Text: "restrict_module(«functionModule», «sections»(a))"},
 		},
 	},
 		func(
@@ -706,9 +696,9 @@ var PoleOrderAdaptedBasis = poleOrderAdaptedBasisThm{family.Add(registry.ProofEn
 			curve, point Fact,
 		) {
 			scalars := arg.TermAs[RingOps[A]]("«rpScalars»")
-			regularFunctions := arg.TermAs[module_record.ModuleOps[A, A]]("«functions»")
+			regularFunctions := arg.TermAs[module_record.ModuleOps[A, A]]("«functionModule»")
 			poleModule := arg.TermAs[module_record.ModuleOps[A, A]]("«poleModule»")
-			top := arg.TermAs[Set[A]]("«poleSet»(a)")
+			top := arg.TermAs[Set[A]]("«sections»(a)")
 			steps := arg.TermAs[Nat]("a + 1")
 			inverse := arg.TermAs[Fun[A, A]]("L.inv")
 			zero := arg.TermAs[Nat]("0")
@@ -729,19 +719,20 @@ var PoleOrderAdaptedBasis = poleOrderAdaptedBasisThm{family.Add(registry.ProofEn
 			sizes, growth := filtration[2], filtration[3]
 			pieces := arg.Have(
 				"each pole space is a k-submodule of the function field",
-				"∀i:num. submodule(«rpScalars», «functions», «poleSet»(i))",
+				"∀i:num. submodule(«rpScalars», «functionModule», «sections»(i))",
 				arg.ForEach(func(i *Expr[Nat]) Action {
 					return By(curve, point, PoleSpaceSubmodule.Read(L).At(k, A0, A1, A01, t, P, i))
 				}))
 			functionModule := arg.Have(
 				"the function field is a module over k",
-				"module_on(«rpScalars», «functions»)",
+				"module_on(«rpScalars», «functionModule»)",
 				By(arg.Simplified(
 					GroupPremises(curve, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)),
 					Fwd(module_record.RestrictRingTwice))))
 			dimensions := arg.Have(
 				"a pole space is the function field restricted to its carrier",
-				"∀i:num. module_dim(«rpScalars», restrict_module(«functions», «poleSet»(i))) = «rpPoleDim»(i)",
+				"∀i:num. "+
+					"    module_dim(«rpScalars», restrict_module(«functionModule», «sections»(i))) = «rpPoleDim»(i)",
 				Simp(Fwd(SinglePointPoleSpaceDef), Fwd(lattice_pair.LatticePairH0Def)),
 				Basic())
 			record := arg.Have(
@@ -751,14 +742,14 @@ var PoleOrderAdaptedBasis = poleOrderAdaptedBasisThm{family.Add(registry.ProofEn
 				Refl())
 			nested := arg.Have(
 				"the pole spaces increase",
-				"∀i j:num. i ≤ j ⇒ «poleSet»(i) ⊆ «poleSet»(j)",
+				"∀i j:num. i ≤ j ⇒ «sections»(i) ⊆ «sections»(j)",
 				Derive(func(b *Argument) {
 					i, j := b.FixAs[Nat]("i"), b.FixAs[Nat]("j")
 					b.Show(
 						"the i-th pole space lies in the j-th",
 						By(b.Assume(), curve, point, PoleSpacesNested.Read(L).At(k, A0, A1, A01, t, P, i, j)))
 				}))
-			F, FDef := arg.LetAs[Fun[Nat, Set[A]]]("F", "λi:num. COND(i = 0, {L.zero}, «poleSet»(i - 1))")
+			F, FDef := arg.LetAs[Fun[Nat, Set[A]]]("F", "λi:num. COND(i = 0, {L.zero}, «sections»(i - 1))")
 			start := arg.Have(
 				"the filtration starts at zero",
 				"F(0) = {L.zero}",
@@ -766,7 +757,7 @@ var PoleOrderAdaptedBasis = poleOrderAdaptedBasisThm{family.Add(registry.ProofEn
 				Basic())
 			later := arg.Have(
 				"and then runs through the pole spaces",
-				"∀i:num. 0 < i ⇒ F(i) = «poleSet»(i - 1)",
+				"∀i:num. 0 < i ⇒ F(i) = «sections»(i - 1)",
 				Derive(func(b *Argument) {
 					b.FixAs[Nat]("i")
 					positive := b.Assume()
@@ -781,7 +772,7 @@ var PoleOrderAdaptedBasis = poleOrderAdaptedBasisThm{family.Add(registry.ProofEn
 				}))
 			shifted := arg.Have(
 				"so its step after i is the i-th pole space",
-				"∀i:num. F(i + 1) = «poleSet»(i)",
+				"∀i:num. F(i + 1) = «sections»(i)",
 				Derive(func(b *Argument) {
 					b.FixAs[Nat]("i")
 					following := b.TermAs[Nat]("i + 1")
@@ -823,14 +814,14 @@ var PoleOrderAdaptedBasis = poleOrderAdaptedBasisThm{family.Add(registry.ProofEn
 						"a later step is a pole space below the a-th",
 						func(c *Argument, nonzero Fact) {
 							previous := c.TermAs[Nat]("i - 1")
-							inside := c.TermAs[Set[A]]("«poleSet»(i - 1)")
+							inside := c.TermAs[Set[A]]("«sections»(i - 1)")
 							order := c.Have(
 								"i is positive and i - 1 ≤ a",
 								"0 < i ∧ i - 1 ≤ a",
 								ByArith(below, nonzero))
 							inTop := c.Have(
 								"so the pole space lies in the a-th",
-								"«poleSet»(i - 1) ⊆ «poleSet»(a)",
+								"«sections»(i - 1) ⊆ «sections»(a)",
 								By(nested.At(previous, a), order))
 							c.Show(
 								"a submodule lying in a set is a submodule of the restriction to it",
@@ -853,8 +844,8 @@ var PoleOrderAdaptedBasis = poleOrderAdaptedBasisThm{family.Add(registry.ProofEn
 						"i < a + 1",
 					},
 					Conclusion: "F(i) ⊆ F(i + 1) ∧ " +
-						"module_dim(«rpScalars», restrict_module(«functions», F(i + 1))) ≤ " +
-						"module_dim(«rpScalars», restrict_module(«functions», F(i))) + 1",
+						"module_dim(«rpScalars», restrict_module(«functionModule», F(i + 1))) ≤ " +
+						"module_dim(«rpScalars», restrict_module(«functionModule», F(i))) + 1",
 				},
 				Derive(func(b *Argument) {
 					i := b.FixAs[Nat]("i")
@@ -864,14 +855,14 @@ var PoleOrderAdaptedBasis = poleOrderAdaptedBasisThm{family.Add(registry.ProofEn
 					b.When(
 						"zero lies in the constants, whose dimension is at most one",
 						func(c *Argument, isZero Fact) {
-							first := c.TermAs[Set[A]]("«poleSet»(0)")
+							first := c.TermAs[Set[A]]("«sections»(0)")
 							zeroIn := c.Have(
 								"zero lies in the zeroth pole space, a submodule",
-								"L.zero ∈ «poleSet»(0)",
+								"L.zero ∈ «sections»(0)",
 								By(pieces.At(zero), submodule.SubmoduleZero.At(scalars, regularFunctions, first)))
 							inFirst := c.Have(
 								"so the zero submodule lies in it",
-								"{L.zero} ⊆ «poleSet»(0)",
+								"{L.zero} ⊆ «sections»(0)",
 								BySets(zeroIn))
 							c.Show(
 								"the zero submodule has dimension zero",
@@ -924,7 +915,7 @@ var PoleOrderAdaptedBasis = poleOrderAdaptedBasisThm{family.Add(registry.ProofEn
 			finiteE, isBasis, distinctLayers, entries := basis[0], basis[1], basis[2], basis[3]
 			criterion := arg.Have(
 				"the order tells the pole spaces apart",
-				"∀g:A. ∀m l:num. g ∈ «poleSet»(m) ∧ l ≤ m ⇒ (g ∈ «poleSet»(l) ⇔ g = L.zero ∨ -l ≤ «rpOrder»(g))",
+				"∀g:A. ∀m l:num. g ∈ «sections»(m) ∧ l ≤ m ⇒ (g ∈ «sections»(l) ⇔ g = L.zero ∨ -l ≤ «rpOrder»(g))",
 				By(arg.Simplified(
 					GroupPremises(curve, point, RegularPointOrderAndFiltration.Read(L).At(k, A0, A1, A01, t, P)))))
 			orders := arg.Have(
@@ -944,7 +935,7 @@ var PoleOrderAdaptedBasis = poleOrderAdaptedBasisThm{family.Add(registry.ProofEn
 					l := b.TermAs[Nat]("layer(e)")
 					inPole := b.Have(
 						"e lies in the pole space of order j",
-						"e ∈ «poleSet»(layer(e) - 1)",
+						"e ∈ «sections»(layer(e) - 1)",
 						By(inside, positive, later.At(l)))
 					before := b.TermAs[Set[A]]("F(layer(e) - 1)")
 					inRange := b.Have(
@@ -1259,7 +1250,7 @@ var PoleBasisInField = poleBasisInFieldThm{family.Add(registry.ProofEntry{
 				"the combination of the single point zero with coefficient one is zero",
 				"module_sum(L.add, L.zero, {L.zero}, λx:A. L.one * x) = L.zero",
 				By(
-					module.ModuleSumSingleMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+					finite_sum.ModuleSumSingle.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						single, zero, a.TermAs[Fun[A, A]]("λx:A. L.one * x")),
 					comm_ring.MulRightZeroOn.Read(ring),
 					comm_ring.ZeroIn.Read(ring),
@@ -1304,9 +1295,6 @@ var PolesHoldOne = polesHoldOneThm{family.Add(registry.ProofEntry{
 			"«rpPoint»(P)",
 		},
 		Conclusion: "L.one ∈ «rpPoles»(n).carrier",
-		Abbrev: Abbrev{
-			{Name: "sections", Text: "λn:num. fst(«rpPolePair»(n)) ∩ snd(«rpPolePair»(n))"},
-		},
 	},
 		func(
 			a *Argument,

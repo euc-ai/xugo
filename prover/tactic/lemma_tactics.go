@@ -196,9 +196,7 @@ func lemmaConclMatchTactic(lemma Prop) Tactic { return lemmaConclMatchUnder(full
 // work budget, and one the deadline ends abandons the search.
 func lemmaConclMatchUnder(mode _SearchMode, lemma Prop) Tactic {
 	unifyConcl := func(pattern, target Term) []TermSubstsGroup {
-		bounded, cancel := unify.WithWorkBudget(mode.deadline)
-		defer cancel()
-		substs := unify.UnifyTerms(bounded, pattern, target, target.HasFreeName)
+		substs := unify.UnifyTerms(mode.deadline, pattern, target, target.HasFreeName)
 		mode.abandonIfDone()
 		return substs
 	}
@@ -400,21 +398,42 @@ func hypMatching(goal Prop) func(Prop) *PropWrapper {
 // strategy would do at install.
 func LemmaAddHypTactic(lemma Prop) Tactic { return lemmaHypMatchTactic(lemma) }
 
+// LemmaAddHypForm is the hypothesis the plain add of lemma joins to
+// goal's context (LemmaAddHypTactic): the lemma's conclusion, with the
+// hypotheses of the lemma that goal does not hold standing before it as
+// antecedents and the variables free in none of the rest ∀-closed. ok is
+// false where the plain add does not apply, the lemma standing under
+// hypotheses of which goal holds none. The plain add installs nothing
+// where goal already holds the form.
+func LemmaAddHypForm(lemma, goal Prop) (form Term, ok bool) {
+	if !lemmaHypsMeetGoal(lemma, goal) {
+		return nil, false
+	}
+	return hypMatching(goal)(lemma).Conclusion(), true
+}
+
+// lemmaHypsMeetGoal reports whether the plain add of lemma applies to
+// goal: the lemma has no hypothesis, or goal holds one of them, as
+// written or up to normalization.
+func lemmaHypsMeetGoal(lemma, goal Prop) bool {
+	if lemma.NumHyps() == 0 {
+		return true
+	}
+	var goalNormalizedHypKeys map[PropKey]struct{}
+	return lemma.AnyHyp(func(h Term) bool {
+		if goal.HasHyp(h) {
+			return true
+		}
+		if goalNormalizedHypKeys == nil {
+			goalNormalizedHypKeys = normalizedHypKeys(goal)
+		}
+		return hasNormalizedHypKey(goalNormalizedHypKeys, h)
+	})
+}
+
 func lemmaHypMatchTactic(lemma Prop) Tactic {
 	return func(goal Prop) *SubGoals {
-		var goalNormalizedHypKeys map[PropKey]struct{}
-		hasGoalHyp := func(h Term) bool {
-			if goal.HasHyp(h) {
-				return true
-			}
-			if goalNormalizedHypKeys == nil {
-				goalNormalizedHypKeys = normalizedHypKeys(goal)
-			}
-			return hasNormalizedHypKey(goalNormalizedHypKeys, h)
-		}
-
-		if lemma.NumHyps() > 0 &&
-			!lemma.AnyHyp(hasGoalHyp) {
+		if !lemmaHypsMeetGoal(lemma, goal) {
 			return nil
 		}
 		// There is at least one hypothesis of the lemma that matches a goal

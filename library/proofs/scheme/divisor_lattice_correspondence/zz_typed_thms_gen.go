@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package divisor_lattice_correspondence — closed divisors and invertible lattice pairs correspond on a smooth finite-field curve: lattice degree, local order and principal divisors.
+// Package divisor_lattice_correspondence — closed divisors and invertible lattice pairs correspond on a curve over the line with Dedekind charts: lattice degree, local order and principal divisors.
 package divisor_lattice_correspondence
 
 import (

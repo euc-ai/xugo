@@ -586,6 +586,28 @@ var SeparableAnnihilator = separableAnnihilatorThm{family.Add(registry.ProofEntr
 	}),
 })}
 
+// SeparableOverRestrictField — separability over K reads the operations
+// alone, so a field restricted to a set U reads it as the field does: the
+// minimal polynomial and its separability over K are computed in the same
+// operations (algebraic_element.RestrictFieldReadings is the same reading
+// for algebraicity).
+var SeparableOverRestrictField = separableOverRestrictFieldThm{family.Add(registry.ProofEntry{
+	Name: "SeparableOverRestrictField", Key: "prop_23c579347b279a64",
+	Build: family.Theorem(Statement{
+		Binders:    "∀M:field_ops(A). ∀U K:set(A). ∀a:A.",
+		Conclusion: "separable_over(restrict_field(M, U), K, a) ⇔ separable_over(M, K, a)",
+	}, func(arg *Argument, M *Expr[FieldOps[A]], U, K *Expr[Set[A]], a *Expr[A]) {
+		arg.Show(
+			"the restricted and ambient fields give the same minimal polynomial and its separability",
+			Simp(
+				Fwd(SeparableOverDef),
+				Fwd(algebraic_element.MinimalPolynomialDef),
+				Fwd(algebraic_element.AlgebraicOverDef),
+				Fwd(field.RestrictFieldRecords)),
+			Basic())
+	}),
+})}
+
 // FieldEmbeddingSeparable — a field embedding carries an element separable
 // over a subfield to one separable over the image subfield: the
 // transported minimal polynomial is a separable polynomial over the image

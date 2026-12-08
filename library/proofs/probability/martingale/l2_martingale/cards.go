@@ -3,6 +3,7 @@ package l2_martingale
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/analysis/conditional_projection"
+	"github.com/euc-ai/xugo/library/proofs/analysis/lp_quotient"
 	"github.com/euc-ai/xugo/library/proofs/analysis/lp_space"
 	"github.com/euc-ai/xugo/library/proofs/measure/conditional_expectation"
 	"github.com/euc-ai/xugo/library/proofs/measure/event_integral"
@@ -64,7 +65,7 @@ var L2BoundedMartingaleConverges = l2BoundedMartingaleConvergesThm{family.Add(re
 		MartingaleEnergy,
 		MartingaleIncrementOrthogonal,
 		lp_space.FastCauchyLimit,
-		lp_space.LpNested,
+		lp_quotient.LpNested,
 		event_integral.EventIntegralL1Limit,
 		martingale.MartingaleConditional,
 		sigma_algebra.GeneratedSigmaAlgebra,

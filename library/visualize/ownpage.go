@@ -11,7 +11,9 @@ package visualize
 // uses it (ownSide). A page whose script runs hides that sidebar and
 // writes its own, so the page reads as any member's page does. Its base
 // address is the site's directory, so its links, and the files its
-// script asks for, are proof.html's.
+// script asks for, are proof.html's. A link to the member, from the
+// sidebar written here or from the script's, leads to this page
+// (Site.link, the script's pageOf).
 
 import (
 	"fmt"
@@ -101,13 +103,13 @@ func (s *Site) ownPage(id string) ([]byte, error) {
 	}
 	head := fmt.Sprintf("<base href=\"%s\" />\n<title>%s</title>\n<meta name=\"description\" content=\"%s\" />",
 		strings.Repeat("../", strings.Count(MemberPage(id), "/")), html.EscapeString(title), html.EscapeString(description))
-	return proofPage(s.command, head, ownSide(id, family, heading, unit)), nil
+	return s.proofPage(head, s.ownSide(id, family, heading, unit)), nil
 }
 
 // ownSide is the sidebar a member's own page is written with: the words
 // the script writes for the page's unit on opening, with the marks its
 // stylesheet reads, and every link relative to the site's directory.
-func ownSide(id, family, heading string, unit SiteUnit) string {
+func (s *Site) ownSide(id, family, heading string, unit SiteUnit) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, `<div class="prerendered" data-member="%s">`, html.EscapeString(id))
 	fmt.Fprintf(&b, `<h1>%s</h1>`, html.EscapeString(heading))
@@ -141,8 +143,8 @@ func ownSide(id, family, heading string, unit SiteUnit) string {
 		fmt.Fprintf(&b, "<div>%s</div>", html.EscapeString(said))
 	}
 	if !unit.Definition {
-		b.WriteString(registryList("Uses", unit.Uses))
-		b.WriteString(registryList("Used by", unit.UsedBy))
+		b.WriteString(s.registryList("Uses", unit.Uses))
+		b.WriteString(s.registryList("Used by", unit.UsedBy))
 	}
 	b.WriteString("</div>")
 	return b.String()
@@ -150,27 +152,37 @@ func ownSide(id, family, heading string, unit SiteUnit) string {
 
 // registryList is a list of units under its heading, each a link to its
 // page, as the script's sidebar has it unfolded.
-func registryList(head string, ids []string) string {
+func (s *Site) registryList(head string, ids []string) string {
 	if len(ids) == 0 {
 		return fmt.Sprintf(`<div><div class="side-head">%s <span class="muted plain">· none</span></div></div>`, head)
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, `<div><div class="side-head">%s <span class="muted plain">· %d</span></div><ul class="side-list mono">`, head, len(ids))
 	for _, id := range ids {
-		fmt.Fprintf(&b, `<li><a href="%s">%s</a></li>`, html.EscapeString(proofLink(id)), html.EscapeString(id))
+		fmt.Fprintf(&b, `<li><a href="%s">%s</a></li>`, html.EscapeString(s.link(id)), html.EscapeString(id))
 	}
 	b.WriteString("</ul></div>")
 	return b.String()
 }
 
-// proofLink is the address of a unit's page relative to the site's
-// directory, as the script's links write it.
-func proofLink(id string) string {
-	parts := strings.Split(id, "/")
+// link is the address of a unit's page relative to the site's
+// directory, as the script's links write it (pageOf): its page of its
+// own where the site gives it one (Own), and proof.html naming it
+// otherwise, each at its pageAddress.
+func (s *Site) link(id string) string {
+	if _, own := s.own[id]; own {
+		return pathEscape(pageAddress(MemberPage(id)))
+	}
+	return pageAddress(siteProofPage) + "?m=" + pathEscape(id)
+}
+
+// pathEscape is a path with each of its segments escaped.
+func pathEscape(path string) string {
+	parts := strings.Split(path, "/")
 	for i, p := range parts {
 		parts[i] = url.PathEscape(p)
 	}
-	return siteProofPage + "?m=" + strings.Join(parts, "/")
+	return strings.Join(parts, "/")
 }
 
 // standing is a unit's stratum in words: what the script's sidebar says

@@ -7,14 +7,14 @@ package tor_ext
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/resolution"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tensor_product"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -173,8 +173,9 @@ var totalComplexOf = totalComplexOfThm{family.Define(registry.DefEntry{
 	Equations: []string{
 		"∀R:ring_ops(A). ∀M:module_ops(A, B). ∀N:module_ops(A, C). " +
 			"    total_complex(R, M, N) = " +
-			"    pack_complex(fun_add⟨ " +
-			"            D:prod(num, prod(set(prod(num, prod(A, B))), set(prod(num, prod(A, C)))))⟩(R.add), " +
+			"    pack_complex( " +
+			"        fun_add⟨D:prod(num, prod(set(prod(num, prod(A, B))), set(prod(num, prod(A, C)))))⟩( " +
+			"            R.add), " +
 			"        fun_zero⟨D:prod(num, prod(set(prod(num, prod(A, B))), set(prod(num, prod(A, C)))))⟩( " +
 			"            R.zero), " +
 			"        fun_neg⟨D:prod(num, prod(set(prod(num, prod(A, B))), set(prod(num, prod(A, C)))))⟩( " +
@@ -261,7 +262,7 @@ var ResolutionDoubleComplex = resolutionDoubleComplexThm{family.Add(registry.Pro
 		free_module.FreeLiftUnique,
 		free_module.FreeModuleExpand,
 		free_module.FreeModuleRecordDef,
-		module.ModuleSumSwap,
+		finite_sum.ModuleSumSwap,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). ∀M:module_ops(A, B). ∀N:module_ops(A, C).",
@@ -292,7 +293,7 @@ var TotalComplex = totalComplexThm{family.Add(registry.ProofEntry{
 		chain_complex.DoubleTotalComplex,
 		chain_complex.DoubleTotalDef,
 		chain_complex.DoubleTotalTermsDef,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 		function_module.FiniteSuppDef,
 		function_module.FiniteSupportDef,
 	},
@@ -498,7 +499,7 @@ var TotalSwapChain = totalSwapChainThm{family.Add(registry.ProofEntry{
 		totalVerticalDef,
 		totalTaggedBasisDef,
 		chain_complex.ChainMapDef,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 		free_module.FreeModuleExpand,
 	},
 	Build: family.Card(Statement{
@@ -521,7 +522,7 @@ var TotalSwapInvolution = totalSwapInvolutionThm{family.Add(registry.ProofEntry{
 		totalSwapDef,
 		totalTaggedBasisDef,
 		function_module.FiniteSuppDef,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 		set_basic.Extension,
 	},
 	Build: family.Card(Statement{

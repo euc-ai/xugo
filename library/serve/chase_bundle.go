@@ -24,6 +24,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -108,8 +109,8 @@ func InstallChaseBundle() {
 		"Rewrites.ComplexModule":       chain_complex.ComplexModuleDef,
 		"Rewrites.HomologyModule":      chain_complex.HomologyModuleDef,
 		"Rewrites.HomologyCarrier":     chain_complex.HomologyDef,
-		"Rewrites.CohomologyModule":    chain_complex.CohomologyModuleDef,
-		"Rewrites.CohomologyCarrier":   chain_complex.CohomologyDef,
+		"Rewrites.CohomologyModule":    cochain_complex.CohomologyModuleDef,
+		"Rewrites.CohomologyCarrier":   cochain_complex.CohomologyDef,
 	} {
 		entries[name] = entry
 	}
@@ -157,8 +158,8 @@ func InstallChaseBundle() {
 			ComplexModule:       fromEntryAsStated(chain_complex.ComplexModuleDef),
 			HomologyModule:      fromEntryAsStated(chain_complex.HomologyModuleDef),
 			HomologyCarrier:     fromEntryAsStated(chain_complex.HomologyDef),
-			CohomologyModule:    fromEntryAsStated(chain_complex.CohomologyModuleDef),
-			CohomologyCarrier:   fromEntryAsStated(chain_complex.CohomologyDef),
+			CohomologyModule:    fromEntryAsStated(cochain_complex.CohomologyModuleDef),
+			CohomologyCarrier:   fromEntryAsStated(cochain_complex.CohomologyDef),
 		},
 		AbelianGroupOnDef: fromEntryAsStated(abelian_group.AbelianGroupOn),
 		NegAdd:            fromEntryAsStated(abelian_group.NegAddOn),

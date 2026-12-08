@@ -138,6 +138,18 @@ func (th intCongDefThm) At(x, y, m Typed[Int]) Fact {
 	return At(th.entry, x, y, m)
 }
 
+type modularInverseUniqueThm struct{ entry *registry.ProofEntry }
+
+func (th modularInverseUniqueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th modularInverseUniqueThm) DepName() string { return th.entry.Name }
+
+func (th modularInverseUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th modularInverseUniqueThm) At(x, u, v, n Typed[Int]) Fact {
+	return At(th.entry, x, u, v, n)
+}
+
 type mulCongruentThm struct{ entry *registry.ProofEntry }
 
 func (th mulCongruentThm) Entry() *registry.ProofEntry { return th.entry }
@@ -286,6 +298,18 @@ func (th remOfDifferenceThm) At(x, y, n Typed[Int]) Fact {
 	return At(th.entry, x, y, n)
 }
 
+type remOfNegationThm struct{ entry *registry.ProofEntry }
+
+func (th remOfNegationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th remOfNegationThm) DepName() string { return th.entry.Name }
+
+func (th remOfNegationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th remOfNegationThm) At(x, n Typed[Int]) Fact {
+	return At(th.entry, x, n)
+}
+
 type remOfPowerThm struct{ entry *registry.ProofEntry }
 
 func (th remOfPowerThm) Entry() *registry.ProofEntry { return th.entry }
@@ -310,6 +334,18 @@ func (th remOfProductThm) At(x, y, n Typed[Int]) Fact {
 	return At(th.entry, x, y, n)
 }
 
+type remOfProductReducedFactorThm struct{ entry *registry.ProofEntry }
+
+func (th remOfProductReducedFactorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th remOfProductReducedFactorThm) DepName() string { return th.entry.Name }
+
+func (th remOfProductReducedFactorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th remOfProductReducedFactorThm) At(x, y, n Typed[Int]) Fact {
+	return At(th.entry, x, y, n)
+}
+
 type remOfSumThm struct{ entry *registry.ProofEntry }
 
 func (th remOfSumThm) Entry() *registry.ProofEntry { return th.entry }
@@ -319,6 +355,18 @@ func (th remOfSumThm) DepName() string { return th.entry.Name }
 func (th remOfSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th remOfSumThm) At(x, y, n Typed[Int]) Fact {
+	return At(th.entry, x, y, n)
+}
+
+type remOfSumReducedSummandThm struct{ entry *registry.ProofEntry }
+
+func (th remOfSumReducedSummandThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th remOfSumReducedSummandThm) DepName() string { return th.entry.Name }
+
+func (th remOfSumReducedSummandThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th remOfSumReducedSummandThm) At(x, y, n Typed[Int]) Fact {
 	return At(th.entry, x, y, n)
 }
 

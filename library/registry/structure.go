@@ -78,8 +78,8 @@ import (
 var structurePredicates sync.Map
 
 // structureGeneration counts the structures recorded, so that the
-// readings view, which reads which predicates are structures, is
-// recomputed when one is added.
+// readings' view of the structure laws (readings.go), which reads
+// which predicates are structures, is read again when one is added.
 var structureGeneration atomic.Uint64
 
 // recordStructure records s under its predicate.

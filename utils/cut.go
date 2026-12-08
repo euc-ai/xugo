@@ -46,9 +46,6 @@ func AsCut(r any) (Cut, bool) {
 // and the caller then skips the poll. The poll reads ctx's Done channel,
 // which costs a few nanoseconds while the channel is open.
 func Stopper(ctx context.Context) func(where string) {
-	if ctx == nil {
-		return nil
-	}
 	done := ctx.Done()
 	if done == nil {
 		return nil

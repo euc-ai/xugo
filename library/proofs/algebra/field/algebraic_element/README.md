@@ -72,9 +72,13 @@ and `polynomial_image(field_ring(L), K, a)`. A point a law reads at is a member 
 | `AdjoinElementSubfield` | for `a ∈ L.carrier`, `field_adjoin(L, K, {a})` is a subfield of `L` holding `K` and `a` |
 | `AdjoinElementBetween` | `subfield(L, K) ∧ subfield(L, E) ∧ K ⊆ E ∧ a ∈ E ⇒` `K(a)` is a subfield holding `K` and `a`, and `K(a) ⊆ E` |
 | `GeneratedSubringStructure` | for a subring `S` of `L` and `E ⊆ L.carrier`, `generated_subring(field_ring(L), S, E)` is a subring of `L` holding `S` and `E`, and lies in every such subring: the least one |
+| `GeneratedSubringNested` | the subring generated over `generated_subring(R, S, E)` by `V` is the one generated over `S` by `E ∪ V`, in any ring: adjoining in two stages is adjoining at once |
+| `GeneratedSubringInStableSubmodule` | an `S`-submodule `W` of `L` holding one, with `g · W ⊆ W` for each `g ∈ G ⊆ L.carrier`, holds `generated_subring(field_ring(L), S, G)` |
+| `SpanGeneratesSubring` | a subring of the field holding a subring S and spanned over S by E is the subring E generates over S |
 | `PolynomialImageSubring` | For a coefficient subring `S` of `L` and `x ∈ L`, `S[x]` is a ring holding `S` and `x` inside `L` |
 | `PolynomialImageRing` | `K[a]` is a ring holding `K` and `a`, inside `K(a)` and so inside `L` |
 | `PolynomialImageLeast` | `polynomial_image(field_ring(L), K, a) ⊆ Q` for every ring `Q` under the field's operations holding `K` and `a`: `K[a]` is the least such ring |
+| `PolynomialImageMapLeast` | a ring map τ out of `L` carries `S[θ]` into every subring of its target holding `image(τ, S)` and `τ(θ)` |
 | `AdjoinEvaluationHomomorphism` | `subfield(L, K) ∧ a ∈ L.carrier ⇒` evaluation at `a` is a ring homomorphism from the polynomials over `K` into `K(a)` |
 | `CombinationOfPowers` | a combination of finitely many powers `a ^ i` with `i ∈ E`, coefficients in `K` and `i ↦ a ^ i` one-to-one on `E`, is the value at `a` of the polynomial over `K` carrying those coefficients at those exponents (zero elsewhere) |
 | `PolynomialValueInSpan` | a polynomial over `K` vanishing from `n` on has its value at `a` in the span over `K` of `{a ^ i \| i < n}`, taken in any ring `M ⊇ K` holding `a` |
@@ -86,12 +90,15 @@ and `polynomial_image(field_ring(L), K, a)`. A point a law reads at is a member 
 | `MinimalPolynomialDegreeDivides` | the minimal polynomial of a point of a finite extension `E/K` has degree dividing `[E : K]` |
 | `BoundedPowersDegree` | an element whose powers 1, a, …, a^D lie in a subspace of L of dimension at most D over K is algebraic over K, of degree [K(a) : K] ≤ D |
 | `ScaledValueInInverseImage` | For a subring S of L, a nonzero a ∈ L and p over S of degree at most m, a⁻ᵐ · p(a) lies in S[a⁻¹] |
+| `GeneratedSubringLeast` | `subring(R, B) ⇒ (generated_subring(R, S, E) ⊆ B ⇔ S ∪ E ⊆ B)` |
+| `GeneratedSubringSelf` | a subring E of a field that holds a subring S is the ring S and E generate |
 
 ## A transcendental element
 
 | member | statement |
 |---|---|
 | `EvalInjectiveTranscendental` | `¬algebraic_over(L, K, a)` ⇒ two polynomials over `K` with one value at `a` are equal |
+| `PolynomialImageEvaluationIsomorphism` | Evaluation at a transcendental element `t` is a ring isomorphism from `K[X]` onto the polynomial image `K[t]`. |
 | `TranscendentalPowersIndependent` | `¬algebraic_over(L, K, a)` ⇒ the powers of `a` are distinct and independent over `K` in `L` |
 | `TranscendentalSubfieldInfinite` | a subfield `E` holding an element transcendental over `K` is infinite |
 | `EvalImageFreeOverK` | `¬algebraic_over(L, K, a)` ⇒ the powers of `a` are distinct and `monoid_powers(L.mul, L.one, a)` is a basis of `K[a]` over `K` |
@@ -103,6 +110,7 @@ and `polynomial_image(field_ring(L), K, a)`. A point a law reads at is a member 
 | member | statement |
 |---|---|
 | `FiniteExtensionAlgebraic` | every element of a finite extension is algebraic |
+| `FiniteExtensionAlgebraicElements` | a finite extension `l` of a subfield `k` lies in the algebraic closure `algebraic_elements(M, k)` |
 | `SquareClosedNoQuadraticExtension` | in characteristic different from two, a subfield in which every element is a square has no finite extension of degree two |
 | `AlgebraicIffFinite` | `algebraic_over(L, K, a) ⇔ finite_extension(L, K, field_adjoin(L, K, {a}))` |
 | `MemberAlgebraic` | every member `k` of `K` is algebraic over `K`, a root of `x - k` |
@@ -112,9 +120,12 @@ and `polynomial_image(field_ring(L), K, a)`. A point a law reads at is a member 
 | `FiniteAdjoinStep` | `C` a finite extension of `K` and `x ∈ L.carrier` algebraic over `C` ⇒ `C(x)` is a subfield holding `C` and a finite extension of `K` |
 | `AdjoinTwoFinite` | `K(a)(b)` is finite over `K` for algebraic `a`, `b` |
 | `FiniteAlgebraicAdjoin` | finitely many elements algebraic over `K` generate a finite extension `K(S)/K` |
+| `FiniteExtensionFinitelyGenerated` | a finite extension `E` of `K` is `K(S)` for a finite `S ⊆ E`: a finite basis generates it as a field |
+| `FiniteSubextensionOfAlgebraic` | finitely many points `D` of an algebraic extension `l` of `k` lie in a subfield `E` with `k ⊆ E ⊆ l`, finite over `k` |
 | `AdjoinAlgebraicOver` | `subfield(L, B)`, `K ⊆ B`, `S` finite with every point algebraic over `B` ⇒ every point of `K(S)` is algebraic over `B` |
 | `AlgebraicElementsSubfield` | `subfield(L, algebraic_elements(L, K))`, holding `K` |
 | `AlgebraicOverTrans` | `subfield(L, K)`, `E ⊆ L.carrier` with every point of `E` algebraic over `K`, and `x` algebraic over `E` ⇒ `x` algebraic over `K` |
+| `AlgebraicElementsOverAlgebraicBase` | for `k ⊆ l ⊆ algebraic_elements(M, k)`, the elements algebraic over `l` are exactly those algebraic over `k` |
 
 ## Field embeddings
 
@@ -146,7 +157,9 @@ and divides every polynomial fixed by the embedding that vanishes at `a`
 | member | statement |
 |---|---|
 | `FieldEmbeddingPreimageSubfield` | `ring_homomorphism(field_ring(F), field_ring(G), ι)` and `subfield(G, H)` ⇒ `subfield(F, preimage_on(F.carrier, ι, H))`: the preimage of a subfield of the target is a subfield of the source |
+| `SubfieldMapsAgreeOnAdjoin` | Two homomorphisms out of a subfield `U` of `M` that agree on `K` and on `S` agree on the field `field_adjoin(M, K, S)` they generate |
 | `FieldEmbeddingSubfieldsAdjoin` | `ring_homomorphism(field_ring(F), field_ring(G), ι)` ⇒ `ι` is one-to-one on `F.carrier`, carries each subfield `S` of `F` to a subfield `image(ι, S)` of `G`, and `image(ι, field_adjoin(F, K, E)) = field_adjoin(G, image(ι, K), image(ι, E))` for `K, E ⊆ F.carrier` |
+| `FieldEmbeddingFactorsThrough` | an embedding `l` of a subfield `V` whose image lies in the image of an embedding `k` of a subfield `U` factors through `k`: `u = k⁻¹ ∘ l` embeds `V` into `U`, `k ∘ u = l` on `V`, and `u` fixes the points of `U` where `k` and `l` agree |
 | `FieldEmbeddingFiniteDegree` | for a field embedding `ι` and subfields `k ⊆ K` of `F` with `K` finite over `k`, `image(ι, K)` is finite over `image(ι, k)` and `extension_degree(G, image(ι, k), image(ι, K)) = extension_degree(F, k, K)` |
 | `PolynomialImageLift` | a ring map `ε` out of a subring `S` extends to `S[z]`, sending `z` to `y`, when `y` is a root of every polynomial over `S` vanishing at `z`, its coefficients moved along `ε` |
 | `TranscendentalLift` | a ring map out of a subring `k` extends to `k[t]`, sending `t` to any `x`, for `t` transcendental over `k` |
@@ -163,3 +176,5 @@ and divides every polynomial fixed by the embedding that vanishes at `a`
 | `AdjoinInverse` | k(1/t) is k(t) |
 | `AdjoinInSubfield` | Adjoining to k inside a subfield K of M or inside M gives one field |
 | `RestrictFieldReadings` | A restricted field reads polynomial images and algebraicity as the field does |
+| `PolynomialImageSpecializations` | one polynomial in the coefficients of the base represents the given element under every specialization of t. |
+| `FieldEmbeddingsFinite` | a finite extension L of K inside a field M has finitely many embeddings in M over K, each zero off L |

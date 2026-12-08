@@ -173,6 +173,37 @@ func (th formalExpOfCountsReading[Car0]) At[Type0 TypePhantom](a, m Typed[Fun[Na
 	return th.fact.At(a, m)
 }
 
+type recurrenceDerivativeThm struct{ entry *registry.ProofEntry }
+
+func (th recurrenceDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th recurrenceDerivativeThm) DepName() string { return th.entry.Name }
+
+func (th recurrenceDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th recurrenceDerivativeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th recurrenceDerivativeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], a, t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, a, t)
+}
+
+type recurrenceDerivativeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th recurrenceDerivativeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th recurrenceDerivativeThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) recurrenceDerivativeReading[Car0] {
+	return recurrenceDerivativeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th recurrenceDerivativeReading[Car0]) At[Type0 TypePhantom](a, t Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(a, t)
+}
+
 type recurrenceDeterminesCoefficientsThm struct{ entry *registry.ProofEntry }
 
 func (th recurrenceDeterminesCoefficientsThm) Entry() *registry.ProofEntry { return th.entry }

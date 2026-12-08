@@ -115,7 +115,9 @@ func ArithTactic(goal Prop, policy omega.ArithPolicy, reader *omega.LibraryReade
 
 // ArithRewrite is one firing of ArithTactic: the target it rewrote — a
 // hypothesis, or the conclusion — and what it rewrote it to (⊤ for a
-// hypothesis dropped as redundant).
+// hypothesis dropped as redundant). The firing that puts the leaf's
+// applications at one spelling rewrites the leaf whole, and reports the
+// first application it rewrote and the one it rewrote it to.
 type ArithRewrite struct {
 	From, To Term
 	// Conclusion says the target was the conclusion.
@@ -382,6 +384,22 @@ func arithRewriteTactic(goal Prop, policy omega.ArithPolicy, reader *omega.Libra
 			return sg, fired
 		}
 	}
+	// THE APPLICATIONS AT ONE SPELLING (closing), where nothing else
+	// fires. Two applications of one head that no ring reads are one
+	// unknown where their arguments decide equal, and a decision reads
+	// that only where the two are the sides of its target; under a sum or
+	// a product the ring holds them as two. So the last firing of all
+	// compares the applications the leaf spells and rewrites each to the
+	// earliest it is equal to, through every hypothesis and the conclusion
+	// (omega.ArithCtx.LeafAtomArguments). It comes after every other
+	// firing because each comparison that declines is a decision run to
+	// its end, and only under a policy that admits it
+	// (omega.ArithPolicy.Applications), which a close's last rung sets.
+	if closing && policy.Applications {
+		if sg, fired := leafAtomArguments(goal, ctx); sg != nil && !passedOver(passOver, false, fired.From, fired.To) {
+			return sg, fired
+		}
+	}
 	return nil, ArithRewrite{}
 }
 
@@ -394,6 +412,35 @@ func leafAtDefinitions(goal Prop, ctx *omega.ArithCtx) (*SubGoals, ArithRewrite)
 	if !ok {
 		return nil, ArithRewrite{}
 	}
+	residual, reconstruct := leafRead(goal, leaf)
+	return MakeSubGoals(goal, reconstruct, residual),
+		ArithRewrite{From: goal.Conclusion(), To: residual.Conclusion(), Conclusion: true}
+}
+
+// leafAtomArguments is the firing that reads goal whole with the
+// applications it spells at one spelling
+// (omega.ArithCtx.LeafAtomArguments): the residual has each hypothesis
+// and the conclusion with every application no ring reads rewritten to
+// the earliest one its arguments decide it equal to. Every hypothesis has
+// its successor there, which the step records, so a handle on one — a
+// scaled premise's equation — follows it through the rewrite. The rewrite
+// reported is the first such application's, to the one it was rewritten
+// to. nil where the leaf spells no two that are equal.
+func leafAtomArguments(goal Prop, ctx *omega.ArithCtx) (*SubGoals, ArithRewrite) {
+	leaf, from, to, ok := ctx.LeafAtomArguments(goal.Conclusion())
+	if !ok {
+		return nil, ArithRewrite{}
+	}
+	residual, reconstruct := leafRead(goal, leaf)
+	return MakeTrackedSubGoals(goal, reconstruct, [][]int{hypSuccessorsOf(residual, leaf.Hyps)}, residual),
+		ArithRewrite{From: from, To: to}
+}
+
+// leafRead is goal read whole as leaf reads it: the residual of the
+// hypotheses leaf keeps, each as read, under the conclusion as read, and
+// the reconstruction that carries a proof of the residual back to goal
+// through leaf's bridges.
+func leafRead(goal Prop, leaf omega.LeafReading) (Prop, func(...Prop) Prop) {
 	concl := goal.Conclusion()
 	if leaf.Concl != nil {
 		concl = Rhs(leaf.Concl)
@@ -408,7 +455,7 @@ func leafAtDefinitions(goal Prop, ctx *omega.ArithCtx) (*SubGoals, ArithRewrite)
 		res := thms[0]
 		for _, bridge := range leaf.Bridges {
 			if bridge != nil {
-				res = bridge.MaybeDeriveTrans(res) // read[j] back to hyps[j] and the definitions
+				res = bridge.MaybeDeriveTrans(res) // Hyps[j] back to hyps[j] and what the reading rests on
 			}
 		}
 		if leaf.Concl == nil || res.Conclusion().Equals(F) {
@@ -416,8 +463,7 @@ func leafAtDefinitions(goal Prop, ctx *omega.ArithCtx) (*SubGoals, ArithRewrite)
 		}
 		return leaf.Concl.EqSym().EqMP(res)
 	}
-	return MakeSubGoals(goal, reconstruct, MakeProp(concl, read...)),
-		ArithRewrite{From: goal.Conclusion(), To: concl, Conclusion: true}
+	return MakeProp(concl, read...), reconstruct
 }
 
 // readByAtoms reads the hypothesis h atom by atom: `Γ ⊢ h = R`, R being h

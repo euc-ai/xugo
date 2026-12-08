@@ -12,10 +12,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
@@ -457,7 +457,7 @@ var JacobianKernelCriterion = jacobianKernelCriterionThm{family.Add(registry.Pro
 						c.Show(
 							"so the two sums over one index set agree",
 							indexSets.Rw(),
-							By(terms, module.ModuleSumCongruence))
+							By(terms, finite_sum.ModuleSumCongruence))
 					}))
 				members := b.Have(
 					"a vector lies in the annihilator exactly when it is "+
@@ -465,7 +465,7 @@ var JacobianKernelCriterion = jacobianKernelCriterionThm{family.Add(registry.Pro
 					"∀w:(num → A). w ∈ «annihilator»(x) ⇔ ring_tuple(field_ring(M), n + 1, w) ∧ «kills»(x, w)",
 					Derive(func(c *Argument) {
 						w := c.FixAs[Fun[Nat, A]]("w")
-						tuple := polynomial_encoding.TuplesAsVectors.Read(ring).At(n, w)
+						tuple := polynomial_encoding.TuplesAsVectors.At(R, n, w)
 						c.Do(asImage.Rw(), Simp(Fwd(set_image.ForallInImage), Fwd(functions.ComposeApply)))
 						c.Iff()
 						c.Forward(
@@ -479,7 +479,7 @@ var JacobianKernelCriterion = jacobianKernelCriterionThm{family.Add(registry.Pro
 								isTuple := d.Have(
 									"w is a tuple of length n + 1",
 									"ring_tuple(field_ring(M), n + 1, w)",
-									By(parts[0], tuple))
+									By(parts[0], zero, tuple))
 								killed := d.Have(
 									"killed by the partials at x",
 									"«kills»(x, w)",
@@ -500,7 +500,7 @@ var JacobianKernelCriterion = jacobianKernelCriterionThm{family.Add(registry.Pro
 								vector := d.Have(
 									"w lies in M^{0..n}",
 									"w ∈ finite_supp(M.zero, M.carrier, {i:num | i ≤ n})",
-									By(parts[0], tuple))
+									By(parts[0], zero, tuple))
 								paired := d.Have(
 									"w pairs to zero with the gradient of each P(j)",
 									Statement{
@@ -808,7 +808,7 @@ var JacobianKernelCriterion = jacobianKernelCriterionThm{family.Add(registry.Pro
 					By(zeroOfP, projective_curve.PointsAsNormalizedZeros.At(fieldOps, k, n, r, P, x)))
 				b.Show(
 					"so the plane condition holds there",
-					By(Normalized, point, smooth.At(x), perPoint.At(x)))
+					By(point, smooth.At(x), perPoint.At(x)))
 			})
 		arg.Backward(
 			"the gradients span n − 1 dimensions at every point x of the curve: "+

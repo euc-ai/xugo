@@ -56,8 +56,10 @@ var DyadicDerivationTower = dyadicDerivationTowerThm{family.Add(registry.ProofEn
 				"        0) ⇒ " +
 				"    (λc:(num → int). " +
 				"        c(carrier_tag⟨B:num, U:num⟩(V(k).carrier, " +
-				"                φ(k, universe_algebra_var⟨A:int, U:num⟩(int_ring, 0)))))(aq_union_transition⟨ " +
-				"            U:num⟩(int_ring, V, scalar_restriction(a, regular_module(int_ring)))(k, 0, c)) = " +
+				"                φ(k, universe_algebra_var⟨A:int, U:num⟩(int_ring, 0)))))( " +
+				"        aq_union_transition⟨U:num⟩(int_ring, " +
+				"            V, " +
+				"            scalar_restriction(a, regular_module(int_ring)))(k, 0, c)) = " +
 				"    2 * " +
 				"    (λc:(num → int). " +
 				"        c(carrier_tag⟨B:num, U:num⟩(V(k + 1).carrier, " +

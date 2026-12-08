@@ -179,7 +179,7 @@ var LindebergFeller = lindebergFellerThm{family.Add(registry.ProofEntry{
 				By(
 					family,
 					probability_space.ProbabilityOnDef.At(Ω, S, μ),
-					measure_space.MeasureOn.At(Ω, S, μ),
+					measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
 					sigma_algebra.SigmaAlgebraOnDef.At(Ω, S)))
 			generated := a.Have(
 				"each natural σ-algebra is generated inside S by the σ-algebras of the variables before k",
@@ -361,7 +361,7 @@ var LindebergFeller = lindebergFellerThm{family.Add(registry.ProofEntry{
 						a.TermAs[Fun2[Nat, A, Real]]("λk:num. λx:A. expectation(Ω, S, μ, λy:A. X(k, y) * X(k, y))")),
 					filtration.FiltrationDef.At(Ω, S, natural),
 					probability_space.ProbabilityOnDef.At(Ω, S, μ),
-					measure_space.MeasureOn.At(Ω, S, μ)))
+					measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 		})
 		return ctx.Theorem(headline, func(
 			a *Argument,
@@ -634,7 +634,7 @@ var Lyapunov = lyapunovThm{family.Add(registry.ProofEntry{
 				By(
 					probability,
 					probability_space.ProbabilityOnDef.At(Ω, S, μ),
-					measure_space.MeasureOn.At(Ω, S, μ)))
+					measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 			tail := a.Have(
 				"the tail event is measurable, |X| being measurable",
 				"{x:A | x ∈ Ω ∧ ε < |X(x)|} ∈ S",

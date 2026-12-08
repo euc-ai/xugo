@@ -1,8 +1,14 @@
 // group.go — the permutations of a type form a group, and it is not
 // commutative once the type has three points; the powers of a permutation:
-// their exponents add, a subgroup holds them, a repeated power returns to
-// the identity, the least positive exponent that returns to the identity is
-// the order, and the powers below it form a subgroup with that many members.
+// their exponents add and multiply, a subgroup holds them, they act as the
+// iterates of any map the permutation agrees with on a set the map keeps, a
+// repeated power returns to the identity, and the least positive exponent
+// that returns to the identity is the order. The permutation group is a
+// group on its carrier whose powers and orders of an element are the
+// permutation's, so the cyclic groups' laws read there: the powers below the
+// order form a subgroup with that many members, fill a subgroup of that size
+// holding the permutation, and index the iterates of a map whose period is
+// the order.
 
 package symmetric_group
 
@@ -10,12 +16,12 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/cyclic_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
-	"github.com/euc-ai/xugo/library/proofs/sets/functions"
-	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -264,29 +270,20 @@ var NotAbelian = notAbelianThm{family.Add(registry.ProofEntry{
 // i, one more factor of s associates across the product.
 var PermutationPowerAdd = permutationPowerAddThm{family.Add(registry.ProofEntry{
 	Name: "PermutationPowerAdd",
-	Key:  "prop_d31e69e940db31d3",
-	Build: family.Theorem(Statement{
-		Abbrev: Abbrev{
-			{Name: "power", Text: "λs:permutation(A). λd:num. " +
-				"    monoid_pow⟨A:permutation(A)⟩( " +
-				"        (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-				"        permutation_identity⟨A:A⟩, " +
-				"        s, " +
-				"        d)"},
-		},
-		Binders:    "∀s:permutation(A). ∀i j:num.",
-		Conclusion: "«power»(s, i + j) = permutation_compose(«power»(s, i), «power»(s, j))",
-	},
+	Key:  "prop_c7b0aac0bf9527b0",
+	Build: family.Theorem(
+		"∀s:permutation(A). ∀i j:num. "+
+			"    permutation_pow(s, i + j) = permutation_pow(s, i) * permutation_pow(s, j)",
 		func(a *Argument, s *Expr[Permutation[A]], i, j *Expr[Nat]) {
 			a.Induct(i)
 			a.Base(
 				"the zeroth power is the identity",
-				Simp(Fwd(comm_monoid.MonoidPowDef), Fwd(group.LeftIdentity.Read(SymmetricGroup))),
+				Simp(Fwd(PermutationPowDef), Fwd(group.LeftIdentity.Read(SymmetricGroup))),
 				ByArith())
 			a.Step(
 				"one more factor of s associates across the product",
 				func(b *Argument, sum Fact) {
-					b.Do(Simp(Fwd(nat_arith.Add), Fwd(comm_monoid.MonoidPowDef)))
+					b.Do(Simp(Fwd(nat_arith.Add), Fwd(PermutationPowDef)))
 					b.Show(
 						"regroup the extra factor",
 						By(sum, group.Assoc.Read(SymmetricGroup)))
@@ -294,26 +291,193 @@ var PermutationPowerAdd = permutationPowerAddThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// PermutationPowerMul — a power of a power of a permutation is the power
+// at the product of the exponents: by induction on n, m · suc(n) being
+// m + m · n, which PermutationPowerAdd splits.
+var PermutationPowerMul = permutationPowerMulThm{family.Add(registry.ProofEntry{
+	Name: "PermutationPowerMul",
+	Key:  "prop_d18d71b06466a019",
+	Build: family.Theorem(
+		"∀p:permutation(A). ∀m n:num. "+
+			"    permutation_pow(permutation_pow(p, m), n) = permutation_pow(p, m * n)",
+		func(a *Argument, p *Expr[Permutation[A]], m, n *Expr[Nat]) {
+			a.Induct(n)
+			a.Base(
+				"both powers are the identity, m · 0 being 0",
+				Simp(Fwd(nat_arith.MulZero), Fwd(PermutationPowDef)),
+				Refl())
+			a.Step(
+				"one more factor of the m-th power, and m · suc(n) = m + m · n",
+				func(b *Argument, ih Fact) {
+					b.Show(
+						"exponents add",
+						Simp(Fwd(nat_arith.MulSuc), Fwd(PermutationPowDef)),
+						ih.Rw(),
+						By(PermutationPowerAdd))
+				})
+		}),
+})}
+
+// PermutationPowerOne — the first power of a permutation is the
+// permutation: 1 is the successor of 0, and p after the identity is p.
+var PermutationPowerOne = permutationPowerOneThm{family.Add(registry.ProofEntry{
+	Name: "PermutationPowerOne",
+	Key:  "prop_1e4c2d2859fd4617",
+	Build: family.Theorem("∀p:permutation(A). permutation_pow(p, 1) = p",
+		func(a *Argument, p *Expr[Permutation[A]]) {
+			a.Show(
+				"p ^ suc(0) is p after the identity",
+				Simp(Fwd(nat_arith.OneIsSucZero)),
+				Simp(Fwd(PermutationPowDef)),
+				By(group.RightIdentity.Read(SymmetricGroup)))
+		}),
+})}
+
+// PermutationPowerOfIdentity — every power of the identity permutation is
+// the identity: one more factor of the identity changes nothing.
+var PermutationPowerOfIdentity = permutationPowerOfIdentityThm{family.Add(registry.ProofEntry{
+	Name: "PermutationPowerOfIdentity",
+	Key:  "prop_551a8844d012548b",
+	Build: family.Theorem("∀n:num. "+
+		"    permutation_pow(permutation_identity⟨A:A⟩, n) = permutation_identity",
+		func(a *Argument, n *Expr[Nat]) {
+			a.Induct(n)
+			a.Base(
+				"the zeroth power is the identity",
+				Simp(Fwd(PermutationPowDef)),
+				Refl())
+			a.Step(
+				"the identity after the identity is the identity",
+				func(b *Argument, ih Fact) {
+					b.Show(
+						"one more factor of the identity",
+						Simp(Fwd(PermutationPowDef)),
+						ih.Rw(),
+						By(group.LeftIdentity.Read(SymmetricGroup)))
+				})
+		}),
+})}
+
+// PermutationPowerAgrees — a permutation p that agrees with a map f on a
+// set S that f maps into itself agrees there, power by power, with the
+// iterates of f. By induction on n the n-th iterate of f keeps each point
+// of S in S and is the n-th power of p there; one more factor applies p,
+// which is f on S.
+var PermutationPowerAgrees = permutationPowerAgreesThm{family.Add(registry.ProofEntry{
+	Name: "PermutationPowerAgrees",
+	Key:  "prop_7a4e9ca7e438a7f5",
+	Build: family.Theorem(Statement{
+		Binders: "∀p:permutation(A). ∀f:(A → A). ∀S:set(A). ∀n:num. ∀x:A.",
+		Hypotheses: []string{
+			"∀y:A. y ∈ S ⇒ f(y) ∈ S",
+			"∀y:A. y ∈ S ⇒ permutation_map(p, y) = f(y)",
+			"x ∈ S",
+		},
+		Conclusion: "permutation_map(permutation_pow(p, n), x) = function_iterate(f, n, x)",
+	}, func(
+		a *Argument,
+		p *Expr[Permutation[A]],
+		f *Arrow[A, A],
+		S *Expr[Set[A]],
+		stable, agrees Fact,
+	) {
+		iterates := a.Have(
+			"each iterate of f keeps S, and is the power of p there",
+			Statement{
+				Binders:    "∀n:num. ∀x:A.",
+				Hypotheses: []string{"x ∈ S"},
+				Conclusion: "function_iterate(f, n, x) ∈ S ∧ " +
+					"permutation_map(permutation_pow(p, n), x) = function_iterate(f, n, x)",
+			},
+			Derive(func(b *Argument) {
+				n := b.FixAs[Nat]("n")
+				b.Induct(n)
+				b.Base(
+					"the zeroth power and the zeroth iterate fix every point",
+					Simp(Fwd(PermutationPowDef), Fwd(MapIdentity), Fwd(nat_arith.FunctionIterateZero)),
+					Basic())
+				b.Step(
+					"one more factor applies p, which is f on S",
+					func(c *Argument, ih Fact) {
+						c.FixAs[A]("x")
+						inS := c.Assume()
+						previous := c.Have(
+							"the preceding iterate lies in S, and is the preceding power",
+							"function_iterate(f, n, x) ∈ S ∧ "+
+								"permutation_map(permutation_pow(p, n), x) = function_iterate(f, n, x)",
+							By(inS, ih))
+						c.Show(
+							"apply f to the preceding iterate",
+							Simp(Fwd(PermutationPowDef), Fwd(MapCompose), Fwd(nat_arith.FunctionIterateSuc)),
+							By(previous, stable, agrees))
+					})
+			}))
+		n := a.FixAs[Nat]("n")
+		x := a.FixAs[A]("x")
+		inS := a.Assume()
+		a.Show(
+			"read the induction at x",
+			By(inS, iterates.At(n, x)))
+	}),
+})}
+
+// PermutationPowerMap — the map of the n-th power of a permutation is the
+// n-th iterate of its map: on the whole type the permutation agrees with
+// its own map, which keeps every point.
+var PermutationPowerMap = permutationPowerMapThm{family.Add(registry.ProofEntry{
+	Name: "PermutationPowerMap",
+	Key:  "prop_bc63c66d06bd13b2",
+	Build: family.Theorem(
+		"∀p:permutation(A). ∀n:num. ∀x:A. "+
+			"    permutation_map(permutation_pow(p, n), x) = function_iterate(permutation_map(p), n, x)",
+		func(a *Argument, p *Expr[Permutation[A]], n *Expr[Nat], x *Expr[A]) {
+			a.Show(
+				"read PermutationPowerAgrees on the whole type",
+				BySets(PermutationPowerAgrees.At(
+					p, a.TermAs[Fun[A, A]]("permutation_map(p)"), a.TermAs[Set[A]]("𝕌"), n, x)))
+		}),
+})}
+
+// PermutationPowerFixes — a point a permutation fixes, each of its powers
+// fixes: one more factor applies p to the point again.
+var PermutationPowerFixes = permutationPowerFixesThm{family.Add(registry.ProofEntry{
+	Name: "PermutationPowerFixes",
+	Key:  "prop_613e5eefaf4650fc",
+	Build: family.Theorem(Statement{
+		Binders: "∀p:permutation(A). ∀n:num. ∀x:A.",
+		Hypotheses: []string{
+			"permutation_map(p, x) = x",
+		},
+		Conclusion: "permutation_map(permutation_pow(p, n), x) = x",
+	}, func(a *Argument, p *Expr[Permutation[A]], n *Expr[Nat], x *Expr[A], fixed Fact) {
+		a.Induct(n)
+		a.Base(
+			"the zeroth power is the identity",
+			Simp(Fwd(PermutationPowDef), Fwd(MapIdentity)),
+			Basic())
+		a.Step(
+			"p fixes the value of the preceding power",
+			func(b *Argument, ih Fact) {
+				b.Show(
+					"apply p once more",
+					Simp(Fwd(PermutationPowDef), Fwd(MapCompose)),
+					By(Normalized, ih, fixed))
+			})
+	}),
+})}
+
 // PermutationPowerIn — a subgroup of permutations holds the powers of its
 // members: the identity at 0, and one more factor of s at each step.
 var PermutationPowerIn = permutationPowerInThm{family.Add(registry.ProofEntry{
 	Name: "PermutationPowerIn",
-	Key:  "prop_ac879b1bae0c0477",
+	Key:  "prop_98f1c507c9b90b65",
 	Build: family.Theorem(Statement{
-		Abbrev: Abbrev{
-			{Name: "power", Text: "λs:permutation(A). λd:num. " +
-				"    monoid_pow⟨A:permutation(A)⟩( " +
-				"        (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-				"        permutation_identity⟨A:A⟩, " +
-				"        s, " +
-				"        d)"},
-		},
 		Binders: "∀h:set(permutation(A)). ∀s:permutation(A). ∀n:num.",
 		Hypotheses: []string{
 			"subgroup(permutation_group, h)",
 			"s ∈ h",
 		},
-		Conclusion: "«power»(s, n) ∈ h",
+		Conclusion: "permutation_pow(s, n) ∈ h",
 	},
 		func(
 			a *Argument,
@@ -326,18 +490,19 @@ var PermutationPowerIn = permutationPowerInThm{family.Add(registry.ProofEntry{
 			a.Induct(n)
 			a.Base(
 				"the zeroth power is the identity",
-				By(Normalized, inGroup, group.SubgroupOne.At(permutations, h), comm_monoid.MonoidPowDef))
+				By(Normalized, inGroup, group.SubgroupOne.At(permutations, h), PermutationPowDef))
 			a.Step(
 				"one more factor of s stays in the subgroup",
 				func(b *Argument, inside Fact) {
 					b.Show(
 						"the subgroup is closed under composition",
 						By(
+							Normalized,
 							inside,
 							member,
 							inGroup,
-							group.SubgroupMul.At(permutations, h, s, b.TermAs[Permutation[A]]("«power»(s, n)")),
-							comm_monoid.MonoidPowDef))
+							group.SubgroupMul.At(permutations, h, s, b.TermAs[Permutation[A]]("permutation_pow(s, n)")),
+							PermutationPowDef))
 				})
 		}),
 })}
@@ -347,22 +512,14 @@ var PermutationPowerIn = permutationPowerInThm{family.Add(registry.ProofEntry{
 // s^i = s^i ∘ s^(j − i).
 var PermutationPowerRepeat = permutationPowerRepeatThm{family.Add(registry.ProofEntry{
 	Name: "PermutationPowerRepeat",
-	Key:  "prop_74a655f20189c8f6",
+	Key:  "prop_94b5f8f38f9115d9",
 	Build: family.Theorem(Statement{
-		Abbrev: Abbrev{
-			{Name: "power", Text: "λs:permutation(A). λd:num. " +
-				"    monoid_pow⟨A:permutation(A)⟩( " +
-				"        (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-				"        permutation_identity⟨A:A⟩, " +
-				"        s, " +
-				"        d)"},
-		},
 		Binders: "∀s:permutation(A). ∀i j:num.",
 		Hypotheses: []string{
 			"i < j",
-			"«power»(s, i) = «power»(s, j)",
+			"permutation_pow(s, i) = permutation_pow(s, j)",
 		},
-		Conclusion: "0 < j - i ∧ «power»(s, j - i) = permutation_identity",
+		Conclusion: "0 < j - i ∧ permutation_pow(s, j - i) = permutation_identity",
 	},
 		func(a *Argument, s *Expr[Permutation[A]], i, j *Expr[Nat], ordered, repeated Fact) {
 			gap := a.Have(
@@ -371,17 +528,17 @@ var PermutationPowerRepeat = permutationPowerRepeatThm{family.Add(registry.Proof
 				ByArith(ordered))
 			split := a.Have(
 				"s^j splits as s^i ∘ s^(j − i)",
-				"«power»(s, i) = permutation_compose(«power»(s, i), «power»(s, j - i))",
+				"permutation_pow(s, i) = permutation_pow(s, i) * permutation_pow(s, j - i)",
 				By(gap, repeated, At(PermutationPowerAdd, s, i, a.TermAs[Nat]("j - i"))))
 			a.Show(
 				"cancel s^i on the left",
 				By(
 					gap,
 					split,
-					group.RightIdentity.Read(SymmetricGroup).At(a.TermAs[Permutation[A]]("«power»(s, i)")),
+					group.RightIdentity.Read(SymmetricGroup).At(a.TermAs[Permutation[A]]("permutation_pow(s, i)")),
 					group.LeftCancel.Read(SymmetricGroup).At(
-						a.TermAs[Permutation[A]]("«power»(s, i)"),
-						a.TermAs[Permutation[A]]("«power»(s, j - i)"),
+						a.TermAs[Permutation[A]]("permutation_pow(s, i)"),
+						a.TermAs[Permutation[A]]("permutation_pow(s, j - i)"),
 						a.TermAs[Permutation[A]]("permutation_identity"))))
 		}),
 })}
@@ -391,21 +548,13 @@ var PermutationPowerRepeat = permutationPowerRepeatThm{family.Add(registry.Proof
 // description, and two least ones agree.
 var PermutationOrderUnique = permutationOrderUniqueThm{family.Add(registry.ProofEntry{
 	Name: "PermutationOrderUnique",
-	Key:  "prop_785ade7dc3e703c0",
+	Key:  "prop_4e5fbf75432428d5",
 	Build: family.Theorem(Statement{
-		Abbrev: Abbrev{
-			{Name: "power", Text: "λs:permutation(A). λd:num. " +
-				"    monoid_pow⟨A:permutation(A)⟩( " +
-				"        (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-				"        permutation_identity⟨A:A⟩, " +
-				"        s, " +
-				"        d)"},
-		},
 		Binders: "∀s:permutation(A). ∀e:num.",
 		Hypotheses: []string{
 			"0 < e",
-			"«power»(s, e) = permutation_identity",
-			"∀d:num. 0 < d ∧ «power»(s, d) = permutation_identity ⇒ e ≤ d",
+			"permutation_pow(s, e) = permutation_identity",
+			"∀d:num. 0 < d ∧ permutation_pow(s, d) = permutation_identity ⇒ e ≤ d",
 		},
 		Conclusion: "permutation_order(s) = e",
 	},
@@ -414,16 +563,16 @@ var PermutationOrderUnique = permutationOrderUniqueThm{family.Add(registry.Proof
 				"e meets the description of the order",
 				"∃o:num. "+
 					"    0 < o ∧ "+
-					"    «power»(s, o) = permutation_identity ∧ "+
-					"    (∀d:num. 0 < d ∧ «power»(s, d) = permutation_identity ⇒ o ≤ d)",
+					"    permutation_pow(s, o) = permutation_identity ∧ "+
+					"    (∀d:num. 0 < d ∧ permutation_pow(s, d) = permutation_identity ⇒ o ≤ d)",
 				Witness(e),
 				By(positive, annihilates, least))
 			order, chosen := a.ObtainChosen(
 				"so the choice in the definition meets it",
 				"∃o:num. "+
 					"    0 < o ∧ "+
-					"    «power»(s, o) = permutation_identity ∧ "+
-					"    (∀d:num. 0 < d ∧ «power»(s, d) = permutation_identity ⇒ o ≤ d)",
+					"    permutation_pow(s, o) = permutation_identity ∧ "+
+					"    (∀d:num. 0 < d ∧ permutation_pow(s, d) = permutation_identity ⇒ o ≤ d)",
 				met)
 			description := a.Conjuncts(
 				chosen,
@@ -444,179 +593,272 @@ var PermutationOrderUnique = permutationOrderUniqueThm{family.Add(registry.Proof
 		}),
 })}
 
+// ---------------------------------------------------------------------------
+// The permutations as a group on a set
+// ---------------------------------------------------------------------------
+
+// PermutationGroupOn — the permutation group is a group on its carrier, the
+// whole type, so the laws of a group on a set read at it: a group on the
+// whole type is one on 𝕌 (group.GroupOnUniverse), and restricting the
+// permutation group to 𝕌 changes nothing.
+var PermutationGroupOn = permutationGroupOnThm{family.Add(registry.ProofEntry{
+	Name: "PermutationGroupOn",
+	Key:  "prop_bfcdb2026e3024b0",
+	Build: family.Theorem("group_on(permutation_group⟨A:A⟩)",
+		func(a *Argument) {
+			onUniverse := a.Have(
+				"the permutation group restricted to the whole type is a group on it",
+				"group_on(restrict_group(permutation_group⟨A:A⟩, 𝕌))",
+				By(SymmetricGroup, group.GroupOnUniverse))
+			a.Show(
+				"and that restriction is the permutation group",
+				By(a.Simplified(onUniverse, Fwd(RestrictPermutationGroupUniverse))))
+		}),
+})}
+
+// PermutationGroupPower — a permutation is an element of the permutation
+// group, whose powers there are its powers and whose order there is its
+// order, so cyclic_group's laws of an element read at the permutation group
+// speak of them. The group's carrier is the whole type, and its product and
+// identity are composition and the identity permutation, which both powers
+// multiply by; once some positive power of p is the identity, the order of p
+// in the group is a least positive exponent at which p is the identity
+// (cyclic_group.OrderLeast), which is the order of p (PermutationOrderUnique).
+var PermutationGroupPower = permutationGroupPowerThm{family.Add(registry.ProofEntry{
+	Name: "PermutationGroupPower",
+	Key:  "prop_acce34755a0ab4bf",
+	Build: family.Theorem(Statement{
+		Binders: "∀p:permutation(A).",
+		Conclusion: "p ∈ permutation_group.carrier ∧ " +
+			"(∀n:num. " +
+			"    permutation_pow(p, n) = monoid_pow(permutation_group.mul, permutation_group.one, p, n)) ∧ " +
+			"(∀n:num. " +
+			"    0 < n ∧ permutation_pow(p, n) = permutation_identity ⇒ " +
+			"    permutation_order(p) = group_element_order(permutation_group, p))",
+	}, func(a *Argument, p *Expr[Permutation[A]]) {
+		G := a.TermAs[group.GroupOps[Permutation[A]]]("permutation_group")
+		member := a.Have(
+			"the permutation group's carrier is every permutation",
+			"p ∈ permutation_group.carrier",
+			Simp(Fwd(PermutationGroupDef), Fwd(group.GroupCarrierDef)),
+			By(set_basic.InUniv))
+		operations := a.Have(
+			"the permutation group multiplies by composition, with the identity permutation as its identity",
+			"permutation_group⟨A:A⟩.mul = permutation_compose ∧ "+
+				"permutation_group⟨A:A⟩.one = permutation_identity",
+			Simp(Fwd(PermutationGroupDef), Fwd(group.GroupMulDef), Fwd(group.GroupOneDef)),
+			Basic())
+		powers := a.Have(
+			"each power of p is its power in the group",
+			"∀n:num. permutation_pow(p, n) = monoid_pow(permutation_group.mul, permutation_group.one, p, n)",
+			Derive(func(b *Argument) {
+				n := b.FixAs[Nat]("n")
+				b.Do(Simp(Fwd(operations)))
+				b.Induct(n)
+				b.Base(
+					"both zeroth powers are the identity",
+					Simp(Fwd(PermutationPowDef), Fwd(comm_monoid.MonoidPowDef)),
+					Refl())
+				b.Step(
+					"both take one more factor of p",
+					func(c *Argument, previous Fact) {
+						c.Show(
+							"one more factor on each side",
+							Simp(Fwd(PermutationPowDef), Fwd(comm_monoid.MonoidPowDef)),
+							By(Normalized, previous))
+					})
+
+			}))
+		order := a.Have(
+			"once a positive power of p is the identity, its order in the group is its order",
+			Statement{
+				Binders: "∀n:num.",
+				Hypotheses: []string{
+					"0 < n",
+					"permutation_pow(p, n) = permutation_identity",
+				},
+				Conclusion: "permutation_order(p) = group_element_order(permutation_group, p)",
+			},
+			Derive(func(b *Argument) {
+				n := b.FixAs[Nat]("n")
+				period := b.Assume()
+				e := b.TermAs[Nat]("group_element_order(permutation_group, p)")
+				reached := b.Have(
+					"the order in the group is positive, and p to it is the identity",
+					"0 < group_element_order(permutation_group, p) ∧ "+
+						"permutation_pow(p, group_element_order(permutation_group, p)) = permutation_identity",
+					By(Normalized, period, powers, operations, cyclic_group.OrderLeast.At(G, p, n)))
+				least := b.Have(
+					"and it is at most every positive exponent at which p is the identity",
+					Statement{
+						Binders: "∀d:num.",
+						Hypotheses: []string{
+							"0 < d",
+							"permutation_pow(p, d) = permutation_identity",
+						},
+						Conclusion: "group_element_order(permutation_group, p) ≤ d",
+					},
+					Derive(func(c *Argument) {
+						d := c.FixAs[Nat]("d")
+						returns := c.Assume()
+						c.Show(
+							"OrderLeast at d",
+							By(Normalized, returns, powers, operations, cyclic_group.OrderLeast.At(G, p, d)))
+					}))
+				b.Show(
+					"so it is the order of p",
+					By(reached, least, PermutationOrderUnique.At(p, e)))
+			}))
+		a.Show(
+			"the three readings",
+			By(member, powers, order))
+	}),
+})}
+
 // PowersSubgroup — the powers of s below its order form a subgroup with that
-// many members. Every power is a power below e, by induction on the
-// exponent, so products and inverses stay among them; two powers below e
-// differ, since a repeat would give a smaller annihilating exponent.
+// many members: e is the order of s in the permutation group
+// (PermutationGroupPower), where the powers below it are the subgroup s
+// generates (cyclic_group.CyclicSubgroupPowersBelowOrder), a subgroup with
+// as many members as the order (cyclic_group.CardCyclicSubgroup).
 var PowersSubgroup = powersSubgroupThm{family.Add(registry.ProofEntry{
 	Name: "PowersSubgroup",
-	Key:  "prop_c00b660a8365765c",
+	Key:  "prop_a0672922cedabb01",
 	Build: family.Theorem(Statement{
 		Abbrev: Abbrev{
-			{Name: "power", Text: "λs:permutation(A). λd:num. " +
-				"    monoid_pow⟨A:permutation(A)⟩( " +
-				"        (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-				"        permutation_identity⟨A:A⟩, " +
-				"        s, " +
-				"        d)"},
-			{Name: "powers", Text: "λs:permutation(A). λe:num. {«power»(s, j) | j:num | j < e}"},
+			{Name: "powers", Text: "λs:permutation(A). λe:num. {permutation_pow(s, j) | j:num | j < e}"},
 		},
 		Binders: "∀s:permutation(A). ∀e:num.",
 		Hypotheses: []string{
 			"0 < e",
-			"«power»(s, e) = permutation_identity",
-			"∀d:num. 0 < d ∧ «power»(s, d) = permutation_identity ⇒ e ≤ d",
+			"permutation_pow(s, e) = permutation_identity",
+			"permutation_order(s) = e",
 		},
 		Conclusion: "subgroup(permutation_group, «powers»(s, e)) ∧ has_size(«powers»(s, e), e)",
 	},
-		func(a *Argument, s *Expr[Permutation[A]], e *Expr[Nat], positive, annihilates, least Fact) {
-			below := a.TermAs[Set[Nat]]("{i:num | i < e}")
-			powerMap := a.TermAs[Fun[Nat, Permutation[A]]]("«power»(s)")
-			wrap := a.Have(
-				"every power of s is a power below e",
-				"∀n:num. «power»(s, n) ∈ «powers»(s, e)",
-				Derive(func(b *Argument) {
-					n := b.FixAs[Nat]("n")
-					b.Induct(n)
-					b.Base(
-						"the identity is the zeroth power, and 0 is below e",
-						BySets(positive))
-					b.Step(
-						"one more factor raises the exponent below e, or wraps it to zero at e",
-						func(c *Argument, wrapped Fact) {
-							_, reduced := c.ObtainAs[Nat](
-								"the power is a power below e",
-								"∃j:num. j < e ∧ «power»(s, n) = «power»(s, j)",
-								BySets(wrapped))
-							parts := c.Conjuncts(
-								reduced,
-								"j is below e",
-								"the power is the j-th")
-							next := c.Have(
-								"both sides take one more factor of s",
-								"«power»(s, suc(n)) = «power»(s, suc(j))",
-								Simp(Fwd(comm_monoid.MonoidPowDef)),
-								By(Normalized, parts[1]))
-							c.Cases(c.Term("suc(j) < e"))
-							c.When(
-								"the next exponent is still below e",
-								func(d *Argument, stays Fact) {
-									d.Show(
-										"it is the next power",
-										BySets(stays, next))
-								})
-							c.Otherwise(
-								"the next exponent is e, where the power is the identity",
-								func(d *Argument, reaches Fact) {
-									top := d.Have(
-										"j + 1 is e",
-										"suc(j) = e",
-										ByArith(reaches, parts[0]))
-									identity := d.Have(
-										"the power is the zeroth",
-										"«power»(s, suc(n)) = «power»(s, 0)",
-										By(top, next, annihilates, comm_monoid.MonoidPowDef))
-									d.Show(
-										"it is the zeroth power",
-										BySets(identity, positive))
-								})
-						})
-				}))
-			products := a.Have(
-				"a product of powers is a power, the exponents adding",
-				Statement{
-					Binders: "∀x y:permutation(A).",
-					Hypotheses: []string{
-						"x ∈ «powers»(s, e)",
-						"y ∈ «powers»(s, e)",
-					},
-					Conclusion: "permutation_compose(x, y) ∈ «powers»(s, e)",
-				},
-				Derive(func(b *Argument) {
-					b.FixAs[Permutation[A]]("x")
-					b.FixAs[Permutation[A]]("y")
-					members := b.Assume()
-					i, xPower := b.ObtainAs[Nat](
-						"x is a power",
-						"∃i:num. x = «power»(s, i)",
-						BySets(members))
-					j, yPower := b.ObtainAs[Nat](
-						"y is a power",
-						"∃j:num. y = «power»(s, j)",
-						BySets(members))
-					b.Show(
-						"their product is the power at the sum",
-						By(xPower, yPower, At(PermutationPowerAdd, s, i, j), wrap.At(b.TermAs[Nat]("i + j"))))
-				}))
-			inverses := a.Have(
-				"the inverse of s^j is s^(e − j)",
-				"∀x:permutation(A). x ∈ «powers»(s, e) ⇒ permutation_inverse(x) ∈ «powers»(s, e)",
-				Derive(func(b *Argument) {
-					x := b.FixAs[Permutation[A]]("x")
-					member := b.Assume()
-					j, xPower := b.ObtainAs[Nat](
-						"x is a power below e",
-						"∃j:num. j < e ∧ x = «power»(s, j)",
-						BySets(member))
-					complement := b.TermAs[Nat]("e - j")
-					power := b.TermAs[Permutation[A]]("«power»(s, e - j)")
-					gap := b.Have(
-						"e − j and j add up to e",
-						"(e - j) + j = e",
-						ByArith(xPower))
-					cancels := b.Have(
-						"s^(e − j) ∘ s^j is the identity",
-						"permutation_compose(«power»(s, e - j), x) = permutation_identity",
-						By(gap, xPower, annihilates, At(PermutationPowerAdd, s, complement, j)))
-					b.Show(
-						"s^(e − j) is a power, and it inverts x",
-						By(cancels, wrap.At(complement), group.InvUnique.Read(SymmetricGroup).At(power, x)))
-				}))
-			identity := a.Have(
-				"the identity is the zeroth power",
-				"permutation_identity ∈ «powers»(s, e)",
-				By(wrap.At(a.TermAs[Nat]("0")), comm_monoid.MonoidPowDef))
-			subgroupOfPowers := a.Have(
-				"the powers below e are a subgroup",
-				"subgroup(permutation_group, «powers»(s, e))",
-				Simp(Fwd(group.SubgroupDef)),
-				BySets(identity, products, inverses))
-			injective := a.Have(
-				"two distinct exponents below e give distinct powers",
-				"injective_on({i:num | i < e}, «power»(s))",
-				Derive(func(b *Argument) {
-					distinct := b.Have(
-						"a repeat of powers below e would be a smaller annihilator",
-						"∀i j:num. i < j ∧ j < e ∧ «power»(s, i) = «power»(s, j) ⇒ ⊥",
-						Derive(func(c *Argument) {
-							i, j := c.FixAs[Nat]("i"), c.FixAs[Nat]("j")
-							repeat := c.Assume()
-							gap := c.TermAs[Nat]("j - i")
-							c.Show(
-								"the gap between them annihilates s",
-								ByArith(repeat, At(PermutationPowerRepeat, s, i, j), least.At(gap)))
-						}))
-					b.Do(Unfold(functions.InjectiveOnDef))
-					i, j := b.FixAs[Nat]("i"), b.FixAs[Nat]("j")
-					same := b.Assume()
-					b.Show(
-						"neither exponent is below the other",
-						ByArith(same, distinct.At(i, j), distinct.At(j, i)))
-				}))
+		func(a *Argument, s *Expr[Permutation[A]], e *Expr[Nat], positive, annihilates, orderIs Fact) {
+			G := a.TermAs[group.GroupOps[Permutation[A]]]("permutation_group")
+			bridge := PermutationGroupPower.At(s)
+			order := a.Have(
+				"e is the order of s in the permutation group",
+				"group_element_order(permutation_group, s) = e",
+				By(Normalized, positive, annihilates, orderIs, bridge))
 			image := a.Have(
-				"the powers below e are the image of the exponents below e",
-				"«powers»(s, e) = image(«power»(s), {i:num | i < e})",
-				BySets())
-			size := a.Have(
-				"there are e of them",
-				"has_size(«powers»(s, e), e)",
+				"so the subgroup s generates there is the image of the exponents below e",
+				"cyclic_subgroup(permutation_group, s) = image(permutation_pow(s), {k:num | k < e})",
 				By(
-					image,
-					injective,
-					num_segment.HasSizeBelowStrict.At(e),
-					cardinality.HasSizeImageInj.At(powerMap, below, e)))
+					Normalized,
+					PermutationGroupOn,
+					bridge,
+					order,
+					positive,
+					cyclic_group.CyclicSubgroupPowersBelowOrder.At(G, s)))
+			generated := a.Have(
+				"which is the powers of s below e",
+				"cyclic_subgroup(permutation_group, s) = «powers»(s, e)",
+				BySets(image))
 			a.Show(
-				"the powers below e are a subgroup of e members",
-				By(subgroupOfPowers, size))
+				"a subgroup with as many members as the order",
+				By(
+					PermutationGroupOn,
+					bridge,
+					order,
+					positive,
+					generated,
+					cyclic_group.CyclicSubgroupSubgroup.At(G, s),
+					cyclic_group.CardCyclicSubgroup.At(G, s)))
 		}),
+})}
+
+// PowersFillSubgroup — a subgroup h of e permutations holding a permutation p
+// of order e is the powers of p below e: those powers are a subgroup of e
+// members (PowersSubgroup) lying in h, and a part of a finite set as large
+// as the set is all of it.
+var PowersFillSubgroup = powersFillSubgroupThm{family.Add(registry.ProofEntry{
+	Name: "PowersFillSubgroup",
+	Key:  "prop_c1ac167e378b6122",
+	Build: family.Theorem(Statement{
+		Binders: "∀h:set(permutation(A)). ∀p:permutation(A). ∀e:num.",
+		Hypotheses: []string{
+			"subgroup(permutation_group, h)",
+			"has_size(h, e)",
+			"p ∈ h",
+			"0 < e",
+			"permutation_pow(p, e) = permutation_identity",
+			"permutation_order(p) = e",
+		},
+		Conclusion: "{permutation_pow(p, j) | j:num | j < e} = h",
+	}, func(
+		a *Argument,
+		h *Expr[Set[Permutation[A]]],
+		p *Expr[Permutation[A]],
+		e *Expr[Nat],
+		inGroup, size, member, positive, annihilates, orderIs Fact,
+	) {
+		powers := a.TermAs[Set[Permutation[A]]]("{permutation_pow(p, j) | j:num | j < e}")
+		cyclic := a.Have(
+			"the powers of p below e are a subgroup of e members",
+			"subgroup(permutation_group, {permutation_pow(p, j) | j:num | j < e}) ∧ "+
+				"has_size({permutation_pow(p, j) | j:num | j < e}, e)",
+			By(positive, annihilates, orderIs, PowersSubgroup.At(p, e)))
+		each := a.Have(
+			"every power of p lies in h",
+			"∀j:num. permutation_pow(p, j) ∈ h",
+			By(inGroup, member, At(PermutationPowerIn, h, p)))
+		included := a.Have(
+			"so the powers below e lie in h",
+			"{permutation_pow(p, j) | j:num | j < e} ⊆ h",
+			BySets(each))
+		a.Show(
+			"a part of h with as many members as h is h",
+			By(
+				cyclic,
+				size,
+				included,
+				cardinality.HasSizeDef.At(powers, e),
+				cardinality.HasSizeDef.At(h, e),
+				cardinality.CardSubsetEq.At(powers, h)))
+	}),
+})}
+
+// CyclicWeightsOnPowers — when p has order n and the iterates of f at y
+// return to y at n, the u-th iterate of f at y depends on pᵘ alone: some F
+// sends each power pᵘ to fᵘ(y). It is cyclic_group.IterateOnPowers read at
+// the permutation group, where n is the order of p.
+var CyclicWeightsOnPowers = cyclicWeightsOnPowersThm{family.Add(registry.ProofEntry{
+	Name: "CyclicWeightsOnPowers",
+	Key:  "prop_65fef62d520e7b93",
+	Build: family.Theorem(Statement{
+		Binders: "∀p:permutation(A). ∀n:num. ∀f:(B → B). ∀y:B.",
+		Hypotheses: []string{
+			"0 < n",
+			"permutation_pow(p, n) = permutation_identity",
+			"permutation_order(p) = n",
+			"function_iterate(f, n, y) = y",
+		},
+		Conclusion: "∃F:(permutation(A) → B). ∀u:num. F(permutation_pow(p, u)) = function_iterate(f, u, y)",
+	}, func(
+		a *Argument,
+		p *Expr[Permutation[A]],
+		n *Expr[Nat],
+		f *Arrow[B, B],
+		y *Expr[B],
+		positive, period, orderIs, returns Fact,
+	) {
+		G := a.TermAs[group.GroupOps[Permutation[A]]]("permutation_group")
+		bridge := PermutationGroupPower.At(p)
+		order := a.Have(
+			"n is the order of p in the permutation group",
+			"group_element_order(permutation_group, p) = n",
+			By(Normalized, positive, period, orderIs, bridge))
+		a.Show(
+			"the iterates of f at y are read off the powers of p in the permutation group",
+			By(
+				Normalized,
+				PermutationGroupOn,
+				bridge,
+				order,
+				positive,
+				returns,
+				cyclic_group.IterateOnPowers.At(G, p, f, y)))
+	}),
 })}

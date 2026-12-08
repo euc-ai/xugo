@@ -161,7 +161,9 @@ func (c *implicitCompletion) foldCoercions(node astNode, expected core.HolType, 
 	case *astCong:
 		n.left, n.right, n.modulus = fold(n.left, nil), fold(n.right, nil), fold(n.modulus, nil)
 	case *astTendsAt:
-		n.fn, n.limit, n.point = fold(n.fn, nil), fold(n.limit, nil), fold(n.point, nil)
+		for i, o := range n.operands {
+			n.operands[i] = fold(o, nil)
+		}
 	case *astNotNode:
 		n.body = fold(n.body, nil)
 	case *astCoerce:

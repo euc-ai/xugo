@@ -3,9 +3,7 @@
 // one at a twist by a regular point, adds over products, and bounds the
 // sections — a nonzero section forces deg M ≥ 0, at degree zero or one
 // it pins M down to a multiple of O or of O(P), and in negative degree
-// there are none; and χ(M) = deg M + 1 − g. Then the divisors: integer
-// multiplicities on finitely many regular points, their pairs O(D) and
-// their degrees.
+// there are none; and χ(M) = deg M + 1 − g.
 
 package curve_degree
 
@@ -13,12 +11,12 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ideal_colength"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
@@ -26,7 +24,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
 
-	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/biaffine_rational_point"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
@@ -289,14 +286,18 @@ var DegreeTwist = degreeTwistThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// SectionDegreeNonneg — an invertible pair with a nonzero section has
-// degree at least zero.
-var SectionDegreeNonneg = sectionDegreeNonnegThm{family.Add(registry.ProofEntry{
-	Name: "SectionDegreeNonneg",
-	Key:  "prop_2de4a7783224e958",
-	Reading: "The section a embeds O in M as a · O (SectionInclusion), and deg M = deg(a · O) " +
-		"+ d₀ + d₁ − d₀₁ for the three quotients of M by a · O; d₀₁ ≤ d₀ (QuotientDimLocalizes), " +
-		"so deg M ≥ d₁ ≥ 0. a ≠ zero is load-bearing: zero is a section of every pair.",
+// SectionChartQuotients — a nonzero section a of an invertible pair M puts
+// a · O inside M chart by chart with finite quotients there, and the
+// dimensions of the quotients of M by a · O — d₀ and d₁ on the charts,
+// d₀₁ on the overlap — measure the degree: deg M = d₀ + d₁ − d₀₁, where
+// d₀₁ is at most d₀ and at most d₁.
+var SectionChartQuotients = sectionChartQuotientsThm{family.Add(registry.ProofEntry{
+	Name: "SectionChartQuotients",
+	Key:  "prop_e47324768aa7df79",
+	Reading: "a · O is the image of O under multiplication by a (SectionInclusion), " +
+		"invertible of degree zero (DegreeScale), so deg M = χ(M) − χ(a · O), the alternating sum " +
+		"of the quotient dimensions (EulerAdditive). The overlap quotient is the localization of " +
+		"either chart quotient (QuotientDimLocalizes), so it is no larger than either.",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t a:A. ∀M:prod(set(A), set(A)).",
 		Hypotheses: []string{
@@ -305,7 +306,24 @@ var SectionDegreeNonneg = sectionDegreeNonnegThm{family.Add(registry.ProofEntry{
 			"a ∈ lattice_pair_h0(«wcField», M).carrier",
 			"a ≠ L.zero",
 		},
-		Conclusion: "&0 ≤ «wdDegree»(M)",
+		Conclusion: "«wdInvertible»(«a · O») ∧ " +
+			"fst(«a · O») ⊆ fst(M) ∧ " +
+			"snd(«a · O») ⊆ snd(M) ∧ " +
+			"finite_dimensional(«wdScalars», «Q₀») ∧ " +
+			"finite_dimensional(«wdScalars», «Q₁») ∧ " +
+			"«wdDegree»(M) = &«d₀» + &«d₁» - &«d₀₁» ∧ " +
+			"«d₀₁» ≤ «d₀» ∧ " +
+			"«d₀₁» ≤ «d₁»",
+		Abbrev: Abbrev{
+			{Name: "a · O", Text: "lattice_pair_scale(a, (A₀, A₁))"},
+			{Name: "Q₀", Text: "quotient_module(«wcVectors»(fst(M)), fst(«a · O»))"},
+			{Name: "Q₁", Text: "quotient_module(«wcVectors»(snd(M)), snd(«a · O»))"},
+			{Name: "d₀", Text: "module_dim(«wdScalars», «Q₀»)"},
+			{Name: "d₁", Text: "module_dim(«wdScalars», «Q₁»)"},
+			{Name: "d₀₁", Text: "module_dim(«wdScalars», " +
+				"    quotient_module(«wcVectors»(lattice_pair_ambient(«wcOverlap», «wcField», M)), " +
+				"        lattice_pair_ambient(«wcOverlap», «wcField», «a · O»)))"},
+		},
 	},
 		func(
 			arg *Argument,
@@ -320,9 +338,9 @@ var SectionDegreeNonneg = sectionDegreeNonnegThm{family.Add(registry.ProofEntry{
 			vectors := arg.TermAs[module_record.ModuleOps[A, A]]("«wcField»")
 			chartZeroScalars := arg.TermAs[RingOps[A]]("restrict_ring(«wcOverlap», A₀)")
 			structure := arg.TermAs[_LatticePair]("(A₀, A₁)")
-			scaled := arg.TermAs[_LatticePair]("lattice_pair_scale(a, (A₀, A₁))")
-			M0 := arg.TermAs[Set[A]]("fst(M)")
-			scaled0 := arg.TermAs[Set[A]]("fst(lattice_pair_scale(a, (A₀, A₁)))")
+			scaled := arg.TermAs[_LatticePair]("«a · O»")
+			M0, M1 := arg.TermAs[Set[A]]("fst(M)"), arg.TermAs[Set[A]]("snd(M)")
+			scaled0, scaled1 := arg.TermAs[Set[A]]("fst(«a · O»)"), arg.TermAs[Set[A]]("snd(«a · O»)")
 			inverseT := arg.TermAs[A]("L.inv(t)")
 			inv := arg.TermAs[Fun[A, A]]("L.inv")
 			data := arg.Conjuncts(
@@ -349,11 +367,7 @@ var SectionDegreeNonneg = sectionDegreeNonnegThm{family.Add(registry.ProofEntry{
 			inField := arg.Have(
 				"the section lies in L",
 				"a ∈ L.carrier",
-				BySets(
-					pairData,
-					given,
-					lattice_pair.LatticePairH0Def.At(vectors, M),
-					submodule.SubmoduleSubset.At(chartZeroScalars, vectors, M0)))
+				BySets(pairData, given, submodule.SubmoduleSubset.At(chartZeroScalars, vectors, M0)))
 			section := arg.MemberOf[on.L](a, inField)
 			sectionOnCharts := arg.Have(
 				"a is a section on both charts",
@@ -365,9 +379,7 @@ var SectionDegreeNonneg = sectionDegreeNonnegThm{family.Add(registry.ProofEntry{
 			sectionPair := arg.Conjuncts(
 				arg.Have(
 					"multiplication by the section embeds the structure pair in M as an invertible pair",
-					"«wdInvertible»(lattice_pair_scale(a, (A₀, A₁))) ∧ "+
-						"image(L.mul(a), A₀) ⊆ fst(M) ∧ "+
-						"image(L.mul(a), A₁) ⊆ snd(M)",
+					"«wdInvertible»(«a · O») ∧ image(L.mul(a), A₀) ⊆ fst(M) ∧ image(L.mul(a), A₁) ⊆ snd(M)",
 					By(
 						sectionOnCharts,
 						overlapInField,
@@ -380,16 +392,13 @@ var SectionDegreeNonneg = sectionDegreeNonnegThm{family.Add(registry.ProofEntry{
 				"a · A₁ lies in snd(M)")
 			scaledInvertible := sectionPair[0]
 			inside := arg.Have(
-				"so the scaled structure pair lies in M chartwise",
-				"fst(lattice_pair_scale(a, (A₀, A₁))) ⊆ fst(M) ∧ snd(lattice_pair_scale(a, (A₀, A₁))) ⊆ snd(M)",
+				"so a · O lies in M chart by chart",
+				"fst(«a · O») ⊆ fst(M) ∧ snd(«a · O») ⊆ snd(M)",
 				Simp(Fwd(invertible_lattice_pair.LatticePairScaleDef), Fwd(pairs.Fst), Fwd(pairs.Snd)),
 				By(sectionPair[1], sectionPair[2]))
 			finiteQuotients := arg.Have(
 				"the two chart quotients are finite over k",
-				"finite_dimensional(«wdScalars», "+
-					"    quotient_module(«wcVectors»(fst(M)), fst(lattice_pair_scale(a, (A₀, A₁))))) ∧ "+
-					"finite_dimensional(«wdScalars», "+
-					"    quotient_module(«wcVectors»(snd(M)), snd(lattice_pair_scale(a, (A₀, A₁)))))",
+				"finite_dimensional(«wdScalars», «Q₀») ∧ finite_dimensional(«wdScalars», «Q₁»)",
 				Simp(Fwd(module_record.RestrictRingTwice)),
 				By(
 					inside,
@@ -397,9 +406,9 @@ var SectionDegreeNonneg = sectionDegreeNonnegThm{family.Add(registry.ProofEntry{
 					scaledInvertible,
 					algebraic_curve.InvertibleQuotientFinite.Read(L).At(k, A0, A1, A01, t, scaled, M)))
 			scaledFinite := arg.Have(
-				"the scaled subpair has finite cohomology",
-				"lattice_pair(«wcOverlap», A₀, A₁, «wcField», lattice_pair_scale(a, (A₀, A₁))) ∧ "+
-					"lattice_pair_finite(«wcOverlap», k, «wcField», lattice_pair_scale(a, (A₀, A₁)))",
+				"a · O has finite cohomology",
+				"lattice_pair(«wcOverlap», A₀, A₁, «wcField», «a · O») ∧ "+
+					"lattice_pair_finite(«wcOverlap», k, «wcField», «a · O»)",
 				By(
 					given,
 					scaledInvertible,
@@ -409,23 +418,9 @@ var SectionDegreeNonneg = sectionDegreeNonnegThm{family.Add(registry.ProofEntry{
 				"so k lies in each chart",
 				"k ⊆ A₀ ∧ k ⊆ A₁",
 				BySets(kInCharts))
-			_, d0Def := arg.LetAs[Nat](
-				"d_0",
-				"module_dim(«wdScalars», "+
-					"    quotient_module(«wcVectors»(fst(M)), fst(lattice_pair_scale(a, (A₀, A₁)))))")
-			_, d1Def := arg.LetAs[Nat](
-				"d_1",
-				"module_dim(«wdScalars», "+
-					"    quotient_module(«wcVectors»(snd(M)), snd(lattice_pair_scale(a, (A₀, A₁)))))")
-			_, d01Def := arg.LetAs[Nat](
-				"d_01",
-				"module_dim(«wdScalars», "+
-					"    quotient_module(«wcVectors»(lattice_pair_ambient(«wcOverlap», «wcField», M)), "+
-					"        lattice_pair_ambient(«wcOverlap», «wcField», lattice_pair_scale(a, (A₀, A₁)))))")
 			eulerDifference := arg.Have(
-				"Euler difference is the alternating sum of quotient dimensions",
-				"«wdEuler»(M) - «wdEuler»(lattice_pair_scale(a, (A₀, A₁))) = &d₀ + &d₁ - &d₀₁",
-				Simp(Fwd(d0Def), Fwd(d1Def), Fwd(d01Def)),
+				"the Euler characteristics of M and a · O differ by the alternating sum of the quotient dimensions",
+				"«wdEuler»(M) - «wdEuler»(«a · O») = &«d₀» + &«d₁» - &«d₀₁»",
 				By(
 					finiteQuotients,
 					inside,
@@ -436,10 +431,10 @@ var SectionDegreeNonneg = sectionDegreeNonnegThm{family.Add(registry.ProofEntry{
 					pair,
 					lattice_pair_sequence.EulerAdditive.At(overlap, A0, A1, t, inverseT, k, inv, vectors, M, scaled)))
 			scaledData := arg.Unfolded(scaledFinite, lattice_pair.LatticePairDef)
-			dimensionBound := arg.Have(
+			chartZeroBound := arg.Have(
 				"the overlap quotient is no larger than the chart-zero quotient",
-				"d₀₁ ≤ d₀",
-				Simp(Fwd(d01Def), Fwd(d0Def), Fwd(lattice_pair.LatticePairAmbientDef)),
+				"«d₀₁» ≤ «d₀»",
+				Simp(Fwd(lattice_pair.LatticePairAmbientDef)),
 				By(
 					finiteQuotients,
 					inside,
@@ -449,19 +444,81 @@ var SectionDegreeNonneg = sectionDegreeNonnegThm{family.Add(registry.ProofEntry{
 					pairData,
 					scaledData,
 					lattice_pair.QuotientDimLocalizes.At(overlap, A0, A1, t, inverseT, k, inv, vectors, M0, scaled0)))
+			swapped := arg.Have(
+				"the second chart also localizes to the overlap",
+				"biaffine(«wcOverlap», A₁, A₀, L.inv(t), t)",
+				By(biaffine, lattice_pair.BiaffineSwap.At(overlap, A0, A1, t, inverseT)))
+			chartOneBound := arg.Have(
+				"nor is it larger than the chart-one quotient",
+				"«d₀₁» ≤ «d₁»",
+				Simp(Fwd(lattice_pair.LatticePairAmbientDef)),
+				By(
+					swapped,
+					pairData,
+					scaledData,
+					finiteQuotients,
+					inside,
+					subfieldK,
+					kInEachChart,
+					lattice_pair.QuotientDimLocalizes.At(overlap, A1, A0, inverseT, t, k, inv, vectors, M1, scaled1)))
 			scaledDegree := arg.Have(
-				"the scaled structure pair has degree zero",
-				"«wdDegree»(lattice_pair_scale(a, (A₀, A₁))) = &0",
+				"a · O has degree zero",
+				"«wdDegree»(«a · O») = &0",
 				By(
 					structureInvertible,
 					given,
 					DegreeScale.Read(L).At(k, A0, A1, A01, t, section, structure),
 					DegreeStructure.Read(L).At(k, A0, A1, A01)))
-			sameEuler := arg.Unfolded(scaledDegree, CurveDegreeDef)
-			arg.Show(
-				"the degree is d₀ + d₁ − d₀₁, with d₀₁ ≤ d₀ and d₁ nonnegative",
+			degree := arg.Have(
+				"so the degree of M is d₀ + d₁ − d₀₁",
+				"«wdDegree»(M) = &«d₀» + &«d₁» - &«d₀₁»",
 				Simp(Fwd(CurveDegreeDef)),
-				ByArith(dimensionBound, eulerDifference, sameEuler))
+				ByArith(eulerDifference, arg.Unfolded(scaledDegree, CurveDegreeDef)))
+			arg.Show(
+				"a · O lies in M with finite chart quotients whose dimensions measure the degree",
+				By(scaledInvertible, inside, finiteQuotients, degree, chartZeroBound, chartOneBound))
+		}),
+})}
+
+// SectionDegreeNonneg — an invertible pair with a nonzero section has
+// degree at least zero.
+var SectionDegreeNonneg = sectionDegreeNonnegThm{family.Add(registry.ProofEntry{
+	Name: "SectionDegreeNonneg",
+	Key:  "prop_2de4a7783224e958",
+	Reading: "The section a embeds O in M as a · O, and deg M = d₀ + d₁ − d₀₁ for " +
+		"the three quotients of M by a · O, with d₀₁ ≤ d₀ (SectionChartQuotients), so " +
+		"deg M ≥ d₁ ≥ 0. a ≠ zero is load-bearing: zero is a section of every pair.",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t a:A. ∀M:prod(set(A), set(A)).",
+		Hypotheses: []string{
+			"«wcDatum»",
+			"«wdInvertible»(M)",
+			"a ∈ lattice_pair_h0(«wcField», M).carrier",
+			"a ≠ L.zero",
+		},
+		Conclusion: "&0 ≤ «wdDegree»(M)",
+	},
+		func(
+			arg *Argument,
+			L field.FieldFact[on.L],
+			k, A0, A1, A01 *Expr[Set[A]],
+			t, a *Expr[A],
+			M *Expr[_LatticePair],
+			given Fact,
+		) {
+			quotients := arg.Conjuncts(
+				GroupPremises(given, SectionChartQuotients.Read(L).At(k, A0, A1, A01, t, a, M)),
+				"a · O is invertible",
+				"it lies in M on chart zero",
+				"and on chart one",
+				"the chart-zero quotient is finite",
+				"and so is the chart-one quotient",
+				"deg M is d₀ + d₁ − d₀₁",
+				"d₀₁ is at most d₀",
+				"and at most d₁")
+			arg.Show(
+				"so deg M = (d₀ − d₀₁) + d₁ ≥ 0",
+				ByArith(quotients[5], quotients[6]))
 		}),
 })}
 
@@ -471,28 +528,10 @@ var DegreeZeroSectionTrivial = degreeZeroSectionTrivialThm{family.Add(registry.P
 	Name: "DegreeZeroSectionTrivial",
 	Key:  "prop_291411ef042569bb",
 	Reading: "deg M = (d₀ − d₀₁) + d₁ = (d₁ − d₀₁) + d₀ with both brackets nonnegative " +
-		"(QuotientDimLocalizes at each chart), so degree zero forces d₀ = d₁ = 0: the chart " +
-		"quotients of M by a · O vanish and M is a · O. Without the section the conclusion fails: " +
-		"a pair of degree zero need not be trivial, the points of an elliptic curve giving O(P − O).",
-	Deps: []registry.EntryLike{
-		SectionDegreeNonneg,
-		CurveDegreeDef,
-		DegreeScale,
-		DegreeStructure,
-		algebraic_curve.InvertibleFinite,
-		algebraic_curve.InvertibleQuotientFinite,
-		invertible_lattice_pair.SectionInclusion,
-		lattice_pair_sequence.EulerAdditive,
-		lattice_pair.QuotientDimLocalizes,
-		invertible_lattice_pair.LatticePairScaleDef,
-		module_dimension.DimZero,
-		submodule.QuotientModuleDef,
-		lattice_pair.BiaffineSwap,
-		algebraic_curve.CurveLatticeData,
-		module_record.RestrictRingDef,
-		module_record.RestrictModuleDef,
-	},
-	Build: family.Card(Statement{
+		"(SectionChartQuotients), so degree zero forces d₀ = d₁ = 0: the chart quotients of " +
+		"M by a · O vanish and M is a · O. Without the section the conclusion fails: a pair " +
+		"of degree zero need not be trivial, the points of an elliptic curve giving O(P − O).",
+	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t a:A. ∀M:prod(set(A), set(A)).",
 		Hypotheses: []string{
 			"«wcDatum»",
@@ -502,12 +541,124 @@ var DegreeZeroSectionTrivial = degreeZeroSectionTrivialThm{family.Add(registry.P
 			"«wdDegree»(M) = &0",
 		},
 		Conclusion: "M = lattice_pair_scale(a, (A₀, A₁))",
+		Abbrev: Abbrev{
+			{Name: "a · O", Text: "lattice_pair_scale(a, (A₀, A₁))"},
+			{Name: "Q₀", Text: "quotient_module(«wcVectors»(fst(M)), fst(«a · O»))"},
+			{Name: "Q₁", Text: "quotient_module(«wcVectors»(snd(M)), snd(«a · O»))"},
+			{Name: "d₀", Text: "module_dim(«wdScalars», «Q₀»)"},
+			{Name: "d₁", Text: "module_dim(«wdScalars», «Q₁»)"},
+		},
 	},
-		"as in SectionDegreeNonneg, deg M = d₀ + d₁ − d₀₁ for the quotients of M by a · O "+
-			"(SectionInclusion, EulerAdditive, DegreeScale), and d₀₁ ≤ d₀, d₀₁ ≤ d₁ (QuotientDimLocalizes "+
-			"at both charts, the second at the exchanged datum); so d₀ = d₁ = 0, and a finite-dimensional "+
-			"quotient of dimension zero is the zero module (DimZero), its submodule the whole: fst(M) = "+
-			"image(mul(a), A₀), snd(M) = image(mul(a), A₁), which is a · O (LatticePairScaleDef)"),
+		func(
+			arg *Argument,
+			L field.FieldFact[on.L],
+			k, A0, A1, A01 *Expr[Set[A]],
+			t, a *Expr[A],
+			M *Expr[_LatticePair],
+			curve, invertible, section, nonzero, degreeZero Fact,
+		) {
+			fieldRing := arg.TermAs[RingOps[A]]("field_ring(L)")
+			overlap := arg.TermAs[RingOps[A]]("«wcOverlap»")
+			vectors := arg.TermAs[module_record.ModuleOps[A, A]]("«wcField»")
+			scalars := arg.TermAs[RingOps[A]]("«wdScalars»")
+			scaled := arg.TermAs[_LatticePair]("«a · O»")
+			M0, M1 := arg.TermAs[Set[A]]("fst(M)"), arg.TermAs[Set[A]]("snd(M)")
+			scaled0, scaled1 := arg.TermAs[Set[A]]("fst(«a · O»)"), arg.TermAs[Set[A]]("snd(«a · O»)")
+			inverseT := arg.TermAs[A]("L.inv(t)")
+			inv := arg.TermAs[Fun[A, A]]("L.inv")
+			quotients := arg.Conjuncts(
+				GroupPremises(
+					curve,
+					invertible,
+					section,
+					nonzero,
+					SectionChartQuotients.Read(L).At(k, A0, A1, A01, t, a, M)),
+				"a · O is invertible",
+				"it lies in M on chart zero",
+				"and on chart one",
+				"the chart-zero quotient is finite",
+				"and so is the chart-one quotient",
+				"deg M is d₀ + d₁ − d₀₁",
+				"d₀₁ is at most d₀",
+				"and at most d₁")
+			zeroDims := arg.Have(
+				"both chart quotients have dimension zero",
+				"«d₀» = 0 ∧ «d₁» = 0",
+				Derive(func(b *Argument) {
+					vanishing := b.Have(
+						"degree zero forces the two nonnegative chart dimensions to vanish",
+						"int_of_num(«d₀») = &0 ∧ int_of_num(«d₁») = &0",
+						ByArith(degreeZero, quotients[5], quotients[6], quotients[7]))
+					zero := b.TermAs[Nat]("0")
+					b.Show(
+						"the embedding of the natural numbers is injective",
+						By(
+							vanishing,
+							int_embed.OfNumEq.At(b.TermAs[Nat]("«d₀»"), zero),
+							int_embed.OfNumEq.At(b.TermAs[Nat]("«d₁»"), zero)))
+				}))
+			data := arg.Conjuncts(
+				GroupPremises(curve, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)),
+				"the overlap lies in the field",
+				"the charts and their overlap are a biaffine datum",
+				"k is a subfield",
+				"the structure pair is a lattice pair",
+				"its ambient is the overlap",
+				"the structure pair is invertible",
+				"the constants form a field under L's operations",
+				"the constants lie in both charts")
+			biaffine, subfield, kInCharts := data[1], data[2], data[7]
+			scalarField := arg.Have(
+				"the constants form a field",
+				"ring_subfield(«wdScalars», L.inv, k)",
+				By(
+					subfield,
+					field.SubfieldRingSubfield.Read(L).At(k, A01),
+					field.RingSubfieldRestrict.At(overlap, k, inv, k)))
+			kInEachChart := arg.Have(
+				"k lies in each chart",
+				"k ⊆ A₀ ∧ k ⊆ A₁",
+				BySets(kInCharts))
+			kSubring := arg.Have(
+				"the constants form a subring of the overlap",
+				"subring(«wcOverlap», k)",
+				BySets(
+					GroupPremises(curve, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)),
+					field.SubfieldSubring.Read(L).At(k),
+					comm_ring.SubringRestrict.At(fieldRing, k, A01)))
+			pair := arg.Have(
+				"M is a lattice pair",
+				"lattice_pair(«wcOverlap», A₀, A₁, «wcField», M)",
+				By(invertible, invertible_lattice_pair.InvertibleLatticePairDef.At(fieldRing, A0, A1, A01, M)))
+			scaledPair := arg.Have(
+				"and so is a · O",
+				"lattice_pair(«wcOverlap», A₀, A₁, «wcField», «a · O»)",
+				By(
+					quotients[0],
+					invertible_lattice_pair.InvertibleLatticePairDef.At(fieldRing, A0, A1, A01, scaled)))
+			chartsM := GroupPremises(biaffine, kSubring, kInEachChart, pair,
+				lattice_pair.PairOverSubring.At(overlap, A0, A1, t, inverseT, k, vectors, M))
+			chartsScaled := GroupPremises(biaffine, kSubring, kInEachChart, scaledPair,
+				lattice_pair.PairOverSubring.At(overlap, A0, A1, t, inverseT, k, vectors, scaled))
+			equalCharts := arg.Have(
+				"a zero-dimensional quotient identifies the two subspaces on each chart",
+				"fst(M) = fst(«a · O») ∧ snd(M) = snd(«a · O»)",
+				By(
+					chartsM,
+					chartsScaled,
+					scalarField,
+					module_record.RestrictRingDef.At(overlap, k),
+					quotients[1],
+					quotients[2],
+					quotients[3],
+					quotients[4],
+					zeroDims,
+					module_dimension.QuotientDimZeroIff.At(scalars, vectors, inv, M0, scaled0),
+					module_dimension.QuotientDimZeroIff.At(scalars, vectors, inv, M1, scaled1)))
+			arg.Show(
+				"the two charts determine the pair",
+				By(equalCharts, pairs.PairEta.At(M), pairs.PairEta.At(scaled)))
+		}),
 })}
 
 // LargeDegreeHasSection — an invertible pair of degree at least the genus
@@ -808,9 +959,9 @@ var ProductQuotientDimensions = productQuotientDimensionsThm{family.Add(registry
 				Simp(Fwd(lattice_pair.LatticePairAmbientDef)),
 				By(inside0, submodule.SpanMono.At(overlap, vectors, firstK, firstM)))
 			MModules := arg.Unfolded(MData, lattice_pair.LatticePairDef)
-			rawOverlapFinite := arg.Have(
+			overlapFinite := arg.Have(
 				"the finite chart-zero quotient makes the ambient quotient finite",
-				"finite_dimensional(«wdScalars», «qOverlap»)",
+				"finite_dimensional(«wcRing»(k), «qOverlap»)",
 				Simp(Fwd(lattice_pair.LatticePairAmbientDef)),
 				By(
 					finite0,
@@ -823,7 +974,6 @@ var ProductQuotientDimensions = productQuotientDimensionsThm{family.Add(registry
 					MModules,
 					lattice_pair.QuotientDimLocalizes.At(overlap, A0, A1, t, inverseT, k, inv, vectors, firstM, firstK),
 					module_record.RestrictRingTwice.At(fieldRing, A01, k)))
-			overlapFinite := arg.Simplified(rawOverlapFinite, Fwd(module_record.RestrictRingTwice))
 			productAmbientM := arg.Have(
 				"multiplication of M and N multiplies their ambients",
 				"lattice_pair_ambient(«wcOverlap», «wcField», «productM») = "+
@@ -952,6 +1102,10 @@ var DegreeAdditive = degreeAdditiveThm{family.Add(registry.ProofEntry{
 				"k, a subfield of L, is a field under the overlap's operations",
 				"ring_subfield(«wcOverlap», L.inv, k)",
 				By(subfield, field.SubfieldRingSubfield.Read(L).At(k, A01)))
+			scalars := a.Have(
+				"k's scalar ring is the same restricted from L or from the overlap",
+				"«wdScalars» = «wcRing»(k)",
+				Cite(module_record.RestrictRingTwice, fieldRing, A01, k))
 			meet := a.Have(
 				"the meet is a lattice pair with finite chart quotients in M and O",
 				"lattice_pair(«wcOverlap», A₀, A₁, «wcField», K) ∧ "+
@@ -1073,7 +1227,7 @@ var DegreeAdditive = degreeAdditiveThm{family.Add(registry.ProofEntry{
 					pairData,
 					finiteProducts,
 					lattice_pair_sequence.EulerSubpairFinite.At(overlap, A0, A1, t, inverseT, k, inv, vectors, M, K),
-					module_record.RestrictRingTwice.At(fieldRing, A01, k)))
+					scalars))
 			finiteProductMeet := a.Have(
 				"the finite product quotients transfer finite cohomology to K times N",
 				"lattice_pair_finite(«wcOverlap», k, «wcField», «wdMul»(K, N))",
@@ -1086,7 +1240,7 @@ var DegreeAdditive = degreeAdditiveThm{family.Add(registry.ProofEntry{
 					finiteProducts,
 					productMeet,
 					lattice_pair_sequence.EulerSubpairFinite.At(overlap, A0, A1, t, inverseT, k, inv, vectors, MN, KN),
-					module_record.RestrictRingTwice.At(fieldRing, A01, k)))
+					scalars))
 			eulerMK := a.Have(
 				"M exceeds its meet in Euler characteristic by the alternating sum of the quotient dimensions",
 				"«wdEuler»(M) - «wdEuler»(K) = "+
@@ -1102,7 +1256,7 @@ var DegreeAdditive = degreeAdditiveThm{family.Add(registry.ProofEntry{
 					inside,
 					finiteMeet,
 					lattice_pair_sequence.EulerAdditive.At(overlap, A0, A1, t, inverseT, k, inv, vectors, M, K),
-					module_record.RestrictRingTwice.At(fieldRing, A01, k)))
+					scalars))
 			eulerMNKN := a.Have(
 				"M times N exceeds K times N by the alternating sum of its quotient dimensions",
 				"«wdEuler»(«wdMul»(M, N)) - «wdEuler»(«wdMul»(K, N)) = "+
@@ -1119,7 +1273,7 @@ var DegreeAdditive = degreeAdditiveThm{family.Add(registry.ProofEntry{
 					productM,
 					finiteProductMeet,
 					lattice_pair_sequence.EulerAdditive.At(overlap, A0, A1, t, inverseT, k, inv, vectors, MN, KN),
-					module_record.RestrictRingTwice.At(fieldRing, A01, k)))
+					scalars))
 			eulerM := a.Have(
 				"the two Euler differences for M/K agree after multiplication",
 				"«wdEuler»(«wdMul»(M, N)) - «wdEuler»(«wdMul»(K, N)) = «wdEuler»(M) - «wdEuler»(K)",
@@ -1139,7 +1293,7 @@ var DegreeAdditive = degreeAdditiveThm{family.Add(registry.ProofEntry{
 					inside,
 					finiteMeet,
 					lattice_pair_sequence.EulerAdditive.At(overlap, A0, A1, t, inverseT, k, inv, vectors, structure, K),
-					module_record.RestrictRingTwice.At(fieldRing, A01, k),
+					scalars,
 					pairs.Fst,
 					pairs.Snd))
 			eulerNKN := a.Have(
@@ -1158,7 +1312,7 @@ var DegreeAdditive = degreeAdditiveThm{family.Add(registry.ProofEntry{
 					quotientsOfN,
 					finiteProductMeet,
 					lattice_pair_sequence.EulerAdditive.At(overlap, A0, A1, t, inverseT, k, inv, vectors, N, KN),
-					module_record.RestrictRingTwice.At(fieldRing, A01, k)))
+					scalars))
 			eulerO := a.Have(
 				"the two Euler differences for O/K agree after multiplication",
 				"«wdEuler»(N) - «wdEuler»(«wdMul»(K, N)) = «wdEuler»((A₀, A₁)) - «wdEuler»(K)",
@@ -1630,842 +1784,5 @@ var NegativeDegreeNoSections = negativeDegreeNoSectionsThm{family.Add(registry.P
 			a.Show(
 				"so ℓ(X) = 0",
 				By(criterion, zeroAlone, lattice_pair.LatticePairH0DimDef.At(overlap, k, vectors, X)))
-		}),
-})}
-
-// ---------------------------------------------------------------------------
-// Divisors
-// ---------------------------------------------------------------------------
-
-// CurveDivisorDef — `curve_divisor(L, k, A₀, A₁, A₀₁, D)`: D is a divisor
-// of the curve, an integer multiplicity at every pair of subsets of the
-// field, nonzero at finitely many pairs and only at regular points.
-var CurveDivisorDef = curveDivisorDefThm{family.Define(registry.DefEntry{
-	Name:     "CurveDivisorDef",
-	Key:      "prop_7330d3b89bfd7e79",
-	Const:    "curve_divisor",
-	Type:     "ring_ops(A) → set(A) → set(A) → set(A) → set(A) → (prod(set(A), set(A)) → int) → bool",
-	Implicit: []string{},
-	Bundles:  []string{},
-	Reading: "A point is its ideal pair, so a divisor is a function on pairs of subsets; " +
-		"at every pair that is not a regular point it is zero. Points that are rational but " +
-		"not regular — the cusp of k[u², u³] — carry no multiplicity: their ideals are not " +
-		"invertible, so a twist there leaves the invertible pairs and P · P⁻¹ is not O.",
-	Equations: []string{
-		"∀R:ring_ops(A). " +
-			"∀k:set(A). " +
-			"∀A₀:set(A). " +
-			"∀A₁:set(A). " +
-			"∀A₀₁:set(A). " +
-			"∀D:(prod(set(A), set(A)) → int). " +
-			"    curve_divisor(R, k, A₀, A₁, A₀₁, D) ⇔ " +
-			"    finite(fun_support(int_of_num(0), D)) ∧ " +
-			"    (∀P:prod(set(A), set(A)). D(P) ≠ &0 ⇒ biaffine_regular_point(R, k, A₀, A₁, A₀₁, P))",
-	},
-})}
-
-// CurveDivisorDegreeDef — `curve_divisor_degree(D)`, written deg D: the
-// sum of the multiplicities of D over its support.
-var CurveDivisorDegreeDef = curveDivisorDegreeDefThm{family.Define(registry.DefEntry{
-	Name:  "CurveDivisorDegreeDef",
-	Key:   "prop_8c1105a946c38751",
-	Const: "curve_divisor_degree",
-	Type:  "(prod(set(A), set(A)) → int) → int",
-	Equations: []string{
-		"∀D:(prod(set(A), set(A)) → int). " +
-			"    curve_divisor_degree(D) = int_sum(fun_support(int_of_num(0), D), D)",
-	},
-})}
-
-// CurveDivisorPairDef — `curve_divisor_pair(L, A₀, A₁, A₀₁, D)`, written
-// O(D): the product over the support of D of the powers P^(−D(P)) of its
-// points' ideal pairs, P⁻¹ = O(P) taken D(P) times where D(P) > 0 and P
-// itself −D(P) times where D(P) < 0, starting from the structure pair. The
-// product is a fold over the support, each step multiplying by the power
-// at one pair; a pair that is not invertible leaves the product alone, so
-// the steps commute on invertible pairs and the fold does not depend on
-// an order.
-var CurveDivisorPairDef = curveDivisorPairDefThm{family.Define(registry.DefEntry{
-	Name:  "CurveDivisorPairDef",
-	Key:   "prop_a467d70aa1c02779",
-	Const: "curve_divisor_pair",
-	Type: "ring_ops(A) → " +
-		"set(A) → " +
-		"set(A) → " +
-		"set(A) → " +
-		"(prod(set(A), set(A)) → int) → " +
-		"prod(set(A), set(A))",
-	Implicit: []string{},
-	Bundles:  []string{},
-	Reading: "The fold is determined because its steps commute on the invertible pairs, a " +
-		"set holding the structure pair and closed under every step (FiniteRecursionWithin): at an " +
-		"invertible P the step multiplies by an invertible power, and products of lattice pairs " +
-		"commute and associate. A divisor's support is regular points, where the guard holds. They " +
-		"commute only at a curve datum, which MulAssoc and MulComm need; the guard makes a " +
-		"non-invertible pair a neutral step, so the steps at any two distinct pairs commute.",
-	Equations: []string{
-		"∀R:ring_ops(A). ∀A₀:set(A). ∀A₁:set(A). ∀A₀₁:set(A). ∀D:(prod(set(A), set(A)) → int). " +
-			"    curve_divisor_pair(R, A₀, A₁, A₀₁, D) = " +
-			"    set_fold(λP:prod(set(A), set(A)). λN:prod(set(A), set(A)). " +
-			"            COND(invertible_lattice_pair(R, A₀, A₁, A₀₁, P), " +
-			"                lattice_pair_mul(R, " +
-			"                    A₀, " +
-			"                    A₁, " +
-			"                    COND(&0 ≤ D(P), " +
-			"                        monoid_pow((λX:prod(set(A), set(A)). λY:prod(set(A), set(A)). " +
-			"                                lattice_pair_mul(R, A₀, A₁, X, Y)), " +
-			"                            (A₀, A₁), " +
-			"                            lattice_pair_inverse(R, A₀, A₁, P), " +
-			"                            num_of_int(D(P))), " +
-			"                        monoid_pow((λX:prod(set(A), set(A)). λY:prod(set(A), set(A)). " +
-			"                                lattice_pair_mul(R, A₀, A₁, X, Y)), " +
-			"                            (A₀, A₁), " +
-			"                            P, " +
-			"                            num_of_int(-D(P)))), " +
-			"                    N), " +
-			"                N), " +
-			"        fun_support(int_of_num(0), D), " +
-			"        (A₀, A₁))",
-	},
-})}
-
-// DivisorFoldRecursion — the fold that builds a divisor's pair, over any
-// finite set of pairs, starts at O, takes a new pair by its step, and is
-// invertible: the steps keep the invertible pairs and commute there.
-var DivisorFoldRecursion = divisorFoldRecursionThm{family.Add(registry.ProofEntry{
-	Name: "DivisorFoldRecursion",
-	Key:  "prop_ee108a14ef41a908",
-	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀D:(prod(set(A), set(A)) → int).",
-		Hypotheses: []string{
-			"«wcDatum»",
-		},
-		Conclusion: "set_fold(«divisorStep», ∅, (A₀, A₁)) = (A₀, A₁) ∧ " +
-			"(∀P:prod(set(A), set(A)). ∀s:set(prod(set(A), set(A))). " +
-			"    finite(s) ∧ P ∉ s ⇒ " +
-			"    set_fold(«divisorStep», insert(P, s), (A₀, A₁)) = " +
-			"    «divisorStep»(P, set_fold(«divisorStep», s, (A₀, A₁)))) ∧ " +
-			"(∀s:set(prod(set(A), set(A))). finite(s) ⇒ «wdInvertible»(set_fold(«divisorStep», s, (A₀, A₁))))",
-		Abbrev: Abbrev{
-			{Name: "divisorStep", Text: "λP:prod(set(A), set(A)). λN:prod(set(A), set(A)). " +
-				"    COND(«wdInvertible»(P), " +
-				"        «wdMul»(COND(&0 ≤ D(P), " +
-				"                monoid_pow(λX:prod(set(A), set(A)). λY:prod(set(A), set(A)). " +
-				"                        lattice_pair_mul(field_ring(L), A₀, A₁, X, Y), " +
-				"                    (A₀, A₁), " +
-				"                    «wdInverse»(P), " +
-				"                    num_of_int(D(P))), " +
-				"                monoid_pow(λX:prod(set(A), set(A)). λY:prod(set(A), set(A)). " +
-				"                        lattice_pair_mul(field_ring(L), A₀, A₁, X, Y), " +
-				"                    (A₀, A₁), " +
-				"                    P, " +
-				"                    num_of_int(-D(P)))), " +
-				"            N), " +
-				"        N)"},
-		},
-	},
-		func(
-			a *Argument,
-			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
-			D *Arrow[_LatticePair, Int],
-			datum Fact,
-		) {
-			data := a.Conjuncts(
-				GroupPremises(datum, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)),
-				"the overlap lies in the field",
-				"the charts and their overlap are a biaffine datum",
-				"k is a subfield",
-				"the structure pair is a lattice pair",
-				"its ambient is the overlap",
-				"the structure pair is invertible",
-				"the constants form a field under L's operations",
-				"the constants lie in both charts")
-			overlapInField, biaffine, structureInvertible := data[0], data[1], data[5]
-			O, structure := a.LetAs[_LatticePair]("O", "(A₀, A₁)")
-			_, multiplication := a.LetAs[Op[_LatticePair]](
-				"mul", "λX:prod(set(A), set(A)). λY:prod(set(A), set(A)). «wdMul»(X, Y)")
-
-			monoid := a.Have(
-				"the invertible pairs form a commutative monoid under the product, with O its unit",
-				"comm_monoid_on({N:prod(set(A), set(A)) | «wdInvertible»(N)}, mul, O)",
-				By(
-					multiplication,
-					structure,
-					overlapInField,
-					biaffine,
-					invertible_lattice_pair.InvertiblePairsCommMonoid.Read(L).At(A0, A1, A01, t)))
-
-			_, signedPower := a.LetAs[Fun[_LatticePair, _LatticePair]](
-				"power",
-				"λP:prod(set(A), set(A)). "+
-					"    COND(&0 ≤ D(P), "+
-					"        monoid_pow(mul, O, «wdInverse»(P), num_of_int(D(P))), "+
-					"        monoid_pow(mul, O, P, num_of_int(-D(P))))")
-			signedPowers := a.Have(
-				"the signed power at an invertible pair is invertible",
-				"∀P:prod(set(A), set(A)). «wdInvertible»(P) ⇒ «wdInvertible»(power(P))",
-				Derive(func(b *Argument) {
-					P := b.FixAs[_LatticePair]("P")
-					invertible := b.Assume()
-					b.Cases(b.TermAs[Bool]("&0 ≤ D(P)"))
-					b.When(
-						"a nonnegative multiplicity uses a power of the inverse pair",
-						func(c *Argument, nonnegative Fact) {
-							c.Show(
-								"the inverse pair and all its powers are invertible",
-								Simp(Fwd(signedPower)),
-								By(
-									comm_monoid.PowIn.Read(monoid).AsFact().At(
-										c.TermAs[_LatticePair]("«wdInverse»(P)"), c.TermAs[Nat]("num_of_int(D(P))")),
-									overlapInField,
-									biaffine,
-									invertible,
-									invertible_lattice_pair.InvertibleLatticeInverse.Read(L).At(A0, A1, A01, t, P)))
-						})
-					b.Otherwise(
-						"a negative multiplicity uses a power of the pair itself",
-						func(c *Argument, negative Fact) {
-							c.Show(
-								"this natural power is invertible",
-								Simp(Fwd(signedPower)),
-								By(comm_monoid.PowIn.Read(monoid).AsFact().At(P, c.TermAs[Nat]("num_of_int(-D(P))")), invertible))
-						})
-				}))
-
-			step, divisorStep := a.LetAs[Op[_LatticePair]](
-				"step",
-				"λP:prod(set(A), set(A)). λN:prod(set(A), set(A)). COND(«wdInvertible»(P), mul(power(P), N), N)")
-			invertibles, invertiblePairs := a.LetAs[Set[_LatticePair]](
-				"invertibles", "{N:prod(set(A), set(A)) | «wdInvertible»(N)}")
-			preserves := a.Have(
-				"each divisor step preserves the invertible pairs",
-				"∀P N:prod(set(A), set(A)). N ∈ invertibles ⇒ step(P, N) ∈ invertibles",
-				Derive(func(b *Argument) {
-					P, N := b.FixAs[_LatticePair]("P"), b.FixAs[_LatticePair]("N")
-					inInvertibles := b.Assume()
-					b.Cases(b.TermAs[Bool]("«wdInvertible»(P)"))
-					b.When(
-						"an invertible P contributes an invertible factor",
-						func(c *Argument, invertible Fact) {
-							c.Show(
-								"the product stays among the invertible pairs",
-								Simp(Fwd(invertiblePairs), Fwd(divisorStep)),
-								invertiblePairs.Rw(),
-								BySets(
-									Normalized,
-									signedPowers.At(P),
-									inInvertibles,
-									invertible,
-									comm_monoid.OpIn.Read(monoid).AsFact().At(c.TermAs[_LatticePair]("power(P)"), N)))
-						})
-					b.Otherwise(
-						"a noninvertible P has the identity step",
-						func(c *Argument, noninvertible Fact) {
-							c.Show(
-								"the pair stays among the invertible pairs",
-								Simp(Fwd(divisorStep)),
-								By(inInvertibles))
-						})
-				}))
-			commutes := a.Have(
-				"any two divisor steps commute on the invertible pairs",
-				"∀P Q N:prod(set(A), set(A)). N ∈ invertibles ⇒ step(P, step(Q, N)) = step(Q, step(P, N))",
-				Derive(func(b *Argument) {
-					P, Q, N := b.FixAs[_LatticePair]("P"), b.FixAs[_LatticePair]("Q"), b.FixAs[_LatticePair]("N")
-					inInvertibles := b.Assume()
-					b.Do(invertiblePairs.Rw(), Simp(Fwd(divisorStep)))
-					pInvertible := b.Assuming(
-						b.Term("«wdInvertible»(P)"),
-						"a noninvertible P acts as the identity",
-						Derive(func(c *Argument) {
-							c.Show(
-								"the two orders agree",
-								By(c.Hyp("¬«wdInvertible»(P)")))
-						}))
-					qInvertible := b.Assuming(
-						b.Term("«wdInvertible»(Q)"),
-						"a noninvertible Q acts as the identity",
-						Derive(func(c *Argument) {
-							c.Show(
-								"the two orders agree",
-								By(c.Hyp("¬«wdInvertible»(Q)")))
-						}))
-					b.Show(
-						"the two invertible signed powers interchange",
-						BySets(
-							Normalized,
-							comm_monoid.LeftCommOn.Read(monoid).AsFact().At(
-								b.TermAs[_LatticePair]("power(P)"), b.TermAs[_LatticePair]("power(Q)"), N),
-							signedPowers.At(P),
-							signedPowers.At(Q),
-							inInvertibles,
-							pInvertible,
-							qInvertible))
-				}))
-			base := a.Have(
-				"the structure pair lies in the invertible pairs",
-				"O ∈ invertibles",
-				invertiblePairs.Rw(),
-				BySets(structureInvertible))
-			recursion := a.Have(
-				"closure and commutation give the finite recursion equations",
-				"set_fold(step, ∅, O) = O ∧ "+
-					"(∀P:prod(set(A), set(A)). ∀s:set(prod(set(A), set(A))). "+
-					"    finite(s) ⇒ "+
-					"    set_fold(step, insert(P, s), O) = "+
-					"    COND(P ∈ s, set_fold(step, s, O), step(P, set_fold(step, s, O))))",
-				By(commutes, preserves, base, cardinality.FiniteRecursionWithin.At(step, O, invertibles)))
-			folds := a.Have(
-				"every finite fold lies among the invertible pairs",
-				"∀s:set(prod(set(A), set(A))). finite(s) ⇒ set_fold(step, s, O) ∈ invertibles",
-				Derive(func(b *Argument) {
-					b.FixAs[Set[_LatticePair]]("s")
-					finite := b.Assume()
-					b.Show(
-						"induct over the finite set by adjoining a fresh point",
-						ByInduction(finite_set.FiniteInductFresh, finite,
-							Case(
-								"the empty fold is the invertible structure pair",
-								Simp(Fwd(recursion)),
-								By(base)),
-							Case(
-								"adjoining a fresh point preserves the invariant",
-								Derive(func(c *Argument) {
-									P := c.FixAs[_LatticePair]("P")
-									c.FixAs[Set[_LatticePair]]("u")
-									fresh := c.Assume()
-									c.Show(
-										"apply the step to the inductively invertible fold",
-										Simp(Fwd(recursion)),
-										By(preserves.At(P, c.TermAs[_LatticePair]("set_fold(step, u, O)")), fresh))
-								}))))
-				}))
-			a.Show(
-				"the fold of the divisor steps starts at O, takes a new pair by its step, and stays invertible",
-				Simp(Rev(multiplication), Rev(signedPower), Rev(divisorStep)),
-				invertiblePairs.Rw(),
-				BySets(Normalized, recursion, folds))
-		}),
-})}
-
-// DivisorLatticeInvertible — the pair of a divisor is an invertible pair.
-var DivisorLatticeInvertible = divisorLatticeInvertibleThm{family.Add(registry.ProofEntry{
-	Name: "DivisorLatticeInvertible",
-	Key:  "prop_a040adc45cea588e",
-	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀D:(prod(set(A), set(A)) → int).",
-		Hypotheses: []string{
-			"«wcDatum»",
-			"«wdDivisor»(D)",
-		},
-		Conclusion: "«wdInvertible»(«wdDivisorPair»(D))",
-	},
-		func(
-			a *Argument,
-			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
-			D *Arrow[_LatticePair, Int],
-			h Fact,
-		) {
-			given := a.Conjuncts(
-				h,
-				"the curve datum",
-				"D is a divisor")
-			support := a.TermAs[Set[_LatticePair]]("fun_support(int_of_num(0), D)")
-			fold := a.Conjuncts(
-				GroupPremises(given[0], DivisorFoldRecursion.Read(L).At(k, A0, A1, A01, t, D)),
-				"the empty fold is O",
-				"a new pair applies its step to the fold before it",
-				"every finite fold is invertible")
-			a.Show(
-				"O(D) is the fold over the finite support, so it is invertible",
-				Unfold(CurveDivisorPairDef),
-				By(
-					given[1],
-					CurveDivisorDef.At(a.TermAs[RingOps[A]]("field_ring(L)"), k, A0, A1, A01, D),
-					fold[2].At(support)))
-		}),
-})}
-
-// DivisorLatticeDegree — the pair of a divisor has the divisor's degree.
-var DivisorLatticeDegree = divisorLatticeDegreeThm{family.Add(registry.ProofEntry{
-	Name: "DivisorLatticeDegree",
-	Key:  "prop_1723202762a2d797",
-	Reading: "A point counts with degree one because its ideal pair is invertible " +
-		"with residue field k: deg O(P) = deg O + 1 (DegreeTwist), so deg P = −1 and " +
-		"deg P^(−n) = n by additivity. At a point of higher residue degree the count " +
-		"would be that degree; the divisors here are on rational points.",
-	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀D:(prod(set(A), set(A)) → int).",
-		Hypotheses: []string{
-			"«wcDatum»",
-			"«wdDivisor»(D)",
-		},
-		Conclusion: "«wdDegree»(«wdDivisorPair»(D)) = curve_divisor_degree(D)",
-	},
-		func(
-			a *Argument,
-			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
-			D *Arrow[_LatticePair, Int],
-			h Fact,
-		) {
-			given := a.Conjuncts(
-				h,
-				"the curve datum",
-				"D is a divisor")
-			data := a.Conjuncts(
-				GroupPremises(given[0], algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)),
-				"the overlap lies in the field",
-				"the charts and their overlap are a biaffine datum",
-				"k is a subfield",
-				"the structure pair is a lattice pair",
-				"its ambient is the overlap",
-				"the structure pair is invertible",
-				"the constants form a field under L's operations",
-				"the constants lie in both charts")
-			overlapInField, biaffine, structureInvertible := data[0], data[1], data[5]
-			O, structure := a.LetAs[_LatticePair]("O", "(A₀, A₁)")
-			_, multiplication := a.LetAs[Op[_LatticePair]](
-				"mul", "λX:prod(set(A), set(A)). λY:prod(set(A), set(A)). «wdMul»(X, Y)")
-
-			monoid := a.Have(
-				"the invertible pairs form a commutative monoid under the product, with O its unit",
-				"comm_monoid_on({N:prod(set(A), set(A)) | «wdInvertible»(N)}, mul, O)",
-				By(
-					multiplication,
-					structure,
-					overlapInField,
-					biaffine,
-					invertible_lattice_pair.InvertiblePairsCommMonoid.Read(L).At(A0, A1, A01, t)))
-
-			powers := a.Have(
-				"the degree of a natural power of an invertible pair is the exponent times its degree",
-				Statement{
-					Binders:    "∀P:prod(set(A), set(A)).",
-					Hypotheses: []string{"«wdInvertible»(P)"},
-					Conclusion: "∀n:num. «wdDegree»(monoid_pow(mul, O, P, n)) = int_of_num(n) * «wdDegree»(P)",
-				},
-				Derive(func(b *Argument) {
-					P := b.FixAs[_LatticePair]("P")
-					invertible := b.Assume()
-					n := b.FixAs[Nat]("n")
-					b.Induct(n)
-					b.Base(
-						"the zeroth power is O, of degree zero",
-						Simp(Fwd(comm_monoid.MonoidPowDef)),
-						ByArith(structure, DegreeStructure.Read(L).At(k, A0, A1, A01)))
-					b.Step(
-						"adjoin one invertible factor and add its degree",
-						func(c *Argument, ih Fact) {
-							naturalPower := c.TermAs[_LatticePair]("monoid_pow(mul, O, P, n)")
-							degree := c.TermAs[Int]("«wdDegree»(P)")
-							powerInvertible := c.Have(
-								"the power is invertible, a power in the monoid of invertible pairs",
-								"«wdInvertible»(monoid_pow(mul, O, P, n))",
-								By(comm_monoid.PowIn.Read(monoid).AsFact().At(P, c.TermAs[Nat]("n")), invertible))
-							c.Show(
-								"the successor's degree is the degree of P plus that of the power",
-								Simp(Fwd(comm_monoid.MonoidPowDef)),
-								ByArith(
-									multiplication,
-									invertible,
-									powerInvertible,
-									ih,
-									given[0],
-									DegreeAdditive.Read(L).At(k, A0, A1, A01, t, P, naturalPower),
-									int_embed.OfNumSuc.At(c.TermAs[Nat]("n")),
-									int_real_lift.RightDistrib.At(c.TermAs[Int]("n"), c.TermAs[Int]("&1"), degree)))
-						})
-				}))
-
-			pointDegrees := a.Have(
-				"a regular point has degree minus one and its inverse has degree one",
-				Statement{
-					Binders:    "∀P:prod(set(A), set(A)).",
-					Hypotheses: []string{"«wdPoint»(P)"},
-					Conclusion: "«wdInvertible»(P) ∧ " +
-						"«wdInvertible»(«wdInverse»(P)) ∧ " +
-						"«wdDegree»(P) = -&1 ∧ " +
-						"«wdDegree»(«wdInverse»(P)) = &1",
-				},
-				Derive(func(b *Argument) {
-					P := b.FixAs[_LatticePair]("P")
-					regular := b.Assume()
-					ring := b.TermAs[RingOps[A]]("field_ring(L)")
-					invertible := b.Have(
-						"the regular point is invertible",
-						"«wdInvertible»(P)",
-						By(regular, lattice_pair_twist.BiaffineRegularPointDef.At(ring, k, A0, A1, A01, P)))
-					inverse := b.TermAs[_LatticePair]("«wdInverse»(P)")
-					inverseInvertible := b.Have(
-						"its inverse is invertible",
-						"«wdInvertible»(«wdInverse»(P))",
-						By(
-							overlapInField,
-							biaffine,
-							invertible,
-							invertible_lattice_pair.InvertibleLatticeInverse.Read(L).At(A0, A1, A01, t, P)))
-					inverseDegree := b.Have(
-						"twisting O shows that the inverse point has degree one",
-						"«wdDegree»(«wdInverse»(P)) = &1",
-						Derive(func(c *Argument) {
-							twist := c.Have(
-								"the product of the inverse point with O raises degree by one",
-								"«wdDegree»(«wdMul»(«wdInverse»(P), O)) = «wdDegree»(O) + &1",
-								By(
-									given[0],
-									structureInvertible,
-									regular,
-									DegreeTwist.Read(L).At(k, A0, A1, A01, t, O, P),
-									lattice_pair_twist.LatticePairTwistDef.At(ring, A0, A1, O, P)))
-							c.Show(
-								"cancel the degree of O from product additivity",
-								ByArith(
-									twist,
-									given[0],
-									structureInvertible,
-									inverseInvertible,
-									DegreeAdditive.Read(L).At(k, A0, A1, A01, t, inverse, O)))
-						}))
-					degree := b.Have(
-						"the point's degree is the negative of its inverse's",
-						"«wdDegree»(P) = -&1",
-						ByArith(inverseDegree, given[0], invertible, DegreeInverse.Read(L).At(k, A0, A1, A01, t, P)))
-					b.Show(
-						"both degree values and invertibility statements hold",
-						By(invertible, inverseInvertible, degree, inverseDegree))
-				}))
-
-			_, signedPower := a.LetAs[Fun[_LatticePair, _LatticePair]](
-				"power",
-				"λP:prod(set(A), set(A)). "+
-					"    COND(&0 ≤ D(P), "+
-					"        monoid_pow(mul, O, «wdInverse»(P), num_of_int(D(P))), "+
-					"        monoid_pow(mul, O, P, num_of_int(-D(P))))")
-			signedDegrees := a.Have(
-				"the signed factor at a regular point is invertible and has its multiplicity as degree",
-				"∀P:prod(set(A), set(A)). «wdPoint»(P) ⇒ «wdInvertible»(power(P)) ∧ «wdDegree»(power(P)) = D(P)",
-				Derive(func(b *Argument) {
-					P := b.FixAs[_LatticePair]("P")
-					regular := b.Assume()
-					b.Cases(b.TermAs[Bool]("&0 ≤ D(P)"))
-					b.When(
-						"a nonnegative multiplicity uses the inverse point",
-						func(c *Argument, nonnegative Fact) {
-							c.Show(
-								"a power of the invertible, degree-one inverse is invertible and has degree D(P)",
-								Simp(Fwd(signedPower)),
-								ByArith(
-									powers.At(c.TermAs[_LatticePair]("«wdInverse»(P)"), c.TermAs[Nat]("num_of_int(D(P))")),
-									comm_monoid.PowIn.Read(monoid).AsFact().At(
-										c.TermAs[_LatticePair]("«wdInverse»(P)"), c.TermAs[Nat]("num_of_int(D(P))")),
-									pointDegrees.At(P),
-									regular,
-									nonnegative,
-									int_embed.NumOfIntSection.At(c.TermAs[Int]("D(P)"))))
-						})
-					b.Otherwise(
-						"a negative multiplicity uses the point itself",
-						func(c *Argument, negative Fact) {
-							nonnegative := c.Have(
-								"the negated multiplicity is nonnegative",
-								"&0 ≤ -D(P)",
-								ByArith(negative))
-							c.Show(
-								"the power is invertible, and the degree minus one cancels the sign of the exponent",
-								Simp(Fwd(signedPower)),
-								ByArith(
-									powers.At(P, c.TermAs[Nat]("num_of_int(-D(P))")),
-									comm_monoid.PowIn.Read(monoid).AsFact().At(P, c.TermAs[Nat]("num_of_int(-D(P))")),
-									pointDegrees.At(P),
-									regular,
-									nonnegative,
-									int_embed.NumOfIntSection.At(c.TermAs[Int]("-D(P)"))))
-						})
-				}))
-
-			_, divisorStep := a.LetAs[Op[_LatticePair]](
-				"step",
-				"λP:prod(set(A), set(A)). λN:prod(set(A), set(A)). COND(«wdInvertible»(P), mul(power(P), N), N)")
-			fold := a.Conjuncts(
-				a.Have(
-					"the fold of the steps starts at O, takes a new pair by its step, and stays invertible",
-					"set_fold(step, ∅, O) = O ∧ "+
-						"(∀P:prod(set(A), set(A)). ∀s:set(prod(set(A), set(A))). "+
-						"    finite(s) ∧ P ∉ s ⇒ set_fold(step, insert(P, s), O) = step(P, set_fold(step, s, O))) ∧ "+
-						"(∀s:set(prod(set(A), set(A))). finite(s) ⇒ «wdInvertible»(set_fold(step, s, O)))",
-					Simp(Fwd(divisorStep), Fwd(signedPower), Fwd(multiplication), Fwd(structure)),
-					By(given[0], DivisorFoldRecursion.Read(L).At(k, A0, A1, A01, t, D))),
-				"the empty fold is O",
-				"a new pair applies its step to the fold before it",
-				"every finite fold is invertible")
-			support, supportSet := a.LetAs[Set[_LatticePair]]("support", "fun_support(int_of_num(0), D)")
-			supportData := a.Have(
-				"the divisor has finite support consisting of regular points",
-				"finite(support) ∧ (∀P:prod(set(A), set(A)). P ∈ support ⇒ «wdPoint»(P))",
-				BySets(
-					Normalized,
-					supportSet,
-					given[1],
-					CurveDivisorDef.At(a.TermAs[RingOps[A]]("field_ring(L)"), k, A0, A1, A01, D)))
-			degrees := a.Have(
-				"a fold over part of the support has degree the sum of its multiplicities",
-				Statement{
-					Binders:    "∀s:set(prod(set(A), set(A))).",
-					Hypotheses: []string{"finite(s)"},
-					Conclusion: "s ⊆ support ⇒ «wdDegree»(set_fold(step, s, O)) = sum(s, D)",
-				},
-				Derive(func(b *Argument) {
-					b.FixAs[Set[_LatticePair]]("s")
-					finite := b.Assume()
-					b.Show(
-						"induct by adjoining a fresh support point",
-						ByInduction(finite_set.FiniteInductFresh, finite,
-							Case(
-								"the empty fold is O and the empty sum is zero",
-								Derive(func(c *Argument) {
-									c.Assume()
-									c.Show(
-										"the empty fold has degree zero",
-										Simp(Fwd(fold[0]), Fwd(int_sum.IntSumClauses)),
-										By(Normalized, structure, DegreeStructure.Read(L).At(k, A0, A1, A01)))
-								})),
-							Case(
-								"adjoining a fresh point adds its multiplicity to the degree",
-								Derive(func(c *Argument) {
-									P := c.FixAs[_LatticePair]("P")
-									u := c.FixAs[Set[_LatticePair]]("u")
-									fresh := c.Assume()
-									included := c.Assume()
-									inSupport := c.Have(
-										"the previous set and the new point lie in the support",
-										"u ⊆ support ∧ P ∈ support",
-										BySets(included))
-									previous := c.Have(
-										"the induction hypothesis applies to the previous support subset",
-										"«wdDegree»(set_fold(step, u, O)) = sum(u, D)",
-										By(fresh, inSupport))
-									points := c.Conjuncts(
-										supportData,
-										"the support is finite",
-										"every support point is regular")
-									factor := c.Have(
-										"the new factor is invertible and has degree D(P)",
-										"«wdInvertible»(P) ∧ «wdInvertible»(power(P)) ∧ «wdDegree»(power(P)) = D(P)",
-										By(inSupport, points[1].At(P), pointDegrees.At(P), signedDegrees.At(P)))
-									oldFold := c.TermAs[_LatticePair]("set_fold(step, u, O)")
-									oldInvertible := c.Have(
-										"the previous fold is invertible",
-										"«wdInvertible»(set_fold(step, u, O))",
-										By(fresh, fold[2].At(u)))
-									stepDegree := c.Have(
-										"the new step adds D(P) to the previous degree",
-										"«wdDegree»(step(P, set_fold(step, u, O))) = D(P) + sum(u, D)",
-										Derive(func(d *Argument) {
-											active := d.Have(
-												"the guard is true at this support point",
-												"step(P, set_fold(step, u, O)) = mul(power(P), set_fold(step, u, O))",
-												By(Normalized, divisorStep, factor))
-											product := d.Have(
-												"product additivity computes the new degree",
-												"«wdDegree»(mul(power(P), set_fold(step, u, O))) = D(P) + sum(u, D)",
-												ByArith(
-													Normalized,
-													multiplication,
-													given[0],
-													factor,
-													oldInvertible,
-													previous,
-													DegreeAdditive.Read(L).At(k, A0, A1, A01, t, d.TermAs[_LatticePair]("power(P)"), oldFold)))
-											d.Show(
-												"replace the guarded step by its active product",
-												By(Normalized, active, product))
-										}))
-									c.Show(
-										"the fresh insertion adds D(P) to the degree",
-										Simp(Fwd(fold[1]), Fwd(int_sum.IntSumClauses)),
-										By(stepDegree, fresh))
-								}))))
-				}))
-			degree := a.Have(
-				"the fold over the whole support has the required degree",
-				"«wdDegree»(set_fold(step, support, O)) = sum(support, D)",
-				By(supportData, degrees.At(support), set_order.SubsetRefl.At(support)))
-			pair := a.Have(
-				"the divisor pair is the guarded fold over its support",
-				"«wdDivisorPair»(D) = set_fold(step, support, O)",
-				By(
-					multiplication,
-					signedPower,
-					divisorStep,
-					supportSet,
-					structure,
-					CurveDivisorPairDef.At(a.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01, D)))
-			divisorDegree := a.Have(
-				"the divisor degree is the sum over the same support",
-				"curve_divisor_degree(D) = sum(support, D)",
-				By(supportSet, CurveDivisorDegreeDef.At(D)))
-			a.Show(
-				"the divisor pair and divisor have the same degree",
-				By(Normalized, pair, divisorDegree, degree))
-		}),
-})}
-
-// DivisorLatticeAdd — the sum of two divisors is a divisor, and its pair
-// is the product of their pairs.
-var DivisorLatticeAdd = divisorLatticeAddThm{family.Add(registry.ProofEntry{
-	Name: "DivisorLatticeAdd",
-	Key:  "prop_554d34b0eb56ec1e",
-	Reading: "The support of D + E may be smaller than the union of the " +
-		"supports, where multiplicities cancel; there the two powers P^(−a) " +
-		"and P^a multiply to O (InvertibleLatticeInverse), which is why the " +
-		"product is computed over the union and the cancelled points drop out.",
-	Deps: []registry.EntryLike{
-		CurveDivisorPairDef,
-		CurveDivisorDef,
-		DivisorLatticeInvertible,
-		cardinality.FiniteRecursionWithin,
-		cardinality.FoldOfAgreeingStepsWithin,
-		finite_set.FiniteInductFresh,
-		invertible_lattice_pair.MulAssoc,
-		invertible_lattice_pair.MulComm,
-		invertible_lattice_pair.MulOne,
-		invertible_lattice_pair.InvertibleLatticeInverse,
-		invertible_lattice_pair.InvertibleLatticePairDef,
-		invertible_lattice_pair.InvertibleLatticeProduct,
-		algebraic_curve.CurveLatticeData,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀D E:(prod(set(A), set(A)) → int).",
-		Hypotheses: []string{
-			"«wcDatum»",
-			"«wdDivisor»(D)",
-			"«wdDivisor»(E)",
-		},
-		Conclusion: "«wdDivisor»(λP:prod(set(A), set(A)). D(P) + E(P)) ∧ " +
-			"«wdDivisorPair»(λP:prod(set(A), set(A)). D(P) + E(P)) = " +
-			"«wdMul»(«wdDivisorPair»(D), «wdDivisorPair»(E))",
-	},
-		"the support of D + E lies in the union of the supports, finite and of regular points "+
-			"(CurveDivisorDef); at an invertible P the integer powers add, P^(−a) · P^(−b) = P^(−(a + "+
-			"b)), by MulAssoc, MulComm, MulOne and P · P⁻¹ = O (InvertibleLatticeInverse); so each fold "+
-			"may be taken over the union of the supports, a pair outside a divisor's support contributing "+
-			"P⁰ = O (FoldOfAgreeingStepsWithin, MulOne), and induction over the union (FiniteInductFresh, "+
-			"FiniteRecursionWithin) splits the fold of the sum into the product of the two folds"),
-})}
-
-// DivisorLatticePoint — the divisor of one regular point P with
-// multiplicity n has degree n, and its pair is O(P) at n = 1 and P at
-// n = −1.
-var DivisorLatticePoint = divisorLatticePointThm{family.Add(registry.ProofEntry{
-	Name: "DivisorLatticePoint",
-	Key:  "prop_b33d080fcbe8bbf7",
-	Reading: "The fold over the one-point support is one step: O(P) = P⁻¹ " +
-		"· O, which is the twist of O at P, and O(−P) = P · O = P. n = 0 is " +
-		"allowed: the divisor is zero, its support empty, and its degree &0.",
-	Deps: []registry.EntryLike{
-		CurveDivisorPairDef,
-		CurveDivisorDef,
-		CurveDivisorDegreeDef,
-		algebraic_curve.CurveLatticeData,
-		cardinality.FiniteRecursionWithin,
-		int_sum.IntSumClauses,
-		lattice_pair_twist.LatticePairTwistDef,
-		invertible_lattice_pair.MulOne,
-		invertible_lattice_pair.MulComm,
-		invertible_lattice_pair.InvertibleLatticePairDef,
-		lattice_pair_twist.BiaffineRegularPointDef,
-		invertible_lattice_pair.InvertibleLatticeInverse,
-		invertible_lattice_pair.InvertibleLatticeProduct,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)). ∀n:int.",
-		Hypotheses: []string{
-			"«wcDatum»",
-			"«wdPoint»(P)",
-		},
-		Conclusion: "«wdDivisor»(λQ:prod(set(A), set(A)). COND(Q = P, n, int_of_num(0))) ∧ " +
-			"curve_divisor_degree(λQ:prod(set(A), set(A)). COND(Q = P, n, int_of_num(0))) = n ∧ " +
-			"«wdDivisorPair»(λQ:prod(set(A), set(A)). COND(Q = P, int_of_num(1), int_of_num(0))) = " +
-			"«wdTwist»((A₀, A₁), P) ∧ " +
-			"«wdDivisorPair»(λQ:prod(set(A), set(A)). COND(Q = P, -int_of_num(1), int_of_num(0))) = P",
-	},
-		"the support is {P} for n ≠ &0 and ∅ at n = &0, finite and regular (CurveDivisorDef), and the "+
-			"sum over it is n (IntSumClauses); the fold over {P} is one step (FiniteRecursionWithin, its "+
-			"set the invertible pairs as in DivisorLatticeInvertible): at n = &1 it is P⁻¹ · O = "+
-			"lattice_pair_twist(O, P) (LatticePairTwistDef), at n = -&1 it is P · O = P (MulComm, MulOne; "+
-			"P is invertible by BiaffineRegularPointDef), the first power being the base times the unit"),
-})}
-
-// PrincipalDivisorDegree — a divisor whose pair is a nonzero multiple of
-// the structure pair has degree zero: principal divisors have degree zero.
-// The degree of D is that of its pair a · O, scaling by a nonzero a does
-// not change the degree of the invertible O, and O has degree zero.
-var PrincipalDivisorDegree = principalDivisorDegreeThm{family.Add(registry.ProofEntry{
-	Name: "PrincipalDivisorDegree",
-	Key:  "prop_73e7f373e5d6d00c",
-	Reading: "O(D) = a · O says D is the divisor of inv(a): its sections are the " +
-		"multiples of a, the functions with poles bounded by D. The divisor of a function " +
-		"is not formed here, so principality is stated through the pair. The hypothesis a " +
-		"≠ zero is implied by the others — O(D) is invertible (DivisorLatticeInvertible) " +
-		"and zero · O = ({zero}, {zero}) is not — and is stated because DegreeScale asks it.",
-	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀D:(prod(set(A), set(A)) → int). ∀a:A.",
-		Hypotheses: []string{
-			"«wcDatum»",
-			"«wdDivisor»(D)",
-			"a ∈ L.carrier",
-			"a ≠ L.zero",
-			"«wdDivisorPair»(D) = lattice_pair_scale(a, (A₀, A₁))",
-		},
-		Conclusion: "curve_divisor_degree(D) = &0",
-	},
-		func(
-			arg *Argument,
-			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
-			D *Arrow[_LatticePair, Int],
-			a *Expr[A],
-			h Fact,
-		) {
-			given := arg.Conjuncts(
-				h,
-				"the curve datum",
-				"D is a divisor",
-				"a lies in L",
-				"a is nonzero",
-				"the pair of D is a times O")
-			curve, divisor, nonzero, principal := given[0], given[1], given[3], given[4]
-			scalar := arg.MemberOf[on.L](a, given[2])
-			structure := arg.TermAs[_LatticePair]("(A₀, A₁)")
-			arg.Show(
-				"D has degree zero",
-				CalcEq(
-					Leg(
-						arg.TermAs[Int]("«wdDegree»(«wdDivisorPair»(D))"),
-						"a divisor has the degree of its pair",
-						By(curve, divisor, DivisorLatticeDegree.Read(L).At(k, A0, A1, A01, t, D))),
-					Leg(
-						arg.TermAs[Int]("«wdDegree»(lattice_pair_scale(a, (A₀, A₁)))"),
-						"the pair of D is a times O",
-						By(Normalized, principal)),
-					Leg(
-						arg.TermAs[Int]("«wdDegree»((A₀, A₁))"),
-						"a nonzero multiple of the invertible structure pair has its degree",
-						By(
-							curve,
-							nonzero,
-							algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t),
-							DegreeScale.Read(L).At(k, A0, A1, A01, t, scalar, structure))),
-					FinalLeg(
-						"the structure pair has degree zero",
-						Cite(DegreeStructure.Read(L))),
-				))
 		}),
 })}

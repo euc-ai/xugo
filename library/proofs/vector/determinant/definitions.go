@@ -9,52 +9,14 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-var MatrixOverDef = matrixOverDefThm{family.Define(registry.DefEntry{
-	Name:  "MatrixOverDef",
-	Key:   "prop_d2e078835955c005",
-	Deps:  []registry.EntryLike{},
-	Const: "matrix_over",
-	Type:  "ring_ops(A) → num → (num → num → A) → bool",
-	Equations: []string{
-		"∀R:ring_ops(A). ∀n:num. ∀P:(num → num → A). " +
-			"    matrix_over(R, n, P) ⇔ " +
-			"    matrix⟨n, n⟩(R.zero, P) ∧ (∀i j:num. i < n ∧ j < n ⇒ P(i, j) ∈ R.carrier)",
-	},
-})}
-
-var MatrixIdentityDef = matrixIdentityDefThm{family.Define(registry.DefEntry{
-	Name:  "MatrixIdentityDef",
-	Key:   "prop_d171c72951d47a58",
-	Deps:  []registry.EntryLike{},
-	Const: "matrix_identity",
-	Type:  "ring_ops(A) → num → num → num → A",
-	Equations: []string{
-		"∀R:ring_ops(A). ∀n i j:num. matrix_identity(R, n, i, j) = COND(i < n ∧ i = j, R.one, R.zero)",
-	},
-})}
-
 var PermutationMatrixDef = permutationMatrixDefThm{family.Define(registry.DefEntry{
 	Name:  "PermutationMatrixDef",
 	Key:   "prop_24b69a0f8462a7d0",
-	Deps:  []registry.EntryLike{MatrixIdentityDef},
 	Const: "permutation_matrix",
 	Type:  "ring_ops(A) → num → permutation(num) → num → num → A",
 	Equations: []string{
 		"∀R:ring_ops(A). ∀n:num. ∀p:permutation(num). ∀r s:num. " +
 			"    permutation_matrix(R, n, p, r, s) = matrix_identity(R, n, r, permutation_map(p, s))",
-	},
-})}
-
-var ColumnReplaceDef = columnReplaceDefThm{family.Define(registry.DefEntry{
-	Name:  "ColumnReplaceDef",
-	Key:   "prop_e887065cd1309470",
-	Deps:  []registry.EntryLike{},
-	Const: "matrix_replace_column",
-	Type:  "ring_ops(A) → num → (num → num → A) → num → (num → A) → num → num → A",
-	Equations: []string{
-		"∀R:ring_ops(A). ∀n:num. ∀P:(num → num → A). ∀j:num. ∀v:(num → A). ∀r c:num. " +
-			"    matrix_replace_column(R, n, P, j, v, r, c) = " +
-			"    COND(r < n ∧ c < n, COND(c = j, v(r), P(r, c)), R.zero)",
 	},
 })}
 
@@ -81,7 +43,6 @@ var DeterminantDef = determinantDefThm{family.Define(registry.DefEntry{
 var ColumnMultilinearDef = columnMultilinearDefThm{family.Define(registry.DefEntry{
 	Name:  "ColumnMultilinearDef",
 	Key:   "prop_b41dee598100800c",
-	Deps:  []registry.EntryLike{MatrixOverDef, ColumnReplaceDef},
 	Const: "column_multilinear",
 	Type:  "ring_ops(A) → num → ((num → num → A) → A) → bool",
 	Equations: []string{
@@ -131,7 +92,7 @@ var AdjugateDef = adjugateDefThm{family.Define(registry.DefEntry{
 	Type:  "ring_ops(A) → num → (num → num → A) → num → num → A",
 	Reading: "The replacement column is i and the basis vector is j: this transposes the cofactor " +
 		"array. Both indices are cut off at n; the empty adjugate is the zero-padded empty matrix.",
-	Deps: []registry.EntryLike{DeterminantDef, ColumnReplaceDef, MatrixIdentityDef},
+	Deps: []registry.EntryLike{DeterminantDef},
 	Equations: []string{
 		"∀R:ring_ops(A). ∀n:num. ∀P:(num → num → A). ∀i j:num. " +
 			"    matrix_adjugate(R, n, P, i, j) = " +

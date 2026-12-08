@@ -6,6 +6,7 @@ import (
 	"iter"
 	"slices"
 	"sync"
+	"sync/atomic"
 
 	"github.com/euc-ai/xugo/utils"
 )
@@ -208,7 +209,7 @@ func (p _Proposition) kernel() Prop {
 //
 //   - ThmCert    — a realized kernel certificate (Force is the identity).
 //   - ThmPromise — an IOU forceable to a certificate (Force runs the
-//     builder / forces the dependency graph).
+//     builder / forces the roots it was derived over).
 //
 // Unlike a bare Prop (which also admits a bare proposition — an unproved
 // goal or hypothesis that may never become a theorem), a Thm always yields
@@ -325,8 +326,8 @@ type ThmPromise struct{ *_PromiseCell }
 //     generated-corpus case: the proof can build itself). This is the sole
 //     root constructor (Promise) and the entire arbitrary-statement audit
 //     surface — see Promise.
-//   - derived: len(deps) > 0. Produced by deriveProp; realizes itself once
-//     every dependency is proved.
+//   - derived: roots != nil. Produced by deriveProp; realizes itself once
+//     every root it stands on is proved.
 //
 // A cell moves unsettled → settled-with-a-real-certificate, or (builder-root
 // only) unsettled → POISONED when its builder panics. There is no error state a
@@ -339,10 +340,19 @@ type ThmPromise struct{ *_PromiseCell }
 type _PromiseCell struct {
 	// The promised statement, never written after the cell is made.
 	*_Statement
-	// derived — each is a kernel value, proven-or-provable (deriveProp's
-	// guard), held as the handle it was when the cell was made.
-	deps    []Thm
-	builder func(Forcer) ThmCert // builder-root
+	// derived — what the derivation stands on, neither written after the
+	// cell is made: the root promises its premises unproved then stood
+	// on, and what its premises proved by then assumed. A premise that was
+	// itself an unsettled derived cell is not held: its roots and its
+	// assumptions stand in its place, so no theorem between a derived
+	// theorem and its roots is kept alive by it.
+	roots   *_Roots
+	assumes *_Assumptions
+	// builder-root — the builder, the cell's place in the order root cells
+	// were made in, and the set holding this cell and no other.
+	builder func(Forcer) ThmCert
+	id      uint64
+	alone   *_Roots
 
 	// done is closed by settle; a builder-root's non-runner callers block on it.
 	done chan struct{}
@@ -385,18 +395,52 @@ type _PromiseCell struct {
 // The builder must use its Forcer for all nested forces and join its child
 // calls before returning; see Forcer for the lifetime and dependency contract.
 func Promise(p Prop, builder func(Forcer) ThmCert) ThmPromise {
-	return ThmPromise{&_PromiseCell{
+	c := &_PromiseCell{
 		_Statement: statementOf(p.kernel()),
 		builder:    builder,
+		id:         rootCount.Add(1),
 		done:       make(chan struct{}),
-	}}
+	}
+	c.alone = &_Roots{members: []*_PromiseCell{c}}
+	return ThmPromise{c}
 }
 
-// newDerivedThmPromise takes deps as the cell's own.
-func newDerivedThmPromise(statement _Statement, deps []Thm) ThmPromise {
+// rootCount numbers the root cells in the order they are made.
+var rootCount atomic.Uint64
+
+// _Roots is a set of root promise cells, ordered by id and never written
+// after it is made. The empty set is nil.
+type _Roots struct{ members []*_PromiseCell }
+
+func (c *_PromiseCell) order() uint64 { return c.id }
+
+// union is the set of the roots in a or in b. It is a or b itself when
+// one holds the other, so a derivation that keeps drawing on the same
+// roots allocates nothing.
+func (a *_Roots) union(b *_Roots) *_Roots {
+	if a == b || b == nil {
+		return a
+	}
+	if a == nil {
+		return b
+	}
+	switch members := unionOrdered(a.members, b.members); len(members) {
+	case len(a.members):
+		return a
+	case len(b.members):
+		return b
+	default:
+		return &_Roots{members: members}
+	}
+}
+
+// newDerivedThmPromise makes the cell of a statement derived over roots,
+// at least one, and over premises that assume assumes.
+func newDerivedThmPromise(statement _Statement, roots *_Roots, assumes *_Assumptions) ThmPromise {
 	return ThmPromise{&_PromiseCell{
 		_Statement: &statement,
-		deps:       deps,
+		roots:      roots,
+		assumes:    assumes,
 		done:       make(chan struct{}),
 	}}
 }
@@ -405,7 +449,7 @@ func newDerivedThmPromise(statement _Statement, deps []Thm) ThmPromise {
 func (p ThmPromise) IsZero() bool { return p._PromiseCell == nil }
 
 // Proved is a readiness check. For derived promises it also performs a
-// non-blocking lazy realization attempt when every dependency is already
+// non-blocking lazy realization attempt when every root is already
 // proved. It never waits for root promises to be resolved.
 func (p ThmPromise) Proved() bool {
 	if p._PromiseCell == nil {
@@ -414,7 +458,7 @@ func (p ThmPromise) Proved() bool {
 	if !p.result().IsZero() {
 		return true
 	}
-	p.tryRealizeReadyDeps()
+	p.realizeIfRootsProved()
 	return !p.result().IsZero()
 }
 
@@ -441,7 +485,7 @@ func (p ThmPromise) theorem() {}
 
 // IsPromised reports whether p is a theorem promise (kernel value
 // ThmPromise): an IOU whose certificate is produced on demand by its builder
-// or deps. It is a TYPE test, independent of Proved() — a promise reads
+// or roots. It is a TYPE test, independent of Proved() — a promise reads
 // IsPromised==true whether or not it has been realized yet.
 //
 // Use it where code would otherwise call AsThmCert() eagerly. A promised Prop
@@ -540,16 +584,17 @@ func (c *_PromiseCell) repanicPoisoned() {
 		c.AlphaKey(), r))
 }
 
-// forceDerived forces every dependency to a certificate, then stamps the
-// statement. It does not serialize: forcing deps is idempotent and the final
-// settle is mutex-guarded and idempotent, so concurrent callers converge. Each
-// dep is a kernel value of Thm (deriveProp's guard). Derived cells carry their
-// caller's builder identity and trust boundary through to the dependencies;
-// they do not serialize or merge their concurrent force invocations.
+// forceDerived forces every root to a certificate, then stamps the
+// statement: the certificate assumes what the roots turn out to assume and
+// what the premises proved when the cell was made assumed. It does not
+// serialize: forcing roots is idempotent and the final settle is
+// mutex-guarded and idempotent, so concurrent callers converge. Derived cells
+// carry their caller's builder identity and trust boundary through to the
+// roots; they do not serialize or merge their concurrent force invocations.
 func (c *_PromiseCell) forceDerived(parent *_PromiseCell, ctx context.Context, boundary *_ForceBoundary) ThmCert {
-	var assumes *_Assumptions
-	for _, dep := range c.deps {
-		cert := forceThm(dep, parent, ctx, boundary)
+	assumes := c.assumes
+	for _, root := range c.roots.members {
+		cert := root.force(parent, ctx, boundary)
 		utils.Assert(cert.Proved())
 		assumes = assumes.union(cert.assumes)
 	}
@@ -557,19 +602,22 @@ func (c *_PromiseCell) forceDerived(parent *_PromiseCell, ctx context.Context, b
 	return c.result()
 }
 
-func (c *_PromiseCell) tryRealizeReadyDeps() {
-	if len(c.deps) == 0 {
+// realizeIfRootsProved settles an unsettled derived cell whose roots are
+// all proved, and forces none.
+func (c *_PromiseCell) realizeIfRootsProved() {
+	if c.roots == nil {
 		return
 	}
 	if !c.result().IsZero() {
 		return
 	}
-	var assumes *_Assumptions
-	for _, dep := range c.deps {
-		if !dep.Proved() {
+	assumes := c.assumes
+	for _, root := range c.roots.members {
+		cert := root.result()
+		if cert.IsZero() {
 			return
 		}
-		assumes = assumes.union(dep.AsThmCert().assumes)
+		assumes = assumes.union(cert.assumes)
 	}
 	c.settle(certify(*c._Statement, assumes))
 }
@@ -620,28 +668,37 @@ func (c *_PromiseCell) result() ThmCert {
 // ThmPromise); a bare proposition means the rule cannot derive, so we hand
 // back the plain statement unproved. A dependency is read through kernel(),
 // never through a wrapper's own Proved or Core, and kernel() refuses a
-// handle that holds no statement. The survivors are kernel values, held in
-// the derived cell as the handles they are now and forced by method.
+// handle that holds no statement.
+//
+// A proved dependency gives what it assumes. An unproved one is a promise
+// cell: a root gives itself, and a derived cell gives the roots and the
+// assumptions it was made over, which are all its certificate will ever
+// stand on. So the derived promise returned holds the roots under the whole
+// derivation and none of the theorems in between, and forcing it, whenever
+// and under whatever trust, forces those roots and no other cell.
 //
 // The certificate minted here stands on what the dependencies assume.
 func deriveProp(statement _Statement, deps ...Prop) Prop {
-	thmDeps := make([]Thm, len(deps))
-	needsPromise := false
+	var roots *_Roots
 	var assumes *_Assumptions
-	for i, dep := range deps {
+	for _, dep := range deps {
 		t, ok := dep.kernel().(Thm)
 		if !ok {
 			return propose(statement) // a dependency is unprovable — cannot derive
 		}
-		thmDeps[i] = t
-		if !t.Proved() {
-			needsPromise = true // an unforced promise dep → the result is a promise
-		} else if !needsPromise {
+		if t.Proved() {
 			assumes = assumes.union(t.AsThmCert().assumes)
+			continue
+		}
+		c := t.(ThmPromise)._PromiseCell
+		if c.builder != nil {
+			roots = roots.union(c.alone)
+		} else {
+			roots, assumes = roots.union(c.roots), assumes.union(c.assumes)
 		}
 	}
-	if needsPromise {
-		return newDerivedThmPromise(statement, thmDeps)
+	if roots == nil {
+		return certify(statement, assumes)
 	}
-	return certify(statement, assumes)
+	return newDerivedThmPromise(statement, roots, assumes)
 }

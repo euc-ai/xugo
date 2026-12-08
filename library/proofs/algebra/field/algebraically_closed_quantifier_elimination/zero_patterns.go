@@ -727,7 +727,7 @@ var SingleEquationDecision = singleEquationDecisionThm{family.Add(registry.Proof
 													"polynomial_degree(integer_polynomial_ring.zero, "+
 													"    λi:num. COND(i < n, f(i), integer_polynomial_ring.zero)) < "+
 													"n",
-												By(fOver, zeroIn, positive, polynomial.TruncateBelow)),
+												By(fOver, zeroIn, positive, polynomial.PolynomialOverDef, polynomial.TruncateBelow)),
 											"the truncation is a parameter polynomial",
 											"of degree below n")
 										truncated := d.TermAs[Fun[Nat, IntegerPolynomial]](
@@ -1138,7 +1138,7 @@ var PairReduction = pairReductionThm{family.Add(registry.ProofEntry{
 													"«overParameters»(«truncation»(q)) ∧ "+
 														"polynomial_degree(integer_polynomial_ring.zero, «truncation»(q)) < "+
 														"polynomial_degree(integer_polynomial_ring.zero, q)",
-													By(qOver, zeroIn, positive, polynomial.TruncateBelow)),
+													By(qOver, zeroIn, positive, polynomial.PolynomialOverDef, polynomial.TruncateBelow)),
 												"the truncation is a parameter polynomial",
 												"of degree below q")
 											smaller := e.Have(

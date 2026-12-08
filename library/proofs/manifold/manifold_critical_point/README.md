@@ -4,7 +4,7 @@ The chapter is Sard's theorem on manifolds and what stands around it.
 It has the null sets of a manifold, tested chart by chart; the
 critical points of a smooth map and the regular values of its target;
 the theorem that critical values are null and regular values dense,
-reduced over a countable atlas to the Euclidean one
+reduced over countably many chart domains to the Euclidean one
 ([vec_critical_point](../../vector/vec_critical_point/README.md)); and
 the atlas a regular level set carries as an embedded submanifold.
 Atlases, smooth maps and embeddings are
@@ -24,17 +24,23 @@ chosen. In dimension zero, only the empty set is null.
 
 `manifold_critical_point⟨n,m⟩(T, 𝒜, S, ℬ, f, x)` asks for an active
 compatible chart pair whose coordinate differential at x fails to map
-the normalized n-vectors onto the normalized m-vectors. Its definition
+the zero-padded n-vectors onto the zero-padded m-vectors. Its definition
 includes x in the source carrier; the laws also require f to be smooth.
-Invertible transition differentials show that every active chart pair
-gives the same answer. All coordinate comparisons use the open preimage
-of the target-chart domain, since one source chart need not map into
-one target chart.
+The differential of a target chart change has a left inverse, so a
+vector one active chart pair misses, carried through it, is missed by
+any other: every active chart pair gives the same answer. All
+coordinate comparisons are made on the coordinate map's domain
+«map domain»(c, d, f), the c-coordinates of the part of c's domain
+that f carries into d's domain, since one source chart need not map
+into one target chart.
 
 For a smooth f, `manifold_regular_value⟨n,m⟩` requires a point of the
 target carrier with no critical preimage. Points with empty fibers are
-regular. Manifold Sard reduces to Euclidean Sard in a countable source
-atlas, for each target chart separately. Thus the critical values are
+regular. Manifold Sard reduces to Euclidean Sard chart pair by chart
+pair: countably many atlas domains cover the source
+(`smooth_manifold.CountableAtlasDomains`, by second countability), and
+in each, read in each compatible target chart, the
+critical values are null by the Euclidean theorem. Thus the critical values are
 null and regular values are dense in the whole target carrier; neither
 compactness nor surjectivity is assumed.
 
@@ -53,10 +59,10 @@ compactness nor surjectivity is assumed.
 | `NullZeroDimension` | only the empty subset of a zero-dimensional manifold is null — card |
 | `NullOpenIffEmpty` | a null open subset is empty, in every dimension — card |
 | `NullDiffeomorphism` | an equal-dimensional smooth diffeomorphism preserves and reflects nullity — card |
-| `CriticalPointCoordinate` | any active chart pair tests the same criticality — card |
+| `CriticalPointCoordinate` | any active chart pair tests the same criticality |
 | `RegularPointDimensionBound` | a regular source point forces target dimension at most source dimension — card |
 | `RegularValueIff` | regular values are the target-carrier complement of the critical-value image — card |
-| `ManifoldSard` | critical values of a smooth manifold map are null — card |
+| `ManifoldSard` | critical values of a smooth manifold map are null |
 | `RegularValuesDense` | the closure of the regular values is the whole target carrier — card |
 
 ## Regular level submanifolds

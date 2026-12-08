@@ -6,9 +6,11 @@
 // there a series with a counting sequence is the formal exponential of its
 // counts over their indices. Then the calculus of counting sequences: the
 // Euler derivative is a derivation for convolution, a recurrence is the Euler
-// equation with its initial values, and so counting sequences add over
-// products, subtract over an invertible factor, go to their images under a ring
-// homomorphism, vanish at the unit series and multiply by r over r-th powers.
+// equation with its initial values, a series whose derivative is minus itself
+// times the shifted sequence t satisfies the recurrence with counts −t, and so
+// counting sequences add over products, subtract over an invertible factor, go
+// to their images under a ring homomorphism, vanish at the unit series and
+// multiply by r over r-th powers.
 
 package formal_series
 
@@ -18,11 +20,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/relations/well_founded"
@@ -55,7 +58,7 @@ var RecurrenceSumCongruence = recurrenceSumCongruenceThm{family.Add(registry.Pro
 			By(Normalized, earlier, below))
 		arg.Show(
 			"so the two sums agree term by term",
-			By(agree, module.ModuleSumCongruence))
+			By(agree, finite_sum.ModuleSumCongruence))
 	}),
 })}
 
@@ -160,7 +163,7 @@ var RecurrenceDeterminesCounts = recurrenceDeterminesCountsThm{family.Add(regist
 										finite,
 										last,
 										products,
-										module.ModuleSumDeleteMonoid.Read(additive).At(
+										finite_sum.ModuleSumDelete.Read(additive).At(
 											indices, k, arg.TermAs[Fun[Nat, A]]("«countTerm»(f, k)"))))
 								lastTerm := arg.Have(
 									"the last summand is f at k, as a(0) is one",
@@ -182,7 +185,7 @@ var RecurrenceDeterminesCounts = recurrenceDeterminesCountsThm{family.Add(regist
 						equalEarlier := arg.Have(
 							"the sums of the earlier summands agree",
 							"«earlierCountSum»(m₁, k) = «earlierCountSum»(m₂, k)",
-							By(agree, module.ModuleSumCongruence))
+							By(agree, finite_sum.ModuleSumCongruence))
 						finiteEarlier := arg.Have(
 							"deleting the last index leaves a finite set",
 							"finite(«earlier»(k))",
@@ -190,11 +193,7 @@ var RecurrenceDeterminesCounts = recurrenceDeterminesCountsThm{family.Add(regist
 						inEarlier := arg.Have(
 							"the common earlier sum lies in the carrier",
 							"«earlierCountSum»(m₁, k) ∈ R.carrier",
-							By(
-								finiteEarlier,
-								coefficients,
-								comm_ring.MulIn.Read(ring),
-								module.ModuleSumInMonoid.Read(additive)))
+							By(finiteEarlier, coefficients, comm_ring.MulIn.Read(ring), finite_sum.ModuleSumIn.Read(additive)))
 						balanced := arg.Have(
 							"both counts added to the same earlier sum agree",
 							"m₁(k) + «earlierCountSum»(m₁, k) = m₂(k) + «earlierCountSum»(m₁, k)",
@@ -263,7 +262,7 @@ var RecurrenceDeterminesCoefficients = recurrenceDeterminesCoefficientsThm{famil
 			"both coefficient sequences take values in the domain's carrier",
 			"∀j:num. a(j) ∈ R.carrier ∧ b(j) ∈ R.carrier",
 			By(aData, bData))
-		ring := integral_domain.Ring.Read(domain)
+		domainRing := integral_domain.Ring.Read(domain)
 		R := arg.TermAs[RingOps[A]]("R")
 		arg.Do(Funext())
 		arg.Show(
@@ -298,13 +297,14 @@ var RecurrenceDeterminesCoefficients = recurrenceDeterminesCoefficientsThm{famil
 						scalarNonzero := arg.Have(
 							"characteristic zero makes the positive index a nonzero scalar",
 							"monoid_pow(R.add, R.zero, R.one, k) ≠ R.zero",
-							By(positive, characteristicZero, comm_ring.CharacteristicZeroDef.At(R)))
+							By(positive, characteristicZero, ring.CharacteristicZeroDef.At(R)))
 						inCarrier := arg.Have(
 							"the natural scalar belongs to the additive monoid carrier",
 							"monoid_pow(R.add, R.zero, R.one, k) ∈ R.carrier",
 							By(
-								comm_ring.OneIn.Read(ring),
-								comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(ring)).AsFact().At(arg.TermAs[A]("R.one"), k)))
+								comm_ring.OneIn.Read(domainRing),
+								comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(domainRing)).AsFact().At(
+									arg.TermAs[A]("R.one"), k)))
 						arg.Show(
 							"cancel the nonzero scalar in the integral domain",
 							By(
@@ -347,10 +347,10 @@ var FormalExpCoefficients = formalExpCoefficientsThm{family.Add(registry.ProofEn
 		x *Arrow[Nat, A],
 		characteristicZero, noConstantTerm, xIn Fact,
 	) {
-		ring := field.RingOn.Read(L)
+		commutativeRing := field.RingOn.Read(L)
 		fieldRing := arg.TermAs[RingOps[A]]("field_ring(L)")
-		additive := comm_ring.AddMonoidOn.Read(ring)
-		multiplicative := comm_ring.MulMonoidOn.Read(ring)
+		additive := comm_ring.AddMonoidOn.Read(commutativeRing)
+		multiplicative := comm_ring.MulMonoidOn.Read(commutativeRing)
 		_, scalarDef := arg.LetAs[Fun[Nat, A]]("scalar", "λn:num. monoid_pow(L.add, L.zero, L.one, n)")
 		counts, countsDef := arg.LetAs[Fun[Nat, A]]("counts", "λn:num. scalar(n) * x(n)")
 		step, stepDef := arg.LetAs[Fun2[Fun[Nat, A], Nat, A]](
@@ -384,11 +384,11 @@ var FormalExpCoefficients = formalExpCoefficientsThm{family.Add(registry.ProofEn
 		scalarsIn := arg.Have(
 			"natural scalars lie in the field carrier",
 			"∀n:num. scalar(n) ∈ L.carrier",
-			By(comm_ring.OneIn.Read(ring), comm_monoid.PowIn.Read(additive), scalarDef))
+			By(comm_ring.OneIn.Read(commutativeRing), comm_monoid.PowIn.Read(additive), scalarDef))
 		countsIn := arg.Have(
 			"the counting coefficients lie in the field carrier",
 			"∀n:num. counts(n) ∈ L.carrier",
-			By(comm_ring.MulIn.Read(ring), scalarsIn, countsDef, xIn))
+			By(comm_ring.MulIn.Read(commutativeRing), scalarsIn, countsDef, xIn))
 		finite := arg.Have(
 			"every recurrence index set is finite",
 			"∀n:num. finite(«indices»(n))",
@@ -430,13 +430,13 @@ var FormalExpCoefficients = formalExpCoefficientsThm{family.Add(registry.ProofEn
 				products := arg.Have(
 					"so each product lies in the carrier",
 					"∀i:num. i ∈ «indices»(n) ⇒ counts(i) * coeff(n - i) ∈ L.carrier",
-					By(comm_ring.MulIn.Read(ring), countsIn, earlier, below))
+					By(comm_ring.MulIn.Read(commutativeRing), countsIn, earlier, below))
 				arg.Show(
 					"a finite sum of carrier elements lies in the carrier",
 					By(
 						finite.At(n),
 						products,
-						module.ModuleSumInMonoid.Read(additive).At(
+						finite_sum.ModuleSumIn.Read(additive).At(
 							arg.TermAs[Set[Nat]]("«indices»(n)"), arg.TermAs[Fun[Nat, A]]("λi:num. counts(i) * coeff(n - i)"))))
 			}))
 		coefficientsIn := arg.Have(
@@ -454,12 +454,12 @@ var FormalExpCoefficients = formalExpCoefficientsThm{family.Add(registry.ProofEn
 							Given(func(arg *Argument, zero Fact) {
 								arg.Show(
 									"the field unit belongs to the carrier",
-									By(Normalized, comm_ring.OneIn.Read(ring), initial, zero))
+									By(Normalized, comm_ring.OneIn.Read(commutativeRing), initial, zero))
 							}))
 						arg.Show(
 							"inverse and multiplication closure keep the coefficient in the carrier",
 							By(
-								comm_ring.MulIn.Read(ring),
+								comm_ring.MulIn.Read(commutativeRing),
 								scalarsIn.At(k),
 								ih,
 								sumIn.At(k),
@@ -472,7 +472,7 @@ var FormalExpCoefficients = formalExpCoefficientsThm{family.Add(registry.ProofEn
 			"counts(0) = L.zero",
 			By(
 				Normalized,
-				comm_ring.MulRightZeroOn.Read(ring),
+				comm_ring.MulRightZeroOn.Read(commutativeRing),
 				scalarsIn.At(arg.TermAs[Nat]("0")),
 				countsDef,
 				noConstantTerm))
@@ -485,7 +485,7 @@ var FormalExpCoefficients = formalExpCoefficientsThm{family.Add(registry.ProofEn
 				scalarNonzero := arg.Have(
 					"characteristic zero makes the positive natural scalar nonzero",
 					"scalar(n) ≠ L.zero",
-					By(positive, scalarDef, characteristicZero, comm_ring.CharacteristicZeroDef.At(fieldRing)))
+					By(positive, scalarDef, characteristicZero, ring.CharacteristicZeroDef.At(fieldRing)))
 				inverse := arg.Have(
 					"the nonzero scalar has a multiplicative inverse",
 					"scalar(n) * L.inv(scalar(n)) = L.one",
@@ -567,7 +567,7 @@ var FormalExpOfCounts = formalExpOfCountsThm{family.Add(registry.ProofEntry{
 		a, m *Arrow[Nat, A],
 		characteristicZero, recurrence Fact,
 	) {
-		ring := field.RingOn.Read(L)
+		commutativeRing := field.RingOn.Read(L)
 		fieldRing := arg.TermAs[RingOps[A]]("field_ring(L)")
 		data := arg.Unfolded(recurrence, SeriesRecurrenceDef)
 		x, xDef := arg.LetAs[Fun[Nat, A]](
@@ -579,7 +579,9 @@ var FormalExpOfCounts = formalExpOfCountsThm{family.Add(registry.ProofEntry{
 		scalarsIn := arg.Have(
 			"natural scalars lie in the field carrier",
 			"∀n:num. monoid_pow(L.add, L.zero, L.one, n) ∈ L.carrier",
-			By(comm_ring.OneIn.Read(ring), comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(ring))))
+			By(
+				comm_ring.OneIn.Read(commutativeRing),
+				comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(commutativeRing))))
 		pointwise := arg.Have(
 			"each x(n) lies in the carrier, and n times x(n) is m(n)",
 			"∀n:num. x(n) ∈ L.carrier ∧ monoid_pow(L.add, L.zero, L.one, n) * x(n) = m(n)",
@@ -595,8 +597,8 @@ var FormalExpOfCounts = formalExpOfCountsThm{family.Add(registry.ProofEntry{
 							atZero.Rw(),
 							By(
 								data,
-								comm_ring.ZeroIn.Read(ring),
-								comm_ring.MulRightZeroOn.Read(ring),
+								comm_ring.ZeroIn.Read(commutativeRing),
+								comm_ring.MulRightZeroOn.Read(commutativeRing),
 								scalarsIn.At(arg.TermAs[Nat]("0"))))
 					})
 				arg.Otherwise(
@@ -609,11 +611,7 @@ var FormalExpOfCounts = formalExpOfCountsThm{family.Add(registry.ProofEntry{
 						scalarNonzero := arg.Have(
 							"characteristic zero makes the positive index a nonzero scalar",
 							"monoid_pow(L.add, L.zero, L.one, n) ≠ L.zero",
-							By(
-								characteristicZero,
-								nonzero,
-								nat_order.PosIffNonzero,
-								comm_ring.CharacteristicZeroDef.At(fieldRing)))
+							By(characteristicZero, nonzero, nat_order.PosIffNonzero, ring.CharacteristicZeroDef.At(fieldRing)))
 						arg.Show(
 							"the quotient of two carrier elements lies in the carrier, and the index cancels",
 							quotient.Rw(),
@@ -652,15 +650,19 @@ var EulerDerivativeProduct = eulerDerivativeProductThm{family.Add(registry.Proof
 		Hypotheses: []string{"∀i:num. p(i) ∈ R.carrier ∧ q(i) ∈ R.carrier"},
 		Conclusion: "«euler»(polynomial_mul(p, q)) = " +
 			"polynomial_mul(«euler»(p), q) + polynomial_mul(p, «euler»(q))",
-	}, func(arg *Argument, ring comm_ring.CommRingFact[on.R], p, q *Arrow[Nat, A], coefficients Fact) {
-		regular := module.RegularModuleOn.Read(ring)
-		additive := comm_ring.AddMonoidOn.Read(ring)
-		mulIn := comm_ring.MulIn.Read(ring)
+	}, func(
+		arg *Argument,
+		commutative comm_ring.CommRingFact[on.R],
+		p, q *Arrow[Nat, A],
+		coefficients Fact,
+	) {
+		additive := comm_ring.AddMonoidOn.Read(commutative)
+		mulIn := comm_ring.MulIn.Read(commutative)
 		numerals := arg.Have(
 			"every numeral lies in the ring",
 			"∀k:num. «numeral»(k) ∈ R.carrier",
-			By(comm_ring.OneIn.Read(ring), comm_monoid.PowIn.Read(additive)))
-		one := arg.MemberOf[on.R](arg.TermAs[A]("R.one"), comm_ring.OneIn.Read(ring))
+			By(comm_ring.OneIn.Read(commutative), comm_monoid.PowIn.Read(additive)))
+		one := arg.MemberOf[on.R](arg.TermAs[A]("R.one"), comm_ring.OneIn.Read(commutative))
 		arg.Do(Funext())
 		n := arg.FixAs[Nat]("n")
 		weightSplits := arg.Have(
@@ -686,7 +688,7 @@ var EulerDerivativeProduct = eulerDerivativeProductThm{family.Add(registry.Proof
 				arg.Show(
 					"and the ring distributes that sum over the term",
 					ByArith(
-						ring,
+						commutative,
 						Scaled(arg.TermAs[A]("p(i) * q(n - i)"), weights),
 						numerals.At(n),
 						numerals.At(i),
@@ -708,7 +710,7 @@ var EulerDerivativeProduct = eulerDerivativeProductThm{family.Add(registry.Proof
 						mulIn,
 						coefficients,
 						num_segment.FiniteBelow.At(n),
-						module.ModuleSumSmul.Read(regular).At(
+						ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).At(
 							indices, weight, arg.TermAs[Fun[Nat, A]]("λi:num. p(i) * q(n - i)")))),
 				Leg(
 					arg.TermAs[A](
@@ -717,7 +719,7 @@ var EulerDerivativeProduct = eulerDerivativeProductThm{family.Add(registry.Proof
 							"    {i:num | i ≤ n}, "+
 							"    λi:num. «euler»(p, i) * q(n - i) + p(i) * «euler»(q, n - i))"),
 					"split the weight of each term",
-					By(weightSplits, module.ModuleSumCongruence)),
+					By(weightSplits, finite_sum.ModuleSumCongruence)),
 				FinalLeg(
 					"a finite sum of sums is the sum of the two sums",
 					By(
@@ -725,7 +727,7 @@ var EulerDerivativeProduct = eulerDerivativeProductThm{family.Add(registry.Proof
 						numerals,
 						coefficients,
 						num_segment.FiniteBelow.At(n),
-						module.ModuleSumAdd.Read(regular).At(
+						finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
 							indices,
 							arg.TermAs[Fun[Nat, A]]("λi:num. «euler»(p, i) * q(n - i)"),
 							arg.TermAs[Fun[Nat, A]]("λi:num. p(i) * «euler»(q, n - i)")))),
@@ -789,7 +791,7 @@ var RecurrenceEuler = recurrenceEulerThm{family.Add(registry.ProofEntry{
 					within,
 					comm_ring.MulIn.Read(ring),
 					num_segment.FiniteBelow.At(n),
-					module.ModuleSumSupport.Read(module.RegularModuleOn.Read(ring)).At(
+					finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						arg.TermAs[Set[Nat]]("{i:num | i ≤ n}"),
 						arg.TermAs[Set[Nat]]("«indices»(n)"),
 						arg.TermAs[Fun[Nat, A]]("λi:num. m(i) * a(n - i)"))))
@@ -841,6 +843,215 @@ var RecurrenceEuler = recurrenceEulerThm{family.Add(registry.ProofEntry{
 						By(ring, data, At(restricted, R, m, a)))
 				})
 		})
+	}),
+})}
+
+// RecurrenceDerivative — the derivative form of the recurrence: a series a
+// with constant term one whose derivative's k-th coefficient is minus the sum
+// of a(h) times t(k + 1 − h) over h ≤ k satisfies the recurrence whose counts
+// are zero at 0 and −t(n) at every positive n. The convolution of a with those
+// counts is zero at 0, and at k + 1 its last term is a times the zero count
+// while each other term is minus a summand, so it is the derivative's k-th
+// coefficient; that is the Euler derivative at k + 1, and the Euler equation
+// with its initial values is the recurrence (RecurrenceEuler).
+var RecurrenceDerivative = recurrenceDerivativeThm{family.Add(registry.ProofEntry{
+	Name: "RecurrenceDerivative",
+	Key:  "prop_70b31d47c371ae9f",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀a t:(num → A).",
+		Hypotheses: []string{
+			"a(0) = R.one",
+			"∀h:num. a(h) ∈ R.carrier ∧ t(h) ∈ R.carrier",
+			"∀k:num. polynomial_derivative(a, k) = -module_sum(R.add, R.zero, «upTo»(k), «summand»(k))",
+		},
+		Conclusion: "series_recurrence(R, a, «counts»)",
+		Abbrev: Abbrev{
+			{Name: "counts", Text: "λn:num. COND(n = 0, R.zero, -t(n))"},
+			{Name: "upTo", Text: "λk:num. {h:num | h ≤ k}"},
+			{Name: "summand", Text: "λk:num. λh:num. a(h) * t(suc(k - h))"},
+			{Name: "convAt", Text: "λk:num. λh:num. a(h) * «counts»(suc(k) - h)"},
+		},
+	}, func(arg *Argument, R comm_ring.CommRingFact[on.R], a, t *Arrow[Nat, A], data Fact) {
+		additive := comm_ring.AddMonoidOn.Read(R)
+		countsIn := arg.Have(
+			"all counts belong to the ring",
+			"∀k:num. «counts»(k) ∈ R.carrier",
+			By(comm_ring.NegIn.Read(R), comm_ring.ZeroIn.Read(R), data))
+		summandsIn := arg.Have(
+			"all convolution terms belong to the ring",
+			"∀k h:num. «summand»(k, h) ∈ R.carrier ∧ «convAt»(k, h) ∈ R.carrier",
+			By(comm_ring.MulIn.Read(R), data, countsIn))
+		convolution := arg.Have(
+			"at a positive degree the convolution is minus the sum of the summands",
+			"∀k:num. "+
+				"    polynomial_mul(a, «counts», suc(k)) = "+
+				"    -module_sum(R.add, R.zero, «upTo»(k), λh:num. «summand»(k, h))",
+			Derive(func(b *Argument) {
+				b.FixAs[Nat]("k")
+				segment := b.Have(
+					"the next coefficient index extends the previous segment",
+					"«upTo»(suc(k)) = insert(suc(k), «upTo»(k))",
+					Cite(num_segment.BelowClauses))
+				freshIndex := b.Have(
+					"the fresh index is outside the old segment and has zero complementary index",
+					"suc(k) - suc(k) = 0 ∧ ¬(suc(k) ≤ k)",
+					Arith(),
+					TrivialNormalized())
+				fresh := b.Have(
+					"the fresh index does not occur in the old sum",
+					"suc(k) ∉ «upTo»(k)",
+					BySets(freshIndex))
+				lastTerm := b.Have(
+					"the count at zero makes the fresh term vanish",
+					"«convAt»(k, suc(k)) = R.zero",
+					By(freshIndex, data, At(comm_ring.MulRightZeroOn.Read(R), b.TermAs[A]("a(suc(k))"))))
+				oldTerms := b.Have(
+					"each old term is minus its summand",
+					"∀h:num. h ∈ «upTo»(k) ⇒ «convAt»(k, h) = -«summand»(k, h)",
+					Derive(func(c *Argument) {
+						c.FixAs[Nat]("h")
+						member := c.Assume()
+						bound := c.Have(
+							"a member of the old segment lies below its endpoint",
+							"h ≤ k",
+							BySets(member))
+						shift := c.Have(
+							"the complementary index is positive and is a successor",
+							"suc(k) - h = suc(k - h) ∧ suc(k) - h ≠ 0",
+							ByArith(bound))
+						c.Show(
+							"the count there is minus a term of t, and the sign comes out of the product",
+							By(
+								shift,
+								data,
+								At(comm_ring.MulRightNegOn.Read(R), c.TermAs[A]("a(h)"), c.TermAs[A]("t(suc(k - h))"))))
+					}))
+				replace := b.Have(
+					"replace the old convolution terms by their negatives",
+					"module_sum(R.add, R.zero, «upTo»(k), λh:num. «convAt»(k, h)) = "+
+						"module_sum(R.add, R.zero, «upTo»(k), λh:num. -«summand»(k, h))",
+					By(
+						oldTerms,
+						finite_sum.ModuleSumCongruence.At(
+							b.TermAs[Op[A]]("R.add"),
+							b.TermAs[A]("R.zero"),
+							b.TermAs[Set[Nat]]("«upTo»(k)"),
+							b.TermAs[Fun[Nat, A]]("λh:num. «convAt»(k, h)"),
+							b.TermAs[Fun[Nat, A]]("λh:num. -«summand»(k, h)"))))
+				oldSumIn := b.Have(
+					"the sum over the old segment belongs to the ring",
+					"module_sum(R.add, R.zero, «upTo»(k), λh:num. «convAt»(k, h)) ∈ R.carrier",
+					By(
+						summandsIn,
+						num_segment.FiniteBelow.At(b.TermAs[Nat]("k")),
+						At(
+							finite_sum.ModuleSumIn.Read(additive),
+							b.TermAs[Set[Nat]]("«upTo»(k)"),
+							b.TermAs[Fun[Nat, A]]("λh:num. «convAt»(k, h)"))))
+				dropLast := b.Have(
+					"the new term is zero so the old segment gives the whole sum",
+					"module_sum(R.add, R.zero, «upTo»(suc(k)), λh:num. «convAt»(k, h)) = "+
+						"module_sum(R.add, R.zero, «upTo»(k), λh:num. «convAt»(k, h))",
+					Simp(Fwd(segment)),
+					By(
+						summandsIn,
+						lastTerm,
+						fresh,
+						oldSumIn,
+						num_segment.FiniteBelow.At(b.TermAs[Nat]("k")),
+						At(
+							finite_sum.ModuleSumInsert.Read(additive),
+							b.TermAs[Set[Nat]]("«upTo»(k)"),
+							b.TermAs[Nat]("suc(k)"),
+							b.TermAs[Fun[Nat, A]]("λh:num. «convAt»(k, h)")),
+						At(
+							comm_monoid.LeftIdentityOn.Read(additive),
+							b.TermAs[A]("module_sum(R.add, R.zero, «upTo»(k), λh:num. «convAt»(k, h))"))))
+				b.Show(
+					"drop the vanishing fresh term and take the sign out of the sum",
+					Simp(Fwd(polynomial.PolynomialMulDef)),
+					By(
+						dropLast,
+						replace,
+						summandsIn,
+						num_segment.FiniteBelow.At(b.TermAs[Nat]("k")),
+						At(
+							finite_sum.ModuleSumNeg.Read(comm_ring.AddGroupOn.Read(R)),
+							b.TermAs[Set[Nat]]("«upTo»(k)"),
+							b.TermAs[Fun[Nat, A]]("λh:num. «summand»(k, h)"))))
+			}))
+		commute := arg.Have(
+			"the convolution commutes in the base ring",
+			"polynomial_mul(a, «counts») = polynomial_mul(«counts», a)",
+			By(
+				data,
+				countsIn,
+				At(polynomial.PolynomialMulComm.Read(R), a, arg.TermAs[Fun[Nat, A]]("«counts»"))))
+		constant := arg.Have(
+			"its constant coefficient vanishes",
+			"polynomial_mul(a, «counts», 0) = R.zero",
+			By(
+				data,
+				countsIn,
+				At(polynomial.PolynomialMulAtZero.Read(R), a, arg.TermAs[Fun[Nat, A]]("«counts»")),
+				At(comm_ring.MulRightZeroOn.Read(R), arg.TermAs[A]("a(0)"))))
+		euler := arg.Have(
+			"the Euler derivative equals the convolution with the counts",
+			"(λk:num. «numeral»(k) * a(k)) = polynomial_mul(«counts», a)",
+			Derive(func(b *Argument) {
+				b.Do(Funext())
+				b.FixAs[Nat]("k")
+				b.Cases(b.Term("k = 0"))
+				b.When(
+					"read the constant coefficient",
+					func(c *Argument, degreeCase Fact) {
+						zeroMultiple := c.Have(
+							"zero copies of one give zero",
+							"«numeral»(0) = R.zero",
+							Simp(Fwd(comm_monoid.MonoidPowDef)),
+							Arith(),
+							TrivialNormalized())
+						c.Show(
+							"at degree zero both sides vanish",
+							By(
+								zeroMultiple,
+								constant,
+								data,
+								commute,
+								degreeCase,
+								At(comm_ring.MulLeftZeroOn.Read(R), c.TermAs[A]("a(0)"))))
+					})
+				b.Otherwise(
+					"read a positive coefficient",
+					func(c *Argument, degreeCase Fact) {
+						predecessor := c.Have(
+							"the positive degree is the successor of its predecessor",
+							"suc(k - 1) = k",
+							ByArith(degreeCase))
+						derivative := c.Have(
+							"read the derivative at the preceding index",
+							"polynomial_derivative(a, k - 1) = "+
+								"-module_sum(R.add, R.zero, «upTo»(k - 1), λh:num. «summand»(k - 1, h))",
+							By(data))
+						c.Show(
+							"the derivative's coefficient at the predecessor is the convolution at k",
+							By(
+								predecessor,
+								derivative,
+								At(convolution, c.TermAs[Nat]("k - 1")),
+								commute,
+								polynomial.PolynomialDerivativeDef.At(
+									c.TermAs[Op[A]]("R.add"),
+									c.TermAs[A]("R.zero"),
+									c.TermAs[Op[A]]("R.mul"),
+									c.TermAs[A]("R.one"),
+									a,
+									c.TermAs[Nat]("k - 1"))))
+					})
+			}))
+		arg.Show(
+			"the Euler form of the series recurrence",
+			By(euler, data, countsIn, RecurrenceEuler.Read(R).At(a, arg.TermAs[Fun[Nat, A]]("«counts»"))))
 	}),
 })}
 

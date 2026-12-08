@@ -425,6 +425,18 @@ func (th ofNumDivThm) At(m, n Typed[Nat]) Fact {
 	return At(th.entry, m, n)
 }
 
+type ofNumDividesIffRemZeroThm struct{ entry *registry.ProofEntry }
+
+func (th ofNumDividesIffRemZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ofNumDividesIffRemZeroThm) DepName() string { return th.entry.Name }
+
+func (th ofNumDividesIffRemZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ofNumDividesIffRemZeroThm) At(m, n Typed[Nat]) Fact {
+	return At(th.entry, m, n)
+}
+
 type ofNumRemThm struct{ entry *registry.ProofEntry }
 
 func (th ofNumRemThm) Entry() *registry.ProofEntry { return th.entry }
@@ -651,6 +663,18 @@ func (th remRemThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th remRemThm) At(m, n Typed[Int]) Fact {
 	return At(th.entry, m, n)
+}
+
+type remRemByMultipleThm struct{ entry *registry.ProofEntry }
+
+func (th remRemByMultipleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th remRemByMultipleThm) DepName() string { return th.entry.Name }
+
+func (th remRemByMultipleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th remRemByMultipleThm) At(m, n, p Typed[Int]) Fact {
+	return At(th.entry, m, n, p)
 }
 
 type remRightNegThm struct{ entry *registry.ProofEntry }

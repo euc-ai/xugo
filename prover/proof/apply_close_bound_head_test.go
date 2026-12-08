@@ -68,7 +68,7 @@ func TestApplyClose_BoundHeadReadAtAPoint(t *testing.T) {
 				parse("zz_bh_d(λt:num. "+at("t")+", y, m)"))
 			sec := NewScript(makeStepTestEnv()).Section(goal)
 			var claims []*GoalStackNode
-			closed, miss := applyClose(sec, &claims, heads, rungOpts{depth: antecedentApplies})
+			closed, miss := applyClose(sec, &claims, heads, newRungOpts(t.Context(), antecedentApplies))
 			require.True(t, closed, "the product rule at λt. %s: %s", at("t"), miss)
 			require.Empty(t, byWorkingLeaves(sec, claims), "closed up to the head's claim")
 		})
@@ -82,7 +82,7 @@ func TestApplyClose_BoundHeadReadAtAPoint(t *testing.T) {
 			parse("zz_bh_d(λt:num. zz_bh_pow(t, n), y, m)"))
 		sec := NewScript(makeStepTestEnv()).Section(goal)
 		var claims []*GoalStackNode
-		closed, _ := applyClose(sec, &claims, heads, rungOpts{depth: antecedentApplies})
+		closed, _ := applyClose(sec, &claims, heads, newRungOpts(t.Context(), antecedentApplies))
 		require.False(t, closed, "the goal's value is the factor at another point")
 	})
 }

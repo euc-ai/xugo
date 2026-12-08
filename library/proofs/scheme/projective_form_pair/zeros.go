@@ -148,10 +148,7 @@ var FormValuesBound = formValuesBoundThm{family.Add(registry.ProofEntry{
 		identity := a.Have(
 			"k includes into M as a ring homomorphism",
 			"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-			By(
-				subK,
-				field.SubfieldSubring.Read(M).At(k),
-				ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(M)).At(k)))
+			By(subK, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 		evaluation := a.Have(
 			"evaluation at z is a ring map from the polynomials over k into M",
 			"ring_homomorphism(«polynomials», "+
@@ -485,8 +482,7 @@ var FormZerosRational = formZerosRationalThm{family.Add(registry.ProofEntry{
 											By(
 												M,
 												subK,
-												field.SubfieldSubring.Read(M).At(k),
-												ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(M)).At(k),
+												ring_homomorphism.SubfieldInclusionHom.Read(M).At(k),
 												within,
 												unit[0],
 												tBelow,
@@ -633,10 +629,7 @@ var AnisotropicForm = anisotropicFormThm{family.Add(registry.ProofEntry{
 		inclusion := a.Have(
 			"the inclusion of k into M is a ring map",
 			"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-			By(
-				subfieldK,
-				field.SubfieldSubring.Read(M).At(k),
-				ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+			By(subfieldK, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 		coefficientRing := ring_homomorphism.Source.Read(inclusion)
 		powers := a.Have(
 			"the (q^s − 1)·t-th power of a variable is a form of degree (q^s − 1)·t",

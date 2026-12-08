@@ -22,6 +22,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/closed_divisor"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_degree"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
 	"github.com/euc-ai/xugo/library/proofs/scheme/divisor_lattice_correspondence"
@@ -95,6 +96,10 @@ var PairMultiplesEqIff = pairMultiplesEqIffThm{family.Add(registry.ProofEntry{
 			Y *Expr[_LatticePair],
 			curve, invertible, uInL, uNonzero, vInL, vNonzero Fact,
 		) {
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
+				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+				By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
 			record := a.TermAs[FieldOps[A]]("L")
 			charts := a.Conjuncts(
 				a.Have(
@@ -109,7 +114,8 @@ var PairMultiplesEqIff = pairMultiplesEqIffThm{family.Add(registry.ProofEntry{
 				"k is a subfield of L")
 			laws := a.Conjuncts(
 				GroupPremises(
-					curve, divisor_lattice_correspondence.InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)),
+					curveLine,
+					divisor_lattice_correspondence.InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)),
 				"the structure pair is invertible",
 				"the inverse of an invertible pair",
 				"scaling an invertible pair")
@@ -148,6 +154,7 @@ var PairMultiplesEqIff = pairMultiplesEqIffThm{family.Add(registry.ProofEntry{
 							inverse[2],
 							inverse[3],
 							scaled[2].At(inverseOfY),
+							curveLine,
 							closed_divisor.PairQuotient.Read(L).At(
 								k, A0, A1, A01, t, b.TermAs[_LatticePair]("lattice_pair_scale(w, Y)"), Y)))
 				}))
@@ -502,6 +509,14 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 			D *Arrow[_LatticePair, Int],
 			curve, divisor Fact,
 		) {
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
+				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			curveCharts := a.Have(
+				"and its charts are Dedekind",
+				"«dedekindCharts»(A₀, A₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
 			record := a.TermAs[FieldOps[A]]("L")
 			X, pairDefinition := a.LetAs[_LatticePair]("X", "«scPair»(D)")
 			divisorsOfClass, classDefinition := a.LetAs[Set[_Divisor]](
@@ -510,15 +525,14 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 				"line",
 				"λE:(prod(set(A), set(A)) → int). "+
 					"    {x:A | x ∈ L.carrier ∧ (x = L.zero ∨ X = lattice_pair_scale(x, «scPair»(E)))}")
-			over := a.Have(
-				"the curve lies over the line of t",
-				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
-			correspondence := divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(
-				k, A0, A1, A01, t)
+			correspondence := a.Simplified(GroupPremises(
+				curveLine,
+				curveCharts,
+				divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t)))
 			laws := a.Conjuncts(
 				GroupPremises(
-					curve, divisor_lattice_correspondence.InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)),
+					curveLine,
+					divisor_lattice_correspondence.InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)),
 				"the structure pair is invertible",
 				"the inverse of an invertible pair",
 				"scaling an invertible pair")
@@ -555,7 +569,7 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 				"k is a subfield of L, so it lies in L",
 				"subfield(L, k) ∧ k ⊆ L.carrier",
 				By(
-					over,
+					curveLine,
 					algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t),
 					field.SubfieldSubset.At(record, k)))
 			one := comm_ring.OneIn.Read(field.RingOn.Read(L))
@@ -574,7 +588,7 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 					b.Show(
 						"the classes of two invertible pairs agree when one is a nonzero multiple of the other",
 						By(
-							over,
+							curveLine,
 							divisorE,
 							invertible.At(E),
 							invertibleX,
@@ -582,7 +596,7 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 							curve_degree.PairClassEqIff.Read(L).At(A0, A1, A01, t, b.TermAs[_LatticePair]("«scPair»(E)"), X)))
 				}))
 			member := a.Have(
-				"a member of the class is an effective closed divisor over whose pair X is a nonzero multiple",
+				"a member of the class is an effective closed divisor curveLine whose pair X is a nonzero multiple",
 				"∀E:(prod(set(A), set(A)) → int). "+
 					"    E ∈ T ⇔ "+
 					"    «scDivisor»(E) ∧ "+
@@ -603,7 +617,7 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 						By(reading, criterion.At(E)))
 				}))
 			multiplier := a.Have(
-				"a point of the line of E is a point of L, 0 or a multiplier of X over E",
+				"a point of the line of E is a point of L, 0 or a multiplier of X curveLine E",
 				"∀E:(prod(set(A), set(A)) → int). ∀x:A. "+
 					"    x ∈ line(E) ⇔ x ∈ L.carrier ∧ (x = L.zero ∨ X = lattice_pair_scale(x, «scPair»(E)))",
 				lineDefinition.Rw(),
@@ -671,7 +685,11 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 							given[0],
 							given[1],
 							laws[1].At(b.TermAs[_LatticePair]("«scPair»(E)")),
+							curveLine,
+							curveCharts,
 							closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, E),
+							curveLine,
+							curveCharts,
 							closed_divisor.EffectivePairIntegral.Read(L).At(k, A0, A1, A01, t, E)))
 					parts := b.Conjuncts(
 						inverted,
@@ -702,7 +720,7 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 					inClass := b.Assume()
 					given := b.Conjuncts(
 						b.Have(
-							"E is an effective closed divisor over whose pair X is a nonzero multiple",
+							"E is an effective closed divisor curveLine whose pair X is a nonzero multiple",
 							"«scDivisor»(E) ∧ "+
 								"(∀P:prod(set(A), set(A)). 0 ≤ E(P)) ∧ "+
 								"∃w:A. w ∈ L.carrier ∧ w ≠ L.zero ∧ X = lattice_pair_scale(w, «scPair»(E))",
@@ -755,10 +773,10 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 						BySets(given[0], sectionsInL))
 					E, section := b.UnpackAs[_Divisor](
 						GroupPremises(
-							curve,
 							invertibleX,
 							given[0],
 							given[1],
+							curveLine, curveCharts,
 							divisor_lattice_correspondence.EffectiveDivisorOfSection.Read(L).At(k, A0, A1, A01, t, X, v)),
 						"E")
 					parts := b.Conjuncts(
@@ -809,7 +827,7 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 					closedE := closedIn.At(E)
 					vL := b.MemberOf[on.L](v, inL)
 					constantMultiple := b.Have(
-						"a nonzero x of L is a multiplier of X over E exactly when it is a constant times v",
+						"a nonzero x of L is a multiplier of X curveLine E exactly when it is a constant times v",
 						Statement{
 							Binders:    "∀x:A.",
 							Hypotheses: []string{"x ∈ L.carrier", "x ≠ L.zero"},
@@ -927,7 +945,7 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 						"v ∈ L.carrier",
 						BySets(parts[0], sectionsInL))
 					alsoY := b.Have(
-						"so v is a multiplier of X over y",
+						"so v is a multiplier of X curveLine y",
 						"X = lattice_pair_scale(v, «scPair»(y))",
 						BySets(given[2], inL, parts[1], parts[2], multiplier.At(x, v), multiplier.At(y, v)))
 					closedX := closedIn.At(x)
@@ -958,6 +976,8 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 							closedX,
 							closedY,
 							equal,
+							curveLine,
+							curveCharts,
 							divisor_lattice_correspondence.ClosedDivisorPairInjective.Read(L).At(k, A0, A1, A01, t, x, y)))
 				}))
 			onto := a.Have(
@@ -997,14 +1017,10 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 // extension's, so the cast of that identity is the recurrence.
 var ZetaEulerProductAndLogDerivative = zetaEulerProductAndLogDerivativeThm{family.Add(registry.ProofEntry{
 	Name: "ZetaEulerProductAndLogDerivative",
-	Key:  "prop_9a2f0fd6d6de6ad",
+	Key:  "prop_97ffa319a0894e26",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
-		},
+		Binders:    "∀X:geometric_curve_on(A).",
+		Hypotheses: []string{},
 		Conclusion: "series_recurrence(real_ring, «zeta», λm:num. real_of_num(«count»(m))) ∧ " +
 			"(∀n:num. " +
 			"    «effective»(int_of_num(n)) = " +
@@ -1019,22 +1035,29 @@ var ZetaEulerProductAndLogDerivative = zetaEulerProductAndLogDerivativeThm{famil
 			"            n)))",
 	}, func(
 		a *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
-		algebraicallyClosed, inField, curve Fact,
+		x Fact,
 	) {
+		curveX := smooth_curve.ReadGeometricCurve(a, x)
+		M, K, k, A0, A1, A01, t :=
+			curveX.Ambient,
+			curveX.Functions,
+			curveX.Constants,
+			curveX.Chart0,
+			curveX.Chart1,
+			curveX.Overlap,
+			curveX.Coordinate
+		algebraicallyClosed, inField, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
 		points := a.TermAs[Set[_LatticePair]]("«points»")
 		degree := a.TermAs[Fun[_LatticePair, Nat]]("«pointDegree»")
 		functionField := a.Have(
 			"K is a field under M's operations",
-			"field_on(restrict_field(M, K))",
+			"field_on(restrict_field(X.ambient, X.functions))",
 			By(inField, field.SubfieldFieldOn.Read(M).At(K)))
 		closedPoints := a.Conjuncts(
 			a.Simplified(
 				GroupPremises(
 					curve, smooth_curve.ClosedPointsFiniteByDegree.Read(functionField).At(k, A0, A1, A01, t)),
-				curve_point_count.InAmbient),
+				curve_constant_extension.InAmbient),
 			"the curve has a closed point",
 			"closed points have finite positive degree",
 			"finitely many have bounded degree, and finitely many divisors each degree")
@@ -1095,7 +1118,7 @@ var ZetaEulerProductAndLogDerivative = zetaEulerProductAndLogDerivativeThm{famil
 								dividing,
 								nat_order.PosIffNonzero.At(m),
 								weighted_divisors.WeightedMultiplesDef,
-								curve_point_count.ExtensionCountClosedPoints.Read(M).At(K, k, A0, A1, A01, t, m)))
+								curve_point_count.ExtensionCountClosedPoints.Read(x).At(m)))
 					})
 			}))
 		a.Show(

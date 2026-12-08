@@ -294,6 +294,65 @@ func (th deltaAtInjectiveThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(R, S)
 }
 
+type finiteFreeModuleMemberThm struct{ entry *registry.ProofEntry }
+
+func (th finiteFreeModuleMemberThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteFreeModuleMemberThm) DepName() string { return th.entry.Name }
+
+func (th finiteFreeModuleMemberThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteFreeModuleMemberThm) Inst(bindA, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindD)
+}
+
+func (th finiteFreeModuleMemberThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type1]], c Typed[Fun[Type1, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(R, S, c)
+}
+
+type finiteFreeModuleMemberReading struct{ fact Fact }
+
+func (th finiteFreeModuleMemberReading) AsFact() Fact { return th.fact }
+
+func (th finiteFreeModuleMemberThm) Read(instance any) finiteFreeModuleMemberReading {
+	return finiteFreeModuleMemberReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteFreeModuleMemberReading) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], c Typed[Fun[Type1, Type0]]) Fact {
+	return th.fact.At(R, c)
+}
+
+type freeBilinearUniqueThm struct{ entry *registry.ProofEntry }
+
+func (th freeBilinearUniqueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeBilinearUniqueThm) DepName() string { return th.entry.Name }
+
+func (th freeBilinearUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeBilinearUniqueThm) Inst(bindA, bindB, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindD, bindE)
+}
+
+func (th freeBilinearUniqueThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], S Typed[Set[Type2]], T Typed[Set[Type3]], f, g Typed[Fun2[Fun[Type2, Type0], Fun[Type3, Type0], Type1]], u Typed[Fun[Type2, Type0]], v Typed[Fun[Type3, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3]()).At(R, M, S, T, f, g, u, v)
+}
+
+type freeBilinearUniqueReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th freeBilinearUniqueReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th freeBilinearUniqueThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) freeBilinearUniqueReading[Car0, Car1] {
+	return freeBilinearUniqueReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th freeBilinearUniqueReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](S Typed[Set[Type2]], T Typed[Set[Type3]], f, g Typed[Fun2[Fun[Type2, Type0], Fun[Type3, Type0], Type1]], u Typed[Fun[Type2, Type0]], v Typed[Fun[Type3, Type0]]) Fact {
+	return th.fact.At(S, T, f, g, u, v)
+}
+
 type freeHomExpandThm struct{ entry *registry.ProofEntry }
 
 func (th freeHomExpandThm) Entry() *registry.ProofEntry { return th.entry }
@@ -646,6 +705,22 @@ func (th freeModuleOnThm) Read[S interface {
 
 func (th freeModuleOnReading[Car0]) At[Type1 TypePhantom](S Typed[Set[Type1]]) Fact {
 	return th.fact.At(S)
+}
+
+type freeModulePointwiseThm struct{ entry *registry.ProofEntry }
+
+func (th freeModulePointwiseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeModulePointwiseThm) DepName() string { return th.entry.Name }
+
+func (th freeModulePointwiseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeModulePointwiseThm) Inst(bindA, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindD)
+}
+
+func (th freeModulePointwiseThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type1]], a, b Typed[Fun[Type1, Type0]], r Typed[Type0], x Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(R, S, a, b, r, x)
 }
 
 type freeModuleRecordDefThm struct{ entry *registry.ProofEntry }

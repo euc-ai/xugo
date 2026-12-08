@@ -214,6 +214,37 @@ func (th divisionShrinksColengthReading[Car0]) At[Type0 TypePhantom](k, S, H, Q 
 	return th.fact.At(k, S, H, Q)
 }
 
+type finiteColengthFinitelyGeneratedThm struct{ entry *registry.ProofEntry }
+
+func (th finiteColengthFinitelyGeneratedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteColengthFinitelyGeneratedThm) DepName() string { return th.entry.Name }
+
+func (th finiteColengthFinitelyGeneratedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteColengthFinitelyGeneratedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteColengthFinitelyGeneratedThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, k, H Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, k, H)
+}
+
+type finiteColengthFinitelyGeneratedReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th finiteColengthFinitelyGeneratedReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th finiteColengthFinitelyGeneratedThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) finiteColengthFinitelyGeneratedReading[Car0] {
+	return finiteColengthFinitelyGeneratedReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th finiteColengthFinitelyGeneratedReading[Car0]) At[Type0 TypePhantom](S, k, H Typed[Set[Type0]]) Fact {
+	return th.fact.At(S, k, H)
+}
+
 type finiteColengthIdealHeightThm struct{ entry *registry.ProofEntry }
 
 func (th finiteColengthIdealHeightThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1093,6 +1124,39 @@ func (th invertibleIdealsIntegrallyClosedThm) Read[S interface {
 }
 
 func (th invertibleIdealsIntegrallyClosedReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+	return th.fact.At(S)
+}
+
+type invertibleIdealsIntegrallyClosedInFractionsThm struct{ entry *registry.ProofEntry }
+
+func (th invertibleIdealsIntegrallyClosedInFractionsThm) Entry() *registry.ProofEntry {
+	return th.entry
+}
+
+func (th invertibleIdealsIntegrallyClosedInFractionsThm) DepName() string { return th.entry.Name }
+
+func (th invertibleIdealsIntegrallyClosedInFractionsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th invertibleIdealsIntegrallyClosedInFractionsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th invertibleIdealsIntegrallyClosedInFractionsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S)
+}
+
+type invertibleIdealsIntegrallyClosedInFractionsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th invertibleIdealsIntegrallyClosedInFractionsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th invertibleIdealsIntegrallyClosedInFractionsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) invertibleIdealsIntegrallyClosedInFractionsReading[Car0] {
+	return invertibleIdealsIntegrallyClosedInFractionsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th invertibleIdealsIntegrallyClosedInFractionsReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
 	return th.fact.At(S)
 }
 

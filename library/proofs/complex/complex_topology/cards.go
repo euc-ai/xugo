@@ -2,7 +2,7 @@ package complex_topology
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
@@ -104,7 +104,7 @@ var ContinuousComplexSum = continuousComplexSumThm{family.Add(registry.ProofEntr
 	Deps: []registry.EntryLike{
 		ContinuousComplexAdd,
 		continuous.Constant,
-		module.ModuleSumInsertMonoid,
+		finite_sum.ModuleSumInsert,
 		comm_ring.AddMonoidOn,
 		complex_field.CommRingOn,
 	},
@@ -121,7 +121,7 @@ var ContinuousComplexSum = continuousComplexSumThm{family.Add(registry.ProofEntr
 	},
 		"Induct on the finite set. The empty sum is the constant zero (continuous.Constant); inserting "+
 			"an index adds one continuous term (ContinuousComplexAdd), the sum read at ℂ's additive monoid "+
-			"(ModuleSumInsertMonoid at comm_ring.AddMonoidOn of complex_field.CommRingOn). finite(s) is "+
+			"(ModuleSumInsert at comm_ring.AddMonoidOn of complex_field.CommRingOn). finite(s) is "+
 			"load-bearing: off a finite set the fold is an unspecified value that may vary with x."),
 	Reading: "The form the matrix products of projection_bundle are read in: an entry " +
 		"of a product of continuous matrices is such a sum over the indices below the size.",
@@ -135,7 +135,7 @@ var ContinuousComplexProduct = continuousComplexProductThm{family.Add(registry.P
 	Deps: []registry.EntryLike{
 		ContinuousComplexMul,
 		continuous.Constant,
-		module.ModuleSumInsertMonoid,
+		finite_sum.ModuleSumInsert,
 		comm_ring.MulMonoidOn,
 		complex_field.CommRingOn,
 	},
@@ -153,7 +153,7 @@ var ContinuousComplexProduct = continuousComplexProductThm{family.Add(registry.P
 		"Induct on the finite set. The empty product is the constant one "+
 			"(continuous.Constant); inserting an index multiplies by one continuous "+
 			"factor (ContinuousComplexMul), the product read at ℂ's multiplicative monoid "+
-			"(ModuleSumInsertMonoid at comm_ring.MulMonoidOn of complex_field.CommRingOn)."),
+			"(ModuleSumInsert at comm_ring.MulMonoidOn of complex_field.CommRingOn)."),
 	Reading: "With ContinuousComplexSum it makes a determinant of continuous entries " +
 		"continuous: the Leibniz sum runs over the finite symmetric group of products of entries.",
 })}

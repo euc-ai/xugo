@@ -405,7 +405,7 @@ var kernelSeparation = kernelSeparationThm{family.Add(registry.ProofEntry{
 							powers.At(t),
 							homχ,
 							group_homomorphism.MapIn.At(G, units, χ, t),
-							abelian_group.GroupOn.Read(roots_of_unity.FieldUnitsAbelianGroupOn.Read(complex_field.FieldOn)),
+							abelian_group.GroupOn.Read(field.FieldUnitsAbelianGroupOn.Read(complex_field.FieldOn)),
 							cyclic_group.PrimeOrderPower.At(units, χ.Apply(t), j)))
 					orderP := b.Conjuncts(
 						primePower,

@@ -6,8 +6,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/constant_field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/principal_ideal_domain"
-	"github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
+	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -17,9 +18,10 @@ import (
 // below deg F stay a basis of the extended first chart over l[t]. The model's
 // charts are a curve over the line with that power basis
 // (PlaneEquationBiaffineCurve), and K is regular over k, so the extended curve
-// and its genus are the constant extension's (curve_point_count.ConstantChartCurve,
-// ConstantChartGenus). Read in M, the first chart is a subring lying in K and
-// holding k[t] (CurveOverLineFirstChart), so a k[t]-submodule of K, and its
+// and its genus are the constant extension's
+// (curve_constant_extension.ConstantChartCurve, ConstantChartGenus). Read in M,
+// the first chart is a subring lying in K and holding k[t]
+// (algebraic_curve.CurveOverLineFirstChart), so a k[t]-submodule of K, and its
 // basis stays a basis of its chart over the chart of k[t] (ConstantChartBasis),
 // which is l[t] (ConstantPolynomialChart).
 var PlaneModelBaseChange = planeModelBaseChangeThm{family.Add(registry.ProofEntry{
@@ -89,7 +91,7 @@ var PlaneModelBaseChange = planeModelBaseChangeThm{family.Add(registry.ProofEntr
 					By(
 						subfieldK,
 						curve,
-						curve_point_count.CurveOverLineFirstChart.Read(M).At(K, k, chart, second, overlap, t))),
+						algebraic_curve.CurveOverLineFirstChart.Read(M).At(K, k, chart, second, overlap, t))),
 				"the first chart is a subring of M",
 				"it lies in K",
 				"it holds k[t]")
@@ -109,11 +111,16 @@ var PlaneModelBaseChange = planeModelBaseChangeThm{family.Add(registry.ProofEntr
 				"submodule(restrict_ring(field_ring(M), «pmPolynomials»), "+
 					"    regular_module(field_ring(M)), "+
 					"    «pmChart0»)",
+				By(M, chartRing, lineInChart, fractional_ideal.SubringSubmodule.At(fieldM, polynomials, chart)))
+			algebraic := a.Have(
+				"of finite degree over k, l is algebraic over k",
+				"l ⊆ algebraic_elements(M, k)",
 				By(
-					M,
-					chartRing,
-					lineInChart,
-					principal_ideal_domain.ConstantSubringSubmodule.At(fieldM, polynomials, chart)))
+					kSubfield,
+					subfieldL,
+					kInL,
+					finiteExtension,
+					algebraic_element.FiniteExtensionAlgebraicElements.Read(M).At(k, l)))
 			a.Show(
 				"the extended charts and the extended power basis",
 				SplitConj(
@@ -125,9 +132,9 @@ var PlaneModelBaseChange = planeModelBaseChangeThm{family.Add(registry.ProofEntr
 							curve,
 							subfieldL,
 							kInL,
-							finiteExtension,
-							curve_point_count.ConstantChartCurve.At(fieldM, K, k, l, chart, second, overlap, t),
-							curve_point_count.ConstantChartGenus.At(fieldM, K, k, l, chart, second, overlap, t))),
+							algebraic,
+							curve_constant_extension.ConstantChartCurve.At(fieldM, K, k, l, chart, second, overlap, t),
+							curve_constant_extension.ConstantChartGenus.At(fieldM, K, k, l, chart, second, overlap, t))),
 					Case(
 						"a basis of the first chart, a k[t]-submodule of K, stays "+
 							"a basis of its chart over the chart of k[t], which is l[t]",
@@ -136,7 +143,9 @@ var PlaneModelBaseChange = planeModelBaseChangeThm{family.Add(registry.ProofEntr
 							regular,
 							subfieldL,
 							kInL,
+							kSubfield,
 							finiteExtension,
+							algebraic,
 							line[0],
 							line[1],
 							lineInK,

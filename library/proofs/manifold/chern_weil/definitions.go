@@ -89,22 +89,18 @@ var ComplexWedgeDef = complexWedgeDefThm{family.Define(registry.DefEntry{
 			"∀y:(num → real). " +
 			"∀V:(num → num → real). " +
 			"    complex_form_wedge(n, T, 𝒜, p, q, α, β, c, y, V) = " +
-			"    complex_of_real(manifold_form_wedge⟨n⟩(T, " +
-			"            𝒜, " +
-			"            p, " +
-			"            q, " +
-			"            complex_form_real(α), " +
-			"            complex_form_real(β))(c, y, V) - " +
+			"    complex_of_real( " +
+			"        manifold_form_wedge⟨n⟩(T, 𝒜, p, q, complex_form_real(α), complex_form_real(β))(c, " +
+			"            y, " +
+			"            V) - " +
 			"        manifold_form_wedge⟨n⟩(T, 𝒜, p, q, complex_form_imag(α), complex_form_imag(β))(c, " +
 			"            y, " +
 			"            V)) + " +
 			"    complex_i * " +
-			"    complex_of_real(manifold_form_wedge⟨n⟩(T, " +
-			"            𝒜, " +
-			"            p, " +
-			"            q, " +
-			"            complex_form_real(α), " +
-			"            complex_form_imag(β))(c, y, V) + " +
+			"    complex_of_real( " +
+			"        manifold_form_wedge⟨n⟩(T, 𝒜, p, q, complex_form_real(α), complex_form_imag(β))(c, " +
+			"            y, " +
+			"            V) + " +
 			"        manifold_form_wedge⟨n⟩(T, 𝒜, p, q, complex_form_imag(α), complex_form_real(β))(c, y, V))",
 	},
 })}

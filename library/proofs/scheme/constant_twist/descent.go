@@ -12,11 +12,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/function_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
@@ -113,7 +111,6 @@ var ConstantAutomorphismExtends = constantAutomorphismExtendsThm{family.Add(regi
 			composite := a.TermAs[Set[A]]("«composite»")
 			upstairs := a.TermAs[Set[Permutation[A]]]("field_automorphisms(M, L, «composite»)")
 			downstairs := a.TermAs[Set[Permutation[A]]]("field_automorphisms(M, k, «constants»)")
-			nothing := a.TermAs[Set[A]]("∅")
 			q := a.TermAs[Nat]("card(k)")
 			xPowerMinusX := a.TermAs[Fun[Nat, A]]("vec_sub(basis_vector(card(k) ^ e), basis_vector(1))")
 			data := readConstantComposite(a, M, L, k, e, closed, regular, finiteK, positive)
@@ -183,9 +180,8 @@ var ConstantAutomorphismExtends = constantAutomorphismExtendsThm{family.Add(regi
 					u := b.FixAs[Permutation[A]]("u")
 					member := b.Assume()
 					laws := b.Have(
-						"u permutes N, keeps sums and products and fixes L",
-						"u ∈ symmetric_group(«composite») ∧ "+
-							"(∀x y:A. "+
+						"u keeps the sums and products of N and fixes L",
+						"(∀x y:A. "+
 							"    x ∈ «composite» ∧ y ∈ «composite» ⇒ "+
 							"    permutation_map(u, x + y) = permutation_map(u, x) + permutation_map(u, y)) ∧ "+
 							"(∀x y:A. "+
@@ -202,7 +198,11 @@ var ConstantAutomorphismExtends = constantAutomorphismExtendsThm{family.Add(regi
 							inN := c.Have(
 								"x and its image lie in N",
 								"x ∈ «composite» ∧ permutation_map(u, x) ∈ «composite»",
-								BySets(inConstants, data.cInN, laws, symmetric_group.SymmetricGroupMapsInto.At(composite, u, x)))
+								BySets(
+									inConstants,
+									data.cInN,
+									member,
+									field_automorphism.AutomorphismMapsInto.At(m, L, composite, u, x)))
 							image := c.TermAs[A]("permutation_map(u, x)")
 							c.Show(
 								"its image is a root in M",
@@ -270,15 +270,6 @@ var ConstantAutomorphismExtends = constantAutomorphismExtendsThm{family.Add(regi
 					"    g(u) ∈ field_automorphisms(M, k, «constants») ∧ "+
 					"    (∀c:A. c ∈ «constants» ⇒ permutation_map(g(u), c) = permutation_map(u, c))",
 				By(restrictions))
-			widened := a.Have(
-				"automorphisms over L are automorphisms over ∅ of the adjoined field",
-				"field_automorphisms(M, L, «composite») ⊆ "+
-					"field_automorphisms(M, ∅, field_adjoin(M, L, «constants»))",
-				Simp(Fwd(constant_composite.ConstantCompositeDef)),
-				By(
-					set_order.EmptySubset,
-					field_automorphism.AutomorphismsAntitone.Read(M).At(
-						nothing, L, a.TermAs[Set[A]]("field_adjoin(M, L, «constants»)"))))
 			fixesField := a.Have(
 				"an automorphism over L fixes L",
 				Statement{
@@ -327,11 +318,11 @@ var ConstantAutomorphismExtends = constantAutomorphismExtendsThm{family.Add(regi
 						BySets(
 							M,
 							same,
-							widened,
 							carriers,
 							onConstants,
 							onField,
-							field_automorphism.AutomorphismsAgreeOnGenerators.Read(M).At(L, constants, u, v)))
+							constant_composite.ConstantCompositeDef.At(m, L, constants),
+							field_automorphism.AutomorphismsAgreeOnGenerators.Read(M).At(L, L, constants, u, v)))
 				}))
 			images := a.TermAs[Set[Permutation[A]]]("image(g, field_automorphisms(M, L, «composite»))")
 			inside := a.Have(
@@ -482,45 +473,39 @@ var ConstantAutomorphismLiftExists = constantAutomorphismLiftExistsThm{family.Ad
 		}),
 })}
 
-// ConstantTwistOrder — an automorphism p of N = L·l acting as s on L and as the
-// q-power on l has the order e of s, when s^e = 1 and l has q^e elements. By
-// induction p^j acts as s^j on L and as the q^j-power on l; so p^e is the
-// identity on L and on l, which generate N. If p^d is the identity then every
-// point of l is fixed by the q^d-power, of which there are at most q^d, so
-// q^e ≤ q^d.
+// ConstantTwistOrder — an automorphism p of N = L·l over any base B, acting as s
+// on L and as the q-power on l, has the order e of s, when s^e = 1 and l has
+// q^e elements.
+// On L, which s keeps, p^j acts as s^j, and on the subfield l as the
+// q^j-power; so p^e is the identity on L and on l, which generate N. If p^d
+// is the identity then every point of l is fixed by the q^d-power, of which
+// there are at most q^d, so q^e ≤ q^d.
 var ConstantTwistOrder = constantTwistOrderThm{family.Add(registry.ProofEntry{
 	Name: "ConstantTwistOrder",
-	Key:  "prop_772d5c4e3c1a0afd",
+	Key:  "prop_25d464dd112e19a2",
 	Build: family.Theorem(Statement{
 		Abbrev: Abbrev{
-			{Name: "power", Text: "λs:permutation(A). λd:num. " +
-				"    monoid_pow⟨A:permutation(A)⟩( " +
-				"        (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-				"        permutation_identity⟨A:A⟩, " +
-				"        s, " +
-				"        d)"},
 			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), e)"},
 			{Name: "composite", Text: "constant_composite(M, L, «constants»)"},
 		},
-		Binders: "∀M:field_on(A). ∀k L:set(A). ∀e:num. ∀s p:permutation(A).",
+		Binders: "∀M:field_on(A). ∀B k L:set(A). ∀e:num. ∀s p:permutation(A).",
 		Hypotheses: []string{
 			"algebraically_closed_field(M)",
 			"regular_function_field(M, k, L)",
 			"finite(k)",
 			"0 < e",
-			"s ∈ field_automorphisms(M, ∅, L)",
-			"«power»(s, e) = permutation_identity",
-			"p ∈ field_automorphisms(M, ∅, «composite»)",
+			"s ∈ field_automorphisms(M, B, L)",
+			"permutation_pow(s, e) = permutation_identity",
+			"p ∈ field_automorphisms(M, B, «composite»)",
 			"∀x:A. x ∈ L ⇒ permutation_map(p, x) = permutation_map(s, x)",
 			"∀c:A. c ∈ «constants» ⇒ permutation_map(p, c) = monoid_pow(M.mul, M.one, c, card(k))",
 		},
-		Conclusion: "«power»(p, e) = permutation_identity ∧ " +
-			"(∀d:num. 0 < d ∧ «power»(p, d) = permutation_identity ⇒ e ≤ d)",
+		Conclusion: "permutation_pow(p, e) = permutation_identity ∧ permutation_order(p) = e",
 	},
 		func(
 			a *Argument,
 			M field.FieldFact[on.M],
-			k, L *Expr[Set[A]],
+			B, k, L *Expr[Set[A]],
 			e *Expr[Nat],
 			s, p *Expr[Permutation[A]],
 			closed, regular, finiteK, positive, sIn, annihilates, pIn, onField, onConstants Fact,
@@ -528,70 +513,44 @@ var ConstantTwistOrder = constantTwistOrderThm{family.Add(registry.ProofEntry{
 			m := a.TermAs[FieldOps[A]]("M")
 			q := a.TermAs[Nat]("card(k)")
 			constants := a.TermAs[Set[A]]("«constants»")
-			nothing := a.TermAs[Set[A]]("∅")
 			composite := a.TermAs[Set[A]]("«composite»")
 			permutations := a.TermAs[group.GroupOps[Permutation[A]]]("permutation_group")
-			fieldGroup := a.TermAs[Set[Permutation[A]]]("field_automorphisms(M, ∅, L)")
-			compositeGroup := a.TermAs[Set[Permutation[A]]]("field_automorphisms(M, ∅, «composite»)")
+			compositeGroup := a.TermAs[Set[Permutation[A]]]("field_automorphisms(M, B, «composite»)")
 			identity := a.TermAs[Permutation[A]]("permutation_identity")
-			monoid := comm_ring.MulMonoidOn.Read(field.RingOn.Read(M))
 			data := readConstantComposite(a, M, L, k, e, closed, regular, finiteK, positive)
-			fieldSubgroup := a.Have(
-				"the automorphisms of L are a subgroup of permutations of L",
-				"subgroup(permutation_group, field_automorphisms(M, ∅, L)) ∧ "+
-					"field_automorphisms(M, ∅, L) ⊆ symmetric_group(L)",
-				By(field_automorphism.AutomorphismsSubgroup.Read(M).At(nothing, L)))
 			compositeSubgroup := a.Have(
 				"and those of N",
-				"subgroup(permutation_group, field_automorphisms(M, ∅, «composite»))",
-				By(field_automorphism.AutomorphismsSubgroup.Read(M).At(nothing, composite)))
+				"subgroup(permutation_group, field_automorphisms(M, B, «composite»))",
+				By(field_automorphism.AutomorphismsSubgroup.Read(M).At(B, composite)))
+			sKeepsL := a.Have(
+				"s maps L into itself",
+				"∀x:A. x ∈ L ⇒ permutation_map(s, x) ∈ L",
+				BySets(sIn, field_automorphism.AutomorphismMapsInto.Inst[A]().At(m, B, L, s)))
 			powerOnField := a.Have(
-				"p^j acts on L as s^j",
-				"∀j:num. ∀x:A. x ∈ L ⇒ permutation_map(«power»(p, j), x) = permutation_map(«power»(s, j), x)",
+				"p^j acts on L as s^j: on L both are the j-th iterate of s",
+				Statement{
+					Binders:    "∀j:num. ∀x:A.",
+					Hypotheses: []string{"x ∈ L"},
+					Conclusion: "permutation_map(permutation_pow(p, j), x) = permutation_map(permutation_pow(s, j), x)",
+				},
 				Derive(func(b *Argument) {
 					j := b.FixAs[Nat]("j")
-					b.Induct(j)
-					b.Base(
-						"both zeroth powers are the identity",
-						Simp(Fwd(comm_monoid.MonoidPowDef)),
-						Basic())
-					b.Step(
-						"one more factor is p on the left and s on the right",
-						func(c *Argument, inductive Fact) {
-							x := c.FixAs[A]("x")
-							inField := c.Assume()
-							sPower := c.TermAs[Permutation[A]]("«power»(s, j)")
-							pPower := c.TermAs[Permutation[A]]("«power»(p, j)")
-							value := c.TermAs[A]("permutation_map(«power»(s, j), x)")
-							stays := c.Have(
-								"s^j keeps L",
-								"permutation_map(«power»(s, j), x) ∈ L",
-								BySets(
-									inField,
-									sIn,
-									fieldSubgroup,
-									symmetric_group.PermutationPowerIn.At(fieldGroup, s, j),
-									symmetric_group.SymmetricGroupMapsInto.At(L, sPower, x)))
-							c.Show(
-								"unfold the next powers and apply p, then s",
-								By(
-									inField,
-									stays,
-									inductive.At(x),
-									onField.At(value),
-									comm_monoid.MonoidPowDef,
-									symmetric_group.MapCompose.At(p, pPower, x),
-									symmetric_group.MapCompose.At(s, sPower, x)))
-						})
+					x := b.FixAs[A]("x")
+					inField := b.Assume()
+					b.Show(
+						"p agrees with s on L, which s keeps",
+						By(
+							Normalized,
+							inField,
+							sKeepsL,
+							onField,
+							symmetric_group.PermutationPowerAgrees.At(p, b.TermAs[Fun[A, A]]("permutation_map(s)"), L, j, x),
+							symmetric_group.PermutationPowerMap.At(s, j, x)))
 				}))
 			inCarrier := a.Have(
 				"l lies in M",
 				"«constants» ⊆ M.carrier",
 				By(data.subC, field.SubfieldSubset.At(m, constants)))
-			powerStays := a.Have(
-				"l is closed under powers",
-				"∀c:A. ∀n:num. c ∈ «constants» ⇒ monoid_pow(M.mul, M.one, c, n) ∈ «constants»",
-				By(M, data.subC, At(field.SubfieldPowerIn, m, constants)))
 			powerOnConstants := a.Have(
 				"p^j acts on l as the q^j-power",
 				Statement{
@@ -599,53 +558,21 @@ var ConstantTwistOrder = constantTwistOrderThm{family.Add(registry.ProofEntry{
 					Hypotheses: []string{
 						"c ∈ «constants»",
 					},
-					Conclusion: "permutation_map(«power»(p, j), c) = monoid_pow(M.mul, M.one, c, card(k) ^ j)",
+					Conclusion: "permutation_map(permutation_pow(p, j), c) = monoid_pow(M.mul, M.one, c, card(k) ^ j)",
 				},
 				Derive(func(b *Argument) {
 					j := b.FixAs[Nat]("j")
-					b.Induct(j)
-					b.Base(
-						"the first power of c is c",
-						func(c *Argument) {
-							x := c.FixAs[A]("x")
-							member := c.Assume()
-							inside := c.Have(
-								"x lies in M",
-								"x ∈ M.carrier",
-								BySets(member, inCarrier))
-							c.Do(Simp(Fwd(comm_monoid.MonoidPowDef), Fwd(nat_arith.NatPow), Fwd(symmetric_group.MapIdentity)))
-							c.Show(
-								"the zeroth powers are the identity",
-								By(inside, comm_monoid.PowOneOn.Read(monoid).AsFact().At(x)))
-						})
-					b.Step(
-						"one more factor of p raises to the q-th power once more",
-						func(c *Argument, inductive Fact) {
-							x := c.FixAs[A]("x")
-							member := c.Assume()
-							exponent := c.TermAs[Nat]("card(k) ^ j")
-							value := c.TermAs[A]("monoid_pow(M.mul, M.one, x, card(k) ^ j)")
-							inside := c.Have(
-								"x lies in M",
-								"x ∈ M.carrier",
-								BySets(member, inCarrier))
-							exponentStep := c.Have(
-								"the exponent is multiplied by q",
-								"card(k) ^ suc(j) = (card(k) ^ j) * card(k)",
-								By(Normalized, nat_arith.NatPow, nat_arith.MulSym.At(q, exponent)))
-							c.Do(
-								exponentStep.Rw(),
-								Simp(Fwd(comm_monoid.MonoidPowDef), Fwd(symmetric_group.MapCompose)))
-							c.Show(
-								"apply p to the q^j-power, then multiply the exponents",
-								By(
-									member,
-									inside,
-									inductive.At(x),
-									powerStays.At(x, exponent),
-									onConstants.At(value),
-									comm_monoid.PowPowOn.Read(monoid).AsFact().At(x, exponent, q)))
-						})
+					x := b.FixAs[A]("x")
+					member := b.Assume()
+					b.Show(
+						"p acts as the q-power on the subfield l",
+						By(
+							member,
+							data.subC,
+							inCarrier,
+							onConstants,
+							At(field.SubfieldPowerIn, m, constants),
+							finite_field.FrobeniusPermutationPower.Read(M).At(constants, p, q, j, x)))
 				}))
 			fixedConstants := a.Have(
 				"the q^e-power fixes l",
@@ -654,18 +581,18 @@ var ConstantTwistOrder = constantTwistOrderThm{family.Add(registry.ProofEntry{
 				BySets())
 			sameGroup := a.Have(
 				"N is L(l)",
-				"field_automorphisms(M, ∅, field_adjoin(M, L, «constants»)) = "+
-					"field_automorphisms(M, ∅, «composite»)",
+				"field_automorphisms(M, B, field_adjoin(M, L, «constants»)) = "+
+					"field_automorphisms(M, B, «composite»)",
 				Simp(Fwd(constant_composite.ConstantCompositeDef)),
 				Basic())
 			carriers := a.Have(
 				"L and l lie in M",
 				"L ⊆ M.carrier ∧ «constants» ⊆ M.carrier",
 				By(data.subL, inCarrier, field.SubfieldSubset.At(m, L)))
-			pPowerE := a.TermAs[Permutation[A]]("«power»(p, e)")
+			pPowerE := a.TermAs[Permutation[A]]("permutation_pow(p, e)")
 			top := a.Have(
 				"p^e and the identity agree on L and on l, which generate N",
-				"«power»(p, e) = permutation_identity",
+				"permutation_pow(p, e) = permutation_identity",
 				BySets(
 					M,
 					carriers,
@@ -674,7 +601,7 @@ var ConstantTwistOrder = constantTwistOrderThm{family.Add(registry.ProofEntry{
 					compositeSubgroup,
 					symmetric_group.PermutationPowerIn.At(compositeGroup, p, e),
 					group.SubgroupOne.At(permutations, compositeGroup),
-					field_automorphism.AutomorphismsAgreeOnGenerators.Read(M).At(L, constants, pPowerE, identity),
+					field_automorphism.AutomorphismsAgreeOnGenerators.Read(M).At(B, L, constants, pPowerE, identity),
 					symmetric_group.MapIdentity,
 					powerOnField.At(e),
 					powerOnConstants.At(e),
@@ -684,58 +611,55 @@ var ConstantTwistOrder = constantTwistOrderThm{family.Add(registry.ProofEntry{
 				"l has q^e members",
 				"has_size(«constants», card(k) ^ e)",
 				By(closed, data.subK, finiteK, positive, finite_field.FiniteConstantsSubfield.Read(M).At(k, e)))
+			least := a.Have(
+				"a smaller positive exponent would not fix l, so every positive annihilator is at least e",
+				"∀d:num. 0 < d ∧ permutation_pow(p, d) = permutation_identity ⇒ e ≤ d",
+				Derive(func(b *Argument) {
+					d := b.FixAs[Nat]("d")
+					annihilator := b.Assume()
+					parts := b.Conjuncts(
+						annihilator,
+						"d is positive",
+						"p^d is the identity")
+					_, _, atLeastTwo := b.Obtain2As[Nat, Nat](
+						"q is at least two",
+						"∃c n:num. ring_prime_characteristic(field_ring(M), c) ∧ 0 < n ∧ card(k) = c ^ n ∧ 2 ≤ card(k)",
+						By(data.subK, finiteK, finite_field.FiniteSubfieldPrimePower.Read(M).At(k)))
+					exponentSize := b.Have(
+						"q^d exceeds one",
+						"1 < card(k) ^ d",
+						ByArith(atLeastTwo, parts[0], nat_arith.NatPow, nat_order.LessThanPow.At(q, b.TermAs[Nat]("0"), d)))
+					larger := b.TermAs[Set[A]]("finite_constants(field_ring(M), card(k), d)")
+					fixed := b.Have(
+						"every point of l is fixed by the q^d-power",
+						"∀c:A. c ∈ «constants» ⇒ monoid_pow(M.mul, M.one, c, card(k) ^ d) = c",
+						Derive(func(c *Argument) {
+							x := c.FixAs[A]("x")
+							member := c.Assume()
+							c.Show(
+								"p^d is the identity",
+								By(member, parts[1], powerOnConstants.At(d, x), symmetric_group.MapIdentity))
+						}))
+					contained := b.Have(
+						"so l lies among the q^d-fixed points",
+						"«constants» ⊆ finite_constants(field_ring(M), card(k), d)",
+						Simp(Fwd(finite_field.FiniteConstantsDef), Fwd(field.FieldRingDef)),
+						BySets(fixed, inCarrier, finite_field.FiniteConstantsDef))
+					bounded := b.Have(
+						"of which there are at most q^d",
+						"finite(«constants») ∧ card(«constants») ≤ card(k) ^ d",
+						By(
+							contained,
+							exponentSize,
+							finite_field.FiniteConstantsBound.Read(M).At(q, d),
+							cardinality.BoundedCountOfSubset.At(constants, larger, b.TermAs[Nat]("card(k) ^ d"))))
+					b.Show(
+						"q^e ≤ q^d, so e ≤ d",
+						ByArith(bounded, size, cardinality.HasSizeDef, atLeastTwo, nat_order.LessThanPow.At(q, d, e)))
+				}))
 			a.Show(
-				"p^e is the identity, and a smaller positive exponent would not fix l",
-				SplitConj(
-					Case(
-						"p^e is the identity",
-						By(top)),
-					Case(
-						"every positive annihilator is at least e",
-						Derive(func(b *Argument) {
-							d := b.FixAs[Nat]("d")
-							annihilator := b.Assume()
-							parts := b.Conjuncts(
-								annihilator,
-								"d is positive",
-								"p^d is the identity")
-							_, _, atLeastTwo := b.Obtain2As[Nat, Nat](
-								"q is at least two",
-								"∃c n:num. ring_prime_characteristic(field_ring(M), c) ∧ 0 < n ∧ card(k) = c ^ n ∧ 2 ≤ card(k)",
-								By(data.subK, finiteK, finite_field.FiniteSubfieldPrimePower.Read(M).At(k)))
-							exponentSize := b.Have(
-								"q^d exceeds one",
-								"1 < card(k) ^ d",
-								ByArith(atLeastTwo, parts[0], nat_arith.NatPow, nat_order.LessThanPow.At(q, b.TermAs[Nat]("0"), d)))
-							larger := b.TermAs[Set[A]]("finite_constants(field_ring(M), card(k), d)")
-							fixed := b.Have(
-								"every point of l is fixed by the q^d-power",
-								"∀c:A. c ∈ «constants» ⇒ monoid_pow(M.mul, M.one, c, card(k) ^ d) = c",
-								Derive(func(c *Argument) {
-									x := c.FixAs[A]("x")
-									member := c.Assume()
-									c.Show(
-										"p^d is the identity",
-										By(member, parts[1], powerOnConstants.At(d, x), symmetric_group.MapIdentity))
-								}))
-							contained := b.Have(
-								"so l lies among the q^d-fixed points",
-								"«constants» ⊆ finite_constants(field_ring(M), card(k), d)",
-								Simp(Fwd(finite_field.FiniteConstantsDef), Fwd(field.FieldRingDef)),
-								BySets(fixed, inCarrier, finite_field.FiniteConstantsDef))
-							bounded := b.Have(
-								"of which there are at most q^d",
-								"finite(«constants») ∧ card(«constants») ≤ card(k) ^ d",
-								By(
-									contained,
-									exponentSize,
-									finite_field.FiniteConstantsBound.Read(M).At(q, d),
-									cardinality.BoundedCountOfSubset.At(constants, larger, b.TermAs[Nat]("card(k) ^ d"))))
-							b.Show(
-								"q^e ≤ q^d, so e ≤ d",
-								ByArith(bounded, size, cardinality.HasSizeDef, atLeastTwo, nat_order.LessThanPow.At(q, d, e)))
-						})),
-				))
+				"p^e is the identity, and e is the order of p",
+				By(positive, top, least, symmetric_group.PermutationOrderUnique.At(p, e)))
 		}),
 })}
 
@@ -778,20 +702,18 @@ func readTwistSetting(
 			tower, regularity, sIn, finite, field_automorphism.AutomorphismOrderFacts.Read(M).At(base, L, s)),
 		"the order is positive",
 		"it annihilates s",
-		"it is the least such",
 		"it divides the group order")
 	return _twistSetting{regularity, tower, finite, order[0], order[1]}
 }
 
 // _twistOrder is ConstantTwistOrder read at the twist φ: φ^e is the identity,
-// and no smaller positive power of φ is.
+// and e is the order of φ.
 type _twistOrder struct {
-	returns, least Fact
+	returns, order Fact
 }
 
-// readTwistOrder reads ConstantTwistOrder at the twist φ, an automorphism of N
-// over k(t) acting as s on L and as the q-power on l: automorphisms over k(t),
-// φ and s are automorphisms of N and of L.
+// readTwistOrder reads ConstantTwistOrder over k(t) at the twist φ, an
+// automorphism of N over k(t) acting as s on L and as the q-power on l.
 func readTwistOrder(
 	a *Argument,
 	M field.FieldFact[on.M],
@@ -802,44 +724,30 @@ func readTwistOrder(
 	closed, regular, finiteK, sIn, twistIn, onField, onConstants Fact,
 ) _twistOrder {
 	e := a.TermAs[Nat]("permutation_order(s)")
-	nothing := a.TermAs[Set[A]]("∅")
 	base := a.TermAs[Set[A]]("field_adjoin(M, k, {t})")
-	composite := a.TermAs[Set[A]](
-		"constant_composite(M, L, finite_constants(field_ring(M), card(k), permutation_order(s)))")
 	twist := a.TermAs[Permutation[A]]("constant_twist_automorphism(M, k, L, s)")
-	twistFree := a.Have(
-		"φ is an automorphism of N",
-		"constant_twist_automorphism(M, k, L, s) ∈ "+
-			"field_automorphisms(M, "+
-			"    ∅, "+
-			"    constant_composite(M, L, finite_constants(field_ring(M), card(k), permutation_order(s))))",
-		BySets(twistIn, field_automorphism.AutomorphismsAntitone.Read(M).At(nothing, base, composite)))
-	sFree := a.Have(
-		"s is an automorphism of L",
-		"s ∈ field_automorphisms(M, ∅, L)",
-		BySets(sIn, field_automorphism.AutomorphismsAntitone.Read(M).At(nothing, base, L)))
 	parts := a.Conjuncts(
 		GroupPremises(
 			closed,
 			regular,
 			finiteK,
 			setting.positive,
-			sFree,
+			sIn,
 			setting.annihilates,
-			twistFree,
+			twistIn,
 			onField,
 			onConstants,
-			ConstantTwistOrder.Read(M).At(k, L, e, s, twist)),
+			ConstantTwistOrder.Read(M).At(base, k, L, e, s, twist)),
 		"φ^e is the identity",
-		"no smaller positive power of φ is")
+		"φ has the order e of s")
 	return _twistOrder{parts[0], parts[1]}
 }
 
 // ConstantTwistActs — the two lifts exist, and their product φ fixes k(t), acts
 // as s on L and as the q-power on the constants, and fixes the twisted field.
-// The lift of s is ConstantAutomorphismLiftExists, and the Frobenius lift is
-// the q-power on l (finite_field.FrobeniusConstantAutomorphism) extended over L
-// (ConstantAutomorphismExtends); each meets the description that defines it.
+// The lift of s is ConstantAutomorphismLiftExists, and the Frobenius lift is a
+// Frobenius of N (ConstantFrobeniusExists); each meets the description that
+// defines it.
 // On L the Frobenius lift is the identity and on l the lift of s is, which gives
 // the two actions. A point of the twisted field is fixed by φ¹ when 1 < e, and
 // when e = 1, φ itself is the identity (ConstantTwistOrder).
@@ -853,12 +761,6 @@ var ConstantTwistActs = constantTwistActsThm{family.Add(registry.ProofEntry{
 			{Name: "frobenius", Text: "constant_frobenius_lift(M, k, L, s)"},
 			{Name: "lift", Text: "constant_automorphism_lift(M, k, L, s)"},
 			{Name: "twist", Text: "constant_twist_automorphism(M, k, L, s)"},
-			{Name: "power", Text: "λu:permutation(A). λd:num. " +
-				"    monoid_pow⟨A:permutation(A)⟩( " +
-				"        (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-				"        permutation_identity⟨A:A⟩, " +
-				"        u, " +
-				"        d)"},
 		},
 		Binders: "∀M:field_on(A). ∀k L:set(A). ∀t:A. ∀s:permutation(A).",
 		Hypotheses: []string{
@@ -901,47 +803,16 @@ var ConstantTwistActs = constantTwistActsThm{family.Add(registry.ProofEntry{
 				"field_automorphisms(M, field_adjoin(M, k, {t}), «composite»)")
 			setting := readTwistSetting(a, M, k, L, t, s, regular, tIn, galois, sIn)
 			data := readConstantComposite(a, M, L, k, e, setting.positive, closed, regular, finiteK)
-			r, frobeniusOnConstants := a.ObtainAs[Permutation[A]](
-				"the q-power is an automorphism of l over k",
-				"∃r:permutation(A). "+
-					"    r ∈ field_automorphisms(M, k, «constants») ∧ "+
-					"    (∀c:A. c ∈ «constants» ⇒ permutation_map(r, c) = monoid_pow(M.mul, M.one, c, card(k)))",
-				By(
-					data.subK,
-					finiteK,
-					data.subC,
-					data.kInC,
-					data.finiteC,
-					finite_field.FrobeniusConstantAutomorphism.Read(M).At(k, constants)))
-			rParts := a.Conjuncts(
-				frobeniusOnConstants,
-				"r is an automorphism",
-				"r is the q-power")
-			u, extended := a.ObtainAs[Permutation[A]](
-				"it extends to an automorphism of N over L",
-				"∃u:permutation(A). "+
-					"    u ∈ field_automorphisms(M, L, «composite») ∧ "+
-					"    (∀c:A. c ∈ «constants» ⇒ permutation_map(u, c) = permutation_map(r, c))",
-				By(
-					closed,
-					regular,
-					finiteK,
-					setting.positive,
-					rParts[0],
-					ConstantAutomorphismExtends.Read(M).At(k, L, e, r)))
-			frobeniusExists := a.Have(
-				"so the description of the Frobenius lift is met",
-				"∃u:permutation(A). "+
-					"    u ∈ field_automorphisms(M, L, «composite») ∧ "+
-					"    (∀c:A. c ∈ «constants» ⇒ permutation_map(u, c) = monoid_pow(M.mul, M.one, c, card(k)))",
-				Witness(u),
-				By(extended, rParts[1]))
 			_, frobeniusChosen := a.ObtainChosen(
-				"the choice in the definition meets it",
+				"N has a Frobenius, and the choice in the definition is one",
 				"∃u:permutation(A). "+
 					"    u ∈ field_automorphisms(M, L, «composite») ∧ "+
 					"    (∀c:A. c ∈ «constants» ⇒ permutation_map(u, c) = monoid_pow(M.mul, M.one, c, card(k)))",
-				frobeniusExists)
+				closed,
+				regular,
+				finiteK,
+				setting.positive,
+				ConstantFrobeniusExists.Read(M).At(k, L, e))
 			frobeniusParts := a.Conjuncts(
 				a.Have(
 					"the Frobenius lift is that choice",
@@ -1088,16 +959,12 @@ var ConstantTwistActs = constantTwistActsThm{family.Add(registry.ProofEntry{
 				twistInGroup,
 				twistOnField,
 				twistOnConstants)
-			firstPower := a.Have(
-				"the first power of the product is the product",
-				"«power»(«twist», 1) = «twist»",
-				Simp(Fwd(nat_arith.OneIsSucZero), Fwd(comm_monoid.MonoidPowDef)),
-				By(group.RightIdentity.Read(symmetric_group.SymmetricGroup)))
+			firstPower := symmetric_group.PermutationPowerOne.At(a.TermAs[Permutation[A]]("«twist»"))
 			fixedByPowers := a.Have(
 				"a point of the twisted field is fixed by the powers below e",
 				"∀y:A. "+
 					"    y ∈ constant_twist_field(M, k, L, s) ⇒ "+
-					"    ∀j:num. j < permutation_order(s) ⇒ permutation_map(«power»(«twist», j), y) = y",
+					"    ∀j:num. j < permutation_order(s) ⇒ permutation_map(permutation_pow(«twist», j), y) = y",
 				Simp(Fwd(ConstantTwistFieldDef), Fwd(field_automorphism.FixedFieldDef)),
 				BySets())
 			fixedPoints := a.Have(
@@ -1155,13 +1022,7 @@ var ConstantTwistFieldData = constantTwistFieldDataThm{family.Add(registry.Proof
 			{Name: "composite", Text: "constant_composite(M, L, «constants»)"},
 			{Name: "twist", Text: "constant_twist_automorphism(M, k, L, s)"},
 			{Name: "twisted", Text: "constant_twist_field(M, k, L, s)"},
-			{Name: "power", Text: "λu:permutation(A). λd:num. " +
-				"    monoid_pow⟨A:permutation(A)⟩( " +
-				"        (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-				"        permutation_identity⟨A:A⟩, " +
-				"        u, " +
-				"        d)"},
-			{Name: "powers", Text: "{«power»(«twist», j) | j:num | j < permutation_order(s)}"},
+			{Name: "powers", Text: "{permutation_pow(«twist», j) | j:num | j < permutation_order(s)}"},
 		},
 		Binders: "∀M:field_on(A). ∀k L:set(A). ∀t:A. ∀s:permutation(A).",
 		Hypotheses: []string{
@@ -1191,7 +1052,6 @@ var ConstantTwistFieldData = constantTwistFieldDataThm{family.Add(registry.Proof
 			e := a.TermAs[Nat]("permutation_order(s)")
 			composite := a.TermAs[Set[A]]("«composite»")
 			base := a.TermAs[Set[A]]("field_adjoin(M, k, {t})")
-			nothing := a.TermAs[Set[A]]("∅")
 			twist := a.TermAs[Permutation[A]]("«twist»")
 			powers := a.TermAs[Set[Permutation[A]]]("«powers»")
 			twistGroup := a.TermAs[Set[Permutation[A]]](
@@ -1218,25 +1078,18 @@ var ConstantTwistFieldData = constantTwistFieldDataThm{family.Add(registry.Proof
 				"φ fixes the twisted field")
 			order := readTwistOrder(
 				a, M, k, L, t, s, setting, closed, regular, finiteK, sIn, acts[4], acts[5], acts[6])
-			orderOfTwist := a.Have(
-				"so φ has order e",
-				"permutation_order(«twist») = permutation_order(s)",
-				By(
-					setting.positive,
-					order.returns,
-					order.least,
-					symmetric_group.PermutationOrderUnique.At(twist, e)))
 			cyclic := a.Have(
 				"the powers of φ below e are a subgroup of e members",
 				"subgroup(permutation_group, «powers») ∧ has_size(«powers», permutation_order(s))",
-				By(setting.positive, order.returns, order.least, symmetric_group.PowersSubgroup.At(twist, e)))
+				By(setting.positive, order.returns, order.order, symmetric_group.PowersSubgroup.At(twist, e)))
 			cyclicParts := a.Conjuncts(
 				cyclic,
 				"they are a subgroup",
 				"there are e of them")
 			eachIn := a.Have(
 				"each power of φ is an automorphism of N over k(t)",
-				"∀j:num. «power»(«twist», j) ∈ field_automorphisms(M, field_adjoin(M, k, {t}), «composite»)",
+				"∀j:num. "+
+					"    permutation_pow(«twist», j) ∈ field_automorphisms(M, field_adjoin(M, k, {t}), «composite»)",
 				a.ForEach(func(j *Expr[Nat]) Action {
 					return By(
 						acts[4],
@@ -1247,10 +1100,6 @@ var ConstantTwistFieldData = constantTwistFieldDataThm{family.Add(registry.Proof
 				"so the powers lie in Aut(N/k(t))",
 				"«powers» ⊆ field_automorphisms(M, field_adjoin(M, k, {t}), «composite»)",
 				BySets(eachIn))
-			free := a.Have(
-				"and in Aut(N)",
-				"«powers» ⊆ field_automorphisms(M, ∅, «composite»)",
-				BySets(inGroup, field_automorphism.AutomorphismsAntitone.Read(M).At(nothing, base, composite)))
 			count := a.Have(
 				"the subgroup is finite with e members",
 				"finite(«powers») ∧ card(«powers») = permutation_order(s)",
@@ -1263,12 +1112,12 @@ var ConstantTwistFieldData = constantTwistFieldDataThm{family.Add(registry.Proof
 					data.subN,
 					count,
 					cyclicParts[0],
-					free,
-					field_automorphism.ArtinFixedField.Read(M).At(composite, powers)))
+					inGroup,
+					field_automorphism.ArtinFixedField.Read(M).At(base, composite, powers)))
 			fixedSubfield := a.Have(
 				"the fixed field is a subfield",
 				"subfield(M, fixed_field(«composite», «powers»))",
-				By(data.subN, free, field_automorphism.FixedFieldSubfield.Read(M).At(composite, powers)))
+				By(data.subN, inGroup, field_automorphism.FixedFieldSubfield.Read(M).At(base, composite, powers)))
 			baseInN := a.Have(
 				"k(t) lies in N",
 				"field_adjoin(M, k, {t}) ⊆ «composite»",
@@ -1301,7 +1150,7 @@ var ConstantTwistFieldData = constantTwistFieldDataThm{family.Add(registry.Proof
 			a.Do(Simp(Fwd(ConstantTwistFieldDef)))
 			a.Show(
 				"the twisted field is that fixed field",
-				By(fixedSubfield, baseFixed, fixedInN, artin, orderOfTwist))
+				By(fixedSubfield, baseFixed, fixedInN, artin, order.order))
 		}),
 })}
 
@@ -1319,13 +1168,7 @@ var TwistedFieldConstants = twistedFieldConstantsThm{family.Add(registry.ProofEn
 			{Name: "composite", Text: "constant_composite(M, L, «constants»)"},
 			{Name: "twist", Text: "constant_twist_automorphism(M, k, L, s)"},
 			{Name: "twisted", Text: "constant_twist_field(M, k, L, s)"},
-			{Name: "power", Text: "λu:permutation(A). λd:num. " +
-				"    monoid_pow⟨A:permutation(A)⟩( " +
-				"        (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-				"        permutation_identity⟨A:A⟩, " +
-				"        u, " +
-				"        d)"},
-			{Name: "powers", Text: "{«power»(«twist», j) | j:num | j < permutation_order(s)}"},
+			{Name: "powers", Text: "{permutation_pow(«twist», j) | j:num | j < permutation_order(s)}"},
 		},
 		Binders: "∀M:field_on(A). ∀k L:set(A). ∀t:A. ∀s:permutation(A). ∀x:A.",
 		Hypotheses: []string{

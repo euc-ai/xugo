@@ -65,8 +65,9 @@ are scheme/serre_duality.
 | `GenusZeroLine` | the projective line is a curve of genus zero |
 | `BasisSpansOverlap` | a basis of A₀ over k[t], or of A₁ over k[1/t], is a basis of A₀₁ over k[t, 1/t] |
 | `LaurentRingInOverlap` | the overlap A₀₁ holds the line's overlap k[t, 1/t] |
-| `CoordinateSpansOverlap` | a part of chart 0 holding t generates the whole overlap as an ideal |
+| `CoordinateSpansOverlap` | for a biaffine triple inside L, a part of chart 0 holding t generates the whole overlap as an ideal |
 | `CurvePairOnLine` | a lattice pair of the curve is a lattice pair on the line, over k[t] and k[1/t], with the same ambient and H¹ |
+| `ChartMaximalFibres` | every constant is the value of t at some maximal ideal of the first chart, and two constants t takes at one maximal ideal are equal |
 
 ### The function field over k(t)
 
@@ -75,6 +76,15 @@ are scheme/serre_duality.
 | `ChartBasisSpansFunctionField` | a finite basis of chart 0 over k[t] spans L over k(t) |
 | `FiniteOverRationalFunctions` | L is a finite extension of k(t) = `field_adjoin(L, k, {t})`, a basis of either chart over its polynomial ring being a basis of L, of size [L : k(t)] |
 | `ElementAlgebraicOverRationalFunctions` | every element of L is algebraic over k(t) |
+
+### Read in a larger field
+
+A curve over the line in a subfield K of a field M, read at restrict_field(M, K), which keeps M's operations.
+
+| Member | Statement |
+|---|---|
+| `CurveOverLineChartsInField` | the charts and overlap of a curve over the line in a subfield K, read in M, are subrings of M between k and K |
+| `CurveOverLineFirstChart` | the first chart of a curve over the line, read in M: it and the overlap are subrings lying in K, it holds k and t, a power of t carries the overlap into it, k[t] is a subring of M lying in it, it is free of finite rank over k[t], and K is its field of fractions |
 
 ### The structure pair's cohomology
 
@@ -107,3 +117,8 @@ are scheme/serre_duality.
 | `PolePairEuler` | (A₀, tʲ·A₁) has finite cohomology and χ = j·n + 1 − g, n = dim_k A₀/t·A₀ |
 | `PolePairH1Vanishes` | H¹(A₀, tʲ·A₁) = 0 from some j on |
 | `PolePairSections` | ℓ(A₀, tʲ·A₁) + g = j·n + 1 from some j on |
+| `PolePairSectionBasis` | the sections of (A₀, tʲ·A₁) — the u ∈ A₀ with inv(t)ʲ·u ∈ A₁ — have a finite basis over k |
+
+### Ideal membership in polynomial coordinates
+
+Membership in an ideal of a chart and inclusion of two scaled ideals, as linear equations over k[t] and as one formula over k uniform in parameters, are algebra/field/chart_ideal, which asks of a chart only that it is finite free over its polynomial line.

@@ -46,13 +46,16 @@ var SymmetricGroupInsert = symmetricGroupInsertThm{family.Add(registry.ProofEntr
 			// ↦ for each permutation q: q moves no point outside insert(a, s) exactly when it is such a product
 			arg.Do(Simp(Fwd(set_basic.Extension.Inst[Permutation[A]]())))
 			q := arg.FixAs[Permutation[A]]("q")
-			product := MakeProp(arg.Term("q ∈ symmetric_group(insert(a, s)) ⇔ " +
-				"∃b:A. ∃p:permutation(A). " +
-				"    (b ∈ insert(a, s) ∧ p ∈ symmetric_group(s)) ∧ q = transposition(a, b) * p"))
 			arg.Do(Suffices(
-				product,
+				MakeProp(arg.Term("q ∈ symmetric_group(insert(a, s)) ⇔ "+
+					"∃b:A. ∃p:permutation(A). "+
+					"    (b ∈ insert(a, s) ∧ p ∈ symmetric_group(s)) ∧ q = transposition(a, b) * p")),
 				"to lie in the set is to be (a b)·p for a point b of insert(a, s) and a permutation p of s",
-				BySets(ResidentHyp(product))))
+				Given(func(bridge *Argument, product Fact) {
+					bridge.Show(
+						"membership in the set of products is the existence of b and p",
+						BySets(product))
+				})))
 			arg.Iff()
 			arg.Forward(
 				"q is (a b)·p, b the point q sends a to and p the permutation (a b)·q",

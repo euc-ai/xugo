@@ -170,6 +170,42 @@ var CategoryFromHom = categoryFromHomThm{family.Add(registry.ProofEntry{
 		"O or off the hom sets, as nothing is asked of a category's operations off its carriers.",
 })}
 
+// CategoryFromHomOperations — the operations of a category assembled from
+// hom data read off the frame: a morphism's source and target are its ends,
+// the identity at x frames the identity datum e(x), and the composite of f
+// and g frames the composite datum of their maps.
+var CategoryFromHomOperations = categoryFromHomOperationsThm{family.Add(registry.ProofEntry{
+	Name: "CategoryFromHomOperations",
+	Key:  "prop_1308adf7fd8d6b31",
+	Build: family.Theorem(Statement{
+		Binders: "∀O:set(A). " +
+			"∀H:(A → A → set(D)). " +
+			"∀e:(A → D). " +
+			"∀c:(A → A → A → D → D → D). " +
+			"∀f g:morphism_triple(A, D). " +
+			"∀x:A.",
+		Conclusion: "«C».source(f) = f.source ∧ " +
+			"«C».target(f) = f.target ∧ " +
+			"«C».identity(x) = mk_morphism(x, x, e(x)) ∧ " +
+			"«C».compose(g, f) = " +
+			"mk_morphism(f.source, g.target, c(f.source, f.target, g.target, g.map, f.map))",
+		Abbrev: Abbrev{{Name: "C", Text: "category_from_hom(O, H, e, c)"}},
+	}, func(
+		a *Argument,
+		O *Expr[Set[A]],
+		H *Arrow2[A, A, Set[D]],
+		e *Arrow[A, D],
+		c *Expr[Fun3[A, A, A, Op[D]]],
+		f, g *Expr[MorphismTriple[A, D]],
+		x *Expr[A],
+	) {
+		a.Show(
+			"the record's operations are the frame's",
+			Simp(Fwd(CategoryFromHomDef)),
+			BySets())
+	}),
+})}
+
 // CategoryFromHomHomIff — a framed datum lies in the hom set between its
 // ends precisely when the ends are objects and the datum belongs to their
 // hom set: the hom set holds the morphisms with those ends, and the frame

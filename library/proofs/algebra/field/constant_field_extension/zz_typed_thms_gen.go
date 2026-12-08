@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package constant_field_extension — the chart of a subspace of a function field over a finite extension of its constants.
+// Package constant_field_extension — the chart of a subspace of a function field over an extension of its constants.
 package constant_field_extension
 
 import (
@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -23,8 +24,9 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	FieldOps[X TypePhantom] = field.FieldOps[X]
-	RingOps[X TypePhantom]  = module_record.RingOps[X]
+	FieldOps[X TypePhantom]    = field.FieldOps[X]
+	Permutation[X TypePhantom] = symmetric_group.Permutation[X]
+	RingOps[X TypePhantom]     = module_record.RingOps[X]
 )
 
 type constantChartAwayThm struct{ entry *registry.ProofEntry }
@@ -264,6 +266,37 @@ func (th constantChartFiniteReading[Car0]) At[Type0 TypePhantom](K, k, l, E, S T
 	return th.fact.At(K, k, l, E, S)
 }
 
+type constantChartFractionalMulThm struct{ entry *registry.ProofEntry }
+
+func (th constantChartFractionalMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantChartFractionalMulThm) DepName() string { return th.entry.Name }
+
+func (th constantChartFractionalMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantChartFractionalMulThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantChartFractionalMulThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l, S, U, V Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, l, S, U, V)
+}
+
+type constantChartFractionalMulReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantChartFractionalMulReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantChartFractionalMulThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartFractionalMulReading[Car0] {
+	return constantChartFractionalMulReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantChartFractionalMulReading[Car0]) At[Type0 TypePhantom](l, S, U, V Typed[Set[Type0]]) Fact {
+	return th.fact.At(l, S, U, V)
+}
+
 type constantChartFractionsThm struct{ entry *registry.ProofEntry }
 
 func (th constantChartFractionsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -276,8 +309,8 @@ func (th constantChartFractionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantChartFractionsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, S Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, l, S)
+func (th constantChartFractionsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, l, S Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, l, S)
 }
 
 type constantChartFractionsReading[Car0 on.Carrier] struct{ fact Fact }
@@ -291,8 +324,70 @@ func (th constantChartFractionsThm) Read[S interface {
 	return constantChartFractionsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantChartFractionsReading[Car0]) At[Type0 TypePhantom](K, k, l, S Typed[Set[Type0]]) Fact {
-	return th.fact.At(K, k, l, S)
+func (th constantChartFractionsReading[Car0]) At[Type0 TypePhantom](K, l, S Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, l, S)
+}
+
+type constantChartImageThm struct{ entry *registry.ProofEntry }
+
+func (th constantChartImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantChartImageThm) DepName() string { return th.entry.Name }
+
+func (th constantChartImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantChartImageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantChartImageThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, E, l, U Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, E, l, U, p)
+}
+
+type constantChartImageReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantChartImageReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantChartImageThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartImageReading[Car0] {
+	return constantChartImageReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantChartImageReading[Car0]) At[Type0 TypePhantom](K, E, l, U Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(K, E, l, U, p)
+}
+
+type constantChartInCompositeThm struct{ entry *registry.ProofEntry }
+
+func (th constantChartInCompositeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantChartInCompositeThm) DepName() string { return th.entry.Name }
+
+func (th constantChartInCompositeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantChartInCompositeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantChartInCompositeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, l, S Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, l, S)
+}
+
+type constantChartInCompositeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantChartInCompositeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantChartInCompositeThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartInCompositeReading[Car0] {
+	return constantChartInCompositeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantChartInCompositeReading[Car0]) At[Type0 TypePhantom](K, l, S Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, l, S)
 }
 
 type constantChartIndependentThm struct{ entry *registry.ProofEntry }
@@ -307,8 +402,8 @@ func (th constantChartIndependentThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantChartIndependentThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, E, S, T Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, l, E, S, T)
+func (th constantChartIndependentThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, S, V Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, k, l, S, V)
 }
 
 type constantChartIndependentReading[Car0 on.Carrier] struct{ fact Fact }
@@ -322,8 +417,70 @@ func (th constantChartIndependentThm) Read[S interface {
 	return constantChartIndependentReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantChartIndependentReading[Car0]) At[Type0 TypePhantom](K, k, l, E, S, T Typed[Set[Type0]]) Fact {
-	return th.fact.At(K, k, l, E, S, T)
+func (th constantChartIndependentReading[Car0]) At[Type0 TypePhantom](K, k, l, S, V Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, k, l, S, V)
+}
+
+type constantChartInvariantThm struct{ entry *registry.ProofEntry }
+
+func (th constantChartInvariantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantChartInvariantThm) DepName() string { return th.entry.Name }
+
+func (th constantChartInvariantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantChartInvariantThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantChartInvariantThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l, S Typed[Set[Type0]], f Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(M, l, S, f)
+}
+
+type constantChartInvariantReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantChartInvariantReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantChartInvariantThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartInvariantReading[Car0] {
+	return constantChartInvariantReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantChartInvariantReading[Car0]) At[Type0 TypePhantom](l, S Typed[Set[Type0]], f Typed[Fun[Type0, Type0]]) Fact {
+	return th.fact.At(l, S, f)
+}
+
+type constantChartInvertibleThm struct{ entry *registry.ProofEntry }
+
+func (th constantChartInvertibleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantChartInvertibleThm) DepName() string { return th.entry.Name }
+
+func (th constantChartInvertibleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantChartInvertibleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantChartInvertibleThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l, S, U Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, l, S, U)
+}
+
+type constantChartInvertibleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantChartInvertibleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantChartInvertibleThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartInvertibleReading[Car0] {
+	return constantChartInvertibleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantChartInvertibleReading[Car0]) At[Type0 TypePhantom](l, S, U Typed[Set[Type0]]) Fact {
+	return th.fact.At(l, S, U)
 }
 
 type constantChartLeastThm struct{ entry *registry.ProofEntry }
@@ -478,6 +635,37 @@ func (th constantChartOfAwayReading[Car0]) At[Type0 TypePhantom](K, k, l, S Type
 	return th.fact.At(K, k, l, S, f)
 }
 
+type constantChartOfChartThm struct{ entry *registry.ProofEntry }
+
+func (th constantChartOfChartThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantChartOfChartThm) DepName() string { return th.entry.Name }
+
+func (th constantChartOfChartThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantChartOfChartThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantChartOfChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, l, S Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, l, S)
+}
+
+type constantChartOfChartReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantChartOfChartReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantChartOfChartThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartOfChartReading[Car0] {
+	return constantChartOfChartReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantChartOfChartReading[Car0]) At[Type0 TypePhantom](k, l, S Typed[Set[Type0]]) Fact {
+	return th.fact.At(k, l, S)
+}
+
 type constantChartOfConstantsThm struct{ entry *registry.ProofEntry }
 
 func (th constantChartOfConstantsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -490,8 +678,8 @@ func (th constantChartOfConstantsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantChartOfConstantsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, l)
+func (th constantChartOfConstantsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, l Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, l)
 }
 
 type constantChartOfConstantsReading[Car0 on.Carrier] struct{ fact Fact }
@@ -505,8 +693,8 @@ func (th constantChartOfConstantsThm) Read[S interface {
 	return constantChartOfConstantsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantChartOfConstantsReading[Car0]) At[Type0 TypePhantom](K, k, l Typed[Set[Type0]]) Fact {
-	return th.fact.At(K, k, l)
+func (th constantChartOfConstantsReading[Car0]) At[Type0 TypePhantom](k, l Typed[Set[Type0]]) Fact {
+	return th.fact.At(k, l)
 }
 
 type constantChartOfSpanThm struct{ entry *registry.ProofEntry }
@@ -521,8 +709,8 @@ func (th constantChartOfSpanThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantChartOfSpanThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, S, B Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, l, S, B)
+func (th constantChartOfSpanThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, l, S, B Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, l, S, B)
 }
 
 type constantChartOfSpanReading[Car0 on.Carrier] struct{ fact Fact }
@@ -536,8 +724,70 @@ func (th constantChartOfSpanThm) Read[S interface {
 	return constantChartOfSpanReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantChartOfSpanReading[Car0]) At[Type0 TypePhantom](K, k, l, S, B Typed[Set[Type0]]) Fact {
-	return th.fact.At(K, k, l, S, B)
+func (th constantChartOfSpanReading[Car0]) At[Type0 TypePhantom](K, l, S, B Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, l, S, B)
+}
+
+type constantChartOfSubringSpanThm struct{ entry *registry.ProofEntry }
+
+func (th constantChartOfSubringSpanThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantChartOfSubringSpanThm) DepName() string { return th.entry.Name }
+
+func (th constantChartOfSubringSpanThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantChartOfSubringSpanThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantChartOfSubringSpanThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l, S, E Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, l, S, E)
+}
+
+type constantChartOfSubringSpanReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantChartOfSubringSpanReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantChartOfSubringSpanThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartOfSubringSpanReading[Car0] {
+	return constantChartOfSubringSpanReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantChartOfSubringSpanReading[Car0]) At[Type0 TypePhantom](l, S, E Typed[Set[Type0]]) Fact {
+	return th.fact.At(l, S, E)
+}
+
+type constantChartOfZeroThm struct{ entry *registry.ProofEntry }
+
+func (th constantChartOfZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantChartOfZeroThm) DepName() string { return th.entry.Name }
+
+func (th constantChartOfZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantChartOfZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantChartOfZeroThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l, S Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, l, S)
+}
+
+type constantChartOfZeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantChartOfZeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantChartOfZeroThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartOfZeroReading[Car0] {
+	return constantChartOfZeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantChartOfZeroReading[Car0]) At[Type0 TypePhantom](l, S Typed[Set[Type0]]) Fact {
+	return th.fact.At(l, S)
 }
 
 type constantChartOverChartThm struct{ entry *registry.ProofEntry }
@@ -695,6 +945,65 @@ func (th constantChartRingReading[Car0]) At[Type0 TypePhantom](K, k, l, S Typed[
 	return th.fact.At(K, k, l, S)
 }
 
+type constantChartScalarMonoThm struct{ entry *registry.ProofEntry }
+
+func (th constantChartScalarMonoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantChartScalarMonoThm) DepName() string { return th.entry.Name }
+
+func (th constantChartScalarMonoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantChartScalarMonoThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantChartScalarMonoThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, l, S Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(R, k, l, S)
+}
+
+type constantChartScalarMonoReading struct{ fact Fact }
+
+func (th constantChartScalarMonoReading) AsFact() Fact { return th.fact }
+
+func (th constantChartScalarMonoThm) Read(instance any) constantChartScalarMonoReading {
+	return constantChartScalarMonoReading{fact: Read(th.entry, instance)}
+}
+
+func (th constantChartScalarMonoReading) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type0]]) Fact {
+	return th.fact.At(R, S)
+}
+
+type constantChartScaleThm struct{ entry *registry.ProofEntry }
+
+func (th constantChartScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantChartScaleThm) DepName() string { return th.entry.Name }
+
+func (th constantChartScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantChartScaleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantChartScaleThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l, U Typed[Set[Type0]], a Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, l, U, a)
+}
+
+type constantChartScaleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantChartScaleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantChartScaleThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartScaleReading[Car0] {
+	return constantChartScaleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantChartScaleReading[Car0]) At[Type0 TypePhantom](l, U Typed[Set[Type0]], a *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(l, U, a), a)
+}
+
 type constantChartSpanThm struct{ entry *registry.ProofEntry }
 
 func (th constantChartSpanThm) Entry() *registry.ProofEntry { return th.entry }
@@ -819,6 +1128,37 @@ func (th constantChartSumReading[Car0]) At[Type0 TypePhantom](k, l, S, T Typed[S
 	return th.fact.At(k, l, S, T)
 }
 
+type constantCompositeEqChartThm struct{ entry *registry.ProofEntry }
+
+func (th constantCompositeEqChartThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantCompositeEqChartThm) DepName() string { return th.entry.Name }
+
+func (th constantCompositeEqChartThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantCompositeEqChartThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantCompositeEqChartThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, l Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, l)
+}
+
+type constantCompositeEqChartReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantCompositeEqChartReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantCompositeEqChartThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantCompositeEqChartReading[Car0] {
+	return constantCompositeEqChartReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantCompositeEqChartReading[Car0]) At[Type0 TypePhantom](K, l Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, l)
+}
+
 type constantIdealSubspaceThm struct{ entry *registry.ProofEntry }
 
 func (th constantIdealSubspaceThm) Entry() *registry.ProofEntry { return th.entry }
@@ -862,8 +1202,8 @@ func (th constantIndependentLiftsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantIndependentLiftsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, E, T Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, l, E, T)
+func (th constantIndependentLiftsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, S Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, k, l, S)
 }
 
 type constantIndependentLiftsReading[Car0 on.Carrier] struct{ fact Fact }
@@ -877,8 +1217,8 @@ func (th constantIndependentLiftsThm) Read[S interface {
 	return constantIndependentLiftsReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantIndependentLiftsReading[Car0]) At[Type0 TypePhantom](K, k, l, E, T Typed[Set[Type0]]) Fact {
-	return th.fact.At(K, k, l, E, T)
+func (th constantIndependentLiftsReading[Car0]) At[Type0 TypePhantom](K, k, l, S Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, k, l, S)
 }
 
 type constantPolynomialChartThm struct{ entry *registry.ProofEntry }
@@ -943,6 +1283,68 @@ func (th constantRingSubspaceReading[Car0]) At[Type0 TypePhantom](K, k, S Typed[
 	return th.fact.At(K, k, S)
 }
 
+type constantSpanInSubfieldThm struct{ entry *registry.ProofEntry }
+
+func (th constantSpanInSubfieldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantSpanInSubfieldThm) DepName() string { return th.entry.Name }
+
+func (th constantSpanInSubfieldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantSpanInSubfieldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantSpanInSubfieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, S, E Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, S, E)
+}
+
+type constantSpanInSubfieldReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantSpanInSubfieldReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantSpanInSubfieldThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantSpanInSubfieldReading[Car0] {
+	return constantSpanInSubfieldReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantSpanInSubfieldReading[Car0]) At[Type0 TypePhantom](K, S, E Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, S, E)
+}
+
+type constantSpanSubspaceThm struct{ entry *registry.ProofEntry }
+
+func (th constantSpanSubspaceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantSpanSubspaceThm) DepName() string { return th.entry.Name }
+
+func (th constantSpanSubspaceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantSpanSubspaceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantSpanSubspaceThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, S, E Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, k, S, E)
+}
+
+type constantSpanSubspaceReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantSpanSubspaceReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantSpanSubspaceThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantSpanSubspaceReading[Car0] {
+	return constantSpanSubspaceReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantSpanSubspaceReading[Car0]) At[Type0 TypePhantom](K, k, S, E Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, k, S, E)
+}
+
 type constantSubspaceSubmoduleThm struct{ entry *registry.ProofEntry }
 
 func (th constantSubspaceSubmoduleThm) Entry() *registry.ProofEntry { return th.entry }
@@ -972,4 +1374,66 @@ func (th constantSubspaceSubmoduleThm) Read[S interface {
 
 func (th constantSubspaceSubmoduleReading[Car0]) At[Type0 TypePhantom](K, k, S Typed[Set[Type0]]) Fact {
 	return th.fact.At(K, k, S)
+}
+
+type constantChartIndependentFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th constantChartIndependentFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantChartIndependentFiniteThm) DepName() string { return th.entry.Name }
+
+func (th constantChartIndependentFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantChartIndependentFiniteThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantChartIndependentFiniteThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, E, S, T Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, k, l, E, S, T)
+}
+
+type constantChartIndependentFiniteReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantChartIndependentFiniteReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantChartIndependentFiniteThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartIndependentFiniteReading[Car0] {
+	return constantChartIndependentFiniteReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantChartIndependentFiniteReading[Car0]) At[Type0 TypePhantom](K, k, l, E, S, T Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, k, l, E, S, T)
+}
+
+type constantChartMeetFiniteThm struct{ entry *registry.ProofEntry }
+
+func (th constantChartMeetFiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantChartMeetFiniteThm) DepName() string { return th.entry.Name }
+
+func (th constantChartMeetFiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantChartMeetFiniteThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantChartMeetFiniteThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l, S, T Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, k, l, S, T)
+}
+
+type constantChartMeetFiniteReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantChartMeetFiniteReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantChartMeetFiniteThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantChartMeetFiniteReading[Car0] {
+	return constantChartMeetFiniteReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantChartMeetFiniteReading[Car0]) At[Type0 TypePhantom](K, k, l, S, T Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, k, l, S, T)
 }

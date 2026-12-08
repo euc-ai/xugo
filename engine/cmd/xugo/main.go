@@ -936,10 +936,11 @@ func rpcDispatch(ctx context.Context, cmd string, body []byte) (any, error) {
 	// hyp + cite-node within ONE session). Closing destroys sibling
 	// goals, closed_subtrees, and checkpoints with no recovery; in
 	// practice sub-agents called this defensively and trampled
-	// orchestrator state. The shared serve auto-times-out (4h default),
-	// reclaiming idle sessions naturally. Internal engine.CloseSession
-	// remains available for test cleanup; only the agent-facing RPC is
-	// removed.
+	// orchestrator state. A session lives as long as its serve: the
+	// serve's inactivity timeout (--timeout, 10m by default) ends the
+	// process, and with it every session it held. Internal
+	// engine.CloseSession remains available for test cleanup; only the
+	// agent-facing RPC is removed.
 	case "add-goal":
 		return rpcAddGoal(body)
 	case "session-lineage":
@@ -2030,16 +2031,16 @@ this machine alone until it is interrupted.
   /                        every family on the row of its height; a family clicked
                              shows what its README opens with and lists its
                              definitions, theorems and cards, each a link
-  /proof.html?m=<member>   the results the member's proof stands on, or for a
+  /proof?m=<member>        the results the member's proof stands on, or for a
                              definition what it is built from and who uses it (query
                              graph proof), drawn when the page is asked for; a name in
                              the sidebar, or a node clicked twice, opens that member's
                              page
-  /member/<family>/<Name>.html
-                           the member's page as a file of its own: the same page,
+  /member/<family>/<Name>  the member's page as a file of its own: the same page,
                              with its title, a description and its sidebar written
                              in it for a reader that runs no script; a site written
-                             holds those of the members --landmarks names
+                             holds those of the members --landmarks names, and the
+                             site's links to those members lead there
   /data/…                  what the two pages paint: the family graph's layout, a
                              file for each family saying what is said of its members,
                              once, and a layout for each member's page. The search
@@ -2057,9 +2058,11 @@ this machine alone until it is interrupted.
                              landmarks.json lists have pages of their own, each
                              titled with what its row says it is
 
+A page is read at its file's path without .html (proof for proof.html), and
+every link the site writes names that address; its file's path answers too.
 Serving writes nothing to disk: a page is of the corpus this binary linked. A
 site written is the same files, with links that hold under any address, to
-publish as they are.`,
+publish as they are on a host that serves x.html at x.`,
 
 	"session-create": `Create a new proof session.
 
@@ -2438,7 +2441,7 @@ func main() {
 		cmdSessionCreate(ctx)
 	// session-close intentionally NOT exposed via CLI either — same rationale
 	// as the RPC dispatch above (sessions are load-bearing across multi-sub-
-	// agent orchestrations; auto-timeout reclaims naturally).
+	// agent orchestrations).
 	case "add-goal":
 		cmdAddGoal()
 	case "inspect":

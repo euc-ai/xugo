@@ -214,8 +214,10 @@ func TestLemmaReadAt_InstallsTheReadingForTheMovesThatFollow(t *testing.T) {
 // On the old code the index was ignored and the move split the
 // conclusion, which is no conjunction here ("split_conj does not apply:
 // goal shape does not match"). Refused now in the verb's words for a
-// conjunct that is the conclusion or already resident, and for a
-// hypothesis that is no conjunction.
+// conjunct that is the conclusion, and for a hypothesis that is no
+// conjunction or whose conjuncts are all resident; a conjunct resident
+// when its turn comes is bound to the hypothesis that states it, as the
+// verb binds it.
 func TestSplitConj_AtAHypothesis(t *testing.T) {
 	e := newEngine(testEnv())
 	zero := 0
@@ -262,28 +264,70 @@ func TestSplitConj_AtAHypothesis(t *testing.T) {
 		require.False(t, res.Success)
 		assert.Contains(t, res.Diagnostics[0].Message, "is the goal's conclusion")
 	})
-	t.Run("a conjunct already resident", func(t *testing.T) {
-		sid, gid := bareArithLeaf(t, e, "∀P Q R:bool. P ⇒ P ∧ Q ⇒ R", "strip_quant", "strip_imp", "strip_imp")
+	// A conjunct resident when its turn comes is the hypothesis that
+	// states it, as a.Conjuncts binds it: the move asserts the others.
+	conjunctionIndex := func(t *testing.T, sid string) int {
+		t.Helper()
 		state, err := e.InspectState(context.Background(), sid)
 		require.NoError(t, err)
-		conj := -1
 		for i := range state.Goals[0].Statement.NumHyps() {
 			if _, _, ok := ext.MatchesAND(state.Goals[0].Statement.Hyp(i)); ok {
-				conj = i
+				return i
 			}
 		}
-		require.GreaterOrEqual(t, conj, 0)
+		t.Fatal("the goal holds no conjunction")
+		return -1
+	}
+	// closeByQ closes the residual `⊢ Q ∨ P` from the hypothesis Q, so
+	// that the section's record can be read.
+	closeByQ := func(t *testing.T, sid string) {
+		t.Helper()
+		state, err := e.InspectState(context.Background(), sid)
+		require.NoError(t, err)
+		require.Len(t, state.Goals, 1)
+		closed, err := applyAt(t, e, sid, state.Goals[0].ID, TacticReq{Type: "by",
+			ByHyps: []ByHypSpec{hyp(hypIndexPrinting(t, e, sid, "Q₀"))}, ByShape: &ByShapeReq{Normalized: true}})
+		require.NoError(t, err)
+		require.True(t, closed.Success, "diagnostics: %+v", closed.Diagnostics)
+	}
+	assertsRecorded := func(t *testing.T, sid string) int {
+		t.Helper()
+		n := 0
+		for _, st := range recordedSteps(t, e, sid) {
+			if _, ok := st.Step.(*proof.StepProto_Assert); ok {
+				n++
+			}
+		}
+		return n
+	}
+	t.Run("a conjunct already resident is bound", func(t *testing.T) {
+		sid, gid := bareArithLeaf(t, e, "∀P Q:bool. P ⇒ P ∧ Q ⇒ Q ∨ P", "strip_quant", "strip_imp", "strip_imp")
+		conj := conjunctionIndex(t, sid)
+		res, err := applyAt(t, e, sid, gid, TacticReq{Type: "split_conj", HypIndex: &conj})
+		require.NoError(t, err)
+		require.True(t, res.Success, "diagnostics: %+v", res.Diagnostics)
+		require.Len(t, res.Produced, 1)
+		assert.Equal(t, 1, res.Produced[0].Changes.HypsAdded, "Q joins; P was resident")
+		closeByQ(t, sid)
+		assert.Equal(t, 1, assertsRecorded(t, sid), "no assert for the resident conjunct")
+	})
+	t.Run("a conjunct that repeats an earlier one is bound", func(t *testing.T) {
+		sid, gid := bareArithLeaf(t, e, "∀P Q:bool. (P ∧ Q) ∧ P ⇒ Q ∨ P", "strip_quant", "strip_imp")
+		res, err := applyAt(t, e, sid, gid, TacticReq{Type: "split_conj", HypIndex: &zero})
+		require.NoError(t, err)
+		require.True(t, res.Success, "diagnostics: %+v", res.Diagnostics)
+		require.Len(t, res.Produced, 1)
+		assert.Equal(t, 2, res.Produced[0].Changes.HypsAdded, "P and Q, the second P being the first")
+		closeByQ(t, sid)
+		assert.Equal(t, 2, assertsRecorded(t, sid))
+	})
+	t.Run("a conjunction every conjunct of which is resident", func(t *testing.T) {
+		sid, gid := bareArithLeaf(t, e, "∀P Q R:bool. P ⇒ Q ⇒ P ∧ Q ⇒ R", "strip_quant", "strip_imp", "strip_imp", "strip_imp")
+		conj := conjunctionIndex(t, sid)
 		res, err := applyAt(t, e, sid, gid, TacticReq{Type: "split_conj", HypIndex: &conj})
 		require.NoError(t, err)
 		require.False(t, res.Success)
-		assert.Contains(t, res.Diagnostics[0].Message, "is already resident")
-	})
-	t.Run("a conjunct that repeats an earlier one", func(t *testing.T) {
-		sid, gid := bareArithLeaf(t, e, "∀P Q R:bool. (P ∧ Q) ∧ P ⇒ R", "strip_quant", "strip_imp")
-		res, err := applyAt(t, e, sid, gid, TacticReq{Type: "split_conj", HypIndex: &zero})
-		require.NoError(t, err)
-		require.False(t, res.Success)
-		assert.Contains(t, res.Diagnostics[0].Message, "repeats an earlier conjunct")
+		assert.Contains(t, res.Diagnostics[0].Message, "every conjunct of the hypothesis is already resident")
 	})
 	t.Run("a hypothesis that is no conjunction", func(t *testing.T) {
 		sid, gid := bareArithLeaf(t, e, "∀P Q:bool. P ⇒ Q ∧ P", "strip_quant", "strip_imp")

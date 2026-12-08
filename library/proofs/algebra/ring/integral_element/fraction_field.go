@@ -4,10 +4,10 @@
 // values k[t]; finitely many members of a subring, spanning it over a
 // subfield, span its fraction field; finitely many fractions over a subring,
 // and the coefficients of a polynomial over its fraction field, share a
-// common denominator in it, as do finitely many members of K(z) over B[z] for
-// z algebraic over the fraction field K of B; so algebraic over the fraction
-// field is algebraic over the subring, and independence over the subring
-// survives the passage to its fraction field.
+// common denominator in it, as do the coefficients of a form, and finitely
+// many members of K(z) over B[z] for z algebraic over the fraction field K of
+// B; so algebraic over the fraction field is algebraic over the subring, and
+// independence over the subring survives the passage to its fraction field.
 
 package integral_element
 
@@ -17,8 +17,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -27,6 +27,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -690,6 +692,47 @@ var FiniteCommonDenominator = finiteCommonDenominatorThm{family.Add(registry.Pro
 						})),
 				))
 		}),
+})}
+
+// SubfieldCommonDenominator — finitely many members of a subfield K of L that
+// is the fraction field of S share one nonzero denominator in S: K is a field
+// under the operations of L, S is a subring of it with K as its fraction
+// field, and there FiniteCommonDenominator applies.
+var SubfieldCommonDenominator = subfieldCommonDenominatorThm{family.Add(registry.ProofEntry{
+	Name: "SubfieldCommonDenominator",
+	Key:  "prop_c2d09d1cc4f0e5a",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀K S E:set(A).",
+		Hypotheses: []string{
+			"subfield(L, K)",
+			"subring(field_ring(L), S)",
+			"fraction_field_carrier(restrict_ring(field_ring(L), K), S)",
+			"finite(E)",
+			"E ⊆ K",
+		},
+		Conclusion: "∃d:A. d ∈ S ∧ d ≠ L.zero ∧ image(L.mul(d), E) ⊆ S",
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		K, S, E *Expr[Set[A]],
+		subK, subring, fractions, finite, inK Fact,
+	) {
+		fieldOps := a.TermAs[FieldOps[A]]("L")
+		fieldRing := a.TermAs[RingOps[A]]("field_ring(L)")
+		a.Show(
+			"K is a field with the ring of L restricted to K, in which S is a subring whose fractions fill K",
+			By(
+				subK,
+				subring,
+				fractions,
+				finite,
+				inK,
+				field.SubfieldFieldOn.Read(L).At(K),
+				field.FractionFieldCarrierDef,
+				comm_ring.SubringRestrict.At(fieldRing, S, K),
+				field.RestrictFieldRing.At(fieldOps, K),
+				FiniteCommonDenominator.At(a.TermAs[FieldOps[A]]("restrict_field(L, K)"), S, E)))
+	}),
 })}
 
 // PolynomialCommonDenominator — a polynomial over the fraction field B of a
@@ -1488,7 +1531,7 @@ var IndependentOverFractionField = independentOverFractionFieldThm{family.Add(re
 									"the regrouped summands have the same sum",
 									By(
 										regrouped,
-										module.ModuleSumCongruence.At(b.TermAs[Op[A]]("L.add"), b.TermAs[A]("L.zero"), T,
+										finite_sum.ModuleSumCongruence.At(b.TermAs[Op[A]]("L.add"), b.TermAs[A]("L.zero"), T,
 											b.TermAs[Fun[A, A]]("λx:A. (d * c(x)) * x"), b.TermAs[Fun[A, A]]("λx:A. d * (c(x) * x)")))),
 								Leg(
 									b.TermAs[A]("d * module_sum(L.add, L.zero, T, λx:A. c(x) * x)"),
@@ -1497,7 +1540,7 @@ var IndependentOverFractionField = independentOverFractionFieldThm{family.Add(re
 										comm_ring.MulIn.Read(field.RingOn.Read(L)),
 										inField,
 										combination,
-										module.ModuleSumSmul.Read(module.RegularModuleOn.Read(field.RingOn.Read(L))).AsFact().At(T, d,
+										ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(field.RingOn.Read(L))).AsFact().At(T, d,
 											b.TermAs[Fun[A, A]]("λx:A. c(x) * x")))),
 								Leg(
 									b.TermAs[A]("d * L.zero"),
@@ -1529,5 +1572,110 @@ var IndependentOverFractionField = independentOverFractionFieldThm{family.Add(re
 								members[1].At(x),
 								field.MulEqZeroOn.Read(L).AsFact().At(d, b.TermAs[A]("c(x)"))))
 					}))))
+	}),
+})}
+
+// NonzeroIdealContraction — let K be the field of fractions of a subring S
+// and θ algebraic over K. A nonzero ideal J of a ring T between S[θ] and K(θ)
+// contracts to a nonzero ideal of S. A nonzero x in J has its inverse in the
+// field K(θ), and a denominator d ≠ 0 in S carries the inverse into S[θ] ⊆ T
+// (AdjoinCommonDenominator); then d = (d·x⁻¹)·x lies in J.
+var NonzeroIdealContraction = nonzeroIdealContractionThm{family.Add(registry.ProofEntry{
+	Name: "NonzeroIdealContraction",
+	Key:  "prop_ee5fb6262c38e126",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀K S T J:set(A). ∀θ:A.",
+		Hypotheses: []string{
+			"subfield(L, K)",
+			"subring(field_ring(L), S)",
+			"fraction_field_carrier(restrict_ring(field_ring(L), K), S)",
+			"θ ∈ L.carrier",
+			"algebraic_over(L, K, θ)",
+			"subring(field_ring(L), T)",
+			"polynomial_image(field_ring(L), S, θ) ⊆ T",
+			"T ⊆ field_adjoin(L, K, {θ})",
+			"ring_ideal(restrict_ring(field_ring(L), T), J)",
+			"J ≠ {L.zero}",
+		},
+		Conclusion: "J ∩ S ≠ {L.zero}",
+	}, func(a *Argument, L field.FieldFact[on.L], K, S, T, J *Expr[Set[A]], θ *Expr[A], h Fact) {
+		p := a.Conjuncts(
+			h,
+			"K is a subfield",
+			"S is a subring",
+			"K is the field of fractions of S",
+			"θ lies in L",
+			"θ is algebraic over K",
+			"T is a subring",
+			"T holds S[θ]",
+			"T lies in K(θ)",
+			"J is an ideal of T",
+			"J is not zero")
+		subfieldK, subringS, fractions, θIn, algebraic, subringT, holds, inside, ideal, nonzero :=
+			p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8], p[9]
+		θm := a.MemberOf[on.L](θ, θIn)
+		x, member := a.ObtainAs[A](
+			"J holds a nonzero x",
+			"∃x:A. x ∈ J ∧ x ≠ L.zero",
+			BySets(nonzero, ideal, ring_ideal.IdealZero))
+		xs := a.Conjuncts(
+			member,
+			"x lies in J",
+			"x is nonzero")
+		adjoined := a.Have(
+			"K(θ) is a subfield",
+			"subfield(L, field_adjoin(L, K, {θ}))",
+			By(subfieldK, θIn, algebraic_element.AdjoinElementSubfield.Read(L).At(K, θm)))
+		inverse := a.Have(
+			"x lies in T ⊆ K(θ), a field, which holds its inverse",
+			"x ∈ field_adjoin(L, K, {θ}) ∧ L.inv(x) ∈ field_adjoin(L, K, {θ})",
+			BySets(xs[0], ideal, inside, adjoined, ring_ideal.IdealSubset, field.SubfieldInv))
+		_, cleared := a.ObtainAs[A](
+			"a nonzero d in S carries the inverse of x into S[θ]",
+			"∃d:A. d ∈ S ∧ d ≠ L.zero ∧ d * L.inv(x) ∈ polynomial_image(field_ring(L), S, θ)",
+			By(
+				subfieldK,
+				subringS,
+				fractions,
+				θIn,
+				algebraic,
+				inverse,
+				AdjoinCommonDenominator.Read(L).At(K, S, θm, a.TermAs[A]("L.inv(x)"))))
+		parts := a.Conjuncts(
+			cleared,
+			"d lies in S",
+			"d is nonzero",
+			"d x⁻¹ lies in S[θ]")
+		members := a.Have(
+			"d x⁻¹ and x lie in T, and d and x in L",
+			"d * L.inv(x) ∈ T ∧ x ∈ T ∧ d ∈ L.carrier ∧ x ∈ L.carrier",
+			BySets(
+				parts[0],
+				parts[2],
+				holds,
+				xs[0],
+				ideal,
+				subringS,
+				subringT,
+				ring_ideal.IdealSubset,
+				comm_ring.SubringSubset))
+		quotient := a.Have(
+			"d is d x⁻¹ times x",
+			"d = d * L.inv(x) * x",
+			ByArith(L, xs[1], members, field.InvIn.Read(L)))
+		inJ := a.Have(
+			"so d lies in J",
+			"d ∈ J",
+			By(
+				Normalized,
+				ideal,
+				members,
+				xs[0],
+				quotient,
+				ring_ideal.IdealMul.At(
+					a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), T)"), J, a.TermAs[A]("d * L.inv(x)"), x)))
+		a.Show(
+			"d is a nonzero member of J ∩ S",
+			BySets(inJ, parts[0], parts[1]))
 	}),
 })}

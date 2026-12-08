@@ -18,6 +18,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -1262,6 +1263,31 @@ var GeneratedSubringStructure = generatedSubringStructureThm{family.Add(registry
 	}),
 })}
 
+// GeneratedSubringNested — adjoining E to S and then V generates the subring
+// that adjoining E and V at once does. A subring holds the subring S and E
+// generate exactly when it holds S and E (GeneratedSubringLeast), so the
+// subrings the two intersections run over are the same.
+var GeneratedSubringNested = generatedSubringNestedThm{family.Add(registry.ProofEntry{
+	Name: "GeneratedSubringNested",
+	Key:  "prop_ba3695eaa1b3287c",
+	Build: family.Theorem(
+		"∀R:ring_ops(A). ∀S E V:set(A). "+
+			"    generated_subring(R, generated_subring(R, S, E), V) = generated_subring(R, S, E ∪ V)",
+		func(a *Argument, R *Expr[RingOps[A]], S, E, V *Expr[Set[A]]) {
+			families := a.Have(
+				"so the subrings holding it and V are those holding S, E and V",
+				"{B:set(A) | subring(R, B) ∧ generated_subring(R, S, E) ∪ V ⊆ B} = "+
+					"{B:set(A) | subring(R, B) ∧ S ∪ (E ∪ V) ⊆ B}",
+				Simp(Fwd(set_basic.Extension)),
+				a.ForEach(func(B *Expr[Set[A]]) Action {
+					return By(GeneratedSubringLeast.At(R, S, E, B), set_order.UnionSubset)
+				}))
+			a.Show(
+				"and the two intersections agree",
+				By(families, GeneratedSubringDef))
+		}),
+})}
+
 // PolynomialImageSubring — polynomial values over a subring S of L form
 // a subring of L holding S and x. Constant and variable polynomials
 // supply S and x; evaluation preserves sums and products. L is itself a
@@ -1567,6 +1593,62 @@ var PolynomialImageLeast = polynomialImageLeastThm{family.Add(registry.ProofEntr
 		}),
 })}
 
+// PolynomialImageMapLeast — a ring map out of L carries S[θ] into every
+// subring of its target holding the images of S and θ. The points of L the
+// map sends into that subring form a subring of L holding S and θ, so holding
+// S[θ].
+var PolynomialImageMapLeast = polynomialImageMapLeastThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialImageMapLeast",
+	Key:  "prop_95343b061d5bf6b",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀T:ring_ops(B). ∀τ:A → B. ∀S:set(A). ∀Q:set(B). ∀θ:A.",
+		Hypotheses: []string{
+			"ring_homomorphism(field_ring(L), T, τ)",
+			"S ⊆ L.carrier",
+			"θ ∈ L.carrier",
+			"subring(T, Q)",
+			"image(τ, S) ⊆ Q",
+			"τ(θ) ∈ Q",
+		},
+		Conclusion: "image(τ, polynomial_image(field_ring(L), S, θ)) ⊆ Q",
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		T *Expr[RingOps[B]],
+		τ *Arrow[A, B],
+		S *Expr[Set[A]],
+		Q *Expr[Set[B]],
+		θ *Expr[A],
+		hom, sInL, θInL, qSub, sInto, θInto Fact,
+	) {
+		P, pre := a.LetAs[Set[A]]("P", "preimage_on(L.carrier, τ, Q)")
+		pSub := a.Have(
+			"the points of L that τ sends into Q form a subring of L",
+			"subring(field_ring(L), P)",
+			By(
+				Normalized,
+				pre,
+				hom,
+				qSub,
+				ring_homomorphism.RingMapPreimageSubring.At(a.TermAs[RingOps[A]]("field_ring(L)"), T, τ, Q)))
+		pRing := a.Have(
+			"so a ring under the field's operations",
+			"comm_ring_on(restrict_ring(field_ring(L), P))",
+			By(pSub, comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(P)))
+		generators := a.Have(
+			"it holds S and θ",
+			"S ⊆ P ∧ θ ∈ P",
+			BySets(pre, sInL, θInL, sInto, θInto))
+		inside := a.Have(
+			"so it holds S[θ]",
+			"polynomial_image(field_ring(L), S, θ) ⊆ P",
+			By(pRing, generators, PolynomialImageLeast.Read(L).At(S, P, θ)))
+		a.Show(
+			"and τ carries S[θ] into Q",
+			BySets(pre, inside))
+	}),
+})}
+
 // AdjoinEvaluationHomomorphism — evaluation at a is a ring homomorphism
 // from the polynomials over K into K(a). K(a) is a ring under the
 // field's operations holding K and a, so evaluation at a is a ring
@@ -1833,7 +1915,6 @@ var CombinationOfPowers = combinationOfPowersThm{family.Add(registry.ProofEntry{
 				},
 				By(exponentOf, coefficientsInL, powersInL, comm_ring.MulIn.Read(ring)))
 
-			regular := module.RegularModuleOn.Read(ring)
 			termOfP := arg.TermAs[Fun[Nat, A]]("λi:num. p(i) * monoid_pow(L.mul, L.one, a, i)")
 			combinationTerm := arg.TermAs[Fun[A, A]]("λx:A. κ(x) * x")
 			value := arg.Have(
@@ -1854,7 +1935,8 @@ var CombinationOfPowers = combinationOfPowersThm{family.Add(registry.ProofEntry{
 							supportInExponents,
 							termsInL,
 							offSupport,
-							module.ModuleSumSupport.Read(regular).At(exponents, support, termOfP))),
+							finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+								exponents, support, termOfP))),
 					Leg(
 						arg.Term(
 							"module_sum(L.add, "+
@@ -1862,7 +1944,7 @@ var CombinationOfPowers = combinationOfPowersThm{family.Add(registry.ProofEntry{
 								"    «exponentsOfT», "+
 								"    λi:num. κ(monoid_pow(L.mul, L.one, a, i)) * monoid_pow(L.mul, L.one, a, i))"),
 						"where p(i) = κ(a ^ i)",
-						By(exponentOf, atExponents, module.ModuleSumCongruence)),
+						By(exponentOf, atExponents, finite_sum.ModuleSumCongruence)),
 					FinalLeg(
 						"the exponents run once over T, i ↦ a ^ i being one-to-one on them",
 						By(
@@ -1870,7 +1952,8 @@ var CombinationOfPowers = combinationOfPowersThm{family.Add(registry.ProofEntry{
 							finiteExponents,
 							injectiveOnExponents,
 							exponentTermsInL,
-							module.ModuleSumImage.Read(regular).At(exponents, power, combinationTerm))),
+							finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+								exponents, power, combinationTerm))),
 				))
 			arg.Take(arg.TermAs[Fun[Nat, A]]("p"))
 			arg.Show(
@@ -3465,6 +3548,34 @@ var FiniteExtensionAlgebraic = finiteExtensionAlgebraicThm{family.Add(registry.P
 		}),
 })}
 
+// FiniteExtensionAlgebraicElements — a finite extension of k lies in the
+// algebraic closure of k: each of its elements lies in M and, belonging to a
+// finite extension, is algebraic over k.
+var FiniteExtensionAlgebraicElements = finiteExtensionAlgebraicElementsThm{family.Add(registry.ProofEntry{
+	Name: "FiniteExtensionAlgebraicElements",
+	Key:  "prop_fb5dc7c586f88079",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀k l:set(A).",
+		Hypotheses: []string{
+			"subfield(M, k)",
+			"subfield(M, l)",
+			"k ⊆ l",
+			"finite_extension(M, k, l)",
+		},
+		Conclusion: "l ⊆ algebraic_elements(M, k)",
+	}, func(a *Argument, M field.FieldFact[on.M], k, l *Expr[Set[A]], h Fact) {
+		ops := a.TermAs[FieldOps[A]]("M")
+		a.Show(
+			"every member of the finite extension l lies in M and is algebraic over k",
+			BySets(
+				M,
+				h,
+				field.SubfieldSubset.At(ops, l),
+				At(FiniteExtensionAlgebraic, ops, k, l),
+				AlgebraicElementsDef.At(ops, k)))
+	}),
+})}
+
 // AlgebraicIffFinite — an element is algebraic over K exactly when K(a)
 // is a finite extension of K: AdjoinDegree gives finiteness, and every
 // member of a finite extension is algebraic.
@@ -3901,6 +4012,99 @@ var FiniteAlgebraicAdjoin = finiteAlgebraicAdjoinThm{family.Add(registry.ProofEn
 	}),
 })}
 
+// FiniteExtensionFinitelyGenerated — a finite extension is finitely
+// generated: a finite basis of E over K generates E as a field over K, since
+// the field it generates lies in E, is a K-subspace of it, and holds the
+// basis, hence its span.
+var FiniteExtensionFinitelyGenerated = finiteExtensionFinitelyGeneratedThm{family.Add(registry.ProofEntry{
+	Name: "FiniteExtensionFinitelyGenerated",
+	Key:  "prop_13ba42a153645160",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_on(A). ∀K E:set(A).",
+		Hypotheses: []string{"subfield(L, K)", "subfield(L, E)", "K ⊆ E", "finite_extension(L, K, E)"},
+		Conclusion: "∃S:set(A). finite(S) ∧ S ⊆ E ∧ field_adjoin(L, K, S) = E",
+		Abbrev: Abbrev{
+			{Name: "vectors", Text: "restrict_module(regular_module(field_ring(L)), E)"},
+		},
+	}, func(a *Argument, L field.FieldFact[on.L], K, E *Expr[Set[A]], base, subE, kInE, finite Fact) {
+		l := a.TermAs[FieldOps[A]]("L")
+		scalars := a.TermAs[RingOps[A]]("«scalars»")
+		vectors := a.TermAs[module_record.ModuleOps[A, A]]("«vectors»")
+		S, basis := a.ObtainAs[Set[A]](
+			"take a finite vector-space basis of E over K",
+			"∃S:set(A). finite(S) ∧ module_basis(«scalars», «vectors», S)",
+			By(finite, field_extension.FiniteExtensionDef, module_dimension.FiniteDimensionalDef))
+		spans := a.Have(
+			"the vectors of the basis belong to E and span it",
+			"S ⊆ E ∧ module_span(«scalars», «vectors», S) = E",
+			By(
+				basis,
+				linear_independence.BasisInCarrier.At(scalars, vectors, S),
+				linear_independence.ModuleBasisDef.At(scalars, vectors, S)))
+		inside := a.Have(
+			"the scalars and basis vectors belong to L",
+			"K ⊆ L.carrier ∧ S ⊆ L.carrier",
+			BySets(subE, kInE, spans, field.SubfieldSubset.At(l, E)))
+		D := a.TermAs[Set[A]]("field_adjoin(L, K, S)")
+		generated := a.Have(
+			"the generated subfield contains K and S",
+			"subfield(L, field_adjoin(L, K, S)) ∧ K ⊆ field_adjoin(L, K, S) ∧ S ⊆ field_adjoin(L, K, S)",
+			By(L, inside, AdjoinSubfield.At(l, K, S)))
+		contained := a.Have(
+			"that subfield lies inside E by leastness",
+			"field_adjoin(L, K, S) ⊆ E",
+			By(L, subE, kInE, spans, AdjoinLeast.At(l, K, S, E)))
+		subspace := a.Have(
+			"the generated subfield is a K-submodule of E",
+			"submodule(«scalars», «vectors», field_adjoin(L, K, S))",
+			By(L, base, generated, contained, field_extension.SubfieldSubmodule.At(l, K, D, E)))
+		spanInside := a.Have(
+			"it contains the span of the basis",
+			"module_span(«scalars», «vectors», S) ⊆ field_adjoin(L, K, S)",
+			By(subspace, generated, submodule.SpanLeast.At(scalars, vectors, S, D)))
+		a.Take(S)
+		a.Show(
+			"the span is all of E, so adjoining S gives E",
+			BySets(basis, spans, spanInside, contained))
+	}),
+})}
+
+// FiniteSubextensionOfAlgebraic — finitely many elements of an algebraic
+// extension l of k lie in a finite extension of k inside l: the field they
+// generate over k, finite because each of them is algebraic.
+var FiniteSubextensionOfAlgebraic = finiteSubextensionOfAlgebraicThm{family.Add(registry.ProofEntry{
+	Name: "FiniteSubextensionOfAlgebraic",
+	Key:  "prop_e6e1d845d8114226",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀k l D:set(A).",
+		Hypotheses: []string{
+			"subfield(M, k)",
+			"subfield(M, l)",
+			"k ⊆ l",
+			"l ⊆ algebraic_elements(M, k)",
+			"finite(D)",
+			"D ⊆ l",
+		},
+		Conclusion: "∃E:set(A). subfield(M, E) ∧ k ⊆ E ∧ E ⊆ l ∧ D ⊆ E ∧ finite_extension(M, k, E)",
+	}, func(a *Argument, M field.FieldFact[on.M], k, l, D *Expr[Set[A]], given Fact) {
+		m := a.TermAs[FieldOps[A]]("M")
+		algebraic := a.Have(
+			"the points of D lie in M and are algebraic over k",
+			"D ⊆ M.carrier ∧ (∀x:A. x ∈ D ⇒ algebraic_over(M, k, x))",
+			BySets(given, AlgebraicElementsDef.At(m, k)))
+		a.Take(a.TermAs[Set[A]]("field_adjoin(M, k, D)"))
+		a.Show(
+			"k(D) is a subfield between k and l holding D, and finite over k",
+			By(
+				given,
+				algebraic,
+				field.SubfieldSubset.At(m, k),
+				AdjoinSubfield.Read(M).At(k, D),
+				AdjoinLeast.Read(M).At(k, D, l),
+				FiniteAlgebraicAdjoin.Read(M).At(k, D)))
+	}),
+})}
+
 // AdjoinAlgebraicOver — an element of K(S) is algebraic over a subfield B
 // holding K when S is a finite set of elements algebraic over B: K(S) lies
 // in B(S), which is a finite extension of B.
@@ -3953,109 +4157,94 @@ var AlgebraicElementsSubfield = algebraicElementsSubfieldThm{family.Add(registry
 	Name:    "AlgebraicElementsSubfield",
 	Key:     "prop_4076d103ef69273b",
 	Reading: "inv(zero) = zero makes the inverse closure at zero automatic.",
-	Build: family.Sections(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀K:set(A).",
 		Hypotheses: []string{
 			"subfield(L, K)",
 		},
 		Conclusion: "subfield(L, algebraic_elements(L, K)) ∧ K ⊆ algebraic_elements(L, K)",
-	}, func(ctx *Script, headline string) *GoalStackNode {
-		finiteMembers := ctx.Lemma(Statement{
-			Binders: "∀L:field_on(A). ∀K M:set(A).",
-			Hypotheses: []string{
-				"subfield(L, K)",
-				"subfield(L, M)",
-				"K ⊆ M",
-				"finite_extension(L, K, M)",
-			},
-			Conclusion: "M ⊆ algebraic_elements(L, K)",
-		}, func(arg *Argument, L field.FieldFact[on.L], K, M *Expr[Set[A]], h Fact) {
-			record := arg.TermAs[FieldOps[A]]("L")
-			arg.Show(
-				"every member of the finite extension M lies in L and is algebraic over K",
-				BySets(
-					L,
-					h,
-					field.SubfieldSubset.At(record, M),
-					At(FiniteExtensionAlgebraic, record, K, M),
-					AlgebraicElementsDef.At(record, K)))
-		})
-		return ctx.Theorem(headline,
-			func(arg *Argument, L field.FieldFact[on.L], K *Expr[Set[A]], subK Fact) {
-				record := arg.TermAs[FieldOps[A]]("L")
-				C, cDef := arg.LetAs[Set[A]]("C", "algebraic_elements(L, K)")
-				elements := AlgebraicElementsDef.At(record, K)
-				inL := arg.Have(
-					"the algebraic elements under consideration lie in L",
-					"C ⊆ L.carrier",
-					BySets(cDef, elements))
-				containsK := arg.Have(
-					"every element of K is algebraic over K",
-					"K ⊆ C",
-					BySets(L, cDef, elements, subK, field.SubfieldSubset.At(record, K), At(MemberAlgebraic, record, K)))
-				identities := arg.Have(
-					"zero and one lie in K and hence in C",
-					"L.zero ∈ C ∧ L.one ∈ C",
-					BySets(subK, containsK, field.SubfieldZero.At(record, K), field.SubfieldOne.At(record, K)))
-				closed := arg.Have(
-					"any a, b in C lie in a subfield H ⊆ C, their common finite "+
-						"extension K(a)(b), so the operations on them stay in C",
-					"∀a b:A. a ∈ C ∧ b ∈ C ⇒ a + b ∈ C ∧ a * b ∈ C ∧ -a ∈ C ∧ L.inv(a) ∈ C",
-					Derive(func(c *Argument) {
-						a, b := c.FixAs[A]("a"), c.FixAs[A]("b")
-						members := c.Assume()
-						algebraic := c.Have(
-							"a and b are algebraic over K",
-							"algebraic_over(L, K, a) ∧ algebraic_over(L, K, b)",
-							BySets(cDef, elements, members))
-						am := c.MemberOf[on.L](a, c.Have(
-							"a lies in L",
-							"a ∈ L.carrier",
-							BySets(inL, members)))
-						bm := c.MemberOf[on.L](b, c.Have(
-							"b lies in L",
-							"b ∈ L.carrier",
-							BySets(inL, members)))
-						E, eDef := c.LetAs[Set[A]]("E", "field_adjoin(L, K, {a})")
-						H, hDef := c.LetAs[Set[A]]("H", "field_adjoin(L, E, {b})")
-						adjoinA := c.Have(
-							"K(a) is a subfield containing K and a",
-							"subfield(L, E) ∧ K ⊆ E ∧ a ∈ E",
-							By(Normalized, eDef, subK, AdjoinElementSubfield.Read(L).At(K, am)))
-						adjoinB := c.Have(
-							"K(a)(b) is a subfield containing K(a) and b",
-							"subfield(L, H) ∧ E ⊆ H ∧ b ∈ H",
-							By(Normalized, hDef, adjoinA, AdjoinElementSubfield.Read(L).At(E, bm)))
-						finite := c.Have(
-							"adjoining the two algebraic elements gives a finite extension of K",
-							"finite_extension(L, K, H)",
-							By(Normalized, eDef, hDef, subK, algebraic, AdjoinTwoFinite.Read(L).At(K, am, bm)))
-						contains := c.Have(
-							"the common finite extension contains K and a",
-							"K ⊆ H ∧ a ∈ H",
-							BySets(adjoinA, adjoinB))
-						algebraicField := c.Have(
-							"every member of the common finite extension is algebraic over K",
-							"H ⊆ C",
-							By(Normalized, L, cDef, subK, contains, adjoinB, finite, At(finiteMembers, record, K, H)))
-						operations := c.Have(
-							"the subfield H holds the sum, the product, the negative and the inverse",
-							"a + b ∈ H ∧ a * b ∈ H ∧ -a ∈ H ∧ L.inv(a) ∈ H",
-							By(
-								contains,
-								adjoinB,
-								field.SubfieldAdd.At(record, H, a, b),
-								field.SubfieldMul.At(record, H, a, b),
-								field.SubfieldNeg.At(record, H, a),
-								field.SubfieldInv.At(record, H, a)))
-						c.Show(
-							"and H lies in C",
-							BySets(algebraicField, operations))
-					}))
-				arg.Show(
-					"these closure properties make C a subfield containing K",
-					By(cDef, closed, inL, containsK, identities, field.SubfieldDef.At(record, C)))
-			})
+	}, func(arg *Argument, L field.FieldFact[on.L], K *Expr[Set[A]], subK Fact) {
+		record := arg.TermAs[FieldOps[A]]("L")
+		C, cDef := arg.LetAs[Set[A]]("C", "algebraic_elements(L, K)")
+		elements := AlgebraicElementsDef.At(record, K)
+		inL := arg.Have(
+			"the algebraic elements under consideration lie in L",
+			"C ⊆ L.carrier",
+			BySets(cDef, elements))
+		containsK := arg.Have(
+			"every element of K is algebraic over K",
+			"K ⊆ C",
+			BySets(L, cDef, elements, subK, field.SubfieldSubset.At(record, K), At(MemberAlgebraic, record, K)))
+		identities := arg.Have(
+			"zero and one lie in K and hence in C",
+			"L.zero ∈ C ∧ L.one ∈ C",
+			BySets(subK, containsK, field.SubfieldZero.At(record, K), field.SubfieldOne.At(record, K)))
+		closed := arg.Have(
+			"any a, b in C lie in a subfield H ⊆ C, their common finite "+
+				"extension K(a)(b), so the operations on them stay in C",
+			"∀a b:A. a ∈ C ∧ b ∈ C ⇒ a + b ∈ C ∧ a * b ∈ C ∧ -a ∈ C ∧ L.inv(a) ∈ C",
+			Derive(func(c *Argument) {
+				a, b := c.FixAs[A]("a"), c.FixAs[A]("b")
+				members := c.Assume()
+				algebraic := c.Have(
+					"a and b are algebraic over K",
+					"algebraic_over(L, K, a) ∧ algebraic_over(L, K, b)",
+					BySets(cDef, elements, members))
+				am := c.MemberOf[on.L](a, c.Have(
+					"a lies in L",
+					"a ∈ L.carrier",
+					BySets(inL, members)))
+				bm := c.MemberOf[on.L](b, c.Have(
+					"b lies in L",
+					"b ∈ L.carrier",
+					BySets(inL, members)))
+				E, eDef := c.LetAs[Set[A]]("E", "field_adjoin(L, K, {a})")
+				H, hDef := c.LetAs[Set[A]]("H", "field_adjoin(L, E, {b})")
+				adjoinA := c.Have(
+					"K(a) is a subfield containing K and a",
+					"subfield(L, E) ∧ K ⊆ E ∧ a ∈ E",
+					By(Normalized, eDef, subK, AdjoinElementSubfield.Read(L).At(K, am)))
+				adjoinB := c.Have(
+					"K(a)(b) is a subfield containing K(a) and b",
+					"subfield(L, H) ∧ E ⊆ H ∧ b ∈ H",
+					By(Normalized, hDef, adjoinA, AdjoinElementSubfield.Read(L).At(E, bm)))
+				finite := c.Have(
+					"adjoining the two algebraic elements gives a finite extension of K",
+					"finite_extension(L, K, H)",
+					By(Normalized, eDef, hDef, subK, algebraic, AdjoinTwoFinite.Read(L).At(K, am, bm)))
+				contains := c.Have(
+					"the common finite extension contains K and a",
+					"K ⊆ H ∧ a ∈ H",
+					BySets(adjoinA, adjoinB))
+				algebraicField := c.Have(
+					"every member of the common finite extension is algebraic over K",
+					"H ⊆ C",
+					By(
+						Normalized,
+						L,
+						cDef,
+						subK,
+						contains,
+						adjoinB,
+						finite,
+						FiniteExtensionAlgebraicElements.At(record, K, H)))
+				operations := c.Have(
+					"the subfield H holds the sum, the product, the negative and the inverse",
+					"a + b ∈ H ∧ a * b ∈ H ∧ -a ∈ H ∧ L.inv(a) ∈ H",
+					By(
+						contains,
+						adjoinB,
+						field.SubfieldAdd.At(record, H, a, b),
+						field.SubfieldMul.At(record, H, a, b),
+						field.SubfieldNeg.At(record, H, a),
+						field.SubfieldInv.At(record, H, a)))
+				c.Show(
+					"and H lies in C",
+					BySets(algebraicField, operations))
+			}))
+		arg.Show(
+			"these closure properties make C a subfield containing K",
+			By(cDef, closed, inL, containsK, identities, field.SubfieldDef.At(record, C)))
 	}),
 })}
 
@@ -4189,6 +4378,63 @@ var AlgebraicOverTrans = algebraicOverTransThm{family.Add(registry.ProofEntry{
 		arg.Show(
 			"x belongs to a finite extension of K, hence is algebraic over K",
 			By(subK, kInJ, xInJ, finiteJ, FiniteExtensionAlgebraic.Read(L).At(K, J, x)))
+	}),
+})}
+
+// AlgebraicElementsOverAlgebraicBase — enlarging the base k by elements
+// algebraic over it leaves the algebraic closure unchanged: an element
+// algebraic over l is algebraic over k by transitivity, and one algebraic
+// over k is algebraic over the larger l.
+var AlgebraicElementsOverAlgebraicBase = algebraicElementsOverAlgebraicBaseThm{family.Add(registry.ProofEntry{
+	Name: "AlgebraicElementsOverAlgebraicBase",
+	Key:  "prop_d998dc8cd03ff2d0",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀k l:set(A).",
+		Hypotheses: []string{
+			"subfield(M, k)",
+			"k ⊆ l",
+			"l ⊆ algebraic_elements(M, k)",
+		},
+		Conclusion: "algebraic_elements(M, l) = algebraic_elements(M, k)",
+	}, func(a *Argument, M field.FieldFact[on.M], k, l *Expr[Set[A]], fieldK, kInL, algebraicL Fact) {
+		ops := a.TermAs[FieldOps[A]]("M")
+		elements := a.Have(
+			"every element of l is algebraic over k",
+			"l ⊆ M.carrier ∧ (∀y:A. y ∈ l ⇒ algebraic_over(M, k, y))",
+			BySets(algebraicL, AlgebraicElementsDef.At(ops, k)))
+		a.Do(Simp(Fwd(set_basic.Extension)))
+		x := a.FixAs[A]("x")
+		a.Iff()
+		a.Forward(
+			"algebraicity descends through the algebraic extension",
+			func(b *Argument, overL Fact) {
+				member := b.Have(
+					"x belongs to M and is algebraic over l",
+					"x ∈ M.carrier ∧ algebraic_over(M, l, x)",
+					BySets(overL, AlgebraicElementsDef.At(ops, l)))
+				overK := b.Have(
+					"algebraicity is transitive",
+					"algebraic_over(M, k, x)",
+					By(M, fieldK, kInL, elements, member, AlgebraicOverTrans.At(ops, k, l, x)))
+				b.Show(
+					"x belongs to the algebraic elements over k",
+					BySets(member, overK, AlgebraicElementsDef.At(ops, k)))
+			})
+		a.Backward(
+			"enlarging the coefficient field preserves the annihilating polynomial",
+			func(b *Argument, overK Fact) {
+				member := b.Have(
+					"x belongs to M and is algebraic over k",
+					"x ∈ M.carrier ∧ algebraic_over(M, k, x)",
+					BySets(overK, AlgebraicElementsDef.At(ops, k)))
+				overL := b.Have(
+					"x is algebraic over l",
+					"algebraic_over(M, l, x)",
+					By(M, kInL, member, AlgebraicOverMono.At(ops, k, l, x)))
+				b.Show(
+					"x belongs to the algebraic elements over l",
+					BySets(member, overL, AlgebraicElementsDef.At(ops, l)))
+			})
 	}),
 })}
 

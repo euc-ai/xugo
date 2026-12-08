@@ -7,8 +7,8 @@ The conditional-expectation relation meets Hilbert projection in square-integrab
 | Entry | Statement |
 | --- | --- |
 | `L2MartingaleDef` | l2_martingale_on |
-| `MartingaleIncrementOrthogonal` | real_integrable(Ω, S, μ, λx:A. (M(n + 1, x) - M(n, x)) * Z(x)) ∧ expectation(Ω, S, μ, λx:A. (M(n + 1, x) - M(n, x)) * Z(x)) = &0 — card |
-| `MartingaleEnergy` | expectation(Ω, S, μ, λx:A. M(n, x) * M(n, x)) = expectation(Ω, S, μ, λx:A. M(0, x) * M(0, x)) + real_sum({i:num \| i < n}, λi:num. expectation(Ω, S, μ, λx:A. (M(i + 1, x) - M(i, x)) * (M(i + 1, x) - M(i, x)))) — card |
-| `L2BoundedMartingaleConverges` | ∃Y:(A → real). real_measurable(Ω, filtration_limit_sigma(Ω, F), Y) ∧ real_integrable(Ω, S, μ, λx:A. Y(x) * Y(x)) ∧ real_converges_to(λn:num. expectation(Ω, S, μ, λx:A. (M(n, x) - Y(x)) * (M(n, x) - Y(x))), &0) ∧ (∀n:num. is_cond_exp(Ω, S, μ, F(n), Y, M(n))) — card |
-| `ConditionalVarianceDecomposition` | real_integrable(Ω, S, μ, λx:A. Y(x) * Y(x)) ∧ expectation(Ω, S, μ, λx:A. (X(x) - expectation(Ω, S, μ, X)) * (X(x) - expectation(Ω, S, μ, X))) = expectation(Ω, S, μ, λx:A. (X(x) - Y(x)) * (X(x) - Y(x))) + expectation(Ω, S, μ, λx:A. (Y(x) - expectation(Ω, S, μ, X)) * (Y(x) - expectation(Ω, S, μ, X))) — card |
-| `ConditionalExpectationMartingale` | l2_martingale_on(Ω, S, μ, F, λn:num. cond_exp(Ω, S, μ, F(n), Z)) ∧ (∀n:num. expectation(Ω, S, μ, λx:A. cond_exp(Ω, S, μ, F(n), Z, x) * cond_exp(Ω, S, μ, F(n), Z, x)) ≤ expectation(Ω, S, μ, λx:A. Z(x) * Z(x))) — card |
+| `MartingaleIncrementOrthogonal` | On a finite measure space, an increment M(n + 1) − M(n) of an L² martingale is orthogonal to every square-integrable F(n)-measurable Z: their product is integrable with expectation zero — card |
+| `MartingaleEnergy` | On a finite measure space, the second moment of an L² martingale at time n is its second moment at time 0 plus the sum of the second moments of its increments before n — card |
+| `L2BoundedMartingaleConverges` | On a finite measure space, an L² martingale with bounded second moments converges in L² to a square-integrable Y measurable for the filtration's limit σ-algebra, and each M(n) is a conditional expectation of Y given F(n) — card |
+| `ConditionalVarianceDecomposition` | For a square-integrable X on a finite measure space and Y a conditional expectation of X given G, Y is square integrable and the mean square of X − E[X] is the mean square of X − Y plus that of Y − E[X], the law of total variance — card |
+| `ConditionalExpectationMartingale` | On a finite measure space, the conditional expectations of a square-integrable Z given each F(n) of a filtration form an L² martingale, none with a larger second moment than Z — card |

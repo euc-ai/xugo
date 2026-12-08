@@ -331,23 +331,14 @@ var FiniteModelsAgreeAfterLocalization = finiteModelsAgreeAfterLocalizationThm{f
 				"adjoin the fraction field of the scalar subring",
 				"subfield(L, K) ∧ S ⊆ K ∧ fraction_field_carrier(«scalars»(K), S)",
 				By(Normalized, h, kDef, integral_element.SubringFractionField.Read(L).At(S)))
-			sRing := a.TermAs[module_record.RingOps[A]]("«baseScalars»")
 			bModule := a.Have(
 				"the first model is an S-submodule",
 				"submodule(«baseScalars», «ambient», B)",
-				By(
-					h,
-					fractional_ideal.SubringSubmodule.Read(L).At(B),
-					submodule.SubmoduleRestrictScalars.At(
-						a.TermAs[module_record.RingOps[A]]("«scalars»(B)"), ambient, B, sRing)))
+				By(h, fractional_ideal.SubringSubmodule.Read(L).At(S, B)))
 			cModule := a.Have(
 				"the second model is an S-submodule",
 				"submodule(«baseScalars», «ambient», C)",
-				By(
-					h,
-					fractional_ideal.SubringSubmodule.Read(L).At(C),
-					submodule.SubmoduleRestrictScalars.At(
-						a.TermAs[module_record.RingOps[A]]("«scalars»(C)"), ambient, C, sRing)))
+				By(h, fractional_ideal.SubringSubmodule.Read(L).At(S, C)))
 			bSpans := a.Have(
 				"the first model spans L over K",
 				"module_span(«scalars»(K), «ambient», B) = L.carrier",

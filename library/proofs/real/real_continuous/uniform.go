@@ -258,6 +258,29 @@ var NonexpansiveUniformlyContinuous = nonexpansiveUniformlyContinuousThm{family.
 		}),
 })}
 
+// ClampContinuous — clamping to ⟦a, b⟧ is a continuous map of the line: it
+// moves no two points further apart (real_sup_inf.ClampNonexpansive), so ε
+// itself is a radius for ε.
+var ClampContinuous = clampContinuousThm{family.Add(registry.ProofEntry{
+	Name: "ClampContinuous",
+	Key:  "prop_c8b9a5ffdd333fce",
+	Build: family.Theorem("∀a b:real. "+
+		"    continuous_map(real_topology, real_topology, λz:real. max(a, min(b, z)))",
+		func(arg *Argument, a, b *Expr[Real]) {
+			clamp := arg.TermAs[Fun[Real, Real]]("λz:real. max(a, min(b, z))")
+			uniform := arg.Have(
+				"clamping moves no two points further apart, so it is uniformly continuous on the line",
+				"real_uniformly_continuous_on(𝕌, λz:real. max(a, min(b, z)))",
+				By(real_sup_inf.ClampNonexpansive, NonexpansiveUniformlyContinuous.At(clamp)))
+			arg.Show(
+				"so it is continuous on the whole line, and on the whole line that is continuity as a map",
+				By(
+					uniform,
+					UniformlyContinuousContinuous.At(clamp, arg.TermAs[Set[Real]]("𝕌")),
+					ContinuousOnUnivIffMap.At(clamp)))
+		}),
+})}
+
 // ClampedUniformlyContinuous — a function continuous on ⟦a, b⟧, read
 // through the clamp to ⟦a, b⟧, is uniformly continuous on the whole line:
 // f is uniformly continuous on ⟦a, b⟧, a closed bounded interval

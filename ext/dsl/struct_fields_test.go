@@ -350,6 +350,55 @@ func TestStructFields_ChapterSpelling(t *testing.T) {
 	}
 }
 
+// The by-component spelling keeps a structure's operation the field or
+// the component the text names and folds the rest as the chapter's
+// spelling does. It is the text for a door that holds a second
+// structure at the operands' types: the symbol the chapter's spelling
+// writes is refused there, the field reads back.
+func TestStructFields_ChapterSpellingByComponent(t *testing.T) {
+	scope := structFieldsTestScope(t)
+	declareStructure(t, scope, "zz_abel", "(A → A → A) → A → (A → A) → bool", []StructureComponent{
+		{Symbol: "+", Arity: 2}, {}, {Symbol: "-", Arity: 1},
+	})
+	for _, tc := range []struct{ raw, symbols, byComponent string }{
+		{"∀S:zz_ops(A). ∀x y:A. zz_op(S, x, y) = zz_e(S) ∧ zz_inv(S, x) = zz_inv(S, y)",
+			"∀S:zz_ops(A). ∀x y:A. x + y = S.e ∧ -x = -y",
+			"∀S:zz_ops(A). ∀x y:A. S.op(x, y) = S.e ∧ S.inv(x) = S.inv(y)"},
+		{"∀add:(A → A → A). ∀zero:A. ∀neg:(A → A). ∀x:A. zz_abel(add, zero, neg) ⇒ add(x, neg(x)) = zero",
+			"∀add:(A → A → A). ∀zero:A. ∀neg:(A → A). ∀x:A. zz_abel(add, zero, neg) ⇒ x + -x = zero",
+			"∀add:(A → A → A). ∀zero:A. ∀neg:(A → A). ∀x:A. zz_abel(add, zero, neg) ⇒ add(x, neg(x)) = zero"},
+	} {
+		out, err := ChapterSpelling(tc.raw, scope.Syntax, nil)
+		require.NoError(t, err)
+		require.Equal(t, tc.symbols, out)
+		out, err = ChapterSpellingByComponent(tc.raw, scope.Syntax, nil)
+		require.NoError(t, err)
+		require.Equal(t, tc.byComponent, out)
+		assertSameProp(t, scope, out, tc.raw)
+		again, err := ChapterSpellingByComponent(out, scope.Syntax, nil)
+		require.NoError(t, err)
+		require.Equal(t, out, again)
+	}
+
+	typ := func(text string) core.HolType {
+		ty, err := ParseTypeText(text)
+		require.NoError(t, err, text)
+		return ty
+	}
+	const raw = "∀y:A.((zz_op(S, x, y) = zz_e(S)))"
+	symbols, err := ChapterSpelling(raw, scope.Syntax, nil)
+	require.NoError(t, err)
+	require.Equal(t, "∀y:A. x + y = S.e", symbols)
+	byComponent, err := ChapterSpellingByComponent(raw, scope.Syntax, nil)
+	require.NoError(t, err)
+	require.Equal(t, "∀y:A. S.op(x, y) = S.e", byComponent)
+	scope.Vars = map[string]core.HolType{"S": typ("zz_ops(A)"), "T": typ("zz_ops(A)"), "x": typ("A")}
+	refused := ParsePropTextAtDoor(symbols, scope)
+	require.NotEmpty(t, refused.Errors, "two records hold + at the door")
+	require.Contains(t, refused.Errors[0].Message, "two structures")
+	assertSameProp(t, scope, byComponent, raw)
+}
+
 // A constant's polymorphic letter must not capture a declared carrier while
 // probing whether a record field can be displayed as an operator.
 func TestStructFields_OperatorProbeKeepsCarrierLettersRigid(t *testing.T) {

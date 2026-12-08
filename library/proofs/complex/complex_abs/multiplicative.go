@@ -71,16 +71,8 @@ var AbsInv = absInvThm{family.Add(registry.ProofEntry{
 	Key:  "prop_6f384aef51a5930a",
 	Build: family.Theorem("∀z:complex. |complex_inv(z)| = real_inv(|z|)",
 		func(a *Argument, z *Expr[Complex]) {
-			complexes := a.TermAs[field.FieldOps[Complex]]("restrict_field(complex_field_ops, 𝕌)")
-			reals := a.TermAs[field.FieldOps[Real]]("restrict_field(real_field_ops, 𝕌)")
-			complexesWhole := a.Have(
-				"ℂ is a field on the whole of ℂ",
-				"field_on(restrict_field(complex_field_ops, 𝕌))",
-				By(complex_field.Field, field.FieldOnUniverse))
-			realsWhole := a.Have(
-				"ℝ is a field on the whole of ℝ",
-				"field_on(restrict_field(real_field_ops, 𝕌))",
-				By(real_field.Field, field.FieldOnUniverse))
+			complexes := a.TermAs[field.FieldOps[Complex]]("complex_field_ops")
+			reals := a.TermAs[field.FieldOps[Real]]("real_field_ops")
 			zeroMap := a.Have(
 				"the modulus of zero is zero",
 				"|complex_of_real(&0)| = &0",
@@ -95,8 +87,8 @@ var AbsInv = absInvThm{family.Add(registry.ProofEntry{
 				"so the modulus, respecting products, carries inverses to inverses",
 				By(
 					field.MapInv.At(complexes, reals, a.TermAs[Fun[Complex, Real]]("complex_abs"), z),
-					complexesWhole,
-					realsWhole,
+					complex_field.FieldOn,
+					real_field.FieldOn,
 					AbsMul,
 					zeroMap,
 					oneMap,

@@ -848,9 +848,9 @@ func (n *GoalStackNode) citeSpecializeRef(L Prop, ref Prop, keep, exact bool, li
 	}
 	installed := res.Goal.Hyp(idx)
 	wits := reorderWitnessesToInstall(ref, installed, witnesses)
-	spec := Specialize(InstHyp(idx, wits...))
+	spec := Specialize(SpecializeHyp{HypIndex: idx, Witnesses: wits})
 	if keep {
-		spec = SpecializeKeep(InstHyp(idx, wits...))
+		spec = SpecializeKeep(SpecializeHyp{HypIndex: idx, Witnesses: wits})
 	}
 	pre := res.Goal
 	sc.Do(res, spec)
@@ -859,12 +859,29 @@ func (n *GoalStackNode) citeSpecializeRef(L Prop, ref Prop, keep, exact bool, li
 	// where listed names them, so a fact stated `∀x. A ⇒ ∃y. …` stands
 	// ∃-headed for the Unpack/StripQuant that follows, as its prenex
 	// form does.
-	if gl := n.unsolvedLeaf(0); gl != nil {
-		if gi, err := newHypIndex(pre, gl.Goal); err == nil {
-			dischargeGuards(gl, gl.Goal.Hyp(gi), false, rungOpts{}, listed)
-		}
-	}
+	dischargeGrounded(context.Background(), n, pre, listed)
 	return res, installed
+}
+
+// dischargeGrounded discharges the guards of the instance a grounding
+// just left under n — the one hypothesis its first open leaf holds and
+// pre, the goal the grounding ran on, does not — where the context
+// supplies them by assumption (dischargeGuards, read closed), from the
+// listed facts alone where listed names them. A grounding that left no
+// open leaf, or no single new hypothesis, has nothing to discharge. ctx
+// is the context the discharge polls (rungOpts.discharge): a session's
+// request's, context.Background() for a replay's verb, whose discharge
+// runs to its end.
+func dischargeGrounded(ctx context.Context, n *GoalStackNode, pre Prop, listed *_ListedSuppliers) {
+	gl := n.unsolvedLeaf(0)
+	if gl == nil {
+		return
+	}
+	gi, err := newHypIndex(pre, gl.Goal)
+	if err != nil {
+		return
+	}
+	dischargeGuards(gl, gl.Goal.Hyp(gi), false, rungOpts{ctx: context.Background(), discharge: ctx, normalForms: new(rungNormalForms)}, listed)
 }
 
 // GroundHyp grounds an EXISTING resident ∀-hyp at one witness tuple,
@@ -897,19 +914,15 @@ func (n *GoalStackNode) groundHyp(content any, keep bool, witnesses ...core.Term
 	if err != nil {
 		panic(fmt.Sprintf("GoalStackNode.GroundHyp: %v\n(goal: %s)", err, prop.PrintProp(leaf.Goal)))
 	}
-	spec := Specialize(InstHyp(idx, witnesses...))
+	spec := Specialize(SpecializeHyp{HypIndex: idx, Witnesses: witnesses})
 	if keep {
-		spec = SpecializeKeep(InstHyp(idx, witnesses...))
+		spec = SpecializeKeep(SpecializeHyp{HypIndex: idx, Witnesses: witnesses})
 	}
 	pre := leaf.Goal
 	n.findScript().Do(leaf, spec)
 	// As on the cite-at-use path: the instance's guards are discharged
 	// from the context where it supplies them (Lean's `f x₀ ‹A›`).
-	if gl := n.unsolvedLeaf(0); gl != nil {
-		if gi, err := newHypIndex(pre, gl.Goal); err == nil {
-			dischargeGuards(gl, gl.Goal.Hyp(gi), false, rungOpts{}, nil)
-		}
-	}
+	dischargeGrounded(context.Background(), n, pre, nil)
 }
 
 // contentHypTerm normalizes GroundHyp's content argument to the hyp

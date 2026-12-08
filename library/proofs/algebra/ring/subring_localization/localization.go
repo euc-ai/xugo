@@ -6,7 +6,9 @@
 // extended inverse and takes signed powers to signed powers. At the ideal of a
 // rational point, invertible in a chart S, the localization is a valuation
 // ring: every nonzero function generates exactly one integer power of its
-// maximal ideal, and the exponent is a valuation.
+// maximal ideal, a member of the ideal off its square generates the maximal
+// ideal, and the exponent is a valuation, at least 0 exactly on the
+// localization.
 
 package subring_localization
 
@@ -20,9 +22,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ideal_colength"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/signed_ideal_power"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/signed_power"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
@@ -1065,7 +1068,7 @@ var ExtensionOfSignedPowers = extensionOfSignedPowersThm{family.Add(registry.Pro
 				"I lies in L",
 				"its inverse lies in L",
 				"the inverse extends to the inverse of the extension")
-			a.Do(Simp(Fwd(signed_ideal_power.SignedIdealPowerDef)))
+			a.Do(Simp(Fwd(signed_power.SignedIdealPowerDef)))
 			a.Cases(a.TermAs[Bool]("0 ≤ j"))
 			a.When(
 				"a natural power extends to the natural power",
@@ -1289,7 +1292,7 @@ var LocalExtensionLaws = localExtensionLawsThm{family.Add(registry.ProofEntry{
 // holds a member off m, so it extends to the whole localization
 // (LocalExtensionLaws); each signed power of C extends to the same power of
 // that extension (ExtensionOfSignedPowers), which is the localization itself,
-// the unit of its fractional ideals (signed_ideal_power.SignedPowerOfRing); and
+// the unit of its fractional ideals (signed_power.SignedPowerOfRing); and
 // a set lies in the span it extends to.
 var LocalHoldsSignedPowers = localHoldsSignedPowersThm{family.Add(registry.ProofEntry{
 	Name: "LocalHoldsSignedPowers",
@@ -1348,7 +1351,7 @@ var LocalHoldsSignedPowers = localHoldsSignedPowersThm{family.Add(registry.Proof
 				"the power of C lies in its extension, the same power of the localization",
 				By(
 					local[2],
-					signed_ideal_power.SignedPowerOfRing.Read(L).At(localization, j),
+					signed_power.SignedPowerOfRing.Read(L).At(localization, j),
 					subring,
 					local[0],
 					local[1],
@@ -1365,8 +1368,9 @@ var LocalHoldsSignedPowers = localHoldsSignedPowersThm{family.Add(registry.Proof
 // chart S, p invertible, L the field of fractions of S and each nonzero
 // principal ideal of S of finite colength: in the localization O of S at p,
 // with maximal ideal 𝔪 = pO, every nonzero f of L generates exactly one integer
-// power of 𝔪, the powers decrease strictly, and any exponent so chosen is a
-// valuation.
+// power of 𝔪, the powers decrease strictly, each member of p off p² generates
+// 𝔪 and p has such members, and any exponent so chosen is a valuation, at
+// least 0 exactly on O.
 //
 // O is local: a member of O off 𝔪 has numerator off p, so its inverse lies in
 // O. A nonzero a in S lies in 𝔪ⁿ only when it lies in pⁿ
@@ -1375,12 +1379,16 @@ var LocalHoldsSignedPowers = localHoldsSignedPowersThm{family.Add(registry.Proof
 // an ideal of O not inside 𝔪, hence O, and aO = 𝔪ⁿ. A nonzero f is a/b with
 // a, b in S, and fO·bO = aO gives fO = 𝔪^(m − j). The powers of the proper
 // invertible 𝔪 are distinct and decrease strictly
-// (signed_ideal_power.SignedPowerInjective, signed_ideal_power.SignedPowerAntitone),
+// (signed_power.SignedPowerInjective, signed_power.SignedPowerAntitone),
 // and an exponent of the principal ideals is a valuation
-// (signed_ideal_power.SignedPowerValuation).
+// (signed_power.SignedPowerValuation); fO lies in O = 𝔪⁰ exactly when f does
+// (signed_power.SignedPowerHoldsPrincipal). The powers of the proper
+// invertible p decrease strictly too, so p is not inside p²; a member g of p
+// off p² generates some 𝔪ⁿ with n at least 1, g lying in 𝔪, and below 2, since
+// 𝔪² meets S in p².
 var OrderAtChartPoint = orderAtChartPointThm{family.Add(registry.ProofEntry{
 	Name: "OrderAtChartPoint",
-	Key:  "prop_2acb3f276f74b492",
+	Key:  "prop_31efe94bf7d1f140",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k S p:set(A).",
 		Hypotheses: []string{
@@ -1396,11 +1404,18 @@ var OrderAtChartPoint = orderAtChartPointThm{family.Add(registry.ProofEntry{
 			"    f ∈ L.carrier ∧ f ≠ L.zero ⇒ " +
 			"    ∃!n:int. image(L.mul(f), subring_localization(field_ring(L), S, p)) = «power»(n)) ∧ " +
 			"(∀i j:int. «power»(i) ⊆ «power»(j) ⇔ j ≤ i) ∧ " +
+			"(∀g:A. " +
+			"    g ∈ p ∧ g ∉ «chartPower»(2) ⇒ " +
+			"    image(L.mul(g), subring_localization(field_ring(L), S, p)) = «maximal») ∧ " +
+			"(∃g:A. g ∈ p ∧ g ∉ «chartPower»(2)) ∧ " +
 			"(∀v:(A → int). " +
 			"    (∀f:A. " +
 			"        f ∈ L.carrier ∧ f ≠ L.zero ⇒ " +
 			"        image(L.mul(f), subring_localization(field_ring(L), S, p)) = «power»(v(f))) ⇒ " +
-			"    valuation_order(field_ring(L), v))",
+			"    valuation_order(field_ring(L), v) ∧ " +
+			"    (∀f:A. " +
+			"        f ∈ L.carrier ∧ f ≠ L.zero ⇒ " +
+			"        (f ∈ subring_localization(field_ring(L), S, p) ⇔ &0 ≤ v(f))))",
 		Abbrev: Abbrev{
 			{Name: "maximal", Text: "ideal_span( " +
 				"    restrict_ring(field_ring(L), subring_localization(field_ring(L), S, p)), p)"},
@@ -1490,7 +1505,7 @@ var OrderAtChartPoint = orderAtChartPointThm{family.Add(registry.ProofEntry{
 				"invertible_fractional(field_ring(L), subring_localization(field_ring(L), S, p), «maximal»)",
 				By(invertible, extendedP, invertibles.At(p)))
 			powerLaws := a.Conjuncts(
-				GroupPremises(subringO, mInvertible, signed_ideal_power.SignedIdealPowerLaws.Read(L).At(O, M)),
+				GroupPremises(subringO, mInvertible, signed_power.SignedIdealPowerLaws.Read(L).At(O, M)),
 				"the power at 0 is O",
 				"the power at 1 is 𝔪",
 				"at a natural exponent the power is the natural power",
@@ -1505,7 +1520,7 @@ var OrderAtChartPoint = orderAtChartPointThm{family.Add(registry.ProofEntry{
 			oFractional := a.Have(
 				"O is a fractional ideal of itself",
 				"«fractional»(subring_localization(field_ring(L), S, p))",
-				By(subringO, fractional_ideal.SubringSubmodule.Read(L).At(O)))
+				By(subringO, fractional_ideal.SubringSubmodule.Read(L).At(O, O), set_order.SubsetRefl.At(O)))
 			sInL := a.Have(
 				"S lies in L",
 				"S ⊆ L.carrier",
@@ -2084,7 +2099,7 @@ var OrderAtChartPoint = orderAtChartPointThm{family.Add(registry.ProofEntry{
 							mInvertible,
 							mInO,
 							proper,
-							signed_ideal_power.SignedPowerInjective.Read(L).At(O, M, m, n)))
+							signed_power.SignedPowerInjective.Read(L).At(O, M, m, n)))
 				}))
 			unique := a.Have(
 				"so each nonzero f generates exactly one power of 𝔪",
@@ -2104,15 +2119,10 @@ var OrderAtChartPoint = orderAtChartPointThm{family.Add(registry.ProofEntry{
 					i, j := b.FixAs[Int]("i"), b.FixAs[Int]("j")
 					b.Show(
 						"by antitony of the signed powers",
-						By(
-							subringO,
-							mInvertible,
-							mInO,
-							proper,
-							signed_ideal_power.SignedPowerAntitone.Read(L).At(O, M, i, j)))
+						By(subringO, mInvertible, mInO, proper, signed_power.SignedPowerAntitone.Read(L).At(O, M, i, j)))
 				}))
 			valuation := a.Have(
-				"an exponent of the principal ideals is a valuation",
+				"an exponent of the principal ideals is a valuation, at least 0 exactly on O",
 				Statement{
 					Binders: "∀v:(A → int).",
 					Hypotheses: []string{
@@ -2120,24 +2130,178 @@ var OrderAtChartPoint = orderAtChartPointThm{family.Add(registry.ProofEntry{
 							"    f ∈ L.carrier ∧ f ≠ L.zero ⇒ " +
 							"    image(L.mul(f), subring_localization(field_ring(L), S, p)) = «power»(v(f))",
 					},
-					Conclusion: "valuation_order(field_ring(L), v)",
+					Conclusion: "valuation_order(field_ring(L), v) ∧ " +
+						"(∀f:A. f ∈ L.carrier ∧ f ≠ L.zero ⇒ (f ∈ subring_localization(field_ring(L), S, p) ⇔ &0 ≤ v(f)))",
 				},
 				Derive(func(b *Argument) {
 					v := b.FixAs[Fun[A, Int]]("v")
 					exponents := b.Assume()
-					b.Show(
+					signed := b.Have(
 						"signed powers carry a valuation",
+						"valuation_order(field_ring(L), v)",
 						By(
 							exponents,
 							subringO,
 							mInvertible,
 							mInO,
 							proper,
-							signed_ideal_power.SignedPowerValuation.Read(L).At(O, M, v)))
+							signed_power.SignedPowerValuation.Read(L).At(O, M, v)))
+					inO := b.Have(
+						"fO = 𝔪^v(f) lies in 𝔪⁰ = O exactly when 0 ≤ v(f), and exactly when f lies in O",
+						"∀f:A. f ∈ L.carrier ∧ f ≠ L.zero ⇒ (f ∈ subring_localization(field_ring(L), S, p) ⇔ &0 ≤ v(f))",
+						Derive(func(c *Argument) {
+							f := c.FixAs[A]("f")
+							parts := c.Conjuncts(
+								c.Assume(),
+								"f lies in L",
+								"f is not zero")
+							zero := c.TermAs[Int]("&0")
+							c.Show(
+								"O is 𝔪⁰",
+								By(
+									parts[0],
+									parts[1],
+									subringO,
+									mInvertible,
+									exponents.At(f),
+									atZero,
+									decreasing.At(c.TermAs[Int]("v(f)"), zero),
+									signed_power.SignedPowerHoldsPrincipal.Read(L).At(
+										O, M, c.MemberOf[on.L](f, parts[0]), zero)))
+						}))
+					b.Show(
+						"both",
+						By(signed, inO))
 				}))
+			chartRing := a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), S)")
+			pIdeal := a.Have(
+				"p is an ideal of S",
+				"ring_ideal(restrict_ring(field_ring(L), S), p)",
+				By(maximal, ring_ideal.MaximalIdealIdeal.At(chartRing, p)))
+			chartLaws := a.Conjuncts(
+				GroupPremises(subring, invertible, signed_power.SignedIdealPowerLaws.Read(L).At(S, p)),
+				"the power of p at 0 is S",
+				"the power at 1 is p",
+				"at a natural exponent the power is the natural power",
+				"every power is a fractional ideal of S",
+				"the exponents add")
+			two := a.TermAs[Int]("int_of_num(2)")
+			notSquare := a.Have(
+				"p is not inside p², the powers of the proper invertible ideal p decreasing strictly",
+				"¬(p ⊆ «chartPower»(2))",
+				By(
+					chartLaws[1],
+					chartLaws[2].At(a.TermAs[Nat]("2")),
+					signed_power.SignedPowerAntitone.Read(L).At(S, p, a.TermAs[Int]("&1"), two),
+					a.Have(
+						"2 exceeds 1",
+						"¬(int_of_num(2) ≤ int_of_num(1))",
+						ByArith()),
+					subring,
+					invertible,
+					ring_ideal.IdealSubset.At(chartRing, p),
+					ring_ideal.MaximalIdealProper.At(chartRing, p),
+					maximal,
+					pIdeal))
+			generators := a.Have(
+				"a member g of p off p² generates 𝔪: gO = 𝔪ⁿ, with n at "+
+					"least 1 since g lies in 𝔪 and below 2 since 𝔪² meets S in p²",
+				Statement{
+					Binders: "∀g:A.",
+					Hypotheses: []string{
+						"g ∈ p",
+						"g ∉ «chartPower»(2)",
+					},
+					Conclusion: "image(L.mul(g), subring_localization(field_ring(L), S, p)) = «maximal»",
+				},
+				Derive(func(b *Argument) {
+					g := b.FixAs[A]("g")
+					gParts := b.Conjuncts(
+						b.Assume(),
+						"g lies in p",
+						"g lies off p²")
+					gInS := b.Have(
+						"g lies in S",
+						"g ∈ S",
+						By(gParts[0], pIdeal, ring_ideal.IdealSubset.At(chartRing, p), set_basic.SubsetDef.At(p, S)))
+					gNonzero := b.Have(
+						"g is not zero, zero lying in p²",
+						"g ≠ L.zero",
+						By(
+							gParts[1],
+							chartLaws[2].At(b.TermAs[Nat]("2")),
+							chartLaws[3].At(two),
+							submodule.SubmoduleZero.At(
+								chartRing,
+								vectors,
+								b.TermAs[Set[A]]("signed_ideal_power(field_ring(L), S, p, int_of_num(2))"))))
+					_, gPower := b.ObtainAs[Nat](
+						"gO is a natural power 𝔪ⁿ",
+						"∃n:num. image(L.mul(g), subring_localization(field_ring(L), S, p)) = «power»(int_of_num(n))",
+						By(gInS, gNonzero, elementPower.At(g)))
+					gm := b.MemberOf[on.L](g, b.Have(
+						"g lies in L",
+						"g ∈ L.carrier",
+						BySets(sInL, gInS)))
+					N := b.TermAs[Int]("int_of_num(n)")
+					one := b.TermAs[Int]("int_of_num(1)")
+					atLeastOne := b.Have(
+						"n is at least 1: g lies in 𝔪, so gO lies in 𝔪",
+						"int_of_num(1) ≤ int_of_num(n)",
+						By(
+							gPower,
+							atOne,
+							gParts[0],
+							pInM,
+							set_basic.SubsetDef.At(p, M),
+							subringO,
+							mInvertible,
+							decreasing.At(N, one),
+							signed_power.SignedPowerHoldsPrincipal.Read(L).At(O, M, gm, one)))
+					gInGO := b.Have(
+						"g lies in gO, O holding one",
+						"g ∈ image(L.mul(g), subring_localization(field_ring(L), S, p))",
+						By(
+							b.Have(
+								"g · 1 = g",
+								"g * L.one = g",
+								ByArith(L, gm)),
+							oneInO,
+							set_image.FunInImage.At(b.TermAs[Fun[A, A]]("L.mul(g)"), O, b.TermAs[A]("L.one"))))
+					atMostOne := b.Have(
+						"n is below 2: else g would lie in 𝔪², which meets S in p²",
+						"¬(int_of_num(2) ≤ int_of_num(n))",
+						Derive(func(c *Argument) {
+							large := c.SupposeNot()
+							c.Show(
+								"g would lie in 𝔪ⁿ ⊆ 𝔪², so in p²",
+								BySets(
+									large,
+									gInGO,
+									gPower,
+									gInS,
+									gParts[1],
+									decreasing.At(N, two),
+									natural.At(c.TermAs[Nat]("2")),
+									chartPowers.At(c.TermAs[Nat]("2"))))
+						}))
+					b.Show(
+						"so n is 1 and g generates 𝔪",
+						By(
+							gPower,
+							atOne,
+							b.Have(
+								"n is 1",
+								"int_of_num(n) = int_of_num(1)",
+								ByArith(atLeastOne, atMostOne))))
+				}))
+			offSquare := a.Have(
+				"so p holds a member off p²",
+				"∃g:A. g ∈ p ∧ g ∉ «chartPower»(2)",
+				By(notSquare, set_basic.SubsetDef.At(p, a.TermAs[Set[A]]("«chartPower»(2)"))))
 			a.Show(
-				"exactly one exponent, decreasing powers, and the valuation",
-				By(unique, decreasing, valuation))
+				"exactly one exponent, decreasing powers, the generators of 𝔪 and one of them, and the valuation",
+				By(unique, decreasing, generators, offSquare, valuation))
 		}),
 })}
 
@@ -2328,4 +2492,84 @@ var LocalPowerContraction = localPowerContractionThm{family.Add(registry.ProofEn
 					containing,
 					set_order.SubsetAntisym.At(a.TermAs[Set[A]]("S ∩ «localPower»(n)"), power)))
 		}),
+})}
+
+// SubringLocalizationAtZero — localizing a subring S of a field at the zero
+// ideal gives the field it generates, its fraction field: a fraction a/b of S
+// with b nonzero lies in every subfield holding S, and every member of the
+// generated field is such a fraction (integral_element.SubringFractionField).
+var SubringLocalizationAtZero = subringLocalizationAtZeroThm{family.Add(registry.ProofEntry{
+	Name: "SubringLocalizationAtZero",
+	Key:  "prop_198f73091b127a4b",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_on(A). ∀S:set(A).",
+		Hypotheses: []string{"subring(field_ring(L), S)"},
+		Conclusion: "subring_localization(field_ring(L), S, {L.zero}) = field_adjoin(L, S, ∅)",
+	}, func(a *Argument, L field.FieldFact[on.L], S *Expr[Set[A]], subring Fact) {
+		lops := a.TermAs[field.FieldOps[A]]("L")
+		generatedField := a.TermAs[Set[A]]("field_adjoin(L, S, ∅)")
+		generated := a.Conjuncts(
+			GroupPremises(subring, integral_element.SubringFractionField.Read(L).At(S)),
+			"the field S generates is a subfield",
+			"it holds S",
+			"its members are fractions of S")
+		subfield, holds, fractions := generated[0], generated[1], generated[2]
+		inside := a.Have(
+			"a fraction a/b of S with b nonzero lies in the field S generates",
+			"∀f:A. f ∈ subring_localization(field_ring(L), S, {L.zero}) ⇒ f ∈ field_adjoin(L, S, ∅)",
+			Derive(func(b *Argument) {
+				b.FixAs[A]("f")
+				member := b.Conjuncts(
+					b.Unfolded(b.Assume(), SubringLocalizationDef),
+					"f lies in L",
+					"f b = a for some a and nonzero b in S")
+				x, y, fraction := b.Unpack2As[A, A](member[1], "a", "b")
+				parts := b.Conjuncts(
+					fraction,
+					"a lies in S",
+					"b lies in S",
+					"b is nonzero",
+					"f b = a")
+				inL := b.Have(
+					"a and b lie in L, and b is nonzero",
+					"a ∈ L.carrier ∧ b ∈ L.carrier ∧ b ≠ L.zero",
+					BySets(subring, fraction, comm_ring.SubringSubset))
+				quotient := b.Have(
+					"f is a times the inverse of b",
+					"f = a * L.inv(b)",
+					ByArith(L, member[0], inL, parts[3], field.InvIn.Read(L)))
+				b.Show(
+					"a and the inverse of b lie in the subfield, and so does their product",
+					BySets(
+						quotient,
+						fraction,
+						holds,
+						field.SubfieldInv.At(lops, generatedField, y),
+						field.SubfieldMul.At(lops, generatedField, x, b.TermAs[A]("L.inv(b)")),
+						subfield))
+			}))
+		every := a.Conjuncts(
+			a.Unfolded(fractions, field.FractionFieldCarrierDef),
+			"S lies in the generated field",
+			"each of its members times a nonzero member of S lies in S")[1]
+		back := a.Have(
+			"a member of the generated field is a fraction of S",
+			"∀z:A. z ∈ field_adjoin(L, S, ∅) ⇒ z ∈ subring_localization(field_ring(L), S, {L.zero})",
+			Derive(func(b *Argument) {
+				z := b.FixAs[A]("z")
+				zIn := b.Assume()
+				_, _, fraction := b.Unpack2As[A, A](GroupPremises(zIn, every.At(z)), "a", "b")
+				b.Show(
+					"z lies in L, and z b = a with b nonzero",
+					BySets(
+						zIn,
+						fraction,
+						subfield,
+						field.SubfieldSubset,
+						SubringLocalizationDef.At(a.TermAs[RingOps[A]]("field_ring(L)"), S, a.TermAs[Set[A]]("{L.zero}"))))
+			}))
+		a.Show(
+			"the two sets hold each other",
+			BySets(inside, back))
+	}),
 })}

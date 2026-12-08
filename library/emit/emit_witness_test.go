@@ -14,15 +14,18 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
-// complexPhantom is the alias a family's generated wrapper preamble
-// declares for another chapter's phantom its statements name, as the
-// scratch package of a member over the complex numbers needs it. The
-// phantoms of the types minted below the chapters (Real, Nat, the
-// letters) need no such file: the member's own dot import of
-// library/authoring brings them.
-const complexPhantom = `import "github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+// extendedRealPhantom is the alias a family's generated wrapper
+// preamble declares for another chapter's phantom its statements name,
+// as the scratch package of a member over the extended nonnegative
+// reals needs it. The phantoms of the types minted below the chapters
+// (Real, Nat, the letters) need no such file: the member's own dot
+// import of library/authoring brings them. The type is one whose
+// phantom the generator knows with no chapter linked, a row of its
+// table: a datatype's is read from the registry, which this package's
+// tests leave without the chapters.
+const extendedRealPhantom = `import "github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 
-type Complex = complex_field.Complex
+type ExtendedNonnegReal = extended_nonneg_real.ExtendedNonnegReal
 `
 
 // realNumeralEnv is makeTestEnv with the constants of a real numeral
@@ -130,23 +133,23 @@ func TestEmit_ByWitnessIsItsText(t *testing.T) {
 	}
 }
 
-// byAtComplexSection is a `by` whose one premise is the named
-// `∀x:complex. f(x)` grounded at the witness `g(c)`, with the dep
-// resolver that names the premise. The statement is
-// `∀y:complex. f(y) ⇒ f(g(c))` when it binds a complex — the signature
-// that puts the phantom `Complex` in the family's scope — and `f(g(c))`
-// when it binds nothing.
-func byAtComplexSection(bindsAComplex bool) (*proof.DetailedProofProto, func(core.PropKey) (ExternalLeaf, bool)) {
-	complexType := ext.MakeType("complex")
-	x := ext.Var("x", complexType)
-	y := ext.Var("y", complexType)
-	c := ext.Var("c", complexType)
-	g := ext.WrapTerm(ext.Var("g", core.MakeFun(complexType, complexType)))
-	f := ext.WrapTerm(ext.Var("f", core.MakeFun(complexType, core.TypeBool())))
+// byAtExtendedRealSection is a `by` whose one premise is the named
+// `∀x:extended_nonneg_real. f(x)` grounded at the witness `g(c)`, with
+// the dep resolver that names the premise. The statement is
+// `∀y:extended_nonneg_real. f(y) ⇒ f(g(c))` when it binds a value of
+// the type — the signature that puts the phantom `ExtendedNonnegReal`
+// in the family's scope — and `f(g(c))` when it binds nothing.
+func byAtExtendedRealSection(bindsTheType bool) (*proof.DetailedProofProto, func(core.PropKey) (ExternalLeaf, bool)) {
+	extendedReal := ext.MakeType("extended_nonneg_real")
+	x := ext.Var("x", extendedReal)
+	y := ext.Var("y", extendedReal)
+	c := ext.Var("c", extendedReal)
+	g := ext.WrapTerm(ext.Var("g", core.MakeFun(extendedReal, extendedReal)))
+	f := ext.WrapTerm(ext.Var("f", core.MakeFun(extendedReal, core.TypeBool())))
 	witness := g.Apply(c)
 	lemma := prop.MakeProp(ext.ForAll(x)(f.Apply(x)).Core())
 	statement := f.Apply(witness)
-	if bindsAComplex {
+	if bindsTheType {
 		statement = ext.ForAll(y)(f.Apply(y).Imply(f.Apply(witness)))
 	}
 
@@ -175,10 +178,11 @@ func byAtComplexSection(bindsAComplex bool) (*proof.DetailedProofProto, func(cor
 // TestEmit_WitnessTextNeedsItsPhantomInScope: the phantom of a type a
 // CHAPTER mints is in a family's scope only where the family declares
 // it or one of its wrappers' signatures names the type. A member whose
-// statement binds a complex has `Complex` to name — its own wrapper is
-// generated when it lands, and the preamble aliases the phantom — and
-// writes the witness as a typed text; one whose statement binds nothing
-// has no `Complex`, and writes the witness as the text `Term` reads,
+// statement binds an extended nonnegative real has `ExtendedNonnegReal`
+// to name — its own wrapper is generated when it lands, and the
+// preamble aliases the phantom — and writes the witness as a typed
+// text; one whose statement binds nothing has no `ExtendedNonnegReal`,
+// and writes the witness as the text `Term` reads,
 // which names no phantom — not as a Go expression over bound locals.
 func TestEmit_WitnessTextNeedsItsPhantomInScope(t *testing.T) {
 	goBin, err := exec.LookPath("go")
@@ -189,20 +193,20 @@ func TestEmit_WitnessTextNeedsItsPhantomInScope(t *testing.T) {
 
 	const pkg = "witnessphantomscopeemit"
 	entry, further := landedEntry(pkg, "HOLDS_EVERYWHERE", "HoldsEverywhere")
-	section, resolve := byAtComplexSection(true)
+	section, resolve := byAtExtendedRealSection(true)
 	src := emitMember(t, env, EmitOptions{
 		Family:              "tmp/" + pkg,
 		FuncName:            "Build_ByWitnessInScope",
 		ResolveExternalLeaf: resolve,
 		FamilyDepEntry:      entry,
 	}, section).Source
-	if !strings.Contains(src, `By(At(HoldsEverywhere, a.TermAs[Complex]("g(c)")))`) {
+	if !strings.Contains(src, `By(At(HoldsEverywhere, a.TermAs[ExtendedNonnegReal]("g(c)")))`) {
 		t.Errorf("the witness g(c) is not rendered as its typed text\n--- source: ---\n%s", src)
 	}
-	further["phantoms.go"] = "package " + pkg + "\n\n" + complexPhantom
+	further["phantoms.go"] = "package " + pkg + "\n\n" + extendedRealPhantom
 	vetMemberWith(t, goBin, pkg, src, further)
 
-	section, resolve = byAtComplexSection(false)
+	section, resolve = byAtExtendedRealSection(false)
 	src = emitMember(t, env, EmitOptions{FuncName: "BuildByWitnessOutOfScope", ResolveExternalLeaf: resolve}, section).Source
 	if strings.Contains(src, "TermAs[") {
 		t.Errorf("a witness text was emitted at a phantom the family does not have in scope\n--- source: ---\n%s", src)

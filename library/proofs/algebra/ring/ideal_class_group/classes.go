@@ -13,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/invertible_fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -102,7 +103,8 @@ var IdealClassEqIffScale = idealClassEqIffScaleThm{family.Add(registry.ProofEntr
 						subring,
 						aIn,
 						fractional_ideal.ScaleSubmodule.Read(L).AsFact().At(S, S, scalar),
-						fractional_ideal.SubringSubmodule.Read(L).At(S)))
+						fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+						set_order.SubsetRefl.At(S)))
 				aSIn := b.Have(
 					"aS lies in the field",
 					"image(L.mul(a), S) ⊆ L.carrier",

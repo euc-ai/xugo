@@ -1398,6 +1398,134 @@ func (th subsetsSumDisjointUnionReading) At[Type0 TypePhantom](K Typed[Set[Type0
 	return th.fact.At(K, f)
 }
 
+type subsetsSumFoldThm struct{ entry *registry.ProofEntry }
+
+func (th subsetsSumFoldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subsetsSumFoldThm) DepName() string { return th.entry.Name }
+
+func (th subsetsSumFoldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subsetsSumFoldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subsetsSumFoldThm) At[Type0 TypePhantom](m Typed[Type0], J Typed[Set[Type0]], f Typed[Fun[Set[Type0], Real]]) Fact {
+	return th.Inst[Type0]().At(m, J, f)
+}
+
+type subsetsSumFoldReading struct{ fact Fact }
+
+func (th subsetsSumFoldReading) AsFact() Fact { return th.fact }
+
+func (th subsetsSumFoldThm) Read(instance any) subsetsSumFoldReading {
+	return subsetsSumFoldReading{fact: Read(th.entry, instance)}
+}
+
+func (th subsetsSumFoldReading) At[Type0 TypePhantom](m Typed[Type0], f Typed[Fun[Set[Type0], Real]]) Fact {
+	return th.fact.At(m, f)
+}
+
+type subsetsSumHoldingNewThm struct{ entry *registry.ProofEntry }
+
+func (th subsetsSumHoldingNewThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subsetsSumHoldingNewThm) DepName() string { return th.entry.Name }
+
+func (th subsetsSumHoldingNewThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subsetsSumHoldingNewThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subsetsSumHoldingNewThm) At[Type0 TypePhantom](m Typed[Type0], J Typed[Set[Type0]], f Typed[Fun[Set[Type0], Real]]) Fact {
+	return th.Inst[Type0]().At(m, J, f)
+}
+
+type subsetsSumHoldingNewReading struct{ fact Fact }
+
+func (th subsetsSumHoldingNewReading) AsFact() Fact { return th.fact }
+
+func (th subsetsSumHoldingNewThm) Read(instance any) subsetsSumHoldingNewReading {
+	return subsetsSumHoldingNewReading{fact: Read(th.entry, instance)}
+}
+
+func (th subsetsSumHoldingNewReading) At[Type0 TypePhantom](m Typed[Type0], f Typed[Fun[Set[Type0], Real]]) Fact {
+	return th.fact.At(m, f)
+}
+
+type subsetsSumHoldingOldThm struct{ entry *registry.ProofEntry }
+
+func (th subsetsSumHoldingOldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subsetsSumHoldingOldThm) DepName() string { return th.entry.Name }
+
+func (th subsetsSumHoldingOldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subsetsSumHoldingOldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subsetsSumHoldingOldThm) At[Type0 TypePhantom](m, i Typed[Type0], J Typed[Set[Type0]], f Typed[Fun[Set[Type0], Real]]) Fact {
+	return th.Inst[Type0]().At(m, i, J, f)
+}
+
+type subsetsSumHoldingOldReading struct{ fact Fact }
+
+func (th subsetsSumHoldingOldReading) AsFact() Fact { return th.fact }
+
+func (th subsetsSumHoldingOldThm) Read(instance any) subsetsSumHoldingOldReading {
+	return subsetsSumHoldingOldReading{fact: Read(th.entry, instance)}
+}
+
+func (th subsetsSumHoldingOldReading) At[Type0 TypePhantom](m Typed[Type0], i *Member[Type0, on.Any], f Typed[Fun[Set[Type0], Real]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(m, i, f), i)
+}
+
+type subsetsSumInsertThm struct{ entry *registry.ProofEntry }
+
+func (th subsetsSumInsertThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subsetsSumInsertThm) DepName() string { return th.entry.Name }
+
+func (th subsetsSumInsertThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subsetsSumInsertThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subsetsSumInsertThm) At[Type0 TypePhantom](m Typed[Type0], J Typed[Set[Type0]], f Typed[Fun[Set[Type0], Real]]) Fact {
+	return th.Inst[Type0]().At(m, J, f)
+}
+
+type subsetsSumInsertReading struct{ fact Fact }
+
+func (th subsetsSumInsertReading) AsFact() Fact { return th.fact }
+
+func (th subsetsSumInsertThm) Read(instance any) subsetsSumInsertReading {
+	return subsetsSumInsertReading{fact: Read(th.entry, instance)}
+}
+
+func (th subsetsSumInsertReading) At[Type0 TypePhantom](m Typed[Type0], f Typed[Fun[Set[Type0], Real]]) Fact {
+	return th.fact.At(m, f)
+}
+
+type subsetsSumPairThm struct{ entry *registry.ProofEntry }
+
+func (th subsetsSumPairThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subsetsSumPairThm) DepName() string { return th.entry.Name }
+
+func (th subsetsSumPairThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subsetsSumPairThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subsetsSumPairThm) At[Type0 TypePhantom](i, j Typed[Type0], f Typed[Fun[Set[Type0], Real]]) Fact {
+	return th.Inst[Type0]().At(i, j, f)
+}
+
 type subsetsSumToggleOddThm struct{ entry *registry.ProofEntry }
 
 func (th subsetsSumToggleOddThm) Entry() *registry.ProofEntry { return th.entry }

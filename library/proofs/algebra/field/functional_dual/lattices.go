@@ -9,7 +9,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/principal_ideal_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
@@ -618,24 +617,20 @@ var FunctionalDualBounded = functionalDualBoundedThm{family.Add(registry.ProofEn
 			subK, linear, nonzero, sInK, sInB, subS, subringB, fractionB, finiteE, basisB, basisE Fact,
 		) {
 			rL, rS := a.TermAs[RingOps[A]]("field_ring(L)"), a.TermAs[RingOps[A]]("«ScalarS»")
-			rB := a.TermAs[RingOps[A]]("«ScalarB»")
 			regular := a.TermAs[module_record.ModuleOps[A, A]]("«Regular»")
 			dual := a.TermAs[Set[A]]("«Dual»")
 			latticeB := a.Have(
 				"B is an S-submodule of L",
 				"submodule(«ScalarS», «Regular», B)",
-				By(
-					subringB,
-					sInB,
-					fractional_ideal.SubringSubmodule.Read(L).At(B),
-					submodule.SubmoduleRestrictScalars.At(rB, regular, B, rS)))
+				By(subringB, sInB, fractional_ideal.SubringSubmodule.Read(L).At(S, B)))
 			scalars := a.Have(
 				"S is an S-submodule of K",
 				"submodule(«ScalarS», «VectorsK», S)",
 				By(
 					subS,
 					sInK,
-					fractional_ideal.SubringSubmodule.Read(L).At(S),
+					fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+					set_order.SubsetRefl.At(S),
 					submodule.SubmoduleRestrict.At(rS, regular, K, S)))
 			d, data := a.UnpackAs[Fun[A, A]](
 				GroupPremises(
@@ -826,7 +821,7 @@ var FunctionalDualOnBasis = functionalDualOnBasisThm{family.Add(registry.ProofEn
 					linear,
 					subringB,
 					sInB,
-					principal_ideal_domain.ConstantSubringSubmodule.Read(L).At(S, B),
+					fractional_ideal.SubringSubmodule.Read(L).At(S, B),
 					submoduleN,
 					linear_independence.IndependentInCarrier.Read(basis[0]),
 					basis[1],

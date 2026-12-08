@@ -2078,13 +2078,9 @@ func TestEmit_GivenReceiverAndHandleAreTwoNames(t *testing.T) {
 	vetMember(t, goBin, pkg, src)
 }
 
-// TestEmit_SeveralHypothesesBranchSaysSo: a branch granted SEVERAL
-// hypotheses that rewrites with one of them stays positional — the
-// closure form's argument order is the induction template's, which the
-// record does not carry — and the output SAYS SO, naming the lint that
-// will refuse it and the GivenEach closure to rewrite it into, instead
-// of failing a gate without a word.
-func TestEmit_SeveralHypothesesBranchSaysSo(t *testing.T) {
+// TestEmit_SeveralHypothesesBranchAddressesRewriteByContent verifies that a
+// branch can name the exact equality without choosing an order for its hypotheses.
+func TestEmit_SeveralHypothesesBranchAddressesRewriteByContent(t *testing.T) {
 	env := makeTestEnv(t)
 
 	x := ext.Var("x", core.TypeA())
@@ -2126,13 +2122,11 @@ func TestEmit_SeveralHypothesesBranchSaysSo(t *testing.T) {
 		{Goal: pb.PropRef(neither), Step: &proof.StepProto_CnfRefute{}},
 	}
 	src := emitMember(t, env, EmitOptions{FuncName: "Build_TwoHyps"}, detailed(pb, steps...)).Source
-	if !strings.Contains(src, fmt.Sprintf("Rw(%d, false)", lIdx)) {
-		t.Errorf("a two-hypothesis branch is expected to stay positional\n--- source: ---\n%s", src)
+	if !strings.Contains(src, `ResidentHyp(ctx.MakePropText("x = f(y)")).Rw()`) {
+		t.Errorf("rewrite did not name the equality by content\n--- source: ---\n%s", src)
 	}
-	for _, want := range []string{"TestLintNoPositionalHypIndices", "GivenEach(func(b *Argument, ihs []Fact)"} {
-		if !strings.Contains(src, want) {
-			t.Errorf("the output does not say so: missing %q\n--- source: ---\n%s", want, src)
-		}
+	if strings.Contains(src, "TestLintNoPositionalHypIndices") {
+		t.Errorf("content-addressed rewrite emitted an indexed-rewrite warning\n--- source: ---\n%s", src)
 	}
 	if strings.Contains(unspaced(src), unspaced("Given(func(b *Argument, h Fact")) {
 		t.Errorf("a two-hypothesis branch must not take the one-hypothesis closure\n--- source: ---\n%s", src)
@@ -2185,7 +2179,9 @@ func TestEmit_StripQuantHypIndexRoundTrips(t *testing.T) {
 	}
 }
 
-func TestEmitInductionUsesCoreTermOfBinder(t *testing.T) {
+// TestEmitInductionPassesTheBinder: InductStep takes a TermLike, so a
+// typed binder is passed as the parameter it is.
+func TestEmitInductionPassesTheBinder(t *testing.T) {
 	env := makeTestEnv(t)
 	pool := ext.NewPoolBuilder()
 	n := ext.Var("n", dsl.NumType)
@@ -2198,10 +2194,10 @@ func TestEmitInductionUsesCoreTermOfBinder(t *testing.T) {
 			VarIdent: func(core.VarTerm) (string, bool) { return "n", true },
 		},
 	}
-	if got := emitter.emitMiniStep(step); got != "ctx.InductStep(n.Core())" {
+	if got := emitter.emitMiniStep(step); got != "ctx.InductStep(n)" {
 		t.Errorf("induction over a typed binder rendered as %q", got)
 	}
-	if got, hasArg := emitter.emitMiniStepCaseHead(step); got != "ctx.InductStep(n.Core()" || !hasArg {
+	if got, hasArg := emitter.emitMiniStepCaseHead(step); got != "ctx.InductStep(n" || !hasArg {
 		t.Errorf("induction with cases over a typed binder rendered as %q (has argument %t)", got, hasArg)
 	}
 }

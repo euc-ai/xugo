@@ -71,11 +71,11 @@ var PolynomialMapSurjectiveDef = polynomialMapSurjectiveDefThm{family.Define(reg
 	Deps: []registry.EntryLike{PolynomialMapDef, RingTupleDef},
 })}
 
-// PolynomialMapCongruence — a polynomial self-map of n-space, and with it its injectivity and its
+// polynomialMapCongruence — a polynomial self-map of n-space, and with it its injectivity and its
 // surjectivity on n-tuples, depends only on its first n coordinate polynomials: below n the
 // coordinates of the map are their values, and past n it is zero.
-var PolynomialMapCongruence = polynomialMapCongruenceThm{family.Add(registry.ProofEntry{
-	Name: "PolynomialMapCongruence",
+var polynomialMapCongruence = polynomialMapCongruenceThm{family.Add(registry.ProofEntry{
+	Name: "polynomialMapCongruence",
 	Key:  "prop_6bbfdca59880e218",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀n:num. ∀P Q:(num → (num → num) → A).",
@@ -195,17 +195,21 @@ var RingTuplesFinite = ringTuplesFiniteThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
-// TuplesAsVectors — over a commutative ring R, the tuples of length n + 1
-// are the vectors of the free module on {i | i ≤ n}: both are the functions
-// with values in R that vanish past n, a tuple having finite support since it
-// vanishes off the finite {i | i ≤ n}.
+// TuplesAsVectors — over ring operations R whose zero lies in the carrier,
+// the tuples of length n + 1 are the vectors of the free module on
+// {i | i ≤ n}: both are the functions with values in R that vanish past n, a
+// tuple having finite support since it vanishes off the finite {i | i ≤ n}.
 var TuplesAsVectors = tuplesAsVectorsThm{family.Add(registry.ProofEntry{
 	Name: "TuplesAsVectors",
-	Key:  "prop_269fd88f887f1adf",
-	Build: family.Theorem(
-		"∀R:comm_ring_on(A). ∀n:num. ∀a:(num → A). "+
-			"    ring_tuple(R, n + 1, a) ⇔ a ∈ free_module_record(R, {i:num | i ≤ n}).carrier",
-		func(arg *Argument, R comm_ring.CommRingFact[on.R], n *Expr[Nat], a *Arrow[Nat, A]) {
+	Key:  "prop_ce6104358cee0c28",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀n:num. ∀a:(num → A).",
+		Hypotheses: []string{
+			"R.zero ∈ R.carrier",
+		},
+		Conclusion: "ring_tuple(R, n + 1, a) ⇔ a ∈ free_module_record(R, {i:num | i ≤ n}).carrier",
+	},
+		func(arg *Argument, R *Expr[RingOps[A]], n *Expr[Nat], a *Arrow[Nat, A], zero Fact) {
 			arg.Do(
 				Simp(
 					Fwd(RingTupleDef),
@@ -235,12 +239,7 @@ var TuplesAsVectors = tuplesAsVectorsThm{family.Add(registry.ProofEntry{
 						"its values lie in R: below n + 1 by hypothesis, and past n it is zero",
 						"∀x:num. a(x) ∈ R.carrier",
 						b.ForEach(func(i *Expr[Nat]) Action {
-							return By(
-								Normalized,
-								parts[0],
-								parts[1],
-								comm_ring.ZeroIn.Read(R),
-								nat_order.NotLessThan.At(i, b.TermAs[Nat]("n + 1")))
+							return By(Normalized, parts[0], parts[1], zero, nat_order.NotLessThan.At(i, b.TermAs[Nat]("n + 1")))
 						}))
 					b.Show(
 						"a is a vector of the free module",

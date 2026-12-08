@@ -186,6 +186,18 @@ func (th addGroupThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th addGroupThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
+type addGroupOnThm struct{ entry *registry.ProofEntry }
+
+func (th addGroupOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th addGroupOnThm) DepName() string { return th.entry.Name }
+
+func (th addGroupOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th addGroupOnThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th addGroupOnThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
 type addLeftIdentityThm struct{ entry *registry.ProofEntry }
 
 func (th addLeftIdentityThm) Entry() *registry.ProofEntry { return th.entry }
@@ -329,6 +341,18 @@ func (th integerRingCarrierUniversalThm) AsFact() Fact { return proof.NamedFact(
 func (th integerRingCarrierUniversalThm) At(c Typed[Int]) Fact {
 	return At(th.entry, c)
 }
+
+type integralDomainOnThm struct{ entry *registry.ProofEntry }
+
+func (th integralDomainOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integralDomainOnThm) DepName() string { return th.entry.Name }
+
+func (th integralDomainOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integralDomainOnThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th integralDomainOnThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
 type leftDistribThm struct{ entry *registry.ProofEntry }
 
@@ -1385,6 +1409,18 @@ func (th realOfIntHomThm) AsFact() Fact { return proof.NamedFact(th) }
 func (th realOfIntHomThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th realOfIntHomThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+type realOfIntRingHomThm struct{ entry *registry.ProofEntry }
+
+func (th realOfIntRingHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realOfIntRingHomThm) DepName() string { return th.entry.Name }
+
+func (th realOfIntRingHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realOfIntRingHomThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th realOfIntRingHomThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
 type rightDistribThm struct{ entry *registry.ProofEntry }
 

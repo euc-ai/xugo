@@ -24,6 +24,37 @@ type (
 	FieldOps[X TypePhantom] = field.FieldOps[X]
 )
 
+type finiteColengthUpFiniteExtensionThm struct{ entry *registry.ProofEntry }
+
+func (th finiteColengthUpFiniteExtensionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteColengthUpFiniteExtensionThm) DepName() string { return th.entry.Name }
+
+func (th finiteColengthUpFiniteExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteColengthUpFiniteExtensionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteColengthUpFiniteExtensionThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, P, I, E Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, k, S, P, I, E)
+}
+
+type finiteColengthUpFiniteExtensionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th finiteColengthUpFiniteExtensionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th finiteColengthUpFiniteExtensionThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) finiteColengthUpFiniteExtensionReading[Car0] {
+	return finiteColengthUpFiniteExtensionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th finiteColengthUpFiniteExtensionReading[Car0]) At[Type0 TypePhantom](k, S, P, I, E Typed[Set[Type0]]) Fact {
+	return th.fact.At(k, S, P, I, E)
+}
+
 type idealIndexMultiplicativeThm struct{ entry *registry.ProofEntry }
 
 func (th idealIndexMultiplicativeThm) Entry() *registry.ProofEntry { return th.entry }

@@ -1,6 +1,7 @@
 package omega
 
 import (
+	"context"
 	"iter"
 	"slices"
 
@@ -566,7 +567,7 @@ func intComposeArithLeavesWith(hyps []Term, decideLeaf func([]Term) prop.Rewrite
 	// The COND leaf is the unified stack's (composeArithLeaves): a guard
 	// that is a hyp, or whose negation is, selects its arm.
 	leaves := []prop.Rewrite{
-		eqHypSubst(hyps, isIntTerm, ArithPolicy{Int: true}), intCoeffEqSubst(hyps), prop.CondDecideByHyps(anyHyp),
+		eqHypSubst(hyps, isIntTerm, ArithPolicy{Int: true, Stop: context.Background()}), intCoeffEqSubst(hyps), prop.CondDecideByHyps(anyHyp),
 		intArithSimpStep, intMoveAcrossLeaf, decideLeaf(hyps),
 	}
 	for _, ctor := range extraCtors {

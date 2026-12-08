@@ -19,6 +19,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/laurent_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
@@ -898,7 +899,7 @@ var DualBasisSpans = dualBasisSpansThm{family.Add(registry.ProofEntry{
 											"module_sum(L.add, L.zero, E, λe:A. «overlapCoordinates»(E, x, e) * φ(e))",
 										By(
 											termwise,
-											module.ModuleSumCongruence.At(
+											finite_sum.ModuleSumCongruence.At(
 												add, zero, E, atX, d.TermAs[Fun[A, A]]("λe:A. «overlapCoordinates»(E, x, e) * φ(e)"))))
 									combination := d.Have(
 										"φ, k[t, 1/t]-linear, carries the expansion of x in E to Σ coord_e(x) · φ(e)",
@@ -940,7 +941,10 @@ var DualBasisSpans = dualBasisSpansThm{family.Add(registry.ProofEntry{
 											"            COND(φ(e) * x ∈ A₀₁, «overlapCoordinates»(E, φ(e) * x, e), L.zero), "+
 											"            L.zero)) = "+
 											"L.zero",
-										By(finiteE, zeros, module.ModuleSumZero.Read(regular).At(E, atX)))
+										By(
+											finiteE,
+											zeros,
+											finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(laurentRing)).At(E, atX)))
 									d.Show(
 										"and φ vanishes off the overlap",
 										By(applied, sumZero, φVanishes.At(x), xOut))
@@ -1100,7 +1104,7 @@ var ContainerMapsAgreeOnBasis = containerMapsAgreeOnBasisThm{family.Add(registry
 							"module_sum(L.add, L.zero, E, λe:A. «overlapCoordinates»(E, z, e) * ψ(e))",
 						By(
 							agree,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								d.TermAs[Op[A]]("L.add"),
 								d.TermAs[A]("L.zero"),
 								E,

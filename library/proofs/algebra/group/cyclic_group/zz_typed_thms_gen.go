@@ -57,6 +57,33 @@ func (th cardCyclicSubgroupReading[Car0]) At[Type0 TypePhantom](x *Member[Type0,
 	return WithMembers(th.fact.At(x), x)
 }
 
+type cyclicAbelianThm struct{ entry *registry.ProofEntry }
+
+func (th cyclicAbelianThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cyclicAbelianThm) DepName() string { return th.entry.Name }
+
+func (th cyclicAbelianThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cyclicAbelianThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cyclicAbelianThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(G)
+}
+
+type cyclicAbelianReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th cyclicAbelianReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th cyclicAbelianThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) cyclicAbelianReading[Car0] {
+	return cyclicAbelianReading[Car0]{fact: Read(th.entry, instance)}
+}
+
 type cyclicCriterionThm struct{ entry *registry.ProofEntry }
 
 func (th cyclicCriterionThm) Entry() *registry.ProofEntry { return th.entry }
@@ -82,6 +109,37 @@ func (th cyclicCriterionThm) Read[S interface {
 	group.GroupStructure | proof.AnyStructure
 }, Car0 on.Carrier](instance proof.Instance[S, Car0]) cyclicCriterionReading[Car0] {
 	return cyclicCriterionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type cyclicGeneratorCentralThm struct{ entry *registry.ProofEntry }
+
+func (th cyclicGeneratorCentralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cyclicGeneratorCentralThm) DepName() string { return th.entry.Name }
+
+func (th cyclicGeneratorCentralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cyclicGeneratorCentralThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cyclicGeneratorCentralThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], s, x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(G, s, x)
+}
+
+type cyclicGeneratorCentralReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th cyclicGeneratorCentralReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th cyclicGeneratorCentralThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) cyclicGeneratorCentralReading[Car0] {
+	return cyclicGeneratorCentralReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th cyclicGeneratorCentralReading[Car0]) At[Type0 TypePhantom](s, x *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(s, x), s, x)
 }
 
 type cyclicGroupDefThm struct{ entry *registry.ProofEntry }
@@ -310,6 +368,37 @@ func (th finiteOrderPositiveReading[Car0]) At[Type0 TypePhantom](x *Member[Type0
 	return WithMembers(th.fact.At(x), x)
 }
 
+type generatorInvariantConstantThm struct{ entry *registry.ProofEntry }
+
+func (th generatorInvariantConstantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th generatorInvariantConstantThm) DepName() string { return th.entry.Name }
+
+func (th generatorInvariantConstantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th generatorInvariantConstantThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th generatorInvariantConstantThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], s Typed[Type0], f Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, s, f, x)
+}
+
+type generatorInvariantConstantReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th generatorInvariantConstantReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th generatorInvariantConstantThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) generatorInvariantConstantReading[Car0] {
+	return generatorInvariantConstantReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th generatorInvariantConstantReading[Car0]) At[Type0, Type1 TypePhantom](s *Member[Type0, Car0], f Typed[Fun[Type0, Type1]], x *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(s, f, x), s, x)
+}
+
 type groupElementOrderDefThm struct{ entry *registry.ProofEntry }
 
 func (th groupElementOrderDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -355,6 +444,37 @@ func (th imageOfCyclicThm) Read[S interface {
 	group_homomorphism.GroupHomomorphismStructure | proof.AnyStructure
 }, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) imageOfCyclicReading[Car0, Car1] {
 	return imageOfCyclicReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+type iterateOnPowersThm struct{ entry *registry.ProofEntry }
+
+func (th iterateOnPowersThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th iterateOnPowersThm) DepName() string { return th.entry.Name }
+
+func (th iterateOnPowersThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th iterateOnPowersThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th iterateOnPowersThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], f Typed[Fun[Type1, Type1]], y Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, x, f, y)
+}
+
+type iterateOnPowersReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th iterateOnPowersReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th iterateOnPowersThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) iterateOnPowersReading[Car0] {
+	return iterateOnPowersReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th iterateOnPowersReading[Car0]) At[Type0, Type1 TypePhantom](x *Member[Type0, Car0], f Typed[Fun[Type1, Type1]], y Typed[Type1]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, f, y), x)
 }
 
 type mapCyclicSubgroupThm struct{ entry *registry.ProofEntry }
@@ -666,6 +786,68 @@ func (th powersBelowOrderInjectiveThm) Read[S interface {
 
 func (th powersBelowOrderInjectiveReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
+}
+
+type primaryPowerRepresentativeThm struct{ entry *registry.ProofEntry }
+
+func (th primaryPowerRepresentativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th primaryPowerRepresentativeThm) DepName() string { return th.entry.Name }
+
+func (th primaryPowerRepresentativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th primaryPowerRepresentativeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th primaryPowerRepresentativeThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], n, l Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(G, x, n, l)
+}
+
+type primaryPowerRepresentativeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th primaryPowerRepresentativeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th primaryPowerRepresentativeThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) primaryPowerRepresentativeReading[Car0] {
+	return primaryPowerRepresentativeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th primaryPowerRepresentativeReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], n, l Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, n, l), x)
+}
+
+type primeOrderCyclicThm struct{ entry *registry.ProofEntry }
+
+func (th primeOrderCyclicThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th primeOrderCyclicThm) DepName() string { return th.entry.Name }
+
+func (th primeOrderCyclicThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th primeOrderCyclicThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th primeOrderCyclicThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], p Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(G, p)
+}
+
+type primeOrderCyclicReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th primeOrderCyclicReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th primeOrderCyclicThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) primeOrderCyclicReading[Car0] {
+	return primeOrderCyclicReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th primeOrderCyclicReading[Car0]) At(p Typed[Nat]) Fact {
+	return th.fact.At(p)
 }
 
 type primeOrderPowerThm struct{ entry *registry.ProofEntry }

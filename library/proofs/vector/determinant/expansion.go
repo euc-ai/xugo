@@ -3,12 +3,14 @@ package determinant
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -75,7 +77,7 @@ var ColumnMultilinearHom = columnMultilinearHomThm{family.Add(registry.ProofEntr
 						By(module.RegularModuleOn.Read(c))),
 					Case(
 						"a vector put in column j gives a matrix over c, where F takes its values in c",
-						By(multilinear[0], over, ReplaceColumnMatrixOver)),
+						By(multilinear[0], over, matrix.ReplaceColumnMatrixOver)),
 					Case(
 						"the map is additive, F being additive in column j",
 						By(multilinear[1], isColumn, over)),
@@ -94,7 +96,7 @@ var ColumnMultilinearHom = columnMultilinearHomThm{family.Add(registry.ProofEntr
 // column's support of its entries times h at the indicators (FreeHomExpand).
 // The support lies below n and the terms below n off it vanish, so the sum
 // runs over all m < n; and for m below n the indicator of m is the basis
-// vector e_m, column m of the identity (MatrixIdentityColumn).
+// vector e_m, column m of the identity (matrix.MatrixIdentityColumn).
 var MultilinearColumnExpansion = multilinearColumnExpansionThm{family.Add(registry.ProofEntry{
 	Name: "MultilinearColumnExpansion",
 	Key:  "prop_d738f37aabd9978e",
@@ -129,7 +131,7 @@ var MultilinearColumnExpansion = multilinearColumnExpansionThm{family.Add(regist
 				"F is multilinear in the columns",
 				"P is a matrix over c",
 				"and j is a column")[1]
-			entries := MatrixOverEntries.Read(c).At(n, P)
+			entries := matrix.MatrixOverEntries.Read(c).At(n, P)
 			points := a.TermAs[Set[Nat]]("{i:num | i < n}")
 			regular := module.RegularModuleOn.Read(c)
 			linear := a.Have(
@@ -173,7 +175,7 @@ var MultilinearColumnExpansion = multilinearColumnExpansionThm{family.Add(regist
 			whole := a.Have(
 				"P with its own column j put back is P, both vanishing past the block",
 				"matrix_replace_column(c, n, P, j, λr:num. P(r, j)) = P",
-				Simp(Fwd(ColumnReplaceDef)),
+				Simp(Fwd(matrix.ColumnReplaceDef)),
 				By(outside))
 			a.Show(
 				"F at P is h at column j of P, expanded over its support, then over the points below n",
@@ -197,14 +199,14 @@ var MultilinearColumnExpansion = multilinearColumnExpansionThm{family.Add(regist
 							terms,
 							vanish,
 							below,
-							module.ModuleSumSupport.Read(regular).At(
+							finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(c)).At(
 								points, a.TermAs[Set[Nat]]("fun_support(c.zero, λx:num. P(x, j))"), a.TermAs[Fun[Nat, A]]("«d»")),
 							num_segment.FiniteBelowStrict.At(n))),
 					FinalLeg(
 						"and below n the indicator of m is the basis vector e_m, column m of the identity",
 						By(
-							At(MatrixIdentityColumn, a.TermAs[RingOps[A]]("c"), n),
-							module.ModuleSumCongruence.At(
+							At(matrix.MatrixIdentityColumn, a.TermAs[RingOps[A]]("c"), n),
+							finite_sum.ModuleSumCongruence.At(
 								a.TermAs[Op[A]]("c.add"),
 								a.TermAs[A]("c.zero"),
 								a.TermAs[Set[Nat]]("{m:num | m < n}"),
@@ -449,16 +451,15 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 				"F takes its values in c",
 				"is additive in each column",
 				"and homogeneous in each column")[0]
-			ring := a.TermAs[RingOps[A]]("c")
-			regular := module.RegularModuleOn.Read(c)
+			ringOps := a.TermAs[RingOps[A]]("c")
 			entries := a.Have(
 				"every entry of P lies in c",
 				"∀r s:num. P(r, s) ∈ c.carrier",
-				By(over, MatrixOverEntries.Read(c).At(n, P)))
+				By(over, matrix.MatrixOverEntries.Read(c).At(n, P)))
 			outside := a.Have(
 				"P vanishes outside the n × n block",
 				"∀r s:num. ¬(r < n ∧ s < n) ⇒ P(r, s) = c.zero",
-				By(over, MatrixOverEntries.Read(c).At(n, P), nat_order.NotLessThan))
+				By(over, matrix.MatrixOverEntries.Read(c).At(n, P), nat_order.NotLessThan))
 			qOver := a.Have(
 				"for k ≤ n, Q(k, f) is a matrix over c",
 				"∀k:num. ∀f:(num → num). k ≤ n ⇒ matrix_over(c, n, «Q»(k, f))",
@@ -468,7 +469,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 					upTo := b.Assume()
 					b.Show(
 						"its entries are one, zero or P's, and past the block zero",
-						Simp(Fwd(MatrixOverEntries.Read(c)), Fwd(MatrixIdentityDef)),
+						Simp(Fwd(matrix.MatrixOverEntries.Read(c)), Fwd(matrix.MatrixIdentityDef)),
 						SplitConj(
 							Case(
 								"each entry is one, zero or an entry of P, all in c",
@@ -489,7 +490,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 						By(
 							entries,
 							num_segment.FiniteBelowStrict.At(k),
-							module.ModuleSumInMonoid.Read(comm_ring.MulMonoidOn.Read(c))))
+							finite_sum.ModuleSumIn.Read(comm_ring.MulMonoidOn.Read(c))))
 				}))
 			termIn := a.Have(
 				"for k ≤ n each term w(k, f) times F at Q(k, f) lies in c",
@@ -517,7 +518,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 					b.Show(
 						"entry by entry, by the column's place against k",
 						Funext(),
-						Simp(Fwd(ColumnReplaceDef)),
+						Simp(Fwd(matrix.ColumnReplaceDef)),
 						Derive(func(d *Argument) {
 							r := d.FixAs[Nat]("r")
 							s := d.FixAs[Nat]("s")
@@ -531,7 +532,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 											Normalized,
 											below,
 											atK,
-											MatrixIdentityDef.At(ring, n, r, m),
+											matrix.MatrixIdentityDef.At(ringOps, n, r, m),
 											nat_order.LessThanSucClause.At(k, k)))
 								})
 							d.Otherwise(
@@ -544,7 +545,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 											offK,
 											outside.At(r, s),
 											below,
-											MatrixIdentityDef.At(ring, n, r, e.TermAs[Nat]("f(s)")),
+											matrix.MatrixIdentityDef.At(ringOps, n, r, e.TermAs[Nat]("f(s)")),
 											nat_order.LessThanSucClause.At(s, k),
 											nat_order.LessThanTrans.At(s, k, n)))
 								})
@@ -564,7 +565,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 					lower := b.Have(
 						"so its product below k is the product of f",
 						"module_sum(c.mul, c.one, {j:num | j < k}, λj:num. P(COND(j = k, m, f(j)), j)) = «w»(k, f)",
-						By(agree, module.ModuleSumCongruence))
+						By(agree, finite_sum.ModuleSumCongruence))
 					b.Show(
 						"the points below k + 1 are k laid into those below k, where the new factor is P(m, k)",
 						Simp(Fwd(num_segment.BelowStrictClauses)),
@@ -573,7 +574,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 							entries,
 							num_segment.FiniteBelowStrict.At(k),
 							nat_order.LessThanIrrefl.At(k),
-							module.ModuleSumInsertMonoid.Read(comm_ring.MulMonoidOn.Read(c)).At(
+							finite_sum.ModuleSumInsert.Read(comm_ring.MulMonoidOn.Read(c)).At(
 								b.TermAs[Set[Nat]]("{j:num | j < k}"),
 								k,
 								b.TermAs[Fun[Nat, A]]("λj:num. P(COND(j = k, m, f(j)), j)"))))
@@ -621,7 +622,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 					b.Show(
 						"so the expansion is the sum of the terms at the reset maps",
 						expand.Rw(),
-						By(resetTerms, module.ModuleSumCongruence))
+						By(resetTerms, finite_sum.ModuleSumCongruence))
 				}))
 			perTerm := a.Have(
 				"w(k, f) times F at Q(k, f) is the sum over m < n of the terms at k + 1 of reset(k, f, m)",
@@ -697,13 +698,13 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 								By(
 									summands,
 									num_segment.FiniteBelowStrict.At(n),
-									module.ModuleSumSmul.Read(regular).At(
+									ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(c)).At(
 										b.TermAs[Set[Nat]]("{m:num | m < n}"),
 										weightK,
 										b.TermAs[Fun[Nat, A]]("λm:num. P(m, k) * F(«Q»(suc(k), «reset»(k, f, m)))")))),
 							FinalLeg(
 								"and each term regroups into the term at k + 1",
-								By(regroup, module.ModuleSumCongruence)),
+								By(regroup, finite_sum.ModuleSumCongruence)),
 						))
 				}))
 			expansion := a.Have(
@@ -728,7 +729,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 								"and the empty product is one",
 								"«w»(0, λj:num. j) = c.one",
 								Simp(Fwd(num_segment.BelowStrictClauses)),
-								Cite(module.ModuleSumEmpty))
+								Cite(finite_sum.ModuleSumEmpty))
 							only := b.Conjuncts(
 								b.Have(
 									"the identity is the one map pinned at 0",
@@ -757,7 +758,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 									only[0],
 									termsIn,
 									offIdentity,
-									module.ModuleSumSingle.Read(regular).At(
+									finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(c)).At(
 										b.TermAs[Set[Fun[Nat, Nat]]]("«pinned»(0)"),
 										identity,
 										b.TermAs[Fun[Fun[Nat, Nat], A]]("λf:num → num. «w»(0, f) * F(«Q»(0, f))"))))
@@ -826,7 +827,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 												"            {m:num | m < n}, "+
 												"            λm:num. «w»(suc(k), «reset»(k, f, m)) * F(«Q»(suc(k), «reset»(k, f, m)))))"),
 										"each term splits over the resets at k",
-										By(termAsSum, module.ModuleSumCongruence)),
+										By(termAsSum, finite_sum.ModuleSumCongruence)),
 									Leg(
 										b.TermAs[A](
 											"module_sum(c.add, "+
@@ -839,7 +840,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 											finite,
 											nextIn,
 											num_segment.FiniteBelowStrict.At(n),
-											module.ModuleSumCross.Read(regular).At(maps, points,
+											finite_sum.ModuleSumCross.Read(comm_ring.AddMonoidOn.Read(c)).At(maps, points,
 												b.TermAs[Fun2[Fun[Nat, Nat], Nat, A]](
 													"λf:num → num. λm:num. «w»(suc(k), «reset»(k, f, m)) * F(«Q»(suc(k), «reset»(k, f, m)))")))),
 									Leg(
@@ -854,7 +855,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 											pairsFinite,
 											nextIn,
 											resets[1],
-											module.ModuleSumImage.Read(regular).At(
+											finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(c)).At(
 												b.TermAs[Set[Prod[Fun[Nat, Nat], Nat]]]("set_cross(«pinned»(k), {m:num | m < n})"),
 												b.TermAs[Fun[Prod[Fun[Nat, Nat], Nat], Fun[Nat, Nat]]](
 													"λp:prod(num → num, num). «reset»(k, fst(p), snd(p))"),
@@ -903,7 +904,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 											past,
 											fixed.At(s),
 											outside.At(r, s),
-											MatrixIdentityDef.At(ring, n, r, s),
+											matrix.MatrixIdentityDef.At(ringOps, n, r, s),
 											nat_order.NotLessThan.At(s, n)))
 								})
 						}))
@@ -921,7 +922,7 @@ var MultilinearMapExpansion = multilinearMapExpansionThm{family.Add(registry.Pro
 			a.Show(
 				"F(P) is the sum over the maps pinned at n",
 				atN.Rw(),
-				By(termwise, module.ModuleSumCongruence))
+				By(termwise, finite_sum.ModuleSumCongruence))
 		}),
 })}
 
@@ -981,7 +982,6 @@ var AlternatingFormPermutationExpansion = alternatingFormPermutationExpansionThm
 				"F takes its values in c",
 				"is additive in each column",
 				"and homogeneous in each column")[0]
-			regular := module.RegularModuleOn.Read(c)
 			points := a.TermAs[Set[Nat]]("{i:num | i < n}")
 			permutations := a.TermAs[Set[Permutation[Nat]]]("symmetric_group({i:num | i < n})")
 			permutationMap := a.TermAs[Fun[Permutation[Nat], Fun[Nat, Nat]]]("permutation_map")
@@ -993,7 +993,7 @@ var AlternatingFormPermutationExpansion = alternatingFormPermutationExpansionThm
 			entries := a.Have(
 				"every entry of P lies in c",
 				"∀r s:num. P(r, s) ∈ c.carrier",
-				By(over, MatrixOverEntries.Read(c).At(n, P)))
+				By(over, matrix.MatrixOverEntries.Read(c).At(n, P)))
 			basisOver := a.Have(
 				"for a map f pinned at n, E(f) is a matrix over c",
 				"∀f:(num → num). f ∈ «pinned»(n) ⇒ matrix_over(c, n, «E»(f))",
@@ -1006,7 +1006,7 @@ var AlternatingFormPermutationExpansion = alternatingFormPermutationExpansionThm
 						By(member))
 					b.Show(
 						"so E(f), whose column s is the basis vector at f(s), is over c",
-						By(fixed, IndexMapMatrixOver.Read(c).At(n, f)))
+						By(fixed, matrix.IndexMapMatrixOver.Read(c).At(n, f)))
 				}))
 			weightIn := a.Have(
 				"each product w(f) of entries of P lies in c",
@@ -1014,7 +1014,7 @@ var AlternatingFormPermutationExpansion = alternatingFormPermutationExpansionThm
 				By(
 					entries,
 					num_segment.FiniteBelowStrict.At(n),
-					module.ModuleSumInMonoid.Read(comm_ring.MulMonoidOn.Read(c))))
+					finite_sum.ModuleSumIn.Read(comm_ring.MulMonoidOn.Read(c))))
 			termIn := a.Have(
 				"for a map f pinned at n, the term w(f) times F at E(f) lies in c",
 				"∀f:(num → num). f ∈ «pinned»(n) ⇒ «w»(f) * F(«E»(f)) ∈ c.carrier",
@@ -1152,14 +1152,16 @@ var AlternatingFormPermutationExpansion = alternatingFormPermutationExpansionThm
 							permutationMaps,
 							termIn,
 							vanishes,
-							module.ModuleSumSupport.Read(regular).At(fixedMaps, mapsOfPermutations, summand))),
+							finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(c)).At(
+								fixedMaps, mapsOfPermutations, summand))),
 					FinalLeg(
 						"permutation_map, one to one on the permutations, carries the sum to them",
 						By(
 							finite,
 							determinedByMap,
 							permutationTermsIn,
-							module.ModuleSumImage.Read(regular).At(permutations, permutationMap, summand))),
+							finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(c)).At(
+								permutations, permutationMap, summand))),
 				))
 		}),
 })}
@@ -1215,7 +1217,7 @@ var AlternatingFormUniversal = alternatingFormUniversalThm{family.Add(registry.P
 				a.Show(
 					"so its matrix, whose column s is the basis vector at p(s), is over c",
 					Simp(Fwd(PermutationMatrixDef)),
-					By(fixes, IndexMapMatrixOver.Read(c).At(n, a.TermAs[Fun[Nat, Nat]]("permutation_map(p)"))))
+					By(fixes, matrix.IndexMapMatrixOver.Read(c).At(n, a.TermAs[Fun[Nat, Nat]]("permutation_map(p)"))))
 			})
 
 		// agreement — two alternating forms that agree at the identity agree
@@ -1418,7 +1420,7 @@ var AlternatingFormUniversal = alternatingFormUniversalThm{family.Add(registry.P
 				"F(matrix_identity(c, n)) ∈ c.carrier",
 				By(
 					formF,
-					MatrixIdentityOver.Read(c).At(n),
+					matrix.MatrixIdentityOver.Read(c).At(n),
 					AlternatingFormDef.At(ring, n, F),
 					ColumnMultilinearDef.At(ring, n, F)))
 			scaled := a.Have(
@@ -1453,7 +1455,7 @@ var AlternatingFormUniversal = alternatingFormUniversalThm{family.Add(registry.P
 					"module_sum(c.add, c.zero, symmetric_group({i:num | i < n}), «summandsMultiple»)",
 				By(
 					onPermutations,
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Op[A]]("c.add"),
 						a.TermAs[A]("c.zero"),
 						a.TermAs[Set[Permutation[Nat]]]("symmetric_group({i:num | i < n})"),

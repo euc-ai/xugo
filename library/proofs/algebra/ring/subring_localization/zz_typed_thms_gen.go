@@ -151,6 +151,37 @@ func (th extensionOfSignedPowersReading[Car0]) At[Type0 TypePhantom](S, T, I Typ
 	return th.fact.At(S, T, I, j)
 }
 
+type intersectionOfMaximalLocalizationsThm struct{ entry *registry.ProofEntry }
+
+func (th intersectionOfMaximalLocalizationsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intersectionOfMaximalLocalizationsThm) DepName() string { return th.entry.Name }
+
+func (th intersectionOfMaximalLocalizationsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intersectionOfMaximalLocalizationsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th intersectionOfMaximalLocalizationsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], g Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, S, g)
+}
+
+type intersectionOfMaximalLocalizationsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th intersectionOfMaximalLocalizationsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th intersectionOfMaximalLocalizationsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) intersectionOfMaximalLocalizationsReading[Car0] {
+	return intersectionOfMaximalLocalizationsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th intersectionOfMaximalLocalizationsReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], g *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(S, g), g)
+}
+
 type localExtensionClearedThm struct{ entry *registry.ProofEntry }
 
 func (th localExtensionClearedThm) Entry() *registry.ProofEntry { return th.entry }
@@ -337,6 +368,34 @@ func (th localRingSubringReading[Car0]) At[Type0 TypePhantom](S, m Typed[Set[Typ
 	return th.fact.At(S, m)
 }
 
+type localizationImageThm struct{ entry *registry.ProofEntry }
+
+func (th localizationImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th localizationImageThm) DepName() string { return th.entry.Name }
+
+func (th localizationImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th localizationImageThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th localizationImageThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], S, q Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, f, S, q)
+}
+
+type localizationImageReading struct{ fact Fact }
+
+func (th localizationImageReading) AsFact() Fact { return th.fact }
+
+func (th localizationImageThm) Read(instance any) localizationImageReading {
+	return localizationImageReading{fact: Read(th.entry, instance)}
+}
+
+func (th localizationImageReading) At[Type0 TypePhantom](S, q Typed[Set[Type0]]) Fact {
+	return th.fact.At(S, q)
+}
+
 type orderAtChartPointThm struct{ entry *registry.ProofEntry }
 
 func (th orderAtChartPointThm) Entry() *registry.ProofEntry { return th.entry }
@@ -366,6 +425,68 @@ func (th orderAtChartPointThm) Read[S interface {
 
 func (th orderAtChartPointReading[Car0]) At[Type0 TypePhantom](k, S, p Typed[Set[Type0]]) Fact {
 	return th.fact.At(k, S, p)
+}
+
+type subfieldLocalizationThm struct{ entry *registry.ProofEntry }
+
+func (th subfieldLocalizationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subfieldLocalizationThm) DepName() string { return th.entry.Name }
+
+func (th subfieldLocalizationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subfieldLocalizationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subfieldLocalizationThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, m Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, K, S, m)
+}
+
+type subfieldLocalizationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th subfieldLocalizationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th subfieldLocalizationThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) subfieldLocalizationReading[Car0] {
+	return subfieldLocalizationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th subfieldLocalizationReading[Car0]) At[Type0 TypePhantom](K, S, m Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, S, m)
+}
+
+type subringLocalizationAtZeroThm struct{ entry *registry.ProofEntry }
+
+func (th subringLocalizationAtZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subringLocalizationAtZeroThm) DepName() string { return th.entry.Name }
+
+func (th subringLocalizationAtZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subringLocalizationAtZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subringLocalizationAtZeroThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S)
+}
+
+type subringLocalizationAtZeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th subringLocalizationAtZeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th subringLocalizationAtZeroThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) subringLocalizationAtZeroReading[Car0] {
+	return subringLocalizationAtZeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th subringLocalizationAtZeroReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+	return th.fact.At(S)
 }
 
 type subringLocalizationDefThm struct{ entry *registry.ProofEntry }

@@ -28,6 +28,10 @@ the terms of the tensor and Hom complexes of a free resolution
 | `FunModuleDef` | `fun_module(zero, c, S)` = valued in `c`, zero off `S` |
 | `FiniteSuppModuleDef`, `FunctionModuleDef` | `finite_supp_module(N, S)` and `function_module(N, S)`: the two at `N`'s zero and carrier, with `N`'s operations read pointwise |
 | `FunModuleOn` | `module_on(R, M) ⇒ module_on(R, function_module(M, S))` |
+| `FunctionModuleValueIn` | a member of `function_module(M, S)` takes its values in `M` everywhere |
+| `PointwiseMapHom` | homomorphisms `h(t) : M → N` at the points `t` of `T` give a homomorphism `function_module(M, S) → function_module(N, T)`, `c ↦ (t ↦ h(t, c(q(t)))` on `T`, zero off `T`), for any `q` |
+| `FunctionModuleEvaluation` | evaluation at a point is a homomorphism `function_module(M, S) → M` |
+| `PaddedFamilyHom` | homomorphisms `f(t) : P → M`, one at each point `t` of `S`, give a homomorphism `P → function_module(M, S)`, `x ↦ (t ↦ f(t, x)` on `S`, zero off `S`) |
 | `ModuleSumApply` | a sum of functions into a module evaluates pointwise |
 | `FiniteSuppSubmodule` | `module_on(R, M) ⇒ submodule(R, function_module(M, S), finite_supp(M.zero, M.carrier, S))` |
 | `FiniteSuppModuleOn` | `module_on(R, M) ⇒ module_on(R, finite_supp_module(M, S))` |
@@ -63,8 +67,13 @@ to select component preimages.
 |---|---|
 | `IndexedProductModuleDef` | the module record of normalized functions in the varying factors |
 | `indexedModuleMapDef` | the coordinate map normalized by target zeros |
-| `IndexedProductModule` | a commutative scalar ring and modules at active indices give a product module — card |
-| `IndexedMapHom` | component homomorphisms give a product homomorphism — card |
-| `IndexedMapIsomorphism` | component isomorphisms give a product isomorphism — card |
+| `IndexedProductModule` | a commutative scalar ring and modules at active indices give a product module |
+| `IndexedMapHom` | component homomorphisms give a product homomorphism |
+| `IndexedProductEvaluation` | at an index of J, evaluation is a homomorphism from the product onto the factor there |
+| `IndexedProductSumApply` | a finite sum in the product is computed coordinate by coordinate |
+| `RestrictedProductOperations` | the product restricted to a set of its functions keeps its zero, sums and scalar multiples, computed in the factor at each index of J |
+| `IndexedFamilyHom` | homomorphisms g(t) : P → N(t) at the points t of K ⊆ L give a homomorphism from P into the product over L, zero off K: the universal property of the product |
+| `IndexedMapIsomorphism` | component isomorphisms give a product isomorphism |
 | `IndexedProductExact` | component exact sequences give an exact product sequence |
+| `IndexedProductShortExact` | a product of short exact sequences of modules is short exact |
 | `IndexedProductSumHom` | a finite sum of component maps to one target module is linear — card |

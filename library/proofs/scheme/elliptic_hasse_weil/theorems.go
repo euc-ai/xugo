@@ -16,8 +16,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/scheme/closed_point"
-	"github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	"github.com/euc-ai/xugo/library/proofs/scheme/elliptic_curve"
+	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/weil_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -72,23 +73,39 @@ var RiemannHypothesisEllipticReal = riemannHypothesisEllipticRealThm{family.Add(
 				"K is a field under the operations of M",
 				"field_on(restrict_field(M, K))",
 				By(sub, field.SubfieldFieldOn.Read(M).At(K)))
-			// The datum's charts are read in M, where HasseWeilClosedPoints reads
-			// the curve.
+			// The datum, its charts read in M, is the geometric curve
+			// HasseWeilClosedPoints reads.
 			curve := arg.Simplified(
-				GroupPremises(
-					smooth, finite, closed_point.WeierstrassSmoothFiniteCurve.Read(functionFieldOn).At(k, x, y, a, b)),
-				curve_point_count.InAmbient)
+				arg.Have(
+					"the datum is a geometric curve in M",
+					"geometric_curve_on(mk_curve(M, "+
+						"        K, "+
+						"        k, "+
+						"        weierstrass_chart_zero(field_ring(restrict_field(M, K)), k, x, y), "+
+						"        weierstrass_chart_one(restrict_field(M, K), k, x, y), "+
+						"        ring_away(field_ring(restrict_field(M, K)), "+
+						"            weierstrass_chart_zero(field_ring(restrict_field(M, K)), k, x, y), "+
+						"            x), "+
+						"        x))",
+					Simp(Fwd(smooth_curve.GeometricCurveOn), smooth_curve.CurveModelData.Parts),
+					By(
+						M,
+						closed,
+						sub,
+						smooth,
+						finite,
+						closed_point.WeierstrassSmoothFiniteCurve.Read(functionFieldOn).At(k, x, y, a, b))),
+				curve_constant_extension.InAmbient)
 			genus := arg.Simplified(
 				GroupPremises(
 					elliptic_curve.SmoothWeierstrassDatum.Read(smooth),
 					elliptic_curve.GenusOne.Read(functionFieldOn).At(k, x, y, a, b)),
-				curve_point_count.InAmbient)
+				curve_constant_extension.InAmbient)
 			count := arg.Simplified(
 				GroupPremises(
 					smooth,
-					finite,
 					closed_point.FrobeniusCountIsWeightedMultiples.Read(functionFieldOn).At(k, x, y, a, b, m)),
-				curve_point_count.InAmbient)
+				curve_constant_extension.InAmbient)
 			bound := arg.Have(
 				"Hasse–Weil at the datum, a smooth curve of genus g = 1 whose closed "+
 					"points of degree dividing m > 0, weighted by degree, number N_m",
@@ -96,13 +113,10 @@ var RiemannHypothesisEllipticReal = riemannHypothesisEllipticRealThm{family.Add(
 					"real_of_num(card(k) ^ m + 1)| ≤ "+
 					"real_of_num(2) * real_sqrt(real_of_num(card(k) ^ m))",
 				By(
-					closed,
-					sub,
 					positive,
-					curve,
 					genus,
 					count,
-					weil_curve.HasseWeilClosedPoints.Read(M),
+					weil_curve.HasseWeilClosedPoints.Read(curve),
 					nat_order.OneLessEqIffPos.At(m),
 					nat_arith.MulOne.At(arg.TermAs[Nat]("2"))))
 			arg.Show(

@@ -4,6 +4,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/ordered_field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	_ "github.com/euc-ai/xugo/library/proofs/datatypes/option"
 	"github.com/euc-ai/xugo/library/proofs/relations/order"
@@ -78,11 +79,11 @@ var SumsSquaresPreordering = sumsSquaresPreorderingThm{family.Add(registry.Proof
 	Key:  "prop_9560089d79b9a3b5",
 	Deps: []registry.EntryLike{
 		module.ModuleSumIn,
-		module.ModuleSumSingle,
-		module.ModuleSumDisjointUnion,
-		module.ModuleSumImage,
+		finite_sum.ModuleSumAtOneIndex,
+		finite_sum.ModuleSumDisjointUnion,
+		finite_sum.ModuleSumImage,
 		module.ModuleSumSmul,
-		module.ModuleSumCross,
+		finite_sum.ModuleSumCross,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀F:field_ops(A).",
@@ -91,12 +92,12 @@ var SumsSquaresPreordering = sumsSquaresPreorderingThm{family.Add(registry.Proof
 		},
 		Conclusion: "field_preordering(F, field_sums_squares(F))",
 	},
-		"Real closed field transfer design, Artin algebra. A sum lies in the carrier by "+
-			"ModuleSumIn and a square is the sum of one term by ModuleSumSingle. Concatenate "+
-			"sums for addition, the second shifted past the first (ModuleSumDisjointUnion, "+
-			"ModuleSumImage); distribute a product of two sums (ModuleSumSmul twice), take it "+
-			"over the cross of the index sets (ModuleSumCross) and renumber the pairs below "+
-			"k·l (ModuleSumImage); each product term a(i)²·b(j)² is the square of a(i)·b(j)."),
+		"Real closed field transfer design, Artin algebra. A sum lies in the carrier by ModuleSumIn "+
+			"and a square is the sum of one term by ModuleSumAtOneIndex. Concatenate sums for addition, "+
+			"the second shifted past the first (finite_sum.ModuleSumDisjointUnion, "+
+			"finite_sum.ModuleSumImage); distribute a product of two sums (ModuleSumSmul twice), take it "+
+			"over the cross of the index sets (finite_sum.ModuleSumCross) and renumber the pairs below "+
+			"k·l (finite_sum.ModuleSumImage); each product term a(i)²·b(j)² is the square of a(i)·b(j)."),
 })}
 
 // PreorderingExtension — Every proper field preordering extends to a positive cone.

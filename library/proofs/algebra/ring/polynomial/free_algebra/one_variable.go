@@ -11,9 +11,9 @@ package free_algebra
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
@@ -66,8 +66,8 @@ var PolynomialOneVariableHomomorphism = polynomialOneVariableHomomorphismThm{fam
 		polynomial_algebra.PolynomialAlgebraSubset,
 		finite_set.FiniteImageInjGeneral,
 		finite_set.FiniteSubset,
-		module.ModuleSumImage,
-		module.ModuleSumSupport,
+		finite_sum.ModuleSumImage,
+		finite_sum.ModuleSumSupport,
 		comm_ring.ZeroIn,
 		comm_ring.AddMonoidOn,
 		comm_ring.MulLeftZeroOn,
@@ -88,16 +88,16 @@ var PolynomialOneVariableHomomorphism = polynomialOneVariableHomomorphismThm{fam
 		"the image of p is ι of a polynomial of {x}: its values are p's, in the carrier, and R.zero "+
 			"(ZeroIn), nonzero only at the monomials n·x with p(n) ≠ R.zero, finitely many "+
 			"(FiniteImageInjGeneral, p being zero from some index on, VecDef); that polynomial is a "+
-			"polynomial in every variable (PolynomialAlgebraSubset), so it is the preimage the "+
-			"transported operations choose (FreeAlgebraEmbeddingDecode). Sums: pointwise on both sides, "+
-			"R.zero + R.zero = R.zero off the monomials of {x}. Products: at a monomial m of {x} the "+
-			"monomials m₁ below m are those of {x} with m₁(x) ≤ m(x), and m₁ ↦ m₁(x) reindexes the "+
-			"convolution of the coefficient functions into polynomial_mul's sum over i ≤ m(x) "+
-			"(ModuleSumImage); at any other finitely supported m every split m₁ + (m − m₁) puts an "+
-			"exponent at a variable other than x in one part, where that factor is R.zero (MulLeftZeroOn, "+
-			"MulRightZeroOn), and at an m of infinite support both sides are R.zero. One: basis_vector(0) "+
-			"goes to the coefficient function with R.one at the exponent zero, polynomial_algebra_one(R). "+
-			"Both rings are commutative (PolynomialRingOn, FreeAlgebraCommRingOn)"),
+			"polynomial in every variable (PolynomialAlgebraSubset), so it is the preimage the transported "+
+			"operations choose (FreeAlgebraEmbeddingDecode). Sums: pointwise on both sides, R.zero + "+
+			"R.zero = R.zero off the monomials of {x}. Products: at a monomial m of {x} the monomials m₁ "+
+			"below m are those of {x} with m₁(x) ≤ m(x), and m₁ ↦ m₁(x) reindexes the convolution of the "+
+			"coefficient functions into polynomial_mul's sum over i ≤ m(x) (finite_sum.ModuleSumImage); at "+
+			"any other finitely supported m every split m₁ + (m − m₁) puts an exponent at a variable other "+
+			"than x in one part, where that factor is R.zero (MulLeftZeroOn, MulRightZeroOn), and at an m "+
+			"of infinite support both sides are R.zero. One: basis_vector(0) goes to the coefficient "+
+			"function with R.one at the exponent zero, polynomial_algebra_one(R). Both rings are "+
+			"commutative (PolynomialRingOn, FreeAlgebraCommRingOn)"),
 })}
 
 // PolynomialOneVariableInjective — along an embedding, the map from the

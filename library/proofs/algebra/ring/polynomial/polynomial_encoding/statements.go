@@ -9,7 +9,13 @@ package polynomial_encoding
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
@@ -19,7 +25,9 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/cartesian/carrier"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/list"
 	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
+	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -110,14 +118,203 @@ var PolynomialValueDef = polynomialValueDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
-// UnivariatePolynomialValue — a polynomial in one variable over a commutative ring is a polynomial
+// PolynomialValueIn — a polynomial over a commutative ring takes its value in the carrier at a
+// tuple whose coordinates at its variables lie in the carrier: evaluation along the identity, a
+// ring homomorphism, is carrier-valued.
+var PolynomialValueIn = polynomialValueInThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialValueIn",
+	Key:  "prop_40f861410b3a3c64",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀x:(num → A). ∀S:set(num). ∀p:((num → num) → A).",
+		Hypotheses: []string{
+			"comm_ring_on(R)",
+			"∀i:num. i ∈ S ⇒ x(i) ∈ R.carrier",
+			"p ∈ polynomial_algebra(R, S)",
+		},
+		Conclusion: "polynomial_value(R, p, x) ∈ R.carrier",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		x *Arrow[Nat, A],
+		S *Expr[Set[Nat]],
+		p *Expr[Fun[_Monomial, A]],
+		ring comm_ring.CommRingFact[on.R],
+		xIn, pIn Fact,
+	) {
+		a.Show(
+			"evaluation along the identity, a ring homomorphism, is carrier-valued",
+			By(
+				xIn,
+				pIn,
+				ring_homomorphism.RingHomIdentity.Read(ring),
+				polynomial_algebra_evaluation.PolynomialAlgebraEvalIn.At(
+					R, R, a.TermAs[Fun[A, A]]("λa:A. a"), x, S, p),
+				PolynomialValueDef))
+	}),
+})}
+
+// PolynomialValueConst — a constant polynomial takes its constant as value at every tuple.
+var PolynomialValueConst = polynomialValueConstThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialValueConst",
+	Key:  "prop_1e3c06110fadefe7",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀x:(num → A). ∀c:A.",
+		Hypotheses: []string{
+			"comm_ring_on(R)",
+			"c ∈ R.carrier",
+		},
+		Conclusion: "polynomial_value(R, polynomial_algebra_const(R, c), x) = c",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		x *Arrow[Nat, A],
+		c *Expr[A],
+		ring comm_ring.CommRingFact[on.R],
+		cIn Fact,
+	) {
+		a.Show(
+			"evaluation along the identity sends a constant to itself",
+			By(
+				cIn,
+				ring_homomorphism.RingHomIdentity.Read(ring),
+				polynomial_algebra_evaluation.PolynomialAlgebraEvalConst.At(
+					R, R, a.TermAs[Fun[A, A]]("λa:A. a"), x, c),
+				PolynomialValueDef))
+	}),
+})}
+
+// PolynomialValueVar — the variable i takes the i-th coordinate as value at a tuple whose i-th
+// coordinate lies in the carrier.
+var PolynomialValueVar = polynomialValueVarThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialValueVar",
+	Key:  "prop_7e427c8d61a3af15",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀x:(num → A). ∀i:num.",
+		Hypotheses: []string{
+			"comm_ring_on(R)",
+			"x(i) ∈ R.carrier",
+		},
+		Conclusion: "polynomial_value(R, polynomial_algebra_var(R, i), x) = x(i)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		x *Arrow[Nat, A],
+		i *Expr[Nat],
+		ring comm_ring.CommRingFact[on.R],
+		xIn Fact,
+	) {
+		a.Show(
+			"evaluation along the identity sends the variable i to the i-th coordinate",
+			By(
+				xIn,
+				ring_homomorphism.RingHomIdentity.Read(ring),
+				polynomial_algebra_evaluation.PolynomialAlgebraEvalVar.At(
+					R, R, a.TermAs[Fun[A, A]]("λa:A. a"), x, i),
+				PolynomialValueDef))
+	}),
+})}
+
+// PolynomialValueMul — the value of a product of two polynomials at a tuple whose coordinates at
+// their variables lie in the carrier is the product of their values.
+var PolynomialValueMul = polynomialValueMulThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialValueMul",
+	Key:  "prop_e799095ea4555db3",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀x:(num → A). ∀S:set(num). ∀p q:((num → num) → A).",
+		Hypotheses: []string{
+			"comm_ring_on(R)",
+			"∀i:num. i ∈ S ⇒ x(i) ∈ R.carrier",
+			"p ∈ polynomial_algebra(R, S)",
+			"q ∈ polynomial_algebra(R, S)",
+		},
+		Conclusion: "polynomial_value(R, polynomial_algebra_mul(R, p, q), x) = " +
+			"R.mul(polynomial_value(R, p, x), polynomial_value(R, q, x))",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		x *Arrow[Nat, A],
+		S *Expr[Set[Nat]],
+		p, q *Expr[Fun[_Monomial, A]],
+		ring comm_ring.CommRingFact[on.R],
+		xIn, pIn, qIn Fact,
+	) {
+		a.Show(
+			"evaluation along the identity, a ring homomorphism, is multiplicative",
+			By(
+				xIn,
+				pIn,
+				qIn,
+				ring_homomorphism.RingHomIdentity.Read(ring),
+				polynomial_algebra_evaluation.PolynomialAlgebraEvalMul.At(
+					R, R, a.TermAs[Fun[A, A]]("λa:A. a"), x, S, p, q),
+				PolynomialValueDef))
+	}),
+})}
+
+// PolynomialValueHom — at a tuple whose coordinates at the variables of S lie in the carrier,
+// taking values is a ring homomorphism from the polynomials of S to the commutative ring.
+var PolynomialValueHom = polynomialValueHomThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialValueHom",
+	Key:  "prop_2b69a9b0bc7f69ad",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀x:(num → A). ∀S:set(num).",
+		Hypotheses: []string{
+			"comm_ring_on(R)",
+			"∀i:num. i ∈ S ⇒ x(i) ∈ R.carrier",
+		},
+		Conclusion: "ring_homomorphism(polynomial_algebra_ring(R, S), " +
+			"    R, " +
+			"    λp:((num → num) → A). polynomial_value(R, p, x))",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		x *Arrow[Nat, A],
+		S *Expr[Set[Nat]],
+		ring comm_ring.CommRingFact[on.R],
+		xIn Fact,
+	) {
+		a.Show(
+			"evaluation along the identity, a ring homomorphism, is one on the polynomials",
+			Simp(Fwd(PolynomialValueDef)),
+			By(
+				xIn,
+				ring_homomorphism.RingHomIdentity.Read(ring),
+				polynomial_algebra_evaluation.PolynomialAlgebraEvalHom.At(
+					R, R, a.TermAs[Fun[A, A]]("λa:A. a"), x, S)))
+	}),
+})}
+
+// PolynomialValueZero — the zero polynomial takes the value zero at every tuple: its support is
+// empty, so its value is the empty sum.
+var PolynomialValueZero = polynomialValueZeroThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialValueZero",
+	Key:  "prop_b042a8792a7af254",
+	Build: family.Theorem("∀R:ring_ops(A). ∀x:(num → A). "+
+		"    polynomial_value(R, λm:(num → num). R.zero, x) = R.zero",
+		func(a *Argument, R *Expr[RingOps[A]], x *Arrow[Nat, A]) {
+			support := a.Have(
+				"the zero polynomial has empty support",
+				"fun_support(R.zero, λm:(num → num). R.zero) = ∅",
+				BySets())
+			a.Show(
+				"its value is the sum over its empty support",
+				Simp(
+					Fwd(PolynomialValueDef),
+					Fwd(polynomial_algebra_evaluation.PolynomialAlgebraEvalDef),
+					Fwd(support),
+					Fwd(finite_sum.ModuleSumEmpty)),
+				Basic())
+		}),
+})}
+
+// univariatePolynomialValue — a polynomial in one variable over a commutative ring is a polynomial
 // in the variable 0 that takes, at every tuple whose first coordinate lies in the carrier, the
 // polynomial's value at that coordinate: the polynomial with the constants p(i) as coefficients,
 // evaluated at the variable 0 among the polynomials in that variable, is one of them, and
 // evaluation at a tuple, a ring homomorphism, sends it to the value of p, each constant to itself
 // and the variable to the first coordinate.
-var UnivariatePolynomialValue = univariatePolynomialValueThm{family.Add(registry.ProofEntry{
-	Name: "UnivariatePolynomialValue",
+var univariatePolynomialValue = univariatePolynomialValueThm{family.Add(registry.ProofEntry{
+	Name: "univariatePolynomialValue",
 	Key:  "prop_c46735ec440f0ad2",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀p:(num → A).",
@@ -368,7 +565,7 @@ var BoundedMonomialsFinite = boundedMonomialsFiniteThm{family.Add(registry.Proof
 		Conclusion: "finite(bounded_monomials(n, d))",
 		Abbrev: Abbrev{
 			{Name: "corner", Text: "λi:num. COND(i < n, d, 0)"},
-			{Name: "box", Text: "{m:(num → num) | ∀i:num. m(i) ≤ COND(i < n, d, 0)}"},
+			{Name: "box", Text: "{m:num → num | ∀i:num. m(i) ≤ COND(i < n, d, 0)}"},
 		},
 	},
 		func(a *Argument, n, d *Expr[Nat]) {
@@ -424,20 +621,20 @@ var BoundedMonomialsFinite = boundedMonomialsFiniteThm{family.Add(registry.Proof
 		}),
 })}
 
-// MonomialSlots — the fixed monomial listing gives distinct bounded coefficient slots: the bounded
+// monomialSlots — the fixed monomial listing gives distinct bounded coefficient slots: the bounded
 // monomials are finitely many, so their enumeration lists each of them once, and the fixed listing
 // is chosen among such lists. A member of a list stands at a position of it, so every bounded
 // monomial has a slot, a position below the length of the listing at which the listing holds it,
 // and two monomials at one slot are the one entry the listing holds there.
-var MonomialSlots = monomialSlotsThm{family.Add(registry.ProofEntry{
-	Name: "MonomialSlots",
+var monomialSlots = monomialSlotsThm{family.Add(registry.ProofEntry{
+	Name: "monomialSlots",
 	Key:  "prop_18324728245a81ea",
 	Reading: "At dimension zero or degree zero there is one monomial, " +
 		"the zero exponent function, so the coefficient count is one.",
 	Build: family.Theorem(Statement{
 		Binders: "∀n d:num.",
 		Conclusion: "list_distinct(monomial_listing(n, d)) ∧ " +
-			"{m:(num → num) | list_member(m, monomial_listing(n, d))} = bounded_monomials(n, d) ∧ " +
+			"{m:num → num | list_member(m, monomial_listing(n, d))} = bounded_monomials(n, d) ∧ " +
 			"(∀m:(num → num). " +
 			"    m ∈ bounded_monomials(n, d) ⇒ monomial_slot(n, d, m) < coefficient_count(n, d)) ∧ " +
 			"injective_on(bounded_monomials(n, d), monomial_slot(n, d))",
@@ -453,7 +650,7 @@ var MonomialSlots = monomialSlotsThm{family.Add(registry.ProofEntry{
 			distinctLists := a.Have(
 				"some list holds each bounded monomial once: the enumeration of the finitely many of them",
 				"∃l:list(num → num). "+
-					"    list_distinct(l) ∧ {m:(num → num) | list_member(m, l)} = bounded_monomials(n, d)",
+					"    list_distinct(l) ∧ {m:num → num | list_member(m, l)} = bounded_monomials(n, d)",
 				Derive(func(b *Argument) {
 					enumeration := b.TermAs[monomialList]("«enumeration»")
 					finite := BoundedMonomialsFinite.At(n, d)
@@ -473,7 +670,7 @@ var MonomialSlots = monomialSlotsThm{family.Add(registry.ProofEntry{
 							finite))
 					members := b.Have(
 						"the members of the enumeration are the points of its set",
-						"{m:(num → num) | list_member(m, «enumeration»)} = bounded_monomials(n, d)",
+						"{m:num → num | list_member(m, «enumeration»)} = bounded_monomials(n, d)",
 						Simp(Rev(listing.InSetOfList)),
 						BySets(enumerated))
 					b.Show(
@@ -484,7 +681,7 @@ var MonomialSlots = monomialSlotsThm{family.Add(registry.ProofEntry{
 				a.Have(
 					"the fixed listing is chosen among those lists, so it is one of them",
 					"list_distinct(monomial_listing(n, d)) ∧ "+
-						"{m:(num → num) | list_member(m, monomial_listing(n, d))} = bounded_monomials(n, d)",
+						"{m:num → num | list_member(m, monomial_listing(n, d))} = bounded_monomials(n, d)",
 					By(HilbertDenoted, distinctLists, monomialListingDef.At(n, d))),
 				"the listing repeats nothing",
 				"and its members are the bounded monomials")
@@ -558,5 +755,324 @@ var BoundedMonomialsAreMonomials = boundedMonomialsAreMonomialsThm{family.Add(re
 					finite_set.FiniteSubset.At(a.TermAs[Set[Nat]]("fun_support(0, m)"), below),
 					num_segment.FiniteBelowStrict.At(n),
 					polynomial_algebra.MonomialsMember.At(below, m)))
+		}),
+})}
+
+// BoundedMonomialsCardBounds — there are at most (d + 1)ⁿ monomials in n
+// variables of degree at most d, and at least (d + 1)ⁿ of degree at most
+// n·d: both sets are compared with the box of monomials whose exponents
+// below n are at most d and vanish from n on, the functions from the n
+// variables into {0, …, d}.
+var BoundedMonomialsCardBounds = boundedMonomialsCardBoundsThm{family.Add(registry.ProofEntry{
+	Name: "BoundedMonomialsCardBounds",
+	Key:  "prop_1657c268c8fa8a88",
+	Build: family.Theorem(Statement{
+		Binders: "∀n d:num.",
+		Conclusion: "card(bounded_monomials(n, d)) ≤ (d + 1) ^ n ∧ " +
+			"(d + 1) ^ n ≤ card(bounded_monomials(n, n * d))",
+		Abbrev: Abbrev{
+			{Name: "box", Text: "{m:num → num | (∀i:num. i < n ⇒ m(i) ≤ d) ∧ (∀i:num. n ≤ i ⇒ m(i) = 0)}"},
+		},
+	},
+		func(a *Argument, n, d *Expr[Nat]) {
+			below := a.TermAs[Set[Nat]]("{i:num | i < n}")
+			box := a.TermAs[Set[_Monomial]]("«box»")
+			boxSize := a.Have(
+				"the box has (d + 1)ⁿ members",
+				"finite(«box») ∧ card(«box») = (d + 1) ^ n",
+				Derive(func(b *Argument) {
+					functions := b.Have(
+						"the box is the functions from the n variables below n into {0, …, d}, zero off them",
+						"«box» = "+
+							"{m:num → num | "+
+							"    (∀i:num. i ∈ {i:num | i < n} ⇒ m(i) ∈ {j:num | j ≤ d}) ∧ "+
+							"    (∀i:num. i ∉ {i:num | i < n} ⇒ m(i) = 0)}",
+						BySets(Normalized, nat_order.NotLessThan))
+					b.Show(
+						"and there are (d + 1)ⁿ such functions",
+						By(
+							functions,
+							num_segment.HasSizeBelow.At(d),
+							num_segment.HasSizeBelowStrict.At(n),
+							cardinality.HasSizeFunspace.At(
+								below, b.TermAs[Set[Nat]]("{i:num | i ≤ d}"), n, b.TermAs[Nat]("d + 1"), b.TermAs[Nat]("0")),
+							cardinality.HasSizeDef.At(
+								b.TermAs[Set[_Monomial]]("{m:num → num | "+
+									"    (∀i:num. i ∈ {i:num | i < n} ⇒ m(i) ∈ {j:num | j ≤ d}) ∧ "+
+									"    (∀i:num. i ∉ {i:num | i < n} ⇒ m(i) = 0)}"),
+								b.TermAs[Nat]("(d + 1) ^ n"))))
+				}))
+			inBox := a.Have(
+				"a monomial of degree at most d lies in the box",
+				"bounded_monomials(n, d) ⊆ «box»",
+				Unfold(BoundedMonomialsDef),
+				Unfold(set_basic.SubsetDef),
+				Derive(func(b *Argument) {
+					m := b.FixAs[_Monomial]("m")
+					bounded := b.Assume()
+					exponents := b.Have(
+						"each exponent below n is one summand of the degree, so at most d",
+						"∀i:num. i < n ⇒ m(i) ≤ d",
+						Derive(func(c *Argument) {
+							i := c.FixAs[Nat]("i")
+							slot := c.Assume()
+							degree := c.Have(
+								"the degree of m is at most d",
+								"sum({i:num | i < n}, m) ≤ d",
+								BySets(Normalized, bounded))
+							c.Show(
+								"and the exponent at i is one summand of it",
+								BySets(
+									Normalized,
+									slot,
+									degree,
+									nat_sum.TermLeSum.At(m, below, i),
+									num_segment.FiniteBelowStrict.At(n),
+									nat_order.LessEqTrans.At(
+										c.TermAs[Nat]("m(i)"), c.TermAs[Nat]("sum({i:num | i < n}, m)"), d)))
+						}))
+					b.Show(
+						"so m lies in the box",
+						BySets(Normalized, exponents, bounded))
+				}))
+			boxBounded := a.Have(
+				"a monomial of the box has degree at most n·d",
+				"«box» ⊆ bounded_monomials(n, n * d)",
+				Unfold(BoundedMonomialsDef),
+				Unfold(set_basic.SubsetDef),
+				Derive(func(b *Argument) {
+					m := b.FixAs[_Monomial]("m")
+					inside := b.Assume()
+					complements := b.Have(
+						"each exponent below n is at most d, so it and its complement to d sum to d",
+						"∀i:num. i ∈ {i:num | i < n} ⇒ m(i) + (d - m(i)) = d",
+						Derive(func(c *Argument) {
+							c.FixAs[Nat]("i")
+							slot := c.Assume()
+							bound := c.Have(
+								"the exponent at i is at most d",
+								"m(i) ≤ d",
+								BySets(Normalized, inside, slot))
+							c.Show(
+								"so it and its complement sum to d",
+								ByArith(Normalized, bound))
+						}))
+					total := b.Have(
+						"the exponents below n and their complements to d sum to n·d",
+						"sum({i:num | i < n}, m) + (Σ_{i∈{i:num | i < n}} (d - m(i))) = n * d",
+						By(
+							complements,
+							nat_sum.Add.At(m, b.TermAs[_Monomial]("λi:num. d - m(i)"), below),
+							nat_sum.Congruence.At(
+								below, b.TermAs[_Monomial]("λi:num. m(i) + (d - m(i))"), b.TermAs[_Monomial]("λi:num. d")),
+							nat_sum.SumConst.At(below, d),
+							num_segment.HasSizeBelowStrict.At(n),
+							cardinality.HasSizeDef.At(below, n)))
+					degree := b.Have(
+						"so the degree of m is at most n·d",
+						"sum({i:num | i < n}, m) ≤ n * d",
+						ByArith(Normalized, total))
+					b.Show(
+						"and m is a monomial of degree at most n·d",
+						BySets(Normalized, degree, inside))
+				}))
+			a.Show(
+				"the box lies between the monomials of degree at most d and those of degree at most n·d",
+				By(
+					boxBounded,
+					inBox,
+					boxSize,
+					BoundedMonomialsFinite.At(n, a.TermAs[Nat]("n * d")),
+					cardinality.CardSubset.At(a.TermAs[Set[_Monomial]]("bounded_monomials(n, d)"), box),
+					cardinality.CardSubset.At(box, a.TermAs[Set[_Monomial]]("bounded_monomials(n, n * d)"))))
+		}),
+})}
+
+// BoundedMonomialsRaise — raising the exponent of a variable j below r by
+// one turns a monomial in r variables of degree at most B into one of
+// degree at most B + 1: the exponent function of the variable j sums to one
+// over the variables below r, and both exponents vanish from r on.
+var BoundedMonomialsRaise = boundedMonomialsRaiseThm{family.Add(registry.ProofEntry{
+	Name: "BoundedMonomialsRaise",
+	Key:  "prop_b1f488e1a9d4ae86",
+	Build: family.Theorem(Statement{
+		Binders: "∀r B j:num. ∀m:(num → num).",
+		Hypotheses: []string{
+			"j < r",
+			"m ∈ bounded_monomials(r, B)",
+		},
+		Conclusion: "(λi:num. m(i) + monomial_var(j, i)) ∈ bounded_monomials(r, B + 1)",
+	},
+		func(a *Argument, r, B, j *Expr[Nat], jBelow Fact, m *Arrow[Nat, Nat], bounded Fact) {
+			below := a.TermAs[Set[Nat]]("{i:num | i < r}")
+			unit := a.TermAs[_Monomial]("monomial_var(j)")
+			parts := a.Conjuncts(
+				a.Unfolded(bounded, BoundedMonomialsDef),
+				"m vanishes from r on",
+				"and its degree is at most B")
+			atJ := a.Have(
+				"over {j} the exponents of the variable j sum to one",
+				"sum({j}, monomial_var(j)) = 1",
+				Simp(Fwd(nat_sum.NatSumDef), Fwd(polynomial_algebra.MonomialVarDef), Fwd(free_module.DeltaAtDef)),
+				By(
+					nat_sum.MonoidalNatAdd,
+					monoidal.Sing.At(
+						a.TermAs[Op[Nat]]("(+)"), a.TermAs[_Monomial]("λy:num. COND(y = j, 1, 0)"), j)))
+			offJ := a.Have(
+				"they vanish off j, a variable below r",
+				"{j} ⊆ {i:num | i < r} ∧ (∀y:num. y ∈ {i:num | i < r} ∧ y ∉ {j} ⇒ monomial_var(j, y) = 0)",
+				BySets(jBelow, polynomial_algebra.MonomialVarDef, free_module.DeltaAtDef))
+			unitSum := a.Have(
+				"so the exponents of the variable j sum to one over the variables below r",
+				"sum({i:num | i < r}, monomial_var(j)) = 1",
+				By(offJ, atJ, nat_sum.Superset.At(a.TermAs[Set[Nat]]("{j}"), below, unit)))
+			degree := a.Have(
+				"adding them raises the degree by one",
+				"Σ_{i∈{i:num | i < r}} (m(i) + monomial_var(j, i)) ≤ B + 1",
+				ByArith(parts[1], unitSum, nat_sum.Add.At(m, unit, below), num_segment.FiniteBelowStrict.At(r)))
+			vanishes := a.Have(
+				"from r on both exponents vanish",
+				"∀i:num. r ≤ i ⇒ m(i) + monomial_var(j, i) = 0",
+				Derive(func(b *Argument) {
+					i := b.FixAs[Nat]("i")
+					past := b.Assume()
+					b.Show(
+						"the exponent of j vanishes off j, and j is below r",
+						ByArith(jBelow, past, parts[0].At(i), polynomial_algebra.MonomialVarValues.At(j)))
+				}))
+			a.Show(
+				"so the raised monomial lies among those of degree at most B + 1",
+				Unfold(BoundedMonomialsDef),
+				BySets(vanishes, degree))
+		}),
+})}
+
+// BoundedFreeModuleInclusion — over a commutative ring R the free module
+// on the monomials in n variables of degree at most B is a submodule of the
+// polynomials in the variables below n, read as an R-module through the
+// constants: the inclusion is linear. Both modules add coefficientwise, and
+// a constant c multiplies a polynomial by scaling its coefficients.
+var BoundedFreeModuleInclusion = boundedFreeModuleInclusionThm{family.Add(registry.ProofEntry{
+	Name: "BoundedFreeModuleInclusion",
+	Key:  "prop_ea1342bb7029b3de",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:comm_ring_on(A). ∀n B:num.",
+		Conclusion: "module_homomorphism(R, «free», «polynomials», λf:((num → num) → A). f)",
+		Abbrev: Abbrev{
+			{Name: "free", Text: "free_module_record(R, bounded_monomials(n, B))"},
+			{Name: "polynomials", Text: "scalar_restriction(polynomial_algebra_const(R), " +
+				"    regular_module(polynomial_algebra_ring(R, {i:num | i < n})))"},
+		},
+	},
+		func(a *Argument, R comm_ring.CommRingFact[on.R], n, B *Expr[Nat]) {
+			ring := a.TermAs[RingOps[A]]("R")
+			variables := a.TermAs[Set[Nat]]("{i:num | i < n}")
+			monomials := a.TermAs[Set[_Monomial]]("bounded_monomials(n, B)")
+			polynomialRing := a.TermAs[RingOps[Fun[_Monomial, A]]](
+				"polynomial_algebra_ring(R, {i:num | i < n})")
+			within := a.Have(
+				"a polynomial of degree at most B is a polynomial in the variables below n",
+				"«free».carrier ⊆ «polynomials».carrier",
+				Derive(func(b *Argument) {
+					polynomials := b.Have(
+						"the polynomials, as a module, have the polynomials as carrier",
+						"«polynomials».carrier = polynomial_algebra(R, {i:num | i < n})",
+						By(
+							module_record.ScalarRestrictionDef,
+							module_record.RegularModuleDef.At(polynomialRing),
+							polynomial_algebra.PolynomialAlgebraRingDef.At(ring, variables)))
+					bounded := b.Have(
+						"the free module on the bounded monomials is the polynomials of degree at most B",
+						"«free».carrier = {p:(num → num) → A | polynomial_bound(R, n, B, p)}",
+						By(BoundedFreeModuleCarrier.At(ring, n, B)))
+					b.Show(
+						"and a polynomial of degree at most B is a polynomial in the variables below n",
+						bounded.Rw(),
+						polynomials.Rw(),
+						Unfold(PolynomialBoundDef),
+						BySets())
+				}))
+			sums := a.Have(
+				"both add coefficientwise",
+				"«free».add = «polynomials».add",
+				By(
+					free_module.FreeModuleRecordDef.At(ring, monomials),
+					module_record.ScalarRestrictionDef,
+					module_record.RegularModuleDef.At(polynomialRing),
+					polynomial_algebra.PolynomialAlgebraRingDef.At(ring, variables)))
+			scalars := a.Have(
+				"a constant multiplies a polynomial by scaling its coefficients",
+				Statement{
+					Binders: "∀c:A. ∀u:((num → num) → A).",
+					Hypotheses: []string{
+						"c ∈ R.carrier",
+						"u ∈ «free».carrier",
+					},
+					Conclusion: "«free».smul(c, u) = «polynomials».smul(c, u)",
+				},
+				Derive(func(b *Argument) {
+					c := b.FixAs[A]("c")
+					u := b.FixAs[Fun[_Monomial, A]]("u")
+					inputs := b.Assume()
+					polynomial := b.Have(
+						"u is a polynomial in the variables below n",
+						"u ∈ polynomial_algebra(R, {i:num | i < n})",
+						BySets(within, inputs))
+					b.Show(
+						"the constant c scales the coefficients of u",
+						By(
+							R,
+							polynomial,
+							inputs,
+							free_module.FreeModuleRecordDef.At(ring, monomials),
+							module_record.ScalarRestrictionDef,
+							module_record.RegularModuleDef.At(polynomialRing),
+							polynomial_algebra.PolynomialAlgebraRingDef.At(ring, variables),
+							function_module.FunSmulDef.Inst(
+								TypeBinder.BindA[A](), TypeBinder.BindC[A](), TypeBinder.BindD[_Monomial]()).
+								At(b.Term("R.mul"), c, u),
+							polynomial_algebra.PolynomialAlgebraConstMul.At(ring, variables, c, u)))
+				}))
+			freeModule := a.Have(
+				"the free module is an R-module",
+				"module_on(R, «free»)",
+				By(R, free_module.FreeModuleOn.At(ring, monomials)))
+			polynomialModule := a.Have(
+				"and so are the polynomials, through the constants",
+				"module_on(R, «polynomials»)",
+				By(
+					R,
+					hom_module.RestrictScalarsModuleOn,
+					module.RegularModuleOn.At(polynomialRing),
+					polynomial_algebra.PolynomialAlgebraCommRingOn.At(ring, variables),
+					polynomial_algebra.PolynomialAlgebraConstHom.At(ring, variables)))
+			a.Show(
+				"so the inclusion is linear",
+				Unfold(module_homomorphism.ModuleHomomorphismDef),
+				BySets(Normalized, scalars, sums, freeModule, polynomialModule, within))
+		}),
+})}
+
+// BoundedFreeModuleCarrier — the free module on the monomials in n
+// variables of degree at most d is the polynomials of degree at most d:
+// both are the finitely supported coefficient functions vanishing off those
+// monomials, a bounded monomial being a monomial of the variables below n.
+var BoundedFreeModuleCarrier = boundedFreeModuleCarrierThm{family.Add(registry.ProofEntry{
+	Name: "BoundedFreeModuleCarrier",
+	Key:  "prop_6f42697649c2e518",
+	Build: family.Theorem("∀R:ring_ops(A). ∀n d:num. "+
+		"    free_module_record(R, bounded_monomials(n, d)).carrier = "+
+		"    {P:(num → num) → A | polynomial_bound(R, n, d, P)}",
+		func(a *Argument, R *Expr[RingOps[A]], n, d *Expr[Nat]) {
+			a.Show(
+				"both are the finitely supported coefficient functions vanishing off the bounded monomials",
+				Unfold(free_module.FreeModuleRecordDef),
+				Unfold(PolynomialBoundDef),
+				Unfold(function_module.FiniteSuppDef),
+				Unfold(polynomial_algebra.PolynomialAlgebraDef),
+				Unfold(function_module.FiniteSupportDef),
+				Unfold(function_module.FiniteSuppDef),
+				Unfold(function_module.FiniteSupportDef),
+				BySets(Normalized, BoundedMonomialsAreMonomials.At(n, d)))
 		}),
 })}

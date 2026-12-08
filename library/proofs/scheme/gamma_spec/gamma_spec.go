@@ -232,7 +232,7 @@ var AdjunctPointPrime = adjunctPointPrimeThm{family.Add(registry.ProofEntry{
 					hom,
 					inSpace,
 					nonunitsPrime,
-					spec_functor.PreimagePrime))
+					ring_homomorphism.PreimagePrime))
 		}),
 })}
 

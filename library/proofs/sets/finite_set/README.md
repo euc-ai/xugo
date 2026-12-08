@@ -171,6 +171,8 @@ straight off the rules.
   point the image gains exactly that point's value, which the insert
   rule absorbs. Nothing is assumed about the map: one that collapses
   points only makes the image smaller, and the induction never counts.
+- **`FiniteCoverByImages`** — a set is finite once each of its elements is the image, under one of
+  finitely many maps, of an element of a finite set attached to that map
 - **`FiniteImageExpand`** — the same theorem with the image written out
   as the comprehension `image` abbreviates. The two sets are one by the
   constant's own definition, so identifying them is a question about the
@@ -344,6 +346,10 @@ the points of a set nor its subsets.
   set take finitely many pairs of values together: the pairs lie in
   the product of the two images, finite by `FiniteProduct`, and
   `FiniteSubset` carries finiteness down.
+- **`FiniteImageCombine`** — a function h(f, g) of two maps that take
+  finitely many values on a set takes finitely many values there: its
+  values are h at the finitely many pairs of values (`FiniteImagePair`),
+  and the image of a finite set is finite.
 
 The chain strand takes the second type level as its whole subject. A
 CHAIN is a family any two of whose members are comparable under `⊆`, and
@@ -370,6 +376,14 @@ is all four of these members say, from different sides.
   of the original containing all of `s`. The empty case is separate and
   is where non-emptiness of `f` is spent: nothing covers `s` only if `s`
   is empty, and then any member will do.
+- **`FiniteSubsetIncreasingUnion`** — a finite set each of whose points
+  lies in some stage of an increasing sequence lies in every stage from
+  some index on: the stages form a chain, FiniteSubsetUnionsChain gives
+  one stage holding the set, and every later stage contains it.
+- **`FiniteDescendingStabilizes`** — the dual: a descending sequence of
+  subsets of a finite set has a least term, and from it on the sequence
+  is constant. Its terms form a finite chain, whose intersection is one
+  of them (IntersInChain).
 
 The file spans three type levels in all — a collection of sets over a
 set of points, and pairs drawn from two sets at once — and that shows up
@@ -481,6 +495,29 @@ Those last two are what turn the relation into a function.
   the point was already there. Turning the one form into the other is a
   case split on that "unless". This is the surface the counting chapter
   consumes, and the only one it does.
+
+## Finite or cofinite in a set
+
+A predicate is finite or cofinite in a set T when it holds at only finitely many points of T or fails at only finitely many (`finite_or_cofinite_in(T, p)`). Negation keeps a predicate so, the two slices exchanging places; so does conjunction, which holds only where both conjuncts hold and fails only where one of them fails; so does a union of finitely many cases; and the dichotomy survives adding finitely many points to T. Beside them stands the general law the conjunction arguments of the formula chapters run on: a class of predicates holding the true predicate and closed under conjunction holds every finite conjunction of its members.
+
+| Member | Statement |
+|---|---|
+| `FiniteOrCofiniteInDef` | p is finite or cofinite in T: it holds at finitely many points of T, or fails at finitely many. |
+| `FiniteOrCofiniteNot` | The negation of a predicate finite or cofinite in T is finite or cofinite in T. |
+| `FiniteOrCofiniteCongruence` | Two predicates that agree on T are finite or cofinite in T together. |
+| `FiniteOrCofiniteAnd` | The conjunction of two predicates finite or cofinite in T is finite or cofinite in T. |
+| `FiniteOrCofiniteUnion` | A union over finitely many cases, each finite or cofinite in T, is finite or cofinite in T. |
+| `DichotomyOnCofiniteSubset` | The dichotomy on T carries to a set that adds finitely many points to T. |
+| `FiniteConjunctionClosed` | A class of predicates holding the true predicate and closed under conjunction holds every finite conjunction of its members. |
+| `CofiniteCoverFiniteSubcover` | A cover of P by sets each missing only finitely many points of P has a finite subcover. |
+
+## Infinite by disjoint fibres
+
+A relation R from an infinite set K to a set P whose fibres over the points of K are nonempty and pairwise disjoint makes P infinite: one point chosen on each fibre is a map that separates the points of K and lands in P.
+
+| Member | Statement |
+|---|---|
+| `InfiniteDisjointFibres` | A set meeting the fibres of a relation over the points of an infinite set, fibres no two points share, is infinite. |
 
 ## What is not here
 

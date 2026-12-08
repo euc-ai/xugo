@@ -84,6 +84,7 @@ and Bertrand's postulate run on, in `nat_num/prime_distribution`.
 | `ColumnTwo` | `∀n:num. 2 * binomial(n, 2) + n = n * n` — twice binomial(n, 2) is n(n − 1) |
 | `FactorialFormula` | `∀n k:num. k ≤ n ⇒ factorial(k) * factorial(n - k) * binomial(n, k) = factorial(n)` |
 | `Symmetry` | `∀n k:num. k ≤ n ⇒ binomial(n, k) = binomial(n, n - k)` |
+| `BinomialNextRatio` | `∀n k:num. (k + 1) * binomial(n, k + 1) = (n - k) * binomial(n, k)` — one step along a row |
 | `Expansion` | `∀n:num. ∀x y:num. nat_pow(x + y, n) = sum(0 .. n, λk:num. binomial(n, k) * nat_pow(x, k) * nat_pow(y, n - k))` |
 | `PowSecondOrder` | `∀a n:num. ∃r:num. (1 + a) ^ n = 1 + n * a + binomial(n, 2) * a ^ 2 + a ^ 3 * r` — the binomial theorem to second order |
 | `SubsetCount` | `∀n k:num. ∀s:set(A). has_size(s, n) ⇒ has_size({t:set(A) \| t ⊆ s ∧ has_size(t, k)}, binomial(n, k))` |

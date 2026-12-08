@@ -78,6 +78,20 @@ var PermutationIdentityDef = permutationIdentityDefThm{family.Define(registry.De
 	Deps:      []registry.EntryLike{PermutationDef.Retraction},
 })}
 
+// PermutationPowDef — the n-th power of a permutation p, p composed with
+// itself n times: the identity at 0, and p after the n-th power at n + 1.
+var PermutationPowDef = permutationPowDefThm{family.Define(registry.DefEntry{
+	Name:  "PermutationPowDef",
+	Key:   "prop_d90b8009f5157cdb",
+	Const: "permutation_pow",
+	Type:  "permutation(A) → num → permutation(A)",
+	Equations: []string{
+		"∀p:permutation(A). permutation_pow(p, 0) = permutation_identity",
+		"∀p:permutation(A). ∀n:num. permutation_pow(p, suc(n)) = p * permutation_pow(p, n)",
+	},
+	Deps: []registry.EntryLike{PermutationComposeDef, PermutationIdentityDef},
+})}
+
 // PermutationInverseDef — the inverse permutation: each point is sent to
 // the point p sends to it, through the carrier inverse on the whole type.
 var PermutationInverseDef = permutationInverseDefThm{family.Define(registry.DefEntry{
@@ -138,7 +152,7 @@ var SymmetricGroupDef = symmetricGroupDefThm{family.Define(registry.DefEntry{
 // positive power of which is the identity has an unspecified order.
 var PermutationOrderDef = permutationOrderDefThm{family.Define(registry.DefEntry{
 	Name:  "PermutationOrderDef",
-	Key:   "prop_f267d7e004f233df",
+	Key:   "prop_f9da995aa0a7e33f",
 	Const: "permutation_order",
 	Type:  "permutation(A) → num",
 	Equations: []string{
@@ -146,21 +160,8 @@ var PermutationOrderDef = permutationOrderDefThm{family.Define(registry.DefEntry
 			"    permutation_order(s) = " +
 			"    εe:num. " +
 			"        0 < e ∧ " +
-			"        monoid_pow⟨A:permutation(A)⟩( " +
-			"            (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-			"            permutation_identity⟨A:A⟩, " +
-			"            s, " +
-			"            e) = " +
-			"        permutation_identity ∧ " +
-			"        (∀d:num. " +
-			"            0 < d ∧ " +
-			"            monoid_pow⟨A:permutation(A)⟩( " +
-			"                (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-			"                permutation_identity⟨A:A⟩, " +
-			"                s, " +
-			"                d) = " +
-			"            permutation_identity ⇒ " +
-			"            e ≤ d)",
+			"        permutation_pow(s, e) = permutation_identity ∧ " +
+			"        (∀d:num. 0 < d ∧ permutation_pow(s, d) = permutation_identity ⇒ e ≤ d)",
 	},
-	Deps: []registry.EntryLike{PermutationComposeDef, PermutationIdentityDef},
+	Deps: []registry.EntryLike{PermutationPowDef, PermutationIdentityDef},
 })}

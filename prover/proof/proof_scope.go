@@ -1,6 +1,7 @@
 package proof
 
 import (
+	"context"
 	"fmt"
 	"sort"
 	"sync"
@@ -297,10 +298,10 @@ type ProofScope struct {
 	reader *omega.LibraryReader
 
 	// numerals is the arithmetic policy the rung's numeral reading runs
-	// under (numeralPolicy), read once: the rung reads at every
-	// comparison, and a proof's policy does not change.
+	// under (numeralPolicy), read once and nil until then: the rung
+	// reads at every comparison, and a proof's policy does not change.
 	numeralsOnce sync.Once
-	numerals     omega.ArithPolicy
+	numerals     *omega.ArithPolicy
 }
 
 // NewProofScope arms proof identity for target; the policy witness's
@@ -354,6 +355,37 @@ func (s *ProofScope) note(capability string) {
 	s.mu.Lock()
 	s.used[capability] = true
 	s.mu.Unlock()
+}
+
+// trial is the scope of an attempt the proof may discard: s's target,
+// denials, cite and library reader, with a record of its own of the
+// capabilities used and the constants unfolded, which reaches s only
+// through acceptTrial. A library theorem the attempt reads goes through
+// s's cite, as every read of the proof does, so the env's
+// LibraryResolver sees the read whether the attempt is kept or not; a
+// structure ring the attempt builds stays in s's reader for the proof's
+// later closers. Nil for a nil scope.
+func (s *ProofScope) trial() *ProofScope {
+	if s == nil {
+		return nil
+	}
+	return &ProofScope{Target: s.Target, denied: s.denied, cite: s.cite, reader: libraryReader(s), used: map[string]bool{}}
+}
+
+// acceptTrial makes the record of trial, a scope s.trial() made, s's
+// own: the attempt it scoped is part of the proof, so the capabilities
+// it used and the constants it unfolded are the proof's. A nil s — a
+// proof with no scope, whose trial is nil too — records nothing.
+func (s *ProofScope) acceptTrial(trial *ProofScope) {
+	if s == nil {
+		return
+	}
+	for _, capability := range trial.Used() {
+		s.note(capability)
+	}
+	for _, constant := range trial.Unfolded() {
+		s.noteUnfolded(core.TermName(constant))
+	}
 }
 
 // Used returns the capabilities this proof has used so far, sorted — what
@@ -426,7 +458,7 @@ func capabilitySpec(name string) (CapabilitySpec, bool) {
 // for this proof: each domain the proof may use.
 func (s *ProofScope) ArithPolicy() omega.ArithPolicy {
 	if s == nil {
-		return omega.ArithPolicy{}
+		return omega.ArithPolicy{Stop: context.Background()}
 	}
 	return omega.ArithPolicy{
 		Nat:                s.allows(CapabilityArithNat),
@@ -435,14 +467,18 @@ func (s *ProofScope) ArithPolicy() omega.ArithPolicy {
 		Structure:          s.allows(CapabilityArithStructure),
 		StructureInstances: s.allows(CapabilityArithStructureInstances),
 		Modulus:            s.allows(CapabilityArithModulus),
+		Stop:               context.Background(),
 	}
 }
 
 // numeralPolicy is ArithPolicy as the rung's numeral reading takes it:
 // the same policy, computed once for the proof.
 func (s *ProofScope) numeralPolicy() omega.ArithPolicy {
-	s.numeralsOnce.Do(func() { s.numerals = s.ArithPolicy() })
-	return s.numerals
+	s.numeralsOnce.Do(func() {
+		policy := s.ArithPolicy()
+		s.numerals = &policy
+	})
+	return *s.numerals
 }
 
 // recordNumeralRead notes the bundles a numeral reading that fired on

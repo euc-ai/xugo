@@ -20,6 +20,7 @@ package partial_derivative
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -28,6 +29,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -114,9 +116,8 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 			P *Arrow[Fun[D, Nat], A],
 			θ *Arrow[D, A],
 			x *Expr[D],
-			ring, coefficients, polynomial, values, xValue Fact,
+			commutative, coefficients, polynomial, values, xValue Fact,
 		) {
-			regular := module.RegularModuleOn.Read(ring)
 			coefficientRing := a.TermAs[RingOps[A]]("restrict_ring(R, k)")
 			support := a.TermAs[Set[Fun[D, Nat]]]("fun_support(R.zero, P)")
 			raised := a.TermAs[Set[Fun[D, Nat]]]("«raisedSupport»")
@@ -145,7 +146,9 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 			numerals := a.Have(
 				"every numeral lies in R",
 				"∀j:num. monoid_pow(R.add, R.zero, R.one, j) ∈ R.carrier",
-				By(comm_ring.OneIn.Read(ring), comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(ring))))
+				By(
+					comm_ring.OneIn.Read(commutative),
+					comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(commutative))))
 			lowerRaise := a.Have(
 				"lowering the exponent of x undoes raising it",
 				"∀m:(D → num). (λy:D. m(y) + monomial_var(x, y) - monomial_var(x, y)) = m",
@@ -199,11 +202,11 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 			lowerIn := a.Have(
 				"so its value at θ lies in R",
 				"∀m:(D → num). P(m) ≠ R.zero ⇒ monomial_eval(R, θ, λy:D. m(y) - monomial_var(x, y)) ∈ R.carrier",
-				By(lowerMonomial, ring, values, At(polynomial_algebra_evaluation.MonomialEvalIn, R, S)))
+				By(lowerMonomial, commutative, values, At(polynomial_algebra_evaluation.MonomialEvalIn, R, S)))
 			raisedNonzero := a.Have(
 				"where the derivative is nonzero, P is nonzero at the raised monomial",
 				"∀m:(D → num). «partial»(m) ≠ R.zero ⇒ P(λy:D. m(y) + monomial_var(x, y)) ≠ R.zero",
-				By(numerals, PolynomialAlgebraPartialDef, comm_ring.MulRightZeroOn.Read(ring)))
+				By(numerals, PolynomialAlgebraPartialDef, comm_ring.MulRightZeroOn.Read(commutative)))
 			covered := a.Have(
 				"every monomial where the derivative is nonzero is the "+
 					"lowering of a monomial of P with a positive exponent at x",
@@ -241,7 +244,7 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 			partialIn := a.Have(
 				"the coefficients of the derivative lie in R",
 				"∀m:(D → num). «partial»(m) ∈ R.carrier",
-				By(numerals, inR, PolynomialAlgebraPartialDef, comm_ring.MulIn.Read(ring)))
+				By(numerals, inR, PolynomialAlgebraPartialDef, comm_ring.MulIn.Read(commutative)))
 			injective := a.Have(
 				"lowering is one-to-one on the monomials of P with a positive exponent at x",
 				"injective_on(«raisedSupport», «lower»)",
@@ -257,7 +260,7 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 						"    monomial_eval(R, θ, λy:D. m(y) - monomial_var(x, y))) ∈ " +
 						"R.carrier",
 				},
-				By(xValue, partialIn, lowerIn, comm_ring.MulIn.Read(ring)))
+				By(xValue, partialIn, lowerIn, comm_ring.MulIn.Read(commutative)))
 			loweredEval := a.Have(
 				"the lowerings evaluate at θ in R",
 				"∀m:(D → num). m ∈ «lowered» ⇒ monomial_eval(R, θ, m) ∈ R.carrier",
@@ -268,7 +271,7 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 			scaledIn := a.Have(
 				"so over the lowerings the scaled terms lie in R",
 				"∀m:(D → num). m ∈ «lowered» ⇒ «scaled»(m) ∈ R.carrier",
-				By(xValue, partialIn, loweredEval, comm_ring.MulIn.Read(ring)))
+				By(xValue, partialIn, loweredEval, comm_ring.MulIn.Read(commutative)))
 			scaledVanish := a.Have(
 				"and vanish where the derivative does",
 				"∀m:(D → num). m ∈ «lowered» ∧ m ∉ «partialSupport» ⇒ «scaled»(m) = R.zero",
@@ -281,17 +284,21 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 							where,
 							xValue,
 							loweredEval.At(m),
-							comm_ring.MulLeftZeroOn.Read(ring).AsFact().At(b.TermAs[A]("monomial_eval(R, θ, m)")),
-							comm_ring.MulRightZeroOn.Read(ring).AsFact().At(θ.Apply(x))))
+							comm_ring.MulLeftZeroOn.Read(commutative).AsFact().At(b.TermAs[A]("monomial_eval(R, θ, m)")),
+							comm_ring.MulRightZeroOn.Read(commutative).AsFact().At(θ.Apply(x))))
 				}))
 			productsIn := a.Have(
 				"where the derivative is nonzero its terms lie in R",
 				"∀m:(D → num). m ∈ «partialSupport» ⇒ «partial»(m) * monomial_eval(R, θ, m) ∈ R.carrier",
-				By(a.Unfolded(covered, set_basic.SubsetDef), loweredEval, partialIn, comm_ring.MulIn.Read(ring)))
+				By(
+					a.Unfolded(covered, set_basic.SubsetDef),
+					loweredEval,
+					partialIn,
+					comm_ring.MulIn.Read(commutative)))
 			supportEval := a.Have(
 				"the monomials of P evaluate at θ in R",
 				"∀m:(D → num). P(m) ≠ R.zero ⇒ monomial_eval(R, θ, m) ∈ R.carrier",
-				BySets(parts[1], ring, values, At(polynomial_algebra_evaluation.MonomialEvalIn, R, S)))
+				BySets(parts[1], commutative, values, At(polynomial_algebra_evaluation.MonomialEvalIn, R, S)))
 			raisedInSupport := a.Have(
 				"the monomials of P with a positive exponent at x are monomials of P",
 				"«raisedSupport» ⊆ fun_support(R.zero, P)",
@@ -299,7 +306,7 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 			weightedIn := a.Have(
 				"over the monomials of P the weighted terms lie in R",
 				"∀m:(D → num). m ∈ fun_support(R.zero, P) ⇒ «weighted»(m) ∈ R.carrier",
-				BySets(numerals, inR, supportEval, comm_ring.MulIn.Read(ring)))
+				BySets(numerals, inR, supportEval, comm_ring.MulIn.Read(commutative)))
 			weightedVanish := a.Have(
 				"and vanish at those with exponent zero at x, whose numeral is zero",
 				"∀m:(D → num). m ∈ fun_support(R.zero, P) ∧ m ∉ «raisedSupport» ⇒ «weighted»(m) = R.zero",
@@ -307,8 +314,8 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 					inR,
 					supportEval,
 					comm_monoid.MonoidPowDef,
-					comm_ring.MulIn.Read(ring),
-					comm_ring.MulLeftZeroOn.Read(ring)))
+					comm_ring.MulIn.Read(commutative),
+					comm_ring.MulLeftZeroOn.Read(commutative)))
 			reindexed := a.Have(
 				"at the lowering of a monomial m of P with a positive "+
 					"exponent at x the scaled term is m(x) · P(m) · θ^m",
@@ -350,7 +357,7 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 							member[0],
 							member[1],
 							raiseLower.At(m),
-							ring,
+							commutative,
 							values,
 							xIn,
 							lowerMonomial.At(m),
@@ -358,7 +365,13 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 					b.Do(coefficient.Rw(), shifted.Rw())
 					b.Show(
 						"the two products regroup the same four factors",
-						ByArith(ring, member[0], xValue, numerals.At(b.TermAs[Nat]("m(x)")), inR.At(m), lowerIn.At(m)))
+						ByArith(
+							commutative,
+							member[0],
+							xValue,
+							numerals.At(b.TermAs[Nat]("m(x)")),
+							inR.At(m),
+							lowerIn.At(m)))
 				}))
 			a.Do(Unfold(polynomial_algebra_evaluation.PolynomialAlgebraEvalDef))
 			a.Show(
@@ -371,7 +384,7 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 							partialFinite,
 							xValue,
 							productsIn,
-							module.ModuleSumSmul.Read(regular).AsFact().At(
+							ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 								partialSupport,
 								θ.Apply(x),
 								a.TermAs[Fun[Fun[D, Nat], A]]("λm:(D → num). «partial»(m) * monomial_eval(R, θ, m)")))),
@@ -383,7 +396,8 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 							covered,
 							scaledIn,
 							scaledVanish,
-							module.ModuleSumSupport.Read(regular).At(lowered, partialSupport, scaled))),
+							finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
+								lowered, partialSupport, scaled))),
 					Leg(
 						a.TermAs[A]("module_sum(R.add, R.zero, «raisedSupport», λm:(D → num). «scaled»(«lower»(m)))"),
 						"lowering is one-to-one, so the sum over the lowerings is the sum over the monomials they lower",
@@ -391,13 +405,14 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 							raisedFinite,
 							injective,
 							termsIn,
-							module.ModuleSumImage.Read(regular).At(raised, lower, scaled))),
+							finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
+								raised, lower, scaled))),
 					Leg(
 						a.TermAs[A]("module_sum(R.add, R.zero, «raisedSupport», «weighted»)"),
 						"term by term the scaled term at a lowering is the weighted term",
 						By(
 							reindexed,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								a.TermAs[Op[A]]("R.add"),
 								a.TermAs[A]("R.zero"),
 								raised,
@@ -410,7 +425,8 @@ var PartialEvalTimesVar = partialEvalTimesVarThm{family.Add(registry.ProofEntry{
 							raisedInSupport,
 							weightedIn,
 							weightedVanish,
-							module.ModuleSumSupport.Read(regular).At(support, raised, weighted)))))
+							finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
+								support, raised, weighted)))))
 		}),
 })}
 
@@ -640,9 +656,9 @@ var PartialLeibniz = partialLeibnizThm{family.Add(registry.ProofEntry{
 		polynomial_algebra.MonomialVarDef,
 		free_algebra.FreeAlgebraEmbeddingDecode,
 		module.RegularModuleOn,
-		module.ModuleSumAdd,
-		module.ModuleSumSupport,
-		module.ModuleSumCongruence,
+		finite_sum.ModuleSumAdd,
+		finite_sum.ModuleSumSupport,
+		finite_sum.ModuleSumCongruence,
 		comm_ring.LeftDistribOn,
 		comm_ring.RightDistribOn,
 		free_algebra.FreeAlgebraRingIsomorphism,
@@ -661,12 +677,13 @@ var PartialLeibniz = partialLeibnizThm{family.Add(registry.ProofEntry{
 			"    free_algebra_ring(ι, R, S).mul(u, free_algebra_partial(ι, R, x, v)), " +
 			"    free_algebra_ring(ι, R, S).mul(v, free_algebra_partial(ι, R, x, u)))",
 	},
-		"on the polynomials f, g, the coefficient at m of the derivative of the convolution is (m(x) "+
-			"+ 1) Σ_{m₁ ≤ m + x} f(m₁) g(m + x - m₁); split m(x) + 1 as (m₁(x)) + (m(x) + 1 - m₁(x)) and "+
-			"reindex each half by moving the extra x onto the other factor, giving the coefficients of f "+
-			"* ∂g and g * ∂f (sums in the ring as a module over itself, RegularModuleOn, ModuleSumAdd, "+
-			"ModuleSumSupport). The free algebra's FreeAlgebraRingIsomorphism and PolynomialAlgebraMulIn "+
-			"carry the identity to the host, the host product of ι(f) and ι(g) being ι(f * g)"),
+		"on the polynomials f, g, the coefficient at m of the derivative of the convolution "+
+			"is (m(x) + 1) Σ_{m₁ ≤ m + x} f(m₁) g(m + x - m₁); split m(x) + 1 as (m₁(x)) + (m(x) "+
+			"+ 1 - m₁(x)) and reindex each half by moving the extra x onto the other factor, "+
+			"giving the coefficients of f * ∂g and g * ∂f (sums in the ring as a module over "+
+			"itself, RegularModuleOn, finite_sum.ModuleSumAdd, finite_sum.ModuleSumSupport). The "+
+			"free algebra's FreeAlgebraRingIsomorphism and PolynomialAlgebraMulIn carry the "+
+			"identity to the host, the host product of ι(f) and ι(g) being ι(f * g)"),
 })}
 
 // PartialSupportFinite — only finitely many variables have a nonzero
@@ -778,15 +795,15 @@ var DerivationUniqueOnGenerators = derivationUniqueOnGeneratorsThm{family.Add(re
 		free_algebra.FreeAlgebraVarDef,
 		free_algebra.FreeAlgebraEmbeddingDef,
 		free_module.FreeModuleExpand,
-		module.ModuleSumCongruence,
+		finite_sum.ModuleSumCongruence,
 		finite_set.FiniteInduct,
 		polynomial_algebra_evaluation.MonomialAsProduct,
 		free_algebra.FreeAlgebraRingIsomorphism,
 		free_algebra.FreeAlgebraConstHom,
 		free_algebra.FreeAlgebraVarIn,
 		ring_homomorphism.Source,
-		module.ModuleSumInsertMonoid,
-		module.ModuleSumEmpty,
+		finite_sum.ModuleSumInsert,
+		finite_sum.ModuleSumEmpty,
 		comm_ring.MulMonoidOn,
 	},
 	Build: family.Card(Statement{
@@ -810,7 +827,7 @@ var DerivationUniqueOnGenerators = derivationUniqueOnGeneratorsThm{family.Add(re
 			"FreeAlgebraRingIsomorphism, FreeAlgebraConstHom and FreeAlgebraVarIn); both maps are "+
 			"additive, vanish on the constants and so take const(a) * w to const(a) • d(w), and by the "+
 			"Leibniz rule agree on a product of variables by induction on its degree (FiniteInduct on the "+
-			"support of the exponent, the product peeled by ModuleSumInsertMonoid at the algebra's "+
+			"support of the exponent, the product peeled by ModuleSumInsert at the algebra's "+
 			"multiplicative monoid, MulMonoidOn), the empty product being the constant one (ModuleSumEmpty)"),
 	Reading: "The ring hypothesis on R is carried by the derivations themselves: each conjoins the " +
 		"ring map from R to the algebra on S. The two derivations go into one module; a derivation " +
@@ -894,11 +911,11 @@ var FreeAlgebraDerivationFromValues = freeAlgebraDerivationFromValuesThm{family.
 		ring_homomorphism.AdditiveHomomorphism,
 		module.ModuleOn,
 		module.ModuleSumIn,
-		module.ModuleSumSupport,
-		module.ModuleSumAdd,
+		finite_sum.ModuleSumSupport,
+		finite_sum.ModuleSumAdd,
 		module.ModuleSumSmul,
-		module.ModuleSumInsert,
-		module.ModuleSumEmpty,
+		finite_sum.ModuleSumInsert,
+		finite_sum.ModuleSumEmpty,
 		module.SmulAddRight,
 		module.SmulMul,
 		module.SmulOne,
@@ -927,16 +944,16 @@ var FreeAlgebraDerivationFromValues = freeAlgebraDerivationFromValuesThm{family.
 			"(∀s:D. s ∈ S ⇒ free_algebra_derivation(ι, R, S, ε, N, v, free_algebra_var(ι, R, s)) = v(s))",
 	},
 		"the constants are a ring map into the algebra (FreeAlgebraConstHom), and N through ε is a "+
-			"module over it, each law of module_on(K, N) read at ε's values (ModuleOn, RingHomomorphism). "+
-			"At a member u the sum is finite (PartialSupportFinite) and lies in N's carrier (ModuleSumIn, "+
-			"the scalars ε of members of the algebra by PartialIn and MapIn). Additivity: PartialAdd, ε "+
-			"additive and SmulAddRight, both sides read over the union of the two supports "+
-			"(ModuleSumSupport, ModuleSumAdd). Leibniz: PartialLeibniz, ε keeping sums and products, "+
-			"SmulMul and ModuleSumSmul pull ε(u) and ε(v) out of the two sums. A constant has no nonzero "+
-			"derivative (PartialConst), so its index set is empty (ModuleSumEmpty). At var s split on the "+
-			"host's one being its zero: if not, the index set is {s} (PartialVar) and ε(one) • v(s) = "+
-			"v(s) (MapOne, SmulOne, ModuleSumInsert); if so, it is empty, and ε(one) = K.one and ε(zero) "+
-			"= K.zero make v(s) = K.zero • v(s) = N.zero (AdditiveHomomorphism, ZeroSmul)"),
+			"module over it, each law of module_on(K, N) read at ε's values (ModuleOn, RingHomomorphism). At "+
+			"a member u the sum is finite (PartialSupportFinite) and lies in N's carrier (ModuleSumIn, the "+
+			"scalars ε of members of the algebra by PartialIn and MapIn). Additivity: PartialAdd, ε additive "+
+			"and SmulAddRight, both sides read over the union of the two supports "+
+			"(finite_sum.ModuleSumSupport, finite_sum.ModuleSumAdd). Leibniz: PartialLeibniz, ε keeping sums "+
+			"and products, SmulMul and ModuleSumSmul pull ε(u) and ε(v) out of the two sums. A constant has "+
+			"no nonzero derivative (PartialConst), so its index set is empty (ModuleSumEmpty). At var s "+
+			"split on the host's one being its zero: if not, the index set is {s} (PartialVar) and ε(one) • "+
+			"v(s) = v(s) (MapOne, SmulOne, finite_sum.ModuleSumInsert); if so, it is empty, and ε(one) = "+
+			"K.one and ε(zero) = K.zero make v(s) = K.zero • v(s) = N.zero (AdditiveHomomorphism, ZeroSmul)"),
 })}
 
 // FreeAlgebraDerivationRepresentation — every derivation d of the
@@ -1004,8 +1021,8 @@ var ChainRule = chainRuleThm{family.Add(registry.ProofEntry{
 		ring_homomorphism.MapIn,
 		ring_homomorphism.AdditiveHomomorphism,
 		module.RegularModuleOn,
-		module.ModuleSumSupport,
-		module.ModuleSumAdd,
+		finite_sum.ModuleSumSupport,
+		finite_sum.ModuleSumAdd,
 		free_algebra.FreeAlgebraCommRingOn,
 		free_algebra.FreeAlgebraConstHom,
 		free_algebra.FreeAlgebraVarIn,
@@ -1037,16 +1054,16 @@ var ChainRule = chainRuleThm{family.Add(registry.ProofEntry{
 			"        free_algebra_ring(ι', R', T).mul(Φ(free_algebra_partial(ι, R, s, u)), " +
 			"            free_algebra_partial(ι', R', t, Φ(free_algebra_var(ι, R, s)))))",
 	},
-		"both sides, as maps of u, are derivations of the algebra on S over its constants into "+
-			"the algebra on T made a module through Φ, mk_module(T.add, T.zero, T.neg, λa b. Φ(a) * "+
-			"b, free_algebra(ι', R', T)) (RegularModuleOn restricted along the ring map Φ): the left "+
-			"by PartialAdd, PartialLeibniz and PartialConst at T, Φ(const a) being const'(φ(a)) with "+
-			"φ(a) in the carrier of R' (FreeAlgebraHomomorphismDef); the right term by term, its "+
-			"index sets for u, v and u + v all inside a finite set where the other terms vanish "+
-			"(PartialSupportFinite, ModuleSumSupport). At var s₀ the right side is the one term "+
-			"Φ(one) * ∂_t Φ(var s₀) (PartialVar, MapOne), so DerivationUniqueOnGenerators closes; "+
-			"the algebras are rings by the free algebra's FreeAlgebraCommRingOn, the constants a "+
-			"ring map into them by FreeAlgebraConstHom, the variables members by FreeAlgebraVarIn"),
+		"both sides, as maps of u, are derivations of the algebra on S over its constants into the "+
+			"algebra on T made a module through Φ, mk_module(T.add, T.zero, T.neg, λa b. Φ(a) * b, "+
+			"free_algebra(ι', R', T)) (RegularModuleOn restricted along the ring map Φ): the left by "+
+			"PartialAdd, PartialLeibniz and PartialConst at T, Φ(const a) being const'(φ(a)) with φ(a) "+
+			"in the carrier of R' (FreeAlgebraHomomorphismDef); the right term by term, its index sets "+
+			"for u, v and u + v all inside a finite set where the other terms vanish "+
+			"(PartialSupportFinite, finite_sum.ModuleSumSupport). At var s₀ the right side is the one "+
+			"term Φ(one) * ∂_t Φ(var s₀) (PartialVar, MapOne), so DerivationUniqueOnGenerators closes; "+
+			"the algebras are rings by the free algebra's FreeAlgebraCommRingOn, the constants a ring "+
+			"map into them by FreeAlgebraConstHom, the variables members by FreeAlgebraVarIn"),
 	Reading: "Φ is an algebra map over φ, so it carries the constants to constants, " +
 		"whose derivatives vanish; without that the constants' images would contribute. " +
 		"The sum runs over the finitely many s of S where the derivative of u is nonzero, " +
@@ -1070,8 +1087,8 @@ var PartialBaseChange = partialBaseChangeThm{family.Add(registry.ProofEntry{
 		ring_homomorphism.MapOne,
 		ring_homomorphism.AdditiveHomomorphism,
 		module.RegularModuleOn,
-		module.ModuleSumSupport,
-		module.ModuleSumCongruence,
+		finite_sum.ModuleSumSupport,
+		finite_sum.ModuleSumCongruence,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀ι:(((D → num) → A) → E). " +
@@ -1105,10 +1122,10 @@ var PartialBaseChange = partialBaseChangeThm{family.Add(registry.ProofEntry{
 			"    λy:D. Φ(free_algebra_partial(ι, R, y, u)))",
 	},
 		"ChainRule at u: a term at x ∈ X carries the derivative of a constant, zero by "+
-			"PartialConst; a term at y ∈ Y carries ∂_t var'(h(y)), one when h(y) = t and zero "+
-			"otherwise (PartialVar), so the sum drops to the y with h(y) = t (ModuleSumSupport). "+
-			"The horizontal augmentation of a relative resolution is such a map: the variables "+
-			"of the base's resolution go to coefficients, the rest are renamed"),
+			"PartialConst; a term at y ∈ Y carries ∂_t var'(h(y)), one when h(y) = t and zero otherwise "+
+			"(PartialVar), so the sum drops to the y with h(y) = t (finite_sum.ModuleSumSupport). The "+
+			"horizontal augmentation of a relative resolution is such a map: the variables of the "+
+			"base's resolution go to coefficients, the rest are renamed"),
 	Reading: "The variables of X go to the coefficients: each is sent to a constant of the " +
 		"algebra on T. The variables of Y are renamed by h, which need not be injective: the " +
 		"variable t collects the derivatives of every y of Y with h(y) = t — u = var y₁ · var y₂ " +

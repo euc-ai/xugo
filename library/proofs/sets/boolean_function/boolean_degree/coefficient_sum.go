@@ -2,7 +2,7 @@ package boolean_degree
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/multilinear_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
@@ -27,7 +27,7 @@ var RealOfIntegerFold = realOfIntegerFoldThm{family.Add(registry.ProofEntry{
 				"integer addition gives the integer sum",
 				"module_sum(int_add, int_of_num(0), T, g) = int_sum(T, g)",
 				Unfold(int_sum.IntSumDef),
-				By(finite, module.ModuleSumIteratedOp.Read(int_real_lift.AddMonoid).At(T, g)))
+				By(finite, finite_sum.ModuleSumIteratedOp.Read(int_real_lift.AddMonoid).At(T, g)))
 			a.Show(
 				"the embedding preserves the sum",
 				By(Normalized, finite, fold, int_sum.IntSumBridge.At(T, g)))

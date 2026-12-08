@@ -242,45 +242,45 @@ func TestDerivationPool_RecordingMatchesSameSession(t *testing.T) {
 	require.Equal(t, b1, b2, "recorded protos must be byte-identical")
 }
 
-// TestDerivationPool_CapEviction: the pool holds at most `cap` entries;
-// overflow evicts least-recently-used; an evicted key just misses.
-func TestDerivationPool_CapEviction(t *testing.T) {
-	pool := NewDerivationPool(8)
+// TestDerivationPool_KeepsEveryEntry: the pool keeps what was published,
+// the first entry as the last, and a second publication of a sequent adds
+// nothing.
+func TestDerivationPool_KeepsEveryEntry(t *testing.T) {
+	pool := NewDerivationPool()
 	nodes := make([]*proof.GoalStackNode, 20)
 	for i := range nodes {
 		nodes[i] = mkClosedReflNode(t, fmt.Sprintf("v%d", i))
 		require.True(t, pool.Publish(nodes[i], "sessA"))
 	}
 	stats := pool.Stats()
-	assert.Equal(t, 8, stats.Entries)
+	assert.Equal(t, 20, stats.Entries)
 	assert.Equal(t, uint64(20), stats.Published)
-	assert.Equal(t, uint64(12), stats.Evictions)
 
-	// Oldest entries were evicted; the most recent survive.
-	assert.Empty(t, pool.CandidatesForNodeID(closedNodeID(0, nodes[0].Goal)),
-		"LRU-evicted entry must miss")
+	assert.Len(t, pool.CandidatesForNodeID(closedNodeID(0, nodes[0].Goal)), 1,
+		"the first entry published must still hit")
 	assert.Len(t, pool.CandidatesForNodeID(closedNodeID(3, nodes[19].Goal)), 1,
-		"recent entry must hit regardless of the id's section prefix")
+		"an entry must hit regardless of the id's section prefix")
 
 	// Duplicate publish dedupes (returns false, entry count unchanged).
 	assert.False(t, pool.Publish(nodes[19], "sessB"))
-	assert.Equal(t, 8, pool.Stats().Entries)
+	assert.Equal(t, 20, pool.Stats().Entries)
+	assert.Equal(t, uint64(20), pool.Stats().Published)
 }
 
 // TestDerivationPool_PublishUnprovedPanics pins the soundness posture:
 // publishing an open node is an inconsistency and must panic, not warn.
 func TestDerivationPool_PublishUnprovedPanics(t *testing.T) {
-	pool := NewDerivationPool(0)
+	pool := NewDerivationPool()
 	v := ext.Var("v", core.TypeBool())
 	open := proof.CreateGoalStack(prop.MakeProp(core.Eq(v, v)))
 	require.Panics(t, func() { pool.Publish(open, "s") })
 }
 
 // TestDerivationPool_ConcurrencySmoke hammers Publish / CandidatesForNodeID /
-// Stats from parallel goroutines. Run under -race; a small cap keeps the
-// eviction path hot.
+// Stats from parallel goroutines. Run under -race. Every node is published
+// by some goroutine, so the pool ends holding each once.
 func TestDerivationPool_ConcurrencySmoke(t *testing.T) {
-	pool := NewDerivationPool(32)
+	pool := NewDerivationPool()
 	nodes := make([]*proof.GoalStackNode, 64)
 	ids := make([]string, len(nodes))
 	for i := range nodes {
@@ -310,14 +310,14 @@ func TestDerivationPool_ConcurrencySmoke(t *testing.T) {
 	wg.Wait()
 
 	stats := pool.Stats()
-	assert.LessOrEqual(t, stats.Entries, 32)
-	assert.Greater(t, stats.Published, uint64(0))
+	assert.Equal(t, len(nodes), stats.Entries)
+	assert.Equal(t, uint64(len(nodes)), stats.Published)
 }
 
 // TestDerivationPool_NodeIDParsing pins the id-format tolerance: section
 // prefix + closed/open marker are stripped; a bare full key also resolves.
 func TestDerivationPool_NodeIDParsing(t *testing.T) {
-	pool := NewDerivationPool(0)
+	pool := NewDerivationPool()
 	n := mkClosedReflNode(t, "w")
 	require.True(t, pool.Publish(n, "s"))
 

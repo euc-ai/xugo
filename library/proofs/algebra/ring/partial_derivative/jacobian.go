@@ -15,6 +15,7 @@ package partial_derivative
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -159,8 +160,8 @@ var JacobianHom = jacobianHomThm{family.Add(registry.ProofEntry{
 		ring_homomorphism.MapIn,
 		ring_homomorphism.AdditiveHomomorphism,
 		module.ModuleSumIn,
-		module.ModuleSumSupport,
-		module.ModuleSumAdd,
+		finite_sum.ModuleSumSupport,
+		finite_sum.ModuleSumAdd,
 		module.ModuleSumSmul,
 		module.SmulAddRight,
 		module.SmulMul,
@@ -195,13 +196,13 @@ var JacobianHom = jacobianHomThm{family.Add(registry.ProofEntry{
 			"    free_algebra_jacobian(ι, ι', R, R', S, T, Φ, ε, N))",
 	},
 		"both records are modules over K (FiniteSuppModuleOn). Each entry ε(∂_t Φ(var s)) lies in "+
-			"K's carrier: var s is in the algebra on S (the free algebra's FreeAlgebraVarIn), Φ "+
-			"carries it into the algebra on T, PartialIn keeps it there and ε maps into K (MapIn); so "+
-			"J(u)(t) is a finite sum in N's carrier (ModuleSumIn). It is nonzero only at t where some "+
-			"∂_t Φ(var s), s in the finite support of u, is nonzero, ε keeping zero "+
-			"(AdditiveHomomorphism, ZeroSmul): finitely many by PartialSupportFinite and FiniteUnions. "+
-			"For u + v and c • u extend each sum to the union of the supports (ModuleSumSupport), then "+
-			"ModuleSumAdd with SmulAddRight, and ModuleSumSmul with SmulMul and K commutative"),
+			"K's carrier: var s is in the algebra on S (the free algebra's FreeAlgebraVarIn), Φ carries "+
+			"it into the algebra on T, PartialIn keeps it there and ε maps into K (MapIn); so J(u)(t) "+
+			"is a finite sum in N's carrier (ModuleSumIn). It is nonzero only at t where some ∂_t Φ(var "+
+			"s), s in the finite support of u, is nonzero, ε keeping zero (AdditiveHomomorphism, "+
+			"ZeroSmul): finitely many by PartialSupportFinite and FiniteUnions. For u + v and c • u "+
+			"extend each sum to the union of the supports (finite_sum.ModuleSumSupport), then "+
+			"finite_sum.ModuleSumAdd with SmulAddRight, and ModuleSumSmul with SmulMul and K commutative"),
 })}
 
 // JacobianDelta — the Jacobian of the generator at s with value n is the
@@ -217,8 +218,8 @@ var JacobianDelta = jacobianDeltaThm{family.Add(registry.ProofEntry{
 		free_algebra.FreeAlgebraHomomorphismDef,
 		ring_homomorphism.MapIn,
 		ring_homomorphism.AdditiveHomomorphism,
-		module.ModuleSumEmpty,
-		module.ModuleSumInsert,
+		finite_sum.ModuleSumEmpty,
+		finite_sum.ModuleSumInsert,
 		module.SmulIn,
 		module.SmulZero,
 		module.ZeroSmul,
@@ -253,7 +254,7 @@ var JacobianDelta = jacobianDeltaThm{family.Add(registry.ProofEntry{
 		Conclusion: "free_algebra_jacobian(ι, ι', R, R', S, T, Φ, ε, N, delta_at(N.zero, n, s), t) = " +
 			"N.smul(ε(free_algebra_partial(ι', R', t, Φ(free_algebra_var(ι, R, s)))), n)",
 	},
-		"for n ≠ N.zero the sum runs over {s} and is its one term (ModuleSumInsert, "+
+		"for n ≠ N.zero the sum runs over {s} and is its one term (finite_sum.ModuleSumInsert, "+
 			"ModuleSumEmpty, the term in N's carrier by MapIn and SmulIn); for n = N.zero it is empty "+
 			"and the right side is a scalar times zero (SmulZero). At t outside T both sides are "+
 			"zero: Φ(var s) lies in the algebra on T(var s in the algebra on S by the free algebra's "+
@@ -275,9 +276,9 @@ var JacobianIdentity = jacobianIdentityThm{family.Add(registry.ProofEntry{
 		ring_homomorphism.MapIn,
 		module.SmulOne,
 		module.ZeroSmul,
-		module.ModuleSumSupport,
-		module.ModuleSumInsert,
-		module.ModuleSumEmpty,
+		finite_sum.ModuleSumSupport,
+		finite_sum.ModuleSumInsert,
+		finite_sum.ModuleSumEmpty,
 		function_module.FiniteSuppDef,
 		free_algebra.FreeAlgebraOpsIndependentOfVariables,
 	},
@@ -327,11 +328,11 @@ var JacobianCompose = jacobianComposeThm{family.Add(registry.ProofEntry{
 		ring_homomorphism.MapMul,
 		ring_homomorphism.MapIn,
 		ring_homomorphism.AdditiveHomomorphism,
-		module.ModuleSumSwap,
+		finite_sum.ModuleSumSwap,
 		module.ModuleSumSmul,
 		module.ModuleSumSmulRight,
-		module.ModuleSumSupport,
-		module.ModuleSumCongruence,
+		finite_sum.ModuleSumSupport,
+		finite_sum.ModuleSumCongruence,
 		module.SmulMul,
 		function_module.FiniteSuppDef,
 	},
@@ -380,12 +381,13 @@ var JacobianCompose = jacobianComposeThm{family.Add(registry.ProofEntry{
 			"    N, " +
 			"    free_algebra_jacobian(ι, ι', R, R', S, T, Φ, ε', N, u))",
 	},
-		"at v ∈ V, ChainRule for Φ' at Φ(var s), a member of the algebra on T, gives ∂_v Φ'(Φ(var s)) = "+
-			"Σ_t Φ'(∂_t Φ(var s)) * ∂_v Φ'(var t); ε keeps the finite sum and the products (MapAdd, MapMul), "+
-			"and ε ∘ Φ' is ε' on the algebra on T, where ∂_t Φ(var s) lies (PartialIn). So the left side is "+
-			"Σ_s Σ_t ε(∂_v Φ'(var t)) ε'(∂_t Φ(var s)) • u(s); exchange the finite sums (ModuleSumSwap, the "+
-			"index sets enlarged by ModuleSumSupport) and collect with SmulMul and ModuleSumSmul into Σ_t "+
-			"ε(∂_v Φ'(var t)) • J(Φ, ε')(u)(t), the inner value finitely supported on T (JacobianCongruence "+
+		"at v ∈ V, ChainRule for Φ' at Φ(var s), a member of the algebra on T, gives ∂_v Φ'(Φ(var "+
+			"s)) = Σ_t Φ'(∂_t Φ(var s)) * ∂_v Φ'(var t); ε keeps the finite sum and the products "+
+			"(MapAdd, MapMul), and ε ∘ Φ' is ε' on the algebra on T, where ∂_t Φ(var s) lies "+
+			"(PartialIn). So the left side is Σ_s Σ_t ε(∂_v Φ'(var t)) ε'(∂_t Φ(var s)) • u(s); "+
+			"exchange the finite sums (ModuleSumSwap, the index sets enlarged by "+
+			"finite_sum.ModuleSumSupport) and collect with SmulMul and ModuleSumSmul into Σ_t ε(∂_v "+
+			"Φ'(var t)) • J(Φ, ε')(u)(t), the inner value finitely supported on T (JacobianCongruence "+
 			"trading ε' for λy. ε(Φ'(y)), a ring map, then JacobianHom). Outside V both sides are N.zero"),
 	Reading: "ε' need not be a ring map: it is read only on the algebra on T, where the inner " +
 		"Jacobian reads it, so an augmentation that agrees with ε ∘ Φ' only on the algebra — as an " +
@@ -409,8 +411,8 @@ var JacobianBlockTriangular = jacobianBlockTriangularThm{family.Add(registry.Pro
 		PartialSupportFinite,
 		ring_homomorphism.AdditiveHomomorphism,
 		module.ZeroSmul,
-		module.ModuleSumSupport,
-		module.ModuleSumCongruence,
+		finite_sum.ModuleSumSupport,
+		finite_sum.ModuleSumCongruence,
 		function_module.FiniteSuppDef,
 	},
 	Build: family.Card(Statement{
@@ -445,11 +447,11 @@ var JacobianBlockTriangular = jacobianBlockTriangularThm{family.Add(registry.Pro
 			"    free_algebra_jacobian(ι, ι', R, R', S₁ ∪ S₂, T₂, Φ, ε, N, u) = " +
 			"    free_algebra_jacobian(ι, ι', R, R', S₂, T₂, Φ, ε, N, u))",
 	},
-		"for s ∈ S₁, Φ(var s) lies in the algebra on T₁, so its derivative in a variable outside T₁ "+
-			"is zero (PartialSupportFinite) and the entry is ε of zero, zero (AdditiveHomomorphism, "+
-			"ZeroSmul). First part: the image is finitely supported in N's carrier (JacobianHom) and zero "+
-			"off T₁. Second part: at t ∈ T₂, outside T₁ by disjointness, the terms at s ∈ S₁ vanish, so "+
-			"the sum over the support in S₁ ∪ S₂ is the sum over the support in S₂ (ModuleSumSupport)"),
+		"for s ∈ S₁, Φ(var s) lies in the algebra on T₁, so its derivative in a variable outside T₁ is "+
+			"zero (PartialSupportFinite) and the entry is ε of zero, zero (AdditiveHomomorphism, ZeroSmul). "+
+			"First part: the image is finitely supported in N's carrier (JacobianHom) and zero off T₁. "+
+			"Second part: at t ∈ T₂, outside T₁ by disjointness, the terms at s ∈ S₁ vanish, so the sum "+
+			"over the support in S₁ ∪ S₂ is the sum over the support in S₂ (finite_sum.ModuleSumSupport)"),
 	Reading: "The second part says that projecting both sides onto T₂ and S₂ commutes with the " +
 		"Jacobians: J(S₂, T₂) reads u on S₂ only and writes T₂ only, the map on the quotients. " +
 		"Identifying this block with the Jacobian of the map with S₁ and T₁ sent into the coefficients " +
@@ -467,7 +469,7 @@ var JacobianCongruence = jacobianCongruenceThm{family.Add(registry.ProofEntry{
 		FreeAlgebraJacobianDef,
 		FreeAlgebraJacobianTransposeDef,
 		PartialIn,
-		module.ModuleSumCongruence,
+		finite_sum.ModuleSumCongruence,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀ι:(((D → num) → A) → E). " +
@@ -525,8 +527,8 @@ var JacobianTransposeHom = jacobianTransposeHomThm{family.Add(registry.ProofEntr
 		ring_homomorphism.MapIn,
 		ring_homomorphism.AdditiveHomomorphism,
 		module.ModuleSumIn,
-		module.ModuleSumSupport,
-		module.ModuleSumAdd,
+		finite_sum.ModuleSumSupport,
+		finite_sum.ModuleSumAdd,
 		module.ModuleSumSmul,
 		module.SmulAddRight,
 		module.SmulMul,
@@ -559,11 +561,11 @@ var JacobianTransposeHom = jacobianTransposeHomThm{family.Add(registry.ProofEntr
 			"    function_module(N, S), " +
 			"    free_algebra_jacobian_transpose(ι, ι', R, R', S, T, Φ, ε, N))",
 	},
-		"both records are modules over K (FunModuleOn). At s ∈ S every index set lies in the finite "+
-			"set of t where ∂_t Φ(var s) is nonzero (PartialSupportFinite at Φ(var s), a member of the "+
-			"algebra on T; a zero derivative gives ε of zero, ZeroSmul), so each value is a finite sum "+
-			"in N's carrier and is zero off S. Extend each sum to that finite set (ModuleSumSupport); "+
-			"then ModuleSumAdd with SmulAddRight, and ModuleSumSmul with SmulMul and K commutative"),
+		"both records are modules over K (FunModuleOn). At s ∈ S every index set lies in the finite set "+
+			"of t where ∂_t Φ(var s) is nonzero (PartialSupportFinite at Φ(var s), a member of the algebra "+
+			"on T; a zero derivative gives ε of zero, ZeroSmul), so each value is a finite sum in N's "+
+			"carrier and is zero off S. Extend each sum to that finite set (finite_sum.ModuleSumSupport); "+
+			"then finite_sum.ModuleSumAdd with SmulAddRight, and ModuleSumSmul with SmulMul and K commutative"),
 })}
 
 // JacobianTransposeCompose — the transpose of the Jacobian of the
@@ -581,10 +583,10 @@ var JacobianTransposeCompose = jacobianTransposeComposeThm{family.Add(registry.P
 		ring_homomorphism.MapAdd,
 		ring_homomorphism.MapMul,
 		ring_homomorphism.AdditiveHomomorphism,
-		module.ModuleSumSwap,
+		finite_sum.ModuleSumSwap,
 		module.ModuleSumSmul,
 		module.ModuleSumSmulRight,
-		module.ModuleSumSupport,
+		finite_sum.ModuleSumSupport,
 		module.SmulMul,
 		function_module.FunModuleDef,
 	},
@@ -633,10 +635,10 @@ var JacobianTransposeCompose = jacobianTransposeComposeThm{family.Add(registry.P
 			"    N, " +
 			"    free_algebra_jacobian_transpose(ι', ι'', R', R'', T, V, Φ', ε, N, w))",
 	},
-		"at s ∈ S the right side is Σ_t ε'(∂_t Φ(var s)) • Σ_v ε(∂_v Φ'(var t)) • w(v), all sums "+
-			"finite (PartialSupportFinite); exchange them (ModuleSumSwap over enlarged index sets, "+
-			"ModuleSumSupport), collect the scalars (SmulMul, ModuleSumSmulRight), and ChainRule for Φ' "+
-			"at Φ(var s) with ε keeping sums and products (MapAdd, MapMul) and ε' = ε ∘ Φ' on the "+
+		"at s ∈ S the right side is Σ_t ε'(∂_t Φ(var s)) • Σ_v ε(∂_v Φ'(var t)) • w(v), all sums finite "+
+			"(PartialSupportFinite); exchange them (ModuleSumSwap over enlarged index sets, "+
+			"finite_sum.ModuleSumSupport), collect the scalars (SmulMul, ModuleSumSmulRight), and ChainRule "+
+			"for Φ' at Φ(var s) with ε keeping sums and products (MapAdd, MapMul) and ε' = ε ∘ Φ' on the "+
 			"algebra on T turns the scalar at v into ε(∂_v Φ'(Φ(var s))). Outside S both sides are N.zero"),
 	Reading: "w is any function on V with values in N's carrier, zero off V; the " +
 		"coboundary of a cosimplicial module of such functions reads its identities off " +
@@ -666,7 +668,7 @@ var JacobianTransposeAgreement = jacobianTransposeAgreementThm{family.Add(regist
 		ring_homomorphism.MapIn,
 		ring_homomorphism.AdditiveHomomorphism,
 		module.RegularModuleOn,
-		module.ModuleSumSupport,
+		finite_sum.ModuleSumSupport,
 		module.ZeroSmul,
 		module.SmulIn,
 		comm_ring.MulMonoidOn,
@@ -711,6 +713,6 @@ var JacobianTransposeAgreement = jacobianTransposeAgreementThm{family.Add(regist
 			"MapIn, RightIdentityOn), K.zero off T. So it is the sum of ε(∂_t Φ(var s)) • w(t) "+
 			"over the t where the scalar is nonzero, a finite set inside T (PartialSupportFinite, "+
 			"AdditiveHomomorphism); the right side sums the same terms over the t ∈ T where the "+
-			"term is nonzero, a subset of it, and ModuleSumSupport equates them, the other terms "+
-			"being K.zero • w(t) = N.zero with w(t) ∈ N.carrier (ZeroSmul)"),
+			"term is nonzero, a subset of it, and finite_sum.ModuleSumSupport equates them, the "+
+			"other terms being K.zero • w(t) = N.zero with w(t) ∈ N.carrier (ZeroSmul)"),
 })}

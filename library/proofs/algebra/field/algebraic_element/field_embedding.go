@@ -18,9 +18,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -56,22 +58,7 @@ var FieldEmbeddingPreimageSubfield = fieldEmbeddingPreimageSubfieldThm{family.Ad
 		add := ring_homomorphism.MapAdd.Read(hom).AsFact()
 		mul := ring_homomorphism.MapMul.Read(hom).AsFact()
 		neg := ring_homomorphism.MapNeg.Read(hom).AsFact()
-		inverse := a.Have(
-			"inverses are preserved",
-			"∀u:A. u ∈ F.carrier ⇒ ι(F.inv(u)) = G.inv(ι(u))",
-			Derive(func(b *Argument) {
-				u := b.FixAs[A]("u")
-				uF := b.MemberOf[on.F](u, b.Assume())
-				b.Show(
-					"ι keeps zero, one and products between the two fields",
-					By(
-						G,
-						field.MapInv.Read(F).At(g, ι, uF),
-						ring_homomorphism.MapIn.Read(hom),
-						ring_homomorphism.MapMul.Read(hom),
-						ring_homomorphism.MapZero.Read(hom),
-						ring_homomorphism.MapOne.Read(hom)))
-			}))
+		inverse := ring_homomorphism.FieldHomomorphismMapInv.Read(F).AsFact()
 		source := a.Simplified(field.CarrierSubfield.Read(F), Fwd(field.SubfieldDef))
 		closedSource := a.Conjuncts(
 			source,
@@ -156,9 +143,72 @@ var FieldEmbeddingPreimageSubfield = fieldEmbeddingPreimageSubfieldThm{family.Ad
 								inPreimage,
 								closedSource[6].At(u),
 								closedTarget[6].At(b.TermAs[B]("ι(u)")),
-								inverse.At(u)))
+								G,
+								hom,
+								inverse.At(g, ι, u)))
 					})),
 			))
+	}),
+})}
+
+// SubfieldMapsAgreeOnAdjoin — two homomorphisms out of a subfield U of M
+// that agree on K and on S agree on the field K(S) they generate. Where
+// they agree is a subfield of the field U
+// (ring_homomorphism.FieldMapEqualizerSubfield), hence of M, and it holds
+// K and S, so it holds the least subfield holding them.
+var SubfieldMapsAgreeOnAdjoin = subfieldMapsAgreeOnAdjoinThm{family.Add(registry.ProofEntry{
+	Name: "SubfieldMapsAgreeOnAdjoin",
+	Key:  "prop_134be56635d11ccb",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀N:field_on(B). ∀U K S:set(A). ∀f g:(A → B). ∀z:A.",
+		Hypotheses: []string{
+			"subfield(M, U)",
+			"K ⊆ U",
+			"S ⊆ U",
+			"ring_homomorphism(restrict_ring(field_ring(M), U), field_ring(N), f)",
+			"ring_homomorphism(restrict_ring(field_ring(M), U), field_ring(N), g)",
+			"∀u:A. u ∈ K ⇒ f(u) = g(u)",
+			"∀v:A. v ∈ S ⇒ f(v) = g(v)",
+			"z ∈ field_adjoin(M, K, S)",
+		},
+		Conclusion: "f(z) = g(z)",
+	}, func(
+		a *Argument,
+		M field.FieldFact[on.M],
+		N field.FieldFact[on.N],
+		U, K, S *Expr[Set[A]],
+		f, g *Arrow[A, B],
+		z *Expr[A],
+		subfield, inK, inS, hf, hg, onK, onS, member Fact,
+	) {
+		m := a.TermAs[FieldOps[A]]("M")
+		E, definition := a.LetAs[Set[A]]("E", "{x:A | x ∈ U ∧ f(x) = g(x)}")
+		restricted := a.Have(
+			"U carries the restricted field",
+			"field_on(restrict_field(M, U))",
+			By(subfield, field.SubfieldFieldOn.Read(M).At(U)))
+		onU := a.Have(
+			"where f and g agree is a subfield of the field U",
+			"subfield(restrict_field(M, U), E)",
+			By(
+				N,
+				hf,
+				hg,
+				definition,
+				field.RestrictFieldRing.At(m, U),
+				field.RestrictFieldDef,
+				ring_homomorphism.FieldMapEqualizerSubfield.Read(restricted).At(a.TermAs[FieldOps[B]]("N"), f, g)))
+		generators := a.Have(
+			"it contains both sets of generators",
+			"K ⊆ E ∧ S ⊆ E",
+			BySets(inK, inS, onK, onS, definition))
+		all := a.Have(
+			"a subfield of U is one of M, so it contains their generated field",
+			"field_adjoin(M, K, S) ⊆ E",
+			By(subfield, onU, field.SubfieldTrans.At(m, U, E), generators, AdjoinLeast.Read(M).At(K, S, E)))
+		a.Show(
+			"therefore every element of the generated field has the same image",
+			BySets(all, definition, member))
 	}),
 })}
 
@@ -179,29 +229,6 @@ var FieldEmbeddingSubfieldsAdjoin = fieldEmbeddingSubfieldsAdjoinThm{family.Add(
 			"    K ⊆ F.carrier ∧ E ⊆ F.carrier ⇒ " +
 			"    image(ι, field_adjoin(F, K, E)) = field_adjoin(G, image(ι, K), image(ι, E)))",
 	}, func(ctx *Script, headline string) *GoalStackNode {
-		inverses := ctx.Lemma(Statement{
-			Binders:    "∀F:field_on(A). ∀G:field_on(B). ∀ι:(A → B). ∀x:A.",
-			Hypotheses: []string{"ring_homomorphism(field_ring(F), field_ring(G), ι)", "x ∈ F.carrier"},
-			Conclusion: "ι(F.inv(x)) = G.inv(ι(x))",
-		}, func(
-			a *Argument,
-			F field.FieldFact[on.F],
-			G field.FieldFact[on.G],
-			ι *Arrow[A, B],
-			x *Member[A, on.F],
-			hom Fact,
-		) {
-			a.Show(
-				"ι keeps zero, one and products between the two fields",
-				By(
-					G,
-					field.MapInv.Read(F).At(a.TermAs[FieldOps[B]]("G"), ι, x),
-					ring_homomorphism.MapIn.Read(hom),
-					ring_homomorphism.MapMul.Read(hom),
-					ring_homomorphism.MapZero.Read(hom),
-					ring_homomorphism.MapOne.Read(hom)))
-		})
-
 		imageSubfield := ctx.Lemma(Statement{
 			Binders:    "∀F:field_on(A). ∀G:field_on(B). ∀ι:(A → B). ∀S:set(A).",
 			Hypotheses: []string{"ring_homomorphism(field_ring(F), field_ring(G), ι)", "subfield(F, S)"},
@@ -214,16 +241,12 @@ var FieldEmbeddingSubfieldsAdjoin = fieldEmbeddingSubfieldsAdjoinThm{family.Add(
 			S *Expr[Set[A]],
 			hom, sourceField Fact,
 		) {
-			f := a.TermAs[FieldOps[A]]("F")
 			g := a.TermAs[FieldOps[B]]("G")
 			mapsInto := ring_homomorphism.MapIn.Read(hom).AsFact()
 			add := ring_homomorphism.MapAdd.Read(hom).AsFact()
 			mul := ring_homomorphism.MapMul.Read(hom).AsFact()
 			neg := ring_homomorphism.MapNeg.Read(hom).AsFact()
-			inverse := a.Have(
-				"inverses are preserved",
-				"∀u:A. u ∈ F.carrier ⇒ ι(F.inv(u)) = G.inv(ι(u))",
-				By(F, G, hom, At(inverses, f, g, ι)))
+			inverse := ring_homomorphism.FieldHomomorphismMapInv.Read(F).AsFact()
 			source := a.Simplified(sourceField, Fwd(field.SubfieldDef))
 			closed := a.Conjuncts(
 				source,
@@ -264,7 +287,7 @@ var FieldEmbeddingSubfieldsAdjoin = fieldEmbeddingSubfieldsAdjoinThm{family.Add(
 							x, y, preimages := b.Obtain2As[A, A](
 								"choose source preimages",
 								"∃x y:A. x ∈ S ∧ y ∈ S ∧ u = ι(x) ∧ v = ι(y)",
-								By(Normalized, inImage, set_basic.InImage.At(ι, S, u), set_basic.InImage.At(ι, S, v)),
+								By(inImage, set_basic.InImage.At(ι, S, u), set_basic.InImage.At(ι, S, v)),
 								Named("x", "y"))
 							inSource := b.Have(
 								"the preimages belong to the source carrier",
@@ -319,7 +342,7 @@ var FieldEmbeddingSubfieldsAdjoin = fieldEmbeddingSubfieldsAdjoinThm{family.Add(
 							x, y, preimages := b.Obtain2As[A, A](
 								"choose source preimages",
 								"∃x y:A. x ∈ S ∧ y ∈ S ∧ u = ι(x) ∧ v = ι(y)",
-								By(Normalized, inImage, set_basic.InImage.At(ι, S, u), set_basic.InImage.At(ι, S, v)),
+								By(inImage, set_basic.InImage.At(ι, S, u), set_basic.InImage.At(ι, S, v)),
 								Named("x", "y"))
 							inSource := b.Have(
 								"the preimages belong to the source carrier",
@@ -355,7 +378,7 @@ var FieldEmbeddingSubfieldsAdjoin = fieldEmbeddingSubfieldsAdjoinThm{family.Add(
 							mappedInverse := b.Have(
 								"the target inverse is the image of the source inverse",
 								"G.inv(u) = ι(F.inv(x))",
-								By(Normalized, preimage, inverse.At(x), inSource))
+								By(Normalized, preimage, G, hom, inverse.At(g, ι, x), inSource))
 							b.Show(
 								"the inverse belongs to the image",
 								By(
@@ -491,6 +514,103 @@ var FieldEmbeddingSubfieldsAdjoin = fieldEmbeddingSubfieldsAdjoinThm{family.Add(
 						})),
 				))
 		})
+	}),
+})}
+
+// FieldEmbeddingFactorsThrough — an embedding l of a subfield V whose image
+// lies in the image of an embedding k of a subfield U factors through k:
+// u = k⁻¹ ∘ l is an embedding of V into U with k ∘ u = l on V, and u fixes
+// every point of U where k and l agree. The inverse of k on its image is an
+// embedding of that image into U, and l corestricts to the image.
+var FieldEmbeddingFactorsThrough = fieldEmbeddingFactorsThroughThm{family.Add(registry.ProofEntry{
+	Name: "FieldEmbeddingFactorsThrough",
+	Key:  "prop_eac0968d87544295",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀N:field_on(B). ∀U V K:set(A). ∀k l:(A → B).",
+		Hypotheses: []string{
+			"subfield(M, U)",
+			"ring_homomorphism(restrict_ring(field_ring(M), U), field_ring(N), k)",
+			"ring_homomorphism(restrict_ring(field_ring(M), V), field_ring(N), l)",
+			"image(l, V) ⊆ image(k, U)",
+			"K ⊆ U",
+			"∀x:A. x ∈ K ⇒ k(x) = l(x)",
+		},
+		Conclusion: "ring_homomorphism(restrict_ring(field_ring(M), V), " +
+			"    restrict_ring(field_ring(M), U), " +
+			"    «u») ∧ " +
+			"(∀x:A. x ∈ V ⇒ k(«u»(x)) = l(x)) ∧ " +
+			"(∀x:A. x ∈ K ⇒ «u»(x) = x)",
+		Abbrev: Abbrev{{Name: "u", Text: "λx:A. inverse_on(U, k, l(x))"}},
+	}, func(
+		a *Argument,
+		M field.FieldFact[on.M],
+		N field.FieldFact[on.N],
+		U, V, K *Expr[Set[A]],
+		k, l *Arrow[A, B],
+		subfieldU, kHom, lHom, images, inU, agree Fact,
+	) {
+		m := a.TermAs[FieldOps[A]]("M")
+		n := a.TermAs[FieldOps[B]]("N")
+		rU := a.TermAs[RingOps[A]]("restrict_ring(field_ring(M), U)")
+		rV := a.TermAs[RingOps[A]]("restrict_ring(field_ring(M), V)")
+		rN := a.TermAs[RingOps[B]]("field_ring(N)")
+		rI := a.TermAs[RingOps[B]]("restrict_ring(field_ring(N), image(k, U))")
+		imageK := a.TermAs[Set[B]]("image(k, U)")
+		inverse := a.TermAs[Fun[B, A]]("inverse_on(U, k)")
+		embedding := a.Have(
+			"k is one-to-one on U and its image is a subfield",
+			"subfield(N, image(k, U)) ∧ injective_on(U, k)",
+			By(M, N, subfieldU, kHom, ring_homomorphism.SubfieldHomomorphismEmbedding.At(m, n, U, k)))
+		into := a.Have(
+			"l takes its values in the image of k",
+			"∀x:A. x ∈ V ⇒ l(x) ∈ image(k, U)",
+			BySets(images, set_basic.InImage))
+		toImage := a.Have(
+			"so l corestricts to an embedding of V into the image of k",
+			"ring_homomorphism(restrict_ring(field_ring(M), V), restrict_ring(field_ring(N), image(k, U)), l)",
+			By(
+				lHom,
+				into,
+				embedding,
+				field.SubfieldSubring.Read(N).At(imageK),
+				ring_homomorphism.RingHomCorestrict.At(rV, rN, l, imageK)))
+		back := a.Have(
+			"the inverse of k embeds its image back into U",
+			"ring_homomorphism(restrict_ring(field_ring(N), image(k, U)), "+
+				"    restrict_ring(field_ring(M), U), "+
+				"    inverse_on(U, k))",
+			By(N, subfieldU, kHom, ring_homomorphism.FieldEmbeddingInverse.Read(M).At(n, U, k)))
+		composite := a.Have(
+			"u is the composite of the two",
+			"ring_homomorphism(restrict_ring(field_ring(M), V), restrict_ring(field_ring(M), U), «u»)",
+			By(toImage, back, ring_homomorphism.RingHomCompose.At(rV, rI, rU, l, inverse)))
+		recovers := a.Have(
+			"k undoes its inverse on the values of l",
+			"∀x:A. x ∈ V ⇒ k(«u»(x)) = l(x)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				inV := b.Assume()
+				b.Show(
+					"a value of l is a value of k",
+					By(inV, into.At(x), functions.InverseOnRight.At(U, k, b.TermAs[B]("l(x)"))))
+			}))
+		fixes := a.Have(
+			"u fixes the points where k and l agree",
+			"∀x:A. x ∈ K ⇒ «u»(x) = x",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				inK := b.Assume()
+				inside := b.Have(
+					"x lies in U",
+					"x ∈ U",
+					BySets(inU, inK))
+				b.Show(
+					"l(x) = k(x), and k⁻¹ undoes k on U",
+					By(Normalized, inK, inside, agree.At(x), embedding, functions.InverseOnLeft.At(U, k, x)))
+			}))
+		a.Show(
+			"u is an embedding of V into U through which l factors, fixing K",
+			By(composite, recovers, fixes))
 	}),
 })}
 
@@ -1505,10 +1625,6 @@ var FieldEmbeddingIrreducible = fieldEmbeddingIrreducibleThm{family.Add(registry
 			fRecord := a.TermAs[FieldOps[A]]("F")
 			gRecord := a.TermAs[FieldOps[B]]("G")
 			imageK := a.TermAs[Set[B]]("image(ι, k)")
-			sourceRing := a.TermAs[RingOps[A]]("«sourceScalars»")
-			imageRing := a.TermAs[RingOps[B]]("«imageScalars»")
-			gRing := a.TermAs[RingOps[B]]("field_ring(G)")
-			back := a.TermAs[Fun[B, A]]("inverse_on(k, ι)")
 			restricted := a.Have(
 				"the embedding restricts to the source subfield",
 				"ring_homomorphism(«sourceScalars», field_ring(G), ι)",
@@ -1517,38 +1633,17 @@ var FieldEmbeddingIrreducible = fieldEmbeddingIrreducibleThm{family.Add(registry
 				"the restriction is injective and its image is a subfield",
 				"subfield(G, image(ι, k)) ∧ injective_on(k, ι)",
 				By(F, G, sub, restricted, ring_homomorphism.SubfieldHomomorphismEmbedding))
-			parts := a.Conjuncts(
-				image,
-				"the image is a subfield",
-				"the map is injective on k")
-			isomorphism := a.Have(
-				"the source subfield is isomorphic to its image",
-				"ring_isomorphism(«sourceScalars», «imageScalars», ι)",
-				Derive(func(b *Argument) {
-					b.Do(Unfold(ring_homomorphism.RingIsomorphismDef))
-					b.Show(
-						"the restricted map has exactly the image carrier",
-						BySets(
-							G,
-							parts[1],
-							parts[0],
-							restricted,
-							field.SubfieldSubring.Read(G).At(imageK),
-							ring_homomorphism.RingHomCorestrict.At(sourceRing, gRing, ι, imageK),
-							set_image.FunInImage))
-				}))
 			a.Show(
-				"the inverse is a homomorphism of the restricted fields",
+				"the inverse of the embedding of k is a homomorphism of the restricted fields",
 				By(
 					F,
 					G,
 					sub,
+					restricted,
 					image,
-					isomorphism,
 					field.SubfieldFieldOn.Read(F).At(k),
 					field.SubfieldFieldOn.Read(G).At(imageK),
-					ring_homomorphism.IsomorphismInverse.At(sourceRing, imageRing, ι),
-					ring_homomorphism.RingIsomorphismDef.At(imageRing, sourceRing, back),
+					ring_homomorphism.FieldEmbeddingInverse.At(fRecord, gRecord, k, ι),
 					field.RestrictFieldRing.At(fRecord, k),
 					field.RestrictFieldRing.At(gRecord, imageK)))
 		})
@@ -1922,5 +2017,258 @@ var TransportOddDegreeRootsIsomorphism = transportOddDegreeRootsIsomorphismThm{f
 				FieldEmbeddingPolynomials.At(F, G, ι, fCarrier, pulled),
 				ring_homomorphism.MapZero.Read(hom),
 				ring_homomorphism.MapIn.Read(hom)))
+	}),
+})}
+
+// FieldEmbeddingsFinite — a finite extension L of K inside a field M has finitely many embeddings in M over K, each zero off L: L is generated over K by finitely many elements, an embedding is fixed by its values on them, and each goes to one of the finitely many roots of its minimal polynomial.
+var FieldEmbeddingsFinite = fieldEmbeddingsFiniteThm{family.Add(registry.ProofEntry{
+	Name: "FieldEmbeddingsFinite",
+	Key:  "prop_e3b20abc2839ddbf",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀K L:set(A).",
+		Hypotheses: []string{
+			"subfield(M, K)",
+			"subfield(M, L)",
+			"K ⊆ L",
+			"finite_extension(M, K, L)",
+		},
+		Conclusion: "finite(«embeddings»)",
+		Abbrev: Abbrev{
+			// The embeddings of L in M over K, each zero off L.
+			{Name: "embeddings", Text: "{σ:A → A | " +
+				"    σ = normalize_on(L, M.zero, σ) ∧ " +
+				"    ring_homomorphism(restrict_ring(field_ring(M), L), field_ring(M), σ) ∧ " +
+				"    (∀x:A. x ∈ K ⇒ σ(x) = x)}"},
+		},
+	}, func(
+		a *Argument,
+		M field.FieldFact[on.M],
+		K, L *Expr[Set[A]],
+		base, top, below, finiteExt Fact,
+	) {
+		ambient := a.TermAs[FieldOps[A]]("M")
+		ringM := a.TermAs[RingOps[A]]("field_ring(M)")
+		ringL := a.TermAs[RingOps[A]]("restrict_ring(field_ring(M), L)")
+		zero := a.TermAs[A]("M.zero")
+		roots := a.Have(
+			"each member of L has finitely many conjugates, the roots of its minimal polynomial over K",
+			"∀s:A. s ∈ L ⇒ finite(polynomial_roots(M.carrier, minimal_polynomial(M, K, s)))",
+			Derive(func(b *Argument) {
+				s := b.FixAs[A]("s")
+				member := b.Assume()
+				algebraic := b.Have(
+					"s is algebraic over K, the extension being finite",
+					"algebraic_over(M, K, s) ∧ s ∈ M.carrier ∧ K ⊆ M.carrier",
+					BySets(
+						M,
+						member,
+						base,
+						top,
+						below,
+						finiteExt,
+						FiniteExtensionAlgebraic.Read(M).At(K, L, s),
+						At(field.SubfieldSubset, ambient, L)))
+				minimal := b.TermAs[Fun[Nat, A]]("minimal_polynomial(M, K, s)")
+				b.Show(
+					"a monic polynomial over a field has finitely many roots",
+					By(
+						M,
+						base,
+						algebraic,
+						At(MinimalPolynomialSpec, ambient, K, s),
+						integral_domain.FieldIntegralDomain.Read(M),
+						polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(M)).At(minimal),
+						polynomial.PolynomialOverMono.At(zero, K, b.TermAs[Set[A]]("M.carrier"), minimal),
+						polynomial_roots.RootBound.Read(integral_domain.FieldIntegralDomain.Read(M)).At(minimal)))
+			}))
+		conjugates := a.Have(
+			"an embedding over K carries each member of L to a root of its minimal polynomial",
+			Statement{
+				Binders: "∀σ:(A → A). ∀s:A.",
+				Hypotheses: []string{
+					"ring_homomorphism(restrict_ring(field_ring(M), L), field_ring(M), σ)",
+					"∀x:A. x ∈ K ⇒ σ(x) = x",
+					"s ∈ L",
+				},
+				Conclusion: "σ(s) ∈ polynomial_roots(M.carrier, minimal_polynomial(M, K, s))",
+			},
+			Derive(func(b *Argument) {
+				σ := b.FixAs[Fun[A, A]]("σ")
+				s := b.FixAs[A]("s")
+				given := b.Conjuncts(
+					b.Assume(),
+					"σ is a ring homomorphism of L into M",
+					"σ fixes K",
+					"s lies in L")
+				hom, fixes, member := given[0], given[1], given[2]
+				minimal := b.TermAs[Fun[Nat, A]]("minimal_polynomial(M, K, s)")
+				spec := b.Have(
+					"the minimal polynomial of s has its coefficients in K, so in L, and vanishes at s",
+					"polynomial_over(K, minimal_polynomial(M, K, s)) ∧ "+
+						"polynomial_over(L, minimal_polynomial(M, K, s)) ∧ "+
+						"polynomial_eval(minimal_polynomial(M, K, s), s) = M.zero",
+					BySets(
+						M,
+						member,
+						base,
+						top,
+						below,
+						finiteExt,
+						FiniteExtensionAlgebraic.Read(M).At(K, L, s),
+						At(field.SubfieldSubset, ambient, L),
+						At(MinimalPolynomialSpec, ambient, K, s),
+						polynomial.PolynomialOverMono.At(zero, K, L, minimal)))
+				coefficients := b.Have(
+					"σ fixes the coefficients of the minimal polynomial, which lie in K",
+					"(λi:num. σ(minimal_polynomial(M, K, s, i))) = minimal_polynomial(M, K, s)",
+					Funext(),
+					By(fixes, spec, polynomial.PolynomialOverDef))
+				value := b.Have(
+					"σ carries the value of the minimal polynomial at s to its value at σ(s), which is zero",
+					"polynomial_eval(minimal_polynomial(M, K, s), σ(s)) = M.zero ∧ σ(s) ∈ M.carrier",
+					By(
+						coefficients,
+						member,
+						spec,
+						hom,
+						polynomial_evaluation.EvalAlongHomomorphism.At(ringL, ringM, σ, minimal, s),
+						ring_homomorphism.MapZero.Read(hom),
+						ring_homomorphism.MapIn.Read(hom).AsFact().At(s)))
+				b.Show(
+					"so σ(s) is a root",
+					BySets(value, polynomial_roots.PolynomialRootsDef))
+			}))
+		G, generation := a.UnpackAs[Set[A]](
+			GroupPremises(
+				base,
+				top,
+				below,
+				finiteExt,
+				FiniteExtensionFinitelyGenerated.Read(M).At(K, L)),
+			"G")
+		gens := a.Conjuncts(
+			generation,
+			"G is finite",
+			"G lies in L",
+			"K and G generate L")
+		determined := a.Have(
+			"an embedding over K is determined by its values on G",
+			"∀σ τ:(A → A). σ ∈ «embeddings» ∧ τ ∈ «embeddings» ∧ (∀s:A. s ∈ G ⇒ σ(s) = τ(s)) ⇒ σ = τ",
+			Derive(func(b *Argument) {
+				σ := b.FixAs[Fun[A, A]]("σ")
+				τ := b.FixAs[Fun[A, A]]("τ")
+				given := b.Conjuncts(
+					b.Assume(),
+					"σ is an embedding",
+					"τ is an embedding",
+					"they agree on G")
+				σIn, τIn, onG := given[0], given[1], given[2]
+				σParts := b.Conjuncts(
+					σIn,
+					"σ is zero off L",
+					"σ is a ring homomorphism of L into M",
+					"σ fixes K")
+				τParts := b.Conjuncts(
+					τIn,
+					"τ is zero off L",
+					"τ is a ring homomorphism of L into M",
+					"τ fixes K")
+				agree := b.Have(
+					"agreeing on K and on G, they agree on the field these generate, L",
+					"∀z:A. z ∈ L ⇒ σ(z) = τ(z)",
+					Derive(func(r *Argument) {
+						z := r.FixAs[A]("z")
+						member := r.Assume()
+						r.Show(
+							"two embeddings that agree on generators agree on the field they generate",
+							By(
+								M,
+								member,
+								top,
+								below,
+								gens[1],
+								gens[2],
+								σParts[1],
+								τParts[1],
+								σParts[2],
+								τParts[2],
+								onG,
+								At(SubfieldMapsAgreeOnAdjoin, ambient, ambient, L, K, G, σ, τ, z)))
+					}))
+				normalized := b.Have(
+					"so their normalizations off L agree",
+					"normalize_on(L, M.zero, σ) = normalize_on(L, M.zero, τ)",
+					By(agree, functions.NormalizeOnEqIff.At(L, zero, σ, τ)))
+				b.Show(
+					"and each is its normalization",
+					By(Normalized, normalized, σParts[0], τParts[0]))
+			}))
+		R, rootsDef := a.LetAs[Set[A]](
+			"R",
+			"⋃(image(λs:A. polynomial_roots(M.carrier, minimal_polynomial(M, K, s)), G))")
+		rootsOf := a.TermAs[Fun[A, Set[A]]](
+			"λs:A. polynomial_roots(M.carrier, minimal_polynomial(M, K, s))")
+		conjugateSets := a.Have(
+			"the conjugates of each member of G are finitely many",
+			Statement{
+				Binders: "∀T:set(A).",
+				Hypotheses: []string{
+					"T ∈ image(λs:A. polynomial_roots(M.carrier, minimal_polynomial(M, K, s)), G)",
+				},
+				Conclusion: "finite(T)",
+			},
+			BySets(gens[1], roots))
+		finiteRoots := a.Have(
+			"the conjugates R of the members of G are finitely many",
+			"finite(R)",
+			rootsDef.Rw(),
+			By(
+				gens[0],
+				conjugateSets,
+				finite_set.FiniteImage.At(rootsOf, G),
+				finite_set.FiniteUnions.At(
+					a.TermAs[Set[Set[A]]]("image(λs:A. polynomial_roots(M.carrier, minimal_polynomial(M, K, s)), G)"))))
+		E, embeddingsDef := a.LetAs[Set[Fun[A, A]]]("E", "«embeddings»")
+		Φ, restriction := a.LetAs[Fun[Fun[A, A], Fun[A, A]]](
+			"Φ", "λσ:A → A. λs:A. COND(s ∈ G, σ(s), M.zero)")
+		F, valuesDef := a.LetAs[Set[Fun[A, A]]](
+			"F",
+			"{φ:A → A | (∀x:A. x ∈ G ⇒ φ(x) ∈ R) ∧ (∀x:A. x ∉ G ⇒ φ(x) = M.zero)}")
+		finiteValues := a.Have(
+			"the maps from G to R, zero off G, are finitely many",
+			"finite(F)",
+			By(valuesDef, gens[0], finiteRoots, cardinality.FiniteFunspace.At(G, R, zero)))
+		injective := a.Have(
+			"restriction to G is one-to-one on the embeddings",
+			"injective_on(E, Φ)",
+			Simp(Fwd(functions.InjectiveOnDef)),
+			BySets(embeddingsDef, restriction, determined))
+		into := a.Have(
+			"restricted to G, an embedding takes values among the conjugates R",
+			"E ⊆ preimage_on(E, Φ, F)",
+			BySets(a.Have(
+				"restricted to G, an embedding is a map from G to R, zero off G",
+				"∀σ:(A → A). σ ∈ E ⇒ Φ(σ) ∈ F",
+				Derive(func(b *Argument) {
+					b.FixAs[Fun[A, A]]("σ")
+					embedding := b.Have(
+						"σ is a ring homomorphism of L into M fixing K",
+						"ring_homomorphism(restrict_ring(field_ring(M), L), field_ring(M), σ) ∧ (∀x:A. x ∈ K ⇒ σ(x) = x)",
+						BySets(b.Assume(), embeddingsDef))
+					b.Show(
+						"on G it takes the values of σ, conjugates of the generators; off G it is zero",
+						restriction.Rw(),
+						valuesDef.Rw(),
+						BySets(rootsDef, gens[1], embedding, conjugates))
+				}))))
+		a.Show(
+			"so the embeddings are finitely many",
+			By(
+				embeddingsDef,
+				into,
+				finite_set.FiniteImageInjGeneral.At(Φ, E, F),
+				injective,
+				finiteValues,
+				finite_set.FiniteSubset.At(E, a.TermAs[Set[Fun[A, A]]]("preimage_on(E, Φ, F)"))))
 	}),
 })}

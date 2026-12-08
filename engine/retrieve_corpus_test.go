@@ -15,7 +15,6 @@ import (
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/prop"
 	"github.com/euc-ai/xugo/library/registry"
-	"github.com/euc-ai/xugo/library/serve"
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
@@ -32,6 +31,9 @@ import (
 // shapes no other fixture in the package uses — `(a ⇔ b) ⇒ P(a)`, not
 // the defer tests' disjunct and conjunct cards — and none normalizes
 // to ⊤, so the two fixtures share no key even when both are live.
+//
+// What retrieve answers from the corpus's own chapters is held beside
+// the corpus, in library/integrity/gates.
 type retrieveCorpusEntries struct{ law, fact, card, citer, both, probe, freeFact *registry.ProofEntry }
 
 var retrieveCorpusFixture = sync.OnceValue(func() retrieveCorpusEntries {
@@ -248,50 +250,6 @@ func TestRetrieveCorpus_ReadsAClosedGoalOpened(t *testing.T) {
 	}
 }
 
-// A law whose structure binder the goal spells only through its
-// fields reads with the bare fact a member states — the premise `by`
-// would name. The case is the corpus's own (the engine test binary
-// links the chapters): the dot product's additivity is stated for any
-// commutative ring R, and at ℝ, where the goal spells the real
-// operations, R is pinned to the record of the ring instance real_ring
-// states, whose fields those operations are. The law is read at R in
-// the instance normal form, whose record equations the corpus installs
-// (cmd/xugo installs them before the engine is built).
-func TestRetrieveCorpus_AntecedentPinnedFromTheCorpus(t *testing.T) {
-	serve.InstallRecordNormal()
-	law, ok := registry.ByName("dot.AddLeft")
-	require.True(t, ok, "the engine test binary links the chapters")
-	instance, ok := registry.ByName("real_ring.CommRing")
-	require.True(t, ok)
-	dot, ok := registry.FamilyByName("vector/dot")
-	require.True(t, ok)
-
-	e := lineageEngine(proof.NewMemoryCNFStore(), t.TempDir())
-	info, err := e.CreateSession(context.Background())
-	require.NoError(t, err)
-	s, _ := e.getSession(info.ID)
-	goal := dot.ParseScript(serve.NewSeedEnv()).MakePropText(
-		"∀n:num. ∀u v w:(num → real). dot⟨n⟩(real_add, real_mul, vec_add(real_add, u, v), w) = " +
-			"real_add(dot⟨n⟩(real_add, real_mul, u, w), dot⟨n⟩(real_add, real_mul, v, w))")
-	s.mu.Lock()
-	gid := s.AddGoal(goal)
-	s.mu.Unlock()
-	res, err := e.Retrieve(context.Background(), info.ID, &RetrieveRequest{Mode: RetrieveByGoal, GoalID: gid})
-	require.NoError(t, err)
-
-	hit := corpusHit(t, res, law.Name)
-	assert.Equal(t, corpusMatchApply, hit.Match)
-	pinned := map[string]string{}
-	for _, w := range hit.Witnesses {
-		pinned[w.Binder] = w.Term
-	}
-	assert.Equal(t, map[string]string{"R": "real_ring", "n": "n", "u": "u", "v": "v", "w": "w"}, pinned)
-	require.Len(t, hit.Premises, 1)
-	assert.Equal(t, premiseEntry, hit.Premises[0].Status)
-	assert.Equal(t, instance.Name, hit.Premises[0].Entry)
-	assert.Equal(t, law.Name, res.Groups[0].Entries[0].Entry, "nothing outranks the law: %+v", res.Groups[0].Entries)
-}
-
 func TestRetrieveCorpus_OpenPremise(t *testing.T) {
 	both := retrieveCorpusFixture().both
 	e := lineageEngine(proof.NewMemoryCNFStore(), t.TempDir())
@@ -361,44 +319,6 @@ func TestRetrieveCorpus_DeadlineTruncatesTheScan(t *testing.T) {
 	g, ok = corpusByGoal(scanGoal(goal, ahead), 10, ahead)
 	require.True(t, ok)
 	assert.False(t, g.Truncated, "within the deadline the scan completes")
-}
-
-// A law whose conclusion spells no constant the goal shares — the
-// monoid's commutativity, `op(x, y) = op(y, x)`, against `x * y = y * x`
-// on ℝ, where only the operation's slot stands against real_mul — has
-// no type instance to read off the goal; the corpus's structure facts
-// offer it, and the plan reads the law at the carrier the instance
-// fixes, the instance the premise `by` would name. The ring's own
-// absorption law reads the same way at `&0 * x = &0`, its record R the
-// instance's.
-func TestRetrieveCorpus_InstanceOfferedByAStructureFact(t *testing.T) {
-	if testing.Short() {
-		t.Skip("needs the corpus")
-	}
-	e := byArithEngine(t)
-	for _, row := range []struct {
-		goal, law, instance string
-		witnesses           map[string]string
-	}{
-		{"x:real, y:real ⊢ x * y = y * x", "comm_monoid.Comm", "real_ring.MulMonoid",
-			map[string]string{"op": "real_mul", "e": "&1", "x": "x", "y": "y"}},
-		{"x:real ⊢ &0 * x = &0", "comm_ring.MulLeftZero", "real_ring.CommRing",
-			map[string]string{"R": "real_ring", "x": "x"}},
-	} {
-		sid, gid := bareArithLeaf(t, e, row.goal)
-		res, err := e.Retrieve(context.Background(), sid, &RetrieveRequest{Mode: RetrieveByGoal, GoalID: gid, BudgetMs: 10000, MaxPerGroup: 50})
-		require.NoError(t, err)
-		hit := corpusHit(t, res, row.law)
-		assert.Equal(t, corpusMatchApply, hit.Match, row.goal)
-		pinned := map[string]string{}
-		for _, w := range hit.Witnesses {
-			pinned[w.Binder] = w.Term
-		}
-		assert.Equal(t, row.witnesses, pinned, row.goal)
-		require.Len(t, hit.Premises, 1, row.goal)
-		assert.Equal(t, premiseEntry, hit.Premises[0].Status)
-		assert.Equal(t, row.instance, hit.Premises[0].Entry)
-	}
 }
 
 // TestRetrieveCorpus_ByConstants: `consts` lists the members whose

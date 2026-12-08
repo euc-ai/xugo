@@ -38,6 +38,9 @@ func TestStructureBundle_CarrierLawsAndBridges(t *testing.T) {
 			require.False(t, v.Field(i).IsNil(), "%s is not installed", f.Name)
 			continue
 		}
+		if f.Name == "PowerDefinitions" {
+			continue // definitions, read by a proof's own cite (structure_power_test.go)
+		}
 		law, ok := v.Field(i).Interface().(*prop.PropWrapper)
 		require.True(t, ok, "%s is not a law", f.Name)
 		require.NotNil(t, law, "%s is not installed", f.Name)
@@ -124,7 +127,7 @@ func TestStructureBundle_FieldRecordGuards(t *testing.T) {
 		}
 		parsed := dsl.ParsePropTextInScope(prefix+" ⊢ F.div(F.add(x, y), z) = F.add(F.mul(x, F.inv(z)), F.mul(y, F.inv(z)))", scope)
 		require.Empty(t, parsed.Errors)
-		closed := omega.NewArithCtxWithPolicy(parsed.Prop.Hyps(), omega.ArithPolicy{Nat: true, Structure: true}, nil).Decide(parsed.Prop.Conclusion())
+		closed := omega.NewArithCtxWithPolicy(parsed.Prop.Hyps(), omega.ArithPolicy{Nat: true, Structure: true, Stop: t.Context()}, nil).Decide(parsed.Prop.Conclusion())
 		if complete {
 			require.NotNil(t, closed)
 			require.True(t, prop.Rhs(closed).AlphaEquals(prop.T))
@@ -155,7 +158,7 @@ func TestStructureBundle_WholeRecordsAndComplexInstance(t *testing.T) {
 	} {
 		parsed := dsl.ParsePropTextInScope(text, scope)
 		require.Empty(t, parsed.Errors)
-		closed := omega.NewArithCtxWithPolicy(parsed.Prop.Hyps(), omega.ArithPolicy{Nat: true, Structure: true, StructureInstances: true}, nil).Decide(parsed.Prop.Conclusion())
+		closed := omega.NewArithCtxWithPolicy(parsed.Prop.Hyps(), omega.ArithPolicy{Nat: true, Structure: true, StructureInstances: true, Stop: t.Context()}, nil).Decide(parsed.Prop.Conclusion())
 		require.NotNil(t, closed, text)
 		require.True(t, prop.Rhs(closed).AlphaEquals(prop.T))
 	}
@@ -186,7 +189,7 @@ func TestStructureBundle_FieldFactOnARecordLiteralOutOfNormalForm(t *testing.T) 
 		parsed := dsl.ParsePropTextInScope(text, scope)
 		require.Empty(t, parsed.Errors, text)
 		require.True(t, omega.IsStructureRingContent(parsed.Prop.Hyps(), parsed.Prop.Conclusion()), text)
-		closed := omega.NewArithCtxWithPolicy(parsed.Prop.Hyps(), omega.ArithPolicy{Nat: true, Structure: true}, nil).Decide(parsed.Prop.Conclusion())
+		closed := omega.NewArithCtxWithPolicy(parsed.Prop.Hyps(), omega.ArithPolicy{Nat: true, Structure: true, Stop: t.Context()}, nil).Decide(parsed.Prop.Conclusion())
 		require.NotNil(t, closed, text)
 		require.True(t, prop.Rhs(closed).AlphaEquals(prop.T))
 	}
@@ -215,8 +218,8 @@ func TestStructureBundle_ComplexUnitFacts(t *testing.T) {
 		omega.SetNatLemmaBundle(nil)
 	})
 	scope := corpusParseScope()
-	withReal := omega.ArithPolicy{Nat: true, Real: true, Structure: true, StructureInstances: true}
-	withoutReal := omega.ArithPolicy{Nat: true, Structure: true, StructureInstances: true}
+	withReal := omega.ArithPolicy{Nat: true, Real: true, Structure: true, StructureInstances: true, Stop: t.Context()}
+	withoutReal := omega.ArithPolicy{Nat: true, Structure: true, StructureInstances: true, Stop: t.Context()}
 	decides := func(policy omega.ArithPolicy, text string) bool {
 		t.Helper()
 		parsed := dsl.ParsePropTextInScope(text, scope)
@@ -261,10 +264,69 @@ func TestStructureBundle_ComplexUnitFacts(t *testing.T) {
 		"x:complex, r:real ⊢ " + byRadius,
 		"x:complex ⊢ complex_mul(complex_div(x, complex_of_real(&0)), complex_of_real(&0)) = x",
 		"F:field_ops(A), x:A, y:A, field_on(F), x ∈ F.carrier, ¬(y = F.zero) ⊢ F.mul(F.div(x, y), y) = x",
+		// The inverse's membership named, its argument's not.
+		"F:field_ops(A), x:A, y:A, field_on(F), x ∈ F.carrier, F.inv(y) ∈ F.carrier, ¬(y = F.zero) ⊢ F.mul(x, F.inv(y)) = x",
 		"F:field_ops(A), x:A, field(F) ⊢ F.mul(F.div(x, F.add(F.one, F.one)), F.add(F.one, F.one)) = x",
 	} {
 		require.False(t, decides(withReal, text), "cancelled a factor with no evidence that it is nonzero, or no membership: %s", text)
 	}
 	require.False(t, decides(withoutReal, "α:complex, β:complex, u:complex ⊢ "+primitive),
 		"cancelled the literal 2 with ℝ's arithmetic withheld")
+}
+
+// TestStructureBundle_SetBuilderCarrier: at a ring whose carrier is a
+// set-builder `{a | P(a)}` a membership is read as its condition at the
+// point, so a resident `P(x)` holds x's membership as a resident
+// `x ∈ {a | P(a)}` does — a hypothesis or a conjunct of one, the two
+// spellings mixed in one context. An atom with neither is declined and
+// named, and the condition of another set holds nothing.
+func TestStructureBundle_SetBuilderCarrier(t *testing.T) {
+	InstallNatBundle()
+	InstallStructureRingBundle()
+	t.Cleanup(func() {
+		omega.SetStructureRingLaws(nil)
+		omega.SetStructureInstances(nil)
+		omega.SetModulusLaws(nil)
+		omega.SetNatLemmaBundle(nil)
+	})
+	scope := corpusParseScope()
+	policy := omega.ArithPolicy{Nat: true, Structure: true, Stop: t.Context()}
+	decides := func(text string) bool {
+		t.Helper()
+		parsed := dsl.ParsePropTextInScope(text, scope)
+		require.Empty(t, parsed.Errors, text)
+		closed := omega.NewArithCtxWithPolicy(parsed.Prop.Hyps(), policy, nil).Decide(parsed.Prop.Conclusion())
+		if closed == nil || !prop.Rhs(closed).AlphaEquals(prop.T) {
+			return false
+		}
+		theorem := closed.EqSym().EqMP(prop.DerivesTrue)
+		require.True(t, prop.IsStronger(theorem, parsed.Prop), "the close carries a hypothesis the goal lacks: %s", text)
+		return true
+	}
+	context := "R:ring_ops(A), P:A→bool, Q:A→bool, x:A, y:A, comm_ring_on(restrict_ring(R, {a:A | P(a)})), "
+	goal := " ⊢ R.mul(R.add(x, y), x) = R.add(R.mul(x, x), R.mul(y, x))"
+	for _, held := range []string{
+		"x ∈ {a:A | P(a)}, y ∈ {a:A | P(a)}",
+		"P(x), P(y)",
+		"P(x) ∧ P(y)",
+		"x ∈ {a:A | P(a)}, P(y)",
+		"Q(x) ∧ P(x), P(y) ∧ y ∈ {a:A | Q(a)}",
+	} {
+		require.True(t, decides(context+held+goal), "declined with %s", held)
+	}
+	for _, held := range []string{
+		"P(x)",
+		"P(x), Q(y)",
+		"P(x), y ∈ {a:A | Q(a)}",
+	} {
+		text := context + held + goal
+		require.False(t, decides(text), "decided with no membership for y: %s", held)
+		parsed := dsl.ParsePropTextInScope(text, scope)
+		require.Empty(t, parsed.Errors, text)
+		_, atoms := omega.StructureRingMissingMemberships(parsed.Prop.Hyps(), parsed.Prop.Conclusion())
+		require.Len(t, atoms, 1, held)
+		require.Equal(t, "y", ext.PrintTerm(atoms[0]), held)
+	}
+	// A context equation over atoms held by their conditions combines.
+	require.True(t, decides(context+"P(x), P(y), R.add(x, x) = y ⊢ R.add(R.add(x, x), y) = R.add(y, y)"))
 }

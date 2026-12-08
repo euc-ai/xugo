@@ -215,9 +215,16 @@ func SubstTactic(hypIndex int) Tactic {
 // fixpoint completes; the driver additionally caps passes at the goal's
 // total term size (occurrences can never exceed it).
 //
+// The equation is read as written and, where the oriented left side as
+// written occurs nowhere, in the instance normal form (InstanceNormal):
+// a step before this one that computed a projection of a packed record
+// in the goal — a Simp, a cited instance — left the hypothesis folded,
+// and the rewrite finds the computed side by computing the equation the
+// same way. The hypothesis itself stands as it stood.
+//
 // Returns nil when hypIndex is out of range, the hyp is not a top-level
 // equality, both sides are α-equal, the rule is self-expanding, or no
-// occurrence of the oriented LHS rewrites anywhere.
+// occurrence of the oriented LHS rewrites anywhere in either reading.
 func RwHypTactic(hypIndex int, flip bool) Tactic {
 	return RwHypTacticUntil(context.Background(), hypIndex, flip)
 }
@@ -226,6 +233,14 @@ func RwHypTactic(hypIndex int, flip bool) Tactic {
 // before each pass of the fixpoint after the first, and a done context
 // raises a utils.Cut there. One pass is the unit a cut waits for.
 func RwHypTacticUntil(ctx context.Context, hypIndex int, flip bool) Tactic {
+	return RwHypTacticReading(ctx, hypIndex, flip, nil)
+}
+
+// RwHypTacticReading is RwHypTacticUntil with the record equations of
+// the instance normal form, which the computed reading of the equation
+// takes, read through read; a nil read reads through the installed
+// fallback.
+func RwHypTacticReading(ctx context.Context, hypIndex int, flip bool, read LibraryRead) Tactic {
 	stop := utils.Stopper(ctx)
 	return func(goal Prop) *SubGoals {
 		if hypIndex < 0 || hypIndex >= goal.NumHyps() {
@@ -236,70 +251,102 @@ func RwHypTacticUntil(ctx context.Context, hypIndex int, flip bool) Tactic {
 		if !ok || l.AlphaEquals(r) {
 			return nil
 		}
-		if !flip {
-			return rwFixpoint(stop, goal, eq)
+		assumed := prop.Assume(eq) // {eq} ⊢ eq
+		written := func() *SubGoals {
+			if !flip {
+				return rwFixpoint(stop, goal, eq)
+			}
+			// The two orientations prove each other by EqSym.
+			flipped := Eq(r, l)
+			return rwByStandIn(stop, goal, eq, flipped, assumed.EqSym(), prop.Assume(flipped).EqSym())
 		}
-		// The driver keeps the equality it rewrites with and rewrites
-		// every other hypothesis, so it runs on a cut goal in which the
-		// flipped equality STANDS IN for the original: left beside it,
-		// the original would be one more target, rewritten to `a = a`.
-		// The child gets the original back in the flipped one's place
-		// (beside it, where the goal held both).
-		flipped := Eq(r, l)
-		hadFlipped := goal.HasHyp(flipped)
-		cut := MakeProp(goal.Conclusion(), append(hypsExcept(goal, eq, flipped), flipped)...)
-		inner := rwFixpoint(stop, cut, flipped)
-		if inner == nil {
+		if sub := written(); sub != nil {
+			return sub
+		}
+		// The computed reading: ⊢ eq ⇔ eq', eq' the equation between the
+		// sides' normal forms.
+		toComputed := InstanceNormal(read)(eq)
+		if toComputed == nil {
 			return nil
 		}
-		children := make([]Prop, inner.Size())
-		restored := make([]bool, inner.Size())
-		successors := make([][]int, inner.Size())
-		for i := range children {
-			child := inner.ChildGoal(i)
-			if !child.HasHyp(flipped) {
-				children[i] = child
-			} else {
-				hyps := append(hypsExcept(child, eq, flipped), eq)
-				if hadFlipped {
-					hyps = append(hyps, flipped)
-				}
-				children[i] = MakeProp(child.Conclusion(), hyps...)
-				restored[i] = true
-			}
-			successors[i] = rwFlipSuccessors(goal, cut, child, children[i], inner.HypSuccessors(i))
+		computed := prop.Rhs(toComputed)
+		cl, cr, ok := MatchesEQ(computed)
+		if !ok || cl.AlphaEquals(cr) || computed.AlphaEquals(eq) {
+			return nil
 		}
-		// The two orientations prove each other by EqSym, and DeriveTrans
-		// swaps one for the other as a hypothesis.
-		reconstruct := func(thms ...Prop) Prop {
-			innerThms := make([]Prop, len(thms))
-			for i, thm := range thms {
-				if restored[i] && thm.HasHyp(eq) {
-					// flipped ⊢ eq discharges the child's original
-					// equality against the driver's own.
-					thm = prop.Assume(flipped).EqSym().DeriveTrans(thm)
-				}
-				innerThms[i] = thm
-			}
-			p := inner.Reconstruct(innerThms...)
-			if hadFlipped || !p.HasHyp(flipped) {
-				// Either the goal holds the flipped equality itself, or
-				// the proof closed without it (e.g. via ⊥) — already at
-				// least as strong as the parent needs.
-				return p
-			}
-			// eq ⊢ flipped discharges the cut goal's stand-in.
-			return prop.Assume(eq).EqSym().DeriveTrans(p)
+		fromEq := toComputed.EqMP(assumed)                     // {eq} ⊢ eq'
+		toEq := toComputed.EqSym().EqMP(prop.Assume(computed)) // {eq'} ⊢ eq
+		if !flip {
+			return rwByStandIn(stop, goal, eq, computed, fromEq, toEq)
 		}
-		return MakeTrackedSubGoals(goal, reconstruct, successors, children...)
+		flipped := Eq(cr, cl)
+		return rwByStandIn(stop, goal, eq, flipped, fromEq.EqSym(), toComputed.EqSym().EqMP(prop.Assume(flipped).EqSym()))
 	}
 }
 
-// rwFlipSuccessors is the flipped rewrite's provenance for one child:
-// goal's hypotheses through the cut goal, the driver's own provenance
-// into its child, and the restoration into restored. The equality the
-// step rewrites with is not in the cut (its flipped form stands in for
-// it) and is located in restored directly, where the restoration put it
+// rwByStandIn rewrites goal to fixpoint with alt, an equation the
+// hypothesis eq of goal proves and is proved by — its other orientation,
+// its reading in the instance normal form — and leaves eq as it stood.
+// altFromEq is `{eq} ⊢ alt` and eqFromAlt `{alt} ⊢ eq`.
+//
+// The driver keeps the equality it rewrites with and rewrites every
+// other hypothesis, so it runs on a cut goal in which alt STANDS IN for
+// eq: left beside it, eq would be one more target, rewritten to
+// `a = a`. The child gets eq back in alt's place (beside it, where the
+// goal held both).
+func rwByStandIn(stop func(string), goal Prop, eq, alt Term, altFromEq, eqFromAlt *prop.PropWrapper) *SubGoals {
+	hadAlt := goal.HasHyp(alt)
+	cut := MakeProp(goal.Conclusion(), append(hypsExcept(goal, eq, alt), alt)...)
+	inner := rwFixpoint(stop, cut, alt)
+	if inner == nil {
+		return nil
+	}
+	children := make([]Prop, inner.Size())
+	restored := make([]bool, inner.Size())
+	successors := make([][]int, inner.Size())
+	for i := range children {
+		child := inner.ChildGoal(i)
+		if !child.HasHyp(alt) {
+			children[i] = child
+		} else {
+			hyps := append(hypsExcept(child, eq, alt), eq)
+			if hadAlt {
+				hyps = append(hyps, alt)
+			}
+			children[i] = MakeProp(child.Conclusion(), hyps...)
+			restored[i] = true
+		}
+		successors[i] = rwFlipSuccessors(goal, cut, child, children[i], inner.HypSuccessors(i))
+	}
+	// DeriveTrans swaps one equation for the other as a hypothesis.
+	reconstruct := func(thms ...Prop) Prop {
+		innerThms := make([]Prop, len(thms))
+		for i, thm := range thms {
+			if restored[i] && thm.HasHyp(eq) {
+				// alt ⊢ eq discharges the child's original equality
+				// against the driver's own.
+				thm = eqFromAlt.DeriveTrans(thm)
+			}
+			innerThms[i] = thm
+		}
+		p := inner.Reconstruct(innerThms...)
+		if hadAlt || !p.HasHyp(alt) {
+			// Either the goal holds alt itself, or the proof closed
+			// without it (e.g. via ⊥) — already at least as strong as
+			// the parent needs.
+			return p
+		}
+		// eq ⊢ alt discharges the cut goal's stand-in.
+		return altFromEq.DeriveTrans(p)
+	}
+	return MakeTrackedSubGoals(goal, reconstruct, successors, children...)
+}
+
+// rwFlipSuccessors is a stand-in rewrite's provenance for one child
+// (rwByStandIn): goal's hypotheses through the cut goal, the driver's
+// own provenance into its child, and the restoration into restored. The
+// equality the step rewrites with is not in the cut (its stand-in is)
+// and is located in restored directly, where the restoration put it
 // back; every other hypothesis follows its cut slot. Nil when the
 // driver recorded none.
 func rwFlipSuccessors(goal, cut, innerChild, restored Prop, innerSucc []int) []int {

@@ -22,22 +22,35 @@ import (
 
 const vocabOutFile = "zz_vocab_gen.go"
 
-func genVocab(fam *registry.Family, pkg, dir string) {
+// genVocab writes the family's vocabulary file, or removes one the
+// family no longer renders. Under check it does neither and reports 1
+// when the disk holds another file, or one where the family renders
+// none.
+func genVocab(fam *registry.Family, pkg, dir string, check bool) (stale int) {
 	out := filepath.Join(dir, vocabOutFile)
 	content, err := vocabgen.Render(fam, pkg)
 	if err != nil {
 		log.Fatalf("%s: vocab: %v", fam.Name, err)
 	}
 	if content == nil {
+		if check {
+			if _, err := os.Stat(out); err == nil {
+				fmt.Printf("%s: %s is stale: the family renders no vocab surface\n", fam.Name, vocabOutFile)
+				return 1
+			}
+			return 0
+		}
 		if err := os.Remove(out); err == nil {
 			fmt.Printf("%s: no generated vocab surface — removed %s\n", fam.Name, vocabOutFile)
 		} else if !errors.Is(err, os.ErrNotExist) {
 			log.Fatalf("remove stale %s: %v", out, err)
 		}
-		return
+		return 0
 	}
-	if err := os.WriteFile(out, content, 0o644); err != nil {
-		log.Fatalf("write %s: %v", out, err)
+	if check {
+		return writeProduct(fam.Name, out, content, true)
 	}
+	writeProduct(fam.Name, out, content, false)
 	fmt.Printf("%s: wrote %s\n", fam.Name, vocabOutFile)
+	return 0
 }

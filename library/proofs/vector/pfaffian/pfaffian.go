@@ -39,8 +39,8 @@ var PfaffianCongruence = pfaffianCongruenceThm{family.Add(registry.ProofEntry{
 		PfaffianInCarrier,
 		matrix.AlternatingMatrixDef,
 		determinant.AlternatingFormUniversal,
-		determinant.MatrixProductOver,
-		determinant.MatrixProductRightIdentity,
+		matrix.MatrixProductOver,
+		matrix.MatrixProductRightIdentity,
 	},
 	Build: family.Card(Statement{
 		Binders:    "∀c:comm_ring_on(A). ∀m:num. ∀P Q:(num → num → A).",

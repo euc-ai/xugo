@@ -403,3 +403,42 @@ func TestEmit_NormalizedSectionTypeInstanceCompiles(t *testing.T) {
 	src := emitMember(t, env, EmitOptions{Family: "tmp/" + pkg, FuncName: "Build_NormalizedSection"}, first, second).Source
 	vetMember(t, goBin, pkg, src)
 }
+
+// TestEmit_TypedConstantOfTheVocabularyRegistersNothing: a constant a Go
+// expression of the member references is bound by ctx.Const, which also
+// registers the name for the member's texts — unless the family's
+// vocabulary serves the name, when the value is bound by ctx.ConstAt and
+// the texts go on reading the name as the vocabulary gives it: ctx.Const
+// would pin it to this one instance (proof.Script.ConstAt).
+func TestEmit_TypedConstantOfTheVocabularyRegistersNothing(t *testing.T) {
+	env := makeTestEnv(t)
+	A := core.MakeVarType("A")
+	B := core.MakeVarType("B")
+	meta := core.MakeConstMeta("inventory_projection",
+		core.MakeFun(ext.MakeProdType(A, B), A))
+	term := ext.Const(meta, core.MakeFun(ext.MakeProdType(ext.NumType, core.TypeBool()), ext.NumType)).Core()
+	for _, tc := range []struct {
+		name  string
+		vocab *FamilyVocab
+		expr  string
+	}{
+		{"served by the vocabulary", &FamilyVocab{Resolves: func(name string) bool {
+			return name == "inventory_projection"
+		}}, `inventory_projection := ctx.ConstAt("inventory_projection", `},
+		{"registered by the member", nil, `inventory_projection := ctx.Const("inventory_projection", `},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e, err := newEmitter(env.ProofService.LoadConstMeta, EmitOptions{FamilyVocab: tc.vocab}, nil, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			e.recordConst(term.(core.ConstTerm))
+			e.markGoUsedFromTerm(term)
+			var declarations strings.Builder
+			e.renderDecls(&declarations)
+			if !strings.Contains(declarations.String(), tc.expr) {
+				t.Fatalf("the declaration should read %s…, got %s", tc.expr, declarations.String())
+			}
+		})
+	}
+}

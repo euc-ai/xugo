@@ -4,12 +4,10 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -62,7 +60,6 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 			over, weights, jBelow, nonzero, kernel Fact,
 		) {
 			c := integral_domain.Ring.Read(R)
-			regular := module.RegularModuleOn.Read(c)
 			ring := a.TermAs[RingOps[A]]("R")
 			det := a.TermAs[Fun[Fun2[Nat, Nat, A], A]]("determinant(R, n)")
 			Q := a.TermAs[Fun2[Nat, Nat, A]]("«Q»")
@@ -72,7 +69,10 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 			replacedOver := a.Have(
 				"Q, the identity with its column j replaced by the weights, is a matrix over R",
 				"matrix_over(R, n, «Q»)",
-				Simp(Fwd(MatrixOverEntries.Read(c)), Fwd(ColumnReplaceDef), Fwd(MatrixIdentityDef)),
+				Simp(
+					Fwd(matrix.MatrixOverEntries.Read(c)),
+					Fwd(matrix.ColumnReplaceDef),
+					Fwd(matrix.MatrixIdentityDef)),
 				By(comm_ring.ZeroIn.Read(c), comm_ring.OneIn.Read(c), weights, nat_order.NotLessThan))
 			detQ := a.Have(
 				"along column j only the basis vector e_j survives, so det Q = w(j)",
@@ -94,7 +94,7 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 							mBelow := d.Assume()
 							d.Show(
 								"the two agree entry by entry",
-								Simp(Fwd(ColumnReplaceDef), Fwd(MatrixIdentityDef)),
+								Simp(Fwd(matrix.ColumnReplaceDef), Fwd(matrix.MatrixIdentityDef)),
 								By(jBelow, mBelow))
 						}))
 					movedOver := b.Have(
@@ -108,7 +108,9 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 								By(jBelow, nat_order.NotLessThan))
 							d.Show(
 								"an index-map matrix is a matrix over R",
-								By(fixed, IndexMapMatrixOver.Read(c).At(n, d.TermAs[Fun[Nat, Nat]]("λs:num. COND(s = j, m, s)"))))
+								By(
+									fixed,
+									matrix.IndexMapMatrixOver.Read(c).At(n, d.TermAs[Fun[Nat, Nat]]("λs:num. COND(s = j, m, s)"))))
 						}))
 					repeated := b.Have(
 						"for m ≠ j its columns j and m are both e_m, so its determinant is zero",
@@ -165,7 +167,7 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 									mBelow,
 									replacedOver,
 									movedOver.At(m),
-									MatrixOverEntries.Read(c).At(n, Q),
+									matrix.MatrixOverEntries.Read(c).At(n, Q),
 									DeterminantInCarrier.Read(c).At(n, d.TermAs[Fun2[Nat, Nat, A]]("«moved»(m)")),
 									comm_ring.MulIn.Read(c).AsFact().At(entry, value)))
 						}))
@@ -182,7 +184,7 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 									given,
 									replacedOver,
 									repeated.At(m),
-									MatrixOverEntries.Read(c).At(n, Q),
+									matrix.MatrixOverEntries.Read(c).At(n, Q),
 									comm_ring.MulRightZeroOn.Read(c).AsFact().At(entry)))
 						}))
 					pointwise := b.Have(
@@ -217,7 +219,7 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 								"the replaced matrices are the moved identities",
 								By(
 									pointwise,
-									module.ModuleSumCongruence.At(
+									finite_sum.ModuleSumCongruence.At(
 										b.TermAs[Op[A]]("R.add"),
 										b.TermAs[A]("R.zero"),
 										below,
@@ -232,7 +234,7 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 									offTerms,
 									jBelow,
 									num_segment.FiniteBelowStrict.At(n),
-									module.ModuleSumSingle.Read(regular).At(
+									finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(c)).At(
 										below, j, b.TermAs[Fun[Nat, A]]("λm:num. «Q»(m, j) * determinant(R, n, «moved»(m))")))),
 							FinalLeg(
 								"Q(j, j) = w(j) and the determinant is one",
@@ -241,7 +243,8 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 									identityOne,
 									jBelow,
 									weights.At(j),
-									ColumnReplaceDef.At(ring, n, b.TermAs[Fun2[Nat, Nat, A]]("matrix_identity(R, n)"), j, w, j, j))),
+									matrix.ColumnReplaceDef.At(
+										ring, n, b.TermAs[Fun2[Nat, Nat, A]]("matrix_identity(R, n)"), j, w, j, j))),
 						))
 				}))
 			productZero := a.Have(
@@ -251,7 +254,7 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 					productOver := b.Have(
 						"P·Q is a matrix over R",
 						"matrix_over(R, n, «PQ»)",
-						By(over, replacedOver, MatrixProductOver.Read(c).At(n, P, Q)))
+						By(over, replacedOver, matrix.MatrixProductOver.Read(c).At(n, P, Q)))
 					expandPQ := b.Have(
 						"expanded along column j, det(P·Q) sums its column-j entries times determinants",
 						"determinant(R, n, «PQ») = "+
@@ -273,13 +276,13 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 									kernel.At(m),
 									mBelow,
 									jBelow,
-									module.ModuleSumCongruence.At(
+									finite_sum.ModuleSumCongruence.At(
 										d.TermAs[Op[A]]("R.add"),
 										d.TermAs[A]("R.zero"),
 										d.TermAs[Set[Nat]]("{k:num | k < n}"),
 										d.TermAs[Fun[Nat, A]]("λk:num. P(m, k) * «Q»(k, j)"),
 										d.TermAs[Fun[Nat, A]]("λk:num. P(m, k) * w(k)")),
-									ColumnReplaceDef))
+									matrix.ColumnReplaceDef))
 						}))
 					productTerms := b.Have(
 						"so every term of the expansion of det(P·Q) is zero",
@@ -298,10 +301,10 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 								"matrix_over(R, n, matrix_replace_column(R, n, «PQ», j, «e»(m)))",
 								By(
 									mBelow,
-									MatrixIdentityColumn.At(ring, n, m),
+									matrix.MatrixIdentityColumn.At(ring, n, m),
 									productOver,
 									free_module.DeltaAtIn.Read(c).At(below, m),
-									ReplaceColumnMatrixOver.At(ring, n, PQ, j, indicator)))
+									matrix.ReplaceColumnMatrixOver.At(ring, n, PQ, j, indicator)))
 							d.Show(
 								"zero times a determinant over R is zero",
 								By(
@@ -318,7 +321,7 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 							expandPQ,
 							productTerms,
 							num_segment.FiniteBelowStrict.At(n),
-							module.ModuleSumZero.Read(regular).At(
+							finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(c)).At(
 								below,
 								b.TermAs[Fun[Nat, A]](
 									"λm:num. «PQ»(m, j) * determinant(R, n, matrix_replace_column(R, n, «PQ», j, «e»(m)))"))))
@@ -344,6 +347,43 @@ var DeterminantDependentColumns = determinantDependentColumnsThm{family.Add(regi
 						a.MemberOf[on.R](a.TermAs[A]("determinant(R, n, P)"), detPIn),
 						a.MemberOf[on.R](w.Apply(j), weightIn))))
 		}),
+})}
+
+// RightInverseDeterminantNonzero — over an integral domain, a square matrix
+// with a right inverse has a nonzero determinant: det P · det Q is the
+// determinant of P·Q, the identity, so it is one, and were det P zero the
+// product would be zero, while one is not. A one-sided inverse is all it
+// asks.
+var RightInverseDeterminantNonzero = rightInverseDeterminantNonzeroThm{family.Add(registry.ProofEntry{
+	Name: "RightInverseDeterminantNonzero",
+	Key:  "prop_a5aa54b4d8460766",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:integral_domain_on(A). ∀n:num. ∀P Q:(num → num → A).",
+		Hypotheses: []string{
+			"matrix_over(R, n, P)",
+			"matrix_over(R, n, Q)",
+			"matrix_product(R, n, P, Q) = matrix_identity(R, n)",
+		},
+		Conclusion: "determinant(R, n, P) ≠ R.zero",
+	}, func(
+		a *Argument,
+		R integral_domain.IntegralDomainFact[on.R],
+		n *Expr[Nat],
+		P, Q *Mat[A, DimN, DimN],
+		given Fact,
+	) {
+		c := integral_domain.Ring.Read(R)
+		a.Show(
+			"det P times det Q is one, so det P cannot be zero",
+			By(
+				Normalized,
+				given,
+				DeterminantMultiplicative.Read(c).At(n, P, Q),
+				DeterminantIdentity.Read(c).At(n),
+				DeterminantInCarrier.Read(c).At(n, Q),
+				comm_ring.MulLeftZeroOn.Read(c).AsFact().At(a.TermAs[A]("determinant(R, n, Q)")),
+				integral_domain.OneNotZero.Read(R)))
+	}),
 })}
 
 // DeterminantZeroIffDependent — over a field, the determinant is nonzero
@@ -404,7 +444,7 @@ func matrixColumnMapOnBasis(ctx *Script) *GoalStackNode {
 				inI := b.Assume()
 				b.Show(
 					"read the column map on the standard vector",
-					BySets(inI, over, MatrixColumnMapOnDelta.Read(c).At(n, P, j)))
+					BySets(inI, over, matrix.MatrixColumnMapOnDelta.Read(c).At(n, P, j)))
 			}))
 		a.Show(
 			"take the images of the two agreeing index maps",
@@ -426,10 +466,12 @@ func matrixColumnMapOnBasis(ctx *Script) *GoalStackNode {
 	})
 }
 
-// determinantColumnMapInjective — over an integral domain, a nonzero
+// MatrixColumnMapInjective — over an integral domain, a nonzero
 // determinant makes the column map one to one.
-func determinantColumnMapInjective(ctx *Script) *GoalStackNode {
-	return ctx.Lemma(Statement{
+var MatrixColumnMapInjective = matrixColumnMapInjectiveThm{family.Add(registry.ProofEntry{
+	Name: "MatrixColumnMapInjective",
+	Key:  "prop_b57cd4bc990c6b78",
+	Build: family.Theorem(Statement{
 		Binders: "∀R:integral_domain_on(A). ∀n:num. ∀P:(num → num → A).",
 		Hypotheses: []string{
 			"matrix_over(R, n, P)",
@@ -446,7 +488,7 @@ func determinantColumnMapInjective(ctx *Script) *GoalStackNode {
 	) {
 		c := integral_domain.Ring.Read(R)
 		ring := a.TermAs[RingOps[A]]("R")
-		linear := a.Simplified(GroupPremises(given, MatrixColumnMapLinear.Read(c).At(n, P)))
+		linear := a.Simplified(GroupPremises(given, matrix.MatrixColumnMapLinear.Read(c).At(n, P)))
 		_, iDef := a.LetAs[Set[Nat]]("I", "{i:num | i < n}")
 		_, vDef := a.LetAs[module_record.ModuleOps[A, Fun[Nat, A]]]("V", "free_module_record(R, I)")
 		_, tDef := a.LetAs[Fun[Fun[Nat, A], Fun[Nat, A]]](
@@ -462,7 +504,7 @@ func determinantColumnMapInjective(ctx *Script) *GoalStackNode {
 					"∀i:num. u(i) ∈ R.carrier ∧ (n ≤ i ⇒ u(i) = R.zero)",
 					vDef.Rw(),
 					iDef.Rw(),
-					By(kernel, CoordinateVectorMember.At(ring, n, u)))
+					By(kernel, matrix.CoordinateVectorMember.At(ring, n, u)))
 				relation := b.Have(
 					"the kernel equation is a zero relation in every row below n",
 					"∀r:num. r < n ⇒ module_sum(R.add, R.zero, {k:num | k < n}, λk:num. P(r, k) * u(k)) = R.zero",
@@ -503,25 +545,17 @@ func determinantColumnMapInjective(ctx *Script) *GoalStackNode {
 							By(coefficients.At(x), coordinates.At(x), nat_order.NotLessThan.At(x, n)))
 					}))
 			}))
-		kernel := a.Have(
-			"the kernel is the singleton zero vector",
-			"group_kernel(V.zero, V.carrier, T) = {V.zero}",
-			Simp(Fwd(group_homomorphism.GroupKernelDef)),
-			BySets(
-				module_homomorphism.HomZero.Read(linear),
-				group.OneIn.Read(module.AddGroupOn.Read(module_homomorphism.HomSource.Read(linear))),
-				zeroKernel))
 		a.Show(
-			"a linear map with trivial kernel is injective",
-			By(module_homomorphism.KernelTrivialIffInjective.Read(linear), kernel))
-	})
-}
+			"a linear map sending only the zero vector to zero is injective",
+			By(module_homomorphism.ZeroKernelInjective.Read(linear), zeroKernel))
+	}),
+})}
 
 // determinantColumnsBasis — over a field, a nonzero determinant makes the
 // columns a basis of the coordinate module.
 func determinantColumnsBasis(
 	ctx *Script,
-	columnMapOnBasis, columnMapInjective *GoalStackNode,
+	columnMapOnBasis *GoalStackNode,
 ) *GoalStackNode {
 	return ctx.Lemma(Statement{
 		Binders: "∀L:field_on(A). ∀n:num. ∀P:(num → num → A).",
@@ -546,7 +580,7 @@ func determinantColumnsBasis(
 					"equal distinct columns would force determinant zero",
 					By(L, equal, given, DeterminantEqualColumns.Read(c).At(n, P, x, y)))
 			}))
-		linear := a.Simplified(GroupPremises(given, MatrixColumnMapLinear.Read(c).At(n, P)))
+		linear := a.Simplified(GroupPremises(given, matrix.MatrixColumnMapLinear.Read(c).At(n, P)))
 		image := a.Simplified(GroupPremises(given, Read(columnMapOnBasis, c).At(n, P)))
 		I, iDef := a.LetAs[Set[Nat]]("I", "{i:num | i < n}")
 		standard := a.Simplified(free_module.DeltaAtBasis.Read(c).At(I))
@@ -564,7 +598,7 @@ func determinantColumnsBasis(
 				tDef,
 				iDef,
 				given,
-				Read(columnMapInjective, integral_domain.FieldIntegralDomain.Read(L)).At(n, P)))
+				MatrixColumnMapInjective.Read(integral_domain.FieldIntegralDomain.Read(L)).At(n, P)))
 		independent := a.Have(
 			"the injective linear image of the standard basis is independent",
 			"module_independent(field_ring(L), V, C)",
@@ -615,38 +649,6 @@ func determinantColumnsBasis(
 	})
 }
 
-// determinantRightInverseNonzero — over an integral domain, a matrix with a
-// right inverse has nonzero determinant.
-func determinantRightInverseNonzero(ctx *Script) *GoalStackNode {
-	return ctx.Lemma(Statement{
-		Binders: "∀R:integral_domain_on(A). ∀n:num. ∀P Q:(num → num → A).",
-		Hypotheses: []string{
-			"matrix_over(R, n, P)",
-			"matrix_over(R, n, Q)",
-			"matrix_product(R, n, P, Q) = matrix_identity(R, n)",
-		},
-		Conclusion: "determinant(R, n, P) ≠ R.zero",
-	}, func(
-		a *Argument,
-		R integral_domain.IntegralDomainFact[on.R],
-		n *Expr[Nat],
-		P, Q *Mat[A, DimN, DimN],
-		given Fact,
-	) {
-		c := integral_domain.Ring.Read(R)
-		a.Show(
-			"det P times det Q is one, so det P cannot be zero",
-			By(
-				Normalized,
-				given,
-				DeterminantMultiplicative.Read(c).At(n, P, Q),
-				DeterminantIdentity.Read(c).At(n),
-				DeterminantInCarrier.Read(c).At(n, Q),
-				comm_ring.MulLeftZeroOn.Read(c).AsFact().At(a.TermAs[A]("determinant(R, n, Q)")),
-				integral_domain.OneNotZero.Read(R)))
-	})
-}
-
 // matrixIdentityByColumns — a matrix over c whose columns below n are the
 // standard vectors is the identity.
 func matrixIdentityByColumns(ctx *Script) *GoalStackNode {
@@ -683,7 +685,7 @@ func matrixIdentityByColumns(ctx *Script) *GoalStackNode {
 						columns.At(j),
 						below,
 						matrix.TransposeDef.At(Q, j, i),
-						MatrixIdentityColumn.At(R, n, j)))
+						matrix.MatrixIdentityColumn.At(R, n, j)))
 			})
 		a.Otherwise(
 			"a column from n on is zero in both matrices",
@@ -693,9 +695,9 @@ func matrixIdentityByColumns(ctx *Script) *GoalStackNode {
 					By(
 						outside,
 						over,
-						MatrixOverEntries.Read(c).At(n, Q),
+						matrix.MatrixOverEntries.Read(c).At(n, Q),
 						nat_order.NotLessThan.At(j, n),
-						MatrixIdentityDef.At(R, n, i, j)))
+						matrix.MatrixIdentityDef.At(R, n, i, j)))
 			})
 	})
 }
@@ -722,7 +724,7 @@ func matrixColumnMapSection(ctx *Script, columnMapOnBasis *GoalStackNode) *GoalS
 	}, func(a *Argument, L field.FieldFact[on.L], n *Expr[Nat], P *Mat[A, DimN, DimN], given Fact) {
 		c := field.RingOn.Read(L)
 		R := a.TermAs[RingOps[A]]("field_ring(L)")
-		linear := a.Simplified(GroupPremises(given, MatrixColumnMapLinear.Read(c).At(n, P)))
+		linear := a.Simplified(GroupPremises(given, matrix.MatrixColumnMapLinear.Read(c).At(n, P)))
 		basisImage := a.Simplified(GroupPremises(given, Read(columnMapOnBasis, c).At(n, P)))
 		I, _ := a.LetAs[Set[Nat]]("I", "{i:num | i < n}")
 		standard := a.Simplified(free_module.DeltaAtBasis.Read(c).At(I))
@@ -825,7 +827,7 @@ func matrixOfSection(ctx *Script, identityByColumns *GoalStackNode) *GoalStackNo
 						carrier,
 						iDef,
 						basisValues.At(j),
-						CoordinateVectorMember.At(R, n, b.VecAs[A, DimN]("g(delta_at(c.zero, c.one, j))"))))
+						matrix.CoordinateVectorMember.At(R, n, b.VecAs[A, DimN]("g(delta_at(c.zero, c.one, j))"))))
 			}))
 		entries := a.Have(
 			"Q has carrier entries and finite square support",
@@ -852,7 +854,7 @@ func matrixOfSection(ctx *Script, identityByColumns *GoalStackNode) *GoalStackNo
 		qOver := a.Have(
 			"Q is a matrix over c",
 			"matrix_over(c, n, Q)",
-			By(entries, MatrixOverEntries.Read(c).At(n, Q)))
+			By(entries, matrix.MatrixOverEntries.Read(c).At(n, Q)))
 		qColumns := a.Have(
 			"the columns of Q below n are the g-images of standard vectors",
 			"∀j:num. j ∈ I ⇒ transpose(Q, j) = g(delta_at(c.zero, c.one, j))",
@@ -894,7 +896,7 @@ func matrixOfSection(ctx *Script, identityByColumns *GoalStackNode) *GoalStackNo
 				rightColumns,
 				over,
 				qOver,
-				MatrixProductOver.Read(c).At(n, P, Q),
+				matrix.MatrixProductOver.Read(c).At(n, P, Q),
 				Read(identityByColumns, c).At(n, PQ)))
 		a.Show(
 			"Q is a matrix over c and a right inverse of P",
@@ -906,7 +908,7 @@ func matrixOfSection(ctx *Script, identityByColumns *GoalStackNode) *GoalStackNo
 // is also a left inverse.
 func matrixRightInverseIsLeft(
 	ctx *Script,
-	columnMapInjective, rightNonzero, identityByColumns *GoalStackNode,
+	identityByColumns *GoalStackNode,
 ) *GoalStackNode {
 	return ctx.Lemma(Statement{
 		Binders: "∀R:integral_domain_on(A). ∀n:num. ∀P Q:(num → num → A).",
@@ -934,11 +936,11 @@ func matrixRightInverseIsLeft(
 		linear := a.Have(
 			"the column map of P is linear",
 			"module_homomorphism(R, V, V, T)",
-			By(tDef, iDef, vDef, over, MatrixColumnMapLinear.Read(c).At(n, P)))
+			By(tDef, iDef, vDef, over, matrix.MatrixColumnMapLinear.Read(c).At(n, P)))
 		qLinear := a.Have(
 			"and so is the column map of Q",
 			"module_homomorphism(R, V, V, S)",
-			By(sDef, iDef, vDef, qOver, MatrixColumnMapLinear.Read(c).At(n, Q)))
+			By(sDef, iDef, vDef, qOver, matrix.MatrixColumnMapLinear.Read(c).At(n, Q)))
 		carrier := a.Have(
 			"V consists of the supported coordinate vectors",
 			"V.carrier = finite_supp(R.zero, R.carrier, I)",
@@ -947,11 +949,11 @@ func matrixRightInverseIsLeft(
 		nonzero := a.Have(
 			"a right inverse makes the determinant nonzero",
 			"determinant(R, n, P) ≠ R.zero",
-			By(over, qOver, rightProduct, Read(rightNonzero, R).At(n, P, Q)))
+			By(over, qOver, rightProduct, RightInverseDeterminantNonzero.Read(R).At(n, P, Q)))
 		injective := a.Have(
 			"the column map of P is therefore injective",
 			"injective_on(V.carrier, T)",
-			By(tDef, iDef, carrier, over, nonzero, Read(columnMapInjective, R).At(n, P)))
+			By(tDef, iDef, carrier, over, nonzero, MatrixColumnMapInjective.Read(R).At(n, P)))
 		productColumns := a.Have(
 			"a column of P times Q is the column map of P on the corresponding Q column",
 			"∀j:num. transpose(matrix_product(R, n, P, Q), j) = T(transpose(Q, j))",
@@ -961,7 +963,7 @@ func matrixRightInverseIsLeft(
 			"the identity's columns below n are the standard vectors",
 			"∀j:num. j < n ⇒ transpose(matrix_identity(R, n), j) = delta_at(R.zero, R.one, j)",
 			a.ForEach(func(j *Expr[Nat]) Action {
-				return By(Normalized, matrix.TransposeDef, MatrixIdentityColumn.At(ring, n, j))
+				return By(Normalized, matrix.TransposeDef, matrix.MatrixIdentityColumn.At(ring, n, j))
 			}))
 		onStandard := a.Have(
 			"the column map of P undoes the column map of Q on each standard vector",
@@ -980,7 +982,7 @@ func matrixRightInverseIsLeft(
 						rightProduct,
 						productColumns.At(j),
 						identityColumns.At(j),
-						MatrixColumnMapOnDelta.Read(c).At(n, Q, j)))
+						matrix.MatrixColumnMapOnDelta.Read(c).At(n, Q, j)))
 			}))
 		compositeLinear := a.Have(
 			"T after S is linear, the composite read pointwise",
@@ -1057,7 +1059,7 @@ func matrixRightInverseIsLeft(
 						over,
 						oppositeColumns.At(j),
 						leftInverse.At(delta),
-						MatrixColumnMapOnDelta.Read(c).At(n, P, j),
+						matrix.MatrixColumnMapOnDelta.Read(c).At(n, P, j),
 						free_module.DeltaAtIn.Read(c).At(b.TermAs[Set[Nat]]("{i:num | i < n}"), j)))
 			}))
 		QP := a.MatAs[A, DimN, DimN]("matrix_product(R, n, Q, P)")
@@ -1067,7 +1069,7 @@ func matrixRightInverseIsLeft(
 				over,
 				qOver,
 				leftColumns,
-				MatrixProductOver.Read(c).At(n, Q, P),
+				matrix.MatrixProductOver.Read(c).At(n, Q, P),
 				Read(identityByColumns, c).At(n, QP)))
 	})
 }
@@ -1115,14 +1117,11 @@ func matrixColumnBasisInverse(
 // for the column set.
 func determinantZeroIffDependent(ctx *Script, headline string) *GoalStackNode {
 	columnMapOnBasis := matrixColumnMapOnBasis(ctx)
-	columnMapInjective := determinantColumnMapInjective(ctx)
-	columnsBasis := determinantColumnsBasis(ctx, columnMapOnBasis, columnMapInjective)
-	rightNonzero := determinantRightInverseNonzero(ctx)
+	columnsBasis := determinantColumnsBasis(ctx, columnMapOnBasis)
 	identityByColumns := matrixIdentityByColumns(ctx)
 	columnMapSection := matrixColumnMapSection(ctx, columnMapOnBasis)
 	sectionMatrix := matrixOfSection(ctx, identityByColumns)
-	rightInverseIsLeft := matrixRightInverseIsLeft(
-		ctx, columnMapInjective, rightNonzero, identityByColumns)
+	rightInverseIsLeft := matrixRightInverseIsLeft(ctx, identityByColumns)
 	columnsInverse := matrixColumnBasisInverse(ctx, columnMapSection, sectionMatrix, rightInverseIsLeft)
 	return ctx.Theorem(headline, func(
 		a *Argument,
@@ -1138,6 +1137,6 @@ func determinantZeroIffDependent(ctx *Script, headline string) *GoalStackNode {
 				over,
 				Read(columnsBasis, L).At(n, P),
 				Read(columnsInverse, L).At(n, P),
-				Read(rightNonzero, integral_domain.FieldIntegralDomain.Read(L)).At(n, P)))
+				RightInverseDeterminantNonzero.Read(integral_domain.FieldIntegralDomain.Read(L)).AsFact().At(n, P)))
 	})
 }

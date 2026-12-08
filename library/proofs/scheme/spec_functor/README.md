@@ -15,7 +15,6 @@ valid sections; values of the total maps outside these carriers are free.
 | `SpecSectionMapDef` | pointwise fraction maps on the preimage, empty elsewhere |
 | `SpecPointMapExtensional` | maps agreeing on the carrier induce the same map on spectrum points |
 | `SpecSectionMapExtensional` | maps agreeing on the carrier induce the same map on valid sections |
-| `PreimagePrime` | the contraction `preimage_on(R, φ, q)` of a prime ideal along a ring homomorphism is prime |
 | `SpecMapContinuous` | the point map is continuous and the preimage of D(a) is D(φ(a)) |
 | `SpecSectionIn` | the image of a regular section is a regular section — card |
 | `SpecSectionHomomorphism` | the section maps are ring homomorphisms — card |

@@ -1397,6 +1397,37 @@ func (th subEqZeroReading) At[Type0 TypePhantom](u, v Typed[Fun[Nat, Type0]]) Fa
 	return th.fact.At(u, v)
 }
 
+type subZeroOnThm struct{ entry *registry.ProofEntry }
+
+func (th subZeroOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subZeroOnThm) DepName() string { return th.entry.Name }
+
+func (th subZeroOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subZeroOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subZeroOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], u Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, u)
+}
+
+type subZeroOnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th subZeroOnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th subZeroOnThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) subZeroOnReading[Car0] {
+	return subZeroOnReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th subZeroOnReading[Car0]) At[Type0 TypePhantom](u Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(u)
+}
+
 type subspaceIterateThm struct{ entry *registry.ProofEntry }
 
 func (th subspaceIterateThm) Entry() *registry.ProofEntry { return th.entry }

@@ -29,7 +29,10 @@
 // decides whether to write, the member replays strictly against the
 // blob it leaves, under every check XUGO_REPLAY_ONE makes
 // (verifyRecordedMember) — a recording that passes is the member's
-// replay, and one that does not writes nothing.
+// replay, and one that does not writes nothing. The value may list
+// several members, separated by commas or whitespace: they are
+// recorded one after another in the order given, in one process,
+// each as a run of its own would record it (recordFamilyMembersCNF).
 //
 // - XUGO_FAMILY_CNF_GC=<family>: consolidation-phase hygiene —
 // the union semantics above only ever ADD keys, so re-curations
@@ -159,6 +162,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode"
 
 	"google.golang.org/protobuf/proto"
 
@@ -172,7 +176,9 @@ import (
 	"github.com/euc-ai/xugo/prover/solver/refuter"
 )
 
-// envRecordFamilyCNF names the registry entry to record a .cnf.pb for.
+// envRecordFamilyCNF names the registry entries to record into their
+// families' .cnf.pb: one registered name, or several separated by
+// commas or whitespace (recordList).
 const envRecordFamilyCNF = "XUGO_RECORD_FAMILY_CNF"
 
 // envFamilyCNFGC names the family whose pb gets garbage-collected:
@@ -260,8 +266,8 @@ func lockFamilyPB(t *testing.T, family *registry.Family) (release func()) {
 // _RecorderSetup is what every run of the recorder in one process
 // shares: the bundles installed and warmed for the family, and the
 // corpus trust frontier (corpusFrontier). A GC prepares it once for
-// the family; a member record once for its member, and the verifying
-// replay that follows runs on the same one.
+// the family; a member record once for the members it lists, and the
+// verifying replay that follows each runs on the same one.
 type _RecorderSetup struct {
 	frontier func(core.Prop) bool
 }
@@ -282,9 +288,10 @@ func prepareRecorder(t *testing.T) *_RecorderSetup {
 // - XUGO_FAMILY_CNF_GC=<family>: collect the family pb to the rows
 // its members' rows name (see file header).
 //
-// - XUGO_RECORD_FAMILY_CNF=<name>: record that member's live CNF
-// refutes and merge them into the family's shared
-// <family>/<family>.cnf.pb (warm + non-strict run; see header).
+// - XUGO_RECORD_FAMILY_CNF=<name>[,<name>…]: record each named
+// member's live CNF refutes and merge them into its family's shared
+// <family>/<family>.cnf.pb (warm + non-strict run; see header), each
+// member a subtest named by it.
 //
 // - either of the two with XUGO_RECORD_CNF_DRY_RUN=1: the same run,
 // reported, and nothing written (envRecordCNFDryRun).
@@ -297,12 +304,8 @@ func TestRecordFamilyCNF(t *testing.T) {
 		return
 	}
 
-	if name := os.Getenv(envRecordFamilyCNF); name != "" {
-		entry, found := registry.ByName(name)
-		if !found {
-			t.Fatalf("XUGO_RECORD_FAMILY_CNF=%q: not in proof registry", name)
-		}
-		recordFamilyMemberCNF(t, entry, entry.Family())
+	if spec := os.Getenv(envRecordFamilyCNF); spec != "" {
+		recordFamilyMembersCNF(t, spec)
 		return
 	}
 
@@ -339,18 +342,81 @@ func currentFamilyPB(family *registry.Family) []byte {
 	return family.CNF
 }
 
+// recordList reads envRecordFamilyCNF's value: the registered names of
+// the members to record, separated by commas or whitespace as
+// XUGO_REPLAY_SCOPE's tokens are, in the order given, a name given
+// twice read once. Every name is resolved before a member runs, and the
+// error names each one no entry registers.
+func recordList(spec string) ([]*registry.ProofEntry, error) {
+	var entries []*registry.ProofEntry
+	var unknown []string
+	seen := map[*registry.ProofEntry]bool{}
+	separator := func(r rune) bool { return r == ',' || unicode.IsSpace(r) }
+	for _, name := range strings.FieldsFunc(spec, separator) {
+		e, found := registry.ByName(name)
+		switch {
+		case !found:
+			unknown = append(unknown, strconv.Quote(name))
+		case !seen[e]:
+			seen[e] = true
+			entries = append(entries, e)
+		}
+	}
+	if len(unknown) > 0 {
+		return nil, fmt.Errorf("%s: not in the proof registry (a member is named <family>.<Name>, as `xugo query member` prints its entry; "+
+			"several are separated by commas or whitespace) — nothing was recorded", strings.Join(unknown, ", "))
+	}
+	if len(entries) == 0 {
+		return nil, fmt.Errorf("%q names no member", spec)
+	}
+	return entries, nil
+}
+
+// recordFamilyMembersCNF records the members spec lists
+// (recordList), one after another in the order given, each as a
+// subtest named by the member: a member whose record fails stops
+// neither the records after it nor their writes, and the run fails
+// naming it. The bundles are installed and warmed once. What a member
+// is recorded and verified against is what a run of its own would
+// read: the family's blob as the disk has it, and the records of the
+// other members as a binary linked at that moment embeds them — a
+// family adopts each blob the run writes (registry.Family.AdoptCNF).
+func recordFamilyMembersCNF(t *testing.T, spec string) {
+	entries, err := recordList(spec)
+	if err != nil {
+		t.Fatalf("%s: %v", envRecordFamilyCNF, err)
+	}
+	// The bundles are warmed before any lock is taken: they read
+	// nothing of a family's blob, and a recorder waiting behind this
+	// one waits for the runs alone.
+	var setup *_RecorderSetup
+	if slices.ContainsFunc(entries, func(e *registry.ProofEntry) bool { return !e.ServedAsAxiom() }) {
+		setup = prepareRecorder(t)
+	}
+	var failed []string
+	for _, e := range entries {
+		if !t.Run(e.Name, func(t *testing.T) { recordFamilyMemberCNF(t, e, e.Family(), setup) }) {
+			failed = append(failed, e.Name)
+		}
+	}
+	if len(entries) > 1 {
+		t.Logf("%d member(s) listed, %d recorded or skipped, %d failed", len(entries), len(entries)-len(failed), len(failed))
+	}
+	if len(failed) > 0 {
+		t.Logf("not recorded: %s", strings.Join(failed, ","))
+	}
+}
+
 // recordFamilyMemberCNF records one family member's refutes and merges
 // them into the family's shared pb: the member runs with the existing
 // family pb installed warm but NON-STRICT (old keys deterministic, new
-// keys live + captured), then {existing} ∪ {captured} is written back.
-func recordFamilyMemberCNF(t *testing.T, e *registry.ProofEntry, family *registry.Family) {
+// keys live + captured), then {existing} ∪ {captured} is written back,
+// and the family adopts the written bytes. setup is the process's
+// (prepareRecorder).
+func recordFamilyMemberCNF(t *testing.T, e *registry.ProofEntry, family *registry.Family, setup *_RecorderSetup) {
 	if e.ServedAsAxiom() {
 		t.Skipf("%s is stated without a proof (a card, or the postulate): nothing refutes under it", e.Name)
 	}
-	// The bundles are warmed before the lock is taken: they read nothing
-	// of the family's blob, and a recorder waiting behind this one waits
-	// for the run alone.
-	setup := prepareRecorder(t)
 	defer lockFamilyPB(t, family)()
 	existing := currentFamilyPB(family)
 	blob, n, leaves, err := recordFamilyCNF(t, e, existing, setup)
@@ -412,6 +478,7 @@ func recordFamilyMemberCNF(t *testing.T, e *registry.ProofEntry, family *registr
 			n, e.Name, out, before, after, summary)
 		return
 	}
+	family.AdoptCNF(merged)
 	t.Logf("recorded %d CNF proto(s) for %s: %s — %s → %s; %s",
 		n, e.Name, out, before, after, summary)
 }
@@ -1238,6 +1305,34 @@ func recordFamilyCNF(t *testing.T, e *registry.ProofEntry, warm []byte, setup *_
 		return nil, 0, nil, fmt.Errorf("marshal CNFCache: %w", merr)
 	}
 	return blob, touched.Len(), capture.Goals(), nil
+}
+
+// TestRecordList: the recorder's list is read in the order given, a
+// comma or whitespace between names, a name given twice read once; a
+// name no entry registers refuses the whole list, every such name
+// said.
+func TestRecordList(t *testing.T) {
+	all := registry.All()
+	if len(all) < 2 {
+		t.Skip("the registry holds fewer than two entries")
+	}
+	first, second := all[0], all[1]
+
+	entries, err := recordList(second.Name + ", " + first.Name + "\n" + second.Name)
+	if err != nil {
+		t.Fatalf("recordList: %v", err)
+	}
+	if len(entries) != 2 || entries[0] != second || entries[1] != first {
+		t.Errorf("recordList read %d entries, want %s then %s", len(entries), second.Name, first.Name)
+	}
+
+	_, err = recordList(first.Name + ",zz_no_family.NoSuchMember,zz_no_family.Another")
+	if err == nil || !strings.Contains(err.Error(), `"zz_no_family.NoSuchMember", "zz_no_family.Another"`) {
+		t.Errorf("recordList with two unregistered names: err = %v, want both named", err)
+	}
+	if _, err := recordList(" , "); err == nil {
+		t.Error("recordList of separators alone: want an error")
+	}
 }
 
 // TestDryRunValue: the dry-run switch is read as a boolean. Unset and 0

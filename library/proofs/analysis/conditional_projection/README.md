@@ -9,12 +9,12 @@ On a finite measure space, orthogonal projection onto the closed subspace of cla
 | `CondExpDef` | cond_exp |
 | `complexCondExpDef` | complex_cond_exp |
 | `conditionalClassDef` | conditional_class |
-| `CondExpExistsL2` | ∃Y:(A → real). is_cond_exp(Ω, S, μ, G, X, Y) ∧ real_integrable(Ω, S, μ, λx:A. Y(x) * Y(x)) — card |
-| `CondExpIffProjection` | is_cond_exp(Ω, S, μ, G, X, Y) ⇔ real_ae_class(Ω, S, μ, Y) = hilbert_projection(lp_module(Ω, S, μ, &2), l2_inner(Ω, S, μ), lp_measurable_subspace(Ω, S, μ, G, &2), real_ae_class(Ω, S, μ, X)) — card |
-| `CondExpL2Bound` | real_integrable(Ω, S, μ, λx:A. Y(x) * Y(x)) ∧ measure_integral(Ω, S, μ, λx:A. Y(x) * Y(x)) ≤ measure_integral(Ω, S, μ, λx:A. X(x) * X(x)) — card |
-| `CondExpResidualOrthogonal` | real_integrable(Ω, S, μ, λx:A. (X(x) - Y(x)) * Z(x)) ∧ measure_integral(Ω, S, μ, λx:A. (X(x) - Y(x)) * Z(x)) = &0 — card |
-| `CondExpExists` | ∃Y:(A → real). is_cond_exp(Ω, S, μ, G, X, Y) — card |
-| `CondExpSpecification` | is_cond_exp(Ω, S, μ, G, X, cond_exp(Ω, S, μ, G, X)) — card |
-| `ConditionalClassOperator` | bounded_operator(lp_module(Ω, S, μ, &1), lp_norm(Ω, S, μ, &1), lp_module(Ω, S, μ, &1), lp_norm(Ω, S, μ, &1), conditional_class(Ω, S, μ, G)) ∧ image(conditional_class(Ω, S, μ, G), lp_module(Ω, S, μ, &1).carrier) ⊆ lp_measurable_subspace(Ω, S, μ, G, &1) — card |
-| `ConditionalClassRealContraction` | conditional_class(Ω, S, μ, G, Q) ∈ lp_real_module(Ω, S, μ, &1).carrier ∧ lp_norm(Ω, S, μ, &1, conditional_class(Ω, S, μ, G, Q)) ≤ lp_norm(Ω, S, μ, &1, Q) — card |
-| `ConditionalClassProjection` | conditional_class(Ω, S, μ, G, Q) = hilbert_projection(lp_module(Ω, S, μ, &2), l2_inner(Ω, S, μ), lp_measurable_subspace(Ω, S, μ, G, &2), Q) — card |
+| `CondExpExistsL2` | On a finite measure space, a measurable square-integrable X has a conditional expectation given a sub-σ-algebra G that is itself square integrable — card |
+| `CondExpIffProjection` | On a finite measure space, for square-integrable X and square-integrable G-measurable Y, Y is a conditional expectation of X given G exactly when the a.e. class of Y is the orthogonal projection of the class of X onto the L² subspace of classes with a G-measurable representative — card |
+| `CondExpL2Bound` | On a finite measure space, a conditional expectation Y of a square-integrable X is square integrable, and the integral of Y² is at most the integral of X² — card |
+| `CondExpResidualOrthogonal` | On a finite measure space, if Y is a conditional expectation of a square-integrable X given G, the residual X − Y times any square-integrable G-measurable Z is integrable with integral zero — card |
+| `CondExpExists` | On a finite measure space, every integrable X has a conditional expectation given a sub-σ-algebra G — card |
+| `CondExpSpecification` | On a finite measure space, the function the definition chooses as the conditional expectation of an integrable X given a sub-σ-algebra G does satisfy the conditional-expectation relation — card |
+| `ConditionalClassOperator` | On a finite measure space, conditional expectation given a sub-σ-algebra G acts on a.e. classes as a bounded operator on L¹ whose values are classes with a G-measurable representative — card |
+| `ConditionalClassRealContraction` | On a finite measure space, conditional expectation given G sends a real-valued L¹ class to a real-valued L¹ class of no larger L¹ norm — card |
+| `ConditionalClassProjection` | On a finite measure space, conditional expectation given G agrees on each L² class with the orthogonal projection onto the L² subspace of classes with a G-measurable representative — card |

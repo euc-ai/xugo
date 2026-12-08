@@ -256,8 +256,8 @@ func (th fixedFieldGaloisThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fixedFieldGaloisThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], M Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.Inst[Type0]().At(L, M, H)
+func (th fixedFieldGaloisThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, M Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
+	return th.Inst[Type0]().At(L, K, M, H)
 }
 
 type fixedFieldGaloisReading[Car0 on.Carrier] struct{ fact Fact }
@@ -271,8 +271,8 @@ func (th fixedFieldGaloisThm) Read[S interface {
 	return fixedFieldGaloisReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th fixedFieldGaloisReading[Car0]) At[Type0 TypePhantom](M Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
-	return th.fact.At(M, H)
+func (th fixedFieldGaloisReading[Car0]) At[Type0 TypePhantom](K, M Typed[Set[Type0]], H Typed[Set[Permutation[Type0]]]) Fact {
+	return th.fact.At(K, M, H)
 }
 
 type galoisIffCardThm struct{ entry *registry.ProofEntry }
@@ -335,6 +335,37 @@ func (th galoisIffFixedThm) Read[S interface {
 
 func (th galoisIffFixedReading[Car0]) At[Type0 TypePhantom](K, M Typed[Set[Type0]]) Fact {
 	return th.fact.At(K, M)
+}
+
+type galoisNormProductThm struct{ entry *registry.ProofEntry }
+
+func (th galoisNormProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th galoisNormProductThm) DepName() string { return th.entry.Name }
+
+func (th galoisNormProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th galoisNormProductThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th galoisNormProductThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, L Typed[Set[Type0]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, K, L, x)
+}
+
+type galoisNormProductReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th galoisNormProductReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th galoisNormProductThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) galoisNormProductReading[Car0] {
+	return galoisNormProductReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th galoisNormProductReading[Car0]) At[Type0 TypePhantom](K, L Typed[Set[Type0]], x Typed[Type0]) Fact {
+	return th.fact.At(K, L, x)
 }
 
 type galoisOverDefThm struct{ entry *registry.ProofEntry }
@@ -417,6 +448,68 @@ func (th galoisTraceLinearThm) Read[S interface {
 
 func (th galoisTraceLinearReading[Car0]) At[Type0 TypePhantom](K, C Typed[Set[Type0]]) Fact {
 	return th.fact.At(K, C)
+}
+
+type normalEmbeddingsDifferByAutomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th normalEmbeddingsDifferByAutomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalEmbeddingsDifferByAutomorphismThm) DepName() string { return th.entry.Name }
+
+func (th normalEmbeddingsDifferByAutomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalEmbeddingsDifferByAutomorphismThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th normalEmbeddingsDifferByAutomorphismThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, M Typed[Set[Type0]], e, f Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(L, K, M, e, f)
+}
+
+type normalEmbeddingsDifferByAutomorphismReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th normalEmbeddingsDifferByAutomorphismReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th normalEmbeddingsDifferByAutomorphismThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) normalEmbeddingsDifferByAutomorphismReading[Car0] {
+	return normalEmbeddingsDifferByAutomorphismReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th normalEmbeddingsDifferByAutomorphismReading[Car0]) At[Type0 TypePhantom](K, M Typed[Set[Type0]], e, f Typed[Fun[Type0, Type0]]) Fact {
+	return th.fact.At(K, M, e, f)
+}
+
+type normalEmbeddingsSameImageThm struct{ entry *registry.ProofEntry }
+
+func (th normalEmbeddingsSameImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalEmbeddingsSameImageThm) DepName() string { return th.entry.Name }
+
+func (th normalEmbeddingsSameImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalEmbeddingsSameImageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th normalEmbeddingsSameImageThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, M Typed[Set[Type0]], e, f Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(L, K, M, e, f)
+}
+
+type normalEmbeddingsSameImageReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th normalEmbeddingsSameImageReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th normalEmbeddingsSameImageThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) normalEmbeddingsSameImageReading[Car0] {
+	return normalEmbeddingsSameImageReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th normalEmbeddingsSameImageReading[Car0]) At[Type0 TypePhantom](K, M Typed[Set[Type0]], e, f Typed[Fun[Type0, Type0]]) Fact {
+	return th.fact.At(K, M, e, f)
 }
 
 type normalIffMinimalPolynomialThm struct{ entry *registry.ProofEntry }
@@ -769,6 +862,22 @@ func (th separableOverDefThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K 
 	return th.Inst[Type0]().At(L, K, a)
 }
 
+type separableOverRestrictFieldThm struct{ entry *registry.ProofEntry }
+
+func (th separableOverRestrictFieldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th separableOverRestrictFieldThm) DepName() string { return th.entry.Name }
+
+func (th separableOverRestrictFieldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th separableOverRestrictFieldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th separableOverRestrictFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], U, K Typed[Set[Type0]], a Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, U, K, a)
+}
+
 type separableRootFieldGaloisThm struct{ entry *registry.ProofEntry }
 
 func (th separableRootFieldGaloisThm) Entry() *registry.ProofEntry { return th.entry }
@@ -831,22 +940,95 @@ func (th separableTowerReading[Car0]) At[Type0 TypePhantom](K, E Typed[Set[Type0
 	return WithMembers(th.fact.At(K, E, a), a)
 }
 
-type permutationRestrictDefThm struct{ entry *registry.ProofEntry }
+type basisEvaluationNonsingularThm struct{ entry *registry.ProofEntry }
 
-func (th permutationRestrictDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th basisEvaluationNonsingularThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th permutationRestrictDefThm) DepName() string { return th.entry.Name }
+func (th basisEvaluationNonsingularThm) DepName() string { return th.entry.Name }
 
-func (th permutationRestrictDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th basisEvaluationNonsingularThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th permutationRestrictDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th permutationRestrictDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th basisEvaluationNonsingularThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th permutationRestrictDefThm) At[Type0 TypePhantom](E Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(E, p)
+func (th basisEvaluationNonsingularThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K Typed[Set[Type0]], n Typed[Nat], e Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]], σ Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+	return th.Inst[Type0]().At(L, K, n, e, H, σ)
+}
+
+type basisEvaluationNonsingularReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th basisEvaluationNonsingularReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th basisEvaluationNonsingularThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) basisEvaluationNonsingularReading[Car0] {
+	return basisEvaluationNonsingularReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th basisEvaluationNonsingularReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], n Typed[Nat], e Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]], σ Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+	return th.fact.At(K, n, e, H, σ)
+}
+
+type normFromIndexedConjugatesThm struct{ entry *registry.ProofEntry }
+
+func (th normFromIndexedConjugatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normFromIndexedConjugatesThm) DepName() string { return th.entry.Name }
+
+func (th normFromIndexedConjugatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normFromIndexedConjugatesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th normFromIndexedConjugatesThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K Typed[Set[Type0]], x Typed[Type0], n Typed[Nat], e Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]], σ Typed[Fun[Nat, Permutation[Type0]]]) Fact {
+	return th.Inst[Type0]().At(L, K, x, n, e, H, σ)
+}
+
+type normFromIndexedConjugatesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th normFromIndexedConjugatesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th normFromIndexedConjugatesThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) normFromIndexedConjugatesReading[Car0] {
+	return normFromIndexedConjugatesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th normFromIndexedConjugatesReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], x *Member[Type0, Car0], n Typed[Nat], e Typed[Fun[Nat, Type0]], H Typed[Set[Permutation[Type0]]], σ Typed[Fun[Nat, Permutation[Type0]]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(K, x, n, e, H, σ), x)
+}
+
+type normalEmbeddingValueInImageThm struct{ entry *registry.ProofEntry }
+
+func (th normalEmbeddingValueInImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalEmbeddingValueInImageThm) DepName() string { return th.entry.Name }
+
+func (th normalEmbeddingValueInImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalEmbeddingValueInImageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th normalEmbeddingValueInImageThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, M Typed[Set[Type0]], e, f Typed[Fun[Type0, Type0]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, K, M, e, f, x)
+}
+
+type normalEmbeddingValueInImageReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th normalEmbeddingValueInImageReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th normalEmbeddingValueInImageThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) normalEmbeddingValueInImageReading[Car0] {
+	return normalEmbeddingValueInImageReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th normalEmbeddingValueInImageReading[Car0]) At[Type0 TypePhantom](K, M Typed[Set[Type0]], e, f Typed[Fun[Type0, Type0]], x Typed[Type0]) Fact {
+	return th.fact.At(K, M, e, f, x)
 }

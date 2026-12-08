@@ -2,7 +2,7 @@ package projection_bundle
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_topology"
@@ -22,7 +22,7 @@ var TrivialBundle = trivialBundleThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		continuous.Constant,
 		continuous.Eq,
-		module.ModuleSumSingle,
+		finite_sum.ModuleSumAtOneIndex,
 		complex_field.ConjOfReal,
 	},
 	Build: family.Card(Statement{
@@ -30,10 +30,10 @@ var TrivialBundle = trivialBundleThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{"is_topology(T)"},
 		Conclusion: "continuous_projection_bundle(T, projection_trivial(T, r))",
 	},
-		"The identity on the finite coordinate block is a continuous Hermitian "+
-			"projection. Each entry is constant on the carrier, one on the diagonal below r "+
-			"and zero elsewhere (continuous.Constant, continuous.Eq); conjugation fixes both "+
-			"(ConjOfReal), and an entry of its square has one nonzero term (ModuleSumSingle)."),
+		"The identity on the finite coordinate block is a continuous Hermitian projection. "+
+			"Each entry is constant on the carrier, one on the diagonal below r and zero "+
+			"elsewhere (continuous.Constant, continuous.Eq); conjugation fixes both "+
+			"(ConjOfReal), and an entry of its square has one nonzero term (ModuleSumAtOneIndex)."),
 })}
 
 var IsomorphismEquivalence = isomorphismEquivalenceThm{family.Add(registry.ProofEntry{
@@ -42,7 +42,7 @@ var IsomorphismEquivalence = isomorphismEquivalenceThm{family.Add(registry.Proof
 	Deps: []registry.EntryLike{
 		complex_topology.ContinuousComplexSum,
 		complex_topology.ContinuousComplexMul,
-		module.ModuleSumSwap,
+		finite_sum.ModuleSumSwap,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀T:set(set(A)). ∀P Q R:prod(num, A → num → num → complex).",
@@ -68,18 +68,18 @@ var SumBundle = sumBundleThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		continuous.Constant,
 		continuous.Eq,
-		module.ModuleSumDisjointUnion,
-		module.ModuleSumImage,
+		finite_sum.ModuleSumDisjointUnion,
+		finite_sum.ModuleSumImage,
 	},
 	Build: family.Card(Statement{
 		Binders:    "∀T:set(set(A)). ∀P Q:prod(num, A → num → num → complex).",
 		Hypotheses: []string{"continuous_projection_bundle(T, P)", "continuous_projection_bundle(T, Q)"},
 		Conclusion: "continuous_projection_bundle(T, projection_sum(P, Q))",
 	},
-		"The block diagonal projection is continuous, self-adjoint and idempotent. Each entry "+
-			"is an entry of P, a shifted entry of Q or zero (continuous.Constant, continuous.Eq). "+
-			"The sum over k < fst(P) + fst(Q) splits at fst(P) (ModuleSumDisjointUnion), its upper "+
-			"part read down by the shift (ModuleSumImage); the off-diagonal blocks contribute zero."),
+		"The block diagonal projection is continuous, self-adjoint and idempotent. Each entry is an "+
+			"entry of P, a shifted entry of Q or zero (continuous.Constant, continuous.Eq). The sum over "+
+			"k < fst(P) + fst(Q) splits at fst(P) (finite_sum.ModuleSumDisjointUnion), its upper part "+
+			"read down by the shift (finite_sum.ModuleSumImage); the off-diagonal blocks contribute zero."),
 })}
 
 var TensorBundle = tensorBundleThm{family.Add(registry.ProofEntry{
@@ -88,8 +88,8 @@ var TensorBundle = tensorBundleThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		complex_topology.ContinuousComplexMul,
 		continuous.Constant,
-		module.ModuleSumCross,
-		module.ModuleSumImage,
+		finite_sum.ModuleSumCross,
+		finite_sum.ModuleSumImage,
 		nat_div_mod.Division,
 		nat_div_mod.DivMultAdd,
 		nat_div_mod.ModMultAdd,
@@ -100,17 +100,22 @@ var TensorBundle = tensorBundleThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{"continuous_projection_bundle(T, P)", "continuous_projection_bundle(T, Q)"},
 		Conclusion: "continuous_projection_bundle(T, projection_tensor(P, Q))",
 	},
-		"Finite double sums give idempotence of the Kronecker projection; zero ambient dimension "+
-			"gives the zero projection. An entry is a product of an entry of P and one of Q "+
-			"(ContinuousComplexMul). The index k below fst(P)·fst(Q) is the pair (div(k, fst(Q)), rem(k, "+
-			"fst(Q))), a bijection onto the product of the two ranges (Division, DivMultAdd, ModMultAdd), "+
-			"so the sum over k is the double sum (ModuleSumImage, ModuleSumCross) and factors."),
+		"Finite double sums give idempotence of the Kronecker projection; zero ambient "+
+			"dimension gives the zero projection. An entry is a product of an entry of P "+
+			"and one of Q (ContinuousComplexMul). The index k below fst(P)·fst(Q) is the "+
+			"pair (div(k, fst(Q)), rem(k, fst(Q))), a bijection onto the product of the "+
+			"two ranges (Division, DivMultAdd, ModMultAdd), so the sum over k is the "+
+			"double sum (finite_sum.ModuleSumImage, finite_sum.ModuleSumCross) and factors."),
 })}
 
 var SumIsomorphism = sumIsomorphismThm{family.Add(registry.ProofEntry{
 	Name: "SumIsomorphism",
 	Key:  "prop_1b79b2bda6b5d4d2",
-	Deps: []registry.EntryLike{SumBundle, module.ModuleSumDisjointUnion, module.ModuleSumImage},
+	Deps: []registry.EntryLike{
+		SumBundle,
+		finite_sum.ModuleSumDisjointUnion,
+		finite_sum.ModuleSumImage,
+	},
 	Build: family.Card(Statement{
 		Binders:    "∀T:set(set(A)). ∀P Q R S:prod(num, A → num → num → complex).",
 		Hypotheses: []string{"projection_isomorphic(T, P, Q)", "projection_isomorphic(T, R, S)"},
@@ -126,8 +131,8 @@ var TensorIsomorphism = tensorIsomorphismThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		TensorBundle,
 		complex_topology.ContinuousComplexMul,
-		module.ModuleSumCross,
-		module.ModuleSumImage,
+		finite_sum.ModuleSumCross,
+		finite_sum.ModuleSumImage,
 	},
 	Build: family.Card(Statement{
 		Binders:    "∀T:set(set(A)). ∀P Q R S:prod(num, A → num → num → complex).",
@@ -200,7 +205,7 @@ var PointIsomorphicIffRank = pointIsomorphicIffRankThm{family.Add(registry.Proof
 	Key:  "prop_3a57a05464396681",
 	Deps: []registry.EntryLike{
 		RankTrace,
-		module.ModuleSumSwap,
+		finite_sum.ModuleSumSwap,
 		module_dimension.IdempotentTraceIsRank,
 		module_dimension.DimBasis,
 		module_dimension.TraceFromBasis,
@@ -238,7 +243,7 @@ var ProjectionsCloseIsomorphic = projectionsCloseIsomorphicThm{family.Add(regist
 	Deps: []registry.EntryLike{
 		complex_topology.ContinuousComplexSum,
 		complex_topology.ContinuousComplexMul,
-		module.ModuleSumSwap,
+		finite_sum.ModuleSumSwap,
 		complex_topology.ContinuousComplexInv,
 		complex_topology.ContinuousComplexProduct,
 		determinant.AdjugateIdentity,

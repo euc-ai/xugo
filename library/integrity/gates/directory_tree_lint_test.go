@@ -16,6 +16,7 @@ import (
 // one, is its aggregator, which links the families beneath it — a
 // family could not, since the families nested with it import it.
 func TestLintDirectoryTree(t *testing.T) {
+	wholeCorpusGate(t)
 	var families []string
 	for _, dir := range familyPackageDirs(t) {
 		families = append(families, chapterRel(dir))

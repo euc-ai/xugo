@@ -5,6 +5,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/analysis/hilbert_space"
 	"github.com/euc-ai/xugo/library/proofs/analysis/l2_space"
+	"github.com/euc-ai/xugo/library/proofs/analysis/lp_quotient"
 	"github.com/euc-ai/xugo/library/proofs/analysis/lp_space"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/measure/complex_measure_integral"
@@ -22,9 +23,9 @@ var CondExpExistsL2 = condExpExistsL2Thm{family.Add(registry.ProofEntry{
 		"the indicator of {0}, no G-measurable integrable Y matches the integral of X over Ω.",
 	Deps: []registry.EntryLike{
 		l2_space.L2Hilbert,
-		lp_space.LpMeasurableClosed,
-		lp_space.LpMeasurableRepresentative,
-		lp_space.LpNested,
+		lp_quotient.LpMeasurableClosed,
+		lp_quotient.LpMeasurableRepresentative,
+		lp_quotient.LpNested,
 		hilbert_space.OrthogonalDecomposition,
 		l2_space.L2InnerClasses,
 		event_integral.EventIntegralCarrier,
@@ -59,10 +60,10 @@ var CondExpIffProjection = condExpIffProjectionThm{family.Add(registry.ProofEntr
 	Deps: []registry.EntryLike{
 		l2_space.L2Hilbert,
 		lp_space.SimpleDenseInLp,
-		lp_space.LpMeasurableClosed,
+		lp_quotient.LpMeasurableClosed,
 		hilbert_space.OrthogonalDecomposition,
 		l2_space.L2InnerClasses,
-		lp_space.LpMeasurableRepresentative,
+		lp_quotient.LpMeasurableRepresentative,
 		event_integral.EventIntegralCarrier,
 		event_integral.EventIntegralEqOn,
 		event_integral.EventIntegralRestrict,
@@ -109,7 +110,7 @@ var CondExpL2Bound = condExpL2BoundThm{family.Add(registry.ProofEntry{
 		hilbert_space.ProjectionLinearContraction,
 		measure_integral.IntegrableAE,
 		l2_space.L2Hilbert,
-		lp_space.LpMeasurableClosed,
+		lp_quotient.LpMeasurableClosed,
 	},
 	Key: "prop_7746bffa27af4e8a",
 	Build: family.Card(Statement{
@@ -143,8 +144,8 @@ var CondExpResidualOrthogonal = condExpResidualOrthogonalThm{family.Add(registry
 		hilbert_space.OrthogonalDecomposition,
 		l2_space.L2Hilbert,
 		l2_space.L2InnerClasses,
-		lp_space.LpMeasurableClosed,
-		lp_space.LpMeasurableRepresentative,
+		lp_quotient.LpMeasurableClosed,
+		lp_quotient.LpMeasurableRepresentative,
 		complex_measure_integral.SquareProductIntegrable,
 		complex_measure_integral.ComplexRealEmbedding,
 		measure_integral.IntegrableDominated,
@@ -292,10 +293,10 @@ var ConditionalClassProjection = conditionalClassProjectionThm{family.Add(regist
 		CondExpIffProjection,
 		CondExpSpecification,
 		CondExpL2Bound,
-		lp_space.LpNested,
+		lp_quotient.LpNested,
 		hilbert_space.ProjectionLinearContraction,
 		l2_space.L2Hilbert,
-		lp_space.LpMeasurableClosed,
+		lp_quotient.LpMeasurableClosed,
 	},
 	Key: "prop_48d2960fcfae936c",
 	Build: family.Card(Statement{

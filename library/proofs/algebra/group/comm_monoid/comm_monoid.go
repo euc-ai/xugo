@@ -261,6 +261,50 @@ var LeftComm = leftCommThm{family.Add(registry.ProofEntry{
 	Build: CommMonoidAtUniverse.Law("∀x y z:A. op(x, op(y, z)) = op(y, op(x, z))", LeftCommOn),
 })}
 
+// InterchangeOn — the middle two of four factors trade places: reassociate so that x meets the product
+// y·z, let x pass y, and reassociate back.
+var InterchangeOn = interchangeOnThm{family.Add(registry.ProofEntry{
+	Name: "InterchangeOn",
+	Key:  "prop_7a1b27faefc7f0c5",
+	Build: CommMonoidOn.Law(Statement{
+		Binders: "∀w x y z:A.",
+		Hypotheses: []string{
+			"w ∈ c",
+			"x ∈ c",
+			"y ∈ c",
+			"z ∈ c",
+		},
+		Conclusion: "op(op(w, x), op(y, z)) = op(op(w, y), op(x, z))",
+	},
+		func(a *Argument, monoid CommMonoidFact[on.C], w, x, y, z *Member[A, on.C]) {
+			yz := OpIn.Read(monoid).At(y, z)
+			xz := OpIn.Read(monoid).At(x, z)
+			a.Show(
+				"reassociate, let x pass y, reassociate back",
+				CalcEq(
+					Leg(
+						a.TermAs[A]("op(w, op(x, op(y, z)))"),
+						"reassociate so that x meets y·z",
+						By(AssocOn.Read(monoid).At(w, x, yz))),
+					Leg(
+						a.TermAs[A]("op(w, op(y, op(x, z)))"),
+						"x passes y",
+						By(Normalized, LeftCommOn.Read(monoid).At(x, y, z))),
+					FinalLeg(
+						"reassociate back",
+						By(AssocOn.Read(monoid).At(w, y, xz))),
+				))
+		}),
+})}
+
+// Interchange — InterchangeOn on the whole type.
+var Interchange = interchangeThm{family.Add(registry.ProofEntry{
+	Name: "Interchange",
+	Key:  "prop_54b2c74f1e088796",
+	Build: CommMonoidAtUniverse.Law(
+		"∀w x y z:A. op(op(w, x), op(y, z)) = op(op(w, y), op(x, z))", InterchangeOn),
+})}
+
 // ---------------------------------------------------------------------------
 // The homomorphic image of a commutative monoid
 // ---------------------------------------------------------------------------

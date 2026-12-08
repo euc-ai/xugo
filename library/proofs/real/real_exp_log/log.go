@@ -320,6 +320,25 @@ var LogNonneg = logNonnegThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// LogPos — the logarithm of a real above 1 is positive: log is increasing
+// and vanishes at 1, so 1 < x puts log x above log 1 = 0.
+var LogPos = logPosThm{family.Add(registry.ProofEntry{
+	Name: "LogPos",
+	Key:  "prop_f0bfc4be1e0b495c",
+	Build: family.Theorem(Statement{
+		Binders: "∀x:real.",
+		Hypotheses: []string{
+			"&1 < x",
+		},
+		Conclusion: "&0 < log(x)",
+	},
+		func(arg *Argument, x *Expr[Real], aboveOne Fact) {
+			arg.Show(
+				"log is increasing, so 1 < x puts log x above log 1 = 0",
+				ByArith(aboveOne, LogOne, LogLessIff.At(arg.TermAs[Real]("&1"), x)))
+		}),
+})}
+
 // LogPowerLessEq — an inequality between powers of positive naturals survives
 // taking logarithms: log is increasing, and it turns a power into a multiple
 // of the logarithm of its base.

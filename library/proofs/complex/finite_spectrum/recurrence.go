@@ -10,7 +10,8 @@ package finite_spectrum
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/formal_series"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
@@ -116,7 +117,8 @@ var PowerSumClauses = powerSumClausesThm{family.Add(registry.ProofEntry{
 				"the prefix sum starts at zero and adds the last indexed power",
 				By(
 					set_basic.InUniv.Inst[Complex](),
-					module.ModuleSumBelowClauses.Read(module.RegularModuleOn.Read(complex_field.CommRingOn)).At(
+					finite_sum.ModuleSumBelowClauses.Read(
+						comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)).At(
 						powers)))
 		}),
 })}

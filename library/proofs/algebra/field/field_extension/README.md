@@ -60,3 +60,5 @@ a module over itself, on `M`.
 | `IntermediateDegree` | subfields `B ⊆ E ⊆ K` with `finite_extension(L, B, K)` ⇒ `finite_extension(L, B, E)`, `extension_degree(L, B, E) ≤ extension_degree(L, B, K)`, and `E = K` when the degrees agree |
 | `FiniteEmbeddingOnto` | a homomorphism of a finite extension `M/K` into the ambient field, fixing `K` and mapping `M` into itself, has image `M` |
 | `ExtensionDegreePositive` | A finite extension has positive degree |
+| `DegreeIndexedBasis` | a finite extension `M` of `K` has positive degree and a basis indexed by the numbers below its degree |
+| `RestrictedFieldExtension` | `finite_extension` and `extension_degree` read the same in a restriction `restrict_field(M, L)` of the field |

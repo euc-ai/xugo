@@ -9,8 +9,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/probability/normal_distribution"
 	"github.com/euc-ai/xugo/library/proofs/probability/probability_space"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
-	"github.com/euc-ai/xugo/library/proofs/real/lebesgue_integral"
-	"github.com/euc-ai/xugo/library/proofs/real/lebesgue_measure"
 	"github.com/euc-ai/xugo/library/proofs/real/lebesgue_riemann"
 	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
 	"github.com/euc-ai/xugo/library/proofs/real/real_continuous"
@@ -58,10 +56,6 @@ var NormalDistributionMoments = normalDistributionMomentsThm{family.Add(registry
 			"variance(𝕌, borel_sets(real_topology), normal_distribution(m, v), λx:real. x) = v",
 		Abbrev: Abbrev{
 			{Name: "lebesgueSets", Text: "{E:set(real) | lebesgue_measurable(E)}"},
-			{Name: "densityMeasure", Text: "density_measure(𝕌, " +
-				"    «lebesgueSets», " +
-				"    lebesgue_outer_measure, " +
-				"    λx:real. extended_of_real(normal_density(&0, &1, x)))"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		std := standardDensitySections(ctx)
@@ -86,7 +80,7 @@ var NormalDistributionMoments = normalDistributionMomentsThm{family.Add(registry
 					"    -normal_density(&0, &1, R) - -normal_density(&0, &1, -R))",
 				By(
 					order,
-					At(std.continuous, window),
+					normal_distribution.NormalDensityContinuous.At(a.TermAs[Real]("&0"), a.TermAs[Real]("&1"), window),
 					real_continuous.ContinuousOnNeg,
 					At(std.weightedContinuous, window),
 					std.negativeDerivative,
@@ -99,7 +93,7 @@ var NormalDistributionMoments = normalDistributionMomentsThm{family.Add(registry
 				"φ is even, so the increment vanishes",
 				ByArith(
 					increment,
-					At(std.even, R),
+					normal_distribution.NormalDensityEven.At(a.TermAs[Real]("&1"), R),
 					real_integral.HasIntegralValue.At(
 						weighted,
 						a.TermAs[Real]("-R"),
@@ -173,7 +167,7 @@ var NormalDistributionMoments = normalDistributionMomentsThm{family.Add(registry
 					"-real_integral(normal_density(&0, &1), -R, R)",
 				ByArith(
 					order,
-					At(std.continuous, window),
+					normal_distribution.NormalDensityContinuous.At(a.TermAs[Real]("&0"), a.TermAs[Real]("&1"), window),
 					real_integral.ContinuousHasIntegral.At(density, left, R),
 					real_integral.HasIntegralNeg.At(density, left, R, mass),
 					real_integral.RiemannIntegralScale.At(
@@ -186,7 +180,7 @@ var NormalDistributionMoments = normalDistributionMomentsThm{family.Add(registry
 						negated, left, R, a.TermAs[Real]("-real_integral(normal_density(&0, &1), -R, R)"))))
 			a.Show(
 				"φ is even, so the boundary terms are −2R·φ(R)",
-				ByArith(parts, remainder, At(std.even, R)))
+				ByArith(parts, remainder, normal_distribution.NormalDensityEven.At(a.TermAs[Real]("&1"), R)))
 		})
 		scaledBoundary := ctx.Lemma("∀x:real. "+
 			"    x * (&2 * x * normal_density(&0, &1, x)) ≤ &4 * (&1 / real_sqrt(&2 * π))",
@@ -253,7 +247,10 @@ var NormalDistributionMoments = normalDistributionMomentsThm{family.Add(registry
 								termNonnegative := c.Have(
 									"the term is nonnegative, so its distance from 0 is itself",
 									"|&2 * &n * normal_density(&0, &1, &n) - &0| = &2 * &n * normal_density(&0, &1, &n)",
-									ByArith(nonnegative, At(std.nonnegative, index), real_sgn_abs.AbsFixedIffNonneg.At(term)))
+									ByArith(
+										nonnegative,
+										normal_distribution.NormalDensityNonneg.At(c.TermAs[Real]("&0"), c.TermAs[Real]("&1"), index),
+										real_sgn_abs.AbsFixedIffNonneg.At(term)))
 								c.Cases(c.TermAs[Bool]("&n = &0"))
 								c.When(
 									"at n = 0 the term is 0",
@@ -308,8 +305,8 @@ var NormalDistributionMoments = normalDistributionMomentsThm{family.Add(registry
 						total,
 						mass,
 						At(std.windows, density),
-						At(std.continuous, line),
-						std.nonnegative,
+						normal_distribution.NormalDensityContinuous.At(zero, one, line),
+						At(normal_distribution.NormalDensityNonneg, zero, one),
 						extended_nonneg_real.SupSequenceOfReal.At(
 							a.TermAs[Fun[Nat, Real]]("λn:num. real_integral(normal_density(&0, &1), -&n, &n)"), one)))
 			})
@@ -356,7 +353,7 @@ var NormalDistributionMoments = normalDistributionMomentsThm{family.Add(registry
 						x := b.FixAs[Real]("x")
 						b.Show(
 							"a square times a nonnegative density",
-							ByArith(At(std.nonnegative, x)))
+							ByArith(normal_distribution.NormalDensityNonneg.At(b.TermAs[Real]("&0"), b.TermAs[Real]("&1"), x)))
 					}))
 				lebesgue := a.Have(
 					"its windows tend to 1, so y²·φ(y) is Lebesgue integrable with integral 1",
@@ -390,7 +387,8 @@ var NormalDistributionMoments = normalDistributionMomentsThm{family.Add(registry
 						integrand,
 						lebesgue,
 						std.powersMeasurable,
-						At(std.transport, a.TermAs[Fun[Real, Real]]("λx:real. x * x"))))
+						normal_distribution.NormalDistributionLebesgueIntegral.At(
+							a.TermAs[Real]("&0"), a.TermAs[Real]("&1"), a.TermAs[Fun[Real, Real]]("λx:real. x * x"))))
 			})
 		subtraction := ctx.Lemma(Statement{
 			Binders: "∀f g:(real → real). ∀a b:real.",
@@ -600,7 +598,12 @@ var NormalDistributionMoments = normalDistributionMomentsThm{family.Add(registry
 					}))
 				a.Show(
 					"the identity is Borel, so its expectation is that Lebesgue integral",
-					By(integrand, lebesgue, integrable, std.powersMeasurable, At(std.transport, identity)))
+					By(
+						integrand,
+						lebesgue,
+						integrable,
+						std.powersMeasurable,
+						normal_distribution.NormalDistributionLebesgueIntegral.At(zero, one, identity)))
 			})
 		quadraticMoment := ctx.Lemma("∀a b c:real. "+
 			"    real_integrable(𝕌, "+
@@ -822,10 +825,6 @@ var StandardNormalAbsoluteMoment = standardNormalAbsoluteMomentThm{family.Add(re
 			"real_sqrt(&2 / π)",
 		Abbrev: Abbrev{
 			{Name: "lebesgueSets", Text: "{E:set(real) | lebesgue_measurable(E)}"},
-			{Name: "densityMeasure", Text: "density_measure(𝕌, " +
-				"    «lebesgueSets», " +
-				"    lebesgue_outer_measure, " +
-				"    λx:real. extended_of_real(normal_density(&0, &1, x)))"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		std := standardDensitySections(ctx)
@@ -857,7 +856,8 @@ var StandardNormalAbsoluteMoment = standardNormalAbsoluteMomentThm{family.Add(re
 					"    -normal_density(&0, &1, R) - -normal_density(&0, &1, &0))",
 				By(
 					radius,
-					At(std.continuous, rightHalf),
+					normal_distribution.NormalDensityContinuous.At(
+						a.TermAs[Real]("&0"), a.TermAs[Real]("&1"), rightHalf),
 					real_continuous.ContinuousOnNeg,
 					At(std.weightedContinuous, rightHalf),
 					std.negativeDerivative,
@@ -870,7 +870,8 @@ var StandardNormalAbsoluteMoment = standardNormalAbsoluteMomentThm{family.Add(re
 					"    -normal_density(&0, &1, &0) - -normal_density(&0, &1, -R))",
 				By(
 					reflected,
-					At(std.continuous, leftHalf),
+					normal_distribution.NormalDensityContinuous.At(
+						a.TermAs[Real]("&0"), a.TermAs[Real]("&1"), leftHalf),
 					real_continuous.ContinuousOnNeg,
 					At(std.weightedContinuous, leftHalf),
 					std.negativeDerivative,
@@ -944,7 +945,7 @@ var StandardNormalAbsoluteMoment = standardNormalAbsoluteMomentThm{family.Add(re
 				"φ is even, so the two halves are equal",
 				ByArith(
 					whole,
-					At(std.even, R),
+					normal_distribution.NormalDensityEven.At(a.TermAs[Real]("&1"), R),
 					real_integral.HasIntegralValue.At(
 						absolute,
 						left,
@@ -999,7 +1000,7 @@ var StandardNormalAbsoluteMoment = standardNormalAbsoluteMomentThm{family.Add(re
 								monotone,
 								positiveScale,
 								At(std.formula, point),
-								At(std.nonnegative, point),
+								normal_distribution.NormalDensityNonneg.At(b.TermAs[Real]("&0"), b.TermAs[Real]("&1"), point),
 								real_order_ring.LessEqMulLeft.At(
 									b.TermAs[Real]("&1 / real_sqrt(&2 * π)"),
 									b.TermAs[Real]("exp(-(&n * &n / &2))"),
@@ -1071,7 +1072,7 @@ var StandardNormalAbsoluteMoment = standardNormalAbsoluteMomentThm{family.Add(re
 					x := b.FixAs[Real]("x")
 					b.Show(
 						"an absolute value times a nonnegative density",
-						ByArith(At(std.nonnegative, x)))
+						ByArith(normal_distribution.NormalDensityNonneg.At(b.TermAs[Real]("&0"), b.TermAs[Real]("&1"), x)))
 				}))
 			continuous := a.Have(
 				"|y|·φ(y) is continuous on the line",
@@ -1079,7 +1080,7 @@ var StandardNormalAbsoluteMoment = standardNormalAbsoluteMomentThm{family.Add(re
 				By(
 					real_continuous.ContinuousOnId,
 					real_continuous.ContinuousOnAbs,
-					At(std.continuous, line),
+					normal_distribution.NormalDensityContinuous.At(a.TermAs[Real]("&0"), a.TermAs[Real]("&1"), line),
 					real_continuous.ContinuousOnMul.At(a.TermAs[Fun[Real, Real]]("λx:real. |x|"), density, line)))
 			lebesgue := a.Have(
 				"its windows tend to 2φ(0), so |y|·φ(y) is Lebesgue integrable with integral 2φ(0)",
@@ -1146,7 +1147,8 @@ var StandardNormalAbsoluteMoment = standardNormalAbsoluteMomentThm{family.Add(re
 					centre,
 					value,
 					absBorel,
-					At(std.transport, a.TermAs[Fun[Real, Real]]("λx:real. |x|"))))
+					normal_distribution.NormalDistributionLebesgueIntegral.At(
+						a.TermAs[Real]("&0"), a.TermAs[Real]("&1"), a.TermAs[Fun[Real, Real]]("λx:real. |x|"))))
 		})
 	}),
 })}
@@ -1170,10 +1172,6 @@ var StandardNormalThirdAbsoluteMomentValue = standardNormalThirdAbsoluteMomentVa
 			"&2 * real_sqrt(&2 / π)",
 		Abbrev: Abbrev{
 			{Name: "lebesgueSets", Text: "{E:set(real) | lebesgue_measurable(E)}"},
-			{Name: "densityMeasure", Text: "density_measure(𝕌, " +
-				"    «lebesgueSets», " +
-				"    lebesgue_outer_measure, " +
-				"    λx:real. extended_of_real(normal_density(&0, &1, x)))"},
 			{Name: "weightedCube", Text: "λx:real. |x| * x * x * normal_density(&0, &1, x)"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
@@ -1217,7 +1215,7 @@ var StandardNormalThirdAbsoluteMomentValue = standardNormalThirdAbsoluteMomentVa
 					By(
 						real_continuous.ContinuousOnId.At(S),
 						real_continuous.ContinuousOnAbs,
-						At(std.continuous, S),
+						normal_distribution.NormalDensityContinuous.At(a.TermAs[Real]("&0"), a.TermAs[Real]("&1"), S),
 						real_continuous.ContinuousOnMul))
 			})
 		windowIdentity := ctx.Lemma(Statement{
@@ -1308,7 +1306,7 @@ var StandardNormalThirdAbsoluteMomentValue = standardNormalThirdAbsoluteMomentVa
 					falling,
 					liftContinuous,
 					At(continuous, lowerHalf),
-					At(std.even, R),
+					normal_distribution.NormalDensityEven.At(a.TermAs[Real]("&1"), R),
 					real_integral.NewtonLeibnizContinuous.At(lift, weighted, left, zero),
 					At(real_integral.HasIntegralValue, weighted, left, zero)))
 			a.Show(
@@ -1413,7 +1411,7 @@ var StandardNormalThirdAbsoluteMomentValue = standardNormalThirdAbsoluteMomentVa
 									"the term is nonnegative, so its distance from 0 is itself",
 									"|(&n * &n + &2) * normal_density(&0, &1, &n) - &0| = (&n * &n + &2) * normal_density(&0, &1, &n)",
 									ByArith(
-										At(std.nonnegative, index),
+										normal_distribution.NormalDensityNonneg.At(c.TermAs[Real]("&0"), c.TermAs[Real]("&1"), index),
 										real_sgn_abs.AbsFixedIffNonneg.At(c.TermAs[Real]("(&n * &n + &2) * normal_density(&0, &1, &n)"))))
 								c.Cases(c.TermAs[Bool]("&n = &0"))
 								c.When(
@@ -1513,7 +1511,9 @@ var StandardNormalThirdAbsoluteMomentValue = standardNormalThirdAbsoluteMomentVa
 					x := b.FixAs[Real]("x")
 					b.Show(
 						"a product of nonnegative factors",
-						ByArith(real_sgn_abs.AbsNonneg.At(x), At(std.nonnegative, x)))
+						ByArith(
+							real_sgn_abs.AbsNonneg.At(x),
+							normal_distribution.NormalDensityNonneg.At(b.TermAs[Real]("&0"), b.TermAs[Real]("&1"), x)))
 				}))
 			lebesgue := a.Have(
 				"its windows tend to 4φ(0), so |x|·x²·φ(x) is Lebesgue integrable with integral 4φ(0)",
@@ -1551,7 +1551,8 @@ var StandardNormalThirdAbsoluteMomentValue = standardNormalThirdAbsoluteMomentVa
 					lebesgue,
 					cubicMeasurable,
 					peak,
-					At(std.transport, a.TermAs[Fun[Real, Real]]("λx:real. |x| * x * x"))))
+					normal_distribution.NormalDistributionLebesgueIntegral.At(
+						a.TermAs[Real]("&0"), a.TermAs[Real]("&1"), a.TermAs[Fun[Real, Real]]("λx:real. |x| * x * x"))))
 		})
 	}),
 })}
@@ -1593,19 +1594,16 @@ var StandardNormalThirdAbsoluteMoment = standardNormalThirdAbsoluteMomentThm{fam
 })}
 
 // standardDensity holds the sections on the standard normal density φ that
-// both moment members read.
+// the moment members read.
 type standardDensity struct {
-	formula, derivative, continuous, even, nonnegative, weightedContinuous, negativeDerivative *GoalStackNode
-	windows, powersMeasurable, transport                                                       *GoalStackNode
+	formula, derivative, weightedContinuous, negativeDerivative, windows, powersMeasurable *GoalStackNode
 }
 
 // standardDensitySections proves them: φ(x) = e^{−x²/2}/√(2π) has derivative
-// −x·φ(x), so −φ has derivative x·φ(x); φ is continuous, even and
-// nonnegative, and so are its products with x and x² continuous. For a
-// nonnegative f continuous on the line the windows ⟦−n, n⟧ have nonnegative,
-// increasing integrals whose supremum is the integral of f over the line; the
-// identity and the square are Borel; and a Borel test integrates against
-// normal_distribution(0, 1) as its product with φ against Lebesgue measure.
+// −x·φ(x), so −φ has derivative x·φ(x), and the products of φ with x and x²
+// are continuous. For a nonnegative f continuous on the line the windows
+// ⟦−n, n⟧ have nonnegative, increasing integrals whose supremum is the
+// integral of f over the line; and the identity and the square are Borel.
 func standardDensitySections(ctx *Script) standardDensity {
 	var std standardDensity
 	std.formula = ctx.Lemma("∀x:real. "+
@@ -1686,43 +1684,6 @@ func standardDensitySections(ctx *Script) standardDensity {
 						a.TermAs[Real]("exp(-&1 / &2 * (x * x)) * -x"),
 						a.TermAs[Real]("&1 / real_sqrt(&2 * π)"))))
 		})
-	std.continuous = ctx.Lemma("∀S:set(real). real_continuous_on(S, normal_density(&0, &1))",
-		func(a *Argument, S *Expr[Set[Real]]) {
-			a.Show(
-				"a function with a derivative everywhere is continuous",
-				By(
-					std.derivative,
-					real_derivative.DerivativeContinuousOn.At(
-						a.TermAs[Fun[Real, Real]]("normal_density(&0, &1)"),
-						a.TermAs[Fun[Real, Real]]("λx:real. -x * normal_density(&0, &1, x)"),
-						S)))
-		})
-	std.even = ctx.Lemma("∀x:real. normal_density(&0, &1, -x) = normal_density(&0, &1, x)",
-		func(a *Argument, x *Expr[Real]) {
-			zero, one := a.TermAs[Real]("&0"), a.TermAs[Real]("&1")
-			reflected := a.Have(
-				"reflection keeps the square in the exponent",
-				"(-x - &0) ^ 2 = (x - &0) ^ 2",
-				ByArith(
-					real_pow.PowTwo.At(a.TermAs[Real]("-x - &0")),
-					real_pow.PowTwo.At(a.TermAs[Real]("x - &0"))))
-			a.Show(
-				"so the density takes one value at x and −x",
-				By(
-					reflected,
-					normal_distribution.NormalDensityDef.At(zero, one, a.TermAs[Real]("-x")),
-					normal_distribution.NormalDensityDef.At(zero, one, x)))
-		})
-	std.nonnegative = ctx.Lemma("∀x:real. &0 ≤ normal_density(&0, &1, x)",
-		func(a *Argument, x *Expr[Real]) {
-			a.Show(
-				"an exponential over a positive root",
-				ByArith(
-					real_trigonometry.PiBounds,
-					real_sqrt.SqrtPos.At(a.TermAs[Real]("&2 * π * &1")),
-					real_exp_log.ExpPositive.At(a.TermAs[Real]("-((x - &0) ^ 2 / (&2 * &1))")),
-					normal_distribution.NormalDensityDef.At(a.TermAs[Real]("&0"), a.TermAs[Real]("&1"), x)))
-		})
 	std.weightedContinuous = ctx.Lemma("∀S:set(real). "+
 		"    real_continuous_on(S, λx:real. x * normal_density(&0, &1, x)) ∧ "+
 		"    real_continuous_on(S, λx:real. x * x * normal_density(&0, &1, x))",
@@ -1733,7 +1694,7 @@ func standardDensitySections(ctx *Script) standardDensity {
 				"products of the identity and the density are continuous",
 				By(
 					real_continuous.ContinuousOnId.At(S),
-					At(std.continuous, S),
+					normal_distribution.NormalDensityContinuous.At(a.TermAs[Real]("&0"), a.TermAs[Real]("&1"), S),
 					real_continuous.ContinuousOnMul.At(identity, density, S),
 					real_continuous.ContinuousOnMul.At(identity, identity, S),
 					real_continuous.ContinuousOnMul.At(a.TermAs[Fun[Real, Real]]("λx:real. x * x"), density, S)))
@@ -1834,109 +1795,5 @@ func standardDensitySections(ctx *Script) standardDensity {
 					measurable_function.RealMeasurableSquare.At(line, borel, identity),
 					borel_function.RealMeasurableIdentity))
 		})
-	std.transport = ctx.Lemma(Statement{
-		Binders: "∀f:(real → real).",
-		Hypotheses: []string{
-			"real_measurable(𝕌, borel_sets(real_topology), f)",
-		},
-		Conclusion: "(real_integrable(𝕌, borel_sets(real_topology), normal_distribution(&0, &1), f) ⇔ " +
-			"    real_integrable(𝕌, " +
-			"        «lebesgueSets», " +
-			"        lebesgue_outer_measure, " +
-			"        λx:real. normal_density(&0, &1, x) * f(x))) ∧ " +
-			"expectation(𝕌, borel_sets(real_topology), normal_distribution(&0, &1), f) = " +
-			"measure_integral(𝕌, " +
-			"    «lebesgueSets», " +
-			"    lebesgue_outer_measure, " +
-			"    λx:real. normal_density(&0, &1, x) * f(x))",
-	}, func(a *Argument, f *Arrow[Real, Real], borelMeasurable Fact) {
-		line := a.TermAs[Set[Real]]("𝕌")
-		borel := a.TermAs[Set[Set[Real]]]("borel_sets(real_topology)")
-		lebesgue := a.TermAs[Set[Set[Real]]]("«lebesgueSets»")
-		μ := a.TermAs[Fun[Set[Real], extended_nonneg_real.ExtendedNonnegReal]]("lebesgue_outer_measure")
-		ν := a.TermAs[Fun[Set[Real], extended_nonneg_real.ExtendedNonnegReal]]("«densityMeasure»")
-		density := a.TermAs[Fun[Real, Real]]("normal_density(&0, &1)")
-		zero, one := a.TermAs[Real]("&0"), a.TermAs[Real]("&1")
-		inclusion := a.Have(
-			"Borel sets are Lebesgue measurable",
-			"borel_sets(real_topology) ⊆ «lebesgueSets»",
-			BySets(lebesgue_measure.MeasurableBorel))
-		densityMeasurable := a.Have(
-			"φ, continuous on the line, is Lebesgue measurable",
-			"real_measurable(𝕌, «lebesgueSets», normal_density(&0, &1))",
-			By(At(std.continuous, line), lebesgue_integral.ContinuousLebesgueMeasurable.At(density)))
-		lebesgueMeasurable := a.Have(
-			"and so is the Borel f",
-			"real_measurable(𝕌, «lebesgueSets», f)",
-			By(
-				borelMeasurable,
-				inclusion,
-				measurable_function.RealMeasurableSourceMono.At(line, borel, lebesgue, f)))
-		measure := a.Have(
-			"φ is the density of a measure on the Lebesgue sets",
-			"measure_on(𝕌, «lebesgueSets», «densityMeasure»)",
-			By(
-				densityMeasurable,
-				lebesgue_measure.LebesgueMeasureOn,
-				lebesgue_measure.LebesgueSigmaAlgebra,
-				measurable_function.ExtendedMeasurableOfReal.At(line, lebesgue, density),
-				density_measure.DensityMeasure.At(
-					line,
-					lebesgue,
-					μ,
-					a.TermAs[Fun[Real, extended_nonneg_real.ExtendedNonnegReal]](
-						"λx:real. extended_of_real(normal_density(&0, &1, x))"))))
-		law := a.Have(
-			"the standard normal is that measure",
-			"normal_distribution(&0, &1) = «densityMeasure»",
-			Funext(),
-			Derive(func(b *Argument) {
-				E := b.FixAs[Set[Real]]("E")
-				b.Show(
-					"read the distribution at E",
-					By(normal_distribution.NormalDistributionDef.At(zero, one, E)))
-			}))
-		againstLebesgue := a.Have(
-			"against the density measure f integrates as φ·f against Lebesgue measure",
-			"(real_integrable(𝕌, «lebesgueSets», «densityMeasure», f) ⇔ "+
-				"    real_integrable(𝕌, "+
-				"        «lebesgueSets», "+
-				"        lebesgue_outer_measure, "+
-				"        λx:real. normal_density(&0, &1, x) * f(x))) ∧ "+
-				"measure_integral(𝕌, «lebesgueSets», «densityMeasure», f) = "+
-				"measure_integral(𝕌, "+
-				"    «lebesgueSets», "+
-				"    lebesgue_outer_measure, "+
-				"    λx:real. normal_density(&0, &1, x) * f(x))",
-			By(
-				lebesgueMeasurable,
-				densityMeasurable,
-				lebesgue_measure.LebesgueMeasureOn,
-				std.nonnegative,
-				density_measure.DensityMeasureIntegral.At(line, lebesgue, μ, density, f)))
-		onBorel := a.Have(
-			"and the Borel f integrates on the Borel sets as on the Lebesgue sets",
-			"(real_integrable(𝕌, borel_sets(real_topology), «densityMeasure», f) ⇔ "+
-				"    real_integrable(𝕌, «lebesgueSets», «densityMeasure», f)) ∧ "+
-				"measure_integral(𝕌, borel_sets(real_topology), «densityMeasure», f) = "+
-				"measure_integral(𝕌, «lebesgueSets», «densityMeasure», f)",
-			By(
-				measure,
-				borelMeasurable,
-				inclusion,
-				borel_function.LineBorelSigmaAlgebra,
-				measure_integral.SubSigmaRealIntegral.At(line, lebesgue, ν, borel, f)))
-		a.Show(
-			"so the expectation is the Lebesgue integral of φ·f",
-			By(
-				law,
-				onBorel,
-				againstLebesgue,
-				probability_space.ExpectationDef.At(
-					line,
-					borel,
-					a.TermAs[Fun[Set[Real], extended_nonneg_real.ExtendedNonnegReal]]("normal_distribution(&0, &1)"),
-					f)))
-	})
 	return std
 }

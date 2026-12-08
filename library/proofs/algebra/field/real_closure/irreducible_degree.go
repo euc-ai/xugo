@@ -456,7 +456,8 @@ var RootsIrreducibleDegreeBound = rootsIrreducibleDegreeBoundThm{family.Add(regi
 					ambient,
 					field.SubfieldSubset.At(M, K),
 					polynomial_division.DividesMono.At(ringM, K, p, muAlpha),
-					polynomial_division.DividesDegree.At(M, p, muAlpha)))
+					integral_domain.FieldIntegralDomain.At(M),
+					polynomial_division.DividesDegree.At(ringM, p, muAlpha)))
 		})
 
 		return ctx.Theorem(headline, func(

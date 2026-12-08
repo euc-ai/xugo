@@ -4,6 +4,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -551,7 +552,7 @@ var NondegeneratePairingDualBasis = nondegeneratePairingDualBasisThm{family.Add(
 										"    λe:B. T.smul(module_basis_coordinates(field_ring(K), M, E, y, e), b(z, e)))",
 									By(
 										agree,
-										module.ModuleSumCongruence.At(
+										finite_sum.ModuleSumCongruence.At(
 											addT,
 											zeroT,
 											E,
@@ -731,7 +732,7 @@ var NondegeneratePairingDualBasis = nondegeneratePairingDualBasisThm{family.Add(
 								"    λe:B. T.smul(module_basis_coordinates(field_ring(K), M, E, f, e), b(x, e)))",
 							By(
 								onTerms,
-								module.ModuleSumCongruence.At(
+								finite_sum.ModuleSumCongruence.At(
 									addT,
 									zeroT,
 									E,

@@ -1,6 +1,7 @@
 // linear_independence.go — the chapter: independent sets and bases of a
-// module on a set, the span as the set of finite combinations, and over
-// a field the exchange lemma, the existence of bases and the replacement
+// module on a set, the span as the set of finite combinations, so that
+// finitely many vectors of a span take finitely many scalars, and over a
+// field the exchange lemma, the existence of bases and the replacement
 // theorem.
 
 package linear_independence
@@ -10,6 +11,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -185,12 +187,17 @@ var CombinationExtendByZero = combinationExtendByZeroThm{family.Add(registry.Pro
 					Leg(
 						arg.TermAs[B]("module_sum(M.add, M.zero, T, λx:B. COND(x ∈ T, a(x), R.zero) • x)"),
 						"the terms off T vanish",
-						By(finU, tInU, terms, vanish, module.ModuleSumSupport.Read(moduleOn).At(U, T, extended))),
+						By(
+							finU,
+							tInU,
+							terms,
+							vanish,
+							finite_sum.ModuleSumSupport.Read(module.AddMonoidOn.Read(moduleOn)).At(U, T, extended))),
 					FinalLeg(
 						"and those on T are a's",
 						By(
 							agree,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								vecAdd, vecZero, T, extended, arg.TermAs[Fun[B, B]]("λx:B. a(x) • x")))),
 				))
 		}),
@@ -249,13 +256,13 @@ var CombinationAdd = combinationAddThm{family.Add(registry.ProofEntry{
 						By(
 							finT,
 							terms,
-							module.ModuleSumAdd.Read(moduleOn).At(
+							finite_sum.ModuleSumAdd.Read(module.AddMonoidOn.Read(moduleOn)).At(
 								T, arg.TermAs[Fun[B, B]]("λx:B. a(x) • x"), arg.TermAs[Fun[B, B]]("λx:B. b(x) • x")))),
 					FinalLeg(
 						"and the coefficients add",
 						By(
 							distribute,
-							module.ModuleSumCongruence.At(vecAdd, vecZero, T,
+							finite_sum.ModuleSumCongruence.At(vecAdd, vecZero, T,
 								termwise, arg.TermAs[Fun[B, B]]("λx:B. (a(x) + b(x)) • x")))),
 				))
 		}),
@@ -322,7 +329,7 @@ var CombinationScale = combinationScaleThm{family.Add(registry.ProofEntry{
 						"and scaling twice is scaling by the product",
 						By(
 							regroup,
-							module.ModuleSumCongruence.At(vecAdd, vecZero, T,
+							finite_sum.ModuleSumCongruence.At(vecAdd, vecZero, T,
 								arg.TermAs[Fun[B, B]]("λx:B. c • (a(x) • x)"), arg.TermAs[Fun[B, B]]("λx:B. (c * a(x)) • x")))),
 				))
 		}),
@@ -330,8 +337,8 @@ var CombinationScale = combinationScaleThm{family.Add(registry.ProofEntry{
 
 // CombinationPair — a combination of two distinct members u and v of M
 // is its two terms: {u, v} is u laid into {v}, which u is not in
-// (ModuleSumInsert), and the sum over {v} is its one term
-// (ModuleSumSingle).
+// (finite_sum.ModuleSumInsert), and the sum over {v} is its one term
+// (ModuleSumAtOneIndex).
 var CombinationPair = combinationPairThm{family.Add(registry.ProofEntry{
 	Name: "CombinationPair",
 	Key:  "prop_480e29a82548afc2",
@@ -402,7 +409,7 @@ var CombinationPair = combinationPairThm{family.Add(registry.ProofEntry{
 							set_basic.InSing.At(u, v),
 							termU,
 							onSingle,
-							module.ModuleSumInsert.Read(moduleOn).At(single, u, term))),
+							finite_sum.ModuleSumInsert.Read(module.AddMonoidOn.Read(moduleOn)).At(single, u, term))),
 					FinalLeg(
 						"and the sum over {v} is its one term",
 						By(
@@ -410,7 +417,7 @@ var CombinationPair = combinationPairThm{family.Add(registry.ProofEntry{
 							set_basic.InSing.At(v, v),
 							onSingle,
 							offV,
-							module.ModuleSumSingle.Read(moduleOn).At(single, v, term))),
+							finite_sum.ModuleSumAtOneIndex.Read(module.AddMonoidOn.Read(moduleOn)).At(single, v, term))),
 				))
 		}),
 })}
@@ -577,7 +584,7 @@ var SpanCombinations = spanCombinationsThm{family.Add(registry.ProofEntry{
 				"M.zero lies in C: it is the combination over ∅",
 				"M.zero ∈ C",
 				By(
-					module.ModuleSumEmpty.At(vecAdd, vecZero, arg.TermAs[Fun[B, B]]("λx:B. R.zero • x")),
+					finite_sum.ModuleSumEmpty.At(vecAdd, vecZero, arg.TermAs[Fun[B, B]]("λx:B. R.zero • x")),
 					combination.At(empty, arg.TermAs[Fun[B, A]]("λx:B. R.zero")),
 					finEmpty,
 					set_order.EmptySubset.At(S),
@@ -606,11 +613,11 @@ var SpanCombinations = spanCombinationsThm{family.Add(registry.ProofEntry{
 									set_basic.NotInEmpty.At(v),
 									set_basic.NotInEmpty,
 									module.SmulIn.Read(moduleOn).At(one, vM),
-									module.ModuleSumInsert.Read(moduleOn).At(empty, v, ones))),
+									finite_sum.ModuleSumInsert.Read(module.AddMonoidOn.Read(moduleOn)).At(empty, v, ones))),
 							Leg(
 								b.TermAs[B]("v + M.zero"),
 								"R.one fixes v, and the empty sum is M.zero",
-								By(module.SmulOne.Read(moduleOn).At(vM), module.ModuleSumEmpty.At(vecAdd, vecZero, ones))),
+								By(module.SmulOne.Read(moduleOn).At(vM), finite_sum.ModuleSumEmpty.At(vecAdd, vecZero, ones))),
 							FinalLeg(
 								"M.zero is the unit of +",
 								By(group.RightIdentityOn.Read(additive).At(vM))),
@@ -831,6 +838,141 @@ var SpanMembership = spanMembershipThm{family.Add(registry.ProofEntry{
 				"S lies in M, so its span is the set of its combinations, "+
 					"which v lies in exactly when it is one of them",
 				BySets(sInM, SpanCombinations.Read(moduleOn).At(S)))
+		}),
+})}
+
+// SpanFiniteScalars — a vector of the span of S takes finitely many scalars:
+// it is a combination over a finite T ⊆ S, and its coefficients, a finite set
+// D of R's scalars, are scalars of every ring acting on M whose carrier holds
+// D, so the same combination lies in the span of S over that ring.
+var SpanFiniteScalars = spanFiniteScalarsThm{family.Add(registry.ProofEntry{
+	Name: "SpanFiniteScalars",
+	Key:  "prop_b86242381f7e28b3",
+	Build: module.ModuleOn.Law(Statement{
+		Binders: "∀S:set(B). ∀v:B.",
+		Hypotheses: []string{
+			"S ⊆ M.carrier",
+			"v ∈ module_span(R, M, S)",
+		},
+		Conclusion: "∃D:set(A). " +
+			"    finite(D) ∧ " +
+			"    D ⊆ R.carrier ∧ " +
+			"    (∀R':ring_ops(A). module_on(R', M) ∧ D ⊆ R'.carrier ⇒ v ∈ module_span(R', M, S))",
+	},
+		func(
+			arg *Argument,
+			moduleOn module.ModuleFact[on.R, on.M],
+			S *Expr[Set[B]],
+			v *Expr[B],
+			sInM, inSpan Fact,
+		) {
+			T, a, combination := arg.Obtain2As[Set[B], Fun[B, A]](
+				"v is a combination over some finite T ⊆ S",
+				"∃T:set(B). ∃a:(B → A). "+
+					"    finite(T) ∧ "+
+					"    T ⊆ S ∧ "+
+					"    (∀x:B. x ∈ T ⇒ a(x) ∈ R.carrier) ∧ "+
+					"    v = module_sum(M.add, M.zero, T, λx:B. a(x) • x)",
+				By(sInM, inSpan, SpanMembership.Read(moduleOn).At(S, v)))
+			arg.Take(arg.TermAs[Set[A]]("image(a, T)"))
+			arg.Do(SplitConjAll(
+				Case(
+					"the coefficients are finitely many",
+					By(combination, finite_set.FiniteImage.At(a, T))),
+				Case(
+					"they are scalars of R",
+					By(combination, set_image.ImageSubsetIff.At(a, T, arg.TermAs[Set[A]]("R.carrier")))),
+				Case(
+					"over a ring holding them, v is the same combination",
+					Derive(func(b *Argument) {
+						b.FixAs[RingOps[A]]("R'")
+						acting := b.Conjuncts(
+							b.Assume(),
+							"the ring acts on M",
+							"its carrier holds the coefficients")
+						scalars := b.Have(
+							"each coefficient is one of its scalars",
+							"∀x:B. x ∈ T ⇒ a(x) ∈ R'.carrier",
+							By(acting[1], set_image.ImageSubsetIff.At(a, T, b.TermAs[Set[A]]("R'.carrier"))))
+						b.Show(
+							"so v lies in the span of S over it",
+							By(sInM, combination, scalars, SpanMembership.Read(acting[0]).At(S, v)))
+					})),
+			))
+		}),
+})}
+
+// SpanFiniteScalarsJointly — finitely many vectors of the span of S take
+// finitely many scalars together: by induction on the finite set, adjoining
+// at each step the scalars SpanFiniteScalars gives the new vector.
+var SpanFiniteScalarsJointly = spanFiniteScalarsJointlyThm{family.Add(registry.ProofEntry{
+	Name: "SpanFiniteScalarsJointly",
+	Key:  "prop_9277b1b71c025936",
+	Build: module.ModuleOn.Law(Statement{
+		Binders: "∀S P:set(B).",
+		Hypotheses: []string{
+			"S ⊆ M.carrier",
+			"finite(P)",
+			"P ⊆ module_span(R, M, S)",
+		},
+		Conclusion: "∃D:set(A). " +
+			"    finite(D) ∧ " +
+			"    D ⊆ R.carrier ∧ " +
+			"    (∀R':ring_ops(A). module_on(R', M) ∧ D ⊆ R'.carrier ⇒ P ⊆ module_span(R', M, S))",
+	},
+		func(
+			arg *Argument,
+			moduleOn module.ModuleFact[on.R, on.M],
+			S, P *Expr[Set[B]],
+			sInM, finiteP, PInSpan Fact,
+		) {
+			arg.Show(
+				"accumulate the scalars by induction on the finite set",
+				ByInduction(finite_set.FiniteInduct, finiteP, Generalizing(PInSpan),
+					Case(
+						"the empty set takes no scalars",
+						Derive(func(b *Argument) {
+							b.Assume()
+							b.Take(b.TermAs[Set[A]]("∅"))
+							b.Show(
+								"the empty set is finite and lies in every span",
+								BySets(finite_set.FiniteRules))
+						})),
+					Case(
+						"one more vector adds its own scalars",
+						Derive(func(b *Argument) {
+							v := b.FixAs[B]("v")
+							b.FixAs[Set[B]]("p")
+							ih := b.Assume()
+							inserted := b.Assume()
+							previous := b.Have(
+								"each earlier vector lies in the span",
+								"p ⊆ module_span(R, M, S)",
+								BySets(inserted))
+							D, earlier := b.ObtainAs[Set[A]](
+								"the earlier vectors take finitely many scalars D",
+								"∃D:set(A). "+
+									"    finite(D) ∧ "+
+									"    D ⊆ R.carrier ∧ "+
+									"    (∀R':ring_ops(A). module_on(R', M) ∧ D ⊆ R'.carrier ⇒ p ⊆ module_span(R', M, S))",
+								By(ih, previous))
+							added := b.Have(
+								"the added vector lies in the span",
+								"v ∈ module_span(R, M, S)",
+								BySets(inserted))
+							F, extra := b.ObtainAs[Set[A]](
+								"and it takes finitely many scalars F",
+								"∃F:set(A). "+
+									"    finite(F) ∧ "+
+									"    F ⊆ R.carrier ∧ "+
+									"    (∀R':ring_ops(A). module_on(R', M) ∧ F ⊆ R'.carrier ⇒ v ∈ module_span(R', M, S))",
+								By(sInM, added, SpanFiniteScalars.Read(moduleOn).At(S, v)))
+							b.Take(b.TermAs[Set[A]]("D ∪ F"))
+							b.Show(
+								"the union serves the enlarged set",
+								BySets(earlier, extra, finite_set.FiniteUnion.At(D, F)))
+						})),
+				))
 		}),
 })}
 
@@ -1397,7 +1539,8 @@ var RegularModuleBasis = regularModuleBasisThm{family.Add(registry.ProofEntry{
 							oneInT,
 							terms,
 							others,
-							module.ModuleSumSingle.Read(regular).At(T, one, b.TermAs[Fun[A, A]]("λx:A. p(x) * x"))))
+							finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(R)).At(
+								T, one, b.TermAs[Fun[A, A]]("λx:A. p(x) * x"))))
 					coefficient := b.MemberOf[on.R](b.TermAs[A]("p(R.one)"), GroupPremises(oneInT, scalars.At(one)))
 					b.Show(
 						"p(x) is p(one), its own multiple p(one) * one, the combination, which vanishes",
@@ -1467,7 +1610,8 @@ var IndependentZeroNotIn = independentZeroNotInThm{family.Add(registry.ProofEntr
 				By(
 					terms,
 					finiteSingle,
-					module.ModuleSumZero.Read(moduleOn).At(single, arg.TermAs[Fun[B, B]]("λx:B. R.one • x"))))
+					finite_sum.ModuleSumIdentity.Read(module.AddMonoidOn.Read(moduleOn)).At(
+						single, arg.TermAs[Fun[B, B]]("λx:B. R.one • x"))))
 			zeroInS := arg.SupposeNot()
 			oneIsZero := arg.Have(
 				"then {M.zero} is a finite part of S, and independence "+
@@ -1574,7 +1718,7 @@ var IndependentUniqueCoefficients = independentUniqueCoefficientsThm{family.Add(
 						"and the added coefficients are a's",
 						By(
 							termsAgree,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								vecAdd,
 								vecZero,
 								T,
@@ -1877,7 +2021,8 @@ var IndependentUnion = independentUnionThm{family.Add(registry.ProofEntry{
 									finiteOut,
 									partition[1],
 									partsTerms,
-									module.ModuleSumDisjointUnion.Read(moduleOn).At(inS, outS, b.TermAs[Fun[B, B]]("λx:B. a(x) • x")))),
+									finite_sum.ModuleSumDisjointUnion.Read(module.AddMonoidOn.Read(moduleOn)).At(
+										inS, outS, b.TermAs[Fun[B, B]]("λx:B. a(x) • x")))),
 						))
 
 					firstIn := b.Have(
@@ -2133,7 +2278,8 @@ var IndependentSpansMeet = independentSpansMeetThm{family.Add(registry.ProofEntr
 							onFirst[3],
 							onFirst[0],
 							terms,
-							module.ModuleSumZero.Read(moduleOn).At(U1, b.TermAs[Fun[B, B]]("λx:B. a₁(x) • x"))))
+							finite_sum.ModuleSumIdentity.Read(module.AddMonoidOn.Read(moduleOn)).At(
+								U1, b.TermAs[Fun[B, B]]("λx:B. a₁(x) • x"))))
 				}))
 			arg.Show(
 				"so the two spans meet only in M.zero",
@@ -2302,7 +2448,11 @@ var IndependentInsertNoMultiple = independentInsertNoMultipleThm{family.Add(regi
 							split := d.Have(
 								"the combination is a(v) • v plus the combination over the other members",
 								"module_sum(M.add, M.zero, T, λx:B. a(x) • x) = a(v) • v + «others»",
-								By(finT, vInT, terms, module.ModuleSumDelete.Read(moduleOn).At(T, v, combination)))
+								By(
+									finT,
+									vInT,
+									terms,
+									finite_sum.ModuleSumDelete.Read(module.AddMonoidOn.Read(moduleOn)).At(T, v, combination)))
 							othersInSpan := d.Have(
 								"the members of T but v lie in S, so in its span",
 								"∀x:B. x ∈ T ∧ x ≠ v ⇒ x ∈ module_span(R, M, S)",
@@ -2378,7 +2528,8 @@ var IndependentInsertNoMultiple = independentInsertNoMultipleThm{family.Add(regi
 							terms,
 							offS,
 							set_order.InterSubset.At(T, S),
-							module.ModuleSumSupport.Read(moduleOn).At(T, common, combination)))
+							finite_sum.ModuleSumSupport.Read(module.AddMonoidOn.Read(moduleOn)).At(
+								T, common, combination)))
 					commonInS := c.Have(
 						"T ∩ S lies in S",
 						"T ∩ S ⊆ S",
@@ -2731,7 +2882,7 @@ var HomSpan = homSpanThm{family.Add(registry.ProofEntry{
 							about[0],
 							terms,
 							module_homomorphism.HomSum.Read(linear).At(T, b.TermAs[Fun[B, B]]("λz:B. c(z) • z")),
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								b.TermAs[Op[C]]("N.add"),
 								b.TermAs[C]("N.zero"),
 								T,
@@ -3194,14 +3345,15 @@ var IndependentImage = independentImageThm{family.Add(registry.ProofEntry{
 									finiteU,
 									onU[2],
 									termsN,
-									module.ModuleSumImage.Read(moduleN).At(U, f, b.TermAs[Fun[C, C]]("λy:C. c(y) • y")))),
+									finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(moduleN)).At(
+										U, f, b.TermAs[Fun[C, C]]("λy:C. c(y) • y")))),
 							FinalLeg(
 								"and f carries u to that combination, term by term",
 								By(
 									finiteU,
 									termsM,
 									module_homomorphism.HomSum.Read(linear).At(U, combination),
-									module.ModuleSumCongruence.At(b.TermAs[Op[C]]("N.add"), b.TermAs[C]("N.zero"), U,
+									finite_sum.ModuleSumCongruence.At(b.TermAs[Op[C]]("N.add"), b.TermAs[C]("N.zero"), U,
 										b.TermAs[Fun[B, C]]("λx:B. f(c(f(x)) • x)"), b.TermAs[Fun[B, C]]("λx:B. c(f(x)) • f(x)")))),
 						))
 					uIn := b.Have(
@@ -3374,21 +3526,14 @@ var IndependentImageKernel = independentImageKernelThm{family.Add(registry.Proof
 				"f restricted to the span of S is a homomorphism",
 				"module_homomorphism(R, restrict_module(M, module_span(R, M, S)), N, f)",
 				By(linear, spanSub, module_homomorphism.HomRestrictSource.At(R, M, N, f, span)))
-			kernel := a.Have(
-				"its kernel is the kernel of f inside the span, which is "+
-					"{M.zero}: the span holds M.zero, which f sends to N.zero",
-				"group_kernel(N.zero, module_span(R, M, S), f) = {M.zero}",
+			oneToOne := a.Have(
+				"inside the span of S, f sends only M.zero to N.zero, so the restricted f is one-to-one there",
+				"injective_on(module_span(R, M, S), f)",
 				BySets(
+					module_homomorphism.ZeroKernelInjective.Read(restricted),
 					meet,
 					submodule.SubmoduleSubset.Read(spanSub),
-					submodule.SubmoduleZero.Read(spanSub),
-					module_homomorphism.HomZero.Read(linear),
-					At(group_homomorphism.InKernel, targetZero, span, f),
 					At(group_homomorphism.InKernel, targetZero, a.TermAs[Set[B]]("M.carrier"), f)))
-			oneToOne := a.Have(
-				"so the restricted f is one-to-one on the span of S",
-				"injective_on(module_span(R, M, S), f)",
-				By(restricted, kernel, module_homomorphism.KernelTrivialIffInjective.At(R, restriction, N, f)))
 			sIndependent := a.Have(
 				"S lies in its span and is independent in M, so it is independent in the restriction",
 				"module_independent(R, restrict_module(M, module_span(R, M, S)), S)",
@@ -3524,10 +3669,9 @@ var IndependentFromImage = independentFromImageThm{family.Add(registry.ProofEntr
 							images,
 							oneToOneT,
 							linear,
-							moduleN,
-							module.ModuleSumImage.At(
-								R, N, T, f, b.TermAs[Fun[C, C]]("λy:C. N.smul(a(inverse_on(T, f, y)), y)")),
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(moduleN)).At(
+								T, f, b.TermAs[Fun[C, C]]("λy:C. N.smul(a(inverse_on(T, f, y)), y)")),
+							finite_sum.ModuleSumCongruence.At(
 								b.TermAs[Fun2[C, C, C]]("N.add"),
 								b.TermAs[C]("N.zero"),
 								T,
@@ -3634,8 +3778,8 @@ var IndependentFromImage = independentFromImageThm{family.Add(registry.ProofEntr
 							finiteT,
 							terms,
 							zIs,
-							moduleM,
-							module.ModuleSumZero.At(R, M, T, b.TermAs[Fun[B, B]]("λx:B. a(x) • x"))))
+							finite_sum.ModuleSumIdentity.Read(module.AddMonoidOn.Read(moduleM)).At(
+								T, b.TermAs[Fun[B, B]]("λx:B. a(x) • x"))))
 				}))
 			kernelMeets := a.Have(
 				"so the kernel meets the span of S only in zero",
@@ -3755,7 +3899,7 @@ var BasisPullback = basisPullbackThm{family.Add(registry.ProofEntry{
 // SolveForMember — over a field, a member of a combination lying in a
 // submodule N lies in N when its coefficient is nonzero and the other
 // members lie in N: the combination solved for it. The combination is
-// a(w) • w plus the combination over the other members (ModuleSumDelete),
+// a(w) • w plus the combination over the other members (finite_sum.ModuleSumDelete),
 // a sum of multiples of members of N, so a(w) • w, the difference of two
 // members of N, lies in N; and w is inv(a(w)) • (a(w) • w).
 var SolveForMember = solveForMemberThm{family.Add(registry.ProofEntry{
@@ -3814,7 +3958,11 @@ var SolveForMember = solveForMemberThm{family.Add(registry.ProofEntry{
 			split := arg.Have(
 				"the combination is a(w) • w plus the combination over the other members",
 				"module_sum(M.add, M.zero, T, λx:B. a(x) • x) = a(w) • w + «others»",
-				By(finT, wInT, terms, module.ModuleSumDelete.Read(moduleOn).At(T, w, combination)))
+				By(
+					finT,
+					wInT,
+					terms,
+					finite_sum.ModuleSumDelete.Read(module.AddMonoidOn.Read(moduleOn)).At(T, w, combination)))
 			restTerms := arg.Have(
 				"each term a(x) • x over the other members lies in N, N being closed under scaling",
 				"∀x:B. x ∈ delete(T, w) ⇒ a(x) • x ∈ N",
@@ -4065,7 +4213,8 @@ var IndependentInsertIff = independentInsertIffThm{family.Add(registry.ProofEntr
 									terms,
 									offS,
 									set_order.InterSubset.At(T, S),
-									module.ModuleSumSupport.Read(moduleOn).At(T, common, c.TermAs[Fun[B, B]]("λx:B. a(x) • x"))))
+									finite_sum.ModuleSumSupport.Read(module.AddMonoidOn.Read(moduleOn)).At(
+										T, common, c.TermAs[Fun[B, B]]("λx:B. a(x) • x"))))
 							commonInS := c.Have(
 								"T ∩ S lies in S",
 								"T ∩ S ⊆ S",
@@ -4731,7 +4880,8 @@ var ReplacementStep = replacementStepThm{family.Add(registry.ProofEntry{
 							terms,
 							vanish,
 							set_order.InterSubset.At(T, I),
-							module.ModuleSumSupport.Read(moduleOn).At(T, common, b.TermAs[Fun[B, B]]("λx:B. a(x) • x"))))
+							finite_sum.ModuleSumSupport.Read(module.AddMonoidOn.Read(moduleOn)).At(
+								T, common, b.TermAs[Fun[B, B]]("λx:B. a(x) • x"))))
 					commonInOthers := b.Have(
 						"T ∩ I lies in I ∖ {v}, v lying outside S and so outside T",
 						"T ∩ I ⊆ I ∖ {v}",

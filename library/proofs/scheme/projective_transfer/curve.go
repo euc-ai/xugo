@@ -207,8 +207,7 @@ var CarriedSmoothCurve = carriedSmoothCurveThm{family.Add(registry.ProofEntry{
 						listing,
 						subK,
 						set_image.FunInImage.At(P, indices, j),
-						field.SubfieldSubring.Read(M).At(k),
-						ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(M)).At(k),
+						ring_homomorphism.SubfieldInclusionHom.Read(M).At(k),
 						homogeneous_polynomial.CarriedForm)
 				}))
 			prime := a.Have(

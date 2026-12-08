@@ -9,12 +9,14 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
@@ -67,15 +69,8 @@ var DimProduct = dimProductThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			N *Expr[ModuleOps[A, C]],
-			hypotheses Fact,
+			scalarsField, moduleN, finiteM, finiteN Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"N is an R-module",
-				"M is finite-dimensional",
-				"N is finite-dimensional")
-			scalarsField, moduleN, finiteM, finiteN := given[0], given[1], given[2], given[3]
 			fieldR := a.Unfolded(scalarsField, field.RingSubfieldDef)
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 			P := a.TermAs[ModuleOps[A, Prod[B, C]]]("product_module(M, N)")
@@ -662,7 +657,7 @@ var DualDim = dualDimThm{family.Add(registry.ProofEntry{
 							ψIn,
 							terms,
 							offDiagonal,
-							module.ModuleSumSingle.Read(selfModule).At(
+							finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								T, ψ, b.TermAs[Fun[Fun[B, A], A]]("λx:(B → A). fun_smul(c(x), x, d)"))))
 					atOne := b.Have(
 						"ψ = coord(d) is R.one at d",
@@ -712,18 +707,6 @@ var DualDim = dualDimThm{family.Add(registry.ProofEntry{
 				"so the span of the coordinate functionals lies in the dual",
 				"«dualDimSpan» ⊆ «dualDimMaps»",
 				By(carrierSubmodule, functionalsInDual, submodule.SpanLeast.At(R, dual, functionals, maps)))
-			spanSubmodule := a.Have(
-				"the span is a submodule of the dual",
-				"submodule(R, «dualDimSpace», «dualDimSpan»)",
-				By(
-					dualModule,
-					functionalsInDual,
-					submodule.SpanSubmodule.At(R, dual, functionals),
-					hom_module.HomModuleDef.At(R, M, scalars)))
-			inSpan := a.Unfolded(a.Have(
-				"the span holds the coordinate functionals",
-				"image(coord, E) ⊆ «dualDimSpan»",
-				Cite(submodule.SubsetSpan, R, dual, functionals)), set_basic.SubsetDef)
 			reached := a.Have(
 				"every member of the dual lies in the span",
 				"∀φ:(B → A). φ ∈ «dualDimMaps» ⇒ φ ∈ «dualDimSpan»",
@@ -757,35 +740,21 @@ var DualDim = dualDimThm{family.Add(registry.ProofEntry{
 									function_module.FunSmulDef.At(mul, p.TermAs[A]("φ(e)"), coordE, z),
 									comm_ring.MulIn.Read(ring)))
 						}))
-					termsInSpan := b.Have(
-						"each term lies in the span, a submodule closed under scaling",
-						"∀e:B. e ∈ E ⇒ fun_smul(φ(e), coord(e)) ∈ «dualDimSpan»",
-						Derive(func(p *Argument) {
-							e := p.FixAs[B]("e")
-							eIn := p.Assume()
-							coordIn := p.Have(
-								"coord(e) lies in the span",
-								"coord(e) ∈ «dualDimSpan»",
-								By(eIn, inSpan.At(p.TermAs[Fun[B, A]]("coord(e)")), set_image.FunInImage.At(coord, E, e)))
-							p.Show(
-								"φ(e) is a scalar, and the span is closed under scaling",
-								By(
-									coordIn,
-									φIn,
-									values.At(φ, e),
-									submodule.SubmoduleSmul.Read(spanSubmodule),
-									hom_module.HomModuleDef))
-						}))
 					combinationIn := b.Have(
-						"so the combination Σ φ(e) • coord(e) lies in the span",
+						"so the combination Σ φ(e) • coord(e), its coefficients φ(e) scalars, lies in the span",
 						"module_sum(fun_add(R.add), fun_zero(R.zero), E, λe:B. fun_smul(φ(e), coord(e))) ∈ «dualDimSpan»",
 						By(
 							finiteE,
-							termsInSpan,
-							dualModule,
-							spanSubmodule,
-							submodule.SubmoduleModuleSum.At(
-								R, dual, spanned, E, b.TermAs[Fun[B, Fun[B, A]]]("λe:B. fun_smul(φ(e), coord(e))"))))
+							coordInDual,
+							φIn,
+							values.At(φ),
+							hom_module.HomModuleDef,
+							module_record.RegularModuleDef,
+							FiniteFamilySpan.Read(dualModule).At(
+								E,
+								coord,
+								b.TermAs[Fun[B, A]](
+									"module_sum(fun_add(R.add), fun_zero(R.zero), E, λe:B. fun_smul(φ(e), coord(e)))"))))
 					pointwise := b.Have(
 						"φ and the combination agree at every point",
 						"∀w:B. φ(w) = module_sum(fun_add(R.add), fun_zero(R.zero), E, λe:B. fun_smul(φ(e), coord(e)), w)",
@@ -862,7 +831,7 @@ var DualDim = dualDimThm{family.Add(registry.ProofEntry{
 												"term by term",
 												By(
 													termwise,
-													module.ModuleSumCongruence.At(q.TermAs[Op[A]]("R.add"), q.TermAs[A]("R.zero"), E,
+													finite_sum.ModuleSumCongruence.At(q.TermAs[Op[A]]("R.add"), q.TermAs[A]("R.zero"), E,
 														q.TermAs[Fun[B, A]]("λe:B. module_basis_coordinates(R, M, E, w, e) * φ(e)"),
 														q.TermAs[Fun[B, A]]("λe:B. fun_smul(φ(e), coord(e), w)")))),
 											FinalLeg(
@@ -898,7 +867,7 @@ var DualDim = dualDimThm{family.Add(registry.ProofEntry{
 											wOut,
 											finiteE,
 											zeroTerms,
-											module.ModuleSumZero.Read(selfModule).At(
+											finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 												E, q.TermAs[Fun[B, A]]("λe:B. fun_smul(φ(e), coord(e), w)"))))
 								})
 						}))

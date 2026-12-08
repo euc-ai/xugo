@@ -13,7 +13,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
 	"github.com/euc-ai/xugo/library/proofs/real/lebesgue_measure"
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
-	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
@@ -546,34 +545,10 @@ var NormalDistributionConvolution = normalDistributionConvolutionThm{family.Add(
 			normalDensityBorel := ctx.Lemma("∀m v:real. "+
 				"    real_measurable(𝕌, borel_sets(real_topology), normal_density(m, v))",
 				func(a *Argument, m, v *Expr[Real]) {
-					form := a.Have(
-						"the density is a constant times the exponential of a quadratic",
-						"normal_density(m, v) = "+
-							"λx:real. real_inv(real_sqrt(&2 * π * v)) * exp(-real_inv(&2 * v) * ((x - m) * (x - m)))",
-						Funext(),
-						Simp(Fwd(normal_distribution.NormalDensityDef), Fwd(real_pow.PowTwo), Fwd(real_field.RealDivDef)),
-						Derive(func(b *Argument) {
-							b.FixAs[Real]("x")
-							exponent := b.Have(
-								"regroup the inverse and the square in the exponent",
-								"-((x - m) * (x - m) * real_inv(&2 * v)) = -real_inv(&2 * v) * ((x - m) * (x - m))",
-								ByArith())
-							b.Show(
-								"the same exponential stands on both sides",
-								exponent.Rw(),
-								ByArith())
-						}))
-					continuous := a.Have(
-						"an exponential of a quadratic is continuous on the line",
-						"real_continuous_on(𝕌, normal_density(m, v))",
-						By(
-							form,
-							real_exp_log.ExponentialQuadraticContinuous.At(
-								m, a.TermAs[Real]("-real_inv(&2 * v)"), a.TermAs[Real]("real_inv(real_sqrt(&2 * π * v))"))))
 					a.Show(
-						"a function continuous on the line is Borel measurable",
+						"the density is continuous on the line, so it is Borel measurable",
 						By(
-							continuous,
+							normal_distribution.NormalDensityContinuous.At(m, v, a.TermAs[Set[Real]]("𝕌")),
 							borel_function.ContinuousBorelMeasurable.At(a.TermAs[Fun[Real, Real]]("normal_density(m, v)"))))
 				})
 

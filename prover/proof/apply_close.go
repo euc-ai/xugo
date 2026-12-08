@@ -223,9 +223,18 @@ type rungOpts struct {
 	depth int
 	arith bool
 	scope *ProofScope
-	// ctx is the context of the request the door runs for; nil for a
-	// door that runs for none.
+	// ctx is the context of the request the door runs for;
+	// context.Background() for a door that runs for none.
 	ctx context.Context
+	// discharge is the context a grounding's guard discharge runs under
+	// (dischargeGrounded; a session's cite passes its request's): the
+	// discharge polls it before each guard and each piece it reads, its
+	// reader normalizes under it, and normalForms holds the normal forms
+	// it compares, so a statement is normalized once in the discharge.
+	// On every other door, whose units of work are its plans and goals
+	// (poll), discharge is context.Background() and normalForms nil.
+	discharge   context.Context
+	normalForms *rungNormalForms
 	// heads are the named premises' plain stated forms: the heads an
 	// apply inside an antecedent may take beside the hypotheses
 	// (closeGoal), each installed on the node it fires on. claims is
@@ -244,6 +253,14 @@ type rungOpts struct {
 	// work counts the door's units of work; nil where nothing reads the
 	// count.
 	work *rungWork
+}
+
+// newRungOpts is the reading depth applies deep (rungOpts.depth) of a
+// door that runs for ctx's request (context.Background() for none),
+// outside a guard discharge: discharge is context.Background(), and
+// every other field is zero.
+func newRungOpts(ctx context.Context, depth int) rungOpts {
+	return rungOpts{depth: depth, ctx: ctx, discharge: context.Background()}
 }
 
 // rungWork counts what a door of the rung did: plans, the heads planned
@@ -284,12 +301,21 @@ func (o rungOpts) poll(where string) {
 	}
 }
 
+// pollDischarge is poll for a guard discharge: it raises the cut where
+// the discharge's context is done, and reads nothing on another door.
+func (o rungOpts) pollDischarge(where string) {
+	if stop := utils.Stopper(o.discharge); stop != nil {
+		stop(where)
+	}
+}
+
 // committing is the door's reading for a close made on the real leaf:
-// the same reading under no context. The rung is cut off while it
-// plans, where the cut unwinds to the door with the leaf as it was; a
-// commit repeats what a dry run has closed and runs to its end, since
-// one the context stopped half way would leave the leaf half closed.
-func (o rungOpts) committing() rungOpts { o.ctx = nil; return o }
+// the same reading under context.Background(), which is never done. The
+// rung is cut off while it plans, where the cut unwinds to the door with
+// the leaf as it was; a commit repeats what a dry run has closed and
+// runs to its end, since one the context stopped half way would leave
+// the leaf half closed.
+func (o rungOpts) committing() rungOpts { o.ctx = context.Background(); return o }
 
 // statesWhole reports whether lemma, a stated head at a type instance,
 // is the goal the claims are obligations of. Installed, its claim would
@@ -312,15 +338,6 @@ func (o rungOpts) closed(n *GoalStackNode) bool {
 		return false
 	}
 	return len(byWorkingLeaves(n, *o.claims)) == 0
-}
-
-// deadline is the context an arithmetic decision of the rung polls: the
-// door's, or one that is never done where the door has none.
-func (o rungOpts) deadline() context.Context {
-	if o.ctx == nil {
-		return context.Background()
-	}
-	return o.ctx
 }
 
 // shallower is the reading one apply deeper in: one fewer to spend.
@@ -363,7 +380,7 @@ func applyClose(root *GoalStackNode, claims *[]*GoalStackNode, heads []applyHead
 	rung.heads, rung.claims, rung.whole = plain, claims, root.Goal
 	if len(seeded) > 0 {
 		for _, hd := range seeded {
-			ok, miss := applyStatedHead(root, claims, leaf, hd, rung)
+			ok, miss := applyStatedHead(claims, leaf, hd, rung)
 			if ok {
 				return true, ""
 			}
@@ -408,7 +425,7 @@ func applyClose(root *GoalStackNode, claims *[]*GoalStackNode, heads []applyHead
 	// Then the named premises' stated forms, type-adapted to the goal
 	// the way the install path adapts them, installed only on a fire.
 	for _, hd := range plain {
-		ok, miss := applyStatedHead(root, claims, leaf, hd, rung)
+		ok, miss := applyStatedHead(claims, leaf, hd, rung)
 		if ok {
 			return true, ""
 		}
@@ -491,7 +508,7 @@ func everyEquationNote(head core.Term, miss string) string {
 // (seeded by the head's named table, if any), and on a validated plan
 // install the stated form exactly and commit. Returns the nearest miss
 // when nothing fired.
-func applyStatedHead(root *GoalStackNode, claims *[]*GoalStackNode, leaf *GoalStackNode, hd applyHead, rung rungOpts) (bool, string) {
+func applyStatedHead(claims *[]*GoalStackNode, leaf *GoalStackNode, hd applyHead, rung rungOpts) (bool, string) {
 	goal := leaf.Goal
 	if hd.stated.NumHyps() > 0 {
 		// A sequent-shaped reference — a law read under a resident
@@ -891,7 +908,7 @@ func matchHeadReadings(read rungReader, goal Prop, head core.Term, describe stri
 		read   bool
 		reader rungReader
 	}
-	spellings := []spelling{{concl: concl, antes: antes, target: target}}
+	spellings := []spelling{{concl: concl, antes: antes, target: target, reader: plainReader}}
 	for _, reader := range []rungReader{plainReader, read} {
 		last := spellings[len(spellings)-1]
 		next := spelling{concl: reader.reading(concl), antes: make([]core.Term, len(antes)), target: reader.reading(target),
@@ -907,11 +924,8 @@ func matchHeadReadings(read rungReader, goal Prop, head core.Term, describe stri
 	}
 	var plans []*headPlan
 	for _, sp := range spellings {
-		matched := matchHeadSpelling(sp.concl, sp.antes, sp.target, sp.read, binders, slots, bindings, seeded, avoid, through)
-		for _, plan := range matched {
-			plan.reader = sp.reader
-		}
-		plans = append(plans, matched...)
+		plans = append(plans, matchHeadSpelling(sp.concl, sp.antes, sp.target, sp.read, sp.reader,
+			binders, slots, bindings, seeded, avoid, through)...)
 	}
 	if len(plans) == 0 {
 		if len(named) > 0 {
@@ -972,8 +986,9 @@ func matchHeadReadings(read rungReader, goal Prop, head core.Term, describe stri
 // when the goal is an equation, against the goal read the other way
 // round — `apply` up to the symmetry of =, finished by one Symm. A
 // failed match may write into the bindings, so each reading starts
-// from a copy.
-func matchHeadSpelling(concl core.Term, antes []core.Term, target core.Term, read bool,
+// from a copy. Each plan carries reader, the spelling's reader
+// (headPlan.reader).
+func matchHeadSpelling(concl core.Term, antes []core.Term, target core.Term, read bool, reader rungReader,
 	binders []core.VarTerm, slots unify.TermNameSet, bindings unify.MatchBindings,
 	seeded map[core.TermName]bool, avoid utils.Set[core.TermName], through bool) []*headPlan {
 	type reading struct {
@@ -1081,7 +1096,8 @@ func matchHeadSpelling(concl core.Term, antes []core.Term, target core.Term, rea
 			if unify.TermMatchApproxEtaWith(rd.concl, tgt, readSlots, trial) {
 				plans = append(plans, &headPlan{binders: readBinders, antes: rd.antes, concl: rd.concl, slots: readSlots,
 					bindings: trial, seeded: seeded, avoid: avoid, iffSide: rd.side, flip: ti == 1,
-					through: rd.through, throughPart: rd.throughPart, inner: len(rd.inner), conjunct: rd.conjunct, read: read})
+					through: rd.through, throughPart: rd.throughPart, inner: len(rd.inner), conjunct: rd.conjunct, read: read,
+					reader: reader})
 			}
 		}
 	}
@@ -1308,7 +1324,7 @@ func dryRunApply(goal Prop, head core.Term, describe string, plan *headPlan, app
 		return nil, ""
 	}
 	if len(witnesses) > 0 {
-		sub := tactic.SpecializeTacticReading([]SpecializeHyp{InstHyp(headIdx, witnesses...)}, false, tactic.StatedRead)(goal)
+		sub := tactic.SpecializeTacticReading([]SpecializeHyp{{HypIndex: headIdx, Witnesses: witnesses}}, false, tactic.StatedRead)(goal)
 		if sub == nil || sub.Size() != 1 {
 			return nil, ""
 		}
@@ -1441,27 +1457,45 @@ func dryRunApply(goal Prop, head core.Term, describe string, plan *headPlan, app
 // reading and the record reading, which every proof has, and the numeral
 // reading under the proof's arithmetic policy (numerals), since a
 // numeral is evaluated by the theorems of the arithmetic bundles and a
-// proof those rest on may not use them. The zero value reads no numeral:
-// it is the reader of a door that has no proof at hand — the head
-// readings `retrieve` reports, a failure's notes.
-type rungReader struct{ numerals omega.ArithPolicy }
+// proof those rest on may not use them. plainReader, whose policy admits
+// no bundle, reads no numeral: it is the reader of a door that has no
+// proof at hand — the head readings `retrieve` reports, a failure's
+// notes. ctx is the context its readings poll and its normal forms are
+// computed under: under a guard discharge (rungOpts.discharge) the
+// discharge's, with normalForms the discharge's normal forms;
+// context.Background(), with normalForms nil, elsewhere.
+type rungReader struct {
+	numerals    omega.ArithPolicy
+	ctx         context.Context
+	normalForms *rungNormalForms
+}
+
+// rungNormalForms holds the normal forms one guard discharge computed,
+// keyed by the term (a term is immutable, and the key is its identity),
+// one table to a reading: the plain reading and the numeral reading can
+// read one term apart.
+type rungNormalForms struct {
+	plain   map[core.Term]core.Term
+	numeric map[core.Term]core.Term
+}
 
 // readerOf is the rung's reader in the proof scope is of: its policy, or
 // the unscoped one for a session bound to no member, as the arithmetic
 // closer reads there.
 func readerOf(scope *ProofScope) rungReader {
 	if scope == nil {
-		return rungReader{numerals: omega.UnscopedArithPolicy()}
+		return rungReader{numerals: omega.UnscopedArithPolicy(), ctx: context.Background()}
 	}
-	return rungReader{numerals: scope.numeralPolicy()}
+	return rungReader{numerals: scope.numeralPolicy(), ctx: context.Background()}
 }
 
 // reader is the rung's reader at this door.
 func (o rungOpts) reader() rungReader {
-	if o.plain {
-		return rungReader{}
+	r := rungReader{numerals: plainReader.numerals, ctx: o.discharge, normalForms: o.normalForms}
+	if !o.plain {
+		r.numerals = readerOf(o.scope).numerals
 	}
-	return readerOf(o.scope)
+	return r
 }
 
 // reading is the rung's reading of a statement: the membership reading —
@@ -1479,7 +1513,11 @@ func (o rungOpts) reader() rungReader {
 // the reading is a step a reading on the leaf (readLeaf: _MembershipRead,
 // _RecordRead, _NumeralRead).
 func (r rungReader) reading(t core.Term) core.Term {
+	poll := utils.Stopper(r.ctx)
 	for pass := 0; ; pass++ {
+		if poll != nil {
+			poll("reading a supplied premise")
+		}
 		read := omega.NumeralNormal(r.numerals, tactic.InstanceNormalTerm(tactic.MembershipNormal(t)))
 		if read.Equals(t) {
 			return t
@@ -1501,8 +1539,9 @@ const rungReadingPasses = 16
 // at every decision — a statement the facts supply as they state it is
 // supplied so, and the numeral reading answers only for what is left —
 // so a proof that closed before a numeral was a value to the rung closes
-// by the same steps, and records no use of the arithmetic bundles.
-var plainReader = rungReader{}
+// by the same steps, and records no use of the arithmetic bundles. Its
+// policy admits no bundle, and it reads outside any guard discharge.
+var plainReader = rungReader{numerals: omega.ArithPolicy{Stop: context.Background()}, ctx: context.Background()}
 
 // readsNumerals reports whether r has a numeral reading at all: a
 // policy that admits ℕ's bundle, and the bundle to evaluate with.
@@ -1551,9 +1590,28 @@ func (r rungReader) closes(goal Prop) bool {
 // in: the rung's reading and then βη. A statement resident in that form
 // is closed by the assumption step through the kernel's βη conversion,
 // after the leaf is read where a reading is what identifies the two
-// (proveResident).
-func (r rungReader) normal(ctx context.Context, t core.Term) core.Term {
-	return ext.BetaEtaNormalize(ctx, r.reading(t))
+// (proveResident). It is computed under the reader's context, which is
+// polled first.
+func (r rungReader) normal(t core.Term) core.Term {
+	if poll := utils.Stopper(r.ctx); poll != nil {
+		poll("comparing a supplied premise")
+	}
+	if r.normalForms == nil {
+		return ext.BetaEtaNormalize(r.ctx, r.reading(t))
+	}
+	cache := &r.normalForms.plain
+	if r.readsNumerals() {
+		cache = &r.normalForms.numeric
+	}
+	if read, ok := (*cache)[t.Core()]; ok {
+		return read
+	}
+	read := ext.BetaEtaNormalize(r.ctx, r.reading(t))
+	if *cache == nil {
+		*cache = make(map[core.Term]core.Term)
+	}
+	(*cache)[t.Core()] = read
+	return read
 }
 
 // same is the rung's identity on a conclusion: the goal as spelled, or
@@ -1562,8 +1620,7 @@ func (r rungReader) same(a, b core.Term) bool {
 	if a.AlphaEquals(b) {
 		return true
 	}
-	ctx := context.Background()
-	return r.normal(ctx, a).AlphaEquals(r.normal(ctx, b))
+	return r.normal(a).AlphaEquals(r.normal(b))
 }
 
 // etaReduce strips the η-redexes along a term's λ-spine: `λx̄ y. F(x̄, y)`
@@ -1649,6 +1706,7 @@ func dischargeGuards(leaf *GoalStackNode, inst core.Term, open bool, rung rungOp
 	}
 	node := leaf
 	for {
+		rung.pollDischarge("discharging an instance guard")
 		ante, rest, ok := ext.MatchesIMPLY(inst)
 		if !ok || ante.AlphaEquals(rest) {
 			return node, inst
@@ -1729,9 +1787,10 @@ func closeNegatedGuard(branch *GoalStackNode, guard core.Term, applies rungOpts)
 		}
 		kids := node.Children()
 		Assert(len(kids) == 2)
-		proveResident(kids[0], true)
+		proveResidentWith(kids[0], true, applies)
 		node = kids[1]
 	}
+	applies.pollDischarge("closing a negated guard")
 	if !node.runStep(_BasicTactic{}) || !branch.Proved() {
 		panic(fmt.Sprintf("dischargeGuards: the ¬guard branch did not close on the guard and its negation (engine invariant): %s",
 			clipRunes(ext.PrintTerm(guard), 80)))
@@ -1784,6 +1843,7 @@ func suppliedPieces(goal Prop, t core.Term, flip bool, applies rungOpts) (closed
 
 // suppliedPiecesIn is suppliedPieces in the one reading applies names.
 func suppliedPiecesIn(goal Prop, t core.Term, flip bool, applies rungOpts) (closed []supply, missing []core.Term) {
+	applies.pollDischarge("checking an instance guard against the hypotheses")
 	read := applies.reader()
 	// A part that reads ⊤ at its numerals — a comparison of numerals that
 	// holds — asks the context for nothing.
@@ -1791,7 +1851,7 @@ func suppliedPiecesIn(goal Prop, t core.Term, flip bool, applies rungOpts) (clos
 		return nil, nil
 	}
 	t = read.reading(t)
-	if goal.AnyHyp(read.resident(t)) {
+	if goal.HasHyp(t) || goal.AnyHyp(read.resident(t)) {
 		return nil, nil
 	}
 	if l, r, ok := ext.MatchesEQ(t); flip && ok &&
@@ -1948,7 +2008,7 @@ func closeGoal(n *GoalStackNode, applies rungOpts) bool {
 	// written but decides by arithmetic under it — `x < 3` from
 	// `x + 1 < 3` — is that closer's own, so the rung supplies it through
 	// the decider the leaf will be closed by.
-	if applies.arith && closeByArith(applies.deadline(), n, applies.scope) {
+	if applies.arith && closeByArith(applies.ctx, n, applies.scope) {
 		return true
 	}
 	for i := range goal.NumHyps() {
@@ -2138,8 +2198,7 @@ func supplyPieces(leaf *GoalStackNode, t core.Term, flip bool, applies rungOpts)
 // as a redex, while the fact that supplies it was proved in the reduced
 // spelling, and the step carries the one to the other through the
 // kernel's conversion.
-func residentModuloBetaEta(ante core.Term) func(core.Term) bool {
-	ctx := context.Background()
+func residentModuloBetaEta(ctx context.Context, ante core.Term) func(core.Term) bool {
 	var normAnte core.Term
 	return func(h core.Term) bool {
 		if h.AlphaEquals(ante) {
@@ -2160,16 +2219,15 @@ func residentModuloBetaEta(ante core.Term) func(core.Term) bool {
 // a resident `x ∈ X(3)`. What is resident up to a reading alone is
 // closed after the leaf is read (proveResident).
 func (r rungReader) resident(ante core.Term) func(core.Term) bool {
-	ctx := context.Background()
 	var normAnte core.Term
 	return func(h core.Term) bool {
 		if h.AlphaEquals(ante) {
 			return true
 		}
 		if normAnte == nil {
-			normAnte = r.normal(ctx, ante)
+			normAnte = r.normal(ante)
 		}
-		return r.normal(ctx, h).AlphaEquals(normAnte)
+		return r.normal(h).AlphaEquals(normAnte)
 	}
 }
 
@@ -2438,7 +2496,7 @@ func commitApply(leaf *GoalStackNode, head int, run *applyRun) {
 
 	// 1. Ground the head at the witnesses.
 	if len(run.witnesses) > 0 {
-		must(node, Specialize(InstHyp(head, run.witnesses...)), "grounding the head")
+		must(node, Specialize(SpecializeHyp{HypIndex: head, Witnesses: run.witnesses}), "grounding the head")
 		node = sole(node)
 	}
 
@@ -2519,13 +2577,30 @@ func commitApply(leaf *GoalStackNode, head int, run *applyRun) {
 		if err != nil {
 			panic(fmt.Sprintf("apply-close: the ⇔ head vanished between steps (engine invariant): %v", err))
 		}
-		must(node, SplitHypIffAtCases(idx), "splitting the ⇔")
-		kids := node.Children()
-		Assert(len(kids) == 2)
 		l, r, _ := ext.MatchesIFF(run.conclusion)
 		iffSide := r
 		if run.iffSide == 2 {
 			iffSide = l
+		}
+		// The split declines an ⇔ whose two branches are one
+		// (_SplitHypIff): the leaf, which holds the other side, then
+		// holds what one of the branches would add. Where that is the
+		// side — the context held it already, or the two sides are one
+		// statement — the leaf is itself the branch where both hold, and
+		// nothing is split. Where it is the two denials, the leaf holds
+		// the other side beside its denial, and the contradiction closes
+		// it whole, as it closes the branch where neither side holds.
+		kids := []*GoalStackNode{node}
+		if !node.Goal.AnyHyp(iffSide.AlphaEquals) {
+			if node.runStep(SplitHypIffAtCases(idx)) {
+				kids = node.Children()
+				Assert(len(kids) == 2)
+			} else if node.runStep(_BasicTactic{}) && node.Proved() {
+				kids = nil
+			} else {
+				panic(fmt.Sprintf("apply-close: splitting the ⇔ refused after its dry run succeeded, on a leaf that "+
+					"holds neither the side nor a contradiction (engine invariant)\n  leaf: %s", prop.PrintProp(node.Goal)))
+			}
 		}
 		for _, kid := range kids {
 			if run.through != nil {
@@ -2690,17 +2765,27 @@ func mustRead(n *GoalStackNode, what string) {
 // value to the rung — and with the numeral reading only where it does
 // not.
 func proveResident(n *GoalStackNode, flip bool) {
-	read := plainReader
-	if len(unsuppliedPieces(n.Goal, n.Goal.Conclusion(), flip, rungOpts{depth: byAssumption, plain: true})) > 0 {
-		read = readerOf(n.proofScope)
+	proveResidentWith(n, flip, newRungOpts(context.Background(), 0))
+}
+
+// proveResidentWith is proveResident under a guard discharge: the
+// discharge's context and normal forms (rungOpts.discharge) are read
+// from under; nothing else of under is.
+func proveResidentWith(n *GoalStackNode, flip bool, under rungOpts) {
+	rung := rungOpts{depth: byAssumption, scope: n.proofScope, plain: true, ctx: context.Background(),
+		discharge: under.discharge, normalForms: under.normalForms}
+	if len(unsuppliedPieces(n.Goal, n.Goal.Conclusion(), flip, rung)) > 0 {
+		rung.plain = false
 	}
-	proveResidentIn(n, flip, read)
+	proveResidentIn(n, flip, rung.reader())
 }
 
 // proveResidentIn is proveResident in the one reading read names.
 func proveResidentIn(n *GoalStackNode, flip bool, read rungReader) {
+	rung := rungOpts{ctx: context.Background(), discharge: read.ctx, normalForms: read.normalForms}
+	rung.pollDischarge("proving a resident premise")
 	c := n.Goal.Conclusion()
-	if n.Goal.AnyHyp(residentModuloBetaEta(c)) {
+	if n.Goal.HasHyp(c) || n.Goal.AnyHyp(residentModuloBetaEta(read.ctx, c)) {
 		if !n.runStep(_Assumption{}) {
 			panic(fmt.Sprintf("apply-close: assumption refused a conclusion resident up to βη (engine invariant): %s",
 				ext.PrintTerm(c)))
@@ -2720,7 +2805,7 @@ func proveResidentIn(n *GoalStackNode, flip bool, read rungReader) {
 	if l, r, ok := ext.MatchesEQ(c); flip && ok {
 		turned = ext.WrapTerm(r).Eq(ext.WrapTerm(l)).Core()
 	}
-	if turned != nil && n.Goal.AnyHyp(residentModuloBetaEta(turned)) {
+	if turned != nil && (n.Goal.HasHyp(turned) || n.Goal.AnyHyp(residentModuloBetaEta(read.ctx, turned))) {
 		if !n.runStep(Symm()) {
 			panic(fmt.Sprintf("apply-close: turning an equation resident the other way round refused (engine invariant): %s",
 				ext.PrintTerm(c)))
@@ -2740,7 +2825,7 @@ func proveResidentIn(n *GoalStackNode, flip bool, read rungReader) {
 				ext.PrintTerm(c), prop.PrintProp(n.Goal)))
 		}
 		if kid != n {
-			proveResident(kid, flip)
+			proveResidentWith(kid, flip, rung)
 		}
 		return
 	}
@@ -2750,6 +2835,7 @@ func proveResidentIn(n *GoalStackNode, flip bool, read rungReader) {
 		// the hypotheses, and it closes as above. The hypotheses bound
 		// the steps.
 		for range n.Goal.NumHyps() {
+			rung.pollDischarge("splitting a containing premise")
 			if !n.runStep(_SplitHypConj{}) {
 				panic(fmt.Sprintf("apply-close: splitting a resident conjunction refused for a conclusion it holds as a conjunct (engine invariant): %s",
 					ext.PrintTerm(c)))
@@ -2761,7 +2847,7 @@ func proveResidentIn(n *GoalStackNode, flip bool, read rungReader) {
 				break
 			}
 		}
-		proveResident(n, flip)
+		proveResidentWith(n, flip, rung)
 		return
 	}
 	if _, _, ok := ext.MatchesAND(c); ok {
@@ -2769,13 +2855,13 @@ func proveResidentIn(n *GoalStackNode, flip bool, read rungReader) {
 			panic("apply-close: splitting a conjunctive antecedent refused (engine invariant)")
 		}
 		for _, k := range n.Children() {
-			proveResident(k, flip)
+			proveResidentWith(k, flip, rung)
 		}
 		return
 	}
 	if kid := readLeaf(n, read.readsNumerals()); kid != nil {
 		if kid != n {
-			proveResident(kid, flip)
+			proveResidentWith(kid, flip, rung)
 		}
 		return
 	}
@@ -2817,6 +2903,12 @@ func identityInstanceAdmissible(head, goal core.Prop) bool {
 			return false
 		}
 	}
+	return everyLetterOccurs(head, goal)
+}
+
+// everyLetterOccurs reports whether every type variable of head occurs
+// in goal: the goal is polymorphic in the head's own letters.
+func everyLetterOccurs(head, goal core.Prop) bool {
 	letters := map[core.TypeName]bool{}
 	collect := func(v core.VarType) bool { letters[v.Name()] = true; return false }
 	ext.TermAnyTypeVar(head.Conclusion(), collect)
@@ -2915,6 +3007,24 @@ func headCandidates(stated core.Prop, goal Prop) []core.Prop {
 	candidates := typematch.EnumerateLemmaTypeAdaptations(stated, goal)
 	if identityInstanceAdmissible(stated, goal) {
 		candidates = append(candidates, stated)
+	}
+	return candidates
+}
+
+// readingCandidates is headCandidates for a law read at a structure
+// fact (ReadingHeadOf). The letters the fact fixed are the goal's own,
+// so where the goal spells every letter of the reading, the reading as
+// derived is the instance the goal offers, whatever its shape — an
+// entry's reading need be no Horn law: `∀x y. x * y = y * x` at ℝ's
+// monoid, at a letter where the entry is polymorphic — and it is tried
+// first; the instances of the letters the fact left loose follow.
+func readingCandidates(reading core.Prop, goal Prop) []core.Prop {
+	if !ext.PropHasTypeVars(reading) {
+		return []core.Prop{reading}
+	}
+	candidates := typematch.EnumerateLemmaTypeAdaptations(reading, goal)
+	if everyLetterOccurs(reading, goal) {
+		candidates = append([]core.Prop{reading}, candidates...)
 	}
 	return candidates
 }

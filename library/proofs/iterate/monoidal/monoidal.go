@@ -2898,9 +2898,8 @@ var ReindexGeneral = reindexGeneralThm{family.Add(registry.ProofEntry{
 // `k(y)` is a preimage of `y`, so each point of `t` has one; `k` sends
 // every point of `s` back to itself through `h`, so that preimage is the
 // only one; and `g` after `h` is `f` by assumption. The membership driver
-// reads all three off the hypothesis in a single call, after which the
-// inverse is spent — and what is left standing IS the general law, so the
-// proof closes by citing it rather than by deducing anything.
+// reads all three off the hypothesis in a single call, and the general law
+// at the matching is the conclusion.
 var Reindex = reindexThm{family.Add(registry.ProofEntry{
 	Name: "Reindex",
 	Key:  "prop_c439c0a8fea6e13e",
@@ -2932,24 +2931,18 @@ var Reindex = reindexThm{family.Add(registry.ProofEntry{
 			// handed. Asking the driver for both at once also costs one key
 			// where asking separately costs two — measured; and the driver
 			// declines this leaf outright if its context is shaped first.
-			a.Have(
+			matching := a.Have(
 				"h matches s with t: k(y) is a preimage of each point of "+
 					"t, k(h(x)) = x leaves it the only one, and g after h is f",
 				"(∀y:C. y ∈ t ⇒ ∃!x:A. x ∈ s ∧ h(x) = y) ∧ (∀x:A. x ∈ s ⇒ h(x) ∈ t ∧ g(h(x)) = f(x))",
 				BySets(inv))
 
-			// The inverse is now spent: it was wanted for the matching and
-			// the law asks nothing further of it, so it goes. What that
-			// leaves — monoidal_op(op), the matching, and the equation — is
-			// what `ReindexGeneral` states at these binders, so the close is
-			// that one citation and not a deduction. Dropping the inverse is
-			// what makes the leaf coincide with the law; kept, it is an extra
-			// premise the law does not carry, and a premise list cannot say
-			// "and nothing else" while still closing by citation.
+			// The inverse was wanted for the matching and the law asks
+			// nothing further of it: the close reads the matching alone,
+			// through `ReindexGeneral` at these binders.
 			a.Show(
-				"so h is a matching of s with t, and the general law is already that statement",
-				Clear(inv),
-				Cite(ReindexGeneral))
+				"so h is a matching of s with t, and the general law reindexes the fold along it",
+				By(matching, ReindexGeneral.Read(mon).At(s, t, f, g, h)))
 		}),
 })}
 

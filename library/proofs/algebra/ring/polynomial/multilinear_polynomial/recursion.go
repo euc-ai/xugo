@@ -3,7 +3,7 @@ package multilinear_polynomial
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_parity"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -75,7 +75,8 @@ var MultilinearEvalInsert = multilinearEvalInsertThm{family.Add(registry.ProofEn
 				finiteImage,
 				disjoint,
 				both,
-				module.ModuleSumDisjointUnion.Read(module.RegularModuleOn.Read(ring)).At(subsets, withX, c)))
+				finite_sum.ModuleSumDisjointUnion.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+					subsets, withX, c)))
 		raised := a.Have(
 			"each enlarged subset indexes a ring coefficient",
 			"∀T:set(B). T ∈ «subsets» ⇒ c(insert(x, T)) ∈ R.carrier",
@@ -93,7 +94,7 @@ var MultilinearEvalInsert = multilinearEvalInsertThm{family.Add(registry.ProofEn
 				finiteSubsets,
 				injection,
 				raised,
-				module.ModuleSumImageMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(subsets, adjoin, c)))
+				finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(subsets, adjoin, c)))
 		a.Show(
 			"combine the coefficient sums with and without x",
 			By(halves, split, reindex))
@@ -200,13 +201,13 @@ var MultilinearCoeffInsert = multilinearCoeffInsertThm{family.Add(registry.Proof
 			By(
 				finiteSubsets,
 				sides,
-				module.ModuleSumAddMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(subsets, upper, raised)))
+				finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(ring)).At(subsets, upper, raised)))
 		sum := a.Have(
 			"each pair contributes the signed difference",
 			"module_sum(R.add, R.zero, «subsets», «paired») = module_sum(R.add, R.zero, «subsets», «lower»)",
 			By(
 				pointwise,
-				module.ModuleSumCongruence.At(
+				finite_sum.ModuleSumCongruence.At(
 					a.TermAs[Op[A]]("R.add"),
 					a.TermAs[A]("R.zero"),
 					subsets,
@@ -251,7 +252,7 @@ var MultilinearCoeffIn = multilinearCoeffInThm{family.Add(registry.ProofEntry{
 				finite,
 				terms,
 				finite_set.FinitePowerset.At(S),
-				module.ModuleSumInMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+				finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 					a.TermAs[Set[Set[B]]]("{T:set(B) | T ⊆ S}"),
 					a.TermAs[Fun[Set[B], A]]("«signedTerm»"))))
 	}),
@@ -286,7 +287,7 @@ var MultilinearEvalEmpty = multilinearEvalEmptyThm{family.Add(registry.ProofEntr
 				By(
 					constant,
 					only,
-					module.ModuleSumSingleMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+					finite_sum.ModuleSumSingle.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						a.TermAs[Set[Set[B]]]("{T:set(B) | T ⊆ ∅}"),
 						a.TermAs[Set[B]]("∅"),
 						c)))
@@ -330,7 +331,7 @@ var MultilinearCoeffEmpty = multilinearCoeffEmptyThm{family.Add(registry.ProofEn
 					constant,
 					only,
 					positive,
-					module.ModuleSumSingleMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+					finite_sum.ModuleSumSingle.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						a.TermAs[Set[Set[B]]]("{T:set(B) | T ⊆ ∅}"),
 						a.TermAs[Set[B]]("∅"),
 						a.TermAs[Fun[Set[B], A]]("λT:set(B). COND(nat_even(card(∅ ∖ T)), f(T), -f(T))"))))

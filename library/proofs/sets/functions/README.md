@@ -146,6 +146,14 @@ surjectivity supplies serve as the retraction too: `g` is asked about
 answer — an answer injectivity on `s` leaves no room to be anything but
 `x`. That is why one `g` meets a demand written as three.
 
+`BijectiveOnSingleton` reads a bijection at the smallest sets: a map
+injective on `s` and onto `t` makes `s` a singleton exactly when it makes
+`t` one, the singletons named by a point of each.
+
+`BijectiveOnCompose` composes bijections between sets: a map that agrees
+on `s` with `g ∘ f`, for `f` a bijection of `s` onto `t` and `g` one of
+`t` onto `v`, is a bijection of `s` onto `v`.
+
 ## A named inverse on a carrier
 
 `inverse_on(c, f, y)` chooses a point of `c` sent to `y`. Its carrier
@@ -163,6 +171,7 @@ point therefore keeps the image guard visible.
 | `InverseOnImage` | `injective_on(c, f) ⇒ image(inverse_on(c, f), image(f, c)) = c` |
 | `InverseOnUnique` | `(∀x. x ∈ c ⇒ g(f(x)) = x) ∧ y ∈ image(f, c) ⇒ g(y) = inverse_on(c, f, y)` |
 | `TwoSidedInverseBijection` | Carrier-preserving maps inverse on both carriers give `injective_on(c, f) ∧ image(f, c) = c'`. |
+| `TwoReservedTupleValues` | Values on an injectively indexed set extend to a tuple, indexed by any type, with prescribed values at two further coordinates. |
 
 The right-inverse and membership laws come from the same nonempty
 fibre. Injectivity of `f` then makes its chosen point the original
@@ -337,5 +346,5 @@ union, the outer one winning where they overlap.
 |---|---|
 | `OverrideOnDef` | `override_on(K, f, g) = λx. COND(x ∈ K, f(x), g(x))` |
 | `AgreeOnDef` | `agree_on(K, v) = {w \| ∀x. x ∈ K ⇒ w(x) = v(x)}` |
-| `OverrideOnAgree` | `override_on(K, v, z) = override_on(K, w, z) ⇔ w ∈ agree_on(K, v)` — card |
-| `OverrideOnOverride` | `override_on(K, f, override_on(L, g, h)) = override_on(K ∪ L, override_on(K, f, g), h)` — card |
+| `OverrideOnAgree` | Overriding z on K by v and by w gives the same map exactly when v and w agree on K — card |
+| `OverrideOnOverride` | Overriding h by g on L and then by f on K is one override of h on K ∪ L, taking f's values on K and g's on the rest of L — card |

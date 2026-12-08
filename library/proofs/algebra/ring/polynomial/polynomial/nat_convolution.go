@@ -10,7 +10,7 @@ package polynomial
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/registry"
@@ -36,7 +36,7 @@ var NatPolynomialMulSum = natPolynomialMulSumThm{family.Add(registry.ProofEntry{
 			By(
 				num_segment.FiniteBelow.At(n),
 				PolynomialMulDef.At(plus, zero, times, p, q, n),
-				module.ModuleSumIteratedOp.Read(nat_sum.CommMonoidNatAdd).At(
+				finite_sum.ModuleSumIteratedOp.Read(nat_sum.CommMonoidNatAdd).At(
 					a.TermAs[Set[Nat]]("{i:num | i ≤ n}"),
 					a.TermAs[Fun[Nat, Nat]]("λi:num. p(i) * q(n - i)")),
 				nat_sum.NatSumDef))

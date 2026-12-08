@@ -87,6 +87,59 @@
 // through the derivation pair and the chart classes, their group under
 // the chartwise Baer sum, and the obstruction in two levels, local in D² of each chart and gluing in the cokernel of
 // the restrictions to the overlap.
+// - geometric_curve — a curve over a finite field read over the algebraic
+// closure of its constants: the finite levels, the Frobenius, the classes
+// of degree zero as a group on which the Frobenius acts, the classes it
+// fixes, closed points and divisors.
+// - kummer_pair — invertible pairs with a trivialization of their n-th
+// power, the group of their classes, and its comparison with the
+// n-torsion of the classes of degree zero.
+// - numerator_companion — the companion matrix of the numerator of the
+// zeta function: its traces count points, and the determinants of its
+// powers are the class numbers over the extensions of the constants.
+// - curve_tate_module — the Tate module of the classes of degree zero of
+// the geometric curve: its rank by counting, divisibility, the Kummer
+// classes as its finite levels, and the Frobenius on it with Weil's
+// trace theorem.
+// - etale/field_etale_site — the site of the finite separable extensions
+// of a field inside an algebraically closed one; a Galois cover computes
+// the cohomology of its group.
+// - etale/field_etale_cohomology — the Galois group acting on the stalks
+// of that site, whose cohomology is the Galois cohomology of the stalk;
+// the multiplicative group, Hilbert 90, and its acyclicity over a
+// quasi-algebraically closed field.
+// - etale/curve/curve_etale_objects — a small étale site of a curve over
+// any base: triples of chart rings that are towers of standard étale
+// extensions, embeddings of function fields as morphisms, finite families
+// onto closed points as covers; over the geometric curve every object is
+// a regular curve.
+// - etale/curve/curve_etale_places — the places of the ambient field as
+// geometric points: their centres, their lifts to objects, extended along
+// covering families, and the composite of finitely many objects.
+// - etale/curve/curve_etale_basis — objects over one chart, basic opens,
+// Kummer covers and separable extensions as objects: the objects are a
+// basis of the étale schemes over the curve.
+// - etale/curve/curve_etale_site — the site of the geometric curve: its
+// overlaps decompose, the places are a conservative family of points,
+// and taking function fields is a functor to the site of the function
+// field.
+// - etale/curve/curve_etale_automorphism — an automorphism of the ambient
+// field that keeps the charts acts on the site, and one that fixes the
+// function field acts trivially on its first cohomology.
+// - etale/curve/curve_etale_sheaves — the sheaves of units, roots of
+// unity, rational functions and divisors on that site, the divisor and
+// Kummer sequences, and the Frobenius transporting each sheaf.
+// - etale/curve/curve_etale_first_cohomology — their first cohomology:
+// Hilbert 90 for the rational functions, the units' as the classes of
+// invertible pairs, the roots of unity's through Kummer classes, and its
+// ℓ-adic limit the Tate module of the classes of degree zero.
+// - etale/curve/curve_etale_cohomology — the étale cohomology of the
+// curve in every degree with coefficients the roots of unity: ranks 1,
+// 2g, 1, with the first cohomology the Tate module of the classes of
+// degree zero.
+// - etale/curve_lefschetz — the Frobenius on that cohomology: its
+// characteristic polynomial on the first is the numerator of the zeta
+// function, and the alternating sum of its traces counts the points.
 package scheme
 
 import (
@@ -98,24 +151,41 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/closed_point"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/constant_twist"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/cover_deformation"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_cover"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_degree"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_point_formula"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_tate_module"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_valuation"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_zeta"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/divisor_lattice_correspondence"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/elliptic_curve"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/elliptic_hasse_weil"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_automorphism"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_basis"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_cohomology"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_first_cohomology"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_places"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_sheaves"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve_lefschetz"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_cohomology"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_site"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/fixed_twist_models"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/galois_good_fibres"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/galois_good_open"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/gamma_spec"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/kummer_pair"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair_map"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair_sequence"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair_twist"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/locally_ringed_space"
+	_ "github.com/euc-ai/xugo/library/proofs/scheme/numerator_companion"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/plane_model"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/prime_spectrum"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/projective_affine_piece"

@@ -95,7 +95,11 @@ func (b *boundRing) disequalities(hyps []Term) []structureDisequality {
 
 // proveNonzero proves Γ ⊢ ¬(t = zero) from the context's evidence, nil
 // when it holds none: the evidence that names t (residentNonzero), and
-// at a field the evidence of t's parts (unitNonzero).
+// at a field the evidence of t's parts (unitNonzero). Both hold none for
+// a t the ring does not read, one over an atom whose membership the
+// context lacks, so what the evidence admits to the ring's readers — a
+// divisor to the unit facts' search, a part to the laws that carry its
+// evidence to the whole — is a term whose memberships are held.
 func (b *boundRing) proveNonzero(hyps []Term, t Term) *prop.PropWrapper {
 	if w := b.residentNonzero(hyps, t); w != nil {
 		return w
@@ -105,8 +109,14 @@ func (b *boundRing) proveNonzero(hyps []Term, t Term) *prop.PropWrapper {
 
 // residentNonzero proves Γ ⊢ ¬(t = zero) from the evidence that names t:
 // the disequality itself, an embedded real ℝ shows nonzero, or a
-// resident disequality the assumption t = zero contradicts.
+// resident disequality the assumption t = zero contradicts. nil for a t
+// over an atom whose membership the context lacks, a resident `t ≠ zero`
+// notwithstanding: the argument of an inverse atom is such a t where the
+// context holds `inv(t) ∈ c` and no `t ∈ c`.
 func (b *boundRing) residentNonzero(hyps []Term, t Term) *prop.PropWrapper {
+	if !b.members.proveAtoms(t) {
+		return nil
+	}
 	isZero := core.Eq(t, b.sr.comps.zero)
 	target := not(isZero)
 	for _, h := range hyps {
@@ -144,9 +154,14 @@ func (b *boundRing) residentNonzero(hyps []Term, t Term) *prop.PropWrapper {
 // proveEqUnderZero proves {hyps, t = zero} ⊢ p = q where zero put for t
 // makes p and q equal by a ring identity or the context's equations
 // (equalWithZeroPut). ok=false where t stands in neither side, where the
-// two sides still differ, and where t occurs in the zero.
+// two sides still differ, where t occurs in the zero, and where zero put
+// for t inside an atom leaves an atom whose membership the context
+// lacks: `f(t) ∈ c` holds nothing of f(zero).
 func (b *boundRing) proveEqUnderZero(hyps []Term, t, isZero, p, q Term) (*prop.PropWrapper, bool) {
 	return equalWithZeroPut(t, b.sr.comps.zero, isZero, p, q, func(p, q Term) (*prop.PropWrapper, bool) {
+		if !b.members.proveAtoms(p, q) {
+			return nil, false
+		}
 		return b.proveEqWithoutUnitsSigned(hyps, p, q)
 	})
 }
@@ -237,7 +252,7 @@ func (b *boundRing) unitFact(t Term, cofactor []Term, neq *prop.PropWrapper) *pr
 	member, nonzero, ok := prop.MatchesAND(guard)
 	if !ok || !nonzero.AlphaEquals(neq.Conclusion()) {
 		panic(fmt.Sprintf("omega: the field's left inverse law is not guarded by `%s ∧ %s`: %s",
-			ext.PrintTerm(b.members.membership(t)), ext.PrintTerm(neq.Conclusion()), ext.PrintTerm(guard)))
+			ext.PrintTerm(b.sr.membership(t)), ext.PrintTerm(neq.Conclusion()), ext.PrintTerm(guard)))
 	}
 	memberProof, ok := b.members.prove(t)
 	if !ok {

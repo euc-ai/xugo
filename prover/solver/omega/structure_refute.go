@@ -110,11 +110,14 @@ func refuteBy(assumed Term, got, denied *prop.PropWrapper) *prop.PropWrapper {
 // unitNonzero proves Γ ⊢ ¬(t = zero) at a field for a product whose
 // factors are not zero, an inverse or a negation whose argument is not,
 // a quotient whose two arguments are not, and a power whose base is not;
-// nil at a ring that is no field, for any other t, and where the parts'
-// evidence is missing.
+// nil at a ring that is no field, for any other t, where the parts'
+// evidence is missing, and for a t over an atom whose membership the
+// context lacks. The argument of an inverse and the base of a symbolic
+// power stand inside an atom of t, whose membership does not carry
+// theirs: their evidence (proveNonzero) answers for it.
 func (b *boundRing) unitNonzero(hyps []Term, t Term) *prop.PropWrapper {
 	c := b.sr.comps
-	if c.fieldRecord == nil || b.oneNotZero() == nil {
+	if c.fieldRecord == nil || b.oneNotZero() == nil || !b.members.proveAtoms(t) {
 		return nil
 	}
 	isZero := core.Eq(t, c.zero)
@@ -131,7 +134,7 @@ func (b *boundRing) unitNonzero(hyps []Term, t Term) *prop.PropWrapper {
 	}
 	if x, ok := b.matchInv(t); ok {
 		xNonzero := b.proveNonzero(hyps, x)
-		if xNonzero == nil || !b.members.proveAtoms(x) {
+		if xNonzero == nil {
 			return nil
 		}
 		// inv(x) = zero gives inv(x)·x = zero·x beside inv(x)·x = one.
@@ -152,9 +155,6 @@ func (b *boundRing) unitNonzero(hyps []Term, t Term) *prop.PropWrapper {
 	}
 	if x, y, ok := b.dom.matchQuotient(t); ok {
 		// x / y = x · inv(y), the form its evidence is read in.
-		if !b.members.proveAtoms(x, y) {
-			return nil
-		}
 		law := b.ring.quotientUnfold(x, y)            // Γ ⊢ x / y = x · inv(y)
 		nonzero := b.unitNonzero(hyps, prop.Rhs(law)) // Γ ⊢ ¬(x · inv(y) = zero)
 		if nonzero == nil {
@@ -187,14 +187,21 @@ func (b *boundRing) unitNonzero(hyps []Term, t Term) *prop.PropWrapper {
 	return nil
 }
 
-// powerBaseZero proves Γ ⊢ x = zero from power, Γ ⊢ xⁿ = zero, at a field
-// (PowEqZero); nil where the bundle holds no such law or x's membership
-// is not held.
+// powerBaseZero proves Γ ⊢ x = zero from power, Γ ⊢ xⁿ = zero with the
+// power on the left, at a field (PowEqZero); nil where the bundle holds
+// no such law or x's membership is not held.
 func (b *boundRing) powerBaseZero(power *prop.PropWrapper, x, n Term) *prop.PropWrapper {
 	sr := b.sr
 	c, laws := sr.comps, sr.laws
 	if c.fieldRecord == nil || laws.PowEqZero == nil {
 		return nil
+	}
+	// The law states the monoid power: a power under a definition's name
+	// is carried to it by the definition.
+	if named, _, isEq := prop.MatchesEQ(power.Conclusion()); isEq {
+		if spelled := sr.powerSpelling(named); spelled != nil {
+			power = spelled.EqSym().EqTrans(power)
+		}
 	}
 	memberProof, ok := b.members.prove(x)
 	if !ok {
@@ -205,7 +212,7 @@ func (b *boundRing) powerBaseZero(power *prop.PropWrapper, x, n Term) *prop.Prop
 	member, vanishes, isConj := prop.MatchesAND(guard)
 	if !ok || !isConj || !vanishes.AlphaEquals(power.Conclusion()) || !concl.AlphaEquals(core.Eq(x, c.zero)) {
 		panic(fmt.Sprintf("omega: the field's power law does not read `%s ∧ %s ⇒ %s`: %s",
-			ext.PrintTerm(b.members.membership(x)), ext.PrintTerm(power.Conclusion()),
+			ext.PrintTerm(b.sr.membership(x)), ext.PrintTerm(power.Conclusion()),
 			ext.PrintTerm(core.Eq(x, c.zero)), ext.PrintTerm(law.Conclusion())))
 	}
 	both := prop.WrapProp(power.MaybeDeriveTrans(prop.ConclAND(member, vanishes).DeriveHypFrom(memberProof)))

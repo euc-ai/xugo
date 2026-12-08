@@ -22,6 +22,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_automorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -31,6 +32,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_congruence"
@@ -62,8 +64,8 @@ var FieldCharacteristicCases = fieldCharacteristicCasesThm{family.Add(registry.P
 		"∀F:field_on(A). "+
 			"    characteristic_zero(field_ring(F)) ∨ (∃p:num. ring_prime_characteristic(field_ring(F), p))",
 		func(a *Argument, F field.FieldFact[on.F]) {
-			ring := field.RingOn.Read(F)
-			additive := comm_ring.AddMonoidOn.Read(ring)
+			fieldRing := field.RingOn.Read(F)
+			additive := comm_ring.AddMonoidOn.Read(fieldRing)
 			R := a.TermAs[RingOps[A]]("field_ring(F)")
 			vanishing := a.Assuming(
 				a.Term("∃n:num. 0 < n ∧ «numeral»(F, n) = F.zero"),
@@ -71,7 +73,7 @@ var FieldCharacteristicCases = fieldCharacteristicCasesThm{family.Add(registry.P
 				Given(func(b *Argument, none Fact) {
 					b.Show(
 						"a field with no such multiple has characteristic zero",
-						By(none, comm_ring.CharacteristicZeroDef.At(R)))
+						By(none, ring.CharacteristicZeroDef.At(R)))
 				}))
 			p, least := a.ObtainAs[Nat](
 				"take the least positive multiple of one that vanishes",
@@ -85,7 +87,7 @@ var FieldCharacteristicCases = fieldCharacteristicCasesThm{family.Add(registry.P
 				"the multiple of one at p vanishes",
 				"no smaller positive multiple does")
 			positive, annihilates, minimal := parts[0], parts[1], parts[2]
-			one := a.MemberOf[on.F](a.TermAs[A]("F.one"), comm_ring.OneIn.Read(ring))
+			one := a.MemberOf[on.F](a.TermAs[A]("F.one"), comm_ring.OneIn.Read(fieldRing))
 			notOne := a.Have(
 				"p is not 1, since one itself is nonzero",
 				"p ≠ 1",
@@ -107,7 +109,7 @@ var FieldCharacteristicCases = fieldCharacteristicCasesThm{family.Add(registry.P
 						By(
 							annihilates,
 							factorization,
-							comm_ring.AddPowMulOn.Read(ring).At(x, y),
+							comm_ring.AddPowMulOn.Read(fieldRing).At(x, y),
 							field.MulEqZeroOn.Read(F).At(
 								comm_monoid.PowIn.Read(additive).At(one, x),
 								comm_monoid.PowIn.Read(additive).At(one, y))))
@@ -133,7 +135,7 @@ var FieldCharacteristicCases = fieldCharacteristicCasesThm{family.Add(registry.P
 				By(notOne, divisors, nat_prime.PrimeDef))
 			a.Show(
 				"a prime multiple of one that vanishes is a prime characteristic",
-				By(prime, annihilates, PrimeCharacteristicDef.At(R, p)))
+				By(prime, annihilates, ring.PrimeCharacteristicDef.At(R, p)))
 		}),
 })}
 
@@ -162,7 +164,7 @@ var IntegerMapKernel = integerMapKernelThm{family.Add(registry.ProofEntry{
 		isField field.FieldFact[on.F],
 		characteristic Fact,
 	) {
-		ring := field.RingOn.Read(isField)
+		fieldRing := field.RingOn.Read(isField)
 		a.Do(a.Unfolded(characteristic, FieldCharacteristicDef).SplitDisj(
 			LeftHolds(
 				"in characteristic zero only zero maps to zero, and zero is the only multiple of zero",
@@ -174,12 +176,12 @@ var IntegerMapKernel = integerMapKernelThm{family.Add(registry.ProofEntry{
 					injective := b.Have(
 						"characteristic zero makes the integer map injective",
 						"injective_on(𝕌, integer_map(field_ring(F)))",
-						By(characteristic_zero.IntegerMapInjective, ring, parts[1]))
+						By(characteristic_zero.IntegerMapInjective, fieldRing, parts[1]))
 					zeroMultiples := b.Have(
 						"zero is the only multiple of zero",
 						"&0 ∣ z ⇔ z = &0",
 						ByArith(int_divides.IntDividesDef.At(b.TermAs[Int]("&0"), z)))
-					integers := characteristic_zero.IntegerMapHomomorphism.Read(ring)
+					integers := characteristic_zero.IntegerMapHomomorphism.Read(fieldRing)
 					b.Show(
 						"an injective ring homomorphism sends only zero to zero",
 						By(
@@ -193,14 +195,14 @@ var IntegerMapKernel = integerMapKernelThm{family.Add(registry.ProofEntry{
 				"at a prime p the integers mapping to zero are the multiples of p",
 				Given(func(b *Argument, prime Fact) {
 					parts := b.Conjuncts(
-						b.Unfolded(prime, PrimeCharacteristicDef),
+						b.Unfolded(prime, ring.PrimeCharacteristicDef),
 						"p is positive",
 						"p is prime",
 						"p copies of one vanish")
 					pZero := b.Have(
 						"p maps to zero",
 						"integer_map(field_ring(F), &p) = F.zero",
-						By(parts[2], characteristic_zero.IntegerMapOfNum.Read(ring).At(p)))
+						By(parts[2], characteristic_zero.IntegerMapOfNum.Read(fieldRing).At(p)))
 					b.Iff()
 					b.Forward(
 						"an integer mapping to zero is a multiple of p",
@@ -222,16 +224,16 @@ var IntegerMapKernel = integerMapKernelThm{family.Add(registry.ProofEntry{
 								"the combination maps to zero",
 								"integer_map(field_ring(F), &m) = F.zero",
 								combination.Rw(),
-								Simp(Fwd(characteristic_zero.IntegerMapHom.Read(ring))),
+								Simp(Fwd(characteristic_zero.IntegerMapHom.Read(fieldRing))),
 								ByArith(
 									killed,
 									pZero,
-									characteristic_zero.IntegerMapInCarrier.Read(ring).At(x),
-									characteristic_zero.IntegerMapInCarrier.Read(ring).At(y)))
+									characteristic_zero.IntegerMapInCarrier.Read(fieldRing).At(x),
+									characteristic_zero.IntegerMapInCarrier.Read(fieldRing).At(y)))
 							notOne := c.Have(
 								"one does not map to zero, so m is not one",
 								"m ≠ 1",
-								By(mZero, characteristic_zero.IntegerMapHom.Read(ring), field.OneNotZeroOn.Read(isField)))
+								By(mZero, characteristic_zero.IntegerMapHom.Read(fieldRing), field.OneNotZeroOn.Read(isField)))
 							isP := c.Have(
 								"a divisor of the prime p other than one is p",
 								"m = p",
@@ -247,8 +249,8 @@ var IntegerMapKernel = integerMapKernelThm{family.Add(registry.ProofEntry{
 							c.Show(
 								"z maps to the image of p, zero, times the image of k",
 								multiple.Rw(),
-								Simp(Fwd(characteristic_zero.IntegerMapHom.Read(ring))),
-								ByArith(pZero, characteristic_zero.IntegerMapInCarrier.Read(ring).At(k)))
+								Simp(Fwd(characteristic_zero.IntegerMapHom.Read(fieldRing))),
+								ByArith(pZero, characteristic_zero.IntegerMapInCarrier.Read(fieldRing).At(k)))
 						})
 				})),
 		))
@@ -459,18 +461,18 @@ var PrimeSubfield = primeSubfieldThm{family.Add(registry.ProofEntry{
 		integerMapHomomorphism := ctx.Lemma("∀k:field_on(A). "+
 			"    ring_homomorphism(int_ring, «imageRing»(k), «integerMap»(k))",
 			func(a *Argument, k Fact) {
-				ring := field.RingOn.Read(k)
+				fieldRing := field.RingOn.Read(k)
 				R := a.TermAs[RingOps[A]]("field_ring(k)")
 				a.Show(
 					"the integer map is a ring homomorphism into its image",
-					By(ring, characteristic_zero.IntegerMapIntoImage.At(R)))
+					By(fieldRing, characteristic_zero.IntegerMapIntoImage.At(R)))
 			})
 		integerKernel := ctx.Lemma(Statement{
 			Binders:    "∀k:field_on(A). ∀p:num.",
 			Hypotheses: []string{"ring_prime_characteristic(field_ring(k), p)"},
 			Conclusion: "«kernel»(k) = «integerIdeal»(p)",
 		}, func(a *Argument, k Fact, p *Expr[Nat], characteristic Fact) {
-			ring := field.RingOn.Read(k)
+			fieldRing := field.RingOn.Read(k)
 			R := a.TermAs[RingOps[A]]("field_ring(k)")
 			integers := a.TermAs[Set[Int]]("𝕌")
 			integerMap := a.TermAs[Fun[Int, A]]("«integerMap»(k)")
@@ -486,8 +488,8 @@ var PrimeSubfield = primeSubfieldThm{family.Add(registry.ProofEntry{
 				"int_of_num(p) ∈ «kernel»(k)",
 				BySets(
 					characteristic,
-					ring,
-					PrimeCharacteristicDef.At(R, p),
+					fieldRing,
+					ring.PrimeCharacteristicDef.At(R, p),
 					characteristic_zero.IntegerMapOfNum.At(R, p),
 					ring_homomorphism.RingKernelDef.At(a.TermAs[A]("k.zero"), integers, integerMap)))
 			contains := a.Have(
@@ -511,7 +513,7 @@ var PrimeSubfield = primeSubfieldThm{family.Add(registry.ProofEntry{
 					ideal,
 					characteristic,
 					contains,
-					PrimeCharacteristicDef.At(R, p),
+					ring.PrimeCharacteristicDef.At(R, p),
 					IntegerPrimeIdealMaximal.At(p),
 					ring_ideal.MaximalIdealMaximal.At(Z, a.TermAs[Set[Int]]("«integerIdeal»(p)"), kernel)))
 		})
@@ -539,21 +541,21 @@ var PrimeSubfield = primeSubfieldThm{family.Add(registry.ProofEntry{
 			Hypotheses: []string{"finite(k.carrier)"},
 			Conclusion: "subfield(k, «image»(k))",
 		}, func(a *Argument, k, finite Fact) {
-			ring := field.RingOn.Read(k)
+			fieldRing := field.RingOn.Read(k)
 			R := a.TermAs[RingOps[A]]("field_ring(k)")
 			image := a.TermAs[Set[A]]("«image»(k)")
 			carrier := a.TermAs[Set[A]]("k.carrier")
-			imageRing := characteristic_zero.IntegerImageCommRing.Read(ring)
+			imageRing := characteristic_zero.IntegerImageCommRing.Read(fieldRing)
 			inCarrier := a.Have(
 				"the integer image lies in the field carrier",
 				"«image»(k) ⊆ k.carrier",
 				BySets(
-					characteristic_zero.IntegerMapInCarrier.Read(ring),
+					characteristic_zero.IntegerMapInCarrier.Read(fieldRing),
 					characteristic_zero.IntegerImageDef.At(R)))
 			subring := a.Have(
 				"the integer image is a subring: the field's ring restricted to it is a ring",
 				"subring(field_ring(k), «image»(k))",
-				By(ring, inCarrier, imageRing, comm_ring.SubringRingOn.At(R, image)))
+				By(fieldRing, inCarrier, imageRing, comm_ring.SubringRingOn.At(R, image)))
 			finiteImage := a.Have(
 				"the integer image is finite as a subset of the finite carrier",
 				"finite(«image»(k))",
@@ -598,7 +600,7 @@ var PrimeSubfield = primeSubfieldThm{family.Add(registry.ProofEntry{
 		})
 
 		return ctx.Theorem(headline, func(a *Argument, k Fact, p *Expr[Nat], finite, characteristic Fact) {
-			ring := field.RingOn.Read(k)
+			fieldRing := field.RingOn.Read(k)
 			R := a.TermAs[RingOps[A]]("field_ring(k)")
 			zero := a.TermAs[A]("k.zero")
 			integers := a.TermAs[Set[Int]]("𝕌")
@@ -606,7 +608,7 @@ var PrimeSubfield = primeSubfieldThm{family.Add(registry.ProofEntry{
 			positive := a.Have(
 				"the prime characteristic is positive",
 				"0 < p",
-				ByArith(characteristic, PrimeCharacteristicDef.At(R, p), nat_prime.PrimeAtLeastTwo.At(p)))
+				ByArith(characteristic, ring.PrimeCharacteristicDef.At(R, p), nat_prime.PrimeAtLeastTwo.At(p)))
 			fibres := a.Have(
 				"two integers have one image exactly when their difference lies in the kernel, the multiples of p",
 				"∀x y:int. «integerMap»(k, x) = «integerMap»(k, y) ⇔ x - y ∈ «integerIdeal»(p)",
@@ -635,7 +637,7 @@ var PrimeSubfield = primeSubfieldThm{family.Add(registry.ProofEntry{
 				BySets(
 					counted,
 					characteristic_zero.IntegerImageDef.At(R),
-					characteristic_zero.IntegerMapOfNum.Read(ring)))
+					characteristic_zero.IntegerMapOfNum.Read(fieldRing)))
 			subfield := a.Have(
 				"the finite integer image is a subfield",
 				"subfield(k, «image»(k))",
@@ -852,7 +854,7 @@ var PrimePowerVanishes = primePowerVanishesThm{family.Add(registry.ProofEntry{
 			"2 ≤ p ∧ monoid_pow(R.add, R.zero, R.one, p) = R.zero",
 			By(
 				characteristic,
-				PrimeCharacteristicDef.At(a.TermAs[RingOps[A]]("R"), p),
+				ring.PrimeCharacteristicDef.At(a.TermAs[RingOps[A]]("R"), p),
 				nat_prime.PrimeAtLeastTwo.At(p)))
 		smaller := a.TermAs[Nat]("p ^ j")
 		a.Show(
@@ -914,7 +916,7 @@ var PrimeSizeCharacteristic = primeSizeCharacteristicThm{family.Add(registry.Pro
 			ByArith(
 				prime,
 				vanishes,
-				PrimeCharacteristicDef.At(a.TermAs[module_record.RingOps[A]]("field_ring(F)"), p),
+				ring.PrimeCharacteristicDef.At(a.TermAs[module_record.RingOps[A]]("field_ring(F)"), p),
 				nat_prime.PrimeAtLeastTwo.At(p),
 				FieldCharacteristicDef.At(a.TermAs[FieldOps[A]]("F"), p)))
 	}),
@@ -1045,7 +1047,7 @@ var FiniteFieldLagrange = finiteFieldLagrangeThm{family.Add(registry.ProofEntry{
 				Normalized,
 				productDef,
 				count,
-				module.ModuleSumInMonoid.Read(nonzeroMonoid).AsFact().At(N, identity)))
+				finite_sum.ModuleSumIn.Read(nonzeroMonoid).AsFact().At(N, identity)))
 		power := a.TermAs[A]("monoid_pow(k.mul, k.one, z, card(N))")
 		scaled := a.Have(
 			"P is also the product of the multiples z * x, which is z once for each factor, times P",
@@ -1062,18 +1064,18 @@ var FiniteFieldLagrange = finiteFieldLagrangeThm{family.Add(registry.ProofEntry{
 						count,
 						oneToOne,
 						comm_monoid.OpIn.Read(nonzeroMonoid),
-						module.ModuleSumImageMonoid.Read(nonzeroMonoid).AsFact().At(N, scaling, identity))),
+						finite_sum.ModuleSumImage.Read(nonzeroMonoid).AsFact().At(N, scaling, identity))),
 				Leg(
 					a.TermAs[A]("module_sum(k.mul, k.one, N, λx:A. z) * P"),
 					"the product of the multiples splits into the product of the constant z and P",
 					By(
 						productDef,
 						count,
-						module.ModuleSumAddMonoid.Read(nonzeroMonoid).AsFact().At(
+						finite_sum.ModuleSumAdd.Read(nonzeroMonoid).AsFact().At(
 							N, a.TermAs[Fun[A, A]]("λx:A. z"), identity))),
 				FinalLeg(
 					"and the product of the constant z is its power",
-					By(count, module.ModuleSumConstantMonoid.Read(nonzeroMonoid).AsFact().At(N, z))),
+					By(count, finite_sum.ModuleSumConstant.Read(nonzeroMonoid).AsFact().At(N, z))),
 			))
 		nonzero := a.Have(
 			"so P is a nonzero element",
@@ -1189,7 +1191,7 @@ var FiniteSubfieldPrimePower = finiteSubfieldPrimePowerThm{family.Add(registry.P
 			characteristic := a.Have(
 				"the characteristic is that of M, whose zero, one and addition k shares",
 				"ring_prime_characteristic(field_ring(M), p)",
-				By(Normalized, characteristicK, PrimeCharacteristicDef))
+				By(Normalized, characteristicK, ring.PrimeCharacteristicDef))
 			sizeParts := a.Conjuncts(
 				size,
 				"the exponent is positive",

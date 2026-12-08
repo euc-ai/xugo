@@ -1,3 +1,7 @@
+// normalization.go — a normal law of positive variance is a probability on the
+// Borel sets: the change of variables x = m + √(2v)·z turns its total mass into
+// 1/√π times the Gaussian integral √π.
+
 package normal_distribution
 
 import (
@@ -13,17 +17,13 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/lebesgue_integral"
 	"github.com/euc-ai/xugo/library/proofs/real/lebesgue_measure"
 	"github.com/euc-ai/xugo/library/proofs/real/lebesgue_riemann"
-	"github.com/euc-ai/xugo/library/proofs/real/real_continuous"
 	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
-	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
 	"github.com/euc-ai/xugo/library/proofs/real/real_trigonometry"
-	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -149,25 +149,12 @@ var NormalDistributionProbability = normalDistributionProbabilityThm{family.Add(
 			zero, one := a.TermAs[Real]("&0"), a.TermAs[Real]("&1")
 			roots := a.Have(
 				"the roots used in the variance and normalization are positive",
-				"&0 < «width» ∧ &0 < real_sqrt(&2 * pi * v) ∧ &0 < real_sqrt(pi)",
+				"&0 < «width» ∧ &0 < real_sqrt(pi)",
 				ByArith(
 					positiveVariance,
 					real_trigonometry.PiBounds,
 					real_sqrt.SqrtPos.At(a.TermAs[Real]("&2 * v")),
-					real_sqrt.SqrtPos.At(a.TermAs[Real]("&2 * pi * v")),
 					real_sqrt.SqrtPos.At(pi)))
-			densityNonnegative := a.Have(
-				"the exponential and its denominator are positive",
-				"∀x:real. &0 ≤ normal_density(m, v, x)",
-				Derive(func(b *Argument) {
-					x := b.FixAs[Real]("x")
-					b.Show(
-						"the density is nonnegative at this point",
-						ByArith(
-							roots,
-							NormalDensityDef.At(m, v, x),
-							real_exp_log.ExpPositive.At(b.TermAs[Real]("-(real_pow(x - m, 2) / (&2 * v))"))))
-				}))
 			gaussianNonnegative := a.Have(
 				"the exponential kernel is nonnegative",
 				"∀x:real. &0 ≤ «gaussian»(x)",
@@ -178,41 +165,6 @@ var NormalDistributionProbability = normalDistributionProbabilityThm{family.Add(
 						ByArith(real_exp_log.ExpPositive.At(b.TermAs[Real]("-real_pow(x, 2)"))))
 				}))
 
-			densityForm := a.Have(
-				"write the density as a constant times an exponential of a shifted square",
-				"normal_density(m, v) = "+
-					"(λx:real. (&1 / real_sqrt(&2 * pi * v)) * real_exp(-(&1 / (&2 * v)) * ((x - m) * (x - m))))",
-				Funext(),
-				Simp(
-					Fwd(NormalDensityDef),
-					Fwd(real_pow.PowTwo),
-					Fwd(real_field.RealDivDef),
-					Fwd(real_construction.MulLeftId)),
-				Derive(func(b *Argument) {
-					b.FixAs[Real]("x")
-					exponent := b.Have(
-						"regroup the inverse and the square within the exponential",
-						"-((x - m) * (x - m) * real_inv(&2 * v)) = -real_inv(&2 * v) * ((x - m) * (x - m))",
-						ByArith())
-					b.Show(
-						"the same exponential occurs on both sides",
-						Simp(Fwd(exponent)),
-						ByArith())
-				}))
-			densityContinuous := a.Have(
-				"the density is continuous on every set",
-				"∀S:set(real). real_continuous_on(S, normal_density(m, v))",
-				Derive(func(b *Argument) {
-					S := b.FixAs[Set[Real]]("S")
-					b.Show(
-						"an exponential of a quadratic is continuous on the line, hence on S",
-						By(
-							densityForm,
-							real_exp_log.ExponentialQuadraticContinuous.At(
-								m, b.TermAs[Real]("-(&1 / (&2 * v))"), b.TermAs[Real]("&1 / real_sqrt(&2 * pi * v)")),
-							set_order.SubsetUniv.At(S),
-							real_continuous.ContinuousOnSubset.At(density, carrier, S)))
-				}))
 			inclusion := a.Have(
 				"Borel sets are Lebesgue measurable",
 				"borel_sets(real_topology) ⊆ «lebesgueSets»",
@@ -220,7 +172,9 @@ var NormalDistributionProbability = normalDistributionProbabilityThm{family.Add(
 			measurable := a.Have(
 				"a function continuous on the line is Lebesgue measurable",
 				"real_measurable(𝕌, «lebesgueSets», normal_density(m, v))",
-				By(densityContinuous.At(carrier), lebesgue_integral.ContinuousLebesgueMeasurable.At(density)))
+				By(
+					NormalDensityContinuous.At(m, v, carrier),
+					lebesgue_integral.ContinuousLebesgueMeasurable.At(density)))
 			distribution := a.Have(
 				"the distribution is the measure given by the embedded density",
 				"normal_distribution(m, v) = "+
@@ -290,8 +244,9 @@ var NormalDistributionProbability = normalDistributionProbabilityThm{family.Add(
 					"nonneg_integral(𝕌, «lebesgueSets», lebesgue_outer_measure, «embeddedDensity»)",
 				By(
 					roots,
-					densityNonnegative,
-					densityContinuous.At(carrier),
+					positiveVariance,
+					At(NormalDensityNonneg, m, v),
+					NormalDensityContinuous.At(m, v, carrier),
 					lebesgue_riemann.LebesgueNonnegIntegralAffineChange.At(density, m, width)))
 			factor := a.Have(
 				"the normalization factor is nonnegative and cancels √π",

@@ -74,3 +74,9 @@ polynomial chapter: under a law over a ring `R` the text writes
 | `EvalTwoVariables` | a polynomial in two variables, its coefficients zero from row `m` and from column `n` on, takes one value at `(x, y)` whichever variable is evaluated first |
 | `GeometricFactorization` | for d > 0, `basis_vector(0) - basis_vector(1)` and the geometric sum `λn. COND(n < d, R.one, R.zero)` are polynomials over `c`, their product is `basis_vector(0) - basis_vector(d)`, and the geometric sum takes at one the numeral d |
 | `PolynomialProductData` | over a subfield `k` of a field, a product of polynomials over `k` is over `k`, nonzero when both factors are, and evaluates to the product of the values |
+| `LiftCoefficientLinear` | The coefficient of a polynomial lift is a linear functional when the lift sends each scalar to its constant polynomial. |
+| `InverseLineLift` | Inverse to an isomorphic polynomial evaluation is a ring homomorphism sending every base scalar to its constant polynomial. |
+| `PolynomialLiftAlongHom` | a polynomial over the image of a ring map lifts to one over the source |
+| `CoefficientMapOverImage` | mapping the coefficients along a ring map gives a polynomial over the image |
+| `ProductDerivativeAtRoot` | at a root x of q, the derivative of q·r at x is q′(x)·r(x) |
+| `EvalInIdeal` | a polynomial with coefficients in an ideal takes its values in that ideal |

@@ -5,6 +5,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
@@ -161,7 +162,7 @@ var AlmostIntegralIsIntegral = almostIntegralIsIntegralThm{family.Add(registry.P
 				b.Do(emptySupport.Rw())
 				b.Show(
 					"the empty sum is zero",
-					By(module.ModuleSumEmpty))
+					By(finite_sum.ModuleSumEmpty))
 			}))
 		cField := a.Have(
 			"the denominator lies in the field",

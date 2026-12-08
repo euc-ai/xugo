@@ -12,6 +12,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
@@ -1190,7 +1191,7 @@ var TensorSpan = tensorSpanThm{family.Add(registry.ProofEntry{
 								By(finite, termsIn, module_homomorphism.HomSum.Read(projection).At(support, scaledTerms))),
 							FinalLeg(
 								"each projected summand is its scaled pure tensor",
-								By(termImage, module.ModuleSumCongruence))))))
+								By(termImage, finite_sum.ModuleSumCongruence))))))
 		}),
 })}
 
@@ -2084,12 +2085,12 @@ var TensorBasisSeparates = tensorBasisSeparatesThm{family.Add(registry.ProofEntr
 				"only the term at d survives",
 				"module_sum(W.add, W.zero, T, λu:B. h(tensor(R, V, W, u, x(u)))) = h(tensor(R, V, W, d, x(d)))",
 				By(
-					moduleW,
 					finiteT,
 					dInT,
 					inTarget,
 					offD,
-					module.ModuleSumSingle.At(R, W, T, d, a.TermAs[Fun[B, C]]("λu:B. h(tensor(R, V, W, u, x(u)))"))))
+					finite_sum.ModuleSumAtOneIndex.Read(module.AddMonoidOn.Read(moduleW)).At(
+						T, d, a.TermAs[Fun[B, C]]("λu:B. h(tensor(R, V, W, u, x(u)))"))))
 			killed := a.Have(
 				"h sends the vanishing sum to zero",
 				"h(module_sum(tensor_module(R, V, W).add, "+
@@ -2367,7 +2368,7 @@ var TensorPureSum = tensorPureSumThm{family.Add(registry.ProofEntry{
 					pairs,
 					absorbed,
 					expansion,
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Op[Set[Fun[Prod[B, C], A]]]]("set_mul(fun_add(R.add))"),
 						a.TermAs[Set[Fun[Prod[B, C], A]]]("tensor_relations(R, V, W)"),
 						s,

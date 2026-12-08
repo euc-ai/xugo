@@ -1308,7 +1308,8 @@ var IndependentAway = independentAwayThm{family.Add(registry.ProofEntry{
 						By(
 							subringS,
 							fractional_ideal.FieldModuleOn.Read(L).At(S),
-							fractional_ideal.SubringSubmodule.Read(L).At(S),
+							fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+							set_order.SubsetRefl.At(S),
 							tInS,
 							combination[0],
 							combination[2],

@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/euc-ai/xugo/ext/prop"
 	"github.com/euc-ai/xugo/library/registry"
+	"github.com/euc-ai/xugo/prover/proof"
 )
 
 // TestFormatStatementTyped_RoundTrip pins the statement_typed contract:
@@ -94,11 +96,17 @@ func TestFormatStatementTyped_RecordFields(t *testing.T) {
 func TestFormatStatementTyped_RecordReading(t *testing.T) {
 	root, ok := registry.ByName("module.RegularModuleOn")
 	require.True(t, ok)
+	law, ok := registry.ByName("quotient_group.FirstIsomorphism")
+	require.True(t, ok)
+	fact, _, _, ok := proof.StructureLaw(root.Statement().Prop)
+	require.True(t, ok)
 	count := 0
-	for _, r := range registry.Readables() {
-		if r.Root() != root || r.Law.Name != "quotient_group.FirstIsomorphism" {
+	for _, at := range registry.ProjectedFrom(fact) {
+		if at.Through[0] != root || !slices.Contains(registry.LawsOf(at.Structure), law) {
 			continue
 		}
+		r, err := at.Read(law)
+		require.NoError(t, err)
 		scope := StatementDoorScope(root.Family())
 		out, err := dsl.ChapterSpelling(prop.FormatPropForParser(r.Statement), constSyntax(), scope.ImplicitBindings)
 		require.NoError(t, err)

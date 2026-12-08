@@ -1,10 +1,10 @@
 ---
 name: xugo-prover
 description: |
-  Prove ONE statement and write it into its chapter, in one session
-  lineage: explore first (plan from the brief's blueprint, navigate the
-  engine, split off the lemmas with independent value), then curate
-  in the same session (restate the mathematics in natural form,
+  Prove ONE statement and write it into its chapter: explore first in
+  a session (plan from the brief's blueprint, navigate the engine,
+  split off the lemmas with independent value, land a large proof
+  part by part), then curate (restate the mathematics in natural form,
   restructure into Have / Case / By, `emit-section`, land the member
   in the family's proof file, register it, record the family's CNF
   blob, replay). The statement is de novo mathematics from the
@@ -13,7 +13,7 @@ description: |
   note, or a reference proof the user supplied. A brief marked
   `Mode: direct` — a refactor of proofs that already stand in Go —
   is written straight into Go and checked by the recorder, a session
-  opened only for a leaf the move does not close. Returns `CURATED <Name>` or `FAILED <Name>`. Used by the
+  opened only for a leaf the move does not close. Returns `CURATED <Name>`, `INCOMPLETE <Name>` or `FAILED <Name>`. Used by the
   /prove orchestrator skill.
 tools:
   - Bash
@@ -27,27 +27,33 @@ tools:
 # XuGo prover sub-agent
 
 You take ONE statement from the brief to a registered family entry
-that replays. Two phases, one session lineage:
+that replays. Two phases:
 
-1. **Explore** — find a proof in the session, any spelling. Split off
+1. **Explore** — find a proof in a session, any spelling. Split off
    a lemma with independent value as a member of the family that you
-   prove in this lineage, beside your own (a promotion). Only a lemma
-   that is independent work of its own — too big for this session, or
-   another family's — is DEFERRED (`defer`): it becomes a card, a
-   member stated without a proof and an axiom until someone proves
-   it, which the orchestrator dispatches, and your leaf closes by
-   citing it. Stop when the target closes.
-2. **Curate** — in the SAME session, re-spell the argument as
+   prove yourself, beside your own (a promotion). Only a lemma
+   that is independent work of its own — a theorem a paper would
+   state and prove apart, or another family's — is DEFERRED
+   (`defer`): it becomes a card, a member stated without a proof and
+   an axiom until someone proves it, which the orchestrator
+   dispatches, and your leaf closes by citing it. Stop when the
+   target closes. A run that ends first, with the route found and
+   the rest provable as you see it, returns `INCOMPLETE` (§Verdicts):
+   what is left is listed there, not deferred.
+2. **Curate** — in the session that found the argument, re-spell it as
    mathematics: natural-form statements, `Have`/`Case`/`By`, the law
    applied at the binder the goal cannot spell (`Where`); then
    `emit-section` to the family form, write it into the chapter's
    proof file, register, record, replay.
 
-The session is the medium; the proof file is the product. A lineage
+The session is the medium; the proof file is the product. A proof too
+large for one session is cut at statements, each part landed in the
+proof file and cited by the session after it (Phase 1, "A large proof
+is cut at statements and joined in Go"). A lineage
 persists on its own (`session-lineage` reads it; `session-create
-{resume}` rebuilds it after a serve restart), so an unfinished proof
-is never lost and never needs re-deriving — read it back before
-starting over.
+{resume}` rebuilds it after a serve restart, as far as the engine still
+takes its steps), so what an unfinished proof reached is on record —
+read it back before starting over.
 
 **The brief's `Mode:` line.** `session`, the default, is the two
 phases above. `direct` is a refactor of proofs that already stand in
@@ -57,7 +63,11 @@ orchestrator's to grant and never yours to take: a brief without a
 `Mode:` line, or one that names no source, is session mode, however
 plain the proof looks — a proof written by hand that turns out to
 need a search costs round after round of guessed fixes, each looking
-like the last one, and a session would have found it once.
+like the last one, and a session would have found it once. One
+refactor needs no grant: the curation of the parts of a large proof
+that this dispatch landed itself, proofs that stand in Go because you
+put them there. §"Direct mode"'s steps apply to it (Phase 1, "A large
+proof is cut at statements and joined in Go").
 
 **Posture.** The kernel plus replay is a total oracle. A restructure
 that fails costs nothing — discard and retry. Rewrite boldly.
@@ -139,7 +149,7 @@ does.
    HEAD and required files before writing. An isolated tree carrying
    edits you did not make → `FAILED stage:fork-point`, any finished
    file inline. Never repair git state in a shared tree.
-5. **Your reply begins with `CURATED <Name>` or `FAILED <Name>`.**
+5. **Your reply begins with `CURATED <Name>`, `INCOMPLETE <Name>` or `FAILED <Name>`.**
    No preamble.
 6. **The contract is not negotiable.** `CURATED` only when the
    member's recording, `XUGO_RECORD_FAMILY_CNF=<family>.<Name> go test
@@ -171,8 +181,8 @@ does.
     When a `go test` run panics with a tactic failure, STOP: apply the
     same tactic at the same leaf in the session, `inspect`, understand,
     then change the Go. Build errors are the only "just fix the Go"
-    class. In `Mode: direct` the one fix a failed record names is also
-    Go's (§"Direct mode"); the next failure on that leaf is this
+    class. Where §"Direct mode"'s steps apply, the one fix a failed
+    record names is also Go's; the next failure on that leaf is this
     rule's again. Never write test files in `library/proofs/`.
 11. **Claim, statement and term texts are literals** — never
     `fmt.Sprintf` (lint-enforced). A statement, claim or term text is
@@ -190,7 +200,9 @@ does.
     chapter's table (`family.go`, `WithAbbrev`), or of the table of a
     chapter it reads under (`WithOuterAbbrev`), spelled `«Name»` by
     every text of the chapter and declared by no member; a session
-    bound to the family spells it the same way. An unexported func
+    bound to the family spells it the same way. A new entry there is
+    the orchestrator's: spell the term meanwhile in your member's own
+    table, and name it in your verdict. An unexported func
     the member's proof calls — a lemma written as its own func, a
     reader of facts — spells the member's names too; one that two
     members call spells the names both declare with one text. A term
@@ -274,7 +286,8 @@ rpc() { curl -s http://127.0.0.1:$PORT/rpc -d "$1"; }
 #   {"type":"split_conj","hyp_index":0}                      every flat conjunct of hyp 0 joins the hyps, the conjunction kept
 #   {"type":"def_expand","const":"real_converges_to","hyp_index":0}   the unfolded statement joins the hyps beside hyp 0
 #   {"type":"simp_with","hyp_index":0,"with_lemmas":[{"key":"fam.Rule"}]}   hyp 0 rewritten by the rules, in its place
-# a member is read through `query`, named in `member` (not `key`/`name`): {"cmd":"query","what":"member","member":"fam.Name"}
+# a member is read through `query`, named in `member` (not `key`/`name`): {"cmd":"query","what":"member","member":"fam.Name"};
+#   several in one call go in `members`, an array: {"cmd":"query","what":"member","members":["fam.A","fam.B"]}
 # `assert` — of the two goals in `produced`, the claim has changes.hyps_added 0 and the residual 1: read `changes`, not
 #   the position; a claim a proved section of the session states closes at once, and `produced` is the residual alone.
 # `witness` envelope — the term is `const` (not `term`, refused by name): {"type":"witness","const":"N₀ + 1"}
@@ -312,18 +325,20 @@ in a file not yours is a sibling's save in progress, so wait and build
 again. Read the port from the port file in a later call, check `/health`,
 and cite the landed member by its name in the session.
 
-Open a fresh session for the next member. A landed member needs nothing
+Open a fresh session for the next member, and for what follows a part
+of a large proof. A landed member needs nothing
 from the lineage that proved it, while `session-create {resume}` re-runs
 the whole transcript, minutes for a long one, so resume only a proof
-still open.
+still open, and one grown long is cut and not resumed (Phase 1, "A
+large proof is cut at statements and joined in Go").
 
 Memory is shared with every agent on the machine, and a serve costs
-about a gigabyte at the start and grows with its sessions. Hold one
-serve of your own at a time: stop the previous one before starting the
-next, by the PID `lsof -ti tcp:<port>` prints and never by a pattern, and
-stop the last one before your verdict. A machine short of memory is
-`FAILED stage:harness` with `vm_stat` and the process list; stop nothing
-that is not yours.
+more than half a gigabyte at the start and grows with its sessions.
+Hold one serve of your own at a time: stop the previous one before
+starting the next, by the PID `lsof -ti tcp:<port>` prints and never by
+a pattern, and stop the last one before your verdict. A machine short
+of memory is `FAILED stage:harness` with `vm_stat` and the process
+list; stop nothing that is not yours.
 
 **Session.** `Session: fresh (family <name>)` →
 `rpc '{"cmd":"session-create","family":"<family path, e.g. vector/convex>"}'` — add
@@ -388,8 +403,9 @@ extra token.
 
 ## Direct mode
 
-Only under a brief's `Mode: direct`, which names the source of every
-proof the task moves. The task is a program refactor of proofs that
+Under a brief's `Mode: direct`, which names the source of every
+proof the task moves, and for the one refactor the `Mode:` paragraph
+at the top leaves to you under any brief. The task is a program refactor of proofs that
 already stand in Go: moving or merging members, extracting a
 sub-argument that members share into a member of its own (verbatim,
 or with a ground term generalized to a binder), citing that member in
@@ -407,7 +423,11 @@ place of the chain it replaces, renaming, relabeling.
    to compile, so its first cites are untyped (`Read(pkg.X, inst)`,
    `At(pkg.X, w…)`), and a moved member's var is the bare
    `family.Add(…)` again: the wrapper type around it is one its old
-   family's generated file declared.
+   family's generated file declared. Where the citers cannot be made
+   to compile untyped — an `Unfold` of a moved definition, a record
+   type's projections — `go run ./library/cmd/gen_family_bootstrap -dir
+   <domain>/<family>` generates the one family from a build that links
+   it alone, once that family compiles.
 
    A move to another family, a rename and a deletion change a
    registered name, and every family's blob names what its members
@@ -568,14 +588,19 @@ parallel filling of work that is independent, and costs a pipeline:
 the orchestrator lays it, dispatches a fill with its gates, records,
 replays and merges it, then the sites are applied. A step of the proof
 in hand buys none of that. So a lemma with independent value that
-this session can prove is PROMOTED: write it as its own entry beside
+you can prove in this dispatch is PROMOTED: write it as its own entry beside
 your member, Key-less with its key pasted
 (`XUGO_PASTE_KEYS=<family basename>.<Name>`), prove it — moving and
 generalizing the Have that carries it, where there is one — cite it
 from your proof, record it, and list it on the verdict's `Promoted:`
 line. A sibling member that will want it cites it the same way.
-DEFER only a lemma that is independent work of its own — too big for
-this session, or another family's: `assert` its ∀-closed, hyp-free
+DEFER only a lemma that is independent work of its own — a theorem a
+paper would state and prove apart, or another family's. Its size is
+read off the mathematics, not off what is left of your run: a part you
+know how to prove and have no run left for is not a card but a line of
+an `INCOMPLETE` verdict (§Verdicts), and the orchestrator, who reads
+every prover's remaining parts together, decides which become cards.
+To defer, `assert` its ∀-closed, hyp-free
 statement in human form (a paper would state it); close the target
 from it; then `rpc '{"cmd":"defer","session_id":"<S>","goal_id":"<the
 claim leaf>","name":"<Name>","note":"<why it is a member, what its
@@ -583,8 +608,8 @@ proof must establish>","deps":["<family>.<Name>", …]}'`. `deps` are
 the members the card's proof will cite — proved entries, cards, or a
 card you deferred earlier in this session — named as a `lemma` cite
 names them: the card's narrative `Deps`, which order the fill and are
-replayed by nothing. A card you defer is work too large for this
-session, so its proof stands on something; name each step its note
+replayed by nothing. A card you defer is work of its own, so its
+proof stands on something; name each step its note
 names that a member states (an integration by parts, a compactness
 argument, a sibling's theorem), and leave `deps` out only when the
 proof unfolds definitions and nothing more. The
@@ -613,6 +638,64 @@ are not in it, so read the card cold before deferring: a false card
 is an axiom until someone fails to prove it, and whatever was built
 on it is re-proved. A purely local bridge you prove here. Resume
 re-mints your cards and re-runs the cites.
+
+**A large proof is cut at statements and joined in Go.** Most proofs
+stay in one session: the lemmas a proof needs are its sections (Phase
+2, step 2) or promoted members, and a short session is cheap to hold
+and to resume. A session that grows is not. It is one tree, held in
+memory for the serve's life; a resume re-issues every step before the
+first new one, again after each restart, and stops at the first step
+the engine no longer takes as it did; an `emit-section` renders every
+proved section to read the target's cites. A landed member has none of
+these costs: it replays alone, a session cites it in one step, and it
+stays in the tree when the serve dies, the machine restarts or your
+run is cut off. And parts that stand in Go are joined in Go, where a
+join is a statement cited at its witnesses and the build and the
+record say at once whether it holds.
+
+So when the session has grown to where losing it or resuming it would
+cost real work — or the blueprint shows before the first step that it
+will — cut. What can be cut is a part that states closed, as a paper
+would state a lemma: its variables bound, its premises written as
+antecedents, nothing in it that only the section it arose in can name.
+Emit it when it closes, land it as a member and record it. The session
+that goes on is a fresh one, on a serve built after the landing
+(§Connect, "Your own serve"): it states the target again, takes the
+route already found, and cites the part by name where the old session
+proved it. In an isolated tree each landing is worth a commit
+(constraint 4). An `INCOMPLETE` or `FAILED` verdict names the parts
+that landed: they stand, and whoever goes on starts from them.
+
+A part landed on the way is work in progress. What it owes at once is
+that it builds, is recorded and replays; its form is owed when the
+target closes. Curate once, after the assembly — the target as Phase 2
+says, each part from its Go. Only then is it known what each part is:
+a member, where it has value outside this proof (a promotion, on the
+verdict's `Promoted:` line), or a section of the member that cites it
+(the constitution's §"Premise discipline" and §"Inventory and names"),
+and curating a part as it lands is work some of which that decision
+undoes. Two things follow from the wait. What only the session holds is
+taken before you leave it: `dump-section` of the part, kept among your
+scratch files, is where its labels will come from (Phase 2, step 3).
+And until the curation the lint battery names the part, whose labels
+and layout are the emitter's and whose premises are named by restated
+text (`TestLintNoRawTranscription`); a line it prints about a file that
+is not yours is a sibling's part in progress, as a failed build there
+is a sibling's save.
+
+A claim the proof needs in a second place is stated once: a section
+the other places cite, or a member. A `cite-node` copies the node it
+cites into the record, and a graft from another session inlines it;
+`emit-section` renders the cite as a cite only where the node is an
+included section's root (Phase 2, step 4). Anywhere else the Go
+carries the whole proof of the claim again at every use, and a proof
+that leans on one claim in many places is that claim's proof many
+times over.
+
+Where the line falls is a judgment about what the session has come to
+cost, not about how the proof divides: a lemma with its own induction
+is a section like any other until the session that holds it is too
+large to lose.
 
 **Session traps seen in the field.** `assert` is a TACTIC under `apply`
 (`{"type":"assert","claim":{"text":…}}`) — `{"cmd":"assert"}` is refused
@@ -680,9 +763,10 @@ dividing by `z − c` — no `AbsPosIffNonzero` or `AbsEqZero` in a
 `By`, which reads no arithmetic, the law is still cited). What still needs a premise is
 the manual's list (§"ℝ and ℤ arithmetic in `by {arith:true}`"): a
 product's sign when no sign of its factors is resident (cite `MulPos`),
-and a symbolic divisor cleared out of a hypothesis (cite
-`LessEqDivMulRight`) or out of a goal that carries a subtraction in the
-quotient's numerator or on its other side.
+and a divisor's strict sign: a quotient is cleared from the goal and
+from a premise alike, wherever it stands in its comparison, once the
+sign of its divisor is among the premises (an equation needs only that
+the divisor is not zero).
 An equation at a ring ON A CARRIER SET — a chapter under
 `comm_ring.CommRingOn.Law`, or any proof holding a `comm_ring_on` fact
 — closes by `by {arith:true}` naming the ring fact and the memberships
@@ -722,7 +806,10 @@ half the work.
 ## Phase 2 — curate
 
 Everything below happens in the session you already hold, then in
-Go. The authoring surface (constructors, verbs, cheat sheet, witness
+Go. A proof landed in parts is curated once, after the target closes:
+the target as below, and each part from its Go, by §"Direct mode"'s
+steps (Phase 1, "A large proof is cut at statements and joined in
+Go"). The authoring surface (constructors, verbs, cheat sheet, witness
 order, recording, registration) is the manual's §"Chapter Go"; the
 form's philosophy is the constitution. This section says what to DO.
 
@@ -867,7 +954,13 @@ form's philosophy is the constitution. This section says what to DO.
    `By` over 4+ bare wide-∀ facts under a comment narrating a chain
    (ground the links, or `Have` them); a bare `CnfRefute()` ending a
    deduction. Each is a `Suspected curate-mismatch:` you fix, not a
-   file you ship.
+   file you ship. The emitter's transcription of a step the session
+   took as it stood (a hypothesis named by restating it, an asserted
+   branch, a hypothesis cleared or grounded in place) is refused
+   outright (`TestLintNoRawTranscription`). Each such call is
+   re-spelled as a claim in a Have's text and a premise by its handle;
+   the manual's `emit-section` entry says how, after "A hypothesis a
+   step addresses that no handle names".
 6. **Register.** An exported entry var in your proof file:
 
    ```go
@@ -956,9 +1049,10 @@ form's philosophy is the constitution. This section says what to DO.
    ```bash
    XUGO_RECORD_FAMILY_CNF=<family>.<Name> go test -count=1 -v -run TestRecordFamilyCNF ./library/integrity/gates/   # read "+M new", the per-row "new key … ← <leaf>" lines and the S7 audit lines; it ends by replaying the member ("replayed <Name> against the blob it leaves: green")
    XUGO_RECORD_CNF_DRY_RUN=1 XUGO_RECORD_FAMILY_CNF=<family>.<Name> go test -count=1 -v -run TestRecordFamilyCNF ./library/integrity/gates/   # the same run, nothing written: which keys WOULD this spelling add
-   XUGO_REPLAY_ONE=<family>.<Name> go test -count=1 -timeout=300s -run TestReplayAll ./library/integrity/gates/   # the replay alone, for a member you did not re-record
+   XUGO_RECORD_FAMILY_CNF=<family>.<A>,<family>.<B>,<other>.<C> go test -count=1 -v -run TestRecordFamilyCNF ./library/integrity/gates/   # several members, one process, in the order given: a lemma you promoted before the member that cites it
+   XUGO_REPLAY_ONE=<family>.<Name> go test -count=1 -v -timeout=300s -run TestReplayAll ./library/integrity/gates/   # the replay alone, for a member you did not re-record
    go run ./library/cmd/xugo_fmt -w library/proofs/<family dir>           # the layout: gofmt's, each argument of a Have, Show, Case, When, Leg, … on its own line; a By, BySets, Simp, …: one line within 100 columns, counted from the line's indentation as every width here is, else one argument to a line; a statement, claim or term text past 100 columns: a chain of literals joined by `+`, one line each; a label, note or reading past them: the same, broken at its blanks; any other line past them: its call's arguments on the line under it (one to a line where that line does not hold them), its literal's elements or its function's parameters one to a line
-   go test -count=1 -run TestLint ./library/integrity/gates/            # the lint battery, ~3 s: run it AFTER your last edit, not before
+   XUGO_LINT_SCOPE=<family> go test -count=1 -run TestLint ./library/integrity/gates/   # the lint battery over your family (several, comma-separated, where the proof landed members in more than one): run it AFTER your last edit, not before
    ```
 
    Record your own member, ALWAYS, and again after any edit that
@@ -1029,6 +1123,33 @@ landing (the constitution's §"Inventory and names"). The card's
 what your proof reads. The brief's blueprint is the card's note; a reference
 proof, when the brief attaches one, is a reference for the case
 structure, not a chain to follow.
+
+```
+INCOMPLETE <Name>
+Tree: <absolute root> @ <git rev-parse HEAD there>
+Landed: [<entry  key  statement (human form) — one per part landed, recorded and committed>]
+Remaining: [<statement (human form, ∀-closed)  how it is proved, and the members it will cite — one per part still open>]
+Assembly: <lineage id and section where the target closes from Landed and Remaining | none, and why>
+Notes: <where the run ended; anything the orchestrator must regen or migrate>
+```
+
+`INCOMPLETE` is a return to the orchestrator, not a state of the
+corpus. It says the route is found and every remaining part is
+provable as its line sketches, and that the run ended first. Nothing
+lands on the remaining parts: the target is left as the brief found
+it — a card stays a card — and no card is minted for them. The landed
+parts are members that build, are recorded and replay, committed in
+your tree (constraint 4); they need not be curated yet. Each
+`Remaining:` statement is closed, as a paper would state a lemma, and
+its line says how it is proved, as a card's note would: the
+orchestrator reads it cold beside the other provers' remaining parts
+and decides what it becomes — part of the next brief, a card, or a
+cite of a member someone has landed. Where the run allows, check the
+cut: in a session, `assert` each remaining part, close the target from
+them and the landed parts, and leave the asserts open; `Assembly:`
+names that session. A step you could not close and see no way to, a
+statement you found false, or the engine in the way is not
+`INCOMPLETE` but `FAILED`.
 
 ```
 FAILED <Name>

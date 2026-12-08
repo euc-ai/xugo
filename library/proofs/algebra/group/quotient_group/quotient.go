@@ -10,8 +10,9 @@
 // is read inside it (set_basic.ExtensionWithin) — and the normality of N
 // enters through the group chapter's conjugation law and
 // NormalSubgroupSwapOn, which lets a product in N be reversed. The kernel
-// of the coset map is the subgroup itself. Every group law is stated on
-// its record carrier.
+// of the coset map is the subgroup itself, and the quotient of an abelian
+// group, its image along the coset map, is abelian. Every group law is
+// stated on its record carrier.
 //
 // The group hypothesis is named `grp` throughout: this package imports
 // the group chapter as `group`, and the group chapter's usual name for its
@@ -22,9 +23,11 @@ package quotient_group
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -372,6 +375,102 @@ var QuotientGroup = quotientGroupThm{family.Add(registry.ProofEntry{
 	}, QuotientGroupOn),
 })}
 
+// QuotientProjectionOn — sending a group element to its coset modulo a
+// normal subgroup is a homomorphism onto the quotient group: the coset of
+// a point of the carrier is one of the cosets, the coset of a product is
+// the product of the cosets (LeftCosetMulOn), and every coset is the
+// coset of a point of the carrier (LeftCosetsImage).
+var QuotientProjectionOn = quotientProjectionOnThm{family.Add(registry.ProofEntry{
+	Name: "QuotientProjectionOn",
+	Key:  "prop_bc724a22c82ff7b5",
+	Build: group.GroupOn.Law(Statement{
+		Binders:    "∀N:set(A).",
+		Hypotheses: []string{"normal_subgroup(G, N)"},
+		Conclusion: "group_homomorphism(G, quotient_group(G, N), coset_map(G.mul, N)) ∧ " +
+			"image(coset_map(G.mul, N), G.carrier) = quotient_group(G, N).carrier",
+	},
+		func(a *Argument, grp group.GroupFact[on.G], N *Expr[Set[A]], normal Fact) {
+			subset := a.Have(
+				"the subgroup lies in G",
+				"N ⊆ G.carrier",
+				By(normal, group.NormalSubgroupSubgroup, group.SubgroupSubset))
+			a.Do(SplitConj(
+				Case(
+					"the coset projection is a homomorphism",
+					group_homomorphism.GroupHomomorphism.Intro(
+						Case(
+							"its source is G",
+							By(grp)),
+						Case(
+							"its target is the quotient group",
+							By(normal, QuotientGroupOn.Read(grp).At(N))),
+						Case(
+							"each coset of N belongs to the quotient",
+							Simp(Fwd(group.CosetMapDef)),
+							Derive(func(b *Argument) {
+								x := b.FixAs[A]("x")
+								member := b.Assume()
+								b.Show(
+									"the coset is represented by x",
+									By(subset, member, LeftCosetInLeftCosets.Read(grp).AsFact().At(N, x)))
+							})),
+						Case(
+							"the product of two cosets is the coset of the product",
+							Simp(Fwd(group.CosetMapDef)),
+							Derive(func(b *Argument) {
+								x, y := b.FixAs[A]("x"), b.FixAs[A]("y")
+								members := b.Assume()
+								b.Show(
+									"normality lets the two representatives multiply",
+									By(normal, members, LeftCosetMulOn.Read(grp).AsFact().At(N, x, y)))
+							})))),
+				Case(
+					"every coset has a representative",
+					Simp(Fwd(QuotientGroupDef)),
+					By(Normalized, subset, LeftCosetsImage.Read(grp).At(N)))))
+		}),
+})}
+
+// QuotientAbelianGroupOn — the quotient of an abelian group by any
+// subgroup is abelian: the subgroup is normal (abelian_group.SubgroupNormal),
+// so the coset map is a homomorphism onto the quotient
+// (QuotientProjectionOn), and the image of an abelian group along a map
+// that keeps its operations is abelian
+// (group_homomorphism.ImageAbelianGroupOn).
+var QuotientAbelianGroupOn = quotientAbelianGroupOnThm{family.Add(registry.ProofEntry{
+	Name: "QuotientAbelianGroupOn",
+	Key:  "prop_39c0862d15657813",
+	Build: abelian_group.AbelianGroupOn.Law(Statement{
+		Binders:    "∀N:set(A).",
+		Hypotheses: []string{"subgroup(G, N)"},
+		Conclusion: "abelian_group_on(quotient_group(G, N))",
+	}, func(a *Argument, abelian abelian_group.AbelianGroupFact[on.G], N *Expr[Set[A]], subgroup Fact) {
+		normal := a.Have(
+			"a subgroup of an abelian group is normal",
+			"normal_subgroup(G, N)",
+			By(subgroup, abelian_group.SubgroupNormal.Read(abelian).At(N)))
+		projection := a.Conjuncts(
+			a.Have(
+				"so the coset map is a homomorphism onto the quotient",
+				"group_homomorphism(G, quotient_group(G, N), coset_map(G.mul, N)) ∧ "+
+					"image(coset_map(G.mul, N), G.carrier) = quotient_group(G, N).carrier",
+				By(normal, QuotientProjectionOn.Read(abelian_group.GroupOn.Read(abelian)).At(N))),
+			"the coset map is a homomorphism",
+			"onto the quotient")
+		hom := projection[0]
+		quotient := a.TermAs[group.GroupOps[Set[A]]]("quotient_group(G, N)")
+		cosetMap := a.TermAs[Fun[A, Set[A]]]("coset_map(G.mul, N)")
+		a.Show(
+			"the image of an abelian group along a map that keeps its operations is abelian",
+			By(
+				group_homomorphism.ImageAbelianGroupOn.Read(abelian).At(quotient, cosetMap),
+				projection[1],
+				group_homomorphism.MapMul.Read(hom),
+				group_homomorphism.MapOne.Read(hom),
+				group_homomorphism.MapInv.Read(hom)))
+	}),
+})}
+
 // ProjectionKernelOn — the points of the carrier whose coset is N
 // itself are the points of N: the kernel of the coset map x ↦ x·N on c,
 // read with N as the distinguished point, is N. When N is normal this is
@@ -694,4 +793,120 @@ var LeftCosetSetMulAbsorb = leftCosetSetMulAbsorbThm{family.Add(registry.ProofEn
 				"two sets with the same points are equal",
 				By(pointwise, set_basic.Extension))
 		}),
+})}
+
+// LeftCosetsFixedByMap — a map of G onto itself that moves every point
+// within its coset of a subgroup N carries each coset of N onto itself. A
+// point y of G lies in u·N exactly when y·N = u·N, and w·N = f(w)·N for every
+// point w of G: so f carries u·N into u·N, and a point of u·N, being f(w) for
+// some w of G as f is onto, comes from a point w of u·N.
+var LeftCosetsFixedByMap = leftCosetsFixedByMapThm{family.Add(registry.ProofEntry{
+	Name: "LeftCosetsFixedByMap",
+	Key:  "prop_58955ee4b2238c48",
+	Build: group.GroupOn.Law(Statement{
+		Binders: "∀N:set(A). ∀f:(A → A). ∀u:A.",
+		Hypotheses: []string{
+			"subgroup(G, N)",
+			"image(f, G.carrier) = G.carrier",
+			"∀x:A. x ∈ G.carrier ⇒ G.inv(x) * f(x) ∈ N",
+			"u ∈ G.carrier",
+		},
+		Conclusion: "image(f, left_coset(u, N)) = left_coset(u, N)",
+	}, func(
+		a *Argument,
+		grp group.GroupFact[on.G],
+		N *Expr[Set[A]],
+		f *Arrow[A, A],
+		u *Expr[A],
+		given Fact,
+	) {
+		parts := a.Conjuncts(
+			given,
+			"N is a subgroup",
+			"f maps G onto itself",
+			"f moves each point within its coset",
+			"u lies in G")
+		subgroup, onto, within, uIn := parts[0], parts[1], parts[2], parts[3]
+		G := a.TermAs[group.GroupOps[A]]("G")
+		carrier := a.TermAs[Set[A]]("G.carrier")
+		coset := a.TermAs[Set[A]]("left_coset(u, N)")
+		inN := group.SubgroupSubset.At(G, N)
+		inCoset := a.Have(
+			"a point of G lies in u·N exactly when its coset is u·N",
+			"∀y:A. y ∈ G.carrier ⇒ (y ∈ left_coset(u, N) ⇔ left_coset(u, N) = left_coset(y, N))",
+			Derive(func(b *Argument) {
+				y := b.FixAs[A]("y")
+				yIn := b.Assume()
+				b.Show(
+					"both say that u⁻¹·y lies in N",
+					By(
+						yIn,
+						uIn,
+						subgroup,
+						inN,
+						group.InLeftCosetOn.Read(grp).AsFact().At(u, y, N),
+						group.LeftCosetEqOn.Read(grp).AsFact().At(u, y, N)))
+			}))
+		moves := a.Have(
+			"f keeps G, and f(w) has the coset of w",
+			"∀w:A. w ∈ G.carrier ⇒ f(w) ∈ G.carrier ∧ left_coset(w, N) = left_coset(f(w), N)",
+			Derive(func(b *Argument) {
+				w := b.FixAs[A]("w")
+				wIn := b.Assume()
+				b.Show(
+					"w⁻¹·f(w) lies in N",
+					By(
+						wIn,
+						onto,
+						subgroup,
+						within.At(w),
+						set_image.FunInImage.At(f, carrier, w),
+						group.LeftCosetEqOn.Read(grp).AsFact().At(w, f.Apply(w), N)))
+			}))
+		cosetIn := a.Have(
+			"u·N lies in G",
+			"left_coset(u, N) ⊆ G.carrier",
+			By(uIn, subgroup, inN, group.LeftCosetIn.Read(grp).AsFact().At(u, N)))
+		a.Show(
+			"f carries u·N onto u·N",
+			Simp(Fwd(set_basic.Extension)),
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				b.Iff()
+				b.Forward(
+					"f(w), for w in u·N, has the coset of w, which is u·N",
+					func(c *Argument, image Fact) {
+						w, ofW := c.ObtainAs[A](
+							"x is f(w) for a point w of u·N",
+							"∃w:A. x = f(w) ∧ w ∈ left_coset(u, N)",
+							By(image, set_basic.InImage.At(f, coset, x)))
+						wParts := c.Conjuncts(
+							ofW,
+							"x is f(w)",
+							"w lies in u·N")
+						wIn := c.Have(
+							"w lies in G",
+							"w ∈ G.carrier",
+							By(wParts[1], cosetIn, set_basic.SubsetDef))
+						c.Show(
+							"x·N = w·N = u·N",
+							By(Normalized, wParts[0], wParts[1], wIn, moves.At(w), inCoset.At(w), inCoset.At(x)))
+					})
+				b.Backward(
+					"a point x of u·N is f(w) for some w of G, whose coset is x·N = u·N",
+					func(c *Argument, member Fact) {
+						xIn := c.Have(
+							"x lies in G",
+							"x ∈ G.carrier",
+							By(member, cosetIn, set_basic.SubsetDef))
+						w, ofW := c.ObtainAs[A](
+							"x is f(w) for a point w of G, f being onto",
+							"∃w:A. x = f(w) ∧ w ∈ G.carrier",
+							By(onto, xIn, set_basic.InImage.At(f, carrier, x)))
+						c.Show(
+							"w lies in u·N, so x = f(w) lies in the image of u·N",
+							By(ofW, member, moves.At(w), inCoset.At(w), inCoset.At(x), set_image.FunInImage.At(f, coset, w)))
+					})
+			}))
+	}),
 })}

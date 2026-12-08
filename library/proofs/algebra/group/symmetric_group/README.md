@@ -84,16 +84,42 @@ sends `a` to `b` and `(b c)(a b)` sends it to `c`.
 
 ## Powers of a permutation
 
-`s^n` is `monoid_pow(permutation_compose, permutation_identity, s, n)`, the n-fold product in `permutation_group`; `permutation_order(s)` is the least positive e with `s^e` the identity, chosen.
+`s^n` is `permutation_pow(s, n)`, s composed with itself n times: the identity at 0 and `s * s^n` at n + 1 (`PermutationPowDef`). On points `s^n` is the n-th iterate of the map of `s`, `function_iterate(permutation_map(s), n)`; `permutation_order(s)` is the least positive e with `s^e` the identity, chosen.
 
 | Member | Statement |
 |---|---|
+| `PermutationPowDef` | `s^0 = permutation_identity`, `s^suc(n) = s * s^n`: the n-th power of s |
+| `PermutationPowerOne` | `s^1 = s` |
+| `PermutationPowerOfIdentity` | `permutation_identity^n = permutation_identity` |
 | `PermutationPowerAdd` | `s^(i + j) = s^i * s^j` |
+| `PermutationPowerMul` | `(s^m)^n = s^(m * n)` |
 | `PermutationPowerIn` | `subgroup(permutation_group, h) ∧ s ∈ h ⇒ s^n ∈ h` |
 | `PermutationPowerRepeat` | `i < j ∧ s^i = s^j ⇒ 0 < j - i ∧ s^(j - i) = permutation_identity` |
+| `PermutationPowerMap` | `permutation_map(s^n, x) = function_iterate(permutation_map(s), n, x)` |
+| `PermutationPowerAgrees` | a permutation agreeing with a map f on a set S that f keeps acts on S by the iterates of f: `permutation_map(s^n, x) = function_iterate(f, n, x)` for x ∈ S |
+| `PermutationPowerFixes` | `permutation_map(s, x) = x ⇒ permutation_map(s^n, x) = x` |
+| `PermutationImageCompose` | `image(permutation_map(p * q), S) = image(permutation_map(p), image(permutation_map(q), S))` |
+| `PermutationImageMember` | `y ∈ image(permutation_map(p), S) ⇔ permutation_map(permutation_inverse(p), y) ∈ S` |
+| `PermutationImageInverse` | the image of a set under a permutation and then under its inverse, in either order, is the set |
+| `PermutationImageEq` | two sets have the same image under a permutation exactly when they are equal |
+| `PermutationInverseInverse` | `permutation_inverse(permutation_inverse(p)) = p` |
+| `PermutationPowerMapsInto` | a set the permutation maps into itself, each power maps into itself |
+| `PermutationPowerMapsOnto` | a set the permutation maps onto itself, each power maps onto itself |
+| `PermutationPowersAgree` | two permutations agreeing on a set the second maps into itself have powers agreeing there |
 | `PermutationOrderDef` | `permutation_order(s) = εe. 0 < e ∧ s^e = permutation_identity ∧ (∀d. 0 < d ∧ s^d = permutation_identity ⇒ e ≤ d)`: the order of s, chosen |
 | `PermutationOrderUnique` | `0 < e ∧ s^e = permutation_identity ∧ (∀d. 0 < d ∧ s^d = permutation_identity ⇒ e ≤ d) ⇒ permutation_order(s) = e` |
-| `PowersSubgroup` | for e the least positive exponent with `s^e = permutation_identity`, the powers `s^j`, `j < e`, form a subgroup with e elements |
+
+## The permutations as a group on a set
+
+The permutation group is a group on its carrier, the whole type, and a permutation's powers and order are its powers and order as an element of that group, so the laws of `cyclic_group` read there: the powers below the order are the subgroup the permutation generates, with as many members as the order; a subgroup of that size holding the permutation is those powers; and a map whose iterates at a point return there at the order has its iterates indexed by the powers.
+
+| Member | Statement |
+|---|---|
+| `PermutationGroupOn` | `group_on(permutation_group)` |
+| `PermutationGroupPower` | a permutation is an element of `permutation_group` whose powers there are its powers, and whose order there is `permutation_order(p)` once a positive power is the identity |
+| `PowersSubgroup` | for e the order of s, positive with `s^e = permutation_identity`, the powers `s^j`, `j < e`, form a subgroup with e elements |
+| `PowersFillSubgroup` | a subgroup of e permutations holding a permutation of order e is that permutation's powers below e |
+| `CyclicWeightsOnPowers` | when p has order n and the iterates of f at y return to y at n, the u-th iterate of f at y depends on pᵘ alone |
 
 ## The symmetric group on a set
 
@@ -103,12 +129,27 @@ sends `a` to `b` and `(b c)(a b)` sends it to `c`.
 | `SymmetricGroupSubgroup` | `subgroup(permutation_group, symmetric_group(s))` |
 | `SymmetricGroupMono` | `s ⊆ t ⇒ symmetric_group(s) ⊆ symmetric_group(t)` |
 | `SymmetricGroupMapsInto` | `q ∈ symmetric_group(t) ∧ x ∈ t ⇒ permutation_map(q, x) ∈ t` |
+| `SymmetricGroupMapsOnto` | `q ∈ symmetric_group(t) ⇒ image(permutation_map(q), t) = t` |
 | `FiniteInjectionPermutation` | `finite(s) ∧ (∀x. x ∈ s ⇒ f(x) ∈ s) ∧ injective_on(s, f) ∧ (∀x. x ∉ s ⇒ f(x) = x) ⇒ ∃p. p ∈ symmetric_group(s) ∧ permutation_map(p) = f` |
 | `TranspositionInSymmetricGroup` | `a ∈ s ∧ b ∈ s ⇒ transposition(a, b) ∈ symmetric_group(s)` |
 | `SymmetricGroupEmpty` | `symmetric_group(∅) = {permutation_identity}` |
 | `SymmetricGroupUniverse` | `symmetric_group(𝕌) = 𝕌` |
 | `PermutationAdjacentDescent` | `q ∈ symmetric_group({i \| i < n}) ∧ q ≠ permutation_identity ⇒ ∃k. suc(k) < n ∧ permutation_map(q, suc(k)) < permutation_map(q, k)` |
 | `PermutationMovesSomePointDown` | `p ∈ symmetric_group({i \| i < n}) ∧ p ≠ permutation_identity ⇒ ∃i. i < n ∧ permutation_map(p, i) < i` |
+
+## Restriction to a set
+
+The restriction of a permutation `p` to a set `E`, `permutation_restrict(E, p)`,
+is a permutation in `symmetric_group(E)` that agrees with `p` on `E`, chosen.
+Where one exists the choice is it (`PermutationRestrictUnique`): it is `p` on
+`E` and the identity elsewhere. A field automorphism restricted to a normal
+intermediate field is the model use
+(`galois_correspondence.RestrictionAutomorphism`).
+
+| member | statement |
+|---|---|
+| `PermutationRestrictDef` | `permutation_restrict(E, p) = εq. q ∈ symmetric_group(E) ∧ (∀x. x ∈ E ⇒ permutation_map(q, x) = permutation_map(p, x))` |
+| `PermutationRestrictUnique` | `q ∈ symmetric_group(E) ∧ (∀x. x ∈ E ⇒ permutation_map(q, x) = permutation_map(p, x)) ⇒ permutation_restrict(E, p) = q` |
 
 ## How many permutations a finite set has
 

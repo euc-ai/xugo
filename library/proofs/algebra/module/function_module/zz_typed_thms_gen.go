@@ -407,6 +407,84 @@ func (th functionModuleDefThm) At[Type0, Type1, Type2 TypePhantom](N Typed[Modul
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindI[Type2]()).At(N, S)
 }
 
+type functionModuleEvaluationThm struct{ entry *registry.ProofEntry }
+
+func (th functionModuleEvaluationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th functionModuleEvaluationThm) DepName() string { return th.entry.Name }
+
+func (th functionModuleEvaluationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th functionModuleEvaluationThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th functionModuleEvaluationThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], S Typed[Set[Type2]], x Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, S, x)
+}
+
+type functionModuleEvaluationReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th functionModuleEvaluationReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th functionModuleEvaluationThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) functionModuleEvaluationReading[Car0, Car1] {
+	return functionModuleEvaluationReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th functionModuleEvaluationReading[Car0, Car1]) At[Type2 TypePhantom](S Typed[Set[Type2]], x Typed[Type2]) Fact {
+	return th.fact.At(S, x)
+}
+
+type functionModuleValueInThm struct{ entry *registry.ProofEntry }
+
+func (th functionModuleValueInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th functionModuleValueInThm) DepName() string { return th.entry.Name }
+
+func (th functionModuleValueInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th functionModuleValueInThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindD)
+}
+
+func (th functionModuleValueInThm) At[Type0, Type1, Type2 TypePhantom](M Typed[ModuleOps[Type0, Type1]], S Typed[Set[Type2]], f Typed[Fun[Type2, Type1]], x Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(M, S, f, x)
+}
+
+type indexedFamilyHomThm struct{ entry *registry.ProofEntry }
+
+func (th indexedFamilyHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedFamilyHomThm) DepName() string { return th.entry.Name }
+
+func (th indexedFamilyHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedFamilyHomThm) Inst(bindA, bindB, bindE, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindE, bindC)
+}
+
+func (th indexedFamilyHomThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], P Typed[ModuleOps[Type0, Type1]], L, K Typed[Set[Type2]], N Typed[Fun[Type2, ModuleOps[Type0, Type3]]], g Typed[Fun2[Type2, Type1, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindE[Type2](), TypeBinder.BindC[Type3]()).At(R, P, L, K, N, g)
+}
+
+type indexedFamilyHomReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th indexedFamilyHomReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th indexedFamilyHomThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) indexedFamilyHomReading[Car0, Car1] {
+	return indexedFamilyHomReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th indexedFamilyHomReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](L, K Typed[Set[Type2]], N Typed[Fun[Type2, ModuleOps[Type0, Type3]]], g Typed[Fun2[Type2, Type1, Type3]]) Fact {
+	return th.fact.At(L, K, N, g)
+}
+
 type indexedMapHomThm struct{ entry *registry.ProofEntry }
 
 func (th indexedMapHomThm) Entry() *registry.ProofEntry { return th.entry }
@@ -467,6 +545,57 @@ func (th indexedMapIsomorphismThm) Read[S interface {
 
 func (th indexedMapIsomorphismReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](J Typed[Set[Type1]], M Typed[Fun[Type1, ModuleOps[Type0, Type2]]], N Typed[Fun[Type1, ModuleOps[Type0, Type3]]], f Typed[Fun2[Type1, Type2, Type3]]) Fact {
 	return th.fact.At(J, M, N, f)
+}
+
+type indexedModuleMapDefThm struct{ entry *registry.ProofEntry }
+
+func (th indexedModuleMapDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedModuleMapDefThm) DepName() string { return th.entry.Name }
+
+func (th indexedModuleMapDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedModuleMapDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th indexedModuleMapDefThm) Inst(bindI, bindA, bindC, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindI, bindA, bindC, bindB)
+}
+
+func (th indexedModuleMapDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](J Typed[Set[Type0]], N Typed[Fun[Type0, ModuleOps[Type1, Type2]]], f Typed[Fun2[Type0, Type3, Type2]], s Typed[Fun[Type0, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindB[Type3]()).At(J, N, f, s)
+}
+
+type indexedProductEvaluationThm struct{ entry *registry.ProofEntry }
+
+func (th indexedProductEvaluationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedProductEvaluationThm) DepName() string { return th.entry.Name }
+
+func (th indexedProductEvaluationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedProductEvaluationThm) Inst(bindA, bindI, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindI, bindB)
+}
+
+func (th indexedProductEvaluationThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], M Typed[Fun[Type1, ModuleOps[Type0, Type2]]], j Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1](), TypeBinder.BindB[Type2]()).At(R, J, M, j)
+}
+
+type indexedProductEvaluationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th indexedProductEvaluationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th indexedProductEvaluationThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) indexedProductEvaluationReading[Car0] {
+	return indexedProductEvaluationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th indexedProductEvaluationReading[Car0]) At[Type0, Type1, Type2 TypePhantom](J Typed[Set[Type1]], M Typed[Fun[Type1, ModuleOps[Type0, Type2]]], j Typed[Type1]) Fact {
+	return th.fact.At(J, M, j)
 }
 
 type indexedProductExactThm struct{ entry *registry.ProofEntry }
@@ -536,6 +665,68 @@ func (th indexedProductModuleDefThm) At[Type0, Type1, Type2 TypePhantom](J Typed
 	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindB[Type2]()).At(J, M)
 }
 
+type indexedProductShortExactThm struct{ entry *registry.ProofEntry }
+
+func (th indexedProductShortExactThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedProductShortExactThm) DepName() string { return th.entry.Name }
+
+func (th indexedProductShortExactThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedProductShortExactThm) Inst(bindA, bindI, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindI, bindB, bindC, bindD)
+}
+
+func (th indexedProductShortExactThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], L Typed[Fun[Type1, ModuleOps[Type0, Type2]]], M Typed[Fun[Type1, ModuleOps[Type0, Type3]]], N Typed[Fun[Type1, ModuleOps[Type0, Type4]]], f Typed[Fun2[Type1, Type2, Type3]], g Typed[Fun2[Type1, Type3, Type4]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindC[Type3](), TypeBinder.BindD[Type4]()).At(R, J, L, M, N, f, g)
+}
+
+type indexedProductShortExactReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th indexedProductShortExactReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th indexedProductShortExactThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) indexedProductShortExactReading[Car0] {
+	return indexedProductShortExactReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th indexedProductShortExactReading[Car0]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](J Typed[Set[Type1]], L Typed[Fun[Type1, ModuleOps[Type0, Type2]]], M Typed[Fun[Type1, ModuleOps[Type0, Type3]]], N Typed[Fun[Type1, ModuleOps[Type0, Type4]]], f Typed[Fun2[Type1, Type2, Type3]], g Typed[Fun2[Type1, Type3, Type4]]) Fact {
+	return th.fact.At(J, L, M, N, f, g)
+}
+
+type indexedProductSumApplyThm struct{ entry *registry.ProofEntry }
+
+func (th indexedProductSumApplyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedProductSumApplyThm) DepName() string { return th.entry.Name }
+
+func (th indexedProductSumApplyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedProductSumApplyThm) Inst(bindA, bindI, bindB, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindI, bindB, bindD)
+}
+
+func (th indexedProductSumApplyThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], J Typed[Set[Type1]], M Typed[Fun[Type1, ModuleOps[Type0, Type2]]], s Typed[Set[Type3]], G Typed[Fun2[Type3, Type1, Type2]], j Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindD[Type3]()).At(R, J, M, s, G, j)
+}
+
+type indexedProductSumApplyReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th indexedProductSumApplyReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th indexedProductSumApplyThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) indexedProductSumApplyReading[Car0] {
+	return indexedProductSumApplyReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th indexedProductSumApplyReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](J Typed[Set[Type1]], M Typed[Fun[Type1, ModuleOps[Type0, Type2]]], s Typed[Set[Type3]], G Typed[Fun2[Type3, Type1, Type2]], j Typed[Type1]) Fact {
+	return th.fact.At(J, M, s, G, j)
+}
+
 type indexedProductSumHomThm struct{ entry *registry.ProofEntry }
 
 func (th indexedProductSumHomThm) Entry() *registry.ProofEntry { return th.entry }
@@ -595,22 +786,92 @@ func (th moduleSumApplyReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](
 	return th.fact.At(s, G, y)
 }
 
-type indexedModuleMapDefThm struct{ entry *registry.ProofEntry }
+type paddedFamilyHomThm struct{ entry *registry.ProofEntry }
 
-func (th indexedModuleMapDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th paddedFamilyHomThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th indexedModuleMapDefThm) DepName() string { return th.entry.Name }
+func (th paddedFamilyHomThm) DepName() string { return th.entry.Name }
 
-func (th indexedModuleMapDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th paddedFamilyHomThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th indexedModuleMapDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
+func (th paddedFamilyHomThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
 }
 
-func (th indexedModuleMapDefThm) Inst(bindI, bindA, bindC, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindI, bindA, bindC, bindB)
+func (th paddedFamilyHomThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], P Typed[ModuleOps[Type0, Type1]], M Typed[ModuleOps[Type0, Type2]], S Typed[Set[Type3]], f Typed[Fun2[Type3, Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, P, M, S, f)
 }
 
-func (th indexedModuleMapDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](J Typed[Set[Type0]], N Typed[Fun[Type0, ModuleOps[Type1, Type2]]], f Typed[Fun2[Type0, Type3, Type2]], s Typed[Fun[Type0, Type3]]) Fact {
-	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindB[Type3]()).At(J, N, f, s)
+type paddedFamilyHomReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th paddedFamilyHomReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th paddedFamilyHomThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) paddedFamilyHomReading[Car0, Car1] {
+	return paddedFamilyHomReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th paddedFamilyHomReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](M Typed[ModuleOps[Type0, Type2]], S Typed[Set[Type3]], f Typed[Fun2[Type3, Type1, Type2]]) Fact {
+	return th.fact.At(M, S, f)
+}
+
+type pointwiseMapHomThm struct{ entry *registry.ProofEntry }
+
+func (th pointwiseMapHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pointwiseMapHomThm) DepName() string { return th.entry.Name }
+
+func (th pointwiseMapHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pointwiseMapHomThm) Inst(bindA, bindB, bindC, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD, bindE)
+}
+
+func (th pointwiseMapHomThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], S Typed[Set[Type3]], T Typed[Set[Type4]], q Typed[Fun[Type4, Type3]], h Typed[Fun2[Type4, Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, M, N, S, T, q, h)
+}
+
+type pointwiseMapHomReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th pointwiseMapHomReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th pointwiseMapHomThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) pointwiseMapHomReading[Car0, Car1] {
+	return pointwiseMapHomReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th pointwiseMapHomReading[Car0, Car1]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](N Typed[ModuleOps[Type0, Type2]], S Typed[Set[Type3]], T Typed[Set[Type4]], q Typed[Fun[Type4, Type3]], h Typed[Fun2[Type4, Type1, Type2]]) Fact {
+	return th.fact.At(N, S, T, q, h)
+}
+
+type restrictedProductOperationsThm struct{ entry *registry.ProofEntry }
+
+func (th restrictedProductOperationsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th restrictedProductOperationsThm) DepName() string { return th.entry.Name }
+
+func (th restrictedProductOperationsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th restrictedProductOperationsThm) Inst(bindI, bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindI, bindA, bindB)
+}
+
+func (th restrictedProductOperationsThm) At[Type0, Type1, Type2 TypePhantom](J Typed[Set[Type0]], M Typed[Fun[Type0, ModuleOps[Type1, Type2]]], T Typed[Set[Fun[Type0, Type2]]], i Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindB[Type2]()).At(J, M, T, i)
+}
+
+type restrictedProductOperationsReading struct{ fact Fact }
+
+func (th restrictedProductOperationsReading) AsFact() Fact { return th.fact }
+
+func (th restrictedProductOperationsThm) Read(instance any) restrictedProductOperationsReading {
+	return restrictedProductOperationsReading{fact: Read(th.entry, instance)}
+}
+
+func (th restrictedProductOperationsReading) At[Type0, Type1, Type2 TypePhantom](M Typed[Fun[Type0, ModuleOps[Type1, Type2]]], T Typed[Set[Fun[Type0, Type2]]]) Fact {
+	return th.fact.At(M, T)
 }

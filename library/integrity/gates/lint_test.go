@@ -126,33 +126,6 @@ import (
 	"github.com/euc-ai/xugo/prover/solver/ematch"
 )
 
-// chapterProofFiles returns every proof .go file under the
-// package dir, RECURSIVELY (family sub-packages nest arbitrarily deep:
-// real/tower/internal/eudoxus_slope was invisible to the earlier */*.go glob).
-// Tests are excluded. Every lint below runs over this set.
-func chapterProofFiles(t *testing.T) []string {
-	t.Helper()
-	var files []string
-	err := filepath.WalkDir(corpusRoot, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() {
-			return nil
-		}
-		name := d.Name()
-		if !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
-			return nil
-		}
-		files = append(files, path)
-		return nil
-	})
-	if err != nil {
-		t.Fatalf("walk: %v", err)
-	}
-	return files
-}
-
 // A MINTED TYPE'S PHANTOM LIVES IN THE FAMILY'S vocab.go. The typed
 // surface's vocabulary is decentralized (ext/holtype_phantom.go): the
 // family that mints a type declares the type's phantom, and the
@@ -167,7 +140,7 @@ func chapterProofFiles(t *testing.T) []string {
 // (TestLintTypeLetterPhantomIsGenerated is): it is recognised here by
 // its Reify returning MakeVarType directly.
 func TestLintMintedTypePhantomInVocabFile(t *testing.T) {
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	for _, dir := range familyPackageDirs(t) {
 		entries, err := os.ReadDir(dir)
 		if err != nil {
@@ -179,10 +152,7 @@ func TestLintMintedTypePhantomInVocabFile(t *testing.T) {
 				continue
 			}
 			file := filepath.Join(dir, name)
-			af, err := parser.ParseFile(fset, file, nil, 0)
-			if err != nil {
-				t.Fatalf("parse %s: %v", file, err)
-			}
+			af := chapterAST(t, file)
 			for _, decl := range af.Decls {
 				fn, ok := decl.(*ast.FuncDecl)
 				if !ok || fn.Recv == nil || fn.Name.Name != "Reify" || len(fn.Type.Params.List) != 0 || reifiesTypeLetter(fn) {
@@ -233,7 +203,7 @@ func reifiesTypeLetter(fn *ast.FuncDecl) bool {
 // member that wants it typed declares a phantom under a name of its
 // own, as set_category's ambient does for M.
 func TestLintTypeLetterPhantomIsGenerated(t *testing.T) {
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	for _, dir := range familyPackageDirs(t) {
 		entries, err := os.ReadDir(dir)
 		if err != nil {
@@ -245,10 +215,7 @@ func TestLintTypeLetterPhantomIsGenerated(t *testing.T) {
 				continue
 			}
 			file := filepath.Join(dir, name)
-			af, err := parser.ParseFile(fset, file, nil, 0)
-			if err != nil {
-				t.Fatalf("parse %s: %v", file, err)
-			}
+			af := chapterAST(t, file)
 			for _, decl := range af.Decls {
 				fn, ok := decl.(*ast.FuncDecl)
 				if !ok || fn.Recv == nil || fn.Name.Name != "Reify" || len(fn.Type.Params.List) != 0 || !reifiesTypeLetter(fn) {
@@ -315,10 +282,7 @@ func TestLintNoSprintfInProofFiles(t *testing.T) {
 		if _, ok := sprintfAllowlist[chapterRel(f)]; ok {
 			continue
 		}
-		src, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatalf("read %s: %v", f, err)
-		}
+		src := chapterSource(t, f)
 		for i, line := range strings.Split(string(src), "\n") {
 			if strings.Contains(line, "fmt.Sprintf(") {
 				t.Errorf("%s:%d: fmt.Sprintf in a proof file — statement/claim/term text is a literal "+
@@ -349,17 +313,24 @@ func TestLintNoSprintfInProofFiles(t *testing.T) {
 // file is its generator's to lay out, and the formatter returns it as
 // it is.
 func TestLintXugoFmt(t *testing.T) {
-	for _, f := range chapterProofFiles(t) {
-		src, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatalf("read %s: %v", f, err)
-		}
+	files := chapterProofFiles(t)
+	sources := make([][]byte, len(files))
+	for i, f := range files {
+		sources[i] = chapterSource(t, f)
+	}
+	type verdict struct {
+		laidOut bool
+		err     error
+	}
+	verdicts := fanOut(sources, func(src []byte) verdict {
 		formatted, err := xugofmt.Source(src)
-		if err != nil {
-			t.Errorf("%s: does not format: %v", f, err)
-			continue
-		}
-		if string(formatted) != string(src) {
+		return verdict{laidOut: err == nil && bytes.Equal(formatted, src), err: err}
+	})
+	for i, f := range files {
+		switch v := verdicts[i]; {
+		case v.err != nil:
+			t.Errorf("%s: does not format: %v", f, v.err)
+		case !v.laidOut:
 			t.Errorf("%s: not in xugo_fmt's layout — run `go run ./library/cmd/xugo_fmt -w %s`", f, f)
 		}
 	}
@@ -372,7 +343,7 @@ func TestLintXugoFmt(t *testing.T) {
 // gone was left behind by a write that dropped the certificate alone.
 func TestLintExactKeysNameCertificates(t *testing.T) {
 	rows := 0
-	for _, family := range registry.Families() {
+	for _, family := range lintFamilies(t) {
 		store := family.CNFStore()
 		if store == nil {
 			continue
@@ -398,10 +369,7 @@ func TestLintExactKeysNameCertificates(t *testing.T) {
 // time; this lint catches it at commit time.
 func TestLintNoProofSideCNFInstall(t *testing.T) {
 	for _, f := range chapterProofFiles(t) {
-		src, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatalf("read %s: %v", f, err)
-		}
+		src := chapterSource(t, f)
 		for i, line := range strings.Split(string(src), "\n") {
 			if strings.Contains(line, "InstallCNFCache(") {
 				t.Errorf("%s:%d: proof-side InstallCNFCache — refutes replay from the family blob "+
@@ -423,7 +391,7 @@ func TestLintNoProofSideCNFInstall(t *testing.T) {
 // times it was measured). A freshly chartered family fails here until
 // its first recorder run.
 func TestLintFamilyPBMeasured(t *testing.T) {
-	for _, f := range registry.Families() {
+	for _, f := range lintFamilies(t) {
 		if len(f.CNF) > 0 || !familyHasReplayedProof(f) {
 			continue
 		}
@@ -483,7 +451,7 @@ func TestFamilyWithoutProvedMemberNeedsNoBlob(t *testing.T) {
 // comment beside the constants (record_cnf_test.go).
 func TestLintCertificateSize(t *testing.T) {
 	checked := 0
-	for _, f := range registry.Families() {
+	for _, f := range lintFamilies(t) {
 		var cache proof.CNFCache
 		if err := proto.Unmarshal(f.CNF, &cache); err != nil {
 			t.Fatalf("family %s: unmarshal its CNF pb: %v", f.Name, err)
@@ -501,7 +469,7 @@ func TestLintCertificateSize(t *testing.T) {
 				f.Name, k, proto.Size(cache.Entries[k]), certificateCeilingBytes, holders)
 		}
 	}
-	if checked == 0 {
+	if wholeCorpus(t) && checked == 0 {
 		t.Fatal("no certificate checked: the walk read no family blob")
 	}
 }
@@ -528,7 +496,7 @@ func membersNaming(cache *proof.CNFCache, k string) []string {
 // recorder, the merge tool and the rekey tool.
 func TestLintMemberRowsHeld(t *testing.T) {
 	checked := 0
-	for _, f := range registry.Families() {
+	for _, f := range lintFamilies(t) {
 		var cache proof.CNFCache
 		if err := proto.Unmarshal(f.CNF, &cache); err != nil {
 			t.Fatalf("family %s: unmarshal its CNF pb: %v", f.Name, err)
@@ -567,7 +535,7 @@ func familyPackageDirs(t *testing.T) []string {
 		if err != nil {
 			return err
 		}
-		if !d.IsDir() && d.Name() == "family.go" {
+		if !d.IsDir() && d.Name() == "family.go" && lintReadsPath(t, path) {
 			dirs = append(dirs, filepath.Dir(path))
 		}
 		return nil
@@ -632,6 +600,12 @@ func TestLintPackageDoc(t *testing.T) {
 	err := filepath.WalkDir(moduleRoot, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
+		}
+		if lintWalkSkips(t, path, d.IsDir()) {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
 		}
 		name := d.Name()
 		if d.IsDir() {
@@ -719,7 +693,7 @@ func TestLintPackageDoc(t *testing.T) {
 		}
 	}
 	// A walk that found nothing, or no chapter, read the wrong tree.
-	if len(packages) == 0 || families == 0 {
+	if wholeCorpus(t) && (len(packages) == 0 || families == 0) {
 		t.Fatalf("walked %d packages, %d of them chapters, under %q", len(packages), families, moduleRoot)
 	}
 }
@@ -779,6 +753,12 @@ func TestLintDotImport(t *testing.T) {
 		if err != nil {
 			return err
 		}
+		if lintWalkSkips(t, path, d.IsDir()) {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
 		name := d.Name()
 		if d.IsDir() {
 			if path != moduleRoot && (strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") || name == "testdata") {
@@ -822,7 +802,7 @@ func TestLintDotImport(t *testing.T) {
 	}
 	// A walk that found no file carrying the import read the wrong tree,
 	// or the surface has moved and authoringImportPath names nothing.
-	if files == 0 || carrying == 0 {
+	if wholeCorpus(t) && (files == 0 || carrying == 0) {
 		t.Fatalf("walked %d .go files under %q, %d of them dot-importing %s", files, moduleRoot, carrying, authoringImportPath)
 	}
 }
@@ -848,6 +828,7 @@ func TestLintDotImport(t *testing.T) {
 // dated working files under working_state/ are a log of what was once
 // run and are not read.
 func TestLintEnvVarTable(t *testing.T) {
+	wholeCorpusGate(t)
 	if _, err := os.Stat(filepath.Join(moduleRoot, "go.mod")); err != nil {
 		t.Fatalf("moduleRoot %q is not the module's root: %v", moduleRoot, err)
 	}
@@ -913,7 +894,7 @@ func TestLintEnvVarTable(t *testing.T) {
 			}
 			name := d.Name()
 			if d.IsDir() {
-				if path != root && (strings.HasPrefix(name, ".") || name == "working_state") {
+				if namesWalkPassesOver(root, path, name) {
 					return filepath.SkipDir
 				}
 				return nil
@@ -958,6 +939,15 @@ func TestLintEnvVarTable(t *testing.T) {
 	}
 }
 
+// namesWalkPassesOver reports whether a lint that reads the names the
+// module's files write passes over the directory path, named name, below
+// the walk's root: a dot directory, or working_state/, where a clone's
+// sessions keep their dated working files, a log of what was once run
+// whose names need not stand now.
+func namesWalkPassesOver(root, path, name string) bool {
+	return path != root && (strings.HasPrefix(name, ".") || name == "working_state")
+}
+
 // envVarName is the shape of an environment variable the module reads:
 // the XUGO_ prefix and an upper-case name after it.
 var envVarName = regexp.MustCompile(`XUGO_[A-Z0-9_]*[A-Z0-9]`)
@@ -991,6 +981,12 @@ func TestLintNoDateInComment(t *testing.T) {
 	err := filepath.WalkDir(moduleRoot, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
+		}
+		if lintWalkSkips(t, path, d.IsDir()) {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
 		}
 		name := d.Name()
 		if d.IsDir() {
@@ -1038,7 +1034,7 @@ func TestLintNoDateInComment(t *testing.T) {
 	if err != nil {
 		t.Fatalf("walk: %v", err)
 	}
-	if scanned == 0 {
+	if wholeCorpus(t) && scanned == 0 {
 		t.Fatalf("no .go file found under %s", moduleRoot)
 	}
 	t.Logf("%d .go files scanned", scanned)
@@ -1068,6 +1064,7 @@ var harnessWord = regexp.MustCompile("subagent_type|run_in_background|isolation:
 // alone. Everywhere else the two files say "dispatch", "in the
 // background", "isolated", "generic sub-agent".
 func TestLintHarnessInOneSection(t *testing.T) {
+	wholeCorpusGate(t)
 	for _, doc := range []struct {
 		path       string
 		hasSection bool
@@ -1144,6 +1141,7 @@ var skillCopies = []string{".agents/skills", ".gemini/skills"}
 // file of the source with no copy or a stale one, and a file of a copy
 // the source does not have, each fail and name the command.
 func TestLintSkillCopyCurrent(t *testing.T) {
+	wholeCorpusGate(t)
 	source := skillFiles(t, skillSource)
 	if len(source) == 0 {
 		t.Fatalf("no file found under %s", skillSource)
@@ -1213,10 +1211,7 @@ func TestLintNoMachineTypeVarsInText(t *testing.T) {
 			t.Logf("allowlisted %s: %s", f, why)
 			continue
 		}
-		src, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatalf("read %s: %v", f, err)
-		}
+		src := chapterSource(t, f)
 		for _, loc := range machineTypeVarInText.FindAllIndex(src, -1) {
 			line := 1 + strings.Count(string(src[:loc[0]]), "\n")
 			t.Errorf("%s:%d: machine type-var name %q in chapter text — "+
@@ -1281,16 +1276,13 @@ func flagStaircase(t *testing.T, fset *token.FileSet, file string, body []ast.Ex
 }
 
 func TestLintNoAssertStaircase(t *testing.T) {
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	for _, f := range chapterProofFiles(t) {
 		if why, allowed := assertStaircaseAllowlist[chapterRel(f)]; allowed {
 			t.Logf("allowlisted %s: %s", f, why)
 			continue
 		}
-		node, err := parser.ParseFile(fset, f, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
-		}
+		node := chapterAST(t, f)
 		ast.Inspect(node, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
 			if !ok || calleeName(call) != "AssertStep" || len(call.Args) < 3 {
@@ -1309,17 +1301,6 @@ func TestLintNoAssertStaircase(t *testing.T) {
 			return true
 		})
 	}
-}
-
-// parseChapterFile parses one file; the caller walks the AST.
-func parseChapterFile(t *testing.T, f string) (*token.FileSet, *ast.File) {
-	t.Helper()
-	fset := token.NewFileSet()
-	node, err := parser.ParseFile(fset, f, nil, 0)
-	if err != nil {
-		t.Fatalf("parse %s: %v", f, err)
-	}
-	return fset, node
 }
 
 // labelCallees are the labeled proof constructors, mapped to the
@@ -1984,16 +1965,13 @@ func scanCitePiles(fset *token.FileSet, file string, af *ast.File) []citeRun {
 }
 
 func TestLintNoUngroundCitePile(t *testing.T) {
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	for _, f := range chapterProofFiles(t) {
 		if why, allowed := ungroundCitePileAllowlist[chapterRel(f)]; allowed {
 			t.Logf("allowlisted %s: %s", f, why)
 			continue
 		}
-		af, err := parser.ParseFile(fset, f, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
-		}
+		af := chapterAST(t, f)
 		for _, run := range scanCitePiles(fset, f, af) {
 			if len(run.sites) <= maxUngroundInstallRun {
 				continue
@@ -2245,7 +2223,7 @@ func TestCiteChainCommentCensus(t *testing.T) {
 
 	fset := token.NewFileSet()
 	for _, f := range chapterProofFiles(t) {
-		af, err := parser.ParseFile(fset, f, nil, parser.ParseComments)
+		af, err := parser.ParseFile(fset, f, chapterSource(t, f), parser.ParseComments)
 		if err != nil {
 			t.Fatalf("parse %s: %v", f, err)
 		}
@@ -2382,12 +2360,9 @@ func TestTwinBodyCensus(t *testing.T) {
 	type site struct{ file, stmt string }
 	byBody := map[string][]site{}
 
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	for _, f := range chapterProofFiles(t) {
-		af, err := parser.ParseFile(fset, f, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
-		}
+		af := chapterAST(t, f)
 		pkgDir := filepath.ToSlash(filepath.Dir(f))
 		ast.Inspect(af, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
@@ -2538,12 +2513,9 @@ var positionalHypVerbs = map[string][]int{
 var positionalHypAddrAllowlist = map[string]int{}
 
 func TestLintNoPositionalHypIndices(t *testing.T) {
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	for _, f := range chapterProofFiles(t) {
-		af, err := parser.ParseFile(fset, f, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
-		}
+		af := chapterAST(t, f)
 		var sites []string
 		ast.Inspect(af, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
@@ -2621,12 +2593,9 @@ var positionalBranchVerbs = map[string]string{
 // written through them, never through a labeled positional Case
 // (prover/proof/iff_direction.go, disjunction_branches.go).
 func TestLintNoPositionalBranchCases(t *testing.T) {
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	for _, f := range chapterProofFiles(t) {
-		af, err := parser.ParseFile(fset, f, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
-		}
+		af := chapterAST(t, f)
 		ast.Inspect(af, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
 			if !ok {
@@ -2740,11 +2709,20 @@ func stepAuthoringFiles(t *testing.T) []string {
 }
 
 func TestLintOneCiteVerb(t *testing.T) {
-	fset := token.NewFileSet()
+	chapter := map[string]bool{}
+	for _, f := range chapterProofFiles(t) {
+		chapter[f] = true
+	}
+	kitSet := token.NewFileSet()
 	for _, f := range stepAuthoringFiles(t) {
-		af, err := parser.ParseFile(fset, f, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
+		fset, af := kitSet, (*ast.File)(nil)
+		if chapter[f] {
+			fset, af = parseChapterFile(t, f)
+		} else {
+			var err error
+			if af, err = parser.ParseFile(kitSet, f, nil, 0); err != nil {
+				t.Fatalf("parse %s: %v", f, err)
+			}
 		}
 		ast.Inspect(af, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
@@ -2819,10 +2797,7 @@ func TestLintNarrationEconomy(t *testing.T) {
 			slash == "real/tower/tower.go" {
 			continue
 		}
-		data, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatalf("read %s: %v", f, err)
-		}
+		data := chapterSource(t, f)
 		for i, line := range strings.Split(string(data), "\n") {
 			_, comment, found := strings.Cut(line, "//")
 			if !found {
@@ -2867,12 +2842,9 @@ func TestLintQuotientsUseTheDoor(t *testing.T) {
 	if !classShapePred.MatchString("λs:set(nadd). ∃x:nadd. s = nadd_eq(x)") {
 		t.Fatalf("instrument guard: the class-shape pattern does not match its own example")
 	}
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	for _, f := range chapterProofFiles(t) {
-		af, err := parser.ParseFile(fset, f, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
-		}
+		af := chapterAST(t, f)
 		key := chapterRel(f)
 		ast.Inspect(af, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
@@ -2940,13 +2912,10 @@ func TestLintQuotientsUseTheDoor(t *testing.T) {
 // instead; where a fact binds a bundle, the binders it fixes are named
 // by the statement alone.
 func TestLintBinderClosureNames(t *testing.T) {
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	checked := 0
 	for _, f := range chapterProofFiles(t) {
-		af, err := parser.ParseFile(fset, f, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
-		}
+		af := chapterAST(t, f)
 		ast.Inspect(af, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
 			if !ok || len(call.Args) != 2 {
@@ -3600,7 +3569,7 @@ func TestLintSequenceBindersUseSubscripts(t *testing.T) {
 			return true
 		})
 	}
-	if checked == 0 {
+	if wholeCorpus(t) && checked == 0 {
 		t.Fatal("no binder read: the scan is vacuous")
 	}
 }
@@ -3798,13 +3767,10 @@ var acKitVerbs = []string{"RegroupSection", "Regroup()", "ACRegroup", "CiteACReg
 
 func TestKitAdoptionCensus(t *testing.T) {
 	// ---- Part A: AC rearrangement statements ----
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	handRolled, viaKit := 0, 0
 	for _, f := range chapterProofFiles(t) {
-		src, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatalf("read %s: %v", f, err)
-		}
+		src := chapterSource(t, f)
 		usesKit := false
 		for _, v := range acKitVerbs {
 			if strings.Contains(string(src), v) {
@@ -3812,10 +3778,7 @@ func TestKitAdoptionCensus(t *testing.T) {
 				break
 			}
 		}
-		af, err := parser.ParseFile(fset, f, src, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
-		}
+		af := chapterAST(t, f)
 		ast.Inspect(af, func(n ast.Node) bool {
 			lit, ok := n.(*ast.BasicLit)
 			if !ok || lit.Kind != token.STRING {
@@ -3846,10 +3809,7 @@ func TestKitAdoptionCensus(t *testing.T) {
 	// ---- Part B: kit member adoption ----
 	chapterSrc := map[string]string{} // file -> source, for call-site counting
 	for _, f := range chapterProofFiles(t) {
-		src, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatalf("read %s: %v", f, err)
-		}
+		src := chapterSource(t, f)
 		chapterSrc[f] = string(src)
 	}
 
@@ -3951,10 +3911,7 @@ func TestWitnessOrderCensus(t *testing.T) {
 	// Ground-cite call sites, for the paid/unpaid split below.
 	chapterSrc := map[string]string{}
 	for _, f := range chapterProofFiles(t) {
-		src, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatalf("read %s: %v", f, err)
-		}
+		src := chapterSource(t, f)
 		chapterSrc[f] = string(src)
 	}
 	citeSites := newGroundCiteSiteIndex(chapterSrc)
@@ -4041,7 +3998,7 @@ func TestWitnessOrderCensus(t *testing.T) {
 // statement's: bind the inner occurrence under another name — α-neutral,
 // the entry's key unmoved.
 func TestLintTwiceBoundPrefixBinderIsReadPositionally(t *testing.T) {
-	for _, e := range registry.All() {
+	for _, e := range lintEntries(t) {
 		stmt := e.Statement().Prop
 		if stmt.NumHyps() > 0 {
 			continue
@@ -4227,10 +4184,7 @@ func TestWitnessDecodingCommentCensus(t *testing.T) {
 	decoding := regexp.MustCompile(`(?i)normalized[^\n]*(binder|prefix|slot)|witness order follows`)
 	found := 0
 	for _, path := range chapterProofFiles(t) {
-		data, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatalf("read %s: %v", path, err)
-		}
+		data := chapterSource(t, path)
 		for i, line := range strings.Split(string(data), "\n") {
 			if !strings.Contains(line, "//") {
 				continue
@@ -4284,12 +4238,9 @@ var branchVerbs = map[string]bool{
 }
 
 func TestLintNoWrapperInActionList(t *testing.T) {
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	for _, path := range chapterProofFiles(t) {
-		af, err := parser.ParseFile(fset, path, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", path, err)
-		}
+		af := chapterAST(t, path)
 		ast.Inspect(af, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
 			if !ok {
@@ -4355,12 +4306,9 @@ func TestLintNoWrapperInActionList(t *testing.T) {
 var terminalTrivialSimplifyAllowlist = map[string]int{}
 
 func TestLintNoTerminalTrivialSimplify(t *testing.T) {
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	for _, f := range chapterProofFiles(t) {
-		af, err := parser.ParseFile(fset, f, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
-		}
+		af := chapterAST(t, f)
 		var sites []string
 		endsOnTrivialSimplify := func(call *ast.CallExpr) bool {
 			if len(call.Args) == 0 {

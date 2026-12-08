@@ -244,7 +244,6 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 							"        «PureTensor»(M, l, c, L, a, x)) = "+
 							"    «PureTensor»(M, l, c, L, a, s(x)))",
 						By(
-							Normalized,
 							scalarField,
 							restrictionIdentities,
 							sourceLinear,
@@ -833,8 +832,7 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 					automorphismData := a.Unfolded(sourceAutomorphism, field_automorphism.FieldAutomorphismsDef)
 					sourcePermutation := a.Have(
 						"the source permutation preserves addition, multiplication, and its base",
-						"p ∈ symmetric_group(L) ∧ "+
-							"(∀x y:A. "+
+						"(∀x y:A. "+
 							"    x ∈ L ∧ y ∈ L ⇒ "+
 							"    permutation_map(p, x + y) = permutation_map(p, x) + permutation_map(p, y)) ∧ "+
 							"(∀x y:A. "+
@@ -844,12 +842,11 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 						BySets(automorphismData))
 					sourceFieldLaws := a.Conjuncts(
 						sourcePermutation,
-						"the source permutation preserves the carrier",
 						"the source permutation preserves addition",
 						"the source permutation preserves products",
 						"the source permutation fixes its base")
-					permutesOriginal, preservesAddition, preservesProducts, fixesBase :=
-						sourceFieldLaws[0], sourceFieldLaws[1], sourceFieldLaws[2], sourceFieldLaws[3]
+					preservesAddition, preservesProducts, fixesBase :=
+						sourceFieldLaws[0], sourceFieldLaws[1], sourceFieldLaws[2]
 					scalarPreservation := a.Have(
 						"fixing the scalars makes the source automorphism linear on products",
 						"∀a x:A. a ∈ l ∧ x ∈ L ⇒ permutation_map(p, a * x) = a * permutation_map(p, x)",
@@ -875,12 +872,12 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 						"module_on(«Scalars»(M, l), «Vectors»(M, L)) ∧ (∀x:A. x ∈ L ⇒ permutation_map(p, x) ∈ L)",
 						By(
 							M,
-							permutesOriginal,
+							sourceAutomorphism,
 							originalSubfield,
 							scalarsSubfield,
 							scalarsInOriginal,
 							field_extension.ExtensionModuleOn.At(m, l, L),
-							At(symmetric_group.SymmetricGroupMapsInto, L, p)))
+							field_automorphism.AutomorphismMapsInto.Inst[A]().At(m, D, L, p)))
 					a.Show(
 						"the source automorphism is linear over the scalars",
 						By(
@@ -920,9 +917,7 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 
 					sourceMultiplicative := a.Have(
 						"the source automorphism is multiplicative on the original field",
-						"p ∈ symmetric_group(L) ∧ "+
-							"(∀x y:A. "+
-							"    x ∈ L ∧ y ∈ L ⇒ permutation_map(p, x * y) = permutation_map(p, x) * permutation_map(p, y))",
+						"∀x y:A. x ∈ L ∧ y ∈ L ⇒ permutation_map(p, x * y) = permutation_map(p, x) * permutation_map(p, y)",
 						BySets(sourceAutomorphism, field_automorphism.FieldAutomorphismsDef.At(m, D, L)))
 					unitsAndCarriers := a.Have(
 						"both fields contain one and the automorphism fixes it",
@@ -948,9 +943,9 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 								"x ∈ M.carrier ∧ permutation_map(p, x) ∈ M.carrier",
 								BySets(
 									inField,
-									sourceMultiplicative,
+									sourceAutomorphism,
 									unitsAndCarriers,
-									symmetric_group.SymmetricGroupMapsInto.At(L, p, x)))
+									field_automorphism.AutomorphismMapsInto.At(m, D, L, p, x)))
 							b.Show(
 								"use one as the scalar factor",
 								By(
@@ -981,7 +976,7 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 					productsOnOriginal := a.Have(
 						"restriction transfers multiplication on the original field",
 						"∀x y:A. x ∈ L ∧ y ∈ L ⇒ h(x * y) = h(x) * h(y)",
-						By(Normalized, restriction, originalSubfield, sourceMultiplicative, At(field.SubfieldMul, m, L)))
+						By(restriction, originalSubfield, sourceMultiplicative, At(field.SubfieldMul, m, L)))
 					a.Show(
 						"collect restriction, fixed scalars, and multiplication",
 						By(
@@ -1274,13 +1269,12 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 						"both source permutations preserve the original field carrier",
 						"∀x:A. x ∈ L ⇒ permutation_map(p, x) ∈ L ∧ permutation_map(permutation_inverse(p), x) ∈ L",
 						BySets(
-							M,
 							automorphism,
 							inverseAutomorphism,
-							field_automorphism.AutomorphismsSubgroup.At(m, D, L),
-							At(symmetric_group.SymmetricGroupMapsInto, L, p),
-							At(
-								symmetric_group.SymmetricGroupMapsInto,
+							field_automorphism.AutomorphismMapsInto.Inst[A]().At(m, D, L, p),
+							field_automorphism.AutomorphismMapsInto.Inst[A]().At(
+								m,
+								D,
 								L,
 								a.TermAs[symmetric_group.Permutation[A]]("permutation_inverse(p)"))))
 					forwardProperties := a.Conjuncts(
@@ -1370,12 +1364,12 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 				})
 			// The fixed field of {p} is a subfield containing both generating sets, so it contains the field they generate.
 			fixesAdjoinedField := ctx.Lemma(Statement{
-				Binders: "∀M:field_on(A). ∀N K S:set(A). ∀p:permutation(A).",
+				Binders: "∀M:field_on(A). ∀B N K S:set(A). ∀p:permutation(A).",
 				Hypotheses: []string{
 					"subfield(M, N)",
 					"K ⊆ N",
 					"S ⊆ N",
-					"p ∈ field_automorphisms(M, ∅, N)",
+					"p ∈ field_automorphisms(M, B, N)",
 					"∀x:A. x ∈ K ⇒ permutation_map(p, x) = x",
 					"∀x:A. x ∈ S ⇒ permutation_map(p, x) = x",
 				},
@@ -1384,19 +1378,19 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 				func(
 					a *Argument,
 					M field.FieldFact[on.M],
-					N, K, S *Expr[Set[A]],
+					B, N, K, S *Expr[Set[A]],
 					p *Expr[symmetric_group.Permutation[A]],
-					carrierSubfield, firstInCarrier, secondInCarrier, unbasedAutomorphism, fixesFirst, fixesSecond Fact,
+					carrierSubfield, firstInCarrier, secondInCarrier, automorphism, fixesFirst, fixesSecond Fact,
 				) {
 					m := a.TermAs[FieldOps[A]]("M")
 
 					generatorsFixed := a.Have(
 						"the singleton subgroup fixes both generating sets",
-						"{p} ⊆ field_automorphisms(M, ∅, N) ∧ K ⊆ fixed_field(N, {p}) ∧ S ⊆ fixed_field(N, {p})",
+						"{p} ⊆ field_automorphisms(M, B, N) ∧ K ⊆ fixed_field(N, {p}) ∧ S ⊆ fixed_field(N, {p})",
 						BySets(
 							fixesFirst,
 							fixesSecond,
-							unbasedAutomorphism,
+							automorphism,
 							firstInCarrier,
 							secondInCarrier,
 							field_automorphism.FixedFieldDef.At(N, a.TermAs[Set[symmetric_group.Permutation[A]]]("{p}"))))
@@ -1408,7 +1402,7 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 							carrierSubfield,
 							generatorsFixed,
 							field_automorphism.FixedFieldSubfield.At(
-								m, N, a.TermAs[Set[symmetric_group.Permutation[A]]]("{p}"))))
+								m, B, N, a.TermAs[Set[symmetric_group.Permutation[A]]]("{p}"))))
 					generatedFieldFixed := a.Have(
 						"leastness puts the generated field in the singleton fixed field",
 						"field_adjoin(M, K, S) ⊆ fixed_field(N, {p})",
@@ -1424,7 +1418,7 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 							generatedFieldFixed,
 							generatorsFixed,
 							field_automorphism.FixedFieldAutomorphisms.At(
-								m, N, a.TermAs[Set[symmetric_group.Permutation[A]]]("{p}")),
+								m, B, N, a.TermAs[Set[symmetric_group.Permutation[A]]]("{p}")),
 							field_automorphism.AutomorphismsAntitone.At(
 								m, a.TermAs[Set[A]]("field_adjoin(M, K, S)"), a.TermAs[Set[A]]("fixed_field(N, {p})"), N)))
 				})
@@ -1483,7 +1477,7 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 					permutationMultiplicative := a.Have(
 						"agreement transfers the product law to the permutation",
 						"∀x y:A. x ∈ N ∧ y ∈ N ⇒ permutation_map(q, x * y) = permutation_map(q, x) * permutation_map(q, y)",
-						By(Normalized, mapMultiplicative, agreesWithMap, compositumSubfield, At(field.SubfieldMul, m, N)))
+						By(mapMultiplicative, agreesWithMap, compositumSubfield, At(field.SubfieldMul, m, N)))
 					unbasedAutomorphism := a.Have(
 						"the realized permutation is a field automorphism of the compositum",
 						"q ∈ field_automorphisms(M, ∅, N)",
@@ -1511,7 +1505,7 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 							compositumSubfield,
 							constantsInCompositum,
 							scalarAndParameterFixed,
-							At(fixesAdjoinedField, m, N, c, a.TermAs[Set[A]]("{t}"), q)))
+							At(fixesAdjoinedField, m, a.TermAs[Set[A]]("∅"), N, c, a.TermAs[Set[A]]("{t}"), q)))
 				})
 			// Both automorphisms are linear over c, so agreement on the spanning set L is agreement on N.
 			uniqueAutomorphismExtension := ctx.Lemma(Statement{
@@ -1581,7 +1575,6 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 					a.Show(
 						"agreement everywhere makes the permutations equal",
 						By(
-							Normalized,
 							agreementOnComposite,
 							targetPermutations,
 							symmetric_group.InSymmetricGroup.At(N, p),
@@ -1611,7 +1604,7 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 					restrictionAgreement := a.Have(
 						"equal extensions give equal source restrictions",
 						"∀z:A. z ∈ L ⇒ permutation_map(x, z) = permutation_map(y, z)",
-						By(Normalized, extensionRestricts.At(x), extensionRestricts.At(y), agreement))
+						By(extensionRestricts.At(x), extensionRestricts.At(y), agreement))
 					sourcePermutations := a.Have(
 						"both source automorphisms are permutations of the original field carrier",
 						"x ∈ symmetric_group(L) ∧ y ∈ symmetric_group(L)",
@@ -1619,7 +1612,6 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 					a.Show(
 						"compare the source permutations on and outside their carrier",
 						By(
-							Normalized,
 							restrictionAgreement,
 							sourcePermutations,
 							symmetric_group.InSymmetricGroup.At(L, x),
@@ -1700,7 +1692,6 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 						"divisibility of the exponents includes the exact constants in the enlarged constants",
 						"l ⊆ c",
 						By(
-							Normalized,
 							field.RingOn.Read(M),
 							cDef,
 							exponentDivides,
@@ -2019,7 +2010,6 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 						"restriction to L makes ρ injective",
 						"injective_on(field_automorphisms(M, D, L), ρ)",
 						By(
-							Normalized,
 							rhoExtends,
 							sourceGroupPermutations,
 							At(
@@ -2035,7 +2025,6 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 						"the order bound and injectivity make ρ onto",
 						"image(ρ, field_automorphisms(M, D, L)) = field_automorphisms(M, E, N)",
 						By(
-							Normalized,
 							rhoInjective,
 							rhoMapsInto,
 							finiteGroupBounds,
@@ -2135,11 +2124,7 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 									tauImage := a.Have(
 										"the second source automorphism preserves the original field",
 										"permutation_map(tau, x) ∈ L",
-										BySets(
-											inField,
-											sourceGroupPermutations,
-											members,
-											symmetric_group.SymmetricGroupMapsInto.At(L, tau, x)))
+										BySets(inField, members, field_automorphism.AutomorphismMapsInto.At(m, D, L, tau, x)))
 									a.Show(
 										"compare both composite maps at that original field element",
 										By(
@@ -2173,7 +2158,6 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 						"ρ is a group isomorphism",
 						"group_isomorphism(galois_group(M, D, L), galois_group(M, E, N), ρ)",
 						By(
-							Normalized,
 							rhoMultiplicative,
 							rhoExtends,
 							rhoOnto,
@@ -2239,32 +2223,12 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 							field_automorphism.AutomorphismsAntitone.At(m, E, Kc, N)))
 					targetFixesConstants := a.Have(
 						"target automorphisms fix the enlarged constants",
-						Statement{
-							Binders: "∀q:permutation(A).",
-							Hypotheses: []string{
-								"q ∈ field_automorphisms(M, E, N)",
-							},
-							Conclusion: "q ∈ field_automorphisms(M, ∅, N) ∧ (∀a:A. a ∈ c ⇒ permutation_map(q, a) = a)",
-						},
-						BySets(
-							M,
-							newBase,
-							field_automorphism.AutomorphismsAntitone.At(m, a.TermAs[Set[A]]("∅"), E, N),
-							field_automorphism.FieldAutomorphismsDef.At(m, E, N)))
+						"∀q:permutation(A). q ∈ field_automorphisms(M, E, N) ⇒ ∀a:A. a ∈ c ⇒ permutation_map(q, a) = a",
+						BySets(newBase, field_automorphism.FieldAutomorphismsDef.At(m, E, N)))
 					sourceFixesConstants := a.Have(
 						"source automorphisms fix the exact constants",
-						Statement{
-							Binders: "∀s:permutation(A).",
-							Hypotheses: []string{
-								"s ∈ field_automorphisms(M, D, L)",
-							},
-							Conclusion: "s ∈ field_automorphisms(M, ∅, L) ∧ (∀a:A. a ∈ l ⇒ permutation_map(s, a) = a)",
-						},
-						BySets(
-							M,
-							geometricBase,
-							field_automorphism.AutomorphismsAntitone.At(m, a.TermAs[Set[A]]("∅"), D, L),
-							field_automorphism.FieldAutomorphismsDef.At(m, D, L)))
+						"∀s:permutation(A). s ∈ field_automorphisms(M, D, L) ⇒ ∀a:A. a ∈ l ⇒ permutation_map(s, a) = a",
+						BySets(geometricBase, field_automorphism.FieldAutomorphismsDef.At(m, D, L)))
 					intermediateFixesBase := a.Have(
 						"each intermediate automorphism fixes the chosen intermediate field",
 						"(∀s:permutation(A). "+
@@ -2296,12 +2260,13 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 							b.Show(
 								"leastness makes the intermediate compositum fixed",
 								By(
+									Normalized,
 									M,
 									targetFixesConstants.At(b.TermAs[symmetric_group.Permutation[A]]("ρ(s)")),
 									kcDef,
 									compositeField,
 									rhoFixesK,
-									At(fixesAdjoinedField, m, N, K, c, b.TermAs[symmetric_group.Permutation[A]]("ρ(s)")),
+									At(fixesAdjoinedField, m, E, N, K, c, b.TermAs[symmetric_group.Permutation[A]]("ρ(s)")),
 									constant_composite.ConstantCompositeDef.At(m, K, c)))
 						}))
 					restrictionFixesComposite := a.Have(
@@ -2324,6 +2289,7 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 							b.Show(
 								"leastness makes the exact-constant compositum fixed",
 								By(
+									Normalized,
 									M,
 									restrictionFixesIntermediate,
 									sourceFixesConstants.At(s),
@@ -2332,7 +2298,7 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 									intermediateInFunctionField,
 									memberships,
 									towerAndParameter,
-									At(fixesAdjoinedField, m, L, K, l, s),
+									At(fixesAdjoinedField, m, D, L, K, l, s),
 									constant_composite.ConstantCompositeDef.At(m, K, l)))
 						}))
 					intermediateGroupImage := a.Have(
@@ -2361,7 +2327,7 @@ var GeometricGaloisBaseChange = geometricGaloisBaseChangeThm{family.Add(registry
 							Case(
 								"ρ is the isomorphism, extending each automorphism, whose image of Aut(L/Kl) fixes Kc",
 								Witness(rho),
-								By(Normalized, rhoExtends, kcDef, klDef, intermediateFixedField, rhoIsomorphism)),
+								By(rhoExtends, kcDef, klDef, intermediateFixedField, rhoIsomorphism)),
 						))
 				})
 		}),

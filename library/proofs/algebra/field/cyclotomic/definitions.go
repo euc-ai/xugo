@@ -3,9 +3,9 @@
 package cyclotomic
 
 import (
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/roots_of_unity"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/cyclic_group"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"

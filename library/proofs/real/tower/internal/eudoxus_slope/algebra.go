@@ -269,14 +269,9 @@ var AddSym = addSymThm{family.Add(registry.ProofEntry{
 	Build: family.Sections(
 		"∀x y:nadd. nadd_eq(x + y, y + x)",
 		func(ctx *Script, headline string) *GoalStackNode {
-			EqReflThm := ctx.Dep(NaddEqRefl)
-
 			v := ops(ctx)
 
 			n := ctx.Var("n", NumType)
-			// The Skolem constants lemma3's StripQuant mints.
-			x_0 := ctx.Var("x_0", MakeType("nadd"))
-			y_0 := ctx.Var("y_0", MakeType("nadd"))
 
 			// lemma1: pointwise commutativity — nat_arith.AddSym at the witness
 			// `(dest_nadd(x, n), dest_nadd(y, n))`.
@@ -299,30 +294,14 @@ var AddSym = addSymThm{family.Add(registry.ProofEntry{
 			lemma3 := ctx.Lemma("∀x y:nadd. "+
 				"    nadd_eq(mk_nadd(λn:num. dest_nadd(x, n) + dest_nadd(y, n)), "+
 				"        mk_nadd(λn:num. dest_nadd(y, n) + dest_nadd(x, n)))",
-				func(a *Argument) {
+				func(a *Argument, x, y Term) {
 					// The left slope — x₀ + y₀ read pointwise and packaged back
-					// by mk_nadd. Both the assertion and the close speak about it.
-					sumSlope := v.MkNadd.Apply(n.To(v.sum(v.at(x_0, n), v.at(y_0, n))))
-					a.Do(
-						StripQuant(),
-						AssertStep(
-							MakeProp(sumSlope.Eq(
-								v.MkNadd.Apply(n.To(v.sum(v.at(y_0, n), v.at(x_0, n)))))),
-							Case(
-								"the two pointwise sum slopes at (x₀, y₀) are equal — lemma2's instance",
-								CiteNode(lemma2),
-							),
-							Case(
-								"the slopes being equal, nadd_eq between them is its reflexivity",
-								UseLemma(EqReflThm),
-								// Name the left slope: against NaddEqRefl's ∀x. nadd_eq(x, x)
-								// the asserted equality is then a plain identity between
-								// two atoms, and what is left is propositional.
-								DenoteTerm("sumSlope", sumSlope),
-								Basic(),
-							),
-						),
-					)
+					// by mk_nadd.
+					sumSlope := v.MkNadd.Apply(n.To(v.sum(v.at(x, n), v.at(y, n))))
+					a.Show(
+						"the two pointwise sum slopes at (x₀, y₀) are equal — "+
+							"lemma2's instance — so nadd_eq between them is its reflexivity",
+						By(At(lemma2, x, y), At(NaddEqRefl, sumSlope)))
 				})
 
 			// goal: unfold nadd_add's pointwise-sum definition; lemma3 then matches.
@@ -801,10 +780,10 @@ var MulWellDef = mulWellDefThm{family.Add(registry.ProofEntry{
 //	nat_dist(n·x(y(n)), x(n)·y(n)) ≤ A₀·n + B₀ [mulAlt at (x, y)]
 //	nat_dist(n·y(x(n)), y(n)·x(n)) ≤ A₁·n + B₁ [mulAlt at (y, x)]
 //
-// Their two right-hand terms x(n)·y(n) and y(n)·x(n) are EQUAL (nat_arith.MulSym
-// on the ℕ-multiplication of the two point values), so the triangle
-// inequality through the shared midpoint sums the two bounds into a
-// linear estimate on n·nat_dist(x(y(n)), y(x(n))). nat_order.BoundsDivided then
+// Their two right-hand terms x(n)·y(n) and y(n)·x(n) are EQUAL — one
+// monomial to the arithmetic closer — so the triangle inequality
+// through the shared midpoint sums the two bounds into a linear
+// estimate on n·nat_dist(x(y(n)), y(x(n))). nat_order.BoundsDivided then
 // peels the factor n off, giving the required uniform bound; the
 // composition bridge Mul rephrases that bound as the ∃B ∀n form
 // nadd_eq unfolds to.
@@ -818,8 +797,8 @@ var MulWellDef = mulWellDefThm{family.Add(registry.ProofEntry{
 //	proveGoal nadd_eq((x * y), (y * x)) (unfold + Mul bridge)
 //
 // It cites mulAlt (the symmetric-use engine — a toolkit sibling), the
-// dist calculus, ordering lemmas and Mul (the composition bridge).
-// Capability arith:nat for the linear ring identity that folds
+// dist calculus, nat_order.BoundsDivided and Mul (the composition
+// bridge). Capability arith:nat for the triangle close, which folds
 // (A₀·n+B₀)+(A₁·n+B₁) into (A₀+A₁)·n+(B₀+B₁).
 var MulSym = mulSymThm{family.Add(registry.ProofEntry{
 	Name: "MulSym",
@@ -831,104 +810,42 @@ var MulSym = mulSymThm{family.Add(registry.ProofEntry{
 		func(ctx *Script, headline string) *GoalStackNode {
 			v := ops(ctx)
 
-			// Skolem frees:
-			// x_0, y_0 — the two slopes
-			// n_0 — the evaluation point
-			// A_0, B_0 — mulAlt's error constants at (x, y)
-			// A_1, B_1 — mulAlt's error constants at (y, x)
+			// x_0, y_0 — the two slopes the goal's defect is read at
 			x_0 := ctx.Var("x_0", MakeType("nadd"))
 			y_0 := ctx.Var("y_0", MakeType("nadd"))
-			n_0 := ctx.Var("n_0", NumType)
-			A_0 := ctx.Var("A_0", NumType)
-			B_0 := ctx.Var("B_0", NumType)
-			A_1 := ctx.Var("A_1", NumType)
-			B_1 := ctx.Var("B_1", NumType)
-
-			// The three pointwise terms of the triangle chain at n₀:
-			// nxy = n₀·x(y(n₀)) (the first mulAlt LHS)
-			// nyx = n₀·y(x(n₀)) (the second mulAlt LHS)
-			// xnyn = x(n₀)·y(n₀) (the shared midpoint; nat_arith.MulSym commutes to y(n₀)·x(n₀))
-			nxy := v.mul(n_0, v.at(x_0, v.at(y_0, n_0)))
-			nyx := v.mul(n_0, v.at(y_0, v.at(x_0, n_0)))
-			xnyn := v.mul(v.at(x_0, n_0), v.at(y_0, n_0))
-			// ynxn is xnyn after the nat_arith.MulSym rewrite — the midpoint as the
-			// second mulAlt estimate spells it.
-			ynxn := v.mul(v.at(y_0, n_0), v.at(x_0, n_0))
 
 			// triangleBound — run mulAlt at (x, y) and again at (y, x): Skolemize
 			// the two error pairs (A₀, B₀) and (A₁, B₁). Witness A := A₀+A₁ and
 			// B := B₀+B₁. At each n the two mulAlt estimates share the midpoint
-			// x(n)·y(n) = y(n)·x(n) (nat_arith.MulSym), so nat_monus.DistTriangle + nat_monus.DistSym chain
-			// them into dist ≤ (A₀·n+B₀) + (A₁·n+B₁); the ring identity folds
-			// that RHS into (A₀+A₁)·n + (B₀+B₁), by arithmetic.
+			// x(n)·y(n) = y(n)·x(n), one monomial to the arithmetic closer, so
+			// nat_monus.DistTriangle through it chains them into
+			// dist ≤ (A₀·n+B₀) + (A₁·n+B₁) = (A₀+A₁)·n + (B₀+B₁).
 			triangleBound := ctx.Lemma("∀x y:nadd. ∃A B:num. ∀n:num. "+
 				"    dist((n * dest_nadd(x, dest_nadd(y, n)), n * dest_nadd(y, dest_nadd(x, n)))) ≤ A * n + B",
 				func(d *Argument, x, y Term) {
 					// The two symmetric-use mulAlt bounds, each installed at (·, ·)
 					// and Skolemized in place: (A₀, B₀) from (x, y); (A₁, B₁) from
 					// (y, x). One Unpack2 per install peels both the ∃A and the ∃B.
-					_, _, mulAltXY := d.Unpack2(At(mulAlt, x, y))
-					_, _, mulAltYX := d.Unpack2(At(mulAlt, y, x))
+					A_0, B_0, mulAltXY := d.Unpack2(At(mulAlt, x, y))
+					A_1, B_1, mulAltYX := d.Unpack2(At(mulAlt, y, x))
 
-					d.Do(
-						// Witness A := A₀+A₁, B := B₀+B₁, fix n₀.
-						Witness(v.sum(A_0, A_1)),
-						Witness(v.sum(B_0, B_1)),
-						StripQuant(),
-						// Ground both mulAlt ∀-hyps at n₀, dropping each source.
-						mulAltXY.At(n_0),
-						Clear(mulAltXY),
-						mulAltYX.At(n_0),
-						Clear(mulAltYX),
-						// Ground the algebra bridges at the exact points of use.
-						Cite(nat_monus.DistTriangle, nxy, xnyn, nyx),
-						Cite(nat_monus.DistSym, xnyn, nyx),
-						Cite(nat_arith.MulSym, v.at(x_0, n_0), v.at(y_0, n_0)),
-						// nat_order.LessEqAdd2 at the two triangle summands and their mulAlt bounds.
-						Cite(nat_order.LessEqAdd2,
-							v.d(nxy, xnyn), v.d(xnyn, nyx),
-							v.sum(v.mul(A_0, n_0), B_0), v.sum(v.mul(A_1, n_0), B_1)),
-						// LessEqTrans (ℕ-level) at (nat_dist(n₀·x, n₀·y), sum-of-two-triangle-dists,
-						// (A₀·n₀+B₀)+(A₁·n₀+B₁)): once the two mulAlt bounds sum via nat_order.LessEqAdd2,
-						// this chains through the triangle to the target linear form.
-						Cite(nat_order.LessEqTrans,
-							v.d(nxy, nyx),
-							v.sum(v.d(nxy, xnyn), v.d(xnyn, nyx)),
-							v.sum(v.sum(v.mul(A_0, n_0), B_0),
-								v.sum(v.mul(A_1, n_0), B_1))),
-						// The clean triangle bound BEFORE the ring identity folds, then the
-						// identity rewrite closes the chain.
-						Derive(func(e *Argument) {
-							// nat_arith.MulSym at (x(n₀), y(n₀)), resident from the cite above.
-							mulSymEq := e.Hyp(xnyn.Eq(ynxn))
-							chained := e.Have(
-								"triangle through x(n₀)·y(n₀) — nat_arith.MulSym aligns the second "+
-									"mulAlt bound, nat_monus.DistSym flips it, nat_order.LessEqAdd2 sums",
-								"dist((n₀ * dest_nadd(x₀, dest_nadd(y₀, n₀)), n₀ * dest_nadd(y₀, dest_nadd(x₀, n₀)))) ≤ "+
-									"A₀ * n₀ + B₀ + (A₁ * n₀ + B₁)",
-								// Both equations are consumed as REWRITES of the goal,
-								// in this order: the midpoint must be commuted before
-								// the dist flip can see it.
-								Derive(func(f *Argument) {
-									f.Do(mulSymEq.Rw()) // x(n₀)·y(n₀) → y(n₀)·x(n₀)
-									// That rewrite rebuilds the whole hyp list, so the
-									// dist-symmetry equation is re-located by content —
-									// in its post-commutation form — rather than tracked
-									// through it.
-									distSymEq := f.Hyp(MakeProp(v.d(ynxn, nyx).Eq(v.d(nyx, ynxn))))
-									f.Do(
-										distSymEq.Rw(), // nat_dist(y(n₀)x(n₀), n₀·y(x(n₀))) → nat_dist(n₀·y(x(n₀)), y(n₀)x(n₀))
-										CnfRefute())
-								}))
-							folded := e.Have(
-								"the ring identity (A₀·n+B₀)+(A₁·n+B₁) = (A₀+A₁)·n+(B₀+B₁)",
-								"A₀ * n₀ + B₀ + (A₁ * n₀ + B₁) = (A₀ + A₁) * n₀ + (B₀ + B₁)",
-								ByArith())
-							e.Show(
-								"rewrite the triangle bound's RHS by the identity — the chain closes",
-								By(chained, folded))
-						}),
-					)
+					// Witness A := A₀+A₁, B := B₀+B₁, fix n₀.
+					d.Take(v.sum(A_0, A_1))
+					d.Take(v.sum(B_0, B_1))
+					n_0 := d.Fix()
+
+					// The three pointwise terms of the triangle chain at n₀:
+					// nxy = n₀·x(y(n₀)) (the first mulAlt LHS)
+					// nyx = n₀·y(x(n₀)) (the second mulAlt LHS)
+					// xnyn = x(n₀)·y(n₀) (the shared midpoint)
+					nxy := v.mul(n_0, v.at(x, v.at(y, n_0)))
+					nyx := v.mul(n_0, v.at(y, v.at(x, n_0)))
+					xnyn := v.mul(v.at(x, n_0), v.at(y, n_0))
+
+					d.Show(
+						"triangle through x(n₀)·y(n₀) — the two mulAlt bounds "+
+							"at n₀ sum to (A₀·n₀+B₀)+(A₁·n₀+B₁) = (A₀+A₁)·n₀+(B₀+B₁)",
+						ByArith(mulAltXY.At(n_0), mulAltYX.At(n_0), At(nat_monus.DistTriangle, nxy, xnyn, nyx)))
 				})
 
 			// divideByN — instantiate triangleBound at (x, y) to get the linear
@@ -941,21 +858,16 @@ var MulSym = mulSymThm{family.Add(registry.ProofEntry{
 				func(d *Argument, x, y Term) {
 					// triangleBound at (x₀, y₀); one Unpack2 Skolemizes its ∃A ∃B
 					// into A₀, B₀.
-					_, _, triBound := d.Unpack2(At(triangleBound, x, y))
+					A_0, B_0, triBound := d.Unpack2(At(triangleBound, x, y))
 
-					d.Do(
-						// Same witnesses A₀, B₀ work — nat_monus.DistLeftMul is a pure equality.
-						Witness(A_0),
-						Witness(B_0),
-						StripQuant(), // fix n₀
-						// Ground the triangleBound at n₀ and drop its ∀-source.
-						triBound.At(n_0),
-						Clear(triBound),
-						// nat_monus.DistLeftMul as a rewrite: n·nat_dist(a, b) = nat_dist(n·a, n·b) (fired
-						// right-to-left on the goal LHS) turns the goal into the exact
-						// shape of the grounded triangleBound hyp and closes the section.
-						UseLemma(ctx.DepNormalized(nat_monus.DistLeftMul)),
-					)
+					// Same witnesses A₀, B₀ work — nat_monus.DistLeftMul is a pure equality.
+					d.Take(A_0)
+					d.Take(B_0)
+					n_0 := d.Fix()
+					d.Show(
+						"n₀·dist(x₀(y₀(n₀)), y₀(x₀(n₀))) is the dist of the n₀-multiples "+
+							"(nat_monus.DistLeftMul), which the triangle bound at n₀ bounds",
+						By(triBound.At(n_0), At(nat_monus.DistLeftMul, n_0, v.at(x, v.at(y, n_0)), v.at(y, v.at(x, n_0)))))
 				})
 
 			// nat_order.BoundsDivided at P := λn. nat_dist(x₀(y₀(n)), y₀(x₀(n))).
@@ -1378,11 +1290,6 @@ var recipApprox = recipApproxThm{family.Add(registry.ProofEntry{
 		func(ctx *Script, headline string) *GoalStackNode {
 			v := ops(ctx)
 
-			// The goal section's Skolem variables.
-			ctx.Var("x_0", MakeType("nadd"))
-			N_0 := ctx.Var("N_0", NumType)
-			n_0 := ctx.Var("n_0", NumType)
-
 			// Local const declarations for the natural-number division machinery
 			// — Const is idempotent, and nat_div/nat_mod only appear in the pointwise
 			// section.
@@ -1433,24 +1340,15 @@ var recipApprox = recipApproxThm{family.Add(registry.ProofEntry{
 					// nonzero is stated under x ≁ 0; the assumption, listed with
 					// its instance, discharges that guard, and Unpack Skolemizes
 					// its threshold as N₀.
-					_, nonzeroBody := a.Unpack(GroupPremises(xNotZero, At(nonzero, x)))
+					N_0, nonzeroBody := a.Unpack(GroupPremises(xNotZero, At(nonzero, x)))
 
-					a.Do(
-						Witness(N_0), // the same N₀ witnesses the goal
-						StripQuant(), // fix the arbitrary index n₀
-					)
+					a.Take(N_0)        // the same N₀ witnesses the goal
+					n_0 := a.Fix()     // fix the arbitrary index n₀
 					past := a.Assume() // it is past the threshold: N₀ ≤ n₀
-					a.Do(
-						// Ground nonzero's ∀n body at n₀ — the assumption N₀ ≤ n₀
-						// discharges its threshold guard, leaving x₀(n₀) ≠ 0
-						// resident — and drop the spent source.
-						GroupPremises(past, nonzeroBody.At(n_0)),
-						Clear(nonzeroBody),
-
-						// x₀(n₀) ≠ 0: the pointwise section at (x₀, n₀) — its
-						// premise is resident, and its conclusion is the goal.
-						Cite(pointwise, x, n_0),
-					)
+					a.Show(
+						"past N₀ nonzero gives x₀(n₀) ≠ 0, the pointwise section's "+
+							"premise at (x₀, n₀), and its conclusion is the goal",
+						By(past, nonzeroBody.At(n_0), At(pointwise, x, n_0)))
 				})
 		}),
 })}
@@ -1505,12 +1403,11 @@ var recipCauchy = recipCauchyThm{family.Add(registry.ProofEntry{
 			n := ctx.Var("n", NumType)
 
 			// Skolem names minted by the strips, in first-appearance order:
-			// B₀/N₀ from the first ∃∃ each section meets, then A₀/B₁/N₁/C₀
+			// B₀/N₀ from the first ∃∃ each section meets, then A₀/B₁/N₁
 			// as the later cites arrive.
 			A_0 := ctx.Var("A_0", NumType)
 			B_0 := ctx.Var("B_0", NumType)
 			B_1 := ctx.Var("B_1", NumType)
-			C_0 := ctx.Var("C_0", NumType)
 			N_0 := ctx.Var("N_0", NumType)
 			N_1 := ctx.Var("N_1", NumType)
 			m_0 := ctx.Var("m_0", NumType)
@@ -1905,15 +1802,6 @@ var recipCauchy = recipCauchyThm{family.Add(registry.ProofEntry{
 			goalMpn := v.sum(m_0, n_0)
 			affA := v.sum(B_0, A_0) // the affine slope B₀ + A₀
 
-			// bnzBody keeps a *HypHandle: nat_order.BoundsNotZero is cited at
-			// a λ-argument, so its body's text is a β-redex — naming that λ,
-			// the cross defect, in the close is what stands in for it.
-			bnzBody := NewHypHandle("bnzBody") // nat_order.BoundsNotZero's ∀∀ body
-
-			// The affine claim, ∀-closed over m, n.
-			affineProp := ctx.MakePropText(
-				"∀m n:num. dist((m * nadd_rinv(x₀, n), n * nadd_rinv(x₀, m))) ≤ (B₀ + A₀) * (m + n) + B₁")
-
 			return ctx.Theorem(headline,
 				func(a *Argument) {
 					a.Do(StripQuant())     // fix the slope x₀
@@ -1925,19 +1813,20 @@ var recipCauchy = recipCauchyThm{family.Add(registry.ProofEntry{
 					_, _, siBody := a.Unpack2(GroupPremises(xNonzero, At(smallIndex, x0, N_0)))
 
 					a.Do(
-						Suffices(affineProp,
+						// The affine claim, ∀-closed over m, n.
+						Suffices(MakeProp(a.Term(
+							"∀m n:num. dist((m * nadd_rinv(x₀, n), n * nadd_rinv(x₀, m))) ≤ (B₀ + A₀) * (m + n) + B₁")),
 							"vanish at the origin, then linearize via nat_order.BoundsNotZero",
-							Derive(func(b *Argument) {
+							Given(func(b *Argument, affine Fact) {
 								// A direct nat_monus.DistRefl instance — the exact cite closes it.
-								b.Have(
+								origin := b.Have(
 									"the defect vanishes at the origin — both arguments are the same term",
 									MakeProp(
-										zero.Eq(v.d(v.mul(zero, v.NaddRinv.Apply(x0, zero)), v.mul(zero, v.NaddRinv.Apply(x0, zero))))),
+										v.d(v.mul(zero, v.NaddRinv.Apply(x0, zero)), v.mul(zero, v.NaddRinv.Apply(x0, zero))).Eq(zero)),
 									Cite(nat_monus.DistRefl))
 								// The cross defect of the reciprocal estimate as a
 								// function of both indices — the object every leg of
-								// this proof bounds, and what the close abbreviates
-								// once BoundsNotZero has been cited at it.
+								// this proof bounds.
 								crossDefect := m.To(n.To(v.d(
 									v.mul(m, v.NaddRinv.Apply(x0, n)),
 									v.mul(n, v.NaddRinv.Apply(x0, m)))))
@@ -1945,16 +1834,16 @@ var recipCauchy = recipCauchyThm{family.Add(registry.ProofEntry{
 								// nat_order.BoundsNotZero at the defect function: its
 								// two guards — the origin value and the affine claim,
 								// the Suffices branch's own premise — are in hand, so
-								// the cite lands the linearized bound itself; its
+								// the instance is the linearized bound itself; its
 								// constant C₀ becomes the witness.
-								b.Do(Cite(nat_order.BoundsNotZero, crossDefect, affA, B_1))
-								b.Do(bnzBody.From(StripQuant())) // Skolemize the linear constant C₀
+								C_0, linear := b.Unpack(
+									GroupPremises(origin, affine, At(nat_order.BoundsNotZero, crossDefect, affA, B_1)))
 								b.Take(C_0)
-								b.Do(StripQuant()) // fix the goal's indices m₀, n₀
-								b.Do(bnzBody.Ground(m_0, n_0))
+								m0 := b.Fix() // fix the goal's indices m₀, n₀
+								n0 := b.Fix()
 								b.Show(
 									"β-reduce the linearized bound's λ-applications: it is the goal",
-									By(bnzBody))
+									By(linear.At(m0, n0)))
 							})),
 
 						// The affine claim: the defect is affinely bounded at EVERY
@@ -2212,8 +2101,8 @@ var MulLeftInverse = mulLeftInverseThm{family.Add(registry.ProofEntry{
 
 					a.Take(A_0) // the global bound's slope is the growth's slope
 					a.Do(Suffices(
-						ctx.MakePropText(
-							"∃B N:num. ∀i:num. N ≤ i ⇒ dist((dest_nadd(x₀, i) * nadd_rinv(x₀, i), i * i)) ≤ A₀ * i + B"),
+						MakeProp(a.Term(
+							"∃B N:num. ∀i:num. N ≤ i ⇒ dist((dest_nadd(x₀, i) * nadd_rinv(x₀, i), i * i)) ≤ A₀ * i + B")),
 						"nat_order.BoundsIgnore ⇐: an eventual A₀·i + B bound forces the global one",
 						// The claim above is the eventually-bounded form as
 						// nat_order.BoundsIgnore states it, so the bridge cites
@@ -2290,8 +2179,8 @@ var MulLeftInverse = mulLeftInverseThm{family.Add(registry.ProofEntry{
 					// Slope equivalence IS a global pointwise bound, so it suffices
 					// to produce one; the bridge is the nadd_eq unfold.
 					a.Do(Suffices(
-						ctx.MakePropText(
-							"∃B:num. ∀n:num. dist((dest_nadd(nadd_inv(x₀) * x₀, n), dest_nadd(nadd_of_num(1), n))) ≤ B"),
+						MakeProp(a.Term(
+							"∃B:num. ∀n:num. dist((dest_nadd(nadd_inv(x₀) * x₀, n), dest_nadd(nadd_of_num(1), n))) ≤ B")),
 						"nadd_eq(inv(x₀)·x₀, 1) unfolds to exactly this global bound",
 						Rewrite(ctx.ConstDef("nadd_eq"), v.NaddEq)))
 
@@ -2648,34 +2537,21 @@ var OfNum = ofNumThm{family.Add(registry.ProofEntry{
 			// isSlope: multiplication by a fixed k is a slope, with the best
 			// possible bound — its defect is identically zero.
 			isSlope := ctx.Lemma("∀k:num. is_nadd(λn:num. k * n)",
-				func(a *Argument) {
-					a.Do(
-						// is_nadd unfolds (and β-reduces) to the near-linearity bound
-						// ∃B. ∀m n. nat_dist(m·(k·n), n·(k·m)) ≤ B·(m + n).
-						Unfold(IsNaddDef),
-						StripQuant(),
-						Witness(zero), // the defect vanishes identically, so B := 0
-						StripQuant(),
-						AssertStep(ctx.MakePropText("m₀ * (k₀ * n₀) = n₀ * (k₀ * m₀)"),
-							Case(
-								"the defect's two products agree — both rearrange to k·(m·n) by assoc/comm",
-								Derive(func(b *Argument) {
-									b.Show(
-										"commutativity and associativity rearrange both products to k·(m·n)",
-										By(nat_arith.MulSym, nat_arith.MulAssoc))
-								}),
-							),
-							Case(
-								"the defect is a dist of equal arguments — zero by "+
-									"nat_monus.DistRefl — and 0 ≤ 0·(m+n) by ZeroLessEq",
-								Given(func(b *Argument, products Fact) {
-									b.Show(
-										"nat_monus.DistRefl sends the equal-argument dist to 0, and ZeroLessEq bounds it",
-										By(products, nat_monus.DistRefl, nat_order.ZeroLessEq))
-								}),
-							),
-						),
-					)
+				func(a *Argument, k Term) {
+					// is_nadd unfolds (and β-reduces) to the near-linearity bound
+					// ∃B. ∀m n. nat_dist(m·(k·n), n·(k·m)) ≤ B·(m + n).
+					a.Do(Unfold(IsNaddDef))
+					a.Take(zero) // the defect vanishes identically, so B := 0
+					a.Fix()      // m₀
+					a.Fix()      // n₀
+					products := a.Have(
+						"the defect's two products agree — both rearrange to k·(m·n) by assoc/comm",
+						"m₀ * (k₀ * n₀) = n₀ * (k₀ * m₀)",
+						By(nat_arith.MulSym, nat_arith.MulAssoc))
+					a.Show(
+						"the defect is a dist of equal arguments — zero by "+
+							"nat_monus.DistRefl — and 0 ≤ 0·(m+n) by ZeroLessEq",
+						By(products, nat_monus.DistRefl, nat_order.ZeroLessEq))
 				})
 
 			// membershipIff keeps a *HypHandle: UseLemma is a NON-preserving
@@ -2776,8 +2652,7 @@ var OfNumEq = ofNumEqThm{family.Add(registry.ProofEntry{
 				})
 
 			// lemma2: the forward direction — equivalence of the embedded slopes
-			// forces m = n. The ⇒-antecedent is assumed at the boundary and only
-			// ever read by the refuter, so the body never needs it by name.
+			// forces m = n.
 			lemma2 := ctx.Lemma(Statement{
 				Binders: "∀m n:num.",
 				Hypotheses: []string{
@@ -2785,23 +2660,15 @@ var OfNumEq = ofNumEqThm{family.Add(registry.ProofEntry{
 				},
 				Conclusion: "m = n",
 			},
-				func(a *Argument, m, n Term, _ Fact) {
-					a.Do(
-						// lemma1 at (m₀, n₀): the multiples of m₀ and n₀ are uniformly
-						// close iff m₀ = n₀.
-						Cite(lemma1),
-						GroundHyp(lemma1.PromisedThm(), m, n),
-						// Unfold nadd_eq: the assumed equivalence becomes a uniform bound
-						// on the distances between the underlying functions' values.
-						Unfold(NaddEqDef),
-						// The embedded slopes' underlying functions compute the multiples:
-						// dest_nadd(nadd_of_num(k), j) = k·j (OfNum). Rewriting
-						// turns the assumed bound into lemma1's bounded-multiples form,
-						// which contradicts m₀ ≠ n₀ — the cite's own simplify/auto-match
-						// discharges that contradiction and closes the leaf (no separate
-						// refute step).
-						Cite(OfNum),
-					)
+				func(a *Argument, m, n Term, equivalent Fact) {
+					// Unfold nadd_eq: the assumed equivalence becomes a uniform bound
+					// on the distances between the underlying functions' values,
+					// which compute the multiples: dest_nadd(nadd_of_num(k), j) = k·j
+					// (OfNum, read right to left).
+					multiples := a.Simplified(a.Unfolded(equivalent, NaddEqDef), Rev(OfNum))
+					a.Show(
+						"lemma1 at (m₀, n₀): uniformly close multiples of m₀ and n₀ force m₀ = n₀",
+						By(multiples, At(lemma1, m, n)))
 				})
 
 			// goal: assemble the equivalence from its two directions — lemma2 (⇒,

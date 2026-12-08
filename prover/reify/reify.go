@@ -50,7 +50,7 @@ const (
 	lemmaDecodeTupleDef         = "polynomial_encoding.DecodeTupleDef"
 	lemmaDecodePolynomialsDef   = "polynomial_encoding.DecodePolynomialsDef"
 	lemmaMapSum                 = "ring_homomorphism.MapSum"
-	lemmaSumCongruence          = "module.ModuleSumCongruence"
+	lemmaSumCongruence          = "finite_sum.ModuleSumCongruence"
 	lemmaFiniteBelow            = "num_segment.FiniteBelowStrict"
 	lemmaSumOnVariables         = "polynomial_formula.ParameterPolynomialsSumIn"
 )

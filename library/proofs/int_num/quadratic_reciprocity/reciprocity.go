@@ -31,7 +31,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/gauss_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/roots_of_unity"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
@@ -180,7 +180,7 @@ var QuadraticCharacterOfPStar = quadraticCharacterOfPStarThm{family.Add(registry
 				gDef,
 				termIn,
 				gauss_sum.GaussSumDef.At(M, ζ, p),
-				module.ModuleSumIn.Read(module.RegularModuleOn.Read(ring)).At(
+				finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 					arg.TermAs[Set[Nat]]("{a:num | a < p}"),
 					arg.TermAs[Fun[Nat, algebraic_closure.ClosurePoint[Set[Int]]]](
 						"λa:num. integer_map(field_ring(M), legendre_symbol(a, p)) * monoid_pow(M.mul, M.one, ζ, a)")),

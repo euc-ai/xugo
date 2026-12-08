@@ -1,8 +1,10 @@
-// laws.go — what the record constructors satisfy: a module or a ring
+// laws.go — what the record constructors satisfy: a module restricted to
+// a set has the set as its carrier and M's operations, a module or a ring
 // restricted to its own carrier is itself, a ring or a module restricted
 // twice is restricted once, to the second set, the regular module of a
 // restricted ring is the regular module restricted, the additive group of a
-// restricted module is the additive group restricted, and a module read
+// module has M's carrier, addition, zero and negation, the additive group of
+// a restricted module is the additive group restricted, and a module read
 // along the identity of its scalars is itself.
 
 package module_record
@@ -12,6 +14,27 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/registry"
 )
+
+// RestrictModuleFields — a module restricted to a set S has S as its
+// carrier and keeps M's zero, addition, negation and scaling: the
+// restriction packs M's four operations with S, and each field reads its
+// part of the pack.
+var RestrictModuleFields = restrictModuleFieldsThm{family.Add(registry.ProofEntry{
+	Name: "RestrictModuleFields",
+	Key:  "prop_83e33e9ac02bf7e4",
+	Build: family.Theorem("∀M:module_ops(A, B). ∀S:set(B). "+
+		"    restrict_module(M, S).carrier = S ∧ "+
+		"    restrict_module(M, S).zero = M.zero ∧ "+
+		"    restrict_module(M, S).add = M.add ∧ "+
+		"    restrict_module(M, S).neg = M.neg ∧ "+
+		"    restrict_module(M, S).smul = M.smul",
+		func(a *Argument) {
+			a.Show(
+				"the restriction packs M's operations with S, so each field reads its part of the pack",
+				Simp(Fwd(RestrictModuleDef)),
+				Basic())
+		}),
+})}
 
 // RestrictModuleCarrier — restricting a module to its own carrier gives
 // the module back: the restriction packs M's four operations with M's
@@ -88,6 +111,26 @@ var RegularModuleRestrict = regularModuleRestrictThm{family.Add(registry.ProofEn
 			a.Show(
 				"both sides pack R's module operations with the carrier S",
 				Simp(Fwd(RegularModuleDef), Fwd(RestrictRingDef), Fwd(RestrictModuleDef)),
+				Basic())
+		}),
+})}
+
+// ModuleAdditiveGroupFields — the additive group of a module has M's
+// carrier, its zero as the identity, its addition as the product and its
+// negation as the inverse: the group record packs those four parts, and
+// each field reads its part of the pack.
+var ModuleAdditiveGroupFields = moduleAdditiveGroupFieldsThm{family.Add(registry.ProofEntry{
+	Name: "ModuleAdditiveGroupFields",
+	Key:  "prop_1f9241123a1a372a",
+	Build: family.Theorem("∀M:module_ops(A, B). "+
+		"    module_additive_group(M).carrier = M.carrier ∧ "+
+		"    module_additive_group(M).one = M.zero ∧ "+
+		"    module_additive_group(M).mul = M.add ∧ "+
+		"    module_additive_group(M).inv = M.neg",
+		func(a *Argument) {
+			a.Show(
+				"the additive group packs M's addition, zero, negation and carrier, so each field reads its part",
+				Simp(Fwd(ModuleAdditiveGroupDef)),
 				Basic())
 		}),
 })}

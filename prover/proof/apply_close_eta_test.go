@@ -65,7 +65,7 @@ func TestApplyStatedHead_SeededWitnessUpToEta(t *testing.T) {
 			sec := NewScript(makeStepTestEnv()).Section(goal)
 			hd := applyHead{stated: law, describe: "the law", named: []NamedWitness{{Binder: "F", Witness: witness}}}
 			var claims []*GoalStackNode
-			ok, miss := applyStatedHead(sec, &claims, sec, hd, rungOpts{depth: antecedentApplies})
+			ok, miss := applyStatedHead(&claims, sec, hd, newRungOpts(t.Context(), antecedentApplies))
 			require.True(t, ok, "the seeded head at %s: %s", ext.PrintTerm(witness), miss)
 			require.Empty(t, byWorkingLeaves(sec, claims), "closed up to the head's claim")
 		})
@@ -90,7 +90,7 @@ func TestApplyClose_ResidentHeadUpToEta(t *testing.T) {
 			goal := prop.MakeProp(parse(c.goal), parse(c.head), parse("zz_eta_q2(x)"))
 			sec := NewScript(makeStepTestEnv()).Section(goal)
 			var claims []*GoalStackNode
-			closed, diag := applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies})
+			closed, diag := applyClose(sec, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
 			if name == "the λ is another function" {
 				require.False(t, closed, "a different function is no η-variant")
 				return

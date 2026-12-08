@@ -80,7 +80,7 @@ var conditionalVarianceExcess = conditionalVarianceExcessThm{family.Add(registry
 			By(
 				conditional,
 				conditional_expectation.IsCondExpDef.At(Ω, S, μ, G, square, v),
-				measure_space.MeasureOn.At(Ω, S, μ)))
+				measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 		D := a.TermAs[Set[A]]("«varianceEvent»")
 		DinG := a.Have(
 			"the threshold event belongs to the conditioning field",
@@ -497,7 +497,7 @@ var threeHalvesPowerSumBound = threeHalvesPowerSumBoundThm{family.Add(registry.P
 					By(
 						probability,
 						probability_space.ProbabilityOnDef.At(Ω, S, μ),
-						measure_space.MeasureOn.At(Ω, S, μ)))
+						measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 				finiteRow := a.Have(
 					"the row is finite",
 					"finite({j:num | j < n})",

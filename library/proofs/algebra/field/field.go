@@ -14,7 +14,12 @@
 // The trace proof also uses the ordinary polynomial quotient, a set of
 // cosets of one polynomial carrier; none of these constructions mints a
 // type. Each is one family, the number fields nine of them under
-// number_field/.
+// number_field/. quasi_closed_field holds the fields in which a form
+// with more variables than its degree has a nontrivial zero, with
+// Tsen's theorem; separable_closure the separable closure inside an
+// algebraically closed field, the directed union of its finite Galois
+// extensions; galois_cohomology the cohomology of its Galois group by
+// cochains of finite level, with Hilbert's Theorem 90 for the units.
 //
 // The ordered fields are here as well: orderings and the sums of squares
 // that bound them, order extension, the real closure, and the real
@@ -30,7 +35,9 @@
 // systems along algebraically closed embeddings, polynomial extrema and
 // Brouwer's fixed point over a real closed field, and Artin's theorem
 // that a nonnegative polynomial is a sum of squares of rational
-// functions.
+// functions. chart_ideal reads the ideals of a ring finite free over a
+// polynomial line k[t] as linear equations over k[t] and tests membership
+// and inclusion by one formula over k, uniformly in parameters.
 package field
 
 import (
@@ -40,6 +47,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/algebraically_closed_quantifier_elimination"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/artin"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/ax_grothendieck"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/chart_ideal"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/constant_composite"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/constant_field_extension"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/constant_galois"
@@ -54,6 +62,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/function_field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/functional_dual"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/galois_cohomology"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/gauss_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/laurent_polynomial"
@@ -79,6 +88,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/polynomial_quotient"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/polynomial_sign_table"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/polynomial_system_descent"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/quasi_closed_field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/rational_function_field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/rational_point_ideal"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/real_closed_field"
@@ -90,8 +100,10 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/ring_formula_combinators"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/roots_of_unity"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/semialgebraic_properties"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/separable_closure"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/separating_parameter"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/trace_dual"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/uniform_sign_table"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/valuation_order"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/valuation_ring"
 )

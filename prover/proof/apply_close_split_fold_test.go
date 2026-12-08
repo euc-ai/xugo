@@ -14,6 +14,7 @@
 package proof
 
 import (
+	"context"
 	"testing"
 
 	"github.com/euc-ai/xugo/core"
@@ -43,7 +44,7 @@ func TestApplyClose_SplitFoldsIntoTheConsequentBranch(t *testing.T) {
 	idx, err := alphaHypIndex(goal, head)
 	require.NoError(t, err)
 	var claims []*GoalStackNode
-	applies := rungOpts{depth: antecedentApplies, claims: &claims}
+	applies := rungOpts{depth: antecedentApplies, claims: &claims, ctx: t.Context(), discharge: context.Background()}
 	run, miss := planApplyWith(goal, head, "the law", nil, applies)
 	require.NotNil(t, run, "the dry run validates the apply: %s", miss)
 	leaf := CreateGoalStack(goal)

@@ -346,6 +346,37 @@ func (th continuousRealAddReading[Car0]) At[Type0 TypePhantom](f, g Typed[Fun[Ty
 	return th.fact.At(f, g)
 }
 
+type continuousRealConstantThm struct{ entry *registry.ProofEntry }
+
+func (th continuousRealConstantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th continuousRealConstantThm) DepName() string { return th.entry.Name }
+
+func (th continuousRealConstantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th continuousRealConstantThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th continuousRealConstantThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], c Typed[Real]) Fact {
+	return th.Inst[Type0]().At(T, c)
+}
+
+type continuousRealConstantReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th continuousRealConstantReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th continuousRealConstantThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) continuousRealConstantReading[Car0] {
+	return continuousRealConstantReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th continuousRealConstantReading[Car0]) At(c Typed[Real]) Fact {
+	return th.fact.At(c)
+}
+
 type continuousRealDivThm struct{ entry *registry.ProofEntry }
 
 func (th continuousRealDivThm) Entry() *registry.ProofEntry { return th.entry }

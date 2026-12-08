@@ -6,6 +6,10 @@ package comm_ring
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -210,4 +214,220 @@ var CarrierSubring = carrierSubringThm{family.Add(registry.ProofEntry{
 					By(MulIn.Read(ring))),
 			))
 		}),
+})}
+
+// MulOntoSubringIff — multiplication by a member u of the carrier maps a
+// subring S onto itself exactly when u is a unit of S: u is the image of
+// one, and one is the image of an inverse; conversely each x of S is u
+// times v·x, for v the inverse of u.
+var MulOntoSubringIff = mulOntoSubringIffThm{family.Add(registry.ProofEntry{
+	Name: "MulOntoSubringIff",
+	Key:  "prop_b9e68f316d7a6894",
+	Build: CommRingOn.Law(Statement{
+		Binders: "∀S:set(A). ∀u:A.",
+		Hypotheses: []string{
+			"subring(R, S)",
+			"u ∈ R.carrier",
+		},
+		Conclusion: "image(R.mul(u), S) = S ⇔ u ∈ S ∧ (∃v:A. v ∈ S ∧ u * v = R.one)",
+	},
+		func(a *Argument, ring CommRingFact[on.R], S *Expr[Set[A]], u *Expr[A], sub, uIn Fact) {
+			inCarrier := SubringSubset.Read(sub)
+			oneIn := SubringOne.Read(sub)
+			monoid := MulMonoidOn.Read(ring)
+			a.Iff()
+			a.Forward(
+				"u is the image of one, and one is the image of an inverse of u",
+				func(b *Argument, onto Fact) {
+					member := b.Have(
+						"the image of one is u",
+						"u ∈ S",
+						By(
+							Normalized,
+							oneIn,
+							onto,
+							uIn,
+							set_image.FunInImage.At(b.TermAs[Fun[A, A]]("R.mul(u)"), S, b.TermAs[A]("R.one")),
+							comm_monoid.RightIdentityOn.Read(monoid).AsFact().At(u)))
+					b.Show(
+						"one has a preimage in S",
+						By(member, oneIn, onto, set_basic.InImage))
+				})
+			a.Backward(
+				"the inverse supplies a preimage for every member of S",
+				func(b *Argument, unit Fact) {
+					parts := b.Conjuncts(
+						unit,
+						"u lies in S",
+						"and has an inverse v in S")
+					v, inverse := b.UnpackAs[A](parts[1], "v")
+					b.Do(Simp(Fwd(set_basic.Extension)))
+					x := b.FixAs[A]("x")
+					b.Do(Simp(Fwd(set_basic.InImage)))
+					b.Iff()
+					b.Forward(
+						"u times a member of S stays in S",
+						func(c *Argument, point Fact) {
+							y, represented := c.UnpackAs[A](point, "y")
+							c.Show(
+								"S is closed under the product",
+								By(Normalized, parts[0], represented, SubringMul.Read(sub).AsFact().At(u, y)))
+						})
+					b.Backward(
+						"x is u times v·x, a product of members of S",
+						func(c *Argument, member Fact) {
+							both := c.Have(
+								"x and v lie in the carrier",
+								"x ∈ R.carrier ∧ v ∈ R.carrier",
+								BySets(member, inverse, inCarrier))
+							c.Show(
+								"v·x lies in S, and u·(v·x) = (u·v)·x = x",
+								Witness(c.TermAs[A]("v * x")),
+								By(
+									Normalized,
+									member,
+									inverse,
+									both,
+									uIn,
+									comm_monoid.AssocOn.Read(monoid).AsFact().At(u, v, x),
+									comm_monoid.LeftIdentityOn.Read(monoid).AsFact().At(x),
+									SubringMul.Read(sub).AsFact().At(v, x)))
+						})
+				})
+		}),
+})}
+
+// SubringOfRestrict — a subring of a ring restricted to a subset of its carrier is a subring of the ring: the restricted ring has the ring's operations.
+var SubringOfRestrict = subringOfRestrictThm{family.Add(registry.ProofEntry{
+	Name: "SubringOfRestrict",
+	Key:  "prop_f6fb64e2d073b7f5",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀X P:set(A).",
+		Hypotheses: []string{"X ⊆ R.carrier", "subring(restrict_ring(R, X), P)"},
+		Conclusion: "subring(R, P)",
+	}, func(a *Argument, R *Expr[RingOps[A]], X, P *Expr[Set[A]], inside, ring Fact) {
+		laws := a.Simplified(ring, Fwd(SubringDef), Fwd(module_record.RestrictRingDef))
+		a.Show(
+			"the subring laws in the restricted ring are those of the ring",
+			Simp(Fwd(SubringDef)),
+			BySets(inside, laws))
+	}),
+})}
+
+// ChainUnionSubring — the union of a nonempty chain of subrings is a
+// subring: two of its points lie in one member, the larger of their two
+// members, which holds their sum and product; zero and one lie in any
+// member.
+var ChainUnionSubring = chainUnionSubringThm{family.Add(registry.ProofEntry{
+	Name: "ChainUnionSubring",
+	Key:  "prop_bbf6f894aa2d0c21",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀c:set(set(A)).",
+		Hypotheses: []string{
+			"c ≠ ∅",
+			"∀B:set(A). B ∈ c ⇒ subring(R, B)",
+			"∀B C:set(A). B ∈ c ∧ C ∈ c ⇒ B ⊆ C ∨ C ⊆ B",
+		},
+		Conclusion: "subring(R, ⋃c)",
+	}, func(a *Argument, R *Expr[RingOps[A]], c *Expr[Set[Set[A]]], nonempty, subrings, chain Fact) {
+		pair := a.Have(
+			"two points of the union lie in one member of the chain",
+			"∀u v:A. u ∈ ⋃c ∧ v ∈ ⋃c ⇒ ∃B:set(A). B ∈ c ∧ u ∈ B ∧ v ∈ B",
+			Derive(func(b *Argument) {
+				b.FixAs[A]("u")
+				b.FixAs[A]("v")
+				points := b.Conjuncts(
+					b.Assume(),
+					"u lies in the union",
+					"v lies in the union")
+				first, uIn := b.UnpackAs[Set[A]](
+					b.Have(
+						"u lies in a member B₁",
+						"∃B₁:set(A). B₁ ∈ c ∧ u ∈ B₁",
+						By(points[0], set_basic.InUnions)),
+					"B₁")
+				second, vIn := b.UnpackAs[Set[A]](
+					b.Have(
+						"v lies in a member B₂",
+						"∃B₂:set(A). B₂ ∈ c ∧ v ∈ B₂",
+						By(points[1], set_basic.InUnions)),
+					"B₂")
+				b.Show(
+					"one of B₁ and B₂ holds the other",
+					By(uIn, vIn, chain.At(first, second), set_basic.SubsetDef))
+			}))
+		member, inC := a.UnpackAs[Set[A]](
+			a.Have(
+				"the chain has a member B₀",
+				"∃B₀:set(A). B₀ ∈ c",
+				By(nonempty, set_basic.MemberNotEmpty)),
+			"B₀")
+		base := a.Have(
+			"B₀ is a subring",
+			"subring(R, B₀)",
+			By(inC, subrings.At(member)))
+		inside := a.Have(
+			"the union lies in the carrier, as every member does",
+			"⋃c ⊆ R.carrier",
+			BySets(subrings, SubringSubset))
+		constants := a.Have(
+			"zero and one lie in B₀ and so in the union",
+			"R.zero ∈ ⋃c ∧ R.one ∈ ⋃c",
+			By(inC, SubringZero.Read(base), SubringOne.Read(base), set_basic.InUnions))
+		sums := a.Have(
+			"a sum and a product of two points of the union lie in a member holding both",
+			"∀u v:A. u ∈ ⋃c ∧ v ∈ ⋃c ⇒ u + v ∈ ⋃c ∧ u * v ∈ ⋃c",
+			Derive(func(b *Argument) {
+				u := b.FixAs[A]("u")
+				v := b.FixAs[A]("v")
+				points := b.Assume()
+				holder, both := b.UnpackAs[Set[A]](GroupPremises(points, pair.At(u, v)), "B")
+				parts := b.Conjuncts(
+					both,
+					"B is a member of the chain",
+					"u lies in B",
+					"v lies in B")
+				ringB := b.Have(
+					"B is a subring",
+					"subring(R, B)",
+					By(parts[0], subrings.At(holder)))
+				b.Show(
+					"which B holds",
+					By(
+						parts[0],
+						parts[1],
+						parts[2],
+						SubringAdd.Read(ringB),
+						SubringMul.Read(ringB),
+						set_basic.InUnions))
+			}))
+		negatives := a.Have(
+			"the negative of a point of the union lies in its member",
+			"∀u:A. u ∈ ⋃c ⇒ -u ∈ ⋃c",
+			Derive(func(b *Argument) {
+				b.FixAs[A]("u")
+				point := b.Assume()
+				holder, in := b.UnpackAs[Set[A]](
+					b.Have(
+						"u lies in a member B",
+						"∃B:set(A). B ∈ c ∧ u ∈ B",
+						By(point, set_basic.InUnions)),
+					"B")
+				parts := b.Conjuncts(
+					in,
+					"B is a member of the chain",
+					"u lies in B")
+				ringB := b.Have(
+					"B is a subring",
+					"subring(R, B)",
+					By(parts[0], subrings.At(holder)))
+				b.Show(
+					"which B holds",
+					By(parts[0], parts[1], SubringNeg.Read(ringB), set_basic.InUnions))
+			}))
+		a.Show(
+			"the conditions of a subring",
+			Simp(Fwd(SubringDef)),
+			By(inside, constants, sums, negatives))
+	}),
 })}

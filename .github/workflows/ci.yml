@@ -117,8 +117,12 @@ jobs:
 
       # The replay is most of the job's time, so the gates beside it run
       # first, as a step of their own: one that fails ends the job
-      # before the replay starts.
+      # before the replay starts. The gate on a session's read latency
+      # holds a bound measured on a faster machine than a hosted runner
+      # and opens with wallclock.SkipOnSlowMachine: it is skipped here.
       - name: Lints, identity, the dependency graph, the generated files
+        env:
+          XUGO_SLOW_MACHINE: "1"
         run: go test -count=1 -p 1 -timeout 60m -skip '^TestReplayAll$' ./library/integrity/...
 
       - name: Replay

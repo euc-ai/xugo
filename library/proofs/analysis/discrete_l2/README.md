@@ -6,5 +6,5 @@ The discrete measure on arbitrary indices is defined by finite subsums, and its 
 
 | Entry | Statement |
 | --- | --- |
-| `DiscreteComplexIntegral` | unordered_complex_sums(J, λi:I. complex_of_real(w(i)) * f(i), complex_measure_integral(J, {E:set(I) \| E ⊆ J}, discrete_measure(J, λi:I. extended_of_real(w(i))), f)) — card |
-| `SequenceL2Isometry` | module_isomorphism(complex_ring, weighted_sequence_module(J, w), lp_module(J, {E:set(I) \| E ⊆ J}, discrete_measure(J, λi:I. extended_of_real(w(i))), &2), ae_class(J, {E:set(I) \| E ⊆ J}, discrete_measure(J, λi:I. extended_of_real(w(i))))) ∧ (∀u v:(I → complex). u ∈ weighted_sequence_module(J, w).carrier ∧ v ∈ weighted_sequence_module(J, w).carrier ⇒ l2_inner(J, {E:set(I) \| E ⊆ J}, discrete_measure(J, λi:I. extended_of_real(w(i))), ae_class(J, {E:set(I) \| E ⊆ J}, discrete_measure(J, λi:I. extended_of_real(w(i))), u), ae_class(J, {E:set(I) \| E ⊆ J}, discrete_measure(J, λi:I. extended_of_real(w(i))), v)) = weighted_sequence_inner(J, w, u, v)) — card |
+| `DiscreteComplexIntegral` | For nonnegative weights w on J, the complex integral of an integrable f against the discrete measure with weights w is the unordered sum of w(i)·f(i) over J — card |
+| `SequenceL2Isometry` | For strictly positive weights w on J, taking a.e. classes is a linear bijection from the w-weighted square-summable functions on J onto the L² classes of the discrete measure with weights w, and it carries the weighted sequence inner product to the L² inner product — card |

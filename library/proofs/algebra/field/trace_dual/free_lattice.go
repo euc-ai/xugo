@@ -7,6 +7,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_trace"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/functional_dual"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_pairing"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -17,6 +18,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -150,7 +152,8 @@ var TraceDualFreeLattice = traceDualFreeLatticeThm{family.Add(registry.ProofEntr
 				By(
 					sInK,
 					subringS,
-					fractional_ideal.SubringSubmodule.Read(L).At(S),
+					fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+					set_order.SubsetRefl.At(S),
 					submodule.SubmoduleRestrict.At(scalarsS, regular, K, S)))
 			a.Show(
 				"the trace dual is the functional dual of the K-linear trace, which generators test",
@@ -611,7 +614,7 @@ var TraceDualFreeLattice = traceDualFreeLatticeThm{family.Add(registry.ProofEntr
 							both,
 							terms,
 							off,
-							module.ModuleSumSingle.Read(valuesK).At(E, e,
+							finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ringK)).At(E, e,
 								b.TermAs[Fun[A, A]](
 									"λf:A. module_basis_coordinates(«ScalarK», «Regular», E, x, f) * field_trace(L, K, d(e) * f)"))))
 					one := b.Have(

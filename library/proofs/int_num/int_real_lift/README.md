@@ -37,8 +37,11 @@ be division facts wearing an order relation.
 `abelian_group(additive_group(int_ring))` and `CommRing` states
 `comm_ring(int_ring)`, the structures on the whole type; `CommRingOn`
 states `comm_ring_on(int_ring)`, the same ring on its carrier `𝕌`,
-where a chapter reads the laws of a ring on a set, and
-`IntegerRingCarrierUniversal` puts every integer in that carrier.
+where a chapter reads the laws of a ring on a set, `IntegralDomainOn`
+states `integral_domain_on(int_ring)`, that ring with no zero divisors
+and one not zero, and `IntegerRingCarrierUniversal` puts every integer in
+that carrier. `AddGroupOn` reads `AddGroup` on the carrier,
+`group_on(additive_group(int_ring))`.
 
 ℤ as an instance of the abstract structures — the lifted ring laws
 assembled, one case per axiom, into `AddMonoid`, `MulMonoid`,
@@ -47,9 +50,28 @@ and the four fold facts they yield:
 `MonoidalAdd`, `NeutralAdd`, `MonoidalMul`, `NeutralMul`. The
 embedding itself is an instance too: `RealOfIntHom` says `real_of_int`
 is a homomorphism of additive groups ℤ → ℝ — the two additive groups,
-each read as a group, and the additive bridge, one case each.
+each read as a group, and the additive bridge, one case each — and
+`RealOfIntRingHom` says it is a homomorphism of rings from `int_ring` to
+`real_ring`, carrying sums, products and one.
 
-Members, by what they are about — the ring:
+Members, by what they are about — the instances:
+
+- **`IntRingDef`** — `int_ring = mk_ring(int_add, &0, int_neg, int_mul, &1, int_sub, 𝕌)`
+- **`IntegerRingCarrierUniversal`** — `∀c:int. c ∈ int_ring.carrier`
+- **`AddMonoid`** — `comm_monoid(int_add, &0)`
+- **`MulMonoid`** — `comm_monoid(int_mul, &1)`
+- **`AddGroup`** — `abelian_group(additive_group(int_ring))`
+- **`CommRing`** — `comm_ring(int_ring)`
+- **`CommRingOn`** — `comm_ring_on(int_ring)`
+- **`IntegralDomainOn`** — `integral_domain_on(int_ring)`
+- **`MonoidalAdd`** — `monoidal_op(int_add)`
+- **`NeutralAdd`** — `neutral_elem(int_add) = &0`
+- **`MonoidalMul`** — `monoidal_op(int_mul)`
+- **`NeutralMul`** — `neutral_elem(int_mul) = &1`
+- **`RealOfIntHom`** — `group_homomorphism(restrict_group(additive_group(int_ring), 𝕌), restrict_group(additive_group(real_ring), 𝕌), real_of_int)`
+- **`RealOfIntRingHom`** — `ring_homomorphism(int_ring, real_ring, real_of_int)`
+
+the ring:
 
 - **`AddLeftIdentity`** — `∀x:int. &0 + x = x`
 - **`MulLeftZero`** — `∀x:int. &0·x = &0`
@@ -79,6 +101,19 @@ Members, by what they are about — the ring:
 - **`MulRightCancel`** — `∀x y z:int. y·x = z·x ⇔ x = &0 ∨ y = z`.
   `MulLeftCancel`'s mirror: the factor cancels off the right as it does
   off the left, its own vanishing the one alternative in both.
+- **`AddSym`** — `∀x y:int. x + y = y + x`
+- **`AddAssoc`** — `∀x y z:int. x + (y + z) = (x + y) + z`
+- **`AddLeftInverse`** — `∀x:int. -x + x = &0`
+- **`AddRightInverse`** — `∀x:int. x + -x = &0`
+- **`SubAddNeg`** — `∀x y:int. x − y = x + -y`. Subtraction is adding the negation.
+- **`SubAddRight`** — `∀x y:int. (x − y) + y = x`
+- **`SubAddLeft`** — `∀x y:int. y + (x − y) = x`
+- **`SubLeftZero`** — `∀x:int. &0 − x = -x`
+- **`MulLeftIdentity`** — `∀x:int. &1·x = x`
+- **`MulRightIdentity`** — `∀x:int. x·&1 = x`
+- **`RightDistrib`** — `∀x y z:int. (x + y)·z = x·z + y·z`
+- **`MulEqZero`** — `∀x y:int. x·y = &0 ⇔ x = &0 ∨ y = &0`. ℤ has no zero divisors.
+- **`MulLeftCancel`** — `∀x y z:int. x·y = x·z ⇔ x = &0 ∨ y = z`
 
 negation, in the ring:
 
@@ -88,6 +123,12 @@ negation, in the ring:
 - **`NegAdd`** — `∀x y:int. -(x + y) = -x + -y`. Negation distributes
   over a sum, which with `NegNeg` is what lets a sign be pushed through
   an expression rather than carried alongside it.
+- **`SubRightNeg`** — `∀x y:int. x − -y = x + y`
+- **`NegSub`** — `∀x y:int. -(x − y) = y − x`
+- **`SubLeftNeg`** — `∀x y:int. -x − y = -(x + y)`
+- **`NegLeftUnique`** — `∀x y:int. x + y = &0 ⇔ x = -y`. An additive inverse is unique.
+- **`MulRightNeg`** — `∀x y:int. x·(-y) = -(x·y)`
+- **`MulNegNeg`** — `∀x y:int. (-x)·(-y) = x·y`
 
 the order:
 
@@ -130,6 +171,33 @@ the order:
 - **`SubPos`** — `∀x y:int. &0 < x − y ⇔ y < x`. `SubNonneg`'s strict
   twin: a difference is positive exactly when taken in the increasing
   direction.
+- **`NotLessEq`** — `∀x y:int. ¬(x ≤ y) ⇔ y < x`
+- **`LessThanSplit`** — `∀x y:int. x < y ⇔ x ≤ y ∧ x ≠ y`
+- **`LessEqOfLessThan`** — `∀x y:int. x < y ⇒ x ≤ y`
+- **`NotEqualOfLessThan`** — `∀x y:int. x < y ⇒ x ≠ y`
+- **`LessEqAddRight`** — `∀x y z:int. x + z ≤ y + z ⇔ x ≤ y`
+- **`LessEqAddLeft`** — `∀x y z:int. x + y ≤ x + z ⇔ y ≤ z`
+- **`LessThanAddLeft`** — `∀x y z:int. x + y < x + z ⇔ y < z`
+- **`LessThanAddLeftImp`** — `∀x y z:int. y < z ⇒ x + y < x + z`
+- **`LessEqSelfAddRight`** — `∀x y:int. x ≤ x + y ⇔ &0 ≤ y`
+- **`LessEqSelfAddLeft`** — `∀x y:int. y ≤ x + y ⇔ &0 ≤ x`
+- **`LessThanSelfAddRight`** — `∀x y:int. x < x + y ⇔ &0 < y`
+- **`LessEqAdd2`** — `∀w x y z:int. w ≤ x ∧ y ≤ z ⇒ w + y ≤ x + z`
+- **`LessThanAdd2`** — `∀w x y z:int. w < x ∧ y < z ⇒ w + y < x + z`
+- **`LessEqLessThanAdd2`** — `∀w x y z:int. w ≤ x ∧ y < z ⇒ w + y < x + z`
+- **`LessThanLessEqAdd2`** — `∀w x y z:int. w < x ∧ y ≤ z ⇒ w + y < x + z`
+- **`AddNonneg`** — `∀x y:int. &0 ≤ x ∧ &0 ≤ y ⇒ &0 ≤ x + y`
+- **`LessEqMul`** — `∀x y:int. &0 ≤ x ∧ &0 ≤ y ⇒ &0 ≤ x·y`
+- **`MulPos`** — `∀x y:int. &0 < x ∧ &0 < y ⇒ &0 < x·y`
+- **`LessEqMulLeft`** — `∀x y z:int. &0 ≤ x ∧ y ≤ z ⇒ x·y ≤ x·z`
+- **`LessEqMulRight`** — `∀x y z:int. x ≤ y ∧ &0 ≤ z ⇒ x·z ≤ y·z`
+- **`LessThanMulLeft`** — `∀x y z:int. &0 < x ∧ y < z ⇒ x·y < x·z`
+- **`LessThanMulRightEq`** — `∀x y z:int. &0 < z ⇒ (x·z < y·z ⇔ x < y)`
+- **`SubNonneg`** — `∀x y:int. &0 ≤ x − y ⇔ y ≤ x`
+- **`LessEqSubAddLeft`** — `∀x y z:int. x ≤ y − z ⇔ x + z ≤ y`
+- **`LessEqSubAddRight`** — `∀x y z:int. x − y ≤ z ⇔ x ≤ z + y`
+- **`LessThanSubAddRight`** — `∀x y z:int. x − y < z ⇔ x < z + y`
+- **`LessThanSubAddLeft`** — `∀x y z:int. x + z < y ⇔ x < y − z`
 
 how negation meets the order:
 
@@ -177,6 +245,10 @@ and absolute value:
   argument states it in.
 - **`AbsOfOne`** — `|&1| = &1`. The unit is its own size, `AbsOfZero`'s
   companion at the other numeral the chapter states things at.
+- **`AbsOfZero`** — `|&0| = &0`
+- **`AbsEven`** — `∀x:int. |-x| = |x|`
+- **`AbsVanishes`** — `∀x:int. |x| = &0 ⇔ x = &0`
+- **`AbsFixedIffNonneg`** — `∀x:int. |x| = x ⇔ &0 ≤ x`
 
 and, with it, the sign:
 

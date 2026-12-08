@@ -107,7 +107,7 @@ func TestReadHead_RecordLawReadsAtTheInstanceAFactOffers(t *testing.T) {
 	// wild — its head is the part's — and reads at the part.
 	reflexive := StatedHeadOf(prop.MakeProp(ext.ForAll(R)(isMonoid.Imply(ext.ForAll(x)(
 		opsLe(core.MakeFun(ops(A), rel(A))).Apply(R, x, x))))))
-	assert.Equal(t, []RigidHead{{}}, reflexive.Rigids())
+	assert.Equal(t, []RigidHead{{}}, rigids(reflexive))
 	reading, ok = reflexive.Read(HeadGoalOf(prop.MakeProp(le.Apply(a, a).Core()), facts))
 	require.True(t, ok)
 	assert.Equal(t, "a", ext.PrintTerm(reading.Witnesses[1].Witness))

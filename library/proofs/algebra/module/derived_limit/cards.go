@@ -3,7 +3,7 @@ package derived_limit
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/polish_group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/polish_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
@@ -26,7 +26,7 @@ var TowerComplexCochain = towerComplexCochainThm{family.Add(registry.ProofEntry{
 			"zero and one, the zero module above. id − shift is a homomorphism because each "+
 			"f(k) is one, and it lands in the sequences; the later differentials are the zero "+
 			"maps. Both composites of consecutive differentials vanish since the second is zero."),
-	Deps: []registry.EntryLike{chain_complex.CochainComplex},
+	Deps: []registry.EntryLike{cochain_complex.CochainComplex},
 	Reading: "The zero sequence lies in every carrier, so the degrees above one are " +
 		"the zero module. The ring is read only through module_on and the homomorphism laws.",
 })}
@@ -44,7 +44,7 @@ var InverseLimitCocycles = inverseLimitCocyclesThm{family.Add(registry.ProofEntr
 	},
 		"A 0-cochain s has differential zero exactly when s(k) − f(k)(s(k+1)) is "+
 			"the zero of M(k) at every k, which in a group is s(k) = f(k)(s(k+1))."),
-	Deps: []registry.EntryLike{chain_complex.CocyclesDef},
+	Deps: []registry.EntryLike{cochain_complex.CocyclesDef},
 	Reading: "Both sides are subsets of the degree-zero " +
 		"carrier, the sequences with every coordinate in its module.",
 })}
@@ -63,7 +63,7 @@ var TowerOneCocycles = towerOneCocyclesThm{family.Add(registry.ProofEntry{
 	},
 		"The differential out of degree one is the zero map, and "+
 			"the one into it is id − shift on the degree-zero sequences."),
-	Deps: []registry.EntryLike{chain_complex.CocyclesDef, chain_complex.CoboundariesDef},
+	Deps: []registry.EntryLike{cochain_complex.CocyclesDef, cochain_complex.CoboundariesDef},
 	Reading: "So derived_limit(M, f) is left_cosets of the image of id − " +
 		"shift in the sequences: the cokernel of id − shift, as a set of cosets.",
 })}

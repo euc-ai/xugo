@@ -961,15 +961,12 @@ func expandBundles(node astNode, sc *bundleScope) (astNode, error) {
 		}
 		return n, nil
 	case *astTendsAt:
-		var err error
-		if n.fn, err = expandBundles(n.fn, sc); err != nil {
-			return nil, err
-		}
-		if n.limit, err = expandBundles(n.limit, sc); err != nil {
-			return nil, err
-		}
-		if n.point, err = expandBundles(n.point, sc); err != nil {
-			return nil, err
+		for i, o := range n.operands {
+			r, err := expandBundles(o, sc)
+			if err != nil {
+				return nil, err
+			}
+			n.operands[i] = r
 		}
 		return n, nil
 	case *astNotNode:
@@ -1885,9 +1882,9 @@ func foldBundles(node astNode, sc *bundleScope, tuples []string, changed *bool) 
 		n.right = foldBundles(n.right, sc, tuples, changed)
 		n.modulus = foldBundles(n.modulus, sc, tuples, changed)
 	case *astTendsAt:
-		n.fn = foldBundles(n.fn, sc, tuples, changed)
-		n.limit = foldBundles(n.limit, sc, tuples, changed)
-		n.point = foldBundles(n.point, sc, tuples, changed)
+		for i, o := range n.operands {
+			n.operands[i] = foldBundles(o, sc, tuples, changed)
+		}
 	case *astNotNode:
 		n.body = foldBundles(n.body, sc, tuples, changed)
 	case *astCoerce:

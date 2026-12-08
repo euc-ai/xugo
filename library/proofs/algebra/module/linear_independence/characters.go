@@ -8,9 +8,10 @@ package linear_independence
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
@@ -79,8 +80,7 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 				"the combination vanishes on G")
 			eIn, closed, finH, multiplicative, separated, coefficients, vanishes :=
 				parts[0], parts[1], parts[2], parts[3], parts[4], parts[5], parts[6]
-			ring := integral_domain.Ring.Read(R)
-			regular := module.RegularModuleOn.Read(ring)
+			commutative := integral_domain.Ring.Read(R)
 
 			twist := a.Have(
 				"a combination vanishing on G still vanishes with "+
@@ -153,11 +153,17 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 							expanded := f.Have(
 								"multiplied out, a ring identity",
 								"d(r) * (χ(r, y) - z) * χ(r, x) = d(r) * (χ(r, y) * χ(r, x)) + -z * (d(r) * χ(r, x))",
-								ByArith(ring, values, zIn))
+								ByArith(commutative, values, zIn))
 							f.Show(
 								"χ(r, op(y, x)) = χ(r, y) χ(r, x) turns it into the "+
 									"split, and R is closed under products and negatives",
-								By(expanded, laws, values, zIn, comm_ring.MulIn.Read(ring), comm_ring.NegIn.Read(ring)))
+								By(
+									expanded,
+									laws,
+									values,
+									zIn,
+									comm_ring.MulIn.Read(commutative),
+									comm_ring.NegIn.Read(commutative)))
 						}))
 					atYX := b.TermAs[Fun[C, A]]("λr:C. d(r) * χ(r, op(y, x))")
 					scaledAtX := b.TermAs[Fun[C, A]]("λr:C. -z * (d(r) * χ(r, x))")
@@ -169,13 +175,17 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 							Leg(
 								b.TermAs[A]("module_sum(R.add, R.zero, s, λr:C. d(r) * χ(r, op(y, x)) + -z * (d(r) * χ(r, x)))"),
 								"split each term",
-								By(termwise, module.ModuleSumCongruence)),
+								By(termwise, finite_sum.ModuleSumCongruence)),
 							Leg(
 								b.TermAs[A](
 									"module_sum(R.add, R.zero, s, λr:C. d(r) * χ(r, op(y, x))) + "+
 										"module_sum(R.add, R.zero, s, λr:C. -z * (d(r) * χ(r, x)))"),
 								"a sum of two families is the sum of their sums",
-								By(finS, termwise, module.ModuleSumAdd.Read(regular).At(s, atYX, scaledAtX))),
+								By(
+									finS,
+									termwise,
+									finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
+										s, atYX, scaledAtX))),
 							Leg(
 								b.TermAs[A](
 									"module_sum(R.add, R.zero, s, λr:C. d(r) * χ(r, op(y, x))) + "+
@@ -185,15 +195,16 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 									finS,
 									termwise,
 									zIn,
-									comm_ring.NegIn.Read(ring),
-									module.ModuleSumSmul.Read(regular).AsFact().At(s, b.TermAs[A]("-z"), atX))),
+									comm_ring.NegIn.Read(commutative),
+									ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
+										s, b.TermAs[A]("-z"), atX))),
 							Leg(
 								b.TermAs[A]("R.zero + -z * R.zero"),
 								"the combination vanishes at op(y, x) and at x",
 								By(vanishesS.At(yx), vanishesS.At(x), yxIn, xIn)),
 							FinalLeg(
 								"zero + (−z) zero is zero",
-								ByArith(ring, zIn)),
+								ByArith(commutative, zIn)),
 						))
 				}))
 			independence := a.Have(
@@ -252,7 +263,7 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 							terms := b.Have(
 								"and so do the terms d(r) χ(r, v)",
 								"∀r:C. ∀v:B. r ∈ insert(σ, s) ∧ v ∈ G ⇒ d(r) * χ(r, v) ∈ R.carrier",
-								By(values, comm_ring.MulIn.Read(ring)))
+								By(values, comm_ring.MulIn.Read(commutative)))
 
 							shortened := b.Have(
 								"twisted at y ∈ G by χ(σ, y), the combination loses "+
@@ -289,7 +300,7 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 									twistedIn := f.Have(
 										"each twisted term lies in R",
 										"∀r:C. r ∈ insert(σ, s) ⇒ d(r) * (χ(r, y) - χ(σ, y)) * χ(r, u) ∈ R.carrier",
-										By(values, σyIn, yIn, uIn, comm_ring.MulIn.Read(ring), comm_ring.SubIn.Read(ring)))
+										By(values, σyIn, yIn, uIn, comm_ring.MulIn.Read(commutative), comm_ring.SubIn.Read(commutative)))
 									σValues := f.Have(
 										"d(σ) and χ(σ, u) lie in R",
 										"d(σ) ∈ R.carrier ∧ χ(σ, u) ∈ R.carrier",
@@ -297,7 +308,7 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 									σTerm := f.Have(
 										"the σ-term is d(σ) (χ(σ, y) − χ(σ, y)) χ(σ, u) = zero",
 										"d(σ) * (χ(σ, y) - χ(σ, y)) * χ(σ, u) = R.zero",
-										ByArith(ring, σValues, σyIn))
+										ByArith(commutative, σValues, σyIn))
 									offS := f.Have(
 										"so the twisted terms vanish off s",
 										"∀r:C. r ∈ insert(σ, s) ∧ r ∉ s ⇒ d(r) * (χ(r, y) - χ(σ, y)) * χ(r, u) = R.zero",
@@ -308,7 +319,13 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 											Leg(
 												f.TermAs[A]("module_sum(R.add, R.zero, insert(σ, s), λr:C. d(r) * (χ(r, y) - χ(σ, y)) * χ(r, u))"),
 												"the terms off s vanish",
-												By(finIns, members, twistedIn, offS, module.ModuleSumSupport.Read(regular).At(withσ, s, twisted))),
+												By(
+													finIns,
+													members,
+													twistedIn,
+													offS,
+													finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
+														withσ, s, twisted))),
 											FinalLeg(
 												"the twisted combination over insert(σ, s) vanishes at u",
 												By(overInsert.At(u), uIn)),
@@ -338,8 +355,9 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 													values.At(σ, y),
 													yIn,
 													qσ,
-													comm_ring.MulIn.Read(ring).AsFact().At(g.TermAs[A]("d(q)"), g.TermAs[A]("χ(q, y) - χ(σ, y)")),
-													comm_ring.SubIn.Read(ring).AsFact().At(g.TermAs[A]("χ(q, y)"), g.TermAs[A]("χ(σ, y)"))))
+													comm_ring.MulIn.Read(commutative).AsFact().At(
+														g.TermAs[A]("d(q)"), g.TermAs[A]("χ(q, y) - χ(σ, y)")),
+													comm_ring.SubIn.Read(commutative).AsFact().At(g.TermAs[A]("χ(q, y)"), g.TermAs[A]("χ(σ, y)"))))
 										}))
 									f.Show(
 										"the claim for s at the twisted coefficients",
@@ -384,11 +402,11 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 											vals,
 											integral_domain.NoZeroDivisors.Read(R).AsFact().At(
 												f.TermAs[A]("d(r)"), f.TermAs[A]("χ(r, y) - χ(σ, y)")),
-											comm_ring.SubIn.Read(ring).AsFact().At(ry, σy)))
+											comm_ring.SubIn.Read(commutative).AsFact().At(ry, σy)))
 									same := f.Have(
 										"that is, χ(r, y) = χ(σ, y)",
 										"χ(r, y) = χ(σ, y)",
-										ByArith(ring, difference, vals))
+										ByArith(commutative, difference, vals))
 									f.Show(
 										"against the choice of y",
 										By(same, differ))
@@ -414,13 +432,23 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 									rIn := f.Assume()
 									f.Show(
 										"d(r) = zero and χ(r, e) lies in R",
-										By(Normalized, onS.At(r), rIn, values.At(r, e), members, eIn, comm_ring.MulLeftZeroOn.Read(ring)))
+										By(
+											Normalized,
+											onS.At(r),
+											rIn,
+											values.At(r, e),
+											members,
+											eIn,
+											comm_ring.MulLeftZeroOn.Read(commutative)))
 								}))
 							atE := b.TermAs[Fun[C, A]]("λr:C. d(r) * χ(r, e)")
 							restSum := b.Have(
 								"so their sum is zero",
 								"module_sum(R.add, R.zero, s, λr:C. d(r) * χ(r, e)) = R.zero",
-								By(finS, restAtE, module.ModuleSumZero.Read(regular).At(s, atE)))
+								By(
+									finS,
+									restAtE,
+									finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(commutative)).At(s, atE)))
 							σZero := b.Have(
 								"what is left at e is d(σ) χ(σ, e) = d(σ), so d(σ) = zero",
 								"d(σ) = R.zero",
@@ -428,7 +456,7 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 									Leg(
 										b.TermAs[A]("d(σ) * χ(σ, e) + R.zero"),
 										"χ(σ, e) = one",
-										ByArith(ring, Scaled(b.TermAs[A]("d(σ)"), σOne), σValues)),
+										ByArith(commutative, Scaled(b.TermAs[A]("d(σ)"), σOne), σValues)),
 									Leg(
 										b.TermAs[A]("d(σ) * χ(σ, e) + module_sum(R.add, R.zero, s, λr:C. d(r) * χ(r, e))"),
 										"the terms over s vanish at e",
@@ -436,7 +464,13 @@ var CharactersIndependent = charactersIndependentThm{family.Add(registry.ProofEn
 									Leg(
 										b.TermAs[A]("module_sum(R.add, R.zero, insert(σ, s), λr:C. d(r) * χ(r, e))"),
 										"σ is new to s",
-										By(finS, fresh, terms, members, eIn, module.ModuleSumInsert.Read(regular).At(s, σ, atE))),
+										By(
+											finS,
+											fresh,
+											terms,
+											members,
+											eIn,
+											finite_sum.ModuleSumInsert.Read(comm_ring.AddMonoidOn.Read(commutative)).At(s, σ, atE))),
 									FinalLeg(
 										"the combination vanishes at e",
 										By(vanishesIns.At(e), eIn)),

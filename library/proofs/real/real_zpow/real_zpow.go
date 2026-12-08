@@ -73,9 +73,10 @@ import (
 // does, but where &1's two branches agree and leave the guard nothing
 // to decide, &0's do not — and the statement carries a second guard of
 // its own besides, whether the exponent is &0. Two different questions
-// asked of one exponent make the split the full 2×2 rather than a
-// collapse, so four leaves there is the honest shape and not a failure
-// to simplify.
+// asked of one exponent make the split two-level rather than a
+// collapse: whether the exponent is &0 first, where ZpowZero answers,
+// and only away from &0 the sign the definition asks about, three
+// cases in all.
 //
 // The last two members close the file, and they are the first laws here
 // that vary the EXPONENT rather than the base. That is why they need a
@@ -565,9 +566,10 @@ var DivZpow = divZpowThm{family.Add(registry.ProofEntry{
 // than a computation — real_construction.InvZero fixes it — and it is the only
 // thing this member says that the ℕ-indexed law did not.
 //
-// Everything before it is bookkeeping about which natural the exponent
-// names: OfNumRetract when the exponent is literally &0, NumOfIntSection
-// when it is merely known nonnegative, and on the negative branch a
+// The proof asks the statement's question first: at n = &0 both sides
+// are &1 (ZpowZero). Away from &0 it asks the definition's, the sign of
+// n, and the rest is bookkeeping about which natural the exponent names:
+// NumOfIntSection when n is nonnegative, and on the negative branch a
 // trichotomy step to learn that −n is nonnegative at all.
 var ZeroZpow = zeroZpowThm{family.Add(registry.ProofEntry{
 	Name: "ZeroZpow",
@@ -577,102 +579,77 @@ var ZeroZpow = zeroZpowThm{family.Add(registry.ProofEntry{
 			ctx := a.Ctx()
 			v := ops(ctx)
 			zero := v.IntOfNum.Apply(ctx.Numeral(0)) // &0, the integer the trichotomy compares against
-			negN := ctx.TermText("-n₀")              // −n₀, the exponent the negative branch reads
-			expZero := ctx.Numeral(0)                // 0, the natural &0 names
+			negN := a.Term("-n")                     // −n, the exponent the negative branch reads
 
-			// The two guards, as the hypotheses the four leaves carry: the
-			// statement's own n₀ = &0 and the definition's &0 ≤ n₀. Where the
-			// first holds, the second arrives already rewritten through it,
-			// which is why one of the pair below is a bare irreflexivity.
-			atZero := ctx.MakePropText("n₀ = 0")
-			nonzero := ctx.MakePropText("n₀ ≠ 0")
-			nonneg := ctx.MakePropText("0 ≤ n₀")
-			negative := ctx.MakePropText("¬(0 ≤ n₀)")
-			irreflexive := ctx.MakePropText("¬(n₀ ≤ n₀)")
-
-			a.Show(
-				"the definition's guard is opened against the statement's "+
-					"own, and all four ways the pair can stand are met",
-				// A COND on &0 ≤ n₀ between the power at the natural n₀ names
-				// and the inverse of the power at the natural −n₀ names.
-				Unfold(RealZpowDef),
-				// ↦ one implication tree over that guard and the statement's
-				// n₀ = &0,
-				CondRewrite(),
-				// which Basic() fans into four leaves, each carrying one way
-				// the pair can stand.
-				Expect(Basic(),
-					Case(
-						"n = &0, nonnegative: the exponent names the natural 0, and the empty product is &1",
-						// Both cited instances are ground, so simplification
-						// alone settles the leaf: Normalized runs it, and the
-						// refuter is never asked.
-						By(
-							Normalized,
-							ResidentHyp(atZero),
-							At(int_embed.OfNumRetract, expZero), // num_of_int(&0) = 0
-							At(real_pow.ZeroPow, expZero))),     // 0⁰ = COND(0 = 0, &1, &0)
-					Case(
-						"n nonnegative but not &0: the natural it names is "+
-							"nonzero too, so the product carries a factor of &0",
-						// real_pow.ZeroPow is named as a rewrite here, where the leaf
-						// above cites it as a ground premise. Its equation
-						// grows left to right, so eqSimplify's size guard
-						// declines to orient the ∀-form, and a plain cite
-						// would leave it standing as a ∀-hypothesis for the
-						// refuter to instantiate.
-						Expect(LeanRw(ctx.Dep(real_pow.ZeroPow)),
-							Case(
-								"a power of &0 is settled by its exponent alone",
-								Cite(real_pow.ZeroPow)),
-							Case(
-								"and this exponent is not 0, the integer it undoes not being &0",
-								By(
-									ResidentHyp(nonzero),
-									ResidentHyp(nonneg),
-									At(int_embed.NumOfIntSection, n))))), // &0 ≤ n₀ ⇒ &(num_of_int(n₀)) = n₀
-					Case(
-						"n = &0 yet not nonnegative: impossible, the guard having been rewritten to n ≰ n",
-						By(ResidentHyp(irreflexive), int_real_lift.LessEqRefl)),
-					Case(
+			a.Cases(a.Term("n = &0"))
+			a.When(
+				"at n = &0 both sides are &1",
+				func(b *Argument, atZero Fact) {
+					b.Show(
+						"the power at the exponent &0 is the empty product, whatever the base",
+						By(Normalized, atZero, At(ZpowZero, b.TermAs[Real]("&0"))))
+				})
+			a.Otherwise(
+				"away from &0 the power of &0 is &0, whichever sign n has",
+				func(b *Argument, nonzero Fact) {
+					// The definition asks the second question: a COND on 0 ≤ n
+					// between the power at the natural n names and the inverse of
+					// the power at the natural −n names.
+					b.Cases(b.Term("0 ≤ n"))
+					b.When(
+						"n positive: the natural it names is nonzero too, so the product carries a factor of &0",
+						func(c *Argument, nonneg Fact) {
+							named := c.Have(
+								"the natural n names is not 0, the integer it undoes not being &0",
+								"num_of_int(n) ≠ 0",
+								By(Normalized, nonzero, nonneg, At(int_embed.NumOfIntSection, n))) // &0 ≤ n ⇒ &(num_of_int(n)) = n
+							c.Show(
+								"so the power the definition asks for is &0",
+								Unfold(RealZpowDef),
+								By(nonzero, nonneg, named, At(real_pow.ZeroPow, c.Term("num_of_int(n)"))))
+						})
+					b.Otherwise(
 						"n negative: −n names a nonzero natural, so the power "+
 							"under the inverse is &0, and &0 inverts to itself",
-						Derive(func(b *Argument) {
-							// The three trichotomy instances ZpowNeg's fourth
-							// case installs, used to reach its third disjunct
-							// here rather than to refute all three.
-							positive := b.Have(
+						func(c *Argument, negative Fact) {
+							// The three trichotomy instances ZpowNeg's fourth case
+							// installs, used to reach its third disjunct here rather
+							// than to refute all three.
+							positive := c.Have(
 								"negating a negative integer lands on a nonnegative one, n ≠ &0 killing the zero disjunct",
-								"0 ≤ -n₀",
+								"0 ≤ -n",
 								By(
-									ResidentHyp(nonzero),
-									ResidentHyp(negative),
-									At(int_real_lift.LessThanNegTotal, n),           // n₀ = &0 ∨ &0 < n₀ ∨ &0 < −n₀
-									At(int_real_lift.LessEqOfLessThan, zero, n),     // &0 < n₀ ⇒ &0 ≤ n₀
-									At(int_real_lift.LessEqOfLessThan, zero, negN))) // &0 < −n₀ ⇒ &0 ≤ −n₀
-							nonzeroNeg := b.Have(
+									nonzero,
+									negative,
+									At(int_real_lift.LessThanNegTotal, n), // n = &0 ∨ &0 < n ∨ &0 < −n
+									At(int_real_lift.LessEqOfLessThan, zero, n),     // &0 < n ⇒ &0 ≤ n
+									At(int_real_lift.LessEqOfLessThan, zero, negN))) // &0 < −n ⇒ &0 ≤ −n
+							nonzeroNeg := c.Have(
 								"and it is not &0 either, negation being an involution that fixes &0",
-								"-n₀ ≠ 0",
+								"-n ≠ 0",
 								By(
-									ResidentHyp(nonzero),
-									At(int_real_lift.NegNeg, n), // −(−n₀) = n₀
+									nonzero,
+									At(int_real_lift.NegNeg, n), // −(−n) = n
 									int_real_lift.NegZero))      // −&0 = &0
-							b.Show(
+							named := c.Have(
+								"so the natural −n names is not 0",
+								"num_of_int(-n) ≠ 0",
+								By(
+									Normalized,
+									nonzeroNeg,
+									positive,
+									At(int_embed.NumOfIntSection, negN))) // &0 ≤ −n ⇒ &(num_of_int(−n)) = −n
+							c.Show(
 								"so the power under the inverse is &0, and &0 is its own inverse",
-								Expect(LeanRw(ctx.Dep(real_pow.ZeroPow)),
-									Case(
-										"a power of &0 is settled by its exponent alone",
-										Cite(real_pow.ZeroPow)),
-									Case(
-										"this exponent is not 0 either, so the power is &0, which inverts to itself",
-										By(
-											nonzeroNeg,
-											positive,
-											At(int_embed.NumOfIntSection, negN), // &0 ≤ −n₀ ⇒ &(num_of_int(−n₀)) = −n₀
-											real_construction.InvZero))))        // (&0)⁻¹ = &0
-						})),
-				),
-			)
+								Unfold(RealZpowDef),
+								By(
+									nonzero,
+									negative,
+									named,
+									At(real_pow.ZeroPow, c.Term("num_of_int(-n)")),
+									real_construction.InvZero)) // (&0)⁻¹ = &0
+						})
+				})
 		}),
 })}
 

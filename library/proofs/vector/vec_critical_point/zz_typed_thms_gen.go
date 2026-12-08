@@ -29,6 +29,182 @@ func (th criticalPointDefThm) At[DimN, DimM DimPhantom](f *VecFun[Real, DimN, Di
 	return At(th.entry, proof.SameDimension(f.Source(), x.Dim()), proof.SameDimension(f.Target()), f, x)
 }
 
+type criticalPointNotZeroTargetThm struct{ entry *registry.ProofEntry }
+
+func (th criticalPointNotZeroTargetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th criticalPointNotZeroTargetThm) DepName() string { return th.entry.Name }
+
+func (th criticalPointNotZeroTargetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th criticalPointNotZeroTargetThm) At[DimN DimPhantom](f Typed[Fun2[Fun[Nat, Real], Nat, Real]], x *Vec[Real, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(x.Dim()), f, x)
+}
+
+type criticalPointsClosedThm struct{ entry *registry.ProofEntry }
+
+func (th criticalPointsClosedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th criticalPointsClosedThm) DepName() string { return th.entry.Name }
+
+func (th criticalPointsClosedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th criticalPointsClosedThm) At[DimN, DimM DimPhantom](U Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM]) Fact {
+	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), U, f)
+}
+
+type criticalPointsClosedReading struct{ fact Fact }
+
+func (th criticalPointsClosedReading) AsFact() Fact { return th.fact }
+
+func (th criticalPointsClosedThm) Read(instance any) criticalPointsClosedReading {
+	return criticalPointsClosedReading{fact: Read(th.entry, instance)}
+}
+
+type firstOrderVanishingIffJacobianZeroThm struct{ entry *registry.ProofEntry }
+
+func (th firstOrderVanishingIffJacobianZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th firstOrderVanishingIffJacobianZeroThm) DepName() string { return th.entry.Name }
+
+func (th firstOrderVanishingIffJacobianZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th firstOrderVanishingIffJacobianZeroThm) At[DimN, DimM DimPhantom](F *VecFun[Real, DimN, DimM], x *Vec[Real, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(F.Source(), x.Dim()), proof.SameDimension(F.Target()), F, x)
+}
+
+type firstOrderedPartialJacobianThm struct{ entry *registry.ProofEntry }
+
+func (th firstOrderedPartialJacobianThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th firstOrderedPartialJacobianThm) DepName() string { return th.entry.Name }
+
+func (th firstOrderedPartialJacobianThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th firstOrderedPartialJacobianThm) At[DimN, DimM DimPhantom](F *VecFun[Real, DimN, DimM], i, j Typed[Nat], w Typed[Fun[Nat, Nat]], x *Vec[Real, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(F.Source(), x.Dim()), proof.SameDimension(F.Target()), F, i, j, w, x)
+}
+
+type firstOrderedPartialJacobianReading struct{ fact Fact }
+
+func (th firstOrderedPartialJacobianReading) AsFact() Fact { return th.fact }
+
+func (th firstOrderedPartialJacobianThm) Read(instance any) firstOrderedPartialJacobianReading {
+	return firstOrderedPartialJacobianReading{fact: Read(th.entry, instance)}
+}
+
+func (th firstOrderedPartialJacobianReading) At[DimN, DimM DimPhantom](F *VecFun[Real, DimN, DimM], j Typed[Nat], w Typed[Fun[Nat, Nat]], x *Vec[Real, DimN]) Fact {
+	return th.fact.At(proof.SameDimension(F.Source(), x.Dim()), F, j, w, x)
+}
+
+type localNullImageThm struct{ entry *registry.ProofEntry }
+
+func (th localNullImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th localNullImageThm) DepName() string { return th.entry.Name }
+
+func (th localNullImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th localNullImageThm) At(n, m Typed[Nat], S Typed[Set[Fun[Nat, Real]]], f Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+	return At(th.entry, n, m, S, f)
+}
+
+type nonzeroPartialCriticalImageLocalNullThm struct{ entry *registry.ProofEntry }
+
+func (th nonzeroPartialCriticalImageLocalNullThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonzeroPartialCriticalImageLocalNullThm) DepName() string { return th.entry.Name }
+
+func (th nonzeroPartialCriticalImageLocalNullThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonzeroPartialCriticalImageLocalNullThm) At(n, m Typed[Nat], U Typed[Set[Fun[Nat, Real]]], F Typed[Fun2[Fun[Nat, Real], Nat, Real]], a Typed[Fun[Nat, Real]], i, j Typed[Nat]) Fact {
+	return At(th.entry, n, m, U, F, a, i, j)
+}
+
+type nonzeroPartialCriticalImageLocalNullReading struct{ fact Fact }
+
+func (th nonzeroPartialCriticalImageLocalNullReading) AsFact() Fact { return th.fact }
+
+func (th nonzeroPartialCriticalImageLocalNullThm) Read(instance any) nonzeroPartialCriticalImageLocalNullReading {
+	return nonzeroPartialCriticalImageLocalNullReading{fact: Read(th.entry, instance)}
+}
+
+func (th nonzeroPartialCriticalImageLocalNullReading) At(n, m Typed[Nat], F Typed[Fun2[Fun[Nat, Real], Nat, Real]], i, j Typed[Nat]) Fact {
+	return th.fact.At(n, m, F, i, j)
+}
+
+type orderedPartialFlatImageNullThm struct{ entry *registry.ProofEntry }
+
+func (th orderedPartialFlatImageNullThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orderedPartialFlatImageNullThm) DepName() string { return th.entry.Name }
+
+func (th orderedPartialFlatImageNullThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orderedPartialFlatImageNullThm) At[DimN, DimM DimPhantom](q Typed[Nat], U Typed[Set[Fun[Nat, Real]]], f *VecFun[Real, DimN, DimM]) Fact {
+	return At(th.entry, proof.SameDimension(f.Source()), proof.SameDimension(f.Target()), q, U, f)
+}
+
+type orderedPartialFlatImageNullReading struct{ fact Fact }
+
+func (th orderedPartialFlatImageNullReading) AsFact() Fact { return th.fact }
+
+func (th orderedPartialFlatImageNullThm) Read(instance any) orderedPartialFlatImageNullReading {
+	return orderedPartialFlatImageNullReading{fact: Read(th.entry, instance)}
+}
+
+func (th orderedPartialFlatImageNullReading) At(q Typed[Nat]) Fact {
+	return th.fact.At(q)
+}
+
+type orderedPartialStratumWitnessThm struct{ entry *registry.ProofEntry }
+
+func (th orderedPartialStratumWitnessThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orderedPartialStratumWitnessThm) DepName() string { return th.entry.Name }
+
+func (th orderedPartialStratumWitnessThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orderedPartialStratumWitnessThm) At(n, m, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]], F Typed[Fun2[Fun[Nat, Real], Nat, Real]], x Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, m, k, U, F, x)
+}
+
+type orderedPartialVanishingJacobianZeroThm struct{ entry *registry.ProofEntry }
+
+func (th orderedPartialVanishingJacobianZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th orderedPartialVanishingJacobianZeroThm) DepName() string { return th.entry.Name }
+
+func (th orderedPartialVanishingJacobianZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th orderedPartialVanishingJacobianZeroThm) At[DimN, DimM DimPhantom](k Typed[Nat], F *VecFun[Real, DimN, DimM], x *Vec[Real, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(F.Source(), x.Dim()), proof.SameDimension(F.Target()), k, F, x)
+}
+
+type scalarSubmersionChartThm struct{ entry *registry.ProofEntry }
+
+func (th scalarSubmersionChartThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scalarSubmersionChartThm) DepName() string { return th.entry.Name }
+
+func (th scalarSubmersionChartThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scalarSubmersionChartThm) At(n, j Typed[Nat], U Typed[Set[Fun[Nat, Real]]], g Typed[Fun[Fun[Nat, Real], Real]], a Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, j, U, g, a)
+}
+
+type scalarSubmersionChartReading struct{ fact Fact }
+
+func (th scalarSubmersionChartReading) AsFact() Fact { return th.fact }
+
+func (th scalarSubmersionChartThm) Read(instance any) scalarSubmersionChartReading {
+	return scalarSubmersionChartReading{fact: Read(th.entry, instance)}
+}
+
+func (th scalarSubmersionChartReading) At(n, j Typed[Nat], g Typed[Fun[Fun[Nat, Real], Real]]) Fact {
+	return th.fact.At(n, j, g)
+}
+
 type smoothSardThm struct{ entry *registry.ProofEntry }
 
 func (th smoothSardThm) Entry() *registry.ProofEntry { return th.entry }
@@ -47,4 +223,64 @@ func (th smoothSardReading) AsFact() Fact { return th.fact }
 
 func (th smoothSardThm) Read(instance any) smoothSardReading {
 	return smoothSardReading{fact: Read(th.entry, instance)}
+}
+
+type appendCoordinateSmoothThm struct{ entry *registry.ProofEntry }
+
+func (th appendCoordinateSmoothThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th appendCoordinateSmoothThm) DepName() string { return th.entry.Name }
+
+func (th appendCoordinateSmoothThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th appendCoordinateSmoothThm) At(n Typed[Nat], t Typed[Real]) Fact {
+	return At(th.entry, n, t)
+}
+
+type coordinatePartialThm struct{ entry *registry.ProofEntry }
+
+func (th coordinatePartialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coordinatePartialThm) DepName() string { return th.entry.Name }
+
+func (th coordinatePartialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coordinatePartialThm) At(i, j Typed[Nat], x Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, i, j, x)
+}
+
+type coordinateSliceDomainThm struct{ entry *registry.ProofEntry }
+
+func (th coordinateSliceDomainThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coordinateSliceDomainThm) DepName() string { return th.entry.Name }
+
+func (th coordinateSliceDomainThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coordinateSliceDomainThm) At(n Typed[Nat], t Typed[Real], U Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, t, U)
+}
+
+type criticalPrecompositionThm struct{ entry *registry.ProofEntry }
+
+func (th criticalPrecompositionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th criticalPrecompositionThm) DepName() string { return th.entry.Name }
+
+func (th criticalPrecompositionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th criticalPrecompositionThm) At[DimN, DimD, DimM DimPhantom](W, U Typed[Set[Fun[Nat, Real]]], K *VecFun[Real, DimN, DimD], F *VecFun[Real, DimD, DimM], y *Vec[Real, DimN]) Fact {
+	return At(th.entry, proof.SameDimension(K.Source(), y.Dim()), proof.SameDimension(K.Target(), F.Source()), proof.SameDimension(F.Target()), W, U, K, F, y)
+}
+
+type criticalPrecompositionReading struct{ fact Fact }
+
+func (th criticalPrecompositionReading) AsFact() Fact { return th.fact }
+
+func (th criticalPrecompositionThm) Read(instance any) criticalPrecompositionReading {
+	return criticalPrecompositionReading{fact: Read(th.entry, instance)}
+}
+
+func (th criticalPrecompositionReading) At[DimD, DimM, DimN DimPhantom](U Typed[Set[Fun[Nat, Real]]], F *VecFun[Real, DimD, DimM], y *Vec[Real, DimN]) Fact {
+	return th.fact.At(proof.SameDimension(F.Target()), U, F, y)
 }

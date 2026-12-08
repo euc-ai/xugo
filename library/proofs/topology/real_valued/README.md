@@ -57,6 +57,7 @@ infimum and its supremum.
 | `ContinuousAtRealAdd` | `is_topology(T) ∧ continuous_map_at(T, real_topology, f, x) ∧ continuous_map_at(T, real_topology, g, x) ⇒ continuous_map_at(T, real_topology, λy. f(y) + g(y), x)` |
 | `ContinuousAtRealMul` | `is_topology(T) ∧ continuous_map_at(T, real_topology, f, x) ∧ continuous_map_at(T, real_topology, g, x) ⇒ continuous_map_at(T, real_topology, λy. f(y) * g(y), x)` |
 | `ContinuousRealJoint` | `is_topology(T) ∧ continuous_map(T, real_topology, f) ∧ continuous_map(T, real_topology, g) ∧ (∀x. x ∈ ⋃T ⇒ ∀ε. &0 < ε ⇒ ∃δ. &0 < δ ∧ ∀c d. \|c - f(x)\| < δ ∧ \|d - g(x)\| < δ ⇒ \|F(c, d) - F(f(x), g(x))\| < ε) ⇒ continuous_map(T, real_topology, λx. F(f(x), g(x)))` |
+| `ContinuousRealConstant` | `is_topology(T) ⇒ continuous_map(T, real_topology, λx. c)` |
 | `ContinuousRealAdd` | `is_topology(T) ∧ continuous_map(T, real_topology, f) ∧ continuous_map(T, real_topology, g) ⇒ continuous_map(T, real_topology, λx. f(x) + g(x))` |
 | `ContinuousRealSub` | `is_topology(T) ∧ continuous_map(T, real_topology, f) ∧ continuous_map(T, real_topology, g) ⇒ continuous_map(T, real_topology, λx. f(x) - g(x))` |
 | `ContinuousRealAbs` | `is_topology(T) ∧ continuous_map(T, real_topology, f) ⇒ continuous_map(T, real_topology, λx. \|f(x)\|)` |

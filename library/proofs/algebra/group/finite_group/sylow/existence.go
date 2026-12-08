@@ -4,13 +4,16 @@
 // every order pⁿ dividing its own; the Sylow p-subgroups are the
 // subgroups of order the full power of p in the order of the group, and
 // one exists; a finite group whose order divides a power of a prime is a
-// p-group; and a nontrivial p-group has a subgroup of index p.
+// p-group; a nontrivial p-group has a subgroup of index p, and a normal
+// one; and a subgroup of order pᵉ, which pᵉ kills, puts pᵉ members in
+// every p^k-torsion with k ≥ e.
 
 package sylow
 
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_torsion"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/cyclic_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_group/finite_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
@@ -24,6 +27,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
+	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -508,4 +512,209 @@ var PGroupIndexPrime = pGroupIndexPrimeThm{family.Add(registry.ProofEntry{
 				"H has index p",
 				By(Normalized, order, found))
 		}),
+})}
+
+// PGroupNormalPrimeQuotient — a nontrivial p-group, p a prime, has a
+// normal subgroup of index p, its quotient of order p. A subgroup H of
+// index p (PGroupIndexPrime) is a p-subgroup, and the subgroup one step
+// larger in which it is normal (PSubgroupGrowth) has p times its order,
+// so it is the whole group.
+var PGroupNormalPrimeQuotient = pGroupNormalPrimeQuotientThm{family.Add(registry.ProofEntry{
+	Name: "PGroupNormalPrimeQuotient",
+	Key:  "prop_51c9636aae403305",
+	Build: group.GroupOn.Law(Statement{
+		Binders: "∀p:num.",
+		Hypotheses: []string{
+			"nat_prime(p)",
+			"p_group(G, p)",
+			"1 < card(G.carrier)",
+		},
+		Conclusion: "∃H:set(A). " +
+			"    normal_subgroup(G, H) ∧ " +
+			"    p_group(restrict_group(G, H), p) ∧ " +
+			"    card(H) < card(G.carrier) ∧ " +
+			"    card(quotient_group(G, H).carrier) = p",
+	}, func(a *Argument, grp group.GroupFact[on.G], p *Expr[Nat], prime, pgroup, nontrivial Fact) {
+		G := a.TermAs[GroupOps[A]]("G")
+		carrier := a.TermAs[Set[A]]("G.carrier")
+		finite := finite_group.PGroupFinite.Read(pgroup)
+		primeBound := a.Have(
+			"a prime is at least two",
+			"2 ≤ p",
+			By(prime, nat_prime.PrimeAtLeastTwo.At(p)))
+		H, h := a.ObtainAs[Set[A]](
+			"choose a subgroup of index p",
+			"∃H:set(A). subgroup(G, H) ∧ card(G.carrier) = p * card(H)",
+			By(prime, pgroup, nontrivial, PGroupIndexPrime.Read(grp).At(p)))
+		isH := a.Have(
+			"H is a subgroup",
+			"subgroup(G, H)",
+			By(h))
+		hGroup := group.SubgroupGroupOn.Read(grp).At(H)
+		hFinite := a.Have(
+			"the subgroup is finite",
+			"finite(H)",
+			By(finite, group.SubgroupSubset.Read(isH), finite_set.FiniteSubset.At(H, carrier)))
+		restrictedGroup := a.TermAs[GroupOps[A]]("restrict_group(G, H)")
+		hSize := a.Have(
+			"the order of the restricted group is the order of H",
+			"card(restrict_group(G, H).carrier) = card(H)",
+			Simp(Fwd(group.RestrictGroupDef)),
+			Basic())
+		hPositive := a.Have(
+			"the subgroup has positive order",
+			"0 < card(H)",
+			By(hGroup, isH, hFinite, hSize, finite_group.CarrierCardPositive.At(restrictedGroup)))
+		hDivides := a.Have(
+			"the order of H divides the order of G",
+			"card(H) ∣ card(G.carrier)",
+			By(Normalized, h, nat_divides.DividesOwnMultiple.At(a.TermAs[Nat]("card(H)"), p)))
+		j, exponent := a.ObtainAs[Nat](
+			"express the group order as a prime power",
+			"∃j:num. card(G.carrier) = p ^ j",
+			By(finite_group.PGroupPowerOrder.Read(pgroup)))
+		hPrimePower := a.Have(
+			"the subgroup order is also a power of p",
+			"∃j:num. card(H) = p ^ j",
+			By(prime, hDivides, exponent, nat_prime.PrimePowerDivisor.At(p, j, a.TermAs[Nat]("card(H)"))))
+		pSub := a.Have(
+			"H is a p-subgroup",
+			"p_subgroup(G, p, H)",
+			By(isH, hFinite, hPrimePower, finite_group.PSubgroupIff.Read(grp).At(p, H)))
+		cosetCount := a.Have(
+			"the coset count times the order of H is the order of G",
+			"card(G.carrier) = card(H) * card(left_cosets(G.mul, G.carrier, H))",
+			By(finite, isH, quotient_group.LagrangeIndex.Read(grp).At(H)))
+		products := a.Have(
+			"the two products are equal",
+			"card(H) * card(left_cosets(G.mul, G.carrier, H)) = card(H) * p",
+			ByArith(h, cosetCount))
+		index := a.Have(
+			"cancel the positive order of H to get index p",
+			"card(left_cosets(G.mul, G.carrier, H)) = p",
+			ByArith(
+				products,
+				hPositive,
+				nat_arith.MulEqLCancel.At(
+					a.TermAs[Nat]("card(H)"), a.TermAs[Nat]("card(left_cosets(G.mul, G.carrier, H))"), p)))
+		indexDivides := a.Have(
+			"p divides the index of H",
+			"p ∣ card(left_cosets(G.mul, G.carrier, H))",
+			Simp(Fwd(index)),
+			By(nat_divides.DividesRefl.At(p)))
+		K, grew := a.ObtainAs[Set[A]](
+			"enlarge H by one normal step of index p",
+			"∃K:set(A). subgroup(G, K) ∧ normal_subgroup(restrict_group(G, K), H) ∧ card(K) = p * card(H)",
+			By(finite, prime, pSub, indexDivides, PSubgroupGrowth.Read(grp).At(p, H)))
+		whole := a.Have(
+			"K is the whole group by its cardinality",
+			"K = G.carrier",
+			By(finite, h, grew, group.SubgroupSubset.At(G, K), cardinality.CardSubsetEq.At(K, carrier)))
+		same := a.Have(
+			"restricting to the full carrier gives the same group",
+			"restrict_group(G, K) = G",
+			Simp(group.GroupOpsData.Parts, Fwd(group.RestrictGroupDef), Fwd(whole)),
+			Basic())
+		normal := a.Have(
+			"H is normal in the group",
+			"normal_subgroup(G, H)",
+			By(Normalized, grew, same))
+		smaller := a.Have(
+			"H has smaller order",
+			"card(H) < card(G.carrier)",
+			ByArith(h, hPositive, primeBound))
+		a.Take(H)
+		a.Show(
+			"the quotient carrier is the coset set",
+			Simp(Fwd(quotient_group.QuotientGroupDef)),
+			By(normal, finite_group.PSubgroupPGroup.Read(pSub), smaller, index))
+	}),
+})}
+
+// PrimePowerTorsionLowerBound — when p^e divides the order of a finite group, its p^k-torsion has at least
+// p^e members for every k ≥ e: a subgroup of order p^e (PrimePowerOrderSubgroup) is killed by p^e, so by
+// p^k, and lies in the p^k-torsion.
+var PrimePowerTorsionLowerBound = primePowerTorsionLowerBoundThm{family.Add(registry.ProofEntry{
+	Name: "PrimePowerTorsionLowerBound", Key: "prop_8a95784b51323b94",
+	Build: family.Theorem(Statement{
+		Binders: "∀G:group_ops(A). ∀p e k:num.",
+		Hypotheses: []string{
+			"group_on(G)",
+			"finite(G.carrier)",
+			"nat_prime(p)",
+			"p^e ∣ card(G.carrier)",
+			"e≤k",
+		},
+		Conclusion: "p^e ≤ card(group_torsion(G,p^k))",
+	}, func(a *Argument, G *Expr[GroupOps[A]], p, e, k *Expr[Nat], h Fact) {
+		S, sub := a.ObtainAs[Set[A]](
+			"choose a subgroup of the specified prime-power order",
+			"∃S:set(A). subgroup(G,S) ∧ card(S)=p^e",
+			By(h, PrimePowerOrderSubgroup.At(G, p, e)))
+		H, hDef := a.LetAs[GroupOps[A]]("H", "restrict_group(G,S)")
+		ops := a.Have(
+			"the restricted group has carrier S and inherits the product and the unit",
+			"group_on(H) ∧ H.carrier=S ∧ H.one=G.one ∧ H.mul=G.mul",
+			By(Normalized, h, sub, hDef, group.SubgroupGroupOn.At(G, S), group.RestrictGroupDef.At(G, S)))
+		inside := a.Have(
+			"the subgroup lies in the ambient carrier",
+			"S ⊆ G.carrier",
+			By(sub, group.SubgroupSubset.At(G, S)))
+		carrier := a.TermAs[Set[A]]("G.carrier")
+		finite := a.Have(
+			"the subgroup is finite",
+			"finite(S)",
+			By(inside, h, finite_set.FiniteSubset.At(S, carrier)))
+		finiteH := a.Have(
+			"the restricted group has finite carrier",
+			"finite(H.carrier)",
+			By(Normalized, ops, finite))
+		power := a.Have(
+			"raising a subgroup element to the subgroup order gives the identity",
+			"∀x:A. x∈S ⇒ monoid_pow(G.mul,G.one,x,p^e)=G.one",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				member := b.Assume()
+				inH := b.Have(
+					"the element belongs to the restricted group",
+					"x∈H.carrier",
+					By(Normalized, ops, member))
+				killed := b.Have(
+					"the order of a finite group kills each of its elements",
+					"monoid_pow(H.mul,H.one,x,card(H.carrier))=H.one",
+					By(ops, finiteH, inH, cyclic_group.PowCardIsOne.At(H, x)))
+				b.Show(
+					"the same power in the ambient group is the identity",
+					By(Normalized, sub, killed, ops))
+			}))
+		lower := a.TermAs[Nat]("p^e")
+		upper := a.TermAs[Nat]("p^k")
+		atE := a.Have(
+			"the chosen subgroup is contained in the lower torsion layer",
+			"S ⊆ group_torsion(G,p^e)",
+			BySets(inside, power, abelian_torsion.GroupTorsionDef.At(G, lower)))
+		between := a.Have(
+			"the lower layer lies in the upper one",
+			"group_torsion(G,p^e) ⊆ group_torsion(G,p^k)",
+			By(
+				h,
+				nat_divides.PowDividesPow.At(p, e, k),
+				abelian_torsion.TorsionLayerInclusion.At(G, lower, upper)))
+		atK := a.Have(
+			"the whole subgroup is killed by the higher power",
+			"S ⊆ group_torsion(G,p^k)",
+			BySets(atE, between))
+		layer := a.TermAs[Set[A]]("group_torsion(G,p^k)")
+		inG := a.Have(
+			"every element in the higher torsion layer is a group element",
+			"group_torsion(G,p^k) ⊆ G.carrier",
+			BySets(abelian_torsion.GroupTorsionDef.At(G, upper)))
+		finiteLayer := a.Have(
+			"the higher torsion layer lies in a finite carrier",
+			"finite(group_torsion(G,p^k))",
+			By(inG, h, finite_set.FiniteSubset.At(layer, carrier)))
+		a.Show(
+			"the torsion layer has at least the order of the chosen subgroup",
+			By(Normalized, sub, atK, finiteLayer, cardinality.CardSubset.At(S, layer)))
+	}),
 })}

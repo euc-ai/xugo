@@ -10,7 +10,7 @@ The nonnegative integral accepts extended nonnegative functions and is the supre
 | `NonnegIntegralAE` | nonneg_integral(Ω, S, μ, f) = nonneg_integral(Ω, S, μ, g) |
 | `Markov` | extended_of_real(t) * μ({x:A \| x ∈ Ω ∧ extended_of_real(t) ≤ f(x)}) ≤ nonneg_integral(Ω, S, μ, f) |
 | `IntegralZeroIffAE` | nonneg_integral(Ω, S, μ, f) = &0 ⇔ measure_ae(Ω, S, μ, λx:A. f(x) = &0) |
-| `FiniteIntegralAEFinite` | measure_ae(Ω, S, μ, λx:A. f(x) ≠ extended_infinity) |
+| `FiniteIntegralAEFinite` | a measurable [0, ∞]-valued function with finite nonnegative integral is finite almost everywhere |
 | `SubSigmaIntegral` | nonneg_integral(Ω, G, μ, f) = nonneg_integral(Ω, S, μ, f) |
 | `Chebyshev` | extended_of_real(t * t) * μ({x:A \| x ∈ Ω ∧ t ≤ \|f(x)\|}) ≤ nonneg_integral(Ω, S, μ, λx:A. extended_of_real(f(x) * f(x))) |
 | `NonnegIntegralMono` | `(∀x. x ∈ Ω ⇒ f(x) ≤ g(x)) ⇒ nonneg_integral(Ω, S, μ, f) ≤ nonneg_integral(Ω, S, μ, g)`, no structure hypothesis |

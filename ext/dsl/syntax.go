@@ -114,10 +114,11 @@ type Overload struct {
 // Operator is one operator notation: the symbol, and which of the
 // constant's EXPLICIT argument positions (0-based, after the implicit
 // prefix) the operands fill, in reading order — two for an infix
-// `u + v`, one for a prefix `-u`, three for the limit mixfix
-// `f ⟶ l (at c)` (the function, the limit, the point). The symbol is
-// one the grammar already parses (`+ - * / • ⟶` infix, `-` prefix, `⟶`
-// with its point clause at arity three); the build resolves it to this
+// `u + v`, one for a prefix `-u`, and for the limit mixfix the
+// function, the limit and the clause's holes: three for `f ⟶ l (at c)`,
+// four for `f ⟶ l (at c within s)`, two for `f ⟶ l (at +∞)`. The symbol
+// is one the grammar already parses (`+ - * / • ⟶` infix, `-` prefix)
+// or a limit form's (LimitForm.Symbol); the build resolves it to this
 // constant when no built-in domain serves the operand types.
 type Operator struct {
 	Symbol string
@@ -170,8 +171,9 @@ type SyntaxTable interface {
 	// Several share a pair only under one overloaded word (outfix.go).
 	OutfixConsts(open, close string) []string
 	// OperatorConsts is every constant declaring symbol at arity (2
-	// for an infix, 1 for a prefix), in the order they were declared;
-	// nil when none does. The operands' types pick one (operator.go).
+	// for an infix, 1 for a prefix, a limit form's own: LimitForm), in
+	// the order they were declared; nil when none does. The operands'
+	// types pick one (operator.go).
 	OperatorConsts(symbol string, arity int) []string
 	// BigOpConst is the constant declaring symbol at the carrier, ""
 	// when none does.
@@ -222,6 +224,27 @@ func ChapterSpelling(raw string, table SyntaxTable, bindings map[string]core.Ter
 // the author's own where nothing folded (the index's headlines); a
 // reader of a printer's text takes the re-print either way.
 func ChapterSpellingFolded(raw string, table SyntaxTable, bindings map[string]core.Term) (out string, folded bool, err error) {
+	return chapterSpelling(raw, table, bindings, false)
+}
+
+// ChapterSpellingByComponent is ChapterSpelling with every structure's
+// operation left as the application the text names it by — a record's
+// field `R.mul(a, b)`, a structure fact's component `mul(a, b)` — and a
+// fold over one left as its constant, where ChapterSpelling writes the
+// symbol the structure binds, `a * b`. The symbol reads back only where
+// one structure holds it at the operands' types, and the spelling
+// weighs the structures the text itself shows: the door a text is
+// written for may hold a second one there, and its parser then refuses
+// to choose. A caller whose door refuses the symbol serves this
+// spelling, which every other fold still shortens.
+func ChapterSpellingByComponent(raw string, table SyntaxTable, bindings map[string]core.Term) (string, error) {
+	out, _, err := chapterSpelling(raw, table, bindings, true)
+	return out, err
+}
+
+// chapterSpelling is ChapterSpellingFolded, or ChapterSpellingByComponent
+// where byComponent is set.
+func chapterSpelling(raw string, table SyntaxTable, bindings map[string]core.Term, byComponent bool) (out string, folded bool, err error) {
 	if table == nil {
 		return raw, false, nil
 	}
@@ -290,6 +313,13 @@ func ChapterSpellingFolded(raw string, table SyntaxTable, bindings map[string]co
 	fieldEnv.declared = declaredTypes
 	fieldEnv.implicitBindings = bindings
 	fieldEnv.structureOps = structureOps
+	fieldEnv.operationsByField = byComponent
+	// The components a symbol is folded from: none where every
+	// operation keeps its component.
+	symbolOps := structureOps
+	if byComponent {
+		symbolOps = nil
+	}
 	// Every name the text spells: an overloaded word already standing in
 	// it (a constant of that very name, a variable) keeps a constant of
 	// its family from folding into it (overload.go).
@@ -337,8 +367,8 @@ func ChapterSpellingFolded(raw string, table SyntaxTable, bindings map[string]co
 		node = foldDimensions(node, table, map[string]int{}, declared, &changed)
 		node = foldOperators(node, table, map[string]int{}, declared, &changed)
 		node = foldStructFields(node, fieldEnv, &changed)
-		node = foldStructureOperators(node, structureOps, map[string]int{}, declared, &changed)
-		node = foldBigOps(node, table, structureOps, map[string]int{}, declared, &changed)
+		node = foldStructureOperators(node, symbolOps, map[string]int{}, declared, &changed)
+		node = foldBigOps(node, table, symbolOps, map[string]int{}, declared, &changed)
 		node = foldOverloads(node, table, textNames, map[string]int{}, declared, &changed)
 		// Over the text as the folds above leave it: a declared coercion
 		// folds into `&` where the position the build reads it at types

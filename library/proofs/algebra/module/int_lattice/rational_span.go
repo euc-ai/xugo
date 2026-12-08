@@ -10,7 +10,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
@@ -70,7 +71,7 @@ var IntegerRationalIndependence = integerRationalIndependenceThm{family.Add(regi
 							field.RingOn,
 							characteristic_zero.IntegerMapHom.At(R),
 							characteristic_zero.IntegerMapOfNum.At(R, d),
-							comm_ring.CharacteristicZeroDef.At(R))),
+							ring.CharacteristicZeroDef.At(R))),
 					Case(
 						"each coefficient is a member of the cleared image",
 						BySets(denominator)),

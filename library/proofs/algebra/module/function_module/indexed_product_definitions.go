@@ -27,8 +27,8 @@ var IndexedProductModuleDef = indexedProductModuleDefThm{family.Define(registry.
 	},
 })}
 
-var indexedModuleMapDef = indexedModuleMapDefThm{family.Define(registry.DefEntry{
-	Name:  "indexedModuleMapDef",
+var IndexedModuleMapDef = indexedModuleMapDefThm{family.Define(registry.DefEntry{
+	Name:  "IndexedModuleMapDef",
 	Key:   "prop_471f83cdc7dac2f6",
 	Const: "indexed_module_map",
 	Type:  "set(I) → (I → module_ops(A, C)) → (I → B → C) → (I → B) → I → C",

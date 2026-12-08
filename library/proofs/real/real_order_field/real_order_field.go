@@ -1,10 +1,11 @@
 // real_order_field.go — the chapter: where ℝ's order meets its inverse.
 //
-// Three parts, marked by banners:
+// Four parts, marked by banners:
 //
 // - An inverse cannot change sign
 // - Clearing a positive denominator
 // - Inversion reverses the order on the positives
+// - A quadratic nonnegative everywhere
 
 package real_order_field
 
@@ -649,6 +650,68 @@ var NonposOfSmallMultiples = nonposOfSmallMultiplesThm{family.Add(registry.Proof
 								"x ≤ C·η < x/2 with x positive",
 								ByArith(contrary, positive, double, beyond, LessThanDivMulLeft.At(η, x, twice), small.At(η)))
 						})
+				})
+		}),
+})}
+
+// ---------------------------------------------------------------------------
+// A quadratic nonnegative everywhere
+// ---------------------------------------------------------------------------
+
+// NonnegQuadraticDiscriminant — a real quadratic a + 2bs + cs² that is
+// nonnegative at every s has b² ≤ ac: its discriminant is not positive.
+//
+// A zero c leaves the line a + 2bs, which a nonzero b would take to −1. A
+// nonzero c is positive: were it negative, the values at ±(1/c − a) would
+// sum to 2/c − 2a + 2a²c, below 0 since the value a at 0 is not. At the
+// vertex −b/c the value is a − b²/c, and multiplying by the positive c
+// clears the quotient.
+var NonnegQuadraticDiscriminant = nonnegQuadraticDiscriminantThm{family.Add(registry.ProofEntry{
+	Name: "NonnegQuadraticDiscriminant",
+	Key:  "prop_554143b8d88f26c8",
+	Build: family.Theorem(Statement{
+		Binders: "∀a b c:real.",
+		Hypotheses: []string{
+			"∀s:real. &0 ≤ a + &2 * b * s + c * s * s",
+		},
+		Conclusion: "b * b ≤ a * c",
+	},
+		func(arg *Argument, a, b, c *Expr[Real], nonneg Fact) {
+			arg.Cases(arg.Term("c = &0"))
+			arg.When(
+				"a zero leading coefficient leaves a line, nonnegative everywhere only when flat",
+				func(line *Argument, cZero Fact) {
+					flat := line.Have(
+						"b is 0",
+						"b = &0",
+						Derive(func(inner *Argument) {
+							bNonzero := inner.SupposeNot()
+							inner.Show(
+								"otherwise the line a + 2bs is −1 at s = −(a + 1)/(2b)",
+								ByArith(bNonzero, cZero, nonneg.At(inner.TermAs[Real]("-((a + &1) / (&2 * b))"))))
+						}))
+					line.Show(
+						"both sides are 0",
+						ByArith(flat, cZero))
+				})
+			arg.Otherwise(
+				"a nonzero leading coefficient is positive, and the value at the vertex gives the bound",
+				func(vertex *Argument, cNonzero Fact) {
+					positive := vertex.Have(
+						"c is positive: were it negative, the values at ±(1/c − a) would "+
+							"sum to 2/c − 2a + 2a²c < 0, the value a at 0 being nonnegative",
+						"&0 < c",
+						ByArith(
+							cNonzero,
+							nonneg.At(vertex.TermAs[Real]("&0")),
+							nonneg.At(vertex.TermAs[Real]("real_inv(c) - a")),
+							nonneg.At(vertex.TermAs[Real]("-(real_inv(c) - a)"))))
+					vertex.Show(
+						"the value a − b²/c at the vertex −b/c is nonnegative, and multiplying by c clears the quotient",
+						ByArith(
+							positive,
+							nonneg.At(vertex.TermAs[Real]("-(b / c)")),
+							LessEqDivMulRight.At(vertex.TermAs[Real]("b * b"), a, c)))
 				})
 		}),
 })}

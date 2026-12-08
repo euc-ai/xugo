@@ -57,7 +57,7 @@ func applyEMatchGround(clone *proof.GoalStackNode) int {
 		if idx < 0 || !p.Valid(leaf.Goal.Hyp(idx)) {
 			continue
 		}
-		specs = append(specs, proof.InstHyp(idx, p.Witnesses...))
+		specs = append(specs, proof.SpecializeHyp{HypIndex: idx, Witnesses: p.Witnesses})
 	}
 	if len(specs) == 0 || !proof.ApplySpecialize(leaf, specs, true) {
 		return 0

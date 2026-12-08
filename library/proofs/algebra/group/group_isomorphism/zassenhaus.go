@@ -19,6 +19,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -158,20 +159,14 @@ var IsomorphismInverse = isomorphismInverseThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// IsomorphismCompose — isomorphisms compose.
+// IsomorphismCompose — isomorphisms compose: the composite of two
+// homomorphisms is one, it is one-to-one since f is and f maps G.carrier
+// into H.carrier where g is, and its image is g's image of f's image.
 var IsomorphismCompose = isomorphismComposeThm{family.Add(registry.ProofEntry{
 	Name: "IsomorphismCompose",
 	Key:  "prop_2eef73ec5825cc0d",
 
-	Deps: []registry.EntryLike{
-		group_homomorphism.GroupIsomorphismDef,
-		group_homomorphism.ComposeHom,
-		group_homomorphism.IsomorphismHomomorphism,
-		group_homomorphism.IsomorphismInjective,
-		group_homomorphism.IsomorphismSurjective,
-		group_homomorphism.MapIn,
-	},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀G:group_ops(A). ∀H:group_ops(B). ∀K:group_ops(C). ∀f:(A → B). ∀g:(B → C).",
 		Hypotheses: []string{
 			"group_isomorphism(G, H, f)",
@@ -179,8 +174,54 @@ var IsomorphismCompose = isomorphismComposeThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "group_isomorphism(G, K, g ∘ f)",
 	},
-		"ComposeHom for the homomorphism; one-to-one since g then f is; onto since "+
-			"a point of K.carrier comes from H.carrier by g and that from G.carrier by f"),
+		func(
+			a *Argument,
+			G *Expr[group.GroupOps[A]],
+			H *Expr[group.GroupOps[B]],
+			K *Expr[group.GroupOps[C]],
+			f *Arrow[A, B],
+			g *Arrow[B, C],
+			isoF, isoG Fact,
+		) {
+			hom := a.Have(
+				"g ∘ f is a homomorphism, a composite of two",
+				"group_homomorphism(G, K, g ∘ f)",
+				By(
+					isoF,
+					isoG,
+					group_homomorphism.IsomorphismHomomorphism.At(G, H, f),
+					group_homomorphism.IsomorphismHomomorphism.At(H, K, g),
+					group_homomorphism.ComposeHom.At(G, H, f, K, g)))
+			oneToOne := a.Have(
+				"f is one-to-one on G.carrier and maps it into H.carrier, where g is one-to-one",
+				"injective_on(G.carrier, g ∘ f)",
+				By(
+					isoF,
+					isoG,
+					group_homomorphism.IsomorphismInjective.At(G, H, f),
+					group_homomorphism.IsomorphismInjective.At(H, K, g),
+					group_homomorphism.IsomorphismHomomorphism.At(G, H, f),
+					At(group_homomorphism.MapIn, G, H, f),
+					functions.InjectiveOnCompose.At(
+						g, f, a.TermAs[Set[A]]("G.carrier"), a.TermAs[Set[B]]("H.carrier"))))
+			onto := a.Have(
+				"g ∘ f carries G.carrier onto g's image of H.carrier, which is K.carrier",
+				"image(g ∘ f, G.carrier) = K.carrier",
+				By(
+					Normalized,
+					isoF,
+					isoG,
+					group_homomorphism.IsomorphismSurjective.At(G, H, f),
+					group_homomorphism.IsomorphismSurjective.At(H, K, g),
+					set_image.ImageCompose.At(g, f, a.TermAs[Set[A]]("G.carrier"))))
+			a.Show(
+				"a bijective homomorphism is an isomorphism",
+				By(
+					hom,
+					oneToOne,
+					onto,
+					group_homomorphism.GroupIsomorphismDef.At(G, K, a.TermAs[Fun[A, C]]("g ∘ f"))))
+		}),
 })}
 
 // IsomorphismFiniteCard — the carriers of two isomorphic groups are
@@ -243,29 +284,34 @@ var IsomorphicRefl = isomorphicReflThm{family.Add(registry.ProofEntry{
 		"the identity map (IdentityHom), one-to-one and onto"),
 })}
 
-// IsomorphicSym — isomorphism is symmetric.
+// IsomorphicSym — isomorphism is symmetric: the inverse of an
+// isomorphism is one the other way.
 var IsomorphicSym = isomorphicSymThm{family.Add(registry.ProofEntry{
 	Name: "IsomorphicSym",
 	Key:  "prop_a28b63aaec292b74",
 
-	Deps: []registry.EntryLike{GroupIsomorphicDef, IsomorphismInverse},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀G:group_ops(A). ∀H:group_ops(B).",
 		Hypotheses: []string{
 			"group_isomorphic(G, H)",
 		},
 		Conclusion: "group_isomorphic(H, G)",
 	},
-		"the inverse of the isomorphism in hand (IsomorphismInverse)"),
+		func(a *Argument, G *Expr[group.GroupOps[A]], H *Expr[group.GroupOps[B]], isomorphic Fact) {
+			f, iso := a.UnpackAs[Fun[A, B]](a.Unfolded(isomorphic, GroupIsomorphicDef), "f")
+			a.Show(
+				"the inverse of f is an isomorphism from H to G",
+				By(Normalized, iso, IsomorphismInverse.At(G, H, f), GroupIsomorphicDef.At(H, G)))
+		}),
 })}
 
-// IsomorphicTrans — isomorphism is transitive.
+// IsomorphicTrans — isomorphism is transitive: two isomorphisms in a row
+// compose to one.
 var IsomorphicTrans = isomorphicTransThm{family.Add(registry.ProofEntry{
 	Name: "IsomorphicTrans",
 	Key:  "prop_5954fe23a8b5f1b3",
 
-	Deps: []registry.EntryLike{GroupIsomorphicDef, IsomorphismCompose},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀G:group_ops(A). ∀H:group_ops(B). ∀K:group_ops(C).",
 		Hypotheses: []string{
 			"group_isomorphic(G, H)",
@@ -273,7 +319,19 @@ var IsomorphicTrans = isomorphicTransThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "group_isomorphic(G, K)",
 	},
-		"the composite of the two isomorphisms in hand (IsomorphismCompose)"),
+		func(
+			a *Argument,
+			G *Expr[group.GroupOps[A]],
+			H *Expr[group.GroupOps[B]],
+			K *Expr[group.GroupOps[C]],
+			isomorphicGH, isomorphicHK Fact,
+		) {
+			f, isoF := a.UnpackAs[Fun[A, B]](a.Unfolded(isomorphicGH, GroupIsomorphicDef), "f")
+			g, isoG := a.UnpackAs[Fun[B, C]](a.Unfolded(isomorphicHK, GroupIsomorphicDef), "g")
+			a.Show(
+				"g ∘ f is an isomorphism from G to K",
+				By(Normalized, isoF, isoG, IsomorphismCompose.At(G, H, K, f, g), GroupIsomorphicDef.At(G, K)))
+		}),
 })}
 
 // IsomorphicTrivial — isomorphic groups are trivial together: an

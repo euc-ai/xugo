@@ -25,11 +25,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/cotangent_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/simplicial_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/standard_resolution"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tor_ext"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/partial_derivative"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_chain"
@@ -462,7 +462,7 @@ var TriangleMiddleDouble = triangleMiddleDoubleThm{family.Add(registry.ProofEntr
 		standard_resolution.RelativeAugmentationC,
 		partial_derivative.JacobianCongruence,
 		simplicial_module.FaceBoundaryDef,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +
@@ -518,7 +518,7 @@ var LeftColumnsConstant = leftColumnsConstantThm{family.Add(registry.ProofEntry{
 		partial_derivative.PartialVar,
 		partial_derivative.JacobianDelta,
 		simplicial_module.FaceBoundaryDef,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +
@@ -843,7 +843,7 @@ var TriangleTotalShortExact = triangleTotalShortExactThm{family.Add(registry.Pro
 		TriangleMiddleTotalDef,
 		TriangleRightTotalDef,
 		chain_complex.DoubleShortExactTotal,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +
@@ -979,7 +979,7 @@ var LeftTotalQuasiIsomorphism = leftTotalQuasiIsomorphismThm{family.Add(registry
 		chain_complex.QuasiIsomorphismDef,
 		chain_complex.DoubleEdgeDef,
 		cotangent_complex.CotangentChainComplex,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +

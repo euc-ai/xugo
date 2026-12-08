@@ -16,6 +16,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/laurent_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -1444,7 +1445,8 @@ var LineGlobalSections = lineGlobalSectionsThm{family.Add(registry.ProofEntry{
 									inSingle,
 									others,
 									finite_set.FiniteSing.At(zeroExponent),
-									module.ModuleSumSingle.Read(module.RegularModuleOn.Read(ring)).At(single, zeroExponent, term))),
+									finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+										single, zeroExponent, term))),
 							Leg(
 								b.TermAs[A]("laurent_polynomial_coefficient(k, t, z, &0) * L.one"),
 								"t⁰ is one",
@@ -2249,7 +2251,10 @@ var LineQuotientBasis = lineQuotientBasisThm{family.Add(registry.ProofEntry{
 							inT,
 							terms,
 							others,
-							module.ModuleSumSingle.Read(module_homomorphism.HomTarget.Read(linear)).At(T, x,
+							finite_sum.ModuleSumAtOneIndex.Read(
+								module.AddMonoidOn.Read(module_homomorphism.HomTarget.Read(linear))).At(
+								T,
+								x,
 								b.TermAs[Fun[A, A]]("λz:A. c(z) * laurent_polynomial_coefficient(k, t, z, i)"))))
 					combination := b.Have(
 						"the coefficient at tⁱ of the combination is the combination of the coefficients",
@@ -2360,7 +2365,11 @@ var LineQuotientBasis = lineQuotientBasisThm{family.Add(registry.ProofEntry{
 					b.Show(
 						"so y is zero",
 						hT[3].Rw(),
-						By(hT[0], zeroTerms, module.ModuleSumZero.Read(overK).At(T, b.TermAs[Fun[A, A]]("λx:A. c(x) * x"))))
+						By(
+							hT[0],
+							zeroTerms,
+							finite_sum.ModuleSumIdentity.Read(module.AddMonoidOn.Read(overK)).At(
+								T, b.TermAs[Fun[A, A]]("λx:A. c(x) * x"))))
 				}))
 			complement := a.Have(
 				"so the span of the powers meets W in zero alone",

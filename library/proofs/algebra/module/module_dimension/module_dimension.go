@@ -15,6 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
@@ -27,6 +28,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
@@ -99,15 +101,8 @@ var BasisSizeUnique = basisSizeUniqueThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			S, T *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, basisS, basisT, finiteS Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"S is a basis",
-				"T is a basis",
-				"S is finite")
-			scalarsField, basisS, basisT, finiteS := given[0], given[1], given[2], given[3]
 			onS := a.Conjuncts(
 				a.Unfolded(basisS, linear_independence.ModuleBasisDef),
 				"S is independent",
@@ -193,26 +188,60 @@ var IndexedBasisSizeUnique = indexedBasisSizeUniqueThm{family.Add(registry.Proof
 			n, k *Expr[Nat],
 			e *Vec[B, DimN],
 			h *Vec[B, DimK],
-			hypotheses Fact,
+			scalarsField, basisE, basisH Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"e is an indexed basis",
-				"h is an indexed basis")
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 			E := a.TermAs[Set[B]]("{e(i):B | i:num | i < n}")
 			H := a.TermAs[Set[B]]("{h(i):B | i:num | i < k}")
 			a.Show(
 				"the vectors of e and of h are finite bases of n and of k members, so of one size",
 				By(
-					given[0],
-					given[1],
-					given[2],
+					scalarsField,
+					basisE,
+					basisH,
 					linear_independence.IndexedBasisImage.At(R, M, n, e),
 					linear_independence.IndexedBasisImage.At(R, M, k, h),
 					BasisSizeUnique.Read(moduleOn).At(inv, E, H)))
 		}),
+})}
+
+// CharacteristicZeroBasisLength — in characteristic zero two finite indexed
+// bases have the same length: the trace of the identity is n copies of one
+// in the one basis and d copies in the other, and characteristic zero tells
+// the multiples of one apart.
+var CharacteristicZeroBasisLength = characteristicZeroBasisLengthThm{family.Add(registry.ProofEntry{
+	Name: "CharacteristicZeroBasisLength",
+	Key:  "prop_a9f60e08c047c141",
+	Build: module.ModuleOn.Law(Statement{
+		Binders: "∀n d:num. ∀e f:(num → B).",
+		Hypotheses: []string{
+			"characteristic_zero(R)",
+			"indexed_module_basis(R, M, n, e)",
+			"indexed_module_basis(R, M, d, f)",
+		},
+		Conclusion: "n = d",
+	}, func(
+		a *Argument,
+		laws module.ModuleFact[on.R, on.M],
+		n, d *Expr[Nat],
+		e, f *Expr[Fun[Nat, B]],
+		given Fact,
+	) {
+		commutative := module.RingOn.Read(laws)
+		multiples := a.Have(
+			"n and d copies of one are both the trace of the identity",
+			"monoid_pow(R.add, R.zero, R.one, n) = monoid_pow(R.add, R.zero, R.one, d)",
+			By(
+				given,
+				IndexedBasisIdentityTrace.Read(laws).At(n, e),
+				IndexedBasisIdentityTrace.Read(laws).At(d, f)))
+		a.Show(
+			"characteristic zero tells the multiples of one apart",
+			By(
+				given,
+				multiples,
+				ring.CharacteristicZeroMultipleOfOneInjective.Read(comm_ring.RingOn.Read(commutative)).At(n, d)))
+	}),
 })}
 
 // DimBasis — over a field, the dimension is the size of any finite basis:
@@ -241,17 +270,8 @@ var DimBasis = dimBasisThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			S *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, basisS, finiteS Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"S is a basis",
-				"S is finite")
-			scalarsField, basisS, finiteS := given[0], given[1], given[2]
-
-			// The choice the dimension makes: a size n with a basis of n members.
-			const sized = "∃n:num. ∃T:set(B). module_basis(R, M, T) ∧ has_size(T, n)"
 			possible := a.Have(
 				"S is a basis with card(S) members, so a size can be chosen",
 				"«sized»",
@@ -412,14 +432,8 @@ var FiniteDimensionalBasis = finiteDimensionalBasisThm{family.Add(registry.Proof
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			S *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, finiteM, basisS Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"M is finite-dimensional",
-				"S is a basis")
-			scalarsField, finiteM, basisS := given[0], given[1], given[2]
 			E, finiteBasisE := a.UnpackAs[Set[B]](a.Unfolded(finiteM, FiniteDimensionalDef), "E")
 			sameSize := a.Have(
 				"beside the finite basis E, the basis S is finite of E's size",
@@ -460,15 +474,8 @@ var IndependentBound = independentBoundThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			I *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, finiteM, independent Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"M is finite-dimensional",
-				"I is independent")
-			scalarsField, finiteM, independent := given[0], given[1], given[2]
-
 			S, finiteBasis := a.UnpackAs[Set[B]](a.Unfolded(finiteM, FiniteDimensionalDef), "S")
 			onS := a.Conjuncts(
 				finiteBasis,
@@ -525,14 +532,8 @@ var SpanningBound = spanningBoundThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			S *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, finiteS, spansM Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"S is finite",
-				"S spans M")
-			scalarsField, finiteS, spansM := given[0], given[1], given[2]
 			E, inside := a.ObtainAs[Set[B]](
 				"over a field the spanning set S holds a basis E of M",
 				"∃E:set(B). E ⊆ S ∧ module_basis(R, M, E)",
@@ -580,15 +581,8 @@ var IndependentFullBasis = independentFullBasisThm{family.Add(registry.ProofEntr
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			I *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, finiteM, independent, fullSize Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"M is finite-dimensional",
-				"I is independent",
-				"I has as many members as the dimension")
-			scalarsField, finiteM, independent, fullSize := given[0], given[1], given[2], given[3]
 			E, extension := a.ObtainAs[Set[B]](
 				"I extends to a basis E of M",
 				"∃E:set(B). I ⊆ E ∧ module_basis(R, M, E)",
@@ -643,14 +637,8 @@ var SpanningFullBasis = spanningFullBasisThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			S *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, spansM, fullSize Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"S spans M",
-				"S has as many members as the dimension")
-			scalarsField, spansM, fullSize := given[0], given[1], given[2]
 			E, inside := a.ObtainAs[Set[B]](
 				"over a field the spanning set S holds a basis E of M",
 				"∃E:set(B). E ⊆ S ∧ module_basis(R, M, E)",
@@ -704,12 +692,12 @@ var DimZero = dimZeroThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "module_dim(R, M) = 0 ⇔ M.carrier = {M.zero}",
 	},
-		func(a *Argument, moduleOn module.ModuleFact[on.R, on.M], inv *Arrow[A, A], hypotheses Fact) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"M has a finite basis")
-			scalarsField, finiteM := given[0], given[1]
+		func(
+			a *Argument,
+			moduleOn module.ModuleFact[on.R, on.M],
+			inv *Arrow[A, A],
+			scalarsField, finiteM Fact,
+		) {
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 			empty := a.TermAs[Set[B]]("∅")
 			emptySpan := a.TermAs[Set[B]]("module_span(R, M, ∅)")
@@ -743,7 +731,7 @@ var DimZero = dimZeroThm{family.Add(registry.ProofEntry{
 							Leg(
 								b.TermAs[Set[B]]("module_span(R, M, S)"),
 								"S spans M",
-								By(Normalized, spans)),
+								By(spans)),
 							Leg(
 								emptySpan,
 								"S is ∅",
@@ -882,12 +870,12 @@ var DimTwo = dimTwoThm{family.Add(registry.ProofEntry{
 			"        ¬(a = R.zero ∧ b = R.zero ∧ c = R.zero) ∧ " +
 			"        a • u + b • v + c • w = M.zero)",
 	},
-		func(arg *Argument, moduleOn module.ModuleFact[on.R, on.M], inv *Arrow[A, A], hypotheses Fact) {
-			given := arg.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"M is finite-dimensional")
-			scalarsField, finiteM := given[0], given[1]
+		func(
+			arg *Argument,
+			moduleOn module.ModuleFact[on.R, on.M],
+			inv *Arrow[A, A],
+			scalarsField, finiteM Fact,
+		) {
 			fieldR := arg.Unfolded(scalarsField, field.RingSubfieldDef)
 			ring := module.RingOn.Read(moduleOn)
 			R, M := arg.TermAs[RingOps[A]]("R"), arg.TermAs[ModuleOps[A, B]]("M")
@@ -1318,12 +1306,13 @@ var ZeroSubmoduleDim = zeroSubmoduleDimThm{family.Add(registry.ProofEntry{
 		Conclusion: "finite_dimensional(R, restrict_module(M, {M.zero})) ∧ " +
 			"module_dim(R, restrict_module(M, {M.zero})) = 0",
 	},
-		func(a *Argument, R *Expr[RingOps[A]], inv *Arrow[A, A], M *Expr[ModuleOps[A, B]], h Fact) {
-			given := a.Conjuncts(
-				h,
-				"the scalars form a field",
-				"M is a module")
-			scalarsField, moduleM := given[0], given[1]
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			inv *Arrow[A, A],
+			M *Expr[ModuleOps[A, B]],
+			scalarsField, moduleM Fact,
+		) {
 			zero := a.TermAs[Set[B]]("{M.zero}")
 			Z := a.TermAs[ModuleOps[A, B]]("restrict_module(M, {M.zero})")
 			empty := a.TermAs[Set[B]]("∅")
@@ -1372,14 +1361,8 @@ var SubmoduleDim = submoduleDimThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			N *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, finiteM, isSubmodule Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"M is finite-dimensional",
-				"N is a submodule")
-			scalarsField, finiteM, isSubmodule := given[0], given[1], given[2]
 			nModule := a.Have(
 				"N with M's operations is a module over R",
 				"module_on(R, restrict_module(M, N))",
@@ -1438,15 +1421,8 @@ var SubmoduleDimEq = submoduleDimEqThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			N *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, finiteM, isSubmodule, fullDimension Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"M is finite-dimensional",
-				"N is a submodule of M",
-				"N has M's dimension")
-			scalarsField, finiteM, isSubmodule, fullDimension := given[0], given[1], given[2], given[3]
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 			restricted, carrier :=
 				a.TermAs[ModuleOps[A, B]]("restrict_module(M, N)"), a.TermAs[Set[B]]("M.carrier")
@@ -1544,15 +1520,8 @@ var RankNullity = rankNullityThm{family.Add(registry.ProofEntry{
 			inv *Arrow[A, A],
 			N *Expr[ModuleOps[A, C]],
 			f *Arrow[B, C],
-			hypotheses Fact,
+			scalarsField, moduleN, linear, finiteM Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"N is a module",
-				"f is a homomorphism",
-				"M is finite-dimensional")
-			scalarsField, moduleN, linear, finiteM := given[0], given[1], given[2], given[3]
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 			carrierM := a.TermAs[Set[B]]("M.carrier")
 			kernel := a.TermAs[Set[B]]("group_kernel(N.zero, M.carrier, f)")
@@ -1949,14 +1918,8 @@ var ImageDim = imageDimThm{family.Add(registry.ProofEntry{
 			M *Expr[ModuleOps[A, B]],
 			N *Expr[ModuleOps[A, C]],
 			f *Arrow[B, C],
-			hypotheses Fact,
+			scalarsField, linear, finiteM Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"f is a homomorphism",
-				"M is finite-dimensional")
-			scalarsField, linear, finiteM := given[0], given[1], given[2]
 			moduleM := module_homomorphism.HomSource.Read(linear)
 			moduleN := module_homomorphism.HomTarget.Read(linear)
 			image := a.TermAs[Set[C]]("image(f, M.carrier)")
@@ -2050,15 +2013,8 @@ var InjectiveImageDim = injectiveImageDimThm{family.Add(registry.ProofEntry{
 			M *Expr[ModuleOps[A, B]],
 			N *Expr[ModuleOps[A, C]],
 			f *Arrow[B, C],
-			hypotheses Fact,
+			scalarsField, linear, oneToOne, finiteM Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"f is a homomorphism",
-				"f is one-to-one on M",
-				"M is finite-dimensional")
-			scalarsField, linear, oneToOne, finiteM := given[0], given[1], given[2], given[3]
 			imageModuleRecord := a.TermAs[ModuleOps[A, C]]("restrict_module(N, image(f, M.carrier))")
 			a.Show(
 				"one-to-one, f is an isomorphism of M onto its image, "+
@@ -2097,14 +2053,8 @@ var QuotientDim = quotientDimThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			N *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, finiteM, submoduleN Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"M is finite-dimensional",
-				"N is a submodule of M")
-			scalarsField, finiteM, submoduleN := given[0], given[1], given[2]
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 			quotient := a.TermAs[ModuleOps[A, Set[B]]]("quotient_module(M, N)")
 			projection := a.TermAs[Fun[B, Set[B]]]("coset_map(M.add, N)")
@@ -2312,15 +2262,8 @@ var DimFiniteOfKernelAndImage = dimFiniteOfKernelAndImageThm{family.Add(registry
 			inv *Arrow[A, A],
 			N *Expr[ModuleOps[A, C]],
 			f *Arrow[B, C],
-			hypotheses Fact,
+			scalarsField, linear, finiteKernel, finiteImage Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"f is a homomorphism",
-				"its kernel is finite-dimensional",
-				"and so is its image")
-			scalarsField, linear, finiteKernel, finiteImage := given[0], given[1], given[2], given[3]
 			kernel := a.TermAs[Set[B]]("group_kernel(N.zero, M.carrier, f)")
 			quotient := a.TermAs[ModuleOps[A, Set[B]]]("quotient_module(M, group_kernel(N.zero, M.carrier, f))")
 			image := a.TermAs[ModuleOps[A, C]]("restrict_module(N, image(f, M.carrier))")
@@ -2374,15 +2317,8 @@ var QuotientDimZeroIff = quotientDimZeroIffThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			I, J *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, subI, subJ, jInI Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"I is a submodule of M",
-				"so is J",
-				"J lies in I")
-			scalarsField, subI, subJ, jInI := given[0], given[1], given[2], given[3]
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 			restricted := a.TermAs[ModuleOps[A, B]]("restrict_module(M, I)")
 			quotient := a.TermAs[ModuleOps[A, Set[B]]]("«iModJ»")
@@ -2455,16 +2391,8 @@ var QuotientEnlargeMap = quotientEnlargeMapThm{family.Add(registry.ProofEntry{
 			a *Argument,
 			moduleOn module.ModuleFact[on.R, on.M],
 			I, IPrime, J *Expr[Set[B]],
-			hypotheses Fact,
+			subI, subIPrime, subJ, jInIPrime, iPrimeInI Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"I is a submodule of M",
-				"so is I'",
-				"so is J",
-				"J lies in I'",
-				"I' lies in I")
-			subI, subIPrime, subJ, jInIPrime, iPrimeInI := given[0], given[1], given[2], given[3], given[4]
 			additive := module.AddGroupOn.Read(moduleOn)
 			jInI := a.Have(
 				"J lies in I",
@@ -2655,18 +2583,8 @@ var QuotientChainDim = quotientChainDimThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			I, IPrime, J *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, subI, subIPrime, subJ, jInIPrime, iPrimeInI, finiteQuotient Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"I is a submodule of M",
-				"so is I'",
-				"so is J",
-				"J lies in I'",
-				"I' lies in I",
-				"I/J is finite-dimensional")
-			scalarsField, finiteQuotient := given[0], given[6]
 			R := a.TermAs[RingOps[A]]("R")
 			quotientByJ := a.TermAs[ModuleOps[A, Set[B]]]("«iModJ»")
 			quotientByIPrime := a.TermAs[ModuleOps[A, Set[B]]]("«iModIPrime»")
@@ -2674,11 +2592,11 @@ var QuotientChainDim = quotientChainDimThm{family.Add(registry.ProofEntry{
 			kernelSet := a.TermAs[Set[Set[B]]]("«kernelClasses»")
 			enlarged := a.Conjuncts(
 				GroupPremises(
-					given[1],
-					given[2],
-					given[3],
-					given[4],
-					given[5],
+					subI,
+					subIPrime,
+					subJ,
+					jInIPrime,
+					iPrimeInI,
 					QuotientEnlargeMap.Read(moduleOn).At(I, IPrime, J)),
 				"enlarging a class of J by I' is a linear map from I/J to I/I'",
 				"its image is the whole of I/I'",
@@ -2757,30 +2675,19 @@ var QuotientChainExtend = quotientChainExtendThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			I, IPrime, J *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, subI, subIPrime, subJ, jInIPrime, iPrimeInI, finiteUpper, finiteLower Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"I is a submodule of M",
-				"so is I'",
-				"so is J",
-				"J lies in I'",
-				"I' lies in I",
-				"I/I' is finite-dimensional",
-				"I'/J is finite-dimensional")
-			scalarsField, finiteUpper, finiteLower := given[0], given[6], given[7]
 			R := a.TermAs[RingOps[A]]("R")
 			quotientByJ := a.TermAs[ModuleOps[A, Set[B]]]("«iModJ»")
 			quotientByIPrime := a.TermAs[ModuleOps[A, Set[B]]]("«iModIPrime»")
 			enlarge := a.TermAs[Fun[Set[B], Set[B]]]("«enlarging»")
 			enlarged := a.Conjuncts(
 				GroupPremises(
-					given[1],
-					given[2],
-					given[3],
-					given[4],
-					given[5],
+					subI,
+					subIPrime,
+					subJ,
+					jInIPrime,
+					iPrimeInI,
 					QuotientEnlargeMap.Read(moduleOn).At(I, IPrime, J)),
 				"enlarging a class of J by I' is a linear map from I/J to I/I'",
 				"its image is the whole of I/I'",
@@ -2799,7 +2706,15 @@ var QuotientChainExtend = quotientChainExtendThm{family.Add(registry.ProofEntry{
 					DimFiniteOfKernelAndImage.At(R, quotientByJ, inv, quotientByIPrime, enlarge)))
 			a.Show(
 				"the two layers add up to the dimension of I/J",
-				By(hypotheses, finite, QuotientChainDim.Read(moduleOn).At(inv, I, IPrime, J)))
+				By(
+					scalarsField,
+					subI,
+					subIPrime,
+					subJ,
+					jInIPrime,
+					iPrimeInI,
+					finite,
+					QuotientChainDim.Read(moduleOn).At(inv, I, IPrime, J)))
 		}),
 })}
 
@@ -2827,14 +2742,8 @@ var IsomorphismDim = isomorphismDimThm{family.Add(registry.ProofEntry{
 			inv *Arrow[A, A],
 			N *Expr[ModuleOps[A, C]],
 			f *Arrow[B, C],
-			hypotheses Fact,
+			scalarsField, isomorphism, finiteM Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"f is an isomorphism of M onto N",
-				"M is finite-dimensional")
-			scalarsField, isomorphism, finiteM := given[0], given[1], given[2]
 			onF := a.Conjuncts(
 				a.Unfolded(isomorphism, module_homomorphism.ModuleIsomorphismDef),
 				"f is a homomorphism of M into N",
@@ -2928,15 +2837,8 @@ var IsomorphicDim = isomorphicDimThm{family.Add(registry.ProofEntry{
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			N *Expr[ModuleOps[A, C]],
-			hypotheses Fact,
+			scalarsField, moduleN, isomorphic, finiteM Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"N is an R-module",
-				"M and N are isomorphic",
-				"M is finite-dimensional")
-			scalarsField, isomorphic, finiteM := given[0], given[2], given[3]
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 			f, isomorphism := a.UnpackAs[Fun[B, C]](
 				a.Unfolded(isomorphic, module_homomorphism.ModuleIsomorphicDef), "f")
@@ -2961,12 +2863,14 @@ var FreeModuleDim = freeModuleDimThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "module_dim(R, free_module_record(R, S)) = card(S)",
 	},
-		func(a *Argument, R *Expr[RingOps[A]], inv *Arrow[A, A], S *Expr[Set[D]], hypotheses Fact) {
-			given := a.Conjuncts(
-				hypotheses,
-				"R is a field under inv",
-				"S is finite")
-			scalars := a.Unfolded(given[0], field.RingSubfieldDef)
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			inv *Arrow[A, A],
+			S *Expr[Set[D]],
+			scalarsField, finiteS Fact,
+		) {
+			scalars := a.Unfolded(scalarsField, field.RingSubfieldDef)
 			ring := a.Have(
 				"the scalar ring of the field is R itself",
 				"comm_ring_on(R)",
@@ -3001,16 +2905,16 @@ var FreeModuleDim = freeModuleDimThm{family.Add(registry.ProofEntry{
 						"E is a finite basis of the free module",
 						By(
 							Normalized,
-							given[1],
+							finiteS,
 							Edef,
-							given[0],
+							scalarsField,
 							free_module.FreeModuleOn.Read(ring).At(S),
 							free_module.DeltaAtBasis.Read(ring).At(S),
 							finite_set.FiniteImage.At(delta, S),
 							DimBasis.At(R, a.TermAs[ModuleOps[A, Fun[D, A]]]("free_module_record(R, S)"), inv, E))),
 					FinalLeg(
 						"the injective indicator map counts one basis vector per point of S",
-						By(Normalized, given[1], Edef, injective, cardinality.CardImageInj.At(delta, S))),
+						By(Normalized, finiteS, Edef, injective, cardinality.CardImageInj.At(delta, S))),
 				))
 		}),
 })}
@@ -3058,6 +2962,63 @@ var FreeModuleFiniteDim = freeModuleFiniteDimThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// IndependentEmbeddingBound — over a field, a set that a one-to-one map
+// carries onto independent vectors of the free module on a finite set S
+// has at most |S| members: the free module has dimension |S|
+// (FreeModuleFiniteDim), an independent set in it is finite with at most
+// that many members (IndependentBound), and the map counts its source.
+var IndependentEmbeddingBound = independentEmbeddingBoundThm{family.Add(registry.ProofEntry{
+	Name: "IndependentEmbeddingBound",
+	Key:  "prop_be14a0312cc9bd86",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀inv:(A → A). ∀S:set(D). ∀X:set(E). ∀f:(E → D → A).",
+		Hypotheses: []string{
+			"ring_subfield(R, inv, R.carrier)",
+			"finite(S)",
+			"injective_on(X, f)",
+			"module_independent(R, free_module_record(R, S), image(f, X))",
+		},
+		Conclusion: "finite(X) ∧ card(X) ≤ card(S)",
+	}, func(
+		arg *Argument,
+		R *Expr[RingOps[A]],
+		inv *Arrow[A, A],
+		S *Expr[Set[D]],
+		X *Expr[Set[E]],
+		f *Expr[Fun2[E, D, A]],
+		scalarsField, finiteS, injective, independent Fact,
+	) {
+		ring := arg.Have(
+			"the scalar ring of the field is R itself",
+			"comm_ring_on(R)",
+			By(
+				field.RingOn.Read(arg.Unfolded(scalarsField, field.RingSubfieldDef)),
+				field.FieldRingDef,
+				module_record.RestrictRingDef.At(R, arg.TermAs[Set[A]]("R.carrier")),
+				module_record.RestrictRingCarrier.At(R)))
+		images := arg.TermAs[Set[Fun[D, A]]]("image(f, X)")
+		bound := arg.Have(
+			"the independent image lies in a space of dimension |S|, so it is finite with at most |S| members",
+			"finite(image(f, X)) ∧ card(image(f, X)) ≤ card(S)",
+			By(
+				Normalized,
+				scalarsField,
+				finiteS,
+				independent,
+				free_module.FreeModuleOn.Read(ring).At(S),
+				FreeModuleFiniteDim.At(R, inv, S),
+				IndependentBound.At(
+					R, arg.TermAs[ModuleOps[A, Fun[D, A]]]("free_module_record(R, S)"), inv, images)))
+		finiteX := arg.Have(
+			"a one-to-one map with a finite image has a finite source",
+			"finite(X)",
+			By(injective, bound, finite_set.FiniteImageInjEq.At(f, X)))
+		arg.Show(
+			"and as many points as its image",
+			ByArith(injective, finiteX, bound, cardinality.CardImageInj.At(f, X)))
+	}),
+})}
+
 // ---------------------------------------------------------------------------
 // A chain of images
 // ---------------------------------------------------------------------------
@@ -3091,16 +3052,8 @@ var ImageChainStabilizes = imageChainStabilizesThm{family.Add(registry.ProofEntr
 			inv *Arrow[A, A],
 			f *Arrow[B, B],
 			W *Arrow[Nat, Set[B]],
-			hypotheses Fact,
+			scalarsField, finiteM, endo, start, next Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"M is finite-dimensional",
-				"f is an endomorphism of M",
-				"the chain starts at M",
-				"each term is the image of the one before")
-			scalarsField, finiteM, endo, start, next := given[0], given[1], given[2], given[3], given[4]
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 
 			// An induction step reaches W(suc(n)) where the recursion speaks of
@@ -3252,7 +3205,7 @@ var ImageChainStabilizes = imageChainStabilizesThm{family.Add(registry.ProofEntr
 									Leg(
 										W.Apply(mNext),
 										"the recursion at m",
-										By(Normalized, next.At(m))),
+										By(next.At(m))),
 									FinalLeg(
 										"and the chain pauses at m",
 										By(settles)),
@@ -3299,17 +3252,8 @@ var BoundedChainUnion = boundedChainUnionThm{family.Add(registry.ProofEntry{
 			inv *Arrow[A, A],
 			W *Arrow[Nat, Set[B]],
 			b *Expr[Nat],
-			hypotheses Fact,
+			scalarsField, submodules, increasing, bounded, covering Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"every W(d) is a submodule of M",
-				"the chain increases",
-				"each W(d) is finite-dimensional, of dimension at most b",
-				"every member of M lies in some W(d)")
-			scalarsField, submodules, increasing, bounded, covering :=
-				given[0], given[1], given[2], given[3], given[4]
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 
 			// The dimensions are bounded by b, so one of them is largest.
@@ -3359,7 +3303,6 @@ var BoundedChainUnion = boundedChainUnionThm{family.Add(registry.ProofEntry{
 					sub.Show(
 						"a submodule of the finite-dimensional W(e) of its dimension is W(e)",
 						By(
-							Normalized,
 							outerModule,
 							scalarsField,
 							bounded.At(e),
@@ -3425,16 +3368,8 @@ var ScalarPowerImagesStabilize = scalarPowerImagesStabilizeThm{family.Add(regist
 			inv *Arrow[A, A],
 			M *Expr[ModuleOps[A, B]],
 			c *Expr[A],
-			given Fact,
+			overS, subfieldK, kS, finite, cS Fact,
 		) {
-			parts := a.Conjuncts(
-				given,
-				"M is a module over S",
-				"k is a field under R's operations",
-				"k lies in S",
-				"M is finite-dimensional over k",
-				"c is a scalar of S")
-			overS, subfieldK, kS, finite, cS := parts[0], parts[1], parts[2], parts[3], parts[4]
 			fieldK := a.Unfolded(subfieldK, field.RingSubfieldDef)
 			fieldRing := a.Simplified(field.RingOn.Read(fieldK), Fwd(field.FieldRingDef))
 			subringK := a.Have(
@@ -3538,15 +3473,8 @@ var IdealQuotientModuleOn = idealQuotientModuleOnThm{family.Add(registry.ProofEn
 			k *Expr[Set[A]],
 			inv *Arrow[A, A],
 			I *Expr[Set[A]],
-			given Fact,
+			ring, scalars, kInR, ideal Fact,
 		) {
-			premises := a.Conjuncts(
-				given,
-				"R is a commutative ring",
-				"k is a field",
-				"k lies in R",
-				"I is an ideal")
-			ring, scalars, kInR, ideal := premises[0], premises[1], premises[2], premises[3]
 			K, V := a.TermAs[RingOps[A]]("restrict_ring(R, k)"), a.TermAs[ModuleOps[A, A]]("regular_module(R)")
 			subfield := a.Have(
 				"the scalar field is a subring of R",
@@ -3589,13 +3517,7 @@ var QuotientOneNonzero = quotientOneNonzeroThm{family.Add(registry.ProofEntry{
 			{Name: "Q", Text: "quotient_module(regular_module(R), I)"},
 		},
 	},
-		func(a *Argument, R *Expr[RingOps[A]], I *Expr[Set[A]], given Fact) {
-			premises := a.Conjuncts(
-				given,
-				"R is a commutative ring",
-				"I is an ideal",
-				"I does not hold one")
-			ring, ideal, proper := premises[0], premises[1], premises[2]
+		func(a *Argument, R *Expr[RingOps[A]], I *Expr[Set[A]], ring, ideal, proper Fact) {
 			one := a.TermAs[A]("R.one")
 			additiveOps := a.TermAs[quotient_group.GroupOps[A]]("additive_group(R)")
 			a.Show(
@@ -3646,17 +3568,8 @@ var FieldResiduesColength = fieldResiduesColengthThm{family.Add(registry.ProofEn
 			k *Expr[Set[A]],
 			inv *Arrow[A, A],
 			I *Expr[Set[A]],
-			given Fact,
+			ring, scalars, kInR, ideal, zeroOrResidues Fact,
 		) {
-			premises := a.Conjuncts(
-				given,
-				"R is a commutative ring",
-				"k is a field",
-				"k lies in R",
-				"I is an ideal",
-				"I is all of R or the ideal of a k-rational point")
-			ring, scalars, kInR, ideal, zeroOrResidues :=
-				premises[0], premises[1], premises[2], premises[3], premises[4]
 			// k under the restriction of R to it: the scalar field the
 			// dimension laws below are read at.
 			scalarField := a.Have(
@@ -3837,18 +3750,8 @@ var IdealColengthOneRational = idealColengthOneRationalThm{family.Add(registry.P
 			k *Expr[Set[A]],
 			inv *Arrow[A, A],
 			I *Expr[Set[A]],
-			given Fact,
+			ring, scalars, kInR, ideal, finite, line Fact,
 		) {
-			premises := a.Conjuncts(
-				given,
-				"R is a commutative ring",
-				"k is a field",
-				"k lies in R",
-				"I is an ideal",
-				"R modulo I is finite-dimensional over k",
-				"and of dimension one")
-			ring, scalars, kInR, ideal, finite, line :=
-				premises[0], premises[1], premises[2], premises[3], premises[4], premises[5]
 			K, V, Q :=
 				a.TermAs[RingOps[A]]("restrict_ring(R, k)"),
 				a.TermAs[ModuleOps[A, A]]("regular_module(R)"),
@@ -4056,17 +3959,8 @@ var RationalIffColengthOne = rationalIffColengthOneThm{family.Add(registry.Proof
 			k *Expr[Set[A]],
 			inv *Arrow[A, A],
 			S, I *Expr[Set[A]],
-			given Fact,
+			ring, scalars, subringS, kInS, ideal Fact,
 		) {
-			premises := a.Conjuncts(
-				given,
-				"R is a commutative ring",
-				"k is a field",
-				"S is a subring of R",
-				"k lies in S",
-				"I is an ideal of S")
-			ring, scalars, subringS, kInS, ideal :=
-				premises[0], premises[1], premises[2], premises[3], premises[4]
 			ringS := a.TermAs[RingOps[A]]("restrict_ring(R, S)")
 			own := a.Conjuncts(
 				a.Have(
@@ -4200,7 +4094,7 @@ var HomSetAgreeOnBasis = homSetAgreeOnBasisThm{family.Add(registry.ProofEntry{
 							expandφ,
 							expandψ,
 							termwise,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								add,
 								zero,
 								E,

@@ -57,19 +57,8 @@ var DirectSumDim = directSumDimThm{family.Add(registry.ProofEntry{
 			inv *Arrow[A, A],
 			M *Expr[ModuleOps[A, B]],
 			U, W *Expr[Set[B]],
-			h Fact,
+			scalarsField, moduleM, subU, subW, meet, finU, finW Fact,
 		) {
-			given := a.Conjuncts(
-				h,
-				"the scalars form a field",
-				"M is a module",
-				"U is a submodule",
-				"W is a submodule",
-				"U and W meet only in zero",
-				"U is finite-dimensional",
-				"W is finite-dimensional")
-			scalarsField, moduleM, subU, subW, meet, finU, finW :=
-				given[0], given[1], given[2], given[3], given[4], given[5], given[6]
 			fieldR := a.Unfolded(scalarsField, field.RingSubfieldDef)
 			sum := a.TermAs[Set[B]]("set_mul(M.add, U, W)")
 			subSum := a.Have(
@@ -410,18 +399,12 @@ var QuotientComplementBasis = quotientComplementBasisThm{family.Add(registry.Pro
 		Conclusion: "module_basis(R, «quotientUW», image(coset_map(M.add, W), T)) ∧ " +
 			"injective_on(T, coset_map(M.add, W))",
 	},
-		func(a *Argument, moduleOn module.ModuleFact[on.R, on.M], U, W, T *Expr[Set[B]], hypotheses Fact) {
-			given := a.Conjuncts(
-				hypotheses,
-				"U is a submodule",
-				"W is a submodule",
-				"W lies in U",
-				"T lies in U",
-				"T is independent",
-				"U is the span of T plus W",
-				"the span of T meets W only in zero")
-			subU, subW, wInU, tInU, independentT, spanned, meets :=
-				given[0], given[1], given[2], given[3], given[4], given[5], given[6]
+		func(
+			a *Argument,
+			moduleOn module.ModuleFact[on.R, on.M],
+			U, W, T *Expr[Set[B]],
+			subU, subW, wInU, tInU, independentT, spanned, meets Fact,
+		) {
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 			sub := a.TermAs[ModuleOps[A, B]]("restrict_module(M, U)")
 			quotient := a.TermAs[ModuleOps[A, Set[B]]]("«quotientUW»")
@@ -590,21 +573,8 @@ var QuotientComplementDim = quotientComplementDimThm{family.Add(registry.ProofEn
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			U, W, T *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, subU, subW, wInU, finiteT, tInU, independentT, spanned, meets Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"U is a submodule",
-				"W is a submodule",
-				"W lies in U",
-				"T is finite",
-				"T lies in U",
-				"T is independent",
-				"U is the span of T plus W",
-				"the span of T meets W only in zero")
-			scalarsField, subU, subW, wInU, finiteT, tInU, independentT, spanned, meets :=
-				given[0], given[1], given[2], given[3], given[4], given[5], given[6], given[7], given[8]
 			R := a.TermAs[RingOps[A]]("R")
 			quotient := a.TermAs[ModuleOps[A, Set[B]]]("«quotientUW»")
 			projection := a.TermAs[Fun[B, Set[B]]]("λu:B. left_coset(M.add, u, W)")
@@ -643,6 +613,149 @@ var QuotientComplementDim = quotientComplementDimThm{family.Add(registry.ProofEn
 		}),
 })}
 
+// QuotientSpannedFinite — over a field, U/W is finite-dimensional once U
+// lies in the span of a finite G ⊆ U plus W: a member of U is a member of
+// the span of G plus one of W, which does not move its class, so every
+// class is the class of a member of the span of G, and the finitely many
+// classes of G span U/W.
+var QuotientSpannedFinite = quotientSpannedFiniteThm{family.Add(registry.ProofEntry{
+	Name: "QuotientSpannedFinite",
+	Key:  "prop_2ff05e6d0371103e",
+	Build: module.ModuleOn.Law(Statement{
+		Binders: "∀inv:(A → A). ∀U W G:set(B).",
+		Hypotheses: []string{
+			"ring_subfield(R, inv, R.carrier)",
+			"submodule(R, M, U)",
+			"submodule(R, M, W)",
+			"W ⊆ U",
+			"finite(G)",
+			"G ⊆ U",
+			"U ⊆ set_mul(M.add, module_span(R, M, G), W)",
+		},
+		Conclusion: "finite_dimensional(R, «quotientUW»)",
+	},
+		func(
+			a *Argument,
+			moduleOn module.ModuleFact[on.R, on.M],
+			inv *Arrow[A, A],
+			U, W, G *Expr[Set[B]],
+			scalarsField, subU, subW, wInU, finiteG, gInU, spanned Fact,
+		) {
+			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
+			sub := a.TermAs[ModuleOps[A, B]]("restrict_module(M, U)")
+			quotient := a.TermAs[ModuleOps[A, Set[B]]]("«quotientUW»")
+			projection := a.TermAs[Fun[B, Set[B]]]("λu:B. left_coset(M.add, u, W)")
+			span := a.TermAs[Set[B]]("module_span(R, M, G)")
+			additive := module.AddGroupOn.Read(moduleOn)
+			q := quotientOf(a, moduleOn, U, W, subU, subW, wInU)
+
+			spanInU := a.Have(
+				"the span of G lies in U",
+				"module_span(R, M, G) ⊆ U",
+				By(subU, gInU, submodule.SpanLeast.At(R, M, G, U)))
+			sameSpan := a.Have(
+				"the span of G in U is its span in M",
+				"module_span(R, restrict_module(M, U), G) = module_span(R, M, G)",
+				By(subU, gInU, linear_independence.SpanRestrict.Read(moduleOn).At(U, G)))
+			absorb := a.Have(
+				"adding a member of W does not move a class",
+				"∀s w:B. s ∈ M.carrier ∧ w ∈ W ⇒ left_coset(M.add, s, W) = left_coset(M.add, s + w, W)",
+				Derive(func(b *Argument) {
+					s := b.FixAs[B]("s")
+					w := b.FixAs[B]("w")
+					parts := b.Conjuncts(
+						b.Assume(),
+						"s lies in M",
+						"w lies in W")
+					wm := b.MemberOf[on.M](w, b.Have(
+						"w lies in M",
+						"w ∈ M.carrier",
+						BySets(parts[1], submodule.SubmoduleSubset.Read(subW))))
+					sm := b.MemberOf[on.M](s, parts[0])
+					sw := group.MulIn.Read(additive).At(sm, wm)
+					b.Show(
+						"the difference -s + (s + w) is w, a member of W",
+						By(
+							parts[1],
+							submodule.SubmoduleSubgroup.Read(subW),
+							group.InvMulCancelLeftOn.Read(additive).At(sm, wm),
+							group.LeftCosetEqOn.Read(additive).At(sm, sw, W)))
+				}))
+			reach := a.Have(
+				"the class of a member of U is the class of a member of the span of G",
+				"image(λu:B. left_coset(M.add, u, W), U) ⊆ "+
+					"image(λu:B. left_coset(M.add, u, W), module_span(R, M, G))",
+				Simp(Fwd(set_basic.SubsetDef)),
+				Derive(func(b *Argument) {
+					X := b.FixAs[Set[B]]("X")
+					x, xIs := b.UnpackAs[B](b.Have(
+						"X is the class of a member x of U",
+						"∃x:B. X = left_coset(M.add, x, W) ∧ x ∈ U",
+						By(b.Assume(), set_basic.InImage.At(projection, U, X))), "x")
+					xParts := b.Conjuncts(
+						xIs,
+						"X is the class of x",
+						"x lies in U")
+					xInSum := b.Have(
+						"x lies in the span of G plus W",
+						"x ∈ set_mul(M.add, module_span(R, M, G), W)",
+						BySets(xParts[1], spanned))
+					s, w, split := b.Unpack2As[B, B](b.Have(
+						"x is a member of the span of G plus a member of W",
+						"∃s w:B. s ∈ module_span(R, M, G) ∧ w ∈ W ∧ x = s + w",
+						By(xInSum, quotient_group.InSetMul.At(b.TermAs[Op[B]]("M.add"), span, W, x))), "s", "w")
+					sParts := b.Conjuncts(
+						split,
+						"s lies in the span of G",
+						"w lies in W",
+						"x is their sum")
+					sInM := b.Have(
+						"s lies in M",
+						"s ∈ M.carrier",
+						BySets(sParts[0], spanInU, q.uInM))
+					b.Show(
+						"so X is the class of s",
+						By(
+							xParts[0],
+							sParts[0],
+							sParts[2],
+							sInM,
+							sParts[1],
+							absorb.At(s, w),
+							set_basic.InImage.At(projection, span, X)))
+				}))
+			classes := a.Have(
+				"so every class modulo W is the class of a member of the span of G",
+				"image(λu:B. left_coset(M.add, u, W), module_span(R, M, G)) = left_cosets(M.add, U, W)",
+				q.classes.Rw(),
+				By(
+					reach,
+					spanInU,
+					set_image.ImageSubset.At(projection, span, U),
+					set_order.SubsetAntisym.At(
+						a.TermAs[Set[Set[B]]]("image(λu:B. left_coset(M.add, u, W), module_span(R, M, G))"),
+						a.TermAs[Set[Set[B]]]("image(λu:B. left_coset(M.add, u, W), U)"))))
+			spans := a.Have(
+				"the finitely many classes of G span U/W",
+				"finite(image(λu:B. left_coset(M.add, u, W), G)) ∧ "+
+					"image(λu:B. left_coset(M.add, u, W), G) ⊆ left_cosets(M.add, U, W) ∧ "+
+					"module_span(R, «quotientUW», image(λu:B. left_coset(M.add, u, W), G)) = left_cosets(M.add, U, W)",
+				By(
+					q.projection,
+					gInU,
+					sameSpan,
+					classes,
+					finiteG,
+					q.classes,
+					finite_set.FiniteImage.At(projection, G),
+					set_image.ImageSubset.At(projection, G, U),
+					linear_independence.HomSpan.At(R, sub, quotient, projection, G)))
+			a.Show(
+				"so U/W is finite-dimensional",
+				By(spans, scalarsField, q.module, FiniteDimensionalSpanning.At(R, quotient, inv)))
+		}),
+})}
+
 // QuotientComplementLift — a finite-dimensional U/W has such a
 // complement, with dim U/W members: a finite basis S of classes, each
 // class lifted to a representative in U, chosen by inverse_on. The
@@ -677,16 +790,8 @@ var QuotientComplementLift = quotientComplementLiftThm{family.Add(registry.Proof
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			U, W *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, subU, subW, wInU, finiteQuotient Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"U is a submodule",
-				"W is a submodule",
-				"W lies in U",
-				"U/W is finite-dimensional")
-			scalarsField, subU, subW, wInU, finiteQuotient := given[0], given[1], given[2], given[3], given[4]
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 			sub := a.TermAs[ModuleOps[A, B]]("restrict_module(M, U)")
 			quotient := a.TermAs[ModuleOps[A, Set[B]]]("«quotientUW»")
@@ -988,22 +1093,8 @@ var QuotientDirectSumDim = quotientDirectSumDimThm{family.Add(registry.ProofEntr
 			moduleOn module.ModuleFact[on.R, on.M],
 			inv *Arrow[A, A],
 			U1, U2, W1, W2 *Expr[Set[B]],
-			hypotheses Fact,
+			scalarsField, subU1, subU2, subW1, subW2, w1InU1, w2InU2, direct, finite1, finite2 Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"U₁ is a submodule",
-				"U₂ is a submodule",
-				"W₁ is a submodule",
-				"W₂ is a submodule",
-				"W₁ lies in U₁",
-				"W₂ lies in U₂",
-				"U₁ and U₂ meet only in zero",
-				"U₁/W₁ is finite-dimensional",
-				"U₂/W₂ is finite-dimensional")
-			scalarsField, subU1, subU2, subW1, subW2, w1InU1, w2InU2, direct, finite1, finite2 :=
-				given[0], given[1], given[2], given[3], given[4], given[5], given[6], given[7], given[8], given[9]
 			fieldR := a.Unfolded(scalarsField, field.RingSubfieldDef)
 			R, M := a.TermAs[RingOps[A]]("R"), a.TermAs[ModuleOps[A, B]]("M")
 			add := a.TermAs[Op[B]]("M.add")

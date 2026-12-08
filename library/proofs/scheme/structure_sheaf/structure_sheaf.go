@@ -1502,7 +1502,7 @@ var StructureSectionRing = structureSectionRingThm{family.Add(registry.ProofEntr
 		a.Show(
 			"the section ring record satisfies the ring axioms",
 			Simp(Fwd(SpecSectionOps)),
-			By(comm_ring.CommRingOn, additive, multiplicative, distributes, difference))
+			By(comm_ring.CommRingOnMonoidIff, additive, multiplicative, distributes, difference))
 	}),
 })}
 

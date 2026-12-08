@@ -1,7 +1,8 @@
 // derivative.go — the derivatives of the power, in its base and in its
 // exponent. Both are the chain rule through exp: near a positive base the
 // power is y ↦ exp(a·log y), and at a fixed positive base it is
-// b ↦ exp(b·log x). The power at a linear exponent, t ↦ x^(−δt), has an
+// b ↦ exp(b·log x). At the exponent 1/2 the first is the derivative of the
+// square root. The power at a linear exponent, t ↦ x^(−δt), has an
 // exponential primitive, which integrates it over ⟦0, 1⟧.
 
 package real_rpow
@@ -105,6 +106,55 @@ var RpowDerivativeBase = rpowDerivativeBaseThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// SqrtDerivative — at a positive x the square root has derivative
+// 1/(2√x). Near x the root is the power y ↦ y^(1/2) (RpowSqrt), a
+// derivative sees only a ball (DerivativeLocal), and the power's derivative
+// (1/2)·x^(1/2 − 1) is 1/(2√x) because x^(−1/2) is the reciprocal of √x.
+var SqrtDerivative = sqrtDerivativeThm{family.Add(registry.ProofEntry{
+	Name: "SqrtDerivative",
+	Key:  "prop_dc5a04c1be8593a9",
+	Build: family.Theorem(Statement{
+		Binders: "∀x:real.",
+		Hypotheses: []string{
+			"&0 < x",
+		},
+		Conclusion: "real_derivative_at(real_sqrt, x, &1 / (&2 * real_sqrt(x)))",
+	}, func(a *Argument, x *Expr[Real], positive Fact) {
+		half := a.TermAs[Real]("&1 / &2")
+		reciprocal := a.Have(
+			"x^(1/2 − 1) = x^(−1/2) is the reciprocal of x^(1/2) = √x",
+			"real_rpow(x, &1 / &2 - &1) = real_inv(real_sqrt(x))",
+			ByArith(positive, RpowNeg.At(x, half), RpowSqrt.At(x)))
+		value := a.Have(
+			"so the power's derivative (1/2)·x^(1/2 − 1) at x is 1/(2√x)",
+			"&1 / &2 * real_rpow(x, &1 / &2 - &1) = &1 / (&2 * real_sqrt(x))",
+			ByArith(reciprocal))
+		agree := a.Have(
+			"on the ball of radius x about x every point is positive, so there √y = y^(1/2)",
+			"∀y:real. |y - x| < x ⇒ real_sqrt(y) = real_rpow(y, &1 / &2)",
+			Derive(func(b *Argument) {
+				y := b.FixAs[Real]()
+				near := b.Assume()
+				b.Show(
+					"y is positive, and the power 1/2 of a nonnegative real is its root",
+					ByArith(near, RpowSqrt.At(y)))
+			}))
+		a.Show(
+			"a derivative sees only a ball, so √ has the power's derivative at x",
+			By(
+				value,
+				positive,
+				agree,
+				RpowDerivativeBase.At(x, half),
+				real_derivative.DerivativeLocal.At(
+					a.TermAs[Fun[Real, Real]]("real_sqrt"),
+					a.TermAs[Fun[Real, Real]]("λy:real. real_rpow(y, &1 / &2)"),
+					x,
+					x,
+					a.TermAs[Real]("&1 / &2 * real_rpow(x, &1 / &2 - &1)"))))
+	}),
+})}
+
 // RpowDerivativeExponent — at a positive base x the power b ↦ x^b has
 // derivative x^a·log x at a: it is b ↦ exp(b·log x), whose inner function
 // b ↦ b·log x has derivative log x, and exp is its own derivative.
@@ -196,7 +246,7 @@ var RpowExponentIntegral = rpowExponentIntegralThm{family.Add(registry.ProofEntr
 		logPos := a.Have(
 			"the logarithm of a base above one is positive",
 			"&0 < log(x)",
-			ByArith(given, real_exp_log.LogOne, real_exp_log.LogLessIff.At(one, x)))
+			By(given, real_exp_log.LogPos.At(x)))
 		derivative := a.Have(
 			"the specified primitive differentiates to the majorant",
 			"∀t:real. real_derivative_at(λu:real. -(M / log(x)) * «profile»(u), t, M * δ * «profile»(t))",

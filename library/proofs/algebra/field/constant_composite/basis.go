@@ -1,5 +1,8 @@
-// basis.go — a k-basis of l stays a K-basis of the composite K(l), and
-// the coordinates of an element along it.
+// basis.go — the composite K(l) as a subfield: it grows with l, adjoining
+// l to K(k) for k inside l gives K(l), and the composite with the algebraic
+// closure of a finite field is the union of the composites with its finite
+// subfields; a k-basis of l stays a K-basis of K(l), and the coordinates of
+// an element along it.
 
 package constant_composite
 
@@ -9,7 +12,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/function_field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -20,6 +25,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/scalar_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tensor_product"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
@@ -56,6 +62,239 @@ var ConstantCompositeSubfield = constantCompositeSubfieldThm{family.Add(registry
 					field.SubfieldSubset.At(m, l),
 					algebraic_element.AdjoinSubfield.At(m, K, l)))
 		}),
+})}
+
+// ConstantCompositeMono — the composite grows with the set adjoined: when k lies
+// in l, K(k) lies in K(l), every subfield holding K and l holding K and k.
+var ConstantCompositeMono = constantCompositeMonoThm{family.Add(registry.ProofEntry{
+	Name: "ConstantCompositeMono",
+	Key:  "prop_f446b19a3b7c1f2e",
+	Build: family.Theorem(Statement{
+		Binders:    "∀M:field_ops(A). ∀K k l:set(A).",
+		Hypotheses: []string{"k ⊆ l"},
+		Conclusion: "constant_composite(M, K, k) ⊆ constant_composite(M, K, l)",
+	}, func(a *Argument, M *Expr[FieldOps[A]], K, k, l *Expr[Set[A]], kInL Fact) {
+		a.Show(
+			"each composite is the meet of the subfields holding K and the set, over l a meet of fewer of them",
+			Simp(Fwd(ConstantCompositeDef), Fwd(algebraic_element.FieldAdjoinDef)),
+			BySets(kInL))
+	}),
+})}
+
+// ConstantCompositeAbsorb — adjoining l to K(k) gives K(l) when k lies in l:
+// K(l) is a subfield holding K(k) and l, and K(k)(l) one holding K and l, so
+// each lies in the other.
+var ConstantCompositeAbsorb = constantCompositeAbsorbThm{family.Add(registry.ProofEntry{
+	Name: "ConstantCompositeAbsorb",
+	Key:  "prop_82019141326ffff0",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀K k l:set(A).",
+		Hypotheses: []string{
+			"subfield(M, K)",
+			"subfield(M, k)",
+			"subfield(M, l)",
+			"k ⊆ l",
+		},
+		Conclusion: "constant_composite(M, constant_composite(M, K, k), l) = constant_composite(M, K, l)",
+	}, func(a *Argument, M field.FieldFact[on.M], K, k, l *Expr[Set[A]], subK, subk, subl, kInL Fact) {
+		m := a.TermAs[FieldOps[A]]("M")
+		inner := a.TermAs[Set[A]]("constant_composite(M, K, k)")
+		outer := a.TermAs[Set[A]]("constant_composite(M, constant_composite(M, K, k), l)")
+		target := a.TermAs[Set[A]]("constant_composite(M, K, l)")
+		innerField := a.Conjuncts(
+			GroupPremises(subK, subk, ConstantCompositeSubfield.Read(M).At(K, k)),
+			"K(k) is a subfield",
+			"holding K",
+			"and k")
+		targetField := a.Conjuncts(
+			GroupPremises(subK, subl, ConstantCompositeSubfield.Read(M).At(K, l)),
+			"K(l) is a subfield",
+			"holding K",
+			"and l")
+		outerField := a.Conjuncts(
+			GroupPremises(innerField[0], subl, ConstantCompositeSubfield.Read(M).At(inner, l)),
+			"K(k)(l) is a subfield",
+			"holding K(k)",
+			"and l")
+		into := a.Have(
+			"K(k)(l) lies in K(l), which holds K(k) and l",
+			"constant_composite(M, constant_composite(M, K, k), l) ⊆ constant_composite(M, K, l)",
+			By(
+				Normalized,
+				targetField[0],
+				targetField[2],
+				kInL,
+				ConstantCompositeMono.At(m, K, k, l),
+				ConstantCompositeDef.At(m, inner, l),
+				algebraic_element.AdjoinLeast.Read(M).At(inner, l, target)))
+		holdsK := a.Have(
+			"K(k)(l) holds K",
+			"K ⊆ constant_composite(M, constant_composite(M, K, k), l)",
+			BySets(innerField[1], outerField[1]))
+		onto := a.Have(
+			"so K(l) lies in K(k)(l)",
+			"constant_composite(M, K, l) ⊆ constant_composite(M, constant_composite(M, K, k), l)",
+			By(
+				Normalized,
+				outerField[0],
+				outerField[2],
+				holdsK,
+				ConstantCompositeDef.At(m, K, l),
+				algebraic_element.AdjoinLeast.Read(M).At(K, l, outer)))
+		a.Show(
+			"so the two are equal",
+			By(into, onto, set_order.SubsetAntisym.At(outer, target)))
+	}),
+})}
+
+// ClosedConstantCompositeUnion — the composite of K with the algebraic
+// closure of a finite subfield k is the union of its composites with the
+// fields of card(k)^r elements, r > 0. Those composites lie in it and two of
+// them lie in a third, so their union is a subfield
+// (field.DirectedUnionSubfield); it holds K, and the closure, which is the
+// union of the fields of card(k)^r elements (finite_field.FiniteConstantsUnion),
+// so it holds the composite.
+var ClosedConstantCompositeUnion = closedConstantCompositeUnionThm{family.Add(registry.ProofEntry{
+	Name: "ClosedConstantCompositeUnion",
+	Key:  "prop_a1dc704e7e642c1f",
+	Build: family.Theorem(Statement{
+		Abbrev: Abbrev{
+			{Name: "level", Text: "λr:num. " +
+				"    constant_composite(M, K, finite_constants(field_ring(M), card(k), r))"},
+			{Name: "levels", Text: "{«level»(r) | r:num | 0 < r}"},
+		},
+		Binders: "∀M:field_on(A). ∀K k:set(A).",
+		Hypotheses: []string{
+			"algebraically_closed_field(M)",
+			"subfield(M, K)",
+			"subfield(M, k)",
+			"finite(k)",
+		},
+		Conclusion: "constant_composite(M, K, algebraic_elements(M, k)) = ⋃«levels»",
+	}, func(
+		a *Argument,
+		M field.FieldFact[on.M],
+		K, k *Expr[Set[A]],
+		closed, subK, subk, finiteK Fact,
+	) {
+		m := a.TermAs[FieldOps[A]]("M")
+		q := a.TermAs[Nat]("card(k)")
+		ring := field.RingOn.Read(M)
+		closure := a.TermAs[Set[A]]("algebraic_elements(M, k)")
+		union := a.TermAs[Set[A]]("⋃«levels»")
+		levels := a.Have(
+			"each level is a subfield holding K and its constants, inside the composite with the closure",
+			Statement{
+				Binders:    "∀r:num.",
+				Hypotheses: []string{"0 < r"},
+				Conclusion: "subfield(M, «level»(r)) ∧ " +
+					"K ⊆ «level»(r) ∧ " +
+					"finite_constants(field_ring(M), card(k), r) ⊆ «level»(r) ∧ " +
+					"«level»(r) ⊆ constant_composite(M, K, algebraic_elements(M, k))",
+			},
+			Derive(func(b *Argument) {
+				r := b.FixAs[Nat]("r")
+				positive := b.Assume()
+				constants := b.TermAs[Set[A]]("finite_constants(field_ring(M), card(k), r)")
+				b.Show(
+					"the constants of the level are a subfield of algebraic elements",
+					By(
+						closed,
+						subK,
+						subk,
+						finiteK,
+						positive,
+						finite_field.FiniteConstantsSubfield.Read(M).At(k, r),
+						finite_field.FiniteConstantsInClosure.Read(M).At(k, r),
+						ConstantCompositeSubfield.Read(M).At(K, constants),
+						ConstantCompositeMono.At(m, K, constants, closure)))
+			}))
+		directed := a.Have(
+			"two levels lie in the level of their product",
+			"∀r s:num. 0 < r ∧ 0 < s ⇒ 0 < r * s ∧ «level»(r) ⊆ «level»(r * s) ∧ «level»(s) ⊆ «level»(r * s)",
+			Derive(func(b *Argument) {
+				r := b.FixAs[Nat]("r")
+				s := b.FixAs[Nat]("s")
+				positive := b.Assume()
+				product := b.TermAs[Nat]("r * s")
+				constantsR := b.TermAs[Set[A]]("finite_constants(field_ring(M), card(k), r)")
+				constantsS := b.TermAs[Set[A]]("finite_constants(field_ring(M), card(k), s)")
+				constantsProduct := b.TermAs[Set[A]]("finite_constants(field_ring(M), card(k), r * s)")
+				positiveProduct := b.Have(
+					"the product is positive",
+					"0 < r * s",
+					ByArith(positive))
+				b.Show(
+					"r and s divide r·s, and the constants grow along divisibility",
+					By(
+						positiveProduct,
+						nat_divides.DividesOwnMultiple.At(r, s),
+						nat_divides.DividesOwnMultiple.At(s, r),
+						finite_field.FiniteConstantsMono.Read(ring).At(q, r, product),
+						finite_field.FiniteConstantsMono.Read(ring).At(q, s, product),
+						ConstantCompositeMono.At(m, K, constantsR, constantsProduct),
+						ConstantCompositeMono.At(m, K, constantsS, constantsProduct)))
+			}))
+		one := a.Have(
+			"the level 1 occurs",
+			"0 < 1",
+			ByArith())
+		nonempty := a.Have(
+			"the levels are not none",
+			"∃L:set(A). L ∈ «levels»",
+			BySets(one))
+		fields := a.Have(
+			"each is a subfield",
+			"∀L:set(A). L ∈ «levels» ⇒ subfield(M, L)",
+			BySets(levels))
+		upperBound := a.Have(
+			"two of them lie in a third",
+			"∀L J:set(A). L ∈ «levels» ∧ J ∈ «levels» ⇒ ∃H:set(A). H ∈ «levels» ∧ L ⊆ H ∧ J ⊆ H",
+			Derive(func(b *Argument) {
+				b.FixAs[Set[A]]("L")
+				b.FixAs[Set[A]]("J")
+				both := b.Assume()
+				r, atR := b.ObtainAs[Nat](
+					"L is a level",
+					"∃r:num. 0 < r ∧ L = «level»(r)",
+					BySets(both))
+				s, atS := b.ObtainAs[Nat](
+					"J is a level",
+					"∃s:num. 0 < s ∧ J = «level»(s)",
+					BySets(both))
+				product := b.Have(
+					"both lie in the level of r·s",
+					"0 < r * s ∧ «level»(r) ⊆ «level»(r * s) ∧ «level»(s) ⊆ «level»(r * s)",
+					By(atR, atS, directed.At(r, s)))
+				b.Take(b.TermAs[Set[A]]("«level»(r * s)"))
+				b.Show(
+					"which is a level",
+					BySets(atR, atS, product))
+			}))
+		unionField := a.Have(
+			"so their union is a subfield",
+			"subfield(M, ⋃«levels»)",
+			By(
+				nonempty,
+				fields,
+				upperBound,
+				field.DirectedUnionSubfield.At(m, a.TermAs[Set[Set[A]]]("«levels»"))))
+		holds := a.Have(
+			"it holds K and the closure",
+			"K ⊆ ⋃«levels» ∧ algebraic_elements(M, k) ⊆ ⋃«levels»",
+			BySets(one, levels, subk, finiteK, finite_field.FiniteConstantsUnion.Read(M).At(k)))
+		inside := a.Have(
+			"so it holds the composite with the closure",
+			"constant_composite(M, K, algebraic_elements(M, k)) ⊆ ⋃«levels»",
+			By(
+				unionField,
+				holds,
+				ConstantCompositeDef.At(m, K, closure),
+				algebraic_element.AdjoinLeast.Read(M).At(K, closure, union)))
+		a.Show(
+			"and each level lies in that composite",
+			BySets(inside, levels))
+	}),
 })}
 
 // ConstantCompositeBasis — a k-basis E of l stays a K-basis of the composite
@@ -317,7 +556,7 @@ var ConstantCompositeBasis = constantCompositeBasisThm{family.Add(registry.Proof
 						By(
 							vanishing,
 							products,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								b.TermAs[Op[A]]("M.add"),
 								b.TermAs[A]("M.zero"),
 								T,

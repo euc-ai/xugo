@@ -1,6 +1,7 @@
 package proof
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -179,35 +180,48 @@ func TestReadHead_RigidHeadIsTheSkeletonsFirstLevel(t *testing.T) {
 	target := f.Apply(x).Eq(g.Apply(y))
 	equation := RigidHead{Const: utils.EqStr, Args: 2}
 
-	assert.Equal(t, equation, RigidHeadOf(target))
-	assert.Equal(t, []RigidHead{equation}, StatedHeadOf(prop.MakeProp(ext.ForAll(x)(g.Apply(x).Eq(x).Imply(ext.ForAll(y)(q.Apply(y).Imply(f.Apply(y).Eq(g.Apply(x)))))))).Rigids(),
+	assert.Equal(t, equation, rigidHeadOf(target))
+	assert.Equal(t, []RigidHead{equation}, rigids(StatedHeadOf(prop.MakeProp(ext.ForAll(x)(g.Apply(x).Eq(x).Imply(ext.ForAll(y)(q.Apply(y).Imply(f.Apply(y).Eq(g.Apply(x))))))))),
 		"read under the guarded ∀s and the antecedents")
-	assert.Equal(t, []RigidHead{{}}, StatedHeadOf(prop.MakeProp(x.Eq(y).Imply(q.Apply(x)))).Rigids(), "a variable at the top is wild")
+	assert.Equal(t, []RigidHead{{}}, rigids(StatedHeadOf(prop.MakeProp(x.Eq(y).Imply(q.Apply(x))))), "a variable at the top is wild")
 	assert.True(t, RigidHead{}.Wild())
 	assert.False(t, equation.Wild())
 	_, args := ext.MatchesApply(ext.ForAll(x)(f.Apply(x).Eq(x)))
 	lambda := args[0]
-	assert.Equal(t, RigidHead{Abs: true}, RigidHeadOf(lambda), "∀'s argument is an abstraction")
-
-	assert.True(t, RigidHead{}.MayMatch(target))
-	assert.True(t, RigidHead{}.MayMatch(lambda))
-	assert.True(t, equation.MayMatch(target))
-	assert.False(t, equation.MayMatch(q.Apply(x)), "another constant at the top")
-	assert.False(t, equation.MayMatch(lambda))
-	assert.False(t, RigidHead{Const: "f", Args: 2}.MayMatch(f.Apply(x)), "the same constant at another arity")
-	assert.True(t, RigidHead{Abs: true}.MayMatch(lambda))
-	assert.False(t, RigidHead{Abs: true}.MayMatch(target))
+	assert.Equal(t, RigidHead{Abs: true}, rigidHeadOf(lambda), "∀'s argument is an abstraction")
 
 	// The head is a necessary condition of the skeleton's verdict, not
 	// the verdict: `g(y) = g(x)` is declined by its sides, at the head
 	// every equation carries.
 	stated := g.Apply(y).Eq(g.Apply(x))
 	assert.False(t, skeletonMayMatch(stated, target))
-	assert.True(t, RigidHeadOf(stated).MayMatch(target))
+	assert.Equal(t, rigidHeadOf(target), rigidHeadOf(stated))
 	for _, kept := range []core.Term{f.Apply(y).Eq(g.Apply(x)), x.Eq(g.Apply(x)), x.Eq(y).Imply(q.Apply(x))} {
 		require.True(t, skeletonMayMatch(conclusionMatrix(kept), target))
-		assert.True(t, RigidHeadOf(conclusionMatrix(kept)).MayMatch(target), ext.PrintTerm(kept))
 	}
+}
+
+// rigidHeadOf is a term's rigid head alone.
+func rigidHeadOf(t core.Term) RigidHead {
+	head, _ := rigidHead(t)
+	return head
+}
+
+// rigids lists the rigid heads of the conclusions the plan reads a
+// prepared form at, the matrix's first, each once; a reading topped by
+// a projection node the instance decides is wild, like a variable's.
+func rigids(h *StatedHead) []RigidHead {
+	var out []RigidHead
+	for _, c := range h.conclusions {
+		head, args := rigidHead(c)
+		if h.decidedByInstance(head, args) {
+			head = RigidHead{}
+		}
+		if !slices.Contains(out, head) {
+			out = append(out, head)
+		}
+	}
+	return out
 }
 
 // The plan matches an equation goal the other way round too
@@ -253,7 +267,7 @@ func TestReadHead_PreReadFollowsTheConjunctAndHornReadings(t *testing.T) {
 	// `∀x. f(x) = x ⇔ h(x)`: at h(a) the right side reads with the left
 	// a premise; at f(a) = a the left side reads with the right one.
 	iff := StatedHeadOf(prop.MakeProp(ext.ForAll(x)(f.Apply(x).Eq(x).Eq(h.Apply(x)))))
-	assert.Equal(t, []RigidHead{equation, {Const: "h", Args: 1}}, iff.Rigids(), "the ⇔ is an equation at bool; then the sides, once each")
+	assert.Equal(t, []RigidHead{equation, {Const: "h", Args: 1}}, rigids(iff), "the ⇔ is an equation at bool; then the sides, once each")
 	require.True(t, iff.MayRead(atH))
 	reading, ok := iff.Read(atH)
 	require.True(t, ok)
@@ -268,7 +282,7 @@ func TestReadHead_PreReadFollowsTheConjunctAndHornReadings(t *testing.T) {
 
 	// `∀x. h(x) ∧ f(x) = x`: either conjunct reads at its goal.
 	both := StatedHeadOf(prop.MakeProp(ext.ForAll(x)(h.Apply(x).And(f.Apply(x).Eq(x)))))
-	assert.Equal(t, []RigidHead{{Const: utils.AndStr, Args: 2}, {Const: "h", Args: 1}, equation}, both.Rigids())
+	assert.Equal(t, []RigidHead{{Const: utils.AndStr, Args: 2}, {Const: "h", Args: 1}, equation}, rigids(both))
 	require.True(t, both.MayRead(atH))
 	_, ok = both.Read(atH)
 	assert.True(t, ok)
@@ -282,7 +296,7 @@ func TestReadHead_PreReadFollowsTheConjunctAndHornReadings(t *testing.T) {
 	// `∀x. h(x) ⇔ f(x) = x ∧ g(x) = x`: at f(a) = a the right side's
 	// first conjunct reads with the left side a premise.
 	sides := StatedHeadOf(prop.MakeProp(ext.ForAll(x)(h.Apply(x).Eq(f.Apply(x).Eq(x).And(g.Apply(x).Eq(x))))))
-	assert.Equal(t, []RigidHead{equation, {Const: utils.AndStr, Args: 2}, {Const: "h", Args: 1}}, sides.Rigids(),
+	assert.Equal(t, []RigidHead{equation, {Const: utils.AndStr, Args: 2}, {Const: "h", Args: 1}}, rigids(sides),
 		"the ⇔, its sides, then the right side's conjuncts — equations, keyed once")
 	require.True(t, sides.MayRead(atF))
 	reading, ok = sides.Read(atF)
@@ -293,4 +307,89 @@ func TestReadHead_PreReadFollowsTheConjunctAndHornReadings(t *testing.T) {
 	assert.True(t, ok, "the second conjunct alike")
 	k := ext.Const(core.MakeConstMeta("k", core.MakeFun(ind, ind)), core.MakeFun(ind, ind))
 	assert.False(t, sides.MayRead(HeadGoalOf(prop.MakeProp(k.Apply(a).Eq(a)), nil)), "no conjunct of either side is k(x) = x")
+}
+
+// A structure law read at one fact of its structure is decided, before
+// the reading is derived, from the law as prepared and the fact: the
+// fact pins the components, so a conclusion headed by one is read at
+// its value, the components' type letters are the fact's, and a binder
+// only an antecedent spells needs a piece the goal could match.
+func TestReadHead_MayReadAtReadsTheLawAtTheFact(t *testing.T) {
+	ind := TypeInd
+	letter := core.MakeVarType("A")
+	binary := func(of core.HolType) core.HolType { return core.MakeFun(of, core.MakeFun(of, of)) }
+	structure := func(of core.HolType) *ext.TermWrapper {
+		ty := core.MakeFun(binary(of), core.MakeFun(of, core.TypeBool()))
+		return ext.Const(core.MakeConstMeta("zz_mra_structure", core.MakeFun(binary(letter), core.MakeFun(letter, core.TypeBool()))), ty)
+	}
+	f := ext.Const(core.MakeConstMeta("zz_mra_f", binary(ind)), binary(ind))
+	g := ext.Const(core.MakeConstMeta("zz_mra_g", binary(ind)), binary(ind))
+	r := ext.Const(core.MakeConstMeta("zz_mra_r", core.MakeFun(ind, core.MakeFun(ind, core.TypeBool()))), core.MakeFun(ind, core.MakeFun(ind, core.TypeBool())))
+	c, a, b := ext.Var("c", ind), ext.Var("a", ind), ext.Var("b", ind)
+	m := ext.Var("m", binary(ind))
+
+	// ∀op e. S(op, e) ⇒ ∀x. op(x, e) = x, at a letter.
+	op, e, x := ext.Var("op", binary(letter)), ext.Var("e", letter), ext.Var("x", letter)
+	unit := StatedHeadOf(prop.MakeProp(ext.ForAll(op)(ext.ForAll(e)(structure(letter).Apply(op).Apply(e).Imply(ext.ForAll(x)(op.Apply(x).Apply(e).Eq(x)))))))
+	goal := func(conclusion core.Term, hyps ...core.Term) *HeadGoal {
+		return HeadGoalOf(prop.MakeProp(conclusion, hyps...), nil)
+	}
+	at := func(operation, element core.Term) core.Term { return structure(ind).Apply(operation).Apply(element) }
+
+	assert.True(t, unit.MayReadAt(goal(f.Apply(a).Apply(c).Eq(a)), at(f, c)), "the component's value heads the goal's side")
+	assert.False(t, unit.MayReadAt(goal(g.Apply(a).Apply(c).Eq(a)), at(f, c)), "another constant heads it")
+	assert.True(t, unit.MayConclude(goal(g.Apply(a).Apply(c).Eq(a))), "which the law as stated, its operation a slot, does not decide")
+	assert.True(t, unit.MayReadAt(goal(m.Apply(a).Apply(c).Eq(a)), at(m, c)), "a component that is the goal's variable heads the side as itself")
+	assert.False(t, unit.MayReadAt(goal(f.Apply(a).Apply(c).Eq(a)), at(m, c)))
+	u, v := ext.Var("u", ind), ext.Var("v", ind)
+	flipped := core.Abs(u.Core().(core.VarTerm), core.Abs(v.Core().(core.VarTerm), f.Apply(v).Apply(u).Core()))
+	assert.True(t, unit.MayReadAt(goal(f.Apply(c).Apply(a).Eq(a)), at(flipped, c)), "an abstraction is read at its body once β takes the arguments")
+	assert.False(t, unit.MayReadAt(goal(g.Apply(c).Apply(a).Eq(a)), at(flipped, c)))
+	p, q := ext.Var("p", core.TypeBool()), ext.Var("q", core.TypeBool())
+	assert.False(t, unit.MayReadAt(goal(p.Eq(q)), at(f, c)), "the fact fixes the letter: no equation of booleans is one at its carrier")
+	assert.False(t, unit.MayReadAt(goal(f.Apply(a).Apply(c).Eq(a)), r.Apply(a).Apply(b)), "a fact of another predicate pins nothing of the law")
+
+	// ∀op e. S(op, e) ⇒ ∀x y. r(x, y) ⇒ op(x, e) = x: y is spelled by
+	// the antecedent alone.
+	xi, yi := ext.Var("x", ind), ext.Var("y", ind)
+	opi, ei := ext.Var("op", binary(ind)), ext.Var("e", ind)
+	guarded := StatedHeadOf(prop.MakeProp(ext.ForAll(opi)(ext.ForAll(ei)(structure(ind).Apply(opi).Apply(ei).Imply(
+		ext.ForAll(xi)(ext.ForAll(yi)(r.Apply(xi).Apply(yi).Imply(opi.Apply(xi).Apply(ei).Eq(xi)))))))))
+	assert.False(t, guarded.MayReadAt(goal(f.Apply(a).Apply(c).Eq(a)), at(f, c)), "nothing in the goal could pin y")
+	assert.True(t, guarded.MayReadAt(goal(f.Apply(a).Apply(c).Eq(a), r.Apply(a).Apply(b)), at(f, c)), "a hypothesis at the antecedent's head could")
+}
+
+// A law read at a structure fact is read at a goal that holds the
+// fact: the fact's variables are the goal's, so the reading is read at
+// that fact and no other; it is read at its own type instance, whatever
+// its shape; and one that states a fact outright is read as that fact.
+func TestReadHead_ReadingHeadReadsAtItsFact(t *testing.T) {
+	letter := core.MakeVarType("A")
+	binary := core.MakeFun(letter, core.MakeFun(letter, letter))
+	structure := ext.Const(core.MakeConstMeta("zz_rhr_structure", core.MakeFun(binary, core.MakeFun(letter, core.TypeBool()))), core.MakeFun(binary, core.MakeFun(letter, core.TypeBool())))
+	closed := ext.Const(core.MakeConstMeta("zz_rhr_closed", core.MakeFun(binary, core.TypeBool())), core.MakeFun(binary, core.TypeBool()))
+	m, n := ext.Var("m", binary), ext.Var("n", binary)
+	c, a, x := ext.Var("c", letter), ext.Var("a", letter), ext.Var("x", letter)
+	fact := structure.Apply(m).Apply(c)
+
+	// S(m, c) ⊢ ∀x. m(x, c) = x: a binder and no antecedent.
+	unit := ReadingHeadOf(prop.MakeProp(ext.ForAll(x)(m.Apply(x).Apply(c).Eq(x)), fact))
+	reading, ok := unit.Read(HeadGoalOf(prop.MakeProp(m.Apply(a).Apply(c).Eq(a), fact), nil))
+	require.True(t, ok, "read at the goal's own letter, though the reading is no Horn law")
+	require.Len(t, reading.Witnesses, 1)
+	assert.Equal(t, "a", ext.PrintTerm(reading.Witnesses[0].Witness))
+	assert.Empty(t, reading.Premises)
+	_, ok = unit.Read(HeadGoalOf(prop.MakeProp(n.Apply(a).Apply(c).Eq(a), structure.Apply(n).Apply(c)), nil))
+	assert.False(t, ok, "the reading is at m: another operation's goal is not its instance")
+
+	// S(m, c) ⊢ closed(m): no binder, no antecedent.
+	outright := ReadingHeadOf(prop.MakeProp(closed.Apply(m), fact))
+	reading, ok = outright.Read(HeadGoalOf(prop.MakeProp(closed.Apply(m), fact), nil))
+	require.True(t, ok, "a reading that states the goal")
+	assert.Empty(t, reading.Witnesses)
+	assert.Empty(t, reading.Premises)
+	_, ok = outright.Read(HeadGoalOf(prop.MakeProp(closed.Apply(n), fact), nil))
+	assert.False(t, ok)
+	_, ok = StatedHeadOf(prop.MakeProp(closed.Apply(m))).Read(HeadGoalOf(prop.MakeProp(closed.Apply(m), fact), nil))
+	assert.False(t, ok, "a member stating a bare fact is the exact match's, not a head")
 }

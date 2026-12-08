@@ -293,8 +293,11 @@ func inferStructFieldType(n *astField, env *typeEnv) (core.HolType, bool) {
 // fieldSymbolFaithful asks the same operator builder as a parse, at
 // the field's operand types. A symbol is printed only when it selects
 // this very projection: ambiguity, an intrinsic arithmetic operator,
-// or a different declared operator leaves the field explicit.
-func fieldSymbolFaithful(receiver *astVar, field *StructField, env *typeEnv) bool {
+// or a different declared operator leaves the field explicit. The
+// receiver is the record: a variable, or a variable's field that is
+// itself a record of operations (`X.ambient`), which the parser reads
+// where no record bound directly serves the operands.
+func fieldSymbolFaithful(receiver astNode, field *StructField, env *typeEnv) bool {
 	// An untyped binder can shadow an implicit component. Its type is
 	// established by the build, so the spelling cannot select a symbol.
 	for _, t := range env.bound {
@@ -333,6 +336,54 @@ func fieldSymbolFaithful(receiver *astVar, field *StructField, env *typeEnv) boo
 	}
 	got, err := buildTerm(symbol, env, false)
 	return err == nil && got.Equals(want)
+}
+
+// foldNestedFieldSymbol folds an application of a field of a record one
+// level down, `X.ambient.mul(a, b)`, into the operator the field
+// carries, where the parser reads the operator back as that field
+// (fieldSymbolFaithful): X a variable the text types, no record bound
+// directly serving the operands, and no second record one level down.
+// nil where n is no such application or the symbol does not read back,
+// and under env.operationsByField.
+func foldNestedFieldSymbol(n *astApp, env *typeEnv) astNode {
+	field, ok := n.fun.(*astField)
+	if !ok || env.operationsByField {
+		return nil
+	}
+	holder, ok := field.receiver.(*astVar)
+	if !ok || len(holder.typeAnnot) > 0 {
+		return nil
+	}
+	owner, outer, nested := strings.Cut(holder.name, ".")
+	if !nested || strings.Contains(outer, ".") {
+		return nil
+	}
+	ty, known := env.lookupType(owner)
+	if !known || ty == nil {
+		return nil
+	}
+	held, err := structFieldAt(env.syntax, ty, outer)
+	if err != nil {
+		return nil
+	}
+	f, err := structFieldAt(env.syntax, recordFieldType(env.syntax, ty, held), field.name)
+	if err != nil || f.Symbol == "" || len(n.args) < f.Arity {
+		return nil
+	}
+	receiver := &astField{receiver: &astVar{name: owner}, name: outer}
+	if !fieldSymbolFaithful(receiver, f, env) {
+		return nil
+	}
+	var folded astNode
+	if f.Arity == 1 {
+		folded = &astNeg{operand: n.args[0], pos: n.pos}
+	} else {
+		folded = &astBinOp{op: f.Symbol, left: n.args[0], right: n.args[1], pos: n.pos}
+	}
+	if rest := n.args[f.Arity:]; len(rest) > 0 {
+		return &astApp{fun: folded, args: append([]astNode(nil), rest...), pos: n.pos}
+	}
+	return folded
 }
 
 // fieldHoldsSymbolAlone reports whether the field f of the record
@@ -445,7 +496,8 @@ func withShownRecords(ops map[string][]structureOperator, table SyntaxTable, sho
 // foldStructFields rewrites projections into fields and field
 // applications into operators whose reading is unchanged. env tracks
 // the types and shadowing of every binder at the occurrence, as well
-// as the declared variables, constants and operator candidates.
+// as the declared variables, constants and operator candidates. Under
+// env.operationsByField a field application stays the field's.
 func foldStructFields(node astNode, env *typeEnv, changed *bool) astNode {
 	table := env.syntax
 	fold := func(n astNode) astNode { return foldStructFields(n, env, changed) }
@@ -470,6 +522,13 @@ func foldStructFields(node astNode, env *typeEnv, changed *bool) astNode {
 		n.fun = fold(n.fun)
 		head, ok := n.fun.(*astVar)
 		if !ok {
+			// A field of a record one level down, applied: the curried
+			// spelling `zz_op(zz_ambient(X))(x, y)` arrives here with its
+			// head already the field.
+			if folded := foldNestedFieldSymbol(n, env); folded != nil {
+				*changed = true
+				return folded
+			}
 			return n
 		}
 		// A projection applied to a record expression is the field,
@@ -480,7 +539,7 @@ func foldStructFields(node astNode, env *typeEnv, changed *bool) astNode {
 		// type fixes the instance.
 		_, bound := env.bound[head.name]
 		_, declared := env.declared[head.name]
-		if !bound && !declared {
+		if !bound && !declared && !env.operationsByField {
 			if folded := foldRecordBigOp(n, env); folded != nil {
 				*changed = true
 				return folded
@@ -502,6 +561,9 @@ func foldStructFields(node astNode, env *typeEnv, changed *bool) astNode {
 						n = &astApp{fun: field, args: append([]astNode(nil), n.args[1:]...), pos: n.pos}
 						head, ok = field.(*astVar)
 						if !ok {
+							if folded := foldNestedFieldSymbol(n, env); folded != nil {
+								return folded
+							}
 							return n
 						}
 						projected = f
@@ -512,7 +574,7 @@ func foldStructFields(node astNode, env *typeEnv, changed *bool) astNode {
 		if len(head.typeAnnot) > 0 {
 			return n
 		}
-		if v, field, isField := strings.Cut(head.name, "."); isField {
+		if v, field, isField := strings.Cut(head.name, "."); isField && !env.operationsByField {
 			var f *StructField
 			reads := false
 			switch ty, known := env.lookupType(v); {
@@ -550,9 +612,9 @@ func foldStructFields(node astNode, env *typeEnv, changed *bool) astNode {
 		n.right = fold(n.right)
 		n.modulus = fold(n.modulus)
 	case *astTendsAt:
-		n.fn = fold(n.fn)
-		n.limit = fold(n.limit)
-		n.point = fold(n.point)
+		for i, o := range n.operands {
+			n.operands[i] = fold(o)
+		}
 	case *astNotNode:
 		n.body = fold(n.body)
 	case *astCoerce:

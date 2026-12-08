@@ -12,6 +12,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/cotangent_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/simplicial_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_complex_duality"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/registry"
@@ -42,10 +43,10 @@ var PolynomialCohomologyVanishes = polynomialCohomologyVanishesThm{family.Add(re
 		free_complex_duality.FreeDualQuasiIsomorphism,
 		free_complex_duality.FreeDualHomotopy,
 		chain_complex.ChainHomotopyEquivalenceQuasiIsomorphism,
-		chain_complex.HomotopicSameCohomologyMap,
-		chain_complex.CohomologyModuleDef,
-		chain_complex.CocyclesDef,
-		chain_complex.CoboundariesDef,
+		cochain_complex.HomotopicSameCohomologyMap,
+		cochain_complex.CohomologyModuleDef,
+		cochain_complex.CocyclesDef,
+		cochain_complex.CoboundariesDef,
 		module_homomorphism.ModuleIsomorphismDef,
 	},
 	Build: family.Card(Statement{

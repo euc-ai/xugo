@@ -1,8 +1,9 @@
 // connected.go — connected sets: a family of them sharing a point unites
-// to one, the closure of one is one, and one lies on one side of a set
-// both open and closed; the connected component of a point, the union of
-// the connected sets holding it — the largest of them, closed, and the
-// same for every point it holds; connectedness of a subset of a
+// to one, the closure of one is one, one lies on one side of a set both
+// open and closed, and one reaching from an open set to the outside of its
+// closure meets its frontier; the connected component of a point, the
+// union of the connected sets holding it — the largest of them, closed,
+// and the same for every point it holds; connectedness of a subset of a
 // subspace, which is its connectedness in the whole space; and locally
 // connected spaces, exactly those whose open subspaces have open
 // components.
@@ -153,6 +154,70 @@ var ConnectedClopen = connectedClopenThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"missing the complement, c lies in t, as it lies in the space",
 				BySets(missesOne, inSpace))
+		}),
+})}
+
+// ConnectedCrossesFrontier — a connected set holding a point of an open set
+// u and a point of the space outside the closure of u meets the frontier of
+// u. Missing it, the set would be covered by u and the space less the
+// closure of u, two disjoint open sets each meeting it.
+var ConnectedCrossesFrontier = connectedCrossesFrontierThm{family.Add(registry.ProofEntry{
+	Name: "ConnectedCrossesFrontier",
+	Key:  "prop_1bb6891d277ee0",
+	Build: topological_space.IsTopology.Law(Statement{
+		Binders: "∀u k:set(A). ∀x y:A.",
+		Hypotheses: []string{
+			"u ∈ T",
+			"connected_in(k)",
+			"x ∈ k",
+			"x ∈ u",
+			"y ∈ k",
+			"y ∈ ⋃T ∖ closure(u)",
+		},
+		Conclusion: "k ∩ frontier(u) ≠ ∅",
+	},
+		func(
+			a *Argument,
+			topology topological_space.IsTopologyFact[on.T],
+			u, k *Expr[Set[A]],
+			x, y *Expr[A],
+			open, connected, xInK, xInU, yInK, yOutside Fact,
+		) {
+			T := a.TermAs[Set[Set[A]]]("T")
+			exterior := a.TermAs[Set[A]]("⋃T ∖ closure(u)")
+			parts := a.Conjuncts(
+				a.Unfolded(connected, ConnectedInDef),
+				"k lies in the space",
+				"and no two open sets split it")
+			inSpace, unsplit := parts[0], parts[1]
+			uInSpace := a.Have(
+				"u, an open set, lies in the space",
+				"u ⊆ ⋃T",
+				BySets(open))
+			exteriorOpen := a.Have(
+				"the space less the closure of u is open, the closure being closed",
+				"⋃T ∖ closure(u) ∈ T",
+				By(topological_space.ClosureClosed.Read(topology).At(u), uInSpace, topological_space.ClosedInDef))
+			missed := a.SupposeNot()
+			covered := a.Have(
+				"missing the frontier, k is covered by u and the space less the closure of u",
+				"k ⊆ u ∪ (⋃T ∖ closure(u))",
+				BySets(inSpace, missed, topological_space.FrontierOfOpen.At(T, u), open))
+			meetsU := a.Have(
+				"k meets u, at x",
+				"k ∩ u ≠ ∅",
+				BySets(xInK, xInU))
+			meetsExterior := a.Have(
+				"and meets the space less the closure of u, at y",
+				"k ∩ (⋃T ∖ closure(u)) ≠ ∅",
+				BySets(yInK, yOutside))
+			disjoint := a.Have(
+				"u lies in its closure, so the two open sets share no point of k",
+				"k ∩ u ∩ (⋃T ∖ closure(u)) = ∅",
+				BySets(topological_space.SubsetClosure.At(T, u)))
+			a.Show(
+				"so the two open sets would split the connected set k",
+				By(unsplit.At(u, exterior), open, exteriorOpen, covered, meetsU, meetsExterior, disjoint))
 		}),
 })}
 

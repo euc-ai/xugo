@@ -1,9 +1,8 @@
-// artin.go — Artin's theorem from two inequalities proved alike: evaluated on
-// a finite basis, the automorphisms of M fixing K are independent columns, by
-// Dedekind, so |Aut_K(M)| ≤ [M : K], and every group fixing a set above K has
-// positive order; evaluated along a finite group H, members of M independent
-// over the fixed field are independent columns, by a relation of least
-// support, so [M : M^H] ≤ |H|.
+// artin.go — Dedekind's independence of automorphisms; the bound of the
+// automorphisms of a finite extension by its degree, and their positive
+// count; Artin's lemma, bounding a set independent over the fixed field of a
+// finite group by the group's order; and Artin's theorem, the degree over the
+// fixed field and the automorphisms fixing it.
 
 package field_automorphism
 
@@ -12,10 +11,12 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
@@ -23,6 +24,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -31,26 +33,26 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// Dedekind — distinct automorphisms of M are linearly independent over
-// L: a combination of finitely many of them with coefficients in L that
-// vanishes at every point of M has every coefficient zero. They are
-// characters of M with values in the domain L: each fixes one and keeps the
-// product, and two distinct permutations of M differ on it.
+// Dedekind — distinct automorphisms of M, over any base K, are linearly
+// independent over L: a combination of finitely many of them with
+// coefficients in L that vanishes at every point of M has every coefficient
+// zero. They are characters of M with values in the domain L: each fixes one
+// and keeps the product, and two distinct permutations of M differ on it.
 var Dedekind = dedekindThm{family.Add(registry.ProofEntry{
 	Name: "Dedekind",
-	Key:  "prop_4910c5f11d6cb837",
+	Key:  "prop_ab177d20a1e5e6e6",
 	Reading: "The automorphisms are a set, so they are distinct by being its members; the " +
 		"combination is a finite sum over that set, indexed by the permutations themselves.",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). " +
-			"∀M:set(A). " +
+			"∀K M:set(A). " +
 			"∀H:set(permutation(A)). " +
 			"∀c:(permutation(A) → A). " +
 			"∀p:permutation(A).",
 		Hypotheses: []string{
 			"subfield(L, M)",
 			"finite(H)",
-			"H ⊆ field_automorphisms(L, ∅, M)",
+			"H ⊆ field_automorphisms(L, K, M)",
 			"∀q:permutation(A). q ∈ H ⇒ c(q) ∈ L.carrier",
 			"∀x:A. " +
 				"    x ∈ M ⇒ " +
@@ -62,19 +64,12 @@ var Dedekind = dedekindThm{family.Add(registry.ProofEntry{
 		func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			M *Expr[Set[A]],
+			K, M *Expr[Set[A]],
 			H *Expr[Set[Permutation[A]]],
 			c *Arrow[Permutation[A], A],
-			h Fact,
+			p *Expr[Permutation[A]],
+			subfield, finH, onAut, coefficients, vanishes, pIn Fact,
 		) {
-			parts := a.Conjuncts(
-				h,
-				"M is a subfield of L",
-				"H is finite",
-				"the members of H are automorphisms of M",
-				"the coefficients lie in L",
-				"the combination vanishes on M")
-			subfield, finH, onAut, coefficients, vanishes := parts[0], parts[1], parts[2], parts[3], parts[4]
 			inL := a.Have(
 				"M lies in L",
 				"M ⊆ L.carrier",
@@ -98,7 +93,7 @@ var Dedekind = dedekindThm{family.Add(registry.ProofEntry{
 					qIn := b.Assume()
 					automorphism := b.Have(
 						"q is an automorphism of M",
-						"q ∈ field_automorphisms(L, ∅, M)",
+						"q ∈ field_automorphisms(L, K, M)",
 						By(qIn, onAut, set_basic.SubsetDef))
 					b.Show(
 						"it fixes one, it keeps the products of M, and its values on M lie in M, which lies in L",
@@ -107,8 +102,8 @@ var Dedekind = dedekindThm{family.Add(registry.ProofEntry{
 							automorphism,
 							b.Unfolded(automorphism, FieldAutomorphismsDef),
 							inL,
-							AutomorphismFixesUnits.Read(L).At(b.TermAs[Set[A]]("∅"), M, q),
-							symmetric_group.SymmetricGroupMapsInto))
+							AutomorphismFixesUnits.Read(L).At(K, M, q),
+							AutomorphismMapsInto.Inst[A]().At(b.TermAs[FieldOps[A]]("L"), K, M, q)))
 				}))
 			separated := a.Have(
 				"two distinct members of H differ on M",
@@ -144,6 +139,7 @@ var Dedekind = dedekindThm{family.Add(registry.ProofEntry{
 					separated,
 					coefficients,
 					vanishes,
+					pIn,
 					linear_independence.CharactersIndependent.Read(
 						integral_domain.FieldIntegralDomain.Read(L)).AsFact().At(
 						a.TermAs[Op[A]]("L.mul"),
@@ -151,8 +147,224 @@ var Dedekind = dedekindThm{family.Add(registry.ProofEntry{
 						M,
 						H,
 						a.TermAs[Fun2[Permutation[A], A, A]]("λq:permutation(A). λx:A. permutation_map(q, x)"),
-						c)))
+						c,
+						p)))
 		}),
+})}
+
+// DedekindOnBasis — Dedekind's lemma tested on a basis: a combination of
+// finitely many automorphisms of L fixing K, with weights in L, that
+// vanishes on a finite K-basis of L has every weight zero. The combination
+// is K-linear, so vanishing on the basis it vanishes on L, where Dedekind
+// applies.
+var DedekindOnBasis = dedekindOnBasisThm{family.Add(registry.ProofEntry{
+	Name: "DedekindOnBasis",
+	Key:  "prop_b80efd61c4d68fa9",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). " +
+			"∀K B:set(A). " +
+			"∀H:set(permutation(A)). " +
+			"∀w:(permutation(A) → A). " +
+			"∀p:permutation(A).",
+		Hypotheses: []string{
+			"subfield(L, K)",
+			"finite(B)",
+			"module_basis(«scalars», «space», B)",
+			"finite(H)",
+			"H ⊆ field_automorphisms(L, K, L.carrier)",
+			"∀q:permutation(A). q ∈ H ⇒ w(q) ∈ L.carrier",
+			"∀x:A. x ∈ B ⇒ «weighted»(x) = L.zero",
+			"p ∈ H",
+		},
+		Conclusion: "w(p) = L.zero",
+		Abbrev: Abbrev{
+			{Name: "scalars", Text: "restrict_ring(field_ring(L), K)"},
+			{Name: "space", Text: "regular_module(field_ring(L))"},
+			{Name: "endos", Text: "hom_module(«scalars», «space», «space»)"},
+			{Name: "summand", Text: "λq:permutation(A). λx:A. " +
+				"    COND(x ∈ L.carrier, w(q) * permutation_map(q, x), L.zero)"},
+			{Name: "weighted", Text: "λx:A. " +
+				"    module_sum(L.add, L.zero, H, λr:permutation(A). w(r) * permutation_map(r, x))"},
+		},
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		K, B *Expr[Set[A]],
+		H *Expr[Set[Permutation[A]]],
+		w *Arrow[Permutation[A], A],
+		subK, finiteB, basis, finiteH, fixK, weightsIn, vanishesOnBasis Fact,
+	) {
+		carrier := a.TermAs[Set[A]]("L.carrier")
+		R := a.TermAs[module_record.RingOps[A]]("«scalars»")
+		V := a.TermAs[module_record.ModuleOps[A, A]]("«space»")
+		W := a.TermAs[module_record.ModuleOps[A, Fun[A, A]]]("«endos»")
+		space := a.Have(
+			"L is a vector space over K",
+			"module_on(«scalars»,«space»)",
+			By(subK, field_extension.SubfieldScalars.Read(L).At(K)))
+		spaceOps := a.Have(
+			"the regular module uses the field operations",
+			"«space».carrier = L.carrier ∧ «space».zero = L.zero ∧ «space».add = L.add",
+			Simp(Fwd(module_record.RegularModuleDef), Fwd(field.FieldRingDef)),
+			Basic())
+		fields := a.Have(
+			"the subfield K lies in L, which is a subfield of itself",
+			"subfield(L,L.carrier) ∧ K ⊆ L.carrier",
+			By(subK, field.CarrierSubfield.Read(L), field.SubfieldSubset.Read(subK)))
+		summands := a.Have(
+			"each weighted automorphism, set to zero off L, is a linear endomorphism",
+			"∀p:permutation(A). p ∈ H ⇒ «summand»(p) ∈ «endos».carrier",
+			Derive(func(b *Argument) {
+				p := b.FixAs[Permutation[A]]("p")
+				pIn := b.Assume()
+				aut := b.Have(
+					"p acts on L and fixes K",
+					"p ∈ field_automorphisms(L,K,L.carrier)",
+					BySets(pIn, fixK))
+				g := b.TermAs[Fun[A, A]]("permutation_map(p)")
+				c := b.TermAs[A]("w(p)")
+				f := b.TermAs[Fun[A, A]]("L.mul(w(p))")
+				pMap := b.Have(
+					"p is linear over K",
+					"module_homomorphism(«scalars»,«space»,«space»,permutation_map(p))",
+					By(
+						Normalized,
+						subK,
+						fields,
+						aut,
+						spaceOps,
+						module_record.RestrictModuleCarrier.At(V),
+						AutomorphismLinear.Read(L).At(K, carrier, p)))
+				scale := b.Have(
+					"multiplication by the weight is linear over K",
+					"module_homomorphism(«scalars»,«space»,«space»,L.mul(w(p)))",
+					By(subK, weightsIn.At(p), pIn, field_extension.MultiplicationLinear.Read(L).AsFact().At(K, c)))
+				cmp := b.Have(
+					"the truncated weighted map agrees with the weighted automorphism on L",
+					"(∀x:A. x ∈ «space».carrier ⇒ «summand»(p,x) = (L.mul(w(p)) ∘ permutation_map(p))(x)) ∧ "+
+						"(∀x:A. x ∉ «space».carrier ⇒ «summand»(p,x) = «space».zero)",
+					By(Normalized, spaceOps, functions.ComposeApply))
+				b.Show(
+					"this is an element of the module of normalized endomorphisms",
+					Simp(Fwd(hom_module.HomModuleDef), Fwd(hom_module.InHomSet)),
+					By(
+						pMap,
+						scale,
+						cmp,
+						module_homomorphism.HomCompose.At(R, V, V, V, g, f),
+						module_homomorphism.HomCongruence.At(
+							R,
+							V,
+							V,
+							b.TermAs[Fun[A, A]]("L.mul(w(p)) ∘ permutation_map(p)"),
+							b.TermAs[Fun[A, A]]("«summand»(p)"))))
+			}))
+		endos := a.Have(
+			"the normalized endomorphisms form a module",
+			"module_on(«scalars»,«endos»)",
+			By(space, hom_module.HomSetModuleOn.At(R, V, V)))
+		summand := a.TermAs[Fun[Permutation[A], Fun[A, A]]]("«summand»")
+		s, sDef := a.LetAs[Fun[A, A]]("s", "module_sum(«endos».add,«endos».zero,H,«summand»)")
+		sIn := a.Have(
+			"the sum of the maps belongs to the endomorphism module",
+			"s ∈ «endos».carrier",
+			By(
+				Normalized,
+				sDef,
+				finiteH,
+				summands,
+				At(finite_sum.ModuleSumIn.Read(module.AddMonoidOn.Read(endos)), H, summand)))
+		sHom := a.Have(
+			"the sum belongs to the normalized hom set",
+			"s ∈ hom_set(«scalars»,«space»,«space»)",
+			By(sIn, hom_module.HomModuleDef.At(R, V, V)))
+		evaluate := a.Have(
+			"the sum evaluates to the weighted sum at each point of L",
+			"∀x:A. x ∈ L.carrier ⇒ s(x) = «weighted»(x)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				xIn := b.Assume()
+				ev := b.TermAs[Fun[Fun[A, A], A]]("λf:(A → A). f(x)")
+				evaluation := b.Have(
+					"evaluation at x is linear",
+					"module_homomorphism(«scalars»,«endos»,«space»,λf:(A → A). f(x))",
+					Simp(
+						Fwd(module_homomorphism.ModuleHomomorphismDef),
+						Fwd(hom_module.HomModuleDef),
+						Fwd(function_module.FunAddDef),
+						Fwd(function_module.FunSmulDef)),
+					SplitConjAll(
+						Case(
+							"the domain is the endomorphism module",
+							By(b.Simplified(
+								endos,
+								Fwd(hom_module.HomModuleDef),
+								Fwd(function_module.FunAddDef),
+								Fwd(function_module.FunSmulDef)))),
+						Case(
+							"the codomain is the space L",
+							By(space)),
+						Case(
+							"an endomorphism takes x into the space",
+							Derive(func(c *Argument) {
+								f := c.FixAs[Fun[A, A]]("f")
+								fIn := c.Assume()
+								linear := c.Have(
+									"f is linear on the space",
+									"module_homomorphism(«scalars»,«space»,«space»,f)",
+									By(fIn, hom_module.InHomSet.At(R, V, V, f)))
+								c.Show(
+									"apply the map's carrier law at x",
+									By(xIn, spaceOps, module_homomorphism.HomIn.Read(linear).AsFact().At(x)))
+							})),
+						Case(
+							"adding maps adds their values",
+							Basic()),
+						Case(
+							"scaling a map scales its values",
+							Basic())))
+				b.Show(
+					"evaluation commutes with the finite sum",
+					By(
+						Normalized,
+						evaluation,
+						sDef,
+						finiteH,
+						summands,
+						xIn,
+						spaceOps,
+						module_homomorphism.HomSum.At(R, W, V, ev, H, summand)))
+			}))
+		zero := a.TermAs[Fun[A, A]]("λx:A. L.zero")
+		zeroMap := a.Have(
+			"the constant zero endomorphism is normalized",
+			"(λx:A. L.zero) ∈ hom_set(«scalars»,«space»,«space»)",
+			Simp(Fwd(hom_module.InHomSet), Fwd(module_homomorphism.ModuleHomomorphismDef)),
+			ByChase(Depth(0), space, spaceOps))
+		onBasis := a.Have(
+			"the sum agrees with the zero map on B",
+			"∀x:A. x ∈ B ⇒ s(x) = L.zero",
+			BySets(basis, vanishesOnBasis, spaceOps, evaluate, linear_independence.BasisInCarrier.Read(basis)))
+		zeroSum := a.Have(
+			"two normalized linear maps agreeing on B are equal",
+			"s = (λx:A. L.zero)",
+			By(
+				finiteB,
+				basis,
+				sHom,
+				zeroMap,
+				onBasis,
+				module_dimension.HomSetAgreeOnBasis.At(R, V, V, B, s, zero)))
+		vanishes := a.Have(
+			"the weighted function vanishes on all field elements",
+			"∀x:A. x ∈ L.carrier ⇒ «weighted»(x) = L.zero",
+			By(zeroSum, evaluate))
+		p := a.FixAs[Permutation[A]]("p")
+		pIn := a.Assume()
+		a.Show(
+			"Dedekind's independence identifies each weight as zero",
+			By(fields, finiteH, fixK, weightsIn, vanishes, pIn, Dedekind.Read(L).At(K, carrier, H, w, p)))
+	}),
 })}
 
 // AutomorphismsBound — the automorphisms of a finite extension fixing
@@ -183,32 +395,6 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 			{Name: "columns", Text: "free_module_record(field_ring(L), B)"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
-		automorphismLinear := ctx.Lemma(Statement{
-			Binders: "∀L:field_on(A). ∀K M:set(A). ∀p:permutation(A).",
-			Hypotheses: []string{
-				"subfield(L, K)",
-				"subfield(L, M)",
-				"K ⊆ M",
-				"p ∈ field_automorphisms(L, K, M)",
-			},
-			Conclusion: "module_homomorphism(«basisScalars», " +
-				"    «basisVectors», " +
-				"    regular_module(field_ring(L)), " +
-				"    λx:A. permutation_map(p, x))",
-		}, func(a *Argument, L field.FieldFact[on.L], K, M *Expr[Set[A]], p *Expr[Permutation[A]], h Fact) {
-			laws := a.Unfolded(h, FieldAutomorphismsDef)
-			a.Show(
-				"an automorphism fixing K is K-linear",
-				BySets(
-					L,
-					laws,
-					symmetric_group.SymmetricGroupMapsInto.Inst[A]().At(M, p),
-					field.SubfieldSubset,
-					field_extension.ExtensionModuleOn.Read(L).At(K, M),
-					field_extension.SubfieldScalars.Read(L).At(K),
-					module_homomorphism.ModuleHomomorphismDef))
-		})
-
 		basisExpansion := ctx.Lemma(Statement{
 			Binders: "∀L:field_on(A). ∀K M B:set(A). ∀x:A.",
 			Hypotheses: []string{
@@ -231,7 +417,7 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 			inM := a.Have(
 				"the basis lies in M",
 				"B ⊆ M",
-				By(Normalized, h, linear_independence.BasisInCarrier))
+				By(h, linear_independence.BasisInCarrier))
 			scalars := a.Have(
 				"the basis coordinates lie in L",
 				"∀b:A. b ∈ B ⇒ «coordinates»(x, b) ∈ L.carrier",
@@ -255,24 +441,18 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 				Derive(func(b *Argument) {
 					p := b.FixAs[Permutation[A]]("p")
 					aut := b.Assume()
-					linear := b.Have(
-						"p is K-linear",
-						"module_homomorphism(«basisScalars», "+
-							"    «basisVectors», "+
-							"    regular_module(field_ring(L)), "+
-							"    λx:A. permutation_map(p, x))",
-						By(L, h, aut, At(automorphismLinear, b.TermAs[FieldOps[A]]("L"), K, M, p)))
 					b.Show(
-						"apply the linear map to the basis expansion",
+						"p is a K-linear map of M, so it carries the basis expansion of x to one of p(x)",
 						By(
 							h,
-							linear,
+							aut,
+							AutomorphismLinear.Read(L).At(K, M, p),
 							module_dimension.HomBasisExpansion.At(
 								R,
 								W,
-								b.TermAs[module_record.ModuleOps[A, A]]("regular_module(field_ring(L))"),
+								W,
 								B,
-								b.TermAs[Fun[A, A]]("λx:A. permutation_map(p, x)"),
+								b.TermAs[Fun[A, A]]("permutation_map(p)"),
 								x)))
 				}))
 			a.Show(
@@ -318,7 +498,7 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 						By(
 							expansions,
 							h,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								b.TermAs[Op[A]]("L.add"),
 								b.TermAs[A]("L.zero"),
 								B,
@@ -359,8 +539,7 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 			f *Arrow2[D, E, A],
 			h Fact,
 		) {
-			ring := field.RingOn.Read(L)
-			regular := module.RegularModuleOn.Read(ring)
+			commutative := field.RingOn.Read(L)
 			left := a.Have(
 				"distribute each coefficient into its inner sum",
 				Statement{
@@ -379,14 +558,14 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 						By(
 							h,
 							pIn,
-							comm_ring.MulIn.Read(ring),
-							module.ModuleSumSmul.Read(regular).AsFact().At(
+							comm_ring.MulIn.Read(commutative),
+							ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 								B, b.TermAs[A]("c(p)"), b.TermAs[Fun[E, A]]("λb:E. d(b) * f(p, b)"))))
 				}))
 			commute := a.Have(
 				"the two scalar weights commute",
 				"∀p:D. ∀b:E. p ∈ H ∧ b ∈ B ⇒ c(p) * (d(b) * f(p, b)) = d(b) * (c(p) * f(p, b))",
-				ByArith(ring, h))
+				ByArith(commutative, h))
 			right := a.Have(
 				"collect the basis weight after summing over H",
 				Statement{
@@ -404,15 +583,15 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 						"commute the weights in each summand",
 						"module_sum(L.add, L.zero, H, λp:D. c(p) * (d(b) * f(p, b))) = "+
 							"module_sum(L.add, L.zero, H, λp:D. d(b) * (c(p) * f(p, b)))",
-						By(commute, bIn, module.ModuleSumCongruence))
+						By(commute, bIn, finite_sum.ModuleSumCongruence))
 					b.Show(
 						"take the common basis weight out of the sum",
 						By(
 							rearranged,
 							bIn,
 							h,
-							comm_ring.MulIn.Read(ring),
-							module.ModuleSumSmul.Read(regular).AsFact().At(
+							comm_ring.MulIn.Read(commutative),
+							ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 								H, b.TermAs[A]("d(b)"), b.TermAs[Fun[D, A]]("λp:D. c(p) * f(p, b)"))))
 				}))
 			swapped := a.Have(
@@ -424,11 +603,8 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 					"module_sum(L.add, L.zero, B, λb:E. module_sum(L.add, L.zero, H, λp:D. c(p) * (d(b) * f(p, b))))",
 				By(
 					h,
-					regular,
-					comm_ring.MulIn.Read(ring),
-					module.ModuleSumSwap.At(
-						a.TermAs[module_record.RingOps[A]]("field_ring(L)"),
-						a.TermAs[module_record.ModuleOps[A, A]]("regular_module(field_ring(L))"),
+					comm_ring.MulIn.Read(commutative),
+					finite_sum.ModuleSumSwap.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
 						H,
 						B,
 						a.TermAs[Fun2[D, E, A]]("λp:D. λb:E. c(p) * (d(b) * f(p, b))"))))
@@ -438,13 +614,13 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 					left,
 					right,
 					swapped,
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Op[A]]("L.add"),
 						a.TermAs[A]("L.zero"),
 						H,
 						a.TermAs[Fun[D, A]]("λp:D. c(p) * module_sum(L.add, L.zero, B, λb:E. d(b) * f(p, b))"),
 						a.TermAs[Fun[D, A]]("λp:D. module_sum(L.add, L.zero, B, λb:E. c(p) * (d(b) * f(p, b)))")),
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Op[A]]("L.add"),
 						a.TermAs[A]("L.zero"),
 						B,
@@ -494,8 +670,7 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 				BySets(
 					expansions,
 					h,
-					FieldAutomorphismsDef.At(a.TermAs[FieldOps[A]]("L"), K, M),
-					symmetric_group.SymmetricGroupMapsInto.Inst[A]().At(M),
+					AutomorphismMapsInto.Inst[A]().At(a.TermAs[FieldOps[A]]("L"), K, M),
 					field.SubfieldSubset.At(a.TermAs[FieldOps[A]]("L"), M)))
 			interchanged := a.Have(
 				"the relation at x is a basis-weighted sum of the relations on B",
@@ -534,11 +709,11 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 					"        module_sum(L.add, L.zero, H, λp:permutation(A). c(p) * permutation_map(p, b))) = "+
 					"L.zero",
 				By(
-					Normalized,
 					expansions,
 					h,
 					comm_ring.MulRightZeroOn.Read(field.RingOn.Read(L)),
-					module.ModuleSumZero.Read(module.RegularModuleOn.Read(field.RingOn.Read(L))).At(
+					finite_sum.ModuleSumIdentity.Read(
+						comm_ring.AddMonoidOn.Read(field.RingOn.Read(L))).At(
 						B,
 						a.TermAs[Fun[A, A]](
 							"λb:A. "+
@@ -551,7 +726,7 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 					interchanged,
 					expansions,
 					h,
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Op[A]]("L.add"),
 						a.TermAs[A]("L.zero"),
 						H,
@@ -578,7 +753,7 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 			inM := a.Have(
 				"B lies in M",
 				"B ⊆ M",
-				By(Normalized, h, linear_independence.BasisInCarrier))
+				By(h, linear_independence.BasisInCarrier))
 			carrier := a.Have(
 				"each evaluation column belongs to the free module",
 				"∀p:permutation(A). p ∈ field_automorphisms(L, K, M) ⇒ «evaluation»(p) ∈ «columns».carrier",
@@ -601,8 +776,7 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 							aut,
 							inM,
 							h,
-							FieldAutomorphismsDef.At(b.TermAs[FieldOps[A]]("L"), K, M),
-							symmetric_group.SymmetricGroupMapsInto.Inst[A]().At(M, p),
+							AutomorphismMapsInto.Inst[A]().At(b.TermAs[FieldOps[A]]("L"), K, M, p),
 							field.SubfieldSubset.At(b.TermAs[FieldOps[A]]("L"), M),
 							comm_ring.ZeroIn.Read(field.RingOn.Read(L))))
 					b.Show(
@@ -615,16 +789,16 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 				Derive(func(b *Argument) {
 					b.Do(Simp(Fwd(
 						functions.InjectiveOnDef.Inst(TypeBinder.BindA[Permutation[A]](), TypeBinder.BindB[Fun[A, A]]()))))
-					x := b.FixAs[Permutation[A]]("x")
-					y := b.FixAs[Permutation[A]]("y")
+					p := b.FixAs[Permutation[A]]("p")
+					q := b.FixAs[Permutation[A]]("q")
 					given := b.Assume()
 					agree := b.Have(
 						"equal columns agree on B",
-						"∀b:A. b ∈ B ⇒ permutation_map(x, b) = permutation_map(y, b)",
+						"∀b:A. b ∈ B ⇒ permutation_map(p, b) = permutation_map(q, b)",
 						By(Normalized, given))
 					b.Show(
 						"the basis determines both permutations",
-						By(L, h, given, agree, At(basisDetermines, b.TermAs[FieldOps[A]]("L"), K, M, B, x, y)))
+						By(L, h, given, agree, At(basisDetermines, b.TermAs[FieldOps[A]]("L"), K, M, B, p, q)))
 				}))
 			a.Show(
 				"the evaluation columns lie in the free module and separate automorphisms",
@@ -692,11 +866,15 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 								"L.zero",
 						},
 						Derive(func(d *Argument) {
-							x := d.FixAs[A]("b")
+							coordinate := d.FixAs[A]("b")
 							bIn := d.Assume()
 							d.Show(
 								"at b in B a column reads permutation_map(p, b)",
-								By(columnsOfH, given, bIn, free_module.CoordinateRelation.Read(ring).At(B, H, evaluation, c, x)))
+								By(
+									columnsOfH,
+									given,
+									bIn,
+									free_module.CoordinateRelation.Read(ring).At(B, H, evaluation, c, coordinate)))
 						}))
 					everywhere := b.Have(
 						"extend the coordinate relations from B to all of M",
@@ -709,13 +887,9 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 								"L.zero",
 						},
 						By(L, h, given, rows, At(basisRelation, b.TermAs[FieldOps[A]]("L"), K, M, B, H, c)))
-					unrestricted := b.Have(
-						"these are automorphisms over the empty fixed set",
-						"H ⊆ field_automorphisms(L, ∅, M)",
-						BySets(L, given, AutomorphismsAntitone.Read(L).At(b.TermAs[Set[A]]("∅"), K, M)))
 					b.Show(
 						"Dedekind independence clears every coefficient",
-						By(L, h, given, unrestricted, everywhere, Dedekind.Read(L).AsFact().At(M, H, c)))
+						By(L, h, given, everywhere, Dedekind.Read(L).AsFact().At(K, M, H, c)))
 				}))
 			a.Show(
 				"the whole evaluation image is independent over L",
@@ -738,64 +912,35 @@ var AutomorphismsBound = automorphismsBoundThm{family.Add(registry.ProofEntry{
 					h,
 					field_extension.FiniteExtensionDef.At(a.TermAs[FieldOps[A]]("L"), K, M),
 					module_dimension.FiniteDimensionalDef))
-			R := a.TermAs[module_record.RingOps[A]]("field_ring(L)")
-			V := a.TermAs[module_record.ModuleOps[A, Fun[A, A]]]("«columns»")
-			evaluation := a.TermAs[Fun2[Permutation[A], A, A]]("«evaluation»")
-			aut := a.TermAs[Set[Permutation[A]]]("field_automorphisms(L, K, M)")
-			image := a.TermAs[Set[Fun[A, A]]]("image(«evaluation», field_automorphisms(L, K, M))")
-			inv := a.TermAs[Fun[A, A]]("L.inv")
-			fieldRing := field.RingOn.Read(L)
-			scalarField := field.FieldRingSubfield.Read(L)
-			finiteDim := a.Have(
-				"the delta functions are a finite basis of the free module, so it is finite dimensional",
-				"finite_dimensional(field_ring(L), «columns»)",
-				By(
-					basis,
-					fieldRing,
-					scalarField,
-					finite_set.FiniteImage.At(a.TermAs[Fun2[A, A, A]]("λb:A. delta_at(b)"), B),
-					free_module.DeltaAtBasis.At(R, B),
-					free_module.FreeModuleOn.At(R, B),
-					module_dimension.FiniteBasisDim.At(
-						R, V, inv, a.TermAs[Set[Fun[A, A]]]("image(λb:A. delta_at(b), B)"))))
 			independent := a.Have(
 				"the evaluation image is independent over L",
 				"module_independent(field_ring(L), «columns», image(«evaluation», field_automorphisms(L, K, M)))",
 				By(L, h, basis, At(evaluationIndependent, a.TermAs[FieldOps[A]]("L"), K, M, B)))
-			imageBound := a.Have(
-				"bound the whole evaluation image by the dimension",
-				"finite(image(«evaluation», field_automorphisms(L, K, M))) ∧ "+
-					"card(image(«evaluation», field_automorphisms(L, K, M))) ≤ module_dim(field_ring(L), «columns»)",
-				By(
-					fieldRing,
-					finiteDim,
-					independent,
-					scalarField,
-					module_dimension.IndependentBound.At(R, V, inv, image),
-					free_module.FreeModuleOn.At(R, B)))
-			dimension := a.Have(
-				"the free module has one dimension per basis element",
-				"module_dim(field_ring(L), «columns») = card(B)",
-				By(basis, scalarField, module_dimension.FreeModuleDim.At(R, inv, B)))
 			injective := a.Have(
 				"evaluation is injective on all the automorphisms",
 				"injective_on(field_automorphisms(L, K, M), «evaluation»)",
 				By(L, h, basis, At(evaluationColumns, a.TermAs[FieldOps[A]]("L"), K, M, B)))
-			finite := a.Have(
-				"the finite evaluation image makes the automorphism set finite",
-				"finite(field_automorphisms(L, K, M))",
-				By(injective, imageBound, finite_set.FiniteImageInjEq.At(evaluation, aut)))
-			sameCard := a.Have(
-				"injectivity preserves the number of automorphisms",
-				"card(image(«evaluation», field_automorphisms(L, K, M))) = card(field_automorphisms(L, K, M))",
-				By(finite, injective, cardinality.CardImageInj.At(evaluation, aut)))
+			bound := a.Have(
+				"so the automorphisms are finitely many, no more than the members of B",
+				"finite(field_automorphisms(L, K, M)) ∧ card(field_automorphisms(L, K, M)) ≤ card(B)",
+				By(
+					basis,
+					injective,
+					independent,
+					field.FieldRingSubfield.Read(L),
+					module_dimension.IndependentEmbeddingBound.At(
+						a.TermAs[module_record.RingOps[A]]("field_ring(L)"),
+						a.TermAs[Fun[A, A]]("L.inv"),
+						B,
+						a.TermAs[Set[Permutation[A]]]("field_automorphisms(L, K, M)"),
+						a.TermAs[Fun2[Permutation[A], A, A]]("«evaluation»"))))
 			degree := a.Have(
 				"the chosen basis counts the extension degree",
 				"extension_degree(L, K, M) = card(B)",
 				By(L, h, basis, field_extension.BasisDegree.Read(L).At(K, M, B)))
 			a.Show(
 				"the automorphism set is finite with size bounded by the extension degree",
-				ByArith(finite, sameCard, dimension, degree, imageBound))
+				ByArith(bound, degree))
 		})
 	}),
 })}
@@ -857,25 +1002,26 @@ var AutomorphismsOrderPositive = automorphismsOrderPositiveThm{family.Add(regist
 		}),
 })}
 
-// ArtinIndependentBound — Artin's lemma: independent elements over a finite
-// group's fixed field are no more numerous than the group. Evaluated along
-// the group they are columns of a space of dimension |H|, and the crux clears
-// a relation among those columns: take one of least support, normalized at
-// one coefficient; minimality makes the normalized relation unique, applying
-// an automorphism gives another such relation, so its coefficients are fixed;
-// its row at the identity then contradicts independence over the fixed field.
+// ArtinIndependentBound — Artin's lemma: independent elements over the fixed
+// field of a finite group of automorphisms, over any base K, are no more
+// numerous than the group. Evaluated along the group they are columns of a
+// space of dimension |H|, and the crux clears a relation among those
+// columns: take one of least support, normalized at one coefficient;
+// minimality makes the normalized relation unique, applying an automorphism
+// gives another such relation, so its coefficients are fixed; its row at the
+// identity then contradicts independence over the fixed field.
 var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEntry{
 	Name: "ArtinIndependentBound",
-	Key:  "prop_491805f557afc3f3",
+	Key:  "prop_2aaa5d401e1d420c",
 	Reading: "The subgroup hypothesis is load-bearing: σ of order two alone is " +
 		"no group, and M has two members independent over M^σ while card({σ}) = 1.",
 	Build: family.Sections(Statement{
-		Binders: "∀L:field_on(A). ∀M:set(A). ∀H:set(permutation(A)). ∀I:set(A).",
+		Binders: "∀L:field_on(A). ∀K M:set(A). ∀H:set(permutation(A)). ∀I:set(A).",
 		Hypotheses: []string{
 			"subfield(L, M)",
 			"finite(H)",
 			"subgroup(permutation_group, H)",
-			"H ⊆ field_automorphisms(L, ∅, M)",
+			"H ⊆ field_automorphisms(L, K, M)",
 			"module_independent(restrict_ring(field_ring(L), fixed_field(M, H)), " +
 				"    restrict_module(regular_module(field_ring(L)), M), " +
 				"    I)",
@@ -888,10 +1034,10 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		finiteSums := ctx.Lemma(Statement{
-			Binders: "∀L:field_on(A). ∀M:set(A). ∀p:permutation(A). ∀T:set(B). ∀f:(B → A).",
+			Binders: "∀L:field_on(A). ∀K M:set(A). ∀p:permutation(A). ∀T:set(B). ∀f:(B → A).",
 			Hypotheses: []string{
 				"subfield(L, M)",
-				"p ∈ field_automorphisms(L, ∅, M)",
+				"p ∈ field_automorphisms(L, K, M)",
 				"finite(T)",
 				"(∀x:B. x ∈ T ⇒ f(x) ∈ M)",
 			},
@@ -901,19 +1047,12 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 			func(
 				a *Argument,
 				L field.FieldFact[on.L],
-				M *Expr[Set[A]],
+				K, M *Expr[Set[A]],
 				p *Expr[Permutation[A]],
 				T *Expr[Set[B]],
 				f *Arrow[B, A],
-				h Fact,
+				sub, aut, finite, values Fact,
 			) {
-				parts := a.Conjuncts(
-					h,
-					"M is a subfield",
-					"p is an automorphism",
-					"the index set is finite",
-					"the summands lie in M")
-				sub, aut, finite, values := parts[0], parts[1], parts[2], parts[3]
 				restricted := a.Have(
 					"M carries the restricted field structure",
 					"field_on(restrict_field(L, M))",
@@ -925,7 +1064,7 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 				keepsAdd := a.Have(
 					"p preserves addition on M",
 					"∀u v:A. u ∈ M ∧ v ∈ M ⇒ permutation_map(p, u + v) = permutation_map(p, u) + permutation_map(p, v)",
-					BySets(aut, FieldAutomorphismsDef.At(a.TermAs[FieldOps[A]]("L"), a.TermAs[Set[A]]("∅"), M)))
+					BySets(aut, FieldAutomorphismsDef.At(a.TermAs[FieldOps[A]]("L"), K, M)))
 				a.Show(
 					"p transports the finite sum",
 					By(
@@ -934,8 +1073,8 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 						aut,
 						finite,
 						values,
-						AutomorphismFixesUnits.Read(L).At(a.TermAs[Set[A]]("∅"), M, p),
-						module.ModuleSumMonoidHomomorphism.Read(additive).AsFact().At(
+						AutomorphismFixesUnits.Read(L).At(K, M, p),
+						finite_sum.ModuleSumMonoidHomomorphism.Read(additive).AsFact().At(
 							a.TermAs[Op[A]]("L.add"), a.TermAs[A]("L.zero"), a.TermAs[Fun[A, A]]("permutation_map(p)"), T, f)))
 			})
 
@@ -956,24 +1095,24 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 			t *Expr[A],
 			h Fact,
 		) {
-			ring := field.RingOn.Read(L)
-			regular := module.RegularModuleOn.Read(ring)
+			commutative := field.RingOn.Read(L)
 			terms := a.Have(
 				"associate each scaled summand and check its carrier",
 				"∀x:B. x ∈ T ⇒ t * c(x) * v(x) = t * (c(x) * v(x)) ∧ c(x) * v(x) ∈ L.carrier",
-				ByArith(L, h, comm_ring.MulIn.Read(ring)))
+				ByArith(L, h, comm_ring.MulIn.Read(commutative)))
 			a.Show(
 				"pull the scalar out of the finite combination",
 				By(
 					terms,
 					h,
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Op[A]]("L.add"),
 						a.TermAs[A]("L.zero"),
 						T,
 						a.TermAs[Fun[B, A]]("λx:B. t * c(x) * v(x)"),
 						a.TermAs[Fun[B, A]]("λx:B. t * (c(x) * v(x))")),
-					module.ModuleSumSmul.Read(regular).AsFact().At(T, t, a.TermAs[Fun[B, A]]("λx:B. c(x) * v(x)"))))
+					ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
+						T, t, a.TermAs[Fun[B, A]]("λx:B. c(x) * v(x)"))))
 		})
 
 		subtractCombinations := ctx.Lemma(Statement{
@@ -986,7 +1125,6 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 			Conclusion: "module_sum(L.add, L.zero, T, λx:B. (c(x) - d(x)) * v(x)) = L.zero",
 		}, func(a *Argument, L field.FieldFact[on.L], T *Expr[Set[B]], c, d, v *Arrow[B, A], h Fact) {
 			ring := field.RingOn.Read(L)
-			regular := module.RegularModuleOn.Read(ring)
 			terms := a.Have(
 				"the termwise difference cancels the second combination",
 				Statement{
@@ -1007,9 +1145,9 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 				By(
 					terms,
 					h,
-					module.ModuleSumAdd.Read(regular).At(
+					finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						T, a.TermAs[Fun[B, A]]("λx:B. (c(x) - d(x)) * v(x)"), a.TermAs[Fun[B, A]]("λx:B. d(x) * v(x)")),
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Op[A]]("L.add"),
 						a.TermAs[A]("L.zero"),
 						T,
@@ -1022,8 +1160,10 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 				By(
 					terms,
 					h,
-					module.ModuleSumIn.Read(regular).At(T, a.TermAs[Fun[B, A]]("λx:B. (c(x) - d(x)) * v(x)")),
-					module.ModuleSumIn.Read(regular).At(T, a.TermAs[Fun[B, A]]("λx:B. d(x) * v(x)"))))
+					finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+						T, a.TermAs[Fun[B, A]]("λx:B. (c(x) - d(x)) * v(x)")),
+					finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+						T, a.TermAs[Fun[B, A]]("λx:B. d(x) * v(x)"))))
 			firstIn := a.Have(
 				"the equal original sum lies in L",
 				"module_sum(L.add, L.zero, T, λx:B. c(x) * v(x)) ∈ L.carrier",
@@ -1052,7 +1192,6 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 			h Fact,
 		) {
 			ring := field.RingOn.Read(L)
-			regular := module.RegularModuleOn.Read(ring)
 			deleted := a.Have(
 				"the deleted set omits only w",
 				"delete(T, w) ⊆ T ∧ (∀x:B. x ∈ T ∧ x ∉ delete(T, w) ⇒ x = w)",
@@ -1060,14 +1199,14 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 			terms := a.Have(
 				"the omitted summand vanishes",
 				"∀x:B. x ∈ T ⇒ c(x) * v(x) ∈ L.carrier ∧ (x ∉ delete(T, w) ⇒ c(x) * v(x) = L.zero)",
-				By(Normalized, L, deleted, h, comm_ring.MulIn.Read(ring), comm_ring.MulLeftZeroOn.Read(ring)))
+				By(L, deleted, h, comm_ring.MulIn.Read(ring), comm_ring.MulLeftZeroOn.Read(ring)))
 			a.Show(
 				"deleting its zero coefficient preserves the relation",
 				By(
 					terms,
 					deleted,
 					h,
-					module.ModuleSumSupport.Read(regular).At(
+					finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						T, a.TermAs[Set[B]]("delete(T, w)"), a.TermAs[Fun[B, A]]("λx:B. c(x) * v(x)"))))
 		})
 
@@ -1158,19 +1297,8 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 			T *Expr[Set[A]],
 			c *Arrow[A, A],
 			w *Expr[A],
-			h Fact,
+			sub, finite, values, rowValues, wIn, nonzero, rows Fact,
 		) {
-			ps := a.Conjuncts(
-				h,
-				"M is a subfield",
-				"T is finite",
-				"the coefficients lie in M",
-				"the row values lie in L",
-				"w lies in T",
-				"its coefficient is nonzero",
-				"the original rows vanish")
-			sub, finite, values, rowValues, wIn, nonzero, rows :=
-				ps[0], ps[1], ps[2], ps[3], ps[4], ps[5], ps[6]
 			scalar := a.TermAs[A]("L.inv(c(w))")
 			inverseIn := a.Have(
 				"the normalizing inverse lies in M and L",
@@ -1264,19 +1392,8 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 			T *Expr[Set[A]],
 			c *Arrow[A, A],
 			w *Expr[A],
-			h Fact,
+			sub, finite, values, rowValues, one, rows, noDeleted Fact,
 		) {
-			ps := a.Conjuncts(
-				h,
-				"M is a subfield",
-				"T is finite",
-				"the coefficients lie in M",
-				"the row values lie in L",
-				"the distinguished coefficient is one",
-				"the original rows vanish",
-				"the deleted set admits only the zero relation")
-			sub, finite, values, rowValues, one, rows, noDeleted :=
-				ps[0], ps[1], ps[2], ps[3], ps[4], ps[5], ps[6]
 			d := a.FixAs[Fun[A, A]]("d")
 			given := a.Assume()
 			carriers := a.Have(
@@ -1354,7 +1471,7 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 
 		coefficientAction := ctx.Lemma(Statement{
 			Binders: "∀L:field_on(A). " +
-				"∀M:set(A). " +
+				"∀K M:set(A). " +
 				"∀H:set(permutation(A)). " +
 				"∀T:set(A). " +
 				"∀c:(A → A). " +
@@ -1362,7 +1479,7 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 			Hypotheses: []string{
 				"subfield(L, M)",
 				"subgroup(permutation_group, H)",
-				"H ⊆ field_automorphisms(L, ∅, M)",
+				"H ⊆ field_automorphisms(L, K, M)",
 				"finite(T)",
 				"(∀x:A. x ∈ T ⇒ c(x) ∈ M ∧ x ∈ M)",
 				"(∀p:permutation(A). " +
@@ -1376,24 +1493,13 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 			func(
 				a *Argument,
 				L field.FieldFact[on.L],
-				M *Expr[Set[A]],
+				K, M *Expr[Set[A]],
 				H *Expr[Set[Permutation[A]]],
 				T *Expr[Set[A]],
 				c *Arrow[A, A],
 				q *Expr[Permutation[A]],
-				h Fact,
+				sub, subgroup, automorphisms, finite, values, rows, qIn Fact,
 			) {
-				ps := a.Conjuncts(
-					h,
-					"M is a subfield",
-					"H is a subgroup",
-					"H consists of automorphisms",
-					"T is finite",
-					"the coefficients and elements lie in M",
-					"all original rows vanish",
-					"q lies in H")
-				sub, subgroup, automorphisms, finite, values, rows, qIn :=
-					ps[0], ps[1], ps[2], ps[3], ps[4], ps[5], ps[6]
 				p := a.FixAs[Permutation[A]]("p")
 				pIn := a.Assume()
 				r := a.TermAs[Permutation[A]]("permutation_compose(permutation_inverse(q), p)")
@@ -1403,19 +1509,19 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 					By(pIn, qIn, group.SubgroupMul.Read(subgroup), group.SubgroupInv.Read(subgroup)))
 				auts := a.Have(
 					"q and its translated row are automorphisms",
-					"q ∈ field_automorphisms(L, ∅, M) ∧ "+
-						"permutation_compose(permutation_inverse(q), p) ∈ field_automorphisms(L, ∅, M)",
+					"q ∈ field_automorphisms(L, K, M) ∧ "+
+						"permutation_compose(permutation_inverse(q), p) ∈ field_automorphisms(L, K, M)",
 					By(
 						qIn,
 						rIn,
 						automorphisms,
-						set_basic.SubsetDef.At(H, a.TermAs[Set[Permutation[A]]]("field_automorphisms(L, ∅, M)"))))
+						set_basic.SubsetDef.At(H, a.TermAs[Set[Permutation[A]]]("field_automorphisms(L, K, M)"))))
 				laws := a.Have(
 					"the translated row permutes M and q preserves products",
 					"permutation_compose(permutation_inverse(q), p) ∈ symmetric_group(M) ∧ "+
 						"(∀u v:A. "+
 						"    u ∈ M ∧ v ∈ M ⇒ permutation_map(q, u * v) = permutation_map(q, u) * permutation_map(q, v))",
-					BySets(auts, FieldAutomorphismsDef.At(a.TermAs[FieldOps[A]]("L"), a.TermAs[Set[A]]("∅"), M)))
+					BySets(auts, FieldAutomorphismsDef.At(a.TermAs[FieldOps[A]]("L"), K, M)))
 				terms := a.Have(
 					"the original translated summands lie in M",
 					Statement{
@@ -1469,18 +1575,19 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 						At(
 							finiteSums,
 							a.TermAs[FieldOps[A]]("L"),
+							K,
 							M,
 							q,
 							T,
 							a.TermAs[Fun[A, A]](
 								"λx:A. c(x) * permutation_map(permutation_compose(permutation_inverse(q), p), x)")),
-						AutomorphismFixesUnits.Read(L).At(a.TermAs[Set[A]]("∅"), M, q)))
+						AutomorphismFixesUnits.Read(L).At(K, M, q)))
 				a.Show(
 					"the transformed coefficients give another vanishing relation",
 					By(
 						termwise,
 						transported,
-						module.ModuleSumCongruence.At(
+						finite_sum.ModuleSumCongruence.At(
 							a.TermAs[Op[A]]("L.add"),
 							a.TermAs[A]("L.zero"),
 							T,
@@ -1492,11 +1599,11 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 			})
 
 		normalizedFixed := ctx.Lemma(Statement{
-			Binders: "∀L:field_on(A). ∀M:set(A). ∀H:set(permutation(A)). ∀T:set(A). ∀c:(A → A). ∀w:A.",
+			Binders: "∀L:field_on(A). ∀K M:set(A). ∀H:set(permutation(A)). ∀T:set(A). ∀c:(A → A). ∀w:A.",
 			Hypotheses: []string{
 				"subfield(L, M)",
 				"subgroup(permutation_group, H)",
-				"H ⊆ field_automorphisms(L, ∅, M)",
+				"H ⊆ field_automorphisms(L, K, M)",
 				"finite(T)",
 				"(∀x:A. x ∈ T ⇒ c(x) ∈ M ∧ x ∈ M)",
 				"c(w) = L.one",
@@ -1514,25 +1621,13 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 			func(
 				a *Argument,
 				L field.FieldFact[on.L],
-				M *Expr[Set[A]],
+				K, M *Expr[Set[A]],
 				H *Expr[Set[Permutation[A]]],
 				T *Expr[Set[A]],
 				c *Arrow[A, A],
 				w *Expr[A],
-				h Fact,
+				sub, subgroup, automorphisms, finite, values, one, rows, unique Fact,
 			) {
-				ps := a.Conjuncts(
-					h,
-					"M is a subfield",
-					"H is a subgroup",
-					"H consists of automorphisms",
-					"T is finite",
-					"the coefficients and elements lie in M",
-					"the distinguished coefficient is one",
-					"the original rows vanish",
-					"the normalized relation is unique")
-				sub, subgroup, automorphisms, finite, values, one, rows, unique :=
-					ps[0], ps[1], ps[2], ps[3], ps[4], ps[5], ps[6], ps[7]
 				fixed := a.Have(
 					"every q in H fixes every coefficient",
 					"∀q:permutation(A). q ∈ H ⇒ ∀x:A. x ∈ T ⇒ permutation_map(q, c(x)) = c(x)",
@@ -1541,20 +1636,16 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 						qIn := b.Assume()
 						aut := b.Have(
 							"q is an automorphism of M",
-							"q ∈ field_automorphisms(L, ∅, M)",
+							"q ∈ field_automorphisms(L, K, M)",
 							By(qIn, automorphisms, set_basic.SubsetDef))
-						permutes := b.Have(
-							"q permutes M",
-							"q ∈ symmetric_group(M)",
-							BySets(aut, FieldAutomorphismsDef.At(b.TermAs[FieldOps[A]]("L"), b.TermAs[Set[A]]("∅"), M)))
 						coeffIn := b.Have(
 							"the transported coefficients remain in M",
 							"∀x:A. x ∈ T ⇒ permutation_map(q, c(x)) ∈ M",
-							By(values, permutes, symmetric_group.SymmetricGroupMapsInto.Inst[A]().At(M, q)))
+							By(values, aut, AutomorphismMapsInto.Inst[A]().At(b.TermAs[FieldOps[A]]("L"), K, M, q)))
 						normalized := b.Have(
 							"transport preserves the coefficient one",
 							"permutation_map(q, c(w)) = L.one",
-							By(Normalized, L, one, aut, sub, AutomorphismFixesUnits.Read(L).At(b.TermAs[Set[A]]("∅"), M, q)))
+							By(Normalized, L, one, aut, sub, AutomorphismFixesUnits.Read(L).At(K, M, q)))
 						transported := b.Have(
 							"transport preserves all vanishing rows",
 							Statement{
@@ -1605,19 +1696,8 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 			I, T *Expr[Set[A]],
 			c *Arrow[A, A],
 			w *Expr[A],
-			h Fact,
+			subgroup, independent, finite, subset, coefficients, rows, wIn Fact,
 		) {
-			ps := a.Conjuncts(
-				h,
-				"H is a subgroup",
-				"I is independent over the fixed field",
-				"T is finite",
-				"T lies in I",
-				"the coefficients lie in the fixed field",
-				"every automorphism row vanishes",
-				"w lies in T")
-			subgroup, independent, finite, subset, coefficients, rows, wIn :=
-				ps[0], ps[1], ps[2], ps[3], ps[4], ps[5], ps[6]
 			id := a.TermAs[Permutation[A]]("permutation_identity⟨A:A⟩")
 			idIn := a.Have(
 				"the identity permutation lies in H",
@@ -1646,11 +1726,11 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 		})
 
 		columnIndependence := ctx.Lemma(Statement{
-			Binders: "∀L:field_on(A). ∀M:set(A). ∀H:set(permutation(A)). ∀I T:set(A). ∀c:(A → A). ∀w:A.",
+			Binders: "∀L:field_on(A). ∀K M:set(A). ∀H:set(permutation(A)). ∀I T:set(A). ∀c:(A → A). ∀w:A.",
 			Hypotheses: []string{
 				"subfield(L, M)",
 				"subgroup(permutation_group, H)",
-				"H ⊆ field_automorphisms(L, ∅, M)",
+				"H ⊆ field_automorphisms(L, K, M)",
 				"module_independent(restrict_ring(field_ring(L), fixed_field(M, H)), " +
 					"    restrict_module(regular_module(field_ring(L)), M), " +
 					"    I)",
@@ -1677,27 +1757,13 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 		}, func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			M *Expr[Set[A]],
+			K, M *Expr[Set[A]],
 			H *Expr[Set[Permutation[A]]],
 			I, T *Expr[Set[A]],
 			c *Arrow[A, A],
 			w *Expr[A],
-			h Fact,
+			sub, subgroup, automorphisms, independent, inM, finite, subset, coefficients, rows, wIn Fact,
 		) {
-			ps := a.Conjuncts(
-				h,
-				"M is a subfield",
-				"H is a subgroup",
-				"H consists of automorphisms",
-				"I is independent over the fixed field",
-				"I lies in M",
-				"T is finite",
-				"T lies in I",
-				"the coefficients lie in M",
-				"all rows vanish",
-				"w lies in T")
-			sub, subgroup, automorphisms, independent, inM, finite, subset, coefficients, rows, wIn :=
-				ps[0], ps[1], ps[2], ps[3], ps[4], ps[5], ps[6], ps[7], ps[8], ps[9]
 			nonzero := a.SupposeNot()
 			initial := a.Have(
 				"the supposed nonzero relation gives an admissible finite support",
@@ -1809,8 +1875,7 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 					sub,
 					automorphisms,
 					field.SubfieldSubset.At(a.TermAs[FieldOps[A]]("L"), M),
-					FieldAutomorphismsDef.At(a.TermAs[FieldOps[A]]("L"), a.TermAs[Set[A]]("∅"), M),
-					symmetric_group.SymmetricGroupMapsInto.Inst[A]().At(M)))
+					AutomorphismMapsInto.Inst[A]().At(a.TermAs[FieldOps[A]]("L"), K, M)))
 			normalized := a.Have(
 				"normalize the minimum relation at z",
 				"(∀x:A. x ∈ U ⇒ L.inv(d(z)) * d(x) ∈ M) ∧ "+
@@ -1864,7 +1929,7 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 					subgroup,
 					automorphisms,
 					normalized,
-					At(normalizedFixed, a.TermAs[FieldOps[A]]("L"), M, H, U, normalizedCoefficients, z)))
+					At(normalizedFixed, a.TermAs[FieldOps[A]]("L"), K, M, H, U, normalizedCoefficients, z)))
 			zero := a.Have(
 				"the identity row forces its distinguished coefficient to zero",
 				"L.inv(d(z)) * d(z) = L.zero",
@@ -1884,36 +1949,26 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 		})
 
 		evaluationColumns := ctx.Lemma(Statement{
-			Binders: "∀L:field_on(A). ∀M:set(A). ∀H:set(permutation(A)).",
+			Binders: "∀L:field_on(A). ∀K M:set(A). ∀H:set(permutation(A)).",
 			Hypotheses: []string{
 				"subfield(L, M)",
 				"finite(H)",
 				"subgroup(permutation_group, H)",
-				"H ⊆ field_automorphisms(L, ∅, M)",
+				"H ⊆ field_automorphisms(L, K, M)",
 			},
 			Conclusion: "(∀x:A. x ∈ M ⇒ «evaluation»(x) ∈ «evaluationModule».carrier) ∧ " +
 				"injective_on(M, «evaluation»)",
 		}, func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			M *Expr[Set[A]],
+			K, M *Expr[Set[A]],
 			H *Expr[Set[Permutation[A]]],
-			h Fact,
+			sub, finite, subgroup, automorphisms Fact,
 		) {
-			ps := a.Conjuncts(
-				h,
-				"M is a subfield",
-				"H is finite",
-				"H is a subgroup",
-				"H consists of automorphisms")
-			sub, finite, subgroup, automorphisms := ps[0], ps[1], ps[2], ps[3]
 			maps := a.Have(
 				"the automorphisms send M into M",
 				"∀p:permutation(A). ∀x:A. p ∈ H ∧ x ∈ M ⇒ permutation_map(p, x) ∈ M",
-				BySets(
-					automorphisms,
-					FieldAutomorphismsDef.At(a.TermAs[FieldOps[A]]("L"), a.TermAs[Set[A]]("∅"), M),
-					symmetric_group.SymmetricGroupMapsInto.Inst[A]().At(M)))
+				BySets(automorphisms, AutomorphismMapsInto.Inst[A]().At(a.TermAs[FieldOps[A]]("L"), K, M)))
 			carrier := a.Have(
 				"each evaluation column belongs to the free module",
 				"∀x:A. x ∈ M ⇒ «evaluation»(x) ∈ «evaluationModule».carrier",
@@ -1974,36 +2029,28 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 		})
 
 		evaluationIndependent := ctx.Lemma(Statement{
-			Binders: "∀L:field_on(A). ∀M:set(A). ∀H:set(permutation(A)). ∀I:set(A).",
+			Binders: "∀L:field_on(A). ∀K M:set(A). ∀H:set(permutation(A)). ∀I:set(A).",
 			Hypotheses: []string{
 				"subfield(L, M)",
 				"finite(H)",
 				"subgroup(permutation_group, H)",
-				"H ⊆ field_automorphisms(L, ∅, M)",
+				"H ⊆ field_automorphisms(L, K, M)",
 				"module_independent(restrict_ring(field_ring(L), fixed_field(M, H)), " +
 					"    restrict_module(regular_module(field_ring(L)), M), " +
 					"    I)",
 			},
-			Conclusion: "comm_ring_on(«evaluationScalars») ∧ " +
-				"module_on(«evaluationScalars», «evaluationModule») ∧ " +
-				"module_independent(«evaluationScalars», «evaluationModule», image(«evaluation», I)) ∧ " +
+			Conclusion: "module_independent(«evaluationScalars», " +
+				"    «evaluationModule», " +
+				"    image(«evaluation», I)) ∧ " +
 				"injective_on(I, «evaluation»)",
 		}, func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			M *Expr[Set[A]],
+			K, M *Expr[Set[A]],
 			H *Expr[Set[Permutation[A]]],
 			I *Expr[Set[A]],
-			h Fact,
+			sub, finite, subgroup, automorphisms, independent Fact,
 		) {
-			ps := a.Conjuncts(
-				h,
-				"M is a subfield",
-				"H is finite",
-				"H is a subgroup",
-				"H consists of automorphisms",
-				"I is independent over the fixed field")
-			sub, finite, subgroup, automorphisms, independent := ps[0], ps[1], ps[2], ps[3], ps[4]
 			evaluation := a.TermAs[Fun2[A, Permutation[A], A]]("«evaluation»")
 			scalars := a.TermAs[module_record.RingOps[A]]("«evaluationScalars»")
 			scalarRing := a.Have(
@@ -2028,7 +2075,7 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 					sub,
 					subgroup,
 					automorphisms,
-					At(evaluationColumns, a.TermAs[FieldOps[A]]("L"), M, H)))
+					At(evaluationColumns, a.TermAs[FieldOps[A]]("L"), K, M, H)))
 			space := a.Have(
 				"the columns are a module over M",
 				"module_on(«evaluationScalars», «evaluationModule»)",
@@ -2096,7 +2143,7 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 							automorphisms,
 							independent,
 							inM,
-							At(columnIndependence, a.TermAs[FieldOps[A]]("L"), M, H, I, T, c)))
+							At(columnIndependence, a.TermAs[FieldOps[A]]("L"), K, M, H, I, T, c)))
 				}))
 			a.Show(
 				"the evaluation image is independent over M",
@@ -2112,16 +2159,11 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 		return ctx.Theorem(headline, func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			M *Expr[Set[A]],
+			K, M *Expr[Set[A]],
 			H *Expr[Set[Permutation[A]]],
 			I *Expr[Set[A]],
 			h Fact,
 		) {
-			R := a.TermAs[module_record.RingOps[A]]("«evaluationScalars»")
-			V := a.TermAs[module_record.ModuleOps[A, Fun[Permutation[A], A]]]("«evaluationModule»")
-			evaluation := a.TermAs[Fun2[A, Permutation[A], A]]("«evaluation»")
-			image := a.TermAs[Set[Fun[Permutation[A], A]]]("image(«evaluation», I)")
-			inv := a.TermAs[Fun[A, A]]("L.inv")
 			scalarField := a.Have(
 				"the scalar ring is a field on its carrier",
 				"ring_subfield(«evaluationScalars», L.inv, «evaluationScalars».carrier)",
@@ -2136,90 +2178,62 @@ var ArtinIndependentBound = artinIndependentBoundThm{family.Add(registry.ProofEn
 						By(L, carrier, h, field.SubfieldRingSubfield.Read(L).At(M, M)))
 				}))
 			embedded := a.Have(
-				"evaluation embeds I as independent columns of a module over M",
-				"comm_ring_on(«evaluationScalars») ∧ "+
-					"module_on(«evaluationScalars», «evaluationModule») ∧ "+
-					"module_independent(«evaluationScalars», «evaluationModule», image(«evaluation», I)) ∧ "+
+				"evaluation embeds I as independent columns of the free module on H over M",
+				"module_independent(«evaluationScalars», «evaluationModule», image(«evaluation», I)) ∧ "+
 					"injective_on(I, «evaluation»)",
-				By(L, h, At(evaluationIndependent, a.TermAs[FieldOps[A]]("L"), M, H, I)))
-			finiteDim := a.Have(
-				"the delta functions are a finite basis of the free module, so it is finite dimensional",
-				"finite_dimensional(«evaluationScalars», «evaluationModule»)",
+				By(L, h, At(evaluationIndependent, a.TermAs[FieldOps[A]]("L"), K, M, H, I)))
+			a.Show(
+				"evaluation carries I one-to-one onto independent vectors of the "+
+					"free module on H, so I is finite with at most card(H) elements",
 				By(
 					h,
-					embedded,
 					scalarField,
-					finite_set.FiniteImage.At(
-						a.TermAs[Fun2[Permutation[A], Permutation[A], A]](
-							"λp:permutation(A). delta_at(«evaluationScalars».zero, «evaluationScalars».one, p)"),
-						H),
-					free_module.DeltaAtBasis.At(R, H),
-					module_dimension.FiniteBasisDim.At(
-						R,
-						V,
-						inv,
-						a.TermAs[Set[Fun[Permutation[A], A]]](
-							"image(λp:permutation(A). delta_at(«evaluationScalars».zero, «evaluationScalars».one, p), H)"))))
-			imageBound := a.Have(
-				"bound the independent evaluation image by the dimension",
-				"finite(image(«evaluation», I)) ∧ "+
-					"card(image(«evaluation», I)) ≤ module_dim(«evaluationScalars», «evaluationModule»)",
-				By(embedded, finiteDim, scalarField, module_dimension.IndependentBound.At(R, V, inv, image)))
-			dimension := a.Have(
-				"its dimension is the cardinality of H",
-				"module_dim(«evaluationScalars», «evaluationModule») = card(H)",
-				By(h, scalarField, module_dimension.FreeModuleDim.At(R, inv, H)))
-			finiteI := a.Have(
-				"the finite evaluation image makes I finite",
-				"finite(I)",
-				By(embedded, imageBound, finite_set.FiniteImageInjEq.At(evaluation, I)))
-			sameCard := a.Have(
-				"injectivity preserves the cardinality of I",
-				"card(image(«evaluation», I)) = card(I)",
-				By(finiteI, embedded, cardinality.CardImageInj.At(evaluation, I)))
-			a.Show(
-				"I is finite with at most card(H) elements",
-				ByArith(finiteI, sameCard, dimension, imageBound))
+					embedded,
+					module_dimension.IndependentEmbeddingBound.At(
+						a.TermAs[module_record.RingOps[A]]("«evaluationScalars»"),
+						a.TermAs[Fun[A, A]]("L.inv"),
+						H,
+						I,
+						a.TermAs[Fun2[A, Permutation[A], A]]("«evaluation»"))))
 		})
 	}),
 })}
 
 // ArtinFixedField — Artin's theorem: a finite group H of automorphisms
-// of M makes M a finite extension of the field H fixes, of degree the
-// order of H. A basis of M over M^H is independent, so by Artin's lemma
-// it is finite with at most |H| members, and it counts the degree; and H
-// lies among the automorphisms of M fixing M^H, which are no more than
-// the degree.
+// of M, over any base K, makes M a finite extension of the field H fixes,
+// of degree the order of H. A basis of M over M^H is independent, so by
+// Artin's lemma it is finite with at most |H| members, and it counts the
+// degree; and H lies among the automorphisms of M fixing M^H, which are no
+// more than the degree.
 var ArtinFixedField = artinFixedFieldThm{family.Add(registry.ProofEntry{
 	Name: "ArtinFixedField",
-	Key:  "prop_ea897d29804b5fd6",
+	Key:  "prop_830c8a2fd2ef9677",
 	Reading: "The subgroup hypothesis is load-bearing: H = {σ} with σ " +
 		"of order two is no group, and [M : M^σ] = 2. So is finite(H): the " +
 		"integer translations of ℚ(t) fix ℚ, and ℚ(t) is not finite over ℚ.",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀M:set(A). ∀H:set(permutation(A)).",
+		Binders: "∀L:field_on(A). ∀K M:set(A). ∀H:set(permutation(A)).",
 		Hypotheses: []string{
 			"subfield(L, M)",
 			"finite(H)",
 			"subgroup(permutation_group, H)",
-			"H ⊆ field_automorphisms(L, ∅, M)",
+			"H ⊆ field_automorphisms(L, K, M)",
 		},
 		Conclusion: "finite_extension(L, fixed_field(M, H), M) ∧ " +
 			"extension_degree(L, fixed_field(M, H), M) = card(H)",
 	},
-		func(a *Argument, L field.FieldFact[on.L], M *Expr[Set[A]], H *Expr[Set[Permutation[A]]], h Fact) {
-			parts := a.Conjuncts(
-				h,
-				"M is a subfield of L",
-				"H is finite",
-				"H is a group under composition",
-				"the members of H are automorphisms of M")
-			subM, finH, groupH, onAut := parts[0], parts[1], parts[2], parts[3]
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			K, M *Expr[Set[A]],
+			H *Expr[Set[Permutation[A]]],
+			subM, finH, groupH, onAut Fact,
+		) {
 			fixed := a.TermAs[Set[A]]("fixed_field(M, H)")
 			subF := a.Have(
 				"the field H fixes is a subfield of L",
 				"subfield(L, fixed_field(M, H))",
-				By(subM, onAut, FixedFieldSubfield.Read(L).At(M, H)))
+				By(subM, onAut, FixedFieldSubfield.Read(L).At(K, M, H)))
 			fInM := a.Have(
 				"the field H fixes lies in M",
 				"fixed_field(M, H) ⊆ M",
@@ -2250,7 +2264,7 @@ var ArtinFixedField = artinFixedFieldThm{family.Add(registry.ProofEntry{
 			small := a.Have(
 				"so, by Artin's lemma, E is finite with at most card(H) members",
 				"finite(E) ∧ card(E) ≤ card(H)",
-				By(subM, finH, groupH, onAut, independent, ArtinIndependentBound.Read(L).At(M, H, E)))
+				By(subM, finH, groupH, onAut, independent, ArtinIndependentBound.Read(L).At(K, M, H, E)))
 			finite := a.Have(
 				"so M is finite over the field H fixes, and [M : M^H] is the size of the finite basis E",
 				"finite_extension(L, fixed_field(M, H), M) ∧ extension_degree(L, fixed_field(M, H), M) = card(E)",
@@ -2268,7 +2282,7 @@ var ArtinFixedField = artinFixedFieldThm{family.Add(registry.ProofEntry{
 				By(
 					bound,
 					onAut,
-					FixedFieldAutomorphisms.Read(L).At(M, H),
+					FixedFieldAutomorphisms.Read(L).At(K, M, H),
 					cardinality.CardSubset.At(H, automorphisms)))
 
 			a.Show(
@@ -2279,35 +2293,36 @@ var ArtinFixedField = artinFixedFieldThm{family.Add(registry.ProofEntry{
 })}
 
 // ArtinAutomorphisms — the automorphisms of M fixing the field a finite
-// group H fixes are exactly H. H fixes its fixed field F, so H ⊆ Aut_F(M);
-// Aut_F(M) has at most [M : F] members, which Artin's theorem counts as
-// |H|, and a finite set holding H with no more members than H is H.
+// group H of automorphisms over any base K fixes are exactly H. H fixes its
+// fixed field F, so H ⊆ Aut_F(M); Aut_F(M) has at most [M : F] members,
+// which Artin's theorem counts as |H|, and a finite set holding H with no
+// more members than H is H.
 var ArtinAutomorphisms = artinAutomorphismsThm{family.Add(registry.ProofEntry{
 	Name: "ArtinAutomorphisms",
-	Key:  "prop_40bd8a78d0af8b5f",
+	Key:  "prop_d1ac6ad936c3c260",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀M:set(A). ∀H:set(permutation(A)).",
+		Binders: "∀L:field_on(A). ∀K M:set(A). ∀H:set(permutation(A)).",
 		Hypotheses: []string{
 			"subfield(L, M)",
 			"finite(H)",
 			"subgroup(permutation_group, H)",
-			"H ⊆ field_automorphisms(L, ∅, M)",
+			"H ⊆ field_automorphisms(L, K, M)",
 		},
 		Conclusion: "field_automorphisms(L, fixed_field(M, H), M) = H",
 	},
 		func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			M *Expr[Set[A]],
+			K, M *Expr[Set[A]],
 			H *Expr[Set[Permutation[A]]],
-			finiteGroup Fact,
+			subM, finH, groupH, onAut Fact,
 		) {
 			F := a.TermAs[Set[A]]("fixed_field(M, H)")
 			autF := a.TermAs[Set[Permutation[A]]]("field_automorphisms(L, fixed_field(M, H), M)")
 			subfieldF := a.Have(
 				"the fixed field F of H is a subfield",
 				"subfield(L, fixed_field(M, H))",
-				By(finiteGroup, FixedFieldSubfield.Read(L).At(M, H)))
+				By(subM, onAut, FixedFieldSubfield.Read(L).At(K, M, H)))
 			inM := a.Have(
 				"F lies in M",
 				"fixed_field(M, H) ⊆ M",
@@ -2315,18 +2330,18 @@ var ArtinAutomorphisms = artinAutomorphismsThm{family.Add(registry.ProofEntry{
 			artin := a.Have(
 				"Artin: M is finite over F, of degree |H|",
 				"finite_extension(L, fixed_field(M, H), M) ∧ extension_degree(L, fixed_field(M, H), M) = card(H)",
-				By(finiteGroup, ArtinFixedField.Read(L).At(M, H)))
+				By(subM, finH, groupH, onAut, ArtinFixedField.Read(L).At(K, M, H)))
 			fixesF := a.Have(
 				"H fixes F, so H ⊆ Aut_F(M)",
 				"H ⊆ field_automorphisms(L, fixed_field(M, H), M)",
-				By(finiteGroup, FixedFieldAutomorphisms.Read(L).At(M, H)))
+				By(onAut, FixedFieldAutomorphisms.Read(L).At(K, M, H)))
 			bound := a.Have(
 				"Aut_F(M) is finite, with at most [M : F] = |H| members",
 				"finite(field_automorphisms(L, fixed_field(M, H), M)) ∧ "+
 					"card(field_automorphisms(L, fixed_field(M, H), M)) ≤ card(H)",
-				By(Normalized, finiteGroup, subfieldF, inM, artin, AutomorphismsBound.Read(L).At(F, M)))
+				By(Normalized, subM, subfieldF, inM, artin, AutomorphismsBound.Read(L).At(F, M)))
 			a.Show(
 				"H inside the finite Aut_F(M), with no fewer members, is all of it",
-				By(Normalized, fixesF, bound, cardinality.CardSubsetLe.At(H, autF)))
+				By(fixesF, bound, cardinality.CardSubsetLe.At(H, autF)))
 		}),
 })}

@@ -7,7 +7,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -124,7 +124,7 @@ var PolynomialPartsContinuous = polynomialPartsContinuousThm{family.Add(registry
 				ByInduction(finite_set.FiniteInductFreshOn, h,
 					Case(
 						"the empty sum is constant zero",
-						Simp(Fwd(module.ModuleSumEmpty), Fwd(complex_field.ComplexOfRealDef)),
+						Simp(Fwd(finite_sum.ModuleSumEmpty), Fwd(complex_field.ComplexOfRealDef)),
 						By(Normalized, h, continuous.Constant, real_topology.RealSpace, set_basic.InUniv)),
 					Case(
 						"insert one further continuous summand",
@@ -144,7 +144,7 @@ var PolynomialPartsContinuous = polynomialPartsContinuousThm{family.Add(registry
 										"the sum recursion holds at each source point",
 										By(
 											step,
-											module.ModuleSumInsertMonoid.Read(additive).At(
+											finite_sum.ModuleSumInsert.Read(additive).At(
 												U, i, c.TermAs[Fun[Nat, Complex]]("λj:num. F(j, y)")),
 											set_basic.InUniv.Inst[Complex]()))
 								}))
@@ -291,7 +291,7 @@ var PolynomialCoercive = polynomialCoerciveThm{family.Add(registry.ProofEntry{
 					num_segment.FiniteBelowStrict.At(d),
 					set_basic.InUniv.Inst[Complex](),
 					nat_order.LessThanIrrefl.At(d),
-					module.ModuleSumInsertMonoid.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)).At(
+					finite_sum.ModuleSumInsert.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)).At(
 						arg.TermAs[Set[Nat]]("{i:num | i < d}"), d,
 						arg.TermAs[Fun[Nat, Complex]]("λi:num. P(i) * z ^ i"))))
 		})

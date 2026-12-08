@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package lp_space — Lebesgue spaces in a common almost everywhere quotient.
+// Package lp_space — the Lebesgue spaces defined, and the Lᵖ seminorm on functions and its completeness.
 package lp_space
 
 import (
@@ -28,6 +28,37 @@ type (
 	ExtendedNonnegReal = extended_nonneg_real.ExtendedNonnegReal
 )
 
+type essentialSupBoundThm struct{ entry *registry.ProofEntry }
+
+func (th essentialSupBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th essentialSupBoundThm) DepName() string { return th.entry.Name }
+
+func (th essentialSupBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th essentialSupBoundThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th essentialSupBoundThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Complex]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, f)
+}
+
+type essentialSupBoundReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th essentialSupBoundReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th essentialSupBoundThm) Read[S interface {
+	proof.StructurePhantom
+	measure_space.MeasureStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) essentialSupBoundReading[Car0, Car1] {
+	return essentialSupBoundReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th essentialSupBoundReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun[Type0, Complex]]) Fact {
+	return th.fact.At(f)
+}
+
 type essentialSupDefThm struct{ entry *registry.ProofEntry }
 
 func (th essentialSupDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -46,6 +77,53 @@ func (th essentialSupDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th essentialSupDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Complex]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, f)
+}
+
+type essentialSupLeastThm struct{ entry *registry.ProofEntry }
+
+func (th essentialSupLeastThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th essentialSupLeastThm) DepName() string { return th.entry.Name }
+
+func (th essentialSupLeastThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th essentialSupLeastThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th essentialSupLeastThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Complex]], C Typed[Real]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, f, C)
+}
+
+type essentialSupZeroIffAEThm struct{ entry *registry.ProofEntry }
+
+func (th essentialSupZeroIffAEThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th essentialSupZeroIffAEThm) DepName() string { return th.entry.Name }
+
+func (th essentialSupZeroIffAEThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th essentialSupZeroIffAEThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th essentialSupZeroIffAEThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], f Typed[Fun[Type0, Complex]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, f)
+}
+
+type essentialSupZeroIffAEReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th essentialSupZeroIffAEReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th essentialSupZeroIffAEThm) Read[S interface {
+	proof.StructurePhantom
+	measure_space.MeasureStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) essentialSupZeroIffAEReading[Car0, Car1] {
+	return essentialSupZeroIffAEReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th essentialSupZeroIffAEReading[Car0, Car1]) At[Type0 TypePhantom](f Typed[Fun[Type0, Complex]]) Fact {
+	return th.fact.At(f)
 }
 
 type fastCauchyLimitThm struct{ entry *registry.ProofEntry }
@@ -77,60 +155,6 @@ func (th fastCauchyLimitThm) Read[S interface {
 
 func (th fastCauchyLimitReading[Car0, Car1]) At[Type0 TypePhantom](p Typed[Real], G Typed[Set[Set[Type0]]], f Typed[Fun2[Nat, Type0, Complex]]) Fact {
 	return th.fact.At(p, G, f)
-}
-
-type integralOnClassesThm struct{ entry *registry.ProofEntry }
-
-func (th integralOnClassesThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th integralOnClassesThm) DepName() string { return th.entry.Name }
-
-func (th integralOnClassesThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th integralOnClassesThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th integralOnClassesThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
-	return th.Inst[Type0]().At(Ω, S, μ)
-}
-
-type integralOnClassesReading[Car0, Car1 on.Carrier] struct{ fact Fact }
-
-func (th integralOnClassesReading[Car0, Car1]) AsFact() Fact { return th.fact }
-
-func (th integralOnClassesThm) Read[S interface {
-	proof.StructurePhantom
-	measure_space.MeasureStructure | proof.AnyStructure
-}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) integralOnClassesReading[Car0, Car1] {
-	return integralOnClassesReading[Car0, Car1]{fact: Read(th.entry, instance)}
-}
-
-type lInfinityBanachThm struct{ entry *registry.ProofEntry }
-
-func (th lInfinityBanachThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th lInfinityBanachThm) DepName() string { return th.entry.Name }
-
-func (th lInfinityBanachThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th lInfinityBanachThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th lInfinityBanachThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
-	return th.Inst[Type0]().At(Ω, S, μ)
-}
-
-type lInfinityBanachReading[Car0, Car1 on.Carrier] struct{ fact Fact }
-
-func (th lInfinityBanachReading[Car0, Car1]) AsFact() Fact { return th.fact }
-
-func (th lInfinityBanachThm) Read[S interface {
-	proof.StructurePhantom
-	measure_space.MeasureStructure | proof.AnyStructure
-}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) lInfinityBanachReading[Car0, Car1] {
-	return lInfinityBanachReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
 type lInfinityFunctionModuleDefThm struct{ entry *registry.ProofEntry }
@@ -213,90 +237,51 @@ func (th lInfinityNormDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Type
 	return th.Inst[Type0]().At(Ω, S, μ, Q)
 }
 
-type lInfinitySeminormThm struct{ entry *registry.ProofEntry }
+type lpDistanceThm struct{ entry *registry.ProofEntry }
 
-func (th lInfinitySeminormThm) Entry() *registry.ProofEntry { return th.entry }
+func (th lpDistanceThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th lInfinitySeminormThm) DepName() string { return th.entry.Name }
+func (th lpDistanceThm) DepName() string { return th.entry.Name }
 
-func (th lInfinitySeminormThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th lpDistanceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th lInfinitySeminormThm) Inst[Type0 TypePhantom]() Fact {
+func (th lpDistanceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lInfinitySeminormThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
-	return th.Inst[Type0]().At(Ω, S, μ)
-}
-
-type lInfinitySeminormReading[Car0, Car1 on.Carrier] struct{ fact Fact }
-
-func (th lInfinitySeminormReading[Car0, Car1]) AsFact() Fact { return th.fact }
-
-func (th lInfinitySeminormThm) Read[S interface {
-	proof.StructurePhantom
-	measure_space.MeasureStructure | proof.AnyStructure
-}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) lInfinitySeminormReading[Car0, Car1] {
-	return lInfinitySeminormReading[Car0, Car1]{fact: Read(th.entry, instance)}
-}
-
-type lInfinityToLpThm struct{ entry *registry.ProofEntry }
-
-func (th lInfinityToLpThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th lInfinityToLpThm) DepName() string { return th.entry.Name }
-
-func (th lInfinityToLpThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th lInfinityToLpThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th lInfinityToLpThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real]) Fact {
+func (th lpDistanceThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, p)
 }
 
-type lInfinityToLpReading struct{ fact Fact }
+type lpFatouThm struct{ entry *registry.ProofEntry }
 
-func (th lInfinityToLpReading) AsFact() Fact { return th.fact }
+func (th lpFatouThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th lInfinityToLpThm) Read(instance any) lInfinityToLpReading {
-	return lInfinityToLpReading{fact: Read(th.entry, instance)}
-}
+func (th lpFatouThm) DepName() string { return th.entry.Name }
 
-func (th lInfinityToLpReading) At(p Typed[Real]) Fact {
-	return th.fact.At(p)
-}
+func (th lpFatouThm) AsFact() Fact { return proof.NamedFact(th) }
 
-type lpBanachThm struct{ entry *registry.ProofEntry }
-
-func (th lpBanachThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th lpBanachThm) DepName() string { return th.entry.Name }
-
-func (th lpBanachThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th lpBanachThm) Inst[Type0 TypePhantom]() Fact {
+func (th lpFatouThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th lpBanachThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real]) Fact {
-	return th.Inst[Type0]().At(Ω, S, μ, p)
+func (th lpFatouThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p, B Typed[Real], N Typed[Nat], f Typed[Fun2[Nat, Type0, Complex]], g Typed[Fun[Type0, Complex]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, p, B, N, f, g)
 }
 
-type lpBanachReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+type lpFatouReading[Car0, Car1 on.Carrier] struct{ fact Fact }
 
-func (th lpBanachReading[Car0, Car1]) AsFact() Fact { return th.fact }
+func (th lpFatouReading[Car0, Car1]) AsFact() Fact { return th.fact }
 
-func (th lpBanachThm) Read[S interface {
+func (th lpFatouThm) Read[S interface {
 	proof.StructurePhantom
 	measure_space.MeasureStructure | proof.AnyStructure
-}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) lpBanachReading[Car0, Car1] {
-	return lpBanachReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) lpFatouReading[Car0, Car1] {
+	return lpFatouReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
-func (th lpBanachReading[Car0, Car1]) At(p Typed[Real]) Fact {
-	return th.fact.At(p)
+func (th lpFatouReading[Car0, Car1]) At[Type0 TypePhantom](p, B Typed[Real], N Typed[Nat], f Typed[Fun2[Nat, Type0, Complex]], g Typed[Fun[Type0, Complex]]) Fact {
+	return th.fact.At(p, B, N, f, g)
 }
 
 type lpFunctionModuleDefThm struct{ entry *registry.ProofEntry }
@@ -337,6 +322,22 @@ func (th lpFunctionsDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th lpFunctionsDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, p)
+}
+
+type lpFunctionsOfIntegrablePowerThm struct{ entry *registry.ProofEntry }
+
+func (th lpFunctionsOfIntegrablePowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lpFunctionsOfIntegrablePowerThm) DepName() string { return th.entry.Name }
+
+func (th lpFunctionsOfIntegrablePowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lpFunctionsOfIntegrablePowerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th lpFunctionsOfIntegrablePowerThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real], f Typed[Fun[Type0, Complex]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, p, f)
 }
 
 type lpHolderThm struct{ entry *registry.ProofEntry }
@@ -390,68 +391,6 @@ func (th lpIntegralDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[S
 	return th.Inst[Type0]().At(Ω, S, μ, Q)
 }
 
-type lpMeasurableClosedThm struct{ entry *registry.ProofEntry }
-
-func (th lpMeasurableClosedThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th lpMeasurableClosedThm) DepName() string { return th.entry.Name }
-
-func (th lpMeasurableClosedThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th lpMeasurableClosedThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th lpMeasurableClosedThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real], G Typed[Set[Set[Type0]]]) Fact {
-	return th.Inst[Type0]().At(Ω, S, μ, p, G)
-}
-
-type lpMeasurableClosedReading[Car0, Car1 on.Carrier] struct{ fact Fact }
-
-func (th lpMeasurableClosedReading[Car0, Car1]) AsFact() Fact { return th.fact }
-
-func (th lpMeasurableClosedThm) Read[S interface {
-	proof.StructurePhantom
-	measure_space.MeasureStructure | proof.AnyStructure
-}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) lpMeasurableClosedReading[Car0, Car1] {
-	return lpMeasurableClosedReading[Car0, Car1]{fact: Read(th.entry, instance)}
-}
-
-func (th lpMeasurableClosedReading[Car0, Car1]) At[Type0 TypePhantom](p Typed[Real], G Typed[Set[Set[Type0]]]) Fact {
-	return th.fact.At(p, G)
-}
-
-type lpMeasurableRepresentativeThm struct{ entry *registry.ProofEntry }
-
-func (th lpMeasurableRepresentativeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th lpMeasurableRepresentativeThm) DepName() string { return th.entry.Name }
-
-func (th lpMeasurableRepresentativeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th lpMeasurableRepresentativeThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th lpMeasurableRepresentativeThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real], G Typed[Set[Set[Type0]]], Q Typed[Set[Fun[Type0, Complex]]]) Fact {
-	return th.Inst[Type0]().At(Ω, S, μ, p, G, Q)
-}
-
-type lpMeasurableRepresentativeReading[Car0, Car1 on.Carrier] struct{ fact Fact }
-
-func (th lpMeasurableRepresentativeReading[Car0, Car1]) AsFact() Fact { return th.fact }
-
-func (th lpMeasurableRepresentativeThm) Read[S interface {
-	proof.StructurePhantom
-	measure_space.MeasureStructure | proof.AnyStructure
-}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) lpMeasurableRepresentativeReading[Car0, Car1] {
-	return lpMeasurableRepresentativeReading[Car0, Car1]{fact: Read(th.entry, instance)}
-}
-
-func (th lpMeasurableRepresentativeReading[Car0, Car1]) At[Type0 TypePhantom](p Typed[Real], G Typed[Set[Set[Type0]]], Q Typed[Set[Fun[Type0, Complex]]]) Fact {
-	return th.fact.At(p, G, Q)
-}
-
 type lpMeasurableSubspaceDefThm struct{ entry *registry.ProofEntry }
 
 func (th lpMeasurableSubspaceDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -472,6 +411,37 @@ func (th lpMeasurableSubspaceDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]],
 	return th.Inst[Type0]().At(Ω, S, μ, p, G)
 }
 
+type lpMinkowskiThm struct{ entry *registry.ProofEntry }
+
+func (th lpMinkowskiThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lpMinkowskiThm) DepName() string { return th.entry.Name }
+
+func (th lpMinkowskiThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lpMinkowskiThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th lpMinkowskiThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real], f, g Typed[Fun[Type0, Complex]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, p, f, g)
+}
+
+type lpMinkowskiReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th lpMinkowskiReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th lpMinkowskiThm) Read[S interface {
+	proof.StructurePhantom
+	measure_space.MeasureStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) lpMinkowskiReading[Car0, Car1] {
+	return lpMinkowskiReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th lpMinkowskiReading[Car0, Car1]) At[Type0 TypePhantom](p Typed[Real], f, g Typed[Fun[Type0, Complex]]) Fact {
+	return th.fact.At(p, f, g)
+}
+
 type lpModuleDefThm struct{ entry *registry.ProofEntry }
 
 func (th lpModuleDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -490,65 +460,6 @@ func (th lpModuleDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th lpModuleDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, p)
-}
-
-type lpNestedThm struct{ entry *registry.ProofEntry }
-
-func (th lpNestedThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th lpNestedThm) DepName() string { return th.entry.Name }
-
-func (th lpNestedThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th lpNestedThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th lpNestedThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p, q Typed[Real]) Fact {
-	return th.Inst[Type0]().At(Ω, S, μ, p, q)
-}
-
-type lpNestedReading struct{ fact Fact }
-
-func (th lpNestedReading) AsFact() Fact { return th.fact }
-
-func (th lpNestedThm) Read(instance any) lpNestedReading {
-	return lpNestedReading{fact: Read(th.entry, instance)}
-}
-
-func (th lpNestedReading) At(p, q Typed[Real]) Fact {
-	return th.fact.At(p, q)
-}
-
-type lpNormClassThm struct{ entry *registry.ProofEntry }
-
-func (th lpNormClassThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th lpNormClassThm) DepName() string { return th.entry.Name }
-
-func (th lpNormClassThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th lpNormClassThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th lpNormClassThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real], f Typed[Fun[Type0, Complex]]) Fact {
-	return th.Inst[Type0]().At(Ω, S, μ, p, f)
-}
-
-type lpNormClassReading[Car0, Car1 on.Carrier] struct{ fact Fact }
-
-func (th lpNormClassReading[Car0, Car1]) AsFact() Fact { return th.fact }
-
-func (th lpNormClassThm) Read[S interface {
-	proof.StructurePhantom
-	measure_space.MeasureStructure | proof.AnyStructure
-}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) lpNormClassReading[Car0, Car1] {
-	return lpNormClassReading[Car0, Car1]{fact: Read(th.entry, instance)}
-}
-
-func (th lpNormClassReading[Car0, Car1]) At[Type0 TypePhantom](p Typed[Real], f Typed[Fun[Type0, Complex]]) Fact {
-	return th.fact.At(p, f)
 }
 
 type lpNormDefThm struct{ entry *registry.ProofEntry }
@@ -599,6 +510,34 @@ func (th lpPowerIntegralReading) At[Type0 TypePhantom](μ Typed[Fun[Set[Type0], 
 	return th.fact.At(μ, p, f)
 }
 
+type lpPowerNonnegIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th lpPowerNonnegIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lpPowerNonnegIntegralThm) DepName() string { return th.entry.Name }
+
+func (th lpPowerNonnegIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lpPowerNonnegIntegralThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th lpPowerNonnegIntegralThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real], f Typed[Fun[Type0, Complex]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, p, f)
+}
+
+type lpPowerNonnegIntegralReading struct{ fact Fact }
+
+func (th lpPowerNonnegIntegralReading) AsFact() Fact { return th.fact }
+
+func (th lpPowerNonnegIntegralThm) Read(instance any) lpPowerNonnegIntegralReading {
+	return lpPowerNonnegIntegralReading{fact: Read(th.entry, instance)}
+}
+
+func (th lpPowerNonnegIntegralReading) At[Type0 TypePhantom](μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real], f Typed[Fun[Type0, Complex]]) Fact {
+	return th.fact.At(μ, p, f)
+}
+
 type lpRealModuleDefThm struct{ entry *registry.ProofEntry }
 
 func (th lpRealModuleDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -617,37 +556,6 @@ func (th lpRealModuleDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th lpRealModuleDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ, p)
-}
-
-type lpRealSubmoduleThm struct{ entry *registry.ProofEntry }
-
-func (th lpRealSubmoduleThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th lpRealSubmoduleThm) DepName() string { return th.entry.Name }
-
-func (th lpRealSubmoduleThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th lpRealSubmoduleThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th lpRealSubmoduleThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], p Typed[Real]) Fact {
-	return th.Inst[Type0]().At(Ω, S, μ, p)
-}
-
-type lpRealSubmoduleReading[Car0, Car1 on.Carrier] struct{ fact Fact }
-
-func (th lpRealSubmoduleReading[Car0, Car1]) AsFact() Fact { return th.fact }
-
-func (th lpRealSubmoduleThm) Read[S interface {
-	proof.StructurePhantom
-	measure_space.MeasureStructure | proof.AnyStructure
-}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) lpRealSubmoduleReading[Car0, Car1] {
-	return lpRealSubmoduleReading[Car0, Car1]{fact: Read(th.entry, instance)}
-}
-
-func (th lpRealSubmoduleReading[Car0, Car1]) At(p Typed[Real]) Fact {
-	return th.fact.At(p)
 }
 
 type lpSeminormThm struct{ entry *registry.ProofEntry }

@@ -270,3 +270,72 @@ func TestAbbreviations_AppliedAtADimension(t *testing.T) {
 	require.NoError(t, err, "the session reads back the goal it serves")
 	assert.True(t, back.Conclusion().AlphaEquals(goal.Conclusion()), "read back as %s", s.Spelling().Term(back.Conclusion()))
 }
+
+// An entry whose body applies a slot, `f(x)` in |f(x)|ᵖ, folds where the
+// term applies a function that is a term of its own and nowhere else:
+// the difference `f(x) - g(x)` under the modulus is one application of
+// ℂ's subtraction, which the chapter writes by its operator, and no
+// reading of it as `complex_sub(f(x))` at `g(x)` — the entry at
+// A := complex — reaches the goal the session serves or the member
+// emit-section renders. The same statement keeps the fold that is one:
+// «absPow»(p, f, x).
+func TestAbbreviations_AnOperatorIsNotCutIntoAnAppliedSlot(t *testing.T) {
+	e, s := boundSession(t, "complex/complex_abs")
+	table, err := dsl.ParseAbbreviations(dsl.Abbrev{
+		{Name: "absPow", Text: "λp:real. λf:(A → complex). λx:A. real_rpow(|f(x)|, p)"},
+	})
+	require.NoError(t, err)
+	const text = "∀p:real. ∀f:(A → complex). ∀g:(A → complex). ∀x:A. ∀P:(real → bool). " +
+		"(∀y:real. P(y)) ⇒ P(real_rpow(|f(x) - g(x)|, p)) ∧ P(«absPow»(p, f, x))"
+	scope := s.StatementDoorScope()
+	scope.Abbreviations = table
+	scope.AbbreviationBinders = map[string]bool{}
+	for _, name := range dsl.LeadingBinderNames(text) {
+		scope.AbbreviationBinders[name] = true
+	}
+	parsed := dsl.ParsePropTextAtDoor(text, scope)
+	require.Empty(t, parsed.Errors)
+	_, err = s.AddGoalWith(parsed.Prop, table)
+	require.NoError(t, err)
+
+	served := s.Spelling().Prop(s.sections[0].root.Goal)
+	assert.NotContains(t, served, "complex_sub", "the goal as the session serves it")
+	assert.Contains(t, served, "P(real_rpow(|f(x) - g(x)|, p)) ∧ P(«absPow»(p, f, x))")
+
+	for _, step := range []string{"strip_quant", "strip_imp", "auto"} {
+		applyOnSoleGoal(t, e, s.ID, TacticReq{Type: step})
+	}
+	out := emitSoleResult(t, e, s, "Build_ZzOperatorNotCut")
+	assert.NotContains(t, out.Go, "complex_sub", "the member as emit-section renders it:\n%s", out.Go)
+	assert.Contains(t, out.Go, `Conclusion: "P(real_rpow(|f(x) - g(x)|, p)) ∧ P(«absPow»(p, f, x))"`)
+	replayEmittedInFamily(t, "complex/complex_abs", "ZzOperatorNotCut", out)
+}
+
+// The same over a record: `a * z` under `R:ring_ops(A)` is one
+// application of the record's multiplication, and the fold reads no
+// `R.mul(a)` at `z` off it; the field alone is the operation as a value,
+// and the entry folds at it.
+func TestAbbreviations_ARecordsOperatorIsNotCutIntoAnAppliedSlot(t *testing.T) {
+	_, s := boundSession(t, "algebra/ring/comm_ring")
+	table, err := dsl.ParseAbbreviations(dsl.Abbrev{
+		{Name: "restricted", Text: "λφ:(A → A). λx:A. COND(x ∈ C, φ(x), R.zero)"},
+		{Name: "twice", Text: "λop:(A → A → A). λx:A. op(x, x)"},
+	})
+	require.NoError(t, err)
+	const text = "∀R:ring_ops(A). ∀C:set(A). ∀a:A. ∀z:A. ∀h:(A → A). ∀P:(A → bool). (∀y:A. P(y)) ⇒ " +
+		"P(COND(z ∈ C, a * z, R.zero)) ∧ P(COND(z ∈ C, h(z), R.zero)) ∧ P(z * z)"
+	scope := s.StatementDoorScope()
+	scope.Abbreviations = table
+	scope.AbbreviationBinders = map[string]bool{}
+	for _, name := range dsl.LeadingBinderNames(text) {
+		scope.AbbreviationBinders[name] = true
+	}
+	parsed := dsl.ParsePropTextAtDoor(text, scope)
+	require.Empty(t, parsed.Errors)
+	_, err = s.AddGoalWith(parsed.Prop, table)
+	require.NoError(t, err)
+
+	assert.Equal(t,
+		"⊢ ∀R C a z h P. (∀y. P(y)) ⇒ P(COND(z ∈ C, R.mul(a, z), R.zero)) ∧ P(«restricted»(h, z)) ∧ P(«twice»(R.mul, z))",
+		s.Spelling().Prop(s.sections[0].root.Goal))
+}

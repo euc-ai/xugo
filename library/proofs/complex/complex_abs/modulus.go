@@ -1,6 +1,6 @@
-// modulus.go — the modulus: its definition, its square, its sign, where
-// it vanishes, its value on the reals, and the two symmetries that leave
-// it alone.
+// modulus.go — the modulus: its definition, its square, which is a
+// number times its conjugate, its sign, where it vanishes, its value on
+// the reals, and the two symmetries that leave it alone.
 
 package complex_abs
 
@@ -53,6 +53,19 @@ var AbsSquare = absSquareThm{family.Add(registry.ProofEntry{
 				"the root of the nonnegative sum of squares, squared",
 				Simp(Fwd(ComplexAbsDef)),
 				ByArith(SumSquaresNonneg.At(z), real_sqrt.SqrtPowTwo.At(sum)))
+		}),
+})}
+
+// MulConjAbs — a number times its conjugate is the square of its modulus,
+// as a real number: both are the sum of the squares of the parts.
+var MulConjAbs = mulConjAbsThm{family.Add(registry.ProofEntry{
+	Name: "MulConjAbs",
+	Key:  "prop_d900b6dc279c5622",
+	Build: family.Theorem("∀z:complex. z * conj(z) = complex_of_real(|z| ^ 2)",
+		func(a *Argument, z *Expr[Complex]) {
+			a.Show(
+				"the product with the conjugate is the sum of the squared parts, which is |z| · |z|",
+				By(complex_field.MulConj.At(z), AbsSquare.At(z), real_pow.PowTwo.At(a.TermAs[Real]("|z|"))))
 		}),
 })}
 

@@ -36,6 +36,7 @@ ring's symbols.
 |---|---|
 | `MulCancelLeft` | `x ∈ R.carrier ∧ y ∈ R.carrier ∧ z ∈ R.carrier ⇒ x ≠ R.zero ⇒ (x * y = x * z ⇔ y = z)` |
 | `MulCancelRight` | `x ∈ R.carrier ∧ y ∈ R.carrier ∧ z ∈ R.carrier ⇒ x ≠ R.zero ⇒ (y * x = z * x ⇔ y = z)` |
+| `PowEqZero` | `x ∈ R.carrier ∧ monoid_pow(R.mul, R.one, x, n) = R.zero ⇒ x = R.zero`: only zero has a vanishing power |
 | `FieldIntegralDomain` | `field_on(F) ⇒ integral_domain_on(field_ring(F))` |
 | `FiniteDomainIsField` | `finite(c.carrier) ∧ a ∈ c.carrier ∧ a ≠ c.zero ⇒ ∃b. b ∈ c.carrier ∧ a * b = c.one`: in a finite domain every nonzero member has an inverse |
 | `SubringOfFieldDomain` | A subring of a field is a domain |

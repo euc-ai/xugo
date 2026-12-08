@@ -13,7 +13,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/ring_formula"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_formula"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_polynomial"
@@ -441,7 +443,7 @@ var PrimeClosureLocallyFinite = primeClosureLocallyFiniteThm{family.Add(registry
 						power,
 						size,
 						prime,
-						finite_field.PrimeCharacteristicDef.At(ringK, p)))
+						ring.PrimeCharacteristicDef.At(ringK, p)))
 			}))
 		M, closure := a.UnpackAs[FieldOps[algebraic_closure.ClosurePoint[Set[Int]]]](
 			GroupPremises(fieldK[0], algebraic_closure.AlgebraicClosureFieldOn.At(K)), "M")
@@ -465,14 +467,14 @@ var PrimeClosureLocallyFinite = primeClosureLocallyFiniteThm{family.Add(registry
 				ring_homomorphism.RingMapNumeral.Read(embedding).At(p),
 				ring_homomorphism.MapZero.Read(embedding),
 				charK,
-				finite_field.PrimeCharacteristicDef.At(ringK, p)))
+				ring.PrimeCharacteristicDef.At(ringK, p)))
 		ringM := a.TermAs[module_record.RingOps[algebraic_closure.ClosurePoint[Set[Int]]]]("field_ring(M)")
 		characteristicM := a.Have(
 			"M has characteristic p: p is positive and vanishes in M",
 			"field_characteristic(M, p)",
 			ByArith(
 				finite_field.FieldCharacteristicDef.At(M, p),
-				finite_field.PrimeCharacteristicDef.At(ringM, p),
+				ring.PrimeCharacteristicDef.At(ringM, p),
 				field.FieldRingDef.At(M),
 				nat_prime.PrimeAtLeastTwo.At(p),
 				prime,
@@ -643,7 +645,7 @@ var PrimeFamilyTransfer = primeFamilyTransferThm{family.Add(registry.ProofEntry{
 						prime := b.Have(
 							"p is prime",
 							"nat_prime(p)",
-							By(characteristic, finite_field.PrimeCharacteristicDef))
+							By(characteristic, ring.PrimeCharacteristicDef))
 						positive := b.Have(
 							"a prime is positive",
 							"0 < p",

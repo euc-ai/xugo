@@ -19,6 +19,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
+	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
@@ -856,6 +857,45 @@ var MulLeMono = mulLeMonoThm{family.Add(registry.ProofEntry{
 							})
 					})
 			})
+	}),
+})}
+
+// MulLeCancel — a positive real factor cancels from an inequality in
+// ⟦0, ∞⟧: multiplying both sides by the image of 1/a, whose product with
+// the image of a is 1, gives back x ≤ y.
+var MulLeCancel = mulLeCancelThm{family.Add(registry.ProofEntry{
+	Name: "MulLeCancel",
+	Key:  "prop_a6c5d1b70782664b",
+	Build: family.Theorem(Statement{
+		Binders: "∀a:real. ∀x y:extended_nonneg_real.",
+		Hypotheses: []string{
+			"&0 < a",
+			"extended_of_real(a) * x ≤ extended_of_real(a) * y",
+		},
+		Conclusion: "x ≤ y",
+	}, func(arg *Argument, a *Expr[Real], x, y *Expr[ExtendedNonnegReal], positive, scaled Fact) {
+		inverse := arg.TermAs[Real]("real_inv(a)")
+		image := arg.TermAs[ExtendedNonnegReal]("extended_of_real(a)")
+		imageInverse := arg.TermAs[ExtendedNonnegReal]("extended_of_real(real_inv(a))")
+		one := arg.TermAs[ExtendedNonnegReal]("&1")
+		unit := arg.Have(
+			"the images of 1/a and a multiply to 1, as 1/a and a do",
+			"extended_of_real(real_inv(a)) * extended_of_real(a) = &1",
+			ByArith(positive, real_order_field.InvPos.At(a), OfRealMul.At(inverse, a)))
+		arg.Show(
+			"multiply both sides by the image of 1/a and regroup",
+			By(
+				unit,
+				scaled,
+				MulLeMono.At(
+					arg.TermAs[ExtendedNonnegReal]("extended_of_real(a) * x"),
+					arg.TermAs[ExtendedNonnegReal]("extended_of_real(a) * y"),
+					imageInverse),
+				MulAssoc.At(imageInverse, image, x),
+				MulAssoc.At(imageInverse, image, y),
+				MulComm.At(one, x),
+				MulComm.At(one, y),
+				MulOne))
 	}),
 })}
 

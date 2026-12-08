@@ -76,7 +76,8 @@ type conditioner struct {
 
 // rung is the apply rung's reading for this door at the top depth.
 func (c *conditioner) rung() rungOpts {
-	return rungOpts{depth: antecedentApplies, arith: c.arith, scope: c.scope, ctx: c.ctx, plain: !c.numerals}
+	return rungOpts{depth: antecedentApplies, arith: c.arith, scope: c.scope, ctx: c.ctx, discharge: context.Background(),
+		plain: !c.numerals}
 }
 
 // conditionOpts is the closer applicability matrix: the split and the strip
@@ -130,6 +131,14 @@ type conditionOpts struct {
 	// the reading comes last. The set driver unfolds the memberships
 	// itself and is handed the leaf as spelled.
 	readMemberships bool
+	// keepMemberships is readMemberships for the refuter, which meets a
+	// set only as a term: a row that is a membership, or the negation of
+	// one, in a set-builder the leaf also holds as a term — a side of an
+	// equation, an argument — stays beside its reading (the MembershipRead
+	// step, beside), since the membership is what that occurrence is used
+	// through. The arithmetic closer is handed every membership read in
+	// place.
+	keepMemberships bool
 	// readRecords hands the closer the leaf with every record projection
 	// of a packed value read as the part (the RecordRead step; the
 	// refuter, the arithmetic closer and the set driver): the reading
@@ -311,7 +320,7 @@ func (c *conditioner) conditionLeaf(root *GoalStackNode, opts conditionOpts) {
 			}
 			fired := opts.readRecords && leaf.runStep(_RecordRead{})
 			if !fired && opts.readMemberships {
-				fired = leaf.runStep(_MembershipRead{})
+				fired = leaf.runStep(_MembershipRead{beside: opts.keepMemberships})
 			}
 			if !fired {
 				break
@@ -461,7 +470,7 @@ func (c *conditioner) groundStage(root *GoalStackNode, bareKey core.PropKey, bar
 			// the stale entry.
 		}
 	}
-	if c.env.RequireCNFCacheHit {
+	if c.env.RequireCNFCacheHit || storedPlansOnly(c.ctx) {
 		return
 	}
 	plans := ematch.GroundPlans(leaf.Goal)
@@ -476,7 +485,7 @@ func (c *conditioner) groundStage(root *GoalStackNode, bareKey core.PropKey, bar
 		if err != nil || !pl.Valid(leaf.Goal.Hyp(idx)) {
 			continue
 		}
-		specs = append(specs, InstHyp(idx, pl.Witnesses...))
+		specs = append(specs, SpecializeHyp{HypIndex: idx, Witnesses: pl.Witnesses})
 		applied = append(applied, pl)
 	}
 	if len(specs) == 0 || !ApplySpecialize(leaf, specs, true) {
@@ -672,7 +681,7 @@ func (c *conditioner) applyPlanEntry(root *GoalStackNode,
 			return fail("grounding %d's witness tuple no longer type-matches %s",
 				gi, clipRunes(ext.PrintTerm(hypTerm), 60))
 		}
-		specs = append(specs, InstHyp(idx, wits...))
+		specs = append(specs, SpecializeHyp{HypIndex: idx, Witnesses: wits})
 		descs = append(descs, fmt.Sprintf("applied recorded grounding of %s",
 			clipRunes(ext.PrintTerm(hypTerm), 60)))
 	}

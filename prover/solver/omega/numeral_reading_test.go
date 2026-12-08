@@ -1,6 +1,7 @@
 package omega
 
 import (
+	"context"
 	"testing"
 
 	"github.com/euc-ai/xugo/core"
@@ -27,7 +28,9 @@ func numeralStatement(t *testing.T, text string, expected core.HolType) Term {
 	return r.Term
 }
 
-func allNumerals() ArithPolicy { return ArithPolicy{Nat: true, Real: true, Int: true} }
+func allNumerals() ArithPolicy {
+	return ArithPolicy{Nat: true, Real: true, Int: true, Stop: context.Background()}
+}
 
 // readNumerals is text read at its numerals, printed; the kernel's
 // equation is checked to run from the statement to its reading.
@@ -162,12 +165,12 @@ func TestNumeralReading_ReadsNothingWithNoBundle(t *testing.T) {
 func TestNumeralReading_FollowsThePolicy(t *testing.T) {
 	SetRealLemmaBundle(&RealLemmaBundle{})
 	t.Cleanup(func() { SetRealLemmaBundle(nil) })
-	none := ArithPolicy{}
+	none := ArithPolicy{Stop: t.Context()}
 	for _, text := range []string{"0 < 2 ⇒ Q", "P(0 + 1)", "&0 ≤ &1"} {
 		term := numeralStatement(t, text, core.TypeBool())
 		require.Nil(t, NumeralReading(none)(term), text)
 	}
-	natOnly := ArithPolicy{Nat: true}
+	natOnly := ArithPolicy{Nat: true, Stop: t.Context()}
 	require.Equal(t, "Q", readNumerals(t, natOnly, "0 < 2 ⇒ Q", core.TypeBool()))
 	real := numeralStatement(t, "&0 ≤ &1 ⇒ Q", core.TypeBool())
 	require.Nil(t, NumeralReading(natOnly)(real), "ℝ is not read under a policy that withholds its bundle")

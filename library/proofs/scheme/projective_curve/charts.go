@@ -63,10 +63,7 @@ var ChartSubring = chartSubringThm{family.Add(registry.ProofEntry{
 			inclusion := a.Have(
 				"the inclusion of k into M is a ring map",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					kSub,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+				By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			evaluation := a.Have(
 				"evaluation at x is a ring map from the polynomials over k into M",
 				"ring_homomorphism(«polynomials», "+
@@ -349,16 +346,12 @@ var PointEvaluation = pointEvaluationThm{family.Add(registry.ProofEntry{
 			x *Arrow[Nat, A],
 			kSub, KSub, kInK, coordinates Fact,
 		) {
-			ring := field.RingOn.Read(M)
 			identity := a.TermAs[Fun[A, A]]("λa:A. a")
 			fieldRing := a.TermAs[RingOps[A]]("field_ring(M)")
 			inclusion := a.Have(
 				"the inclusion of k into M is a ring map",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					kSub,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+				By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			KInM := a.Have(
 				"K lies in M",
 				"K ⊆ M.carrier",

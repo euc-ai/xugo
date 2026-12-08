@@ -39,7 +39,6 @@ import (
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/euc-ai/xugo/library/index"
-	"github.com/euc-ai/xugo/library/registry"
 )
 
 // spelledStatement is one member with the constants and the types its
@@ -222,7 +221,7 @@ func TestLintStatementMintsImported(t *testing.T) {
 		Native: dsl.NativeConstNames(),
 	}
 	var stmts []spelledStatement
-	for _, e := range registry.All() {
+	for _, e := range lintEntries(t) {
 		st := e.Statement()
 		s := spelledStatement{Member: index.MemberID(e), Family: e.Family().Name, Types: statementTypes(st.Prop)}
 		for _, name := range st.Constants() {
@@ -234,7 +233,7 @@ func TestLintStatementMintsImported(t *testing.T) {
 	for _, u := range refused {
 		t.Error(u)
 	}
-	if constants == 0 || types == 0 {
+	if wholeCorpus(t) && (constants == 0 || types == 0) {
 		t.Fatalf("%d constants and %d types of another package were found in the statements: the gate checked nothing of one kind",
 			constants, types)
 	}

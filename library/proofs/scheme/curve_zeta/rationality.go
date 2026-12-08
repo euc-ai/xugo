@@ -4,7 +4,6 @@
 package curve_zeta
 
 import (
-	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/formal_series"
@@ -20,7 +19,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_zpow"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/scheme/closed_divisor"
-	"github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
+	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve_riemann_roch"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
@@ -38,14 +38,10 @@ import (
 // coefficient of the numerator as the value of an integer.
 var ZetaNumeratorRationality = zetaNumeratorRationalityThm{family.Add(registry.ProofEntry{
 	Name: "ZetaNumeratorRationality",
-	Key:  "prop_35109559a394ce4c",
+	Key:  "prop_103434975015d41b",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
-		},
+		Binders:    "∀X:geometric_curve_on(A).",
+		Hypotheses: []string{},
 		Conclusion: "polynomial_over(real_of_num(0), image(real_of_int, 𝕌), «numerator») ∧ " +
 			"«numerator»(0) = real_of_num(1) ∧ " +
 			"polynomial_degree(real_of_num(0), «numerator») ≤ 2 * «genus» ∧ " +
@@ -65,18 +61,25 @@ var ZetaNumeratorRationality = zetaNumeratorRationalityThm{family.Add(registry.P
 			"«numerator»",
 	}, func(
 		a *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
-		algebraicallyClosed, inField, curve Fact,
+		x Fact,
 	) {
+		curveX := smooth_curve.ReadGeometricCurve(a, x)
+		M, K, k, A0, A1, A01, t :=
+			curveX.Ambient,
+			curveX.Functions,
+			curveX.Constants,
+			curveX.Chart0,
+			curveX.Chart1,
+			curveX.Overlap,
+			curveX.Coordinate
+		algebraicallyClosed, inField, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
 		functionField := a.Have(
 			"K is a field under M's operations",
-			"field_on(restrict_field(M, K))",
+			"field_on(restrict_field(X.ambient, X.functions))",
 			By(inField, field.SubfieldFieldOn.Read(M).At(K)))
 		atLeastTwo := a.Have(
 			"k is a finite subfield of M, so it has more than one element",
-			"1 < card(k)",
+			"1 < card(X.constants)",
 			By(curve, ConstantsAtLeastTwo.Read(functionField).At(k, A0, A1, A01, t)))
 		startsAtOne := a.Have(
 			"the series of effective counts starts at one",
@@ -85,7 +88,7 @@ var ZetaNumeratorRationality = zetaNumeratorRationalityThm{family.Add(registry.P
 				algebraicallyClosed,
 				inField,
 				curve,
-				ZetaEulerProductAndLogDerivative.Read(M).At(K, k, A0, A1, A01, t),
+				ZetaEulerProductAndLogDerivative.Read(x),
 				formal_series.SeriesRecurrenceDef,
 				real_ring.RealRingDef))
 		noNegativeDegree := a.Have(
@@ -99,7 +102,7 @@ var ZetaNumeratorRationality = zetaNumeratorRationalityThm{family.Add(registry.P
 				Hypotheses: []string{
 					"2 * «genus» - int_of_num(2) < n",
 				},
-				Conclusion: "real_of_num(card(k) - 1) * «effective»(n) = " +
+				Conclusion: "real_of_num(card(X.constants) - 1) * «effective»(n) = " +
 					"real_of_num(card(«picZero»)) * " +
 					"(real_zpow(«q», n + int_of_num(1) - int_of_num(«genus»)) - real_of_num(1))",
 			},
@@ -111,11 +114,7 @@ var ZetaNumeratorRationality = zetaNumeratorRationalityThm{family.Add(registry.P
 					"int_of_num(«index») ∣ n",
 					Simp(Fwd(int_divides.IntDividesDef)),
 					Witness(n),
-					ByArith(
-						algebraicallyClosed,
-						inField,
-						curve,
-						DegreeOneDivisorExists.Read(M).At(K, k, A0, A1, A01, t)))
+					ByArith(algebraicallyClosed, inField, curve, DegreeOneDivisorExists.Read(x)))
 				b.Show(
 					"a degree the index divides has h classes, each counted by one geometric term",
 					By(
@@ -124,11 +123,11 @@ var ZetaNumeratorRationality = zetaNumeratorRationalityThm{family.Add(registry.P
 						past,
 						b.Simplified(
 							EffectiveCountTail.Read(functionField).At(k, A0, A1, A01, t, n),
-							curve_point_count.InAmbient)))
+							curve_constant_extension.InAmbient)))
 			}))
 		riemannRoch := a.Conjuncts(
 			GroupPremises(atLeastTwo, startsAtOne, noNegativeDegree, riemannRochTail, real_formal_series.RiemannRochNumerator.At(
-				a.TermAs[Nat]("card(k)"),
+				a.TermAs[Nat]("card(X.constants)"),
 				a.TermAs[Nat]("«genus»"),
 				a.TermAs[Nat]("card(«picZero»)"),
 				a.TermAs[Fun[Int, Real]]("«effective»"))),
@@ -138,7 +137,7 @@ var ZetaNumeratorRationality = zetaNumeratorRationalityThm{family.Add(registry.P
 			"its value at one is h")
 		numerator := a.Have(
 			"the numerator is that coefficient sequence",
-			"«numerator» = zeta_numerator_coefficient(card(k), «effective»)",
+			"«numerator» = zeta_numerator_coefficient(card(X.constants), «effective»)",
 			Cite(CurveZetaNumeratorDef))
 		vanishing := a.Have(
 			"the numerator vanishes past 2g",
@@ -164,7 +163,10 @@ var ZetaNumeratorRationality = zetaNumeratorRationalityThm{family.Add(registry.P
 				_, second := b.UnpackAs[Nat](naturals.At(b.TermAs[Int]("&n - 1")), "m₁")
 				_, third := b.UnpackAs[Nat](naturals.At(b.TermAs[Int]("&n - 2")), "m₂")
 				w, wDef := b.LetAs[Int](
-					"w", "int_of_num(m₀) - (card(k) + 1) * int_of_num(m₁) + int_of_num(card(k)) * int_of_num(m₂)")
+					"w",
+					"int_of_num(m₀) - "+
+						"(card(X.constants) + 1) * int_of_num(m₁) + "+
+						"int_of_num(card(X.constants)) * int_of_num(m₂)")
 				value := b.Have(
 					"the coefficient formula at these three counts is the image of the integer w",
 					"«numerator»(n) = real_of_int(w)",
@@ -221,27 +223,28 @@ var ZetaNumeratorRationality = zetaNumeratorRationalityThm{family.Add(registry.P
 // z − 1 to the sum over the h classes.
 var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Add(registry.ProofEntry{
 	Name: "CanonicalClassCountingSymmetry",
-	Key:  "prop_557f86447ddb92e8",
+	Key:  "prop_bccd23892894de91",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀n:int.",
-		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
-		},
+		Binders:    "∀X:geometric_curve_on(A). ∀n:int.",
+		Hypotheses: []string{},
 		Conclusion: "«lessOne» * («effective»(n) - «z» * «effective»(«reflected»)) = " +
 			"real_of_num(card(«picZero»)) * («z» - real_of_num(1))",
 		Abbrev: Abbrev{
 			{Name: "z", Text: "real_zpow(«q», n + int_of_num(1) - int_of_num(«genus»))"},
 			{Name: "reflected", Text: "2 * «genus» - int_of_num(2) - n"},
-			{Name: "lessOne", Text: "real_of_num(card(k) - 1)"},
-			{Name: "canonical", Text: "curve_canonical_divisor(restrict_field(M, K), k, t, A₀, A₁, A₀₁)"},
+			{Name: "lessOne", Text: "real_of_num(card(X.constants) - 1)"},
+			{Name: "canonical", Text: "curve_canonical_divisor(restrict_field(X.ambient, X.functions), " +
+				"    X.constants, " +
+				"    X.coordinate, " +
+				"    X.chart0, " +
+				"    X.chart1, " +
+				"    X.overlap)"},
 			{Name: "complement", Text: "λc:set(prod(set(A), set(A))). " +
 				"    curve_class_mul(«functionRing», " +
-				"        A₀, " +
-				"        A₁, " +
+				"        X.chart0, " +
+				"        X.chart1, " +
 				"        «class»(«canonical»), " +
-				"        curve_class_inverse(«functionRing», A₀, A₁, c))"},
+				"        curve_class_inverse(«functionRing», X.chart0, X.chart1, c))"},
 			{Name: "inClass", Text: "λc:set(prod(set(A), set(A))). card(«effectiveInClass»(c))"},
 			{Name: "inComplement", Text: "λc:set(prod(set(A), set(A))). " +
 				"    card(«effectiveInClass»(«complement»(c)))"},
@@ -257,22 +260,33 @@ var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Ad
 	},
 		func(
 			a *Argument,
-			M field.FieldFact[on.M],
-			K, k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
+			x Fact,
 			n *Expr[Int],
-			algebraicallyClosed, inField, curve Fact,
 		) {
+			curveX := smooth_curve.ReadGeometricCurve(a, x)
+			M, K, k, A0, A1, A01, t :=
+				curveX.Ambient,
+				curveX.Functions,
+				curveX.Constants,
+				curveX.Chart0,
+				curveX.Chart1,
+				curveX.Overlap,
+				curveX.Coordinate
+			algebraicallyClosed, inField := curveX.Closed, curveX.Subfield
+			curve := curveX.Smooth
 			functionField := a.Have(
 				"K is a field under M's operations",
-				"field_on(restrict_field(M, K))",
+				"field_on(restrict_field(X.ambient, X.functions))",
 				By(inField, field.SubfieldFieldOn.Read(M).At(K)))
+			dedekind := a.Simplified(
+				GroupPremises(curve, closed_divisor.SmoothCurveDedekind.Read(functionField).At(k, A0, A1, A01, t)),
+				curve_constant_extension.InAmbient)
 			canonical := a.TermAs[_Divisor]("«canonical»")
 			model := a.Conjuncts(
 				a.Simplified(
 					GroupPremises(
 						curve, smooth_curve_riemann_roch.CanonicalDivisorModel.Read(functionField).At(k, A0, A1, A01, t)),
-					curve_point_count.InAmbient),
+					curve_constant_extension.InAmbient),
 				"the canonical divisor κ is a closed divisor",
 				"its pair is a dualizing model",
 				"of degree 2g − 2",
@@ -282,11 +296,7 @@ var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Ad
 				"int_of_num(«index») ∣ n",
 				Simp(Fwd(int_divides.IntDividesDef)),
 				Witness(n),
-				ByArith(
-					algebraicallyClosed,
-					inField,
-					curve,
-					DegreeOneDivisorExists.Read(M).At(K, k, A0, A1, A01, t)))
+				ByArith(algebraicallyClosed, inField, curve, DegreeOneDivisorExists.Read(x)))
 			sized := a.Conjuncts(
 				a.Have(
 					"so there are h classes of degree n",
@@ -296,7 +306,7 @@ var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Ad
 						multiple,
 						a.Simplified(
 							GroupPremises(curve, DivisorDegreeClasses.Read(functionField).At(k, A0, A1, A01, t)),
-							curve_point_count.InAmbient))),
+							curve_constant_extension.InAmbient))),
 				"finitely many classes have degree n",
 				"namely h")
 			bijection := a.Conjuncts(
@@ -310,30 +320,30 @@ var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Ad
 						model[0],
 						a.Simplified(
 							ClassComplementBijection.Read(functionField).At(k, A0, A1, A01, t, canonical, n),
-							curve_point_count.InAmbient))),
+							curve_constant_extension.InAmbient))),
 				"the complement is one-to-one on the classes of degree n",
 				"its image is the classes of degree 2g − 2 − n")
 			atLeastTwo := a.Have(
 				"the constants are a finite subfield, of at least two elements",
-				"1 < card(k)",
+				"1 < card(X.constants)",
 				By(curve, ConstantsAtLeastTwo.Read(functionField).At(k, A0, A1, A01, t)))
 			q := a.TermAs[Real]("«q»")
-			constantCount := a.TermAs[Nat]("card(k)")
+			constantCount := a.TermAs[Nat]("card(X.constants)")
 			cast := a.Have(
 				"so subtracting one from a power of q is exact, and casts to ℝ",
-				"∀s:num. real_of_num(card(k) ^ s - 1) = «q» ^ s - real_of_num(1)",
+				"∀s:num. real_of_num(card(X.constants) ^ s - 1) = «q» ^ s - real_of_num(1)",
 				Derive(func(b *Argument) {
 					s := b.FixAs[Nat]("s")
 					exact := b.Have(
 						"q^s is at least one",
-						"card(k) ^ s = (card(k) ^ s - 1) + 1",
+						"card(X.constants) ^ s = (card(X.constants) ^ s - 1) + 1",
 						ByArith(atLeastTwo, nat_order.PowPositive.At(constantCount, s)))
 					b.Show(
 						"the cast crosses the sum and the power",
 						ByArith(
 							exact,
 							real_pow.OfNumPow.At(constantCount, s),
-							real_construction.OfNumAdd.At(b.TermAs[Nat]("card(k) ^ s - 1"), b.TermAs[Nat]("1"))))
+							real_construction.OfNumAdd.At(b.TermAs[Nat]("card(X.constants) ^ s - 1"), b.TermAs[Nat]("1"))))
 				}))
 			counted := a.Have(
 				"in ℝ, q − 1 times the effective divisors of the class of a closed divisor E is q^ℓ(E) − 1",
@@ -352,10 +362,10 @@ var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Ad
 							divisor,
 							b.Simplified(
 								EffectiveDivisorsInClass.Read(functionField).At(k, A0, A1, A01, t, E),
-								curve_point_count.InAmbient),
+								curve_constant_extension.InAmbient),
 							cast.At(b.TermAs[Nat]("«sections»(E)")),
 							real_construction.OfNumMul.At(
-								b.TermAs[Nat]("card(k) - 1"),
+								b.TermAs[Nat]("card(X.constants) - 1"),
 								b.TermAs[Nat]("card(«effectiveInClass»(«class»(E)))"))))
 				}))
 			nonzero := a.Have(
@@ -375,7 +385,7 @@ var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Ad
 							curve,
 							b.Simplified(
 								GroupPremises(curve, InDegreeClasses.Read(functionField).At(k, A0, A1, A01, t, n, c)),
-								curve_point_count.InAmbient)))
+								curve_constant_extension.InAmbient)))
 					given := b.Conjuncts(
 						represented,
 						"D is a closed divisor",
@@ -386,12 +396,12 @@ var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Ad
 						"κ − D is a closed divisor",
 						"«divisor»(«canonicalMinus»(D))",
 						By(
-							curve,
 							model[0],
 							given[0],
+							dedekind,
 							b.Simplified(
 								closed_divisor.ClosedDivisorSub.Read(functionField).At(k, A0, A1, A01, t, canonical, D),
-								curve_point_count.InAmbient)))
+								curve_constant_extension.InAmbient)))
 					complementary := b.Have(
 						"the complement of c is the class of κ − D",
 						"«complement»(c) = «class»(«canonicalMinus»(D))",
@@ -402,7 +412,7 @@ var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Ad
 							given[0],
 							b.Simplified(
 								smooth_curve_riemann_roch.ClassOfDifference.Read(functionField).At(k, A0, A1, A01, t, canonical, D),
-								curve_point_count.InAmbient)))
+								curve_constant_extension.InAmbient)))
 					atD := b.Have(
 						"the count of c",
 						"«lessOne» * «realInClass»(c) = «q» ^ «sections»(D) - real_of_num(1)",
@@ -421,7 +431,7 @@ var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Ad
 							given[0],
 							b.Simplified(
 								smooth_curve_riemann_roch.RiemannRochClosedDivisors.Read(functionField).At(k, A0, A1, A01, t, D),
-								curve_point_count.InAmbient)))
+								curve_constant_extension.InAmbient)))
 					power := b.Have(
 						"so the integer power z scales q^ℓ(κ−D) to q^ℓ(D)",
 						"«z» * «q» ^ «sections»(«canonicalMinus»(D)) = «q» ^ «sections»(D)",
@@ -460,7 +470,7 @@ var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Ad
 					curve,
 					a.Simplified(
 						GroupPremises(curve, EffectiveCountOverClasses.Read(functionField).At(k, A0, A1, A01, t, n)),
-						curve_point_count.InAmbient),
+						curve_constant_extension.InAmbient),
 					real_sum.RealOfNatSum.At(classes, inClass)))
 			totalReflected := a.Have(
 				"and that of degree 2g − 2 − n the same sum over the complements",
@@ -473,7 +483,7 @@ var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Ad
 						GroupPremises(
 							curve,
 							EffectiveCountOverClasses.Read(functionField).At(k, A0, A1, A01, t, a.TermAs[Int]("«reflected»"))),
-						curve_point_count.InAmbient),
+						curve_constant_extension.InAmbient),
 					real_sum.RealOfNatSum.At(classes, a.TermAs[Fun[_Class, Nat]]("«inComplement»"))))
 			z := a.TermAs[Real]("«z»")
 			lessOne := a.TermAs[Real]("«lessOne»")
@@ -521,28 +531,30 @@ var CanonicalClassCountingSymmetry = canonicalClassCountingSymmetryThm{family.Ad
 // case included.
 var CurveZetaFunctionalEquation = curveZetaFunctionalEquationThm{family.Add(registry.ProofEntry{
 	Name: "CurveZetaFunctionalEquation",
-	Key:  "prop_9d4820baa30448a3",
+	Key:  "prop_65fe06e92b21045f",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
-		},
+		Binders:    "∀X:geometric_curve_on(A).",
+		Hypotheses: []string{},
 		Conclusion: "polynomial_degree(real_of_num(0), «numerator») = 2 * «genus» ∧ " +
 			"«numerator»(2 * «genus») = «q» ^ «genus» ∧ " +
 			"(∀n:num. " +
 			"    n ≤ 2 * «genus» ⇒ «q» ^ «genus» * «numerator»(n) = «q» ^ n * «numerator»(2 * «genus» - n))",
 	}, func(
 		a *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
-		algebraicallyClosed, inField, curve Fact,
+		x Fact,
 	) {
+		curveX := smooth_curve.ReadGeometricCurve(a, x)
+		M, K, k, A0, A1, A01, t :=
+			curveX.Ambient,
+			curveX.Functions,
+			curveX.Constants,
+			curveX.Chart0,
+			curveX.Chart1,
+			curveX.Overlap,
+			curveX.Coordinate
+		algebraicallyClosed, inField, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
 		rational := a.Conjuncts(
-			GroupPremises(
-				algebraicallyClosed, inField, curve, ZetaNumeratorRationality.Read(M).At(K, k, A0, A1, A01, t)),
+			GroupPremises(ZetaNumeratorRationality.Read(x)),
 			"the numerator is a polynomial with integer coefficients",
 			"its constant term is one",
 			"its degree is at most 2g",
@@ -551,15 +563,15 @@ var CurveZetaFunctionalEquation = curveZetaFunctionalEquationThm{family.Add(regi
 			"it is (1 − T)(1 − qT) times the effective series")
 		functionField := a.Have(
 			"K is a field under M's operations",
-			"field_on(restrict_field(M, K))",
+			"field_on(restrict_field(X.ambient, X.functions))",
 			By(inField, field.SubfieldFieldOn.Read(M).At(K)))
 		large := a.Have(
 			"k is a finite subfield of M, so it has more than one element",
-			"1 < card(k)",
+			"1 < card(X.constants)",
 			By(curve, ConstantsAtLeastTwo.Read(functionField).At(k, A0, A1, A01, t)))
 		numerator := a.Have(
 			"the numerator is the coefficient sequence of the effective counts",
-			"«numerator» = zeta_numerator_coefficient(card(k), «effective»)",
+			"«numerator» = zeta_numerator_coefficient(card(X.constants), «effective»)",
 			Cite(CurveZetaNumeratorDef))
 		genus := a.TermAs[Nat]("«genus»")
 		reciprocity := a.Have(
@@ -577,9 +589,9 @@ var CurveZetaFunctionalEquation = curveZetaFunctionalEquationThm{family.Add(regi
 						numerator,
 						large,
 						low,
-						CanonicalClassCountingSymmetry.Read(M),
+						CanonicalClassCountingSymmetry.Read(x),
 						real_formal_series.RiemannRochReciprocity.At(
-							b.TermAs[Nat]("card(k)"),
+							b.TermAs[Nat]("card(X.constants)"),
 							genus,
 							b.TermAs[Nat]("card(«picZero»)"),
 							b.TermAs[Fun[Int, Real]]("«effective»"),

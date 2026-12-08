@@ -8,6 +8,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/residue_points"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
@@ -55,7 +56,10 @@ var ChartIdealsAboveElement = chartIdealsAboveElementThm{family.Add(registry.Pro
 			chartRing := a.Have(
 				"the chart is a ring",
 				"comm_ring_on(«chart»)",
-				By(curve, ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
+				By(
+					curve,
+					SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
+					ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
 			H, spanDef := a.LetAs[Set[A]]("H", "ideal_span(«chart», {w})")
 			singleton := a.Have(
 				"{w} lies in the chart and holds w",
@@ -124,10 +128,10 @@ var ChartIdealsAboveElement = chartIdealsAboveElementThm{family.Add(registry.Pro
 // dimensional, and it is not the whole chart, so that dimension is not zero.
 var ChartMaximalColength = chartMaximalColengthThm{family.Add(registry.ProofEntry{
 	Name: "ChartMaximalColength",
-	Key:  "prop_fbbbfac1d940f7f9",
+	Key:  "prop_138f1cd732caebd0",
 	Build: family.Theorem(Statement{
 		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:set(A).",
-		Hypotheses: []string{"«scCurve»", "maximal_ideal(«chart», m)"},
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)", "maximal_ideal(«chart», m)"},
 		Conclusion: "finite_dimensional(«scalars», quotient_module(«chartVectors», m)) ∧ " +
 			"0 < module_dim(«scalars», quotient_module(«chartVectors», m))",
 		Abbrev: Abbrev{
@@ -170,7 +174,7 @@ var ChartMaximalColength = chartMaximalColengthThm{family.Add(registry.ProofEntr
 					maximal,
 					ideal,
 					ChartMaximalNonzero.Read(L).At(k, A0, A1, A01, t, m),
-					ChartIdealFiniteQuotient.Read(L).At(k, A0, A1, A01, t, m)))
+					algebraic_curve.NonzeroIdealFiniteColength.Read(L).At(k, A0, A1, A01, t, m)))
 			subspaces := a.Have(
 				"over k, the chart and m are subspaces of L, and m lies in the chart",
 				"submodule(«scalars», «vectors», A₀) ∧ submodule(«scalars», «vectors», m) ∧ m ⊆ A₀",
@@ -178,9 +182,8 @@ var ChartMaximalColength = chartMaximalColengthThm{family.Add(registry.ProofEntr
 					subring,
 					ideal,
 					kInChart,
-					fractional_ideal.SubringSubmodule.Read(L).At(A0),
+					fractional_ideal.SubringSubmodule.Read(L).At(k, A0),
 					fractional_ideal.IntegralIdealFractional.Read(L).At(A0, m),
-					submodule.SubmoduleRestrictScalars.At(chart, vectors, A0, scalars),
 					submodule.SubmoduleRestrictScalars.At(chart, vectors, m, scalars),
 					module_record.RestrictRingDef.At(ring, k),
 					module_record.RestrictRingDef.At(ring, A0)))
@@ -255,14 +258,22 @@ var ChartMaximalPowerRepeat = chartMaximalPowerRepeatThm{family.Add(registry.Pro
 			curve, maximal, bounded Fact,
 		) {
 			chart := a.TermAs[RingOps[A]]("«chart»")
+			overLine := a.Have(
+				"the curve lies over the line of t",
+				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+				By(curve, SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
 			read := a.Conjuncts(
-				GroupPremises(curve, ChartSubring.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(overLine, ChartSubring.Read(L).At(k, A0, A1, A01, t)),
 				"the constants are a subfield of L",
 				"the constants lie in the chart",
 				"the chart is a subring of L")
 			constants, kInChart, subring := read[0], read[1], read[2]
+			triple := a.Have(
+				"its charts are a biaffine triple inside L",
+				"A₀₁ ⊆ L.carrier ∧ biaffine(«overlap», A₀, A₁, t, L.inv(t))",
+				By(overLine, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)))
 			datum := a.Conjuncts(
-				GroupPremises(curve, ChartOverlap.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(triple, ChartOverlap.Read(L).At(A0, A1, A01, t)),
 				"the overlap is a subring of L",
 				"it contains the chart",
 				"the chart holds t",
@@ -280,7 +291,7 @@ var ChartMaximalPowerRepeat = chartMaximalPowerRepeatThm{family.Add(registry.Pro
 			chartRing := a.Have(
 				"the chart is a ring",
 				"comm_ring_on(«chart»)",
-				By(curve, ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
+				By(overLine, ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
 			ideal := a.Have(
 				"m is an ideal of the chart",
 				"ring_ideal(«chart», m)",
@@ -288,7 +299,7 @@ var ChartMaximalPowerRepeat = chartMaximalPowerRepeatThm{family.Add(registry.Pro
 			colength := a.Have(
 				"m has finite colength",
 				"finite_dimensional(restrict_ring(field_ring(L), k), «quotient»(m))",
-				By(curve, maximal, ChartMaximalColength.Read(L).At(k, A0, A1, A01, t, m)))
+				By(overLine, maximal, ChartMaximalColength.Read(L).At(k, A0, A1, A01, t, m)))
 			size := a.Simplified(
 				a.Have(
 					"so m has q^d cosets",
@@ -300,7 +311,7 @@ var ChartMaximalPowerRepeat = chartMaximalPowerRepeatThm{family.Add(registry.Pro
 						kInChart,
 						ideal,
 						colength,
-						ColengthCosetCount.Read(L).At(k, A0, m))),
+						residue_points.ColengthCosetCount.Read(L).At(k, A0, m))),
 				Fwd(cardinality.HasSizeDef))
 			constantsExist := a.Have(
 				"there are constants",
@@ -441,12 +452,20 @@ var ChartMaximalBoundedColength = chartMaximalBoundedColengthThm{family.Add(regi
 				"so its powers are distinct",
 				"∀i j:num. «tPow»(i) = «tPow»(j) ⇒ i = j",
 				By(transcendental, algebraic_element.TranscendentalPowersIndependent.Read(L).AsFact().At(k, t)))
+			overLine := a.Have(
+				"the curve lies over the line of t",
+				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+				By(curve, SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
 			chartRing := a.Have(
 				"the chart is a ring",
 				"comm_ring_on(«chart»)",
-				By(curve, ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
+				By(overLine, ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
+			triple := a.Have(
+				"its charts are a biaffine triple inside L",
+				"A₀₁ ⊆ L.carrier ∧ biaffine(«overlap», A₀, A₁, t, L.inv(t))",
+				By(overLine, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)))
 			datum := a.Conjuncts(
-				GroupPremises(curve, ChartOverlap.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(triple, ChartOverlap.Read(L).At(A0, A1, A01, t)),
 				"the overlap is a subring of L",
 				"it contains the chart",
 				"the chart holds t",
@@ -682,7 +701,13 @@ var ChartPointsBoundedColength = chartPointsBoundedColengthThm{family.Add(regist
 					unique := b.Have(
 						"there is one point over that ideal",
 						"∃!P:prod(set(A), set(A)). «scPoint»(P) ∧ fst(P) = fst(x)",
-						By(curve, given[0], given[1], maximal, ChartMaximalClosedPoint.Read(L).At(k, A0, A1, A01, t, base)))
+						By(
+							curve,
+							given[0],
+							given[1],
+							maximal,
+							SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
+							CurveMaximalClosedPoint.Read(L).At(k, A0, A1, A01, t, base)))
 					_, center := b.UnpackAs[Prod[Set[A], Set[A]]](unique, "c")
 					b.Show(
 						"so x and y agree",
@@ -740,10 +765,10 @@ var ClosedPointDegreeInField = closedPointDegreeInFieldThm{family.Add(registry.P
 // of A₀, and that ideal has finite positive colength.
 var ClosedPointResidue = closedPointResidueThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointResidue",
-	Key:  "prop_46f97ddaf7d2576b",
+	Key:  "prop_661e287089cbef95",
 	Build: family.Theorem(Statement{
 		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
-		Hypotheses: []string{"«scCurve»", "«scPoint»(P)"},
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)", "«scPoint»(P)"},
 		Conclusion: "0 < «scPointDegree»(P) ∧ finite_dimensional(«scalars», «residue»(P))",
 		Abbrev: Abbrev{
 			{Name: "scalars", Text: "restrict_ring(field_ring(L), k)"},
@@ -774,8 +799,8 @@ var ClosedPointResidue = closedPointResidueThm{family.Add(registry.ProofEntry{
 				By(point, ClosedPointMaximal.At(ring, A0, A1, A01, P)))
 			otherCurve := a.Have(
 				"the curve read from its other chart",
-				"smooth_finite_curve(L, k, L.inv(t), A₁, A₀, A₀₁)",
-				By(curve, SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t)))
+				"curve_over_line(L, k, L.inv(t), A₁, A₀, A₀₁)",
+				By(curve, algebraic_curve.CurveSwap.Read(L).At(k, A0, A1, A01, t)))
 			a.Cases(a.Term("fst(P) = A₀"))
 			a.When(
 				"the point lies in the chart A₁ alone",
@@ -986,10 +1011,14 @@ var ClosedPointsFiniteByDegree = closedPointsFiniteByDegreeThm{family.Add(regist
 			"            weighted_degree(«scPointDegree», D) = n}))",
 	},
 		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
+			overLine := a.Have(
+				"the curve lies over the line of t",
+				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+				By(curve, SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
 			chartRing := a.Have(
 				"the chart is a ring",
 				"comm_ring_on(restrict_ring(field_ring(L), A₀))",
-				By(curve, ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
+				By(overLine, ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
 			proper := a.Have(
 				"the zero ideal of the chart is proper",
 				"ring_ideal(restrict_ring(field_ring(L), A₀), {L.zero}) ∧ L.one ∉ {L.zero}",
@@ -1005,7 +1034,7 @@ var ClosedPointsFiniteByDegree = closedPointsFiniteByDegreeThm{family.Add(regist
 			unique := a.Have(
 				"which is the first component of a closed point",
 				"∃!P:prod(set(A), set(A)). «scPoint»(P) ∧ fst(P) = m",
-				By(curve, maximal[0], ChartMaximalClosedPoint.Read(L).At(k, A0, A1, A01, t, m)))
+				By(overLine, maximal[0], CurveMaximalClosedPoint.Read(L).At(k, A0, A1, A01, t, m)))
 			c, center := a.UnpackAs[Prod[Set[A], Set[A]]](unique, "c")
 			exists := a.Have(
 				"so closed points exist",
@@ -1033,7 +1062,7 @@ var ClosedPointsFiniteByDegree = closedPointsFiniteByDegreeThm{family.Add(regist
 					point := b.Assume()
 					b.Show(
 						"a closed point is a maximal ideal of a chart, of finite positive colength",
-						By(curve, point, ClosedPointResidue.Read(L).At(k, A0, A1, A01, t, P)))
+						By(overLine, point, ClosedPointResidue.Read(L).At(k, A0, A1, A01, t, P)))
 				}))
 			bounded := a.Have(
 				"finitely many closed points have bounded degree",

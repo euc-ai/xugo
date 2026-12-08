@@ -35,6 +35,8 @@ var family = registry.NewFamily("vector/euclidean_topology", familyCNF).
 		{Name: "append", Text: "λa:(num → real). λt:real. λi:num. COND(i = n, t, a(i))"},
 		{Name: "inCell", Text: "λq:(num → real). λw:real. λr:(num → real). λs:(num → real). ∀j:num. " +
 			"    j < n ⇒ q(j) ≤ r(j) ∧ r(j) ≤ q(j) + w ∧ q(j) ≤ s(j) ∧ s(j) ≤ q(j) + w"},
+		{Name: "segment", Text: "λx:(num → real). λy:(num → real). λt:real. x + t • (y - x)"},
+		{Name: "I", Text: "subtopology(real_topology, ⟦&0, &1⟧)"},
 	})
 
 // ChapterAbbrev is the chapter's table as the chapters that read under

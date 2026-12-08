@@ -2,7 +2,7 @@ package k_theory
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"
 	"github.com/euc-ai/xugo/library/registry"
@@ -147,7 +147,7 @@ var PointNormalization = pointNormalizationThm{family.Add(registry.ProofEntry{
 		projection_bundle.RankTrace,
 		ClassEquality,
 		projection_bundle.TrivialBundle,
-		module.ModuleSumSwap,
+		finite_sum.ModuleSumSwap,
 		projection_bundle.PointIsomorphicIffRank,
 	},
 	Build: family.Card(Statement{

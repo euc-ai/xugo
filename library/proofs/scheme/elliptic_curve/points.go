@@ -928,7 +928,8 @@ var OriginMaximal = originMaximalThm{family.Add(registry.ProofEntry{
 					algebraic_curve.CurveSwap.Read(L).At(k, chartZero, chartOne, overlapSet, x),
 					sInI,
 					ring_ideal.IdealSubset.Read(idealI),
-					algebraic_curve.CoordinateSpansOverlap.Read(L).At(k, chartOne, chartZero, overlapSet, s, ideal)))
+					algebraic_curve.CurveLatticeData.Read(L).At(k, chartOne, chartZero, overlapSet, s),
+					algebraic_curve.CoordinateSpansOverlap.Read(L).At(chartOne, chartZero, overlapSet, s, ideal)))
 			point := arg.Have(
 				"so the pair of chart 0 and I is a rational point, lying off chart 0",
 				"biaffine_rational_point(«curveOverlapRing», "+

@@ -160,6 +160,18 @@ func (th lessThanDivMulRightThm) At(x, y, z Typed[Real]) Fact {
 	return At(th.entry, x, y, z)
 }
 
+type nonnegQuadraticDiscriminantThm struct{ entry *registry.ProofEntry }
+
+func (th nonnegQuadraticDiscriminantThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonnegQuadraticDiscriminantThm) DepName() string { return th.entry.Name }
+
+func (th nonnegQuadraticDiscriminantThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonnegQuadraticDiscriminantThm) At(a, b, c Typed[Real]) Fact {
+	return At(th.entry, a, b, c)
+}
+
 type nonposOfSmallMultiplesThm struct{ entry *registry.ProofEntry }
 
 func (th nonposOfSmallMultiplesThm) Entry() *registry.ProofEntry { return th.entry }

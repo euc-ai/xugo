@@ -355,7 +355,7 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 					By(
 						probability,
 						probability_space.ProbabilityOnDef.At(Ω, S, μ),
-						measure_space.MeasureOn.At(Ω, S, μ)))
+						measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 				measurable := a.Have(
 					"p + q, its square and p·q are measurable",
 					"real_measurable(Ω, S, λx:A. p(x) + q(x)) ∧ "+
@@ -571,9 +571,9 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 						μFinite,
 						νFinite,
 						measure_space.SigmaFiniteDef.At(Ω, S, μ),
-						measure_space.MeasureOn.At(Ω, S, μ),
+						measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
 						measure_space.SigmaFiniteDef.At(V, T, ν),
-						measure_space.MeasureOn.At(V, T, ν)))
+						measure_space.MeasureSigmaAlgebra.At(V, T, ν)))
 				productAlgebra := a.Have(
 					"so does the product",
 					"sigma_algebra_on(set_cross(Ω, V), product_sigma(Ω, S, V, T))",
@@ -698,8 +698,8 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 						νProbability,
 						probability_space.ProbabilityOnDef.At(Ω, S, μ),
 						probability_space.ProbabilityOnDef.At(line, borel, ν),
-						measure_space.MeasureOn.At(Ω, S, μ),
-						measure_space.MeasureOn.At(line, borel, ν)))
+						measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
+						measure_space.MeasureSigmaAlgebra.At(line, borel, ν)))
 				projections := arg.Have(
 					"the product σ-algebra, for which the first coordinate is measurable and the second Borel",
 					"sigma_algebra_on(set_cross(Ω, 𝕌), product_sigma(Ω, S, 𝕌, borel_sets(real_topology))) ∧ "+
@@ -998,16 +998,6 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 								first := c.Simplified(lowOrder, Fwd(real_field.RealDivDef), Fwd(smallFactorials))
 								second := c.Simplified(highOrder, Fwd(real_field.RealDivDef), Fwd(smallFactorials))
 								c.Do(RingNf())
-								three := c.Have(
-									"3 is 2 + 1",
-									"2 + 1 = 3",
-									ByArith())
-								cube := c.Have(
-									"(x − a)³ = (x − a)·(x − a)²",
-									"(x - a) ^ 3 = (x - a) * ((x - a) * (x - a))",
-									By(Normalized, three, real_pow.PowAddOne.At(step, c.TermAs[Nat]("2")), real_pow.PowTwo.At(step)))
-								first = c.Simplified(first, Fwd(real_pow.PowTwo))
-								second = c.Simplified(second, Fwd(cube))
 								c.Show(
 									"the two expansions against the polynomials",
 									ByArith(first, second, sums))
@@ -1181,7 +1171,7 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 				absoluteIntegrable := a.Have(
 					"so is |f|",
 					"real_integrable(Ω, S, μ, λx:A. |f(x)|)",
-					By(measure, integrable, measure_space.MeasureOn.At(Ω, S, μ), measure_integral.IntegrableAbs))
+					By(measure_space.MeasureSigmaAlgebra.Read(measure), integrable, measure_integral.IntegrableAbs))
 				belowAbsolute := a.Have(
 					"|∫ f| ≤ ∫ |f|",
 					"|measure_integral(Ω, S, μ, f)| ≤ measure_integral(Ω, S, μ, λx:A. |f(x)|)",
@@ -1325,7 +1315,7 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 					By(
 						probability,
 						probability_space.ProbabilityOnDef.At(line, borel, ν),
-						measure_space.MeasureOn.At(line, borel, ν)))
+						measure_space.MeasureSigmaAlgebra.At(line, borel, ν)))
 				quadraticMean := arg.Have(
 					"the Taylor polynomial integrates term by term",
 					"real_integrable(𝕌, borel_sets(real_topology), ν, «quadratic») ∧ "+
@@ -2518,7 +2508,7 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 						standardNormalMoments,
 						At(gaussianAverageMeasurable, Ω, S, μ, standard, a, s, f),
 						probability_space.ProbabilityOnDef.At(Ω, S, μ),
-						measure_space.MeasureOn.At(Ω, S, μ),
+						measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
 						measurable_function.RealMeasurableMul.At(Ω, S, average, average)))
 				majorantIntegrable := arg.Have(
 					"2L² + 2K²·a² is integrable",
@@ -2831,7 +2821,7 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 					By(
 						probability,
 						probability_space.ProbabilityOnDef.At(Ω, S, μ),
-						measure_space.MeasureOn.At(Ω, S, μ)))
+						measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 				event := a.Have(
 					"the tail event is measurable, |ξ| being measurable",
 					"{x:A | x ∈ Ω ∧ ε < |ξ(x)|} ∈ S",
@@ -3203,7 +3193,7 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 						summed,
 						measure_integral.RealIntegrableDef.At(Ω, S, μ, excessSum),
 						probability_space.ProbabilityOnDef.At(Ω, S, μ),
-						measure_space.MeasureOn.At(Ω, S, μ),
+						measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
 						measurable_function.RealMeasurableConst.At(Ω, S, a.TermAs[Real]("ε ^ 2")),
 						measurable_function.RealMeasurableAdd.At(Ω, S, a.TermAs[Fun[A, Real]]("λx:A. ε ^ 2"), excessSum)))
 				a.Show(
@@ -3825,7 +3815,7 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 						fields.At(k),
 						fields.At(next),
 						probability_space.ProbabilityOnDef.At(Ω, S, μ),
-						measure_space.MeasureOn.At(Ω, S, μ)))
+						measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 				partialAtK := a.Have(
 					"S(k) is F(k)-measurable and square-integrable",
 					"real_measurable(Ω, F(k), «rowSum»(k)) ∧ "+
@@ -4387,7 +4377,7 @@ var MartingaleLindebergSmoothing = martingaleLindebergSmoothingThm{family.Add(re
 					By(
 						probability,
 						probability_space.ProbabilityOnDef.At(Ω, S, μ),
-						measure_space.MeasureOn.At(Ω, S, μ)))
+						measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 				excess := a.Conjuncts(
 					a.Have(
 						"each conditional variance is integrable, with its excess over ε² bounded by the Lindeberg tail",

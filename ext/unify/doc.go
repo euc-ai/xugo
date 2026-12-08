@@ -22,9 +22,9 @@
 // the branch whose pair passes the limit ends there with no unifier.
 //
 // The branches of the search tree are explored in one fixed order, on
-// the caller's goroutine. Where the caller's context carries no deadline
-// the search runs under a work budget (DefaultUnifyBudget), so Unify is
-// a function of its two terms: the same result on any machine, which is
-// what the replay of a recorded lemma step rests on. A caller that sets
-// a deadline runs the same search, cut by its clock at the next poll.
+// the caller's goroutine, under a work budget (DefaultUnifyBudget), so
+// Unify is a function of its two terms: the same result on any machine,
+// which is what the replay of a recorded lemma step rests on. A caller's
+// deadline can only end the same search earlier, at its next poll; a
+// pair whose unifiers do not end stops at the budget either way.
 package unify

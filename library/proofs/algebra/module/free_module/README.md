@@ -45,6 +45,8 @@ carrier `finite_supp(R.zero, R.carrier, S)` into one `module_ops` value.
 |---|---|
 | `FreeModuleRecordDef` | the free module with its operations |
 | `FreeModuleRecordFiniteSupp` | `free_module_record(R, S) = finite_supp_module(regular_module(R), S)` |
+| `FreeModulePointwise` | the sum, negative, scalar multiple and zero of the free module are R's, read at each index |
+| `FiniteFreeModuleMember` | over a finite index set, a function lies in the free module exactly when its values lie in R and it vanishes off the set |
 | `FreeModuleOn` | `comm_ring_on(R) ⇒ module_on(R, free_module_record(R, S))` |
 | `CoordinateProjectionLinear` | `comm_ring_on(R) ⇒` reading a member of the free module on `S` at one index `x` is a linear functional, `module_homomorphism(R, free_module_record(R, S), regular_module(R), λv. v(x))` |
 | `CoordinateRelation` | a coordinate of a vanishing finite combination of a family of the free module vanishes: `Σ_{t∈T} c(t) • e(t) = 0` gives `Σ_{t∈T} c(t) * e(t, x) = R.zero` at every `x` |
@@ -66,6 +68,7 @@ carrier `finite_supp(R.zero, R.carrier, S)` into one `module_ops` value.
 | `FreeLiftDelta` | `free_lift(R.zero, M.add, M.zero, M.smul, phi, delta_at(x)) = phi(x)` |
 | `FreeLiftOver` | `T` finite holding the support of `f`, `f` in `R` and `phi` in `M` on `T` ⇒ `free_lift(R.zero, M.add, M.zero, M.smul, phi, f) = module_sum(M.add, M.zero, T, λx. f(x) • phi(x))` |
 | `FreeLiftUnique` | homomorphisms agreeing on the generators agree |
+| `FreeBilinearUnique` | bilinear maps on two free modules that agree on the pairs of generators agree |
 | `FreeLiftMapLinear` | the extension is linear in the function it extends: with `FreeLiftHom`, `free_lift` is the bilinear pairing of the free module with the `M`-valued functions — card |
 | `FreeLiftOntoSpanning` | for `E ⊆ M.carrier` with `module_span(R, M, E) = M.carrier`, `image(free_lift(R.zero, M.add, M.zero, M.smul, λu. u), finite_supp(R.zero, R.carrier, E)) = M.carrier`: `M` is the image of the free module on `E` |
 | `FreeLiftOnto` | `image(free_lift(R.zero, M.add, M.zero, M.smul, λu. u), finite_supp(R.zero, R.carrier, M.carrier)) = M.carrier`: every module is the image of the free module on its own carrier |

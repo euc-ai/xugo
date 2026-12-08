@@ -12,9 +12,12 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_complex_duality"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
@@ -54,7 +57,7 @@ var FiniteSuppTensorIso = finiteSuppTensorIsoThm{family.Add(registry.ProofEntry{
 		free_module.FreeModuleExpand,
 		free_module.DeltaAtIn,
 		module_homomorphism.ModuleIsomorphicDef,
-		module.ModuleSumDef,
+		finite_sum.ModuleSumDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). ∀M:module_ops(A, B). ∀S:set(I).",
@@ -715,7 +718,7 @@ var TensorComplex = tensorComplexThm{family.Add(registry.ProofEntry{
 						"the sum over the support of g is the sum over s",
 						By(
 							TensorBoundaryDef.At(R, N, d, b.TermAs[Nat]("n + 1"), g, y),
-							module.ModuleSumSupport.Read(moduleN).At(
+							finite_sum.ModuleSumSupport.Read(module.AddMonoidOn.Read(moduleN)).At(
 								s,
 								b.TermAs[Set[I]]("fun_support(N.zero, g)"),
 								b.TermAs[Fun[I, C]]("λx:I. d(n + 1, delta_at(x), y) • g(x)")),
@@ -912,7 +915,7 @@ var TensorComplex = tensorComplexThm{family.Add(registry.ProofEntry{
 									parts[0])),
 							FinalLeg(
 								"and each term to w ↦ f(x) * d(n + 1)(δ_x)(w)",
-								By(module.ModuleSumCongruence, images)),
+								By(finite_sum.ModuleSumCongruence, images)),
 						))
 					// The scalars as a module over themselves, at the ring packed from
 					// R's parts: a sum read there states R's own sum and carrier.
@@ -1029,7 +1032,7 @@ var TensorComplex = tensorComplexThm{family.Add(registry.ProofEntry{
 								b.TermAs[C](
 									"module_sum(N.add, N.zero, fun_support(R.zero, f), λx:I. f(x) * d(n + 1, delta_at(x), z) • u)"),
 								"regroup each term",
-								By(module.ModuleSumCongruence, regroup)),
+								By(finite_sum.ModuleSumCongruence, regroup)),
 							FinalLeg(
 								"u comes out of the sum, which is d(n + 1)(f)(z)",
 								By(
@@ -1175,7 +1178,7 @@ var TensorComplex = tensorComplexThm{family.Add(registry.ProofEntry{
 							FinalLeg(
 								"a finite sum of zeros is zero",
 								By(
-									module.ModuleSumZero.Read(target).At(
+									finite_sum.ModuleSumIdentity.Read(module.AddMonoidOn.Read(target)).At(
 										support,
 										b.TermAs[Fun[I, Fun[I, C]]](
 											"λx:I. tensor_boundary(R, N, d, n + 1, λy:I. d(n + 2, delta_at(x), y) • g(x))")),
@@ -1372,9 +1375,9 @@ var TensorChainMap = tensorChainMapThm{family.Add(registry.ProofEntry{
 		TensorBoundaryAsFiniteSuppMap,
 		TensorComplex,
 		function_module.FiniteSuppModuleOn,
-		module.ModuleSumAdd,
+		finite_sum.ModuleSumAdd,
 		module.ModuleSumSmul,
-		module.ModuleSumSwap,
+		finite_sum.ModuleSumSwap,
 		module.ModuleSumSmulRight,
 		free_module.FreeModuleExpand,
 		module_homomorphism.HomSum,
@@ -1423,9 +1426,9 @@ var TensorHomotopy = tensorHomotopyThm{family.Add(registry.ProofEntry{
 		TensorBoundaryDef,
 		TensorBoundaryAsFiniteSuppMap,
 		TensorChainMap,
-		module.ModuleSumAdd,
+		finite_sum.ModuleSumAdd,
 		module.ModuleSumSmul,
-		module.ModuleSumSwap,
+		finite_sum.ModuleSumSwap,
 		module.ModuleSumSmulRight,
 		free_module.FreeModuleExpand,
 		module_homomorphism.HomSum,
@@ -1527,7 +1530,7 @@ var TensorComplexesExact = tensorComplexesExactThm{family.Add(registry.ProofEntr
 		module_homomorphism.HomSum,
 		module_homomorphism.HomZero,
 		module_homomorphism.ExactAtDef,
-		module.ModuleSumSupport,
+		finite_sum.ModuleSumSupport,
 		set_basic.ExtensionWithin,
 		functions.InverseOnIn,
 		functions.InverseOnRight,
@@ -1546,11 +1549,11 @@ var TensorComplexesExact = tensorComplexesExactThm{family.Add(registry.ProofEntr
 	}),
 		"the three tensor complexes (TensorComplex); i ∘ − and p ∘ − commute with the boundaries "+
 			"since i and p are linear and carry finite sums to finite sums (HomSum; the support may "+
-			"shrink, ModuleSumSupport); in every degree i ∘ − is one-to-one, its image is the kernel "+
-			"of p ∘ −, and p ∘ − is onto, each pointwise in x — the preimage of k is x ↦ COND(k(x) = "+
-			"N''.zero, N.zero, inverse_on(N.carrier, p, k(x))). The zero branch keeps finite "+
-			"support; at the other points short exactness puts k(x) in image(p, N.carrier), and "+
-			"InverseOnIn and InverseOnRight give the value's membership and preimage equation"),
+			"shrink, finite_sum.ModuleSumSupport); in every degree i ∘ − is one-to-one, its image is "+
+			"the kernel of p ∘ −, and p ∘ − is onto, each pointwise in x — the preimage of k is x ↦ "+
+			"COND(k(x) = N''.zero, N.zero, inverse_on(N.carrier, p, k(x))). The zero branch keeps "+
+			"finite support; at the other points short exactness puts k(x) in image(p, N.carrier), "+
+			"and InverseOnIn and InverseOnRight give the value's membership and preimage equation"),
 })}
 
 // TorLongExactMiddle — the long exact sequence at Tor_n(M, N).
@@ -1844,10 +1847,10 @@ var ExtModuleOn = extModuleOnThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		ExtModuleDef,
 		resolution.CanonicalResolution,
-		chain_complex.CohomologyModuleDef,
+		cochain_complex.CohomologyModuleDef,
 		ExtDef,
 		HomComplex,
-		chain_complex.CohomologyModuleOn,
+		cochain_complex.CohomologyModuleOn,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). ∀M:module_ops(A, B). ∀N:module_ops(A, C). ∀n:num.",
@@ -1872,8 +1875,8 @@ var ExtZero = extZeroThm{family.Add(registry.ProofEntry{
 		hom_module.HomModuleDef,
 		ExtDef,
 		HomComplex,
-		chain_complex.CocyclesDef,
-		chain_complex.CoboundariesDef,
+		cochain_complex.CocyclesDef,
+		cochain_complex.CoboundariesDef,
 		hom_module.HomSetDef,
 		hom_module.HomSetModuleOn,
 		free_module.FreeLiftHom,
@@ -2131,7 +2134,10 @@ var ExtIndependent = extIndependentThm{family.Add(registry.ProofEntry{
 					"    cohomology_module(«resolutionDual», n), "+
 					"    cohomology_module(«canonicalDual», n), "+
 					"    cohomology_map(«canonicalDual», «transposeGʹ», n))",
-				By(chain_complex.CochainHomotopyEquivalenceIsomorphism.Read(cochainP), cochainP0, dualEquivalence))
+				By(
+					cochain_complex.CochainHomotopyEquivalenceIsomorphism.Read(cochainP),
+					cochainP0,
+					dualEquivalence))
 			a.Show(
 				"the dual of P is the Hom complex of S, and that of "+
 					"P₀ the canonical Hom complex, whose cohomology is Ext",
@@ -2187,7 +2193,7 @@ var ExtLongExactStart = extLongExactStartThm{family.Add(registry.ProofEntry{
 		module_homomorphism.ShortExactModules,
 		ExtAsCohomology,
 		HomComplexesExact,
-		chain_complex.CoLongExactStart,
+		cohomology_long_exact.CoLongExactStart,
 	},
 	Build: family.Card(module_homomorphism.ShortExactModules.Statement(Statement{
 		Binders: "∀M:module_ops(A, B).",
@@ -2211,7 +2217,7 @@ var ExtLongExactMiddle = extLongExactMiddleThm{family.Add(registry.ProofEntry{
 		module_homomorphism.ShortExactModules,
 		ExtAsCohomology,
 		HomComplexesExact,
-		chain_complex.CoLongExactMiddle,
+		cohomology_long_exact.CoLongExactMiddle,
 	},
 	Build: family.Card(module_homomorphism.ShortExactModules.Statement(Statement{
 		Binders: "∀M:module_ops(A, B). ∀n:num.",
@@ -2240,7 +2246,7 @@ var ExtLongExactQuotient = extLongExactQuotientThm{family.Add(registry.ProofEntr
 		module_homomorphism.ShortExactModules,
 		ExtAsCohomology,
 		HomComplexesExact,
-		chain_complex.CoLongExactQuotient,
+		cohomology_long_exact.CoLongExactQuotient,
 	},
 	Build: family.Card(module_homomorphism.ShortExactModules.Statement(Statement{
 		Binders: "∀M:module_ops(A, B). ∀n:num.",
@@ -2268,8 +2274,8 @@ var ExtLongExactSub = extLongExactSubThm{family.Add(registry.ProofEntry{
 		module_homomorphism.ShortExactModules,
 		ExtAsCohomology,
 		HomComplexesExact,
-		chain_complex.CoLongExactSub,
-		chain_complex.CoconnectingHom,
+		cohomology_long_exact.CoLongExactSub,
+		cohomology_long_exact.CoconnectingHom,
 	},
 	Build: family.Card(module_homomorphism.ShortExactModules.Statement(Statement{
 		Binders: "∀M:module_ops(A, B). ∀n:num.",

@@ -372,9 +372,9 @@ func (w *surfaceWalker) walk(n astNode) {
 		w.walk(n.right)
 		w.walk(n.modulus)
 	case *astTendsAt:
-		w.walk(n.fn)
-		w.walk(n.limit)
-		w.walk(n.point)
+		for _, o := range n.operands {
+			w.walk(o)
+		}
 	case *astNotNode:
 		w.walk(n.body)
 	case *astCoerce:

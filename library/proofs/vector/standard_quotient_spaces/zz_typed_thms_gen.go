@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package standard_quotient_spaces — the circle, the spheres and the torus as quotient spaces.
+// Package standard_quotient_spaces — the circle, the spheres and the torus as quotient spaces, and the arcs of the circle.
 package standard_quotient_spaces
 
 import (
@@ -12,6 +12,26 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
+
+type circleIntervalArcThm struct{ entry *registry.ProofEntry }
+
+func (th circleIntervalArcThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th circleIntervalArcThm) DepName() string { return th.entry.Name }
+
+func (th circleIntervalArcThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th circleIntervalArcThm) At(s, t Typed[Real]) Fact {
+	return At(th.entry, s, t)
+}
+
+type circleIntervalArcReading struct{ fact Fact }
+
+func (th circleIntervalArcReading) AsFact() Fact { return th.fact }
+
+func (th circleIntervalArcThm) Read(instance any) circleIntervalArcReading {
+	return circleIntervalArcReading{fact: Read(th.entry, instance)}
+}
 
 type circleMapContinuousThm struct{ entry *registry.ProofEntry }
 
@@ -25,6 +45,18 @@ func (th circleMapContinuousThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th circleMapContinuousThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
+type circleMapContinuousPlaneThm struct{ entry *registry.ProofEntry }
+
+func (th circleMapContinuousPlaneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th circleMapContinuousPlaneThm) DepName() string { return th.entry.Name }
+
+func (th circleMapContinuousPlaneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th circleMapContinuousPlaneThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th circleMapContinuousPlaneThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
 type circleMapFibresThm struct{ entry *registry.ProofEntry }
 
 func (th circleMapFibresThm) Entry() *registry.ProofEntry { return th.entry }
@@ -34,6 +66,18 @@ func (th circleMapFibresThm) DepName() string { return th.entry.Name }
 func (th circleMapFibresThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th circleMapFibresThm) At(s, t Typed[Real]) Fact {
+	return At(th.entry, s, t)
+}
+
+type circleMapInjectiveShortThm struct{ entry *registry.ProofEntry }
+
+func (th circleMapInjectiveShortThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th circleMapInjectiveShortThm) DepName() string { return th.entry.Name }
+
+func (th circleMapInjectiveShortThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th circleMapInjectiveShortThm) At(s, t Typed[Real]) Fact {
 	return At(th.entry, s, t)
 }
 
@@ -57,6 +101,42 @@ func (th circleMapOntoThm) DepName() string { return th.entry.Name }
 
 func (th circleMapOntoThm) AsFact() Fact { return proof.NamedFact(th) }
 
+type circleMapPeriodicThm struct{ entry *registry.ProofEntry }
+
+func (th circleMapPeriodicThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th circleMapPeriodicThm) DepName() string { return th.entry.Name }
+
+func (th circleMapPeriodicThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th circleMapPeriodicThm) At(r Typed[Real]) Fact {
+	return At(th.entry, r)
+}
+
+type circleMapTurnOntoThm struct{ entry *registry.ProofEntry }
+
+func (th circleMapTurnOntoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th circleMapTurnOntoThm) DepName() string { return th.entry.Name }
+
+func (th circleMapTurnOntoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th circleMapTurnOntoThm) At(s Typed[Real]) Fact {
+	return At(th.entry, s)
+}
+
+type circleProperClosedSubsetArcThm struct{ entry *registry.ProofEntry }
+
+func (th circleProperClosedSubsetArcThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th circleProperClosedSubsetArcThm) DepName() string { return th.entry.Name }
+
+func (th circleProperClosedSubsetArcThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th circleProperClosedSubsetArcThm) At(S Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, S)
+}
+
 type circleQuotientThm struct{ entry *registry.ProofEntry }
 
 func (th circleQuotientThm) Entry() *registry.ProofEntry { return th.entry }
@@ -64,6 +144,18 @@ func (th circleQuotientThm) Entry() *registry.ProofEntry { return th.entry }
 func (th circleQuotientThm) DepName() string { return th.entry.Name }
 
 func (th circleQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+type circleTwoArcsThm struct{ entry *registry.ProofEntry }
+
+func (th circleTwoArcsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th circleTwoArcsThm) DepName() string { return th.entry.Name }
+
+func (th circleTwoArcsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th circleTwoArcsThm) At(a, b Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, a, b)
+}
 
 type collapseContinuousThm struct{ entry *registry.ProofEntry }
 

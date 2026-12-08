@@ -38,10 +38,12 @@ import (
 	"go/format"
 	"go/parser"
 	"go/token"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -176,15 +178,22 @@ type witnessSlot struct {
 
 // typedefPhantom names a typedef's phantom and the package that owns
 // it. The vocabulary is decentralized (ext/holtype_phantom.go): a
-// phantom is DECLARED beside its type's mint, and this table is only
-// the generator's map of where the mints are. A wrapper names a
-// phantom minted below the chapters by its owner (dsl.Real); the
-// family being generated references its own phantoms bare and aliases
-// another chapter's (the alias block in the preamble). A metatype
-// absent here still fails loudly in renderPhantom; landing the phantom
-// beside the mint and adding its row IS the teaching the error asks
-// for. A row whose phantom has gone is read by nothing here, and is
-// TestTypedefPhantomsResolve's to report.
+// phantom is DECLARED beside its type's mint, and the generator needs
+// only to know where the mints are. A wrapper names a phantom minted
+// below the chapters by its owner (dsl.Real); the family being
+// generated references its own phantoms bare and aliases another
+// chapter's (the alias block in the preamble).
+//
+// Where a mint is, is read in two places (typedefPhantomOf). A datatype a
+// chapter's DefineData mints is in the registry, and its phantom is
+// the convention's: the handle's name (DataEntry.Name), the datatype's
+// number of parameters, the minting family's package — a chapter that
+// mints a record declares the phantom under that name in its own
+// vocab.go and writes nothing here. A typedef minted through another
+// door, or below the chapters, has a row of typedefPhantoms, and so
+// does a datatype whose phantom does not carry its handle's name. A
+// metatype neither knows fails loudly in renderPhantom. A phantom that
+// is not declared where either says is UndeclaredPhantoms' to report.
 type typedefPhantom struct {
 	name  string // the phantom's exported name at its home
 	arity int
@@ -197,38 +206,21 @@ const chapterImportPath = "github.com/euc-ai/xugo/library/proofs/"
 // arity 2 is spelled with; arities 1 and 2 keep X and X, Y.
 var aliasParams = []string{"X", "Y", "Z", "W", "V", "T"}
 
+// typedefPhantoms is the rows written by hand: the typedefs minted
+// below the chapters or through a door other than DefineData, and
+// scm_model, whose phantom ScmModel does not carry its handle's name
+// Scm.
 var typedefPhantoms = map[string]typedefPhantom{
 	"ind":                  {"Ind", 0, chapterImportPath + "nat_num/peano"},
 	"real":                 {"Real", 0, "github.com/euc-ai/xugo/ext/dsl"},
 	"int":                  {"Int", 0, "github.com/euc-ai/xugo/ext/dsl"},
 	"hreal":                {"Hreal", 0, chapterImportPath + "real/tower/internal/nonneg_real"},
 	"nadd":                 {"Nadd", 0, chapterImportPath + "real/tower/internal/eudoxus_slope"},
-	"list":                 {"List", 1, chapterImportPath + "datatypes/list"},
-	"option":               {"Option", 1, chapterImportPath + "datatypes/option"},
-	"btree":                {"Btree", 1, chapterImportPath + "datatypes/tree"},
-	"fo_formula":           {"Formula", 1, chapterImportPath + "datatypes/first_order"},
 	"recspace":             {"Recspace", 1, chapterImportPath + "datatypes/datatype_universe"},
 	"permutation":          {"Permutation", 1, chapterImportPath + "algebra/group/symmetric_group"},
 	"free_group":           {"FreeGroup", 1, chapterImportPath + "algebra/group/free_group"},
-	"complex":              {"Complex", 0, chapterImportPath + "complex/complex_field"},
 	"extended_nonneg_real": {"ExtendedNonnegReal", 0, chapterImportPath + "real/extended_nonneg_real"},
-	"group_ops":            {"GroupOps", 1, chapterImportPath + "algebra/group/group"},
-	"field_ops":            {"FieldOps", 1, chapterImportPath + "algebra/field/field"},
-	"ring_ops":             {"RingOps", 1, chapterImportPath + "algebra/module/module_record"},
-	"module_ops":           {"ModuleOps", 2, chapterImportPath + "algebra/module/module_record"},
-	"complex_ops":          {"ComplexOps", 2, chapterImportPath + "algebra/module/chain_complex"},
-	"square_zero_ops":      {"SquareZeroOps", 4, chapterImportPath + "algebra/ring/square_zero_extension"},
-	"module_extension_ops": {"ModuleExtensionOps", 4, chapterImportPath + "algebra/module/module_extension"},
-	"category_ops":         {"CategoryOps", 2, chapterImportPath + "category/category"},
-	"functor_ops":          {"FunctorOps", 4, chapterImportPath + "category/category"},
-	"morphism_triple":      {"MorphismTriple", 2, chapterImportPath + "category/category"},
-	"simplicial_ops":       {"SimplicialOps", 1, chapterImportPath + "simplicial/simplicial_set"},
-	"bisimplicial_ops":     {"BisimplicialOps", 1, chapterImportPath + "simplicial/simplicial_homotopy"},
-	"sobolev_localization": {"SobolevLocalization", 1, chapterImportPath + "manifold/sobolev_section"},
 	"scm_model":            {"ScmModel", 3, chapterImportPath + "causal/structural_model"},
-	"do_expr":              {"DoExpr", 1, chapterImportPath + "causal/do_derivation"},
-	"fd_node":              {"FdNode", 0, chapterImportPath + "causal/identifiability"},
-	"bow_node":             {"BowNode", 0, chapterImportPath + "causal/identifiability"},
 }
 
 // TypedefPhantom is the phantom a typedef's metatype is spelled by: the
@@ -238,8 +230,118 @@ var typedefPhantoms = map[string]typedefPhantom{
 // so a typedef has one phantom spelling in generated and emitted source
 // alike.
 func TypedefPhantom(metatype string) (name string, arity int, ok bool) {
-	ph, ok := typedefPhantoms[metatype]
+	ph, ok := typedefPhantomOf(metatype)
 	return ph.name, ph.arity, ok
+}
+
+// typedefPhantomOf is the phantom of a typedef's metatype: its row of
+// typedefPhantoms, or, for a datatype a chapter's DefineData minted
+// that has no row, the phantom the convention gives it
+// (typedefPhantom).
+func typedefPhantomOf(metatype string) (typedefPhantom, bool) {
+	if ph, ok := typedefPhantoms[metatype]; ok {
+		return ph, true
+	}
+	de, ok := registry.DatatypeEntriesFor(core.TypeName(metatype))
+	if !ok {
+		return typedefPhantom{}, false
+	}
+	return typedefPhantom{name: de.Name(), arity: de.Arity(), home: chapterImportPath + familyDir(de.Family())}, true
+}
+
+// UndeclaredPhantoms reports each typedef the process knows whose
+// phantom is not declared where typedefPhantomOf says: the home package, under
+// the module rooted at moduleRoot, declares a type of the phantom's
+// name with the typedef's number of type parameters. A row is consulted
+// only for a metatype some statement names, so one whose type has
+// retired fails nothing until this reads it; a datatype's phantom is
+// the minting chapter's to declare, and a wrapper naming a missing one
+// is a family that does not compile. With no chapter linked the rows
+// alone are read.
+func UndeclaredPhantoms(moduleRoot string) []string {
+	const modulePath = "github.com/euc-ai/xugo/"
+	var findings []string
+	all := phantoms()
+	fset := token.NewFileSet()
+	for _, metatype := range slices.Sorted(maps.Keys(all)) {
+		ph := all[metatype]
+		_, row := typedefPhantoms[metatype]
+		source := "the datatype's handle"
+		if row {
+			source = "the row of typedefPhantoms"
+		}
+		rel, inModule := strings.CutPrefix(ph.home, modulePath)
+		if !inModule {
+			findings = append(findings, fmt.Sprintf("%s: home %q is outside the module", metatype, ph.home))
+			continue
+		}
+		dir := filepath.Join(moduleRoot, filepath.FromSlash(rel))
+		files, err := filepath.Glob(filepath.Join(dir, "*.go"))
+		if err != nil || len(files) == 0 {
+			findings = append(findings, fmt.Sprintf("%s: the home package %s has no Go file on disk (%s) — the type's chapter has gone", metatype, ph.home, source))
+			continue
+		}
+		arity := -1
+		for _, file := range files {
+			if strings.HasSuffix(file, "_test.go") {
+				continue
+			}
+			af, err := parser.ParseFile(fset, file, nil, parser.SkipObjectResolution)
+			if err != nil {
+				findings = append(findings, fmt.Sprintf("%s: parse %s: %v", metatype, file, err))
+				continue
+			}
+			ast.Inspect(af, func(n ast.Node) bool {
+				spec, ok := n.(*ast.TypeSpec)
+				if !ok || spec.Name.Name != ph.name {
+					return true
+				}
+				arity = 0
+				if spec.TypeParams != nil {
+					for _, field := range spec.TypeParams.List {
+						arity += len(field.Names)
+					}
+				}
+				return false
+			})
+		}
+		switch {
+		case arity < 0 && row:
+			findings = append(findings, fmt.Sprintf("%s: %s declares no type %s — the phantom was renamed or removed; fix or delete the row", metatype, ph.home, ph.name))
+		case arity < 0:
+			findings = append(findings, fmt.Sprintf("%s: %s declares no type %s — a datatype's phantom carries its handle's name (DataEntry.Name): "+
+				"declare `type %s%s struct{}` beside the mint, or give the type a row of typedefPhantoms naming the phantom it has", metatype, ph.home, ph.name, ph.name, phantomParams(ph.arity)))
+		case arity != ph.arity:
+			findings = append(findings, fmt.Sprintf("%s: %s.%s takes %d type parameters, %s says %d", metatype, ph.home, ph.name, arity, source, ph.arity))
+		}
+	}
+	return findings
+}
+
+// phantomParams is the type parameter list a phantom of the arity is
+// declared with, empty at arity 0.
+func phantomParams(arity int) string {
+	if arity == 0 {
+		return ""
+	}
+	names := make([]string, arity)
+	for i := range names {
+		names[i] = fmt.Sprintf("X%d", i)
+	}
+	return "[" + strings.Join(names, ", ") + " ext.TypePhantom]"
+}
+
+// phantoms is the phantom of every typedef the process knows, by
+// metatype: the rows and the registered datatypes'.
+func phantoms() map[string]typedefPhantom {
+	all := maps.Clone(typedefPhantoms)
+	for _, name := range registry.Datatypes() {
+		metatype := string(name)
+		if ph, ok := typedefPhantomOf(metatype); ok {
+			all[metatype] = ph
+		}
+	}
+	return all
 }
 
 // mintedByAChapter reports whether the phantom's home is a chapter's
@@ -273,7 +375,8 @@ func (ph typedefPhantom) spelling() string {
 // nothing yet.
 func TypedefsInScope(fam *registry.Family, joining ...core.Prop) map[string]bool {
 	inScope := map[string]bool{}
-	for metatype, ph := range typedefPhantoms {
+	all := phantoms()
+	for metatype, ph := range all {
 		if !ph.mintedByAChapter() {
 			inScope[metatype] = true
 		}
@@ -285,7 +388,7 @@ func TypedefsInScope(fam *registry.Family, joining ...core.Prop) map[string]bool
 			}
 		}
 		home := chapterImportPath + familyDir(fam)
-		for metatype, ph := range typedefPhantoms {
+		for metatype, ph := range all {
 			if ph.home == home {
 				inScope[metatype] = true
 			}
@@ -335,7 +438,7 @@ func memberFiles(dir string) ([]string, error) {
 // package's import path, whose own phantoms need no alias.
 func typedefsNamedIn(dir, selfPath string) (map[string]bool, error) {
 	byName := map[string]string{}
-	for metatype, ph := range typedefPhantoms {
+	for metatype, ph := range phantoms() {
 		if ph.mintedByAChapter() && ph.home != selfPath {
 			byName[ph.name] = metatype
 		}
@@ -559,7 +662,7 @@ func readSignature(p core.Prop, usedTypedefs map[string]bool) (letters []string,
 // constrains only the statements that actually pair.
 var bindAlphabet = map[string]bool{
 	"A": true, "B": true, "C": true, "D": true, "E": true, "F": true,
-	"G": true, "H": true, "I": true, "M": true, "N": true, "U": true, "Z": true,
+	"G": true, "H": true, "I": true, "M": true, "N": true, "P": true, "R": true, "U": true, "Z": true,
 }
 
 // BindLetter reports whether proof's TypeBinder has a Bind method for
@@ -636,7 +739,7 @@ func slotsBeyond(slots []witnessSlot, components map[string]bool) []witnessSlot 
 // for (num → num) → int, read as one type wherever it stands, a
 // curried function's result among them (num → (num → num) → int is
 // Fun[Nat, IntegerPolynomial]). A typedef renders as its owner's
-// phantom (typedefPhantoms), recorded in usedTypedefs so the preamble
+// phantom (typedefPhantomOf), recorded in usedTypedefs so the preamble
 // can alias another chapter's from its home package. Framework names
 // retain provider qualifiers here; bareAuthoring uses their existing
 // aliases in the final declarations. IntegerPolynomial has no provider
@@ -704,7 +807,7 @@ func renderPhantom(t core.HolType, letterParam map[string]string, usedTypedefs m
 		}
 	}
 	if c, ok := t.(core.CompositeType); ok {
-		if ph, known := typedefPhantoms[string(c.Meta().Name())]; known {
+		if ph, known := typedefPhantomOf(string(c.Meta().Name())); known {
 			if ph.arity != c.Meta().Arity() {
 				return "", fmt.Errorf("metatype %s has arity %d but its phantom %s is declared at %d",
 					c.Meta().Name(), c.Meta().Arity(), ph.name, ph.arity)
@@ -724,7 +827,7 @@ func renderPhantom(t core.HolType, letterParam map[string]string, usedTypedefs m
 			return fmt.Sprintf("%s[%s]", ph.spelling(), strings.Join(subs, ", ")), nil
 		}
 	}
-	return "", fmt.Errorf("no phantom spelling for type %s (declare the typedef's phantom in the minting family's vocab.go and add its typedefPhantoms row, or keep this entry's cites untyped)", ext.FormatType(t))
+	return "", fmt.Errorf("no phantom spelling for type %s (a datatype minted by DefineData takes its phantom from the registry, under its handle's name in the minting family's vocab.go; a typedef minted through another door needs its phantom there and a row of typedefPhantoms; or keep this entry's cites untyped)", ext.FormatType(t))
 }
 
 // phantomBool is the spelling of bool's phantom; renderPhantom reads a
@@ -834,16 +937,21 @@ func renderTyped(pkg, docComment string, fam *registry.Family, wrappers []wrappe
 	selfPath := chapterImportPath + familyDir(fam)
 	var aliased []string
 	imports := map[string]bool{}
+	phantom := map[string]typedefPhantom{}
 	for name := range namedTypedefs {
-		ph := typedefPhantoms[name]
+		ph, known := typedefPhantomOf(name)
+		if !known {
+			panic(fmt.Sprintf("typedgen: %s names the typedef %s, which has neither a row nor a registered datatype", fam.Name, name))
+		}
 		if ph.home == selfPath || !ph.mintedByAChapter() {
 			continue
 		}
+		phantom[name] = ph
 		aliased = append(aliased, name)
 		imports[ph.home] = true
 	}
 	sort.Slice(aliased, func(i, j int) bool {
-		return typedefPhantoms[aliased[i]].name < typedefPhantoms[aliased[j]].name
+		return phantom[aliased[i]].name < phantom[aliased[j]].name
 	})
 
 	// The declarations first: the import block is read off what they
@@ -859,7 +967,7 @@ func renderTyped(pkg, docComment string, fam *registry.Family, wrappers []wrappe
 type (
 `)
 		for _, name := range aliased {
-			ph := typedefPhantoms[name]
+			ph := phantom[name]
 			qualifier := path.Base(ph.home)
 			switch ph.arity {
 			case 0:

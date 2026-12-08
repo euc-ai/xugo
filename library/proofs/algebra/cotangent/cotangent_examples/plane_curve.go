@@ -17,6 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/cotangent_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/transitivity"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_complex_duality"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
@@ -162,9 +163,9 @@ var PlaneCurveCohomologyLowDegrees = planeCurveCohomologyLowDegreesThm{family.Ad
 		tor_ext.HomCoboundaryDef,
 		function_module.FunModuleDef,
 		function_module.FunctionModuleDef,
-		chain_complex.CohomologyModuleDef,
-		chain_complex.CocyclesDef,
-		chain_complex.CoboundariesDef,
+		cochain_complex.CohomologyModuleDef,
+		cochain_complex.CocyclesDef,
+		cochain_complex.CoboundariesDef,
 		submodule.QuotientModuleDef,
 		module_homomorphism.ModuleIsomorphicDef,
 		module_homomorphism.ModuleIsomorphismDef,
@@ -266,8 +267,8 @@ var PlaneCurveCohomologyVanishes = planeCurveCohomologyVanishesThm{family.Add(re
 		cotangent_complex.CotangentCohomologyDef,
 		tor_ext.HomComplexOf,
 		function_module.FunModuleDef,
-		chain_complex.CohomologyModuleDef,
-		chain_complex.CocyclesDef,
+		cochain_complex.CohomologyModuleDef,
+		cochain_complex.CocyclesDef,
 		module_homomorphism.ModuleIsomorphismDef,
 	},
 	Build: family.Card(Statement{

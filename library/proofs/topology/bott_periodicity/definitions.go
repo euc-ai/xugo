@@ -16,8 +16,8 @@ var compactInverseDef = compactInverseDefThm{family.Define(registry.DefEntry{
 		"∀T:set(set(A)). " +
 			"∀C:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))). " +
 			"    k_to_kc(T, C) = " +
-			"    induced_map(λv:prod(prod(num, A → num → num → complex), " +
-			"                prod(num, A → num → num → complex)). " +
+			"    induced_map( " +
+			"        λv:prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex)). " +
 			"            kc_class(T, (fst(v), (snd(v), λx:A. λi:num. λj:num. complex_of_real(&0)))), " +
 			"        C)",
 	},

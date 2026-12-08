@@ -152,6 +152,82 @@ func TestCurateSession_SiblingMatch_LemmaObligation(t *testing.T) {
 	assert.True(t, s.sections[1].root.Proved())
 }
 
+// A leaf whose key the sibling pass read while no section stated it
+// closes when a section stating it is proved: the pass keeps a goal's
+// key, and reads which sections are proved at every run.
+func TestCurateSession_SiblingMatch_LeafReadBeforeItsSiblingIsProved(t *testing.T) {
+	_, F := curateF()
+	x := ext.Var("x", TypeInd)
+	y := ext.Var("y", TypeInd)
+	propA := prop.MakeProp(ext.ForAll(x)(F.Apply(x)))
+	propB := prop.MakeProp(ext.ForAll(y)(F.Apply(y)))
+
+	e := newEngine(testEnv())
+	info, err := e.CreateSession(context.Background())
+	require.NoError(t, err)
+	s, err := e.getSession(info.ID)
+	require.NoError(t, err)
+
+	s.AddGoal(propA)
+	s.AddGoal(propB)
+	require.Empty(t, s.runAutoMatch(), "neither section is proved")
+	_, held := s.normalKeys.Load(propB.AlphaKey())
+	require.True(t, held, "the pass keeps the key of each leaf it read")
+
+	closeSectionTrusted(t, s.sections[0].root)
+	matched := s.runAutoMatch()
+	require.Len(t, matched, 1)
+	require.NotNil(t, matched[0].MatchedSection)
+	assert.Equal(t, 0, *matched[0].MatchedSection)
+	assert.True(t, s.sections[1].root.Proved())
+}
+
+// The key of a goal's normal form is computed at the first ask and read
+// from the session after it, for the goal and for every goal α-equal to
+// it; a pass over unchanged sections asks for no key it does not hold.
+func TestSession_NormalKeyIsComputedOnce(t *testing.T) {
+	_, F := curateF()
+	x := ext.Var("x", TypeInd)
+	y := ext.Var("y", TypeInd)
+	goal := prop.MakeProp(ext.ForAll(x)(F.Apply(x)))
+	twin := prop.MakeProp(ext.ForAll(y)(F.Apply(y)))
+	trivial := prop.MakeProp(F.Apply(x).Core(), F.Apply(x).Core())
+
+	e := newEngine(testEnv())
+	info, err := e.CreateSession(context.Background())
+	require.NoError(t, err)
+	s, err := e.getSession(info.ID)
+	require.NoError(t, err)
+
+	normalized, _ := prop.Normalize(goal)
+	read := s.normalKey(goal)
+	assert.Equal(t, goalNormalKey{key: normalized.AlphaKey()}, read)
+	assert.True(t, s.normalKey(trivial).trivial, "a goal whose normal form is ⊤ is marked")
+	assert.Equal(t, 2, s.normalKeys.Size())
+
+	// What the session holds under the goal's α-key is what a later ask
+	// answers, for the goal and for its α-twin.
+	kept := goalNormalKey{key: "kept"}
+	s.normalKeys.Store(goal.AlphaKey(), kept)
+	assert.Equal(t, kept, s.normalKey(goal))
+	assert.Equal(t, kept, s.normalKey(twin))
+	assert.Equal(t, 2, s.normalKeys.Size())
+	s.normalKeys.Store(goal.AlphaKey(), read)
+
+	// A pass reads the key of each open leaf and of each proved
+	// section's statement; a second pass over the same sections adds
+	// none.
+	other := prop.MakeProp(ext.Exists(x)(F.Apply(x)))
+	s.AddGoal(goal)
+	closeSectionTrusted(t, s.sections[0].root)
+	s.AddGoal(other)
+	require.Empty(t, s.runAutoMatch())
+	asked := s.normalKeys.Size()
+	assert.Equal(t, 3, asked, "the goal, the ⊤ goal asked above and the open leaf")
+	require.Empty(t, s.runAutoMatch())
+	assert.Equal(t, asked, s.normalKeys.Size())
+}
+
 // firstOpenGoalID returns any open goal ID in the given section. Helper
 // for tests that don't care which leaf they target.
 func firstOpenGoalID(s *Session, sectionID int) string {

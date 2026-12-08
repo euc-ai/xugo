@@ -19,7 +19,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_away"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/signed_ideal_power"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/signed_power"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/subring_localization"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
@@ -71,7 +71,7 @@ var PoleSpaceCharts = poleSpaceChartsThm{family.Add(registry.ProofEntry{
 								"the power at zero is the unit S on either branch",
 								Simp(
 									Fwd(zero),
-									Fwd(signed_ideal_power.SignedIdealPowerDef),
+									Fwd(signed_power.SignedIdealPowerDef),
 									Fwd(negatedZero),
 									Fwd(int_embed.OfNumRetract),
 									Fwd(comm_monoid.MonoidPowDef)),
@@ -93,7 +93,7 @@ var PoleSpaceCharts = poleSpaceChartsThm{family.Add(registry.ProofEntry{
 									Normalized,
 									sign[0],
 									sign[1],
-									signed_ideal_power.SignedIdealPowerDef.At(R, S, I, c.TermAs[Int]("-&m")),
+									signed_power.SignedIdealPowerDef.At(R, S, I, c.TermAs[Int]("-&m")),
 									int_embed.OfNumRetract.At(m)))
 						})
 				}))
@@ -181,7 +181,9 @@ var PoleSpaceCharts = poleSpaceChartsThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// RegularPointLocalRing — at a regular rational point P of a curve: P's
+// RegularPointLocalRing — at a regular rational point P of two charts that are
+// subrings of L holding the subfield k, with L the field of fractions of each
+// and every nonzero principal ideal of finite colength: P's
 // chart is a subring in which P's ideal is maximal and invertible, the local
 // ring at P is a subring holding the chart whose maximal ideal is invertible,
 // each signed power of P's ideal lies in the same power of the maximal ideal
@@ -192,11 +194,19 @@ var PoleSpaceCharts = poleSpaceChartsThm{family.Add(registry.ProofEntry{
 // powers extend to the local ring (subring_localization.ExtensionOfSignedPowers).
 var RegularPointLocalRing = regularPointLocalRingThm{family.Add(registry.ProofEntry{
 	Name: "RegularPointLocalRing",
-	Key:  "prop_3d5d1d119d676023",
+	Key:  "prop_11bd4c18e73b38ac",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"subfield(L, k)",
+			"subring(field_ring(L), A₀)",
+			"subring(field_ring(L), A₁)",
+			"k ⊆ A₀",
+			"k ⊆ A₁",
+			"fraction_field_carrier(field_ring(L), A₀)",
+			"fraction_field_carrier(field_ring(L), A₁)",
+			"∀a:A. a ∈ A₀ ∧ a ≠ L.zero ⇒ «principalFinite»(A₀, a)",
+			"∀a:A. a ∈ A₁ ∧ a ≠ L.zero ⇒ «principalFinite»(A₁, a)",
 			"biaffine_regular_point(field_ring(L), k, A₀, A₁, A₀₁, P)",
 		},
 		Conclusion: "subring(field_ring(L), point_chart(A₀, A₁, P)) ∧ " +
@@ -210,45 +220,38 @@ var RegularPointLocalRing = regularPointLocalRingThm{family.Add(registry.ProofEn
 			"    «power»(j)) ∧ " +
 			"(∀j:int. " +
 			"    submodule(restrict_ring(field_ring(L), «local»), regular_module(field_ring(L)), «power»(j)))",
-		Abbrev: Abbrev{
-			{Name: "local", Text: "point_local_ring(field_ring(L), A₀, A₁, P)"},
-			{Name: "maximal", Text: "ideal_span(restrict_ring(field_ring(L), «local»), point_ideal(A₀, P))"},
-			{Name: "power", Text: "λn:int. signed_ideal_power(field_ring(L), «local», «maximal», n)"},
-		},
 	},
 		func(
 			a *Argument,
 			L field.FieldFact[on.L],
 			k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
 			P *Expr[Prod[Set[A], Set[A]]],
-			curve, regular Fact,
+			data Fact,
 		) {
 			fieldOps := a.TermAs[RingOps[A]]("field_ring(L)")
 			chart, ideal := a.TermAs[Set[A]]("point_chart(A₀, A₁, P)"), a.TermAs[Set[A]]("point_ideal(A₀, P)")
 			local := a.TermAs[Set[A]]("«local»")
 			chartParts := a.Conjuncts(
-				GroupPremises(curve, regular, RegularPointChart.Read(L).At(k, A0, A1, A01, t, P)),
+				GroupPremises(data, RegularPointChart.Read(L).AsFact().At(k, A0, A1, A01, P)),
 				"P's chart is a subring of L",
-				"k is a subfield of L",
 				"k lies in P's chart",
 				"L is the chart's field of fractions",
 				"P's ideal is the ideal of a k-rational point of the chart",
 				"and invertible there",
 				"each nonzero principal ideal of the chart has finite colength")
-			subring, invertible := chartParts[0], chartParts[5]
+			subring, invertible := chartParts[0], chartParts[4]
 			inverse := a.TermAs[Fun[A, A]]("L.inv")
 			maximal := a.Have(
 				"P's ideal is maximal in the chart, its residues lying in the subfield k",
 				"maximal_ideal(restrict_ring(field_ring(L), point_chart(A₀, A₁, P)), point_ideal(A₀, P))",
 				By(
 					field.RingOn.Read(L),
-					chartParts[1],
+					data,
 					field.SubfieldRingSubfield.Read(L).At(k, chart),
 					field.RingSubfieldRestrict.At(fieldOps, chart, inverse, k),
 					subring,
-					chartParts[2],
-					chartParts[4],
+					chartParts[1],
+					chartParts[3],
 					quotient_ring.FieldResiduesMaximal.At(fieldOps, k, inverse, chart, ideal)))
 			chartRing := a.Have(
 				"P's chart is a ring under L's operations",
@@ -322,7 +325,7 @@ var RegularPointLocalRing = regularPointLocalRingThm{family.Add(registry.ProofEn
 				By(
 					localParts[0],
 					invertibleMaximal,
-					signed_ideal_power.SignedIdealPowerLaws.Read(L).At(local, a.TermAs[Set[A]]("«maximal»"))))
+					signed_power.SignedIdealPowerLaws.Read(L).At(local, a.TermAs[Set[A]]("«maximal»"))))
 			a.Show(
 				"the chart facts, the local ring and the powers",
 				By(
@@ -342,39 +345,42 @@ var RegularPointLocalRing = regularPointLocalRingThm{family.Add(registry.ProofEn
 // of the local ring exactly when j is at most the order of f. The function
 // generates the power its order names (OrderAtRegularPoint, the order being
 // the choice of that exponent), a power holds f exactly when it holds that
-// principal ideal (signed_ideal_power.SignedPowerHoldsPrincipal), and the powers
+// principal ideal (signed_power.SignedPowerHoldsPrincipal), and the powers
 // decrease strictly.
 var OrderReadsPowers = orderReadsPowersThm{family.Add(registry.ProofEntry{
 	Name: "OrderReadsPowers",
-	Key:  "prop_5d97ada8dac5366f",
+	Key:  "prop_abebb1e67492cfdb",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)). ∀f:A. ∀j:int.",
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀P:prod(set(A), set(A)). ∀f:A. ∀j:int.",
 		Hypotheses: []string{
-			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"subfield(L, k)",
+			"subring(field_ring(L), A₀)",
+			"subring(field_ring(L), A₁)",
+			"k ⊆ A₀",
+			"k ⊆ A₁",
+			"fraction_field_carrier(field_ring(L), A₀)",
+			"fraction_field_carrier(field_ring(L), A₁)",
+			"∀a:A. a ∈ A₀ ∧ a ≠ L.zero ⇒ «principalFinite»(A₀, a)",
+			"∀a:A. a ∈ A₁ ∧ a ≠ L.zero ⇒ «principalFinite»(A₁, a)",
 			"biaffine_regular_point(field_ring(L), k, A₀, A₁, A₀₁, P)",
 			"f ∈ L.carrier",
 			"f ≠ L.zero",
 		},
 		Conclusion: "f ∈ «power»(j) ⇔ j ≤ regular_point_order(field_ring(L), A₀, A₁, P, f)",
-		Abbrev: Abbrev{
-			{Name: "local", Text: "point_local_ring(field_ring(L), A₀, A₁, P)"},
-			{Name: "maximal", Text: "ideal_span(restrict_ring(field_ring(L), «local»), point_ideal(A₀, P))"},
-			{Name: "power", Text: "λn:int. signed_ideal_power(field_ring(L), «local», «maximal», n)"},
-		},
 	},
 		func(
 			a *Argument,
 			L field.FieldFact[on.L],
 			k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
 			P *Expr[Prod[Set[A], Set[A]]],
+			data Fact,
 			f *Expr[A],
 			j *Expr[Int],
-			curve, point, fInL, nonzero Fact,
+			fInL, nonzero Fact,
 		) {
 			local := a.TermAs[Set[A]]("«local»")
 			order := a.Conjuncts(
-				GroupPremises(curve, point, OrderAtRegularPoint.Read(L).At(k, A0, A1, A01, t, P)),
+				GroupPremises(data, OrderAtRegularPoint.Read(L).AsFact().At(k, A0, A1, A01, P)),
 				"the order is a valuation",
 				"every nonzero function generates exactly one power",
 				"the powers decrease strictly")
@@ -387,7 +393,7 @@ var OrderReadsPowers = orderReadsPowersThm{family.Add(registry.ProofEntry{
 				"image(L.mul(f), «local») = «power»(regular_point_order(field_ring(L), A₀, A₁, P, f))",
 				By(generates, RegularPointOrderDef.At(a.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, P, f)))
 			localRing := a.Conjuncts(
-				GroupPremises(curve, point, RegularPointLocalRing.Read(L).At(k, A0, A1, A01, t, P)),
+				GroupPremises(data, RegularPointLocalRing.Read(L).AsFact().At(k, A0, A1, A01, P)),
 				"P's chart is a subring",
 				"P's ideal is maximal there",
 				"and invertible",
@@ -399,7 +405,7 @@ var OrderReadsPowers = orderReadsPowersThm{family.Add(registry.ProofEntry{
 			reads := GroupPremises(
 				localRing[3],
 				localRing[5],
-				signed_ideal_power.SignedPowerHoldsPrincipal.Read(L).At(
+				signed_power.SignedPowerHoldsPrincipal.Read(L).At(
 					local, a.TermAs[Set[A]]("«maximal»"), a.MemberOf[on.L](f, fInL), j))
 			a.Show(
 				"the power f generates lies in the j-th exactly when j is at most its order",
@@ -428,18 +434,17 @@ var PoleFiltrationAtRegularPoint = poleFiltrationAtRegularPointThm{family.Add(re
 			"biaffine_regular_point(field_ring(L), k, A₀, A₁, A₀₁, P)",
 		},
 		Conclusion: "(∀n:num. " +
-			"    module_dim(restrict_ring(field_ring(L), k), «poles»(n + 1)) ≤ " +
-			"    module_dim(restrict_ring(field_ring(L), k), «poles»(n)) + 1) ∧ " +
-			"(∀f:A. ∀n:num. f ∈ «poles»(n).carrier ∧ f ≠ L.zero ⇒ -n ≤ «order»(f)) ∧ " +
+			"    module_dim(restrict_ring(field_ring(L), k), «rpPoles»(n + 1)) ≤ " +
+			"    module_dim(restrict_ring(field_ring(L), k), «rpPoles»(n)) + 1) ∧ " +
+			"(∀f:A. ∀n:num. f ∈ «rpPoles»(n).carrier ∧ f ≠ L.zero ⇒ -n ≤ «rpOrder»(f)) ∧ " +
 			"(∀f:A. ∀m n:num. " +
-			"    f ∈ «poles»(m).carrier ∧ n ≤ m ⇒ (f ∈ «poles»(n).carrier ⇔ f = L.zero ∨ -n ≤ «order»(f))) ∧ " +
+			"    f ∈ «rpPoles»(m).carrier ∧ n ≤ m ⇒ " +
+			"    (f ∈ «rpPoles»(n).carrier ⇔ f = L.zero ∨ -n ≤ «rpOrder»(f))) ∧ " +
 			"(∀f:A. ∀n:num. ∀Q:prod(set(A), set(A)). " +
-			"    f ∈ «poles»(n).carrier ∧ biaffine_regular_point(field_ring(L), k, A₀, A₁, A₀₁, Q) ∧ Q ≠ P ⇒ " +
+			"    f ∈ «rpPoles»(n).carrier ∧ " +
+			"    biaffine_regular_point(field_ring(L), k, A₀, A₁, A₀₁, Q) ∧ " +
+			"    Q ≠ P ⇒ " +
 			"    f ∈ point_local_ring(field_ring(L), A₀, A₁, Q))",
-		Abbrev: Abbrev{
-			{Name: "poles", Text: "λn:num. single_point_pole_space(field_ring(L), A₀, A₁, P, n)"},
-			{Name: "order", Text: "regular_point_order(field_ring(L), A₀, A₁, P)"},
-		},
 	},
 		func(
 			a *Argument,
@@ -450,8 +455,9 @@ var PoleFiltrationAtRegularPoint = poleFiltrationAtRegularPointThm{family.Add(re
 			curve, point Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
+			chartData := a.Simplified(GroupPremises(curve, Read(CurveChartData, L).At(k, A0, A1, A01, t)))
 			localRing := a.Conjuncts(
-				GroupPremises(curve, point, RegularPointLocalRing.Read(L).At(k, A0, A1, A01, t, P)),
+				GroupPremises(chartData, point, RegularPointLocalRing.Read(L).AsFact().At(k, A0, A1, A01, P)),
 				"P's chart is a subring",
 				"P's ideal is maximal there",
 				"and invertible",
@@ -462,7 +468,7 @@ var PoleFiltrationAtRegularPoint = poleFiltrationAtRegularPointThm{family.Add(re
 				"those powers are fractional ideals of the local ring")
 			bound := a.Have(
 				"a nonzero member of L(nP) has order at least −n",
-				"∀f:A. ∀n:num. f ∈ «poles»(n).carrier ∧ f ≠ L.zero ⇒ -n ≤ «order»(f)",
+				"∀f:A. ∀n:num. f ∈ «rpPoles»(n).carrier ∧ f ≠ L.zero ⇒ -n ≤ «rpOrder»(f)",
 				Derive(func(b *Argument) {
 					f, n := b.FixAs[A]("f"), b.FixAs[Nat]("n")
 					hyps := b.Conjuncts(
@@ -526,11 +532,12 @@ var PoleFiltrationAtRegularPoint = poleFiltrationAtRegularPointThm{family.Add(re
 					b.Show(
 						"the order reads the power",
 						By(
-							curve,
+							chartData,
 							point,
 							hyps[1],
+							inL,
 							inLocal,
-							OrderReadsPowers.Read(L).At(k, A0, A1, A01, t, P, b.MemberOf[on.L](f, inL), minusN)))
+							OrderReadsPowers.Read(L).AsFact().At(k, A0, A1, A01, P, f, minusN)))
 				}))
 			data := a.Conjuncts(
 				GroupPremises(curve, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)),
@@ -567,8 +574,8 @@ var PoleFiltrationAtRegularPoint = poleFiltrationAtRegularPointThm{family.Add(re
 			step := a.Have(
 				"each step of the filtration adds at most one dimension",
 				"∀n:num. "+
-					"    module_dim(restrict_ring(field_ring(L), k), «poles»(n + 1)) ≤ "+
-					"    module_dim(restrict_ring(field_ring(L), k), «poles»(n)) + 1",
+					"    module_dim(restrict_ring(field_ring(L), k), «rpPoles»(n + 1)) ≤ "+
+					"    module_dim(restrict_ring(field_ring(L), k), «rpPoles»(n)) + 1",
 				Derive(func(b *Argument) {
 					n := b.FixAs[Nat]("n")
 					inverse := b.TermAs[Prod[Set[A], Set[A]]]("lattice_pair_inverse(field_ring(L), A₀, A₁, P)")
@@ -646,8 +653,8 @@ var PoleFiltrationAtRegularPoint = poleFiltrationAtRegularPointThm{family.Add(re
 				"within L(mP), L(nP) is cut out by the order at P",
 				Statement{
 					Binders:    "∀f:A. ∀m n:num.",
-					Hypotheses: []string{"f ∈ «poles»(m).carrier", "n ≤ m"},
-					Conclusion: "f ∈ «poles»(n).carrier ⇔ f = L.zero ∨ -n ≤ «order»(f)",
+					Hypotheses: []string{"f ∈ «rpPoles»(m).carrier", "n ≤ m"},
+					Conclusion: "f ∈ «rpPoles»(n).carrier ⇔ f = L.zero ∨ -n ≤ «rpOrder»(f)",
 				},
 				Derive(func(b *Argument) {
 					f, m, n := b.FixAs[A]("f"), b.FixAs[Nat]("m"), b.FixAs[Nat]("n")
@@ -891,7 +898,7 @@ var PoleSpaceRegularElsewhere = poleSpaceRegularElsewhereThm{family.Add(registry
 // (−n)-th power of the maximal ideal 𝔪 of the local ring at P whenever it is
 // nonzero lies in L(nP). L(nP) is the meet of the charts' (−n)-th signed
 // powers of P's components (PoleSpaceCharts), and q^(−n) is the inverse of qⁿ
-// (signed_ideal_power.SignedPowerInverse). So f, lying in q^(−m) for a maximal
+// (signed_power.SignedPowerInverse). So f, lying in q^(−m) for a maximal
 // invertible component q of a chart T, lies in q^(−n) once each f·x with x in
 // qⁿ is brought into T by some b off q: f·x lies in q^(n−m), the inverse of
 // q^(m−n), and b, a unit modulo q^(m−n), brings it into T
@@ -899,7 +906,7 @@ var PoleSpaceRegularElsewhere = poleSpaceRegularElsewhereThm{family.Add(registry
 // 𝔪^(−n)·𝔪ⁿ = 𝔪⁰, the local ring, the localization of the chart at P's
 // ideal, so a fraction of the chart with denominator off that ideal. A
 // component equal to its chart has every signed power equal to the chart
-// (signed_ideal_power.SignedPowerOfRing). On the overlap of the charts, f and x
+// (signed_power.SignedPowerOfRing). On the overlap of the charts, f and x
 // extend to opposite powers of the one ideal of A₀₁ that both components
 // generate (P's pair is a lattice pair, subring_localization.ExtensionOfSignedPowers), so f·x lies
 // in A₀₁, and a power of s = t⁻¹ brings it into A₁; s lies off snd(P), whose
@@ -918,9 +925,6 @@ var PoleSpaceCutByLocalPower = poleSpaceCutByLocalPowerThm{family.Add(registry.P
 		},
 		Conclusion: "f ∈ single_point_pole_space(field_ring(L), A₀, A₁, P, n).carrier",
 		Abbrev: Abbrev{
-			{Name: "local", Text: "point_local_ring(field_ring(L), A₀, A₁, P)"},
-			{Name: "maximal", Text: "ideal_span(restrict_ring(field_ring(L), «local»), point_ideal(A₀, P))"},
-			{Name: "power", Text: "λj:int. signed_ideal_power(field_ring(L), «local», «maximal», j)"},
 			{Name: "extended", Text: "module_span(restrict_ring(field_ring(L), A₀₁), " +
 				"    regular_module(field_ring(L)))"},
 		},
@@ -956,8 +960,9 @@ var PoleSpaceCutByLocalPower = poleSpaceCutByLocalPowerThm{family.Add(registry.P
 			s := a.TermAs[A]("L.inv(t)")
 			minusM, minusN := a.TermAs[Int]("-&m"), a.TermAs[Int]("-&n")
 			plusN := a.TermAs[Int]("n")
+			chartData := a.Simplified(GroupPremises(curve, Read(CurveChartData, L).At(k, A0, A1, A01, t)))
 			localRing := a.Conjuncts(
-				GroupPremises(curve, regular, RegularPointLocalRing.Read(L).At(k, A0, A1, A01, t, P)),
+				GroupPremises(chartData, regular, RegularPointLocalRing.Read(L).AsFact().At(k, A0, A1, A01, P)),
 				"P's chart is a subring",
 				"P's ideal is maximal there",
 				"and invertible",
@@ -1030,7 +1035,7 @@ var PoleSpaceCutByLocalPower = poleSpaceCutByLocalPowerThm{family.Add(registry.P
 					inChart,
 					chartSubring,
 					idealInvertible,
-					signed_ideal_power.SignedIdealPowerLaws.Read(L).At(chart, ideal),
+					signed_power.SignedIdealPowerLaws.Read(L).At(chart, ideal),
 					submodule.SubmoduleSubset.At(
 						a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), point_chart(A₀, A₁, P))"),
 						vectors,
@@ -1096,7 +1101,7 @@ var PoleSpaceCutByLocalPower = poleSpaceCutByLocalPowerThm{family.Add(registry.P
 										c.TermAs[Set[A]]("signed_ideal_power(field_ring(L), T, q, int_of_num(n))"),
 										f,
 										x),
-									signed_ideal_power.SignedIdealPowerLaws.Read(L).At(T, q)))
+									signed_power.SignedIdealPowerLaws.Read(L).At(T, q)))
 							inverse := c.Have(
 								"which is the inverse of q^(m−n)",
 								"f * x ∈ "+
@@ -1108,8 +1113,8 @@ var PoleSpaceCutByLocalPower = poleSpaceCutByLocalPowerThm{family.Add(registry.P
 									exponent,
 									subringT,
 									invertibleQ,
-									signed_ideal_power.SignedPowerInverse.Read(L).At(T, q, c.TermAs[Int]("m - n")),
-									signed_ideal_power.SignedIdealPowerLaws.Read(L).At(T, q)))
+									signed_power.SignedPowerInverse.Read(L).At(T, q, c.TermAs[Int]("m - n")),
+									signed_power.SignedIdealPowerLaws.Read(L).At(T, q)))
 							c.Show(
 								"b, a unit modulo q^(m−n), brings f·x into T",
 								By(
@@ -1129,7 +1134,7 @@ var PoleSpaceCutByLocalPower = poleSpaceCutByLocalPowerThm{family.Add(registry.P
 							fInL,
 							subringT,
 							invertibleQ,
-							signed_ideal_power.SignedPowerInverse.Read(L).At(T, q, plusN),
+							signed_power.SignedPowerInverse.Read(L).At(T, q, plusN),
 							fractional_ideal.FractionalInverseDef.At(
 								fieldRing, T, b.TermAs[Set[A]]("signed_ideal_power(field_ring(L), T, q, int_of_num(n))"))))
 				}))
@@ -1192,7 +1197,7 @@ var PoleSpaceCutByLocalPower = poleSpaceCutByLocalPowerThm{family.Add(registry.P
 								b.TermAs[Set[A]]("«power»(int_of_num(n))"),
 								f,
 								x),
-							signed_ideal_power.SignedIdealPowerLaws.Read(L).At(local, b.TermAs[Set[A]]("«maximal»"))))
+							signed_power.SignedIdealPowerLaws.Read(L).At(local, b.TermAs[Set[A]]("«maximal»"))))
 					_, den, fraction := b.Obtain2As[A, A](
 						"f·x is a fraction a / b of P's chart with b off P's ideal",
 						"∃a b:A. "+
@@ -1374,7 +1379,7 @@ var PoleSpaceCutByLocalPower = poleSpaceCutByLocalPowerThm{family.Add(registry.P
 										c.TermAs[Set[A]]("signed_ideal_power(field_ring(L), A₀₁, «extended»(fst(P)), int_of_num(n))"),
 										f,
 										x),
-									signed_ideal_power.SignedIdealPowerLaws.Read(L).At(A01, c.TermAs[Set[A]]("«extended»(fst(P))"))))
+									signed_power.SignedIdealPowerLaws.Read(L).At(A01, c.TermAs[Set[A]]("«extended»(fst(P))"))))
 							N, brought := c.ObtainAs[Nat](
 								"a power of s brings f·x into A₁, A₀₁ being A₁ with s inverted",
 								"∃N:num. monoid_pow(L.mul, L.one, L.inv(t), N) * (f * x) ∈ A₁",
@@ -1396,7 +1401,7 @@ var PoleSpaceCutByLocalPower = poleSpaceCutByLocalPowerThm{family.Add(registry.P
 									chart1Subring,
 									secondInvertible,
 									power,
-									signed_ideal_power.SignedIdealPowerLaws.Read(L).At(A1, second),
+									signed_power.SignedIdealPowerLaws.Read(L).At(A1, second),
 									submodule.SubmoduleSubset.At(
 										chart1Ring,
 										vectors,
@@ -1431,8 +1436,8 @@ var PoleSpaceCutByLocalPower = poleSpaceCutByLocalPowerThm{family.Add(registry.P
 									off,
 									chart0Subring,
 									fInPower0,
-									signed_ideal_power.SignedPowerOfRing.Read(L).At(A0, minusM),
-									signed_ideal_power.SignedPowerOfRing.Read(L).At(A0, minusN)))
+									signed_power.SignedPowerOfRing.Read(L).At(A0, minusM),
+									signed_power.SignedPowerOfRing.Read(L).At(A0, minusN)))
 						})
 					b.Otherwise(
 						"on chart 0, P's chart is A₀",
@@ -1468,8 +1473,8 @@ var PoleSpaceCutByLocalPower = poleSpaceCutByLocalPowerThm{family.Add(registry.P
 											off1,
 											chart1Subring,
 											fInPower1,
-											signed_ideal_power.SignedPowerOfRing.Read(L).At(A1, minusM),
-											signed_ideal_power.SignedPowerOfRing.Read(L).At(A1, minusN)))
+											signed_power.SignedPowerOfRing.Read(L).At(A1, minusM),
+											signed_power.SignedPowerOfRing.Read(L).At(A1, minusN)))
 								})
 							c.Otherwise(
 								"on both charts",
@@ -1519,6 +1524,7 @@ var PoleSpaceCutByOrder = poleSpaceCutByOrderThm{family.Add(registry.ProofEntry{
 			m, n *Expr[Nat],
 			curve, point, inPoles, below, order Fact,
 		) {
+			chartData := a.Simplified(GroupPremises(curve, Read(CurveChartData, L).At(k, A0, A1, A01, t)))
 			nonzero := a.Have(
 				"a nonzero f of L, of order at least −n, lies in the "+
 					"(−n)-th power of the maximal ideal of the local ring at P",
@@ -1532,10 +1538,10 @@ var PoleSpaceCutByOrder = poleSpaceCutByOrderThm{family.Add(registry.ProofEntry{
 						"    -n)",
 				},
 				By(
-					curve,
+					chartData,
 					point,
 					order,
-					OrderReadsPowers.Read(L).AsFact().At(k, A0, A1, A01, t, P, f, a.TermAs[Int]("-&n"))))
+					OrderReadsPowers.Read(L).AsFact().At(k, A0, A1, A01, P, f, a.TermAs[Int]("-&n"))))
 			a.Show(
 				"the cut by the local power is the cut by the order",
 				By(

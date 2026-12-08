@@ -50,7 +50,9 @@ half-open `real_closed_open_interval(a, b)` and
 definition declares that the closers read membership in it as its two
 bounds, `x ∈ ⟦a, b⟧` as `a ≤ x ∧ x ≤ b`, so a proof cites nothing to
 read it; the four membership laws (`ClosedIntervalMembership` and its
-siblings) state that reading for a rewrite or an instance.
+siblings) state that reading for a rewrite or an instance. Each of the
+four is an interval (`ClosedIntervalIsInterval` and its siblings): a real
+between two of its points lies between its ends.
 
 **3. The connected sets are the intervals.** An interval holds every
 point t·x + (1 − t)·y between two of its points (`IntervalSegment`). An interval cannot be
@@ -135,6 +137,10 @@ up the whole set (`OpenCountableIntervalUnion`).
 | `OpenIntervalMembership` | `x ∈ ⟬a, b⟭ ⇔ a < x ∧ x < b` |
 | `ClosedOpenIntervalMembership` | `x ∈ ⟦a, b⟭ ⇔ a ≤ x ∧ x < b` |
 | `OpenClosedIntervalMembership` | `x ∈ ⟬a, b⟧ ⇔ a < x ∧ x ≤ b` |
+| `ClosedIntervalIsInterval` | `real_interval(⟦a, b⟧)` |
+| `OpenIntervalIsInterval` | `real_interval(⟬a, b⟭)` |
+| `ClosedOpenIntervalIsInterval` | `real_interval(⟦a, b⟭)` |
+| `OpenClosedIntervalIsInterval` | `real_interval(⟬a, b⟧)` |
 | `OpenIntervalOpen` | `⟬a, b⟭ ∈ real_topology` |
 | `ClosedIntervalClosed` | `closed_in(real_topology, ⟦a, b⟧)` |
 | `RealHausdorff` | `hausdorff(real_topology)` |

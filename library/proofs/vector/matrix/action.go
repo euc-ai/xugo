@@ -14,6 +14,9 @@
 // pairing against a fixed vector crosses a fold of vectors — which is
 // the fold mechanism's homomorphism law wearing the form's clothes, and
 // which costs neither a ring rearrangement nor a second congruence.
+//
+// Last, the identity matrix acts as the identity on the vectors of its
+// dimension: below n its row is a basis vector, and past n it is zero.
 
 package matrix
 
@@ -295,5 +298,53 @@ var MatrixActAssoc = matrixActAssocThm{family.Add(registry.ProofEntry{
 						"and that row against x is the product acting on x, read at i",
 						Unfold(MatrixActDef)),
 				))
+		}),
+})}
+
+// MatrixActIdentity — the identity matrix acts as the identity on the
+// vectors of its dimension. Below n, row i of the identity is the basis
+// vector e_i, which pairs with u to its i-th coordinate; past n the row is
+// zero, and so is u's coordinate.
+var MatrixActIdentity = matrixActIdentityThm{family.Add(registry.ProofEntry{
+	Name: "MatrixActIdentity",
+	Key:  "prop_62469c3b16313f37",
+	Build: comm_ring.CommRing.Law(
+		Statement{
+			Binders:    "∀n:num. ∀u:(num → A).",
+			Hypotheses: []string{"vec⟨n⟩(u)"},
+			Conclusion: "matrix_act⟨n⟩(matrix_identity(R, n), u) = u",
+		},
+		func(a *Argument, ring Fact, n *Expr[Nat], u *Vec[A, DimN], vector Fact) {
+			a.Do(Funext())
+			i := a.FixAs[Nat]("i")
+			a.Cases(a.Term("i < n"))
+			a.When(
+				"an active row is the corresponding basis vector",
+				func(b *Argument, active Fact) {
+					row := b.Have(
+						"row i of the identity is the ith basis vector",
+						"matrix_identity(R, n, i) = basis_vector(i)",
+						Simp(Fwd(MatrixIdentityDef), Fwd(vec_space.BasisVectorDef)),
+						Funext(),
+						StripQuant(),
+						ByArith(active))
+					b.Show(
+						"the dot product with this row picks out coordinate i",
+						By(active, row, MatrixActDef, At(dot.BasisVectorLeft.Read(ring), n, i, u)))
+				})
+			a.Otherwise(
+				"an inactive row and the corresponding coordinate both vanish",
+				func(b *Argument, inactive Fact) {
+					row := b.Have(
+						"the identity is padded by zero rows",
+						"matrix_identity(R, n, i) = vec_zero",
+						Simp(Fwd(MatrixIdentityDef), Fwd(vec_space.VecZeroDef)),
+						Funext(),
+						StripQuant(),
+						ByArith(inactive))
+					b.Show(
+						"the zero row agrees with the zero padding of u",
+						ByArith(inactive, vector, row, MatrixActDef, At(dot.ZeroLeft.Read(ring), n, u), vec_space.VecDef))
+				})
 		}),
 })}

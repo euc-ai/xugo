@@ -2,6 +2,7 @@ package hilbert_space
 
 import (
 	_ "embed"
+	. "github.com/euc-ai/xugo/library/authoring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
@@ -18,5 +19,12 @@ import (
 //go:embed hilbert_space.cnf.pb
 var familyCNF []byte
 
-var family = registry.NewFamily("analysis/hilbert_space", familyCNF).WithCoerceDomain(
-	complex_field.ComplexDomain)
+// family is the family handle. Its table names the quotient the seminorm
+// statements pass to, over their module M and seminorm v:
+//
+//   - `«Q»`: the quotient of M by the kernel of v.
+var family = registry.NewFamily("analysis/hilbert_space", familyCNF).
+	WithCoerceDomain(complex_field.ComplexDomain).
+	WithAbbrev(Abbrev{
+		{Name: "Q", Text: "quotient_module(M, seminorm_kernel(M, v))"},
+	})

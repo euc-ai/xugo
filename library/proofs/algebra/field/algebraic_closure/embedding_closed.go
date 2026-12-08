@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -219,5 +220,75 @@ var FiniteAdjoinEmbedding = finiteAdjoinEmbeddingThm{family.Add(registry.ProofEn
 							"h is the extension to the enlarged set",
 							By(onK, successive, upper))
 					}))))
+	}),
+})}
+
+// FiniteExtensionEmbedding — a field map from D into a closed field extends
+// across a finite extension E of D: E is generated over D by finitely many
+// of its elements (FiniteExtensionFinitelyGenerated), each algebraic over D
+// since E is finite over D, and the map extends across them
+// (FiniteAdjoinEmbedding).
+var FiniteExtensionEmbedding = finiteExtensionEmbeddingThm{family.Add(registry.ProofEntry{
+	Name: "FiniteExtensionEmbedding",
+	Key:  "prop_495d290f31c55a1",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀T:field_on(B). ∀D E:set(A). ∀f:(A → B).",
+		Hypotheses: []string{
+			"algebraically_closed_field(T)",
+			"subfield(L, D)",
+			"subfield(L, E)",
+			"D ⊆ E",
+			"finite_extension(L, D, E)",
+			"ring_homomorphism(restrict_ring(field_ring(L), D), field_ring(T), f)",
+		},
+		Conclusion: "∃g:(A → B). " +
+			"    ring_homomorphism(restrict_ring(field_ring(L), E), field_ring(T), g) ∧ " +
+			"    (∀x:A. x ∈ D ⇒ g(x) = f(x))",
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		T field.FieldFact[on.T],
+		D, E *Expr[Set[A]],
+		f *Arrow[A, B],
+		closed, subD, subE, nested, finite, hom Fact,
+	) {
+		S, generators := a.ObtainAs[Set[A]](
+			"take finitely many elements S generating E over D",
+			"∃S:set(A). finite(S) ∧ S ⊆ E ∧ field_adjoin(L, D, S) = E",
+			By(subD, subE, nested, finite, algebraic_element.FiniteExtensionFinitelyGenerated.Read(L).At(D, E)))
+		inL := a.Have(
+			"the generators lie in E, a subfield of L",
+			"S ⊆ L.carrier",
+			BySets(generators, field.SubfieldSubset.Read(subE)))
+		algebraic := a.Have(
+			"each generator is algebraic over D, an element of a finite extension of D",
+			"∀x:A. x ∈ S ⇒ algebraic_over(L, D, x)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				member := b.Assume()
+				b.Show(
+					"x lies in E, which is finite over D",
+					By(
+						subD,
+						subE,
+						nested,
+						finite,
+						member,
+						generators,
+						set_basic.SubsetDef,
+						algebraic_element.FiniteExtensionAlgebraic.Read(L).At(D, E, x)))
+			}))
+		a.Show(
+			"f extends across the finitely many algebraic generators of E",
+			By(
+				L,
+				T,
+				closed,
+				subD,
+				generators,
+				inL,
+				algebraic,
+				hom,
+				FiniteAdjoinEmbedding.At(a.TermAs[FieldOps[A]]("L"), a.TermAs[FieldOps[B]]("T"), D, S, f)))
 	}),
 })}

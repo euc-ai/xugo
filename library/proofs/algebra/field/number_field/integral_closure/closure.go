@@ -8,7 +8,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/principal_ideal_domain"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
@@ -272,7 +271,10 @@ var FiniteIntegralAlgebra = finiteIntegralAlgebraThm{family.Add(registry.ProofEn
 			"submodule(restrict_ring(field_ring(L), integer_image(field_ring(L))), "+
 				"    regular_module(field_ring(L)), "+
 				"    integer_image(field_ring(L)))",
-			By(integerSubring, fractional_ideal.SubringSubmodule.Read(L).At(integers)))
+			By(
+				integerSubring,
+				fractional_ideal.SubringSubmodule.Read(L).At(integers, integers),
+				set_order.SubsetRefl.At(integers)))
 		spans := a.Have(
 			"one spans the integer image in the field",
 			"module_span(restrict_ring(field_ring(L), integer_image(field_ring(L))), "+
@@ -544,16 +546,13 @@ var GeneratedSubringIntegral = generatedSubringIntegralThm{family.Add(registry.P
 			"integer_image(field_ring(L)) ⊆ «ℤ[E]»",
 			holdsGenerators.Simp(Fwd(set_order.UnionSubset)),
 			By(holdsGenerators))
-		selfModule := a.Have(
-			"ℤ[E] is a module over itself",
-			"submodule(restrict_ring(field_ring(L), «ℤ[E]»), regular_module(field_ring(L)), «ℤ[E]»)",
-			By(generatedSubring, fractional_ideal.SubringSubmodule.Read(L).At(generated)))
 		integerModule := a.Have(
-			"holding the integer image, it is an integer module",
+			"a subring holding the integer image, ℤ[E] is an integer module",
 			"submodule(«ℤ», regular_module(field_ring(L)), «ℤ[E]»)",
 			By(
+				generatedSubring,
 				holdsIntegers,
-				submodule.SubmoduleRestrictScalars.Read(selfModule).At(a.TermAs[RingOps[A]]("«ℤ»"))))
+				fractional_ideal.SubringSubmodule.Read(L).At(integers, generated)))
 		integral := a.Have(
 			"every element of ℤ[E] is integral over the integer image",
 			"∀z:A. z ∈ «ℤ[E]» ⇒ integral_over(«ℤ», z)",
@@ -830,7 +829,10 @@ var IntegersAreIntegral = integersAreIntegralThm{family.Add(registry.ProofEntry{
 			"submodule(restrict_ring(field_ring(L), integer_image(field_ring(L))), "+
 				"    regular_module(field_ring(L)), "+
 				"    integer_image(field_ring(L)))",
-			By(integerSubring, fractional_ideal.SubringSubmodule.Read(L).At(integers)))
+			By(
+				integerSubring,
+				fractional_ideal.SubringSubmodule.Read(L).At(integers, integers),
+				set_order.SubsetRefl.At(integers)))
 		spans := a.Have(
 			"one spans the integer image in the field",
 			"module_span(restrict_ring(field_ring(L), integer_image(field_ring(L))), "+

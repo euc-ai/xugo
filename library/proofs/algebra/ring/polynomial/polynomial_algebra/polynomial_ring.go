@@ -27,11 +27,13 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
@@ -112,7 +114,7 @@ var PolynomialAlgebraMulSupport = polynomialAlgebraMulSupportThm{family.Add(regi
 							finite,
 							PolynomialAlgebraMulDef.At(R, f, g, m),
 							MonomialsBelowFinite.At(m),
-							module.ModuleSumIdentityMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+							finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								c.TermAs[Set[Fun[D, Nat]]]("«below»"),
 								c.TermAs[Fun[Fun[D, Nat], A]]("λm₁:(D → num). f(m₁) * g(λx:D. m(x) - m₁(x))"))))
 					rest := c.TermAs[Fun[D, Nat]]("λx:D. m(x) - m₁(x)")
@@ -201,10 +203,10 @@ var PolynomialAlgebraMulSupportInSums = polynomialAlgebraMulSupportInSumsThm{fam
 // f(m₁) · g(m₂) over the pairs of a monomial where f is nonzero and one
 // where g is that add up to m. A pair adding to m is (m₁, m − m₁) with m₁
 // below m, so the first part tells the pairs apart and reindexes the sum
-// over them by the monomials below m (ModuleSumImage); a monomial below m
+// over them by the monomials below m (finite_sum.ModuleSumImage); a monomial below m
 // that is no first part leaves a zero factor in its term, so the sum over
 // the first parts is the convolution sum over all the monomials below m
-// (ModuleSumSupport).
+// (finite_sum.ModuleSumSupport).
 var PolynomialAlgebraMulPairs = polynomialAlgebraMulPairsThm{family.Add(registry.ProofEntry{
 	Name: "PolynomialAlgebraMulPairs",
 	Key:  "prop_5201beded1c7ea0b",
@@ -381,7 +383,6 @@ var PolynomialAlgebraMulPairs = polynomialAlgebraMulPairsThm{family.Add(registry
 					Conclusion: "f(fst(p)) * g(λx:D. m(x) - fst(p, x)) = f(fst(p)) * g(snd(p))",
 				},
 				By(determined))
-			regular := module.RegularModuleOn.Read(ring)
 			convolution := a.TermAs[Fun[Fun[D, Nat], A]]("λm₁:(D → num). f(m₁) * g(λx:D. m(x) - m₁(x))")
 			a.Show(
 				"the coefficient at m is the convolution sum over the monomials "+
@@ -398,7 +399,7 @@ var PolynomialAlgebraMulPairs = polynomialAlgebraMulPairsThm{family.Add(registry
 							mFinite,
 							firsts,
 							MonomialsBelowFinite.At(m),
-							module.ModuleSumSupport.Read(regular).At(
+							finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								a.TermAs[Set[Fun[D, Nat]]]("«below»"),
 								a.TermAs[Set[Fun[D, Nat]]]("image(fst, «fibre»(m))"),
 								convolution))),
@@ -413,10 +414,11 @@ var PolynomialAlgebraMulPairs = polynomialAlgebraMulPairsThm{family.Add(registry
 							finitePairs,
 							terms,
 							apart,
-							module.ModuleSumImage.Read(regular).At(pairsAddingToM, first, convolution))),
+							finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+								pairsAddingToM, first, convolution))),
 					FinalLeg(
 						"and the second part of each pair is m minus the first",
-						By(sameSecond, module.ModuleSumCongruence)),
+						By(sameSecond, finite_sum.ModuleSumCongruence)),
 				))
 		}),
 })}
@@ -480,7 +482,7 @@ var PolynomialAlgebraMulIn = polynomialAlgebraMulInThm{family.Add(registry.Proof
 									finite,
 									comm_ring.MulIn.Read(ring),
 									MonomialsBelowFinite.At(m),
-									module.ModuleSumInMonoid.Read(comm_ring.AddMonoidOn.Read(ring))))
+									finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring))))
 						})
 					b.Otherwise(
 						"elsewhere it is R.zero",
@@ -628,7 +630,7 @@ var PolynomialAlgebraMulComm = polynomialAlgebraMulCommThm{family.Add(registry.P
 								"    λm₁:(D → num). f(λx:D. m(x) - m₁(x)) * g(λx:D. m(x) - (m(x) - m₁(x))))"),
 						"reindex along the reflection, the monomials below m being finitely many",
 						By(
-							module.ModuleSumImage.Read(module.RegularModuleOn.Read(ring)).At(
+							finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								below, reflect, a.TermAs[Fun[Fun[D, Nat], A]]("«summand»")),
 							MonomialsBelowFinite.At(m),
 							finite,
@@ -638,7 +640,7 @@ var PolynomialAlgebraMulComm = polynomialAlgebraMulCommThm{family.Add(registry.P
 							comm_ring.MulIn.Read(ring))),
 					FinalLeg(
 						"and swap the factors of each term",
-						By(swapped, module.ModuleSumCongruence)),
+						By(swapped, finite_sum.ModuleSumCongruence)),
 				))
 		}),
 })}
@@ -650,7 +652,7 @@ var PolynomialAlgebraMulComm = polynomialAlgebraMulCommThm{family.Add(registry.P
 // place of the indices, compared exponent by exponent. At a finitely
 // supported m each monomial below m is finitely supported, and so is
 // m − i, so the guards of the products below m open; h(m − k) and f(i)
-// pass into the inner sums, the ring being a module over itself, and both
+// pass into the inner sums, and both
 // sides sum f(i) * g(j) * h(m − i − j) over the triangle i ≤ k ≤ m, the
 // left grouped by k = i + j and the right by i (MonomialTriangleSwap).
 var PolynomialAlgebraMulAssoc = polynomialAlgebraMulAssocThm{family.Add(registry.ProofEntry{
@@ -671,9 +673,14 @@ var PolynomialAlgebraMulAssoc = polynomialAlgebraMulAssocThm{family.Add(registry
 		Conclusion: "polynomial_algebra_mul(R, polynomial_algebra_mul(R, f, g), h) = " +
 			"polynomial_algebra_mul(R, f, polynomial_algebra_mul(R, g, h))",
 	},
-		func(a *Argument, R *Expr[RingOps[A]], f, g, h *Arrow[Fun[D, Nat], A], ring, fIn, gIn, hIn Fact) {
-			regular := module.RegularModuleOn.Read(ring)
-			mulIn := comm_ring.MulIn.Read(ring)
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			f, g, h *Arrow[Fun[D, Nat], A],
+			commutative, fIn, gIn, hIn Fact,
+		) {
+			regular := module.RegularModuleOn.Read(commutative)
+			mulIn := comm_ring.MulIn.Read(commutative)
 			a.Do(Funext())
 			m := a.FixAs[Fun[D, Nat]]("m")
 			finiteM := a.Assuming(
@@ -733,10 +740,10 @@ var PolynomialAlgebraMulAssoc = polynomialAlgebraMulAssocThm{family.Add(registry
 							gIn,
 							hIn,
 							mulIn,
-							module.ModuleSumSmulRight.Read(regular).AsFact().At(
+							ring.RightDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 								b.TermAs[Set[Fun[D, Nat]]]("{i:(D → num) | ∀x:D. i(x) ≤ k(x)}"),
-								b.TermAs[Fun[Fun[D, Nat], A]]("λi:(D → num). f(i) * g(λx:D. k(x) - i(x))"),
-								b.TermAs[A]("h(λx:D. m(x) - k(x))")),
+								b.TermAs[A]("h(λx:D. m(x) - k(x))"),
+								b.TermAs[Fun[Fun[D, Nat], A]]("λi:(D → num). f(i) * g(λx:D. k(x) - i(x))")),
 							MonomialsBelowFinite.At(k)))
 				}))
 			fDistributes := a.Have(
@@ -761,7 +768,7 @@ var PolynomialAlgebraMulAssoc = polynomialAlgebraMulAssocThm{family.Add(registry
 							gIn,
 							hIn,
 							mulIn,
-							module.ModuleSumSmul.Read(regular).AsFact().At(
+							ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 								b.TermAs[Set[Fun[D, Nat]]]("{j:(D → num) | ∀x:D. j(x) ≤ m(x) - i(x)}"),
 								b.TermAs[A]("f(i)"),
 								b.TermAs[Fun[Fun[D, Nat], A]]("λj:(D → num). g(j) * h(λx:D. m(x) - i(x) - j(x))")),
@@ -786,7 +793,7 @@ var PolynomialAlgebraMulAssoc = polynomialAlgebraMulAssocThm{family.Add(registry
 					b.Show(
 						"and the product of three members of R associates",
 						Simp(Fwd(middle), Fwd(last)),
-						By(fIn, gIn, hIn, comm_monoid.AssocOn.Read(comm_ring.MulMonoidOn.Read(ring))))
+						By(fIn, gIn, hIn, comm_monoid.AssocOn.Read(comm_ring.MulMonoidOn.Read(commutative))))
 				}))
 			triangle := a.TermAs[Fun2[Fun[D, Nat], Fun[D, Nat], A]](
 				"λi:(D → num). λk:(D → num). f(i) * g(λx:D. k(x) - i(x)) * h(λx:D. m(x) - k(x))")
@@ -806,7 +813,7 @@ var PolynomialAlgebraMulAssoc = polynomialAlgebraMulAssocThm{family.Add(registry
 								"        h(λx:D. m(x) - k(x)))"),
 						"below m each coefficient of f g is its finite sum",
 						Simp(Fwd(PolynomialAlgebraMulDef)),
-						By(belowFinitelySupported, module.ModuleSumCongruence)),
+						By(belowFinitelySupported, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[A](
 							"module_sum(R.add, "+
@@ -818,7 +825,7 @@ var PolynomialAlgebraMulAssoc = polynomialAlgebraMulAssocThm{family.Add(registry
 								"            {i:(D → num) | ∀x:D. i(x) ≤ k(x)}, "+
 								"            λi:(D → num). f(i) * g(λx:D. k(x) - i(x)) * h(λx:D. m(x) - k(x))))"),
 						"h(m − k) passes into each inner sum",
-						By(hDistributes, module.ModuleSumCongruence)),
+						By(hDistributes, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[A](
 							"module_sum(R.add, "+
@@ -842,7 +849,7 @@ var PolynomialAlgebraMulAssoc = polynomialAlgebraMulAssocThm{family.Add(registry
 								"            {j:(D → num) | ∀x:D. j(x) ≤ m(x) - i(x)}, "+
 								"            λj:(D → num). f(i) * (g(j) * h(λx:D. m(x) - i(x) - j(x)))))"),
 						"each product regroups",
-						By(regroup, module.ModuleSumCongruence)),
+						By(regroup, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[A](
 							"module_sum(R.add, "+
@@ -855,7 +862,7 @@ var PolynomialAlgebraMulAssoc = polynomialAlgebraMulAssocThm{family.Add(registry
 								"            {j:(D → num) | ∀x:D. j(x) ≤ m(x) - i(x)}, "+
 								"            λj:(D → num). g(j) * h(λx:D. m(x) - i(x) - j(x))))"),
 						"f(i) leaves each inner sum",
-						By(fDistributes, module.ModuleSumCongruence)),
+						By(fDistributes, finite_sum.ModuleSumCongruence)),
 					FinalLeg(
 						"and m − i being finitely supported, each inner sum is the coefficient of g h at m − i",
 						Simp(Fwd(PolynomialAlgebraMulDef)),
@@ -914,7 +921,7 @@ var PolynomialAlgebraMulDistrib = polynomialAlgebraMulDistribThm{family.Add(regi
 								"    «below», "+
 								"    λm₁:(D → num). f(m₁) * g(λx:D. m(x) - m₁(x)) + f(m₁) * h(λx:D. m(x) - m₁(x)))"),
 						"split each term",
-						By(splits, module.ModuleSumCongruence)),
+						By(splits, finite_sum.ModuleSumCongruence)),
 					FinalLeg(
 						"over the finitely many monomials below m, a sum of sums is the sum of the two sums",
 						By(
@@ -924,7 +931,7 @@ var PolynomialAlgebraMulDistrib = polynomialAlgebraMulDistribThm{family.Add(regi
 							comm_ring.MulIn.Read(ring),
 							finite,
 							MonomialsBelowFinite.At(m),
-							module.ModuleSumAdd.Read(module.RegularModuleOn.Read(ring)).At(
+							finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								a.TermAs[Set[Fun[D, Nat]]]("«below»"),
 								a.TermAs[Fun[Fun[D, Nat], A]]("λm₁:(D → num). f(m₁) * g(λx:D. m(x) - m₁(x))"),
 								a.TermAs[Fun[Fun[D, Nat], A]]("λm₁:(D → num). f(m₁) * h(λx:D. m(x) - m₁(x))")))),
@@ -938,7 +945,7 @@ var PolynomialAlgebraMulDistrib = polynomialAlgebraMulDistribThm{family.Add(regi
 // is c * f(m − n), and every other coefficient is R.zero. At a finitely
 // supported m the convolution over the monomials below m has one term that
 // can be nonzero, the term at n: when n lies below m the sum is that term
-// (ModuleSumSingle), and when it does not every term vanishes; at an m of
+// (ModuleSumAtOneIndex), and when it does not every term vanishes; at an m of
 // infinite support the product is R.zero by its definition.
 var PolynomialAlgebraTermMul = polynomialAlgebraTermMulThm{family.Add(registry.ProofEntry{
 	Name: "PolynomialAlgebraTermMul",
@@ -1001,7 +1008,8 @@ var PolynomialAlgebraTermMul = polynomialAlgebraTermMulThm{family.Add(registry.P
 							offN,
 							finite,
 							MonomialsBelowFinite.At(m),
-							module.ModuleSumSingle.Read(module.RegularModuleOn.Read(ring)).At(below, n, term),
+							finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+								below, n, term),
 							free_module.DeltaAtDef))
 				})
 			a.Otherwise(
@@ -1022,7 +1030,7 @@ var PolynomialAlgebraTermMul = polynomialAlgebraTermMulThm{family.Add(registry.P
 									vanish,
 									finite,
 									MonomialsBelowFinite.At(m),
-									module.ModuleSumIdentityMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(below, term))),
+									finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(ring)).At(below, term))),
 							FinalLeg(
 								"n not lying below m, the right side is R.zero",
 								By(notAbove)),
@@ -1323,7 +1331,8 @@ var PolynomialAlgebraCommRingOn = polynomialAlgebraCommRingOnThm{family.Add(regi
 			a.Show(
 				"the two structures, distributivity and the difference are the conditions of a commutative ring",
 				By(
-					comm_ring.CommRingOn.At(a.TermAs[RingOps[Fun[Fun[D, Nat], A]]]("polynomial_algebra_ring(R, S)")),
+					comm_ring.CommRingOnMonoidIff.At(
+						a.TermAs[RingOps[Fun[Fun[D, Nat], A]]]("polynomial_algebra_ring(R, S)")),
 					additive,
 					multiplicative,
 					distributes,
@@ -1373,28 +1382,10 @@ var PolynomialAlgebraConstHom = polynomialAlgebraConstHomThm{family.Add(registry
 	},
 		func(a *Argument, R *Expr[RingOps[A]], S *Expr[Set[D]], ring Fact) {
 			zero, one := a.TermAs[A]("R.zero"), a.TermAs[A]("R.one")
-			constants := a.TermAs[Fun[D, Nat]]("λx:D. 0")
 			into := a.Have(
 				"a constant of the carrier is a polynomial of S",
 				"∀c:A. c ∈ R.carrier ⇒ polynomial_algebra_const(R, c) ∈ polynomial_algebra(R, S)",
-				Derive(func(b *Argument) {
-					c := b.FixAs[A]("c")
-					cIn := b.Assume()
-					monomial := b.Have(
-						"the monomial of the constants, zero at every variable, is a monomial of S",
-						"(λx:D. 0) ∈ monomials(S)",
-						Simp(Fwd(MonomialsMember)),
-						Unfold(functions.FunSupportDef),
-						BySets(finite_set.FiniteRules))
-					b.Show(
-						"the constant c is the term c at that monomial, so a polynomial of S",
-						Simp(Fwd(PolynomialAlgebraConstDef), Fwd(PolynomialAlgebraDef)),
-						By(
-							cIn,
-							monomial,
-							free_module.DeltaAtCoefficientIn.Read(ring).AsFact().At(
-								b.TermAs[Set[Fun[D, Nat]]]("monomials(S)"), c, constants)))
-				}))
+				a.ForEach(func(c *Expr[A]) Action { return By(ring, PolynomialAlgebraConstIn.At(R, S, c)) }))
 			additive := a.Have(
 				"the constant of a sum is the sum of the constants: x + y "+
 					"at the monomial of the constants, R.zero + R.zero elsewhere",
@@ -1479,6 +1470,38 @@ var PolynomialAlgebraVarIn = polynomialAlgebraVarInThm{family.Add(registry.Proof
 				"the variable is the generator at the monomial of x, a monomial of S, so a polynomial of S",
 				Simp(Fwd(PolynomialAlgebraVarDef), Fwd(PolynomialAlgebraDef)),
 				By(xIn, MonomialVarIn.At(S, x), free_module.DeltaAtIn.Read(ring)))
+		}),
+})}
+
+// PolynomialAlgebraConstIn — a constant of the carrier is a polynomial of
+// every set of variables: it is the term c at the monomial of the constants,
+// zero at every variable, which is a monomial of every S.
+var PolynomialAlgebraConstIn = polynomialAlgebraConstInThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialAlgebraConstIn",
+	Key:  "prop_5b966ba7ffa28720",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀S:set(D). ∀c:A.",
+		Hypotheses: []string{
+			"comm_ring_on(R)",
+			"c ∈ R.carrier",
+		},
+		Conclusion: "polynomial_algebra_const(R, c) ∈ polynomial_algebra(R, S)",
+	},
+		func(a *Argument, R *Expr[RingOps[A]], S *Expr[Set[D]], c *Expr[A], ring, cIn Fact) {
+			monomial := a.Have(
+				"the monomial of the constants, zero at every variable, is a monomial of S",
+				"(λx:D. 0) ∈ monomials(S)",
+				Simp(Fwd(MonomialsMember)),
+				Unfold(functions.FunSupportDef),
+				BySets(finite_set.FiniteRules))
+			a.Show(
+				"the constant c is the term c at that monomial, so a polynomial of S",
+				Simp(Fwd(PolynomialAlgebraConstDef), Fwd(PolynomialAlgebraDef)),
+				By(
+					cIn,
+					monomial,
+					free_module.DeltaAtCoefficientIn.Read(ring).AsFact().At(
+						a.TermAs[Set[Fun[D, Nat]]]("monomials(S)"), c, a.TermAs[Fun[D, Nat]]("λx:D. 0"))))
 		}),
 })}
 
@@ -1745,7 +1768,7 @@ var PolynomialAlgebraMapHomomorphism = polynomialAlgebraMapHomomorphismThm{famil
 								ring_homomorphism.MapAdd.Read(hom),
 								MonomialsBelowFinite.At(m),
 								comm_ring.MulIn.Read(source),
-								module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(source)).At(
+								finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(source)).At(
 									c.TermAs[Op[B]]("T.add"),
 									c.TermAs[B]("T.zero"),
 									f,
@@ -2289,7 +2312,7 @@ var PolynomialInduction = polynomialInductionThm{family.Add(registry.ProofEntry{
 							parts[0],
 							terms,
 							expansion,
-							module.ModuleSumInMonoid.Read(monoid).At(
+							finite_sum.ModuleSumIn.Read(monoid).At(
 								support, b.TermAs[Fun[monomial, poly]]("λm:(D → num). fun_smul(f(m), delta_at(m))"))))
 				}))
 		}),

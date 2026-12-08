@@ -1789,7 +1789,7 @@ var AugmentedAssemblyRows = augmentedAssemblyRowsThm{family.Add(registry.ProofEn
 		ChainMapDef,
 		DoubleTotalDef,
 		DoubleBoundaryDef,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 		HomologyMapCoset,
 		module_homomorphism.ExactAtDef,
 		module_homomorphism.ModuleIsomorphismDef,
@@ -2150,7 +2150,7 @@ var DoubleConeTotal = doubleConeTotalThm{family.Add(registry.ProofEntry{
 		module.SmulMul,
 		module.SmulOne,
 		module.SmulZero,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 		comm_ring.AlternatingSignSquare,
 	},
 	Build: family.Card(DoubleComplex.Statement(Statement{

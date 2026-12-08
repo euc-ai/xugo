@@ -91,16 +91,12 @@ var ConjInv = conjInvThm{family.Add(registry.ProofEntry{
 	Key:  "prop_cbeb3bf815de8f60",
 	Build: family.Theorem("∀z:complex. conj(complex_inv(z)) = complex_inv(conj(z))",
 		func(a *Argument, z *Expr[Complex]) {
-			complexes := a.TermAs[field.FieldOps[Complex]]("restrict_field(complex_field_ops, 𝕌)")
-			whole := a.Have(
-				"ℂ is a field on the whole of ℂ",
-				"field_on(restrict_field(complex_field_ops, 𝕌))",
-				By(Field, field.FieldOnUniverse))
+			complexes := a.TermAs[field.FieldOps[Complex]]("complex_field_ops")
 			a.Show(
 				"conjugation respects zero, one and products, so it carries inverses to inverses",
 				By(
 					field.MapInv.At(complexes, complexes, a.TermAs[Fun[Complex, Complex]]("complex_conj"), z),
-					whole,
+					FieldOn,
 					ConjMul,
 					ConjOfReal,
 					set_basic.InUniv))

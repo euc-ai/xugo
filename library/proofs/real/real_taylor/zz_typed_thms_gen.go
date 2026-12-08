@@ -72,6 +72,18 @@ func (th powerFactorialDerivativeThm) At(m Typed[Nat], x, y Typed[Real]) Fact {
 	return At(th.entry, m, x, y)
 }
 
+type realSegmentTowerBoundThm struct{ entry *registry.ProofEntry }
+
+func (th realSegmentTowerBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realSegmentTowerBoundThm) DepName() string { return th.entry.Name }
+
+func (th realSegmentTowerBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realSegmentTowerBoundThm) At(q Typed[Nat], B, L Typed[Real], A Typed[Fun2[Nat, Fun[Nat, Nat], Bool]], H, S Typed[Fun3[Nat, Fun[Nat, Nat], Real, Real]], w Typed[Fun[Nat, Nat]]) Fact {
+	return At(th.entry, q, B, L, A, H, S, w)
+}
+
 type taylorLagrangeThm struct{ entry *registry.ProofEntry }
 
 func (th taylorLagrangeThm) Entry() *registry.ProofEntry { return th.entry }

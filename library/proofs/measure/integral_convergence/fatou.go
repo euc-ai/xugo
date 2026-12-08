@@ -47,11 +47,7 @@ var Fatou = fatouThm{family.Add(registry.ProofEntry{
 		f *Arrow2[Nat, A, ExtendedNonnegReal],
 		measurable Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		tails := a.TermAs[Fun2[Nat, A, ExtendedNonnegReal]]("«tail»")
 		lowerLimit := a.TermAs[ExtendedNonnegReal]("«lowerLimit»")
 		tailMeasurable := a.Have(

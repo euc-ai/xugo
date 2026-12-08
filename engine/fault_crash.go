@@ -10,7 +10,9 @@
 //   - serve-<pid>-<n>.inflight: one request it has not answered,
 //     whatever the command: written when a tactic run of the request
 //     starts, or once the request has run InFlightAfter, whichever
-//     comes first, and removed when the request answers.
+//     comes first, and removed when the request answers. Each write
+//     is whole (writeFileWhole), so the file holds a request at every
+//     moment it exists.
 //
 // CollectCrashes, run when a serve starts and by `xugo faults`, turns
 // what a process that is gone left there into a fault record: the
@@ -60,9 +62,13 @@ type _ServeMark struct {
 	Binary  FaultBinary `json:"binary"`
 }
 
+// serveFile and inFlightFile match the names of a serve's files, each
+// with the process id as its first group. inFlightFile takes a
+// request's file and the temporary name a write of it goes through
+// (writeFileWhole).
 var (
 	serveFile    = regexp.MustCompile(`^serve-(\d+)\.(json|crash)$`)
-	inFlightFile = regexp.MustCompile(`^serve-(\d+)-\d+\.inflight$`)
+	inFlightFile = regexp.MustCompile(`^serve-(\d+)-\d+\.inflight(\.tmp)?$`)
 )
 
 // OpenCrashReport makes this process a serve of the fault store: its
@@ -189,12 +195,14 @@ func (e *Engine) KeepInFlight(ctx context.Context, command string, body []byte) 
 	}
 }
 
-// write puts the request on disk as it stands. The lock is held.
+// write puts the request on disk as it stands, whole: a reader of the
+// store, and a serve stopped inside the write, find the request as it
+// stood before the write or as it stands after it. The lock is held.
 func (r *_InFlightRequest) write() {
 	data, err := json.Marshal(r.running)
 	if err == nil {
 		if err = os.MkdirAll(r.store, 0o755); err == nil {
-			err = os.WriteFile(r.path, data, 0o644)
+			err = writeFileWhole(r.path, data)
 		}
 	}
 	if err != nil {
@@ -321,6 +329,9 @@ func CollectCrashes(store string) error {
 				return err
 			}
 			switch {
+			case strings.HasSuffix(name, ".tmp"):
+				// A write the process was stopped inside. The request is
+				// read from its own file, as that write found it.
 			case strings.HasSuffix(name, ".json"):
 				var mark _ServeMark
 				if json.Unmarshal(data, &mark) == nil {

@@ -19,7 +19,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_degree"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/scheme/regular_point"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
@@ -32,10 +31,10 @@ import (
 // comes out of a product.
 var InvertiblePairLaws = invertiblePairLawsThm{family.Add(registry.ProofEntry{
 	Name: "InvertiblePairLaws",
-	Key:  "prop_3a2fd9bc5344b91b",
+	Key:  "prop_2d338a4fc1ed7c24",
 	Build: family.Theorem(Statement{
 		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{"«scCurve»"},
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)"},
 		Conclusion: "«scInvertible»((A₀, A₁)) ∧ " +
 			"(∀X:prod(set(A), set(A)). " +
 			"    «scInvertible»(X) ⇒ " +
@@ -52,13 +51,9 @@ var InvertiblePairLaws = invertiblePairLawsThm{family.Add(registry.ProofEntry{
 			"        «scInvertible»(Y) ⇒ " +
 			"        «scMul»(lattice_pair_scale(a, X), Y) = lattice_pair_scale(a, «scMul»(X, Y))))",
 	},
-		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
-			overLine := a.Have(
-				"the curve lies over the line of t",
-				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
+		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], line Fact) {
 			data := a.Conjuncts(
-				GroupPremises(overLine, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)),
 				"the overlap lies in L",
 				"the charts and their overlap are a biaffine datum",
 				"k is a subfield of L",
@@ -177,10 +172,11 @@ var InvertiblePairLaws = invertiblePairLawsThm{family.Add(registry.ProofEntry{
 // fractional ideal holding a nonzero multiple of the whole chart.
 var ChartMeetInvertible = chartMeetInvertibleThm{family.Add(registry.ProofEntry{
 	Name: "ChartMeetInvertible",
-	Key:  "prop_79fed01af2b684b4",
+	Key:  "prop_f43fd718696dd536",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀J:set(A).",
-		Hypotheses: []string{"«scCurve»", "invertible_fractional(field_ring(L), A₀, J)"},
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀J:set(A).",
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)", "invertible_fractional(field_ring(L), A₀, J)"},
 		Conclusion: "invertible_fractional(field_ring(L), A₀, J ∩ A₀)",
 	},
 		func(
@@ -189,7 +185,7 @@ var ChartMeetInvertible = chartMeetInvertibleThm{family.Add(registry.ProofEntry{
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			J *Expr[Set[A]],
-			curve, invertible Fact,
+			line, charts, invertible Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			chart := a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), A₀)")
@@ -198,10 +194,7 @@ var ChartMeetInvertible = chartMeetInvertibleThm{family.Add(registry.ProofEntry{
 			subring := a.Have(
 				"the chart is a subring of L",
 				"subring(field_ring(L), A₀)",
-				By(
-					curve,
-					smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
-					algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
+				By(line, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 			inChart := a.Have(
 				"J ∩ A₀ lies in the chart",
 				"J ∩ A₀ ⊆ A₀",
@@ -214,18 +207,28 @@ var ChartMeetInvertible = chartMeetInvertibleThm{family.Add(registry.ProofEntry{
 					invertible,
 					inChart,
 					fractional_ideal.InvertibleFractionalDef.At(ring, A0, J),
-					fractional_ideal.SubringSubmodule.Read(L).At(A0),
+					fractional_ideal.SubringSubmodule.Read(L).At(A0, A0),
+					set_order.SubsetRefl.At(A0),
 					submodule.SubmoduleInter.At(chart, vectors, J, A0),
 					fractional_ideal.IntegralIdealFractional.Read(L).At(A0, meet)))
 			_, member := a.UnpackAs[A](GroupPremises(
-				curve, invertible, closed_divisor.InvertibleChartMember.Read(L).At(k, A0, A1, A01, t, J)))
+				line, invertible, closed_divisor.InvertibleChartMember.Read(L).At(k, A0, A1, A01, t, J)))
 			nonzero := a.Have(
 				"J holds a nonzero member of the chart, so J ∩ A₀ is not the zero ideal",
 				"J ∩ A₀ ≠ {L.zero}",
 				BySets(member))
 			a.Show(
 				"a nonzero ideal of a chart is invertible",
-				By(ideal, nonzero, curve, smooth_curve.ChartIdealInvertible.Read(L).At(k, A0, A1, A01, t, meet)))
+				By(
+					ideal,
+					nonzero,
+					a.Conjuncts(
+						charts,
+						"a nonzero ideal of chart 0 is invertible",
+						"a nonzero ideal of chart 1 is invertible",
+						"a maximal ideal of chart 0 is nonzero and the first component of a closed point",
+						"a maximal ideal of chart 1 is nonzero and the second component of a closed point",
+						"a closed point on both charts is cut from the ideal either component generates")[0].At(meet)))
 		}),
 })}
 
@@ -235,10 +238,11 @@ var ChartMeetInvertible = chartMeetInvertibleThm{family.Add(registry.ProofEntry{
 // lattice pairs is a lattice pair.
 var InvertibleMeetInvertible = invertibleMeetInvertibleThm{family.Add(registry.ProofEntry{
 	Name: "InvertibleMeetInvertible",
-	Key:  "prop_8fd59dc0a56ac061",
+	Key:  "prop_618ed939fe6df960",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀W:prod(set(A), set(A)).",
-		Hypotheses: []string{"«scCurve»", "«scInvertible»(W)"},
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀W:prod(set(A), set(A)).",
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)", "«scInvertible»(W)"},
 		Conclusion: "«scInvertible»((fst(W) ∩ A₀, snd(W) ∩ A₁))",
 	},
 		func(
@@ -247,15 +251,11 @@ var InvertibleMeetInvertible = invertibleMeetInvertibleThm{family.Add(registry.P
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			W *Expr[_IdealPair],
-			curve, invertible Fact,
+			line, charts, invertible Fact,
 		) {
-			overLine := a.Have(
-				"the curve lies over the line of t",
-				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
 			lattice := a.Conjuncts(
 				GroupPremises(
-					invertible, overLine, algebraic_curve.InvertibleMeetStructure.Read(L).At(k, A0, A1, A01, t, W)),
+					invertible, line, algebraic_curve.InvertibleMeetStructure.Read(L).At(k, A0, A1, A01, t, W)),
 				"the meet is a lattice pair",
 				"chart 0 modulo the meet is finite",
 				"chart 1 modulo the meet is finite",
@@ -266,20 +266,22 @@ var InvertibleMeetInvertible = invertibleMeetInvertibleThm{family.Add(registry.P
 				"fst(W) is invertible",
 				"snd(W) is invertible",
 				"W is a lattice pair")
+			swappedLine, swappedCharts := otherChart(a, L, k, A0, A1, A01, t, line, charts)
 			first := a.Have(
 				"the part of fst(W) in chart 0 is invertible",
 				"invertible_fractional(field_ring(L), A₀, fst(W) ∩ A₀)",
 				By(
-					curve,
+					line,
+					charts,
 					components[0],
 					ChartMeetInvertible.Read(L).At(k, A0, A1, A01, t, a.TermAs[Set[A]]("fst(W)"))))
 			second := a.Have(
 				"and the part of snd(W) in chart 1, read from the other chart",
 				"invertible_fractional(field_ring(L), A₁, snd(W) ∩ A₁)",
 				By(
-					curve,
+					swappedLine,
+					swappedCharts,
 					components[1],
-					smooth_curve.SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t),
 					ChartMeetInvertible.Read(L).At(
 						k, A1, A0, A01, a.TermAs[A]("L.inv(t)"), a.TermAs[Set[A]]("snd(W)"))))
 			a.Show(
@@ -295,11 +297,12 @@ var InvertibleMeetInvertible = invertibleMeetInvertibleThm{family.Add(registry.P
 // and the factorization of an integral pair is unique.
 var ClosedDivisorPairInjective = closedDivisorPairInjectiveThm{family.Add(registry.ProofEntry{
 	Name: "ClosedDivisorPairInjective",
-	Key:  "prop_935721502d63501a",
+	Key:  "prop_d44a1b75761c48d6",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀D E:(prod(set(A), set(A)) → int).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scDivisor»(D)",
 			"«scDivisor»(E)",
 			"«scPair»(D) = «scPair»(E)",
@@ -320,7 +323,7 @@ var ClosedDivisorPairInjective = closedDivisorPairInjectiveThm{family.Add(regist
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			D, E *Arrow[_IdealPair, Int],
-			curve, divisorD, divisorE, same Fact,
+			line, charts, divisorD, divisorE, same Fact,
 		) {
 			supportedD := a.Conjuncts(
 				a.Unfolded(divisorD, closed_divisor.ClosedDivisorDef),
@@ -373,7 +376,7 @@ var ClosedDivisorPairInjective = closedDivisorPairInjectiveThm{family.Add(regist
 						shift)))
 			addD := a.Conjuncts(
 				GroupPremises(
-					curve,
+					line, charts,
 					divisorD,
 					absoluteSum,
 					closed_divisor.ClosedDivisorAdd.Read(L).At(k, A0, A1, A01, t, D, shift)),
@@ -382,7 +385,7 @@ var ClosedDivisorPairInjective = closedDivisorPairInjectiveThm{family.Add(regist
 				"its degree is the sum of the degrees")
 			addE := a.Conjuncts(
 				GroupPremises(
-					curve,
+					line, charts,
 					divisorE,
 					absoluteSum,
 					closed_divisor.ClosedDivisorAdd.Read(L).At(k, A0, A1, A01, t, E, shift)),
@@ -391,14 +394,14 @@ var ClosedDivisorPairInjective = closedDivisorPairInjectiveThm{family.Add(regist
 				"its degree is the sum of the degrees")
 			negatedD := a.Conjuncts(
 				GroupPremises(
-					curve, addD[0], closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, raisedD)),
+					line, charts, addD[0], closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, raisedD)),
 				"its negative is a closed divisor",
 				"its pair is invertible",
 				"the pair of the negative is the inverse",
 				"its degree is the negative degree")
 			negatedE := a.Conjuncts(
 				GroupPremises(
-					addE[0], curve, closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, raisedE)),
+					addE[0], line, charts, closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, raisedE)),
 				"its negative is a closed divisor",
 				"its pair is invertible",
 				"the pair of the negative is the inverse",
@@ -417,7 +420,7 @@ var ClosedDivisorPairInjective = closedDivisorPairInjectiveThm{family.Add(regist
 				a.ForEach(func(P *Expr[_IdealPair]) Action { return ByArith() }))
 			integral := a.Conjuncts(
 				GroupPremises(
-					curve,
+					line, charts,
 					addE[0],
 					effectiveE,
 					closed_divisor.EffectivePairIntegral.Read(L).At(k, A0, A1, A01, t, raisedE)),
@@ -431,7 +434,8 @@ var ClosedDivisorPairInjective = closedDivisorPairInjectiveThm{family.Add(regist
 					"    (∀P:prod(set(A), set(A)). int_of_num(0) ≤ C(P)) ∧ "+
 					"    «idealE» = «scPair»(λP:prod(set(A), set(A)). -C(P))",
 				By(
-					curve,
+					line,
+					charts,
 					integral[0],
 					integral[1],
 					integral[2],
@@ -460,10 +464,11 @@ var ClosedDivisorPairInjective = closedDivisorPairInjectiveThm{family.Add(regist
 // their quotient.
 var InvertiblePairHasDivisor = invertiblePairHasDivisorThm{family.Add(registry.ProofEntry{
 	Name: "InvertiblePairHasDivisor",
-	Key:  "prop_1dd47819b4603a1c",
+	Key:  "prop_1c965f8aeab721fc",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀X:prod(set(A), set(A)).",
-		Hypotheses: []string{"«scCurve»", "«scInvertible»(X)"},
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀X:prod(set(A), set(A)).",
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)", "«scInvertible»(X)"},
 		Conclusion: "∃!D:(prod(set(A), set(A)) → int). «scDivisor»(D) ∧ «scPair»(D) = X",
 		Abbrev: Abbrev{
 			{Name: "meet", Text: "(fst(«scInverse»(X)) ∩ A₀, snd(«scInverse»(X)) ∩ A₁)"},
@@ -477,13 +482,13 @@ var InvertiblePairHasDivisor = invertiblePairHasDivisorThm{family.Add(registry.P
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			X *Expr[_IdealPair],
-			curve, invertible Fact,
+			line, charts, invertible Fact,
 		) {
 			meet := a.TermAs[_IdealPair]("«meet»")
 			product := a.TermAs[_IdealPair]("«product»")
 			first, second := a.TermAs[Set[A]]("fst(X)"), a.TermAs[Set[A]]("snd(X)")
 			laws := a.Conjuncts(
-				GroupPremises(curve, InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)),
 				"the structure pair is invertible",
 				"the inverse of an invertible pair",
 				"scaling an invertible pair")
@@ -498,7 +503,8 @@ var InvertiblePairHasDivisor = invertiblePairHasDivisorThm{family.Add(registry.P
 				"the meet of X⁻¹ with the structure pair is invertible",
 				"«scInvertible»(«meet»)",
 				By(
-					curve,
+					line,
+					charts,
 					inverse[2],
 					InvertibleMeetInvertible.Read(L).At(k, A0, A1, A01, t, a.TermAs[_IdealPair]("«scInverse»(X)"))))
 			meetInCharts := a.Have(
@@ -508,7 +514,7 @@ var InvertiblePairHasDivisor = invertiblePairHasDivisorThm{family.Add(registry.P
 				BySets())
 			quotient := a.Conjuncts(
 				GroupPremises(
-					curve,
+					line,
 					invertible,
 					invertibleMeet,
 					closed_divisor.PairQuotient.Read(L).At(k, A0, A1, A01, t, X, meet)),
@@ -516,7 +522,7 @@ var InvertiblePairHasDivisor = invertiblePairHasDivisorThm{family.Add(registry.P
 				"and multiplies back to X",
 				"X times the meet, over the meet, is X")
 			products := a.Conjuncts(
-				GroupPremises(curve, closed_divisor.ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, charts, closed_divisor.ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
 				"the invertible pairs are a commutative monoid",
 				"inverses are unique",
 				"the integer powers at a closed point",
@@ -574,7 +580,8 @@ var InvertiblePairHasDivisor = invertiblePairHasDivisorThm{family.Add(registry.P
 					"    (∀P:prod(set(A), set(A)). 0 ≤ D₁(P)) ∧ "+
 					"    «product» = «scPair»(λP:prod(set(A), set(A)). -D₁(P))",
 				By(
-					curve,
+					line,
+					charts,
 					invertibleProduct,
 					productInCharts,
 					closed_divisor.IntegralPairHasDivisor.Read(L).At(k, A0, A1, A01, t, product)))
@@ -585,7 +592,8 @@ var InvertiblePairHasDivisor = invertiblePairHasDivisorThm{family.Add(registry.P
 					"    (∀P:prod(set(A), set(A)). 0 ≤ D₂(P)) ∧ "+
 					"    «meet» = «scPair»(λP:prod(set(A), set(A)). -D₂(P))",
 				By(
-					curve,
+					line,
+					charts,
 					invertibleMeet,
 					meetInCharts,
 					closed_divisor.IntegralPairHasDivisor.Read(L).At(k, A0, A1, A01, t, meet)))
@@ -613,14 +621,14 @@ var InvertiblePairHasDivisor = invertiblePairHasDivisorThm{family.Add(registry.P
 				"the meet is its ideal pair")
 			negatedFirst := a.Conjuncts(
 				GroupPremises(
-					curve, ofProduct[0], closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, D1)),
+					line, charts, ofProduct[0], closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, D1)),
 				"−D₁ is a closed divisor",
 				"the pair of D₁ is invertible",
 				"the pair of −D₁ is its inverse",
 				"its degree is the negative degree")
 			negatedMeet := a.Conjuncts(
 				GroupPremises(
-					curve, ofMeet[0], closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, D2)),
+					line, charts, ofMeet[0], closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, D2)),
 				"−D₂ is a closed divisor",
 				"the pair of D₂ is invertible",
 				"the pair of −D₂ is its inverse",
@@ -631,7 +639,7 @@ var InvertiblePairHasDivisor = invertiblePairHasDivisorThm{family.Add(registry.P
 				By(ofMeet[2], negatedMeet[1], negatedMeet[2], laws[1].At(a.TermAs[_IdealPair]("«scPair»(D₂)"))))
 			added := a.Conjuncts(
 				GroupPremises(
-					curve,
+					line, charts,
 					ofMeet[0],
 					negatedFirst[0],
 					closed_divisor.ClosedDivisorAdd.Read(L).At(
@@ -660,7 +668,8 @@ var InvertiblePairHasDivisor = invertiblePairHasDivisorThm{family.Add(registry.P
 						b.Show(
 							"E and D₂ − D₁ have one pair",
 							By(
-								curve,
+								line,
+								charts,
 								given[0],
 								added[0],
 								given[1],
@@ -676,10 +685,11 @@ var InvertiblePairHasDivisor = invertiblePairHasDivisorThm{family.Add(registry.P
 // divisor, and the definition chooses one.
 var ClosedPrincipalDivisorPair = closedPrincipalDivisorPairThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPrincipalDivisorPair",
-	Key:  "prop_8776b820ac7ac04e",
+	Key:  "prop_bce4eac528af644e",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t f:A.",
-		Hypotheses: []string{"«scCurve»", "f ∈ L.carrier", "f ≠ L.zero"},
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t f:A.",
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)", "f ∈ L.carrier", "f ≠ L.zero"},
 		Conclusion: "«scDivisor»(closed_principal_divisor(field_ring(L), A₀, A₁, A₀₁, f)) ∧ " +
 			"«scPair»(closed_principal_divisor(field_ring(L), A₀, A₁, A₀₁, f)) = " +
 			"lattice_pair_scale(L.inv(f), (A₀, A₁))",
@@ -693,7 +703,7 @@ var ClosedPrincipalDivisorPair = closedPrincipalDivisorPairThm{family.Add(regist
 			L field.FieldFact[on.L],
 			k, A0, A1, A01 *Expr[Set[A]],
 			t, f *Expr[A],
-			curve, inL, nonzero Fact,
+			line, charts, inL, nonzero Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			member := a.MemberOf[on.L](f, inL)
@@ -701,7 +711,7 @@ var ClosedPrincipalDivisorPair = closedPrincipalDivisorPairThm{family.Add(regist
 			inverseOfF := a.TermAs[A]("L.inv(f)")
 			scaled := a.TermAs[_IdealPair]("lattice_pair_scale(L.inv(f), (A₀, A₁))")
 			laws := a.Conjuncts(
-				GroupPremises(curve, InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)),
 				"the structure pair is invertible",
 				"the inverse of an invertible pair",
 				"scaling an invertible pair")
@@ -712,10 +722,7 @@ var ClosedPrincipalDivisorPair = closedPrincipalDivisorPairThm{family.Add(regist
 			subrings := a.Have(
 				"and are subrings of it",
 				"subring(field_ring(L), A₀) ∧ subring(field_ring(L), A₁)",
-				By(
-					curve,
-					smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
-					algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
+				By(line, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 			values := a.Have(
 				"the inverse of f times a chart is f⁻¹ times the chart",
 				"fractional_inverse(field_ring(L), A₀, image(L.mul(f), A₀)) = image(L.mul(L.inv(f)), A₀) ∧ "+
@@ -740,7 +747,7 @@ var ClosedPrincipalDivisorPair = closedPrincipalDivisorPairThm{family.Add(regist
 				"and has its one closed divisor",
 				"∃!D:(prod(set(A), set(A)) → int). "+
 					"    «scDivisor»(D) ∧ «scPair»(D) = lattice_pair_scale(L.inv(f), (A₀, A₁))",
-				By(curve, invertible, InvertiblePairHasDivisor.Read(L).At(k, A0, A1, A01, t, scaled)))
+				By(line, charts, invertible, InvertiblePairHasDivisor.Read(L).At(k, A0, A1, A01, t, scaled)))
 			same := a.Have(
 				"that pair is the pair of the two inverses",
 				"«inverses» = lattice_pair_scale(L.inv(f), (A₀, A₁))",
@@ -767,10 +774,11 @@ var ClosedPrincipalDivisorPair = closedPrincipalDivisorPairThm{family.Add(regist
 // inverse lies inside the charts and is an ideal pair.
 var EffectiveDivisorOfSection = effectiveDivisorOfSectionThm{family.Add(registry.ProofEntry{
 	Name: "EffectiveDivisorOfSection",
-	Key:  "prop_71c27debed100961",
+	Key:  "prop_43170af5a308e4ff",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀X:prod(set(A), set(A)). ∀s:A.",
-		Hypotheses: []string{"«scCurve»", "«scInvertible»(X)", "s ∈ fst(X) ∩ snd(X)", "s ≠ L.zero"},
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀X:prod(set(A), set(A)). ∀s:A.",
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)", "«scInvertible»(X)", "s ∈ fst(X) ∩ snd(X)", "s ≠ L.zero"},
 		Conclusion: "∃D:(prod(set(A), set(A)) → int). " +
 			"    «scDivisor»(D) ∧ (∀P:prod(set(A), set(A)). 0 ≤ D(P)) ∧ X = lattice_pair_scale(s, «scPair»(D))",
 		Abbrev: Abbrev{
@@ -785,13 +793,13 @@ var EffectiveDivisorOfSection = effectiveDivisorOfSectionThm{family.Add(registry
 			t *Expr[A],
 			X *Expr[_IdealPair],
 			s *Expr[A],
-			curve, invertible, section, nonzero Fact,
+			line, charts, invertible, section, nonzero Fact,
 		) {
 			inverseOfS := a.TermAs[A]("L.inv(s)")
 			divided := a.TermAs[_IdealPair]("«divided»")
 			ideal := a.TermAs[_IdealPair]("«ideal»")
 			laws := a.Conjuncts(
-				GroupPremises(curve, InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)),
 				"the structure pair is invertible",
 				"the inverse of an invertible pair",
 				"scaling an invertible pair")
@@ -864,7 +872,8 @@ var EffectiveDivisorOfSection = effectiveDivisorOfSectionThm{family.Add(registry
 					"    (∀P:prod(set(A), set(A)). 0 ≤ E(P)) ∧ "+
 					"    «ideal» = «scPair»(λP:prod(set(A), set(A)). -E(P))",
 				By(
-					curve,
+					line,
+					charts,
 					inverse[2],
 					within,
 					closed_divisor.IntegralPairHasDivisor.Read(L).At(k, A0, A1, A01, t, ideal)))
@@ -881,7 +890,7 @@ var EffectiveDivisorOfSection = effectiveDivisorOfSectionThm{family.Add(registry
 				"the inverse of s⁻¹ · X is the pair of −E")
 			negated := a.Conjuncts(
 				GroupPremises(
-					curve, effective[0], closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, E)),
+					line, charts, effective[0], closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, E)),
 				"−E is a closed divisor",
 				"the pair of E is invertible",
 				"the pair of −E is its inverse",
@@ -908,10 +917,11 @@ var EffectiveDivisorOfSection = effectiveDivisorOfSectionThm{family.Add(registry
 // structure pair, the pair of div(a⁻¹).
 var ClosedDivisorEquivalentIff = closedDivisorEquivalentIffThm{family.Add(registry.ProofEntry{
 	Name: "ClosedDivisorEquivalentIff",
-	Key:  "prop_682857d55d8c75cf",
+	Key:  "prop_1176024bbd448144",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀D E:(prod(set(A), set(A)) → int).",
-		Hypotheses: []string{"«scCurve»", "«scDivisor»(D)", "«scDivisor»(E)"},
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀D E:(prod(set(A), set(A)) → int).",
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)", "«scDivisor»(D)", "«scDivisor»(E)"},
 		Conclusion: "closed_divisor_equivalent(field_ring(L), A₀, A₁, A₀₁, D, E) ⇔ " +
 			"∃f:A. " +
 			"    f ∈ L.carrier ∧ " +
@@ -927,7 +937,7 @@ var ClosedDivisorEquivalentIff = closedDivisorEquivalentIffThm{family.Add(regist
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			D, E *Arrow[_IdealPair, Int],
-			curve, divisorD, divisorE Fact,
+			line, charts, divisorD, divisorE Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			pairD := a.TermAs[_IdealPair]("«scPair»(D)")
@@ -935,24 +945,26 @@ var ClosedDivisorEquivalentIff = closedDivisorEquivalentIffThm{family.Add(regist
 			structure := a.TermAs[_IdealPair]("(A₀, A₁)")
 			difference := a.TermAs[Fun[_IdealPair, Int]]("«difference»")
 			laws := a.Conjuncts(
-				GroupPremises(curve, InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)),
 				"the structure pair is invertible",
 				"the inverse of an invertible pair",
 				"scaling an invertible pair")
 			monoid := a.Conjuncts(
-				GroupPremises(curve, closed_divisor.ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, charts, closed_divisor.ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
 				"the invertible pairs are a commutative monoid",
 				"inverses are unique",
 				"the integer powers at a closed point",
 				"a closed divisor's pair is the product of its powers")[0]
 			negatedD := a.Conjuncts(
-				GroupPremises(curve, divisorD, closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, D)),
+				GroupPremises(
+					line, charts, divisorD, closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, D)),
 				"−D is a closed divisor",
 				"the pair of D is invertible",
 				"the pair of −D is its inverse",
 				"its degree is the negative degree")
 			negatedE := a.Conjuncts(
-				GroupPremises(curve, divisorE, closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, E)),
+				GroupPremises(
+					line, charts, divisorE, closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, E)),
 				"−E is a closed divisor",
 				"the pair of E is invertible",
 				"the pair of −E is its inverse",
@@ -967,7 +979,11 @@ var ClosedDivisorEquivalentIff = closedDivisorEquivalentIffThm{family.Add(regist
 				"and the inverse of that inverse is the pair")
 			subtracted := a.Conjuncts(
 				GroupPremises(
-					curve, divisorE, divisorD, closed_divisor.ClosedDivisorSub.Read(L).At(k, A0, A1, A01, t, E, D)),
+					line,
+					charts,
+					divisorE,
+					divisorD,
+					closed_divisor.ClosedDivisorSub.Read(L).At(k, A0, A1, A01, t, E, D)),
 				"E − D is a closed divisor",
 				"its pair is the quotient of the two pairs",
 				"its degree is the difference of the degrees")
@@ -977,8 +993,7 @@ var ClosedDivisorEquivalentIff = closedDivisorEquivalentIffThm{family.Add(regist
 				"closed_divisor_equivalent(field_ring(L), A₀, A₁, A₀₁, D, E) ⇔ "+
 					"∃c:A. c ∈ L.carrier ∧ c ≠ L.zero ∧ «scPair»(E) = lattice_pair_scale(c, «scPair»(D))",
 				By(
-					curve,
-					smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
+					line,
 					invertibleD,
 					invertibleE,
 					ClosedDivisorEquivalentDef.At(ring, A0, A1, A01, D, E),
@@ -1023,7 +1038,7 @@ var ClosedDivisorEquivalentIff = closedDivisorEquivalentIffThm{family.Add(regist
 						"and the inverse of that is c")
 					principal := b.Conjuncts(
 						GroupPremises(
-							curve,
+							line, charts,
 							inverted[1],
 							ClosedPrincipalDivisorPair.Read(L).At(k, A0, A1, A01, t, b.MemberOf[on.L](f, inverted[0]))),
 						"the divisor of c⁻¹ is a closed divisor",
@@ -1052,7 +1067,8 @@ var ClosedDivisorEquivalentIff = closedDivisorEquivalentIffThm{family.Add(regist
 						By(
 							inverted[0],
 							inverted[1],
-							curve,
+							line,
+							charts,
 							divisor,
 							principal[0],
 							same,
@@ -1081,7 +1097,7 @@ var ClosedDivisorEquivalentIff = closedDivisorEquivalentIffThm{family.Add(regist
 						"and the inverse of that is f")
 					divisorOfF := b.Conjuncts(
 						GroupPremises(
-							curve,
+							line, charts,
 							given[1],
 							ClosedPrincipalDivisorPair.Read(L).At(k, A0, A1, A01, t, b.MemberOf[on.L](f, given[0]))),
 						"the divisor of f is a closed divisor",
@@ -1099,7 +1115,7 @@ var ClosedDivisorEquivalentIff = closedDivisorEquivalentIffThm{family.Add(regist
 						"and f⁻¹ comes out of products")
 					division := b.Conjuncts(
 						GroupPremises(
-							curve,
+							line,
 							negatedE[1],
 							negatedD[1],
 							closed_divisor.PairQuotient.Read(L).At(k, A0, A1, A01, t, pairE, pairD)),
@@ -1133,10 +1149,11 @@ var ClosedDivisorEquivalentIff = closedDivisorEquivalentIffThm{family.Add(regist
 // power of the maximal ideal, and that exponent is unique.
 var ClosedPrincipalDivisorOrder = closedPrincipalDivisorOrderThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPrincipalDivisorOrder",
-	Key:  "prop_49ce038d820d578e",
+	Key:  "prop_39ca2bb770cfdd3b",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t f:A. ∀P:prod(set(A), set(A)).",
-		Hypotheses: []string{"«scCurve»", "f ∈ L.carrier", "f ≠ L.zero", "«scPoint»(P)"},
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t f:A. ∀P:prod(set(A), set(A)).",
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)", "f ∈ L.carrier", "f ≠ L.zero", "«scPoint»(P)"},
 		Conclusion: "closed_principal_divisor(field_ring(L), A₀, A₁, A₀₁, f, P) = " +
 			"regular_point_order(field_ring(L), A₀, A₁, P, f)",
 		Abbrev: Abbrev{
@@ -1150,14 +1167,14 @@ var ClosedPrincipalDivisorOrder = closedPrincipalDivisorOrderThm{family.Add(regi
 			k, A0, A1, A01 *Expr[Set[A]],
 			t, f *Expr[A],
 			P *Expr[_IdealPair],
-			curve, inL, nonzero, point Fact,
+			line, charts, inL, nonzero, point Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			divisor := a.TermAs[Fun[_IdealPair, Int]]("closed_principal_divisor(field_ring(L), A₀, A₁, A₀₁, f)")
 			coefficient := a.TermAs[Int]("closed_principal_divisor(field_ring(L), A₀, A₁, A₀₁, f, P)")
 			fm := a.MemberOf[on.L](f, inL)
 			principal := a.Conjuncts(
-				GroupPremises(curve, nonzero, ClosedPrincipalDivisorPair.Read(L).At(k, A0, A1, A01, t, fm)),
+				GroupPremises(line, charts, nonzero, ClosedPrincipalDivisorPair.Read(L).At(k, A0, A1, A01, t, fm)),
 				"the divisor of f is a closed divisor",
 				"its pair is f⁻¹ times the structure pair")
 			power := a.Have(
@@ -1168,7 +1185,8 @@ var ClosedPrincipalDivisorOrder = closedPrincipalDivisorOrderThm{family.Add(regi
 					"    «maximal», "+
 					"    closed_principal_divisor(field_ring(L), A₀, A₁, A₀₁, f, P))",
 				By(
-					curve,
+					line,
+					charts,
 					principal[0],
 					point,
 					nonzero,
@@ -1190,7 +1208,8 @@ var ClosedPrincipalDivisorOrder = closedPrincipalDivisorOrderThm{family.Add(regi
 			a.Show(
 				"distinct exponents give distinct powers",
 				By(
-					curve,
+					line,
+					charts,
 					point,
 					power,
 					order,
@@ -1211,11 +1230,12 @@ var ClosedPrincipalDivisorOrder = closedPrincipalDivisorOrderThm{family.Add(regi
 // read with the invertibility of a divisor's pair.
 var WeightedDivisorLatticeCorrespondence = weightedDivisorLatticeCorrespondenceThm{family.Add(registry.ProofEntry{
 	Name: "WeightedDivisorLatticeCorrespondence",
-	Key:  "prop_9e1637e013649c03",
+	Key:  "prop_47757367e03d40c1",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 		},
 		Conclusion: "(∀D:(prod(set(A), set(A)) → int). " +
 			"    «scDivisor»(D) ⇒ " +
@@ -1247,11 +1267,18 @@ var WeightedDivisorLatticeCorrespondence = weightedDivisorLatticeCorrespondenceT
 			"    closed_principal_divisor(field_ring(L), A₀, A₁, A₀₁, f, P) = " +
 			"    regular_point_order(field_ring(L), A₀, A₁, P, f))",
 	},
-		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			k, A0, A1, A01 *Expr[Set[A]],
+			t *Expr[A],
+			line, charts Fact,
+		) {
 			a.Show(
 				"the clauses are the members",
 				By(
-					curve,
+					line,
+					charts,
 					At(Read(closed_divisor.ClosedDivisorNegate, L), k, A0, A1, A01, t),
 					At(Read(ClosedDivisorLatticeDegree, L), k, A0, A1, A01, t),
 					At(Read(InvertiblePairHasDivisor, L), k, A0, A1, A01, t),
@@ -1268,11 +1295,12 @@ var WeightedDivisorLatticeCorrespondence = weightedDivisorLatticeCorrespondenceT
 // degree zero.
 var PrincipalDivisorDegreeZero = principalDivisorDegreeZeroThm{family.Add(registry.ProofEntry{
 	Name: "PrincipalDivisorDegreeZero",
-	Key:  "prop_3c99119956355aca",
+	Key:  "prop_2c4945bd2d7a69",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t f:A.",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"f ∈ L.carrier",
 			"f ≠ L.zero",
 		},
@@ -1284,7 +1312,7 @@ var PrincipalDivisorDegreeZero = principalDivisorDegreeZeroThm{family.Add(regist
 			L field.FieldFact[on.L],
 			k, A0, A1, A01 *Expr[Set[A]],
 			t, f *Expr[A],
-			curve, inL, nonzero Fact,
+			line, charts, inL, nonzero Fact,
 		) {
 			member := a.MemberOf[on.L](f, inL)
 			principal := a.Have(
@@ -1293,7 +1321,7 @@ var PrincipalDivisorDegreeZero = principalDivisorDegreeZeroThm{family.Add(regist
 				"«scDivisor»(closed_principal_divisor(field_ring(L), A₀, A₁, A₀₁, f)) ∧ "+
 					"«scPair»(closed_principal_divisor(field_ring(L), A₀, A₁, A₀₁, f)) = "+
 					"lattice_pair_scale(L.inv(f), (A₀, A₁))",
-				By(WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t), curve, inL, nonzero))
+				By(WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t), line, charts, inL, nonzero))
 			degree := a.Have(
 				"the degree of that pair is the degree of the divisor",
 				"curve_degree(field_ring(L), "+
@@ -1303,7 +1331,7 @@ var PrincipalDivisorDegreeZero = principalDivisorDegreeZeroThm{family.Add(regist
 					"    A₀₁, "+
 					"    «scPair»(closed_principal_divisor(field_ring(L), A₀, A₁, A₀₁, f))) = "+
 					"«scDegree»(closed_principal_divisor(field_ring(L), A₀, A₁, A₀₁, f))",
-				By(WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t), curve, principal))
+				By(WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t), line, charts, principal))
 			inverse := a.Have(
 				"the inverse of f lies in L and is not zero",
 				"L.inv(f) ∈ L.carrier ∧ L.inv(f) ≠ L.zero",
@@ -1312,8 +1340,7 @@ var PrincipalDivisorDegreeZero = principalDivisorDegreeZeroThm{family.Add(regist
 				"scaling the structure pair by the inverse of f keeps its degree, which is zero",
 				"curve_degree(field_ring(L), k, A₀, A₁, A₀₁, lattice_pair_scale(L.inv(f), (A₀, A₁))) = &0",
 				By(
-					curve,
-					smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
+					line,
 					inverse,
 					algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t),
 					curve_degree.DegreeScale.Read(L).At(

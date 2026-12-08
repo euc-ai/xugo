@@ -14,6 +14,7 @@ package complete_metric
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sequences"
@@ -328,6 +329,85 @@ var CauchySubsequenceConverges = cauchySubsequenceConvergesThm{family.Add(regist
 					})),
 			))
 		}),
+})}
+
+// CauchyTailSelection — given positive tolerances r(j), a Cauchy sequence
+// has strictly increasing indices σ(j) past which any two terms are within
+// r(j) of each other. Each tolerance has a Cauchy index, and past any index
+// there is a larger one serving the next tolerance; dependent choice then
+// strings the indices together.
+var CauchyTailSelection = cauchyTailSelectionThm{family.Add(registry.ProofEntry{
+	Name: "CauchyTailSelection",
+	Key:  "prop_9554f786bde81e11",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:set(A). ∀d:(A → A → real). ∀x:(num → A). ∀r:(num → real).",
+		Hypotheses: []string{
+			"metric_cauchy(M, d, x)",
+			"∀j:num. &0 < r(j)",
+		},
+		Conclusion: "∃σ:(num → num). " +
+			"    (∀j:num. σ(j) < σ(j + 1)) ∧ (∀j m n:num. σ(j) ≤ m ∧ σ(j) ≤ n ⇒ d(x(m), x(n)) < r(j))",
+	}, func(
+		a *Argument,
+		M *Expr[Set[A]],
+		d *Expr[Fun2[A, A, Real]],
+		x *Arrow[Nat, A],
+		r *Arrow[Nat, Real],
+		cauchy, positive Fact,
+	) {
+		together := a.Conjuncts(
+			a.Unfolded(cauchy, MetricCauchyDef),
+			"every term is a point of M",
+			"every positive distance holds any two terms past some index")
+		tails := a.Have(
+			"each tolerance has a Cauchy index",
+			"∀j:num. ∃N:num. ∀m n:num. N ≤ m ∧ N ≤ n ⇒ d(x(m), x(n)) < r(j)",
+			Derive(func(b *Argument) {
+				j := b.FixAs[Nat]("j")
+				b.Show(
+					"r(j) is positive, and x is Cauchy",
+					By(positive.At(j), together[1].At(r.Apply(j))))
+			}))
+		advance := a.Have(
+			"past any index there is a larger one serving the next tolerance",
+			"∀j previous:num. ∃k:num. (∀m n:num. k ≤ m ∧ k ≤ n ⇒ d(x(m), x(n)) < r(j + 1)) ∧ previous < k",
+			Derive(func(b *Argument) {
+				b.FixAs[Nat]("j")
+				b.FixAs[Nat]("previous")
+				_, tail := b.ObtainAs[Nat](
+					"the next tolerance has a Cauchy index N",
+					"∃N:num. ∀m n:num. N ≤ m ∧ N ≤ n ⇒ d(x(m), x(n)) < r(j + 1)",
+					By(tails.At(b.TermAs[Nat]("j + 1"))))
+				b.Take(b.TermAs[Nat]("N + previous + 1"))
+				b.Do(SplitConjAll(
+					Case(
+						"two indices past N + previous + 1 lie past N",
+						Derive(func(c *Argument) {
+							m := c.FixAs[Nat]("m")
+							n := c.FixAs[Nat]("n")
+							later := c.Assume()
+							c.Show(
+								"so the Cauchy bound at N holds them",
+								ByArith(later, tail.At(m, n)))
+						})),
+					Case(
+						"N + previous + 1 lies past previous",
+						ByArith())))
+			}))
+		N, initial := a.ObtainAs[Nat](
+			"the first tolerance has a Cauchy index N",
+			"∃N:num. ∀m n:num. N ≤ m ∧ N ≤ n ⇒ d(x(m), x(n)) < r(0)",
+			By(tails.At(a.TermAs[Nat]("0"))))
+		a.Show(
+			"dependent choice strings the indices together from N",
+			By(
+				initial,
+				advance,
+				nat_arith.DependentChoice.Inst[Nat]().At(
+					a.TermAs[Fun2[Nat, Nat, Bool]]("λi:num. λh:num. ∀m n:num. h ≤ m ∧ h ≤ n ⇒ d(x(m), x(n)) < r(i)"),
+					a.TermAs[Fun3[Nat, Nat, Nat, Bool]]("λi:num. λh:num. λk:num. h < k"),
+					N)))
+	}),
 })}
 
 // ---------------------------------------------------------------------------

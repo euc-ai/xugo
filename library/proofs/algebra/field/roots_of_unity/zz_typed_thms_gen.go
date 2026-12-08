@@ -3,11 +3,10 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package roots_of_unity — the multiplicative group of a field, its finite subgroups, which are cyclic, and roots of unity.
+// Package roots_of_unity — the finite subgroups of a field's multiplicative group, which are cyclic, and roots of unity.
 package roots_of_unity
 
 import (
-	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -44,57 +43,6 @@ func (th closedFieldOfCharacteristicReading) AsFact() Fact { return th.fact }
 
 func (th closedFieldOfCharacteristicThm) Read(instance any) closedFieldOfCharacteristicReading {
 	return closedFieldOfCharacteristicReading{fact: Read(th.entry, instance)}
-}
-
-type fieldUnitsAbelianGroupOnThm struct{ entry *registry.ProofEntry }
-
-func (th fieldUnitsAbelianGroupOnThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fieldUnitsAbelianGroupOnThm) DepName() string { return th.entry.Name }
-
-func (th fieldUnitsAbelianGroupOnThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fieldUnitsAbelianGroupOnThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th fieldUnitsAbelianGroupOnThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
-	return th.Inst[Type0]().At(F)
-}
-
-type fieldUnitsAbelianGroupOnReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th fieldUnitsAbelianGroupOnReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th fieldUnitsAbelianGroupOnReading[Car0]) InstanceOf(proof.AnyStructure, on.Any) {}
-
-func (th fieldUnitsAbelianGroupOnReading[Car0]) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
-
-func (th fieldUnitsAbelianGroupOnThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fieldUnitsAbelianGroupOnReading[Car0] {
-	return fieldUnitsAbelianGroupOnReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-type fieldUnitsDefThm struct{ entry *registry.ProofEntry }
-
-func (th fieldUnitsDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fieldUnitsDefThm) DepName() string { return th.entry.Name }
-
-func (th fieldUnitsDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fieldUnitsDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th fieldUnitsDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th fieldUnitsDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
-	return th.Inst[Type0]().At(F)
 }
 
 type finiteFieldUnitsCyclicThm struct{ entry *registry.ProofEntry }
@@ -279,22 +227,6 @@ func (th primitiveRootsArePowersReading[Car0]) At[Type0 TypePhantom](ζ *Member[
 	return WithMembers(th.fact.At(ζ, n), ζ)
 }
 
-type restrictFieldUnitsThm struct{ entry *registry.ProofEntry }
-
-func (th restrictFieldUnitsThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th restrictFieldUnitsThm) DepName() string { return th.entry.Name }
-
-func (th restrictFieldUnitsThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th restrictFieldUnitsThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th restrictFieldUnitsThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], H Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(F, H)
-}
-
 type rootOfUnityInClosedFieldThm struct{ entry *registry.ProofEntry }
 
 func (th rootOfUnityInClosedFieldThm) Entry() *registry.ProofEntry { return th.entry }
@@ -417,4 +349,35 @@ func (th rootOfUnityPowerSumThm) Read[S interface {
 
 func (th rootOfUnityPowerSumReading[Car0]) At[Type0 TypePhantom](ζ *Member[Type0, Car0], p, k Typed[Nat]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(ζ, p, k), ζ)
+}
+
+type rootsOfUnityCyclicThm struct{ entry *registry.ProofEntry }
+
+func (th rootsOfUnityCyclicThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rootsOfUnityCyclicThm) DepName() string { return th.entry.Name }
+
+func (th rootsOfUnityCyclicThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rootsOfUnityCyclicThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rootsOfUnityCyclicThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, n)
+}
+
+type rootsOfUnityCyclicReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rootsOfUnityCyclicReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rootsOfUnityCyclicThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rootsOfUnityCyclicReading[Car0] {
+	return rootsOfUnityCyclicReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rootsOfUnityCyclicReading[Car0]) At(n Typed[Nat]) Fact {
+	return th.fact.At(n)
 }

@@ -28,7 +28,9 @@ reading order:
   summand that cancels), where
   addition came first and nothing can have been truncated. And a
   positive power is its base times the power one lower,
-  $0 < k \Rightarrow m \cdot m^{k-1} = m^k$ (`MulPowSubOne`).
+  $0 < k \Rightarrow m \cdot m^{k-1} = m^k$ (`MulPowSubOne`), and a power
+  at a larger exponent is the power at the smaller one times the power at
+  their difference, $i \le j \Rightarrow m^i \cdot m^{j-i} = m^j$ (`MulPowSub`).
 - **Sub-distributivity**. `·` distributes over the
   truncated difference from either side. Each is the LessEqTotal split
   in miniature: on one side both differences vanish, on the other the

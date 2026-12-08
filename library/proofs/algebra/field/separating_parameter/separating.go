@@ -18,14 +18,13 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/formal_series"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/separable_polynomial"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
-	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
@@ -352,7 +351,7 @@ var PowerSubfieldIndexBound = powerSubfieldIndexBoundThm{family.Add(registry.Pro
 		) {
 			m := a.TermAs[FieldOps[A]]("M")
 			zero := a.TermAs[A]("M.zero")
-			ring := field.RingOn.Read(M)
+			fieldRing := field.RingOn.Read(M)
 			monomial := a.TermAs[Fun[Nat, A]]("basis_vector(p)")
 			constant := a.TermAs[Fun[Nat, A]]("«constant»")
 			binomial := a.TermAs[Fun[Nat, A]]("«binomial»")
@@ -400,8 +399,8 @@ var PowerSubfieldIndexBound = powerSubfieldIndexBoundThm{family.Add(registry.Pro
 				"polynomial_over(M.carrier, «constant»)",
 				BySets(
 					cInM,
-					polynomial.BasisVectorOver.Read(ring),
-					module.SmulIn.Read(polynomial.PolynomialModuleOn.Read(ring))))
+					polynomial.BasisVectorOver.Read(fieldRing),
+					module.SmulIn.Read(polynomial.PolynomialModuleOn.Read(fieldRing))))
 			root := a.Have(
 				"t is a root of X^p − c, its value being t ^ p − c",
 				"polynomial_eval(«binomial», t) = M.zero",
@@ -411,10 +410,10 @@ var PowerSubfieldIndexBound = powerSubfieldIndexBoundThm{family.Add(registry.Pro
 					tIn,
 					cInM,
 					constantOver,
-					polynomial.BasisVectorOver.Read(ring).At(p),
-					polynomial_evaluation.EvalSub.Read(ring).At(monomial, constant, tMember),
-					polynomial_evaluation.EvalBasisVector.Read(ring).At(p, tMember),
-					polynomial_evaluation.EvalConstant.Read(ring).At(cMember, tMember)))
+					polynomial.BasisVectorOver.Read(fieldRing).At(p),
+					polynomial_evaluation.EvalSub.Read(fieldRing).At(monomial, constant, tMember),
+					polynomial_evaluation.EvalBasisVector.Read(fieldRing).At(p, tMember),
+					polynomial_evaluation.EvalConstant.Read(fieldRing).At(cMember, tMember)))
 			algebraic := a.Have(
 				"so t is algebraic over K",
 				"algebraic_over(M, K, t)",
@@ -469,7 +468,7 @@ var PowerSubfieldIndexBound = powerSubfieldIndexBoundThm{family.Add(registry.Pro
 			powersOfF := a.TermAs[Set[A]]("«powers»(F)")
 			singleton := a.TermAs[Set[A]]("{t}")
 			tMember := a.MemberOf[on.M](t, tIn)
-			prime := a.Unfolded(characteristic, finite_field.PrimeCharacteristicDef)
+			prime := a.Unfolded(characteristic, ring.PrimeCharacteristicDef)
 			positive := a.Have(
 				"a prime is positive",
 				"0 < p",
@@ -682,7 +681,8 @@ var PowerSubfieldIndexBound = powerSubfieldIndexBoundThm{family.Add(registry.Pro
 // powers, and t has degree exactly p over them, lying outside them with tᵖ
 // inside, so they generate L with t. They lie in F(xᵖ), which holds t as well,
 // so F(xᵖ) = F(x). But were x inseparable, its minimal polynomial would be
-// g(Tᵖ) for a shorter g, a root of which is xᵖ, of smaller degree over F.
+// g(Tᵖ) for a shorter g, a root of which is xᵖ, of smaller degree over F
+// (perfect_field.InseparablePowerDegree).
 var SeparableOffPowerSubfield = separableOffPowerSubfieldThm{family.Add(registry.ProofEntry{
 	Name: "SeparableOffPowerSubfield",
 	Key:  "prop_74d089c4f439bf5a",
@@ -800,240 +800,6 @@ var SeparableOffPowerSubfield = separableOffPowerSubfieldThm{family.Add(registry
 			a.Show(
 				"so Q is all of L",
 				By(comparison[1], equal))
-		})
-
-		// An inseparable x has zero derivative for its minimal polynomial f, so f is
-		// supported on the multiples of p: f is g(Tᵖ) for a polynomial g over F of
-		// smaller degree, and g vanishes at xᵖ.
-		inseparableDrop := ctx.Lemma(Statement{
-			Binders: "∀M:field_on(A). ∀F:set(A). ∀x:A. ∀p:num.",
-			Hypotheses: []string{
-				"ring_prime_characteristic(field_ring(M), p)",
-				"subfield(M, F)",
-				"x ∈ M.carrier",
-				"algebraic_over(M, F, x)",
-				"¬polynomial_separable(restrict_ring(field_ring(M), F), minimal_polynomial(M, F, x))",
-			},
-			Conclusion: "extension_degree(M, F, field_adjoin(M, F, {monoid_pow(M.mul, M.one, x, p)})) < " +
-				"extension_degree(M, F, field_adjoin(M, F, {x}))",
-		}, func(
-			a *Argument,
-			M field.FieldFact[on.M],
-			F *Expr[Set[A]],
-			x *Expr[A],
-			p *Expr[Nat],
-			characteristic, subfieldF, xIn, algebraic, inseparable Fact,
-		) {
-			ring := field.RingOn.Read(M)
-			m := a.TermAs[FieldOps[A]]("M")
-			zero, one, carrier := a.TermAs[A]("M.zero"), a.TermAs[A]("M.one"), a.TermAs[Set[A]]("M.carrier")
-			fieldRing := a.TermAs[module_record.RingOps[A]]("field_ring(M)")
-			xMember := a.MemberOf[on.M](x, xIn)
-			prime := a.Unfolded(characteristic, finite_field.PrimeCharacteristicDef)
-			two := a.Have(
-				"a prime is at least two",
-				"2 ≤ p",
-				ByArith(prime, nat_prime.PrimeAtLeastTwo.At(p)))
-			positive := a.Have(
-				"so p is positive",
-				"0 < p",
-				ByArith(two))
-			f, fDef := a.LetAs[Fun[Nat, A]]("f", "minimal_polynomial(M, F, x)")
-			minimal := a.Conjuncts(
-				a.Have(
-					"f is a monic polynomial over F vanishing at x",
-					"polynomial_over(F, f) ∧ polynomial_monic(f) ∧ polynomial_eval(f, x) = M.zero",
-					By(
-						Normalized,
-						fDef,
-						subfieldF,
-						xIn,
-						algebraic,
-						algebraic_element.MinimalPolynomialSpec.Read(M).AsFact().At(F, x))),
-				"f is a polynomial over F",
-				"f is monic",
-				"f vanishes at x")
-			fOver, fMonic, fRoot := minimal[0], minimal[1], minimal[2]
-			irreducible := a.Have(
-				"f is irreducible over F",
-				"polynomial_irreducible(restrict_ring(field_ring(M), F), f)",
-				By(
-					Normalized,
-					fDef,
-					subfieldF,
-					algebraic,
-					algebraic_element.MinimalPolynomialIrreducible.Read(M).At(F, xMember)))
-			fieldF := a.Have(
-				"F is a field under the operations of M",
-				"field_on(restrict_field(M, F))",
-				By(subfieldF, field.SubfieldFieldOn.Read(M).At(F)))
-			derivative := a.Have(
-				"f is irreducible and inseparable over the field F, so its derivative vanishes",
-				"polynomial_derivative(f) = vec_zero",
-				By(
-					inseparable,
-					irreducible,
-					fieldF,
-					field.RestrictFieldRing.At(m, F),
-					separable_polynomial.SeparableIffDerivative.Read(fieldF).At(f)))
-			fOverM := a.Have(
-				"f is a polynomial over M as well",
-				"polynomial_over(M.carrier, f)",
-				By(
-					subfieldF,
-					fOver,
-					field.SubfieldSubset.At(m, F),
-					polynomial.PolynomialOverMono.At(zero, F, carrier, f)))
-			off := a.Have(
-				"so its coefficients vanish off the multiples of p",
-				"∀i:num. ¬(p ∣ i) ⇒ f(i) = M.zero",
-				By(characteristic, fOverM, derivative, perfect_field.ZeroDerivativeCoefficients.Read(M)))
-			g, gDef := a.LetAs[Fun[Nat, A]]("g", "λi:num. f(p * i)")
-			substitution := a.Have(
-				"so f is g with T ^ p for the variable",
-				"series_substitute(field_ring(M), g, p) = f",
-				Derive(func(b *Argument) {
-					b.Do(Funext())
-					n := b.FixAs[Nat]("n")
-					b.Cases(b.Term("p ∣ n"))
-					b.When(
-						"at a multiple p * j the substitution reads g(j), which is f(p * j)",
-						func(c *Argument, multiple Fact) {
-							j, factor := c.ObtainAs[Nat](
-								"n is a multiple of p",
-								"∃j:num. n = p * j",
-								By(multiple, nat_divides.DividesFactor.At(p, n)))
-							c.Show(
-								"read the substitution at p * j",
-								By(
-									Normalized,
-									factor,
-									gDef,
-									positive,
-									formal_series.SeriesSubstituteAtMultiple.At(fieldRing, g, p, j)))
-						})
-					b.Otherwise(
-						"off the multiples both vanish",
-						func(c *Argument, notMultiple Fact) {
-							c.Show(
-								"the substitution has no term there, and neither has f",
-								By(
-									Normalized,
-									notMultiple,
-									off.At(n),
-									nat_divides.DividesFactor.At(p, n),
-									formal_series.SeriesSubstituteOffMultiples.At(fieldRing, g, p, n)))
-						})
-				}))
-			d, dDef := a.LetAs[Nat]("d", "polynomial_degree(f)")
-			dPositive := a.Have(
-				"f is irreducible, so d is positive",
-				"0 < d",
-				By(Normalized, dDef, a.Unfolded(irreducible, polynomial_division.PolynomialIrreducibleDef)))
-			past := a.Unfolded(
-				a.Have(
-					"f vanishes past d",
-					"vec⟨suc(d)⟩(f)",
-					By(Normalized, dDef, fOverM, polynomial.DegreeVec.At(zero, carrier, f))),
-				vec_space.VecDef)
-			gBound := a.Have(
-				"g vanishes from d on, p * i exceeding d there",
-				"vec⟨d⟩(g)",
-				Unfold(vec_space.VecDef),
-				Derive(func(b *Argument) {
-					i := b.FixAs[Nat]("i")
-					beyond := b.Assume()
-					multiple := b.TermAs[Nat]("p * i")
-					exceeds := b.Have(
-						"p is at least two and i at least d, which is positive",
-						"suc(d) ≤ p * i",
-						ByArith(two, beyond, dPositive, nat_order.LessEqMulRightCancel.At(b.TermAs[Nat]("2"), p, i)))
-					b.Show(
-						"so the coefficient of f at p * i vanishes",
-						By(Normalized, gDef, exceeds, past.At(multiple)))
-				}))
-			gOver := a.Have(
-				"g is a polynomial over F",
-				"polynomial_over(F, g)",
-				By(
-					gDef,
-					gBound,
-					fOver,
-					polynomial.PolynomialOverDef.At(zero, F, f),
-					polynomial.PolynomialOverDef.At(zero, F, g)))
-			gOverM := a.Have(
-				"so over M",
-				"polynomial_over(M.carrier, g)",
-				By(
-					subfieldF,
-					gOver,
-					field.SubfieldSubset.At(m, F),
-					polynomial.PolynomialOverMono.At(zero, F, carrier, g)))
-			gRoot := a.Have(
-				"g takes at x ^ p the value of f at x, which is zero",
-				"polynomial_eval(g, monoid_pow(M.mul, M.one, x, p)) = M.zero",
-				By(
-					substitution,
-					positive,
-					gOverM,
-					xIn,
-					fRoot,
-					formal_series.EvalSeriesSubstitute.Read(ring).At(g, p, xMember)))
-			leading := a.Have(
-				"the leading coefficient of f is one, which is not zero",
-				"f(d) ≠ M.zero",
-				By(
-					Normalized,
-					fMonic,
-					dDef,
-					polynomial.PolynomialMonicDef.At(zero, one, f),
-					field.OneNotZeroOn.Read(M)))
-			j, factor := a.ObtainAs[Nat](
-				"so d is a multiple of p",
-				"∃j:num. d = p * j",
-				By(Normalized, leading, off, nat_divides.DividesFactor.At(p, d)))
-			gLeading := a.Have(
-				"so g has the coefficient of f at d",
-				"g(j) ≠ M.zero",
-				By(Normalized, leading, gDef, factor))
-			gNonzero := a.Have(
-				"so g is not the zero polynomial",
-				"g ≠ vec_zero",
-				By(Normalized, gLeading, vec_space.VecZeroDef.At(zero, j)))
-			e, predecessor := a.ObtainAs[Nat](
-				"d is a successor",
-				"∃e:num. d = suc(e)",
-				ByArith(dPositive, peano.Cases.At(d)))
-			gDegree := a.Have(
-				"g vanishes from d = suc(e) on, so its degree is below d",
-				"polynomial_degree(g) < d",
-				predecessor.Rw(),
-				ByArith(gBound, polynomial.DegreeLeast.At(zero, g, e)))
-			powerMember := comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(ring)).At(xMember, p)
-			powerAlgebraic := a.Have(
-				"so x ^ p is algebraic over F",
-				"algebraic_over(M, F, monoid_pow(M.mul, M.one, x, p))",
-				By(
-					gOver,
-					gNonzero,
-					gRoot,
-					algebraic_element.AlgebraicOverDef.At(m, F, a.TermAs[A]("monoid_pow(M.mul, M.one, x, p)"))))
-			a.Show(
-				"over F, x ^ p has the degree of its minimal "+
-					"polynomial, at most that of g, and x the degree d of f",
-				ByArith(
-					gDegree,
-					dDef,
-					fDef,
-					subfieldF,
-					algebraic,
-					powerAlgebraic,
-					gOver,
-					gNonzero,
-					gRoot,
-					algebraic_element.AdjoinDegree.Read(M).At(F, xMember),
-					algebraic_element.AdjoinDegree.Read(M).At(F, powerMember),
-					algebraic_element.MinimalPolynomialLeast.Read(M).At(F, powerMember, g)))
 		})
 
 		return ctx.Theorem(headline, func(
@@ -1195,7 +961,7 @@ var SeparableOffPowerSubfield = separableOffPowerSubfieldThm{family.Add(registry
 							generators,
 							algebraic,
 							inseparable,
-							Read(inseparableDrop, M).At(F, x, p)))
+							perfect_field.InseparablePowerDegree.Read(M).AsFact().At(F, x, p)))
 					b.Show(
 						"but R is L",
 						same.Rw(),
@@ -1493,7 +1259,7 @@ var SeparatingParameterExists = separatingParameterExistsThm{family.Add(registry
 				"2 ≤ p",
 				ByArith(
 					characteristic,
-					finite_field.PrimeCharacteristicDef.At(a.TermAs[module_record.RingOps[A]]("field_ring(M)"), p),
+					ring.PrimeCharacteristicDef.At(a.TermAs[module_record.RingOps[A]]("field_ring(M)"), p),
 					nat_prime.PrimeAtLeastTwo.At(p)))
 			indexed := a.Have(
 				"every parameter of K, of whatever degree, leads to one outside the p-th powers of K",

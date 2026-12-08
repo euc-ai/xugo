@@ -6,8 +6,6 @@ package gates
 
 import (
 	"go/ast"
-	"go/parser"
-	"go/token"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -31,11 +29,8 @@ func TestLintAbbreviationIsCompound(t *testing.T) {
 		if strings.HasPrefix(filepath.Base(path), "zz_") {
 			continue
 		}
-		fset := token.NewFileSet()
-		file, err := parser.ParseFile(fset, path, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", path, err)
-		}
+		fset := chapterFileSet(t)
+		file := chapterAST(t, path)
 		ast.Inspect(file, func(n ast.Node) bool {
 			lit, ok := n.(*ast.CompositeLit)
 			if !ok {

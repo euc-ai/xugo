@@ -43,6 +43,8 @@ them, and P = Q. So their number is 1 modulo p (Sylow III).
 | `SylowExists` | A finite group has a Sylow p-subgroup for every prime p |
 | `PGroupOfOrderDividing` | A finite group whose order divides a power of a prime p is a p-group |
 | `PGroupIndexPrime` | A nontrivial p-group, p a prime, has a subgroup of index p |
+| `PGroupNormalPrimeQuotient` | A nontrivial p-group, p a prime, has a normal subgroup of index p: the subgroup of index p is normal in one p times as large, which is the whole group |
+| `PrimePowerTorsionLowerBound` | When p ^ e divides the order of a finite group, its p ^ k-torsion has at least p ^ e members for every k ≥ e: a subgroup of order p ^ e lies in it |
 
 ## Sylow II: conjugacy
 
@@ -51,6 +53,8 @@ them, and P = Q. So their number is 1 modulo p (Sylow III).
 | `PSubgroupInConjugate` | A p-subgroup lies in a conjugate of every subgroup of finite index that p does not divide |
 | `SylowConjugacy` | Any two Sylow p-subgroups are conjugate |
 | `ConjugateIsSylow` | A conjugate of a Sylow p-subgroup is a Sylow p-subgroup |
+| `PSubgroupInNormalSylow` | A normal Sylow p-subgroup of a finite group holds every p-subgroup |
+| `AbelianPrimaryPartSylow` | In a finite abelian group the p-primary part is the Sylow p-subgroup: each member of p-power order lies in the Sylow p-subgroup, which is normal, and the order of that subgroup, a power of p, kills its members |
 
 ## Sylow III: the number of Sylow subgroups
 

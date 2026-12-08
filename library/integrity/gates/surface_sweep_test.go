@@ -54,9 +54,8 @@ func TestSurfaceSweep(t *testing.T) {
 	if scope == "" {
 		t.Skip("set XUGO_SURFACE_SWEEP=<Family.Name>|ALL to run the sweep (it rewrites proof files)")
 	}
-	env := claimLintEnv()
-	scopes := newClaimScopeCache(env)
-	col := collectEnvSites(t, scopes)
+	scopes := claimScopes()
+	col := collectEnvSites(t)
 	bodyMints := envBodyMints(col, scopes)
 
 	if scope != "ALL" {

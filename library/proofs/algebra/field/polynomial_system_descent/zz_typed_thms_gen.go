@@ -59,6 +59,37 @@ func (th formIdealPrimeDescentReading[Car0]) At[Type0, Type1 TypePhantom](N Type
 	return th.fact.At(N, ι, n, r, P)
 }
 
+type nonzeroSolutionDescentThm struct{ entry *registry.ProofEntry }
+
+func (th nonzeroSolutionDescentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonzeroSolutionDescentThm) DepName() string { return th.entry.Name }
+
+func (th nonzeroSolutionDescentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonzeroSolutionDescentThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th nonzeroSolutionDescentThm) At[Type0, Type1 TypePhantom](M Typed[FieldOps[Type0]], K Typed[FieldOps[Type1]], σ Typed[Fun[Type0, Type1]], n, r, i Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]], y Typed[Fun[Nat, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, K, σ, n, r, i, P, y)
+}
+
+type nonzeroSolutionDescentReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th nonzeroSolutionDescentReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th nonzeroSolutionDescentThm) Read[S interface {
+	proof.StructurePhantom
+	algebraic_closure.AlgebraicallyClosedFieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) nonzeroSolutionDescentReading[Car0] {
+	return nonzeroSolutionDescentReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th nonzeroSolutionDescentReading[Car0]) At[Type0, Type1 TypePhantom](K Typed[FieldOps[Type1]], σ Typed[Fun[Type0, Type1]], n, r, i Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]], y Typed[Fun[Nat, Type1]]) Fact {
+	return th.fact.At(K, σ, n, r, i, P, y)
+}
+
 type polynomialSystemDefThm struct{ entry *registry.ProofEntry }
 
 func (th polynomialSystemDefThm) Entry() *registry.ProofEntry { return th.entry }

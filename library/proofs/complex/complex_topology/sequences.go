@@ -18,6 +18,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
+	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sequences"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/topology/complete_metric"
@@ -580,6 +581,108 @@ var CauchyIffConvergent = cauchyIffConvergentThm{family.Add(registry.ProofEntry{
 						By(b.Unfolded(cauchy, complete_metric.MetricCauchyDef)))
 				})
 		}),
+})}
+
+// LimitIffDistanceToZero — a sequence of complex numbers tends to l
+// exactly when its distances |a(n) − l| to l tend to 0. The distance of
+// the real |a(n) − l| from 0 is |a(n) − l| itself, so the two ε–N
+// sentences are one.
+var LimitIffDistanceToZero = limitIffDistanceToZeroThm{family.Add(registry.ProofEntry{
+	Name: "LimitIffDistanceToZero",
+	Key:  "prop_5b800a6158af9fab",
+	Build: family.Theorem("∀a:(num → complex). ∀l:complex. a ⟶ l ⇔ (λn:num. |a(n) - l|) ⟶ &0",
+		func(arg *Argument, a *Arrow[Nat, Complex], l *Expr[Complex]) {
+			distances := arg.Have(
+				"a modulus is its own distance from 0",
+				"(λn:num. ||a(n) - l| - &0|) = λn:num. |a(n) - l|",
+				Funext(),
+				ByArith(complex_abs.AbsNonneg))
+			arg.Show(
+				"so the two ε–N sentences are one",
+				By(distances, ComplexConvergesToDef, real_sequences.RealConvergesToDef))
+		}),
+})}
+
+// GeometricStepsConverge — a sequence of complex numbers whose steps are
+// eventually at most qⁿ, for some 0 ≤ q < 1, converges. From N on, the
+// shifted sequence b(k) = a(N + k) has steps at most q^N·q^k, so it is
+// Cauchy (complete_metric.GeometricStepsCauchy) and converges in the
+// complete plane; a converges to the same limit, its terms past N being
+// those of b.
+var GeometricStepsConverge = geometricStepsConvergeThm{family.Add(registry.ProofEntry{
+	Name: "GeometricStepsConverge",
+	Key:  "prop_9ff43a4ad6e02b47",
+	Build: family.Theorem(Statement{
+		Binders: "∀a:(num → complex). ∀q:real. ∀N:num.",
+		Hypotheses: []string{
+			"&0 ≤ q",
+			"q < &1",
+			"∀n:num. N ≤ n ⇒ |a(n + 1) - a(n)| ≤ q ^ n",
+		},
+		Conclusion: "∃l:complex. a ⟶ l",
+	}, func(
+		arg *Argument,
+		a *Arrow[Nat, Complex],
+		q *Expr[Real],
+		N *Expr[Nat],
+		nonneg, belowOne, steps Fact,
+	) {
+		b, shift := arg.LetAs[Fun[Nat, Complex]]("b", "λk:num. a(N + k)")
+		shiftedSteps := arg.Have(
+			"the shifted sequence b(k) = a(N + k) has steps at most q^N·q^k",
+			"∀k:num. dist(b(k + 1), b(k)) ≤ q ^ N * q ^ k",
+			Derive(func(c *Argument) {
+				k := c.FixAs[Nat]("k")
+				indices := c.Have(
+					"N + k lies past N, and the index after it is N + k + 1",
+					"N ≤ N + k ∧ N + (k + 1) = N + k + 1",
+					ByArith())
+				c.Show(
+					"the step of b at k is the step of a at N + k, at most q^(N + k) = q^N·q^k",
+					By(shift, indices, steps.At(c.TermAs[Nat]("N + k")), ComplexDistDef, real_pow.PowAdd.At(q, N, k)))
+			}))
+		inPlane := arg.Have(
+			"every term of b is a point of the plane",
+			"∀k:num. b(k) ∈ 𝕌",
+			BySets())
+		cauchy := arg.Have(
+			"so b is Cauchy",
+			"metric_cauchy(𝕌, complex_dist, b)",
+			By(
+				inPlane,
+				nonneg,
+				belowOne,
+				shiftedSteps,
+				complete_metric.GeometricStepsCauchy.Read(ComplexMetric).At(b, q, arg.TermAs[Real]("q ^ N"))))
+		l, limit := arg.ObtainAs[Complex](
+			"and converges, the plane being complete",
+			"∃l:complex. b ⟶ l",
+			By(
+				cauchy,
+				ComplexComplete,
+				complete_metric.MetricCompleteDef.At(
+					arg.TermAs[Set[Complex]]("𝕌"), arg.TermAs[Fun2[Complex, Complex, Real]]("complex_dist")),
+				ConvergesIffMetric))
+		near := arg.Unfolded(limit, ComplexConvergesToDef)
+		arg.Take(l)
+		arg.Do(Unfold(ComplexConvergesToDef))
+		ε := arg.FixAs[Real]("ε")
+		positive := arg.Assume()
+		_, tail := arg.ObtainAs[Nat](
+			"past some K every b(k) is within ε of l",
+			"∃K:num. ∀k:num. K ≤ k ⇒ |b(k) - l| < ε",
+			By(near.At(ε), positive))
+		arg.Take(arg.TermAs[Nat]("N + K"))
+		arg.FixAs[Nat]("n")
+		past := arg.Assume()
+		shifted := arg.Have(
+			"n − N lies past K, and N + (n − N) is n",
+			"K ≤ n - N ∧ N + (n - N) = n",
+			ByArith(past))
+		arg.Show(
+			"so a(n), the term of b at n − N, is within ε of l",
+			By(shift, shifted, tail.At(arg.TermAs[Nat]("n - N"))))
+	}),
 })}
 
 // BolzanoWeierstrass — a bounded sequence of complex numbers has a

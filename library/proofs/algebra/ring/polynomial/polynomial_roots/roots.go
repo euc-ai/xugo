@@ -1,6 +1,7 @@
 // roots.go — the linear factor x − a; the factor theorem over any
-// commutative ring and, over a domain, the splitting off of a root and the
-// bound of the roots by the degree; coprime polynomials share no root;
+// commutative ring and, over a domain, the splitting off of a root (with a
+// monic quotient when the polynomial is monic) and the bound of the roots by
+// the degree; coprime polynomials share no root;
 // finitely many polynomials over a subfield have a common multiple at a
 // point; and the monic polynomial vanishing on a finite set, unique and
 // fixed by every endomorphism permuting the set.
@@ -644,6 +645,90 @@ var RootFactorization = rootFactorizationThm{family.Add(registry.ProofEntry{
 		arg.Show(
 			"q has the required factorization, degree, and roots",
 			By(qOver, qNonzero, factorEquation, degreeStep, rootsEquation))
+	}),
+})}
+
+// MonicRootFactorization — over a domain, a root a of a monic polynomial p
+// splits off the factor x − a with a monic quotient q one lower in degree
+// (RootFactorization): x − a is monic of degree one, so the leading
+// coefficient of p = (x − a) q is that of q (LeadingCoefficientMul).
+var MonicRootFactorization = monicRootFactorizationThm{family.Add(registry.ProofEntry{
+	Name: "MonicRootFactorization",
+	Key:  "prop_a04128d820bca2c6",
+	Build: integral_domain.IntegralDomainOn.Law(Statement{
+		Binders: "∀p:(num → A). ∀a:A.",
+		Hypotheses: []string{
+			"polynomial_over(R.carrier, p)",
+			"polynomial_monic(p)",
+			"a ∈ R.carrier",
+			"polynomial_eval(p, a) = R.zero",
+		},
+		Conclusion: "∃q:(num → A). " +
+			"    polynomial_over(R.carrier, q) ∧ " +
+			"    polynomial_monic(q) ∧ " +
+			"    p = polynomial_mul(«linear»(a), q) ∧ " +
+			"    polynomial_degree(p) = suc(polynomial_degree(q))",
+	}, func(
+		arg *Argument,
+		domain integral_domain.IntegralDomainFact[on.R],
+		p *Arrow[Nat, A],
+		a *Expr[A],
+		given Fact,
+	) {
+		parts := arg.Conjuncts(
+			given,
+			"p is over the domain",
+			"p is monic",
+			"a lies in the carrier",
+			"a is a root of p")
+		aMember := arg.MemberOf[on.R](a, parts[2])
+		ring := integral_domain.Ring.Read(domain)
+		nonzero := arg.Have(
+			"a monic polynomial over a domain is not zero",
+			"p ≠ vec_zero",
+			By(parts[1], polynomial.MonicNonzero.Read(domain).At(p)))
+		q, factor := arg.UnpackAs[Fun[Nat, A]](
+			GroupPremises(parts[0], nonzero, parts[3], RootFactorization.Read(domain).At(p, aMember)),
+			"q")
+		factorParts := arg.Conjuncts(
+			factor,
+			"q is over the domain",
+			"q is not zero",
+			"p is (x − a) q",
+			"q is one lower in degree",
+			"the roots of p are a and those of q")
+		linear := arg.Conjuncts(
+			LinearFactor.Read(ring).At(aMember),
+			"x − a is a polynomial over the domain",
+			"it is monic",
+			"it has degree at most one",
+			"its value at each point y of the domain is y − a",
+			"it vanishes at a",
+			"and its degree is one when one is not zero")
+		leading := arg.Have(
+			"the leading coefficient of q is that of p = (x − a) q, which is one",
+			"q(polynomial_degree(q)) = R.one",
+			ByArith(
+				ring,
+				aMember,
+				factorParts[0],
+				factorParts[2],
+				factorParts[3],
+				arg.Unfolded(parts[1], polynomial.PolynomialMonicDef),
+				arg.Unfolded(linear[1], polynomial.PolynomialMonicDef),
+				linear[0],
+				linear[5],
+				integral_domain.OneNotZero.Read(domain),
+				polynomial.LeadingCoefficientMul.Read(ring).At(arg.TermAs[Fun[Nat, A]]("«linear»(a)"), q),
+				polynomial.CoefficientIn.At(
+					arg.TermAs[A]("R.zero"),
+					arg.TermAs[Set[A]]("R.carrier"),
+					q,
+					arg.TermAs[Nat]("polynomial_degree(q)"))))
+		arg.Take(q)
+		arg.Show(
+			"q is monic, and p = (x − a) q one degree up",
+			By(factorParts[0], leading, factorParts[2], factorParts[3], polynomial.PolynomialMonicDef))
 	}),
 })}
 

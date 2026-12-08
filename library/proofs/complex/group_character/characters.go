@@ -12,7 +12,6 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/roots_of_unity"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/cyclic_group"
@@ -69,7 +68,7 @@ var CharacterMul = characterMulThm{family.Add(registry.ProofEntry{
 			units := a.TermAs[GroupOps[Complex]]("field_units(complex_field_ops)")
 			a.Show(
 				"χ carries the product to the product of nonzero complex numbers, which is complex multiplication",
-				By(hom, xIn, yIn, group_homomorphism.MapMul.At(G, units, χ, x, y), roots_of_unity.FieldUnitsDef))
+				By(hom, xIn, yIn, group_homomorphism.MapMul.At(G, units, χ, x, y), field.FieldUnitsDef))
 		}),
 })}
 
@@ -214,10 +213,7 @@ var TrivialCharacter = trivialCharacterThm{family.Add(registry.ProofEntry{
 								By(source)),
 							Case(
 								"ℂ is a field on its carrier, so its nonzero numbers form a multiplicative group",
-								By(
-									complex_field.FieldOn,
-									abelian_group.GroupOn.At(units),
-									roots_of_unity.FieldUnitsAbelianGroupOn.At(F))),
+								By(complex_field.FieldOn, abelian_group.GroupOn.At(units), field.FieldUnitsAbelianGroupOn.At(F))),
 							Case(
 								"the function sends each point of the carrier to the nonzero value 1",
 								Derive(func(b *Argument) {
@@ -731,10 +727,7 @@ var CyclicCharacter = cyclicCharacterThm{family.Add(registry.ProofEntry{
 			target := a.Have(
 				"the units of ℂ's field, the nonzero complex numbers, form a group",
 				"group_on(field_units(complex_field_ops))",
-				By(
-					complex_field.FieldOn,
-					abelian_group.GroupOn.At(units),
-					roots_of_unity.FieldUnitsAbelianGroupOn.At(F)))
+				By(complex_field.FieldOn, abelian_group.GroupOn.At(units), field.FieldUnitsAbelianGroupOn.At(F)))
 			values := a.Have(
 				"on the subgroup the conditional selects the power of w",
 				"∀y:A. y ∈ K ⇒ χ(y) = w ^ r(y)",
@@ -1132,7 +1125,7 @@ var CharacterExtendsOneStep = characterExtendsOneStepThm{family.Add(registry.Pro
 								periodIn,
 								group_homomorphism.MapPow.At(R, units, χ, pd, m),
 								group.RestrictGroupDef,
-								roots_of_unity.FieldUnitsDef))
+								field.FieldUnitsDef))
 						b.Show(
 							"the root raised to d then m gives the required power",
 							By(
@@ -1531,7 +1524,7 @@ var CharacterExtendsOneStep = characterExtendsOneStepThm{family.Add(registry.Pro
 						multiplies,
 						group_homomorphism.GroupHomomorphism.At(S, units, extension),
 						group.RestrictGroupDef,
-						roots_of_unity.FieldUnitsDef))
+						field.FieldUnitsDef))
 				extendedCharacter := a.Have(
 					"the homomorphism vanishes outside L and is a character",
 					"group_character(restrict_group(G, L), extension)",

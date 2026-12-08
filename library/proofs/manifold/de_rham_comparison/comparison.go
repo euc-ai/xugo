@@ -2,7 +2,7 @@ package de_rham_comparison
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham"
@@ -113,7 +113,7 @@ var IntegrationConnecting = integrationConnectingThm{family.Add(registry.ProofEn
 	Name: "IntegrationConnecting",
 	Key:  "prop_63ae5a6e210d3738",
 	Deps: []registry.EntryLike{
-		chain_complex.CoconnectingNaturality,
+		cohomology_long_exact.CoconnectingNaturality,
 		smooth_singular.IntegrationNaturality,
 		smooth_singular.MayerVietoris,
 		smooth_singular.OpenSubmanifoldSingularSet,

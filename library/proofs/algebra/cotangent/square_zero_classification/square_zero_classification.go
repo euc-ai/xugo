@@ -19,7 +19,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/standard_resolution"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/free_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
@@ -295,9 +295,9 @@ var ExtensionRealizeClass = extensionRealizeClassThm{family.Add(registry.ProofEn
 		free_algebra.FreeAlgebraConstHom,
 		cotangent_complex.CotangentCohomologyDef,
 		cotangent_complex.CotangentCochainComplex,
-		chain_complex.CohomologyModuleDef,
-		chain_complex.CocyclesDef,
-		chain_complex.CoboundariesSucc,
+		cochain_complex.CohomologyModuleDef,
+		cochain_complex.CocyclesDef,
+		cochain_complex.CoboundariesSucc,
 		quotient_group.InLeftCosets,
 		group.InOwnLeftCosetOn,
 		group.LeftCosetEqOn,
@@ -353,7 +353,7 @@ var ExtensionRealizeRoundTrip = extensionRealizeRoundTripThm{family.Add(registry
 		cohomology_one.CocycleConormalLinearInverse,
 		cohomology_one.ConormalClassDef,
 		cotangent_complex.CotangentCochainComplex,
-		chain_complex.CoboundariesSucc,
+		cochain_complex.CoboundariesSucc,
 		square_zero_extension.LiftExtractConormal,
 		square_zero_extension.LiftSumKernelAndQuotientIso,
 		square_zero_extension.ShearGraphExtensionIso,

@@ -4,7 +4,7 @@ package de_rham_cover
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham"
 	"github.com/euc-ai/xugo/library/proofs/manifold/differential_form"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
@@ -123,7 +123,7 @@ var ConnectingNaturality = connectingNaturalityThm{family.Add(registry.ProofEntr
 		CoverPullbackSquares,
 		de_rham.PullbackCochain,
 		de_rham.PullbackDef,
-		chain_complex.CoconnectingNaturality,
+		cohomology_long_exact.CoconnectingNaturality,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n m k:num. " +
@@ -183,7 +183,7 @@ var ConnectingWedgeRight = connectingWedgeRightThm{family.Add(registry.ProofEntr
 		differential_form.WedgeForm,
 		differential_form.RestrictionWedge,
 		differential_form.ExteriorDerivativeLeibniz,
-		chain_complex.CocycleLiftPullback,
+		cohomology_long_exact.CocycleLiftPullback,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n k p:num. " +
@@ -237,7 +237,7 @@ var ConnectingWedgeLeft = connectingWedgeLeftThm{family.Add(registry.ProofEntry{
 		differential_form.WedgeForm,
 		differential_form.RestrictionWedge,
 		differential_form.ExteriorDerivativeLeibniz,
-		chain_complex.CocycleLiftPullback,
+		cohomology_long_exact.CocycleLiftPullback,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n k p:num. " +

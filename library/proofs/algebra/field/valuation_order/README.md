@@ -9,4 +9,6 @@ The valuation laws range over pairs of nonzero elements; a product of two of the
 | `ValuationOrderDef` | `valuation_order`: ring_ops(A) → (A → int) → bool |
 | `UniqueExtremeOrderNonzero` | A unique term of least order determines the order and nonvanishing of a finite sum |
 | `PowerOrder` | A nonzero element of a field has nonzero powers, each of order the exponent times its own |
+| `InverseOrder` | Under a valuation on a field, one has order zero and an inverse has the opposite order. |
+| `UniformizerKeepsOrder` | A ring map of valued fields that keeps elements of nonnegative order nonnegative and sends a uniformizer to an element of order one keeps the order of every nonzero element |
 | `DistinctOrdersSumNonzero` | A finite sum with a nonzero term, whose nonzero terms have pairwise different orders, is nonzero |

@@ -99,10 +99,12 @@ type byPremise struct {
 	derivedCert Prop
 	// coefficient — the SCALED flavor (fact.go Scaled): after the
 	// premise, an equation l = r, is installed and grounded — or, a
-	// derived premise, asserted and resident — its congruence c·l = c·r
-	// under the carrier's multiplication is added as a hypothesis,
-	// proved from the equation (phase 3b). On the wire as `scaled` +
-	// `coefficient`.
+	// derived premise, asserted and resident — and the guards of its
+	// instance are discharged from the list's premises, its congruence
+	// c·l = c·r under the carrier's multiplication is added as a
+	// hypothesis, proved from the equation (phase 3b), and kept beside
+	// it through the arithmetic closer's rounds (restoreCongruences).
+	// On the wire as `scaled` + `coefficient`.
 	coefficient Term
 	// readingUnder marks the derived flavor's other tenant: a law read
 	// under a RESIDENT hypothesis (proof.Read at a resident fact). It is
@@ -263,6 +265,12 @@ type _ByStep struct {
 	// Set by the ladder's numeral rungs alone (applyLadder), never
 	// serialized: every other attempt is the By as its facts state it.
 	numerals bool
+	// applications marks the attempt of the ladder's last arith rung
+	// (applyLadder): its closer compares the applications the leaf spells
+	// by their arguments and reads a value denied to one
+	// (omega.ArithPolicy.Applications). Set by that rung alone, never
+	// serialized: every other attempt is the close as it was written.
+	applications bool
 
 	// site is the author's file:line for a Go-built By (_ByAction.site),
 	// empty for a session-built one; runtime only — the audit names it.
@@ -302,6 +310,26 @@ type _ByStep struct {
 	// terminal close: what a failure reads to name an install that
 	// misses constants the leaf holds (installReadingNote).
 	bareInstalls []byBareInstall
+	// installedLeaf is the working leaf once every premise is installed,
+	// set with bareInstalls and before the terminal close conditions it:
+	// where installReadingNote finds an instance that a premise listed
+	// after a bare law brought.
+	installedLeaf Prop
+	// scaled lists the scaled premises this attempt installed
+	// (applyInner, phase 3b), set before the terminal close: what the
+	// arithmetic closer's rounds read to keep each congruence beside its
+	// equation (restoreCongruences).
+	scaled []byScaled
+}
+
+// byScaled is a scaled premise as an attempt installed it: the
+// coefficient, and the equation the leaf holds for the premise, its
+// guards discharged — named by a handle bound on the attempt's private
+// tree, so the equation is followed through the steps of the close
+// that respell it.
+type byScaled struct {
+	coefficient Term
+	equation    *HypHandle
 }
 
 // byInstallProbe is what an install probe reports (_ByStep.installs).
@@ -354,7 +382,7 @@ func (step _ByStep) cond() *conditioner {
 // proof's scope, with the numeral reading in an attempt the ladder runs
 // with it and without in every other.
 func (step _ByStep) door() rungOpts {
-	return rungOpts{scope: step.scope, plain: !step.numerals}
+	return rungOpts{scope: step.scope, ctx: context.Background(), discharge: context.Background(), plain: !step.numerals}
 }
 
 // readsNumerals reports whether the ladder has numeral rungs for this
@@ -594,7 +622,9 @@ func (step _ByStep) apply(p Prop) *SubGoals { return step.applyLadder(p) }
 // leaf that loses no premise is searched first. A close made on the
 // pruned leaf records the plan of that run, which replaces, and its
 // replay is rung 2 applying the plan. The arithmetic closer reads its
-// facts wide and is handed the whole leaf alone. Rung 3 (live mode only —
+// facts wide and is handed the whole leaf alone; it has a rung of its
+// own after every other, which reads the applications the leaf spells
+// (applicationsRung). Rung 3 (live mode only —
 // a strict replay must not live-refute) retries the bare spelling with
 // full semantics: conditioning must never LOSE a goal the bare spelling
 // closes (the no-lost-search-power boundary); if rung 3 fails too, rung
@@ -611,7 +641,10 @@ func (step _ByStep) apply(p Prop) *SubGoals { return step.applyLadder(p) }
 // replay, the conditioned attempt once more where rung 2 failed. Every
 // other attempt reads no numeral, so a By recorded before the reading,
 // or one whose listed facts supply its numeral guards, replays by the
-// steps and on the rows it recorded.
+// steps and on the rows it recorded. A live run on a store that holds
+// those rows closes on them too: where the reading alone closes the
+// leaf, rung 2 is asked of the store first, as a strict replay runs it
+// (probeConditioned), and its close is the By's.
 //
 // The rungs run under a whistle watch (skeleton.WatchWhistle): a
 // divergence-whistle cut reported while they run names this By — its
@@ -624,6 +657,12 @@ func (step _ByStep) apply(p Prop) *SubGoals { return step.applyLadder(p) }
 // are not the close.
 func (step _ByStep) applyLadder(p Prop) *SubGoals {
 	if byAuditProbe(step.ctx) {
+		// An economy-audit probe runs the ladder again, after the close,
+		// on a respelling of the By — and only the recorder runs the
+		// audit. What its rungs use (a numeral reading's bundles, a
+		// constant unfolded) is no use of the proof's, and a replay never
+		// makes it, so it goes to a trial scope nothing accepts.
+		step.scope = step.scope.trial()
 		step.closeReport, step.recordsReport, step.closeTrace = nil, nil, nil
 		step.whistleReport = nil
 	}
@@ -765,7 +804,7 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 		if sg != nil {
 			return closed(sg)
 		}
-		if cut, isCut := failure.(byCutOff); isCut {
+		if cut, isCut := failure.(*byCutOff); isCut {
 			panic(cut)
 		}
 	}
@@ -792,9 +831,29 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 	strict := step.env.RequireCNFCacheHit || replay != nil
 	if numerals && !strict {
 		arm()
-		reading := step
-		reading.numerals = true
-		if sg := reading.probeKeyless(p); sg != nil {
+		if sg, trial := step.probeReading(p); sg != nil {
+			// The reading alone closes the leaf, and the store may hold
+			// a close of the By as written all the same: rung 1 has
+			// asked for the bare leaf's certificate, and a recording
+			// that closed at rung 2 left the conditioned leaf's, with
+			// its plan. A strict replay closes on those rows before it
+			// reads a numeral, so rung 2 is asked of the store as the
+			// replay runs it, and where it closes the reading's close is
+			// dropped with its trial: a run that kept it would record a
+			// use of the arithmetic bundles its replay does not make,
+			// and the recorder, which holds the two to one record, could
+			// not record the member again. The rung is asked only here,
+			// after the reading has closed: before it, every By the
+			// refuter has to search would pay the key of one more leaf
+			// for a miss.
+			read, trace := step.audit, step.closeTrace.snapshot()
+			arm()
+			if recorded := step.probeConditioned(p); recorded != nil {
+				return closed(recorded)
+			}
+			step.audit = read
+			step.closeTrace.restore(trace)
+			step.scope.acceptTrial(trial)
 			noteByClose(step.ctx, byNumeralRoute)
 			return closed(sg)
 		}
@@ -804,15 +863,24 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 	step.s4 = &byS4State{}
 	arm()
 	if strict {
-		if !numerals && !plannedReplay {
+		if !numerals && !plannedReplay && !step.arith {
 			return closed(step.applyInner(p))
 		}
 		sg, failure := step.attempt(p)
 		if sg != nil || failure == nil {
 			return closed(sg)
 		}
-		if cut, isCut := failure.(byCutOff); isCut {
+		if cut, isCut := failure.(*byCutOff); isCut {
 			panic(cut)
+		}
+		if step.arith {
+			// The recording closed at the rung that reads the leaf's
+			// applications, or nowhere.
+			arm()
+			if sg := step.applicationsRung(p); sg != nil {
+				return closed(sg)
+			}
+			panic(failure)
 		}
 		if plannedReplay {
 			// The plan's rung did not close: the bare probe, passed over
@@ -892,6 +960,13 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 			return closed(sg)
 		}
 	}
+	if step.arith {
+		step.stopIfCut("before the rung reading the leaf's applications")
+		arm()
+		if sg := step.applicationsRung(p); sg != nil {
+			return closed(sg)
+		}
+	}
 	if conditionedFailure != nil {
 		if text, isText := conditionedFailure.(string); isText && prunedRun {
 			conditionedFailure = text + "\n" + byPrunedNote
@@ -900,6 +975,28 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 	}
 	return nil
 }
+
+// applicationsRung is the arithmetic closer's last rung: the conditioned
+// attempt once more, its closer reading the applications the leaf spells
+// (_ByStep.applications) — two of one head compared by their arguments
+// in the rounds' last firing, and a value denied to one. It is run after
+// every rung of the close as written has failed, live and under a strict
+// replay alike, so a close made without the reading is made by the steps
+// it was made by, on the library reads it recorded, and a recording that
+// closed here replays here. nil where the rung does not close either.
+func (step _ByStep) applicationsRung(p Prop) *SubGoals {
+	reading := step
+	reading.applications, reading.condition, reading.s4 = true, true, &byS4State{}
+	sg, _ := reading.attempt(p)
+	if sg != nil {
+		noteByClose(step.ctx, byApplicationsRoute)
+	}
+	return sg
+}
+
+// byApplicationsRoute is the route a close adds where the rung that
+// closed is the one that reads the leaf's applications (applicationsRung).
+const byApplicationsRoute = "reading the leaf's applications"
 
 // byNumeralRoute is the route a close adds where the rung that closed
 // is one of the ladder's that read numerals (applyLadder).
@@ -983,7 +1080,7 @@ func rungFailure(r any) any {
 // ladder's, so the next poll of the ladder would raise one, naming its
 // own stage and not the one the time went to.
 func probeFailure(r any) {
-	if cut, ok := rungFailure(r).(byCutOff); ok {
+	if cut, ok := rungFailure(r).(*byCutOff); ok {
 		panic(cut)
 	}
 }
@@ -1009,15 +1106,69 @@ func (step _ByStep) probeBare(p Prop) (sg *SubGoals) {
 // state stays the ladder's: a leaf this probe carried to resolution is
 // captured for Probe A, which then says so when the conditioned leaf
 // closes under Basic() — the advice a warm run could not give while rung
-// 1 answered first.
+// 1 answered first. It runs on the proof's own scope, since a strict
+// replay runs it too.
 func (step _ByStep) probeKeyless(p Prop) (sg *SubGoals) {
 	defer func() { probeFailure(recover()) }()
+	return step.keylessRung().applyInner(p)
+}
+
+// probeReading is the keyless probe reading numerals: the one rung a
+// live ladder runs and a strict replay never does (applyLadder). The
+// reading can fire on a leaf that then reaches resolution, where the
+// probe stops — a guard read ⊤ is a use of the arithmetic bundles though
+// the probe does not close — and a probe that closes may still give way
+// to a close the store holds. So its attempt runs on a trial scope
+// (ProofScope.trial), returned with its close: the ladder accepts the
+// trial where the probe's close is the By's, and otherwise the recording
+// holds no use the replay of its close never makes.
+func (step _ByStep) probeReading(p Prop) (sg *SubGoals, trial *ProofScope) {
+	defer func() { probeFailure(recover()) }()
+	rung := step.keylessRung()
+	rung.numerals = true
+	rung.scope = step.scope.trial()
+	return rung.applyInner(p), rung.scope
+}
+
+// keylessRung is the step as probeKeyless runs it: conditioned, the
+// refuter barred, S4's grounding off, its failure read as "did not close".
+func (step _ByStep) keylessRung() _ByStep {
 	step.ctx = withNoRefuteProbe(step.ctx)
 	step.condition = true
 	step.keyless = true
 	step.s4 = &byS4State{}
 	step.failureUnread = true
+	return step
+}
+
+// probeConditioned is rung 2 asked of the store alone, as a strict
+// replay runs it: the conditioned attempt with its refutes cache-only
+// and its grounding the plan the store holds for the leaf, none searched
+// (withStoredPlansOnly). It closes where a recording of the By as
+// written closed at rung 2 and left its rows in the store, and nowhere
+// else; it searches nothing and writes no row.
+func (step _ByStep) probeConditioned(p Prop) (sg *SubGoals) {
+	defer func() { probeFailure(recover()) }()
+	step.ctx = withStoredPlansOnly(withCNFCacheOnlyProbe(step.ctx))
+	step.condition = true
+	step.s4 = &byS4State{}
+	step.failureUnread = true
 	return step.applyInner(p)
+}
+
+// storedPlansOnlyKey marks a context under which the grounding stage
+// applies the plan the store holds for the leaf and searches for none,
+// as it does under a strict replay (groundStage): the mark of rung 2
+// asked of the store alone (probeConditioned).
+type storedPlansOnlyKey struct{}
+
+func withStoredPlansOnly(ctx context.Context) context.Context {
+	return context.WithValue(ctx, storedPlansOnlyKey{}, true)
+}
+
+func storedPlansOnly(ctx context.Context) bool {
+	v, _ := ctx.Value(storedPlansOnlyKey{}).(bool)
+	return v
 }
 
 // cnfCacheOnlyProbeKey marks a context as By's rung-1 probe: CNF
@@ -1126,6 +1277,23 @@ func appendUniquePropKey(keys []core.PropKey, key core.PropKey) []core.PropKey {
 		return keys
 	}
 	return append(keys, key)
+}
+
+// snapshot is the trace as it stands and restore puts one back: a rung
+// asked after a close that may yet be the By's runs between the two, and
+// what it notes is dropped where it does not close. Both are no-ops on
+// the nil trace of a By nothing observes.
+func (t *byCloseTrace) snapshot() byCloseTrace {
+	if t == nil {
+		return byCloseTrace{}
+	}
+	return byCloseTrace{routes: slices.Clone(t.routes), keys: slices.Clone(t.keys), plans: slices.Clone(t.plans)}
+}
+
+func (t *byCloseTrace) restore(held byCloseTrace) {
+	if t != nil {
+		*t = held
+	}
 }
 
 // holdsKey / holdsPlan report whether the close touched the row.
@@ -1285,7 +1453,7 @@ type byCutOff struct {
 	cause  error
 }
 
-func (c byCutOff) Error() string {
+func (c *byCutOff) Error() string {
 	return fmt.Sprintf("By: the %s close was cut off %s — its context is done (%v): the request's deadline "+
 		"or budget passed, or its caller went away. The close did not run to its end, so this is no "+
 		"evidence about the premises or the shape. Make the step smaller — fewer premises, or the "+
@@ -1297,7 +1465,7 @@ func (c byCutOff) Error() string {
 // names the unit of work it stops before.
 func (step _ByStep) stopIfCut(stage string) {
 	if err := step.ctx.Err(); err != nil {
-		panic(byCutOff{closer: step.closerName(), stage: stage, cause: err})
+		panic(&byCutOff{closer: step.closerName(), stage: stage, cause: err})
 	}
 }
 
@@ -1309,7 +1477,7 @@ func (step _ByStep) stopIfCut(stage string) {
 func (step _ByStep) cutOffInside() {
 	if r := recover(); r != nil {
 		if cut, ok := utils.AsCut(r); ok {
-			panic(byCutOff{closer: step.closerName(), stage: cut.Where, cause: cut.Cause})
+			panic(&byCutOff{closer: step.closerName(), stage: cut.Where, cause: cut.Cause})
 		}
 		panic(r)
 	}
@@ -1322,7 +1490,7 @@ func (step _ByStep) arithFiring(leaf *GoalStackNode, rounds *_ArithRounds) bool 
 	defer func() {
 		if r := recover(); r != nil {
 			if cut, ok := utils.AsCut(r); ok {
-				panic(byCutOff{closer: step.closerName(), stage: cut.Where, cause: cut.Cause})
+				panic(&byCutOff{closer: step.closerName(), stage: cut.Where, cause: cut.Cause})
 			}
 			panic(r)
 		}
@@ -1340,7 +1508,7 @@ func (step _ByStep) arithFiring(leaf *GoalStackNode, rounds *_ArithRounds) bool 
 func (step _ByStep) installPremise(l *GoalStackNode, claim Prop, exact bool, desc string) bool {
 	installed, cut := l.installLemmaPreserveUntil(step.ctx, claim, exact)
 	if cut {
-		panic(byCutOff{closer: step.closerName(), stage: "inside the install of premise " + desc, cause: step.ctx.Err()})
+		panic(&byCutOff{closer: step.closerName(), stage: "inside the install of premise " + desc, cause: step.ctx.Err()})
 	}
 	return installed
 }
@@ -1534,7 +1702,7 @@ func (step _ByStep) applyInner(p Prop) *SubGoals {
 		func() {
 			defer func() {
 				if r := rungFailure(recover()); r != nil {
-					if cut, ok := r.(byCutOff); ok {
+					if cut, ok := r.(*byCutOff); ok {
 						// An install cut off failed for want of time, and
 						// says nothing of whether the premise materializes.
 						panic(cut)
@@ -1606,9 +1774,9 @@ func (step _ByStep) applyInner(p Prop) *SubGoals {
 				var ok bool
 				preGround := l.Goal
 				if remaining[src.AlphaKey()] > 0 {
-					ok = l.runStep(SpecializeKeep(InstHyp(idx, pr.witnesses...)))
+					ok = l.runStep(SpecializeKeep(SpecializeHyp{HypIndex: idx, Witnesses: pr.witnesses}))
 				} else {
-					ok = l.runStep(Specialize(InstHyp(idx, pr.witnesses...)))
+					ok = l.runStep(Specialize(SpecializeHyp{HypIndex: idx, Witnesses: pr.witnesses}))
 				}
 				if !ok {
 					panic("grounding the resident premise failed")
@@ -1919,7 +2087,7 @@ func (step _ByStep) applyInner(p Prop) *SubGoals {
 						wits = completeClosureWitnesses(nl.Goal, ni, wits, desc)
 					}
 					pre := nl.Goal
-					if !nl.runStep(Specialize(InstHyp(ni, wits...))) {
+					if !nl.runStep(Specialize(SpecializeHyp{HypIndex: ni, Witnesses: wits})) {
 						ws := make([]string, len(wits))
 						for i, w := range wits {
 							ws[i] = ext.PrintTerm(w)
@@ -1955,6 +2123,13 @@ func (step _ByStep) applyInner(p Prop) *SubGoals {
 	// added as a hypothesis, proved from the equation. Keyless: the
 	// assertion's obligation closes from the kernel congruence. A
 	// scaled equation already resident needs nothing.
+	//
+	// The equation of a guarded instance stands behind its guards, and
+	// they are discharged here from the leaf every premise of the list
+	// has been installed into, so the fact that states a guard may be
+	// listed on either side of the instance. A guard the leaf does not
+	// supply leaves an implication, which has no congruence.
+	var scaled []byScaled
 	for i, pr := range step.premises {
 		if pr.coefficient == nil {
 			continue
@@ -1968,30 +2143,41 @@ func (step _ByStep) applyInner(p Prop) *SubGoals {
 			panic(fmt.Sprintf("By: premise %s is scaled but no installed equation was located for it\n  premises: %s",
 				described[i], strings.Join(described, ", ")))
 		}
-		scaled, cert, ok := omega.ScaleEquation(l.Goal.Hyps(), pr.coefficient, eq, libraryReader(step.scope))
-		if !ok {
+		if _, _, guarded := ext.MatchesIMPLY(eq); guarded {
+			_, eq = dischargeGuards(l, eq, true, step.door(), nil)
+			if l = byWorkingLeaf(root, claims); l == nil {
+				break
+			}
+			if guard, _, still := ext.MatchesIMPLY(eq); still {
+				missing := unsuppliedPieces(l.Goal, guard, true, step.door().withDepth(antecedentApplies))
+				if len(missing) == 0 {
+					missing = []core.Term{guard}
+				}
+				spelled := make([]string, len(missing))
+				for j, piece := range missing {
+					spelled[j] = ext.PrintTerm(piece)
+				}
+				panic(fmt.Sprintf("By: premise %s is scaled by %s, but its instance is still guarded: the premises "+
+					"do not supply %s — the coefficient scales the equation behind the guards, so list the fact that "+
+					"states the guard with the instance (GroupPremises(fact, instance))\n  installed: %s",
+					described[i], ext.PrintTerm(pr.coefficient), strings.Join(spelled, ", "), ext.PrintTerm(eq)))
+			}
+		}
+		// The handle is bound where the leaf holds the equation, before
+		// the congruence's assertion gives the leaf its children.
+		var equation *HypHandle
+		if goalHasHypAlpha(l.Goal, eq) {
+			equation = NewHypHandle("the equation of the scaled premise " + described[i])
+			equation.bindTo(l, eq)
+		}
+		if !step.addCongruence(l, pr.coefficient, eq) {
 			panic(fmt.Sprintf("By: premise %s is scaled by %s, but it is not an equation at a carrier the "+
 				"arithmetic layers own (num, real, int, or a ring by a comm_ring / field fact resident or "+
 				"installed) with a coefficient of that carrier's type\n  installed: %s",
 				described[i], ext.PrintTerm(pr.coefficient), ext.PrintTerm(eq)))
 		}
-		if l.Goal.AnyHyp(scaled.AlphaEquals) {
-			continue
-		}
-		if l.Goal.Conclusion().AlphaEquals(scaled) {
-			// The scaled equation IS the goal: the congruence closes the
-			// leaf outright, as an assertion of the goal is no progress.
-			if !l.runStep(_KnownThmStep{strongerGoal: cert}) {
-				panic(fmt.Sprintf("By: the congruence does not close the goal the scaled premise %s states", described[i]))
-			}
-			continue
-		}
-		if !l.runStep(_AssertStep{claim: prop.MakeProp(scaled)}) {
-			panic(fmt.Sprintf("By: asserting the scaled premise %s failed", described[i]))
-		}
-		Assert(len(l.Children()) == 2)
-		if !l.Children()[0].runStep(_KnownThmStep{strongerGoal: cert}) {
-			panic(fmt.Sprintf("By: the congruence does not close the scaled premise %s", described[i]))
+		if equation != nil {
+			scaled = append(scaled, byScaled{coefficient: pr.coefficient, equation: equation})
 		}
 	}
 	// The unapplied-witnesses contract is unconditional: a witnessed
@@ -2040,6 +2226,10 @@ func (step _ByStep) applyInner(p Prop) *SubGoals {
 		step.clauseInstalled = clauseInstalled
 		step.clauseGuards = clauseGuards
 		step.bareInstalls = bareInstalls
+		if l := byWorkingLeaf(root, claims); l != nil {
+			step.installedLeaf = l.Goal
+		}
+		step.scaled = scaled
 		step.goal = p
 		fanned = step.terminalClose(root, &claims, described, droppedText, p.NumHyps())
 	}
@@ -2065,10 +2255,11 @@ func (step _ByStep) applyInner(p Prop) *SubGoals {
 				"evaluation): a product whose factors' signs are not resident needs its sign fact " +
 				"as a premise (a product INSIDE a premise also needs its factors' signs at one " +
 				"strictness — the sign rows fold `&0 < a` with `&0 < b` or `&0 ≤ a` with `&0 ≤ b`, " +
-				"not one of each; the goal's own product reads either); dividing by a variable " +
-				"needs a premise too, whether that is cancelling a positive factor (P·a ≤ P·b, " +
-				"0 < P ⊢ a ≤ b) or reading a factor's sign off the product's; a residual that is " +
-				"propositional over the premises' spelling is the CNF closer's, or By(Normalized, …)"
+				"not one of each; the goal's own product reads either); a divisor is cleared, and " +
+				"a factor cancelled, only on its strict sign — out of an equation, on its being " +
+				"nonzero — so that fact is a premise where the leaf does not hold it; a residual that is " +
+				"propositional over the premises' spelling is the CNF closer's, or By(Normalized, …)" +
+				structureRingDeclineNote(open[0].Goal)
 		default:
 			hint = "the premises are down but the leaf did not close — the facts are present " +
 				"in a different shape than the refuter meets them in: try By(Normalized, …)"
@@ -2103,6 +2294,62 @@ func (step _ByStep) applyInner(p Prop) *SubGoals {
 	rootFn := buildByReconstruct(root, claimIndex)
 	rec := func(certs ...Prop) Prop { return rootFn(certs) }
 	return tactic.MakeSubGoals(p, rec, childGoals...)
+}
+
+// addCongruence adds to the leaf l, which holds the equation eq,
+// `x = y`, its congruence `c·x = c·y` under the multiplication of the
+// equation's carrier (omega.ScaleEquation), as a hypothesis proved from
+// the equation. A congruence the leaf already holds needs nothing, and
+// one that is the leaf's goal closes it. false where eq is no equation
+// at a carrier the arithmetic layers own, or c is not of that carrier's
+// type.
+func (step _ByStep) addCongruence(l *GoalStackNode, c, eq Term) bool {
+	scaled, cert, ok := omega.ScaleEquation(l.Goal.Hyps(), c, eq, libraryReader(step.scope))
+	if !ok {
+		return false
+	}
+	if l.Goal.AnyHyp(scaled.AlphaEquals) {
+		return true
+	}
+	if l.Goal.Conclusion().AlphaEquals(scaled) {
+		// The scaled equation IS the goal: the congruence closes the
+		// leaf outright, as an assertion of the goal is no progress.
+		if !l.runStep(_KnownThmStep{strongerGoal: cert}) {
+			panic(fmt.Sprintf("By: the congruence does not close the goal the scaled equation %s states", ext.PrintTerm(eq)))
+		}
+		return true
+	}
+	if !l.runStep(_AssertStep{claim: prop.MakeProp(scaled)}) {
+		panic(fmt.Sprintf("By: asserting the congruence of the scaled equation %s failed", ext.PrintTerm(eq)))
+	}
+	Assert(len(l.Children()) == 2)
+	if !l.Children()[0].runStep(_KnownThmStep{strongerGoal: cert}) {
+		panic(fmt.Sprintf("By: the congruence does not close the scaled equation %s", ext.PrintTerm(eq)))
+	}
+	return true
+}
+
+// restoreCongruences puts back, on the working leaf, the congruence of
+// each scaled premise the leaf no longer holds. The simplifier that
+// runs between the arithmetic closer's firings, and a shaping's
+// Basic(), rewrite by the leaf's equations: `c·x = c·y` beside `x = y`
+// is to them `c·y = c·y`, a hypothesis that says nothing, and they
+// drop it — though it is the one row the equality deciders cannot
+// derive, which is why the author scaled the premise. So the closer
+// puts it back before each firing reads the leaf, from the premise's
+// equation as the leaf now spells it (byScaled.equation). An equation
+// the steps dropped, split, or left no equation has no congruence to
+// put back.
+func (step _ByStep) restoreCongruences(root *GoalStackNode, claims []*GoalStackNode) {
+	for _, sc := range step.scaled {
+		l := byWorkingLeaf(root, claims)
+		if l == nil {
+			return
+		}
+		if at, err := sc.equation.resolve(l); err == nil {
+			step.addCongruence(l, sc.coefficient, l.Goal.Hyp(at))
+		}
+	}
 }
 
 // buildByReconstruct composes the private tree's per-node tactic
@@ -2328,8 +2575,9 @@ func byNothingClearedAdvice(leafHyps int) string {
 		"it) before expecting it to identify spellings. Under arith two applications of one " +
 		"head meet where their arguments decide equal under the premises (f(n - 1 - i) and " +
 		"f(q + 1) beside i + 1 < n and q = n - 1 - (i + 1)), an equation, a predicate and a " +
-		"membership alike; a comparison of two such atoms at a number carrier (g(n + 1 + 1) ≤ " +
-		"g(n + 2)) is the layers' formula and is not read by its arguments — rewrite it first."
+		"membership alike, and under a sum, a product or a comparison of a ring as well " +
+		"(g(n + 1 + 1) + 1 ≤ g(n + 2) + 1): two applications this leaf still spells apart have " +
+		"arguments the premises do not make equal."
 	if leafHyps == 0 {
 		return "\nthis leaf has no ambient hyps, so the clear pass had nothing to work on: it is no " +
 			"evidence either way, and nothing here says the premise list is complete. Every premise " +
@@ -2417,6 +2665,31 @@ func bySetEquationNote(leaf *GoalStackNode) string {
 		"the same premises (in a session, the same `by` without settac)."
 }
 
+// structureRingDeclineNote names, for a leaf the arith closer left open
+// whose goal is an equation that only rings on a carrier set read, the
+// ring's carrier and the atoms whose membership in it the leaf's
+// hypotheses do not hold — the goal's, and those of the equation
+// hypotheses a combination would read — so the author names the fact
+// rather than a law. The leaf is the one the closer was handed, the
+// unnamed hypotheses cleared. Empty where the structure ring names no
+// atom.
+func structureRingDeclineNote(leaf Prop) string {
+	set, atoms := omega.StructureRingMissingMemberships(leaf.Hyps(), leaf.Conclusion())
+	if len(atoms) == 0 {
+		return ""
+	}
+	names := make([]string, len(atoms))
+	for i, a := range atoms {
+		names[i] = ext.PrintTerm(a)
+	}
+	return fmt.Sprintf("\n  The structure ring reads the goal at the ring on %s but the premises hold no membership in it for %s: "+
+		"a term's membership in the carrier must be named, as a hypothesis or a conjunct of one — the membership itself, "+
+		"or at a set-builder carrier {p | φ} its condition φ at the term (a closure law decides a formed term's); "+
+		"an equation premise over such a term is not read into the combination, and "+
+		"the closer does not infer the membership from one in a subset.",
+		ext.PrintTerm(set), strings.Join(names, ", "))
+}
+
 // terminalClose runs the declared shaping and the terminal closer over
 // the private tree, reproducing the macro's phase-4 semantics verbatim:
 // every shaping step is optional, Broadcast fans the {shape, close}
@@ -2444,7 +2717,7 @@ func (step _ByStep) terminalClose(root *GoalStackNode, claims *[]*GoalStackNode,
 		// below it would read as this rung's failure, and a later rung
 		// would close over it.
 		if r := rungFailure(recover()); r != nil {
-			if cut, ok := r.(byCutOff); ok {
+			if cut, ok := r.(*byCutOff); ok {
 				// A cut-off close failed for want of time: the premise
 				// and shape readings below would misattribute it.
 				panic(cut)
@@ -2568,7 +2841,7 @@ func (step _ByStep) terminalClose(root *GoalStackNode, claims *[]*GoalStackNode,
 			_, cut = leaf.runBasicUntil(step.ctx)
 		}()
 		if cut {
-			panic(byCutOff{closer: closerName, stage: "inside the shaping stage's Basic()", cause: step.ctx.Err()})
+			panic(&byCutOff{closer: closerName, stage: "inside the shaping stage's Basic()", cause: step.ctx.Err()})
 		}
 	}
 	if step.chase {
@@ -2678,6 +2951,7 @@ func (step _ByStep) terminalClose(root *GoalStackNode, claims *[]*GoalStackNode,
 				(shape != nil && (shape.denote > 0 || shape.denoteTerm != nil || shape.hilbert))),
 			recordParts:     !(step.arith || step.settac || step.chase),
 			readMemberships: !(step.settac || step.chase),
+			keepMemberships: !(step.arith || step.settac || step.chase),
 			readRecords:     !step.chase,
 			applyClose:      true,
 			// A premise pinned by name is applied to ONE goal, the one
@@ -2685,7 +2959,7 @@ func (step _ByStep) terminalClose(root *GoalStackNode, claims *[]*GoalStackNode,
 			splitConj: len(step.namedPremises()) == 0,
 		})
 		if c.cut != "" {
-			panic(byCutOff{closer: closerName, stage: c.cut, cause: step.ctx.Err()})
+			panic(&byCutOff{closer: closerName, stage: c.cut, cause: step.ctx.Err()})
 		}
 		// A premise pinned by name is an instruction to APPLY it; a
 		// leaf the rung did not close with it fails here, with the
@@ -2753,9 +3027,15 @@ func (step _ByStep) terminalClose(root *GoalStackNode, claims *[]*GoalStackNode,
 			// firing goes to the next hypothesis or to a deferred drop.
 			// The conclusion is still decided every round: a decision is
 			// another rewrite than the one passed over.
-			rounds := &_ArithRounds{}
+			rounds := &_ArithRounds{applications: step.applications}
 			settle := func(handed Prop) (more bool) {
 				mopUp()
+				// A scaled premise's congruence the mop-up rewrote away
+				// by its own equation stands again for the next firing,
+				// and for the comparison below: a firing the mop-up
+				// undid is passed over whether or not the mop-up took a
+				// congruence with it.
+				step.restoreCongruences(root, *claims)
 				after := byWorkingLeaf(root, *claims)
 				if after == nil || !after.Goal.AlphaEquals(handed) {
 					return true
@@ -2763,8 +3043,21 @@ func (step _ByStep) terminalClose(root *GoalStackNode, claims *[]*GoalStackNode,
 				rounds.passOver = append(rounds.passOver, rounds.fired)
 				return true
 			}
+			// The first firing reads the congruences too: a shaping's
+			// Basic() between the installs and the close rewrites them
+			// away as the mop-up does.
+			if len(step.scaled) > 0 {
+				step.restoreCongruences(root, *claims)
+				if leaf = byWorkingLeaf(root, *claims); leaf == nil {
+					// The shaping left a goal that is a premise's
+					// congruence.
+					noteByClose(step.ctx, "premise")
+					return
+				}
+			}
 			if !step.arithFiring(leaf, rounds) {
-				panic(fmt.Sprintf("the closer %v did not close the leaf\n  on leaf goal: %s", _Arith{}, prop.PrintProp(leaf.Goal)))
+				panic(fmt.Sprintf("the closer %v did not close the leaf\n  on leaf goal: %s%s",
+					Arith(), prop.PrintProp(leaf.Goal), structureRingDeclineNote(leaf.Goal)))
 			}
 			more := settle(leaf.Goal)
 			// A leaf still open here gets further Arith rounds, to a
@@ -3045,7 +3338,8 @@ func byUnsuppliedGuardsNote(spine, leaf *GoalStackNode, advice func(Prop, core.T
 		if !ok {
 			continue
 		}
-		for _, piece := range unsuppliedPieces(leaf.Goal, guard, true, rungOpts{depth: byAssumption, scope: leaf.proofScope}) {
+		rung := rungOpts{depth: byAssumption, scope: leaf.proofScope, ctx: context.Background(), discharge: context.Background()}
+		for _, piece := range unsuppliedPieces(leaf.Goal, guard, true, rung) {
 			note += fmt.Sprintf("\n  the premise %s is still guarded: the context does not supply %s%s%s",
 				clipRunes(ext.PrintTerm(h), 80), clipRunes(ext.PrintTerm(piece), 80), rewrittenAwayNote(spine, piece),
 				advice(leaf.Goal, piece))
@@ -3583,7 +3877,8 @@ type ByPremiseSpec struct {
 	Clause Prop
 	// Coefficient scales the premise (fact.go Scaled; the session's
 	// `coefficient`): the equation's congruence under multiplication by
-	// it is added beside the premise once installed and grounded.
+	// it is added beside the premise once installed and grounded, its
+	// guards discharged.
 	Coefficient Term
 	// ReadingUnder marks a structure law read under a RESIDENT
 	// hypothesis of the goal — proof.Read at a resident fact, as a

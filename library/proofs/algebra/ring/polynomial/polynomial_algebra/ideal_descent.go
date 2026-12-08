@@ -13,9 +13,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
@@ -126,7 +126,7 @@ var LinearCoefficientsMul = linearCoefficientsMulThm{family.Add(registry.ProofEn
 									gInK,
 									zero,
 									kInL,
-									module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(field.RingOn.Read(L))).At(
+									finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(field.RingOn.Read(L))).At(
 										add,
 										zeroL,
 										π,
@@ -141,7 +141,7 @@ var LinearCoefficientsMul = linearCoefficientsMulThm{family.Add(registry.ProofEn
 									gInK,
 									termwise,
 									finiteN,
-									module.ModuleSumCongruence.At(
+									finite_sum.ModuleSumCongruence.At(
 										add,
 										zeroL,
 										below,

@@ -38,7 +38,10 @@ import (
 //     states exactly.
 //
 // A comparison of two atoms at a number carrier, `g(n + 1 + 1) ≤
-// g(n + 2)`, is the layers' formula and is not read here.
+// g(n + 2)`, is the layers' formula and is not read here; nor are two
+// applications under an operation of a ring, in an equation that is the
+// ring's own. A close reads both through its whole leaf, last
+// (atom_arguments.go).
 //
 // Every step is the kernel's: the argument equations are the decider's
 // theorems, and the congruence, the abstraction and the transitivity
@@ -53,63 +56,9 @@ import (
 // equations are asked of: the rewrite this leaf is one leaf of. policy
 // and reader find the structure rings that read a carrier.
 func argumentCongruence(hyps []Term, policy ArithPolicy, reader *LibraryReader, decide func() prop.Rewrite) prop.Rewrite {
-	questions := newArgumentQuestions()
 	read := ringReading(hyps, policy, reader)
-	var equal, decided func(s, t Term) *prop.PropWrapper
-	// equal is `{…} ⊢ s = t` for two applications of one head whose
-	// arguments decide equal pair by pair, or two abstractions whose
-	// bodies do; nil otherwise.
-	equal = func(s, t Term) *prop.PropWrapper {
-		if s.AlphaEquals(t) {
-			return prop.WrapProp(core.Refl(s))
-		}
-		if sa, ok := s.AsAbsTerm(); ok {
-			// The bodies at s's variable, where neither t nor a
-			// hypothesis names it, so the abstraction rule applies.
-			ta, ok := t.AsAbsTerm()
-			x := sa.Var()
-			named := func(u Term) bool { return len(u.Frees(func(v core.VarTerm) bool { return v.Equals(x) })) > 0 }
-			if !ok || !x.Type().Equals(ta.Var().Type()) || named(t) || slices.ContainsFunc(hyps, named) {
-				return nil
-			}
-			eq := decided(sa.Body(), ta.Body().Substitute(core.MakeTermSubst(ta.Var(), x)))
-			if eq == nil || slices.ContainsFunc(eq.Hyps(), named) {
-				return nil
-			}
-			return eq.Abs(x) // ⊢ (λx. sb) = (λx. tb)
-		}
-		sh, sargs := ext.MatchesApply(s)
-		th, targs := ext.MatchesApply(t)
-		if len(sargs) == 0 || len(sargs) != len(targs) || !sh.Equals(th) {
-			return nil
-		}
-		acc := prop.WrapProp(core.Refl(sh)) // ⊢ h = h
-		for i := range sargs {
-			eq := decided(sargs[i], targs[i])
-			if eq == nil {
-				return nil
-			}
-			acc = acc.Apply(eq) // ⊢ h a₁…aᵢ = h b₁…bᵢ
-		}
-		return acc
-	}
-	// decided is `{…} ⊢ a = b`: one term, the equation decided ⊤, or the
-	// two equal by their own arguments.
-	decided = func(a, b Term) *prop.PropWrapper {
-		if a.AlphaEquals(b) {
-			return prop.WrapProp(core.Refl(a))
-		}
-		if !a.Type().Equals(b.Type()) {
-			return nil
-		}
-		question := eqT(a, b)
-		return questions.ask(question.AlphaKey(), func() *prop.PropWrapper {
-			if d := decide()(question); d != nil && prop.Rhs(d).Equals(prop.T) {
-				return d.EqSym().EqMP(prop.DerivesTrue)
-			}
-			return equal(a, b)
-		})
-	}
+	cmp := newArgumentComparison(hyps, func(question Term) *prop.PropWrapper { return decide()(question) })
+	equal := cmp.equal
 	// stated is `{…, h} ⊢ l = r` for an equation h that states it up to
 	// the arguments of its sides, either way round; nil where none does.
 	stated := func(t, l, r Term) *prop.PropWrapper {
@@ -177,6 +126,76 @@ func argumentCongruence(hyps []Term, policy ArithPolicy, reader *LibraryReader, 
 		}
 		return nil
 	}
+}
+
+// argumentComparison compares two applications by their arguments under
+// hyps. decide is the decider an argument equation is asked of: its
+// rewrite of the equation, ⊤ where the hypotheses give it. The answers are
+// kept in questions for as long as the comparison is.
+type argumentComparison struct {
+	hyps      []Term
+	decide    func(question Term) *prop.PropWrapper
+	questions *_ArgumentQuestions
+}
+
+func newArgumentComparison(hyps []Term, decide func(Term) *prop.PropWrapper) *argumentComparison {
+	return &argumentComparison{hyps: hyps, decide: decide, questions: newArgumentQuestions()}
+}
+
+// equal is `{…} ⊢ s = t` for two applications of one head whose arguments
+// decide equal pair by pair, or two abstractions whose bodies do; nil
+// otherwise.
+func (c *argumentComparison) equal(s, t Term) *prop.PropWrapper {
+	if s.AlphaEquals(t) {
+		return prop.WrapProp(core.Refl(s))
+	}
+	if sa, ok := s.AsAbsTerm(); ok {
+		// The bodies at s's variable, where neither t nor a hypothesis
+		// names it, so the abstraction rule applies.
+		ta, ok := t.AsAbsTerm()
+		x := sa.Var()
+		named := func(u Term) bool { return len(u.Frees(func(v core.VarTerm) bool { return v.Equals(x) })) > 0 }
+		if !ok || !x.Type().Equals(ta.Var().Type()) || named(t) || slices.ContainsFunc(c.hyps, named) {
+			return nil
+		}
+		eq := c.decided(sa.Body(), ta.Body().Substitute(core.MakeTermSubst(ta.Var(), x)))
+		if eq == nil || slices.ContainsFunc(eq.Hyps(), named) {
+			return nil
+		}
+		return eq.Abs(x) // ⊢ (λx. sb) = (λx. tb)
+	}
+	sh, sargs := ext.MatchesApply(s)
+	th, targs := ext.MatchesApply(t)
+	if len(sargs) == 0 || len(sargs) != len(targs) || !sh.Equals(th) {
+		return nil
+	}
+	acc := prop.WrapProp(core.Refl(sh)) // ⊢ h = h
+	for i := range sargs {
+		eq := c.decided(sargs[i], targs[i])
+		if eq == nil {
+			return nil
+		}
+		acc = acc.Apply(eq) // ⊢ h a₁…aᵢ = h b₁…bᵢ
+	}
+	return acc
+}
+
+// decided is `{…} ⊢ a = b`: one term, the equation decided ⊤, or the two
+// equal by their own arguments.
+func (c *argumentComparison) decided(a, b Term) *prop.PropWrapper {
+	if a.AlphaEquals(b) {
+		return prop.WrapProp(core.Refl(a))
+	}
+	if !a.Type().Equals(b.Type()) {
+		return nil
+	}
+	question := eqT(a, b)
+	return c.questions.ask(question.AlphaKey(), func() *prop.PropWrapper {
+		if d := c.decide(question); d != nil && prop.Rhs(d).Equals(prop.T) {
+			return d.EqSym().EqMP(prop.DerivesTrue)
+		}
+		return c.equal(a, b)
+	})
 }
 
 // _ArgumentQuestions keeps the answers to the argument equations one leaf

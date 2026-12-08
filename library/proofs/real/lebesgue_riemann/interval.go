@@ -80,12 +80,15 @@ var LebesgueIntegralInterval = lebesgueIntegralIntervalThm{family.Add(registry.P
 				"⋃«relativeTopology» = ⟦a, b⟧",
 				Simp(Fwd(topological_space.SubtopologySpace), Fwd(real_topology.RealSpace)),
 				BySets())
-			levels := MakeProp(arg.Term("∀c:real. lebesgue_measurable({x:real | c < f(x)})"))
 			arg.Do(Suffices(
-				levels,
+				MakeProp(arg.Term("∀c:real. lebesgue_measurable({x:real | c < f(x)})")),
 				"f is Lebesgue measurable when every upper level set {x | c < f(x)} is measurable",
-				Simp(Fwd(lebesgue_integral.LebesgueMeasurableFunctionDef)),
-				By(ResidentHyp(levels))))
+				Given(func(bridge *Argument, levels Fact) {
+					bridge.Do(Simp(Fwd(lebesgue_integral.LebesgueMeasurableFunctionDef)))
+					bridge.Show(
+						"every upper level set of f is measurable",
+						By(levels))
+				})))
 			c := arg.FixAs[Real]("c")
 			preimage := arg.TermAs[Set[Real]]("«relativePreimage»")
 			v, relativeOpen := arg.ObtainAs[Set[Real]](

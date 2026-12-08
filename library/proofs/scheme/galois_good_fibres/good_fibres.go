@@ -3787,7 +3787,6 @@ var ChartFibres = chartFibresThm{family.Add(registry.ProofEntry{
 		Y := arg.TermAs[Set[A]]("«Y»")
 		F := arg.TermAs[Fun[Nat, A]]("«F»")
 		G := arg.TermAs[Set[symmetric_group.Permutation[A]]]("«G»")
-		nothing := arg.TermAs[Set[A]]("∅")
 		single := arg.TermAs[Set[A]]("{z}")
 		lField := arg.Have(
 			"L lies in M",
@@ -3897,20 +3896,6 @@ var ChartFibres = chartFibresThm{family.Add(registry.ProofEntry{
 							"permutation_map(s, y) ∈ image(permutation_map(s), «C»)",
 							BySets(given[1]))))
 			}))
-		overNothing := arg.Have(
-			"an automorphism over k(t) is one of k(t)(z)",
-			"∀p:permutation(A). p ∈ «G» ⇒ p ∈ field_automorphisms(M, ∅, field_adjoin(M, «K», {z}))",
-			Derive(func(b *Argument) {
-				b.FixAs[symmetric_group.Permutation[A]]("p")
-				pIn := b.Assume()
-				b.Show(
-					"forgetting what it fixes",
-					generated.Rw(),
-					BySets(
-						pIn,
-						field_automorphism.FieldAutomorphismsDef.At(fieldM, K, L),
-						field_automorphism.FieldAutomorphismsDef.At(fieldM, nothing, L)))
-			}))
 		fixes := arg.Have(
 			"the group fixes k(t)",
 			"∀p:permutation(A). p ∈ «G» ⇒ ∀y:A. y ∈ «K» ⇒ permutation_map(p, y) = y",
@@ -3940,8 +3925,7 @@ var ChartFibres = chartFibresThm{family.Add(registry.ProofEntry{
 							"z lies in M",
 							"{z} ⊆ M.carrier",
 							BySets(zField)),
-						overNothing.At(p),
-						overNothing.At(q),
+						generated,
 						given[0],
 						given[1],
 						b.Have(
@@ -3957,7 +3941,7 @@ var ChartFibres = chartFibresThm{family.Add(registry.ProofEntry{
 							"and agree at z",
 							"∀y:A. y ∈ {z} ⇒ permutation_map(p, y) = permutation_map(q, y)",
 							BySets(given[2])),
-						field_automorphism.AutomorphismsAgreeOnGenerators.Read(M).At(K, single, p, q)))
+						field_automorphism.AutomorphismsAgreeOnGenerators.Read(M).At(K, K, single, p, q)))
 			}))
 		roots := arg.Have(
 			"F vanishes on the orbit of z",

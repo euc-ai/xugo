@@ -39,8 +39,15 @@
 //	         reaches phase 1 as an equation, where the one-point fusion
 //	         (set_tac_fuse.go) substitutes the witness through; read
 //	         pointwise, the witness would be a λ-term the first-order
-//	         refuter cannot synthesize. Extension is rewritten once,
-//	         before the membership rules.
+//	         refuter cannot synthesize. Where the set-builder's own
+//	         membership was unfolded in this phase — its element w a
+//	         set, bound by an ∃ a union at a family opened — the fusion
+//	         is taken here, through the comprehension_spec still folded
+//	         (fuseFoldedComprehension, set_tac_fuse.go): the membership
+//	         it exposes, `T(k)(X)` at `X ∈ ⋃{T(k) | k | φ}`, is one this
+//	         phase reads, and so is read as `∃k. φ ∧ X ∈ T(k)` stated
+//	         outright is. Extension is rewritten once, before the
+//	         membership rules.
 //	phase 1 (the membership rules): membership REDEXES —
 //	         bool-typed applications whose
 //	         head const is a set-valued vocabulary const — rewrite to
@@ -64,8 +71,9 @@
 // the closing refutes' CNF cache entries):
 //   - per pass, ONE combined fire function walks conclusion-then-hyps in
 //     preorder; at each node the rule priority is fixed (const unfold,
-//     then redex unfold, then extensionalization); the walker is the
-//     same deterministic structural recursion defExpandRewrite uses.
+//     then redex unfold, then the fusion, then extensionalization); the
+//     walker is the same deterministic structural recursion
+//     defExpandRewrite uses.
 //   - def thms resolve through a per-pass anchor map (first preorder
 //     occurrence of the name whose meta carries a def), then rebind
 //     every occurrence via MakeConstTerm(anchorMeta, occType).DefThm() —
@@ -197,7 +205,9 @@ func appHead(t core.AppliedTerm) (core.Term, []core.Term) {
 //     fully-flattened type ends in bool for EVERY set const, and in
 //     phase 1 position is the classifier.) In phase 0 only heads whose
 //     occurrence passes isStatementLevelType fire.
-//  2. [phase 0 only] equality atom at a (τ→…→bool) function type →
+//  2. ∃-one-point fusion of a set-builder's witness: phase 1 on the
+//     witness equation, phase 0 through the folded comprehension_spec.
+//  3. [phase 0 only] equality atom at a (τ→…→bool) function type →
 //     extensionalize via prop.FunEqRewrite (fires repeatedly across
 //     passes until the equality is pointwise).
 func membershipFire(
@@ -222,13 +232,19 @@ func membershipFire(
 					return w
 				}
 			}
-			// ∃-one-point fusion (phase 1): substitute comprehension
-			// witnesses through before the refuter's pre-CNF fun-eq
-			// dissolution can destroy them — see set_tac_fuse.go.
-			if !phase0 {
-				if w := existsOnePointFuse(t); w != nil {
+			// ∃-one-point fusion: substitute comprehension witnesses
+			// through before the refuter's pre-CNF fun-eq dissolution can
+			// destroy them — see set_tac_fuse.go. Phase 1 fuses the
+			// witness equation its own unfolding of comprehension_spec
+			// left; phase 0 fuses through the folded comprehension_spec,
+			// so the membership the substitution exposes is read in the
+			// phase its type assigns it to.
+			if phase0 {
+				if w := fuseFoldedComprehension(t, vocab, anchors); w != nil {
 					return w
 				}
+			} else if w := existsOnePointFuse(t); w != nil {
+				return w
 			}
 		}
 		if phase0 {
@@ -371,7 +387,8 @@ func rewritePropWith(goal Prop, rw func(core.Term) *prop.PropWrapper) *SubGoals 
 // to fixpoint, then phase 1 to fixpoint, under a shared size budget.
 // Returns nil when no rewrite fires in either phase (the caller falls
 // through to residence-or-bare-refute, mirroring SetTacExpand's nil
-// contract). ctx is the live-only abort poll (nil at replay).
+// contract). ctx is the live-only abort poll (context.Background() at
+// replay).
 func MembershipSetTacExpand(ctx context.Context, goal Prop, consts []core.TermName) *SubGoals {
 	vocab := make(map[core.TermName]bool, len(consts))
 	for _, n := range consts {

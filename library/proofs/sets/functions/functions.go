@@ -454,6 +454,71 @@ var BijectiveOnLeftRightInverse = bijectiveOnLeftRightInverseThm{family.Add(regi
 		}),
 })}
 
+// BijectiveOnSingleton — a map injective on s and onto t makes s a
+// singleton exactly when it makes t one: the image of a singleton is a
+// singleton, and injectivity sends the points of s with one image to one
+// point.
+var BijectiveOnSingleton = bijectiveOnSingletonThm{family.Add(registry.ProofEntry{
+	Name: "BijectiveOnSingleton",
+	Key:  "prop_b59037a0ce4e6efd",
+	Build: family.Theorem(Statement{
+		Binders: "∀S:set(A). ∀T:set(B). ∀f:(A → B). ∀s:A. ∀t:B.",
+		Hypotheses: []string{
+			"injective_on(S, f)",
+			"image(f, S) = T",
+			"s ∈ S",
+			"t ∈ T",
+		},
+		Conclusion: "(S = {s}) ⇔ (T = {t})",
+	}, func(
+		a *Argument,
+		S *Expr[Set[A]],
+		T *Expr[Set[B]],
+		f *Arrow[A, B],
+		s *Expr[A],
+		t *Expr[B],
+		given Fact,
+	) {
+		a.Iff()
+		a.Forward(
+			"an image of a singleton is a singleton",
+			func(b *Argument, source Fact) {
+				b.Show(
+					"t is the only element of the image",
+					BySets(given, source))
+			})
+		a.Backward(
+			"injectivity reflects a singleton",
+			func(b *Argument, target Fact) {
+				fs := b.Have(
+					"the image of s lies in the target",
+					"f(s) ∈ T",
+					BySets(given))
+				members := b.Have(
+					"each element of the source is s",
+					"∀x:A. x ∈ S ⇒ x = s",
+					Derive(func(c *Argument) {
+						c.FixAs[A]("x")
+						member := c.Assume()
+						fx := c.Have(
+							"the image of x lies in the target",
+							"f(x) ∈ T",
+							BySets(given, member))
+						equal := c.Have(
+							"their images agree",
+							"f(x) = f(s)",
+							BySets(target, fs, fx))
+						c.Show(
+							"injectivity identifies their preimages",
+							By(given, member, equal, InjectiveOnDef.At(S, f)))
+					}))
+				b.Show(
+					"s alone belongs to the source",
+					BySets(members, given))
+			})
+	}),
+})}
+
 // ---------------------------------------------------------------------------
 // Injectivity as a predicate: the identity, restriction, and composites
 // ---------------------------------------------------------------------------

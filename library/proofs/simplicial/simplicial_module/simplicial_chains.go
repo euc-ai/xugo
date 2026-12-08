@@ -16,10 +16,10 @@ package simplicial_module
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/resolution"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_chain"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_homotopy"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
@@ -291,7 +291,7 @@ var ConstantSimplicialChainsHomology = constantSimplicialChainsHomologyThm{famil
 	Deps: []registry.EntryLike{
 		simplicial_chain.SimplicialBoundaryDef,
 		simplicial_chain.FaceSumDef,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 		simplicial_chain.BoundaryDelta,
 		simplicial_set.ConstantSimplicialSet,
 		resolution.FreeComplexOf,

@@ -6,9 +6,11 @@
 // known to need a certificate is that key paid for a miss. A live By asks
 // none for a leaf the keyless probe closes, and the bare leaf's and then
 // the conditioned leaf's for a leaf it has to search — the recorder's
-// order. What it does not share with a strict replay is the pass over the
-// bare probe at a stored plan: a live store holds the plans of spellings
-// since abandoned (TestByLadder_ClosesKeylessBeforeTheCache).
+// order — and the same two for a leaf the numeral reading closes, the
+// second once the reading has closed, where it finds a recording of the
+// By as written. What it does not share with a strict replay is the pass
+// over the bare probe at a stored plan: a live store holds the plans of
+// spellings since abandoned (TestByLadder_ClosesKeylessBeforeTheCache).
 package proof
 
 import (
@@ -113,4 +115,31 @@ func TestByLive_ABareLeafIsAskedItsOwnCertificate(t *testing.T) {
 	require.Equal(t, 1, st.asked, "one certificate is asked for: the bare leaf's")
 	require.Zero(t, st.missed, "and the store holds it")
 	require.Empty(t, st.Plans(), "the conditioned rung never ran")
+}
+
+// TestByLive_ALeafTheReadingClosesIsAskedItsConditionedCertificate: a
+// leaf the numeral reading closes and the By as written has to search,
+// on an empty store. The bare probe is asked ahead of the reading, as it
+// is ahead of a search, and the reading's close is followed by one ask
+// for the conditioned leaf's certificate: the row a recording of the By
+// as written would have left, on which a strict replay closes before it
+// reads a numeral. Two asks, both misses; the close is the reading's and
+// writes nothing.
+func TestByLive_ALeafTheReadingClosesIsAskedItsConditionedCertificate(t *testing.T) {
+	installTestArith()
+	goal := gsGuardedChain(t, false)
+	spec := residentBySpec(goal)
+	spec.Premises = append(spec.Premises, numeralLawAtTwo(t))
+	var routes string
+	spec.Closed = func(r string) { routes = r }
+	st := &askCountingStore{MemoryCNFStore: NewMemoryCNFStore()}
+
+	n := CreateGoalStack(goal)
+	n.SetProofScope(NewProofScope("prop_reading_closes_live"))
+	require.True(t, ApplyByStep(n, liveOn(t, st), t.Context(), spec), "the live By closes")
+	require.Contains(t, routes, byNumeralRoute, "by the reading")
+	require.Equal(t, 2, st.asked, "the bare leaf's certificate, then the conditioned leaf's")
+	require.Equal(t, 2, st.missed, "neither of which a new leaf has")
+	require.Empty(t, st.Plans(), "the reading's close records no plan")
+	require.Empty(t, st.Proofs(), "and no certificate")
 }

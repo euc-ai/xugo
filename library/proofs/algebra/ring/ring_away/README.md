@@ -52,8 +52,15 @@ inclusion is the localization of S at the powers of t.
 | `RingAwayUnitFactor` | `c` a unit of the subring `S`, `y ∈ S` ⇒ `ring_away(S, c · y) = ring_away(S, y)` |
 | `RingAwayInSubfield` | For u ≠ 0 in a subring U of a subfield L, U[1/u] is a subring of L holding U and the inverse of u, unchanged by inverting u again |
 | `RingAwayLeast` | A subring holding U and the inverse of u holds U[1/u] |
+| `RingAwayImage` | a ring isomorphism carries S with t inverted onto the image of S with the image of t inverted |
 | `CommonRingAway` | Two subrings of a field, each inside the other with one nonzero element inverted, become one ring after inverting one nonzero element of each |
 | `AwayPrincipalIdealDomain` | A principal ideal domain inside a field stays one with a nonzero member inverted |
+| `PolynomialImageAway` | inside a field, `b ∈ S` nonzero: `S[1/b][z] = S[z][1/b]` — inverting commutes with adjoining |
+| `RingAwayImageSubset` | a ring map `f` with `f(U) ⊆ V` carries `U[1/t]` into `V[1/f(t)]` |
+| `RingAwayFractionField` | inside a field, `d ∈ S` nonzero: the subfield `S[1/d]` generates is the one `S` generates |
+| `MaximalIdealAway` | a maximal ideal `m` of `S` with `d ∉ m`: `m` with `d` inverted is maximal in `S[1/d]` and meets `S` in `m` |
+| `GenericLyingOver` | `S` a subring of a field `L` whose fraction field is a subfield `K`, `L` finite over `K`, `G` a finite subset of `L`: some nonzero `d ∈ S` makes every maximal ideal `m` of `S` with `d ∉ m` the trace `S ∩ n` of a maximal ideal `n` of `S[G]` |
+| `GenericLyingOverEmbedding` | `σ` a ring map from a subfield `K` of `L` into a subfield `M` finite over `σ(K)`, `S` a subring with fraction field `K`, `G` a finite subset of `M`: some nonzero `c ∈ S` makes every maximal ideal `p` of `S` with `c ∉ p` the pull-back `{x ∈ S \| σ(x) ∈ n}` of a maximal ideal `n` of `σ(S)[G]` |
 
 ## The integral closure with one element inverted
 
@@ -63,3 +70,4 @@ Inverting a member t of R commutes with the integral closure in a subfield K (`I
 |---|---|
 | `PolynomialCommonPower` | when each coefficient of a polynomial is brought into S by some power of t ∈ S, one power brings them all |
 | `IntegralClosureAway` | inverting t commutes with the integral closure in a field: the closure of R[1/t] is the closure of R with t inverted |
+| `RingAwayColength` | finite colength over a subfield k passes from P to P[1/b]: P/(P ∩ J) finite-dimensional makes P[1/b]/J so |

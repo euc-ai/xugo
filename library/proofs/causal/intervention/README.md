@@ -20,8 +20,8 @@ in the graph, as the root `none` that `dag_add_root` adds above Z.
 | `DoDef` | `scm_do(M, X, x)`: the mechanisms on X replaced by the constants x(i), the edges into X deleted |
 | `RegimeSolveDef` | `regime_solve(M, Z, z, p) = COND(snd(p), scm_solve(scm_do(M, Z, z), fst(p)), scm_solve(M, fst(p)))` |
 | `DoLegal` | an intervention with values in the states keeps a model legal and its noise independent — card |
-| `DoCompose` | `scm_do(scm_do(M, X, x), Z, z) = scm_do(M, X ∪ Z, override_on(Z, z, x))` — card |
-| `DoEmpty` | `scm_do(M, ∅, x) = M` — card |
+| `DoCompose` | intervening by do(X = x) and then by do(Z = z) is the single intervention on X ∪ Z that sets z on Z and x on the rest of X — card |
+| `DoEmpty` | the intervention on the empty set leaves a model as it is — card |
 | `DoCoordinate` | an intervened node takes its assigned value — card |
 | `DoNonDescendant` | a node descending from no point of X keeps its value at every sample — card |
 | `InterventionConsistency` | where the solution already takes the values x on X, the intervened solution is the same — card |

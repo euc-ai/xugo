@@ -721,7 +721,7 @@ var ProjectiveCount = projectiveCountThm{family.Add(registry.ProofEntry{
 			c, represented := a.ObtainAs[A](
 				"a scalar represents w on the line through v",
 				"∃c:A. c ∈ F.carrier ∧ w = M.smul(c, v)",
-				By(Normalized, fieldOn, h, set_basic.InImage.At(scalarMap, scalarCarrier, w)))
+				By(fieldOn, h, set_basic.InImage.At(scalarMap, scalarCarrier, w)))
 			cNonzero := a.Have(
 				"the representing scalar is nonzero",
 				"c ≠ F.zero",

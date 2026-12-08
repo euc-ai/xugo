@@ -323,10 +323,7 @@ var ProductNonnegIntegral = productNonnegIntegralThm{family.Add(registry.ProofEn
 				"nonneg_integral(Ω, S, μ, λx:A. Σ_{r∈k} f(r, x)) = Σ_{r∈k} nonneg_integral(Ω, S, μ, f(r))",
 		}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 			f *Arrow2[Real, A, ExtendedNonnegReal], k *Expr[Set[Real]], measure, finite, measurable Fact) {
-			sigma := a.Have(
-				"the measurable sets form a sigma algebra",
-				"sigma_algebra_on(Ω, S)",
-				By(measure, measure_space.MeasureOn.At(Ω, S, μ)))
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			sumLaws := extended_nonneg_real.SumClauses.Inst(TypeBinder.BindA[Real](), TypeBinder.BindC[Real]())
 			a.Show(
 				"a finite sum of measurable functions is measurable and integrates term by term",
@@ -437,8 +434,8 @@ var ProductNonnegIntegral = productNonnegIntegralThm{family.Add(registry.ProofEn
 					right,
 					measure_space.SigmaFiniteDef.At(V, T, ν),
 					ProductMeasureOn.At(Ω, S, μ, V, T, ν),
-					measure_space.MeasureOn.At(Ω, S, μ),
-					measure_space.MeasureOn.At(V, T, ν),
+					measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
+					measure_space.MeasureSigmaAlgebra.At(V, T, ν),
 					measurable_space.ProductSigmaProjections.At(Ω, S, V, T)))
 			data := a.Have(
 				"a simple function is measurable, nonnegative and has finite range",
@@ -689,8 +686,8 @@ var ProductNonnegIntegral = productNonnegIntegralThm{family.Add(registry.ProofEn
 					right,
 					measure_space.SigmaFiniteDef.At(V, T, ν),
 					ProductMeasureOn.At(Ω, S, μ, V, T, ν),
-					measure_space.MeasureOn.At(Ω, S, μ),
-					measure_space.MeasureOn.At(V, T, ν),
+					measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
+					measure_space.MeasureSigmaAlgebra.At(V, T, ν),
 					measurable_space.ProductSigmaProjections.At(Ω, S, V, T)))
 			u, approximation := a.UnpackAs[Fun2[Nat, Prod[A, B], Real]](
 				GroupPremises(factors, measurable, measure_simple.SimpleApproximation.At(K, P, h)), "u")
@@ -944,8 +941,8 @@ var ProductNonnegIntegral = productNonnegIntegralThm{family.Add(registry.ProofEn
 					second,
 					measure_space.SigmaFiniteDef.At(Ω, S, μ),
 					measure_space.SigmaFiniteDef.At(V, T, ν),
-					measure_space.MeasureOn.At(Ω, S, μ),
-					measure_space.MeasureOn.At(V, T, ν)))
+					measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
+					measure_space.MeasureSigmaAlgebra.At(V, T, ν)))
 			subsets := a.Have(
 				"each measurable factor lies in its carrier",
 				"S ⊆ {s:set(A) | s ⊆ Ω} ∧ T ⊆ {t:set(B) | t ⊆ V}",
@@ -1236,10 +1233,7 @@ var ProductIntegral = productIntegralThm{family.Add(registry.ProofEntry{
 				"nonneg_integral(Ω, S, μ, g)",
 		}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 			g *Arrow[A, ExtendedNonnegReal], measure, measurable, finite Fact) {
-			sigma := a.Have(
-				"the measurable sets form a sigma algebra",
-				"sigma_algebra_on(Ω, S)",
-				By(measure, measure_space.MeasureOn.At(Ω, S, μ)))
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			finiteAE := a.Have(
 				"the function is finite almost everywhere",
 				"measure_ae(Ω, S, μ, λx:A. g(x) ≠ extended_infinity)",
@@ -1347,8 +1341,8 @@ var ProductIntegral = productIntegralThm{family.Add(registry.ProofEntry{
 				"sigma_algebra_on(set_cross(Ω, V), «productSigma»)",
 				By(
 					factors,
-					measure_space.MeasureOn.At(Ω, S, μ),
-					measure_space.MeasureOn.At(V, T, ν),
+					measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
+					measure_space.MeasureSigmaAlgebra.At(V, T, ν),
 					measurable_space.ProductSigmaProjections.At(Ω, S, V, T)))
 			measurable := a.Have(
 				"the integrable product function is measurable",

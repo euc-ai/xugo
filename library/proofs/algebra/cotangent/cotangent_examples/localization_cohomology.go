@@ -17,7 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/cotangent_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/transitivity"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_complex_duality"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
@@ -63,7 +63,7 @@ var LocalizationCohomologyVanishes = localizationCohomologyVanishesThm{family.Ad
 		free_complex_duality.BasedAcyclicContractible,
 		free_complex_duality.FreeDualHomotopy,
 		free_complex_duality.FreeDualQuasiIsomorphism,
-		chain_complex.HomotopicSameCohomologyMap,
+		cochain_complex.HomotopicSameCohomologyMap,
 		module.RegularModuleOn,
 	},
 	Build: family.Card(Statement{
@@ -112,7 +112,7 @@ var LocalizationRightMapIsomorphism = localizationRightMapIsomorphismThm{family.
 		transitivity.CoTransitivityRightMapDef,
 		cotangent_complex.CotangentMapsDualAgreement,
 		cotangent_complex.CotangentCohomologyModuleOn,
-		chain_complex.CohomologyMapHom,
+		cochain_complex.CohomologyMapHom,
 		module_homomorphism.ExactAtDef,
 		module_homomorphism.KernelTrivialIffInjective,
 		module_homomorphism.ModuleIsomorphismDef,
@@ -173,8 +173,8 @@ var CotangentCohomologyRestrictionHom = cotangentCohomologyRestrictionHomThm{fam
 		transitivity.CotangentCohomologyTransitivityCoefficientNatural,
 		cotangent_complex.CotangentCochainComplex,
 		cotangent_complex.CotangentCohomologyModuleOn,
-		chain_complex.CohomologyMapHom,
-		chain_complex.CohomologyMapDef,
+		cochain_complex.CohomologyMapHom,
+		cochain_complex.CohomologyMapDef,
 		module_homomorphism.HomSum,
 		module_homomorphism.HomSmul,
 		module_homomorphism.HomCompose,
@@ -256,9 +256,9 @@ var RestrictionCompatibleTorsor = restrictionCompatibleTorsorThm{family.Add(regi
 		transitivity.CotangentCohomologyTransitivityCoefficientNatural,
 		cotangent_complex.CotangentMapsDualAgreement,
 		cotangent_complex.CotangentCohomologyModuleOn,
-		chain_complex.CohomologyMapCompose,
-		chain_complex.CohomologyMapCongruence,
-		chain_complex.CohomologyMapHom,
+		cochain_complex.CohomologyMapCompose,
+		cochain_complex.CohomologyMapCongruence,
+		cochain_complex.CohomologyMapHom,
 		module_homomorphism.HomAdd,
 		functions.InjectiveOnDef,
 		functions.InverseOnRight,

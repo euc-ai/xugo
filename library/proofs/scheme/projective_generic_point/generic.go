@@ -1077,10 +1077,7 @@ var GenericPointIntoAmbient = genericPointIntoAmbientThm{family.Add(registry.Pro
 			identityOnk := arg.Have(
 				"the identity of M restricts to k",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λc:A. c)",
-				By(
-					kSubfield,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(M)).At(k)))
+				By(kSubfield, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			intoK := arg.Have(
 				"σ maps k into K",
 				"∀c:A. c ∈ k ⇒ σ(c) ∈ K",
@@ -1352,10 +1349,7 @@ var AlgebraicPointIntoAmbient = algebraicPointIntoAmbientThm{family.Add(registry
 			identityOnk := arg.Have(
 				"the identity of M restricts to k",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λc:A. c)",
-				By(
-					kSubfield,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(M)).At(k)))
+				By(kSubfield, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			intoK := arg.Have(
 				"σ maps k into K",
 				"∀c:A. c ∈ k ⇒ σ(c) ∈ K",
@@ -1500,10 +1494,7 @@ var GenericFieldRegular = genericFieldRegularThm{family.Add(registry.ProofEntry{
 			identityOnk := a.Have(
 				"the identity of M restricts to k",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					kSubfield,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(M)).At(k)))
+				By(kSubfield, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			fixed := a.Have(
 				"and leaves k in place",
 				"image(λa:A. a, k) = k",
@@ -1927,10 +1918,7 @@ var HomogenizationInIdeal = homogenizationInIdealThm{family.Add(registry.ProofEn
 			inclusion := a.Have(
 				"k includes into M",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					subk,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(fieldRing).At(k)))
+				By(subk, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			evaluation := a.Have(
 				"evaluation at x is a ring map of the polynomials over k into M",
 				"ring_homomorphism(«polynomials», "+
@@ -2297,10 +2285,7 @@ var GenericFieldExactConstants = genericFieldExactConstantsThm{family.Add(regist
 			inclusion := a.Have(
 				"k includes into M",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					subk,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(fieldRing).At(k)))
+				By(subk, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			evaluation := a.Have(
 				"evaluation at x is a ring map of the polynomials over k into M",
 				"ring_homomorphism(«polynomials», "+
@@ -2579,10 +2564,7 @@ var FormQuotients = formQuotientsThm{family.Add(registry.ProofEntry{
 			inclusion := a.Have(
 				"k includes into M",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					subk,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(fieldRing).At(k)))
+				By(subk, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			evaluation := a.Have(
 				"evaluation at x is a ring map of the polynomials over k into M",
 				"ring_homomorphism(«polynomials», "+

@@ -1433,6 +1433,33 @@ var RemDivExchange = remDivExchangeThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// RemRemByMultiple — a remainder by a multiple of n, reduced again by n,
+// is the remainder by n. Division by n · p takes a multiple of n · p
+// away from m, which is a multiple of n, and a multiple of n added to a
+// dividend is invisible to the remainder by n (`RemMulAdd`). Nothing is
+// asked of n or p: `RemMulAdd` holds at every divisor.
+var RemRemByMultiple = remRemByMultipleThm{family.Add(registry.ProofEntry{
+	Name: "RemRemByMultiple",
+	Key:  "prop_cd9c13f56e228e25",
+	Build: family.Theorem("∀m n p:int. rem(rem(m, n * p), n) = rem(m, n)",
+		func(a *Argument, m, n, p *Expr[Int]) {
+			quotient := a.TermAs[Int]("div(m, n * p)")
+			division := a.Have(
+				"division by n · p changes m by a multiple of n",
+				"div(m, n * p) * p * n + rem(m, n * p) = m",
+				By(
+					DivisionIdentity.At(m, a.TermAs[Int]("n * p")),
+					int_real_lift.MulSym.At(n, p),
+					int_real_lift.MulAssoc.At(quotient, p, n)))
+			a.Show(
+				"reduction by n removes this multiple",
+				By(
+					Normalized,
+					division,
+					RemMulAdd.At(a.TermAs[Int]("div(m, n * p) * p"), n, a.TermAs[Int]("rem(m, n * p)"))))
+		}),
+})}
+
 // ---------------------------------------------------------------------------
 // Dividing by a fixed &2, and the chapter's one numeral tower
 // ---------------------------------------------------------------------------
@@ -2088,6 +2115,24 @@ var DividesIffRemZero = dividesIffRemZeroThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// OfNumDividesIffRemZero — `DividesIffRemZero` at two naturals: the
+// integer remainder of m by n vanishes exactly when n divides m in ℕ.
+// The integer law reads the remainder as divisibility of the images,
+// and `int_divides.OfNumDivides` carries that divisibility down to ℕ.
+var OfNumDividesIffRemZero = ofNumDividesIffRemZeroThm{family.Add(registry.ProofEntry{
+	Name: "OfNumDividesIffRemZero",
+	Key:  "prop_382086bb219a46f2",
+	Build: family.Theorem("∀m n:num. rem(&m, &n) = &0 ⇔ n ∣ m",
+		func(a *Argument, m, n *Expr[Nat]) {
+			a.Show(
+				"the remainder vanishes exactly when &n divides &m, which is n dividing m",
+				By(
+					Normalized,
+					DividesIffRemZero.At(a.TermAs[Int]("&m"), a.TermAs[Int]("&n")),
+					int_divides.OfNumDivides.At(n, m)))
+		}),
+})}
+
 // DividesIffQuotientExact — the same fact read off the quotient rather
 // than off the remainder: `n` divides `m` exactly when multiplying the
 // quotient back recovers the dividend.
@@ -2123,13 +2168,17 @@ var DividesIffQuotientExact = dividesIffQuotientExactThm{family.Add(registry.Pro
 
 					Backward(
 						"a divisor leaves no remainder, and the specification then has nothing but the product left",
-						By(
-							Normalized,
-							ResidentHyp(a.Ctx().MakePropText("n₀ ∣ m₀")),
-							At(DividesIffRemZero, m, n),                                  // int_rem(m,n) = &0 ⇔ n ∣ m
-							At(DivisionIdentity, m, n),                                   // int_div(m,n) * n + int_rem(m,n) = m
-							At(int_real_lift.AddRightIdentity, v.Mul.Apply(quotient, n)), // … + &0 = …
-							At(int_real_lift.MulSym, n, quotient)))))                     // n * int_div(m,n) = int_div(m,n) * n
+						Given(func(b *Argument, divides Fact) {
+							b.Show(
+								"the remainder vanishes and the identity is the product",
+								By(
+									Normalized,
+									divides,
+									At(DividesIffRemZero, m, n), // int_rem(m,n) = &0 ⇔ n ∣ m
+									At(DivisionIdentity, m, n),  // int_div(m,n) * n + int_rem(m,n) = m
+									At(int_real_lift.AddRightIdentity, v.Mul.Apply(quotient, n)), // … + &0 = …
+									At(int_real_lift.MulSym, n, quotient)))                       // n * int_div(m,n) = int_div(m,n) * n
+						}))))
 
 			a.Show(
 				"and the commuted spelling is the same statement",

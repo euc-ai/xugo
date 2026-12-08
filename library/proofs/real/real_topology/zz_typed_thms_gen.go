@@ -74,6 +74,18 @@ func (th closedIntervalCompactThm) At(a, b Typed[Real]) Fact {
 	return At(th.entry, a, b)
 }
 
+type closedIntervalIsIntervalThm struct{ entry *registry.ProofEntry }
+
+func (th closedIntervalIsIntervalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedIntervalIsIntervalThm) DepName() string { return th.entry.Name }
+
+func (th closedIntervalIsIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedIntervalIsIntervalThm) At(a, b Typed[Real]) Fact {
+	return At(th.entry, a, b)
+}
+
 type closedIntervalMembershipThm struct{ entry *registry.ProofEntry }
 
 func (th closedIntervalMembershipThm) Entry() *registry.ProofEntry { return th.entry }
@@ -84,6 +96,18 @@ func (th closedIntervalMembershipThm) AsFact() Fact { return proof.NamedFact(th)
 
 func (th closedIntervalMembershipThm) At(x, a, b Typed[Real]) Fact {
 	return At(th.entry, x, a, b)
+}
+
+type closedOpenIntervalIsIntervalThm struct{ entry *registry.ProofEntry }
+
+func (th closedOpenIntervalIsIntervalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedOpenIntervalIsIntervalThm) DepName() string { return th.entry.Name }
+
+func (th closedOpenIntervalIsIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedOpenIntervalIsIntervalThm) At(a, b Typed[Real]) Fact {
+	return At(th.entry, a, b)
 }
 
 type closedOpenIntervalMembershipThm struct{ entry *registry.ProofEntry }
@@ -226,6 +250,18 @@ func (th intervalSegmentReading) At(x, y *Member[Real, on.Any], t Typed[Real]) p
 	return WithMembers(th.fact.At(x, y, t), x, y)
 }
 
+type openClosedIntervalIsIntervalThm struct{ entry *registry.ProofEntry }
+
+func (th openClosedIntervalIsIntervalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th openClosedIntervalIsIntervalThm) DepName() string { return th.entry.Name }
+
+func (th openClosedIntervalIsIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th openClosedIntervalIsIntervalThm) At(a, b Typed[Real]) Fact {
+	return At(th.entry, a, b)
+}
+
 type openClosedIntervalMembershipThm struct{ entry *registry.ProofEntry }
 
 func (th openClosedIntervalMembershipThm) Entry() *registry.ProofEntry { return th.entry }
@@ -260,6 +296,18 @@ func (th openIffThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th openIffThm) At(u Typed[Set[Real]]) Fact {
 	return At(th.entry, u)
+}
+
+type openIntervalIsIntervalThm struct{ entry *registry.ProofEntry }
+
+func (th openIntervalIsIntervalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th openIntervalIsIntervalThm) DepName() string { return th.entry.Name }
+
+func (th openIntervalIsIntervalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th openIntervalIsIntervalThm) At(a, b Typed[Real]) Fact {
+	return At(th.entry, a, b)
 }
 
 type openIntervalMembershipThm struct{ entry *registry.ProofEntry }

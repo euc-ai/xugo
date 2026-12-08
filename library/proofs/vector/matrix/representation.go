@@ -22,6 +22,10 @@
 // under the inner map. Nothing in that argument asks the inner map to be
 // linear; it is consulted only at basis vectors, and only where its
 // values land matters.
+//
+// Last, the representation put to use: a matrix whose action is onto
+// has a right inverse, the matrix of a choice of preimages of the basis
+// vectors.
 
 package matrix
 
@@ -450,5 +454,102 @@ var MatrixCompose = matrixComposeThm{family.Add(registry.ProofEntry{
 						"which is g's matrix acting on that column, and that action is the form the product contracts",
 						By(Normalized, columnIsImage, actsAsG, MatrixActDef)),
 				))
+		}),
+})}
+
+// SurjectiveMatrixRightInverse — a matrix whose action is onto has a right
+// inverse, the matrix of a choice of preimages of the basis vectors. A
+// choice h of preimages takes m-vectors to n-vectors, so its matrix Q is
+// n × m, and P·Q is the matrix of P's action after h, which fixes every
+// basis vector: the identity.
+var SurjectiveMatrixRightInverse = surjectiveMatrixRightInverseThm{family.Add(registry.ProofEntry{
+	Name: "SurjectiveMatrixRightInverse",
+	Key:  "prop_5e20ec1780ae4b7f",
+	Build: comm_ring.CommRing.Law(
+		Statement{
+			Binders: "∀n m:num. ∀P:(num → num → A).",
+			Hypotheses: []string{
+				"matrix⟨m, n⟩(P)",
+				"∀y:(num → A). vec⟨m⟩(y) ⇒ ∃x:(num → A). vec⟨n⟩(x) ∧ matrix_act⟨n⟩(P, x) = y",
+			},
+			Conclusion: "∃Q:(num → num → A). matrix⟨n, m⟩(Q) ∧ matrix_mul(n, P, Q) = matrix_identity(R, m)",
+		},
+		func(a *Argument, ring Fact, n, m *Expr[Nat], P *Arrow2[Nat, Nat, A], given Fact) {
+			type point = Fun[Nat, A]
+			parts := a.Conjuncts(
+				given,
+				"P is an m × n matrix",
+				"every m-vector is P times an n-vector")
+			isMatrix, onto := parts[0], parts[1]
+			h, preimages := a.ObtainAs[Fun2[point, Nat, A]](
+				"choose for every m-vector y an n-vector h(y) that P takes to y",
+				"∃h:((num → A) → num → A). ∀y:(num → A). vec⟨m⟩(y) ⇒ vec⟨n⟩(h(y)) ∧ matrix_act⟨n⟩(P, h(y)) = y",
+				By(onto))
+			zero, one := a.TermAs[A]("R.zero"), a.TermAs[A]("R.one")
+			sized := a.Have(
+				"h takes m-vectors to n-vectors, so its matrix is n × m",
+				"matrix⟨n, m⟩(matrix_of(m, h))",
+				By(preimages, MatrixOfMatrix.At(zero, one, n, m, h)))
+			identity := a.Have(
+				"P's action after h fixes every basis vector, so its matrix is the identity",
+				"matrix_of(m, matrix_act⟨n⟩(P) ∘ h) = matrix_identity(R, m)",
+				Funext(),
+				Simp(Fwd(MatrixOfDef), Fwd(MatrixIdentityDef), Fwd(functions.ComposeApply)),
+				Derive(func(b *Argument) {
+					b.FixAs[Nat]("i")
+					j := b.FixAs[Nat]("j")
+					b.Cases(b.Term("j < m"))
+					b.When(
+						"below m the column is P's action at h(e_j), which is e_j",
+						func(c *Argument, below Fact) {
+							back := c.Have(
+								"h(e_j) is a preimage of e_j, an m-vector",
+								"matrix_act⟨n⟩(P, h(basis_vector(j))) = basis_vector(j)",
+								By(
+									preimages.At(c.TermAs[point]("basis_vector(j)")),
+									below,
+									vec_space.VecBasisVector.At(zero, one, m, j)))
+							c.Show(
+								"the i-th entry of e_j is 1 at i = j and 0 elsewhere",
+								back.Rw(),
+								Simp(Fwd(vec_space.BasisVectorDef)),
+								By(below))
+						})
+					b.Otherwise(
+						"past m both matrices have a zero column",
+						func(c *Argument, past Fact) {
+							offDiagonal := c.Have(
+								"the identity has no diagonal entry past column m",
+								"¬(i < m ∧ i = j)",
+								ByArith(past))
+							c.Show(
+								"both entries are zero",
+								By(past, offDiagonal))
+						})
+				}))
+			ownMatrix := a.Have(
+				"P's rows are n-vectors, so P is the matrix of its own action",
+				"matrix_of(n, matrix_act⟨n⟩(P)) = P",
+				By(a.Unfolded(isMatrix, MatrixDef), MatrixOfAct.Read(ring).At(n, P)))
+			act := a.TermAs[Fun2[point, Nat, A]]("matrix_act⟨n⟩(P)")
+			rightInverse := a.Have(
+				"P times the matrix of h is the matrix of P's action after h, the identity",
+				"matrix_mul(n, P, matrix_of(m, h)) = matrix_identity(R, m)",
+				CalcEq(
+					Leg(
+						a.TermAs[Fun2[Nat, Nat, A]]("matrix_mul(n, matrix_of(n, matrix_act⟨n⟩(P)), matrix_of(m, h))"),
+						"P is the matrix of its own action",
+						ownMatrix.Rw()),
+					Leg(
+						a.TermAs[Fun2[Nat, Nat, A]]("matrix_of(m, matrix_act⟨n⟩(P) ∘ h)"),
+						"the matrix of a composite is the product of the matrices, P's action being linear",
+						By(preimages, MatrixCompose.Read(ring).At(m, n, h, act), MatrixActLinear.Read(ring).At(n, P))),
+					FinalLeg(
+						"P's action after h has the identity matrix",
+						By(identity))))
+			a.Take(a.TermAs[Fun2[Nat, Nat, A]]("matrix_of(m, h)"))
+			a.Show(
+				"the matrix of h is an n × m right inverse of P",
+				By(sized, rightInverse))
 		}),
 })}

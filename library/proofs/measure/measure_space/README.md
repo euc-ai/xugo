@@ -16,15 +16,17 @@ Measures assign extended nonnegative mass to measurable subsets of an explicit c
 | `DiscreteMeasureDef` | discrete_measure |
 | `SigmaFiniteDef` | `sigma_finite_on(Ω, S, μ)`: a measure with Ω a countable union of measurable sets of finite measure |
 | `DiracMeasureDef` | `dirac_measure(a, E) = COND(a ∈ E, &1, &0)` |
+| `MeasureSigmaAlgebra` | `measure_on(Ω, S, μ) ⇒ sigma_algebra_on(Ω, S)`: the measurable sets form a σ-algebra on the carrier; the structure's axiom, read at a measure as `MeasureSigmaAlgebra.Read(measure)` |
 | `RestrictMeasure` | measure_on(E, image(λU:set(A). U ∩ E, S), restricted_measure(μ, E)) |
 | `RestrictMeasureOnCarrier` | `measure_on(Ω, S, μ) ∧ E ∈ S ⇒ measure_on(Ω, S, restricted_measure(μ, E))` |
 | `SubSigmaMeasure` | measure_on(Ω, G, μ) |
-| `NullCountableUnion` | measure_null(Ω, S, μ, ⋃image(E, 𝕌)) |
+| `NullCountableUnion` | a countable union of null sets is a null set |
 | `AECountable` | measure_ae(Ω, S, μ, λx:A. ∀n:num. P(n, x)) |
 | `AEConjunction` | `measure_ae(Ω, S, μ, P) ∧ measure_ae(Ω, S, μ, Q) ⇒ measure_ae(Ω, S, μ, λx. P(x) ∧ Q(x))` under `measure_on(Ω, S, μ)` |
 | `AEOfEverywhere` | `(∀x. x ∈ Ω ⇒ P(x)) ⇒ measure_ae(Ω, S, μ, P)` under `measure_on(Ω, S, μ)` |
 | `AEMono` | `measure_ae(Ω, S, μ, P) ∧ (∀x. x ∈ Ω ∧ P(x) ⇒ Q(x)) ⇒ measure_ae(Ω, S, μ, Q)`, no structure hypothesis |
 | `AEOffNullSet` | `N ∈ S ∧ μ(N) = &0 ⇒ measure_ae(Ω, S, μ, λx. x ∉ N)`, no structure hypothesis |
+| `BorelCantelli` | `measure_on(Ω, S, μ) ∧ (∀n. a(n) ∈ S) ∧ extended_series(λn. μ(a(n))) ≠ ∞ ⇒ measure_ae(Ω, S, μ, λx. ∃N. ∀n. N ≤ n ⇒ x ∉ a(n))`: almost every point lies in only finitely many of the sets |
 | `AEEqualEquivalence` | (∀f:(A → B). measure_ae_eq(Ω, S, μ, f, f)) ∧ (∀f g:(A → B). measure_ae_eq(Ω, S, μ, f, g) ⇒ measure_ae_eq(Ω, S, μ, g, f)) ∧ (∀f g h:(A → B). measure_ae_eq(Ω, S, μ, f, g) ∧ measure_ae_eq(Ω, S, μ, g, h) ⇒ measure_ae_eq(Ω, S, μ, f, h)) |
 | `AEOperation` | measure_ae_eq(Ω, S, μ, λx:A. op(f(x), h(x)), λx:A. op(g(x), k(x))) |
 | `PushforwardMeasure` | measure_on(V, T, pushforward_measure(Ω, μ, f)) |

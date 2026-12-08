@@ -10,11 +10,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/perfect_field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -216,7 +216,7 @@ var ExactConstantFieldFinite = exactConstantFieldFiniteThm{family.Add(registry.P
 						finiteT,
 						ambientSummands,
 						qDef,
-						module.ModuleSumMonoidHomomorphism.Read(
+						finite_sum.ModuleSumMonoidHomomorphism.Read(
 							module.AddMonoidOn.Read(polynomial.PolynomialModuleOn.Read(field.RingOn.Read(M)))).AsFact().At(
 							a.TermAs[Op[A]]("M.add"), a.TermAs[A]("M.zero"), a.TermAs[Fun[Fun[Nat, A], A]](
 								"λq:(num → A). polynomial_eval(M.add, M.zero, M.mul, M.one, q, t)"), T,
@@ -272,7 +272,7 @@ var ExactConstantFieldFinite = exactConstantFieldFiniteThm{family.Add(registry.P
 						values,
 						relation,
 						evaluated,
-						module.ModuleSumCongruence.At(a.TermAs[Op[A]]("M.add"), a.TermAs[A]("M.zero"), T,
+						finite_sum.ModuleSumCongruence.At(a.TermAs[Op[A]]("M.add"), a.TermAs[A]("M.zero"), T,
 							a.TermAs[Fun[A, A]](
 								"λu:A. polynomial_eval(M.add, M.zero, M.mul, M.one, vec_scalar_mul(M.mul, u, p(u)), t)"),
 							a.TermAs[Fun[A, A]]("λu:A. M.mul(polynomial_eval(M.add, M.zero, M.mul, M.one, p(u), t), u)"))))
@@ -294,7 +294,7 @@ var ExactConstantFieldFinite = exactConstantFieldFiniteThm{family.Add(registry.P
 								ambientSummands,
 								vec_space.VecZeroDef.At(b.TermAs[A]("M.zero"), i),
 								At(vec_space.VecAddDef, b.TermAs[Op[A]]("M.add")),
-								module.ModuleSumMonoidHomomorphism.Read(
+								finite_sum.ModuleSumMonoidHomomorphism.Read(
 									module.AddMonoidOn.Read(polynomial.PolynomialModuleOn.Read(field.RingOn.Read(M)))).AsFact().At(
 									b.TermAs[Op[A]](
 										"M.add"), b.TermAs[A]("M.zero"), b.TermAs[Fun[Fun[Nat, A], A]]("λq:(num → A). q(i)"), T,
@@ -343,7 +343,7 @@ var ExactConstantFieldFinite = exactConstantFieldFiniteThm{family.Add(registry.P
 								coefficientSum.At(i),
 								zero,
 								vec_space.VecZeroDef.At(b.TermAs[A]("M.zero"), i),
-								module.ModuleSumCongruence.At(
+								finite_sum.ModuleSumCongruence.At(
 									b.TermAs[Op[A]]("M.add"),
 									b.TermAs[A]("M.zero"),
 									T,
@@ -440,7 +440,7 @@ var ExactConstantFieldFinite = exactConstantFieldFiniteThm{family.Add(registry.P
 										Normalized,
 										represented,
 										relation,
-										module.ModuleSumCongruence.At(
+										finite_sum.ModuleSumCongruence.At(
 											b.TermAs[Op[A]]("M.add"),
 											b.TermAs[A]("M.zero"),
 											T,
@@ -609,7 +609,7 @@ var ExactConstantFieldFinite = exactConstantFieldFiniteThm{family.Add(registry.P
 					By(small, degree, field_extension.ExtensionDegreeDef.At(m, B, L)))
 			})
 
-			// t with a basis of L over B = k(t) generates a field holding B and the basis, hence its B-span L.
+			// t with finitely many generators of L over B = k(t) generates a field holding B and them, hence L.
 			finiteGeneration := ctx.Lemma(Statement{
 				Binders: "∀M:field_on(A). ∀k L:set(A). ∀t:A.",
 				Hypotheses: []string{
@@ -629,76 +629,27 @@ var ExactConstantFieldFinite = exactConstantFieldFiniteThm{family.Add(registry.P
 			) {
 				m := a.TermAs[FieldOps[A]]("M")
 				B, bDef := a.LetAs[Set[A]]("B", "field_adjoin(M, k, {t})")
-				scalarsB := a.TermAs[module_record.RingOps[A]]("restrict_ring(field_ring(M), B)")
-				ambientVectors := a.TermAs[module_record.ModuleOps[A, A]]("regular_module(field_ring(M))")
-				vectorsL := a.TermAs[module_record.ModuleOps[A, A]](
-					"restrict_module(regular_module(field_ring(M)), L)")
 				rational := a.Have(
 					"the rational field lies between k and L",
 					"subfield(M, B) ∧ k ⊆ B ∧ B ⊆ L",
 					Simp(Fwd(bDef)),
 					BySets(M, subfieldK, subfieldL, kInL, tInL, At(algebraic_element.AdjoinElementBetween, m, k, L, t)))
-				ambient := a.Have(
-					"the ambient field is a B-module",
-					"module_on(restrict_ring(field_ring(M), B), regular_module(field_ring(M)))",
-					By(rational, field_extension.SubfieldScalars.Read(M).At(B)))
-				F, basisOfL := a.ObtainAs[Set[A]](
-					"choose a finite basis of L over B",
-					"∃F:set(A). "+
-						"    finite(F) ∧ "+
-						"    module_basis(restrict_ring(field_ring(M), B), "+
-						"        restrict_module(regular_module(field_ring(M)), L), "+
-						"        F)",
+				F, generatorsOfL := a.ObtainAs[Set[A]](
+					"finitely many elements F generate L over B",
+					"∃F:set(A). finite(F) ∧ F ⊆ L ∧ field_adjoin(M, B, F) = L",
 					By(
+						rational,
+						subfieldL,
 						finiteOverB,
-						field_extension.FiniteExtensionDef.At(m, B, L),
-						module_dimension.FiniteDimensionalDef.At(scalarsB, vectorsL)),
+						algebraic_element.FiniteExtensionFinitelyGenerated.Read(M).At(B, L)),
 					Named("F"))
-				subfieldsAreModules := a.Have(
-					"every intermediate subfield is a B-submodule",
-					Statement{
-						Binders:    "∀N:set(A).",
-						Hypotheses: []string{"subfield(M, N)", "B ⊆ N"},
-						Conclusion: "submodule(restrict_ring(field_ring(M), B), regular_module(field_ring(M)), N)",
-					},
-					Derive(func(b *Argument) {
-						N := b.FixAs[Set[A]]("N")
-						between := b.Assume()
-						b.Show(
-							"subfield closure gives the submodule criterion",
-							BySets(
-								ambient,
-								between,
-								field.SubfieldSubset.At(m, N),
-								field.SubfieldZero.At(m, N),
-								At(field.SubfieldAdd, m, N),
-								At(field.SubfieldMul, m, N),
-								submodule.SubmoduleCriterion.At(scalarsB, ambientVectors, N)))
-					}))
-				moduleL := a.Have(
-					"L is a submodule of the ambient B-module",
-					"submodule(restrict_ring(field_ring(M), B), regular_module(field_ring(M)), L)",
-					By(subfieldsAreModules.At(L), rational, subfieldL))
-				spanning := a.Have(
-					"the finite basis spans L in the ambient module",
-					"finite(F) ∧ "+
-						"F ⊆ L ∧ "+
-						"module_span(restrict_ring(field_ring(M), B), regular_module(field_ring(M)), F) = L",
-					By(
-						Normalized,
-						basisOfL,
-						ambient,
-						moduleL,
-						linear_independence.ModuleBasisDef.At(scalarsB, vectorsL, F),
-						linear_independence.IndependentInCarrier.At(scalarsB, vectorsL, F),
-						linear_independence.SpanRestrict.At(scalarsB, ambientVectors, L, F)))
 				G, gDef := a.LetAs[Set[A]]("G", "insert(t, F)")
 				D, dDef := a.LetAs[Set[A]]("D", "field_adjoin(M, k, G)")
 				generators := a.Have(
-					"the parameter and basis form a finite subset of L",
+					"the parameter and the generators of L over B form a finite subset of L",
 					"finite(G) ∧ G ⊆ L",
 					Simp(Fwd(gDef)),
-					BySets(spanning, tInL, finite_set.FiniteInsert.At(t, F)))
+					BySets(generatorsOfL, tInL, finite_set.FiniteInsert.At(t, F)))
 				generated := a.Have(
 					"the generated field lies in L and contains k and the generators",
 					"subfield(M, D) ∧ k ⊆ D ∧ G ⊆ D ∧ D ⊆ L",
@@ -711,22 +662,14 @@ var ExactConstantFieldFinite = exactConstantFieldFiniteThm{family.Add(registry.P
 						algebraic_element.AdjoinSubfield.Read(M).At(k, G),
 						algebraic_element.AdjoinLeast.Read(M).At(k, G, L)))
 				contains := a.Have(
-					"the generated field contains B and the basis",
+					"the generated field contains B and F",
 					"B ⊆ D ∧ F ⊆ D",
 					Simp(Fwd(bDef)),
 					BySets(gDef, generated, algebraic_element.AdjoinLeast.Read(M).At(k, a.TermAs[Set[A]]("{t}"), D)))
-				moduleD := a.Have(
-					"the generated field is a B-submodule",
-					"submodule(restrict_ring(field_ring(M), B), regular_module(field_ring(M)), D)",
-					By(subfieldsAreModules.At(D), contains, generated))
-				containsSpan := a.Have(
-					"the generated field contains the B-span of the basis",
-					"module_span(restrict_ring(field_ring(M), B), regular_module(field_ring(M)), F) ⊆ D",
-					By(contains, moduleD, submodule.SpanLeast.At(scalarsB, ambientVectors, F, D)))
 				equality := a.Have(
-					"the generated field is all of L",
+					"so it contains the field F generates over B, which is L",
 					"D = L",
-					BySets(containsSpan, spanning, generated))
+					BySets(generated, contains, generatorsOfL, algebraic_element.AdjoinLeast.Read(M).At(B, F, D)))
 				a.Take(G)
 				a.Show(
 					"G is a finite field-generating set",

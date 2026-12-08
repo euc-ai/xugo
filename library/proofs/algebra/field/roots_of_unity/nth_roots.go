@@ -10,9 +10,11 @@ package roots_of_unity
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_torsion"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/cyclic_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
@@ -23,6 +25,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/separable_polynomial"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/totient"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -128,7 +131,7 @@ var PositiveOrderRootOfUnity = positiveOrderRootOfUnityThm{family.Add(registry.P
 			By(
 				order,
 				cyclic_group.PowOrderIsOne.At(a.TermAs[group.GroupOps[A]]("field_units(L)"), ζ),
-				FieldUnitsDef))
+				field.FieldUnitsDef))
 		m, successor := a.ObtainAs[Nat](
 			"n, being positive, is a successor",
 			"∃m:num. n = suc(m)",
@@ -168,14 +171,12 @@ var PowerMinusOneSplits = powerMinusOneSplitsThm{family.Add(registry.ProofEntry{
 		Abbrev: Abbrev{
 			{Name: "roots", Text: "polynomial_roots(L.carrier, «xⁿ−1»)"},
 			{Name: "powers", Text: "image(λk:num. monoid_pow(L.mul, L.one, ζ, k), {k:num | k < n})"},
-			{Name: "product", Text: "λT:set(A). " +
-				"    module_sum(polynomial_mul, basis_vector(0), T, λa:A. basis_vector(1) - a • basis_vector(0))"},
 		},
 	}, func(a *Argument, L field.FieldFact[on.L], ζ *Expr[A], n *Expr[Nat], ζIn, positive, order Fact) {
 		ring := field.RingOn.Read(L)
 		domain := integral_domain.FieldIntegralDomain.Read(L)
 		powersMonoid := comm_ring.MulMonoidOn.Read(ring)
-		units := abelian_group.GroupOn.Read(FieldUnitsAbelianGroupOn.Read(L))
+		units := abelian_group.GroupOn.Read(field.FieldUnitsAbelianGroupOn.Read(L))
 		ζm := a.MemberOf[on.L](ζ, ζIn)
 		xn1 := a.TermAs[Fun[Nat, A]]("«xⁿ−1»")
 		rootSet := a.TermAs[Set[A]]("«roots»")
@@ -241,17 +242,9 @@ var PowerMinusOneSplits = powerMinusOneSplitsThm{family.Add(registry.ProofEntry{
 				cardinality.HasSizeDef.At(powerSet, n),
 				cardinality.CardSubset.At(powerSet, rootSet),
 				cardinality.HasSizeDef.At(rootSet, n)))
-		factored := a.Have(
-			"so xⁿ − 1 is the product of x − a over its roots",
-			"«xⁿ−1» = «product»(«roots»)",
-			By(monic, count, separable_polynomial.MonicRootsProduct.Read(L).At(xn1, rootSet)))
-		inL := a.Have(
-			"those roots lie in L",
-			"«roots» ⊆ L.carrier",
-			BySets(polynomial_roots.PolynomialRootsDef))
 		a.Show(
-			"a product of distinct linear factors splits",
-			By(bound, inL, factored, separable_polynomial.DistinctLinearProduct.Read(L).At(rootSet)))
+			"a monic polynomial with as many roots as its degree splits",
+			By(monic, count, separable_polynomial.MonicRootsSplits.Read(L).At(xn1)))
 	}),
 })}
 
@@ -277,7 +270,7 @@ var PrimitiveRootsArePowers = primitiveRootsArePowersThm{family.Add(registry.Pro
 			{Name: "coprime", Text: "{k:num | k < n ∧ nat_coprime(k, n)}"},
 		},
 	}, func(a *Argument, L field.FieldFact[on.L], ζ *Expr[A], n *Expr[Nat], ζIn, positive, order Fact) {
-		units := abelian_group.GroupOn.Read(FieldUnitsAbelianGroupOn.Read(L))
+		units := abelian_group.GroupOn.Read(field.FieldUnitsAbelianGroupOn.Read(L))
 		powersMonoid := comm_ring.MulMonoidOn.Read(field.RingOn.Read(L))
 		ζm := a.MemberOf[on.L](ζ, ζIn)
 		unit := a.Have(
@@ -341,5 +334,73 @@ var PrimitiveRootsArePowers = primitiveRootsArePowersThm{family.Add(registry.Pro
 			"so they are as many as the residues below n prime to n: φ(n)",
 			equation.Rw(),
 			By(distinct, cardinality.HasSizeImageInj, totient.TotientHasSize.At(n)))
+	}),
+})}
+
+// RootsOfUnityCyclic — in an algebraically closed field where n·1 ≠ 0 the
+// n-th roots of unity number exactly n and form a cyclic group: xⁿ − 1 is
+// separable there and splits, so it has n distinct roots, and these are the
+// n-torsion of the units, a finite subgroup of the units, which is cyclic.
+var RootsOfUnityCyclic = rootsOfUnityCyclicThm{family.Add(registry.ProofEntry{
+	Name: "RootsOfUnityCyclic",
+	Key:  "prop_3a765fef90f0bda9",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀n:num.",
+		Hypotheses: []string{
+			"algebraically_closed_field(M)",
+			"monoid_pow(M.add, M.zero, M.one, n) ≠ M.zero",
+		},
+		Conclusion: "has_size(«roots», n) ∧ cyclic_group(restrict_group(field_units(M), «roots»))",
+		Abbrev: Abbrev{
+			{Name: "roots", Text: "{u:A | u ∈ M.carrier ∧ monoid_pow(M.mul, M.one, u, n) = M.one}"},
+		},
+	}, func(a *Argument, M field.FieldFact[on.M], n *Expr[Nat], closed, characteristic Fact) {
+		ring := field.RingOn.Read(M)
+		xn1 := a.TermAs[Fun[Nat, A]]("«xⁿ−1»")
+		rootSet := a.TermAs[Set[A]]("«roots»")
+		positive := a.Have(
+			"n is positive, since 0·1 = 0",
+			"0 < n",
+			By(characteristic, comm_monoid.MonoidPowDef, nat_order.PosIffNonzero.At(n)))
+		monic := a.Have(
+			"xⁿ − 1 is a monic polynomial of degree n over M",
+			"polynomial_over(M.carrier, «xⁿ−1») ∧ polynomial_monic(«xⁿ−1») ∧ polynomial_degree(«xⁿ−1») = n",
+			By(
+				positive,
+				field.OneNotZeroOn.Read(M),
+				separable_polynomial.PowerMinusOneMonic.Read(ring).At(n),
+				polynomial.BasisVectorOver.Read(ring).At(n),
+				polynomial.BasisVectorOver.Read(ring).At(a.TermAs[Nat]("0")),
+				comm_ring.SubIn.Read(polynomial.PolynomialRingOn.Read(ring)).AsFact().At(
+					a.TermAs[Fun[Nat, A]]("basis_vector(n)"),
+					a.TermAs[Fun[Nat, A]]("basis_vector(0)"))))
+		roots := a.Have(
+			"the roots of xⁿ − 1 are the n-th roots of unity",
+			"polynomial_roots(M.carrier, «xⁿ−1») = «roots»",
+			BySets(polynomial_roots.PolynomialRootsDef, separable_polynomial.PowerMinusOneRoot.Read(ring)))
+		count := a.Have(
+			"separable and split, xⁿ − 1 has n distinct roots",
+			"has_size(«roots», n)",
+			By(
+				closed,
+				characteristic,
+				roots,
+				monic,
+				separable_polynomial.PowerMinusOneSeparable.Read(M).At(n),
+				algebraic_closure.ClosedFieldSplits.Read(M).At(xn1),
+				separable_polynomial.SeparableSplitsRoots.Read(M).At(xn1)))
+		torsion := a.Have(
+			"they are the n-torsion of the units, as 0ⁿ = 0 ≠ 1",
+			"group_torsion(field_units(M), n) = «roots»",
+			Simp(Fwd(abelian_torsion.GroupTorsionDef), Fwd(field.FieldUnitsDef)),
+			BySets(positive, comm_ring.ZeroPowOn.Read(ring).At(n), field.OneNotZeroOn.Read(M)))
+		a.Show(
+			"a finite subgroup of the units of a field is cyclic",
+			By(
+				count,
+				torsion,
+				cardinality.HasSizeDef,
+				abelian_torsion.GroupTorsionSubgroup.Read(field.FieldUnitsAbelianGroupOn.Read(M)).At(n),
+				FiniteSubgroupCyclic.Read(M).At(rootSet)))
 	}),
 })}

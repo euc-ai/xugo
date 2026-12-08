@@ -17,7 +17,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
-	_ "github.com/euc-ai/xugo/library/proofs/topology/complete_metric"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -101,37 +100,6 @@ var ContinuouslyDifferentiableMono = continuouslyDifferentiableMonoThm{family.Ad
 						})
 				})
 		}),
-})}
-
-// ContinuouslyDifferentiableLocallyLipschitz — a C¹ map is Lipschitz on
-// a sufficiently small open neighbourhood of each point of its open domain.
-var ContinuouslyDifferentiableLocallyLipschitz = continuouslyDifferentiableLocallyLipschitzThm{family.Add(registry.ProofEntry{
-	Name: "ContinuouslyDifferentiableLocallyLipschitz",
-	Key:  "prop_6121a177aef693f",
-	Deps: []registry.EntryLike{
-		JacobianDerivative,
-		vec_derivative.MeanValueInequality,
-		euclidean_topology.OpenIff,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀n m:num. ∀U:set(num → real). ∀f:((num → real) → (num → real)). ∀x:(num → real).",
-		Hypotheses: []string{
-			"U ∈ euclidean_topology(n)",
-			"∀y:(num → real). y ∈ U ⇒ vec⟨m⟩(f(y))",
-			"vec_continuously_differentiable_map_on⟨n, m⟩(U, 1, f)",
-			"x ∈ U",
-		},
-		Conclusion: "∃V:set(num → real). " +
-			"    V ∈ euclidean_topology(n) ∧ " +
-			"    x ∈ V ∧ " +
-			"    V ⊆ U ∧ " +
-			"    lipschitz_map(V, vec_dist⟨n⟩, {y:num → real | vec⟨m⟩(y)}, vec_dist⟨m⟩, f)",
-	},
-		"Choose a ball inside U (euclidean_topology.OpenIff). Continuity of the finitely "+
-			"many first partials bounds every Jacobian entry on a smaller ball, hence bounds "+
-			"its operator norm there; JacobianDerivative and vec_derivative.MeanValueInequality "+
-			"along segments in this convex ball give the Lipschitz bound. For n = 0 the domain "+
-			"has at most one point, and for m = 0 the carrier-valued map is constant."),
 })}
 
 // ContinuouslyDifferentiableSubset — a function of class Cᵏ on U is of

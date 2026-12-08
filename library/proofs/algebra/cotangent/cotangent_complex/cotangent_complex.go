@@ -26,7 +26,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/resolution_comparison"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/simplicial_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/standard_resolution"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_complex_duality"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
@@ -662,7 +665,7 @@ var CotangentCoefficientMap = cotangentCoefficientMapThm{family.Add(registry.Pro
 		chain_complex.ChainMapDef,
 		module_homomorphism.HomSum,
 		module_homomorphism.HomSmul,
-		module.ModuleSumSupport,
+		finite_sum.ModuleSumSupport,
 		function_module.FiniteSuppDef,
 	},
 	Build: family.Card(Statement{
@@ -687,10 +690,10 @@ var CotangentCoefficientMap = cotangentCoefficientMapThm{family.Add(registry.Pro
 			"    cotangent_complex(R, S, f, T, g, N'), " +
 			"    λn:num. λu:(U → D). λx:U. k(u(x)))",
 	},
-		"k keeps N's zero, so k ∘ u is finitely supported on the names when u is "+
-			"(FiniteSuppDef), and composing with k is linear pointwise; k commutes with each "+
-			"Jacobian, a finite sum of scalars acting (HomSum, HomSmul), the index sets differing "+
-			"only where the terms vanish (ModuleSumSupport), and so with the alternating sums"),
+		"k keeps N's zero, so k ∘ u is finitely supported on the names when u is (FiniteSuppDef), "+
+			"and composing with k is linear pointwise; k commutes with each Jacobian, a finite sum of "+
+			"scalars acting (HomSum, HomSmul), the index sets differing only where the terms vanish "+
+			"(finite_sum.ModuleSumSupport), and so with the alternating sums"),
 })}
 
 // CotangentCoefficientRestriction — for a ring map k from T to T' and a
@@ -783,7 +786,7 @@ var CotangentCochainComplex = cotangentCochainComplexThm{family.Add(registry.Pro
 		standard_resolution.StandardToBaseHom,
 		standard_resolution.StandardToBaseFaceIndependent,
 		standard_resolution.StandardFaceFace,
-		chain_complex.CochainComplex,
+		cochain_complex.CochainComplex,
 		module_homomorphism.HomSum,
 		module_homomorphism.HomSmul,
 		ring_homomorphism.RingHomomorphism,
@@ -844,9 +847,9 @@ var CotangentDualAgreement = cotangentDualAgreementThm{family.Add(registry.Proof
 		partial_derivative.FreeAlgebraJacobianDef,
 		partial_derivative.FreeAlgebraJacobianTransposeDef,
 		partial_derivative.JacobianCongruence,
-		chain_complex.CohomologyModuleDef,
-		chain_complex.CocyclesDef,
-		chain_complex.CoboundariesDef,
+		cochain_complex.CohomologyModuleDef,
+		cochain_complex.CocyclesDef,
+		cochain_complex.CoboundariesDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +
@@ -931,7 +934,7 @@ var CotangentMapsDualAgreement = cotangentMapsDualAgreementThm{family.Add(regist
 		standard_resolution.StandardBaseChangeAugmentation,
 		simplicial_ring.AugmentationAtDef,
 		partial_derivative.JacobianCongruence,
-		chain_complex.CochainMapDef,
+		cochain_complex.CochainMapDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +
@@ -1060,7 +1063,7 @@ var CotangentCohomologyModuleOn = cotangentCohomologyModuleOnThm{family.Add(regi
 	Deps: []registry.EntryLike{
 		CotangentCohomologyDef,
 		CotangentCochainComplex,
-		chain_complex.CohomologyModuleOn,
+		cochain_complex.CohomologyModuleOn,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +
@@ -1098,14 +1101,14 @@ var CotangentCohomologyCoefficientLongExact = cotangentCohomologyCoefficientLong
 		CotangentCochainComplex,
 		CotangentCohomologyDef,
 		free_complex_duality.FreeDualCoefficientShortExact,
-		chain_complex.ShortExactCochainComplexes,
-		chain_complex.CochainMapDef,
+		cohomology_long_exact.ShortExactCochainComplexes,
+		cochain_complex.CochainMapDef,
 		chain_complex.ExactComplexesDef,
-		chain_complex.CohomologyModuleDef,
-		chain_complex.CoLongExactStart,
-		chain_complex.CoLongExactMiddle,
-		chain_complex.CoLongExactQuotient,
-		chain_complex.CoLongExactSub,
+		cochain_complex.CohomologyModuleDef,
+		cohomology_long_exact.CoLongExactStart,
+		cohomology_long_exact.CoLongExactMiddle,
+		cohomology_long_exact.CoLongExactQuotient,
+		cohomology_long_exact.CoLongExactSub,
 		module_homomorphism.ShortExactModules,
 	},
 	Build: family.Card(Statement{

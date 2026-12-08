@@ -1,4 +1,4 @@
-# real_function_limits — limits of real functions at a point
+# real_function_limits — limits of real functions: at a point, within a set, and at ±∞
 
 A function `f : ℝ → ℝ` tends to `l` at `c`, written `f ⟶ l (at c)`,
 when its values near `c` end up within any positive distance of `l`:
@@ -43,6 +43,17 @@ definition covering sequences, functions at a point and limits at
 infinity — would have this chapter's relation as its instance at the
 punctured neighbourhoods of `c`, and every statement here would read
 the same.
+
+**Within a set, and at infinity.** The chapter also states a limit
+within a set, `f ⟶ l (at c within s)` — the values at the points of
+`s` on some punctured ball around `c` end up within any positive
+distance of `l` — and the limits at `+∞` and `−∞`, `f ⟶ l (at +∞)` and
+`f ⟶ l (at −∞)`, where the values past, or below, some bound `M` do. A
+one-sided limit is the limit within a half-line: the limit from the
+right at `c` is `f ⟶ l (at c within {x | c < x})`. A limit within `s` is one number only where `c` is a limit point of `s` — where some punctured ball around `c` holds no point of `s`, every `l` is a limit — and a half-line always has `c` as one. Each is its own
+relation, stated ε-δ (ε-M for the infinities) directly, for the reason
+`(at c)` is: a limit along a filter would have each as its instance,
+and every statement about it would read the same.
 
 ## The movements
 
@@ -127,11 +138,34 @@ real_sequences' `WithinReciprocalConverges`, where the Archimedean
 property makes `1/(n + 1)` shrink below every `ε` — which `f` carries
 nowhere near `l`.
 
+The same characterization holds within a set, along the sequences of its
+points: where `f ⟶ l (at c within s)`, every sequence of points of `s`
+that tends to `c` without touching it is carried to a sequence tending to
+`l`, and conversely. The two arguments are the ones above with the
+membership carried along: past the index a term lies in `s` by
+hypothesis, and the points the failing `ε` hands over are taken in `s`.
+
+The limits at `+∞` and `−∞` are read along sequences the same way, in
+both directions. The sequences that tend to `+∞` — `∀B. ∃N. ∀n. N ≤ n ⇒
+B ≤ a(n)` — or to `−∞` — `∀B. ∃N. ∀n. N ≤ n ⇒ a(n) ≤ B` — take the place
+of those that tend to `c` without touching it: `f ⟶ l (at +∞)` exactly
+when `f ∘ a ⟶ l` for every `a` tending to `+∞`, and likewise at `−∞`.
+One way, the bound `M` the function limit hands over for `ε` is passed
+by every term of `a` past the index the sequence answers `M + 1` with.
+The other way is by contradiction: an `ε` the limit fails at hands over,
+past each natural `n`, a point where `f` is at least `ε` from `l`; those
+points pass every bound, by the Archimedean property, and `f` carries
+them nowhere near `l`. Each `−∞` statement is its `+∞` twin with the
+order reversed.
+
 ## Members
 
 | entry | statement |
 |---|---|
 | `RealLimitAtDef` | `f ⟶ l (at c) ⇔ ∀ε. &0 < ε ⇒ ∃δ. &0 < δ ∧ ∀x. &0 < real_abs(x − c) ∧ real_abs(x − c) < δ ⇒ real_abs(f(x) − l) < ε` |
+| `RealLimitWithinDef` | `f ⟶ l (at c within s) ⇔ ∀ε. &0 < ε ⇒ ∃δ. &0 < δ ∧ ∀x. x ∈ s ∧ &0 < real_abs(x − c) ∧ real_abs(x − c) < δ ⇒ real_abs(f(x) − l) < ε` |
+| `RealLimitAtPosInfinityDef` | `f ⟶ l (at +∞) ⇔ ∀ε. &0 < ε ⇒ ∃M. ∀x. M < x ⇒ real_abs(f(x) − l) < ε` |
+| `RealLimitAtNegInfinityDef` | `f ⟶ l (at −∞) ⇔ ∀ε. &0 < ε ⇒ ∃M. ∀x. x < M ⇒ real_abs(f(x) − l) < ε` |
 | `PuncturedBallPoint` | `&0 < d ⇒ &0 < real_abs((c + d / &2) − c) ∧ real_abs((c + d / &2) − c) < d` |
 | `LimitAtCommonRadius` | `f ⟶ l (at c) ∧ g ⟶ m (at c) ⇒ ∀ε. &0 < ε ⇒ ∃δ. &0 < δ ∧ ∀x. &0 < real_abs(x − c) ∧ real_abs(x − c) < δ ⇒ real_abs(f(x) − l) < ε ∧ real_abs(g(x) − m) < ε` |
 | `LimitAtConst` | `(λx:real. k) ⟶ k (at c)` |
@@ -149,6 +183,12 @@ nowhere near `l`.
 | `LimitAtPositive` | `f ⟶ l (at c) ∧ &0 < l ⇒ ∃d. &0 < d ∧ ∀x. &0 < real_abs(x − c) ∧ real_abs(x − c) < d ⇒ &0 < f(x)` |
 | `LimitAtImpSequential` | `f ⟶ l (at c) ∧ (∀n. a(n) ≠ c) ∧ a ⟶ c ⇒ f ∘ a ⟶ l` |
 | `SequentialImpLimitAt` | `(∀a. (∀n. a(n) ≠ c) ∧ a ⟶ c ⇒ f ∘ a ⟶ l) ⇒ f ⟶ l (at c)` |
+| `LimitWithinImpSequential` | `f ⟶ l (at c within s) ∧ (∀n. a(n) ∈ s ∧ a(n) ≠ c) ∧ a ⟶ c ⇒ f ∘ a ⟶ l` |
+| `SequentialImpLimitWithin` | `(∀a. (∀n. a(n) ∈ s ∧ a(n) ≠ c) ∧ a ⟶ c ⇒ f ∘ a ⟶ l) ⇒ f ⟶ l (at c within s)` |
+| `LimitAtPosInfinityImpSequential` | `f ⟶ l (at +∞) ∧ (∀B. ∃N. ∀n. N ≤ n ⇒ B ≤ a(n)) ⇒ f ∘ a ⟶ l` |
+| `SequentialImpLimitAtPosInfinity` | `(∀a. (∀B. ∃N. ∀n. N ≤ n ⇒ B ≤ a(n)) ⇒ f ∘ a ⟶ l) ⇒ f ⟶ l (at +∞)` |
+| `LimitAtNegInfinityImpSequential` | `f ⟶ l (at -∞) ∧ (∀B. ∃N. ∀n. N ≤ n ⇒ a(n) ≤ B) ⇒ f ∘ a ⟶ l` |
+| `SequentialImpLimitAtNegInfinity` | `(∀a. (∀B. ∃N. ∀n. N ≤ n ⇒ a(n) ≤ B) ⇒ f ∘ a ⟶ l) ⇒ f ⟶ l (at -∞)` |
 
 ## Mechanics
 

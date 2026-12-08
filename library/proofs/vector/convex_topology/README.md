@@ -1,46 +1,47 @@
-# convex_topology — convex sets of ℝⁿ as spaces: contractible, retracts of ℝⁿ by the nearest point, and Brouwer's fixed point theorem on compact convex sets and the ball
+# convex_topology — contraction, nearest points, and Brouwer's theorem on compact convex sets and the ball
 
-A coordinatewise open box of ℝⁿ is convex, the empty box among them. A
-nonempty convex set of ℝⁿ contracts to any of its points along
-straight lines. A nonempty closed set holds a point nearest to any
-vector, the distance attaining its least value on a compact piece of the
-set; in a convex set the nearest point y to x is characterized by every
-point z of the set making an angle of at least a right angle with x at
-y, ⟪x − y, z − y⟫ ≤ 0, and from that inequality at two vectors, nearest
-points lie no farther apart than the vectors do. So the nearest point is
-unique and continuous in the vector, and a nonempty closed convex set is
-a retract of ℝⁿ.
+A coordinatewise open box of ℝⁿ is convex, the empty box among them,
+and so is the closed unit ball. A convex set is path-connected along its
+segments, and a nonempty one contracts to any of its points along
+straight lines. A nonempty closed set has a point nearest to any vector:
+the distance attains its minimum on a compact part of the set. In a
+convex set, a point y is nearest to x precisely when ⟪x − y, z − y⟫ ≤ 0
+for every z in the set; applying this inequality at two vectors shows
+that their nearest points lie no farther apart than the vectors do. So
+choosing a nearest point for each vector gives a continuous map that
+fixes the set: a nonempty closed convex set is a retract of ℝⁿ. No
+constant names the nearest point; the members state it by its
+minimizing property.
 
-Brouwer's theorem on the cube is euclidean_topology's, through Kuhn's
-lemma. A box ⟦a, b⟧ⁿ is the cube under an affine homeomorphism, or a
-point, and the fixed point property is topological; a nonempty compact
-convex set lies in a box, and is a retract of it by the nearest point,
-and the property passes to a retract (topology/continuous). So every
-nonempty compact convex set of ℝⁿ has the fixed point property, the
-closed unit ball among them.
-
-No constant is minted: the nearest point is stated by its property, and
-the retraction is `continuous`'s `retract_of`.
+Brouwer's theorem on the cube follows from Kuhn's lemma in
+`euclidean_topology`. A nonempty compact convex set lies in a box
+⟦−R, R⟧ⁿ, and the nearest point retracts ℝⁿ onto it
+(`ClosedConvexRetract`). Rescaling the box onto the unit cube maps the
+set into the cube; rescaling back and retracting maps the cube onto the
+set and undoes the first map there, so the cube's fixed point property
+passes to the set (`continuous.RetractionFixedPoint`). The closed unit
+ball is compact, convex and holds the zero vector, so its case is a
+corollary.
 
 ## Contraction and the nearest point (nearest_point.go)
 
 | member | statement |
 |---|---|
 | `OpenBoxConvex` | `convex(euclidean_open_box⟨n⟩(a, b))` — card |
+| `BallConvex` | `convex(euclidean_ball(n))` |
 | `ConvexContractible` | `convex(k) ∧ k ≠ ∅ ∧ k ⊆ {u \| vec⟨n⟩(u)} ⇒ contractible_space(subtopology(euclidean_topology(n), k))` |
+| `ConvexPathConnected` | `convex(k) ∧ k ⊆ {u \| vec⟨n⟩(u)} ⇒ path_connected_in(euclidean_topology(n), k)` |
 | `NearestPointExists` | `closed_in(euclidean_topology(n), k) ∧ k ≠ ∅ ∧ vec⟨n⟩(x) ⇒ ∃y. y ∈ k ∧ ∀z. z ∈ k ⇒ dist⟨n⟩(x, y) ≤ dist⟨n⟩(x, z)` |
 | `NearestPointVariational` | for k convex and y ∈ k: `(∀z. z ∈ k ⇒ dist⟨n⟩(x, y) ≤ dist⟨n⟩(x, z)) ⇔ ∀z. z ∈ k ⇒ ⟪x - y, z - y⟫_n ≤ &0` |
-| `NearestPointNonexpansive` | for k convex in ℝⁿ, y nearest in k to x and y' to x': `dist⟨n⟩(y, y') ≤ dist⟨n⟩(x, x')` — card |
-| `ClosedConvexRetract` | `closed_in(euclidean_topology(n), k) ∧ convex(k) ∧ k ≠ ∅ ⇒ retract_of(euclidean_topology(n), k)` — card |
+| `NearestPointNonexpansive` | for k convex and y, y' ∈ k nearest to x, x': `dist⟨n⟩(y, y') ≤ dist⟨n⟩(x, x')` |
+| `ClosedConvexRetract` | `closed_in(euclidean_topology(n), k) ∧ convex(k) ∧ k ≠ ∅ ⇒ retract_of(euclidean_topology(n), k)` |
 
 ## Brouwer's fixed point theorem (fixed_point.go)
 
 | member | statement |
 |---|---|
-| `BallConvex` | `convex(euclidean_ball(n))` — card |
-| `BoxFixedPoint` | `a ≤ b ⇒ fixed_point_property(subtopology(euclidean_topology(n), {u \| vec⟨n⟩(u) ∧ ∀i. i < n ⇒ a ≤ u(i) ∧ u(i) ≤ b}))` — card |
-| `CompactConvexFixedPoint` | `compact_in(euclidean_topology(n), k) ∧ convex(k) ∧ k ≠ ∅ ⇒ fixed_point_property(subtopology(euclidean_topology(n), k))` — card |
-| `BallFixedPoint` | `fixed_point_property(subtopology(euclidean_topology(n), euclidean_ball(n)))` — card |
+| `CompactConvexFixedPoint` | `compact_in(euclidean_topology(n), k) ∧ convex(k) ∧ k ≠ ∅ ⇒ fixed_point_property(subtopology(euclidean_topology(n), k))` |
+| `BallFixedPoint` | `fixed_point_property(subtopology(euclidean_topology(n), euclidean_ball(n)))` |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

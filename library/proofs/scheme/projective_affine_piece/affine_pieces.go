@@ -134,10 +134,7 @@ var AffinePieceFractionField = affinePieceFractionFieldThm{family.Add(registry.P
 		inclusion := a.Have(
 			"k includes into M as a ring map",
 			"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-			By(
-				subfieldk,
-				field.SubfieldSubring.Read(M).At(k),
-				ring_homomorphism.SubringInclusionHom.Read(ringM).At(k)))
+			By(subfieldk, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 		kInK := a.Have(
 			"k lies in K, the field its coordinates generate over k",
 			"k ⊆ K",
@@ -401,10 +398,7 @@ var AffinePieceDegreeFiltration = affinePieceDegreeFiltrationThm{family.Add(regi
 		inclusion := a.Have(
 			"k includes into M as a ring map",
 			"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-			By(
-				subK,
-				field.SubfieldSubring.Read(M).At(k),
-				ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+			By(subK, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 		scalars := a.Have(
 			"k is a commutative ring",
 			"comm_ring_on(«hilbertCoefficients»)",
@@ -810,10 +804,7 @@ var AffinePieceLayerClasses = affinePieceLayerClassesThm{family.Add(registry.Pro
 		inclusion := a.Have(
 			"k includes into M as a ring map",
 			"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-			By(
-				subK,
-				field.SubfieldSubring.Read(M).At(k),
-				ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+			By(subK, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 		scalars := a.Have(
 			"k is a commutative ring",
 			"comm_ring_on(«hilbertCoefficients»)",
@@ -847,14 +838,7 @@ var AffinePieceLayerClasses = affinePieceLayerClassesThm{family.Add(registry.Pro
 		pieceSubspace := a.Have(
 			"the piece is a k-subspace of M",
 			"submodule(«hilbertCoefficients», regular_module(field_ring(M)), «piece»)",
-			By(
-				pieceRing,
-				fractional_ideal.SubringSubmodule.Read(M).At(piece),
-				submodule.SubmoduleRestrictScalars.At(
-					source,
-					a.TermAs[module_record.ModuleOps[A, A]]("regular_module(field_ring(M))"),
-					piece,
-					coefficients)))
+			By(pieceRing, fractional_ideal.SubringSubmodule.Read(M).At(k, piece)))
 		projection := a.Have(
 			"the class map is a linear map from the piece onto the piece modulo H",
 			"module_homomorphism(«hilbertCoefficients», "+
@@ -1467,10 +1451,7 @@ var AffinePieceGradientRank = affinePieceGradientRankThm{family.Add(registry.Pro
 		inclusion := a.Have(
 			"k includes into M as a ring map",
 			"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-			By(
-				subfieldk,
-				field.SubfieldSubring.Read(M).At(k),
-				ring_homomorphism.SubringInclusionHom.Read(ringM).At(k)))
+			By(subfieldk, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 		coefficientsRing := ring_homomorphism.Source.Read(inclusion)
 
 		// The point a = φ(x/x(j)) is a zero of the equations, with a(j) = one.
@@ -1680,7 +1661,7 @@ var AffinePieceGradientRank = affinePieceGradientRankThm{family.Add(registry.Pro
 		scaledAt := a.Have(
 			"b scales each coordinate of the point by c",
 			"∀i:num. b(i) = «φPoint»(i) * c",
-			By(Normalized, scaledDef))
+			By(scaledDef))
 		scaledInM := a.Have(
 			"the scaled point b lies in M",
 			"∀i:num. b(i) ∈ M.carrier",
@@ -1871,7 +1852,6 @@ var AffinePieceGradientRank = affinePieceGradientRankThm{family.Add(registry.Pro
 						"    (λi:num. x(i) * M.inv(x(j))), "+
 						"    polynomial_algebra_const(«hilbertCoefficients», M.one))",
 					By(
-						Normalized,
 						relationDef,
 						generatorsIn,
 						ring_homomorphism.MapSub.Read(evaluationAtRatios).AsFact().At(variableJ, constantOne),
@@ -2628,7 +2608,7 @@ var AffinePiecesIntegrallyClosed = affinePiecesIntegrallyClosedThm{family.Add(re
 			Derive(func(b *Argument) {
 				m := b.FixAs[Set[A]]("m")
 				maximal := b.Assume()
-				u, s, local := b.Unpack2As[A, A](
+				_, _, local := b.Unpack2As[A, A](
 					GroupPremises(
 						closed,
 						curve,
@@ -2646,7 +2626,7 @@ var AffinePiecesIntegrallyClosed = affinePiecesIntegrallyClosedThm{family.Add(re
 						maximal,
 						local,
 						sameRing,
-						Read(invertible_fractional_ideal.LocallyPrincipalMaximalInvertible, fieldK).At(piece, m, u, s)))
+						Read(invertible_fractional_ideal.MaximalInvertibleIffLocallyPrincipal, fieldK).At(piece, m)))
 			}))
 		ideals := a.Have(
 			"so every nonzero ideal of the piece is invertible",

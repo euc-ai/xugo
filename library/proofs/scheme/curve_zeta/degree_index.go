@@ -7,9 +7,7 @@ package curve_zeta
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/constant_galois"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/formal_series"
@@ -28,6 +26,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/closed_divisor"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_degree"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
 	"github.com/euc-ai/xugo/library/proofs/scheme/divisor_lattice_correspondence"
@@ -60,6 +59,14 @@ var DivisorDegreeImage = divisorDegreeImageThm{family.Add(registry.ProofEntry{
 			"    int_of_num(«scIndex») ∣ n)",
 	},
 		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
+				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			curveCharts := a.Have(
+				"and its charts are Dedekind",
+				"«dedekindCharts»(A₀, A₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
 			H, setDefinition := a.LetAs[Set[Int]](
 				"H", "{«scDegree»(D) | D:(prod(set(A), set(A)) → int) | «scDivisor»(D)}")
 			degrees := a.Have(
@@ -71,7 +78,7 @@ var DivisorDegreeImage = divisorDegreeImageThm{family.Add(registry.ProofEntry{
 				"int_of_num(0) ∈ H",
 				By(
 					degrees.At(a.TermAs[Int]("0")),
-					curve,
+					curveLine,
 					closed_divisor.ClosedDivisorZero.Read(L).At(k, A0, A1, A01, t)))
 			sums := a.Have(
 				"the degree of a sum of closed divisors is the sum of their degrees",
@@ -94,10 +101,14 @@ var DivisorDegreeImage = divisorDegreeImageThm{family.Add(registry.ProofEntry{
 						"D + E is a closed divisor of degree x + y",
 						By(
 							degrees.At(b.TermAs[Int]("x + y")),
-							curve,
 							ofX,
 							ofY,
-							closed_divisor.ClosedDivisorAdd.Read(L).At(k, A0, A1, A01, t, D, E)))
+							b.Simplified(GroupPremises(
+								curveLine,
+								curveCharts,
+								ofX,
+								ofY,
+								closed_divisor.ClosedDivisorAdd.Read(L).At(k, A0, A1, A01, t, D, E)))))
 				}))
 			negatives := a.Have(
 				"the degree of the negative of a closed divisor is the negative of its degree",
@@ -112,9 +123,12 @@ var DivisorDegreeImage = divisorDegreeImageThm{family.Add(registry.ProofEntry{
 						"−D is a closed divisor of degree −x",
 						By(
 							degrees.At(b.TermAs[Int]("-x")),
-							curve,
 							ofX,
-							closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, D)))
+							b.Simplified(GroupPremises(
+								curveLine,
+								curveCharts,
+								ofX,
+								closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, D)))))
 				}))
 			subgroup := a.Have(
 				"so H is a subgroup of the integers",
@@ -141,10 +155,12 @@ var DivisorDegreeImage = divisorDegreeImageThm{family.Add(registry.ProofEntry{
 				"int_of_num(«scPointDegree»(P)) ∈ H",
 				By(
 					degrees.At(degreeOfP),
-					curve,
-					point,
 					int_real_lift.MulLeftIdentity.At(degreeOfP),
-					closed_divisor.ClosedDivisorPoint.Read(L).At(k, A0, A1, A01, t, P, a.TermAs[Int]("1"))))
+					a.Simplified(GroupPremises(
+						curveLine,
+						curveCharts,
+						point,
+						closed_divisor.ClosedDivisorPoint.Read(L).At(k, A0, A1, A01, t, P, a.TermAs[Int]("1"))))))
 			z, multiple := a.ObtainAs[Int](
 				"that degree is a multiple of d",
 				"∃z:int. «scPointDegree»(P) = int_of_num(d) * z",
@@ -210,10 +226,14 @@ var DegreeClassTranslation = degreeClassTranslationThm{family.Add(registry.Proof
 			X *Expr[_LatticePair],
 			curve, invertible Fact,
 		) {
-			overLine := a.Have(
-				"the curve lies over the line of t",
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
 				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			curveCharts := a.Have(
+				"and its charts are Dedekind",
+				"«dedekindCharts»(A₀, A₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
 			picZero := At(curve_degree.InPicZero.Read(L), k, A0, A1, A01, t)
 			data := algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)
 			classProduct := At(curve_degree.PairClassMul.Read(L), A0, A1, A01, t)
@@ -227,8 +247,14 @@ var DegreeClassTranslation = degreeClassTranslationThm{family.Add(registry.Proof
 			monoid := a.Have(
 				"the invertible pairs are a commutative monoid",
 				"comm_monoid_on({N:prod(set(A), set(A)) | «scInvertible»(N)}, «scMul», (A₀, A₁))",
-				By(curve, closed_divisor.ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)))
-			degrees := divisor_lattice_correspondence.CurveDegreeOnInvertiblePairs.Read(L).At(k, A0, A1, A01, t)
+				By(
+					curve,
+					curveLine,
+					curveCharts,
+					closed_divisor.ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)))
+			degrees := GroupPremises(
+				curveLine,
+				divisor_lattice_correspondence.CurveDegreeOnInvertiblePairs.Read(L).At(k, A0, A1, A01, t))
 			products := a.Have(
 				"a product of invertible pairs is invertible, of the sum of their degrees",
 				Statement{
@@ -250,6 +276,7 @@ var DegreeClassTranslation = degreeClassTranslationThm{family.Add(registry.Proof
 				By(
 					curve,
 					invertible,
+					curveLine,
 					divisor_lattice_correspondence.InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)))
 			inverseDegree := a.Have(
 				"so its degree is the negative of the degree of X",
@@ -269,7 +296,7 @@ var DegreeClassTranslation = degreeClassTranslationThm{family.Add(registry.Proof
 					Y, represented := b.ObtainAs[_LatticePair](
 						"c is the class of an invertible pair Y of degree zero",
 						"∃Y:prod(set(A), set(A)). «scInvertible»(Y) ∧ «scPairDegree»(Y) = 0 ∧ c = «pairClass»(Y)",
-						By(overLine, b.Assume(), picZero.At(c)))
+						By(curveLine, b.Assume(), picZero.At(c)))
 					given := b.Conjuncts(
 						represented,
 						"Y is invertible",
@@ -282,18 +309,23 @@ var DegreeClassTranslation = degreeClassTranslationThm{family.Add(registry.Proof
 					moved := b.Have(
 						"and the translate of c is its class",
 						"«classMul»(c, «pairClass»(X)) = «pairClass»(«scMul»(Y, X))",
-						By(given[2], overLine, data, given[0], invertible, classProduct.At(Y, X)))
+						By(given[2], curveLine, data, given[0], invertible, classProduct.At(Y, X)))
 					cancelled := b.Have(
 						"multiplying by the inverse of X returns Y",
 						"«scMul»(«scMul»(Y, X), «scInverse»(X)) = Y",
-						By(curve, invertible, given[0], closed_divisor.PairQuotient.Read(L).At(k, A0, A1, A01, t, Y, X)))
+						By(
+							curve,
+							invertible,
+							given[0],
+							curveLine,
+							closed_divisor.PairQuotient.Read(L).At(k, A0, A1, A01, t, Y, X)))
 					b.Show(
 						"so the translate has the degree of X, and translating it back gives the class of Y",
 						moved.Rw(),
 						By(
 							fibre.At(b.TermAs[Int]("«scPairDegree»(X)"), b.TermAs[_Class]("«pairClass»(«scMul»(Y, X))")),
 							product,
-							overLine,
+							curveLine,
 							data,
 							classProduct.At(b.TermAs[_LatticePair]("«scMul»(Y, X)"), inverseX),
 							inverse,
@@ -328,16 +360,21 @@ var DegreeClassTranslation = degreeClassTranslationThm{family.Add(registry.Proof
 					moved := b.Have(
 						"and the translate of Z is its class",
 						"«classMul»(Z, «pairClass»(«scInverse»(X))) = «pairClass»(«scMul»(W, «scInverse»(X)))",
-						By(given[2], overLine, data, given[0], inverse, classProduct.At(W, inverseX)))
+						By(given[2], curveLine, data, given[0], inverse, classProduct.At(W, inverseX)))
 					cancelled := b.Have(
 						"multiplying by X returns W",
 						"«scMul»(«scMul»(W, «scInverse»(X)), X) = W",
-						By(curve, invertible, given[0], closed_divisor.PairQuotient.Read(L).At(k, A0, A1, A01, t, W, X)))
+						By(
+							curve,
+							invertible,
+							given[0],
+							curveLine,
+							closed_divisor.PairQuotient.Read(L).At(k, A0, A1, A01, t, W, X)))
 					b.Show(
 						"so the translate lies in Pic⁰, and translating it back gives the class of W",
 						moved.Rw(),
 						By(
-							overLine,
+							curveLine,
 							data,
 							picZero.At(b.TermAs[_Class]("«pairClass»(«scMul»(W, «scInverse»(X)))")),
 							product,
@@ -393,6 +430,14 @@ var ClassComplementBijection = classComplementBijectionThm{family.Add(registry.P
 			n *Expr[Int],
 			curve, divisorE Fact,
 		) {
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
+				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			curveCharts := a.Have(
+				"and its charts are Dedekind",
+				"«dedekindCharts»(A₀, A₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
 			moved := a.Have(
 				"the complement sends degree m to deg E − m, and applied twice it is the identity",
 				Statement{
@@ -420,6 +465,8 @@ var ClassComplementBijection = classComplementBijectionThm{family.Add(registry.P
 							curve,
 							divisorE,
 							given[0],
+							curveLine,
+							curveCharts,
 							closed_divisor.ClosedDivisorSub.Read(L).At(k, A0, A1, A01, t, E, D)))
 					first := b.Have(
 						"the complement of the class of D is the class of E − D",
@@ -511,6 +558,14 @@ var InDegreeClasses = inDegreeClassesThm{family.Add(registry.ProofEntry{
 			c *Expr[_Class],
 			curve Fact,
 		) {
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
+				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			curveCharts := a.Have(
+				"and its charts are Dedekind",
+				"«dedekindCharts»(A₀, A₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
 			fibre := a.Have(
 				"a class of degree n is the class of an invertible pair of degree n",
 				"c ∈ «scClasses»(n) ⇔ "+
@@ -538,6 +593,8 @@ var InDegreeClasses = inDegreeClassesThm{family.Add(registry.ProofEntry{
 						By(
 							curve,
 							onX[0],
+							curveLine,
+							curveCharts,
 							divisor_lattice_correspondence.InvertiblePairHasDivisor.Read(L).At(k, A0, A1, A01, t, X)))
 					onD := b.Conjuncts(
 						divisorOfX,
@@ -553,6 +610,8 @@ var InDegreeClasses = inDegreeClassesThm{family.Add(registry.ProofEntry{
 							onX[1],
 							onX[2],
 							curve,
+							curveLine,
+							curveCharts,
 							divisor_lattice_correspondence.ClosedDivisorLatticeDegree.Read(L).At(k, A0, A1, A01, t, D)))
 				})
 			a.Backward(
@@ -570,6 +629,8 @@ var InDegreeClasses = inDegreeClassesThm{family.Add(registry.ProofEntry{
 						By(
 							curve,
 							given[0],
+							curveLine,
+							curveCharts,
 							divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t)))
 					b.Show(
 						"and c is the class of that pair",
@@ -599,6 +660,14 @@ var DivisorDegreeClasses = divisorDegreeClassesThm{family.Add(registry.ProofEntr
 			"    card(«scClasses»(n)) = COND(int_of_num(«scIndex») ∣ n, card(«scPicZero»), 0))",
 	},
 		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
+				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			curveCharts := a.Have(
+				"and its charts are Dedekind",
+				"«dedekindCharts»(A₀, A₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
 			image := a.Conjuncts(
 				GroupPremises(curve, DivisorDegreeImage.Read(L).At(k, A0, A1, A01, t)),
 				"the index is positive",
@@ -637,8 +706,11 @@ var DivisorDegreeClasses = divisorDegreeClassesThm{family.Add(registry.ProofEntr
 								"«scInvertible»(«scPair»(D)) ∧ «scPairDegree»(«scPair»(D)) = n",
 								By(
 									ofN,
-									curve,
-									divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t)))
+									c.Simplified(GroupPremises(
+										curveLine,
+										curveCharts,
+										divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(
+											k, A0, A1, A01, t)))))
 							translation := c.Conjuncts(
 								GroupPremises(
 									curve,
@@ -917,12 +989,18 @@ var ClassHasOneDegree = classHasOneDegreeThm{family.Add(registry.ProofEntry{
 			E *Arrow[_LatticePair, Int],
 			curve, divisor, inClasses Fact,
 		) {
-			correspondence := divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(
-				k, A0, A1, A01, t)
-			overLine := a.Have(
-				"the curve lies over the line of t",
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
 				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			curveCharts := a.Have(
+				"and its charts are Dedekind",
+				"«dedekindCharts»(A₀, A₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			correspondence := a.Simplified(GroupPremises(
+				curveLine,
+				curveCharts,
+				divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t)))
 			X, pair := a.ObtainAs[_LatticePair](
 				"the class of E is the class of an invertible pair X of degree n",
 				"∃X:prod(set(A), set(A)). "+
@@ -942,7 +1020,7 @@ var ClassHasOneDegree = classHasOneDegreeThm{family.Add(registry.ProofEntry{
 				"one class means that X is a nonzero multiple of the pair of E",
 				"∃s:A. s ∈ L.carrier ∧ s ≠ L.zero ∧ X = lattice_pair_scale(s, «scPair»(E))",
 				By(
-					overLine,
+					curveLine,
 					invertible,
 					onX[0],
 					onX[2],
@@ -956,7 +1034,7 @@ var ClassHasOneDegree = classHasOneDegreeThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"scaling keeps the degree, and the pair of E has the degree of E",
 				By(
-					overLine,
+					curveLine,
 					invertible,
 					scale[1],
 					scale[2],
@@ -964,6 +1042,8 @@ var ClassHasOneDegree = classHasOneDegreeThm{family.Add(registry.ProofEntry{
 					curve,
 					divisor,
 					curve_degree.DegreeScale.Read(L).At(k, A0, A1, A01, t, a.MemberOf[on.L](s, scale[0]), pairE),
+					curveLine,
+					curveCharts,
 					divisor_lattice_correspondence.ClosedDivisorLatticeDegree.Read(L).At(k, A0, A1, A01, t, E)))
 		}),
 })}
@@ -1088,7 +1168,7 @@ var EffectiveCountTail = effectiveCountTailThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "real_of_num(card(k) - 1) * «scEffective»(n) = " +
 			"real_of_num(card(«scPicZero»)) * " +
-			"(real_zpow(«q», n + int_of_num(1) - int_of_num(«scGenus»)) - real_of_num(1))",
+			"(real_zpow(real_of_num(card(k)), n + int_of_num(1) - int_of_num(«scGenus»)) - real_of_num(1))",
 		Abbrev: Abbrev{
 			{Name: "classSum", Text: "sum(«scClasses»(n), " +
 				"    λc:set(prod(set(A), set(A))). card(«scEffectiveInClass»(c)))"},
@@ -1192,14 +1272,14 @@ var EffectiveCountTail = effectiveCountTailThm{family.Add(registry.ProofEntry{
 			ByArith(atLeastTwo, nat_order.PowPositive.At(a.TermAs[Nat]("card(k)"), s)))
 		cast := a.Have(
 			"so the common value casts to q^s − 1",
-			"real_of_num(card(k) ^ s - 1) = «q» ^ s - real_of_num(1)",
+			"real_of_num(card(k) ^ s - 1) = real_of_num(card(k)) ^ s - real_of_num(1)",
 			ByArith(
 				exact,
 				real_pow.OfNumPow.At(a.TermAs[Nat]("card(k)"), s),
 				real_construction.OfNumAdd.At(value, a.TermAs[Nat]("1"))))
 		power := a.Have(
 			"and the integer power of q at the natural number s is the power",
-			"real_zpow(«q», n + 1 - int_of_num(«scGenus»)) = «q» ^ s",
+			"real_zpow(real_of_num(card(k)), n + 1 - int_of_num(«scGenus»)) = real_of_num(card(k)) ^ s",
 			natural.Rw(),
 			By(real_zpow.RealZpowDef, int_embed.EmbedNonneg.At(s), int_embed.OfNumRetract))
 		a.Show(
@@ -1226,6 +1306,15 @@ var ZetaSimplePole = zetaSimplePoleThm{family.Add(registry.ProofEntry{
 	Name: "ZetaSimplePole",
 	Key:  "prop_e324f14cd18ae560",
 	Build: family.Theorem(Statement{
+		Abbrev: Abbrev{
+			// 1 − (qT)^d, the factor the pole at T = 1 pairs with.
+			{Name: "1−qᵈTᵈ", Text: "λd:num. " +
+				"    vec_sub(real_sub, " +
+				"        basis_vector(real_of_num(0), real_of_num(1), 0), " +
+				"        vec_scalar_mul(real_mul, " +
+				"            real_of_num(card(k)) ^ d, " +
+				"            basis_vector(real_of_num(0), real_of_num(1), d)))"},
+		},
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
 		Hypotheses: []string{
 			"«scCurve»",
@@ -1288,7 +1377,7 @@ var ZetaSimplePole = zetaSimplePoleThm{family.Add(registry.ProofEntry{
 					"    N ≤ n ∧ «scIndex» ∣ n ⇒ "+
 					"    real_of_num(card(k) - 1) * «scEffective»(n) = "+
 					"    real_of_num(card(«scPicZero»)) * "+
-					"    (real_zpow(«q», n + &1 - int_of_num(«scGenus»)) - real_of_num(1))",
+					"    (real_zpow(real_of_num(card(k)), n + &1 - int_of_num(«scGenus»)) - real_of_num(1))",
 				Witness(a.TermAs[Nat]("2 * «scGenus»")),
 				Derive(func(b *Argument) {
 					n := b.FixAs[Nat]("n")
@@ -1326,73 +1415,6 @@ var ZetaSimplePole = zetaSimplePoleThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// ConstantExtensionCurve — over the constants with q^r elements the charts of a
-// smooth curve are again a smooth curve. Its function field is the composite of K
-// with those constants, a subfield of M, and they have q^r elements, the charts
-// being the constant extensions of the charts of the curve.
-var ConstantExtensionCurve = constantExtensionCurveThm{family.Add(registry.ProofEntry{
-	Name: "ConstantExtensionCurve",
-	Key:  "prop_704cac779ff0483d",
-	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀r:num.",
-		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
-			"0 < r",
-		},
-		Conclusion: "subfield(M, «composite»(r)) ∧ " +
-			"smooth_finite_curve(restrict_field(M, «composite»(r)), " +
-			"    «constants»(r), " +
-			"    t, " +
-			"    «constantChart»(r, A₀), " +
-			"    «constantChart»(r, A₁), " +
-			"    «constantChart»(r, A₀₁)) ∧ " +
-			"card(«constants»(r)) = card(k) ^ r",
-	}, func(
-		a *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
-		r *Expr[Nat],
-		algebraicallyClosed, inField, curve, positive Fact,
-	) {
-		unfolded := a.Unfolded(curve, smooth_curve.SmoothFiniteFieldCurveDef)
-		a.Show(
-			"the composite, the curve in it, and the size of its constants",
-			SplitConjAll(
-				Case(
-					"K is regular over k, so its composite with the constants is a subfield of M",
-					By(
-						algebraicallyClosed,
-						inField,
-						curve,
-						positive,
-						unfolded,
-						curve_point_count.SmoothCurveRegular.Read(M).At(K, k, A0, A1, A01, t),
-						constant_galois.ConstantCompositeData.Read(M).At(K, k, r))),
-				Case(
-					"the extended charts are a smooth curve in the composite",
-					By(
-						algebraicallyClosed,
-						inField,
-						curve,
-						positive,
-						curve_point_count.SmoothCurveConstantExtension.Read(M).At(K, k, A0, A1, A01, t, r))),
-				Case(
-					"the finite constants of degree r over k have q^r elements",
-					By(
-						algebraicallyClosed,
-						inField,
-						curve,
-						positive,
-						unfolded,
-						curve_point_count.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t),
-						finite_field.FiniteConstantsSubfield.Read(M).At(k, r),
-						cardinality.HasSizeDef))))
-	}),
-})}
-
 // IndexBaseChangeZetaIdentity — for r dividing the divisor index of the curve, the zeta
 // series of the same curve over the constants with q^r elements, read at T^r, is
 // the r-th power of the zeta series of the curve. Taking the r-th power and
@@ -1403,13 +1425,10 @@ var ConstantExtensionCurve = constantExtensionCurveThm{family.Add(registry.Proof
 // zero a recurrence determines its series.
 var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(registry.ProofEntry{
 	Name: "IndexBaseChangeZetaIdentity",
-	Key:  "prop_fbfaa63ca50ffd93",
+	Key:  "prop_d9c20ecb3bbe4321",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀r:num.",
+		Binders: "∀X:geometric_curve_on(A). ∀r:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
 			"r ∣ «index»",
 		},
 		Conclusion: "series_substitute(real_ring, «extendedZeta»(r), r) = " +
@@ -1420,20 +1439,32 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 		},
 	}, func(
 		a *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
+		x Fact,
 		r *Expr[Nat],
-		algebraicallyClosed, inField, curve, divides Fact,
+		divides Fact,
 	) {
+		curveX := smooth_curve.ReadGeometricCurve(a, x)
+		M, K, k, A0, A1, A01, t :=
+			curveX.Ambient,
+			curveX.Functions,
+			curveX.Constants,
+			curveX.Chart0,
+			curveX.Chart1,
+			curveX.Overlap,
+			curveX.Coordinate
+		algebraicallyClosed, inField := curveX.Closed, curveX.Subfield
+		curve := curveX.Smooth
 		functionField := a.Have(
 			"K is a field under M's operations",
-			"field_on(restrict_field(M, K))",
+			"field_on(restrict_field(X.ambient, X.functions))",
 			By(inField, field.SubfieldFieldOn.Read(M).At(K)))
+		dedekind := a.Simplified(GroupPremises(
+			curve,
+			closed_divisor.SmoothCurveDedekind.Read(functionField).At(k, A0, A1, A01, t)))
 		image := a.Conjuncts(
 			a.Simplified(
 				GroupPremises(curve, DivisorDegreeImage.Read(functionField).At(k, A0, A1, A01, t)),
-				curve_point_count.InAmbient),
+				curve_constant_extension.InAmbient),
 			"the index is positive",
 			"and the degrees of the closed divisors are its multiples")
 		multiples := image[1]
@@ -1442,39 +1473,24 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 			"r divides the positive index, so it is positive",
 			"0 < r",
 			By(image[0], divides, nat_divides.ZeroDivides.At(index), nat_order.PosIffNonzero.At(r)))
-		extension := a.Conjuncts(
-			GroupPremises(
-				algebraicallyClosed,
-				inField,
-				curve,
-				positive,
-				ConstantExtensionCurve.Read(M).At(K, k, A0, A1, A01, t, r)),
-			"the composite of K with the constants of q^r elements is a subfield of M",
-			"over those constants the charts are a smooth curve",
-			"and the constants have q^r elements")
-		compositeField, extended := extension[0], extension[1]
-		constants := a.TermAs[Set[A]]("«constants»(r)")
-		composite := a.TermAs[Set[A]]("«composite»(r)")
-		chart0, chart1, chart01 :=
-			a.TermAs[Set[A]]("«constantChart»(r, A₀)"),
-			a.TermAs[Set[A]]("«constantChart»(r, A₁)"),
-			a.TermAs[Set[A]]("«constantChart»(r, A₀₁)")
 		series := a.Have(
 			"the effective counts of the curve satisfy the recurrence with its point counts",
 			"series_recurrence(real_ring, «zeta», «pointCounts»)",
-			By(
-				algebraicallyClosed,
-				inField,
-				curve,
-				ZetaEulerProductAndLogDerivative.Read(M).At(K, k, A0, A1, A01, t)))
+			By(ZetaEulerProductAndLogDerivative.Read(x)))
+		extendedCurve := a.Have(
+			"the curve over the constants of q^r elements is a geometric curve",
+			"geometric_curve_on(mk_curve(X.ambient, "+
+				"        «composite»(r), "+
+				"        «constants»(r), "+
+				"        «constantChart»(r, X.chart0), "+
+				"        «constantChart»(r, X.chart1), "+
+				"        «constantChart»(r, X.overlap), "+
+				"        X.coordinate))",
+			By(positive, At(Read(curve_constant_extension.GeometricCurveConstantExtension, x), r)))
 		extendedSeries := a.Have(
 			"and so do those of the extended curve",
 			"series_recurrence(real_ring, «extendedZeta»(r), «extendedCounts»)",
-			By(
-				algebraicallyClosed,
-				compositeField,
-				extended,
-				ZetaEulerProductAndLogDerivative.Read(M).At(composite, constants, chart0, chart1, chart01, t)))
+			By(ZetaEulerProductAndLogDerivative.Read(extendedCurve)))
 		numeral := a.Have(
 			"r ones sum to the numeral r",
 			"monoid_pow(real_add, &0, &1, r) = &r",
@@ -1519,7 +1535,7 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 						positive,
 						nonzero,
 						nat_order.PosIffNonzero.At(j),
-						curve_point_count.ExtensionCountBaseChange.Read(M).At(K, k, A0, A1, A01, t, r, j)))
+						curve_point_count.ExtensionCountBaseChange.Read(x).At(r, j)))
 			}))
 		degrees := a.Have(
 			"r divides the degree of every closed point",
@@ -1529,18 +1545,28 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 				point := b.Assume()
 				degree := b.TermAs[Int]("«pointDegree»(P)")
 				pointDegree := b.TermAs[Nat]("«pointDegree»(P)")
+				pointInK := b.Have(
+					"P is a closed point of the curve read in K",
+					"curve_closed_point(field_ring(restrict_field(X.ambient, X.functions)), "+
+						"    X.chart0, "+
+						"    X.chart1, "+
+						"    X.overlap, "+
+						"    P)",
+					Simp(curve_constant_extension.InAmbient),
+					By(point))
 				multipleOfIndex := b.Have(
 					"P with coefficient one is a closed divisor of that degree, a "+
 						"multiple of the index in the integers and so in the natural numbers",
 					"«index» ∣ «pointDegree»(P)",
 					By(
 						inField,
-						curve,
-						point,
 						multiples.At(degree),
 						b.Simplified(
-							closed_divisor.ClosedDivisorPoint.Read(functionField).At(k, A0, A1, A01, t, P, b.TermAs[Int]("1")),
-							curve_point_count.InAmbient),
+							GroupPremises(
+								dedekind,
+								pointInK,
+								closed_divisor.ClosedDivisorPoint.Read(functionField).At(k, A0, A1, A01, t, P, b.TermAs[Int]("1"))),
+							curve_constant_extension.InAmbient),
 						int_real_lift.MulLeftIdentity.At(degree),
 						int_divides.OfNumDivides.At(index, pointDegree)))
 				b.Show(
@@ -1583,7 +1609,7 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 								curve,
 								nPositive,
 								none,
-								curve_point_count.ExtensionCountClosedPoints.Read(M).At(K, k, A0, A1, A01, t, n),
+								curve_point_count.ExtensionCountClosedPoints.Read(x).At(n),
 								nat_sum.Clauses))
 						c.Show(
 							"and the substituted sequence is zero off the multiples of r",
@@ -1610,33 +1636,37 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 // a pole of order r, so r is one.
 var DegreeOneDivisorExists = degreeOneDivisorExistsThm{family.Add(registry.ProofEntry{
 	Name: "DegreeOneDivisorExists",
-	Key:  "prop_96755439fa983ee4",
+	Key:  "prop_d516f18bf6393cf2",
 	Reading: "The divisor is integral and need not be effective. The argument proves no " +
 		"rational-point existence and uses neither root modulus bounds nor the Hasse–Weil estimate.",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«curve»",
-		},
+		Binders:    "∀X:geometric_curve_on(A).",
+		Hypotheses: []string{},
 		Conclusion: "«index» = 1 ∧ (∃D:(prod(set(A), set(A)) → int). «divisor»(D) ∧ «degree»(D) = 1)",
 	},
 		func(
 			a *Argument,
-			M field.FieldFact[on.M],
-			K, k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
-			algebraicallyClosed, inField, curve Fact,
+			x Fact,
 		) {
+			curveX := smooth_curve.ReadGeometricCurve(a, x)
+			M, K, k, A0, A1, A01, t :=
+				curveX.Ambient,
+				curveX.Functions,
+				curveX.Constants,
+				curveX.Chart0,
+				curveX.Chart1,
+				curveX.Overlap,
+				curveX.Coordinate
+			algebraicallyClosed, inField := curveX.Closed, curveX.Subfield
+			curve := curveX.Smooth
 			functionField := a.Have(
 				"K is a field under M's operations",
-				"field_on(restrict_field(M, K))",
+				"field_on(restrict_field(X.ambient, X.functions))",
 				By(inField, field.SubfieldFieldOn.Read(M).At(K)))
 			classes := a.Conjuncts(
 				a.Simplified(
 					GroupPremises(curve, DivisorDegreeClasses.Read(functionField).At(k, A0, A1, A01, t)),
-					curve_point_count.InAmbient),
+					curve_constant_extension.InAmbient),
 				"the index is positive",
 				"it is the degree of a closed divisor",
 				"the classes of each degree are counted")
@@ -1644,18 +1674,15 @@ var DegreeOneDivisorExists = degreeOneDivisorExistsThm{family.Add(registry.Proof
 			r := a.TermAs[Nat]("«index»")
 			extension := a.Conjuncts(
 				GroupPremises(
-					algebraicallyClosed,
-					inField,
-					curve,
 					classes[0],
-					ConstantExtensionCurve.Read(M).At(K, k, A0, A1, A01, t, r)),
+					curve_constant_extension.ConstantExtensionCurve.Read(x).At(r)),
 				"the composite of K with the constants of q^r elements is a subfield of M",
 				"the curve extended to those constants is a smooth curve in it",
 				"and the constants have q^r elements")
 			compositeField := extension[0]
 			extendedField := a.Have(
 				"the composite is a field under M's operations",
-				"field_on(restrict_field(M, «composite»(«index»)))",
+				"field_on(restrict_field(X.ambient, «composite»(«index»)))",
 				By(compositeField, field.SubfieldFieldOn.Read(M).At(a.TermAs[Set[A]]("«composite»(«index»)"))))
 			pole := a.Have(
 				"the series of the curve has a simple pole at one",
@@ -1663,7 +1690,7 @@ var DegreeOneDivisorExists = degreeOneDivisorExistsThm{family.Add(registry.Proof
 				By(
 					a.Simplified(
 						GroupPremises(curve, ZetaSimplePole.Read(functionField).At(k, A0, A1, A01, t)),
-						curve_point_count.InAmbient)))
+						curve_constant_extension.InAmbient)))
 			extendedPole := a.Have(
 				"and so has the series of the extended curve",
 				"series_simple_pole_one(«extendedZeta»(«index»))",
@@ -1671,11 +1698,11 @@ var DegreeOneDivisorExists = degreeOneDivisorExistsThm{family.Add(registry.Proof
 					a.Simplified(
 						GroupPremises(extension[1], ZetaSimplePole.Read(extendedField).At(
 							a.TermAs[Set[A]]("«constants»(«index»)"),
-							a.TermAs[Set[A]]("«constantChart»(«index», A₀)"),
-							a.TermAs[Set[A]]("«constantChart»(«index», A₁)"),
-							a.TermAs[Set[A]]("«constantChart»(«index», A₀₁)"),
+							a.TermAs[Set[A]]("«constantChart»(«index», X.chart0)"),
+							a.TermAs[Set[A]]("«constantChart»(«index», X.chart1)"),
+							a.TermAs[Set[A]]("«constantChart»(«index», X.overlap)"),
 							t)),
-						curve_point_count.InAmbient)))
+						curve_constant_extension.InAmbient)))
 			one := a.Have(
 				"the extended series at Tʳ is the r-th power of the "+
 					"base series, which two simple poles allow only at r = 1",
@@ -1688,7 +1715,7 @@ var DegreeOneDivisorExists = degreeOneDivisorExistsThm{family.Add(registry.Proof
 					inField,
 					curve,
 					nat_divides.DividesRefl.At(r),
-					IndexBaseChangeZetaIdentity.Read(M).At(K, k, A0, A1, A01, t, r),
+					IndexBaseChangeZetaIdentity.Read(x).At(r),
 					real_formal_series.SimplePolePowerSubstitution.At(
 						a.TermAs[Fun[Nat, Real]]("«zeta»"),
 						a.TermAs[Fun[Nat, Real]]("«extendedZeta»(«index»)"),

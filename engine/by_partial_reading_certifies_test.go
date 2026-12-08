@@ -26,7 +26,7 @@ func TestBy_PartialReadingCertifiesAsItsTelescope(t *testing.T) {
 	leaf := func(t *testing.T) (*Engine, *Session) {
 		e, s := boundSession(t, "scheme/smooth_curve")
 		const statement = "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)). " +
-			"smooth_finite_curve(L, k, t, A₀, A₁, A₀₁) ∧ " +
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁) ∧ " +
 			"curve_closed_point(field_ring(L), A₀, A₁, A₀₁, P) ∧ curve_closed_degree(field_ring(L), k, A₀, A₁, P) = 1 ⇒ " +
 			"biaffine_rational_point(restrict_ring(field_ring(L), A₀₁), k, A₀, A₁, P)"
 		parsed := dsl.ParsePropTextInScope(statement, s.StatementDoorScope())

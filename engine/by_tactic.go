@@ -42,7 +42,6 @@ import (
 	extprop "github.com/euc-ai/xugo/ext/prop"
 	"github.com/euc-ai/xugo/ext/skeleton"
 	"github.com/euc-ai/xugo/prover/proof"
-	"github.com/euc-ai/xugo/prover/solver/omega"
 	"github.com/euc-ai/xugo/prover/tactic"
 	"github.com/euc-ai/xugo/utils"
 )
@@ -58,9 +57,10 @@ type ByHypSpec struct {
 	Terms    []string `json:"terms,omitempty"`
 	// Coefficient scales the premise (the Go Scaled(c, h); Lean's
 	// linear_combination coefficient): the hyp, an equation l = r once
-	// grounded, is followed by its congruence c·l = c·r under the
-	// carrier's multiplication, added as a hypothesis and proved from
-	// it. A term text, parsed in the goal's scope.
+	// grounded and its guards discharged from the list's premises, is
+	// followed by its congruence c·l = c·r under the carrier's
+	// multiplication, added as a hypothesis and proved from it. A term
+	// text, parsed in the goal's scope.
 	Coefficient string `json:"coefficient,omitempty"`
 }
 
@@ -247,31 +247,6 @@ func (e *Engine) applyByOnClone(
 		}
 	}()
 	if applyErr != nil {
-		// An arithmetic close of an equation at a ring on a carrier SET
-		// decides only over atoms whose membership the premises hold —
-		// the goal's, and those of the equation premises it combines:
-		// name the ones they lack, so the author names the fact rather
-		// than a law. Read against the hypotheses by_hyps named — the
-		// composite clears the others before the closer runs.
-		if req.Arith {
-			var named []core.Term
-			for _, h := range req.ByHyps {
-				if h.HypIndex != nil && *h.HypIndex >= 0 && *h.HypIndex < goal.NumHyps() {
-					named = append(named, goal.Hyp(*h.HypIndex))
-				}
-			}
-			if set, atoms := omega.StructureRingMissingMemberships(named, goal.Conclusion()); len(atoms) > 0 {
-				names := make([]string, len(atoms))
-				for i, a := range atoms {
-					names[i] = s.Spelling().Term(a)
-				}
-				applyErr = fmt.Errorf("%w\n  The structure ring reads the goal at the ring on %s but the premises hold no membership in it for %s: "+
-					"a term's membership in the carrier must be named, as a hypothesis or a conjunct of one (a closure law decides a formed term's); "+
-					"an equation premise over such a term is not read into the combination, and "+
-					"the closer does not infer the membership from one in a subset.",
-					applyErr, s.Spelling().Term(set), strings.Join(names, ", "))
-			}
-		}
 		return applyErr
 	}
 

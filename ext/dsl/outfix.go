@@ -328,15 +328,12 @@ func resolveOutfixNotation(root astNode, table SyntaxTable) (astNode, error) {
 		}
 		return n, nil
 	case *astTendsAt:
-		var err error
-		if n.fn, err = resolveOutfixNotation(n.fn, table); err != nil {
-			return nil, err
-		}
-		if n.limit, err = resolveOutfixNotation(n.limit, table); err != nil {
-			return nil, err
-		}
-		if n.point, err = resolveOutfixNotation(n.point, table); err != nil {
-			return nil, err
+		for i, o := range n.operands {
+			r, err := resolveOutfixNotation(o, table)
+			if err != nil {
+				return nil, err
+			}
+			n.operands[i] = r
 		}
 		return n, nil
 	case *astNotNode:
@@ -459,9 +456,9 @@ func walkAST(root astNode, visit func(astNode)) {
 		walkAST(n.right, visit)
 		walkAST(n.modulus, visit)
 	case *astTendsAt:
-		walkAST(n.fn, visit)
-		walkAST(n.limit, visit)
-		walkAST(n.point, visit)
+		for _, o := range n.operands {
+			walkAST(o, visit)
+		}
 	case *astNotNode:
 		walkAST(n.body, visit)
 	case *astCoerce:
@@ -520,9 +517,9 @@ func foldOutfix(node astNode, table SyntaxTable, bound map[string]int, declared 
 		n.right = foldOutfix(n.right, table, bound, declared, changed)
 		n.modulus = foldOutfix(n.modulus, table, bound, declared, changed)
 	case *astTendsAt:
-		n.fn = foldOutfix(n.fn, table, bound, declared, changed)
-		n.limit = foldOutfix(n.limit, table, bound, declared, changed)
-		n.point = foldOutfix(n.point, table, bound, declared, changed)
+		for i, o := range n.operands {
+			n.operands[i] = foldOutfix(o, table, bound, declared, changed)
+		}
 	case *astNotNode:
 		n.body = foldOutfix(n.body, table, bound, declared, changed)
 	case *astCoerce:

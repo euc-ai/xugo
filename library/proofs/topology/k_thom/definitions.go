@@ -87,8 +87,8 @@ var CompactThomMapDef = compactThomMapDefThm{family.Define(registry.DefEntry{
 			"∀P:prod(num, A → num → num → complex). " +
 			"∀a:set(prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex))). " +
 			"    k_thom_map(T, P, a) = " +
-			"    induced_map(λv:prod(prod(num, A → num → num → complex), " +
-			"                prod(num, A → num → num → complex)). " +
+			"    induced_map( " +
+			"        λv:prod(prod(num, A → num → num → complex), prod(num, A → num → num → complex)). " +
 			"            kc_class(projection_total_topology(T, P), " +
 			"                kc_triple_product(kc_triple_pullback(projection_total_topology(T, P), " +
 			"                        λp:prod(A, num → complex). fst(p), " +

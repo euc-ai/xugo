@@ -23,9 +23,9 @@ Constants, minima, maxima and finite truncations require only that each F(n) is 
 | `StoppingConstants` | stopping_time_on(Ω, F, λx:A. some(n)) ∧ stopping_time_on(Ω, F, λx:A. none) |
 | `StoppingMinMax` | stopping_time_on(Ω, F, λx:A. COND(stopping_time_le(T(x), U(x)), T(x), U(x))) ∧ stopping_time_on(Ω, F, λx:A. COND(stopping_time_le(T(x), U(x)), U(x), T(x))) |
 | `StoppingTruncation` | stopping_time_on(Ω, F, λx:A. some(stopping_time_min_nat(T(x), n))) ∧ (∀x:A. stopping_time_min_nat(T(x), n) ≤ n) |
-| `FirstEntranceStopping` | stopping_time_on(Ω, F, first_entrance(B, M)) — card |
+| `FirstEntranceStopping` | for a process adapted to a filtration, its first entrance into a Borel set B is a stopping time — card |
 | `StoppedSigmaAlgebra` | sigma_algebra_on(Ω, stopped_sigma(Ω, S, F, T)) ∧ stopped_sigma(Ω, S, F, T) ⊆ S for a stopping time T, assuming only sigma_algebra_on(Ω, S) and sigma_algebra_on(Ω, F(n)) for every n |
-| `StoppedSigmaMono` | stopped_sigma(Ω, S, F, T) ⊆ stopped_sigma(Ω, S, F, U) — card |
+| `StoppedSigmaMono` | for stopping times T ≤ U of a filtration, the stopped σ-algebra at T lies inside the one at U — card |
 | `StoppedValueSome` | `T(x) = some(k) ⇒ stopped_value(M, T, x) = M(k, x)` |
 | `StoppedProcessAtBound` | `stopping_time_le(T(x), some(N)) ⇒ stopped_process(M, T, N, x) = stopped_value(M, T, x)` |
 | `StoppedValueAtTruncation` | `stopped_value(M, λx. some(stopping_time_min_nat(T(x), n))) = stopped_process(M, T, n)` |

@@ -3,7 +3,9 @@
 // an isomorphism of the quotient onto the image. The map is defined by
 // choosing a point of the coset, so the theorem opens with its
 // well-definedness: f takes the same value at every point of a coset of
-// its kernel, whichever point is chosen.
+// its kernel, whichever point is chosen. A homomorphism carrying a normal
+// subgroup N into a normal subgroup M induces a homomorphism between the
+// quotients, which takes x·N to f(x)·M.
 
 package quotient_group
 
@@ -126,140 +128,6 @@ var InducedMapCoset = inducedMapCosetThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"the kernel is a subgroup of the source lying inside itself",
 				By(InducedMapCosetWithin.Read(hom).At(kernel, x), subgroup, set_order.SubsetRefl.At(kernel)))
-		}),
-})}
-
-// ImageLeftCosetMul — multiplying the image of a source coset by K
-// absorbs the image of N into K. Map a representative u * v and
-// reassociate; conversely, u itself belongs to the source coset.
-var ImageLeftCosetMul = imageLeftCosetMulThm{family.Add(registry.ProofEntry{
-	Name: "ImageLeftCosetMul",
-	Key:  "prop_556d898f07103e6f",
-
-	Build: group_homomorphism.GroupHomomorphism.Law(
-		Statement{
-			Binders: "∀N:set(A). ∀K:set(B). ∀u:A.",
-			Hypotheses: []string{
-				"subgroup(G, N)",
-				"subgroup(H, K)",
-				"∀v:A. v ∈ N ⇒ f(v) ∈ K",
-				"u ∈ G.carrier",
-			},
-			Conclusion: "set_mul(image(f, left_coset(u, N)), K) = left_coset(f(u), K)",
-		},
-		func(
-			a *Argument,
-			hom group_homomorphism.GroupHomomorphismFact[on.G, on.H],
-			N *Expr[Set[A]],
-			K *Expr[Set[B]],
-			u *Expr[A],
-			hypotheses Fact,
-		) {
-			source := a.Have(
-				"the source is a group on G.carrier",
-				"group_on(G)",
-				By(hom, group_homomorphism.Source))
-			target := a.Have(
-				"the target is a group on H.carrier",
-				"group_on(H)",
-				By(hom, group_homomorphism.Target))
-			sourceSubset := a.Have(
-				"N lies in the source carrier",
-				"N ⊆ G.carrier",
-				By(hypotheses, group.SubgroupSubset))
-			targetSubset := a.Have(
-				"K lies in the target carrier",
-				"K ⊆ H.carrier",
-				By(hypotheses, group.SubgroupSubset))
-			pointwise := a.Have(
-				"the two sets have the same elements",
-				"∀z:B. z ∈ set_mul(image(f, left_coset(u, N)), K) ⇔ z ∈ left_coset(f(u), K)",
-				Derive(func(b *Argument) {
-					b.FixAs[B]("z")
-					b.Iff()
-					b.Forward(
-						"map the source representative and absorb its N part into K",
-						func(b *Argument, inProduct Fact) {
-							_, _, product := b.Obtain2As[B, B](
-								"write a point of the product using an image point and an element of K",
-								"∃y k:B. y ∈ image(f, left_coset(u, N)) ∧ k ∈ K ∧ z = y * k",
-								By(inProduct, InSetMul.Inst[B]()))
-							_, imagePoint := b.ObtainAs[A](
-								"choose a source point mapping to y",
-								"∃x:A. y = f(x) ∧ x ∈ left_coset(u, N)",
-								By(product, set_basic.InImage))
-							_, sourcePoint := b.ObtainAs[A](
-								"write that source point as u times a point of N",
-								"∃v:A. v ∈ N ∧ x = u * v",
-								BySets(imagePoint, group.LeftCosetDef.At(b.TermAs[Fun2[A, A, A]]("G.mul"), u, N)))
-							b.Have(
-								"the source factor lies in G.carrier",
-								"v ∈ G.carrier",
-								BySets(sourceSubset, sourcePoint))
-							imageInK := b.Have(
-								"its image lies in K",
-								"f(v) ∈ K",
-								By(hypotheses, sourcePoint))
-							imageInTarget := b.Have(
-								"f maps u into the target carrier",
-								"f(u) ∈ H.carrier",
-								By(hypotheses, group_homomorphism.MapIn.Read(hom)))
-							b.Have(
-								"the three target factors lie in H.carrier",
-								"f(u) ∈ H.carrier ∧ f(v) ∈ H.carrier ∧ k ∈ H.carrier",
-								BySets(targetSubset, imageInK, product, imageInTarget))
-							absorbed := b.Have(
-								"K is closed under the remaining product",
-								"f(v) * k ∈ K",
-								By(hypotheses, imageInK, product, group.SubgroupMul))
-							productForm := b.Have(
-								"substitute the two representatives",
-								"z = f(u * v) * k",
-								By(Normalized, sourcePoint, imagePoint, product))
-							cosetForm := b.Have(
-								"map the source product and associate the target product",
-								"z = f(u) * (f(v) * k)",
-								productForm.Rw(),
-								Simp(Fwd(group_homomorphism.MapMul.Read(hom)), Rev(group.AssocOn.Read(target))),
-								Refl())
-							b.Do(Simp(Fwd(group.LeftCosetDef.Inst[B]()), Fwd(set_basic.InImage)))
-							b.Take(b.TermAs[B]("f(v) * k"))
-							b.Show(
-								"the remaining product witnesses membership in f(u)K",
-								By(absorbed, cosetForm))
-						})
-					b.Backward(
-						"use u itself as the source-coset representative",
-						func(b *Argument, inCoset Fact) {
-							uInCoset := b.Have(
-								"u belongs to its own coset",
-								"u ∈ left_coset(u, N)",
-								By(hypotheses, source, group.InOwnLeftCosetOn))
-							k, representative := b.ObtainAs[B](
-								"write the target point as f(u) times a point of K",
-								"∃k:B. k ∈ K ∧ z = f(u) * k",
-								BySets(inCoset, group.LeftCosetDef.At(b.TermAs[Fun2[B, B, B]]("H.mul"), b.TermAs[B]("f(u)"), K)))
-							imagePoint := b.Have(
-								"f(u) is in the image of the source coset",
-								"f(u) ∈ image(f, left_coset(u, N))",
-								Derive(func(d *Argument) {
-									d.Do(Simp(Fwd(set_basic.InImage)))
-									d.Take(u)
-									d.Show(
-										"u supplies its own image",
-										By(uInCoset))
-								}))
-							b.Do(Simp(Fwd(InSetMul.Inst[B]())))
-							b.Take(b.TermAs[B]("f(u)"))
-							b.Take(k)
-							b.Show(
-								"f(u) and k supply the two product factors",
-								By(imagePoint, representative))
-						})
-				}))
-			a.Show(
-				"set extensionality identifies the cosets",
-				By(pointwise, set_basic.Extension.Inst[B]()))
 		}),
 })}
 
@@ -487,5 +355,287 @@ var FirstIsomorphism = firstIsomorphismThm{family.Add(registry.ProofEntry{
 							BySets(carries, reaches))
 					})),
 			))
+		}),
+})}
+
+// ---------------------------------------------------------------------------
+// Homomorphisms between quotients
+// ---------------------------------------------------------------------------
+
+// ImageLeftCosetMul — multiplying the image of a source coset by K
+// absorbs the image of N into K. Map a representative u * v and
+// reassociate; conversely, u itself belongs to the source coset.
+var ImageLeftCosetMul = imageLeftCosetMulThm{family.Add(registry.ProofEntry{
+	Name: "ImageLeftCosetMul",
+	Key:  "prop_556d898f07103e6f",
+
+	Build: group_homomorphism.GroupHomomorphism.Law(
+		Statement{
+			Binders: "∀N:set(A). ∀K:set(B). ∀u:A.",
+			Hypotheses: []string{
+				"subgroup(G, N)",
+				"subgroup(H, K)",
+				"∀v:A. v ∈ N ⇒ f(v) ∈ K",
+				"u ∈ G.carrier",
+			},
+			Conclusion: "set_mul(image(f, left_coset(u, N)), K) = left_coset(f(u), K)",
+		},
+		func(
+			a *Argument,
+			hom group_homomorphism.GroupHomomorphismFact[on.G, on.H],
+			N *Expr[Set[A]],
+			K *Expr[Set[B]],
+			u *Expr[A],
+			hypotheses Fact,
+		) {
+			source := a.Have(
+				"the source is a group on G.carrier",
+				"group_on(G)",
+				By(hom, group_homomorphism.Source))
+			target := a.Have(
+				"the target is a group on H.carrier",
+				"group_on(H)",
+				By(hom, group_homomorphism.Target))
+			sourceSubset := a.Have(
+				"N lies in the source carrier",
+				"N ⊆ G.carrier",
+				By(hypotheses, group.SubgroupSubset))
+			targetSubset := a.Have(
+				"K lies in the target carrier",
+				"K ⊆ H.carrier",
+				By(hypotheses, group.SubgroupSubset))
+			pointwise := a.Have(
+				"the two sets have the same elements",
+				"∀z:B. z ∈ set_mul(image(f, left_coset(u, N)), K) ⇔ z ∈ left_coset(f(u), K)",
+				Derive(func(b *Argument) {
+					b.FixAs[B]("z")
+					b.Iff()
+					b.Forward(
+						"map the source representative and absorb its N part into K",
+						func(b *Argument, inProduct Fact) {
+							_, _, product := b.Obtain2As[B, B](
+								"write a point of the product using an image point and an element of K",
+								"∃y k:B. y ∈ image(f, left_coset(u, N)) ∧ k ∈ K ∧ z = y * k",
+								By(inProduct, InSetMul.Inst[B]()))
+							_, imagePoint := b.ObtainAs[A](
+								"choose a source point mapping to y",
+								"∃x:A. y = f(x) ∧ x ∈ left_coset(u, N)",
+								By(product, set_basic.InImage))
+							_, sourcePoint := b.ObtainAs[A](
+								"write that source point as u times a point of N",
+								"∃v:A. v ∈ N ∧ x = u * v",
+								BySets(imagePoint, group.LeftCosetDef.At(b.TermAs[Fun2[A, A, A]]("G.mul"), u, N)))
+							b.Have(
+								"the source factor lies in G.carrier",
+								"v ∈ G.carrier",
+								BySets(sourceSubset, sourcePoint))
+							imageInK := b.Have(
+								"its image lies in K",
+								"f(v) ∈ K",
+								By(hypotheses, sourcePoint))
+							imageInTarget := b.Have(
+								"f maps u into the target carrier",
+								"f(u) ∈ H.carrier",
+								By(hypotheses, group_homomorphism.MapIn.Read(hom)))
+							b.Have(
+								"the three target factors lie in H.carrier",
+								"f(u) ∈ H.carrier ∧ f(v) ∈ H.carrier ∧ k ∈ H.carrier",
+								BySets(targetSubset, imageInK, product, imageInTarget))
+							absorbed := b.Have(
+								"K is closed under the remaining product",
+								"f(v) * k ∈ K",
+								By(hypotheses, imageInK, product, group.SubgroupMul))
+							productForm := b.Have(
+								"substitute the two representatives",
+								"z = f(u * v) * k",
+								By(Normalized, sourcePoint, imagePoint, product))
+							cosetForm := b.Have(
+								"map the source product and associate the target product",
+								"z = f(u) * (f(v) * k)",
+								productForm.Rw(),
+								Simp(Fwd(group_homomorphism.MapMul.Read(hom)), Rev(group.AssocOn.Read(target))),
+								Refl())
+							b.Do(Simp(Fwd(group.LeftCosetDef.Inst[B]()), Fwd(set_basic.InImage)))
+							b.Take(b.TermAs[B]("f(v) * k"))
+							b.Show(
+								"the remaining product witnesses membership in f(u)K",
+								By(absorbed, cosetForm))
+						})
+					b.Backward(
+						"use u itself as the source-coset representative",
+						func(b *Argument, inCoset Fact) {
+							uInCoset := b.Have(
+								"u belongs to its own coset",
+								"u ∈ left_coset(u, N)",
+								By(hypotheses, source, group.InOwnLeftCosetOn))
+							k, representative := b.ObtainAs[B](
+								"write the target point as f(u) times a point of K",
+								"∃k:B. k ∈ K ∧ z = f(u) * k",
+								BySets(inCoset, group.LeftCosetDef.At(b.TermAs[Fun2[B, B, B]]("H.mul"), b.TermAs[B]("f(u)"), K)))
+							imagePoint := b.Have(
+								"f(u) is in the image of the source coset",
+								"f(u) ∈ image(f, left_coset(u, N))",
+								Derive(func(d *Argument) {
+									d.Do(Simp(Fwd(set_basic.InImage)))
+									d.Take(u)
+									d.Show(
+										"u supplies its own image",
+										By(uInCoset))
+								}))
+							b.Do(Simp(Fwd(InSetMul.Inst[B]())))
+							b.Take(b.TermAs[B]("f(u)"))
+							b.Take(k)
+							b.Show(
+								"f(u) and k supply the two product factors",
+								By(imagePoint, representative))
+						})
+				}))
+			a.Show(
+				"set extensionality identifies the cosets",
+				By(pointwise, set_basic.Extension.Inst[B]()))
+		}),
+})}
+
+// ImageCosetWellDefined — a homomorphism f carrying a subgroup N into a
+// subgroup M gives the points of one left coset of N images with one
+// left coset of M: for y in p·N the coset of f(y) is the coset of f(p).
+// G.inv(p) * y lies in N, so its image H.inv(f(p)) * f(y) lies in M, and
+// two cosets of M are equal when the inverse of one representative times
+// the other lies in M.
+var ImageCosetWellDefined = imageCosetWellDefinedThm{family.Add(registry.ProofEntry{
+	Name: "ImageCosetWellDefined",
+	Key:  "prop_cc70bb9a063c3c86",
+	Build: group_homomorphism.GroupHomomorphism.Law(
+		Statement{
+			Binders: "∀N:set(A). ∀M:set(B). ∀p y:A.",
+			Hypotheses: []string{
+				"subgroup(G, N)",
+				"subgroup(H, M)",
+				"∀u:A. u ∈ N ⇒ f(u) ∈ M",
+				"p ∈ G.carrier",
+				"y ∈ left_coset(p, N)",
+			},
+			Conclusion: "left_coset(f(y), M) = left_coset(f(p), M)",
+		},
+		func(
+			a *Argument,
+			hom group_homomorphism.GroupHomomorphismFact[on.G, on.H],
+			N *Expr[Set[A]],
+			M *Expr[Set[B]],
+			p, y *Expr[A],
+			subgroupN, subgroupM, carries, pIn, yInCoset Fact,
+		) {
+			source, target := group_homomorphism.Source.Read(hom), group_homomorphism.Target.Read(hom)
+			nInC := group.SubgroupSubset.Read(subgroupN)
+			yIn := a.Have(
+				"y lies in G.carrier, as the coset of p does",
+				"y ∈ G.carrier",
+				By(pIn, yInCoset, nInC, group.LeftCosetIn.Read(source).AsFact().At(p, N), set_basic.SubsetDef))
+			difference := a.Have(
+				"so G.inv(p) * y lies in N",
+				"G.inv(p) * y ∈ N",
+				By(pIn, yIn, yInCoset, nInC, group.InLeftCosetOn.Read(source).AsFact().At(p, y, N)))
+			inTarget := a.Have(
+				"and its image, H.inv(f(p)) * f(y), lies in M",
+				"H.inv(f(p)) * f(y) ∈ M",
+				By(
+					pIn,
+					yIn,
+					difference,
+					carries.At(a.TermAs[A]("G.inv(p) * y")),
+					group_homomorphism.MapInv.Read(hom).AsFact().At(p),
+					group_homomorphism.MapMul.Read(hom).AsFact().At(a.TermAs[A]("G.inv(p)"), y),
+					group.InvIn.Read(source).AsFact().At(p)))
+			a.Show(
+				"two cosets of M are equal when the inverse of one representative times the other lies in M",
+				By(
+					pIn,
+					yIn,
+					inTarget,
+					subgroupM,
+					group_homomorphism.MapIn.Read(hom).AsFact().At(p),
+					group_homomorphism.MapIn.Read(hom).AsFact().At(y),
+					group.LeftCosetEqOn.Read(target).AsFact().At(a.TermAs[B]("f(p)"), a.TermAs[B]("f(y)"), M)))
+		}),
+})}
+
+// InducedQuotientHom — a homomorphism f carrying a normal subgroup N into
+// a normal subgroup M induces a homomorphism G/N → H/M, which sends a
+// coset X of N to the products of its image with M. The coset map of G
+// is a homomorphism onto G/N, and f followed by the coset map of H one
+// into H/M (QuotientProjectionOn, group_homomorphism.ComposeHom); the
+// induced map takes the coset of x to the coset of f(x)
+// (ImageLeftCosetMul), so it is the second homomorphism read through the
+// first (group_homomorphism.FactorThroughSurjectionHom).
+var InducedQuotientHom = inducedQuotientHomThm{family.Add(registry.ProofEntry{
+	Name: "InducedQuotientHom",
+	Key:  "prop_bb937fabc91b2743",
+	Build: group_homomorphism.GroupHomomorphism.Law(
+		Statement{
+			Binders: "∀N:set(A). ∀M:set(B).",
+			Hypotheses: []string{
+				"normal_subgroup(G, N)",
+				"normal_subgroup(H, M)",
+				"∀u:A. u ∈ N ⇒ f(u) ∈ M",
+			},
+			Conclusion: "group_homomorphism(quotient_group(G, N), " +
+				"    quotient_group(H, M), " +
+				"    λX:set(A). set_mul(image(f, X), M))",
+		},
+		func(
+			a *Argument,
+			hom group_homomorphism.GroupHomomorphismFact[on.G, on.H],
+			N *Expr[Set[A]],
+			M *Expr[Set[B]],
+			normalN, normalM, carries Fact,
+		) {
+			source, target := group_homomorphism.Source.Read(hom), group_homomorphism.Target.Read(hom)
+			G := a.TermAs[group.GroupOps[A]]("G")
+			quotientG := a.TermAs[group.GroupOps[Set[A]]]("quotient_group(G, N)")
+			quotientH := a.TermAs[group.GroupOps[Set[B]]]("quotient_group(H, M)")
+			projectionG := a.TermAs[Fun[A, Set[A]]]("coset_map(G.mul, N)")
+			projectionH := a.TermAs[Fun[B, Set[B]]]("coset_map(H.mul, M)")
+			composite := a.TermAs[Fun[A, Set[B]]]("coset_map(H.mul, M) ∘ f")
+			induced := a.TermAs[Fun[Set[A], Set[B]]]("λX:set(A). set_mul(image(f, X), M)")
+			ontoG := a.Conjuncts(
+				a.Have(
+					"the coset map of G is a homomorphism onto G/N",
+					"group_homomorphism(G, quotient_group(G, N), coset_map(G.mul, N)) ∧ "+
+						"image(coset_map(G.mul, N), G.carrier) = quotient_group(G, N).carrier",
+					By(normalN, QuotientProjectionOn.Read(source).At(N))),
+				"the coset map of G is a homomorphism",
+				"onto G/N")
+			intoH := a.Have(
+				"the coset map of H is a homomorphism into H/M",
+				"group_homomorphism(H, quotient_group(H, M), coset_map(H.mul, M))",
+				By(normalM, QuotientProjectionOn.Read(target).At(M)))
+			followed := a.Have(
+				"so is f followed by it",
+				"group_homomorphism(G, quotient_group(H, M), coset_map(H.mul, M) ∘ f)",
+				By(intoH, group_homomorphism.ComposeHom.Read(hom).At(quotientH, projectionH)))
+			square := a.Have(
+				"the induced map takes the coset of x to the coset of f(x)",
+				"∀x:A. x ∈ G.carrier ⇒ set_mul(image(f, coset_map(G.mul, N, x)), M) = (coset_map(H.mul, M) ∘ f)(x)",
+				Simp(Fwd(group.CosetMapDef), Fwd(functions.ComposeApply)),
+				Derive(func(b *Argument) {
+					x := b.FixAs[A]("x")
+					xm := b.MemberOf[on.G](x, b.Assume())
+					b.Show(
+						"multiplying the image of x·N by M absorbs the image of N into M",
+						By(
+							group.NormalSubgroupSubgroup.Read(normalN),
+							group.NormalSubgroupSubgroup.Read(normalM),
+							carries,
+							ImageLeftCosetMul.Read(hom).At(N, M, xm)))
+				}))
+			a.Show(
+				"the induced map is that homomorphism read through the coset map of G, which is onto G/N",
+				By(
+					ontoG[0],
+					followed,
+					ontoG[1],
+					square,
+					group_homomorphism.FactorThroughSurjectionHom.At(
+						G, quotientG, quotientH, projectionG, composite, induced)))
 		}),
 })}

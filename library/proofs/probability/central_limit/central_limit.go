@@ -719,9 +719,10 @@ var CentralLimit = centralLimitThm{family.Add(registry.ProofEntry{
 // under the hypotheses of CentralLimit, the probability that the normalized sum is at most t
 // tends to the standard normal distribution function at t. The distributions of the
 // normalized sums converge weakly to the standard normal distribution (CentralLimit), so their
-// masses of {y | y ≤ t} converge to its mass there
-// (normal_distribution.StandardNormalDistributionFunctionLimit); by the definition of the
-// pushforward that mass is μ of the event that the normalized sum is at most t.
+// masses of {y | y ≤ t} converge to Φ(t)
+// (normal_distribution.StandardNormalDistributionFunctionLimit), which is its mass there; by
+// the definition of the pushforward that mass is μ of the event that the normalized sum is at
+// most t.
 var CentralLimitDistributionFunction = centralLimitDistributionFunctionThm{family.Add(registry.ProofEntry{
 	Name: "CentralLimitDistributionFunction",
 	Key:  "prop_83f385185e26dddf",
@@ -774,6 +775,7 @@ var CentralLimitDistributionFunction = centralLimitDistributionFunctionThm{famil
 				normal_distribution.StandardNormalDistributionFunctionLimit.At(
 					a.TermAs[Fun2[Nat, Set[Real], ExtendedNonnegReal]](
 						"λn:num. pushforward_measure(Ω, μ, «normalizedSum»(n))"),
-					t)))
+					t),
+				normal_distribution.StandardNormalCdfDef.At(t)))
 	}),
 })}

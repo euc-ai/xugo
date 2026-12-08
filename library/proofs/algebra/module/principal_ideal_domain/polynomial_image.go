@@ -15,6 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -550,7 +551,7 @@ var PolynomialModuleQuotientFinite = polynomialModuleQuotientFiniteThm{family.Ad
 					BySets())
 				sub.Show(
 					"the empty sum is zero",
-					Simp(Fwd(empty), Fwd(module.ModuleSumEmpty)),
+					Simp(Fwd(empty), Fwd(finite_sum.ModuleSumEmpty)),
 					TrivialNormalized())
 			}))
 		qNonzero := arg.Have(
@@ -1544,7 +1545,7 @@ var NonzeroPrimeMonicIrreducible = nonzeroPrimeMonicIrreducibleThm{family.Add(re
 							overL,
 							hOverL,
 							polynomial_division.PolynomialDividesDef.At(b.TermAs[RingOps[A]]("field_ring(L)"), p, u),
-							polynomial_division.DividesDegree.Read(L).At(p, u)))
+							polynomial_division.DividesDegree.Read(integral_domain.FieldIntegralDomain.Read(L)).At(p, u)))
 				}))
 			factorizations := arg.Have(
 				"a factorization p = q r over k has a factor of degree zero",

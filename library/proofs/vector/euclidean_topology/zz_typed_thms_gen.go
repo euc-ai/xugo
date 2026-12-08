@@ -67,6 +67,18 @@ func (th appendCoordinateVecThm) At[DimN DimPhantom](a *Inhabited[Real, DimN], t
 	return GroupPremises(a, At(th.entry, proof.SameDimension(a.Dim()), a, t))
 }
 
+type appendTruncationThm struct{ entry *registry.ProofEntry }
+
+func (th appendTruncationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th appendTruncationThm) DepName() string { return th.entry.Name }
+
+func (th appendTruncationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th appendTruncationThm) At(n Typed[Nat], a Typed[Fun[Nat, Real]], t Typed[Real]) Fact {
+	return At(th.entry, n, a, t)
+}
+
 type ballCompactThm struct{ entry *registry.ProofEntry }
 
 func (th ballCompactThm) Entry() *registry.ProofEntry { return th.entry }
@@ -127,6 +139,18 @@ func (th boxCompactThm) At(n Typed[Nat], a, b Typed[Real]) Fact {
 	return At(th.entry, n, a, b)
 }
 
+type boxGridCoverThm struct{ entry *registry.ProofEntry }
+
+func (th boxGridCoverThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th boxGridCoverThm) DepName() string { return th.entry.Name }
+
+func (th boxGridCoverThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th boxGridCoverThm) At(n, p Typed[Nat], B Typed[Real]) Fact {
+	return At(th.entry, n, p, B)
+}
+
 type brouwerCubeThm struct{ entry *registry.ProofEntry }
 
 func (th brouwerCubeThm) Entry() *registry.ProofEntry { return th.entry }
@@ -149,6 +173,18 @@ func (th closedBallCompleteThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th closedBallCompleteThm) At[DimN DimPhantom](c *Inhabited[Real, DimN], r Typed[Real]) proof.PremiseGroup {
 	return GroupPremises(c, At(th.entry, proof.SameDimension(c.Dim()), c, r))
+}
+
+type compactCoordinateExtremesThm struct{ entry *registry.ProofEntry }
+
+func (th compactCoordinateExtremesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th compactCoordinateExtremesThm) DepName() string { return th.entry.Name }
+
+func (th compactCoordinateExtremesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th compactCoordinateExtremesThm) At(n, i Typed[Nat], k Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, i, k)
 }
 
 type compactExhaustionThm struct{ entry *registry.ProofEntry }
@@ -197,6 +233,18 @@ func (th compactOpenBoxCoverThm) Read(instance any) compactOpenBoxCoverReading {
 
 func (th compactOpenBoxCoverReading) At(n Typed[Nat]) Fact {
 	return th.fact.At(n)
+}
+
+type compactPlaneRectangleOrientationThm struct{ entry *registry.ProofEntry }
+
+func (th compactPlaneRectangleOrientationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th compactPlaneRectangleOrientationThm) DepName() string { return th.entry.Name }
+
+func (th compactPlaneRectangleOrientationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th compactPlaneRectangleOrientationThm) At(c Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, c)
 }
 
 type constantContinuousThm struct{ entry *registry.ProofEntry }
@@ -505,6 +553,30 @@ func (th heineBorelThm) At(n Typed[Nat], k Typed[Set[Fun[Nat, Real]]], B Typed[R
 	return At(th.entry, n, k, B)
 }
 
+type homeomorphismTransfersRegionsThm struct{ entry *registry.ProofEntry }
+
+func (th homeomorphismTransfersRegionsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homeomorphismTransfersRegionsThm) DepName() string { return th.entry.Name }
+
+func (th homeomorphismTransfersRegionsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homeomorphismTransfersRegionsThm) At(n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Real]], c, u, v, k Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, f, c, u, v, k)
+}
+
+type homeomorphismTransfersRegionsReading struct{ fact Fact }
+
+func (th homeomorphismTransfersRegionsReading) AsFact() Fact { return th.fact }
+
+func (th homeomorphismTransfersRegionsThm) Read(instance any) homeomorphismTransfersRegionsReading {
+	return homeomorphismTransfersRegionsReading{fact: Read(th.entry, instance)}
+}
+
+func (th homeomorphismTransfersRegionsReading) At(n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Real]], c, v Typed[Set[Fun[Nat, Real]]]) Fact {
+	return th.fact.At(n, f, c, v)
+}
+
 type kuhnLabellingThm struct{ entry *registry.ProofEntry }
 
 func (th kuhnLabellingThm) Entry() *registry.ProofEntry { return th.entry }
@@ -633,6 +705,54 @@ func (th openSubsetSpaceThm) At(n Typed[Nat], u Typed[Set[Fun[Nat, Real]]]) Fact
 	return At(th.entry, n, u)
 }
 
+type openSubspaceLocallyPathConnectedThm struct{ entry *registry.ProofEntry }
+
+func (th openSubspaceLocallyPathConnectedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th openSubspaceLocallyPathConnectedThm) DepName() string { return th.entry.Name }
+
+func (th openSubspaceLocallyPathConnectedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th openSubspaceLocallyPathConnectedThm) At(n Typed[Nat], u Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, u)
+}
+
+type openSubspacePathComponentThm struct{ entry *registry.ProofEntry }
+
+func (th openSubspacePathComponentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th openSubspacePathComponentThm) DepName() string { return th.entry.Name }
+
+func (th openSubspacePathComponentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th openSubspacePathComponentThm) At(n Typed[Nat], u Typed[Set[Fun[Nat, Real]]], x Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, n, u, x)
+}
+
+type openSubspacePathComponentReading struct{ fact Fact }
+
+func (th openSubspacePathComponentReading) AsFact() Fact { return th.fact }
+
+func (th openSubspacePathComponentThm) Read(instance any) openSubspacePathComponentReading {
+	return openSubspacePathComponentReading{fact: Read(th.entry, instance)}
+}
+
+func (th openSubspacePathComponentReading) At(n Typed[Nat]) Fact {
+	return th.fact.At(n)
+}
+
+type segmentPathThm struct{ entry *registry.ProofEntry }
+
+func (th segmentPathThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th segmentPathThm) DepName() string { return th.entry.Name }
+
+func (th segmentPathThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th segmentPathThm) At[DimN DimPhantom](x, y *Inhabited[Real, DimN]) proof.PremiseGroup {
+	return GroupPremises(x, y, At(th.entry, proof.SameDimension(x.Dim(), y.Dim()), x, y))
+}
+
 type sphereCompactThm struct{ entry *registry.ProofEntry }
 
 func (th sphereCompactThm) Entry() *registry.ProofEntry { return th.entry }
@@ -642,6 +762,18 @@ func (th sphereCompactThm) DepName() string { return th.entry.Name }
 func (th sphereCompactThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th sphereCompactThm) At(n Typed[Nat]) Fact {
+	return At(th.entry, n)
+}
+
+type sphereSpaceThm struct{ entry *registry.ProofEntry }
+
+func (th sphereSpaceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sphereSpaceThm) DepName() string { return th.entry.Name }
+
+func (th sphereSpaceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sphereSpaceThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
@@ -655,6 +787,30 @@ func (th sphereSubsetBallThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th sphereSubsetBallThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
+}
+
+type tubeGridCoverThm struct{ entry *registry.ProofEntry }
+
+func (th tubeGridCoverThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th tubeGridCoverThm) DepName() string { return th.entry.Name }
+
+func (th tubeGridCoverThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th tubeGridCoverThm) At(n Typed[Nat], c Typed[Fun[Nat, Real]], r, δ, h Typed[Real]) Fact {
+	return At(th.entry, n, c, r, δ, h)
+}
+
+type tubeGridCoverReading struct{ fact Fact }
+
+func (th tubeGridCoverReading) AsFact() Fact { return th.fact }
+
+func (th tubeGridCoverThm) Read(instance any) tubeGridCoverReading {
+	return tubeGridCoverReading{fact: Read(th.entry, instance)}
+}
+
+func (th tubeGridCoverReading) At(n Typed[Nat], c Typed[Fun[Nat, Real]], h Typed[Real]) Fact {
+	return th.fact.At(n, c, h)
 }
 
 type unitCubeDefThm struct{ entry *registry.ProofEntry }

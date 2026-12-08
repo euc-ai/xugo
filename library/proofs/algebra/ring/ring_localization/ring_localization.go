@@ -1695,7 +1695,12 @@ var LocalizationRing = localizationRingThm{family.Add(registry.ProofEntry{
 				By(abelian))
 			a.Show(
 				"with distributivity and the difference, a commutative ring",
-				By(comm_ring.CommRingOn.At(fractionRing), additive, multiplicativeMonoid, distributes, difference))
+				By(
+					comm_ring.CommRingOnMonoidIff.At(fractionRing),
+					additive,
+					multiplicativeMonoid,
+					distributes,
+					difference))
 		}),
 })}
 

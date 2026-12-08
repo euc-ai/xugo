@@ -111,9 +111,9 @@ func hasAbstraction(t Term) bool {
 func (t AppliedTerm) Frees(f VarPredicate) []VarTerm {
 	if NaiveWalkNeedsMemo(t) {
 		var out []VarTerm
-		for _, v := range freeVarsIn(t, map[Term][]VarTerm{}) {
-			if f == nil || f(v) {
-				out = append(out, v)
+		for c := freeVarsOf(t).first; c != nil; c = c.next {
+			if f == nil || f(c.v) {
+				out = append(out, c.v)
 			}
 		}
 		return out
@@ -141,15 +141,24 @@ func (t AppliedTerm) HasFree(v VarTerm) bool {
 
 func (t AppliedTerm) AllFree(f VarPredicate) bool {
 	if NaiveWalkNeedsMemo(t) {
-		return utils.All(freeVarsIn(t, map[Term][]VarTerm{}), f)
+		for c := freeVarsOf(t).first; c != nil; c = c.next {
+			if !f(c.v) {
+				return false
+			}
+		}
+		return true
 	}
 	return t.fun.AllFree(f) && t.arg.AllFree(f)
 }
 
 func (t AppliedTerm) HasFreeName(n TermName) bool {
 	if NaiveWalkNeedsMemo(t) {
-		return utils.Any(freeVarsIn(t, map[Term][]VarTerm{}),
-			func(v VarTerm) bool { return v.name == n })
+		for c := freeVarsOf(t).first; c != nil; c = c.next {
+			if c.v.name == n {
+				return true
+			}
+		}
+		return false
 	}
 	return t.fun.HasFreeName(n) || t.arg.HasFreeName(n)
 }

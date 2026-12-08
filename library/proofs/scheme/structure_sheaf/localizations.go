@@ -98,7 +98,7 @@ var CoefficientSectionHomomorphism = coefficientSectionHomomorphismThm{family.Ad
 										"empty values agree",
 										By(outside))
 								}))
-							c.Do(Simp(Fwd(inside)), CondRewrite())
+							c.Do(Simp(Fwd(inside)))
 							localMap := c.Have(
 								"the coefficient map into the localization at the prime q is a ring homomorphism",
 								"ring_homomorphism(R, "+
@@ -145,7 +145,7 @@ var CoefficientSectionHomomorphism = coefficientSectionHomomorphismThm{family.Ad
 										"empty values agree",
 										By(outside))
 								}))
-							c.Do(Simp(Fwd(inside)), CondRewrite())
+							c.Do(Simp(Fwd(inside)))
 							localMap := c.Have(
 								"the coefficient map into the localization at the prime q is a ring homomorphism",
 								"ring_homomorphism(R, "+
@@ -1599,7 +1599,6 @@ var StalkAtPrime = stalkAtPrimeThm{family.Add(registry.ProofEntry{
 					c.Show(
 						"inside U, b / 1 times a / b is a / 1 at the prime q",
 						Simp(Fwd(inside)),
-						CondRewrite(),
 						BySets(
 							ring,
 							aIn,

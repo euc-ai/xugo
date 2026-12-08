@@ -8,6 +8,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_pairing"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -15,6 +16,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
@@ -583,13 +585,13 @@ var FieldTraceOfScalar = fieldTraceOfScalarThm{family.Add(registry.ProofEntry{
 									"    λx:A. L.one)"),
 							"replace each diagonal entry by one",
 							Simp(Fwd(module_dimension.ModuleBasisTraceDef)),
-							By(diagonal, module.ModuleSumCongruence)),
+							By(diagonal, finite_sum.ModuleSumCongruence)),
 						FinalLeg(
 							"the finite sum of ones counts E",
 							Simp(Fwd(module_record.RestrictRingDef), Fwd(field.FieldRingDef)),
 							By(
 								finiteE,
-								module.ModuleSumConstantMonoid.Read(comm_ring.AddMonoidOn.Read(field.RingOn.Read(L))).At(
+								finite_sum.ModuleSumConstant.Read(comm_ring.AddMonoidOn.Read(field.RingOn.Read(L))).At(
 									E, oneInL))),
 					))
 			})
@@ -743,8 +745,9 @@ var CharZeroTraceNondegenerate = charZeroTraceNondegenerateThm{family.Add(regist
 		fieldL := a.TermAs[FieldOps[A]]("L")
 		carrier := a.TermAs[Set[A]]("L.carrier")
 		one, zero := a.TermAs[A]("L.one"), a.TermAs[A]("L.zero")
-		ring := field.RingOn.Read(L)
-		additive, multiplicative := comm_ring.AddMonoidOn.Read(ring), comm_ring.MulMonoidOn.Read(ring)
+		fieldRing := field.RingOn.Read(L)
+		additive, multiplicative :=
+			comm_ring.AddMonoidOn.Read(fieldRing), comm_ring.MulMonoidOn.Read(fieldRing)
 		fullModule := a.Have(
 			"restricting the regular module to L's carrier leaves it unchanged",
 			"restrict_module(regular_module(field_ring(L)), L.carrier) = regular_module(field_ring(L))",
@@ -786,7 +789,7 @@ var CharZeroTraceNondegenerate = charZeroTraceNondegenerateThm{family.Add(regist
 					"module_dim(restrict_ring(field_ring(L), K), regular_module(field_ring(L))) ≠ 0",
 					By(
 						field.OneNotZeroOn.Read(L),
-						comm_ring.OneIn.Read(ring),
+						comm_ring.OneIn.Read(fieldRing),
 						zeroCriterion,
 						carrierAndZero,
 						set_basic.InSing.At(one, zero)))
@@ -807,7 +810,7 @@ var CharZeroTraceNondegenerate = charZeroTraceNondegenerateThm{family.Add(regist
 			"the trace of one is nonzero",
 			"field_trace(L, K, L.one) ≠ L.zero",
 			Derive(func(b *Argument) {
-				characteristic := b.Unfolded(charZero, comm_ring.CharacteristicZeroDef)
+				characteristic := b.Unfolded(charZero, ring.CharacteristicZeroDef)
 				copiesNonzero := b.Have(
 					"a positive number of copies of one is nonzero",
 					"monoid_pow(L.add, "+
@@ -826,7 +829,7 @@ var CharZeroTraceNondegenerate = charZeroTraceNondegenerateThm{family.Add(regist
 						Fwd(FieldTraceOfScalar.Read(L)),
 						Fwd(comm_monoid.RightIdentityOn.Read(multiplicative)),
 						Fwd(comm_monoid.PowIn.Read(additive)),
-						Fwd(comm_ring.OneIn.Read(ring))),
+						Fwd(comm_ring.OneIn.Read(fieldRing))),
 					By(copiesNonzero))
 			}))
 		pairing := a.Have(

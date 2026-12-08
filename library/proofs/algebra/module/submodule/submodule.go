@@ -8,7 +8,9 @@ package submodule
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_isomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -1375,7 +1377,6 @@ var SpanFamilyCombinations = spanFamilyCombinationsThm{family.Add(registry.Proof
 			"    x = module_sum(R.add, R.zero, {j:num | j < r}, λj:num. P(j) * G(j))",
 	},
 		func(a *Argument, R *Expr[RingOps[A]], ring comm_ring.CommRingFact[on.R], P *Arrow[Nat, A]) {
-			regular := module.RegularModuleOn.Read(ring)
 			a.Induct("r")
 			a.Base(
 				"below 0 there is no generator: the span of ∅ is the zero ideal, and the empty sum is zero",
@@ -1385,7 +1386,7 @@ var SpanFamilyCombinations = spanFamilyCombinationsThm{family.Add(registry.Proof
 					b.Do(Simp(
 						Fwd(num_segment.BelowStrictClauses),
 						Fwd(set_image.ImageClauses),
-						Fwd(module.ModuleSumEmpty)))
+						Fwd(finite_sum.ModuleSumEmpty)))
 					empty := b.TermAs[Set[A]]("∅")
 					within := b.Have(
 						"the span of ∅ lies in the zero ideal",
@@ -1448,14 +1449,15 @@ var SpanFamilyCombinations = spanFamilyCombinationsThm{family.Add(registry.Proof
 								"the sum below suc(r) is the sum below r plus the term at r",
 								"module_sum(R.add, R.zero, {j:num | j < suc(r)}, λj:num. P(j) * G(j)) = "+
 									"module_sum(R.add, R.zero, {j:num | j < r}, λj:num. P(j) * G(j)) + P(r) * G(r)",
-								By(terms, module.ModuleSumBelowClauses.Read(regular).At(summands)))
+								By(terms, finite_sum.ModuleSumBelowClauses.Read(comm_ring.AddMonoidOn.Read(ring)).At(summands)))
 							rest := c.Have(
 								"the sum below r lies in R, its terms do",
 								"module_sum(R.add, R.zero, {j:num | j < r}, λj:num. P(j) * G(j)) ∈ R.carrier",
 								By(
 									terms,
 									nat_order.LessThanSucClause,
-									module.ModuleSumIn.Read(regular).At(c.TermAs[Set[Nat]]("{j:num | j < r}"), summands),
+									finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+										c.TermAs[Set[Nat]]("{j:num | j < r}"), summands),
 									num_segment.FiniteBelowStrict))
 							c.Show(
 								"and the term at r commutes past it",
@@ -1494,7 +1496,7 @@ var SpanFamilyCombinations = spanFamilyCombinationsThm{family.Add(registry.Proof
 								"below r the extended coefficients are Q's",
 								"module_sum(R.add, R.zero, {j:num | j < r}, λj:num. P(j) * COND(j < r, Q(j), b)) = "+
 									"module_sum(R.add, R.zero, {j:num | j < r}, λj:num. P(j) * Q(j))",
-								By(module.ModuleSumCongruence.At(
+								By(finite_sum.ModuleSumCongruence.At(
 									c.TermAs[Op[A]]("R.add"),
 									c.TermAs[A]("R.zero"),
 									c.TermAs[Set[Nat]]("{j:num | j < r}"),
@@ -1588,7 +1590,7 @@ var SpanFiniteSums = spanFiniteSumsThm{family.Add(registry.ProofEntry{
 				"S is closed under scaling")
 			sInM, sScaled := given[0], given[1]
 			additive := module.AddGroupOn.Read(moduleOn)
-			clauses := module.ModuleSumBelowClauses.Read(moduleOn)
+			clauses := finite_sum.ModuleSumBelowClauses.Read(module.AddMonoidOn.Read(moduleOn))
 			// recursion opens the sums' recursion at a family G of terms.
 			recursion := func(b *Argument, G *Expr[Fun[Nat, B]]) []Fact {
 				return b.Conjuncts(
@@ -1722,7 +1724,7 @@ var SpanFiniteSums = spanFiniteSumsThm{family.Add(registry.ProofEntry{
 					same := b.Have(
 						"so its sum below n is w",
 						"module_sum(M.add, M.zero, {i:num | i < n}, λi:num. COND(i < n, F(i), s)) = w",
-						By(wIs, agree, module.ModuleSumCongruence.At(vecAdd, vecZero, below, H, F)))
+						By(wIs, agree, finite_sum.ModuleSumCongruence.At(vecAdd, vecZero, below, H, F)))
 					peeled := b.Have(
 						"its sum below suc(n) is its sum below n plus its term at n",
 						"module_sum(M.add, M.zero, {i:num | i < suc(n)}, λi:num. COND(i < n, F(i), s)) = "+
@@ -2155,6 +2157,115 @@ var QuotientModuleDef = quotientModuleDefThm{family.Define(registry.DefEntry{
 	Deps: []registry.EntryLike{QuotientSmulDef},
 })}
 
+// QuotientAddCoset — the quotient module adds the cosets of two vectors to
+// the coset of their sum. Its addition is the set sum, and a submodule is
+// a normal subgroup of the vectors, whose cosets add as their
+// representatives do.
+var QuotientAddCoset = quotientAddCosetThm{family.Add(registry.ProofEntry{
+	Name: "QuotientAddCoset",
+	Key:  "prop_271f8c3e4c605c89",
+	Build: module.ModuleOn.Law(Statement{
+		Binders: "∀N:set(B). ∀u v:B.",
+		Hypotheses: []string{
+			"submodule(R, M, N)",
+			"u ∈ M.carrier",
+			"v ∈ M.carrier",
+		},
+		Conclusion: "quotient_module(M, N).add(left_coset(M.add, u, N), left_coset(M.add, v, N)) = " +
+			"left_coset(M.add, u + v, N)",
+	},
+		func(
+			a *Argument,
+			ambient module.ModuleFact[on.R, on.M],
+			N *Expr[Set[B]],
+			u, v *Member[B, on.M],
+			sub Fact,
+		) {
+			additive := module.AddGroupOn.Read(ambient)
+			a.Show(
+				"the quotient adds cosets as sets, and the set sum of "+
+					"u + N and v + N is the coset of u + v, N being normal",
+				Simp(Fwd(QuotientModuleDef)),
+				By(sub, SubmoduleNormal.Read(ambient), quotient_group.LeftCosetMulOn.Read(additive).At(N, u, v)))
+		}),
+})}
+
+// QuotientNegCoset — the quotient module negates the coset of a vector to
+// the coset of its negative. Its negation takes the negatives of a coset's
+// points, and the negatives of a coset of a normal subgroup form the coset
+// of the negative.
+var QuotientNegCoset = quotientNegCosetThm{family.Add(registry.ProofEntry{
+	Name: "QuotientNegCoset",
+	Key:  "prop_6b8ece2e2dd7a1c0",
+	Build: module.ModuleOn.Law(Statement{
+		Binders: "∀N:set(B). ∀u:B.",
+		Hypotheses: []string{
+			"submodule(R, M, N)",
+			"u ∈ M.carrier",
+		},
+		Conclusion: "quotient_module(M, N).neg(left_coset(M.add, u, N)) = left_coset(M.add, -u, N)",
+	},
+		func(
+			a *Argument,
+			ambient module.ModuleFact[on.R, on.M],
+			N *Expr[Set[B]],
+			u *Member[B, on.M],
+			sub Fact,
+		) {
+			additive := module.AddGroupOn.Read(ambient)
+			a.Show(
+				"the quotient negates a coset point by point, and the "+
+					"negatives of u + N are the coset of -u, N being normal",
+				Simp(Fwd(QuotientModuleDef)),
+				By(sub, SubmoduleNormal.Read(ambient), quotient_group.LeftCosetInvOn.Read(additive).At(N, u)))
+		}),
+})}
+
+// QuotientZeroCoset — the zero of the quotient module is the coset of the
+// zero vector. The quotient's zero is N itself, and adding M.zero moves no
+// vector of N, which lies in M's carrier.
+var QuotientZeroCoset = quotientZeroCosetThm{family.Add(registry.ProofEntry{
+	Name: "QuotientZeroCoset",
+	Key:  "prop_a9efbdb24b4817d9",
+	Build: module.ModuleOn.Law(Statement{
+		Binders: "∀N:set(B).",
+		Hypotheses: []string{
+			"N ⊆ M.carrier",
+		},
+		Conclusion: "quotient_module(M, N).zero = left_coset(M.add, M.zero, N)",
+	},
+		func(a *Argument, ambient module.ModuleFact[on.R, on.M], N *Expr[Set[B]], within Fact) {
+			additive := module.AddGroupOn.Read(ambient)
+			a.Show(
+				"the quotient's zero is N, and the coset of M.zero is N, the zero moving no vector",
+				Simp(Fwd(QuotientModuleDef)),
+				By(Normalized, within, group.LeftCosetOneOn.Read(additive).At(N)))
+		}),
+})}
+
+// QuotientCarrierCoset — the points of the quotient module are exactly the
+// cosets of the vectors. Its carrier is the left cosets of N by M's
+// carrier, and for N inside the carrier each of them is the coset of a
+// vector.
+var QuotientCarrierCoset = quotientCarrierCosetThm{family.Add(registry.ProofEntry{
+	Name: "QuotientCarrierCoset",
+	Key:  "prop_30d1e0c4fecc36f",
+	Build: module.ModuleOn.Law(Statement{
+		Binders: "∀N Q:set(B).",
+		Hypotheses: []string{
+			"N ⊆ M.carrier",
+		},
+		Conclusion: "Q ∈ quotient_module(M, N).carrier ⇔ ∃u:B. Q = left_coset(M.add, u, N) ∧ u ∈ M.carrier",
+	},
+		func(a *Argument, ambient module.ModuleFact[on.R, on.M], N, Q *Expr[Set[B]], within Fact) {
+			additive := module.AddGroupOn.Read(ambient)
+			a.Show(
+				"the quotient's carrier is the left cosets of N by M's carrier, each the coset of a vector",
+				Simp(Fwd(QuotientModuleDef)),
+				By(within, quotient_group.InLeftCosets.Read(additive).At(N, Q)))
+		}),
+})}
+
 // QuotientModuleOn — the cosets of a submodule form a module. N is a
 // normal subgroup of the vectors, so the cosets are the quotient group
 // under the coset sum. Every coset is u + N for a point u of M, the sum
@@ -2398,6 +2509,115 @@ var QuotientModuleOn = quotientModuleOnThm{family.Add(registry.ProofEntry{
 				Unfold(module.ModuleOn),
 				By(scalars, cosetsGroup, commutes, scaled, distributes, sums, products, one))
 		}),
+})}
+
+// QuotientProjectionAdditive — the projection of a module onto its quotient
+// by a submodule N, read on the additive groups: the quotient's group is
+// abelian, its points are the cosets of N, and the projection is a
+// homomorphism onto it whose kernel is N. The quotient is a module, so its
+// group is abelian; the projection adds cosets as the vectors add, every
+// coset is the coset of a vector, and the vectors sent to the zero coset N
+// are those of N.
+var QuotientProjectionAdditive = quotientProjectionAdditiveThm{family.Add(registry.ProofEntry{
+	Name: "QuotientProjectionAdditive",
+	Key:  "prop_853ae009078b8530",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀M:module_ops(A, B). ∀N:set(B).",
+		Hypotheses: []string{"module_on(R, M)", "submodule(R, M, N)"},
+		Conclusion: "abelian_group_on(«C») ∧ " +
+			"group_homomorphism(module_additive_group(M), «C», coset_map(M.add, N)) ∧ " +
+			"«C».carrier = left_cosets(M.add, M.carrier, N) ∧ " +
+			"image(coset_map(M.add, N), M.carrier) = «C».carrier ∧ " +
+			"group_kernel(«C».one, M.carrier, coset_map(M.add, N)) = N",
+		Abbrev: Abbrev{{Name: "C", Text: "module_additive_group(quotient_module(M, N))"}},
+	}, func(a *Argument, R *Expr[RingOps[A]], M *Expr[ModuleOps[A, B]], N *Expr[Set[B]], given Fact) {
+		parts := a.Conjuncts(
+			given,
+			"M is an R-module",
+			"N is a submodule of M")
+		ambient, sub := parts[0], parts[1]
+		G := a.TermAs[group.GroupOps[B]]("module_additive_group(M)")
+		C := a.TermAs[group.GroupOps[Set[B]]]("«C»")
+		Q := a.TermAs[ModuleOps[A, Set[B]]]("quotient_module(M, N)")
+		q := a.TermAs[Fun[B, Set[B]]]("coset_map(M.add, N)")
+		quotient := a.Have(
+			"the quotient is an R-module",
+			"module_on(R, quotient_module(M, N))",
+			By(ambient, sub, QuotientModuleOn.At(R, M, N)))
+		abelian := a.Have(
+			"so its additive group is abelian",
+			"abelian_group_on(«C»)",
+			By(quotient, module.AddAbelianGroupOn.At(R, Q)))
+		fields := a.Have(
+			"the two additive groups have the modules' carriers, sums and zeros",
+			"module_additive_group(M).carrier = M.carrier ∧ "+
+				"module_additive_group(M).mul = M.add ∧ "+
+				"«C».carrier = quotient_module(M, N).carrier ∧ "+
+				"«C».mul = quotient_module(M, N).add ∧ "+
+				"«C».one = quotient_module(M, N).zero",
+			By(module_record.ModuleAdditiveGroupFields.At(M), module_record.ModuleAdditiveGroupFields.At(Q)))
+		cosets := a.Have(
+			"the quotient consists of the cosets of N, with N as its zero",
+			"quotient_module(M, N).carrier = left_cosets(M.add, M.carrier, N) ∧ quotient_module(M, N).zero = N",
+			By(QuotientModuleDef.At(M, N), module_record.ModCarrierDef, module_record.ModZeroDef))
+		groupM := a.Have(
+			"M's vectors form a group under addition",
+			"group_on(module_additive_group(M))",
+			By(ambient, module.AddGroupOn.At(R, M)))
+		groupC := a.Have(
+			"and so do the cosets",
+			"group_on(«C»)",
+			By(quotient, module.AddGroupOn.At(R, Q)))
+		subgroup := a.Have(
+			"N is an additive subgroup",
+			"subgroup(module_additive_group(M), N)",
+			By(sub, SubmoduleSubgroup.At(R, M, N)))
+		inside := a.Have(
+			"N lies in M's carrier",
+			"N ⊆ M.carrier",
+			By(sub, SubmoduleSubset.At(R, M, N)))
+		onto := a.Have(
+			"every coset is the coset of a vector",
+			"image(coset_map(M.add, N), M.carrier) = left_cosets(M.add, M.carrier, N)",
+			By(Normalized, groupM, inside, fields, quotient_group.LeftCosetsImage.At(G, N)))
+		kernel := a.Have(
+			"the vectors sent to the zero coset are those of N",
+			"group_kernel(N, M.carrier, coset_map(M.add, N)) = N",
+			By(groupM, subgroup, fields, quotient_group.ProjectionKernelOn.At(G, N)))
+		maps := a.Have(
+			"the projection sends each vector to a coset",
+			"∀u:B. u ∈ M.carrier ⇒ coset_map(M.add, N, u) ∈ «C».carrier",
+			Derive(func(b *Argument) {
+				u := b.FixAs[B]("u")
+				inM := b.Assume()
+				b.Show(
+					"its coset lies in the image of M's carrier, which is the cosets",
+					By(
+						Normalized,
+						inM,
+						onto,
+						fields,
+						cosets,
+						set_image.FunInImage.At(q, b.TermAs[Set[B]]("M.carrier"), u)))
+			}))
+		sums := a.Have(
+			"the projection carries a sum to the sum of the cosets",
+			Statement{
+				Binders:    "∀u v:B.",
+				Hypotheses: []string{"u ∈ M.carrier", "v ∈ M.carrier"},
+				Conclusion: "coset_map(M.add, N, M.add(u, v)) = " +
+					"quotient_module(M, N).add(coset_map(M.add, N, u), coset_map(M.add, N, v))",
+			},
+			Simp(Fwd(group.CosetMapDef)),
+			By(ambient, sub, At(QuotientAddCoset, R, M, N)))
+		homomorphism := a.Have(
+			"so it is a homomorphism of the additive groups",
+			"group_homomorphism(module_additive_group(M), «C», coset_map(M.add, N))",
+			By(groupM, groupC, maps, sums, fields, group_homomorphism.GroupHomomorphism.At(G, C, q)))
+		a.Show(
+			"these are the five facts, the quotient's carrier and zero read as the cosets and N",
+			By(abelian, homomorphism, fields, cosets, onto, kernel))
+	}),
 })}
 
 // ---------------------------------------------------------------------------

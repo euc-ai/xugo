@@ -51,8 +51,9 @@ series' sum.
 ## Finite sums, an offset, and regrouping a double series (finite_sums.go)
 
 A finite complex sum's linearity, exchange and interval laws are cited
-where they stand — `module.ModuleSumAdd`, `ModuleSumNeg` and
-`ModuleSumSmul` at ℂ's regular module, `monoidal.Swap`, `Fibres`,
+where they stand — `finite_sum.ModuleSumAdd` at ℂ's additive
+monoid, `finite_sum.ModuleSumNeg` at its additive group and
+`module.ModuleSumSmul` at ℂ's regular module, `monoidal.Swap`, `Fibres`,
 `PeelRight`, `Shift` — and the three readings here are the ones cited
 often enough to be stated in the Σ spelling: the parts of a sum, the
 modulus of a sum, and summation by parts. `SumsOffset` drops the first

@@ -30,6 +30,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -208,6 +209,150 @@ var SeriesMono = seriesMonoThm{family.Add(registry.ProofEntry{
 		arg.Show(
 			"so the sum of a does",
 			By(partialsBelow, SeriesLeast.At(a, arg.TermAs[ExtendedNonnegReal]("extended_series(b)"))))
+	}),
+})}
+
+// SeriesTailInfZero — the tails of a series with a finite sum have
+// infimum 0: some tail lies below any positive e. The tail after N plus
+// the partial sum up to N lies below the series, each partial sum of the
+// tail completing that partial sum to a longer one. Some partial sum comes
+// within e of the series, or the series plus e would bound every partial
+// sum and so lie below the series, which is finite. That partial sum is
+// finite too, and cancels: the tail after it lies below e.
+var SeriesTailInfZero = seriesTailInfZeroThm{family.Add(registry.ProofEntry{
+	Name: "SeriesTailInfZero",
+	Key:  "prop_b617ec0bc3f96513",
+	Build: family.Theorem(Statement{
+		Binders:    "∀a:(num → extended_nonneg_real).",
+		Hypotheses: []string{"extended_series(a) ≠ extended_infinity"},
+		Conclusion: "extended_inf(«tails») = &0",
+		Abbrev: Abbrev{
+			{Name: "tails", Text: "image(λN:num. extended_series(λk:num. a(N + k)), 𝕌)"},
+		},
+	}, func(arg *Argument, a *Arrow[Nat, ExtendedNonnegReal], finite Fact) {
+		series := arg.TermAs[ExtendedNonnegReal]("extended_series(a)")
+		tailFrom := arg.TermAs[Fun[Nat, ExtendedNonnegReal]]("λN:num. extended_series(λk:num. a(N + k))")
+		segments := arg.Have(
+			"the first N + 1 terms and the M + 1 after them make up the first N + M + 2",
+			"∀N M:num. Σ_{k∈0 .. M} a(N + 1 + k) + Σ_{i∈0 .. N} a(i) = Σ_{i∈0 .. N + 1 + M} a(i)",
+			Derive(func(b *Argument) {
+				N := b.FixAs[Nat]("N")
+				next := b.TermAs[Nat]("N + 1")
+				partial := b.TermAs[ExtendedNonnegReal]("Σ_{i∈0 .. N} a(i)")
+				b.Induct("M")
+				b.Base(
+					"the one term after N, a(N + 1), completes the partial sum up to N + 1",
+					By(
+						nat_arith.AddZero.At(next),
+						SumSegmentZero.At(b.TermAs[Fun[Nat, ExtendedNonnegReal]]("λk:num. a(N + 1 + k)")),
+						SumSegmentPeel.At(a, N),
+						AddComm))
+				b.Step(
+					"one more term after N is one more term of the partial sum",
+					func(c *Argument, ih Fact) {
+						c.Do(Simp(Fwd(nat_arith.Add1)))
+						M := c.TermAs[Nat]("M")
+						later := c.TermAs[ExtendedNonnegReal]("Σ_{k∈0 .. M} a(N + 1 + k)")
+						term := c.TermAs[ExtendedNonnegReal]("a(N + 1 + (M + 1))")
+						c.Show(
+							"the new term joins both sides",
+							By(
+								ih,
+								nat_arith.AddAssoc.At(next, M, c.TermAs[Nat]("1")),
+								SumSegmentPeel.At(c.TermAs[Fun[Nat, ExtendedNonnegReal]]("λk:num. a(N + 1 + k)"), M),
+								SumSegmentPeel.At(a, c.TermAs[Nat]("N + 1 + M")),
+								AddAssoc.At(later, term, partial),
+								AddComm.At(term, partial),
+								AddAssoc.At(later, partial, term)))
+					})
+			}))
+		bound := arg.Have(
+			"the tail after N plus the partial sum up to N lies below the series",
+			"∀N:num. extended_series(λk:num. a(N + 1 + k)) + Σ_{i∈0 .. N} a(i) ≤ extended_series(a)",
+			Derive(func(b *Argument) {
+				N := b.FixAs[Nat]("N")
+				b.Show(
+					"each partial sum of the tail completes the partial sum up to N to a partial sum of the series",
+					By(
+						segments.At(N),
+						SeriesPartialLe,
+						SeriesAddLe.At(
+							b.TermAs[Fun[Nat, ExtendedNonnegReal]]("λk:num. a(N + 1 + k)"),
+							b.TermAs[ExtendedNonnegReal]("Σ_{i∈0 .. N} a(i)"),
+							series)))
+			}))
+		reach := arg.Have(
+			"some partial sum comes within e of the series",
+			"∀e:real. &0 < e ⇒ ∃N:num. extended_series(a) ≤ Σ_{i∈0 .. N} a(i) + extended_of_real(e)",
+			Derive(func(b *Argument) {
+				e := b.FixAs[Real]("e")
+				positive := b.Assume()
+				never := b.SupposeNot()
+				below := b.Have(
+					"otherwise every partial sum plus e lies below the series",
+					"∀n:num. Σ_{i∈0 .. n} a(i) + extended_of_real(e) ≤ extended_series(a)",
+					By(never, LeTotal))
+				over := b.Have(
+					"and so does the series plus e",
+					"extended_series(a) + extended_of_real(e) ≤ extended_series(a)",
+					By(below, SeriesAddLe))
+				zero := b.TermAs[ExtendedNonnegReal]("extended_of_real(&0)")
+				gap := b.TermAs[ExtendedNonnegReal]("extended_of_real(e)")
+				b.Show(
+					"the finite series cancels, leaving e ≤ 0 against 0 < e",
+					ByArith(
+						finite,
+						over,
+						positive,
+						AddComm.At(zero, series),
+						AddZero.At(series),
+						AddComm.At(gap, series),
+						AddLeCancel.At(gap, zero, series),
+						OfRealLe.At(e, b.TermAs[Real]("&0"))))
+			}))
+		within := arg.Have(
+			"so the infimum of the tails lies below every positive e",
+			"∀e:real. &0 < e ⇒ extended_inf(«tails») ≤ extended_of_real(e)",
+			Derive(func(b *Argument) {
+				e := b.FixAs[Real]("e")
+				positive := b.Assume()
+				N, near := b.UnpackAs[Nat](GroupPremises(positive, reach.At(e)), "N")
+				partial := b.TermAs[ExtendedNonnegReal]("Σ_{i∈0 .. N} a(i)")
+				tail := b.TermAs[ExtendedNonnegReal]("extended_series(λk:num. a(N + 1 + k))")
+				gap := b.TermAs[ExtendedNonnegReal]("extended_of_real(e)")
+				partialFinite := b.Have(
+					"the partial sum up to N is finite, lying below the finite series",
+					"Σ_{i∈0 .. N} a(i) ≠ extended_infinity",
+					By(
+						Normalized,
+						finite,
+						SeriesPartialLe.At(a, N),
+						LeInfinity.At(series),
+						LeAntisym.At(series, b.TermAs[ExtendedNonnegReal]("extended_infinity"))))
+				small := b.Have(
+					"so it cancels, and the tail after N lies below e",
+					"extended_series(λk:num. a(N + 1 + k)) ≤ extended_of_real(e)",
+					By(
+						partialFinite,
+						bound.At(N),
+						near,
+						LeTrans.At(
+							b.TermAs[ExtendedNonnegReal]("extended_series(λk:num. a(N + 1 + k)) + Σ_{i∈0 .. N} a(i)"),
+							series,
+							b.TermAs[ExtendedNonnegReal]("Σ_{i∈0 .. N} a(i) + extended_of_real(e)")),
+						AddComm.At(partial, gap),
+						AddLeCancel.At(tail, gap, partial)))
+				b.Show(
+					"the infimum lies below that tail",
+					By(
+						small,
+						set_image.FunInRange.At(tailFrom, b.TermAs[Nat]("N + 1")),
+						InfLower.At(b.TermAs[Set[ExtendedNonnegReal]]("«tails»"), tail),
+						LeTrans.At(b.TermAs[ExtendedNonnegReal]("extended_inf(«tails»)"), tail, gap)))
+			}))
+		arg.Show(
+			"a value below every positive real is 0",
+			By(within, LeOfLeAddPositive, ZeroLe, LeAntisym, AddComm, AddZero))
 	}),
 })}
 
@@ -618,6 +763,33 @@ var SeriesGeometric = seriesGeometricThm{family.Add(registry.ProofEntry{
 				termsNonneg,
 				realSum,
 				SeriesOfReal.At(arg.TermAs[Fun[Nat, Real]]("λn:num. e / real_pow(&2, n + 1)"), e)))
+	}),
+})}
+
+// SeriesGeometricRatio — for 0 ≤ q < 1 the powers of q sum in ⟦0, ∞⟧ to
+// 1/(1 − q): they are nonnegative reals, and their real sum is 1/(1 − q).
+var SeriesGeometricRatio = seriesGeometricRatioThm{family.Add(registry.ProofEntry{
+	Name: "SeriesGeometricRatio",
+	Key:  "prop_a94542bd7b3fc753",
+	Build: family.Theorem(Statement{
+		Binders: "∀q:real.",
+		Hypotheses: []string{
+			"&0 ≤ q",
+			"q < &1",
+		},
+		Conclusion: "extended_series(λn:num. extended_of_real(q ^ n)) = extended_of_real(real_inv(&1 - q))",
+	}, func(arg *Argument, q *Expr[Real], nonneg, belowOne Fact) {
+		realSum := arg.Have(
+			"the powers of q sum to 1/(1 − q), q lying strictly between −1 and 1",
+			"real_sums(λn:num. q ^ n, real_inv(&1 - q))",
+			ByArith(nonneg, belowOne, real_series.Geometric.At(q)))
+		arg.Show(
+			"a series of nonnegative reals sums to the image of its real sum",
+			By(
+				nonneg,
+				realSum,
+				real_pow.PowNonneg,
+				SeriesOfReal.At(arg.TermAs[Fun[Nat, Real]]("λn:num. q ^ n"), arg.TermAs[Real]("real_inv(&1 - q)"))))
 	}),
 })}
 

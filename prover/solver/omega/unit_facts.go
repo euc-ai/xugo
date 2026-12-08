@@ -130,22 +130,31 @@ func removeFactors(target, piece []Term) ([]Term, bool) {
 	return rest, j == len(piece)
 }
 
-// monomialsOf is the monomials of t's signed form, each as its sorted base
-// atoms; a nonzero constant term is the empty monomial.
+// monomialsOf is the monomials of t in each form a side is read in, each as
+// its sorted base atoms; a nonzero constant term is the empty monomial. A
+// side the signed normalizer has moved across holds t's signed form. A side
+// the square guard keeps as written (subneg.go moveAcrossCmp) holds t as
+// linOf reads it, a difference one atom: `(x − c)·(x − c)` for the divisor
+// `(x − c) ^ 2`. The two forms are one where t carries no sub/neg.
 func (v *subnegVocab) monomialsOf(t Term) [][]Term {
 	var out [][]Term
 	add := func(lf linForm) {
-		if !lf.konst.isZero() {
+		if !lf.konst.isZero() && !slices.ContainsFunc(out, func(m []Term) bool { return len(m) == 0 }) {
 			out = append(out, nil)
 		}
 		for _, m := range lf.monos {
-			out = append(out, v.ring.sortedFactors(m.atom))
+			factors := v.ring.sortedFactors(m.atom)
+			same := func(held []Term) bool {
+				return slices.EqualFunc(held, factors, func(x, y Term) bool { return x.Compare(y) == 0 })
+			}
+			if !slices.ContainsFunc(out, same) {
+				out = append(out, factors)
+			}
 		}
 	}
 	if p, n, _, ok := v.signedNorm(t); ok {
 		add(p)
 		add(n)
-		return out
 	}
 	if lf, ok := v.ring.dom.linOf(t); ok {
 		add(lf)

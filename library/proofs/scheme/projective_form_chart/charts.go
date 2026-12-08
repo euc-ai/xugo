@@ -17,6 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
@@ -32,6 +33,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_away"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
@@ -99,8 +101,8 @@ var ChartQuotientsGenerate = chartQuotientsGenerateThm{family.Add(registry.Proof
 			F *Arrow[Fun[Nat, Nat], A],
 			kSub, KSub, kInK, coordinates, form, positive, nonzero Fact,
 		) {
-			ring := field.RingOn.Read(M)
-			monoid := comm_ring.MulMonoidOn.Read(ring)
+			commutative := field.RingOn.Read(M)
+			monoid := comm_ring.MulMonoidOn.Read(commutative)
 			powIn := comm_monoid.PowIn.Read(monoid)
 			fieldRing := a.TermAs[module_record.RingOps[A]]("field_ring(M)")
 			coefficients := a.TermAs[module_record.RingOps[A]]("«hilbertCoefficients»")
@@ -146,10 +148,7 @@ var ChartQuotientsGenerate = chartQuotientsGenerateThm{family.Add(registry.Proof
 			inclusion := a.Have(
 				"the inclusion of k into M is a ring map",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					kSub,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+				By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			coefficientRing := ring_homomorphism.Source.Read(inclusion)
 			chartRing := a.Conjuncts(
 				GroupPremises(
@@ -159,7 +158,7 @@ var ChartQuotientsGenerate = chartQuotientsGenerateThm{family.Add(registry.Proof
 			ringC := a.Have(
 				"so it is a ring under the operations of M",
 				"comm_ring_on(«chartRing»)",
-				By(chartRing[0], comm_ring.SubringRingOn.Read(ring).At(chart)))
+				By(chartRing[0], comm_ring.SubringRingOn.Read(commutative).At(chart)))
 			inverseOne := a.Have(
 				"the first power of F(x)^(−1) is itself",
 				"monoid_pow(M.mul, M.one, M.inv(«at»(F)), 1) = M.inv(«at»(F))",
@@ -261,7 +260,7 @@ var ChartQuotientsGenerate = chartQuotientsGenerateThm{family.Add(registry.Proof
 							monomial,
 							degree,
 							onVariables,
-							ring,
+							commutative,
 							coordinatesInM,
 							nat_sum.Superset.At(b.TermAs[Set[Nat]]("fun_support(0, α)"), variables, α),
 							polynomial_algebra_evaluation.MonomialEvalIn.At(fieldRing, variables, x, α)))
@@ -341,7 +340,7 @@ var ChartQuotientsGenerate = chartQuotientsGenerateThm{family.Add(registry.Proof
 						"whose value lies in M")
 					b.Show(
 						"a coefficient in k times the value of α",
-						By(facts[3], coefficientsF[2].At(α), kInM, set_basic.SubsetDef, comm_ring.MulIn.Read(ring)))
+						By(facts[3], coefficientsF[2].At(α), kInM, set_basic.SubsetDef, comm_ring.MulIn.Read(commutative)))
 				}))
 			expansion := a.Have(
 				"F(x) is the sum of the terms F(α)·x^α",
@@ -366,7 +365,8 @@ var ChartQuotientsGenerate = chartQuotientsGenerateThm{family.Add(registry.Proof
 					coefficientsF[0],
 					termsInM,
 					values[1],
-					module.ModuleSumSmul.Read(module.RegularModuleOn.Read(ring)).AsFact().At(support, inverseF, terms)))
+					ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
+						support, inverseF, terms)))
 			regrouped := a.Have(
 				"each scaled term is F(α)·u_α",
 				Statement{
@@ -408,7 +408,7 @@ var ChartQuotientsGenerate = chartQuotientsGenerateThm{family.Add(registry.Proof
 					"module_sum(M.add, M.zero, fun_support(M.zero, F), λα:(num → num). F(α) * «monomialQuotient»(α))",
 				By(
 					regrouped,
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Op[A]]("M.add"),
 						a.TermAs[A]("M.zero"),
 						support,
@@ -483,7 +483,7 @@ var ChartQuotientsGenerate = chartQuotientsGenerateThm{family.Add(registry.Proof
 									"monoid_pow(M.mul, M.one, monomial_eval(field_ring(M), x, α), r) * "+
 									"monoid_pow(M.mul, M.one, M.inv(«at»(F)), r)",
 								By(
-									ring,
+									commutative,
 									powers,
 									coordinatesInM,
 									values[1],
@@ -741,10 +741,7 @@ var ChartPieceAways = chartPieceAwaysThm{family.Add(registry.ProofEntry{
 			inclusion := a.Have(
 				"the inclusion of k into M is a ring map",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					kSub,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+				By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			scaledF := a.Have(
 				"h, F at the affine coordinates, is x(j)^(−r)·F(x), F being a form of degree r",
 				"«h»(j) = monoid_pow(M.mul, M.one, M.inv(x(j)), r) * «at»(F)",
@@ -2794,7 +2791,7 @@ var ChartsMeetInConstants = chartsMeetInConstantsThm{family.Add(registry.ProofEn
 					kInMeet,
 					forms[1],
 					meetInForms,
-					principal_ideal_domain.ConstantSubringSubmodule.Read(M).At(k, meet),
+					fractional_ideal.SubringSubmodule.Read(M).At(k, meet),
 					submodule.SubmoduleRestrict.At(scalars, regular, a.TermAs[Set[A]]("«formsOver»(N)"), meet)))
 			subspaceParts := a.Conjuncts(
 				meetSubspace,
@@ -2989,10 +2986,7 @@ var ParameterTranscendental = parameterTranscendentalThm{family.Add(registry.Pro
 			inclusion := a.Have(
 				"k includes into M as a ring map",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					kSub,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+				By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			c, found := a.UnpackAs[Nat](GroupPremises(
 				kSub,
 				inclusion,
@@ -3401,13 +3395,7 @@ var ChartFinitelyGenerated = chartFinitelyGeneratedThm{family.Add(registry.Proof
 			chartOverLine := a.Have(
 				"the chart is a module over k[t]",
 				"module_on(«lineRing», «vectors»(«chart»(F)))",
-				By(
-					lineFacts[0],
-					chart[0],
-					lineInChart,
-					fractional_ideal.FieldModuleOn.Read(M).At(line),
-					principal_ideal_domain.ConstantSubringSubmodule.Read(M).At(line, chartF),
-					submodule.SubmoduleModuleOn.At(lineRing, regular, chartF)))
+				By(lineFacts[0], chart[0], lineInChart, fractional_ideal.SubringModuleOn.Read(M).At(line, chartF)))
 			kField := a.Conjuncts(
 				a.Have(
 					"k is a field under M's operations, and M a k-vector space",
@@ -3423,11 +3411,11 @@ var ChartFinitelyGenerated = chartFinitelyGeneratedThm{family.Add(registry.Proof
 				"the chart is a k-vector space",
 				"module_on(«hilbertCoefficients», «vectors»(«chart»(F)))",
 				By(
+					kSub,
 					chart[0],
 					chart[1],
-					kField[1],
-					principal_ideal_domain.ConstantSubringSubmodule.Read(M).At(k, chartF),
-					submodule.SubmoduleModuleOn.At(scalars, regular, chartF)))
+					field.SubfieldSubring.Read(M).At(k),
+					fractional_ideal.SubringModuleOn.Read(M).At(k, chartF)))
 
 			// The bound N, and a finite k-spanning set S₀ of the forms over F(x)ᴺ.
 			N, generate := a.UnpackAs[Nat](GroupPremises(
@@ -4045,7 +4033,7 @@ var ChartFreeOverLine = chartFreeOverLineThm{family.Add(registry.ProofEntry{
 					principal_ideal_domain.FiniteBasisFinitelyGenerated.At(scalars, lineVectors),
 					chart[0],
 					lineInChart,
-					principal_ideal_domain.ConstantSubringSubmodule.Read(M).At(line, chartF),
+					fractional_ideal.SubringSubmodule.Read(M).At(line, chartF),
 					generated,
 					principal_ideal_domain.FinitelyGeneratedFree.Read(M).At(line, line, chartF)))
 		}),

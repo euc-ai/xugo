@@ -25,17 +25,16 @@ type _ProtoSerializeContext struct {
 // proofStateProto serializes one completed refutation state into a self-contained
 // certificate for that refuted subproof.
 //
-// The important design choice is that proto nodes do not mirror every node in
-// the in-memory proof DAG. Each proto node represents one finished
-// refuted subproof:
+// Each proto node represents one finished refuted subproof, as the state's
+// proof holds it:
 //   - its target theorem is exactly state.proof.ClauseThm()
-//   - its base construction is either a local deduce step or a merge over child
-//     refuted subproofs
-//   - any remaining gap from that base theorem to the target theorem is recorded
-//     explicitly as replay steps
+//   - its base construction is the proof's root: either a local deduce step or
+//     a merge over child refuted subproofs
+//   - the way from that base theorem to the target theorem is recorded
+//     explicitly as replay steps, the proof's own
 //
-// This avoids asking the reconstructor to rediscover discharge order or recover
-// occurrence-specific theorem boundaries from a compressed DAG.
+// The reconstructor executes the steps in the order written and searches for
+// nothing.
 func proofStateProto(state *_RefuteState, pool *ext.PoolBuilder) *RefuteStepProto {
 	ctx := _ProtoSerializeContext{
 		isInitClause: state.isInitClause,
@@ -55,15 +54,12 @@ func proofStateProto(state *_RefuteState, pool *ext.PoolBuilder) *RefuteStepProt
 //   - Deduce: the root itself is a local refuted deduce step, so the base theorem
 //     is reconstructable directly from ClauseThmProto.
 //   - Merge: the base theorem is obtained by recursively reconstructing each child
-//     subproof, weakening a child back to its divided clause when necessary, and
-//     then applying division.Merge.
+//     subproof, whose theorem lists its divided clause, and then applying
+//     division.Merge.
 //
-// Note that merge children are serialized from their own _RefuteState rather
-// than from the cloned DAG fragment hanging under the parent merge node. This is
-// deliberate: each child state already carries the exact final theorem for that
-// subproblem, and treating it as an independent certificate avoids the stale
-// occurrence-boundary problems that appeared when serializing the merged DAG
-// shape directly.
+// A merge child is serialized from its own _RefuteState, the merge root's
+// sub-state: the state carries the exact final theorem of that subproblem,
+// and its certificate stands on its own.
 func serializeRefuteState(
 	state *_RefuteState,
 	ctx _ProtoSerializeContext,
@@ -104,7 +100,7 @@ func serializeRefuteState(
 		}}
 
 	default:
-		panic("Wrong root node type.")
+		panic("Wrong proof root type.")
 	}
 
 	return protoNode
@@ -123,24 +119,18 @@ func serializeHypClauses(t *ClauseThm, pool *ext.PoolBuilder) []*clause.Disjunct
 	return hyps
 }
 
-// buildReplayProto computes the explicit replay script that turns the base
-// theorem of this refuted subproof into its final target theorem.
+// buildReplayProto writes the replay script that takes the base theorem of
+// this refuted subproof (replayStartTheorem) to its final theorem: the
+// deduce steps the proof was built through, in the order the builder
+// applied them (_Proof.replay). Each is a Derive(step): DeriveHypFrom
+// removes one current hypothesis and puts the step's hypotheses in its
+// place.
 //
-// The script has two kinds of steps:
-//   - Derive(step): apply a local deduce theorem from the proof DAG via
-//     DeriveHypFrom. This removes one current hypothesis and replaces it with the
-//     hypotheses of that deduce step.
-//   - Weaken(hyp): add back a target hypothesis that is missing from the current
-//     theorem. This is sound because weakening only adds assumptions.
-//
-// The base theorem is produced by replayStartTheorem. From there we repeatedly
-// discharge any non-target hypothesis that already has a corresponding deduce
-// node in the proof DAG. Once no more such discharge is possible, we add back
-// any remaining target hyps via weakening and finally align clause identities to
-// the exact init/assumption clauses of this state.
-//
-// The result is a purely explicit certificate: the reconstructor will later
-// execute exactly these replay steps, in order, instead of searching the graph.
+// The script is the proof's own derivation, not one found again here: for
+// a proof built from a cached one it is the cached proof's steps and then
+// the state's. It is replayed as it is written, and the theorem it reaches
+// must have the final theorem's hypotheses, which is asserted. The
+// reconstructor will later execute exactly these steps, in order.
 func buildReplayProto(
 	state *_RefuteState,
 	ctx _ProtoSerializeContext,
@@ -151,36 +141,14 @@ func buildReplayProto(
 		targetByKey[h.Key()] = h
 	}
 
-	currentThm, deriveSteps := deriveThroughProof(
-		replayStartTheorem(state),
-		buildClauseToNodeMap(state.proof.Root()),
-		func(c *Clause) bool { return targetByKey[c.Key()] != nil },
-	)
-
+	currentThm := replayStartTheorem(state)
+	deriveSteps := state.proof.Replay()
 	replay := make([]*ReplayStepProto, 0, len(deriveSteps))
 	for _, step := range deriveSteps {
+		currentThm = currentThm.DeriveHypFrom(step)
 		replay = append(replay, &ReplayStepProto{
 			Step: &ReplayStepProto_Derive{
 				Derive: clause.SerializeClauseThm(step, ctx.pool),
-			},
-		})
-	}
-
-	targetHyps := make([]*Clause, 0, targetThm.NumHyps())
-	for hyp := range targetThm.HypClauseIter() {
-		targetHyps = append(targetHyps, hyp)
-	}
-	slices.SortFunc(targetHyps, func(c0, c1 *Clause) int {
-		return c0.Term().Compare(c1.Term())
-	})
-	for _, hyp := range targetHyps {
-		if currentThm.HasHypClause(hyp) {
-			continue
-		}
-		currentThm = currentThm.AddHyps(hyp)
-		replay = append(replay, &ReplayStepProto{
-			Step: &ReplayStepProto_Weaken{
-				Weaken: clause.SerializeClause(hyp, ctx.pool),
 			},
 		})
 	}
@@ -202,25 +170,13 @@ func buildReplayProto(
 	return replay
 }
 
-// replayStartTheorem returns the base theorem from which the replay script for a
-// refuted subproof should start.
-//
-// For a deduce-root proof this is trivial: the root local step already is the
-// base theorem.
-//
-// For a merge-root proof we intentionally do not trust root.clauseThm as the
-// base theorem. In cached proofs that value may already have been normalized to
-// the final theorem of the whole subproof. Instead we reconstruct the merge base
-// theorem from the child subproof theorems:
-//  1. each child contributes its own final theorem
-//  2. if that final theorem no longer mentions the divided clause, we weaken it
-//     back to include the divided clause so it can legally participate in the
-//     merge rule
-//  3. division.Merge(children) yields the actual merge base theorem
-//
-// This is the key step that keeps serialization on the theorem-replay side of
-// the core boundary: we reconstruct merge bases using sound operations rather
-// than restoring arbitrary theorems from raw data.
+// replayStartTheorem returns the base theorem from which the replay script
+// of a refuted subproof starts: the root's own theorem. For a deduce root
+// that is its local step. For a merge root it is division.Merge of the
+// sub-states' final theorems, each of which lists its divided clause; the
+// reconstructor rebuilds it by the same merge from the children's
+// certificates, so the base is replayed by sound operations and never
+// restored from raw data.
 func replayStartTheorem(state *_RefuteState) *ClauseThm {
 	switch root := state.proof.Root().(type) {
 	case *_DeduceStep:
@@ -238,7 +194,7 @@ func replayStartTheorem(state *_RefuteState) *ClauseThm {
 		return root.division.Merge(childrenThms)
 
 	default:
-		panic("Wrong root node type.")
+		panic("Wrong proof root type.")
 	}
 }
 
@@ -284,12 +240,13 @@ func deserializeTargetHyps(
 // Reconstruction is deliberately mechanical:
 // 1. Rebuild the node's base theorem.
 //   - Deduce nodes deserialize their local refuted deduce step.
-//   - Merge nodes recursively reconstruct child subproof theorems, weaken a
-//     child back to its divided clause when necessary, and apply Merge.
+//   - Merge nodes recursively reconstruct child subproof theorems, each of
+//     which lists its divided clause, and apply Merge.
 //
 // 2. Execute the explicit replay script in order.
 //   - Derive steps replay a serialized local deduce theorem.
-//   - Weaken steps add back a target hypothesis explicitly.
+//   - Weaken steps, which a stored certificate may hold, add back a target
+//     hypothesis explicitly.
 //     3. Align the resulting hypothesis clauses to the exact target clause objects
 //     recorded in proto, then assert exact target-shape equality.
 //

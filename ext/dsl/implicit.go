@@ -6,7 +6,11 @@
 // supplies them. It first uses a bound or declared name, then the
 // corresponding field of a record in scope, then a family instance
 // binding. A locally bound record therefore shadows the family
-// default. A variable named like a component is one where it carries a
+// default. A record in scope is a variable of a record type, and, for a
+// field no such variable declares, a field of one that is itself a
+// record declaring it, one level down: under `X:zz_curve(A)`, whose
+// field `ambient` is a `zz_ops(A)`, the component `op` is
+// `X.ambient.op` (recordComponentOwners). A variable named like a component is one where it carries a
 // structure — a structure predicate is applied to it, or it is a record
 // — or where the prefix is read from variables alone; beside a
 // component a record or the instance supplies, a variable that carries
@@ -248,15 +252,12 @@ func (c *implicitCompletion) complete(node astNode, bound map[string]int) (astNo
 		}
 		return n, nil
 	case *astTendsAt:
-		var err error
-		if n.fn, err = c.complete(n.fn, bound); err != nil {
-			return nil, err
-		}
-		if n.limit, err = c.complete(n.limit, bound); err != nil {
-			return nil, err
-		}
-		if n.point, err = c.complete(n.point, bound); err != nil {
-			return nil, err
+		for i, o := range n.operands {
+			r, err := c.complete(o, bound)
+			if err != nil {
+				return nil, err
+			}
+			n.operands[i] = r
 		}
 		return n, nil
 	case *astNotNode:
@@ -394,26 +395,63 @@ func (c *implicitCompletion) componentOwners(name string, bound map[string]int) 
 	return c.recordOwners(name, bound)
 }
 
+// recordField is the field name read off the record owner: a variable,
+// `R.add`, or a record-valued field of one, `X.ambient.add`
+// (recordComponentOwners).
 func recordField(owner, name string) *astField {
-	return &astField{receiver: &astVar{name: owner}, name: name}
+	return &astField{receiver: ownerReceiver(owner), name: name}
+}
+
+// ownerReceiver is the record an owner names, as a node: the variable,
+// or its field.
+func ownerReceiver(owner string) astNode {
+	base, field, nested := strings.Cut(owner, ".")
+	if !nested {
+		return &astVar{name: owner}
+	}
+	return &astField{receiver: &astVar{name: base}, name: field}
+}
+
+// ownerVariable is the variable an owner is, or is a field of.
+func ownerVariable(owner string) string {
+	base, _, _ := strings.Cut(owner, ".")
+	return base
 }
 
 // recordComponentOwners lists, in name order, the records in scope that
 // declare the field name. A resident variable and its surface alias name
 // one record. A bound variable shadowing that alias is a separate record.
+//
+// Where no variable in scope is a record declaring the field, the
+// records one level down are read: a field of a record variable whose
+// own type is a record declaring it, named `X.ambient`. A curve's
+// record holds its ambient field's operations as one value, and under
+// the curve's binder a component of that field is read there, as under
+// a binder of the field itself. Variables of a record type come first,
+// so a text that binds one reads as it did; and the fields come before
+// the family's instance, as a record bound in the text does.
 func recordComponentOwners(syntax SyntaxTable, name string, bound, declared map[string]core.HolType, surface map[string]string) []string {
-	var owners []string
+	var owners, nested []string
 	seen := map[string]bool{}
 	visit := func(owner string, ty core.HolType) {
 		if ty == nil || syntax == nil || seen[owner] {
 			return
 		}
 		s := syntax.StructSyntax(structTypeName(ty))
-		if s == nil || s.field(name) == nil {
+		if s == nil {
 			return
 		}
 		seen[owner] = true
-		owners = append(owners, owner)
+		if s.field(name) != nil {
+			owners = append(owners, owner)
+			return
+		}
+		for i := range s.Fields {
+			inner := syntax.StructSyntax(structTypeName(recordFieldType(syntax, ty, &s.Fields[i])))
+			if inner != nil && inner.field(name) != nil {
+				nested = append(nested, owner+"."+s.Fields[i].Name)
+			}
+		}
 	}
 	for owner, ty := range bound {
 		visit(owner, ty)
@@ -424,8 +462,31 @@ func recordComponentOwners(syntax SyntaxTable, name string, bound, declared map[
 		}
 		visit(canonicalResidentName(owner, bound, declared, surface), ty)
 	}
+	if len(owners) == 0 {
+		owners = nested
+	}
 	slices.Sort(owners)
 	return owners
+}
+
+// recordFieldType is the type of the field f of a record of type
+// record: its projection's result at that record, nil where the
+// projection is unknown or the record's type does not fix it.
+func recordFieldType(syntax SyntaxTable, record core.HolType, f *StructField) core.HolType {
+	meta := syntax.ConstMeta(f.Const)
+	if meta.IsZero() {
+		return nil
+	}
+	t := meta.AbsType()
+	var apart []core.TypeSubst
+	for _, v := range t.TypeVars() {
+		apart = append(apart, core.TypeSubst{VarType: v, HolType: core.MakeVarType(appliedLetterMark + string(v.Name()))})
+	}
+	ty, _, known := appliedTypeUnderReading(t.Substitute(apart...), []localTyping{{record, false, true}})
+	if !known {
+		return nil
+	}
+	return ty
 }
 
 func canonicalResidentName(name string, bound, declared map[string]core.HolType, surface map[string]string) string {
@@ -491,6 +552,50 @@ func (c *implicitCompletion) recordFieldName(arg astNode, bound map[string]int) 
 		}
 	}
 	return ""
+}
+
+// fieldPath spells arg as a chain of fields on a variable, `R.add` or
+// `X.ambient.add`, whichever way the text writes each field: after the
+// dot, on a dotted name, or as the projection applied. "" for anything
+// else, a variable alone included.
+func (c *implicitCompletion) fieldPath(arg astNode, bound map[string]int) string {
+	var path func(node astNode, field bool) string
+	path = func(node astNode, field bool) string {
+		switch a := node.(type) {
+		case *astVar:
+			if len(a.typeAnnot) > 0 {
+				return ""
+			}
+			if !strings.Contains(a.name, ".") {
+				if !field && (bound[a.name] > 0 || c.declared(a.name)) {
+					return a.name
+				}
+				return ""
+			}
+			return a.name
+		case *astField:
+			if receiver := path(a.receiver, false); receiver != "" {
+				return receiver + "." + a.name
+			}
+		case *astApp:
+			head, ok := a.fun.(*astVar)
+			// The instance annotation a printer puts on a projection
+			// standing at two instances, `ring_one⟨A:B⟩(S)`, is the
+			// receiver's type said again.
+			if !ok || len(a.args) != 1 || bound[head.name] > 0 || c.declared(head.name) {
+				return ""
+			}
+			receiver := path(a.args[0], false)
+			if receiver == "" {
+				return ""
+			}
+			if name := c.recordFieldName(a, bound); name != "" {
+				return receiver + "." + name
+			}
+		}
+		return ""
+	}
+	return path(arg, true)
 }
 
 // A pointwise operation such as fun_add(R.add) explicitly chooses its
@@ -570,7 +675,7 @@ func (c *implicitCompletion) prefix(constName string, annot []typeAnnotBinding, 
 		case owner != "":
 			out = append(out, recordField(owner, name))
 			if c.completed != nil {
-				c.completed(constName, owner, true)
+				c.completed(constName, ownerVariable(owner), true)
 			}
 		case c.bindings[name] != nil:
 			if c.completed != nil {
@@ -1397,9 +1502,9 @@ func (c *implicitCompletion) elide(node astNode, bound map[string]int, changed *
 		n.right = c.elide(n.right, bound, changed)
 		n.modulus = c.elide(n.modulus, bound, changed)
 	case *astTendsAt:
-		n.fn = c.elide(n.fn, bound, changed)
-		n.limit = c.elide(n.limit, bound, changed)
-		n.point = c.elide(n.point, bound, changed)
+		for i, o := range n.operands {
+			n.operands[i] = c.elide(o, bound, changed)
+		}
 	case *astNotNode:
 		n.body = c.elide(n.body, bound, changed)
 	case *astCoerce:
@@ -1492,23 +1597,11 @@ func (c *implicitCompletion) elidablePrefix(names []string, args []astNode, boun
 			return false
 		}
 		if owner := choice[name]; owner != "" {
-			f := recordField(owner, name)
-			if c.elideBinder != nil && !c.elideBinder(owner) {
+			if c.elideBinder != nil && !c.elideBinder(ownerVariable(owner)) {
 				return false
 			}
-			switch a := args[i].(type) {
-			case *astField:
-				if astNodeEqual(a, f) {
-					continue
-				}
-			case *astVar:
-				if a.name == owner+"."+name && len(a.typeAnnot) == 0 {
-					continue
-				}
-			case *astApp:
-				if len(a.args) == 1 && astNodeEqual(a.args[0], f.receiver) && c.recordSlotMatches(a, name, bound) {
-					continue
-				}
+			if c.fieldPath(args[i], bound) == owner+"."+name {
+				continue
 			}
 			return false
 		}

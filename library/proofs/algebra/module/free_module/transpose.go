@@ -13,6 +13,7 @@ package free_module
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
@@ -212,8 +213,8 @@ var HomPrecomposeLinear = homPrecomposeLinearThm{family.Add(registry.ProofEntry{
 		module_homomorphism.HomAdd,
 		module_homomorphism.HomNeg,
 		module_homomorphism.HomSmul,
-		module.ModuleSumEmpty,
-		module.ModuleSumInsert,
+		finite_sum.ModuleSumEmpty,
+		finite_sum.ModuleSumInsert,
 		module.SmulZero,
 		module.RingOn,
 	},
@@ -262,12 +263,12 @@ var HomPrecomposeLinear = homPrecomposeLinearThm{family.Add(registry.ProofEntry{
 	},
 		"Pointwise at s ∈ S each side is free_lift of u at the corresponding combination of the "+
 			"maps' values at δ_s, members of the free module on S' (DeltaAtIn and the hypothesis), "+
-			"and free_lift is linear there in that argument (FreeLiftHom, the combination staying "+
-			"in the free module by FreeModuleOn): sums (HomAdd), negatives (HomNeg) and scalings "+
+			"and free_lift is linear there in that argument (FreeLiftHom, the combination staying in "+
+			"the free module by FreeModuleOn): sums (HomAdd), negatives (HomNeg) and scalings "+
 			"(HomSmul) pass through, the finite combination by induction on K (ModuleSumEmpty, "+
-			"ModuleSumInsert, ModuleSumApply on both sides, the sums evaluated pointwise). Off S "+
-			"both sides are N.zero, every pointwise operation keeping N.zero (SmulZero). The zero "+
-			"map: free_lift at the zero function is the empty sum (FreeLiftDef)."),
+			"finite_sum.ModuleSumInsert, ModuleSumApply on both sides, the sums evaluated "+
+			"pointwise). Off S both sides are N.zero, every pointwise operation keeping N.zero "+
+			"(SmulZero). The zero map: free_lift at the zero function is the empty sum (FreeLiftDef)."),
 })}
 
 // HomPrecomposeCoefficientNatural — a linear map of coefficient modules

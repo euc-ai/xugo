@@ -13,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_monus"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
@@ -164,8 +165,8 @@ var RootMultiplicity = rootMultiplicityThm{family.Add(registry.ProofEntry{
 })}
 
 // LinearFactorDerivative — the derivative of x − a is the one polynomial:
-// the derivative's coefficient at n is n + 1 times the coefficient of
-// x − a at n + 1, which is one at n = 0 and zero past it.
+// the derivative of a difference is the difference of the derivatives, x
+// has derivative 1·x⁰ and the constant a none.
 var LinearFactorDerivative = linearFactorDerivativeThm{family.Add(registry.ProofEntry{
 	Name: "LinearFactorDerivative",
 	Key:  "prop_61e18f8e00b7659",
@@ -174,30 +175,40 @@ var LinearFactorDerivative = linearFactorDerivativeThm{family.Add(registry.Proof
 		Hypotheses: []string{"a ∈ R.carrier"},
 		Conclusion: "polynomial_derivative(«linear»(a)) = basis_vector(0)",
 	}, func(arg *Argument, ring comm_ring.CommRingFact[on.R], a *Member[A, on.R]) {
-		arg.Do(Funext())
-		arg.FixAs[Nat]("n")
-		arg.Do(Simp(
-			Fwd(polynomial.PolynomialDerivativeDef),
-			Fwd(vec_space.VecSubDef),
-			Fwd(vec_space.VecScalarMulDef),
-			Fwd(vec_space.BasisVectorDef)))
-		arg.Cases(arg.TermAs[Bool]("n = 0"))
-		arg.When(
-			"the constant coefficient of the derivative is one times the coefficient one of x",
-			func(c *Argument, zero Fact) {
-				c.Show(
-					"one times one is one",
-					zero.Subst(),
-					Simp(Fwd(comm_monoid.MonoidPowDef)),
-					ByArith(ring, a))
-			})
-		arg.Otherwise(
-			"past the constant coefficient the derivative vanishes",
-			func(c *Argument, later Fact) {
-				c.Show(
-					"x − a has no coefficient past the first",
-					ByArith(ring, later, a))
-			})
+		constant, one := arg.TermAs[Fun[Nat, A]]("basis_vector(0)"), arg.TermAs[Nat]("1")
+		terms := arg.Have(
+			"the coefficients of x, of the constant a and of 1 lie in R",
+			"∀i:num. "+
+				"    basis_vector(1, i) ∈ R.carrier ∧ "+
+				"    (a • basis_vector(0))(i) ∈ R.carrier ∧ "+
+				"    basis_vector(0, i) ∈ R.carrier",
+			By(
+				a,
+				polynomial.BasisVectorOver.Read(ring),
+				polynomial.PolynomialOverDef,
+				vec_space.VecScalarMulDef,
+				comm_ring.MulIn.Read(ring)))
+		arg.Show(
+			"x has derivative 1, the constant a none",
+			CalcEq(
+				Leg(
+					arg.Term("R.one • basis_vector(0) - vec_zero"),
+					"the derivative of the difference",
+					By(
+						terms,
+						comm_ring.OneIn.Read(ring),
+						comm_monoid.PowOneOn.Read(comm_ring.AddMonoidOn.Read(ring)),
+						polynomial.DerivativeSub.Read(ring).At(
+							arg.TermAs[Fun[Nat, A]]("basis_vector(1)"), arg.TermAs[Fun[Nat, A]]("a • basis_vector(0)")),
+						polynomial.DerivativeBasisVector.Read(ring).At(one),
+						nat_monus.SubRefl.At(one),
+						polynomial.DerivativeConstant.Read(ring).At(a))),
+				FinalLeg(
+					"one times 1, less the zero polynomial",
+					By(
+						terms,
+						vec_space.SmulOneOn.Read(ring).At(constant),
+						vec_space.SubZeroOn.Read(ring).At(constant)))))
 	}),
 })}
 

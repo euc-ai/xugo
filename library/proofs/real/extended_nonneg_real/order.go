@@ -182,6 +182,44 @@ var OfRealLe = ofRealLeThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// LeOfRealFinite — a value of ⟦0, ∞⟧ below the image of a nonnegative
+// real C is finite, and its finite value is at most C. It is not ∞, since
+// ∞ lies below nothing but itself and no real embeds as ∞; so it is the
+// image of its finite value, which the embedding compares with C as the
+// reals do.
+var LeOfRealFinite = leOfRealFiniteThm{family.Add(registry.ProofEntry{
+	Name: "LeOfRealFinite",
+	Key:  "prop_d5c6f5b49c252d00",
+	Build: family.Theorem(Statement{
+		Binders: "∀u:extended_nonneg_real. ∀C:real.",
+		Hypotheses: []string{
+			"&0 ≤ C",
+			"u ≤ extended_of_real(C)",
+		},
+		Conclusion: "u ≠ extended_infinity ∧ extended_to_real(u) ≤ C",
+	},
+		func(a *Argument, u *Expr[ExtendedNonnegReal], C *Expr[Real], nonneg, below Fact) {
+			bound := a.TermAs[ExtendedNonnegReal]("extended_of_real(C)")
+			finite := a.Have(
+				"u is not ∞, or the image of C would lie above ∞ and be ∞",
+				"u ≠ extended_infinity",
+				By(
+					below,
+					LeInfinity.At(bound),
+					LeAntisym.At(bound, a.TermAs[ExtendedNonnegReal]("extended_infinity")),
+					OfRealNotInfinity.At(C)))
+			a.Show(
+				"so u is the image of its finite value, which the embedding compares with C as the reals do",
+				By(
+					Normalized,
+					finite,
+					nonneg,
+					below,
+					OfRealToReal.At(u),
+					OfRealLe.At(a.TermAs[Real]("extended_to_real(u)"), C)))
+		}),
+})}
+
 // LtIffNotLe — the order is total, so x lies strictly below y exactly
 // when y does not lie below x.
 var LtIffNotLe = ltIffNotLeThm{family.Add(registry.ProofEntry{

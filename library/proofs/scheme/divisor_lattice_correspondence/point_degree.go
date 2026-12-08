@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -38,11 +39,12 @@ import (
 // constants: either way it is a nonzero ideal of the chart.
 var ChartPointFiniteQuotient = chartPointFiniteQuotientThm{family.Add(registry.ProofEntry{
 	Name: "ChartPointFiniteQuotient",
-	Key:  "prop_7dce4149d0439212",
+	Key:  "prop_8cd2ceb482971577",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀H:set(A).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"H = A₀ ∨ maximal_ideal(restrict_ring(field_ring(L), A₀), H)",
 		},
 		Conclusion: "finite_dimensional(restrict_ring(field_ring(L), k), " +
@@ -54,7 +56,7 @@ var ChartPointFiniteQuotient = chartPointFiniteQuotientThm{family.Add(registry.P
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			H *Expr[Set[A]],
-			curve, chartPoint Fact,
+			line, charts, chartPoint Fact,
 		) {
 			nonzeroIdeal := a.Have(
 				"H is a nonzero ideal of the chart",
@@ -68,13 +70,13 @@ var ChartPointFiniteQuotient = chartPointFiniteQuotientThm{family.Add(registry.P
 								"the chart is a ring",
 								"comm_ring_on(«chart»)",
 								By(
-									curve,
-									smooth_curve.ChartSubring.Read(L).At(k, A0, A1, A01, t),
+									line,
+									algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t),
 									comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(A0)))
 							coordinate := c.Have(
 								"t is a nonzero element of the chart",
 								"t ∈ A₀ ∧ t ≠ L.zero",
-								By(curve, smooth_curve.ChartOverlap.Read(L).At(k, A0, A1, A01, t)))
+								By(line, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 							nonzero := c.Have(
 								"so the chart is not {0}",
 								"H ≠ {L.zero}",
@@ -93,15 +95,14 @@ var ChartPointFiniteQuotient = chartPointFiniteQuotientThm{family.Add(registry.P
 							c.Show(
 								"it is an ideal, and the zero ideal is not maximal in a chart",
 								By(
-									curve,
 									maximal,
 									ring_ideal.MaximalIdealDef.At(c.TermAs[RingOps[A]]("«chart»"), H),
-									smooth_curve.ChartMaximalNonzero.Read(L).At(k, A0, A1, A01, t, H)))
+									dedekindParts(c, charts)[2].At(H)))
 						})
 				}))
 			a.Show(
 				"a nonzero ideal of a chart has finite colength",
-				By(curve, nonzeroIdeal, smooth_curve.ChartIdealFiniteQuotient.Read(L).At(k, A0, A1, A01, t, H)))
+				By(line, nonzeroIdeal, algebraic_curve.NonzeroIdealFiniteColength.Read(L).At(k, A0, A1, A01, t, H)))
 		}),
 })}
 
@@ -113,13 +114,14 @@ var ChartPointFiniteQuotient = chartPointFiniteQuotientThm{family.Add(registry.P
 // from its span, so d₁ = d₀₁ and d₀ remains. What remains is the residue degree.
 var ClosedPointLatticeDegree = closedPointLatticeDegreeThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointLatticeDegree",
-	Key:  "prop_d2b507334486bc41",
+	Key:  "prop_bb4be49a79cd37d3",
 	Reading: "P is the pair of ideals vanishing at the point, the pair of the divisor " +
 		"−P, which is why the sign is minus. curve_closed_degree reads the residue " +
 		"dimension on the first chart holding the point; the lattice degree names no chart.",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
-		Hypotheses: []string{"«scCurve»", "«scPoint»(P)"},
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)", "«scPoint»(P)"},
 		Conclusion: "curve_degree(field_ring(L), k, A₀, A₁, A₀₁, P) = -«scPointDegree»(P)",
 		Abbrev: Abbrev{
 			{Name: "constants", Text: "restrict_ring(field_ring(L), k)"},
@@ -143,7 +145,7 @@ var ClosedPointLatticeDegree = closedPointLatticeDegreeThm{family.Add(registry.P
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			P *Expr[_IdealPair],
-			curve, point Fact,
+			line, charts, point Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			overlap := a.TermAs[RingOps[A]]("«overlap»")
@@ -157,12 +159,8 @@ var ClosedPointLatticeDegree = closedPointLatticeDegreeThm{family.Add(registry.P
 			first, second := a.TermAs[Set[A]]("fst(P)"), a.TermAs[Set[A]]("snd(P)")
 			spanned := a.TermAs[Set[A]]("«span»(A₀)")
 
-			overLine := a.Have(
-				"the curve lies over the line of t",
-				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
 			data := a.Conjuncts(
-				GroupPremises(overLine, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)),
 				"the overlap lies in L",
 				"the charts and their overlap are a biaffine datum",
 				"k is a subfield of L",
@@ -182,26 +180,25 @@ var ClosedPointLatticeDegree = closedPointLatticeDegreeThm{family.Add(registry.P
 			invertible := a.Have(
 				"the point is an invertible pair",
 				"«scInvertible»(P)",
-				By(curve, point, closed_divisor.ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, P)))
+				By(line, charts, point, closed_divisor.ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, P)))
 			pair := a.Conjuncts(
 				a.Unfolded(invertible, invertible_lattice_pair.InvertibleLatticePairDef),
 				"fst(P) is invertible",
 				"snd(P) is invertible",
 				"P is a lattice pair")[2]
-			otherCurve := a.Have(
-				"the curve reads the same from its other chart",
-				"smooth_finite_curve(L, k, L.inv(t), A₁, A₀, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t)))
+			otherLine, otherCharts := otherChart(a, L, k, A0, A1, A01, t, line, charts)
 			inside := a.Have(
 				"the ideals of the point lie in their charts",
 				"fst(P) ⊆ A₀ ∧ snd(P) ⊆ A₁",
-				By(curve, point, closed_divisor.ClosedPointInCharts.Read(L).At(k, A0, A1, A01, t, P)))
+				By(point, closed_divisor.ClosedPointInCharts.At(ring, A0, A1, A01, P)))
 			finiteQuotients := a.Have(
 				"and have finite colength there",
 				"finite_dimensional(«constants», «quotientZero») ∧ finite_dimensional(«constants», «quotientOne»)",
 				By(
-					curve,
-					otherCurve,
+					line,
+					charts,
+					otherLine,
+					otherCharts,
 					clauses[0],
 					clauses[1],
 					ChartPointFiniteQuotient.Read(L).At(k, A0, A1, A01, t, first),
@@ -210,8 +207,8 @@ var ClosedPointLatticeDegree = closedPointLatticeDegreeThm{family.Add(registry.P
 				"k is a field under the overlap's operations",
 				"ring_subfield(«overlap», L.inv, k)",
 				By(
-					curve,
-					smooth_curve.ChartSubring.Read(L).At(k, A0, A1, A01, t),
+					line,
+					algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t),
 					field.SubfieldRingSubfield.Read(L).At(k, A01)))
 			kInCharts := a.Have(
 				"k lies in each chart",
@@ -237,7 +234,7 @@ var ClosedPointLatticeDegree = closedPointLatticeDegreeThm{family.Add(registry.P
 					pair,
 					inside,
 					finiteQuotients,
-					overLine,
+					line,
 					invertible,
 					algebraic_curve.InvertibleFinite.Read(L).At(k, A0, A1, A01, t, P)))
 			degree := a.Have(
@@ -287,8 +284,8 @@ var ClosedPointLatticeDegree = closedPointLatticeDegreeThm{family.Add(registry.P
 				"k is a field of scalars",
 				"ring_subfield(«constants», L.inv, k)",
 				By(
-					curve,
-					smooth_curve.ChartSubring.Read(L).At(k, A0, A1, A01, t),
+					line,
+					algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t),
 					field.SubfieldRingSubfield.Read(L).At(k, k)))
 			vanishes := a.Have(
 				"a subspace of L modulo itself has dimension zero",
@@ -413,7 +410,7 @@ var ClosedPointLatticeDegree = closedPointLatticeDegreeThm{family.Add(registry.P
 							rings := c.Have(
 								"L holds the overlap as a subring, above both charts",
 								"subring(field_ring(L), A₀₁) ∧ A₀ ⊆ A₀₁ ∧ A₁ ⊆ A₀₁",
-								By(overLine, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
+								By(line, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 							firstInOverlap := c.Have(
 								"fst(P) lies in the overlap",
 								"fst(P) ⊆ A₀₁",
@@ -423,12 +420,7 @@ var ClosedPointLatticeDegree = closedPointLatticeDegreeThm{family.Add(registry.P
 							contraction := c.Have(
 								"snd(P) is what chart 1 keeps of the ideal fst(P) generates",
 								"snd(P) = A₁ ∩ ideal_span(«overlap», fst(P))",
-								By(
-									curve,
-									point,
-									firstProper,
-									secondProper,
-									smooth_curve.ClosedPointContraction.Read(L).At(k, A0, A1, A01, t, P)))
+								By(point, firstProper, secondProper, dedekindParts(c, charts)[4].At(P)))
 							contracted := c.Have(
 								"so snd(P) is contracted from its span",
 								"A₁ ∩ «span»(snd(P)) ⊆ snd(P)",
@@ -462,15 +454,14 @@ var ClosedPointLatticeDegree = closedPointLatticeDegreeThm{family.Add(registry.P
 		}),
 })}
 
-// CurveDegreeOnInvertiblePairs — on a smooth curve the structure pair has degree
-// zero and the degree adds over products of invertible pairs: the curve lies
-// over its line, where both hold.
+// CurveDegreeOnInvertiblePairs — on a curve over the line the structure pair has
+// degree zero and the degree adds over products of invertible pairs.
 var CurveDegreeOnInvertiblePairs = curveDegreeOnInvertiblePairsThm{family.Add(registry.ProofEntry{
 	Name: "CurveDegreeOnInvertiblePairs",
-	Key:  "prop_4cb8a54f0c401d54",
+	Key:  "prop_4d8c3a91068e3a0",
 	Build: family.Theorem(Statement{
 		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{"«scCurve»"},
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)"},
 		Conclusion: "curve_degree(field_ring(L), k, A₀, A₁, A₀₁, (A₀, A₁)) = 0 ∧ " +
 			"(∀X Y:prod(set(A), set(A)). " +
 			"    X ∈ «scInvertibles» ∧ Y ∈ «scInvertibles» ⇒ " +
@@ -483,7 +474,7 @@ var CurveDegreeOnInvertiblePairs = curveDegreeOnInvertiblePairsThm{family.Add(re
 			"    curve_degree(field_ring(L), k, A₀, A₁, A₀₁, X) + " +
 			"    curve_degree(field_ring(L), k, A₀, A₁, A₀₁, Y))",
 	},
-		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
+		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], line Fact) {
 			sums := a.Have(
 				"the degree adds over products of invertible pairs",
 				Statement{
@@ -504,11 +495,7 @@ var CurveDegreeOnInvertiblePairs = curveDegreeOnInvertiblePairsThm{family.Add(re
 					X, Y := b.FixAs[_IdealPair]("X"), b.FixAs[_IdealPair]("Y")
 					b.Show(
 						"the curve datum holds, and X and Y are invertible",
-						By(
-							b.Assume(),
-							curve,
-							smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
-							curve_degree.DegreeAdditive.Read(L).At(k, A0, A1, A01, t, X, Y)))
+						By(b.Assume(), line, curve_degree.DegreeAdditive.Read(L).At(k, A0, A1, A01, t, X, Y)))
 				}))
 			a.Show(
 				"the structure pair has degree zero, and the degree adds over products",
@@ -522,10 +509,11 @@ var CurveDegreeOnInvertiblePairs = curveDegreeOnInvertiblePairsThm{family.Add(re
 // integer is a natural number or the negative of one.
 var ClosedPointPowerDegree = closedPointPowerDegreeThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointPowerDegree",
-	Key:  "prop_e69d5337e8b1979a",
+	Key:  "prop_259d1f74c8b68527",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)). ∀n:int.",
-		Hypotheses: []string{"«scCurve»", "«scPoint»(P)"},
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)). ∀n:int.",
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)", "«scPoint»(P)"},
 		Conclusion: "curve_degree(field_ring(L), k, A₀, A₁, A₀₁, «scPower»(P, n)) = n * «scPointDegree»(P)",
 	},
 		func(
@@ -535,15 +523,15 @@ var ClosedPointPowerDegree = closedPointPowerDegreeThm{family.Add(registry.Proof
 			t *Expr[A],
 			P *Expr[_IdealPair],
 			n *Expr[Int],
-			curve, point Fact,
+			line, charts, point Fact,
 		) {
 			degree := a.Conjuncts(
-				GroupPremises(curve, CurveDegreeOnInvertiblePairs.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, CurveDegreeOnInvertiblePairs.Read(L).At(k, A0, A1, A01, t)),
 				"the structure pair has degree zero",
 				"the degree adds over products")
 			laws := a.Conjuncts(
 				GroupPremises(point, a.Conjuncts(
-					GroupPremises(curve, closed_divisor.ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
+					GroupPremises(line, charts, closed_divisor.ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
 					"the invertible pairs are a commutative monoid",
 					"inverses are unique",
 					"the integer powers at a closed point",
@@ -586,7 +574,7 @@ var ClosedPointPowerDegree = closedPointPowerDegreeThm{family.Add(registry.Proof
 				"at −1 it is that of P",
 				"curve_degree(field_ring(L), k, A₀, A₁, A₀₁, «scPower»(P, -int_of_num(1))) = -«scPointDegree»(P)",
 				laws[1].Rw(),
-				By(curve, point, ClosedPointLatticeDegree.Read(L).At(k, A0, A1, A01, t, P)))
+				By(line, charts, point, ClosedPointLatticeDegree.Read(L).At(k, A0, A1, A01, t, P)))
 			atOne := a.Have(
 				"so at 1 it is the residue degree",
 				"curve_degree(field_ring(L), k, A₀, A₁, A₀₁, «scPower»(P, int_of_num(1))) = «scPointDegree»(P)",
@@ -657,10 +645,11 @@ var ClosedPointPowerDegree = closedPointPowerDegreeThm{family.Add(registry.Proof
 // degree of its term.
 var ClosedDivisorLatticeDegree = closedDivisorLatticeDegreeThm{family.Add(registry.ProofEntry{
 	Name: "ClosedDivisorLatticeDegree",
-	Key:  "prop_6a9ad870d43d823a",
+	Key:  "prop_673aca7210e28ec3",
 	Build: family.Theorem(Statement{
-		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀D:(prod(set(A), set(A)) → int).",
-		Hypotheses: []string{"«scCurve»", "«scDivisor»(D)"},
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀D:(prod(set(A), set(A)) → int).",
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)", "«scDivisor»(D)"},
 		Conclusion: "curve_degree(field_ring(L), k, A₀, A₁, A₀₁, «scPair»(D)) = «scDegree»(D)",
 		Abbrev: Abbrev{
 			{Name: "support", Text: "fun_support(int_of_num(0), D)"},
@@ -677,18 +666,18 @@ var ClosedDivisorLatticeDegree = closedDivisorLatticeDegreeThm{family.Add(regist
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			D *Arrow[_IdealPair, Int],
-			curve, divisor Fact,
+			line, charts, divisor Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			products := a.Conjuncts(
-				GroupPremises(curve, closed_divisor.ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, charts, closed_divisor.ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
 				"the invertible pairs are a commutative monoid",
 				"inverses are unique",
 				"the integer powers at a closed point",
 				"a closed divisor's pair is the product of its powers")
 			monoid, powers, pairOf := products[0], products[2], products[3]
 			degree := a.Conjuncts(
-				GroupPremises(curve, CurveDegreeOnInvertiblePairs.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, CurveDegreeOnInvertiblePairs.Read(L).At(k, A0, A1, A01, t)),
 				"the structure pair has degree zero",
 				"the degree adds over products")
 			supported := a.Conjuncts(
@@ -727,7 +716,8 @@ var ClosedDivisorLatticeDegree = closedDivisorLatticeDegreeThm{family.Add(regist
 						By(
 							inSupport,
 							points.At(P),
-							curve,
+							line,
+							charts,
 							ClosedPointPowerDegree.Read(L).At(k, A0, A1, A01, t, P, b.TermAs[Int]("D(P)"))))
 				}))
 			sum := a.TermAs[Op[Int]]("λa:int. λb:int. a + b")
@@ -757,7 +747,7 @@ var ClosedDivisorLatticeDegree = closedDivisorLatticeDegreeThm{family.Add(regist
 							degree[1],
 							supported[0],
 							invertible,
-							Read(module.ModuleSumMonoidHomomorphism, monoid).At(
+							Read(finite_sum.ModuleSumMonoidHomomorphism, monoid).At(
 								sum,
 								unit,
 								a.TermAs[Fun[_IdealPair, Int]]("curve_degree(field_ring(L), k, A₀, A₁, A₀₁)"),
@@ -766,7 +756,7 @@ var ClosedDivisorLatticeDegree = closedDivisorLatticeDegreeThm{family.Add(regist
 					Leg(
 						a.TermAs[Int]("«intSum»(«weightTerm»)"),
 						"term by term",
-						By(terms, module.ModuleSumCongruence.At(sum, unit, support, degreeTerm, weightTerm))),
+						By(terms, finite_sum.ModuleSumCongruence.At(sum, unit, support, degreeTerm, weightTerm))),
 					FinalLeg(
 						"and that is the degree of D",
 						By(closed_divisor.ClosedDivisorDegreeDef.At(ring, k, A0, A1, D)))))

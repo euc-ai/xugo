@@ -316,7 +316,7 @@ func TestEmitSection_IncludePriorCiteNode(t *testing.T) {
 	assert.Contains(t, out.Go, "func(a *Argument, k *Expr[Nat]) {", "--- source: ---\n%s", out.Go)
 	assert.Equal(t, 0, strings.Count(out.Go, "StripQuant(),"), "--- source: ---\n%s", out.Go)
 	assert.Equal(t, 2, strings.Count(out.Go, "Arith(),"), "--- source: ---\n%s", out.Go)
-	for _, inlined := range []string{"AssertStep(", "ClearHyps(", "Specialize("} {
+	for _, inlined := range []string{"AssertStep(", "ClearHyps(", "Specialize(", "SpecializeResident("} {
 		assert.NotContains(t, out.Go, inlined, "--- source: ---\n%s", out.Go)
 	}
 }
@@ -343,7 +343,8 @@ func TestEmitSection_CiteNodeClaimClosesOnTheSection(t *testing.T) {
 	assert.Regexp(t, regexp.MustCompile(`AssertStep\(ctx\.MakePropText\("∀n:num\. n ≤ n \+ 1"\),\n\s*Case\(\n\s*"claim: [^"]*",\n(\s*//[^\n]*\n)*\s*Cite\(lemma1\),\n\s*\),`), out.Go,
 		"the claim branch is the cite of the lemma variable")
 	assert.Equal(t, 1, strings.Count(out.Go, "Cite(lemma1"), "--- source: ---\n%s", out.Go)
-	assert.Contains(t, out.Go, "Specialize(InstHyp(0, ", "the recorded grounding stays the assert's continuation\n--- source: ---\n%s", out.Go)
+	assert.Contains(t, out.Go, `SpecializeResident(At(ResidentHyp(ctx.MakePropText("∀n:num. n ≤ n + 1")), a.TermAs[Nat]("k + 1"))),`,
+		"the recorded grounding stays the assert's continuation, naming the fact it grounds\n--- source: ---\n%s", out.Go)
 	assert.Equal(t, 0, strings.Count(out.Go, "StripQuant(),"), "each strip is its closure's parameter\n--- source: ---\n%s", out.Go)
 	assert.NotContains(t, out.Go, "ClearHyps(", "--- source: ---\n%s", out.Go)
 }

@@ -2,8 +2,9 @@
 // sets, the two subgroups a homomorphism carries — its kernel in the
 // source, normal there, and its image in the target, as is the image of
 // every subgroup of the source — the converse, that the image of a group
-// along a map keeping its operations is a group, and the isomorphisms
-// among the homomorphisms.
+// along a map keeping its operations is a group, abelian when the group
+// is, the power maps and fiber products of abelian groups, and the
+// composites, factors and isomorphisms among the homomorphisms.
 
 package group_homomorphism
 
@@ -13,6 +14,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
@@ -837,6 +840,10 @@ var ImageGroupOn = imageGroupOnThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// ---------------------------------------------------------------------------
+// Abelian groups
+// ---------------------------------------------------------------------------
+
 // ImageAbelianGroupOn — the image of an abelian group along a map that
 // keeps its operations is abelian: it is a group by ImageGroupOn, and
 // the product commutes at image points as the image of the source's
@@ -882,6 +889,186 @@ var ImageAbelianGroupOn = imageAbelianGroupOnThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"a group whose product commutes on its carrier is abelian",
 				By(abelian_group.AbelianGroupOn, isGroup, commutes))
+		}),
+})}
+
+// PowerHomomorphism — raising each element of an abelian group to the
+// n-th power is a homomorphism of the group to itself: a power of a point
+// of the carrier lies in the carrier, and where the product commutes the
+// n-th power of a product is the product of the n-th powers.
+var PowerHomomorphism = powerHomomorphismThm{family.Add(registry.ProofEntry{
+	Name: "PowerHomomorphism",
+	Key:  "prop_a424d5f6cf8d388f",
+	Build: abelian_group.AbelianGroupOn.Law("∀n:num. "+
+		"    group_homomorphism(G, G, λx:A. monoid_pow(G.mul, G.one, x, n))",
+		func(a *Argument, abelian abelian_group.AbelianGroupFact[on.G], n *Expr[Nat]) {
+			grp := abelian_group.GroupOn.Read(abelian)
+			a.Do(GroupHomomorphism.Intro(
+				Case(
+					"the source and target are G",
+					By(grp)),
+				Case(
+					"a power of a group element belongs to G",
+					Derive(func(b *Argument) {
+						x := b.FixAs[A]("x")
+						xm := b.MemberOf[on.G](x, b.Assume())
+						b.Show(
+							"G contains every natural power of x",
+							By(group.PowIn.Read(grp).At(xm, n)))
+					})),
+				Case(
+					"the power of a product is the product of the powers",
+					Derive(func(b *Argument) {
+						x, y := b.FixAs[A]("x"), b.FixAs[A]("y")
+						xy := b.Assume()
+						b.Show(
+							"commutativity distributes the power over the two factors",
+							By(xy, comm_monoid.MulPowOn.Read(abelian_group.MonoidOn.Read(abelian)).AsFact().At(x, y, n)))
+					})),
+			))
+		}),
+})}
+
+// FiberProductAbelianGroupOn — the fiber product of two homomorphisms
+// from abelian groups into one group is an abelian group: the pairs whose
+// two coordinates have the same image, under the componentwise
+// operations. The pair of identities lies there, both identities going to
+// the identity of D, and so do the product and the inverse of two such
+// pairs, both maps keeping products and inverses; the group laws and
+// commutativity then hold coordinate by coordinate.
+var FiberProductAbelianGroupOn = fiberProductAbelianGroupOnThm{family.Add(registry.ProofEntry{
+	Name: "FiberProductAbelianGroupOn",
+	Key:  "prop_e079c937802322cb",
+	Build: family.Theorem(Statement{
+		Binders: "∀G:abelian_group_on(A). " +
+			"∀H:abelian_group_on(B). " +
+			"∀D:group_ops(C). " +
+			"∀f:(A → C). " +
+			"∀h:(B → C).",
+		Hypotheses: []string{
+			"group_homomorphism(G, D, f)",
+			"group_homomorphism(H, D, h)",
+		},
+		Conclusion: "abelian_group_on(mk_group( " +
+			"        λp:prod(A, B). λq:prod(A, B). (fst(p) * fst(q), snd(p) * snd(q)), " +
+			"        (G.one, H.one), " +
+			"        λp:prod(A, B). (G.inv(fst(p)), H.inv(snd(p))), " +
+			"        {p:prod(A, B) | fst(p) ∈ G.carrier ∧ snd(p) ∈ H.carrier ∧ f(fst(p)) = h(snd(p))}))",
+	},
+		func(
+			a *Argument,
+			G abelian_group.AbelianGroupFact[on.G],
+			H abelian_group.AbelianGroupFact[on.H],
+			D *Expr[group.GroupOps[C]],
+			f *Arrow[A, C],
+			h *Arrow[B, C],
+			homF, homH Fact,
+		) {
+			left, right := abelian_group.GroupOn.Read(G), abelian_group.GroupOn.Read(H)
+			a.Do(Simp(Fwd(abelian_group.AbelianGroupOn), Fwd(group.GroupOn)), SplitConjAll(
+				Case(
+					"the pair of identities lies in the fiber product: both identities go to the identity of D",
+					BySets(
+						group.OneIn.Read(left),
+						group.OneIn.Read(right),
+						MapOne.Read(homF),
+						MapOne.Read(homH),
+						pairs.Fst,
+						pairs.Snd)),
+				Case(
+					"so does the product of two of its pairs",
+					Derive(func(b *Argument) {
+						b.FixAs[Prod[A, B]]("x")
+						b.FixAs[Prod[A, B]]("y")
+						members := b.Assume()
+						x1, y1 := b.TermAs[A]("fst(x)"), b.TermAs[A]("fst(y)")
+						x2, y2 := b.TermAs[B]("snd(x)"), b.TermAs[B]("snd(y)")
+						b.Show(
+							"the image of either coordinate of the product is the product of the images",
+							BySets(
+								members,
+								group.MulIn.Read(left).AsFact().At(x1, y1),
+								group.MulIn.Read(right).AsFact().At(x2, y2),
+								MapMul.Read(homF).AsFact().At(x1, y1),
+								MapMul.Read(homH).AsFact().At(x2, y2),
+								pairs.Fst,
+								pairs.Snd))
+					})),
+				Case(
+					"and the inverse of one",
+					Derive(func(b *Argument) {
+						b.FixAs[Prod[A, B]]("x")
+						members := b.Assume()
+						x1, x2 := b.TermAs[A]("fst(x)"), b.TermAs[B]("snd(x)")
+						b.Show(
+							"the image of either coordinate of the inverse is the inverse of the common image",
+							BySets(
+								members,
+								group.InvIn.Read(left).AsFact().At(x1),
+								group.InvIn.Read(right).AsFact().At(x2),
+								MapInv.Read(homF).AsFact().At(x1),
+								MapInv.Read(homH).AsFact().At(x2),
+								pairs.Fst,
+								pairs.Snd))
+					})),
+				Case(
+					"products associate in each coordinate",
+					Derive(func(b *Argument) {
+						b.FixAs[Prod[A, B]]("x")
+						b.FixAs[Prod[A, B]]("y")
+						b.FixAs[Prod[A, B]]("z")
+						members := b.Assume()
+						b.Show(
+							"associativity in G and in H",
+							Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
+							BySets(
+								members,
+								group.AssocOn.Read(left).AsFact().At(
+									b.TermAs[A]("fst(x)"), b.TermAs[A]("fst(y)"), b.TermAs[A]("fst(z)")),
+								group.AssocOn.Read(right).AsFact().At(
+									b.TermAs[B]("snd(x)"), b.TermAs[B]("snd(y)"), b.TermAs[B]("snd(z)"))))
+					})),
+				Case(
+					"the pair of identities is a left identity",
+					Derive(func(b *Argument) {
+						b.FixAs[Prod[A, B]]("x")
+						members := b.Assume()
+						b.Show(
+							"both coordinates give back the pair",
+							Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
+							BySets(
+								members,
+								group.LeftIdentityOn.Read(left).AsFact().At(b.TermAs[A]("fst(x)")),
+								group.LeftIdentityOn.Read(right).AsFact().At(b.TermAs[B]("snd(x)")),
+								pairs.PairEta.At(b.TermAs[Prod[A, B]]("x"))))
+					})),
+				Case(
+					"the componentwise inverse is a left inverse",
+					Derive(func(b *Argument) {
+						b.FixAs[Prod[A, B]]("x")
+						members := b.Assume()
+						b.Show(
+							"both coordinates give the identity",
+							Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
+							BySets(
+								members,
+								group.LeftInverseOn.Read(left).AsFact().At(b.TermAs[A]("fst(x)")),
+								group.LeftInverseOn.Read(right).AsFact().At(b.TermAs[B]("snd(x)"))))
+					})),
+				Case(
+					"the componentwise product commutes",
+					Derive(func(b *Argument) {
+						b.FixAs[Prod[A, B]]("x")
+						b.FixAs[Prod[A, B]]("y")
+						members := b.Assume()
+						b.Show(
+							"the factors commute in G and in H",
+							BySets(
+								members,
+								abelian_group.CommOn.Read(G).AsFact().At(b.TermAs[A]("fst(x)"), b.TermAs[A]("fst(y)")),
+								abelian_group.CommOn.Read(H).AsFact().At(b.TermAs[B]("snd(x)"), b.TermAs[B]("snd(y)"))))
+					})),
+			))
 		}),
 })}
 
@@ -967,6 +1154,185 @@ var ComposeHom = composeHomThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// IterateHom — every iterate of an endomorphism is an endomorphism: by
+// induction on n, the zeroth iterate agreeing at every point with the
+// identity map, an endomorphism of the group f acts on, and each further
+// one with the composite of f and the previous iterate.
+var IterateHom = iterateHomThm{family.Add(registry.ProofEntry{
+	Name: "IterateHom",
+	Key:  "prop_51ce6dff1306a98b",
+	Build: family.Theorem(Statement{
+		Binders:    "∀G:group_ops(A). ∀f:(A → A). ∀n:num.",
+		Hypotheses: []string{"group_homomorphism(G, G, f)"},
+		Conclusion: "group_homomorphism(G, G, function_iterate(f, n))",
+	}, func(a *Argument, G *Expr[group.GroupOps[A]], f *Arrow[A, A], n *Expr[Nat], hom Fact) {
+		a.Induct(n)
+		a.Base(
+			"the zeroth iterate is the identity map of the group f acts on",
+			func(b *Argument) {
+				identity := b.Have(
+					"the zeroth iterate fixes every point, as the identity map does",
+					"function_iterate(f, 0) = identity_map",
+					Funext(),
+					Simp(Fwd(nat_arith.FunctionIterateZero), Fwd(functions.IdentityApply)),
+					Basic())
+				b.Show(
+					"the identity map of a group is an endomorphism",
+					identity.Rw(),
+					By(hom, Source.At(G, G, f), IdentityHom.At(G)))
+			})
+		a.Step(
+			"the next iterate is f after the previous one",
+			func(b *Argument, ih Fact) {
+				next := b.Have(
+					"the next iterate applies f to the value of the previous one, as f after it does",
+					"function_iterate(f, suc(n)) = f ∘ function_iterate(f, n)",
+					Funext(),
+					Simp(Fwd(nat_arith.FunctionIterateSuc), Fwd(functions.ComposeApply)),
+					Basic())
+				b.Show(
+					"a composite of endomorphisms is an endomorphism",
+					next.Rw(),
+					By(hom, ComposeHom.Read(ih).At(G, f)))
+			})
+	}),
+})}
+
+// FactorThroughSurjectionHom — a homomorphism r that factors through a
+// homomorphism q onto Q, as s after q, factors through a homomorphism: s
+// is one. Every point of Q is some q(x), where s takes the value r(x), a
+// point of H; and the product of q(x) and q(y) is q(x * y), where s
+// takes the value r(x * y), the product of r(x) and r(y).
+var FactorThroughSurjectionHom = factorThroughSurjectionHomThm{family.Add(registry.ProofEntry{
+	Name: "FactorThroughSurjectionHom",
+	Key:  "prop_265cfa6d944654b0",
+	Build: family.Theorem(Statement{
+		Binders: "∀G:group_ops(A). " +
+			"∀Q:group_ops(B). " +
+			"∀H:group_ops(C). " +
+			"∀q:(A → B). " +
+			"∀r:(A → C). " +
+			"∀s:(B → C).",
+		Hypotheses: []string{
+			"group_homomorphism(G, Q, q)",
+			"group_homomorphism(G, H, r)",
+			"image(q, G.carrier) = Q.carrier",
+			"∀x:A. x ∈ G.carrier ⇒ s(q(x)) = r(x)",
+		},
+		Conclusion: "group_homomorphism(Q, H, s)",
+	},
+		func(
+			a *Argument,
+			G *Expr[group.GroupOps[A]],
+			Q *Expr[group.GroupOps[B]],
+			H *Expr[group.GroupOps[C]],
+			q *Arrow[A, B],
+			r *Arrow[A, C],
+			s *Arrow[B, C],
+			homQ, homR, onto, factors Fact,
+		) {
+			a.Do(GroupHomomorphism.Intro(
+				Case(
+					"Q is a group, the target of q",
+					By(Target.Read(homQ))),
+				Case(
+					"H is a group, the target of r",
+					By(Target.Read(homR))),
+				Case(
+					"s carries Q.carrier into H.carrier: a point of Q.carrier is some q(x)",
+					onto.RwRev(),
+					Simp(Fwd(set_image.ForallInImage)),
+					Derive(func(b *Argument) {
+						x := b.FixAs[A]("x")
+						in := b.Assume()
+						b.Show(
+							"s takes the value r(x) at q(x), a point of H.carrier",
+							By(Normalized, in, factors.At(x), MapIn.Read(homR).AsFact().At(x)))
+					})),
+				Case(
+					"s keeps products: two points of Q.carrier are some q(x) and q(y)",
+					onto.RwRev(),
+					Simp(Fwd(set_image.ForallInImagePair)),
+					Derive(func(b *Argument) {
+						x, y := b.FixAs[A]("x"), b.FixAs[A]("y")
+						in := b.Assume()
+						xy := b.TermAs[A]("G.mul(x, y)")
+						b.Show(
+							"their product is q(x * y), where s takes the value r(x * y), the product of r(x) and r(y)",
+							By(
+								Normalized,
+								in,
+								factors.At(x),
+								factors.At(y),
+								factors.At(xy),
+								group.MulIn.Read(Source.Read(homQ)).AsFact().At(x, y),
+								MapMul.Read(homQ).AsFact().At(x, y),
+								MapMul.Read(homR).AsFact().At(x, y)))
+					})),
+			))
+		}),
+})}
+
+// AgreeingMapHomomorphism — a map that agrees with a homomorphism on the
+// source's carrier is a homomorphism with the same image: each condition a
+// homomorphism meets is read at points of the carrier, where the two maps
+// are one.
+var AgreeingMapHomomorphism = agreeingMapHomomorphismThm{family.Add(registry.ProofEntry{
+	Name: "AgreeingMapHomomorphism",
+	Key:  "prop_91efae92df93e427",
+	Build: family.Theorem(Statement{
+		Binders: "∀G:group_ops(A). ∀H:group_ops(B). ∀f g:(A → B).",
+		Hypotheses: []string{
+			"group_homomorphism(G, H, f)",
+			"∀x:A. x ∈ G.carrier ⇒ g(x) = f(x)",
+		},
+		Conclusion: "group_homomorphism(G, H, g) ∧ image(g, G.carrier) = image(f, G.carrier)",
+	},
+		func(
+			a *Argument,
+			G *Expr[group.GroupOps[A]],
+			H *Expr[group.GroupOps[B]],
+			f, g *Arrow[A, B],
+			hom, agree Fact,
+		) {
+			a.Do(SplitConj(
+				Case(
+					"g is a homomorphism",
+					GroupHomomorphism.Intro(
+						Case(
+							"G carries its group laws",
+							By(Source.Read(hom))),
+						Case(
+							"H carries its group laws",
+							By(Target.Read(hom))),
+						Case(
+							"g maps G into H",
+							Derive(func(b *Argument) {
+								x := b.FixAs[A]("x")
+								member := b.Assume()
+								b.Show(
+									"g(x) is f(x), which lies in H",
+									By(Normalized, member, agree, MapIn.Read(hom).AsFact().At(x)))
+							})),
+						Case(
+							"g preserves products",
+							Derive(func(b *Argument) {
+								x, y := b.FixAs[A]("x"), b.FixAs[A]("y")
+								members := b.Assume()
+								b.Show(
+									"g agrees with f at x, at y and at their product, which lies in G",
+									By(
+										members,
+										agree,
+										MapMul.Read(hom).AsFact().At(x, y),
+										group.MulIn.Read(Source.Read(hom)).AsFact().At(x, y)))
+							})))),
+				Case(
+					"the two maps have the same image",
+					By(agree, set_image.ImageCongruence))))
+		}),
+})}
+
 // GroupIsomorphismDef — a homomorphism G → H that is injective on
 // G's carrier and carries it onto H's carrier.
 var GroupIsomorphismDef = groupIsomorphismDefThm{family.Define(registry.DefEntry{
@@ -1007,6 +1373,62 @@ var IsomorphismSurjective = isomorphismSurjectiveThm{family.Add(registry.ProofEn
 	Key:  "prop_efd421f0ac144969",
 
 	Build: GroupIsomorphismDef.Entry().Conjunct("image(f, G.carrier) = H.carrier"),
+})}
+
+// IsomorphismOntoImage — a homomorphism whose only point sent to one is
+// one is an isomorphism onto its image, under the target's operations: the
+// image is a subgroup of the target (ImageSubgroup), so a group, and the
+// trivial kernel makes the map one-to-one (KernelTrivialIffInjective).
+var IsomorphismOntoImage = isomorphismOntoImageThm{family.Add(registry.ProofEntry{
+	Name: "IsomorphismOntoImage",
+	Key:  "prop_ff191744c56a878",
+	Build: family.Theorem(Statement{
+		Binders: "∀G:group_ops(A). ∀H:group_ops(B). ∀f:(A → B).",
+		Hypotheses: []string{
+			"group_homomorphism(G, H, f)",
+			"∀x:A. x ∈ G.carrier ∧ f(x) = H.one ⇒ x = G.one",
+		},
+		Conclusion: "group_isomorphism(G, restrict_group(H, image(f, G.carrier)), f)",
+	},
+		func(
+			a *Argument,
+			G *Expr[group.GroupOps[A]],
+			H *Expr[group.GroupOps[B]],
+			f *Arrow[A, B],
+			hom, trivial Fact,
+		) {
+			source, target := Source.Read(hom), Target.Read(hom)
+			carrier := a.TermAs[Set[A]]("G.carrier")
+			im := a.TermAs[Set[B]]("image(f, G.carrier)")
+			restricted := a.TermAs[group.GroupOps[B]]("restrict_group(H, image(f, G.carrier))")
+			one := a.TermAs[B]("H.one")
+			onImage := a.Have(
+				"the image subgroup inherits the group laws",
+				"group_on(restrict_group(H, image(f, G.carrier)))",
+				By(ImageSubgroup.Read(hom), group.SubgroupGroupOn.Read(target).At(im)))
+			into := a.Have(
+				"the same homomorphism takes values in its image",
+				"group_homomorphism(G, restrict_group(H, image(f, G.carrier)), f)",
+				By(
+					source,
+					onImage,
+					MapMul.Read(hom),
+					At(set_image.FunInImage, f, carrier),
+					GroupHomomorphism.At(G, restricted, f),
+					group.RestrictGroupDef))
+			kernel := a.Have(
+				"the kernel is the singleton containing one",
+				"group_kernel(H.one, G.carrier, f) = {G.one}",
+				BySets(trivial, MapOne.Read(hom), group.OneIn.Read(source), At(InKernel, one, carrier, f)))
+			a.Show(
+				"the trivial kernel gives injectivity and the target carrier is the image",
+				By(
+					into,
+					kernel,
+					KernelTrivialIffInjective.Read(hom),
+					GroupIsomorphismDef.At(G, restricted, f),
+					group.RestrictGroupDef))
+		}),
 })}
 
 // InnerAutomorphism — conjugation by a point g of the carrier, x ↦ g x g⁻¹,

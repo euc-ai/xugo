@@ -471,6 +471,37 @@ func (th polynomialAlgebraEvalInSubringReading[Car0, Car1]) At[Type0, Type1, Typ
 	return th.fact.At(θ, S, T, f)
 }
 
+type polynomialAlgebraEvalMapCoefficientsThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialAlgebraEvalMapCoefficientsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialAlgebraEvalMapCoefficientsThm) DepName() string { return th.entry.Name }
+
+func (th polynomialAlgebraEvalMapCoefficientsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialAlgebraEvalMapCoefficientsThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindD)
+}
+
+func (th polynomialAlgebraEvalMapCoefficientsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], φ Typed[Fun[Type0, Type1]], S Typed[Set[Type2]], θ Typed[Fun[Type2, Type1]], f Typed[Fun[Fun[Type2, Nat], Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, T, φ, S, θ, f)
+}
+
+type polynomialAlgebraEvalMapCoefficientsReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th polynomialAlgebraEvalMapCoefficientsReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th polynomialAlgebraEvalMapCoefficientsThm) Read[S interface {
+	proof.StructurePhantom
+	ring_homomorphism.RingHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) polynomialAlgebraEvalMapCoefficientsReading[Car0, Car1] {
+	return polynomialAlgebraEvalMapCoefficientsReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialAlgebraEvalMapCoefficientsReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](S Typed[Set[Type2]], θ Typed[Fun[Type2, Type1]], f Typed[Fun[Fun[Type2, Nat], Type0]]) Fact {
+	return th.fact.At(S, θ, f)
+}
+
 type polynomialAlgebraEvalMonomialThm struct{ entry *registry.ProofEntry }
 
 func (th polynomialAlgebraEvalMonomialThm) Entry() *registry.ProofEntry { return th.entry }
@@ -625,6 +656,37 @@ func (th polynomialAlgebraEvalRestrictTargetThm) Inst(bindA, bindB, bindD TypeBi
 
 func (th polynomialAlgebraEvalRestrictTargetThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], U Typed[Set[Type1]], φ Typed[Fun[Type0, Type1]], θ Typed[Fun[Type2, Type1]], f Typed[Fun[Fun[Type2, Nat], Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, T, U, φ, θ, f)
+}
+
+type polynomialAlgebraEvalSubstitutionThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialAlgebraEvalSubstitutionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialAlgebraEvalSubstitutionThm) DepName() string { return th.entry.Name }
+
+func (th polynomialAlgebraEvalSubstitutionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialAlgebraEvalSubstitutionThm) Inst(bindA, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindD, bindE)
+}
+
+func (th polynomialAlgebraEvalSubstitutionThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type1]], T Typed[Set[Type2]], f Typed[Fun[Fun[Type1, Nat], Type0]], F Typed[Fun2[Type1, Fun[Type2, Nat], Type0]], θ Typed[Fun[Type2, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindE[Type2]()).At(R, S, T, f, F, θ)
+}
+
+type polynomialAlgebraEvalSubstitutionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialAlgebraEvalSubstitutionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialAlgebraEvalSubstitutionThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialAlgebraEvalSubstitutionReading[Car0] {
+	return polynomialAlgebraEvalSubstitutionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialAlgebraEvalSubstitutionReading[Car0]) At[Type0, Type1, Type2 TypePhantom](S Typed[Set[Type1]], T Typed[Set[Type2]], f Typed[Fun[Fun[Type1, Nat], Type0]], F Typed[Fun2[Type1, Fun[Type2, Nat], Type0]], θ Typed[Fun[Type2, Type0]]) Fact {
+	return th.fact.At(S, T, f, F, θ)
 }
 
 type polynomialAlgebraEvalUniqueThm struct{ entry *registry.ProofEntry }

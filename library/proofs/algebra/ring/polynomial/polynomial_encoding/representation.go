@@ -8,7 +8,6 @@ package polynomial_encoding
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/first_order"
@@ -21,23 +20,22 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// CoefficientBlockRepresentation — finitely many degree-bounded polynomials are encoded by one
+// coefficientBlockRepresentation — finitely many degree-bounded polynomials are encoded by one
 // environment, block by block: the j-th block starts at c + j·coefficient_count(n, d), and the slot
 // of a bounded monomial lies below the coefficient count, so division by the block length reads a
 // position's block and slot back, and the slots tell bounded monomials apart. A position therefore
 // holds the slot of at most one block and one bounded monomial; the environment takes that
 // polynomial's coefficient there and zero at every other position.
-var CoefficientBlockRepresentation = coefficientBlockRepresentationThm{family.Add(registry.ProofEntry{
-	Name: "CoefficientBlockRepresentation",
-	Key:  "prop_d1a4ce8bb052635f",
-	Reading: "The blocks start at c and have length coefficient_count(n, d), at " +
-		"least one because the zero monomial is always bounded, so they are " +
-		"disjoint; at k = 0 any carrier-valued environment works. comm_ring_on is " +
-		"used only for R.zero ∈ R.carrier, which pads the environment off the blocks.",
+var coefficientBlockRepresentation = coefficientBlockRepresentationThm{family.Add(registry.ProofEntry{
+	Name: "coefficientBlockRepresentation",
+	Key:  "prop_abae8f2b1d93b8dd",
+	Reading: "The blocks start at c and have length coefficient_count(n, d), at least one because " +
+		"the zero monomial is always bounded, so they are disjoint; at k = 0 any carrier-valued " +
+		"environment works. No ring law is read: R.zero ∈ R.carrier pads the environment off the blocks.",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀n d c k:num. ∀P:(num → (num → num) → A).",
 		Hypotheses: []string{
-			"comm_ring_on(R)",
+			"R.zero ∈ R.carrier",
 			"∀j:num. j < k ⇒ polynomial_bound(R, n, d, P(j))",
 		},
 		Conclusion: "∃ρ:(num → A). " +
@@ -48,7 +46,7 @@ var CoefficientBlockRepresentation = coefficientBlockRepresentationThm{family.Ad
 			R *Expr[RingOps[A]],
 			n, d, c, k *Expr[Nat],
 			P *Arrow2[Nat, _Monomial, A],
-			ring, bounded Fact,
+			zero, bounded Fact,
 		) {
 			positions := a.Have(
 				"a position in the blocks is the slot of one block and one bounded monomial",
@@ -81,7 +79,7 @@ var CoefficientBlockRepresentation = coefficientBlockRepresentationThm{family.Ad
 						"both slots lie below the block length",
 						"monomial_slot(n, d, m₁) < coefficient_count(n, d) ∧ "+
 							"monomial_slot(n, d, m₂) < coefficient_count(n, d)",
-						By(given[0], given[1], MonomialSlots.At(n, d)))
+						By(given[0], given[1], monomialSlots.At(n, d)))
 					position := b.TermAs[Nat]("j₁ * coefficient_count(n, d) + monomial_slot(n, d, m₁)")
 					count := b.TermAs[Nat]("coefficient_count(n, d)")
 					slot1 := b.TermAs[Nat]("monomial_slot(n, d, m₁)")
@@ -96,7 +94,7 @@ var CoefficientBlockRepresentation = coefficientBlockRepresentationThm{family.Ad
 							nat_div_mod.DivModUniq.At(position, count, j2, slot2)))
 					b.Show(
 						"and the slots tell bounded monomials apart",
-						By(sameSlot, given[0], given[1], MonomialSlots.At(n, d), functions.InjectiveOnDef))
+						By(sameSlot, given[0], given[1], monomialSlots.At(n, d), functions.InjectiveOnDef))
 				}))
 			coefficients := a.Have(
 				"each P(j) has its coefficients in the carrier and vanishes off the bounded monomials",
@@ -175,7 +173,7 @@ var CoefficientBlockRepresentation = coefficientBlockRepresentationThm{family.Ad
 							e.Take(e.TermAs[A]("R.zero"))
 							e.Show(
 								"and nothing placed at w is to agree with",
-								By(empty, comm_ring.ZeroIn.Read(ring)))
+								By(empty, zero))
 						})
 				}))
 			ρ, chosen := a.ObtainAs[Fun[Nat, A]](
@@ -212,16 +210,16 @@ var CoefficientBlockRepresentation = coefficientBlockRepresentationThm{family.Ad
 		}),
 })}
 
-// CoefficientRepresentation — every degree-bounded polynomial over the ring is decoded from a
+// coefficientRepresentation — every degree-bounded polynomial over the ring is decoded from a
 // carrier-valued environment at any block start c: the block representation of the one-member
 // family, whose block 0 starts at c.
-var CoefficientRepresentation = coefficientRepresentationThm{family.Add(registry.ProofEntry{
-	Name: "CoefficientRepresentation",
-	Key:  "prop_1b72f8ad3a6e9caf",
+var coefficientRepresentation = coefficientRepresentationThm{family.Add(registry.ProofEntry{
+	Name: "coefficientRepresentation",
+	Key:  "prop_da72f04302fee5d1",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀n d c:num. ∀p:((num → num) → A).",
 		Hypotheses: []string{
-			"comm_ring_on(R)",
+			"R.zero ∈ R.carrier",
 			"polynomial_bound(R, n, d, p)",
 		},
 		Conclusion: "∃ρ:(num → A). fo_env_ok(R.carrier, 𝕌, ρ) ∧ decode_polynomial(R, n, d, c, ρ) = p",
@@ -231,16 +229,16 @@ var CoefficientRepresentation = coefficientRepresentationThm{family.Add(registry
 			R *Expr[RingOps[A]],
 			n, d, c *Expr[Nat],
 			p *Arrow[_Monomial, A],
-			ring, bound Fact,
+			zero, bound Fact,
 		) {
 			ρ, chosen := a.ObtainAs[Fun[Nat, A]](
 				"one environment encodes the one-member family p in a single block at c",
 				"∃ρ:(num → A). "+
 					"    fo_env_ok(R.carrier, 𝕌, ρ) ∧ (∀j:num. j < 1 ⇒ decode_polynomials(R, n, d, c, ρ, j) = p)",
 				By(
-					ring,
+					zero,
 					bound,
-					CoefficientBlockRepresentation.At(
+					coefficientBlockRepresentation.At(
 						R, n, d, c, a.TermAs[Nat]("1"), a.TermAs[Fun2[Nat, _Monomial, A]]("λj:num. p"))))
 			values := a.Conjuncts(
 				chosen,

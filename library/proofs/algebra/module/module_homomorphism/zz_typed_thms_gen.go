@@ -46,6 +46,34 @@ func (I) Reify() HolType { return MakeVarType("I") }
 func (U) Reify() HolType { return MakeVarType("U") }
 func (Z) Reify() HolType { return MakeVarType("Z") }
 
+type annihilationPullbackThm struct{ entry *registry.ProofEntry }
+
+func (th annihilationPullbackThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th annihilationPullbackThm) DepName() string { return th.entry.Name }
+
+func (th annihilationPullbackThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th annihilationPullbackThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th annihilationPullbackThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]], r Typed[Type0], x Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N, f, r, x)
+}
+
+type annihilationPullbackReading struct{ fact Fact }
+
+func (th annihilationPullbackReading) AsFact() Fact { return th.fact }
+
+func (th annihilationPullbackThm) Read(instance any) annihilationPullbackReading {
+	return annihilationPullbackReading{fact: Read(th.entry, instance)}
+}
+
+func (th annihilationPullbackReading) At[Type0, Type1 TypePhantom](r *Member[Type0, on.Any], x *Member[Type1, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(r, x), r, x)
+}
+
 type bilinearMapClausesThm struct{ entry *registry.ProofEntry }
 
 func (th bilinearMapClausesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -128,6 +156,236 @@ func (th bilinearMapOfClausesReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 
 	return th.fact.At(N, L, phi)
 }
 
+type cokernelIsomorphicThm struct{ entry *registry.ProofEntry }
+
+func (th cokernelIsomorphicThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cokernelIsomorphicThm) DepName() string { return th.entry.Name }
+
+func (th cokernelIsomorphicThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cokernelIsomorphicThm) Inst(bindA, bindC, bindD, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindD, bindB)
+}
+
+func (th cokernelIsomorphicThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], Y Typed[ModuleOps[Type0, Type1]], Z Typed[ModuleOps[Type0, Type2]], S Typed[Set[Type3]], f Typed[Fun[Type3, Type1]], g Typed[Fun[Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindB[Type3]()).At(R, Y, Z, S, f, g)
+}
+
+type cokernelIsomorphicReading struct{ fact Fact }
+
+func (th cokernelIsomorphicReading) AsFact() Fact { return th.fact }
+
+func (th cokernelIsomorphicThm) Read(instance any) cokernelIsomorphicReading {
+	return cokernelIsomorphicReading{fact: Read(th.entry, instance)}
+}
+
+func (th cokernelIsomorphicReading) At[Type1, Type3 TypePhantom](S Typed[Set[Type3]], f Typed[Fun[Type3, Type1]]) Fact {
+	return th.fact.At(S, f)
+}
+
+type combinationClassModuleThm struct{ entry *registry.ProofEntry }
+
+func (th combinationClassModuleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th combinationClassModuleThm) DepName() string { return th.entry.Name }
+
+func (th combinationClassModuleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th combinationClassModuleThm) Inst(bindB, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindD, bindE)
+}
+
+func (th combinationClassModuleThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[ModuleOps[Type0, Type1]], V Typed[Set[Type2]], g Typed[Fun[Type2, Type1]], K Typed[Fun[Type0, Fun[Type2, Fun3[Type0, Type2, Type2, Bool]]]], f Typed[Fun[Set[Type2], Type1]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindE[Type2]()).At(R, T, V, g, K, f)
+}
+
+type combinationClassModuleReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th combinationClassModuleReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th combinationClassModuleThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) combinationClassModuleReading[Car0, Car1] {
+	return combinationClassModuleReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th combinationClassModuleReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type2]], g Typed[Fun[Type2, Type1]], K Typed[Fun[Type0, Fun[Type2, Fun3[Type0, Type2, Type2, Bool]]]], f Typed[Fun[Set[Type2], Type1]]) Fact {
+	return th.fact.At(V, g, K, f)
+}
+
+type combinationClassValueFiberThm struct{ entry *registry.ProofEntry }
+
+func (th combinationClassValueFiberThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th combinationClassValueFiberThm) DepName() string { return th.entry.Name }
+
+func (th combinationClassValueFiberThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th combinationClassValueFiberThm) Inst(bindB, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindD, bindE)
+}
+
+func (th combinationClassValueFiberThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[ModuleOps[Type0, Type1]], V Typed[Set[Type2]], g Typed[Fun[Type2, Type1]], K Typed[Fun[Type0, Fun[Type2, Fun3[Type0, Type2, Type2, Bool]]]], x Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindE[Type2]()).At(R, T, V, g, K, x)
+}
+
+type combinationClassValueFiberReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th combinationClassValueFiberReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th combinationClassValueFiberThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) combinationClassValueFiberReading[Car0, Car1] {
+	return combinationClassValueFiberReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th combinationClassValueFiberReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type2]], g Typed[Fun[Type2, Type1]], K Typed[Fun[Type0, Fun[Type2, Fun3[Type0, Type2, Type2, Bool]]]], x Typed[Type2]) Fact {
+	return th.fact.At(V, g, K, x)
+}
+
+type combinationThroughClassesThm struct{ entry *registry.ProofEntry }
+
+func (th combinationThroughClassesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th combinationThroughClassesThm) DepName() string { return th.entry.Name }
+
+func (th combinationThroughClassesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th combinationThroughClassesThm) Inst(bindB, bindE, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindE, bindD)
+}
+
+func (th combinationThroughClassesThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[ModuleOps[Type0, Set[Type1]]], T Typed[ModuleOps[Type0, Type2]], V Typed[Set[Type1]], c Typed[Fun2[Type1, Type1, Bool]], g Typed[Fun[Type1, Type2]], f Typed[Fun[Set[Type1], Type2]], K Typed[Fun[Type0, Fun[Type1, Fun3[Type0, Type1, Type1, Bool]]]], u, v Typed[Type0], x, y, z Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindE[Type1](), TypeBinder.BindD[Type2]()).At(R, S, T, V, c, g, f, K, u, v, x, y, z)
+}
+
+type combinationThroughClassesReading struct{ fact Fact }
+
+func (th combinationThroughClassesReading) AsFact() Fact { return th.fact }
+
+func (th combinationThroughClassesThm) Read(instance any) combinationThroughClassesReading {
+	return combinationThroughClassesReading{fact: Read(th.entry, instance)}
+}
+
+func (th combinationThroughClassesReading) At[Type0, Type1, Type2 TypePhantom](V Typed[Set[Type1]], c Typed[Fun2[Type1, Type1, Bool]], g Typed[Fun[Type1, Type2]], K Typed[Fun[Type0, Fun[Type1, Fun3[Type0, Type1, Type1, Bool]]]], u, v *Member[Type0, on.Any], x, y, z Typed[Type1]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(V, c, g, K, u, v, x, y, z), u, v)
+}
+
+type commonImageIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th commonImageIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commonImageIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th commonImageIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commonImageIsomorphismThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
+}
+
+func (th commonImageIsomorphismThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], X Typed[ModuleOps[Type0, Type1]], Y Typed[ModuleOps[Type0, Type2]], W Typed[ModuleOps[Type0, Type3]], f Typed[Fun[Type1, Type3]], g Typed[Fun[Type2, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, X, Y, W, f, g)
+}
+
+type commonImageIsomorphismReading struct{ fact Fact }
+
+func (th commonImageIsomorphismReading) AsFact() Fact { return th.fact }
+
+func (th commonImageIsomorphismThm) Read(instance any) commonImageIsomorphismReading {
+	return commonImageIsomorphismReading{fact: Read(th.entry, instance)}
+}
+
+func (th commonImageIsomorphismReading) At[Type0, Type2, Type3 TypePhantom](Y Typed[ModuleOps[Type0, Type2]], g Typed[Fun[Type2, Type3]]) Fact {
+	return th.fact.At(Y, g)
+}
+
+type commonKernelIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th commonKernelIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commonKernelIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th commonKernelIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commonKernelIsomorphismThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
+}
+
+func (th commonKernelIsomorphismThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], X Typed[ModuleOps[Type0, Type1]], Y Typed[ModuleOps[Type0, Type2]], Z Typed[ModuleOps[Type0, Type3]], f Typed[Fun[Type1, Type2]], g Typed[Fun[Type1, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, X, Y, Z, f, g)
+}
+
+type commonKernelIsomorphismReading struct{ fact Fact }
+
+func (th commonKernelIsomorphismReading) AsFact() Fact { return th.fact }
+
+func (th commonKernelIsomorphismThm) Read(instance any) commonKernelIsomorphismReading {
+	return commonKernelIsomorphismReading{fact: Read(th.entry, instance)}
+}
+
+func (th commonKernelIsomorphismReading) At[Type0, Type1, Type3 TypePhantom](Z Typed[ModuleOps[Type0, Type3]], g Typed[Fun[Type1, Type3]]) Fact {
+	return th.fact.At(Z, g)
+}
+
+type exactAcrossBijectionsThm struct{ entry *registry.ProofEntry }
+
+func (th exactAcrossBijectionsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th exactAcrossBijectionsThm) DepName() string { return th.entry.Name }
+
+func (th exactAcrossBijectionsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th exactAcrossBijectionsThm) Inst(bindA, bindB, bindC, bindD, bindE, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD, bindE, bindH)
+}
+
+func (th exactAcrossBijectionsThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](S Typed[Set[Type0]], T Typed[Set[Type1]], U Typed[Set[Type2]], S_ Typed[Set[Type3]], T_ Typed[Set[Type4]], z Typed[Type2], z_ Typed[Type5], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], f_ Typed[Fun[Type3, Type4]], g_ Typed[Fun[Type4, Type5]], a Typed[Fun[Type0, Type3]], b Typed[Fun[Type1, Type4]], c Typed[Fun[Type2, Type5]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindH[Type5]()).At(S, T, U, S_, T_, z, z_, f, g, f_, g_, a, b, c)
+}
+
+type exactAcrossBijectionsReading struct{ fact Fact }
+
+func (th exactAcrossBijectionsReading) AsFact() Fact { return th.fact }
+
+func (th exactAcrossBijectionsThm) Read(instance any) exactAcrossBijectionsReading {
+	return exactAcrossBijectionsReading{fact: Read(th.entry, instance)}
+}
+
+func (th exactAcrossBijectionsReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](T Typed[Set[Type1]], U Typed[Set[Type2]], S_ Typed[Set[Type3]], T_ Typed[Set[Type4]], z Typed[Type2], z_ Typed[Type5], g Typed[Fun[Type1, Type2]], f_ Typed[Fun[Type3, Type4]], g_ Typed[Fun[Type4, Type5]], a Typed[Fun[Type0, Type3]], b Typed[Fun[Type1, Type4]], c Typed[Fun[Type2, Type5]]) Fact {
+	return th.fact.At(T, U, S_, T_, z, z_, g, f_, g_, a, b, c)
+}
+
+type exactAfterZeroInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th exactAfterZeroInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th exactAfterZeroInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th exactAfterZeroInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th exactAfterZeroInjectiveThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
+}
+
+func (th exactAfterZeroInjectiveThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], X Typed[ModuleOps[Type0, Type1]], Y Typed[ModuleOps[Type0, Type2]], S Typed[Set[Type3]], δ Typed[Fun[Type3, Type1]], g Typed[Fun[Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, X, Y, S, δ, g)
+}
+
+type exactAfterZeroInjectiveReading struct{ fact Fact }
+
+func (th exactAfterZeroInjectiveReading) AsFact() Fact { return th.fact }
+
+func (th exactAfterZeroInjectiveThm) Read(instance any) exactAfterZeroInjectiveReading {
+	return exactAfterZeroInjectiveReading{fact: Read(th.entry, instance)}
+}
+
+func (th exactAfterZeroInjectiveReading) At[Type1, Type3 TypePhantom](S Typed[Set[Type3]], δ Typed[Fun[Type3, Type1]]) Fact {
+	return th.fact.At(S, δ)
+}
+
 type exactAtDefThm struct{ entry *registry.ProofEntry }
 
 func (th exactAtDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -146,6 +404,22 @@ func (th exactAtDefThm) Inst(bindD, bindB, bindC TypeBinding) Fact {
 
 func (th exactAtDefThm) At[Type0, Type1, Type2 TypePhantom](e Typed[Type0], M Typed[Set[Type1]], M_ Typed[Set[Type2]], f Typed[Fun[Type1, Type2]], g Typed[Fun[Type2, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(e, M, M_, f, g)
+}
+
+type exactAtElementwiseThm struct{ entry *registry.ProofEntry }
+
+func (th exactAtElementwiseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th exactAtElementwiseThm) DepName() string { return th.entry.Name }
+
+func (th exactAtElementwiseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th exactAtElementwiseThm) Inst(bindH, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindH, bindD, bindE)
+}
+
+func (th exactAtElementwiseThm) At[Type0, Type1, Type2 TypePhantom](e Typed[Type0], S Typed[Set[Type1]], T Typed[Set[Type2]], f Typed[Fun[Type1, Type2]], g Typed[Fun[Type2, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindH[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindE[Type2]()).At(e, S, T, f, g)
 }
 
 type exactAtIsomorphismThm struct{ entry *registry.ProofEntry }
@@ -424,6 +698,183 @@ func (th homDiffReading) At[Type1, Type2 TypePhantom](g Typed[Fun[Type1, Type2]]
 	return th.fact.At(g)
 }
 
+type homDifferenceThroughInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th homDifferenceThroughInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homDifferenceThroughInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th homDifferenceThroughInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homDifferenceThroughInjectiveThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
+}
+
+func (th homDifferenceThroughInjectiveThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], K Typed[ModuleOps[Type0, Type1]], L Typed[ModuleOps[Type0, Type2]], M Typed[ModuleOps[Type0, Type3]], e Typed[Fun[Type1, Type3]], j Typed[Fun[Type2, Type3]], x Typed[Type2], u, v Typed[Type1], s, t Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, K, L, M, e, j, x, u, v, s, t)
+}
+
+type homDifferenceThroughInjectiveReading struct{ fact Fact }
+
+func (th homDifferenceThroughInjectiveReading) AsFact() Fact { return th.fact }
+
+func (th homDifferenceThroughInjectiveThm) Read(instance any) homDifferenceThroughInjectiveReading {
+	return homDifferenceThroughInjectiveReading{fact: Read(th.entry, instance)}
+}
+
+func (th homDifferenceThroughInjectiveReading) At[Type0, Type1, Type2, Type3 TypePhantom](L Typed[ModuleOps[Type0, Type2]], j Typed[Fun[Type2, Type3]], x Typed[Type2], u, v *Member[Type1, on.Any], s, t Typed[Type2]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(L, j, x, u, v, s, t), u, v)
+}
+
+type homDifferenceThroughInjectiveLeftThm struct{ entry *registry.ProofEntry }
+
+func (th homDifferenceThroughInjectiveLeftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homDifferenceThroughInjectiveLeftThm) DepName() string { return th.entry.Name }
+
+func (th homDifferenceThroughInjectiveLeftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homDifferenceThroughInjectiveLeftThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
+}
+
+func (th homDifferenceThroughInjectiveLeftThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], K Typed[ModuleOps[Type0, Type1]], L Typed[ModuleOps[Type0, Type2]], M Typed[ModuleOps[Type0, Type3]], e Typed[Fun[Type1, Type3]], j Typed[Fun[Type2, Type3]], x Typed[Type2], u, v Typed[Type1], t Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, K, L, M, e, j, x, u, v, t)
+}
+
+type homDifferenceThroughInjectiveLeftReading struct{ fact Fact }
+
+func (th homDifferenceThroughInjectiveLeftReading) AsFact() Fact { return th.fact }
+
+func (th homDifferenceThroughInjectiveLeftThm) Read(instance any) homDifferenceThroughInjectiveLeftReading {
+	return homDifferenceThroughInjectiveLeftReading{fact: Read(th.entry, instance)}
+}
+
+func (th homDifferenceThroughInjectiveLeftReading) At[Type0, Type1, Type2, Type3 TypePhantom](L Typed[ModuleOps[Type0, Type2]], j Typed[Fun[Type2, Type3]], x Typed[Type2], u, v *Member[Type1, on.Any], t Typed[Type2]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(L, j, x, u, v, t), u, v)
+}
+
+type homDifferenceThroughInjectiveRightThm struct{ entry *registry.ProofEntry }
+
+func (th homDifferenceThroughInjectiveRightThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homDifferenceThroughInjectiveRightThm) DepName() string { return th.entry.Name }
+
+func (th homDifferenceThroughInjectiveRightThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homDifferenceThroughInjectiveRightThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
+}
+
+func (th homDifferenceThroughInjectiveRightThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], K Typed[ModuleOps[Type0, Type1]], L Typed[ModuleOps[Type0, Type2]], M Typed[ModuleOps[Type0, Type3]], e Typed[Fun[Type1, Type3]], j Typed[Fun[Type2, Type3]], x Typed[Type2], u, v Typed[Type1], s Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, K, L, M, e, j, x, u, v, s)
+}
+
+type homDifferenceThroughInjectiveRightReading struct{ fact Fact }
+
+func (th homDifferenceThroughInjectiveRightReading) AsFact() Fact { return th.fact }
+
+func (th homDifferenceThroughInjectiveRightThm) Read(instance any) homDifferenceThroughInjectiveRightReading {
+	return homDifferenceThroughInjectiveRightReading{fact: Read(th.entry, instance)}
+}
+
+func (th homDifferenceThroughInjectiveRightReading) At[Type0, Type1, Type2, Type3 TypePhantom](L Typed[ModuleOps[Type0, Type2]], j Typed[Fun[Type2, Type3]], x Typed[Type2], u, v *Member[Type1, on.Any], s Typed[Type2]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(L, j, x, u, v, s), u, v)
+}
+
+type homFiniteCombinationThm struct{ entry *registry.ProofEntry }
+
+func (th homFiniteCombinationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homFiniteCombinationThm) DepName() string { return th.entry.Name }
+
+func (th homFiniteCombinationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homFiniteCombinationThm) Inst(bindB, bindD, bindE, bindI TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindD, bindE, bindI)
+}
+
+func (th homFiniteCombinationThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[ModuleOps[Type0, Type1]], T Typed[ModuleOps[Type0, Type2]], J Typed[Set[Type3]], w Typed[Fun[Type3, Type0]], f Typed[Fun2[Type3, Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindE[Type2](), TypeBinder.BindI[Type3]()).At(R, S, T, J, w, f)
+}
+
+type homFiniteCombinationReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th homFiniteCombinationReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th homFiniteCombinationThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) homFiniteCombinationReading[Car0, Car1] {
+	return homFiniteCombinationReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th homFiniteCombinationReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](T Typed[ModuleOps[Type0, Type2]], J Typed[Set[Type3]], w Typed[Fun[Type3, Type0]], f Typed[Fun2[Type3, Type1, Type2]]) Fact {
+	return th.fact.At(T, J, w, f)
+}
+
+type homFiniteSumThm struct{ entry *registry.ProofEntry }
+
+func (th homFiniteSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homFiniteSumThm) DepName() string { return th.entry.Name }
+
+func (th homFiniteSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homFiniteSumThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
+}
+
+func (th homFiniteSumThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], s Typed[Set[Type3]], F Typed[Fun2[Type3, Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, M, N, s, F)
+}
+
+type homFiniteSumReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th homFiniteSumReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th homFiniteSumThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) homFiniteSumReading[Car0, Car1] {
+	return homFiniteSumReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th homFiniteSumReading[Car0, Car1]) At[Type0, Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type2]], s Typed[Set[Type3]], F Typed[Fun2[Type3, Type1, Type2]]) Fact {
+	return th.fact.At(N, s, F)
+}
+
+type homFromCombinationsThm struct{ entry *registry.ProofEntry }
+
+func (th homFromCombinationsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homFromCombinationsThm) DepName() string { return th.entry.Name }
+
+func (th homFromCombinationsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homFromCombinationsThm) Inst(bindB, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindD, bindE)
+}
+
+func (th homFromCombinationsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[ModuleOps[Type0, Type1]], T Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindE[Type2]()).At(R, S, T, f)
+}
+
+type homFromCombinationsReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th homFromCombinationsReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th homFromCombinationsThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) homFromCombinationsReading[Car0, Car1] {
+	return homFromCombinationsReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th homFromCombinationsReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](T Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]]) Fact {
+	return th.fact.At(T, f)
+}
+
 type homGroupThm struct{ entry *registry.ProofEntry }
 
 func (th homGroupThm) Entry() *registry.ProofEntry { return th.entry }
@@ -537,6 +988,34 @@ func (th homInThm) Read(instance any) homInReading {
 
 func (th homInReading) At[Type1 TypePhantom](u *Member[Type1, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(u), u)
+}
+
+type homMultipleThm struct{ entry *registry.ProofEntry }
+
+func (th homMultipleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homMultipleThm) DepName() string { return th.entry.Name }
+
+func (th homMultipleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homMultipleThm) Inst(bindA, bindB, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindD)
+}
+
+func (th homMultipleThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]], u Typed[Type1], k Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2]()).At(R, M, N, f, u, k)
+}
+
+type homMultipleReading struct{ fact Fact }
+
+func (th homMultipleReading) AsFact() Fact { return th.fact }
+
+func (th homMultipleThm) Read(instance any) homMultipleReading {
+	return homMultipleReading{fact: Read(th.entry, instance)}
+}
+
+func (th homMultipleReading) At[Type1 TypePhantom](u *Member[Type1, on.Any], k Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(u, k), u)
 }
 
 type homNegThm struct{ entry *registry.ProofEntry }
@@ -847,6 +1326,62 @@ func (th homSourceThm) Read(instance any) homSourceReading {
 	return homSourceReading{fact: Read(th.entry, instance)}
 }
 
+type homSubThm struct{ entry *registry.ProofEntry }
+
+func (th homSubThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homSubThm) DepName() string { return th.entry.Name }
+
+func (th homSubThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homSubThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th homSubThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]], u, v Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N, f, u, v)
+}
+
+type homSubReading struct{ fact Fact }
+
+func (th homSubReading) AsFact() Fact { return th.fact }
+
+func (th homSubThm) Read(instance any) homSubReading {
+	return homSubReading{fact: Read(th.entry, instance)}
+}
+
+func (th homSubReading) At[Type1 TypePhantom](u, v *Member[Type1, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(u, v), u, v)
+}
+
+type homSubEqualImagesThm struct{ entry *registry.ProofEntry }
+
+func (th homSubEqualImagesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homSubEqualImagesThm) DepName() string { return th.entry.Name }
+
+func (th homSubEqualImagesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homSubEqualImagesThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th homSubEqualImagesThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]], u, v Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N, f, u, v)
+}
+
+type homSubEqualImagesReading struct{ fact Fact }
+
+func (th homSubEqualImagesReading) AsFact() Fact { return th.fact }
+
+func (th homSubEqualImagesThm) Read(instance any) homSubEqualImagesReading {
+	return homSubEqualImagesReading{fact: Read(th.entry, instance)}
+}
+
+func (th homSubEqualImagesReading) At[Type1 TypePhantom](u, v *Member[Type1, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(u, v), u, v)
+}
+
 type homSumThm struct{ entry *registry.ProofEntry }
 
 func (th homSumThm) Entry() *registry.ProofEntry { return th.entry }
@@ -903,6 +1438,34 @@ func (th homTargetThm) Read(instance any) homTargetReading {
 	return homTargetReading{fact: Read(th.entry, instance)}
 }
 
+type homTwoSidedInverseThm struct{ entry *registry.ProofEntry }
+
+func (th homTwoSidedInverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homTwoSidedInverseThm) DepName() string { return th.entry.Name }
+
+func (th homTwoSidedInverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homTwoSidedInverseThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th homTwoSidedInverseThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]], g Typed[Fun[Type2, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N, f, g)
+}
+
+type homTwoSidedInverseReading struct{ fact Fact }
+
+func (th homTwoSidedInverseReading) AsFact() Fact { return th.fact }
+
+func (th homTwoSidedInverseThm) Read(instance any) homTwoSidedInverseReading {
+	return homTwoSidedInverseReading{fact: Read(th.entry, instance)}
+}
+
+func (th homTwoSidedInverseReading) At[Type1, Type2 TypePhantom](g Typed[Fun[Type2, Type1]]) Fact {
+	return th.fact.At(g)
+}
+
 type homZeroThm struct{ entry *registry.ProofEntry }
 
 func (th homZeroThm) Entry() *registry.ProofEntry { return th.entry }
@@ -925,6 +1488,34 @@ func (th homZeroReading) AsFact() Fact { return th.fact }
 
 func (th homZeroThm) Read(instance any) homZeroReading {
 	return homZeroReading{fact: Read(th.entry, instance)}
+}
+
+type homomorphismRestrictsThm struct{ entry *registry.ProofEntry }
+
+func (th homomorphismRestrictsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homomorphismRestrictsThm) DepName() string { return th.entry.Name }
+
+func (th homomorphismRestrictsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homomorphismRestrictsThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th homomorphismRestrictsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], X Typed[ModuleOps[Type0, Type1]], Y Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]], S Typed[Set[Type1]], T Typed[Set[Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, X, Y, f, S, T)
+}
+
+type homomorphismRestrictsReading struct{ fact Fact }
+
+func (th homomorphismRestrictsReading) AsFact() Fact { return th.fact }
+
+func (th homomorphismRestrictsThm) Read(instance any) homomorphismRestrictsReading {
+	return homomorphismRestrictsReading{fact: Read(th.entry, instance)}
+}
+
+func (th homomorphismRestrictsReading) At[Type1, Type2 TypePhantom](S Typed[Set[Type1]], T Typed[Set[Type2]]) Fact {
+	return th.fact.At(S, T)
 }
 
 type idempotentSplitsThm struct{ entry *registry.ProofEntry }
@@ -1019,6 +1610,134 @@ func (th isomorphicOfIsomorphismThm) Read(instance any) isomorphicOfIsomorphismR
 	return isomorphicOfIsomorphismReading{fact: Read(th.entry, instance)}
 }
 
+type isomorphicSingletonCarrierThm struct{ entry *registry.ProofEntry }
+
+func (th isomorphicSingletonCarrierThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th isomorphicSingletonCarrierThm) DepName() string { return th.entry.Name }
+
+func (th isomorphicSingletonCarrierThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th isomorphicSingletonCarrierThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th isomorphicSingletonCarrierThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N)
+}
+
+type isomorphicSingletonCarrierReading struct{ fact Fact }
+
+func (th isomorphicSingletonCarrierReading) AsFact() Fact { return th.fact }
+
+func (th isomorphicSingletonCarrierThm) Read(instance any) isomorphicSingletonCarrierReading {
+	return isomorphicSingletonCarrierReading{fact: Read(th.entry, instance)}
+}
+
+type isomorphicSymThm struct{ entry *registry.ProofEntry }
+
+func (th isomorphicSymThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th isomorphicSymThm) DepName() string { return th.entry.Name }
+
+func (th isomorphicSymThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th isomorphicSymThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th isomorphicSymThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N)
+}
+
+type isomorphicSymReading struct{ fact Fact }
+
+func (th isomorphicSymReading) AsFact() Fact { return th.fact }
+
+func (th isomorphicSymThm) Read(instance any) isomorphicSymReading {
+	return isomorphicSymReading{fact: Read(th.entry, instance)}
+}
+
+type isomorphicTransThm struct{ entry *registry.ProofEntry }
+
+func (th isomorphicTransThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th isomorphicTransThm) DepName() string { return th.entry.Name }
+
+func (th isomorphicTransThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th isomorphicTransThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
+}
+
+func (th isomorphicTransThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], L Typed[ModuleOps[Type0, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, M, N, L)
+}
+
+type isomorphicTransReading struct{ fact Fact }
+
+func (th isomorphicTransReading) AsFact() Fact { return th.fact }
+
+func (th isomorphicTransThm) Read(instance any) isomorphicTransReading {
+	return isomorphicTransReading{fact: Read(th.entry, instance)}
+}
+
+func (th isomorphicTransReading) At[Type0, Type3 TypePhantom](L Typed[ModuleOps[Type0, Type3]]) Fact {
+	return th.fact.At(L)
+}
+
+type isomorphismAcrossIsomorphismsThm struct{ entry *registry.ProofEntry }
+
+func (th isomorphismAcrossIsomorphismsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th isomorphismAcrossIsomorphismsThm) DepName() string { return th.entry.Name }
+
+func (th isomorphismAcrossIsomorphismsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th isomorphismAcrossIsomorphismsThm) Inst(bindA, bindB, bindC, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD, bindE)
+}
+
+func (th isomorphismAcrossIsomorphismsThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], X Typed[ModuleOps[Type0, Type1]], Y Typed[ModuleOps[Type0, Type2]], U Typed[ModuleOps[Type0, Type3]], V Typed[ModuleOps[Type0, Type4]], p Typed[Fun[Type1, Type3]], q Typed[Fun[Type2, Type4]], h Typed[Fun[Type3, Type4]], f Typed[Fun[Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, X, Y, U, V, p, q, h, f)
+}
+
+type isomorphismAcrossIsomorphismsReading struct{ fact Fact }
+
+func (th isomorphismAcrossIsomorphismsReading) AsFact() Fact { return th.fact }
+
+func (th isomorphismAcrossIsomorphismsThm) Read(instance any) isomorphismAcrossIsomorphismsReading {
+	return isomorphismAcrossIsomorphismsReading{fact: Read(th.entry, instance)}
+}
+
+func (th isomorphismAcrossIsomorphismsReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](Y Typed[ModuleOps[Type0, Type2]], V Typed[ModuleOps[Type0, Type4]], q Typed[Fun[Type2, Type4]], h Typed[Fun[Type3, Type4]], f Typed[Fun[Type1, Type2]]) Fact {
+	return th.fact.At(Y, V, q, h, f)
+}
+
+type isomorphismAdditiveGroupsThm struct{ entry *registry.ProofEntry }
+
+func (th isomorphismAdditiveGroupsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th isomorphismAdditiveGroupsThm) DepName() string { return th.entry.Name }
+
+func (th isomorphismAdditiveGroupsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th isomorphismAdditiveGroupsThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th isomorphismAdditiveGroupsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N, f)
+}
+
+type isomorphismAdditiveGroupsReading struct{ fact Fact }
+
+func (th isomorphismAdditiveGroupsReading) AsFact() Fact { return th.fact }
+
+func (th isomorphismAdditiveGroupsThm) Read(instance any) isomorphismAdditiveGroupsReading {
+	return isomorphismAdditiveGroupsReading{fact: Read(th.entry, instance)}
+}
+
 type isomorphismComposeThm struct{ entry *registry.ProofEntry }
 
 func (th isomorphismComposeThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1099,6 +1818,34 @@ func (th isomorphismInverseThm) Read(instance any) isomorphismInverseReading {
 	return isomorphismInverseReading{fact: Read(th.entry, instance)}
 }
 
+type isomorphismKeepsTorsionThm struct{ entry *registry.ProofEntry }
+
+func (th isomorphismKeepsTorsionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th isomorphismKeepsTorsionThm) DepName() string { return th.entry.Name }
+
+func (th isomorphismKeepsTorsionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th isomorphismKeepsTorsionThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th isomorphismKeepsTorsionThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], X Typed[ModuleOps[Type0, Type1]], Y Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]], r Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, X, Y, f, r)
+}
+
+type isomorphismKeepsTorsionReading struct{ fact Fact }
+
+func (th isomorphismKeepsTorsionReading) AsFact() Fact { return th.fact }
+
+func (th isomorphismKeepsTorsionThm) Read(instance any) isomorphismKeepsTorsionReading {
+	return isomorphismKeepsTorsionReading{fact: Read(th.entry, instance)}
+}
+
+func (th isomorphismKeepsTorsionReading) At[Type0 TypePhantom](r *Member[Type0, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(r), r)
+}
+
 type isomorphismOntoImageThm struct{ entry *registry.ProofEntry }
 
 func (th isomorphismOntoImageThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1149,6 +1896,62 @@ func (th isomorphismQuotientFiniteThm) Read(instance any) isomorphismQuotientFin
 
 func (th isomorphismQuotientFiniteReading) At[Type1 TypePhantom](N Typed[Set[Type1]]) Fact {
 	return th.fact.At(N)
+}
+
+type isomorphismRestrictsThm struct{ entry *registry.ProofEntry }
+
+func (th isomorphismRestrictsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th isomorphismRestrictsThm) DepName() string { return th.entry.Name }
+
+func (th isomorphismRestrictsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th isomorphismRestrictsThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th isomorphismRestrictsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], X Typed[ModuleOps[Type0, Type1]], Y Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]], S Typed[Set[Type1]], T Typed[Set[Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, X, Y, f, S, T)
+}
+
+type isomorphismRestrictsReading struct{ fact Fact }
+
+func (th isomorphismRestrictsReading) AsFact() Fact { return th.fact }
+
+func (th isomorphismRestrictsThm) Read(instance any) isomorphismRestrictsReading {
+	return isomorphismRestrictsReading{fact: Read(th.entry, instance)}
+}
+
+func (th isomorphismRestrictsReading) At[Type1, Type2 TypePhantom](S Typed[Set[Type1]], T Typed[Set[Type2]]) Fact {
+	return th.fact.At(S, T)
+}
+
+type isomorphismScalarKernelThm struct{ entry *registry.ProofEntry }
+
+func (th isomorphismScalarKernelThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th isomorphismScalarKernelThm) DepName() string { return th.entry.Name }
+
+func (th isomorphismScalarKernelThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th isomorphismScalarKernelThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th isomorphismScalarKernelThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], X Typed[ModuleOps[Type0, Type1]], Y Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]], h Typed[Fun[Type1, Type1]], r Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, X, Y, f, h, r)
+}
+
+type isomorphismScalarKernelReading struct{ fact Fact }
+
+func (th isomorphismScalarKernelReading) AsFact() Fact { return th.fact }
+
+func (th isomorphismScalarKernelThm) Read(instance any) isomorphismScalarKernelReading {
+	return isomorphismScalarKernelReading{fact: Read(th.entry, instance)}
+}
+
+func (th isomorphismScalarKernelReading) At[Type0, Type1 TypePhantom](h Typed[Fun[Type1, Type1]], r *Member[Type0, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(h, r), r)
 }
 
 type kernelRetractionFromInnerInverseThm struct{ entry *registry.ProofEntry }
@@ -1311,6 +2114,62 @@ func (th moduleIsomorphismDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[Ri
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N, f)
 }
 
+type moduleKernelTransportIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th moduleKernelTransportIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th moduleKernelTransportIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th moduleKernelTransportIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th moduleKernelTransportIsomorphismThm) Inst(bindA, bindB, bindC, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD, bindE)
+}
+
+func (th moduleKernelTransportIsomorphismThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], M_ Typed[ModuleOps[Type0, Type3]], N_ Typed[ModuleOps[Type0, Type4]], d Typed[Fun[Type1, Type2]], d_ Typed[Fun[Type3, Type4]], f Typed[Fun[Type1, Type3]], g Typed[Fun[Type2, Type4]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, M, N, M_, N_, d, d_, f, g)
+}
+
+type moduleKernelTransportIsomorphismReading struct{ fact Fact }
+
+func (th moduleKernelTransportIsomorphismReading) AsFact() Fact { return th.fact }
+
+func (th moduleKernelTransportIsomorphismThm) Read(instance any) moduleKernelTransportIsomorphismReading {
+	return moduleKernelTransportIsomorphismReading{fact: Read(th.entry, instance)}
+}
+
+func (th moduleKernelTransportIsomorphismReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](M_ Typed[ModuleOps[Type0, Type3]], N_ Typed[ModuleOps[Type0, Type4]], d_ Typed[Fun[Type3, Type4]], f Typed[Fun[Type1, Type3]], g Typed[Fun[Type2, Type4]]) Fact {
+	return th.fact.At(M_, N_, d_, f, g)
+}
+
+type ontoAcrossIsomorphismsThm struct{ entry *registry.ProofEntry }
+
+func (th ontoAcrossIsomorphismsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ontoAcrossIsomorphismsThm) DepName() string { return th.entry.Name }
+
+func (th ontoAcrossIsomorphismsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ontoAcrossIsomorphismsThm) Inst(bindA, bindB, bindC, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD, bindE)
+}
+
+func (th ontoAcrossIsomorphismsThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], V Typed[ModuleOps[Type0, Type1]], W Typed[ModuleOps[Type0, Type2]], V_ Typed[ModuleOps[Type0, Type3]], W_ Typed[ModuleOps[Type0, Type4]], f Typed[Fun[Type1, Type2]], g Typed[Fun[Type3, Type4]], v Typed[Fun[Type1, Type3]], w Typed[Fun[Type2, Type4]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, V, W, V_, W_, f, g, v, w)
+}
+
+type ontoAcrossIsomorphismsReading struct{ fact Fact }
+
+func (th ontoAcrossIsomorphismsReading) AsFact() Fact { return th.fact }
+
+func (th ontoAcrossIsomorphismsThm) Read(instance any) ontoAcrossIsomorphismsReading {
+	return ontoAcrossIsomorphismsReading{fact: Read(th.entry, instance)}
+}
+
+func (th ontoAcrossIsomorphismsReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](V_ Typed[ModuleOps[Type0, Type3]], W_ Typed[ModuleOps[Type0, Type4]], g Typed[Fun[Type3, Type4]], v Typed[Fun[Type1, Type3]], w Typed[Fun[Type2, Type4]]) Fact {
+	return th.fact.At(V_, W_, g, v, w)
+}
+
 type productModuleOnThm struct{ entry *registry.ProofEntry }
 
 func (th productModuleOnThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1402,6 +2261,34 @@ func (th projectionKernelThm) Read[S interface {
 
 func (th projectionKernelReading[Car0, Car1]) At[Type1 TypePhantom](K Typed[Set[Type1]]) Fact {
 	return th.fact.At(K)
+}
+
+type quotientByImageIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th quotientByImageIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientByImageIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th quotientByImageIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientByImageIsomorphismThm) Inst(bindA, bindB, bindC, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD, bindE)
+}
+
+func (th quotientByImageIsomorphismThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], V Typed[ModuleOps[Type0, Type1]], W Typed[ModuleOps[Type0, Type2]], V_ Typed[ModuleOps[Type0, Type3]], W_ Typed[ModuleOps[Type0, Type4]], f Typed[Fun[Type1, Type2]], g Typed[Fun[Type3, Type4]], v Typed[Fun[Type1, Type3]], w Typed[Fun[Type2, Type4]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, V, W, V_, W_, f, g, v, w)
+}
+
+type quotientByImageIsomorphismReading struct{ fact Fact }
+
+func (th quotientByImageIsomorphismReading) AsFact() Fact { return th.fact }
+
+func (th quotientByImageIsomorphismThm) Read(instance any) quotientByImageIsomorphismReading {
+	return quotientByImageIsomorphismReading{fact: Read(th.entry, instance)}
+}
+
+func (th quotientByImageIsomorphismReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](V_ Typed[ModuleOps[Type0, Type3]], W_ Typed[ModuleOps[Type0, Type4]], g Typed[Fun[Type3, Type4]], v Typed[Fun[Type1, Type3]], w Typed[Fun[Type2, Type4]]) Fact {
+	return th.fact.At(V_, W_, g, v, w)
 }
 
 type quotientInclusionHomThm struct{ entry *registry.ProofEntry }
@@ -1525,6 +2412,34 @@ func (th quotientRelationHomReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhan
 	return th.fact.At(N, K, L, T, f)
 }
 
+type representativeMapDescendsThm struct{ entry *registry.ProofEntry }
+
+func (th representativeMapDescendsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th representativeMapDescendsThm) DepName() string { return th.entry.Name }
+
+func (th representativeMapDescendsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th representativeMapDescendsThm) Inst(bindB, bindD, bindE, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindD, bindE, bindH)
+}
+
+func (th representativeMapDescendsThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[ModuleOps[Type0, Set[Type1]]], T Typed[ModuleOps[Type0, Set[Type2]]], L Typed[ModuleOps[Type0, Type3]], m Typed[Fun2[Type1, Type2, Bool]], read Typed[Fun[Set[Type2], Type3]], h Typed[Fun[Set[Type1], Type3]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindD[Type1](), TypeBinder.BindE[Type2](), TypeBinder.BindH[Type3]()).At(R, S, T, L, m, read, h)
+}
+
+type representativeMapDescendsReading struct{ fact Fact }
+
+func (th representativeMapDescendsReading) AsFact() Fact { return th.fact }
+
+func (th representativeMapDescendsThm) Read(instance any) representativeMapDescendsReading {
+	return representativeMapDescendsReading{fact: Read(th.entry, instance)}
+}
+
+func (th representativeMapDescendsReading) At[Type0, Type1, Type2, Type3 TypePhantom](S Typed[ModuleOps[Type0, Set[Type1]]], m Typed[Fun2[Type1, Type2, Bool]], h Typed[Fun[Set[Type1], Type3]]) Fact {
+	return th.fact.At(S, m, h)
+}
+
 type scalingLinearOverSubringThm struct{ entry *registry.ProofEntry }
 
 func (th scalingLinearOverSubringThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1553,6 +2468,34 @@ func (th scalingLinearOverSubringReading) At[Type0, Type1 TypePhantom](S Typed[S
 	return th.fact.At(S, M, c)
 }
 
+type shortExactIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th shortExactIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th shortExactIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th shortExactIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th shortExactIsomorphismThm) Inst(bindA, bindB, bindC, bindD, bindE, bindF, bindG TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD, bindE, bindF, bindG)
+}
+
+func (th shortExactIsomorphismThm) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](R Typed[RingOps[Type0]], M_1 Typed[ModuleOps[Type0, Type1]], M_2 Typed[ModuleOps[Type0, Type2]], M_3 Typed[ModuleOps[Type0, Type3]], N_1 Typed[ModuleOps[Type0, Type4]], N_2 Typed[ModuleOps[Type0, Type5]], N_3 Typed[ModuleOps[Type0, Type6]], f Typed[Fun[Type1, Type2]], g Typed[Fun[Type2, Type3]], f_ Typed[Fun[Type4, Type5]], g_ Typed[Fun[Type5, Type6]], u Typed[Fun[Type1, Type4]], v Typed[Fun[Type2, Type5]], w Typed[Fun[Type3, Type6]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindF[Type5](), TypeBinder.BindG[Type6]()).At(R, M_1, M_2, M_3, N_1, N_2, N_3, f, g, f_, g_, u, v, w)
+}
+
+type shortExactIsomorphismReading struct{ fact Fact }
+
+func (th shortExactIsomorphismReading) AsFact() Fact { return th.fact }
+
+func (th shortExactIsomorphismThm) Read(instance any) shortExactIsomorphismReading {
+	return shortExactIsomorphismReading{fact: Read(th.entry, instance)}
+}
+
+func (th shortExactIsomorphismReading) At[Type0, Type1, Type2, Type3, Type4, Type5, Type6 TypePhantom](M_3 Typed[ModuleOps[Type0, Type3]], N_1 Typed[ModuleOps[Type0, Type4]], N_2 Typed[ModuleOps[Type0, Type5]], N_3 Typed[ModuleOps[Type0, Type6]], g Typed[Fun[Type2, Type3]], f_ Typed[Fun[Type4, Type5]], g_ Typed[Fun[Type5, Type6]], u Typed[Fun[Type1, Type4]], v Typed[Fun[Type2, Type5]], w Typed[Fun[Type3, Type6]]) Fact {
+	return th.fact.At(M_3, N_1, N_2, N_3, g, f_, g_, u, v, w)
+}
+
 type shortExactModulesThm struct{ *registry.Structure }
 
 func (th shortExactModulesThm) Entry() *registry.ProofEntry { return th.ProofEntry }
@@ -1567,4 +2510,75 @@ func (th shortExactModulesThm) Inst(bindA, bindC, bindD, bindE TypeBinding) Fact
 
 func (th shortExactModulesThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], N_ Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], N__ Typed[ModuleOps[Type0, Type3]], i Typed[Fun[Type1, Type2]], p Typed[Fun[Type2, Type3]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindE[Type3]()).At(R, N_, N, N__, i, p)
+}
+
+type symmetricLinearRowsThm struct{ entry *registry.ProofEntry }
+
+func (th symmetricLinearRowsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th symmetricLinearRowsThm) DepName() string { return th.entry.Name }
+
+func (th symmetricLinearRowsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th symmetricLinearRowsThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th symmetricLinearRowsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], f Typed[Fun2[Type1, Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N, f)
+}
+
+type transportedModuleIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th transportedModuleIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th transportedModuleIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th transportedModuleIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th transportedModuleIsomorphismThm) Inst(bindB, bindE, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindE, bindD)
+}
+
+func (th transportedModuleIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[ModuleOps[Type0, Type1]], T Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindE[Type1](), TypeBinder.BindD[Type2]()).At(R, S, T, f)
+}
+
+type transportedModuleIsomorphismReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th transportedModuleIsomorphismReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th transportedModuleIsomorphismThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) transportedModuleIsomorphismReading[Car0, Car1] {
+	return transportedModuleIsomorphismReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th transportedModuleIsomorphismReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](S Typed[ModuleOps[Type0, Type1]], f Typed[Fun[Type1, Type2]]) Fact {
+	return th.fact.At(S, f)
+}
+
+type zeroKernelInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th zeroKernelInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th zeroKernelInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th zeroKernelInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th zeroKernelInjectiveThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th zeroKernelInjectiveThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N, f)
+}
+
+type zeroKernelInjectiveReading struct{ fact Fact }
+
+func (th zeroKernelInjectiveReading) AsFact() Fact { return th.fact }
+
+func (th zeroKernelInjectiveThm) Read(instance any) zeroKernelInjectiveReading {
+	return zeroKernelInjectiveReading{fact: Read(th.entry, instance)}
 }

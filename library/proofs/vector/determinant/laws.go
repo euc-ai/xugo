@@ -3,12 +3,14 @@ package determinant
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -16,157 +18,14 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
-	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-// MatrixOverEntries — a matrix over c is an array whose entries all lie in
-// c and vanish outside the n × n block. Unfolded, matrix_over asks for the
-// entries inside the block to lie in c, the rows past n to be the zero
-// vector and every row to vanish past column n; an entry past the block is
-// then c.zero, itself a member of c.
-var MatrixOverEntries = matrixOverEntriesThm{family.Add(registry.ProofEntry{
-	Name: "MatrixOverEntries",
-	Key:  "prop_5d956dcbf26ac891",
-	Build: family.Theorem("∀c:comm_ring_on(A). ∀n:num. ∀P:(num → num → A). "+
-		"    matrix_over(c, n, P) ⇔ "+
-		"    (∀i j:num. P(i, j) ∈ c.carrier) ∧ (∀i j:num. n ≤ i ∨ n ≤ j ⇒ P(i, j) = c.zero)",
-		func(a *Argument, c comm_ring.CommRingFact[on.C], n *Expr[Nat], P *Arrow2[Nat, Nat, A]) {
-			a.Iff()
-			a.Forward(
-				"inside the block an entry lies in c by definition, "+
-					"and past it the entry is c.zero, which lies in c",
-				func(b *Argument, over Fact) {
-					block := b.Simplified(
-						over,
-						Fwd(MatrixOverDef),
-						Fwd(matrix.MatrixDef),
-						Fwd(vec_space.VecDef),
-						Fwd(vec_space.VecZeroDef))
-					b.Show(
-						"so every entry lies in c, and the entries past the block are zero",
-						By(block, comm_ring.ZeroIn.Read(c), nat_order.NotLessThan))
-				})
-			a.Backward(
-				"entries in c that vanish past the block are what matrix_over asks for",
-				func(b *Argument, entries Fact) {
-					parts := b.Conjuncts(
-						entries,
-						"every entry lies in c",
-						"and the entries past the block are zero")
-					inC, outside := parts[0], parts[1]
-					b.Show(
-						"the rows past n are zero, each row vanishes past column n, and the block's entries lie in c",
-						Simp(Fwd(MatrixOverDef), Fwd(matrix.MatrixDef), Fwd(vec_space.VecDef), Fwd(vec_space.VecZeroDef)),
-						By(inC, outside))
-				})
-		}),
-})}
-
-// MatrixIdentityOver — the identity matrix is a matrix over c. Its entries
-// are c.one and c.zero, both in c, and an entry past the n × n block is off
-// the diagonal below n, so it is c.zero (MatrixOverEntries).
-var MatrixIdentityOver = matrixIdentityOverThm{family.Add(registry.ProofEntry{
-	Name: "MatrixIdentityOver",
-	Key:  "prop_b0d1a767c15bbf87",
-	Build: family.Theorem("∀c:comm_ring_on(A). ∀n:num. matrix_over(c, n, matrix_identity(c, n))",
-		func(a *Argument, c comm_ring.CommRingFact[on.C], n *Expr[Nat]) {
-			a.Show(
-				"its entries are one or zero, and zero past the block",
-				Simp(Fwd(MatrixOverEntries.Read(c)), Fwd(MatrixIdentityDef)),
-				SplitConj(
-					Case(
-						"each entry is one or zero, both in c",
-						By(comm_ring.OneIn.Read(c), comm_ring.ZeroIn.Read(c))),
-					Case(
-						"an entry past the block is off the diagonal below n",
-						Derive(func(b *Argument) {
-							b.FixAs[Nat]("i")
-							b.FixAs[Nat]("j")
-							past := b.Assume()
-							off := b.Have(
-								"a row or a column past n is no diagonal place below n",
-								"¬(i < n ∧ i = j)",
-								ByArith(past))
-							b.Show(
-								"so the entry is c.zero",
-								By(off))
-						})),
-				))
-		}),
-})}
-
-// MatrixIdentityColumn — a column of the identity matrix below n is the
-// indicator of its index: both are one at that row and zero at every other.
-var MatrixIdentityColumn = matrixIdentityColumnThm{family.Add(registry.ProofEntry{
-	Name: "MatrixIdentityColumn",
-	Key:  "prop_16536398bf8e3363",
-	Build: family.Theorem(Statement{
-		Binders: "∀R:ring_ops(A). ∀n m:num.",
-		Hypotheses: []string{
-			"m < n",
-		},
-		Conclusion: "(λr:num. matrix_identity(R, n, r, m)) = delta_at(R.zero, R.one, m)",
-	},
-		func(a *Argument, R *Expr[RingOps[A]], n, m *Expr[Nat], below Fact) {
-			a.Do(Funext())
-			r := a.FixAs[Nat]("r")
-			a.Show(
-				"both are one at row m and zero at every other row",
-				By(
-					below,
-					MatrixIdentityDef.At(R, n, r, m),
-					free_module.DeltaAtDef.At(a.TermAs[A]("R.zero"), a.TermAs[A]("R.one"), m, r)))
-		}),
-})}
-
-// IndexMapMatrixOver — for a map f fixing every point from n on, the
-// matrix whose column s is the basis vector at f(s) is a matrix over c.
-// Its entries are c.one and c.zero, both in c, and an entry past the
-// n × n block is off the diagonal below n: a row past n is no row below n,
-// and f fixes a column past n, so it stays past n (MatrixOverEntries).
-var IndexMapMatrixOver = indexMapMatrixOverThm{family.Add(registry.ProofEntry{
-	Name: "IndexMapMatrixOver",
-	Key:  "prop_ec8e0c8cd3bf0f99",
-	Build: family.Theorem(Statement{
-		Binders: "∀c:comm_ring_on(A). ∀n:num. ∀f:(num → num).",
-		Hypotheses: []string{
-			"∀j:num. n ≤ j ⇒ f(j) = j",
-		},
-		Conclusion: "matrix_over(c, n, λr:num. λs:num. matrix_identity(c, n, r, f(s)))",
-	},
-		func(a *Argument, c comm_ring.CommRingFact[on.C], n *Expr[Nat], f *Arrow[Nat, Nat], fixed Fact) {
-			a.Show(
-				"its entries are one or zero, and zero past the block",
-				Simp(Fwd(MatrixOverEntries.Read(c)), Fwd(MatrixIdentityDef)),
-				SplitConj(
-					Case(
-						"each entry is one or zero, both in c",
-						By(comm_ring.OneIn.Read(c), comm_ring.ZeroIn.Read(c))),
-					Case(
-						"past the block the entry is off the diagonal below n: a "+
-							"row past n is no row below n, and f fixes a column past n",
-						Derive(func(d *Argument) {
-							d.FixAs[Nat]("i")
-							j := d.FixAs[Nat]("j")
-							past := d.Assume()
-							off := d.Have(
-								"the entry lies off the diagonal below n",
-								"¬(i < n ∧ i = f(j))",
-								ByArith(past, fixed.At(j)))
-							d.Show(
-								"so it is zero",
-								By(off))
-						})),
-				))
-		}),
-})}
 
 // LeibnizFactorsIn — the two factors of a Leibniz term of a matrix over
 // c, the sign as one or minus one of the ring and the product of the
 // entries P(k, q(k)), lie in c. Every entry of P lies in c
-// (MatrixOverEntries), and the product is the fold of c's multiplicative
-// monoid over the n rows, which keeps c (ModuleSumInMonoid).
+// (matrix.MatrixOverEntries), and the product is the fold of c's
+// multiplicative monoid over the n rows, which keeps c (ModuleSumIn).
 var LeibnizFactorsIn = leibnizFactorsInThm{family.Add(registry.ProofEntry{
 	Name: "LeibnizFactorsIn",
 	Key:  "prop_3f60e64e9b272582",
@@ -189,7 +48,7 @@ var LeibnizFactorsIn = leibnizFactorsInThm{family.Add(registry.ProofEntry{
 			entries := a.Have(
 				"every entry of P lies in c",
 				"∀i j:num. P(i, j) ∈ c.carrier",
-				By(over, MatrixOverEntries.Read(c).At(n, P)))
+				By(over, matrix.MatrixOverEntries.Read(c).At(n, P)))
 			sign := a.Have(
 				"the sign is one or minus one of c",
 				"«sign»(q) ∈ c.carrier",
@@ -200,7 +59,7 @@ var LeibnizFactorsIn = leibnizFactorsInThm{family.Add(registry.ProofEntry{
 				By(
 					entries,
 					num_segment.FiniteBelowStrict.At(n),
-					module.ModuleSumInMonoid.Read(comm_ring.MulMonoidOn.Read(c)).At(
+					finite_sum.ModuleSumIn.Read(comm_ring.MulMonoidOn.Read(c)).At(
 						a.TermAs[Set[Nat]]("{k:num | k < n}"),
 						a.TermAs[Fun[Nat, A]]("λk:num. P(k, permutation_map(q, k))"))))
 			a.Show(
@@ -257,64 +116,6 @@ var SignValueAfterTransposition = signValueAfterTranspositionThm{family.Add(regi
 		}),
 })}
 
-// ReplaceColumnMatrixOver — replacing a column of a matrix over R by a
-// vector of the free module on the points below n leaves a matrix over R:
-// outside the n×n block the replacement is zero by construction, and
-// inside it each entry is the vector's or the matrix's own.
-var ReplaceColumnMatrixOver = replaceColumnMatrixOverThm{family.Add(registry.ProofEntry{
-	Name: "ReplaceColumnMatrixOver",
-	Key:  "prop_b8235c4cdde2be79",
-	Build: family.Theorem(Statement{
-		Binders: "∀R:ring_ops(A). ∀n:num. ∀P:(num → num → A). ∀j:num. ∀u:(num → A).",
-		Hypotheses: []string{
-			"matrix_over(R, n, P)",
-			"u ∈ free_module_record(R, {i:num | i < n}).carrier",
-		},
-		Conclusion: "matrix_over(R, n, matrix_replace_column(R, n, P, j, u))",
-	},
-		func(
-			a *Argument,
-			R *Expr[RingOps[A]],
-			n *Expr[Nat],
-			P *Arrow2[Nat, Nat, A],
-			j *Expr[Nat],
-			u *Arrow[Nat, A],
-			h Fact,
-		) {
-			parts := a.Conjuncts(
-				h,
-				"P is a matrix over R",
-				"and u a vector of the free module on the points below n")
-			over := parts[0]
-			values := a.Have(
-				"u takes its values in R's carrier",
-				"∀x:num. u(x) ∈ R.carrier",
-				By(parts[1], function_module.FiniteSuppMember))
-			a.Show(
-				"the replacement is zero past row n and past column n, and inside the block an entry of u or of P",
-				Simp(Fwd(MatrixOverDef), Fwd(matrix.MatrixDef), Fwd(vec_space.VecDef), Fwd(ColumnReplaceDef)),
-				SplitConjAll(
-					Case(
-						"a row past n is the zero vector",
-						Derive(func(b *Argument) {
-							b.FixAs[Nat]("i")
-							past := b.Assume()
-							b.Show(
-								"each of its entries is zero",
-								Funext(),
-								Simp(Fwd(vec_space.VecZeroDef)),
-								ByArith(past))
-						})),
-					Case(
-						"an entry past column n is zero",
-						ByArith()),
-					Case(
-						"an entry inside the block is u's or P's, in R's carrier",
-						By(values, over, MatrixOverDef.At(R, a.MatAt[A](n, n, "P")))),
-				))
-		}),
-})}
-
 // DeterminantColumnMultilinear — over a commutative ring c the determinant
 // of size n is multilinear in the columns: the determinant of a matrix over
 // c lies in c, and replacing column j by u + v, or by a • u, splits it the
@@ -323,8 +124,9 @@ var ReplaceColumnMatrixOver = replaceColumnMatrixOverThm{family.Add(registry.Pro
 // times the sign and the product of the other rows' entries, none of which
 // reads column j. So each term is additive and homogeneous in w, and so is
 // their finite sum. Each term lies in c, the matrix staying a matrix over c
-// with a vector of the free module in column j (ReplaceColumnMatrixOver) and
-// both factors of its terms lying in c (LeibnizFactorsIn).
+// with a vector of the free module in column j
+// (matrix.ReplaceColumnMatrixOver) and both factors of its terms lying in c
+// (LeibnizFactorsIn).
 var DeterminantColumnMultilinear = determinantColumnMultilinearThm{family.Add(registry.ProofEntry{
 	Name: "DeterminantColumnMultilinear",
 	Key:  "prop_c00f488518811d27",
@@ -344,13 +146,12 @@ var DeterminantColumnMultilinear = determinantColumnMultilinearThm{family.Add(re
 				"the points below n have finitely many permutations",
 				"finite(symmetric_group({i:num | i < n}))",
 				By(finiteIndices, symmetric_group.SymmetricGroupFinite.At(indices)))
-			ring := a.TermAs[RingOps[A]]("c")
+			ringOps := a.TermAs[RingOps[A]]("c")
 			zero, carrier := a.TermAs[A]("c.zero"), a.TermAs[Set[A]]("c.carrier")
 			vectors := a.Have(
 				"the vectors over c on the points below n form a module over c",
 				"module_on(c, free_module_record(c, {i:num | i < n}))",
-				By(c, free_module.FreeModuleOn.At(ring, indices)))
-			regular := module.RegularModuleOn.Read(c)
+				By(c, free_module.FreeModuleOn.At(ringOps, indices)))
 			termIn := a.Have(
 				"a Leibniz term of a matrix over c lies in c: a sign times a finite product of entries",
 				"∀Q:(num → num → A). matrix_over(c, n, Q) ⇒ ∀p:permutation(num). «term»(Q, p) ∈ c.carrier",
@@ -402,7 +203,7 @@ var DeterminantColumnMultilinear = determinantColumnMultilinearThm{family.Add(re
 					allEntries := d.Have(
 						"every entry of P lies in c",
 						"∀i k:num. P(i, k) ∈ c.carrier",
-						By(over, MatrixOverEntries.Read(c).At(n, P)))
+						By(over, matrix.MatrixOverEntries.Read(c).At(n, P)))
 					p := d.FixAs[Permutation[Nat]]("p")
 					isPerm := d.Assume()
 					onto := d.Have(
@@ -479,7 +280,7 @@ var DeterminantColumnMultilinear = determinantColumnMultilinearThm{family.Add(re
 						By(
 							allEntries,
 							finiteRest,
-							module.ModuleSumInMonoid.Read(comm_ring.MulMonoidOn.Read(c)).At(
+							finite_sum.ModuleSumIn.Read(comm_ring.MulMonoidOn.Read(c)).At(
 								rest, d.TermAs[Fun[Nat, A]]("λi:num. P(i, permutation_map(p, i))"))))
 					linear := d.Have(
 						"with column j replaced by any w over c, the product of the entries p picks reads w once, at row r",
@@ -505,14 +306,14 @@ var DeterminantColumnMultilinear = determinantColumnMultilinearThm{family.Add(re
 								By(
 									wIn,
 									over,
-									ReplaceColumnMatrixOver.At(ring, n, P, j, w),
-									MatrixOverEntries.Read(c).At(
+									matrix.ReplaceColumnMatrixOver.At(ringOps, n, P, j, w),
+									matrix.MatrixOverEntries.Read(c).At(
 										n, e.TermAs[Fun2[Nat, Nat, A]]("matrix_replace_column(c, n, P, j, w)"))))
 							atR := e.Have(
 								"at row r the replaced matrix reads w(r)",
 								"matrix_replace_column(c, n, P, j, w, r, permutation_map(p, r)) = w(r)",
 								sendsToJ.RwRev(),
-								Simp(Fwd(ColumnReplaceDef)),
+								Simp(Fwd(matrix.ColumnReplaceDef)),
 								By(rowBelow, column))
 							agree := e.Have(
 								"off row r the replaced matrix agrees with P",
@@ -533,7 +334,7 @@ var DeterminantColumnMultilinear = determinantColumnMultilinearThm{family.Add(re
 										By(inRest, others.At(k), set_basic.InDelete.At(indices, k, r)))
 									f.Show(
 										"so the entry at (k, p(k)) is P's",
-										Simp(Fwd(ColumnReplaceDef)),
+										Simp(Fwd(matrix.ColumnReplaceDef)),
 										By(bounds))
 								}))
 							e.Show(
@@ -551,7 +352,7 @@ var DeterminantColumnMultilinear = determinantColumnMultilinearThm{family.Add(re
 											rowBelow,
 											finiteIndices,
 											factorsIn,
-											module.ModuleSumDeleteMonoid.Read(comm_ring.MulMonoidOn.Read(c)).At(indices, r, factors))),
+											finite_sum.ModuleSumDelete.Read(comm_ring.MulMonoidOn.Read(c)).At(indices, r, factors))),
 									Leg(
 										e.TermAs[A](
 											"w(r) * "+
@@ -565,7 +366,7 @@ var DeterminantColumnMultilinear = determinantColumnMultilinearThm{family.Add(re
 										"and off row r those factors are P's",
 										By(
 											agree,
-											module.ModuleSumCongruence.At(e.TermAs[Op[A]]("c.mul"), e.TermAs[A]("c.one"), rest, factors,
+											finite_sum.ModuleSumCongruence.At(e.TermAs[Op[A]]("c.mul"), e.TermAs[A]("c.one"), rest, factors,
 												e.TermAs[Fun[Nat, A]]("λi:num. P(i, permutation_map(p, i))")))),
 								))
 						}))
@@ -590,7 +391,7 @@ var DeterminantColumnMultilinear = determinantColumnMultilinearThm{family.Add(re
 									finitePermutations,
 									over,
 									termIn.At(P),
-									module.ModuleSumInMonoid.Read(comm_ring.AddMonoidOn.Read(c)).At(symmetric,
+									finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(c)).At(symmetric,
 										b.TermAs[Fun[Permutation[Nat], A]]("«term»(P)"))))
 						})),
 					Case(
@@ -662,19 +463,19 @@ var DeterminantColumnMultilinear = determinantColumnMultilinearThm{family.Add(re
 												"        «term»(matrix_replace_column(c, n, P, j, u), p) + "+
 												"        «term»(matrix_replace_column(c, n, P, j, v), p))"),
 										"each term is its u-term plus its v-term",
-										By(perTerm, module.ModuleSumCongruence)),
+										By(perTerm, finite_sum.ModuleSumCongruence)),
 									FinalLeg(
 										"and a finite sum of sums of terms in c is the sum of the two sums",
 										By(
 											finitePermutations,
 											over,
 											uVec,
-											ReplaceColumnMatrixOver.At(ring, n, P, j, u),
+											matrix.ReplaceColumnMatrixOver.At(ringOps, n, P, j, u),
 											termIn.At(replacedU),
 											vVec,
-											ReplaceColumnMatrixOver.At(ring, n, P, j, v),
+											matrix.ReplaceColumnMatrixOver.At(ringOps, n, P, j, v),
 											termIn.At(replacedV),
-											module.ModuleSumAdd.Read(regular).At(symmetric, termsU, termsV))),
+											finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(c)).At(symmetric, termsU, termsV))),
 								))
 						})),
 					Case(
@@ -738,16 +539,17 @@ var DeterminantColumnMultilinear = determinantColumnMultilinearThm{family.Add(re
 												"    symmetric_group({i:num | i < n}), "+
 												"    λp:permutation(num). a * «term»(matrix_replace_column(c, n, P, j, u), p))"),
 										"each term is a times its u-term",
-										By(perTerm, module.ModuleSumCongruence)),
+										By(perTerm, finite_sum.ModuleSumCongruence)),
 									FinalLeg(
 										"and a passes out of a finite sum of terms in c",
 										By(
 											finitePermutations,
 											over,
 											uVec,
-											ReplaceColumnMatrixOver.At(ring, n, P, j, u),
+											matrix.ReplaceColumnMatrixOver.At(ringOps, n, P, j, u),
 											termIn.At(replacedU),
-											module.ModuleSumSmul.Read(regular).At(symmetric, b.MemberOf[on.C](scalar, scalarIn), termsU))),
+											ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(c)).At(
+												symmetric, b.MemberOf[on.C](scalar, scalarIn), termsU))),
 								))
 						})),
 				))
@@ -816,7 +618,6 @@ var DeterminantEqualColumns = determinantEqualColumnsThm{family.Add(registry.Pro
 			i, j *Expr[Nat],
 			given Fact,
 		) {
-			regular := module.RegularModuleOn.Read(c)
 			term := a.TermAs[Fun[Permutation[Nat], A]]("«term»")
 			indices := a.TermAs[Set[Nat]]("{k:num | k < n}")
 			symmetric := a.TermAs[Set[Permutation[Nat]]]("«S»")
@@ -968,7 +769,7 @@ var DeterminantEqualColumns = determinantEqualColumnsThm{family.Add(registry.Pro
 			evenSum := a.Have(
 				"the sum over E lies in c",
 				"module_sum(c.add, c.zero, E, «term») ∈ c.carrier",
-				By(finiteParts, terms, module.ModuleSumIn.Read(regular).At(even, term)))
+				By(finiteParts, terms, finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(c)).At(even, term)))
 			oddSum := a.Have(
 				"the sum over the odd permutations is minus the sum over the even ones",
 				"module_sum(c.add, c.zero, O, «term») = -module_sum(c.add, c.zero, E, «term»)",
@@ -976,13 +777,18 @@ var DeterminantEqualColumns = determinantEqualColumnsThm{family.Add(registry.Pro
 					Leg(
 						a.TermAs[A]("module_sum(c.add, c.zero, E, λq:permutation(num). «term»(transposition(i, j) * q))"),
 						"the odd permutations are the τ·q for q even, each once",
-						By(finiteParts, terms, onto, oneToOne, module.ModuleSumImage.Read(regular).At(even, shift, term))),
+						By(
+							finiteParts,
+							terms,
+							onto,
+							oneToOne,
+							finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(c)).At(even, shift, term))),
 					Leg(
 						a.TermAs[A]("module_sum(c.add, c.zero, E, λq:permutation(num). -«term»(q))"),
 						"paired terms are opposite",
 						By(
 							oppositeOnE,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								a.TermAs[Op[A]]("c.add"),
 								a.TermAs[A]("c.zero"),
 								even,
@@ -990,7 +796,7 @@ var DeterminantEqualColumns = determinantEqualColumnsThm{family.Add(registry.Pro
 								a.TermAs[Fun[Permutation[Nat], A]]("λq:permutation(num). -«term»(q)")))),
 					FinalLeg(
 						"a sum of negatives is the negative of the sum",
-						By(finiteParts, terms, module.ModuleSumNeg.Read(regular).At(even, term))),
+						By(finiteParts, terms, finite_sum.ModuleSumNeg.Read(comm_ring.AddGroupOn.Read(c)).At(even, term))),
 				))
 			a.Show(
 				"the sums over the even and the odd permutations cancel",
@@ -1008,7 +814,11 @@ var DeterminantEqualColumns = determinantEqualColumnsThm{family.Add(registry.Pro
 					Leg(
 						a.TermAs[A]("module_sum(c.add, c.zero, E, «term») + module_sum(c.add, c.zero, O, «term»)"),
 						"and never both",
-						By(finiteParts, apart, terms, module.ModuleSumDisjointUnion.Read(regular).At(even, odd, term))),
+						By(
+							finiteParts,
+							apart,
+							terms,
+							finite_sum.ModuleSumDisjointUnion.Read(comm_ring.AddMonoidOn.Read(c)).At(even, odd, term))),
 					FinalLeg(
 						"and a member of c plus its negative is zero",
 						oddSum.Rw(),
@@ -1074,7 +884,7 @@ var AlternatingFormScalarMultiple = alternatingFormScalarMultipleThm{family.Add(
 								"F at the two replaced matrices lies in c",
 								"F(matrix_replace_column(c, n, P, j, u)) ∈ c.carrier ∧ "+
 									"F(matrix_replace_column(c, n, P, j, v)) ∈ c.carrier",
-								By(values, guard, ReplaceColumnMatrixOver))
+								By(values, guard, matrix.ReplaceColumnMatrixOver))
 							sum := b.Have(
 								"F is additive in column j",
 								"F(matrix_replace_column(c, n, P, j, fun_add(u, v))) = "+
@@ -1096,7 +906,7 @@ var AlternatingFormScalarMultiple = alternatingFormScalarMultipleThm{family.Add(
 							member := b.Have(
 								"F at the replaced matrix lies in c",
 								"F(matrix_replace_column(c, n, P, j, u)) ∈ c.carrier",
-								By(values, guard, ReplaceColumnMatrixOver))
+								By(values, guard, matrix.ReplaceColumnMatrixOver))
 							scaled := b.Have(
 								"F is homogeneous in column j",
 								"F(matrix_replace_column(c, n, P, j, fun_smul(a, u))) = "+
@@ -1182,11 +992,11 @@ var AlternatingFormSwapColumns = alternatingFormSwapColumnsThm{family.Add(regist
 			entries := a.Have(
 				"every entry of P lies in c",
 				"∀r s:num. P(r, s) ∈ c.carrier",
-				By(over, MatrixOverEntries.Read(c).At(n, P)))
+				By(over, matrix.MatrixOverEntries.Read(c).At(n, P)))
 			outside := a.Have(
 				"and P vanishes outside the n×n block",
 				"∀r s:num. ¬(r < n ∧ s < n) ⇒ P(r, s) = c.zero",
-				By(over, MatrixOverEntries.Read(c).At(n, P), nat_order.NotLessThan))
+				By(over, matrix.MatrixOverEntries.Read(c).At(n, P), nat_order.NotLessThan))
 			points := a.TermAs[Set[Nat]]("{k:num | k < n}")
 			columns := a.Have(
 				"every column of P lies in the free module on the points below n",
@@ -1236,7 +1046,7 @@ var AlternatingFormSwapColumns = alternatingFormSwapColumnsThm{family.Add(regist
 					},
 					Conclusion: "«Fᵢⱼ»(x, y) ∈ c.carrier",
 				},
-				By(values, over, ReplaceColumnMatrixOver))
+				By(values, over, matrix.ReplaceColumnMatrixOver))
 			exchange := a.Have(
 				"filling the distinct columns i and j can be done in either order",
 				"∀x y:(num → A). "+
@@ -1248,7 +1058,7 @@ var AlternatingFormSwapColumns = alternatingFormSwapColumnsThm{family.Add(regist
 					b.Show(
 						"entry by entry the two fillings agree",
 						Funext(),
-						Simp(Fwd(ColumnReplaceDef)),
+						Simp(Fwd(matrix.ColumnReplaceDef)),
 						By(distinct))
 				}))
 			inJ := a.Have(
@@ -1262,7 +1072,7 @@ var AlternatingFormSwapColumns = alternatingFormSwapColumnsThm{family.Add(regist
 					},
 					Conclusion: "«Fᵢⱼ»(x, fun_add(y, z)) = «Fᵢⱼ»(x, y) + «Fᵢⱼ»(x, z)",
 				},
-				By(additive, jBelow, over, ReplaceColumnMatrixOver))
+				By(additive, jBelow, over, matrix.ReplaceColumnMatrixOver))
 			inI := a.Have(
 				"and in the vector put in column i, column i being filled last once the fillings are exchanged",
 				Statement{
@@ -1282,7 +1092,7 @@ var AlternatingFormSwapColumns = alternatingFormSwapColumnsThm{family.Add(regist
 					b.Show(
 						"F is additive in column i of P with column j filled",
 						Simp(Fwd(exchange)),
-						By(additive, iBelow, guard, over, ReplaceColumnMatrixOver))
+						By(additive, iBelow, guard, over, matrix.ReplaceColumnMatrixOver))
 				}))
 			diagonal := a.Have(
 				"F vanishes when the same vector fills columns i and j",
@@ -1295,11 +1105,11 @@ var AlternatingFormSwapColumns = alternatingFormSwapColumnsThm{family.Add(regist
 						"transpose(matrix_replace_column(c, n, matrix_replace_column(c, n, P, i, x), j, x), i) = "+
 							"transpose(matrix_replace_column(c, n, matrix_replace_column(c, n, P, i, x), j, x), j)",
 						Funext(),
-						Simp(Fwd(matrix.TransposeDef), Fwd(ColumnReplaceDef)),
+						Simp(Fwd(matrix.TransposeDef), Fwd(matrix.ColumnReplaceDef)),
 						By(iBelow, jBelow))
 					b.Show(
 						"so F vanishes there",
-						By(vanishes, distinct, iBelow, jBelow, same, member, over, ReplaceColumnMatrixOver))
+						By(vanishes, distinct, iBelow, jBelow, same, member, over, matrix.ReplaceColumnMatrixOver))
 				}))
 			own := a.Have(
 				"filling columns i and j with P's own columns gives P back",
@@ -1310,7 +1120,7 @@ var AlternatingFormSwapColumns = alternatingFormSwapColumnsThm{family.Add(regist
 					"    transpose(P, j)) = "+
 					"P",
 				Funext(),
-				Simp(Fwd(ColumnReplaceDef), Fwd(matrix.TransposeDef)),
+				Simp(Fwd(matrix.ColumnReplaceDef), Fwd(matrix.TransposeDef)),
 				By(outside))
 			exchanged := a.Have(
 				"filling them with P's columns exchanged gives P with columns i and j exchanged",
@@ -1321,7 +1131,7 @@ var AlternatingFormSwapColumns = alternatingFormSwapColumnsThm{family.Add(regist
 					"    transpose(P, i)) = "+
 					"(λr:num. λs:num. P(r, permutation_map(transposition(i, j), s)))",
 				Funext(),
-				Simp(Fwd(ColumnReplaceDef), Fwd(matrix.TransposeDef), Fwd(symmetric_group.MapTransposition)),
+				Simp(Fwd(matrix.ColumnReplaceDef), Fwd(matrix.TransposeDef), Fwd(symmetric_group.MapTransposition)),
 				By(outside, distinct, iBelow, jBelow))
 
 			firstColumn := a.Have(
@@ -1490,10 +1300,10 @@ var DeterminantTranspose = determinantTransposeThm{family.Add(registry.ProofEntr
 								"a product over the points below n is unchanged when p⁻¹ is applied to its indices first",
 								By(
 									over,
-									MatrixOverEntries.Read(c).At(n, P),
+									matrix.MatrixOverEntries.Read(c).At(n, P),
 									into,
 									injective,
-									module.ModuleSumReindex.Read(comm_ring.MulMonoidOn.Read(c)).At(
+									finite_sum.ModuleSumReindex.Read(comm_ring.MulMonoidOn.Read(c)).At(
 										n, reindex, b.TermAs[Fun[Nat, A]]("λi:num. P(permutation_map(p, i), i)")))),
 							FinalLeg(
 								"and p sends p⁻¹(i) back to i",
@@ -1531,7 +1341,7 @@ var DeterminantTranspose = determinantTransposeThm{family.Add(registry.ProofEntr
 					Leg(
 						a.TermAs[A]("module_sum(c.add, c.zero, «S», λp:permutation(num). «term»(permutation_inverse(p)))"),
 						"which is P's term at p⁻¹: its product reindexed, and p⁻¹ of the parity of p",
-						By(reindexed, symmetric_group.PermutationParityInverse, module.ModuleSumCongruence)),
+						By(reindexed, symmetric_group.PermutationParityInverse, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[A]("module_sum(c.add, c.zero, «S», «term»)"),
 						"inversion permutes the permutations of the points below n",
@@ -1541,7 +1351,7 @@ var DeterminantTranspose = determinantTransposeThm{family.Add(registry.ProofEntr
 							terms,
 							onto,
 							oneToOne,
-							module.ModuleSumImage.Read(module.RegularModuleOn.Read(c)).At(
+							finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(c)).At(
 								symmetric,
 								a.TermAs[Fun[Permutation[Nat], Permutation[Nat]]]("permutation_inverse"),
 								a.TermAs[Fun[Permutation[Nat], A]]("«term»")))),

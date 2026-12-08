@@ -25,6 +25,10 @@ type _LatticePair = Prod[Set[A], Set[A]]
 // family is the family handle. The recorder derives
 // curve_degree/curve_degree.cnf.pb from the name's basename, and
 // the registered entry prefix is `curve_degree.<Member>`.
+//
+// A «wd…» entry names a divisor-and-degree term over the curve L, k, A₀, A₁, A₀₁ (here and in
+// algebraic_curve's table, read under this one); a «wc…» entry of algebraic_curve's table names the
+// curve datum and its rings and modules — «wcField» is L as a module over itself.
 var family = registry.NewFamily("scheme/curve_degree", familyCNF).WithOuterAbbrev(
 	algebraic_curve.ChapterAbbrev).WithAbbrev(Abbrev{
 	{Name: "wdDegree", Text: "curve_degree(field_ring(L), k, A₀, A₁, A₀₁)"},

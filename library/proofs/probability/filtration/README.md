@@ -11,4 +11,4 @@ A filtration is an increasing sequence of sigma algebras contained in a fixed am
 | `NaturalFiltrationDef` | natural_filtration |
 | `LimitSigmaDef` | filtration_limit_sigma |
 | `FiltrationMono` | F(m) ⊆ F(n) |
-| `NaturalFiltration` | filtration_on(Ω, S, natural_filtration(Ω, X)) ∧ adapted_process(Ω, natural_filtration(Ω, X), X) — card |
+| `NaturalFiltration` | For S a σ-algebra on Ω and each X(n) a real S-measurable variable, the natural filtration of X is a filtration in S and X is adapted to it — card |

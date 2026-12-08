@@ -529,29 +529,22 @@ var InvariantChartFinite = invariantChartFiniteThm{family.Add(registry.ProofEntr
 					galois_good_open.GoodOpenDenominatorInPolynomials.Read(good),
 					galois_good_open.GoodOpenDenominatorValueNonzero.Read(good),
 					ring_away.AwayPrincipalIdealDomain.Read(M).At(polynomials, value)))
-			ambient := arg.Have(
-				"M is a module over the scalars",
-				"module_on(«scalarRing», «regular»)",
-				By(chart.scalarsSubring, fractional_ideal.FieldModuleOn.Read(M).At(scalars)))
-			chartSubmodule := arg.Have(
-				"C is a submodule over the scalars",
-				"submodule(«scalarRing», «regular», C)",
+			chartModule := arg.Have(
+				"C, a subring holding the scalars, is a module over them",
+				"module_on(«scalarRing», restrict_module(«regular», C))",
 				By(
+					chart.scalarsSubring,
 					good,
 					galois_good_open.GoodOpenChartSubring.Read(M).At(k, L, C, t, a),
 					galois_good_open.GoodOpenChartHoldsBase.Read(good),
-					principal_ideal_domain.ConstantSubringSubmodule.Read(M).At(scalars, C)))
-			chartModule := arg.Have(
-				"so C is a module over them",
-				"module_on(«scalarRing», restrict_module(«regular», C))",
-				By(ambient, chartSubmodule, submodule.SubmoduleModuleOn.At(scalarRing, regular, C)))
+					fractional_ideal.SubringModuleOn.Read(M).At(scalars, C)))
 			invariantSubmodule := arg.Have(
 				"so are the invariants",
 				"submodule(«scalarRing», «regular», invariant_chart(C, H))",
 				By(
 					chart.subring,
 					chart.holdsScalars,
-					principal_ideal_domain.ConstantSubringSubmodule.Read(M).At(scalars, invariants)))
+					fractional_ideal.SubringSubmodule.Read(M).At(scalars, invariants)))
 			inside := arg.Have(
 				"the invariants lie in C",
 				"invariant_chart(C, H) ⊆ C",

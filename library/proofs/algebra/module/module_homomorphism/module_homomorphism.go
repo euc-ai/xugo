@@ -18,6 +18,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
@@ -357,7 +358,7 @@ var HomSum = homSumThm{family.Add(registry.ProofEntry{
 					summable,
 					HomZero.Read(hom),
 					HomAdd.Read(hom),
-					module.ModuleSumMonoidHomomorphism.Read(module.AddMonoidOn.Read(HomSource.Read(hom)))))
+					finite_sum.ModuleSumMonoidHomomorphism.Read(module.AddMonoidOn.Read(HomSource.Read(hom)))))
 		}),
 })}
 
@@ -418,7 +419,7 @@ var HomCombination = homCombinationThm{family.Add(registry.ProofEntry{
 						By(finite, terms, HomSum.Read(hom).At(s, a.TermAs[Fun[D, B]]("λx:D. c(x) • F(x)")))),
 					FinalLeg(
 						"and the sums agree term by term",
-						By(termwise, module.ModuleSumCongruence)),
+						By(termwise, finite_sum.ModuleSumCongruence)),
 				))
 		}),
 })}
@@ -1111,6 +1112,109 @@ var HomPointwiseSum = homPointwiseSumThm{family.Add(registry.ProofEntry{
 				"both modules hold, and the three map laws of the sum follow in N from those of f and g",
 				Simp(Fwd(ModuleHomomorphismDef)),
 				ByChase(Depth(0), HomSource.Read(homs[0]), HomTarget.Read(homs[0]), homs[0], homs[1]))
+		}),
+})}
+
+// HomFiniteSum — a finite sum of homomorphisms is a homomorphism: the sum
+// of the values at a vector lies in N, and a sum or a multiple passes
+// through every summand and then out of the finite sum.
+var HomFiniteSum = homFiniteSumThm{family.Add(registry.ProofEntry{
+	Name: "HomFiniteSum",
+	Key:  "prop_ef42fcffa67b3412",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀M:module_ops(A, B). ∀N:module_ops(A, C). ∀s:set(D). ∀F:(D → B → C).",
+		Hypotheses: []string{
+			"module_on(R, M)",
+			"module_on(R, N)",
+			"finite(s)",
+			"∀i:D. i ∈ s ⇒ module_homomorphism(R, M, N, F(i))",
+		},
+		Conclusion: "module_homomorphism(R, M, N, λu:B. module_sum(N.add, N.zero, s, λi:D. F(i, u)))",
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			M *Expr[ModuleOps[A, B]],
+			N *Expr[ModuleOps[A, C]],
+			s *Expr[Set[D]],
+			F *Arrow2[D, B, C],
+			source module.ModuleFact[on.R, on.M],
+			target module.ModuleFact[on.R, on.N],
+			finite, homs Fact,
+		) {
+			values := a.Have(
+				"each summand maps M into N",
+				"∀u:B. u ∈ M.carrier ⇒ ∀i:D. i ∈ s ⇒ F(i, u) ∈ N.carrier",
+				By(homs, HomIn))
+			a.Do(
+				Simp(Fwd(ModuleHomomorphismDef)),
+				SplitConjAll(
+					Case(
+						"M is a module",
+						By(source)),
+					Case(
+						"N is a module",
+						By(target)),
+					Case(
+						"the sum of the values at a vector of M lies in N",
+						Derive(func(b *Argument) {
+							u := b.FixAs[B]("u")
+							in := b.Assume()
+							b.Show(
+								"a finite sum of vectors of N",
+								By(
+									finite,
+									in,
+									values.At(u),
+									module.ModuleSumIn.Read(target).At(s, b.TermAs[Fun[D, C]]("λi:D. F(i, u)"))))
+						})),
+					Case(
+						"the sum of the values at u + v is the sum at u plus the sum at v",
+						Derive(func(b *Argument) {
+							b.FixAs[B]("u")
+							b.FixAs[B]("v")
+							in := b.Assume()
+							b.Show(
+								"add in every summand, then split the finite sum",
+								CalcEq(
+									Leg(
+										b.TermAs[C]("module_sum(N.add, N.zero, s, λi:D. F(i, u) + F(i, v))"),
+										"each summand is additive",
+										By(in, homs, HomAdd, finite_sum.ModuleSumCongruence)),
+									FinalLeg(
+										"a finite sum of sums is the sum of the two sums",
+										By(
+											finite,
+											in,
+											values,
+											finite_sum.ModuleSumAdd.Read(module.AddMonoidOn.Read(target)).At(
+												s,
+												b.TermAs[Fun[D, C]]("λi:D. F(i, u)"),
+												b.TermAs[Fun[D, C]]("λi:D. F(i, v)")))),
+								))
+						})),
+					Case(
+						"the sum of the values at c • u is c times the sum at u",
+						Derive(func(b *Argument) {
+							c, u := b.FixAs[A]("c"), b.FixAs[B]("u")
+							in := b.Assume()
+							b.Show(
+								"scale in every summand, then take the scalar out of the finite sum",
+								CalcEq(
+									Leg(
+										b.TermAs[C]("module_sum(N.add, N.zero, s, λi:D. c • F(i, u))"),
+										"each summand commutes with the scalar",
+										By(in, homs, HomSmul, finite_sum.ModuleSumCongruence)),
+									FinalLeg(
+										"a common scalar factors out of the finite sum",
+										By(
+											finite,
+											in,
+											values.At(u),
+											module.ModuleSumSmul.Read(target).AsFact().At(s, c, b.TermAs[Fun[D, C]]("λi:D. F(i, u)")))),
+								))
+						})),
+				))
 		}),
 })}
 
@@ -2861,6 +2965,87 @@ var IsomorphismInverse = isomorphismInverseThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// HomTwoSidedInverse — a map g from N back to M that carries N into M and
+// is inverse to a homomorphism f on both carriers is a homomorphism: g of
+// a sum u + v is g of f(g(u)) + f(g(v)), which is f of g(u) + g(v), and g
+// undoes f there; scalar multiples alike.
+var HomTwoSidedInverse = homTwoSidedInverseThm{family.Add(registry.ProofEntry{
+	Name: "HomTwoSidedInverse",
+	Key:  "prop_d294de4d1ddbc4b0",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀M:module_ops(A, B). ∀N:module_ops(A, C). ∀f:(B → C). ∀g:(C → B).",
+		Hypotheses: []string{
+			"module_homomorphism(R, M, N, f)",
+			"∀v:C. v ∈ N.carrier ⇒ g(v) ∈ M.carrier",
+			"∀u:B. u ∈ M.carrier ⇒ g(f(u)) = u",
+			"∀v:C. v ∈ N.carrier ⇒ f(g(v)) = v",
+		},
+		Conclusion: "module_homomorphism(R, N, M, g)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		M *Expr[ModuleOps[A, B]],
+		N *Expr[ModuleOps[A, C]],
+		f *Arrow[B, C],
+		g *Arrow[C, B],
+		given Fact,
+	) {
+		parts := a.Conjuncts(
+			given,
+			"f is linear",
+			"g carries N into M",
+			"g undoes f on M",
+			"f undoes g on N")
+		linear, into, left, right := parts[0], parts[1], parts[2], parts[3]
+		source := HomSource.Read(linear)
+		a.Show(
+			"both modules, and the laws of g read through f",
+			Simp(Fwd(ModuleHomomorphismDef)),
+			SplitConjAll(
+				Case(
+					"N is a module",
+					By(HomTarget.Read(linear))),
+				Case(
+					"M is a module",
+					By(source)),
+				Case(
+					"g carries N into M",
+					By(into)),
+				Case(
+					"g preserves sums",
+					Derive(func(b *Argument) {
+						u, v := b.FixAs[C]("u"), b.FixAs[C]("v")
+						gu, gv := g.Apply(u), g.Apply(v)
+						b.Show(
+							"f carries g(u) + g(v) to u + v, and g takes it back",
+							By(
+								b.Assume(),
+								right.At(u),
+								right.At(v),
+								into.At(u),
+								into.At(v),
+								left.At(b.TermAs[B]("M.add(g(u), g(v))")),
+								HomAdd.Read(linear).AsFact().At(gu, gv),
+								group.MulIn.Read(module.AddGroupOn.Read(source)).AsFact().At(gu, gv)))
+					})),
+				Case(
+					"g preserves scalar multiples",
+					Derive(func(b *Argument) {
+						c, u := b.FixAs[A]("c"), b.FixAs[C]("u")
+						gu := g.Apply(u)
+						b.Show(
+							"f carries c times g(u) to c times u, and g takes it back",
+							By(
+								b.Assume(),
+								right.At(u),
+								into.At(u),
+								left.At(b.TermAs[B]("M.smul(c, g(u))")),
+								HomSmul.Read(linear).AsFact().At(c, gu),
+								module.SmulIn.Read(source).AsFact().At(c, gu)))
+					}))))
+	}),
+})}
+
 // IsomorphismCompose — a composite of two module isomorphisms is a module
 // isomorphism: g ∘ f is linear as a composite of linear maps, one-to-one on
 // M because f is one-to-one there and carries M into N, where g is
@@ -3122,6 +3307,92 @@ var KernelTrivialIffInjective = kernelTrivialIffInjectiveThm{family.Add(registry
 			a.Show(
 				"f is a homomorphism of the additive groups, one-to-one exactly when its kernel is trivial",
 				By(group_homomorphism.KernelTrivialIffInjective.Read(HomGroup.Read(hom))))
+		}),
+})}
+
+// ZeroKernelInjective — a module homomorphism that sends only the zero
+// vector to zero is one-to-one: its kernel is then the zero vector alone
+// (KernelTrivialIffInjective).
+var ZeroKernelInjective = zeroKernelInjectiveThm{family.Add(registry.ProofEntry{
+	Name: "ZeroKernelInjective",
+	Key:  "prop_876738ae669303c1",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀M:module_ops(A, B). ∀N:module_ops(A, C). ∀f:(B → C).",
+		Hypotheses: []string{
+			"module_homomorphism(R, M, N, f)",
+			"∀u:B. u ∈ M.carrier ∧ f(u) = N.zero ⇒ u = M.zero",
+		},
+		Conclusion: "injective_on(M.carrier, f)",
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			M *Expr[ModuleOps[A, B]],
+			N *Expr[ModuleOps[A, C]],
+			f *Arrow[B, C],
+			hom, onlyZero Fact,
+		) {
+			kernel := a.Have(
+				"the kernel is the zero vector alone",
+				"group_kernel(N.zero, M.carrier, f) = {M.zero}",
+				BySets(
+					group_homomorphism.GroupKernelDef.At(a.TermAs[C]("N.zero"), a.TermAs[Set[B]]("M.carrier"), f),
+					onlyZero,
+					HomZero.Read(hom),
+					group.OneIn.Read(module.AddGroupOn.Read(HomSource.Read(hom)))))
+			a.Show(
+				"a homomorphism with zero kernel is one-to-one",
+				By(hom, kernel, KernelTrivialIffInjective.At(R, M, N, f)))
+		}),
+})}
+
+// AnnihilationPullback — a scalar that kills every vector of N kills every
+// vector of a module that embeds in N: f carries r·x to r·f(x), which is
+// zero, as it carries zero to zero, and f is one-to-one on M.
+var AnnihilationPullback = annihilationPullbackThm{family.Add(registry.ProofEntry{
+	Name: "AnnihilationPullback",
+	Key:  "prop_70f9df205ef5d262",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀M:module_ops(A, B). ∀N:module_ops(A, C). ∀f:(B → C). ∀r:A. ∀x:B.",
+		Hypotheses: []string{
+			"module_homomorphism(R, M, N, f)",
+			"injective_on(M.carrier, f)",
+			"r ∈ R.carrier",
+			"∀y:C. y ∈ N.carrier ⇒ r • y = N.zero",
+			"x ∈ M.carrier",
+		},
+		Conclusion: "r • x = M.zero",
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			M *Expr[ModuleOps[A, B]],
+			N *Expr[ModuleOps[A, C]],
+			f *Arrow[B, C],
+			r *Expr[A],
+			x *Expr[B],
+			hom, injective, scalar, killed, member Fact,
+		) {
+			images := a.Have(
+				"f carries r·x to r·f(x), which r kills, and so to f(0)",
+				"f(r • x) = f(M.zero)",
+				By(
+					Normalized,
+					scalar,
+					member,
+					killed.At(f.Apply(x)),
+					At(HomSmul.Read(hom), r, x),
+					At(HomIn.Read(hom), x),
+					HomZero.Read(hom)))
+			a.Show(
+				"f is one-to-one on M, where r·x and zero lie",
+				By(
+					images,
+					scalar,
+					member,
+					At(a.Unfolded(injective, functions.InjectiveOnDef), a.TermAs[B]("r • x"), a.TermAs[B]("M.zero")),
+					At(module.SmulIn.Read(HomSource.Read(hom)), r, x),
+					group.OneIn.Read(module.AddGroupOn.Read(HomSource.Read(hom)))))
 		}),
 })}
 

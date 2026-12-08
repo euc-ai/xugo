@@ -1,4 +1,4 @@
-# vec_smooth — smooth functions on open sets of ℝⁿ: the partial derivative as a function, the classes Cᵏ, smooth maps, the Jacobian, diffeomorphisms and the inverse function theorem, bump functions and partitions of unity
+# vec_smooth — smooth functions on open sets of ℝⁿ: the partial derivative as a function, the classes Cᵏ, smooth maps, the Jacobian, diffeomorphisms and the inverse function theorem, local Lipschitz bounds, ordered partials and their Taylor estimate, bump functions and partitions of unity
 
 vec_derivative states derivatives as relations: `partial_derivative_at(f, j, c, d)`
 says the number d is f's partial derivative at c along coordinate j. To
@@ -81,18 +81,27 @@ and the partitions of unity from the bumps.
 | `ContinuouslyDifferentiableMul` | on U open, g and h of class k `⇒` g·h of class k |
 | `ContinuouslyDifferentiableCompose` | `vec_continuously_differentiable_map_on⟨n, m⟩(U, k, f)`, U open, carrying U into V open, g of class k on V `⇒` g ∘ f of class k on U |
 | `ContinuouslyDifferentiableComposeReal` | D(i + 1) the derivative of D(i) on a set s holding g(U), g of class k on U open `⇒ vec_continuously_differentiable_on⟨n⟩(U, k, λx. D(0)(g(x)))` |
-| `ContinuouslyDifferentiableLocallyLipschitz` | an ℝᵐ-valued map of class C¹ on open U ⊆ ℝⁿ, `vec_continuously_differentiable_map_on⟨n, m⟩(U, 1, f)`, is locally Lipschitz on U — card |
 
-A C¹ map with values in ℝᵐ is Lipschitz on a sufficiently small
-open neighbourhood of each point of its open domain. This is the
-bridge from the smooth classes to local Lipschitz image theorems.
+## Local Lipschitz bounds (lipschitz.go)
 
-## Smooth functions (smooth.go)
+| member | statement |
+|---|---|
+| `CompactJacobianBound` | on compact K inside a set where a map is C¹, the Jacobian action is uniformly bounded in operator norm |
+| `ContinuouslyDifferentiableLocallyLipschitz` | a C¹ map on an open subset of ℝⁿ is Lipschitz on a sufficiently small open neighborhood of each point |
+
+On a closed ball about the point inside the domain the Jacobian
+action is bounded (`CompactJacobianBound`), and the mean value
+inequality along segments of the ball turns that bound into a
+Lipschitz constant. This is the bridge from the smooth classes to
+local Lipschitz image theorems.
+
+## Smooth functions (smooth.go and coordinate_swap.go)
 
 | member | statement |
 |---|---|
 | `SmoothConst` | `U ⊆ {u \| vec⟨n⟩(u)} ⇒ vec_smooth_on⟨n⟩(U, λx. c)` |
 | `SmoothCoordinate` | `U ⊆ {u \| vec⟨n⟩(u)} ⇒ vec_smooth_on⟨n⟩(U, λx. x(i))` |
+| `CoordinateSwap` | exchanging two active coordinates is a smooth linear involution with itself as derivative |
 | `SmoothAdd`, `SmoothMul`, `SmoothSub` | on U open, g and h smooth `⇒` g + h, g·h, g − h smooth |
 | `SmoothSum` | on U open, each h(i), i < N, smooth `⇒` their sum smooth |
 | `SmoothProduct` | on U open, each h(i), i < N, smooth `⇒` their product `λx. Π_{i<N} h(i)(x)` smooth |
@@ -104,20 +113,53 @@ bridge from the smooth classes to local Lipschitz image theorems.
 | `SmoothSqrt` | g smooth and positive on U open `⇒ vec_smooth_on⟨n⟩(U, λx. real_sqrt(g(x)))` — card |
 | `SmoothSubset` | `V ⊆ U ∧ vec_smooth_on⟨n⟩(U, g) ⇒ vec_smooth_on⟨n⟩(V, g)` |
 | `SmoothLocal` | each point of U in a set V with g smooth on V `⇒ vec_smooth_on⟨n⟩(U, g)` |
+| `VecSmoothMapSubset` | `V ⊆ U ∧ vec_smooth_map_on⟨n, m⟩(U, f) ⇒ vec_smooth_map_on⟨n, m⟩(V, f)` |
+| `VecSmoothMapCongruence` | U open, `f(x) = g(x)` on U, `vec_smooth_map_on⟨n, m⟩(U, f) ⇒ vec_smooth_map_on⟨n, m⟩(U, g)` |
+| `VecSmoothMapLocal` | each point of U in a set V with f smooth on V `⇒ vec_smooth_map_on⟨n, m⟩(U, f)` |
+| `VecSmoothMapClassOne` | `vec_smooth_map_on⟨n, m⟩(U, f) ⇒ vec_continuously_differentiable_map_on⟨n, m⟩(U, 1, f)` |
 | `SmoothPartial` | `vec_smooth_on⟨n⟩(U, g) ∧ j < n ⇒ vec_smooth_on⟨n⟩(U, partial_derivative(g, j))`, and it is the partial derivative at every point of U |
 | `LinearSmoothMap` | L linear, carrying ℝⁿ into ℝᵐ, `U ⊆ {u \| vec⟨n⟩(u)} ⇒ vec_smooth_map_on⟨n, m⟩(U, L)` with `vec_jacobian_matrix⟨n, m⟩(L, x) = matrix_of(n, L)` on U — card |
 
-## The Jacobian and diffeomorphisms (jacobian.go)
+## Ordered partial derivatives (ordered_partials.go, ordered_partial_bound.go, line.go, ordered_partial_slopes.go, ordered_partial_taylor.go)
+
+An ordered partial of order k is ∂_{w(k−1)} ⋯ ∂_{w(0)} g for a word w
+of indices, `ordered_partial_derivative(g, k, w)`
+(OrderedPartialDerivativeDef), by recursion on k: order 0 is g, and
+order k + 1 is the partial along w(k) of order k. A word is a total
+function num → num, and only its first k letters are read. For g
+smooth on U the ordered partials along letters below n are smooth on
+U. Over a compact set finitely many words matter, so a family
+determined by its words' first k letters shares one bound. The
+derivative along a segment is the sum of the coordinate partials times
+the direction, which bounds the slope of each order-k partial by n‖w‖
+times a bound at order k + 1. Applied order by order
+(`real_taylor.RealSegmentTowerBound`) this is the Taylor estimate: when
+the partials of positive order below q vanish at one endpoint, the
+increment of the function on a convex set is of order ‖x − y‖^q.
+Sard's theorem (`vec_critical_point`) reads it on the flattest stratum
+of a map.
+
+| member | statement |
+|---|---|
+| `OrderedPartialDerivativeDef` | `ordered_partial_derivative(g, 0, w) = g` and `ordered_partial_derivative(g, k + 1, w) = partial_derivative(ordered_partial_derivative(g, k, w), w(k))` |
+| `OrderedPartialTower` | `ordered_partial_derivative(g, k, w)` depends on w's first k letters alone, and for g smooth on U it is smooth on U when those letters are below n |
+| `PrefixFamilyCompactBound` | Functions indexed by words, each determined by its first k letters and continuous on U when those letters are below n, share one bound on a compact K ⊆ U |
+| `ScalarDerivativeAlongLine` | For g of class C¹ on an open U, the derivative of g along a line inside U is the sum of the coordinate partials times the direction coordinates |
+| `OrderedPartialSegmentSlopes` | For g smooth on an open U, a bound b at x + t • w on the ordered partials of order k + 1 along letters below n bounds the line derivative of the order-k partial by n‖w‖b |
+| `OrderedPartialTaylorBound` | If f's coordinates are smooth on an open U and their order-q ordered partials are bounded on a convex K ⊆ U, then ‖f(y) − f(x)‖ ≤ C‖y − x‖^q on K whenever the partials of positive order below q vanish at x |
+
+## The Jacobian and diffeomorphisms (jacobian.go and inverse.go)
 
 | member | statement |
 |---|---|
 | `JacobianDerivative` | `vec_continuously_differentiable_map_on⟨n, m⟩(U, 1, f)`, U open, `x ∈ U ⇒ vec_derivative_at⟨n, m⟩(f, x, matrix_act⟨n⟩(vec_jacobian_matrix⟨n, m⟩(f, x)))` |
 | `JacobianChain` | f of class C¹ on U open as a map with m coordinates, carrying U into V open, and h of class C¹ on V as a map with k coordinates: `vec_jacobian_matrix⟨n, k⟩(h ∘ f, x) = matrix_mul(m, vec_jacobian_matrix⟨m, k⟩(h, f(x)), vec_jacobian_matrix⟨n, m⟩(f, x))` |
 | `JacobianMatrixOver` | `matrix_over(real_ring, n, vec_jacobian_matrix⟨n, n⟩(f, x))` |
+| `JacobianIsMatrix` | `matrix⟨m, n⟩(vec_jacobian_matrix⟨n, m⟩(f, x))`: the entries outside the active m × n block are zero |
 | `JacobianDeterminantChain` | the hypotheses of `JacobianChain` at n = m = k: `vec_jacobian_determinant⟨n⟩(h ∘ f, x) = vec_jacobian_determinant⟨n⟩(h, f(x)) * vec_jacobian_determinant⟨n⟩(f, x)` |
 | `DiffeomorphismJacobianNonzero` | `vec_diffeomorphic_map⟨n⟩(U, V, f)`, U and V open, `x ∈ U ⇒ vec_jacobian_determinant⟨n⟩(f, x) ≠ &0` — card |
 | `DiffeomorphismInverse` | `vec_diffeomorphic_map⟨n⟩(U, V, f) ⇒ ∃g. vec_diffeomorphic_map⟨n⟩(V, U, g)` inverse to f — card |
-| `SmoothInverseFunction` | `vec_smooth_map_on⟨n, n⟩(U, f)`, U open, `a ∈ U`, `vec_jacobian_determinant⟨n⟩(f, a) ≠ &0 ⇒ ∃V W.` open, `a ∈ V ⊆ U ∧ vec_diffeomorphic_map⟨n⟩(V, W, f)` — card |
+| `SmoothInverseFunction` | `vec_smooth_map_on⟨n, n⟩(U, f)`, U open, `a ∈ U`, `vec_jacobian_determinant⟨n⟩(f, a) ≠ &0 ⇒ ∃V W.` open, `a ∈ V ⊆ U ∧ vec_diffeomorphic_map⟨n⟩(V, W, f)` |
 
 ## Bump functions (bump.go)
 
@@ -179,9 +221,9 @@ are not read; inactive entries of the adjugate and inverse are constant zero.
 
 | Member | Statement |
 |---|---|
-| `SmoothDeterminant` | A matrix family with smooth active entries has smooth determinant — card |
-| `SmoothAdjugate` | Every entry of its adjugate is smooth — card |
-| `SmoothMatrixInverse` | Every entry of the cofactor inverse is smooth where the determinant is nowhere zero — card |
+| `SmoothDeterminant` | A matrix family with smooth active entries has smooth determinant |
+| `SmoothAdjugate` | Every entry of its adjugate is smooth |
+| `SmoothMatrixInverse` | Every entry of the cofactor inverse is smooth where the determinant is nowhere zero |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

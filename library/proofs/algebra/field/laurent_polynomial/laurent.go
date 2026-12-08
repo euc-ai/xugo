@@ -17,12 +17,13 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_away"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
@@ -751,7 +752,7 @@ var LaurentSumOverSuperset = laurentSumOverSupersetThm{family.Add(registry.Proof
 					holds,
 					terms,
 					vanish,
-					module.ModuleSumSupport.Read(module.RegularModuleOn.Read(ring)).At(
+					finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						S,
 						arg.TermAs[Set[Int]]("fun_support(L.zero, c)"),
 						arg.TermAs[Fun[Int, A]]("λj:int. c(j) * laurent_monomial(t, j)"))))
@@ -808,7 +809,6 @@ var LaurentSumAdd = laurentSumAddThm{family.Add(registry.ProofEntry{
 				hyp[0], hyp[1], hyp[2], hyp[3], hyp[4], hyp[5], hyp[6]
 			tm := arg.MemberOf[on.L](t, tIn)
 			ring := field.RingOn.Read(L)
-			regular := module.RegularModuleOn.Read(ring)
 			supportA, supportB :=
 				arg.TermAs[Set[Int]]("fun_support(L.zero, a)"), arg.TermAs[Set[Int]]("fun_support(L.zero, b)")
 			union := arg.TermAs[Set[Int]]("«laurentSumAddSupports»")
@@ -871,7 +871,11 @@ var LaurentSumAdd = laurentSumAddThm{family.Add(registry.ProofEntry{
 					"    λj:int. a(j) * laurent_monomial(t, j) + b(j) * laurent_monomial(t, j)) = "+
 					"module_sum(L.add, L.zero, «laurentSumAddSupports», λj:int. a(j) * laurent_monomial(t, j)) + "+
 					"module_sum(L.add, L.zero, «laurentSumAddSupports», λj:int. b(j) * laurent_monomial(t, j))",
-				By(finite, termsA, termsB, module.ModuleSumAdd.Read(regular).At(union, termA, termB)))
+				By(
+					finite,
+					termsA,
+					termsB,
+					finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(ring)).At(union, termA, termB)))
 			distributes := arg.Have(
 				"each summed term is a sum of terms",
 				"∀j:int. "+
@@ -889,7 +893,7 @@ var LaurentSumAdd = laurentSumAddThm{family.Add(registry.ProofEntry{
 				By(
 					termwise,
 					distributes,
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						arg.TermAs[Op[A]]("L.add"),
 						arg.TermAs[A]("L.zero"),
 						union,
@@ -964,8 +968,7 @@ var LaurentSumScale = laurentSumScaleThm{family.Add(registry.ProofEntry{
 				"and c lies in k")
 			sub, tIn, nonzero, finiteA, inK, cIn := hyp[0], hyp[1], hyp[2], hyp[3], hyp[4], hyp[5]
 			tm := arg.MemberOf[on.L](t, tIn)
-			ring := field.RingOn.Read(L)
-			regular := module.RegularModuleOn.Read(ring)
+			commutative := field.RingOn.Read(L)
 			inclusion := arg.Unfolded(arg.Have(
 				"k lies in L",
 				"k ⊆ L.carrier",
@@ -997,11 +1000,12 @@ var LaurentSumScale = laurentSumScaleThm{family.Add(registry.ProofEntry{
 				By(
 					finiteA,
 					terms,
-					module.ModuleSumSmul.Read(regular).At(support, arg.MemberOf[on.L](c, cInL), term)))
+					ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).At(
+						support, arg.MemberOf[on.L](c, cInL), term)))
 			regrouped := arg.Have(
 				"and each scaled term regroups, the product being associative",
 				"∀j:int. c * (a(j) * laurent_monomial(t, j)) = (c * a(j)) * laurent_monomial(t, j)",
-				By(cm, inL, powers, comm_monoid.AssocOn.Read(comm_ring.MulMonoidOn.Read(ring))))
+				By(cm, inL, powers, comm_monoid.AssocOn.Read(comm_ring.MulMonoidOn.Read(commutative))))
 			overSupport := arg.Have(
 				"so c times the expansion is the sum over the support of a of the scaled terms",
 				"c * module_sum(L.add, L.zero, fun_support(L.zero, a), λj:int. a(j) * laurent_monomial(t, j)) = "+
@@ -1009,7 +1013,7 @@ var LaurentSumScale = laurentSumScaleThm{family.Add(registry.ProofEntry{
 				scaled.Rw(),
 				By(
 					regrouped,
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						arg.TermAs[Op[A]]("L.add"),
 						arg.TermAs[A]("L.zero"),
 						support,
@@ -1025,7 +1029,7 @@ var LaurentSumScale = laurentSumScaleThm{family.Add(registry.ProofEntry{
 				BySets(arg.Have(
 					"c times zero is zero",
 					"c * L.zero = L.zero",
-					By(comm_ring.MulRightZeroOn.Read(ring).At(cm)))))
+					By(comm_ring.MulRightZeroOn.Read(commutative).At(cm)))))
 			arg.Show(
 				"so the scaled expansion, its sum over the support of a, is c times the expansion",
 				By(
@@ -1086,10 +1090,10 @@ var LaurentSumInPolynomials = laurentSumInPolynomialsThm{family.Add(registry.Pro
 				"all of them in k")
 			subK, tInL, nonzero, finite, valuesInK := hyp[0], hyp[1], hyp[2], hyp[3], hyp[4]
 			tm := arg.MemberOf[on.L](t, tInL)
-			ring := field.RingOn.Read(L)
+			commutative := field.RingOn.Read(L)
 			charts := LaurentMonomialInPolynomials.Read(L)
 			support := arg.TermAs[Set[Int]]("fun_support(L.zero, a)")
-			subrings := comm_ring.SubringRingOn.Read(ring)
+			subrings := comm_ring.SubringRingOn.Read(commutative)
 			chart0 := arg.Conjuncts(
 				arg.Have(
 					"k[t] is a ring holding k",
@@ -1138,7 +1142,7 @@ var LaurentSumInPolynomials = laurentSumInPolynomialsThm{family.Add(registry.Pro
 							By(
 								finite,
 								terms,
-								module.ModuleSumIn.Read(module.RegularModuleOn.Read(chart0[0])).At(
+								finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(chart0[0])).At(
 									support, b.TermAs[Fun[Int, A]]("λj:int. a(j) * laurent_monomial(t, j)"))))
 					})),
 				Case(
@@ -1174,7 +1178,7 @@ var LaurentSumInPolynomials = laurentSumInPolynomialsThm{family.Add(registry.Pro
 							By(
 								finite,
 								terms,
-								module.ModuleSumIn.Read(module.RegularModuleOn.Read(chart1[0])).At(support, lowered)))
+								finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(chart1[0])).At(support, lowered)))
 
 						// tⁿ carries the lowered sum back, through the finite sum and term by term.
 						valuesInL := b.Have(
@@ -1196,7 +1200,7 @@ var LaurentSumInPolynomials = laurentSumInPolynomialsThm{family.Add(registry.Pro
 								j := c.FixAs[Int]("j")
 								c.Show(
 									"a product of two members of L",
-									By(valuesInL.At(j), powersInL.At(c.TermAs[Int]("j - n")), comm_ring.MulIn.Read(ring)))
+									By(valuesInL.At(j), powersInL.At(c.TermAs[Int]("j - n")), comm_ring.MulIn.Read(commutative)))
 							}))
 						termMoves := b.Have(
 							"tⁿ times a lowered term is the term",
@@ -1215,7 +1219,7 @@ var LaurentSumInPolynomials = laurentSumInPolynomialsThm{family.Add(registry.Pro
 										Leg(
 											c.TermAs[A]("a(j) * (laurent_monomial(t, n) * laurent_monomial(t, j - n))"),
 											"regrouped in the commutative ring L",
-											ByArith(ring, valuesInL.At(j), powersInL.At(n), powersInL.At(gap))),
+											ByArith(commutative, valuesInL.At(j), powersInL.At(n), powersInL.At(gap))),
 										Leg(
 											c.TermAs[A]("a(j) * laurent_monomial(t, n + (j - n))"),
 											"tⁿ · t^(j−n) = t^(n+(j−n))",
@@ -1235,16 +1239,16 @@ var LaurentSumInPolynomials = laurentSumInPolynomialsThm{family.Add(registry.Pro
 											"    L.zero, "+
 											"    fun_support(L.zero, a), "+
 											"    λj:int. laurent_monomial(t, n) * (a(j) * laurent_monomial(t, j - n)))"),
-									"tⁿ multiplies through the finite sum, L being a module over itself",
+									"tⁿ multiplies through the finite sum",
 									By(
 										finite,
 										loweredInL,
 										powersInL.At(n),
-										module.ModuleSumSmul.Read(module.RegularModuleOn.Read(ring)).AsFact().At(
+										ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 											support, b.TermAs[A]("laurent_monomial(t, n)"), lowered))),
 								FinalLeg(
 									"each term moves back n places",
-									By(termMoves, module.ModuleSumCongruence)),
+									By(termMoves, finite_sum.ModuleSumCongruence)),
 							))
 						b.Show(
 							"so the sum is tⁿ times a member of k[1/t]",
@@ -1263,7 +1267,7 @@ var LaurentSumInPolynomials = laurentSumInPolynomialsThm{family.Add(registry.Pro
 // LaurentExpansionShift — an expansion of f multiplied by tᵐ term by
 // term is an expansion of tᵐ · f: j ↦ a(j − m) is finitely supported,
 // its support the translate of a's by m, with values in k, and tᵐ · f is
-// its sum. tᵐ multiplies through the sum (L is a module over itself),
+// its sum. tᵐ multiplies through the sum,
 // tᵐ · a(j) · tʲ = a(j) · tʲ⁺ᵐ, and the sum is reindexed along j ↦ j + m,
 // one to one.
 var LaurentExpansionShift = laurentExpansionShiftThm{family.Add(registry.ProofEntry{
@@ -1309,8 +1313,7 @@ var LaurentExpansionShift = laurentExpansionShiftThm{family.Add(registry.ProofEn
 				"and f is the sum of the a(j) · tʲ")
 			subK, tInL, nonzero, finiteSupport, valuesInK, fIsSum :=
 				hyp[0], hyp[1], hyp[2], hyp[3], hyp[4], hyp[5]
-			ring := field.RingOn.Read(L)
-			regular := module.RegularModuleOn.Read(ring)
+			commutative := field.RingOn.Read(L)
 			tm := arg.MemberOf[on.L](t, tInL)
 
 			// The translation j ↦ j + m carries the support S of a, one to one, onto the support of j ↦ a(j − m).
@@ -1381,7 +1384,7 @@ var LaurentExpansionShift = laurentExpansionShiftThm{family.Add(registry.ProofEn
 							Leg(
 								b.TermAs[A]("a(j) * (laurent_monomial(t, j) * laurent_monomial(t, m))"),
 								"regrouped in the commutative ring L",
-								ByArith(ring, valuesInL.At(j), powersInL.At(j), powersInL.At(m))),
+								ByArith(commutative, valuesInL.At(j), powersInL.At(j), powersInL.At(m))),
 							Leg(
 								b.TermAs[A]("a(j) * laurent_monomial(t, j + m)"),
 								"tʲ · tᵐ = tʲ⁺ᵐ",
@@ -1414,12 +1417,13 @@ var LaurentExpansionShift = laurentExpansionShiftThm{family.Add(registry.ProofEn
 								"    L.zero, "+
 								"    fun_support(L.zero, a), "+
 								"    λj:int. laurent_monomial(t, m) * (a(j) * laurent_monomial(t, j)))"),
-						"tᵐ multiplies through the finite sum, L being a module over itself",
+						"tᵐ multiplies through the finite sum",
 						By(
 							finiteSupport,
 							termsInL,
 							powersInL.At(m),
-							module.ModuleSumSmul.Read(regular).AsFact().At(support, tPower, terms))),
+							ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
+								support, tPower, terms))),
 					Leg(
 						arg.TermAs[A](
 							"module_sum(L.add, "+
@@ -1427,7 +1431,7 @@ var LaurentExpansionShift = laurentExpansionShiftThm{family.Add(registry.ProofEn
 								"    fun_support(L.zero, a), "+
 								"    λj:int. a((j + m) - m) * laurent_monomial(t, j + m))"),
 						"each term moves m places up",
-						By(termMoves, module.ModuleSumCongruence)),
+						By(termMoves, finite_sum.ModuleSumCongruence)),
 					Leg(
 						arg.TermAs[A](
 							"module_sum(L.add, "+
@@ -1439,7 +1443,8 @@ var LaurentExpansionShift = laurentExpansionShiftThm{family.Add(registry.ProofEn
 							finiteSupport,
 							oneToOne,
 							shiftedTermsInL,
-							module.ModuleSumImage.Read(regular).At(support, translation, shiftedTerms))),
+							finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
+								support, translation, shiftedTerms))),
 					FinalLeg(
 						"the translate of S is the shifted support",
 						By(onto)),
@@ -1490,7 +1495,6 @@ var LaurentSumAsPolynomial = laurentSumAsPolynomialThm{family.Add(registry.Proof
 				"a vanishes off the image of e")
 			sInL, aInL, injective, powers, alongE, onImage := hyp[0], hyp[1], hyp[2], hyp[3], hyp[4], hyp[5]
 			ring := field.RingOn.Read(L)
-			regular := module.RegularModuleOn.Read(ring)
 			supportP := arg.TermAs[Set[Nat]]("fun_support(L.zero, p)")
 			supports := arg.Have(
 				"the support of a is the image under e of the support of p",
@@ -1537,12 +1541,16 @@ var LaurentSumAsPolynomial = laurentSumAsPolynomialThm{family.Add(registry.Proof
 								b.TermAs[A](
 									"module_sum(L.add, L.zero, fun_support(L.zero, p), λm:num. a(e(m)) * laurent_monomial(t, e(m)))"),
 								"reindexed along e, one to one there",
-								By(finiteP, oneToOne, termsInL, module.ModuleSumImage.Read(regular).At(supportP, e, terms))),
+								By(
+									finiteP,
+									oneToOne,
+									termsInL,
+									finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(supportP, e, terms))),
 							Leg(
 								b.TermAs[A](
 									"module_sum(L.add, L.zero, fun_support(L.zero, p), λm:num. p(m) * monoid_pow(L.mul, L.one, s, m))"),
 								"a(e(m)) = p(m) and t at e(m) is sᵐ",
-								By(alongE, powers, module.ModuleSumCongruence)),
+								By(alongE, powers, finite_sum.ModuleSumCongruence)),
 							FinalLeg(
 								"which is p evaluated at s",
 								Unfold(polynomial_evaluation.PolynomialEvalDef)),
@@ -2317,8 +2325,7 @@ var LaurentCoeffLinear = laurentCoeffLinearThm{family.Add(registry.ProofEntry{
 				"t is transcendental over k")
 			sub, tIn, transcendental := parts[0], parts[1], parts[2]
 			tm := arg.MemberOf[on.L](t, tIn)
-			ring := field.RingOn.Read(L)
-			regular := module.RegularModuleOn.Read(ring)
+			commutative := field.RingOn.Read(L)
 			nonzero := arg.Have(
 				"t, transcendental over k, is not zero",
 				"t ≠ L.zero",
@@ -2354,7 +2361,7 @@ var LaurentCoeffLinear = laurentCoeffLinearThm{family.Add(registry.ProofEntry{
 				By(
 					sub,
 					overlap[0],
-					comm_ring.SubringRingOn.Read(ring).At(overlapSet),
+					comm_ring.SubringRingOn.Read(commutative).At(overlapSet),
 					overlap[1],
 					field_extension.RingExtensionModuleOn.Read(L).At(k, overlapSet)))
 			scalars := arg.Have(
@@ -2480,7 +2487,12 @@ var LaurentCoeffLinear = laurentCoeffLinearThm{family.Add(registry.ProofEntry{
 							"    L.zero, "+
 							"    «laurentCoeffLinearSupports», "+
 							"    λj:int. laurent_polynomial_coefficient(k, t, g, j) * laurent_monomial(t, j))",
-						By(finite, fTerms, gTerms, module.ModuleSumAdd.Read(regular).At(union, fTerm, gTerm)))
+						By(
+							finite,
+							fTerms,
+							gTerms,
+							finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
+								union, fTerm, gTerm)))
 					distributes := b.Have(
 						"and each summed term is a sum of coefficients times a power",
 						"∀j:int. "+
@@ -2488,7 +2500,7 @@ var LaurentCoeffLinear = laurentCoeffLinearThm{family.Add(registry.ProofEntry{
 							"    laurent_monomial(t, j) = "+
 							"    laurent_polynomial_coefficient(k, t, f, j) * laurent_monomial(t, j) + "+
 							"    laurent_polynomial_coefficient(k, t, g, j) * laurent_monomial(t, j)",
-						By(inL, powers, comm_ring.RightDistribOn.Read(ring)))
+						By(inL, powers, comm_ring.RightDistribOn.Read(commutative)))
 					summed := b.TermAs[Fun[Int, A]](
 						"λj:int. " +
 							"    (laurent_polynomial_coefficient(k, t, f, j) + laurent_polynomial_coefficient(k, t, g, j)) * " +
@@ -2512,7 +2524,7 @@ var LaurentCoeffLinear = laurentCoeffLinearThm{family.Add(registry.ProofEntry{
 							gOver,
 							termwise,
 							distributes,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								b.TermAs[Op[A]]("L.add"), b.TermAs[A]("L.zero"), union, summed, termSums)))
 					vanishing := b.Have(
 						"the summed coefficients vanish off S, zero plus zero being zero",
@@ -2522,8 +2534,8 @@ var LaurentCoeffLinear = laurentCoeffLinearThm{family.Add(registry.ProofEntry{
 							"        laurent_polynomial_coefficient(k, t, g, j)) ⊆ "+
 							"«laurentCoeffLinearSupports»",
 						BySets(
-							comm_monoid.LeftIdentityOn.Read(comm_ring.AddMonoidOn.Read(ring)),
-							comm_ring.ZeroIn.Read(ring)))
+							comm_monoid.LeftIdentityOn.Read(comm_ring.AddMonoidOn.Read(commutative)),
+							comm_ring.ZeroIn.Read(commutative)))
 					b.Show(
 						"and the expansion of f + g over S reads its coefficient at i",
 						By(
@@ -2616,13 +2628,13 @@ var LaurentCoeffLinear = laurentCoeffLinearThm{family.Add(registry.ProofEntry{
 							expansion[2],
 							cInL,
 							terms,
-							module.ModuleSumSmul.Read(regular).AsFact().At(support, c, term)))
+							ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(support, c, term)))
 					regrouped := b.Have(
 						"and each scaled term regroups, the product being associative",
 						"∀j:int. "+
 							"    c * (laurent_polynomial_coefficient(k, t, f, j) * laurent_monomial(t, j)) = "+
 							"    c * laurent_polynomial_coefficient(k, t, f, j) * laurent_monomial(t, j)",
-						By(cm, inL, powers, comm_monoid.AssocOn.Read(comm_ring.MulMonoidOn.Read(ring))))
+						By(cm, inL, powers, comm_monoid.AssocOn.Read(comm_ring.MulMonoidOn.Read(commutative))))
 					sum := b.Have(
 						"so c · f is the sum over the support of f of the scaled coefficients times the powers of t",
 						"c * f = "+
@@ -2633,7 +2645,7 @@ var LaurentCoeffLinear = laurentCoeffLinearThm{family.Add(registry.ProofEntry{
 						scaled.Rw(),
 						By(
 							regrouped,
-							module.ModuleSumCongruence.At(b.TermAs[Op[A]]("L.add"), b.TermAs[A]("L.zero"), support,
+							finite_sum.ModuleSumCongruence.At(b.TermAs[Op[A]]("L.add"), b.TermAs[A]("L.zero"), support,
 								b.TermAs[Fun[Int, A]](
 									"λj:int. c * (laurent_polynomial_coefficient(k, t, f, j) * laurent_monomial(t, j))"),
 								b.TermAs[Fun[Int, A]](
@@ -2645,7 +2657,7 @@ var LaurentCoeffLinear = laurentCoeffLinearThm{family.Add(registry.ProofEntry{
 						BySets(b.Have(
 							"c times zero is zero",
 							"c * L.zero = L.zero",
-							By(comm_ring.MulRightZeroOn.Read(ring).At(cm)))))
+							By(comm_ring.MulRightZeroOn.Read(commutative).At(cm)))))
 					b.Show(
 						"and the scaled expansion reads the coefficient of c · f at i",
 						By(
@@ -2746,7 +2758,7 @@ var LaurentMonomialCoefficient = laurentMonomialCoefficientThm{family.Add(regist
 						"j ∈ {j}",
 						BySets()),
 					finite_set.FiniteSing.At(j),
-					module.ModuleSumSingle.Read(module.RegularModuleOn.Read(ring)).At(
+					finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						arg.TermAs[Set[Int]]("{j}"), j, arg.TermAs[Fun[Int, A]]("λm:int. δ(m) * laurent_monomial(t, m)"))))
 			expansion := arg.Have(
 				"so tʲ is the expansion one · tʲ",

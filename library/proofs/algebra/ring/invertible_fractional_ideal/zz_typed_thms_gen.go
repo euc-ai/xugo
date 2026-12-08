@@ -241,35 +241,35 @@ func (th jacobianRelationInvertibleReading[Car0]) At[Type0 TypePhantom](k, S, m 
 	return th.fact.At(k, S, m, u, v, g, h)
 }
 
-type locallyPrincipalMaximalInvertibleThm struct{ entry *registry.ProofEntry }
+type maximalInvertibleIffLocallyPrincipalThm struct{ entry *registry.ProofEntry }
 
-func (th locallyPrincipalMaximalInvertibleThm) Entry() *registry.ProofEntry { return th.entry }
+func (th maximalInvertibleIffLocallyPrincipalThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th locallyPrincipalMaximalInvertibleThm) DepName() string { return th.entry.Name }
+func (th maximalInvertibleIffLocallyPrincipalThm) DepName() string { return th.entry.Name }
 
-func (th locallyPrincipalMaximalInvertibleThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th maximalInvertibleIffLocallyPrincipalThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th locallyPrincipalMaximalInvertibleThm) Inst[Type0 TypePhantom]() Fact {
+func (th maximalInvertibleIffLocallyPrincipalThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th locallyPrincipalMaximalInvertibleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, m Typed[Set[Type0]], u, s Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(L, S, m, u, s)
+func (th maximalInvertibleIffLocallyPrincipalThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S, m Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, m)
 }
 
-type locallyPrincipalMaximalInvertibleReading[Car0 on.Carrier] struct{ fact Fact }
+type maximalInvertibleIffLocallyPrincipalReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th locallyPrincipalMaximalInvertibleReading[Car0]) AsFact() Fact { return th.fact }
+func (th maximalInvertibleIffLocallyPrincipalReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th locallyPrincipalMaximalInvertibleThm) Read[S interface {
+func (th maximalInvertibleIffLocallyPrincipalThm) Read[S interface {
 	proof.StructurePhantom
 	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) locallyPrincipalMaximalInvertibleReading[Car0] {
-	return locallyPrincipalMaximalInvertibleReading[Car0]{fact: Read(th.entry, instance)}
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) maximalInvertibleIffLocallyPrincipalReading[Car0] {
+	return maximalInvertibleIffLocallyPrincipalReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th locallyPrincipalMaximalInvertibleReading[Car0]) At[Type0 TypePhantom](S, m Typed[Set[Type0]], u, s Typed[Type0]) Fact {
-	return th.fact.At(S, m, u, s)
+func (th maximalInvertibleIffLocallyPrincipalReading[Car0]) At[Type0 TypePhantom](S, m Typed[Set[Type0]]) Fact {
+	return th.fact.At(S, m)
 }
 
 type mulInverseIsColonThm struct{ entry *registry.ProofEntry }

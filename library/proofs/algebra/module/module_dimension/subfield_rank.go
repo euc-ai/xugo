@@ -57,16 +57,8 @@ var SubfieldRankBound = subfieldRankBoundThm{family.Add(registry.ProofEntry{
 		L *Expr[Set[A]],
 		S *Expr[Set[D]],
 		W *Expr[Set[Fun[D, A]]],
-		h Fact,
+		fieldR, fieldL, lInR, finiteS, wInL Fact,
 	) {
-		given := a.Conjuncts(
-			h,
-			"R is a field under inv",
-			"L is a field under R's operations",
-			"L lies in R",
-			"S is finite",
-			"W has its coordinates in L")
-		fieldR, fieldL, lInR, finiteS, wInL := given[0], given[1], given[2], given[3], given[4]
 		K := a.TermAs[RingOps[A]]("restrict_ring(R, L)")
 		vectors := a.TermAs[ModuleOps[A, Fun[D, A]]]("free_module_record(R, S)")
 		subfieldVectors := a.TermAs[ModuleOps[A, Fun[D, A]]]("«subfieldVectors»")
@@ -357,18 +349,8 @@ var PairDependentModuloCodimOne = pairDependentModuloCodimOneThm{family.Add(regi
 			inv *Arrow[A, A],
 			N *Expr[Set[B]],
 			u, w *Expr[B],
-			hypotheses Fact,
+			scalarsField, finiteM, submoduleN, codimension, uInM, wInM Fact,
 		) {
-			given := a.Conjuncts(
-				hypotheses,
-				"the scalars form a field",
-				"M is finite-dimensional",
-				"N is a submodule of M",
-				"N has codimension at most one",
-				"u lies in M",
-				"w lies in M")
-			scalarsField, finiteM, submoduleN, codimension, uInM, wInM :=
-				given[0], given[1], given[2], given[3], given[4], given[5]
 			ring := module.RingOn.Read(moduleOn)
 			oneNotZero := a.Have(
 				"one is not zero, the scalars forming a field",

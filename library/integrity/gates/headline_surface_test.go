@@ -20,8 +20,8 @@
 // A headline that must legitimately mention a banned token — none is
 // known; a non-sugarable set_comprehension shape (one not of the canonical
 // λ/∃/comprehension_spec form) would be the only candidate — goes in
-// headlineSurfaceAllowlist with its reason, and leaves again when the
-// need does (the plan's escape rule: narrow census, exit condition).
+// headlineSurfaceAllowlist with its reason (chapter_constitution.md: a
+// rule is escaped only where its reason does not reach).
 //
 // TestServedStatementSurface holds what a door SERVES for a member to
 // the same surface. A member has two texts and every door serves those
@@ -59,8 +59,7 @@ var headlineSurfaceForbidden = []string{"GEN%PVAR%", "comprehension_spec", "set_
 
 // headlineSurfaceAllowlist maps entry name → reason for the one shape
 // that may ever legitimately spell a banned token (a non-sugarable
-// set_comprehension). Empty today; an addition needs the reason inline and an exit
-// condition in the family plan.
+// set_comprehension). Empty; a row carries its reason inline.
 var headlineSurfaceAllowlist = map[string]string{}
 
 func TestHeadlineSurface(t *testing.T) {

@@ -4,19 +4,25 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/constant_field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/function_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/residue_points"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ideal_factorization"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_away"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
+	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
+	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -88,55 +94,260 @@ var SmoothCurveChartOneNormal = smoothCurveChartOneNormalThm{family.Add(registry
 		"integrally_closed_in(restrict_ring(field_ring(R), A₁), R.carrier)"),
 })}
 
-// ChartCommRing — a chart of a smooth curve is a ring under L's operations: it
-// is a subring of L.
+// ChartCommRing — a chart of a curve over the line is a ring under L's
+// operations: it is a subring of L.
 var ChartCommRing = chartCommRingThm{family.Add(registry.ProofEntry{
 	Name: "ChartCommRing",
-	Key:  "prop_3060349e423af61c",
+	Key:  "prop_a75c329ab1132c3a",
 	Build: family.Theorem(Statement{
 		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{"«scCurve»"},
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)"},
 		Conclusion: "comm_ring_on(restrict_ring(field_ring(L), A₀))",
 	},
 		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
 			a.Show(
 				"as a subring of L, the chart is a ring",
 				By(
-					a.Unfolded(curve, SmoothFiniteFieldCurveDef),
+					curve,
 					algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t),
 					comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(A0)))
 		}),
 })}
 
-// OverlapCommRing — the overlap of a smooth curve is a ring under L's
+// OverlapCommRing — the overlap of a curve over the line is a ring under L's
 // operations: it is a subring of L.
 var OverlapCommRing = overlapCommRingThm{family.Add(registry.ProofEntry{
 	Name: "OverlapCommRing",
-	Key:  "prop_967763cdf020392",
+	Key:  "prop_257332edd8c0ea7c",
 	Build: family.Theorem(Statement{
 		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{"«scCurve»"},
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)"},
 		Conclusion: "comm_ring_on(restrict_ring(field_ring(L), A₀₁))",
 	},
 		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
 			a.Show(
 				"as a subring of L, the overlap is a ring",
 				By(
-					a.Unfolded(curve, SmoothFiniteFieldCurveDef),
+					curve,
 					algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t),
 					comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(A01)))
 		}),
 })}
 
-// ChartSubring — a chart of a smooth curve: the constants are a subfield of L
-// lying in the chart, and the chart is a subring of L. Each is a clause of the
-// curve over the line.
+// ChartOverlap — a biaffine triple inside L, read from its chart A₀: the
+// overlap is a subring of L above A₀, which holds t; the overlap holds the
+// inverse of t and is A₀ with t inverted, inside itself and inside L; the
+// powers of t lie in A₀ and invert the powers of its inverse in the overlap.
+var ChartOverlap = chartOverlapThm{family.Add(registry.ProofEntry{
+	Name: "ChartOverlap",
+	Key:  "prop_72431e5418d89b6",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A.",
+		Hypotheses: []string{
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«overlap», A₀, A₁, t, L.inv(t))",
+		},
+		Conclusion: "subring(field_ring(L), A₀₁) ∧ " +
+			"A₀ ⊆ A₀₁ ∧ " +
+			"t ∈ A₀ ∧ " +
+			"t ≠ L.zero ∧ " +
+			"L.inv(t) ∈ A₀₁ ∧ " +
+			"t * L.inv(t) = L.one ∧ " +
+			"A₀₁ = ring_away(«overlap», A₀, t) ∧ " +
+			"A₀₁ = ring_away(field_ring(L), A₀, t) ∧ " +
+			"(∀j:num. «tPow»(j) ∈ A₀ ∧ «sPow»(j) ∈ A₀₁ ∧ «tPow»(j) * «sPow»(j) = L.one)",
+		Abbrev: Abbrev{
+			{Name: "tPow", Text: "λj:num. monoid_pow(L.mul, L.one, t, j)"},
+			{Name: "sPow", Text: "λj:num. monoid_pow(L.mul, L.one, L.inv(t), j)"},
+		},
+	},
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			A0, A1, A01 *Expr[Set[A]],
+			t *Expr[A],
+			inField, biaffine Fact,
+		) {
+			ring := a.TermAs[RingOps[A]]("field_ring(L)")
+			inverse := a.TermAs[A]("L.inv(t)")
+			rings := a.Conjuncts(
+				GroupPremises(
+					inField, biaffine, invertible_lattice_pair.ChartRingsInField.Read(L).At(A0, A1, A01, t)),
+				"the chart lies in the overlap",
+				"and so does the other chart",
+				"the overlap is a subring of L",
+				"and so is the chart",
+				"and so is the other chart")
+			datum := a.Conjuncts(
+				a.Unfolded(biaffine, lattice_pair.BiaffineDef),
+				"the overlap is a ring under L's operations",
+				"the chart is a subring of the overlap",
+				"and so is the other chart",
+				"the chart holds t",
+				"the other chart holds the inverse of t",
+				"t and its inverse multiply to one",
+				"the overlap is the chart with t inverted",
+				"and the other chart with the inverse inverted")
+			overlapRing := datum[0]
+			chartRing := a.Have(
+				"the chart is a ring under L's operations, as a subring of L",
+				"comm_ring_on(«chart»)",
+				By(rings[3], comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(A0)))
+			members := a.Have(
+				"t and its inverse lie in the overlap, and so in L",
+				"t ∈ A₀₁ ∧ L.inv(t) ∈ A₀₁ ∧ t ∈ L.carrier ∧ L.inv(t) ∈ L.carrier",
+				BySets(inField, rings[0], rings[1], datum[3], datum[4]))
+			nonzero := a.Have(
+				"t has an inverse, so it is not zero",
+				"t ≠ L.zero",
+				ByArith(L, members, datum[5]))
+			powers := a.Have(
+				"the powers of t lie in A₀, those of its inverse in the overlap, and the two invert each other",
+				"∀j:num. «tPow»(j) ∈ A₀ ∧ «sPow»(j) ∈ A₀₁ ∧ «tPow»(j) * «sPow»(j) = L.one",
+				a.ForEach(func(j *Expr[Nat]) Action {
+					return By(
+						overlapRing,
+						datum[3],
+						datum[5],
+						members,
+						comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(chartRing)).AsFact().At(t, j),
+						comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(overlapRing)).AsFact().At(inverse, j),
+						comm_monoid.PowInverseOn.Read(comm_ring.MulMonoidOn.Read(overlapRing)).AsFact().At(t, inverse, j))
+				}))
+			a.Show(
+				"inverting t inside the overlap and inside L give one ring, the overlap holding t and its inverse",
+				By(
+					members,
+					nonzero,
+					rings[0],
+					rings[2],
+					datum[3],
+					datum[5],
+					datum[6],
+					powers,
+					field.RingOn.Read(L),
+					ring_away.RingAwayInSubring.At(ring, A01, A0, t, inverse)))
+		}),
+})}
+
+// OverlapPowerUnit — a power of t is a unit of the overlap of a biaffine
+// triple inside L: it lies there with the same power of the inverse of t,
+// and that power takes its multiple of an element of the overlap back to the
+// element.
+var OverlapPowerUnit = overlapPowerUnitThm{family.Add(registry.ProofEntry{
+	Name: "OverlapPowerUnit",
+	Key:  "prop_9a52af9014fadfe3",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A. ∀j:num. ∀z:A.",
+		Hypotheses: []string{
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«overlap», A₀, A₁, t, L.inv(t))",
+			"z ∈ A₀₁",
+		},
+		Conclusion: "«tPow»(j) ∈ A₀₁ ∧ «sPow»(j) ∈ A₀₁ ∧ z = «sPow»(j) * («tPow»(j) * z)",
+		Abbrev: Abbrev{
+			{Name: "tPow", Text: "λj:num. monoid_pow(L.mul, L.one, t, j)"},
+			{Name: "sPow", Text: "λj:num. monoid_pow(L.mul, L.one, L.inv(t), j)"},
+		},
+	},
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			A0, A1, A01 *Expr[Set[A]],
+			t *Expr[A],
+			j *Expr[Nat],
+			z *Expr[A],
+			inField, biaffine, inOverlap Fact,
+		) {
+			datum := a.Conjuncts(
+				GroupPremises(inField, biaffine, ChartOverlap.Read(L).At(A0, A1, A01, t)),
+				"the overlap is a subring of L",
+				"it contains the chart",
+				"the chart holds t",
+				"t is nonzero",
+				"the overlap holds the inverse of t",
+				"they multiply to one",
+				"the overlap is the chart with t inverted, inside itself",
+				"and inside L",
+				"the powers of t and of its inverse")
+			overlapRing := a.Have(
+				"the overlap is a ring",
+				"comm_ring_on(«overlap»)",
+				By(biaffine, lattice_pair.BiaffineDef))
+			unit := a.Conjuncts(
+				datum[8].At(j),
+				"the power of t lies in the chart",
+				"the power of the inverse lies in the overlap",
+				"the two invert each other")
+			powerIn := a.Have(
+				"so the power of t lies in the overlap",
+				"«tPow»(j) ∈ A₀₁",
+				BySets(unit[0], datum[1]))
+			restored := a.Have(
+				"multiplying by the inverse power restores z",
+				"z = «sPow»(j) * («tPow»(j) * z)",
+				ByArith(overlapRing, Scaled(z, unit[2]), inOverlap, powerIn, unit[1]))
+			a.Show(
+				"so the power lies in the overlap, with the inverse power undoing it",
+				By(powerIn, unit[1], restored))
+		}),
+})}
+
+// BiaffineFieldSwap — a biaffine triple inside L read from its other chart:
+// the charts exchanged, at the inverse of t, whose own inverse is t again.
+var BiaffineFieldSwap = biaffineFieldSwapThm{family.Add(registry.ProofEntry{
+	Name: "BiaffineFieldSwap",
+	Key:  "prop_8a45f77403c45a96",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A.",
+		Hypotheses: []string{
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«overlap», A₀, A₁, t, L.inv(t))",
+		},
+		Conclusion: "biaffine(«overlap», A₁, A₀, L.inv(t), L.inv(L.inv(t)))",
+	},
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			A0, A1, A01 *Expr[Set[A]],
+			t *Expr[A],
+			inField, biaffine Fact,
+		) {
+			rings := a.Conjuncts(
+				GroupPremises(
+					inField, biaffine, invertible_lattice_pair.ChartRingsInField.Read(L).At(A0, A1, A01, t)),
+				"the chart lies in the overlap",
+				"and so does the other chart",
+				"the overlap is a subring of L",
+				"and so is the chart",
+				"and so is the other chart")
+			tm := a.MemberOf[on.L](t, a.Have(
+				"t lies in L, through the chart and the overlap",
+				"t ∈ L.carrier",
+				BySets(inField, rings[0], a.Unfolded(biaffine, lattice_pair.BiaffineDef))))
+			involution := a.Have(
+				"inverting twice returns t",
+				"L.inv(L.inv(t)) = t",
+				By(field.InvInvOn.Read(L).At(tm)))
+			a.Show(
+				"the charts exchanged, with the inverse of t and t exchanged, are again a biaffine datum",
+				involution.Rw(),
+				By(
+					biaffine,
+					lattice_pair.BiaffineSwap.At(
+						a.TermAs[RingOps[A]]("«overlap»"), A0, A1, t, a.TermAs[A]("L.inv(t)"))))
+		}),
+})}
+
+// ChartSubring — a chart of a curve over the line: the constants are a
+// subfield of L lying in the chart, and the chart is a subring of L. Each is
+// a clause of the curve over the line.
 var ChartSubring = chartSubringThm{family.Add(registry.ProofEntry{
 	Name: "ChartSubring",
-	Key:  "prop_78c36818844f03d6",
+	Key:  "prop_f2efcc32af6d7574",
 	Build: family.Theorem(Statement{
 		Binders:    "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{"«scCurve»"},
+		Hypotheses: []string{"curve_over_line(L, k, t, A₀, A₁, A₀₁)"},
 		Conclusion: "subfield(L, k) ∧ k ⊆ A₀ ∧ subring(field_ring(L), A₀)",
 		Abbrev: Abbrev{
 			{Name: "polynomials", Text: "polynomial_image(field_ring(L), k, t)"},
@@ -146,9 +357,7 @@ var ChartSubring = chartSubringThm{family.Add(registry.ProofEntry{
 			line := a.Have(
 				"the constants are a subfield inside the polynomials, inside the chart, a subring of L",
 				"subfield(L, k) ∧ subring(field_ring(L), A₀) ∧ k ⊆ «polynomials» ∧ «polynomials» ⊆ A₀",
-				By(
-					a.Unfolded(curve, SmoothFiniteFieldCurveDef),
-					algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
+				By(curve, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 			a.Show(
 				"the constants lie in the polynomials, which lie in the chart",
 				BySets(line))
@@ -249,87 +458,6 @@ var NormalChartsRegular = normalChartsRegularThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
-// ColengthCosetCount — an ideal of colength d over a finite subfield of q
-// elements has q^d cosets: the quotient is a d-dimensional space over a finite
-// field, and such a space has q^d elements.
-var ColengthCosetCount = colengthCosetCountThm{family.Add(registry.ProofEntry{
-	Name: "ColengthCosetCount",
-	Key:  "prop_863e2d2ae1bd4d09",
-	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀k S H:set(A).",
-		Hypotheses: []string{
-			"subfield(M, k)",
-			"finite(k)",
-			"subring(field_ring(M), S)",
-			"k ⊆ S",
-			"ring_ideal(restrict_ring(field_ring(M), S), H)",
-			"finite_dimensional(restrict_ring(field_ring(M), k), «quotient»)",
-		},
-		Conclusion: "has_size(left_cosets(M.add, S, H), " +
-			"    card(k) ^ module_dim(restrict_ring(field_ring(M), k), «quotient»))",
-		Abbrev: Abbrev{
-			{Name: "quotient", Text: "quotient_module(restrict_module(regular_module(field_ring(M)), S), H)"},
-		},
-	},
-		func(
-			a *Argument,
-			M field.FieldFact[on.M],
-			k, S, H *Expr[Set[A]],
-			inField, finiteK, subring, kInS, ideal, colength Fact,
-		) {
-			record := a.TermAs[FieldOps[A]]("M")
-			ring := a.TermAs[RingOps[A]]("field_ring(M)")
-			chart := a.TermAs[RingOps[A]]("restrict_ring(field_ring(M), S)")
-			scalarField := a.TermAs[FieldOps[A]]("restrict_field(M, k)")
-			quotient := a.TermAs[module_record.ModuleOps[A, Set[A]]]("«quotient»")
-			chartModule := a.Have(
-				"the regular module of S is M's restricted to S",
-				"regular_module(restrict_ring(field_ring(M), S)) = "+
-					"restrict_module(regular_module(field_ring(M)), S)",
-				Simp(
-					Fwd(module_record.RegularModuleDef),
-					Fwd(module_record.RestrictRingDef),
-					Fwd(module_record.RestrictModuleDef)),
-				Refl())
-			space := a.Have(
-				"the quotient is a vector space over k",
-				"module_on(restrict_ring(field_ring(M), k), «quotient»)",
-				By(
-					Normalized,
-					subring,
-					inField,
-					kInS,
-					ideal,
-					chartModule,
-					comm_ring.SubringRingOn.Read(field.RingOn.Read(M)).At(S),
-					field.SubfieldRingSubfield.Read(M).At(k, S),
-					module_dimension.IdealQuotientModuleOn.At(chart, k, a.TermAs[Fun[A, A]]("M.inv"), H),
-					module_record.RestrictRingTwice.At(ring, S, k)))
-			finiteField := a.Have(
-				"k is a finite field",
-				"finite_field(restrict_field(M, k))",
-				By(
-					inField,
-					finiteK,
-					field.SubfieldFieldOn.Read(M).At(k),
-					finite_field.FiniteFieldDef.At(scalarField),
-					field.RestrictFieldDef.At(record, k)))
-			a.Show(
-				"a finite-dimensional space over a finite field has q^d elements, here the cosets",
-				By(
-					Normalized,
-					finiteField,
-					space,
-					colength,
-					finite_field.FiniteDimensionalSpaceSize.At(scalarField, quotient),
-					field.RestrictFieldRing.At(record, k),
-					finite_field.FieldSizeDef.At(scalarField),
-					field.RestrictFieldDef.At(record, k),
-					submodule.QuotientModuleDef,
-					module_record.RestrictModuleDef))
-		}),
-})}
-
 // ChartIdealFiniteQuotient — a nonzero ideal of a chart of a smooth curve has
 // finite colength over the constants and finitely many cosets: the colength is
 // finite on any curve over the line, and over the finite field k a quotient of
@@ -360,8 +488,12 @@ var ChartIdealFiniteQuotient = chartIdealFiniteQuotientThm{family.Add(registry.P
 			H *Expr[Set[A]],
 			curve, ideal, nonzero Fact,
 		) {
+			overLine := a.Have(
+				"the curve lies over the line of t",
+				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+				By(curve, SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
 			read := a.Conjuncts(
-				GroupPremises(curve, ChartSubring.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(overLine, ChartSubring.Read(L).At(k, A0, A1, A01, t)),
 				"the constants are a subfield of L",
 				"the constants lie in the chart",
 				"the chart is a subring of L")
@@ -370,8 +502,7 @@ var ChartIdealFiniteQuotient = chartIdealFiniteQuotientThm{family.Add(registry.P
 				"a nonzero ideal of a chart of a curve over the line has finite colength over k",
 				"finite_dimensional(«scalars», quotient_module(«chartVectors», H))",
 				By(
-					curve,
-					SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
+					overLine,
 					ideal,
 					nonzero,
 					algebraic_curve.NonzeroIdealFiniteColength.Read(L).At(k, A0, A1, A01, t, H)))
@@ -384,22 +515,22 @@ var ChartIdealFiniteQuotient = chartIdealFiniteQuotientThm{family.Add(registry.P
 					subring,
 					kInChart,
 					ideal,
-					ColengthCosetCount.Read(L).At(k, A0, H),
+					residue_points.ColengthCosetCount.Read(L).At(k, A0, H),
 					cardinality.HasSizeDef))
 		}),
 })}
 
-// ChartMaximalNonzero — the zero ideal is not maximal in a chart of a smooth
-// curve: were it maximal, the nonzero coordinate t would be a unit of A₀, so
-// its inverse would lie in both charts, hence in the constants, and the
+// ChartMaximalNonzero — the zero ideal is not maximal in a chart of a curve
+// over the line: were it maximal, the nonzero coordinate t would be a unit of
+// A₀, so its inverse would lie in both charts, hence in the constants, and the
 // inverse coordinate would be algebraic.
 var ChartMaximalNonzero = chartMaximalNonzeroThm{family.Add(registry.ProofEntry{
 	Name: "ChartMaximalNonzero",
-	Key:  "prop_955ca36b2e5af1e1",
+	Key:  "prop_923ced357195127e",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:set(A).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
 			"maximal_ideal(restrict_ring(field_ring(L), A₀), m)",
 		},
 		Conclusion: "m ≠ {L.zero}",
@@ -415,20 +546,16 @@ var ChartMaximalNonzero = chartMaximalNonzeroThm{family.Add(registry.ProofEntry{
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			inverse := a.TermAs[A]("L.inv(t)")
 			line := a.Have(
-				"t is a nonzero element of A₀ whose inverse lies in A₁ and is transcendental over A₀ ∩ A₁ = k",
+				"t is a nonzero element of the subring A₀ whose inverse "+
+					"lies in A₁ and is transcendental over A₀ ∩ A₁ = k",
 				"subfield(L, k) ∧ "+
 					"t ∈ A₀ ∧ "+
 					"t ≠ L.zero ∧ "+
 					"L.inv(t) ∈ A₁ ∧ "+
 					"A₀ ∩ A₁ = k ∧ "+
-					"¬algebraic_over(L, k, L.inv(t))",
-				By(
-					a.Unfolded(curve, SmoothFiniteFieldCurveDef),
-					algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
-			subring := a.Have(
-				"the chart is a subring of L",
-				"subring(field_ring(L), A₀)",
-				By(curve, ChartSubring.Read(L).At(k, A0, A1, A01, t)))
+					"¬algebraic_over(L, k, L.inv(t)) ∧ "+
+					"subring(field_ring(L), A₀)",
+				By(curve, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 			chartRing := a.Have(
 				"the chart is a ring under L's operations",
 				"comm_ring_on(restrict_ring(field_ring(L), A₀))",
@@ -457,7 +584,6 @@ var ChartMaximalNonzero = chartMaximalNonzeroThm{family.Add(registry.ProofEntry{
 					unit,
 					unitModulo,
 					line,
-					subring,
 					comm_ring.SubringSubset.At(ring, A0),
 					At(field.InvLeftUniqueOn.Read(L), v, t),
 					set_basic.SubsetDef))
@@ -511,7 +637,10 @@ var ChartIdealInvertible = chartIdealInvertibleThm{family.Add(registry.ProofEntr
 			chartRing := a.Have(
 				"the chart is a ring under L's operations",
 				"comm_ring_on(«chart»)",
-				By(subring, comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(A0)))
+				By(
+					curve,
+					SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
+					ChartCommRing.Read(L).At(k, A0, A1, A01, t)))
 			heights := a.Have(
 				"and finitely many cosets give finite height",
 				"∀J:set(A). ring_ideal(«chart», J) ∧ J ≠ {L.zero} ⇒ finite_ideal_height(«chart», J)",
@@ -535,5 +664,92 @@ var ChartIdealInvertible = chartIdealInvertibleThm{family.Add(registry.ProofEntr
 					ideal,
 					nonzero,
 					ideal_factorization.NonzeroIdealInvertible.Read(L).At(A0, H)))
+		}),
+})}
+
+// SmoothChartSpanInvertible — the span I over the chart A₀ of finitely many
+// members of the function field, constant_chart(L, A₀, E), when it is not
+// zero, is an invertible fractional ideal of A₀. A common denominator d ≠ zero
+// in A₀ carries I into A₀, so I is a bounded fractional ideal; and the chart is
+// a Dedekind domain, each of its nonzero ideals invertible, where a bounded
+// fractional ideal is invertible.
+var SmoothChartSpanInvertible = smoothChartSpanInvertibleThm{family.Add(registry.ProofEntry{
+	Name: "SmoothChartSpanInvertible",
+	Key:  "prop_6da93b2f85b246fb",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀E I:set(A).",
+		Hypotheses: []string{
+			"«scCurve»",
+			"finite(E)",
+			"E ⊆ L.carrier",
+			"I = constant_chart(field_ring(L), A₀, E)",
+			"I ≠ {L.zero}",
+		},
+		Conclusion: "invertible_fractional(field_ring(L), A₀, I)",
+	},
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			k, A0, A1, A01 *Expr[Set[A]],
+			t *Expr[A],
+			E, I *Expr[Set[A]],
+			curve, finiteE, inField, span, nonzero Fact,
+		) {
+			ring := a.TermAs[RingOps[A]]("field_ring(L)")
+			chartDomain := a.Have(
+				"the chart is a subring of L with fraction field L",
+				"subring(field_ring(L), A₀) ∧ fraction_field_carrier(field_ring(L), A₀)",
+				By(
+					curve,
+					ChartSubring.Read(L).At(k, A0, A1, A01, t),
+					SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
+					algebraic_curve.FractionFieldBothCharts.Read(L).At(k, A0, A1, A01, t)))
+			spanned := a.Have(
+				"I is the span of E, a submodule of L over the chart",
+				"I = module_span(«chart», regular_module(field_ring(L)), E) ∧ "+
+					"submodule(«chart», regular_module(field_ring(L)), I)",
+				By(
+					inField,
+					span,
+					chartDomain,
+					constant_field_extension.ConstantChartDef.At(ring, A0, E),
+					fractional_ideal.FieldModuleOn.Read(L).At(A0),
+					submodule.SpanSubmodule.At(
+						a.TermAs[RingOps[A]]("«chart»"),
+						a.TermAs[module_record.ModuleOps[A, A]]("regular_module(field_ring(L))"),
+						E)))
+			denominator := a.Have(
+				"a common denominator carries all of I into the chart",
+				"∃d:A. d ∈ A₀ ∧ d ≠ L.zero ∧ image(L.mul(d), I) ⊆ A₀",
+				By(
+					finiteE,
+					inField,
+					chartDomain,
+					spanned,
+					fractional_ideal.SubringSubmodule.Read(L).At(A0, A0),
+					set_order.SubsetRefl.At(A0),
+					set_order.SubsetRefl.At(I),
+					integral_element.FiniteSpanCommonDenominator.Read(L).At(A0, A0, E, I)))
+			nonzeroIdeals := a.Have(
+				"every nonzero ideal of the chart is invertible",
+				"∀J:set(A). ring_ideal(«chart», J) ∧ J ≠ {L.zero} ⇒ invertible_fractional(field_ring(L), A₀, J)",
+				Derive(func(b *Argument) {
+					J := b.FixAs[Set[A]]("J")
+					ideal := b.Assume()
+					b.Show(
+						"a nonzero ideal of a chart of a smooth curve is invertible",
+						By(curve, ideal, ChartIdealInvertible.Read(L).At(k, A0, A1, A01, t, J)))
+				}))
+			bounded := a.Have(
+				"the common denominator makes I a bounded fractional ideal",
+				"bounded_fractional(field_ring(L), A₀, I)",
+				By(nonzero, spanned, denominator, integral_element.BoundedFractionalDef.At(ring, A0, I)))
+			a.Show(
+				"a nonzero bounded fractional ideal of a Dedekind chart is invertible",
+				By(
+					chartDomain,
+					nonzeroIdeals,
+					bounded,
+					ideal_factorization.FractionalIdealInvertibleIffBounded.Read(L).At(A0, I)))
 		}),
 })}

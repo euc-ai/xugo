@@ -5,7 +5,9 @@
 // frontier of s is its closure less its interior: the points of the space
 // every open neighbourhood of which meets both s and its complement. It is
 // closed, it is the frontier of the complement too, and it is empty exactly
-// for the sets both open and closed.
+// for the sets both open and closed. The frontier of an open set is its
+// closure less the set, and it lies in c when the open set is closed in the
+// space less c.
 
 package topological_space
 
@@ -148,6 +150,26 @@ var ClosureDerived = closureDerivedThm{family.Add(registry.ProofEntry{
 // The frontier
 // ---------------------------------------------------------------------------
 
+// FrontierOfOpen — the frontier of an open set is its closure less the
+// set itself, an open set being its own interior. No axiom enters.
+var FrontierOfOpen = frontierOfOpenThm{family.Add(registry.ProofEntry{
+	Name: "FrontierOfOpen",
+	Key:  "prop_3295b10788767732",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀u:set(A).",
+		Hypotheses: []string{
+			"u ∈ T",
+		},
+		Conclusion: "frontier(T, u) = closure(T, u) ∖ u",
+	},
+		func(a *Argument, T *Expr[Set[Set[A]]], u *Expr[Set[A]], open Fact) {
+			a.Show(
+				"the closure less the interior, and u is its own interior",
+				Unfold(FrontierDef),
+				By(Normalized, open, InteriorOfOpen.At(T, u)))
+		}),
+})}
+
 // FrontierClosures — the frontier of a subset of the space is the meet
 // of its closure and the closure of its complement: the frontier is the
 // closure less the interior, the interior is the complement in the space
@@ -204,5 +226,37 @@ var FrontierClosed = frontierClosedThm{family.Add(registry.ProofEntry{
 					inSpace,
 					ClosureClosed.Read(topology).At(complement),
 					set_order.SubsetDiff.At(space, s)))
+		}),
+})}
+
+// FrontierSubsetRemoved — an open set u that is closed in the space less
+// c has its frontier in c: u is the trace there of a closed set d, which
+// holds the closure of u, so a point of the frontier lies in d and in the
+// space but not in u, and hence in c. No axiom enters.
+var FrontierSubsetRemoved = frontierSubsetRemovedThm{family.Add(registry.ProofEntry{
+	Name: "FrontierSubsetRemoved",
+	Key:  "prop_9c1229c383e8e027",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀u c:set(A).",
+		Hypotheses: []string{
+			"u ∈ T",
+			"closed_in(subtopology(T, ⋃T ∖ c), u)",
+		},
+		Conclusion: "frontier(T, u) ⊆ c",
+	},
+		func(a *Argument, T *Expr[Set[Set[A]]], u, c *Expr[Set[A]], open, closedOff Fact) {
+			d, trace := a.UnpackAs[Set[A]](a.Simplified(closedOff, Fwd(ClosedInSubtopology)), "d")
+			parts := a.Conjuncts(
+				trace,
+				"d is closed",
+				"and u is its trace on the space less c")
+			closed, traced := parts[0], parts[1]
+			hull := a.Have(
+				"d is a closed set around u, so it holds the closure of u",
+				"closure(T, u) ⊆ d",
+				BySets(ClosureMinimal.At(T, u, d), closed, traced))
+			a.Show(
+				"a point of the frontier lies in d and in the space but not in u, so it lies in c",
+				BySets(FrontierOfOpen.At(T, u), open, hull, a.Unfolded(closed, ClosedInDef), traced))
 		}),
 })}

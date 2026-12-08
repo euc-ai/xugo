@@ -25,10 +25,12 @@ var family = registry.NewFamily("manifold/smooth_manifold", familyCNF).
 		{Name: "transition", Text: "λc:prod(set(A), A → num → real). λd:prod(set(A), A → num → real). " +
 			"    snd(d) ∘ inverse_on(fst(c), snd(c))"},
 		{Name: "compatible atlas", Text: "{c:prod(set(A), A → num → real) | compatible_chart⟨n⟩(T, 𝒜, c)}"},
+		{Name: "chartPreimage", Text: "λc:prod(set(A), A → num → real). λf:(A → B). λE:set(B). " +
+			"    {x:A | x ∈ fst(c) ∧ f(x) ∈ E}"},
 		{Name: "map domain", Text: "λc:prod(set(A), A → num → real). " +
 			"λd:prod(set(B), B → num → real). " +
 			"λf:(A → B). " +
-			"    image(snd(c), {x:A | x ∈ fst(c) ∧ f(x) ∈ fst(d)})"},
+			"    image(snd(c), «chartPreimage»(c, f, fst(d)))"},
 		{Name: "coordinate map", Text: "λc:prod(set(A), A → num → real). " +
 			"λd:prod(set(B), B → num → real). " +
 			"λf:(A → B). " +

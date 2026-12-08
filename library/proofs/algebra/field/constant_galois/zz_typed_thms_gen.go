@@ -86,6 +86,37 @@ func (th constantCompositeGaloisReading[Car0]) At[Type0 TypePhantom](K, k Typed[
 	return th.fact.At(K, k, r)
 }
 
+type constantStableSubspaceThm struct{ entry *registry.ProofEntry }
+
+func (th constantStableSubspaceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantStableSubspaceThm) DepName() string { return th.entry.Name }
+
+func (th constantStableSubspaceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantStableSubspaceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantStableSubspaceThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]], r Typed[Nat], N Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, k, r, N)
+}
+
+type constantStableSubspaceReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantStableSubspaceReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantStableSubspaceThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantStableSubspaceReading[Car0] {
+	return constantStableSubspaceReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantStableSubspaceReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]], r Typed[Nat], N Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, k, r, N)
+}
+
 type constantTraceDualThm struct{ entry *registry.ProofEntry }
 
 func (th constantTraceDualThm) Entry() *registry.ProofEntry { return th.entry }

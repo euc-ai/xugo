@@ -171,11 +171,7 @@ var IntegrableAdd = integrableAddThm{family.Add(registry.ProofEntry{
 		f, g *Arrow[A, Real],
 		integrableF, integrableG Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		absF := a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(|f(x)|)")
 		absG := a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(|g(x)|)")
 		measurable := a.Have(
@@ -258,11 +254,7 @@ var IntegrableScale = integrableScaleThm{family.Add(registry.ProofEntry{
 		c *Expr[Real],
 		integrable Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		parts := a.Conjuncts(
 			a.Unfolded(integrable, RealIntegrableDef),
 			"f is measurable",

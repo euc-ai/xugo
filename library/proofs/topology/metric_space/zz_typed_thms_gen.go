@@ -185,6 +185,174 @@ func (th ballsBaseThm) Read[S interface {
 	return ballsBaseReading[Car0]{fact: Read(th.entry, instance)}
 }
 
+type betweenDistanceFromStartThm struct{ entry *registry.ProofEntry }
+
+func (th betweenDistanceFromStartThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th betweenDistanceFromStartThm) DepName() string { return th.entry.Name }
+
+func (th betweenDistanceFromStartThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th betweenDistanceFromStartThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th betweenDistanceFromStartThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], a, b Typed[Type0], t Typed[Real], z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, d, a, b, t, z)
+}
+
+type betweenDistanceFromStartReading struct{ fact Fact }
+
+func (th betweenDistanceFromStartReading) AsFact() Fact { return th.fact }
+
+func (th betweenDistanceFromStartThm) Read(instance any) betweenDistanceFromStartReading {
+	return betweenDistanceFromStartReading{fact: Read(th.entry, instance)}
+}
+
+type betweenDistanceToEndThm struct{ entry *registry.ProofEntry }
+
+func (th betweenDistanceToEndThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th betweenDistanceToEndThm) DepName() string { return th.entry.Name }
+
+func (th betweenDistanceToEndThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th betweenDistanceToEndThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th betweenDistanceToEndThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], a, b Typed[Type0], t Typed[Real], z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, d, a, b, t, z)
+}
+
+type betweenDistanceToEndReading struct{ fact Fact }
+
+func (th betweenDistanceToEndReading) AsFact() Fact { return th.fact }
+
+func (th betweenDistanceToEndThm) Read(instance any) betweenDistanceToEndReading {
+	return betweenDistanceToEndReading{fact: Read(th.entry, instance)}
+}
+
+type betweenEndInThm struct{ entry *registry.ProofEntry }
+
+func (th betweenEndInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th betweenEndInThm) DepName() string { return th.entry.Name }
+
+func (th betweenEndInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th betweenEndInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th betweenEndInThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], a, b Typed[Type0], t Typed[Real], z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, d, a, b, t, z)
+}
+
+type betweenEndInReading struct{ fact Fact }
+
+func (th betweenEndInReading) AsFact() Fact { return th.fact }
+
+func (th betweenEndInThm) Read(instance any) betweenEndInReading {
+	return betweenEndInReading{fact: Read(th.entry, instance)}
+}
+
+type betweenFractionAtMostOneThm struct{ entry *registry.ProofEntry }
+
+func (th betweenFractionAtMostOneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th betweenFractionAtMostOneThm) DepName() string { return th.entry.Name }
+
+func (th betweenFractionAtMostOneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th betweenFractionAtMostOneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th betweenFractionAtMostOneThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], a, b Typed[Type0], t Typed[Real], z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, d, a, b, t, z)
+}
+
+type betweenFractionAtMostOneReading struct{ fact Fact }
+
+func (th betweenFractionAtMostOneReading) AsFact() Fact { return th.fact }
+
+func (th betweenFractionAtMostOneThm) Read(instance any) betweenFractionAtMostOneReading {
+	return betweenFractionAtMostOneReading{fact: Read(th.entry, instance)}
+}
+
+type betweenFractionNonnegThm struct{ entry *registry.ProofEntry }
+
+func (th betweenFractionNonnegThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th betweenFractionNonnegThm) DepName() string { return th.entry.Name }
+
+func (th betweenFractionNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th betweenFractionNonnegThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th betweenFractionNonnegThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], a, b Typed[Type0], t Typed[Real], z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, d, a, b, t, z)
+}
+
+type betweenFractionNonnegReading struct{ fact Fact }
+
+func (th betweenFractionNonnegReading) AsFact() Fact { return th.fact }
+
+func (th betweenFractionNonnegThm) Read(instance any) betweenFractionNonnegReading {
+	return betweenFractionNonnegReading{fact: Read(th.entry, instance)}
+}
+
+type betweenPointInThm struct{ entry *registry.ProofEntry }
+
+func (th betweenPointInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th betweenPointInThm) DepName() string { return th.entry.Name }
+
+func (th betweenPointInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th betweenPointInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th betweenPointInThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], a, b Typed[Type0], t Typed[Real], z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, d, a, b, t, z)
+}
+
+type betweenPointInReading struct{ fact Fact }
+
+func (th betweenPointInReading) AsFact() Fact { return th.fact }
+
+func (th betweenPointInThm) Read(instance any) betweenPointInReading {
+	return betweenPointInReading{fact: Read(th.entry, instance)}
+}
+
+type betweenStartInThm struct{ entry *registry.ProofEntry }
+
+func (th betweenStartInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th betweenStartInThm) DepName() string { return th.entry.Name }
+
+func (th betweenStartInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th betweenStartInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th betweenStartInThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], a, b Typed[Type0], t Typed[Real], z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, d, a, b, t, z)
+}
+
+type betweenStartInReading struct{ fact Fact }
+
+func (th betweenStartInReading) AsFact() Fact { return th.fact }
+
+func (th betweenStartInThm) Read(instance any) betweenStartInReading {
+	return betweenStartInReading{fact: Read(th.entry, instance)}
+}
+
 type boundedIffInBallThm struct{ entry *registry.ProofEntry }
 
 func (th boundedIffInBallThm) Entry() *registry.ProofEntry { return th.entry }
@@ -896,6 +1064,26 @@ func (th lindelofSeparableThm) Read[S interface {
 	MetricSpaceStructure | proof.AnyStructure
 }, Car0 on.Carrier](instance proof.Instance[S, Car0]) lindelofSeparableReading[Car0] {
 	return lindelofSeparableReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type metricBetweenDefThm struct{ entry *registry.ProofEntry }
+
+func (th metricBetweenDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th metricBetweenDefThm) DepName() string { return th.entry.Name }
+
+func (th metricBetweenDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th metricBetweenDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th metricBetweenDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th metricBetweenDefThm) At[Type0 TypePhantom](M Typed[Set[Type0]], d Typed[Fun2[Type0, Type0, Real]], a, b Typed[Type0], t Typed[Real], z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(M, d, a, b, t, z)
 }
 
 type metricBoundedDefThm struct{ entry *registry.ProofEntry }

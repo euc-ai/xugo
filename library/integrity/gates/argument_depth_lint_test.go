@@ -2,7 +2,6 @@ package gates
 
 import (
 	"go/ast"
-	"go/parser"
 	"go/token"
 	"testing"
 )
@@ -22,11 +21,8 @@ const argumentDepthBound = 6
 func TestLintArgumentDepth(t *testing.T) {
 	deepest := 0
 	for _, f := range chapterProofFiles(t) {
-		fset := token.NewFileSet()
-		file, err := parser.ParseFile(fset, f, nil, parser.SkipObjectResolution)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
-		}
+		fset := chapterFileSet(t)
+		file := chapterAST(t, f)
 		for _, decl := range file.Decls {
 			depth, past := argumentDepth(decl)
 			if depth > deepest {
@@ -39,7 +35,7 @@ func TestLintArgumentDepth(t *testing.T) {
 			}
 		}
 	}
-	if deepest < 2 {
+	if wholeCorpus(t) && deepest < 2 {
 		t.Fatalf("no argument read inside another (deepest %d) — the reader broke, the gate is vacuous", deepest)
 	}
 }

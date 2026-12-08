@@ -34,23 +34,31 @@ The field record is explicit: under `∀L:field_on(A).` the text writes
 
 | member | statement |
 |---|---|
+| `AutomorphismMapsInto` | an automorphism of `M` over `K` sends each member of `M` into `M` |
 | `AutomorphismsSubgroup` | Aut_K(M) is a subgroup of the permutations inside `symmetric_group(M)` |
 | `GaloisGroupCarrier` | the carrier of `galois_group(L, K, M)` is `field_automorphisms(L, K, M)` |
 | `GaloisGroupOn` | `galois_group(L, K, M)` is a group on its set |
 | `GaloisGroupSubgroup` | a subgroup of `galois_group(L, K, M)` is exactly a subgroup of the permutations inside `field_automorphisms(L, K, M)` |
+| `GaloisGroupPower` | the powers of any permutation `s` in the monoid of `galois_group(L, K, M)` are its powers under composition, whether or not `s` is an automorphism: the Galois group composes as the permutation group does |
+| `AutomorphismPowerIn` | each power of an automorphism of `M` over `K` is one |
 | `AutomorphismsTowerSubgroup` | for `K ⊆ E`, `field_automorphisms(L, E, M)` is a subgroup of `galois_group(L, K, M)` |
 | `EmbeddingPermutation` | an onto embedding of `M` fixing `K` is represented by an automorphism of `M` over `K`, extended by the identity off `M` |
-| `FiniteSubfieldAutomorphism` | a map of a finite extension `l` of `k` that keeps sums, products and one, fixes `k` and keeps `l` is an automorphism of `l` over `k` |
-| `AutomorphismRingHomomorphism` | an automorphism of `M` is a ring homomorphism of the restricted field |
+| `FiniteSubfieldAutomorphism` | a map of a finite extension `M` of `K` that keeps sums, products and one, fixes `K` and keeps `M` is an automorphism of `M` over `K` |
 | `AutomorphismFixesUnits` | an automorphism of a subfield `M` fixes `zero` and `one` |
+| `AutomorphismRingHomomorphism` | an automorphism of `M` is a ring homomorphism of the restricted field |
+| `AutomorphismRingIsomorphism` | The map of a subfield automorphism is a ring isomorphism of that subfield. |
+| `DirectedUnionAutomorphism` | Compatible automorphisms of a directed family of subfields induce an automorphism of their union |
 | `AutomorphismPermutesRoots` | an automorphism fixing `K` sends a root in `M` of a polynomial over `K` to a root |
-| `FiniteOrbitPolynomial` | a finite subgroup orbit in `M` is the root set of a polynomial over its fixed field, separable and split over `M` |
-| `FixedFieldSubfield` | the field fixed by automorphisms of `M` is a subfield |
-| `AutomorphismsAgreeOnGenerators` | two automorphisms of `K(S)` that agree on `K` and on `S` are equal |
+| `FiniteOrbitPolynomial` | a finite subgroup orbit in `M`, of automorphisms over any base, is the root set of a polynomial over its fixed field, separable and split over `M` |
+| `FixedFieldSubfield` | the field fixed by automorphisms of `M` over any base is a subfield |
+| `AutomorphismsAgreeOnGenerators` | two automorphisms of `E(S)`, over any base, that agree on `E` and on `S` are equal |
 | `FixedFieldAntitone` | more automorphisms fix fewer points |
 | `SubfieldFixed` | `K ⊆ fixed_field(M, Aut_K(M))` |
 | `AutomorphismsAntitone` | fixing a larger set leaves fewer automorphisms |
-| `FixedFieldAutomorphisms` | a set `H` of automorphisms of `M` lies in `field_automorphisms(L, fixed_field(M, H), M)` |
+| `FixedFieldAutomorphisms` | a set `H` of automorphisms of `M`, over any base, lies in `field_automorphisms(L, fixed_field(M, H), M)` |
+| `AutomorphismSubringHomomorphism` | An automorphism of a subfield M is a ring homomorphism into L from every subring of L inside M |
+| `AutomorphismsAgreeOnAdjoin` | Two automorphisms over K, of subfields holding K and S, that agree on S agree on K(S) |
+| `FixedFieldOfGenerator` | A set of permutations made of powers of its member p fixes what p fixes |
 
 Multiplying the distinct linear factors indexed by a finite orbit gives
 a polynomial whose roots are that orbit (`FiniteOrbitPolynomial`).
@@ -73,20 +81,20 @@ independence clears them. The two inequalities meet in Artin's theorem.
 
 | member | statement |
 |---|---|
-| `Dedekind` | a combination of finitely many automorphisms of `M` with coefficients in `L` that vanishes on `M` has every coefficient zero |
+| `Dedekind` | a combination of finitely many automorphisms of `M`, over any base, with coefficients in `L` that vanishes on `M` has every coefficient zero |
+| `DedekindOnBasis` | Dedekind tested on a basis: a combination of finitely many automorphisms of `L` fixing `K`, with weights in `L`, that vanishes on a finite `K`-basis of `L` has every weight zero |
 | `AutomorphismsBound` | a finite extension has finitely many automorphisms fixing `K`, at most `[M : K]` |
-| `AutomorphismOrderFacts` | an automorphism `s` of a finite extension has an order: `0 < permutation_order(s)`, `s^permutation_order(s)` is the identity and no smaller positive power is, and `permutation_order(s) ∣ card(field_automorphisms(M, K, L))` |
-| `ArtinIndependentBound` | Artin's lemma: a subset of `M` independent over `fixed_field(M, H)` has at most `card(H)` members |
-| `ArtinFixedField` | a finite group `H` of automorphisms: `[M : fixed_field(M, H)] = card(H)` |
-| `ArtinAutomorphisms` | `field_automorphisms(L, fixed_field(M, H), M) = H` |
+| `AutomorphismOrderFacts` | an automorphism `s` of a finite extension has an order: `0 < permutation_order(s)`, `s^permutation_order(s)` is the identity, and `permutation_order(s) ∣ card(field_automorphisms(L, K, M))` |
+| `ArtinIndependentBound` | Artin's lemma: for a finite group `H` of automorphisms of `M` over any base, a subset of `M` independent over `fixed_field(M, H)` has at most `card(H)` members |
+| `ArtinFixedField` | a finite group `H` of automorphisms over any base: `[M : fixed_field(M, H)] = card(H)` |
+| `ArtinAutomorphisms` | for a finite group `H` of automorphisms of `M` over any base, `field_automorphisms(L, fixed_field(M, H), M) = H` |
 | `AutomorphismsOrderPositive` | Above a finite extension of K, the automorphisms fixing a set holding K have a positive count |
 
 ## The sum of the conjugates
 
-Under a finite group of automorphisms of a subfield `C` fixing `K` —
-`field_automorphisms(M, K, C)`, the four members below naming the
-ambient field `M` and the extension `C` — each automorphism is a
-`K`-linear map of `C` (`AutomorphismLinear`), and the sum of the
+Under a finite group of automorphisms of a subfield `M` fixing `K`,
+`field_automorphisms(L, K, M)`, each automorphism is a
+`K`-linear map of `M` (`AutomorphismLinear`), and the sum of the
 conjugates of `b`, `Σ_g g(b)` over the group, is fixed by every
 automorphism `h`: `h` carries the sum to the sum over the translates
 `h ∘ g`, a one-to-one self-map of the finite group (`GaloisTraceFixed`).
@@ -101,7 +109,30 @@ sum lands in `K` and is `K`-linear there:
 
 | member | statement |
 |---|---|
-| `AutomorphismLinear` | an automorphism of `C` fixing `K` is a `K`-linear map of `C` |
-| `GaloisTraceFixed` | under finitely many automorphisms of `C` fixing `K`, the sum of the conjugates of `b ∈ C` is fixed by each of them |
-| `GaloisTraceNonzero` | the sum of finitely many automorphisms of `C` fixing `K` is not the zero map on `C` |
-| `GaloisTraceIntegral` | under finitely many automorphisms of `C` fixing `K`, the sum of the conjugates of an element integral over a subring `S ⊆ K` is integral over `S` |
+| `AutomorphismLinear` | an automorphism of `M` fixing `K` is a `K`-linear map of `M` |
+| `PermutationSumTranslate` | in a commutative monoid, a finite sum over a set `H` of permutations is unchanged when each index `q` becomes `p q`, provided left translation by `p` keeps `H` inside itself |
+| `GaloisTraceFixed` | under finitely many automorphisms of `M` fixing `K`, the sum of the conjugates of `b ∈ M` is fixed by each of them |
+| `GaloisTraceNonzero` | the sum of finitely many automorphisms of `M` fixing `K` is not the zero map on `M` |
+| `GaloisTraceIntegral` | under finitely many automorphisms of `M` fixing `K`, the sum of the conjugates of an element integral over a subring `S ⊆ K` is integral over `S` |
+
+## Hilbert's Theorem 90
+
+A crossed homomorphism from a finite group of automorphisms of `M` to the nonzero elements of `M` is a coboundary: it is `σ ↦ σ(b)/b` for one nonzero `b`. The proof is Dedekind's independence applied to the combination of the automorphisms with the cocycle's values as coefficients. The cyclic case reads: an element of norm one is `σ(b)/b`.
+
+
+In the cyclic case the cocycle is the twisted norms of a along a generator p: `twisted_norm(L, p, a, n)` starts at one and steps by x ↦ a · p(x) (`nat_arith`'s `function_iterate`), so it is a · p(a) ⋯ pⁿ⁻¹(a), and at the order of p it is the norm of a.
+
+| member | statement |
+|---|---|
+| `Hilbert90Cocycle` | for a finite set `H` of automorphisms of `M` over any base, closed under composition, a map `f` from `H` to the nonzero elements of `M` with `f(στ) = f(σ)·σ(f(τ))` is `σ ↦ σ(b)/b` for a nonzero `b` in `M` |
+| `TwistedNormDef` | `twisted_norm`: field_ops(A) → permutation(A) → A → num → A, the n-th iterate of x ↦ a · p(x) at one |
+| `TwistedNormZero` | the zeroth twisted norm is one |
+| `TwistedNormSuc` | each twisted norm is a times the image under p of the one before |
+| `TwistedNormOne` | the first twisted norm of a ∈ M along an automorphism of M is a |
+| `TwistedNormIn` | the twisted norms of a ∈ M along an automorphism of M lie in M |
+| `TwistedNormNonzero` | and are nonzero when a is |
+| `TwistedNormCocycle` | the twisted norm at i + j is the one at i times the image under pⁱ of the one at j |
+| `TwistedNormProduct` | the n-th twisted norm of a is the product of the pʲ(a), j < n; at the order of p, the norm of a |
+| `Hilbert90ForGenerator` | for an automorphism p of M over any base, of order n, a nonzero a ∈ M whose twisted norm at n is one is p(b)/b for a nonzero b ∈ M |
+| `TwistedNormAgrees` | two permutations agreeing on M, one an automorphism of M, have the same twisted norms of a ∈ M |
+| `Hilbert90RootOfUnity` | for an automorphism p of M over any base, of order s·h, a nonzero a ∈ M fixed by pˢ whose twisted norm at s has h-th power one is p(b)/b for a nonzero b ∈ M: pˢ fixes the twisted norms of a, so the norm at s·h is the h-th power of the norm at s |

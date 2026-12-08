@@ -204,6 +204,37 @@ func (th linearDeterminantComposeReading[Car0]) At[Type0, Type1 TypePhantom](M T
 	return th.fact.At(M, f, g)
 }
 
+type linearDeterminantCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th linearDeterminantCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th linearDeterminantCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th linearDeterminantCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th linearDeterminantCongruenceThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th linearDeterminantCongruenceThm) At[Type0, Type1 TypePhantom](K Typed[FieldOps[Type0]], M Typed[ModuleOps[Type0, Type1]], f, g Typed[Fun[Type1, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, M, f, g)
+}
+
+type linearDeterminantCongruenceReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th linearDeterminantCongruenceReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th linearDeterminantCongruenceThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) linearDeterminantCongruenceReading[Car0] {
+	return linearDeterminantCongruenceReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th linearDeterminantCongruenceReading[Car0]) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Type0, Type1]], f, g Typed[Fun[Type1, Type1]]) Fact {
+	return th.fact.At(M, f, g)
+}
+
 type linearDeterminantFromBasisThm struct{ entry *registry.ProofEntry }
 
 func (th linearDeterminantFromBasisThm) Entry() *registry.ProofEntry { return th.entry }
@@ -320,4 +351,66 @@ func (th moduleDeterminantDefThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th moduleDeterminantDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], f Typed[Fun[Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f)
+}
+
+type mappedCoordinateProductThm struct{ entry *registry.ProofEntry }
+
+func (th mappedCoordinateProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mappedCoordinateProductThm) DepName() string { return th.entry.Name }
+
+func (th mappedCoordinateProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mappedCoordinateProductThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th mappedCoordinateProductThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], n Typed[Nat], e, h, t Typed[Fun[Nat, Type1]], f Typed[Fun[Type1, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, n, e, h, t, f)
+}
+
+type mappedCoordinateProductReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th mappedCoordinateProductReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th mappedCoordinateProductThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) mappedCoordinateProductReading[Car0, Car1] {
+	return mappedCoordinateProductReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th mappedCoordinateProductReading[Car0, Car1]) At[Type1 TypePhantom](n Typed[Nat], e, h, t Typed[Fun[Nat, Type1]], f Typed[Fun[Type1, Type1]]) Fact {
+	return th.fact.At(n, e, h, t, f)
+}
+
+type moduleBasisMatrixOverThm struct{ entry *registry.ProofEntry }
+
+func (th moduleBasisMatrixOverThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th moduleBasisMatrixOverThm) DepName() string { return th.entry.Name }
+
+func (th moduleBasisMatrixOverThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th moduleBasisMatrixOverThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th moduleBasisMatrixOverThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], n Typed[Nat], e Typed[Fun[Nat, Type1]], f Typed[Fun[Type1, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, n, e, f)
+}
+
+type moduleBasisMatrixOverReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th moduleBasisMatrixOverReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th moduleBasisMatrixOverThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) moduleBasisMatrixOverReading[Car0, Car1] {
+	return moduleBasisMatrixOverReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th moduleBasisMatrixOverReading[Car0, Car1]) At[Type1 TypePhantom](n Typed[Nat], e Typed[Fun[Nat, Type1]], f Typed[Fun[Type1, Type1]]) Fact {
+	return th.fact.At(n, e, f)
 }

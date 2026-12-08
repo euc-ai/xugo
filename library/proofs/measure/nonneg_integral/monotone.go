@@ -90,11 +90,7 @@ var MonotoneConvergence = monotoneConvergenceThm{family.Add(registry.ProofEntry{
 			u *Arrow[A, Real],
 			measurable, rising, simple, reach Fact,
 		) {
-			sigma := a.Conjuncts(
-				a.Unfolded(measure, measure_space.MeasureOn),
-				"the measurable sets form a sigma algebra",
-				"the empty set has measure zero",
-				"countable disjoint unions have the series of their measures")[0]
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			unions := a.Conjuncts(
 				a.Unfolded(sigma, sigma_algebra.SigmaAlgebraOnDef),
 				"every measurable set lies in Ω",
@@ -337,11 +333,7 @@ var MonotoneConvergence = monotoneConvergenceThm{family.Add(registry.ProofEntry{
 		) {
 			sup := a.TermAs[ExtendedNonnegReal]("«sup»")
 			limitIntegral := a.TermAs[ExtendedNonnegReal]("nonneg_integral(Ω, S, μ, «limit»)")
-			sigma := a.Conjuncts(
-				a.Unfolded(measure, measure_space.MeasureOn),
-				"the measurable sets form a sigma algebra",
-				"the empty set has measure zero",
-				"countable disjoint unions have the series of their measures")[0]
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			termsBelow := a.Have(
 				"each f(n) lies below the supremum of the sequence",
 				"∀n:num. ∀x:A. f(n, x) ≤ «limit»(x)",
@@ -513,11 +505,7 @@ var MonotoneConvergenceSimple = monotoneConvergenceSimpleThm{family.Add(registry
 		g *Arrow[A, ExtendedNonnegReal],
 		simple, rising, supremum Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		images := a.TermAs[Fun2[Nat, A, ExtendedNonnegReal]]("λn:num. λx:A. extended_of_real(s(n, x))")
 		limit := a.TermAs[Fun[A, ExtendedNonnegReal]](
 			"λx:A. extended_sup(image(λn:num. extended_of_real(s(n, x)), 𝕌))")
@@ -602,11 +590,7 @@ var NonnegIntegralAdd = nonnegIntegralAddThm{family.Add(registry.ProofEntry{
 		f, g *Arrow[A, ExtendedNonnegReal],
 		fMeasurable, gMeasurable Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := a.Simplified(measure_space.MeasureSigmaAlgebra.Read(measure))
 		s, sApproximates := a.UnpackAs[Fun2[Nat, A, Real]](
 			GroupPremises(sigma, fMeasurable, measure_simple.SimpleApproximation.At(Ω, S, f)), "s")
 		sParts := a.Conjuncts(
@@ -833,10 +817,7 @@ var NonnegIntegralIndicator = nonnegIntegralIndicatorThm{family.Add(registry.Pro
 		z *Expr[ExtendedNonnegReal],
 		event Fact,
 	) {
-		sigma := a.Have(
-			"the measurable sets form a sigma algebra",
-			"sigma_algebra_on(Ω, S)",
-			By(measure, measure_space.MeasureOn.At(Ω, S, μ)))
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		finiteHeights := a.Have(
 			"cuts of embedded real heights are measurable and integrate to the scaled mass",
 			Statement{
@@ -1079,10 +1060,7 @@ var NonnegIntegralPushforward = nonnegIntegralPushforwardThm{family.Add(registry
 		}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 			V *Expr[Set[B]], T *Expr[Set[Set[B]]], ν *Arrow[Set[B], ExtendedNonnegReal], F *Arrow[A, B],
 			s *Arrow[B, Real], measure, targetMeasure, fMeasurable, agreement, sSimple Fact) {
-			targetSigma := a.Have(
-				"the measurable sets of V form a sigma algebra",
-				"sigma_algebra_on(V, T)",
-				By(targetMeasure, measure_space.MeasureOn.At(V, T, ν)))
+			targetSigma := measure_space.MeasureSigmaAlgebra.Read(targetMeasure)
 			parts := a.Have(
 				"F maps into V and the simple function is measurable, finite-valued, and nonnegative there",
 				"image(F, Ω) ⊆ V ∧ real_measurable(V, T, s) ∧ finite(image(s, V)) ∧ (∀y:B. y ∈ V ⇒ &0 ≤ s(y))",
@@ -1225,10 +1203,7 @@ var NonnegIntegralPushforward = nonnegIntegralPushforwardThm{family.Add(registry
 			k *Arrow[B, ExtendedNonnegReal],
 			measure, targetMeasure, fMeasurable, agreement, kMeasurable Fact,
 		) {
-			targetSigma := a.Have(
-				"the measurable sets of V form a sigma algebra",
-				"sigma_algebra_on(V, T)",
-				By(targetMeasure, measure_space.MeasureOn.At(V, T, ν)))
+			targetSigma := measure_space.MeasureSigmaAlgebra.Read(targetMeasure)
 			_, chosen := a.UnpackAs[Fun2[Nat, B, Real]](
 				GroupPremises(targetSigma, kMeasurable, measure_simple.SimpleApproximation.At(V, T, k)), "s")
 			approximation := a.Conjuncts(

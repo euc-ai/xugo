@@ -123,10 +123,7 @@ var ChartEvaluation = chartEvaluationThm{family.Add(registry.ProofEntry{
 			inclusion := arg.Have(
 				"the inclusion of k into M is a ring map",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					kSub,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+				By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			coefficientRing := ring_homomorphism.Source.Read(inclusion)
 			KInM := arg.Have(
 				"K lies in M",
@@ -987,10 +984,7 @@ var ChartPointFromMap = chartPointFromMapThm{family.Add(registry.ProofEntry{
 			inclusion := arg.Have(
 				"the inclusion of k into M is a ring map",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					kSub,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+				By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			chartParts := arg.Conjuncts(
 				GroupPremises(
 					kSub, KSub, kInK, xInM, form, Read(projective_curve.ChartSubring, M).At(k, K, n, r, x, H)),

@@ -2,7 +2,9 @@
 // the increasing supremum of simple functions. The approximation at level
 // n rounds the truncation min(f, n) down to the grid of step 2⁻ⁿ: an
 // integer part of a bounded measurable real function, which is what makes
-// it simple.
+// it simple. Read in the reals, a nonnegative measurable function is the
+// pointwise limit of simple functions below it, and a signed one the limit
+// of differences of two such sequences, one for each of its parts.
 
 package measure_simple
 
@@ -15,7 +17,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
+	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
+	"github.com/euc-ai/xugo/library/proofs/real/real_sequences"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
+	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/sigma_algebra"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -538,5 +544,310 @@ var SimpleApproximation = simpleApproximationThm{family.Add(registry.ProofEntry{
 		a.Show(
 			"the sₙ = kₙ/2ⁿ are simple, increase, stay below f and have f as their supremum",
 			By(simple, increasing, below, supremum))
+	}),
+})}
+
+// SimpleApproximationReal — a nonnegative measurable real function u is
+// the pointwise limit of an increasing sequence of simple functions below
+// it. Read u in [0, ∞] and take the simple functions SimpleApproximation
+// gives: the embedding of the reals keeps their order below u, and an
+// increasing sequence of nonnegative reals converges to its supremum u(x).
+var SimpleApproximationReal = simpleApproximationRealThm{family.Add(registry.ProofEntry{
+	Name: "SimpleApproximationReal",
+	Key:  "prop_9e14dc163851d618",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω:set(A). ∀S:set(set(A)). ∀u:(A → real).",
+		Hypotheses: []string{
+			"sigma_algebra_on(Ω, S)",
+			"real_measurable(Ω, S, u)",
+			"∀x:A. x ∈ Ω ⇒ &0 ≤ u(x)",
+		},
+		Conclusion: "∃s:(num → A → real). " +
+			"    (∀n:num. measure_simple(Ω, S, s(n))) ∧ " +
+			"    (∀n:num. ∀x:A. x ∈ Ω ⇒ s(n, x) ≤ s(n + 1, x)) ∧ " +
+			"    (∀n:num. ∀x:A. x ∈ Ω ⇒ s(n, x) ≤ u(x)) ∧ " +
+			"    (∀x:A. x ∈ Ω ⇒ (λn:num. s(n, x)) ⟶ u(x))",
+	}, func(
+		a *Argument,
+		Ω *Expr[Set[A]],
+		S *Expr[Set[Set[A]]],
+		u *Arrow[A, Real],
+		sigma, measurable, nonneg Fact,
+	) {
+		embedded := a.TermAs[Fun[A, ExtendedNonnegReal]]("λx:A. extended_of_real(u(x))")
+		embeddedMeasurable := a.Have(
+			"u, read in [0, ∞], is measurable",
+			"extended_measurable(Ω, S, λx:A. extended_of_real(u(x)))",
+			By(sigma, measurable, measurable_function.ExtendedMeasurableOfReal.At(Ω, S, u)))
+		s, approximation := a.UnpackAs[Fun[Nat, Fun[A, Real]]](
+			GroupPremises(sigma, embeddedMeasurable, SimpleApproximation.At(Ω, S, embedded)))
+		parts := a.Conjuncts(
+			approximation,
+			"each sₙ is simple",
+			"the sₙ increase on Ω",
+			"they lie below u in [0, ∞]",
+			"and u is their supremum there")
+		below := a.Have(
+			"so they lie below u, the embedding keeping the order of the nonnegative reals",
+			"∀n:num. ∀x:A. x ∈ Ω ⇒ s(n, x) ≤ u(x)",
+			Derive(func(b *Argument) {
+				n := b.FixAs[Nat]("n")
+				x := b.FixAs[A]("x")
+				inΩ := b.Assume()
+				b.Show(
+					"sₙ(x) ≤ u(x) in [0, ∞], and u(x) is nonnegative",
+					By(
+						inΩ,
+						nonneg.At(x),
+						parts[2].At(n, x),
+						extended_nonneg_real.OfRealLe.At(b.TermAs[Real]("s(n, x)"), u.Apply(x))))
+			}))
+		converges := a.Have(
+			"and they converge to u",
+			"∀x:A. x ∈ Ω ⇒ (λn:num. s(n, x)) ⟶ u(x)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				inΩ := b.Assume()
+				nonnegative := b.Have(
+					"each sₙ(x) is nonnegative, sₙ being simple",
+					"∀n:num. &0 ≤ s(n, x)",
+					By(inΩ, parts[0], NonnegSimpleDef))
+				increasing := b.Have(
+					"and they increase",
+					"∀n:num. s(n, x) ≤ s(n + 1, x)",
+					By(inΩ, parts[1]))
+				b.Show(
+					"an increasing sequence of nonnegative reals converges to its supremum, here u(x)",
+					By(
+						inΩ,
+						nonneg.At(x),
+						nonnegative,
+						increasing,
+						parts[3],
+						extended_nonneg_real.SupSequenceOfReal.At(b.TermAs[Fun[Nat, Real]]("λn:num. s(n, x)"), u.Apply(x))))
+			}))
+		a.Take(s)
+		a.Show(
+			"the sₙ are simple, increase, lie below u and converge to it",
+			By(parts[0], parts[1], below, converges))
+	}),
+})}
+
+// SignedSimpleApproximation — a measurable real function u is the
+// pointwise limit of measurable functions tₙ with finitely many values on
+// Ω, zero off it, whose errors |u − tₙ| stay below |u|. Take simple
+// functions aₙ increasing to the positive part max(u, 0) and bₙ to the
+// negative part max(−u, 0) (SimpleApproximationReal), and tₙ = aₙ − bₙ on
+// Ω: where u(x) ≥ 0 the negative part vanishes, and with it bₙ(x), while
+// 0 ≤ aₙ(x) ≤ u(x); where u(x) < 0 the roles change.
+var SignedSimpleApproximation = signedSimpleApproximationThm{family.Add(registry.ProofEntry{
+	Name: "SignedSimpleApproximation",
+	Key:  "prop_7796a762b52dc58a",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω:set(A). ∀S:set(set(A)). ∀u:(A → real).",
+		Hypotheses: []string{
+			"sigma_algebra_on(Ω, S)",
+			"real_measurable(Ω, S, u)",
+		},
+		Conclusion: "∃t:(num → A → real). " +
+			"    (∀n:num. real_measurable(Ω, S, t(n)) ∧ finite(image(t(n), Ω))) ∧ " +
+			"    (∀n:num. ∀x:A. x ∉ Ω ⇒ t(n, x) = &0) ∧ " +
+			"    (∀n:num. ∀x:A. x ∈ Ω ⇒ |u(x) - t(n, x)| ≤ |u(x)|) ∧ " +
+			"    (∀x:A. x ∈ Ω ⇒ (λn:num. t(n, x)) ⟶ u(x))",
+	}, func(
+		a *Argument,
+		Ω *Expr[Set[A]],
+		S *Expr[Set[Set[A]]],
+		u *Arrow[A, Real],
+		sigma, measurable Fact,
+	) {
+		zero := a.TermAs[Real]("&0")
+		partsMeasurable := a.Conjuncts(
+			GroupPremises(sigma, measurable, measurable_function.RealMeasurableParts.At(Ω, S, u)),
+			"the positive part max(u, 0) is measurable",
+			"and so is the negative part max(−u, 0)")
+		positivePartNonneg := a.Have(
+			"the positive part is nonnegative",
+			"∀x:A. x ∈ Ω ⇒ &0 ≤ max(u(x), &0)",
+			By(real_sup_inf.MaxUpperBound))
+		negativePartNonneg := a.Have(
+			"and so is the negative part",
+			"∀x:A. x ∈ Ω ⇒ &0 ≤ max(-u(x), &0)",
+			By(real_sup_inf.MaxUpperBound))
+		_, positive := a.UnpackAs[Fun[Nat, Fun[A, Real]]](
+			GroupPremises(
+				sigma,
+				partsMeasurable[0],
+				positivePartNonneg,
+				SimpleApproximationReal.At(Ω, S, a.TermAs[Fun[A, Real]]("λx:A. max(u(x), &0)"))),
+			"a")
+		_, negative := a.UnpackAs[Fun[Nat, Fun[A, Real]]](
+			GroupPremises(
+				sigma,
+				partsMeasurable[1],
+				negativePartNonneg,
+				SimpleApproximationReal.At(Ω, S, a.TermAs[Fun[A, Real]]("λx:A. max(-u(x), &0)"))),
+			"b")
+		aParts := a.Conjuncts(
+			positive,
+			"each aₙ is simple",
+			"the aₙ increase",
+			"they lie below the positive part",
+			"and converge to it")
+		bParts := a.Conjuncts(
+			negative,
+			"each bₙ is simple",
+			"the bₙ increase",
+			"they lie below the negative part",
+			"and converge to it")
+		t, tDef := a.LetAs[Fun[Nat, Fun[A, Real]]]("t", "λn:num. λx:A. COND(x ∈ Ω, a(n, x) - b(n, x), &0)")
+		regular := a.Have(
+			"each tₙ is measurable and takes finitely many values on Ω",
+			"∀n:num. real_measurable(Ω, S, t(n)) ∧ finite(image(t(n), Ω))",
+			Derive(func(c *Argument) {
+				n := c.FixAs[Nat]("n")
+				an := c.TermAs[Fun[A, Real]]("a(n)")
+				bn := c.TermAs[Fun[A, Real]]("b(n)")
+				difference := c.TermAs[Fun[A, Real]]("λx:A. a(n, x) - b(n, x)")
+				aSimple := c.Conjuncts(
+					c.Unfolded(aParts[0].At(n), NonnegSimpleDef),
+					"aₙ is measurable",
+					"with finitely many values on Ω",
+					"and nonnegative there")
+				bSimple := c.Conjuncts(
+					c.Unfolded(bParts[0].At(n), NonnegSimpleDef),
+					"bₙ is measurable",
+					"with finitely many values on Ω",
+					"and nonnegative there")
+				differenceMeasurable := c.Have(
+					"aₙ − bₙ is measurable, the sum of aₙ and −bₙ",
+					"real_measurable(Ω, S, λx:A. a(n, x) - b(n, x))",
+					Simp(Fwd(real_ring.RealSubDef)),
+					By(
+						sigma,
+						aSimple[0],
+						bSimple[0],
+						measurable_function.RealMeasurableNeg.At(Ω, S, bn),
+						measurable_function.RealMeasurableAdd.At(Ω, S, an, c.TermAs[Fun[A, Real]]("λx:A. -b(n, x)"))))
+				measurableT := c.Have(
+					"and so is tₙ, its restriction to the measurable set Ω",
+					"real_measurable(Ω, S, t(n))",
+					tDef.Rw(),
+					By(
+						sigma,
+						differenceMeasurable,
+						sigma_algebra.SigmaAlgebraOnDef.At(Ω, S),
+						measurable_function.RealMeasurableOnEvent.At(Ω, S, Ω, difference)))
+				onΩ := c.Have(
+					"on Ω, tₙ is aₙ − bₙ",
+					"∀x:A. x ∈ Ω ⇒ t(n, x) = a(n, x) - b(n, x)",
+					Derive(func(d *Argument) {
+						d.FixAs[A]("x")
+						inΩ := d.Assume()
+						d.Show(
+							"tₙ keeps aₙ − bₙ on Ω",
+							tDef.Rw(),
+							ByArith(inΩ))
+					}))
+				c.Show(
+					"so tₙ takes on Ω the values of aₙ − bₙ, finitely many as those of aₙ and bₙ are",
+					By(
+						measurableT,
+						onΩ,
+						aSimple[1],
+						bSimple[1],
+						set_image.ImageCongruence.At(c.TermAs[Fun[A, Real]]("t(n)"), difference, Ω),
+						finite_set.FiniteImageCombine.At(
+							an, bn, c.TermAs[Fun2[Real, Real, Real]]("λy:real. λz:real. y - z"), Ω)))
+			}))
+		vanishes := a.Have(
+			"each tₙ is 0 off Ω",
+			"∀n:num. ∀x:A. x ∉ Ω ⇒ t(n, x) = &0",
+			Derive(func(c *Argument) {
+				c.FixAs[Nat]("n")
+				c.FixAs[A]("x")
+				outside := c.Assume()
+				c.Show(
+					"tₙ keeps aₙ − bₙ on Ω only",
+					tDef.Rw(),
+					ByArith(outside))
+			}))
+		bounded := a.Have(
+			"the error |u − tₙ| stays below |u| on Ω",
+			"∀n:num. ∀x:A. x ∈ Ω ⇒ |u(x) - t(n, x)| ≤ |u(x)|",
+			Derive(func(c *Argument) {
+				c.FixAs[Nat]("n")
+				x := c.FixAs[A]("x")
+				inΩ := c.Assume()
+				ux := u.Apply(x)
+				minusUx := c.TermAs[Real]("-u(x)")
+				bounds := c.Have(
+					"0 ≤ aₙ(x) ≤ max(u(x), 0) and 0 ≤ bₙ(x) ≤ max(−u(x), 0)",
+					"&0 ≤ a(n, x) ∧ a(n, x) ≤ max(u(x), &0) ∧ &0 ≤ b(n, x) ∧ b(n, x) ≤ max(-u(x), &0)",
+					By(inΩ, aParts[0], aParts[2], bParts[0], bParts[2], NonnegSimpleDef))
+				c.Do(tDef.Rw())
+				c.Cases(c.Term("&0 ≤ u(x)"))
+				c.When(
+					"where u(x) ≥ 0 the negative part is 0, so bₙ(x) = 0 and 0 ≤ aₙ(x) ≤ u(x)",
+					func(d *Argument, nonnegU Fact) {
+						d.Show(
+							"so |u(x) − aₙ(x)| ≤ u(x)",
+							ByArith(
+								inΩ,
+								nonnegU,
+								bounds,
+								real_sup_inf.RealMaxDef.At(ux, zero),
+								real_sup_inf.RealMaxDef.At(minusUx, zero)))
+					})
+				c.Otherwise(
+					"where u(x) < 0 the positive part is 0, so aₙ(x) = 0 and 0 ≤ bₙ(x) ≤ −u(x)",
+					func(d *Argument, negativeU Fact) {
+						d.Show(
+							"so |u(x) + bₙ(x)| ≤ −u(x)",
+							ByArith(
+								inΩ,
+								negativeU,
+								bounds,
+								real_sup_inf.RealMaxDef.At(ux, zero),
+								real_sup_inf.RealMaxDef.At(minusUx, zero)))
+					})
+			}))
+		converges := a.Have(
+			"and tₙ(x) → u(x) on Ω, where tₙ(x) = aₙ(x) − bₙ(x) → max(u(x), 0) − max(−u(x), 0) = u(x)",
+			"∀x:A. x ∈ Ω ⇒ (λn:num. t(n, x)) ⟶ u(x)",
+			Derive(func(c *Argument) {
+				x := c.FixAs[A]("x")
+				inΩ := c.Assume()
+				ux := u.Apply(x)
+				recombine := c.Have(
+					"the positive part less the negative part is u(x)",
+					"max(u(x), &0) - max(-u(x), &0) = u(x)",
+					ByArith(
+						real_sup_inf.RealMaxDef.At(ux, zero),
+						real_sup_inf.RealMaxDef.At(c.TermAs[Real]("-u(x)"), zero)))
+				onΩ := c.Have(
+					"at a point of Ω, tₙ(x) is aₙ(x) − bₙ(x)",
+					"(λn:num. t(n, x)) = (λn:num. a(n, x) - b(n, x))",
+					tDef.Rw(),
+					Funext(),
+					ByArith(inΩ))
+				c.Show(
+					"and the differences converge to the difference of the limits",
+					onΩ.Rw(),
+					By(
+						inΩ,
+						recombine,
+						aParts[3],
+						bParts[3],
+						real_sequences.LimitSub.At(
+							c.TermAs[Fun[Nat, Real]]("λn:num. a(n, x)"),
+							c.TermAs[Fun[Nat, Real]]("λn:num. b(n, x)"),
+							c.TermAs[Real]("max(u(x), &0)"),
+							c.TermAs[Real]("max(-u(x), &0)"))))
+			}))
+		a.Take(t)
+		a.Show(
+			"the tₙ are measurable with finitely many values, zero off Ω, within |u| of u and converge to it",
+			By(regular, vanishes, bounded, converges))
 	}),
 })}

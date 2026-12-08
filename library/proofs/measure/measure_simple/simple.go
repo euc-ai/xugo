@@ -19,7 +19,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/sigma_algebra"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -310,12 +309,7 @@ var SimpleIntegralIndicator = simpleIntegralIndicatorThm{family.Add(registry.Pro
 		c *Expr[Real],
 		measurable, nonnegC Fact,
 	) {
-		laws := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")
-		sigma := laws[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		indicator := a.TermAs[Fun[A, Real]]("«indicator»")
 		values := a.Have(
 			"the function takes only the values c and 0",
@@ -402,7 +396,12 @@ var SimpleIntegralIndicator = simpleIntegralIndicatorThm{family.Add(registry.Pro
 				Fwd(finite_set.FiniteRules),
 				Fwd(set_basic.InInsert),
 				Fwd(set_basic.NotInEmpty)),
-			By(extended_nonneg_real.MulComm, extended_nonneg_real.MulZero, extended_nonneg_real.AddZero))
+			By(
+				extended_nonneg_real.MulComm.At(
+					a.TermAs[ExtendedNonnegReal]("extended_of_real(&0)"),
+					a.TermAs[ExtendedNonnegReal]("μ(Ω ∖ E)")),
+				extended_nonneg_real.MulZero.At(a.TermAs[ExtendedNonnegReal]("μ(Ω ∖ E)")),
+				extended_nonneg_real.AddZero))
 		a.Show(
 			"the function is simple, with that integral",
 			By(simple, partitioned, evaluated))
@@ -434,12 +433,7 @@ var SimpleIntegralScale = simpleIntegralScaleThm{family.Add(registry.ProofEntry{
 		c *Expr[Real],
 		simple, nonnegC Fact,
 	) {
-		laws := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")
-		sigma := laws[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		parts := a.Conjuncts(
 			a.Unfolded(simple, NonnegSimpleDef),
 			"s is measurable",
@@ -629,12 +623,7 @@ var SimpleIntegralRefine = simpleIntegralRefineThm{family.Add(registry.ProofEntr
 		h *Arrow2[Real, Real, Real],
 		simpleS, simpleT Fact,
 	) {
-		laws := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")
-		sigma := laws[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		finitePairs := a.Have(
 			"the pairs of values (s, t) takes on Ω are finitely many",
 			"finite(«pairs»)",
@@ -812,9 +801,9 @@ var SimpleIntegralMono = simpleIntegralMonoThm{family.Add(registry.ProofEntry{
 })}
 
 // SimpleAdd — the sum of two simple functions is simple: measurable as a sum
-// of measurable functions, nonnegative on Ω, and finitely valued there, each
-// of its values being y + z for one of the finitely many pairs of values
-// (y, z) the two take together.
+// of measurable functions, nonnegative on Ω, and finitely valued there, its
+// value s(x) + t(x) being a function of the values s and t take, finitely
+// many each.
 var SimpleAdd = simpleAddThm{family.Add(registry.ProofEntry{
 	Name: "SimpleAdd",
 	Key:  "prop_37a992a2f70b8806",
@@ -843,46 +832,19 @@ var SimpleAdd = simpleAddThm{family.Add(registry.ProofEntry{
 			"t is measurable",
 			"t takes finitely many values on Ω",
 			"t is nonnegative on Ω")
-		pairsFinite := a.Have(
-			"s and t take finitely many pairs of values together on Ω",
-			"finite(image(λx:A. (s(x), t(x)), Ω))",
-			By(simpleS, simpleT, SimplePairsFinite.At(Ω, S, s, t)))
-		reached := a.Have(
-			"the value of s + t at a point x of Ω is y + z for the pair (y, z) of values at x",
-			Statement{
-				Binders:    "∀x:A.",
-				Hypotheses: []string{"x ∈ Ω"},
-				Conclusion: "s(x) + t(x) ∈ " +
-					"image(λp:prod(real, real). fst(p) + snd(p), image(λx:A. (s(x), t(x)), Ω))",
-			},
-			Derive(func(b *Argument) {
-				x := b.FixAs[A]("x")
-				inΩ := b.Assume()
-				b.Show(
-					"the pair at x is (s(x), t(x))",
-					By(
-						inΩ,
-						set_basic.InImage.At(
-							b.TermAs[Fun[Prod[Real, Real], Real]]("λp:prod(real, real). fst(p) + snd(p)"),
-							b.TermAs[Set[Prod[Real, Real]]]("image(λx:A. (s(x), t(x)), Ω)"),
-							b.TermAs[Real]("s(x) + t(x)")),
-						set_image.FunInImage.At(b.TermAs[Fun[A, Prod[Real, Real]]]("λx:A. (s(x), t(x))"), Ω, x),
-						pairs.Fst,
-						pairs.Snd))
-			}))
-		values := a.Have(
-			"so s + t takes its values on Ω among the sums of those pairs",
-			"image(λx:A. s(x) + t(x), Ω) ⊆ "+
-				"image(λp:prod(real, real). fst(p) + snd(p), image(λx:A. (s(x), t(x)), Ω))",
-			By(reached, set_image.ImageSubsetIff))
 		measurableSum := a.Have(
 			"s + t is measurable",
 			"real_measurable(Ω, S, λx:A. s(x) + t(x))",
 			By(sigma, partsS[0], partsT[0], measurable_function.RealMeasurableAdd))
 		finiteSum := a.Have(
-			"it takes finitely many values on Ω",
+			"it takes finitely many values on Ω, s(x) + t(x) being "+
+				"a function of the finitely many values of s and of t",
 			"finite(image(λx:A. s(x) + t(x), Ω))",
-			By(pairsFinite, values, finite_set.FiniteImage, finite_set.FiniteSubset))
+			By(
+				partsS[1],
+				partsT[1],
+				finite_set.FiniteImageCombine.At(
+					s, t, a.TermAs[Fun2[Real, Real, Real]]("λy:real. λz:real. y + z"), Ω)))
 		nonnegSum := a.Have(
 			"and it is nonnegative on Ω",
 			"∀x:A. x ∈ Ω ⇒ &0 ≤ s(x) + t(x)",
@@ -1029,12 +991,7 @@ var SimpleIntegralRestrict = simpleIntegralRestrictThm{family.Add(registry.Proof
 		E *Expr[Set[A]],
 		simple, measurable Fact,
 	) {
-		laws := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")
-		sigma := laws[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		parts := a.Conjuncts(
 			a.Unfolded(simple, NonnegSimpleDef),
 			"s is measurable",

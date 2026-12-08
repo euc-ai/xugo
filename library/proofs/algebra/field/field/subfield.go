@@ -784,6 +784,135 @@ var SubfieldInters = subfieldIntersThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// DirectedUnionSubfield — the union of a nonempty directed family of
+// subfields is a subfield: zero and one lie in any member, a point of the
+// union lies in a member holding its negative and its inverse, and two
+// points lie in one member, which holds their sum and their product.
+var DirectedUnionSubfield = directedUnionSubfieldThm{family.Add(registry.ProofEntry{
+	Name: "DirectedUnionSubfield",
+	Key:  "prop_1736d9e1b8f5b830",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:field_ops(A). ∀D:set(set(A)).",
+		Hypotheses: []string{
+			"∃L:set(A). L ∈ D",
+			"∀L:set(A). L ∈ D ⇒ subfield(F, L)",
+			"∀L J:set(A). L ∈ D ∧ J ∈ D ⇒ ∃H:set(A). H ∈ D ∧ L ⊆ H ∧ J ⊆ H",
+		},
+		Conclusion: "subfield(F, ⋃D)",
+	}, func(a *Argument, F *Expr[FieldOps[A]], D *Expr[Set[Set[A]]], nonempty, fields, directed Fact) {
+		bothInMember := a.Have(
+			"any two elements of the union belong to a common subfield",
+			"∀x y:A. x ∈ ⋃D ∧ y ∈ ⋃D ⇒ ∃H:set(A). H ∈ D ∧ x ∈ H ∧ y ∈ H",
+			BySets(directed))
+		chosen, member := a.UnpackAs[Set[A]](nonempty, "chosen")
+		constants := a.Have(
+			"the chosen subfield contains both field constants",
+			"F.zero ∈ chosen ∧ F.one ∈ chosen",
+			By(member, fields, SubfieldZero.At(F, chosen), SubfieldOne.At(F, chosen)))
+		oneAndZero := a.Have(
+			"so zero and one lie in the union",
+			"F.zero ∈ ⋃D ∧ F.one ∈ ⋃D",
+			BySets(member, constants))
+		carrier := a.Have(
+			"each member is contained in the ambient field",
+			"⋃D ⊆ F.carrier",
+			Derive(func(b *Argument) {
+				b.Do(Simp(Fwd(set_basic.SubsetDef)))
+				b.FixAs[A]("x")
+				belongs := b.Assume()
+				W, atMember := b.ObtainAs[Set[A]](
+					"choose a subfield containing x",
+					"∃W:set(A). W ∈ D ∧ x ∈ W",
+					BySets(belongs))
+				inside := b.Have(
+					"use the field condition in W",
+					"W ⊆ F.carrier",
+					By(atMember, fields, SubfieldSubset.At(F, W)))
+				b.Show(
+					"pass to the union",
+					BySets(atMember, inside))
+			}))
+		negation := a.Have(
+			"a subfield containing x contains its negative",
+			"∀x:A. x ∈ ⋃D ⇒ -x ∈ ⋃D",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				belongs := b.Assume()
+				W, atMember := b.ObtainAs[Set[A]](
+					"choose a subfield containing x",
+					"∃W:set(A). W ∈ D ∧ x ∈ W",
+					BySets(belongs))
+				inside := b.Have(
+					"use the field condition in W",
+					"-x ∈ W",
+					By(atMember, fields, SubfieldNeg.At(F, W, x)))
+				b.Show(
+					"pass to the union",
+					BySets(atMember, inside))
+			}))
+		inversion := a.Have(
+			"a subfield containing x contains its inverse",
+			"∀x:A. x ∈ ⋃D ⇒ F.inv(x) ∈ ⋃D",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				belongs := b.Assume()
+				W, atMember := b.ObtainAs[Set[A]](
+					"choose a subfield containing x",
+					"∃W:set(A). W ∈ D ∧ x ∈ W",
+					BySets(belongs))
+				inside := b.Have(
+					"use the field condition in W",
+					"F.inv(x) ∈ W",
+					By(atMember, fields, SubfieldInv.At(F, W, x)))
+				b.Show(
+					"pass to the union",
+					BySets(atMember, inside))
+			}))
+		sums := a.Have(
+			"compute the sum in a common subfield",
+			"∀x y:A. x ∈ ⋃D ∧ y ∈ ⋃D ⇒ x + y ∈ ⋃D",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				y := b.FixAs[A]("y")
+				points := b.Assume()
+				H, contains := b.ObtainAs[Set[A]](
+					"choose a member containing both operands",
+					"∃H:set(A). H ∈ D ∧ x ∈ H ∧ y ∈ H",
+					By(points, bothInMember))
+				sum := b.Have(
+					"this member contains the sum",
+					"x + y ∈ H",
+					By(fields, contains, SubfieldAdd.At(F, H, x, y)))
+				b.Show(
+					"the sum lies in the union",
+					BySets(contains, sum))
+			}))
+		products := a.Have(
+			"compute the product in a common subfield",
+			"∀x y:A. x ∈ ⋃D ∧ y ∈ ⋃D ⇒ x * y ∈ ⋃D",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				y := b.FixAs[A]("y")
+				points := b.Assume()
+				H, contains := b.ObtainAs[Set[A]](
+					"choose a member containing both factors",
+					"∃H:set(A). H ∈ D ∧ x ∈ H ∧ y ∈ H",
+					By(points, bothInMember))
+				product := b.Have(
+					"this member contains the product",
+					"x * y ∈ H",
+					By(fields, contains, SubfieldMul.At(F, H, x, y)))
+				b.Show(
+					"the product lies in the union",
+					BySets(contains, product))
+			}))
+		a.Show(
+			"the union is closed under the field operations",
+			Simp(Fwd(SubfieldDef)),
+			By(carrier, oneAndZero, negation, inversion, sums, products))
+	}),
+})}
+
 // SubfieldTrans — a subfield of a subfield is a subfield: the inclusions
 // compose, and restriction keeps the operations, so l's closure conditions
 // are the same in F.
@@ -857,6 +986,70 @@ var FractionFieldCarrierDef = fractionFieldCarrierDefThm{family.Define(registry.
 			"    fraction_field_carrier(R, S) ⇔ " +
 			"    S ⊆ R.carrier ∧ (∀z:A. z ∈ R.carrier ⇒ ∃a b:A. a ∈ S ∧ b ∈ S ∧ b ≠ R.zero ∧ R.mul(z, b) = a)",
 	},
+})}
+
+// FractionFieldInSubfield — a subfield M that holds S holds every member of a
+// subfield K made of the fractions of S: a member z of K is a/b with a and b
+// in S and b nonzero, so z = a·b⁻¹, a product of members of M.
+var FractionFieldInSubfield = fractionFieldInSubfieldThm{family.Add(registry.ProofEntry{
+	Name: "FractionFieldInSubfield",
+	Key:  "prop_358b70d324a63060",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀K M S:set(A).",
+		Hypotheses: []string{
+			"subfield(L, K)",
+			"subfield(L, M)",
+			"fraction_field_carrier(restrict_ring(field_ring(L), K), S)",
+			"S ⊆ M",
+		},
+		Conclusion: "K ⊆ M",
+	}, func(
+		a *Argument,
+		L FieldFact[on.L],
+		K, M, S *Expr[Set[A]],
+		subfieldK, subfieldM, fractions, inM Fact,
+	) {
+		lops := a.TermAs[FieldOps[A]]("L")
+		a.Show(
+			"each member of K is a fraction of members of S, which M holds",
+			Simp(Fwd(set_basic.SubsetDef)),
+			Derive(func(b *Argument) {
+				b.FixAs[A]("z")
+				inK := b.Assume()
+				num, den, fraction := b.Obtain2As[A, A](
+					"z is a quotient a/b of members of S",
+					"∃a b:A. a ∈ S ∧ b ∈ S ∧ b ≠ L.zero ∧ z * b = a",
+					By(
+						inK,
+						fractions,
+						FractionFieldCarrierDef.At(a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), K)"), S)),
+					Named("a", "b"))
+				members := b.Have(
+					"z, a and b lie in L, and a and b in M",
+					"z ∈ L.carrier ∧ a ∈ L.carrier ∧ b ∈ L.carrier ∧ a ∈ M ∧ b ∈ M",
+					BySets(
+						inK,
+						fraction,
+						inM,
+						subfieldK,
+						subfieldM,
+						SubfieldSubset.At(lops, K),
+						SubfieldSubset.At(lops, M)))
+				quotient := b.Have(
+					"so z = a·b⁻¹",
+					"z = a * L.inv(b)",
+					ByArith(L, members, fraction))
+				b.Show(
+					"a product of members of M",
+					By(
+						Normalized,
+						quotient,
+						members,
+						subfieldM,
+						SubfieldInv.At(lops, M, den),
+						SubfieldMul.At(lops, M, num, b.TermAs[A]("L.inv(b)"))))
+			}))
+	}),
 })}
 
 // FractionFieldCarrierMono — a carrier made of the fractions of X is made of

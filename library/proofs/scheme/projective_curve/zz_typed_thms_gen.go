@@ -560,6 +560,37 @@ func (th formsFreeModuleThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d
 	return th.Inst[Type0]().At(R, n, d)
 }
 
+type formsPrimeMissingVariableThm struct{ entry *registry.ProofEntry }
+
+func (th formsPrimeMissingVariableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formsPrimeMissingVariableThm) DepName() string { return th.entry.Name }
+
+func (th formsPrimeMissingVariableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formsPrimeMissingVariableThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th formsPrimeMissingVariableThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], n, r Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(M, n, r, P)
+}
+
+type formsPrimeMissingVariableReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formsPrimeMissingVariableReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formsPrimeMissingVariableThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formsPrimeMissingVariableReading[Car0] {
+	return formsPrimeMissingVariableReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formsPrimeMissingVariableReading[Car0]) At[Type0 TypePhantom](n, r Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(n, r, P)
+}
+
 type formsSubspaceThm struct{ entry *registry.ProofEntry }
 
 func (th formsSubspaceThm) Entry() *registry.ProofEntry { return th.entry }
@@ -698,6 +729,37 @@ func (th hyperplaneSectionBoundThm) Read[S interface {
 
 func (th hyperplaneSectionBoundReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, d, e Typed[Nat], E, X Typed[Set[Fun[Fun[Nat, Nat], Type0]]], F Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(k, n, d, e, E, X, F)
+}
+
+type idealVariablePowersGenerateThm struct{ entry *registry.ProofEntry }
+
+func (th idealVariablePowersGenerateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th idealVariablePowersGenerateThm) DepName() string { return th.entry.Name }
+
+func (th idealVariablePowersGenerateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th idealVariablePowersGenerateThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th idealVariablePowersGenerateThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n Typed[Nat], I Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+	return th.Inst[Type0]().At(M, k, n, I)
+}
+
+type idealVariablePowersGenerateReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th idealVariablePowersGenerateReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th idealVariablePowersGenerateThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) idealVariablePowersGenerateReading[Car0] {
+	return idealVariablePowersGenerateReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th idealVariablePowersGenerateReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n Typed[Nat], I Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+	return th.fact.At(k, n, I)
 }
 
 type planeCurveHilbertFunctionThm struct{ entry *registry.ProofEntry }
@@ -1159,4 +1221,35 @@ func (th transcendentalPairBoundThm) Read[S interface {
 
 func (th transcendentalPairBoundReading[Car0]) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type1]], k Typed[Set[Type0]], n, d Typed[Nat], E Typed[Set[Fun[Fun[Nat, Nat], Type0]]], σ Typed[Fun[Type0, Type1]], y Typed[Fun[Nat, Type1]], j, a, b, p, q Typed[Nat]) Fact {
 	return th.fact.At(L, k, n, d, E, σ, y, j, a, b, p, q)
+}
+
+type variablePowersGenerateThm struct{ entry *registry.ProofEntry }
+
+func (th variablePowersGenerateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th variablePowersGenerateThm) DepName() string { return th.entry.Name }
+
+func (th variablePowersGenerateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th variablePowersGenerateThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th variablePowersGenerateThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, N_0 Typed[Nat], X Typed[Fun2[Nat, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
+	return th.Inst[Type0]().At(M, k, n, N_0, X)
+}
+
+type variablePowersGenerateReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th variablePowersGenerateReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th variablePowersGenerateThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) variablePowersGenerateReading[Car0] {
+	return variablePowersGenerateReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th variablePowersGenerateReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, N_0 Typed[Nat], X Typed[Fun2[Nat, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
+	return th.fact.At(k, n, N_0, X)
 }

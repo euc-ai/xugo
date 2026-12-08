@@ -10,6 +10,7 @@ import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
@@ -24,7 +25,8 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	RingOps[X TypePhantom] = module_record.RingOps[X]
+	FieldOps[X TypePhantom] = field.FieldOps[X]
+	RingOps[X TypePhantom]  = module_record.RingOps[X]
 )
 
 type cosetEqIdealIffThm struct{ entry *registry.ProofEntry }
@@ -1026,6 +1028,37 @@ func (th rationalIdealDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th rationalIdealDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, S, I Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, k, S, I)
+}
+
+type rationalIdealPreimageThm struct{ entry *registry.ProofEntry }
+
+func (th rationalIdealPreimageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rationalIdealPreimageThm) DepName() string { return th.entry.Name }
+
+func (th rationalIdealPreimageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rationalIdealPreimageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th rationalIdealPreimageThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, S, T, I Typed[Set[Type0]], σ Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(L, k, S, T, I, σ)
+}
+
+type rationalIdealPreimageReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th rationalIdealPreimageReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th rationalIdealPreimageThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rationalIdealPreimageReading[Car0] {
+	return rationalIdealPreimageReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th rationalIdealPreimageReading[Car0]) At[Type0 TypePhantom](k, S, T, I Typed[Set[Type0]], σ Typed[Fun[Type0, Type0]]) Fact {
+	return th.fact.At(k, S, T, I, σ)
 }
 
 type strictIdealInclusionLowersIndexThm struct{ entry *registry.ProofEntry }

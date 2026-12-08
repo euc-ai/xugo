@@ -29,9 +29,8 @@ import (
 )
 
 // PolynomialImageSubmodule — polynomial values over a subring form a
-// submodule of the ambient field: S[x] is a subring of L holding S, so a
-// submodule of L over its own scalars, and restricting those scalars to S
-// keeps a submodule.
+// submodule of the ambient field: S[x] is a subring of L holding S, and a
+// subring holding S is an S-submodule of L.
 var PolynomialImageSubmodule = polynomialImageSubmoduleThm{family.Add(registry.ProofEntry{
 	Name: "PolynomialImageSubmodule",
 	Key:  "prop_1cc824853308ce99",
@@ -57,18 +56,9 @@ var PolynomialImageSubmodule = polynomialImageSubmoduleThm{family.Add(registry.P
 			"S[x] is a subring of L",
 			"S lies in S[x]",
 			"x lies in S[x]")
-		selfModule := a.Have(
-			"a subring of L, S[x] is a submodule of L over its own scalars",
-			"submodule(restrict_ring(field_ring(L), polynomial_image(field_ring(L), S, x)), "+
-				"    regular_module(field_ring(L)), "+
-				"    polynomial_image(field_ring(L), S, x))",
-			By(subring[0], fractional_ideal.SubringSubmodule.Read(L).At(Sx)))
 		a.Show(
-			"restricting the scalars to S, which lies in S[x], keeps a submodule",
-			By(
-				subring[1],
-				submodule.SubmoduleRestrictScalars.Read(selfModule).At(
-					a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), S)"))))
+			"a subring of L holding S, S[x] is an S-submodule of L",
+			By(subring[0], subring[1], fractional_ideal.SubringSubmodule.Read(L).At(S, Sx)))
 	}),
 })}
 

@@ -14,12 +14,12 @@
     <a class="brand" href="./">XuGo</a>
     <nav class="nav">
       <a href="corpus/">Corpus</a>
-      <a href="landmarks.html">Landmarks</a>
+      <a href="landmarks">Landmarks</a>
       <a href="#faq">FAQ</a>
-      <a href="architecture.html">Architecture</a>
-      <a href="practice.html">Practice</a>
+      <a href="architecture">Architecture</a>
+      <a href="practice">Practice</a>
       <a href="https://github.com/euc-ai/xugo">GitHub</a>
-      <a href="zh/index.html" lang="zh-CN">中文</a>
+      <a href="zh/" lang="zh-CN">中文</a>
     </nav>
   </div>
 </header>
@@ -33,7 +33,7 @@
   <!-- end README.md -->
   <div class="actions">
     <a class="button primary" href="corpus/">Browse the corpus</a>
-    <a class="button" href="landmarks.html">Landmarks</a>
+    <a class="button" href="landmarks">Landmarks</a>
     <a class="button" href="#faq">FAQ</a>
     <a class="button" href="https://github.com/euc-ai/xugo">Source on GitHub</a>
   </div>
@@ -67,39 +67,32 @@
       </div>
     </div>
     <p>XuGo is built in Go. People and AI decide together what to prove and how a chapter is organized; the AI explores the proofs; a logical kernel checks every inference. In XuGo a theorem is a variable, a chapter of mathematics is a Go package, and the whole library is a software project that compiles, runs and is reused like any other.</p>
-    <p>XuGo carries analysis, topology, number theory, model theory, ∞-categories, algebraic geometry, probability and causal reasoning together on a very small set of concepts, with none of the internal friction of type transport. The mathematics XuGo covers can be seen in the <a href="corpus/">Corpus</a>; representative theorems XuGo has proved are on the <a href="landmarks.html">Landmarks</a> page.</p>
+    <p>XuGo carries analysis, topology, number theory, model theory, ∞-categories, algebraic geometry, probability and causal reasoning together on a very small set of concepts, with none of the internal friction of type transport. The mathematics XuGo covers can be seen in the <a href="corpus/">Corpus</a>; representative theorems XuGo has proved are on the <a href="landmarks">Landmarks</a> page.</p>
     <!-- end README.md -->
   </div>
 </section>
 
 <section class="section wrap follow" id="highlights">
   <div class="prose">
-    <p>For the architecture, see <a href="architecture.html">Architecture</a>; for XuGo in practice, see <a href="practice.html">Practice</a>.</p>
+    <p>For the architecture, see <a href="architecture">Architecture</a>; for XuGo in practice, see <a href="practice">Practice</a>.</p>
     <p>A few of the results the corpus reaches:</p>
   </div>
   <div class="cards">
-    <a class="card" href="corpus/member/int_num/quadratic_reciprocity/QuadraticReciprocity.html">
-      <span class="area">Number theory</span>
-      <h3>Quadratic reciprocity</h3>
-      <p>For distinct odd primes p and q, (p/q)(q/p) = (−1)<sup>(p−1)/2 · (q−1)/2</sup>, proved with the
-      quadratic Gauss sum in a field of characteristic q.</p>
-      <code>int_num/quadratic_reciprocity.QuadraticReciprocity</code>
-    </a>
-    <a class="card" href="corpus/member/algebra/field/number_field/class_number/ClassNumberFinite.html">
+    <a class="card" href="corpus/member/algebra/field/number_field/class_number/ClassNumberFinite">
       <span class="area">Algebraic number theory</span>
       <h3>The class number is finite</h3>
       <p>The ideal class group of a number field is finite: its ring of integers has an
       integral basis, and at that basis the ideals of bounded norm cover the classes.</p>
       <code>algebra/field/number_field/class_number.ClassNumberFinite</code>
     </a>
-    <a class="card" href="corpus/member/scheme/serre_duality/RiemannRoch.html">
+    <a class="card" href="corpus/member/scheme/serre_duality/RiemannRoch">
       <span class="area">Curves</span>
       <h3>Riemann–Roch</h3>
       <p>ℓ(M) − dim Hom(M, ω) = deg M + 1 − g for an invertible lattice pair on a curve,
       which may be singular, through Serre duality.</p>
       <code>scheme/serre_duality.RiemannRoch</code>
     </a>
-    <a class="card" href="corpus/member/scheme/weil_curve/WeilConjecturesOverFiniteFields.html">
+    <a class="card" href="corpus/member/scheme/weil_curve/WeilConjecturesOverFiniteFields">
       <span class="area">Curves over finite fields</span>
       <h3>The Weil conjectures for curves</h3>
       <p>For every smooth projective curve over every finite field: the zeta function is
@@ -107,28 +100,36 @@
       point counts keep the Hasse–Weil bound.</p>
       <code>scheme/weil_curve.WeilConjecturesOverFiniteFields</code>
     </a>
-    <a class="card" href="corpus/member/simplicial/kan_fibration/ExactAtTotal.html">
+    <a class="card" href="corpus/member/scheme/etale/curve/curve_etale_cohomology/EtaleCohomologyOfCurve">
+      <span class="area">Étale cohomology</span>
+      <h3>The étale cohomology of a curve</h3>
+      <p>Over the algebraic closure of a finite field, with coefficients μ<sub>n</sub> for n a power
+      of a prime other than the characteristic: ℤ/n, (ℤ/n)<sup>2g</sup> and ℤ/n in degrees 0, 1 and 2,
+      zero above, and H<sup>1</sup> the n-torsion of Pic<sup>0</sup>, with no Jacobian.</p>
+      <code>scheme/etale/curve/curve_etale_cohomology.EtaleCohomologyOfCurve</code>
+    </a>
+    <a class="card" href="corpus/member/simplicial/kan_fibration/ExactAtTotal">
       <span class="area">Homotopy theory</span>
       <h3>The exact sequence of a Kan fibration</h3>
       <p>The higher homotopy groups of a Kan complex, and the long exact sequence of a
       fibration through its fibre, total space and base.</p>
       <code>simplicial/kan_fibration.ExactAtTotal</code>
     </a>
-    <a class="card" href="corpus/member/simplicial/quasi_category/KanIffHomotopyGroupoid.html">
+    <a class="card" href="corpus/member/simplicial/quasi_category/KanIffHomotopyGroupoid">
       <span class="area">Higher categories</span>
       <h3>Joyal's theorem</h3>
       <p>A quasi-category is a Kan complex exactly when its homotopy category is a
       groupoid.</p>
       <code>simplicial/quasi_category.KanIffHomotopyGroupoid</code>
     </a>
-    <a class="card" href="corpus/member/vector/euclidean_topology/BrouwerCube.html">
+    <a class="card" href="corpus/member/vector/euclidean_topology/BrouwerCube">
       <span class="area">Topology</span>
       <h3>Brouwer's fixed point theorem</h3>
       <p>A continuous map of the cube [0, 1]<sup>n</sup> into itself has a fixed point, by
       Kuhn's combinatorial lemma on a labelled grid.</p>
       <code>vector/euclidean_topology.BrouwerCube</code>
     </a>
-    <a class="card" href="corpus/member/probability/martingale/optional_stopping/OptionalStoppingDominated.html">
+    <a class="card" href="corpus/member/probability/martingale/optional_stopping/OptionalStoppingDominated">
       <span class="area">Probability</span>
       <h3>The optional stopping theorem</h3>
       <p>An almost surely finite stopping time preserves the expectation of a martingale
@@ -163,7 +164,7 @@
           <li>the result is a proof that can be read and reused, together with proposals for improving the library and the engine</li>
         </ol>
         <p>Progress in the engine lowers the cost of proving and restructuring; distilling the mathematics reduces repeated work and exposes the next tool worth improving. Fast compilation and replay let both kinds of improvement happen often: the better the tools, the easier proving and restructuring become; the more refined the structures, the more directly later proofs reach the point. The growth of the library keeps improving the tools that produce it and the concepts that organize it, and creates the conditions for finding new structure in mathematics.</p>
-        <p>For the collaboration between people and AI and the double loop of restructuring, see <a href="practice.html">Practice</a>.</p>
+        <p>For the collaboration between people and AI and the double loop of restructuring, see <a href="practice">Practice</a>.</p>
       </div>
     </details>
     <details>
@@ -184,7 +185,7 @@
           <li><b>An AI agent that can work in a local repository.</b> Claude Code, Codex or Gemini will do.</li>
           <li><b>A mathematical goal that interests you.</b></li>
         </ul>
-        <p>For the collaboration between people and AI, see <a href="practice.html">Practice</a>.</p>
+        <p>For the collaboration between people and AI, see <a href="practice">Practice</a>.</p>
       </div>
     </details>
     <details>
@@ -198,8 +199,8 @@
           <li><b>Driving the double loop of tool evolution and mathematical distillation.</b> In a large and complex type system, changing a foundational algebraic definition often means hours of recompilation, and restructuring the foundations is very expensive. XuGo's minimal LCF kernel and modular replay re-verify a change to the foundations quickly, so the two loops of improving the tools and distilling the concepts can turn often.</li>
         </ul>
         <p>XuGo cares not only about whether a machine can check a known theorem, but about practising a new way of doing mathematical research. XuGo's proofs record their intermediate conclusions and the premises they use explicitly, so people and agents can compare the arguments of different chapters, extract repeated steps as shared lemmas, and check which hypotheses are in fact unnecessary. A local argument that served one problem may thus become a general theorem that applies to more objects. Fast compilation and proof replay make the cycle of extracting a lemma, changing the citations and verifying the result an everyday iteration.</p>
-        <p>For this mechanism, see <a href="practice.html">Practice</a>.</p>
-        <p>For the details of the underlying architecture, see <a href="architecture.html">Architecture</a>.</p>
+        <p>For this mechanism, see <a href="practice">Practice</a>.</p>
+        <p>For the details of the underlying architecture, see <a href="architecture">Architecture</a>.</p>
       </div>
     </details>
     <details>
@@ -404,7 +405,7 @@ a.Show(
         actually reads match its record, the cards in a theorem's dependency list are all the
         unproved assumptions its proof is recorded to use.</p>
         <p>For how cards are used, see
-        <a href="practice.html">Practice</a>.</p>
+        <a href="practice">Practice</a>.</p>
       </div>
     </details>
     <details>
@@ -466,7 +467,7 @@ a.Show(
         real load-bearing structure of the logic, and that is exactly where new mathematical
         structure can arise.</p>
         <p>For the collaboration and restructuring mechanisms, see
-        <a href="practice.html">Practice</a>.</p>
+        <a href="practice">Practice</a>.</p>
       </div>
     </details>
     <details>
@@ -589,12 +590,12 @@ a.Show(
     <span>XuGo · Apache License 2.0</span>
     <nav>
       <a href="corpus/">Corpus</a>
-      <a href="landmarks.html">Landmarks</a>
+      <a href="landmarks">Landmarks</a>
       <a href="#faq">FAQ</a>
-      <a href="architecture.html">Architecture</a>
-      <a href="practice.html">Practice</a>
+      <a href="architecture">Architecture</a>
+      <a href="practice">Practice</a>
       <a href="https://github.com/euc-ai/xugo">GitHub</a>
-      <a href="zh/index.html" lang="zh-CN">中文</a>
+      <a href="zh/" lang="zh-CN">中文</a>
     </nav>
   </div>
 </footer>
@@ -626,7 +627,7 @@ a.Show(
       const share = theorems > 0 ? done / theorems : 1;
       const link = document.createElementNS(NS, "a");
       link.setAttribute("class", "blk");
-      link.setAttribute("href", `corpus/index.html?family=${encodeURIComponent(n.family)}`);
+      link.setAttribute("href", `corpus/?family=${encodeURIComponent(n.family)}`);
       link.appendChild(block(n.x, n.y, n.w, layout.block, "open"));
       if (share > 0) link.appendChild(block(n.x, n.y, n.w * share, layout.block, "done"));
       svg.appendChild(link);

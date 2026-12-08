@@ -1319,44 +1319,29 @@ var MulAssoc = mulAssocThm{family.Add(registry.ProofEntry{
 			// The main theorem.
 			//
 			// Recipe:
-			// - Assert the strict pair equality
-			// `(x * (y * z)) = ((x * y) * z)`.
-			// Two branches result:
-			// - Residual (pair_eq as hyp ⊢ treal_eq(...)): cite eqAp, refuter
-			// lands the treal_eq via the substitutive-equality bridge.
-			// - Pair-eq proof: def_expand treal_mul on both sides makes both
-			// pairs literal `((mul + mul), (mul + mul))`;
-			// Congr splits into two component identities. Each component
-			// closes via one SimpWith pass — LDistrib flipped + rDistrib
-			// flipped + MulAssoc unfold every product to left-nested
-			// monomials; perm4 lands the resulting 4-monomial AC permutation.
+			// - The strict pair equality `x * (y * z) = x * y * z`: unfolding
+			// treal_mul on both sides makes both pairs literal
+			// `((mul + mul), (mul + mul))`; Congr splits it into two
+			// component identities. Each component closes via one SimpWith
+			// pass — LDistrib flipped + rDistrib flipped + MulAssoc unfold
+			// every product to left-nested monomials; perm4 lands the
+			// resulting 4-monomial AC permutation.
+			// - eqAp then bridges the pair equality into treal_eq.
 			return ctx.Theorem(headline,
 				func(a *Argument, x, y, z Term) {
-					// The pair equality asserted mid-flow.
-					pairEq := ctx.MakePropText("x₀ * (y₀ * z₀) = x₀ * y₀ * z₀")
-					a.Do(
-						AssertStep(pairEq,
-							Case(
-								"treal_mul associates as a strict pair equality — the "+
-									"fst/snd-collapsed componentwise SimpWith cluster does the work",
-								Unfold(TrealMulDef),
-								pairs.Collapse(ctx),
-								Expect(Congr(),
-									componentClose("component 1: LHS.1 = RHS.1 — the (ace + adf + bcf + bde) 4-way permutation"),
-									componentClose("component 2: LHS.2 = RHS.2 — the (acf + ade + bce + bdf) 4-way permutation"),
-								),
-							),
-							Case(
-								"pair_eq bridges into treal_eq via the anonymous eqAp helper — refuter grounds it at (LHS, RHS)",
-								// The branch hands over the asserted pair equality.
-								Given(func(b *Argument, pairEqHyp Fact) {
-									b.Show(
-										"hence treal_eq of the two associated products",
-										By(pairEqHyp, eqAp))
-								}),
-							),
-						),
-					)
+					pairEq := a.Have(
+						"treal_mul associates as a strict pair equality — the "+
+							"fst/snd-collapsed componentwise SimpWith cluster does the work",
+						"x * (y * z) = x * y * z",
+						Unfold(TrealMulDef),
+						pairs.Collapse(ctx),
+						Expect(Congr(),
+							componentClose("component 1: LHS.1 = RHS.1 — the (ace + adf + bcf + bde) 4-way permutation"),
+							componentClose("component 2: LHS.2 = RHS.2 — the (acf + ade + bce + bdf) 4-way permutation"),
+						))
+					a.Show(
+						"equal pairs are treal_eq, so the two associated products are",
+						By(pairEq, eqAp))
 				})
 		}),
 })}
@@ -1590,20 +1575,6 @@ var mulWellDefLeft = mulWellDefLeftThm{family.Add(registry.ProofEntry{
 				)
 			}
 
-			// LHS_orig = (F(x1)+S(x2))·F(y0) + (S(x1)+F(x2))·S(y0)
-			// The factored right-hand side names the two cross-sums that
-			// hyp0 will identify with the RHS's factored form.
-			lhsBridgeClaim := ctx.MakePropText(
-				"fst(x₁) * fst(y₀) + snd(x₁) * snd(y₀) + (fst(x₂) * snd(y₀) + snd(x₂) * fst(y₀)) = " +
-					"(fst(x₁) + snd(x₂)) * fst(y₀) + (snd(x₁) + fst(x₂)) * snd(y₀)")
-
-			// RHS_orig = (F(x2)+S(x1))·F(y0) + (S(x2)+F(x1))·S(y0)
-			// The mirror of lhsBridgeClaim — hyp0 will pair the first
-			// factors and AddSym the second.
-			rhsBridgeClaim := ctx.MakePropText(
-				"fst(x₂) * fst(y₀) + snd(x₂) * snd(y₀) + (fst(x₁) * snd(y₀) + snd(x₁) * fst(y₀)) = " +
-					"(fst(x₂) + snd(x₁)) * fst(y₀) + (snd(x₂) + fst(x₁)) * snd(y₀)")
-
 			a.Do(
 				// hyp0: hreal_add(fst(x₁), snd(x₂)) = hreal_add(fst(x₂), snd(x₁)); goal: cross-sum identity on treal_mul
 				Unfold(TrealEqDef),
@@ -1612,15 +1583,21 @@ var mulWellDefLeft = mulWellDefLeftThm{family.Add(registry.ProofEntry{
 				pairs.Collapse(ctx),
 			)
 			crossSum := a.Hyp("fst(x₁) + snd(x₂) = fst(x₂) + snd(x₁)")
+			// The factored right-hand side names the two cross-sums that
+			// crossSum will identify with the RHS's factored form.
 			bridgeL := a.Have(
 				"bridgeL: LHS_expanded folds to (F(x₁)+S(x₂))·F(y₀) + (S(x₁)+F(x₂))·S(y₀) "+
 					"— the factored form the cross-sum will identify with the RHS bridge",
-				lhsBridgeClaim,
+				"fst(x₁) * fst(y₀) + snd(x₁) * snd(y₀) + (fst(x₂) * snd(y₀) + snd(x₂) * fst(y₀)) = "+
+					"(fst(x₁) + snd(x₂)) * fst(y₀) + (snd(x₁) + fst(x₂)) * snd(y₀)",
 				bridgeProof(),
 			)
+			// The mirror of bridgeL — crossSum will pair the first factors
+			// and AddSym the second.
 			bridgeR := a.Have(
 				"bridgeR: RHS_expanded folds to (F(x₂)+S(x₁))·F(y₀) + (S(x₂)+F(x₁))·S(y₀) — mirror of bridgeL",
-				rhsBridgeClaim,
+				"fst(x₂) * fst(y₀) + snd(x₂) * snd(y₀) + (fst(x₁) * snd(y₀) + snd(x₁) * fst(y₀)) = "+
+					"(fst(x₂) + snd(x₁)) * fst(y₀) + (snd(x₂) + fst(x₁)) * snd(y₀)",
 				bridgeProof(),
 			)
 			a.Show(

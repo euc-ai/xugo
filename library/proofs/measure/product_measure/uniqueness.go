@@ -64,8 +64,8 @@ var ProductMeasureUnique = productMeasureUniqueThm{family.Add(registry.ProofEntr
 				sigmaFiniteν,
 				measure_space.SigmaFiniteDef.At(Ω, S, μ),
 				measure_space.SigmaFiniteDef.At(V, T, ν),
-				measure_space.MeasureOn.At(Ω, S, μ),
-				measure_space.MeasureOn.At(V, T, ν)))
+				measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
+				measure_space.MeasureSigmaAlgebra.At(V, T, ν)))
 		productMeasure := a.Have(
 			"the section integral also defines a measure on the product",
 			"measure_on(set_cross(Ω, V), «P», «mass»)",

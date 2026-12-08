@@ -154,6 +154,37 @@ func (th coefficientMapHomomorphismThm) Read[S interface {
 	return coefficientMapHomomorphismReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
+type coefficientMapOverImageThm struct{ entry *registry.ProofEntry }
+
+func (th coefficientMapOverImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coefficientMapOverImageThm) DepName() string { return th.entry.Name }
+
+func (th coefficientMapOverImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coefficientMapOverImageThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th coefficientMapOverImageThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], q Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, f, q)
+}
+
+type coefficientMapOverImageReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th coefficientMapOverImageReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th coefficientMapOverImageThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coefficientMapOverImageReading[Car0] {
+	return coefficientMapOverImageReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th coefficientMapOverImageReading[Car0]) At[Type0, Type1 TypePhantom](T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], q Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(T, f, q)
+}
+
 type coefficientMapScalarThm struct{ entry *registry.ProofEntry }
 
 func (th coefficientMapScalarThm) Entry() *registry.ProofEntry { return th.entry }
@@ -681,6 +712,37 @@ func (th evalInReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]], x 
 	return WithMembers(th.fact.At(p, x), x)
 }
 
+type evalInIdealThm struct{ entry *registry.ProofEntry }
+
+func (th evalInIdealThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th evalInIdealThm) DepName() string { return th.entry.Name }
+
+func (th evalInIdealThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th evalInIdealThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th evalInIdealThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type0]], p Typed[Fun[Nat, Type0]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, I, p, x)
+}
+
+type evalInIdealReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th evalInIdealReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th evalInIdealThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) evalInIdealReading[Car0] {
+	return evalInIdealReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th evalInIdealReading[Car0]) At[Type0 TypePhantom](I Typed[Set[Type0]], p Typed[Fun[Nat, Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(I, p, x), x)
+}
+
 type evalMulThm struct{ entry *registry.ProofEntry }
 
 func (th evalMulThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1146,6 +1208,68 @@ func (th geometricFactorizationReading[Car0]) At(d Typed[Nat]) Fact {
 	return th.fact.At(d)
 }
 
+type inverseLineLiftThm struct{ entry *registry.ProofEntry }
+
+func (th inverseLineLiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th inverseLineLiftThm) DepName() string { return th.entry.Name }
+
+func (th inverseLineLiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th inverseLineLiftThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th inverseLineLiftThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, U Typed[Set[Type0]], t Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, k, U, t)
+}
+
+type inverseLineLiftReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th inverseLineLiftReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th inverseLineLiftThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) inverseLineLiftReading[Car0] {
+	return inverseLineLiftReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th inverseLineLiftReading[Car0]) At[Type0 TypePhantom](k, U Typed[Set[Type0]], t *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(k, U, t), t)
+}
+
+type liftCoefficientLinearThm struct{ entry *registry.ProofEntry }
+
+func (th liftCoefficientLinearThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th liftCoefficientLinearThm) DepName() string { return th.entry.Name }
+
+func (th liftCoefficientLinearThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th liftCoefficientLinearThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th liftCoefficientLinearThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, U Typed[Set[Type0]], h Typed[Fun2[Type0, Nat, Type0]], i Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, k, U, h, i)
+}
+
+type liftCoefficientLinearReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th liftCoefficientLinearReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th liftCoefficientLinearThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) liftCoefficientLinearReading[Car0] {
+	return liftCoefficientLinearReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th liftCoefficientLinearReading[Car0]) At[Type0 TypePhantom](k, U Typed[Set[Type0]], h Typed[Fun2[Type0, Nat, Type0]], i Typed[Nat]) Fact {
+	return th.fact.At(k, U, h, i)
+}
+
 type mappedEvaluationHomomorphismThm struct{ entry *registry.ProofEntry }
 
 func (th mappedEvaluationHomomorphismThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1217,6 +1341,37 @@ func (th polynomialEvalDefThm) At[Type0 TypePhantom](add Typed[Op[Type0]], zero 
 	return th.Inst[Type0]().At(add, zero, mul, one, p, x)
 }
 
+type polynomialLiftAlongHomThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialLiftAlongHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialLiftAlongHomThm) DepName() string { return th.entry.Name }
+
+func (th polynomialLiftAlongHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialLiftAlongHomThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th polynomialLiftAlongHomThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], p Typed[Fun[Nat, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, f, p)
+}
+
+type polynomialLiftAlongHomReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialLiftAlongHomReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialLiftAlongHomThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialLiftAlongHomReading[Car0] {
+	return polynomialLiftAlongHomReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialLiftAlongHomReading[Car0]) At[Type0, Type1 TypePhantom](T Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], p Typed[Fun[Nat, Type1]]) Fact {
+	return th.fact.At(T, f, p)
+}
+
 type polynomialProductDataThm struct{ entry *registry.ProofEntry }
 
 func (th polynomialProductDataThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1246,6 +1401,37 @@ func (th polynomialProductDataThm) Read[S interface {
 
 func (th polynomialProductDataReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], a, c Typed[Fun[Nat, Type0]]) Fact {
 	return th.fact.At(k, a, c)
+}
+
+type productDerivativeAtRootThm struct{ entry *registry.ProofEntry }
+
+func (th productDerivativeAtRootThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th productDerivativeAtRootThm) DepName() string { return th.entry.Name }
+
+func (th productDerivativeAtRootThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th productDerivativeAtRootThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th productDerivativeAtRootThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], q, r Typed[Fun[Nat, Type0]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, q, r, x)
+}
+
+type productDerivativeAtRootReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th productDerivativeAtRootReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th productDerivativeAtRootThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) productDerivativeAtRootReading[Car0] {
+	return productDerivativeAtRootReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th productDerivativeAtRootReading[Car0]) At[Type0 TypePhantom](q, r Typed[Fun[Nat, Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(q, r, x), x)
 }
 
 type transportedEvaluationHomomorphismThm struct{ entry *registry.ProofEntry }

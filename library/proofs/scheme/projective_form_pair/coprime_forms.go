@@ -169,10 +169,7 @@ var CoprimeFormsGenerate = coprimeFormsGenerateThm{family.Add(registry.ProofEntr
 		inclusion := a.Have(
 			"k includes into M",
 			"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-			By(
-				subK,
-				field.SubfieldSubring.Read(M).At(k),
-				ring_homomorphism.SubringInclusionHom.Read(fieldRingOn).At(k)))
+			By(subK, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 		combine := a.Have(
 			"a form of degree d that is F·P₀ + G·P₁ + Q, with P₀ and "+
 				"P₁ forms of degree d − r and Q in J, is a combination",

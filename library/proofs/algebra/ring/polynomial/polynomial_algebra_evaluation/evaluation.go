@@ -14,16 +14,19 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_product"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -148,7 +151,7 @@ var MonomialEvalShift = monomialEvalShiftThm{family.Add(registry.ProofEntry{
 					xOut,
 					xPowers,
 					restPowers,
-					module.ModuleSumInsertMonoid.Read(products).At(rest, x, raised)))
+					finite_sum.ModuleSumInsert.Read(products).At(rest, x, raised)))
 			agree := a.Have(
 				"off x the raised exponents are m's",
 				Statement{
@@ -165,7 +168,7 @@ var MonomialEvalShift = monomialEvalShiftThm{family.Add(registry.ProofEntry{
 				"module_sum(R.mul, R.one, «rest», «raised») = module_sum(R.mul, R.one, «rest», «powers»)",
 				By(
 					agree,
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Op[A]]("R.mul"), a.TermAs[A]("R.one"), rest, raised, powers)))
 			cover := a.Have(
 				"x and the other variables of m are finitely many and hold every variable of m",
@@ -184,7 +187,7 @@ var MonomialEvalShift = monomialEvalShiftThm{family.Add(registry.ProofEntry{
 					restPowers,
 					set_basic.InInsert,
 					comm_monoid.MonoidPowDef,
-					module.ModuleSumSupportMonoid.Read(products).At(
+					finite_sum.ModuleSumSupport.Read(products).At(
 						a.TermAs[Set[D]]("insert(x, «rest»)"), support, powers)))
 			splitPlain := a.Have(
 				"and splits off its factor at x",
@@ -195,7 +198,7 @@ var MonomialEvalShift = monomialEvalShiftThm{family.Add(registry.ProofEntry{
 					xOut,
 					xPowers,
 					restPowers,
-					module.ModuleSumInsertMonoid.Read(products).At(rest, x, powers)))
+					finite_sum.ModuleSumInsert.Read(products).At(rest, x, powers)))
 			atX := a.Have(
 				"the factor at x gains one power of θ(x)",
 				"monoid_pow(R.mul, R.one, θ(x), m(x) + monomial_var(x, x)) = "+
@@ -208,12 +211,7 @@ var MonomialEvalShift = monomialEvalShiftThm{family.Add(registry.ProofEntry{
 				"θ(x) ∈ R.carrier ∧ "+
 					"monoid_pow(R.mul, R.one, θ(x), m(x)) ∈ R.carrier ∧ "+
 					"module_sum(R.mul, R.one, «rest», «powers») ∈ R.carrier",
-				By(
-					xValue,
-					xPowers,
-					restFinite,
-					restPowers,
-					module.ModuleSumInMonoid.Read(products).At(rest, powers)))
+				By(xValue, xPowers, restFinite, restPowers, finite_sum.ModuleSumIn.Read(products).At(rest, powers)))
 			a.Show(
 				"so the raised monomial is θ(x) times the monomial",
 				By(
@@ -260,7 +258,7 @@ var MonomialEvalIn = monomialEvalInThm{family.Add(registry.ProofEntry{
 				By(
 					support,
 					comm_monoid.PowIn.Read(monoid),
-					module.ModuleSumInMonoid.Read(monoid).At(
+					finite_sum.ModuleSumIn.Read(monoid).At(
 						a.TermAs[Set[D]]("fun_support(0, m)"),
 						a.TermAs[Fun[D, B]]("λy:D. monoid_pow(R.mul, R.one, θ(y), m(y))"))))
 		}),
@@ -340,7 +338,7 @@ var MonomialEvalAdd = monomialEvalAddThm{family.Add(registry.ProofEntry{
 					"    R.one, "+
 					"    «union», "+
 					"    λy:D. monoid_pow(R.mul, R.one, θ(y), m₁(y)) * monoid_pow(R.mul, R.one, θ(y), m₂(y)))",
-				By(onUnion, module.ModuleSumCongruence, comm_monoid.PowAddOn.Read(monoid)))
+				By(onUnion, finite_sum.ModuleSumCongruence, comm_monoid.PowAddOn.Read(monoid)))
 			restricted := a.Have(
 				"over the union each product is the product over "+
 					"its own support, the extra factors θ(y)^0 being one",
@@ -367,11 +365,11 @@ var MonomialEvalAdd = monomialEvalAddThm{family.Add(registry.ProofEntry{
 							offFirst,
 							offSecond,
 							powers,
-							module.ModuleSumSupportMonoid.Read(monoid).At(
+							finite_sum.ModuleSumSupport.Read(monoid).At(
 								union,
 								b.TermAs[Set[D]]("fun_support(0, m₁)"),
 								b.TermAs[Fun[D, B]]("λy:D. monoid_pow(R.mul, R.one, θ(y), m₁(y))")),
-							module.ModuleSumSupportMonoid.Read(monoid).At(
+							finite_sum.ModuleSumSupport.Read(monoid).At(
 								union,
 								b.TermAs[Set[D]]("fun_support(0, m₂)"),
 								b.TermAs[Fun[D, B]]("λy:D. monoid_pow(R.mul, R.one, θ(y), m₂(y))"))))
@@ -385,7 +383,7 @@ var MonomialEvalAdd = monomialEvalAddThm{family.Add(registry.ProofEntry{
 					onUnion,
 					restricted,
 					powers,
-					module.ModuleSumAddMonoid.Read(monoid).At(
+					finite_sum.ModuleSumAdd.Read(monoid).At(
 						a.TermAs[Set[D]]("«union»"),
 						a.TermAs[Fun[D, B]]("λy:D. monoid_pow(R.mul, R.one, θ(y), m₁(y))"),
 						a.TermAs[Fun[D, B]]("λy:D. monoid_pow(R.mul, R.one, θ(y), m₂(y))"))))
@@ -396,7 +394,7 @@ var MonomialEvalAdd = monomialEvalAddThm{family.Add(registry.ProofEntry{
 // c to the sum of its exponents: over the finite support each factor
 // (θ(y) · c)^m(y) is θ(y)^m(y) · c^m(y), the product of the pairs is the
 // product of the two products, and the powers of c multiply to the power at
-// the sum of the exponents (module.PowNatSum).
+// the sum of the exponents (finite_sum.PowNatSum).
 var MonomialEvalScale = monomialEvalScaleThm{family.Add(registry.ProofEntry{
 	Name: "MonomialEvalScale",
 	Key:  "prop_68ef772fdd96c5f0",
@@ -433,7 +431,7 @@ var MonomialEvalScale = monomialEvalScaleThm{family.Add(registry.ProofEntry{
 					"    R.one, "+
 					"    fun_support(0, m), "+
 					"    λy:D. monoid_pow(R.mul, R.one, θ(y), m(y)) * monoid_pow(R.mul, R.one, c, m(y)))",
-				By(comm_monoid.MulPowOn.Read(monoid), cIn, onSupport, module.ModuleSumCongruence))
+				By(comm_monoid.MulPowOn.Read(monoid), cIn, onSupport, finite_sum.ModuleSumCongruence))
 			a.Show(
 				"the product of the pairs is the product of the two products",
 				Simp(Fwd(MonomialEvalDef)),
@@ -442,8 +440,8 @@ var MonomialEvalScale = monomialEvalScaleThm{family.Add(registry.ProofEntry{
 					cIn,
 					onSupport,
 					comm_monoid.PowIn.Read(monoid),
-					module.PowNatSum.Read(monoid).AsFact().At(c, support, m),
-					module.ModuleSumAddMonoid.Read(monoid).At(
+					finite_sum.PowNatSum.Read(monoid).AsFact().At(c, support, m),
+					finite_sum.ModuleSumAdd.Read(monoid).At(
 						support,
 						a.TermAs[Fun[D, B]]("λy:D. monoid_pow(R.mul, R.one, θ(y), m(y))"),
 						a.TermAs[Fun[D, B]]("λy:D. monoid_pow(R.mul, R.one, c, m(y))"))))
@@ -523,7 +521,7 @@ var MonomialEvalPow = monomialEvalPowThm{family.Add(registry.ProofEntry{
 					"    R.one, "+
 					"    fun_support(0, m), "+
 					"    λy:D. monoid_pow(R.mul, R.one, monoid_pow(R.mul, R.one, θ(y), m(y)), e))",
-				By(swapped, module.ModuleSumCongruence))
+				By(swapped, finite_sum.ModuleSumCongruence))
 			power := a.Have(
 				"w ↦ w^e keeps the one and products, so carries the "+
 					"product of the factors to the product of their powers",
@@ -541,7 +539,7 @@ var MonomialEvalPow = monomialEvalPowThm{family.Add(registry.ProofEntry{
 					comm_monoid.PowIn.Read(monoid),
 					comm_monoid.IdentityPowOn.Read(monoid).AsFact().At(e),
 					comm_monoid.MulPowOn.Read(monoid),
-					module.ModuleSumMonoidHomomorphism.Read(monoid).At(
+					finite_sum.ModuleSumMonoidHomomorphism.Read(monoid).At(
 						a.TermAs[Op[B]]("R.mul"),
 						a.TermAs[B]("R.one"),
 						a.TermAs[Fun[B, B]]("λw:B. monoid_pow(R.mul, R.one, w, e)"),
@@ -591,7 +589,7 @@ var MonomialEvalNatural = monomialEvalNaturalThm{family.Add(registry.ProofEntry{
 				"φ keeps powers, so it carries each factor θ(y)^m(y) to φ(θ(y))^m(y)",
 				"module_sum(T.mul, T.one, fun_support(0, m), λy:D. φ(monoid_pow(R.mul, R.one, θ(y), m(y)))) = "+
 					"module_sum(T.mul, T.one, fun_support(0, m), λy:D. monoid_pow(T.mul, T.one, φ(θ(y)), m(y)))",
-				By(onSupport, ring_homomorphism.RingMapPower.Read(hom), module.ModuleSumCongruence))
+				By(onSupport, ring_homomorphism.RingMapPower.Read(hom), finite_sum.ModuleSumCongruence))
 			a.Show(
 				"φ keeps the one and products, so it carries the "+
 					"product of the factors to the product of their images",
@@ -602,7 +600,7 @@ var MonomialEvalNatural = monomialEvalNaturalThm{family.Add(registry.ProofEntry{
 					comm_monoid.PowIn.Read(products),
 					ring_homomorphism.MapOne.Read(hom),
 					ring_homomorphism.MapMul.Read(hom),
-					module.ModuleSumMonoidHomomorphism.Read(products).At(
+					finite_sum.ModuleSumMonoidHomomorphism.Read(products).At(
 						a.TermAs[Op[B]]("T.mul"),
 						a.TermAs[B]("T.one"),
 						φ,
@@ -675,7 +673,7 @@ var MonomialEvalInIdeal = monomialEvalInIdealThm{family.Add(registry.ProofEntry{
 					onSupport[1],
 					onSupport[2],
 					powIn,
-					module.ModuleSumDeleteMonoid.Read(monoid).At(support, y, factors)))
+					finite_sum.ModuleSumDelete.Read(monoid).At(support, y, factors)))
 			others := a.Have(
 				"the other factors multiply into the carrier",
 				"«others» ∈ R.carrier",
@@ -685,7 +683,7 @@ var MonomialEvalInIdeal = monomialEvalInIdealThm{family.Add(registry.ProofEntry{
 					powIn,
 					finite_set.FiniteDelete.At(support, y),
 					set_basic.InDelete,
-					module.ModuleSumInMonoid.Read(monoid).At(
+					finite_sum.ModuleSumIn.Read(monoid).At(
 						a.TermAs[Set[D]]("delete(fun_support(0, m), y)"), factors)))
 			exponent := a.Have(
 				"m(y) − 1 + 1 = m(y), m(y) being positive",
@@ -818,7 +816,7 @@ var PolynomialAlgebraEvalOver = polynomialAlgebraEvalOverThm{family.Add(registry
 					terms,
 					vanish,
 					support,
-					module.ModuleSumSupportMonoid.Read(comm_ring.AddMonoidOn.Read(target)).At(
+					finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(target)).At(
 						M,
 						a.TermAs[Set[Fun[D, Nat]]]("fun_support(R.zero, f)"),
 						a.TermAs[Fun[Fun[D, Nat], B]]("λm:(D → num). φ(f(m)) * monomial_eval(R', θ, m)"))))
@@ -880,7 +878,7 @@ var PolynomialAlgebraEvalIn = polynomialAlgebraEvalInThm{family.Add(registry.Pro
 				By(
 					fParts[0],
 					terms,
-					module.ModuleSumInMonoid.Read(comm_ring.AddMonoidOn.Read(target)).At(
+					finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(target)).At(
 						a.TermAs[Set[Fun[D, Nat]]]("fun_support(R.zero, f)"),
 						a.TermAs[Fun[Fun[D, Nat], B]]("λm:(D → num). φ(f(m)) * monomial_eval(R', θ, m)"))))
 		}),
@@ -1042,7 +1040,7 @@ var PolynomialAlgebraEvalAdd = polynomialAlgebraEvalAddThm{family.Add(registry.P
 								"    «union», "+
 								"    λm:(D → num). φ(f(m)) * monomial_eval(R', θ, m) + φ(g(m)) * monomial_eval(R', θ, m))"),
 						"split each term",
-						By(splits, module.ModuleSumCongruence)),
+						By(splits, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[B](
 							"module_sum(R'.add, R'.zero, «union», λm:(D → num). φ(f(m)) * monomial_eval(R', θ, m)) + "+
@@ -1051,7 +1049,7 @@ var PolynomialAlgebraEvalAdd = polynomialAlgebraEvalAddThm{family.Add(registry.P
 						By(
 							terms,
 							union,
-							module.ModuleSumAddMonoid.Read(comm_ring.AddMonoidOn.Read(target)).At(
+							finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(target)).At(
 								over,
 								a.TermAs[Fun[Fun[D, Nat], B]]("λm:(D → num). φ(f(m)) * monomial_eval(R', θ, m)"),
 								a.TermAs[Fun[Fun[D, Nat], B]]("λm:(D → num). φ(g(m)) * monomial_eval(R', θ, m)")))),
@@ -1117,16 +1115,15 @@ var PolynomialAlgebraEvalMul = polynomialAlgebraEvalMulThm{family.Add(registry.P
 			f, g *Arrow[Fun[D, Nat], A],
 			hom, values, fIn, gIn Fact,
 		) {
-			ring := ring_homomorphism.Source.Read(hom)
+			source := ring_homomorphism.Source.Read(hom)
 			target := ring_homomorphism.Target.Read(hom)
-			regular := module.RegularModuleOn.Read(target)
 			// productIn reads the memberships fIn and gIn, which the unpacks
 			// below rewrite in place, so it comes first.
 			productIn := a.Have(
 				"every coefficient of the product lies in R, the product being a polynomial of S",
 				"∀m:(D → num). polynomial_algebra_mul(R, f, g, m) ∈ R.carrier",
 				By(
-					GroupPremises(ring, fIn, gIn, polynomial_algebra.PolynomialAlgebraMulIn.At(R, S, f, g)),
+					GroupPremises(source, fIn, gIn, polynomial_algebra.PolynomialAlgebraMulIn.At(R, S, f, g)),
 					polynomial_algebra.PolynomialAlgebraMember))
 			fParts := a.Conjuncts(
 				a.Simplified(fIn, Fwd(polynomial_algebra.PolynomialAlgebraMember)),
@@ -1175,7 +1172,7 @@ var PolynomialAlgebraEvalMul = polynomialAlgebraEvalMulThm{family.Add(registry.P
 				SplitConj(
 					Case(
 						"the coefficients of f and of g, and their products, lie in the carrier, which φ takes into R'",
-						By(fParts[2], gParts[2], ring_homomorphism.MapIn.Read(hom), comm_ring.MulIn.Read(ring))),
+						By(fParts[2], gParts[2], ring_homomorphism.MapIn.Read(hom), comm_ring.MulIn.Read(source))),
 					Case(
 						"θ taking the variables of S into R', so does the value of a monomial of S",
 						By(target, values, MonomialEvalIn))))
@@ -1251,7 +1248,7 @@ var PolynomialAlgebraEvalMul = polynomialAlgebraEvalMulThm{family.Add(registry.P
 							gParts[0],
 							termsIn,
 							At(
-								module.ModuleSumSmul.Read(regular),
+								ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(target)),
 								gSupport,
 								b.TermAs[B]("φ(f(m₁)) * monomial_eval(R', θ, m₁)"),
 								gTerms)))
@@ -1277,9 +1274,9 @@ var PolynomialAlgebraEvalMul = polynomialAlgebraEvalMulThm{family.Add(registry.P
 							fParts[0],
 							gParts[0],
 							termsIn,
-							module.ModuleSumIn.Read(regular).At(gSupport, gTerms),
+							finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(target)).At(gSupport, gTerms),
 							At(
-								module.ModuleSumSmulRight.Read(regular),
+								ring.RightDistribSumOn.Read(comm_ring.RingOn.Read(target)),
 								fSupport,
 								fTerms,
 								a.TermAs[B]("module_sum(R'.add, R'.zero, fun_support(R.zero, g), «gTerms»)")))),
@@ -1295,7 +1292,7 @@ var PolynomialAlgebraEvalMul = polynomialAlgebraEvalMulThm{family.Add(registry.P
 								"            λm₂:(D → num). "+
 								"                φ(f(m₁)) * monomial_eval(R', θ, m₁) * (φ(g(m₂)) * monomial_eval(R', θ, m₂))))"),
 						"and each term of f passes into the sum for g",
-						By(inner, module.ModuleSumCongruence)),
+						By(inner, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[B](
 							"module_sum(R'.add, "+
@@ -1311,7 +1308,7 @@ var PolynomialAlgebraEvalMul = polynomialAlgebraEvalMulThm{family.Add(registry.P
 							gParts[0],
 							termsIn,
 							comm_ring.MulIn.Read(target),
-							module.ModuleSumCross.Read(regular).At(
+							finite_sum.ModuleSumCross.Read(comm_ring.AddMonoidOn.Read(target)).At(
 								fSupport,
 								gSupport,
 								a.TermAs[Fun2[Fun[D, Nat], Fun[D, Nat], B]](
@@ -1319,7 +1316,7 @@ var PolynomialAlgebraEvalMul = polynomialAlgebraEvalMulThm{family.Add(registry.P
 										"    φ(f(m₁)) * monomial_eval(R', θ, m₁) * (φ(g(m₂)) * monomial_eval(R', θ, m₂))")))),
 					FinalLeg(
 						"pair by pair, the product of the two terms is the term of the product at the sum",
-						By(product, module.ModuleSumCongruence)),
+						By(product, finite_sum.ModuleSumCongruence)),
 				))
 			pairTermsIn := a.Have(
 				"each term of the product at the sum of a pair lies in R'",
@@ -1368,7 +1365,7 @@ var PolynomialAlgebraEvalMul = polynomialAlgebraEvalMulThm{family.Add(registry.P
 								S, b.TermAs[Fun[D, Nat]]("fst(p)"), b.TermAs[Fun[D, Nat]]("snd(p)"))))
 				}))
 			support := GroupPremises(
-				ring, fParts[2], gParts[2], polynomial_algebra.PolynomialAlgebraMulSupportInSums.At(R, f, g))
+				source, fParts[2], gParts[2], polynomial_algebra.PolynomialAlgebraMulSupportInSums.At(R, f, g))
 			fibres := a.Have(
 				"at the sum m of a pair, the term of the product "+
 					"is the sum of the terms over the pairs adding to m",
@@ -1399,7 +1396,7 @@ var PolynomialAlgebraEvalMul = polynomialAlgebraEvalMulThm{family.Add(registry.P
 						"polynomial_algebra_mul(R, f, g, m) = "+
 							"module_sum(R.add, R.zero, «fibre»(m), λp:prod(D → num, D → num). f(fst(p)) * g(snd(p)))",
 						By(
-							ring,
+							source,
 							fParts[2],
 							gParts[2],
 							fParts[0],
@@ -1417,8 +1414,8 @@ var PolynomialAlgebraEvalMul = polynomialAlgebraEvalMulThm{family.Add(registry.P
 							gParts[2],
 							ring_homomorphism.MapZero.Read(hom),
 							ring_homomorphism.MapAdd.Read(hom),
-							comm_ring.MulIn.Read(ring),
-							module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+							comm_ring.MulIn.Read(source),
+							finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(source)).At(
 								b.TermAs[Op[B]]("R'.add"),
 								b.TermAs[B]("R'.zero"),
 								φ,
@@ -1442,14 +1439,14 @@ var PolynomialAlgebraEvalMul = polynomialAlgebraEvalMulThm{family.Add(registry.P
 									inTarget,
 									monomial,
 									At(
-										module.ModuleSumSmulRight.Read(regular),
+										ring.RightDistribSumOn.Read(comm_ring.RingOn.Read(target)),
 										fibre,
 										b.TermAs[Fun[Prod[Fun[D, Nat], Fun[D, Nat]], B]](
 											"λp:prod(D → num, D → num). φ(f(fst(p)) * g(snd(p)))"),
 										b.TermAs[B]("monomial_eval(R', θ, m)")))),
 							FinalLeg(
 								"on the pairs adding to m the sum of the two parts is m",
-								By(module.ModuleSumCongruence)),
+								By(finite_sum.ModuleSumCongruence)),
 						))
 				}))
 			a.Show(
@@ -1479,11 +1476,17 @@ var PolynomialAlgebraEvalMul = polynomialAlgebraEvalMulThm{family.Add(registry.P
 								"    «sums», "+
 								"    λm:(D → num). module_sum(R'.add, R'.zero, «fibre»(m), «pairTerms»))"),
 						"at each sum the term of the product is the sum over the pairs adding to it",
-						By(fibres, module.ModuleSumCongruence)),
+						By(fibres, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[B]("module_sum(R'.add, R'.zero, «cross», «pairTerms»)"),
 						"grouped by the sum of their parts, the pairs give the sum over all of them",
-						By(crossFinite, pairTermsIn, module.ModuleSumFibres.Read(regular).At(cross, addParts, pairTerms))),
+						By(
+							crossFinite,
+							sumsFinite,
+							set_order.SubsetRefl.At(sums),
+							pairTermsIn,
+							finite_sum.ModuleSumFibres.Read(comm_ring.AddMonoidOn.Read(target)).At(
+								cross, sums, addParts, pairTerms))),
 					FinalLeg(
 						"which is the product of the two values",
 						By(valuesAsPairs)),
@@ -1656,7 +1659,7 @@ var PolynomialAlgebraEvalMonomial = polynomialAlgebraEvalMonomialThm{family.Add(
 					parts[1],
 					term,
 					value,
-					module.ModuleSumSingleMonoid.Read(comm_ring.AddMonoidOn.Read(target)).At(
+					finite_sum.ModuleSumSingle.Read(comm_ring.AddMonoidOn.Read(target)).At(
 						a.TermAs[Set[Fun[D, Nat]]]("fun_support(R.zero, λu:(D → num). delta_at(R.zero, R.one, m, u))"),
 						m,
 						a.TermAs[Fun[Fun[D, Nat], B]](
@@ -1702,7 +1705,7 @@ var PolynomialAlgebraEvalConst = polynomialAlgebraEvalConstThm{family.Add(regist
 				"so its value is the empty product, one",
 				"monomial_eval(R', θ, λx:D. 0) = R'.one",
 				Simp(Fwd(MonomialEvalDef)),
-				By(noVariables, module.ModuleSumEmpty))
+				By(noVariables, finite_sum.ModuleSumEmpty))
 			support := arg.Have(
 				"the constant polynomial vanishes off that monomial",
 				"fun_support(R.zero, λm:(D → num). delta_at(R.zero, a, λx:D. 0, m)) ⊆ {λx:D. 0}",
@@ -1726,7 +1729,7 @@ var PolynomialAlgebraEvalConst = polynomialAlgebraEvalConstThm{family.Add(regist
 					term,
 					offSupport,
 					image,
-					module.ModuleSumSingleMonoid.Read(comm_ring.AddMonoidOn.Read(target)).At(
+					finite_sum.ModuleSumSingle.Read(comm_ring.AddMonoidOn.Read(target)).At(
 						arg.TermAs[Set[Fun[D, Nat]]]("fun_support(R.zero, λm:(D → num). delta_at(R.zero, a, λx:D. 0, m))"),
 						arg.TermAs[Fun[D, Nat]]("λx:D. 0"),
 						arg.TermAs[Fun[Fun[D, Nat], B]](
@@ -1786,7 +1789,7 @@ var PolynomialAlgebraEvalVar = polynomialAlgebraEvalVarThm{family.Add(registry.P
 					b.Show(
 						"so its evaluation is the empty sum R'.zero, which is θ(x)",
 						Simp(Fwd(PolynomialAlgebraEvalDef)),
-						By(vanishes, empty, module.ModuleSumEmpty))
+						By(vanishes, empty, finite_sum.ModuleSumEmpty))
 				})
 			a.Otherwise(
 				"over a nonzero ring",
@@ -1807,7 +1810,7 @@ var PolynomialAlgebraEvalVar = polynomialAlgebraEvalVarThm{family.Add(registry.P
 							xMonomial,
 							nat_arith.OneNotZero,
 							comm_monoid.PowOneOn.Read(products),
-							module.ModuleSumSingleMonoid.Read(products).At(
+							finite_sum.ModuleSumSingle.Read(products).At(
 								b.TermAs[Set[D]]("fun_support(0, λy:D. monomial_var(x, y))"),
 								x,
 								b.TermAs[Fun[D, B]]("λy:D. monoid_pow(R'.mul, R'.one, θ(y), monomial_var(x, y))"))))
@@ -1885,6 +1888,79 @@ var PolynomialAlgebraEvalRestrictCoefficients = polynomialAlgebraEvalRestrictCoe
 		}),
 })}
 
+// PolynomialAlgebraEvalMapCoefficients — evaluating a polynomial f over R
+// along a ring homomorphism φ: R → T, at values in T, is evaluating its
+// image φ∘f, a polynomial over T, along the identity: both are the sum over
+// the support of f of φ(f(m)) times the value of m, since φ∘f vanishes
+// wherever f does (PolynomialAlgebraEvalOver).
+var PolynomialAlgebraEvalMapCoefficients = polynomialAlgebraEvalMapCoefficientsThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialAlgebraEvalMapCoefficients",
+	Key:  "prop_ce9fe50052602059",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). " +
+			"∀T:ring_ops(B). " +
+			"∀φ:(A → B). " +
+			"∀S:set(D). " +
+			"∀θ:(D → B). " +
+			"∀f:((D → num) → A).",
+		Hypotheses: []string{
+			"ring_homomorphism(R, T, φ)",
+			"∀x:D. x ∈ S ⇒ θ(x) ∈ T.carrier",
+			"f ∈ polynomial_algebra(R, S)",
+		},
+		Conclusion: "polynomial_algebra_eval(T, T, λb:B. b, θ, λm:(D → num). φ(f(m))) = " +
+			"polynomial_algebra_eval(R, T, φ, θ, f)",
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			T *Expr[RingOps[B]],
+			φ *Arrow[A, B],
+			S *Expr[Set[D]],
+			θ *Arrow[D, B],
+			f *Arrow[Fun[D, Nat], A],
+			hom, values, polynomial Fact,
+		) {
+			mapped := a.TermAs[Fun[Fun[D, Nat], B]]("λm:(D → num). φ(f(m))")
+			support := a.TermAs[Set[Fun[D, Nat]]]("fun_support(R.zero, f)")
+			parts := a.Conjuncts(
+				a.Simplified(polynomial, Fwd(polynomial_algebra.PolynomialAlgebraMember)),
+				"f is nonzero at finitely many monomials",
+				"each of them a monomial of S",
+				"and its coefficients lie in R")
+			identity := a.Have(
+				"the identity of T is a ring homomorphism",
+				"ring_homomorphism(T, T, λb:B. b)",
+				By(ring_homomorphism.RingHomIdentity.Read(ring_homomorphism.Target.Read(hom))))
+			mappedIn := a.Have(
+				"the mapped coefficients lie in T",
+				"∀m:(D → num). φ(f(m)) ∈ T.carrier",
+				By(parts[2], ring_homomorphism.MapIn.Read(hom)))
+			mappedSupport := a.Have(
+				"φ keeps the zero, so φ∘f vanishes wherever f does",
+				"fun_support(T.zero, λm:(D → num). φ(f(m))) ⊆ fun_support(R.zero, f)",
+				BySets(
+					ring_homomorphism.MapZero.Read(hom),
+					functions.FunSupportDef.At(a.TermAs[B]("T.zero"), mapped),
+					functions.FunSupportDef.At(a.TermAs[A]("R.zero"), f)))
+			mappedValue := a.Have(
+				"so φ∘f, evaluated along the identity, is a sum over the support of f",
+				"polynomial_algebra_eval(T, T, λb:B. b, θ, λm:(D → num). φ(f(m))) = "+
+					"module_sum(T.add, T.zero, fun_support(R.zero, f), λm:(D → num). φ(f(m)) * monomial_eval(T, θ, m))",
+				By(
+					identity,
+					values,
+					mappedIn,
+					parts[0],
+					parts[1],
+					mappedSupport,
+					PolynomialAlgebraEvalOver.At(T, T, a.TermAs[Fun[B, B]]("λb:B. b"), θ, S, support, mapped)))
+			a.Show(
+				"which is f evaluated along φ",
+				By(mappedValue, PolynomialAlgebraEvalDef.At(R, T, φ, θ, f)))
+		}),
+})}
+
 // PolynomialAlgebraEvalInSubring — a polynomial over R, evaluated in Q
 // along a ring map φ that lands in a subring T at a point with its
 // coordinates in T, takes its value in T: evaluation into T, read as a
@@ -1947,4 +2023,96 @@ var PolynomialAlgebraEvalInSubring = polynomialAlgebraEvalInSubringThm{family.Ad
 					ring_homomorphism.MapIn.Read(evaluationT).AsFact().At(f),
 					PolynomialAlgebraEvalRestrictTarget.At(R, Q, T, φ, θ, f)))
 		}),
+})}
+
+// PolynomialAlgebraEvalSubstitution — evaluating a polynomial f after
+// substituting polynomials F(x) for its variables is evaluating f at the
+// values of the F(x): evaluation at θ is a ring homomorphism out of the
+// polynomials of T fixing the constants, so naturality
+// (PolynomialAlgebraEvalNatural) carries it through the substitution.
+var PolynomialAlgebraEvalSubstitution = polynomialAlgebraEvalSubstitutionThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialAlgebraEvalSubstitution",
+	Key:  "prop_2d7096303a81d663",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). " +
+			"∀S:set(D). " +
+			"∀T:set(E). " +
+			"∀f:((D → num) → A). " +
+			"∀F:(D → (E → num) → A). " +
+			"∀θ:(E → A).",
+		Hypotheses: []string{
+			"f ∈ polynomial_algebra(R, S)",
+			"∀x:D. x ∈ S ⇒ F(x) ∈ polynomial_algebra_ring(R, T).carrier",
+			"∀y:E. y ∈ T ⇒ θ(y) ∈ R.carrier",
+		},
+		Conclusion: "polynomial_algebra_eval(R, " +
+			"    R, " +
+			"    λa:A. a, " +
+			"    θ, " +
+			"    polynomial_algebra_eval(R, " +
+			"        polynomial_algebra_ring(R, T), " +
+			"        polynomial_algebra_const(R), " +
+			"        F, " +
+			"        f)) = " +
+			"polynomial_algebra_eval(R, R, λa:A. a, λx:D. polynomial_algebra_eval(R, R, λa:A. a, θ, F(x)), f)",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		S *Expr[Set[D]],
+		T *Expr[Set[E]],
+		f *Arrow[Fun[D, Nat], A],
+		F *Arrow2[D, Fun[E, Nat], A],
+		θ *Arrow[E, A],
+		given Fact,
+	) {
+		type poly = Fun[Fun[E, Nat], A]
+		r := a.TermAs[RingOps[A]]("R")
+		substituted := a.TermAs[RingOps[poly]]("polynomial_algebra_ring(R, T)")
+		identity := a.TermAs[Fun[A, A]]("λa:A. a")
+		evaluate := a.TermAs[Fun[poly, A]]("polynomial_algebra_eval(R, R, λa:A. a, θ)")
+		constants := a.TermAs[Fun[A, poly]]("polynomial_algebra_const(R)")
+		identityHom := a.Have(
+			"the identity on the coefficients is a ring homomorphism",
+			"ring_homomorphism(R, R, λa:A. a)",
+			By(R, ring_homomorphism.RingHomIdentity.At(r)))
+		evaluation := a.Have(
+			"evaluation at θ is a ring homomorphism out of the polynomials of T",
+			"ring_homomorphism(polynomial_algebra_ring(R, T), R, polynomial_algebra_eval(R, R, λa:A. a, θ))",
+			BySets(Normalized, given, identityHom, PolynomialAlgebraEvalHom.At(r, r, identity, θ, T)))
+		fixes := a.Have(
+			"evaluation fixes every constant",
+			Statement{
+				Binders:    "∀c:A.",
+				Hypotheses: []string{"c ∈ R.carrier"},
+				Conclusion: "polynomial_algebra_eval(R, " +
+					"    R, " +
+					"    λa:A. a, " +
+					"    θ, " +
+					"    polynomial_algebra_const⟨A:A, D:E⟩(R, c)) = " +
+					"c",
+			},
+			a.ForEach(func(c *Expr[A]) Action {
+				return By(
+					identityHom,
+					At(
+						PolynomialAlgebraEvalConst.Inst(
+							TypeBinder.BindA[A](), TypeBinder.BindB[A](), TypeBinder.BindD[E]()),
+						r,
+						r,
+						identity,
+						θ,
+						c))
+			}))
+		a.Show(
+			"naturality evaluates the substituted polynomials first",
+			BySets(
+				Normalized,
+				R,
+				fixes,
+				given,
+				identityHom,
+				evaluation,
+				polynomial_algebra.PolynomialAlgebraConstHom.At(r, T),
+				PolynomialAlgebraEvalNatural.At(r, substituted, r, constants, evaluate, identity, S, F, f)))
+	}),
 })}

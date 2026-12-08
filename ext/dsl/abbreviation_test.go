@@ -302,6 +302,84 @@ func TestAbbreviationFoldKeepsAnAppliedLambda(t *testing.T) {
 	assert.Contains(t, mixed, "g(«through»)")
 }
 
+// A slot the entry's body applies — `f` in `λf. λx. suc(f(x))` — is read
+// off an application of the term where the function part is a term of
+// its own: a name, a variable at its leading arguments, an operator at
+// its operands. An operator's application is written whole by its
+// notation and the fold does not cut it: `g(y) + h(y)` is not `+(g(y))`
+// at `h(y)`, a text no author writes and the parser does not read.
+// Under a binder of the entry the slot still reads the λ the expansion
+// reduced, and where the slot also stands whole its argument is the
+// term standing there.
+func TestAbbreviationFoldDoesNotCutAnOperator(t *testing.T) {
+	a := core.TypeA()
+	pred := core.MakeFun(NumType, core.TypeBool())
+	endo := core.MakeFun(NumType, NumType)
+	ctx := map[string]core.HolType{
+		"g": core.MakeFun(a, NumType), "h": core.MakeFun(a, NumType), "y": a,
+		"gs": core.MakeFun(NumType, core.MakeFun(a, NumType)),
+		"m":  NumType, "n": NumType, "k": endo,
+		"P": pred, "Q": pred, "Js": core.MakeFun(NumType, pred),
+		"W": core.MakeFun(endo, core.TypeBool()),
+	}
+	table := mustTable(t, Abbrev{
+		{Name: "next", Text: "λf:(A → num). λx:A. suc(f(x))"},
+		{Name: "HasPP", Text: "λH:(num → bool). ∃x:num. H(x) ∧ P(x)"},
+		{Name: "restricted", Text: "λφ:(num → num). λx:num. COND(Q(x), φ(x), 0)"},
+		{Name: "fixes", Text: "λφ:(num → num). W(φ) ∧ φ(m) = m"},
+	})
+	scope := &ParseScope{Abbreviations: table, FreshenMetaLetters: true}
+	terms := table.Terms(ctx, scope)
+	parse := func(text string) core.Term {
+		t.Helper()
+		res := ParseTermText(text, ctx, nil)
+		require.Empty(t, res.Errors, "%s", text)
+		return res.Term
+	}
+	folds := func(written core.Term, want string) {
+		t.Helper()
+		folded := ext.FormatTermForParser(FoldAbbreviations(written, terms))
+		assert.Equal(t, want, folded, "%s", ext.PrintTerm(written))
+		read := ParseTermTextInScope(folded, ctx, scope, nil)
+		if assert.Empty(t, read.Errors, "%s does not parse", folded) {
+			assert.True(t, read.Term.AlphaEquals(written), "%s reads as %s", folded, ext.PrintTerm(read.Term))
+		}
+	}
+	for _, c := range []struct{ text, want string }{
+		// A term of its own: a variable, a constant, a variable at its
+		// leading arguments, an operator at its operands.
+		{"suc(g(y))", "«next»(g, y)"},
+		{"suc(suc(n))", "«next»(suc, n)"},
+		{"suc(gs(n, y))", "«next»(gs(n), y)"},
+		{"suc((k ∘ k)(n))", "«next»(k ∘ k, n)"},
+		{"COND(Q(n), k(n), 0)", "«restricted»(k, n)"},
+		{"∃x:num. Js(n, x) ∧ P(x)", "«HasPP»(Js(n))"},
+		// An operator's application is not its first operand's section
+		// at the second: no instance where both slots are free, the λ
+		// the expansion reduced where the entry binds the argument.
+		{"suc(g(y) + h(y))", "suc(g(y) + h(y))"},
+		{"suc(n * n)", "suc(n * n)"},
+		{"COND(Q(n), m + n, 0)", "COND(Q(n), m + n, 0)"},
+		{"∃x:num. m = x ∧ P(x)", "«HasPP»(λx:num.(m = x))"},
+		{"∃x:num. m < x ∧ P(x)", "«HasPP»(λx:num.(m < x))"},
+	} {
+		folds(parse(c.text), c.want)
+	}
+
+	// The slot stands whole beside its application, and the section
+	// stands there in the term: the argument is that term, and the fold
+	// is the entry at it, as the expansion writes it.
+	section, _ := parse("n + m").AsAppliedTerm()
+	k := core.Var("k", endo)
+	sectioned := parse("W(k) ∧ k(m) = m").Substitute(core.MakeTermSubst(k, section.Fun()))
+	folded := FoldAbbreviations(sectioned, terms)
+	head, args := ext.MatchesApply(folded)
+	name, isVar := head.AsVar()
+	require.True(t, isVar && len(args) == 1, "folds to %s", ext.PrintTerm(folded))
+	assert.Equal(t, "«fixes»", string(name.Name()))
+	assert.True(t, args[0].AlphaEquals(section.Fun()))
+}
+
 // An entry is generic in the letters it is written at: each use reads
 // them afresh, at the types the text around it gives, at the types its
 // tie gives, or at the written letters where nothing fixes them.

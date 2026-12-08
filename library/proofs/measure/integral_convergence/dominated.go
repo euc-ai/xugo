@@ -127,11 +127,7 @@ var DominatedLowerLimit = dominatedLowerLimitThm{family.Add(registry.ProofEntry{
 		ε *Expr[Real],
 		positive Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		limit := a.Conjuncts(
 			GroupPremises(
 				sigma,
@@ -360,11 +356,7 @@ var DominatedConvergence = dominatedConvergenceThm{family.Add(registry.ProofEntr
 		g, h *Arrow[A, Real],
 		measurable, converges, dominated, integrable Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		limit := a.Conjuncts(
 			GroupPremises(
 				sigma,
@@ -501,11 +493,7 @@ var DominatedConvergenceL1 = dominatedConvergenceL1Thm{family.Add(registry.Proof
 		g, h *Arrow[A, Real],
 		measurable, converges, dominated, integrable Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		limit := a.Conjuncts(
 			GroupPremises(
 				sigma,
@@ -695,10 +683,7 @@ var BoundedTruncationL1 = boundedTruncationL1Thm{family.Add(registry.ProofEntry{
 		X *Arrow[A, Real],
 		measure, integrable Fact,
 	) {
-		sigma := a.Have(
-			"μ's measurable sets form a σ-algebra",
-			"sigma_algebra_on(Ω, S)",
-			By(measure, measure_space.MeasureOn))
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		measurable := a.Have(
 			"each truncation is measurable, a max and a min of the measurable X with constants",
 			"∀n:num. real_measurable(Ω, S, «truncation»(n))",

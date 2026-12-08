@@ -25,6 +25,30 @@ func (th addSplitThm) At(m, n, p Typed[Nat]) Fact {
 	return At(th.entry, m, n, p)
 }
 
+type addressesAfterTwoThm struct{ entry *registry.ProofEntry }
+
+func (th addressesAfterTwoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th addressesAfterTwoThm) DepName() string { return th.entry.Name }
+
+func (th addressesAfterTwoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th addressesAfterTwoThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th addressesAfterTwoThm) At[Type0 TypePhantom](E Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(E)
+}
+
+type addressesAfterTwoReading struct{ fact Fact }
+
+func (th addressesAfterTwoReading) AsFact() Fact { return th.fact }
+
+func (th addressesAfterTwoThm) Read(instance any) addressesAfterTwoReading {
+	return addressesAfterTwoReading{fact: Read(th.entry, instance)}
+}
+
 type belowThm struct{ entry *registry.ProofEntry }
 
 func (th belowThm) Entry() *registry.ProofEntry { return th.entry }
@@ -145,6 +169,34 @@ func (th cardOfLengthThm) At(m, d Typed[Nat]) Fact {
 	return At(th.entry, m, d)
 }
 
+type chartPinCoordinatesThm struct{ entry *registry.ProofEntry }
+
+func (th chartPinCoordinatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartPinCoordinatesThm) DepName() string { return th.entry.Name }
+
+func (th chartPinCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartPinCoordinatesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartPinCoordinatesThm) At[Type0 TypePhantom](U, E Typed[Set[Type0]], t Typed[Type0], n, o Typed[Nat], h Typed[Fun[Type0, Nat]]) Fact {
+	return th.Inst[Type0]().At(U, E, t, n, o, h)
+}
+
+type chartPinCoordinatesReading struct{ fact Fact }
+
+func (th chartPinCoordinatesReading) AsFact() Fact { return th.fact }
+
+func (th chartPinCoordinatesThm) Read(instance any) chartPinCoordinatesReading {
+	return chartPinCoordinatesReading{fact: Read(th.entry, instance)}
+}
+
+func (th chartPinCoordinatesReading) At[Type0 TypePhantom](U Typed[Set[Type0]], t Typed[Type0], n, o Typed[Nat], h Typed[Fun[Type0, Nat]]) Fact {
+	return th.fact.At(U, t, n, o, h)
+}
+
 type clausesThm struct{ entry *registry.ProofEntry }
 
 func (th clausesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -223,6 +275,22 @@ func (th emptyThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th emptyThm) At(m, n Typed[Nat]) Fact {
 	return At(th.entry, m, n)
+}
+
+type extendPinnedWitnessThm struct{ entry *registry.ProofEntry }
+
+func (th extendPinnedWitnessThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th extendPinnedWitnessThm) DepName() string { return th.entry.Name }
+
+func (th extendPinnedWitnessThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th extendPinnedWitnessThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th extendPinnedWitnessThm) At[Type0 TypePhantom](k Typed[Set[Type0]], n Typed[Nat], W, P, T, D Typed[Set[Fun[Nat, Type0]]]) Fact {
+	return th.Inst[Type0]().At(k, n, W, P, T, D)
 }
 
 type finiteThm struct{ entry *registry.ProofEntry }
@@ -313,6 +381,54 @@ func (th finiteIndexThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
+type finiteMissesTwoThm struct{ entry *registry.ProofEntry }
+
+func (th finiteMissesTwoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteMissesTwoThm) DepName() string { return th.entry.Name }
+
+func (th finiteMissesTwoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteMissesTwoThm) At(I Typed[Set[Nat]]) Fact {
+	return At(th.entry, I)
+}
+
+type finiteMissesTwoReading struct{ fact Fact }
+
+func (th finiteMissesTwoReading) AsFact() Fact { return th.fact }
+
+func (th finiteMissesTwoThm) Read(instance any) finiteMissesTwoReading {
+	return finiteMissesTwoReading{fact: Read(th.entry, instance)}
+}
+
+type finiteNumberingFromThm struct{ entry *registry.ProofEntry }
+
+func (th finiteNumberingFromThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteNumberingFromThm) DepName() string { return th.entry.Name }
+
+func (th finiteNumberingFromThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteNumberingFromThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteNumberingFromThm) At[Type0 TypePhantom](s Typed[Set[Type0]], o Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(s, o)
+}
+
+type finiteNumberingFromReading struct{ fact Fact }
+
+func (th finiteNumberingFromReading) AsFact() Fact { return th.fact }
+
+func (th finiteNumberingFromThm) Read(instance any) finiteNumberingFromReading {
+	return finiteNumberingFromReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteNumberingFromReading) At(o Typed[Nat]) Fact {
+	return th.fact.At(o)
+}
+
 type finiteRangeRepeatsThm struct{ entry *registry.ProofEntry }
 
 func (th finiteRangeRepeatsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -339,6 +455,34 @@ func (th finiteRangeRepeatsThm) Read(instance any) finiteRangeRepeatsReading {
 
 func (th finiteRangeRepeatsReading) At[Type0 TypePhantom](f Typed[Fun[Nat, Type0]], N Typed[Nat]) Fact {
 	return th.fact.At(f, N)
+}
+
+type finiteTupleAddressesThm struct{ entry *registry.ProofEntry }
+
+func (th finiteTupleAddressesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteTupleAddressesThm) DepName() string { return th.entry.Name }
+
+func (th finiteTupleAddressesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteTupleAddressesThm) Inst(bindC, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindC, bindA)
+}
+
+func (th finiteTupleAddressesThm) At[Type0, Type1 TypePhantom](B Typed[Set[Type0]], T Typed[Set[Nat]]) Fact {
+	return th.Inst(TypeBinder.BindC[Type0](), TypeBinder.BindA[Type1]()).At(B, T)
+}
+
+type finiteTupleAddressesReading struct{ fact Fact }
+
+func (th finiteTupleAddressesReading) AsFact() Fact { return th.fact }
+
+func (th finiteTupleAddressesThm) Read(instance any) finiteTupleAddressesReading {
+	return finiteTupleAddressesReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteTupleAddressesReading) At(T Typed[Set[Nat]]) Fact {
+	return th.fact.At(T)
 }
 
 type hasSizeThm struct{ entry *registry.ProofEntry }
@@ -591,6 +735,34 @@ func (th recRightReading) AsFact() Fact { return th.fact }
 
 func (th recRightThm) Read(instance any) recRightReading {
 	return recRightReading{fact: Read(th.entry, instance)}
+}
+
+type relabelIntoSegmentThm struct{ entry *registry.ProofEntry }
+
+func (th relabelIntoSegmentThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th relabelIntoSegmentThm) DepName() string { return th.entry.Name }
+
+func (th relabelIntoSegmentThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th relabelIntoSegmentThm) Inst(bindB, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA)
+}
+
+func (th relabelIntoSegmentThm) At[Type0, Type1 TypePhantom](E Typed[Set[Type0]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(E, n)
+}
+
+type relabelIntoSegmentReading struct{ fact Fact }
+
+func (th relabelIntoSegmentReading) AsFact() Fact { return th.fact }
+
+func (th relabelIntoSegmentThm) Read(instance any) relabelIntoSegmentReading {
+	return relabelIntoSegmentReading{fact: Read(th.entry, instance)}
+}
+
+func (th relabelIntoSegmentReading) At(n Typed[Nat]) Fact {
+	return th.fact.At(n)
 }
 
 type restrictAboveThm struct{ entry *registry.ProofEntry }

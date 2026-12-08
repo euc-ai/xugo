@@ -21,6 +21,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/principal_ideal_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/good_localization"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
@@ -245,10 +246,7 @@ var ChartModelFacts = chartModelFactsThm{family.Add(registry.ProofEntry{
 		overX := a.Have(
 			"The chart is a submodule over X",
 			"submodule(restrict_ring(field_ring(M), X), regular_module(field_ring(M)), «chart»)",
-			By(
-				chartRing[0],
-				chartRing[2],
-				principal_ideal_domain.ConstantSubringSubmodule.Read(M).At(X, chart)))
+			By(chartRing[0], chartRing[2], fractional_ideal.SubringSubmodule.Read(M).At(X, chart)))
 		tower := a.Have(
 			"so the chart is finite over S",
 			"module_finitely_generated(«scalars», restrict_module(regular_module(field_ring(M)), «chart»))",
@@ -268,15 +266,16 @@ var ChartModelFacts = chartModelFactsThm{family.Add(registry.ProofEntry{
 			"The composite is the fraction field of the chart",
 			"fraction_field_carrier(field_ring(restrict_field(M, constant_composite(M, K, l))), «chart»)",
 			By(
+				Normalized,
+				M,
 				regular,
+				function_field.RegularFunctionFieldDef.At(ops, k, K),
 				lSubfield,
-				kInL,
-				finiteExtension,
 				subringX,
-				XInK,
-				kInX,
 				fractions,
-				constant_field_extension.ConstantChartFractions.Read(M).At(K, k, l, X)))
+				field.RestrictFieldRing.At(ops, K),
+				field.RestrictFieldRing.At(ops, a.TermAs[Set[A]]("constant_composite(M, K, l)")),
+				constant_field_extension.ConstantChartFractions.Read(M).At(K, l, X)))
 		a.Show(
 			"the four facts",
 			By(chartRing[0], SInChart, compositeFractions, tower))
@@ -1285,7 +1284,7 @@ var TwistModelAgrees = twistModelAgreesThm{family.Add(registry.ProofEntry{
 				isZero := b.Have(
 					"p is the zero vector",
 					"p = vec_zero",
-					By(Normalized, b.SupposeNot()))
+					By(b.SupposeNot()))
 				vanishes := b.Have(
 					"so p vanishes at t",
 					"«value»(p) = M.zero",

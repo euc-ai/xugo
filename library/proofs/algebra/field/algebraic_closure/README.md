@@ -73,6 +73,7 @@ Inside the closure a finite separable extension of an infinite field is simple
 
 | member | statement |
 |---|---|
+| `ClosedFieldImageContainsAlgebraic` | Every element algebraic over the image of an algebraically closed field in another field lies in that image. |
 | `AlgebraicallyClosedDef` | `algebraically_closed_field(F)` ⇔ every polynomial of positive degree over `F.carrier` has a root in `F.carrier`; no field axiom is part of it |
 | `fieldExtendsDef` | `field_extends(F, G)` ⇔ `F.carrier ⊆ G.carrier` and the zero, the one and the six other operations of `F` and `G` agree on `F.carrier` |
 | `chainUnionFieldDef` | `chain_union_field(c)`: the carrier `⋃{F.carrier \| F ∈ c}`, each operation at given points that of a member of `c` holding them, chosen |
@@ -91,6 +92,7 @@ that states the field beside it.
 | `PositiveDegreeRoot` | a polynomial of positive degree over `F.carrier` has a root in `F.carrier` |
 | `AlgebraicallyClosedFieldOnIff` | `algebraically_closed_field_on(F) ⇔ field_on(F) ∧ algebraically_closed_field(F)` |
 | `AlgebraicElementsClosed` | `M` a closed field, `k` a subfield ⇒ a polynomial of positive degree over the elements of `M` algebraic over `k` has a root among them: the algebraic elements are closed in their turn |
+| `AlgebraicElementsAlgebraicallyClosed` | `M` a closed field, `k` a subfield ⇒ the elements of `M` algebraic over `k` form an algebraically closed field under `M`'s operations |
 
 ## One variable over a closed field
 
@@ -110,6 +112,7 @@ not zero.
 | `RootsDivideDegreePower` | the Nullstellensatz in one variable: a nonzero `p` whose roots are all roots of `q` divides `q` to the power of its degree |
 | `RootAvoidance` | `p` of positive degree: a root of `p` where `q` does not vanish exists exactly when `p` does not divide `q` to the degree of `p` |
 | `NonzeroValue` | a polynomial over `F.carrier` takes a nonzero value there exactly when it is not the zero polynomial |
+| `NthRootInClosedField` | a nonzero member of an algebraically closed field has an n-th root for every positive n |
 | `PseudoRemainderDecision` | over a commutative ring, the pseudo-remainder of $h^{\deg g}$ by `g` decides, under every homomorphism `σ` into an algebraically closed field keeping `g`'s leading coefficient, whether `σg` has a root where `σh` is nonzero |
 
 ## Extensions and chains
@@ -141,15 +144,18 @@ not zero.
 | `ClosureEmbeddingInjective` | `a ↦ {(0, λn. a)}` is one-to-one on every set |
 | `AlgebraicClosureInHost` | every field `K` on `A` has an algebraically closed field `M` on `set(prod(num, num → A))` extending the transported copy of `K` along `a ↦ {(0, λn. a)}`, every point algebraic over the copy |
 | `AlgebraicClosureFieldOn` | every field `K` on `A` has an algebraically closed field `M` on `set(prod(num, num → A))`, algebraic over the copy of `K`, that holds the copy as a subfield, `a ↦ {(0, λn. a)}` an isomorphism onto it: the algebraic closure of `K` |
+| `ClosedFieldEmbedding` | every field maps by a ring homomorphism, `a ↦ {(0, λn. a)}`, into an algebraically closed field |
 
 ## Extending embeddings into a closed field
 
-A map of fields from K into a closed field carries the minimal polynomial of an element z algebraic over K to one of the same positive degree, and the closed field holds its root, so the map extends to K(z); adjoining finitely many algebraic elements one at a time extends it to K(S).
+A map of fields from K into a closed field carries the minimal polynomial of an element z algebraic over K to one of the same positive degree, and the closed field holds its root, so the map extends to K(z); adjoining finitely many algebraic elements one at a time extends it to K(S); and Zorn's lemma, over the intermediate fields with a map extending the given one, extends it across any algebraic extension, finite or not.
 
 | member | statement |
 |---|---|
 | `AdjoinEmbeddingClosed` | a map of fields from K into a closed field extends to K(z) for z algebraic over K |
 | `FiniteAdjoinEmbedding` | a map of fields from K into a closed field extends to K(S) for a finite set S of elements algebraic over K, one adjunction at a time |
+| `FiniteExtensionEmbedding` | a map of fields from D into a closed field extends to any finite extension E of D, generated over D by finitely many algebraic elements |
+| `AlgebraicExtensionEmbedding` | a map of fields from D into a closed field extends to any extension E of D algebraic over D: a chain of partial extensions is bounded by its union, and a maximal one is defined on all of E |
 
 ## Splitting inside a closed field
 
@@ -172,6 +178,7 @@ Over a closed field a monic polynomial splits off the linear factor at a root, s
 | `MonicFactorCoefficientsIntegralInClosed` | over a closed field, a monic factor of a monic polynomial over a subring `S` has every coefficient integral over `S` |
 | `MonicFactorCoefficientsIntegral` | over any field `M`, a monic factor over `M` of a monic polynomial over a subring `S` has every coefficient integral over `S` (Kronecker) |
 | `MinimalPolynomialOverClosed` | an element integral over a subring `R` integrally closed in a subfield `F ⊇ R` has its minimal polynomial over `F` with coefficients in `R`; `F` need not be the fraction field of `R` |
+| `IntegrallyClosedLyingOver` | lying over for a root: when `S` is integrally closed in its field of fractions and `x` is integral over `S`, every maximal ideal of `S` is `S ∩ n` for a maximal ideal `n` of `S[x]` |
 | `PrimeHoldsLinearFactor` | over an algebraically closed `M`, a prime ideal reached by a ring map `ι` from `M` that holds the binary form $\sum \iota(f(i)) \cdot a^i \cdot b^{m-i}$ of a nonzero `f` holds a linear factor `a − ι(β)·b` with `β ∈ M` |
 
 ## Separability of a simple extension

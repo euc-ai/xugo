@@ -232,10 +232,7 @@ var DensityMeasureNonnegIntegral = densityMeasureNonnegIntegralThm{family.Add(re
 				"r takes finitely many values on Ω",
 				"r is nonnegative on Ω")
 			b.Do(Simp(Fwd(measure_simple.SimpleIntegralDef)))
-			sigma := b.Have(
-				"the measurable sets form a sigma algebra",
-				"sigma_algebra_on(Ω, S)",
-				By(measure, measure_space.MeasureOn.At(Ω, S, μ)))
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			weighted := b.TermAs[Fun[A, ExtendedNonnegReal]]("«weightedReal»(r)")
 			productMeasurable := b.Have(
 				"the density times the simple function is measurable",
@@ -309,10 +306,7 @@ var DensityMeasureNonnegIntegral = densityMeasureNonnegIntegralThm{family.Add(re
 		return ctx.Theorem(headline, func(b *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]],
 			μ *Arrow[Set[A], ExtendedNonnegReal], ρ, f *Arrow[A, ExtendedNonnegReal],
 			measure, densityMeasurable, measurable Fact) {
-			sigma := b.Have(
-				"the measurable sets form a sigma algebra",
-				"sigma_algebra_on(Ω, S)",
-				By(measure, measure_space.MeasureOn.At(Ω, S, μ)))
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			ν := b.TermAs[Fun[Set[A], ExtendedNonnegReal]]("«ν»")
 			densityMeasure := b.Have(
 				"the density defines a measure on S",
@@ -443,10 +437,7 @@ var DensityMeasureIntegral = densityMeasureIntegralThm{family.Add(registry.Proof
 		}, func(b *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]],
 			μ *Arrow[Set[A], ExtendedNonnegReal], g, h *Arrow[A, Real],
 			measure, densityMeasurable, nonnegative, measurable Fact) {
-			sigma := b.Have(
-				"the measurable sets form a sigma algebra",
-				"sigma_algebra_on(Ω, S)",
-				By(measure, measure_space.MeasureOn.At(Ω, S, μ)))
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			pointwise := b.Have(
 				"on Ω the product of the embeddings is the embedded product",
 				"∀x:A. x ∈ Ω ⇒ «embedded»(g, x) * «embedded»(h, x) = «embedded»(«weight»(h), x)",
@@ -478,10 +469,7 @@ var DensityMeasureIntegral = densityMeasureIntegralThm{family.Add(registry.Proof
 		return ctx.Theorem(headline, func(b *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]],
 			μ *Arrow[Set[A], ExtendedNonnegReal], g, f *Arrow[A, Real],
 			measure, densityMeasurable, nonnegative, measurable Fact) {
-			sigma := b.Have(
-				"the measurable sets form a sigma algebra",
-				"sigma_algebra_on(Ω, S)",
-				By(measure, measure_space.MeasureOn.At(Ω, S, μ)))
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			productMeasurable := b.Have(
 				"the real product is measurable",
 				"real_measurable(Ω, S, «weight»(f))",

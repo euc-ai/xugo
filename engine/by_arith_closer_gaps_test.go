@@ -74,6 +74,59 @@ func TestByArith_BoundsThroughAnOperator(t *testing.T) {
 	})
 }
 
+// TestByArith_PowerOfADifference: a power at a literal exponent is the
+// product it denotes whatever its base (omega Domain.powLiteral), so the
+// square of a difference is multiplied out under a cofactor and inside a
+// quotient, meets the square written as a product, keeps a square's sign,
+// and cancels as a divisor in either spelling — over ℝ and ℤ, and over ℂ
+// through the structure ring.
+func TestByArith_PowerOfADifference(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs the corpus and the production bundles")
+	}
+	strips := []string{"strip_quant", "strip_imp"}
+	bare := []string{"strip_quant"}
+	complexSquare := "monoid_pow(complex_mul, complex_of_real(&1), complex_sub(z, w), 2)"
+	runByArithRows(t, byArithEngine(t), []byArithRow{
+		{"completing the square in a normal density's exponent",
+			"∀x m v:real. &0 < v ⇒ x + -((x - m) ^ 2 / (&2 * v)) = m + v / &2 + -((x - (m + v)) ^ 2 / (&2 * v))",
+			strips, []int{0}},
+		{"completing the square, the quotients subtracted",
+			"∀x m v:real. &0 < v ⇒ x - (x - m) ^ 2 / (&2 * v) = m + v / &2 - (x - (m + v)) ^ 2 / (&2 * v)",
+			strips, []int{0}},
+		{"times a variable",
+			"∀x m y:real. y * (x - m) ^ 2 = y * x * x - &2 * y * x * m + y * m * m", bare, nil},
+		{"times a variable, over ℤ",
+			"∀x m y:int. y * (x - m) ^ 2 = y * x * x - &2 * y * x * m + y * m * m", bare, nil},
+		{"a cube times a variable",
+			"∀x m y:real. y * (x - m) ^ 3 = y * x * x * x - &3 * y * x * x * m + &3 * y * x * m * m - y * m * m * m",
+			bare, nil},
+		{"under a quotient, the square the only subtraction",
+			"∀x m v:real. (x - m) ^ 2 / v + &2 * x * m / v = (x * x + m * m) / v", bare, nil},
+		{"the power in a hypothesis, the product in the goal",
+			"∀x m y c:real. y * (x - m) ^ 2 ≤ c ⇒ y * ((x - m) * (x - m)) ≤ c", strips, []int{0}},
+		{"a square's sign bounds what it is below",
+			"∀x m c:real. (x - m) ^ 2 ≤ c ⇒ &0 ≤ c", strips, []int{0}},
+		{"a square's sign under a quotient",
+			"∀x m v:real. &0 < v ⇒ &0 ≤ (x - m) ^ 2 / v", strips, []int{0}},
+		{"a square's sign times a positive factor, over ℤ",
+			"∀x m y:int. &0 < y ⇒ &0 ≤ y * (x - m) ^ 2", strips, []int{0}},
+		{"the square of a nonzero difference is positive",
+			"∀x m:real. ¬(x = m) ⇒ &0 < (x - m) ^ 2", strips, []int{0}},
+		{"a divisor that is the power",
+			"∀x m a:real. ¬(x = m) ⇒ a / (x - m) ^ 2 * (x - m) ^ 2 = a", strips, []int{0}},
+		{"a divisor that is the square written out",
+			"∀x m a:real. ¬(x = m) ⇒ a / ((x - m) * (x - m)) * ((x - m) * (x - m)) = a", strips, []int{0}},
+		{"over ℂ, against the square written out",
+			"∀z w:complex. " + complexSquare + " = complex_mul(complex_sub(z, w), complex_sub(z, w))", bare, nil},
+		{"over ℂ, multiplied out under a cofactor",
+			"∀z w u:complex. complex_mul(u, " + complexSquare + ") = complex_mul(u, complex_sub(" +
+				"complex_add(complex_mul(z, z), complex_mul(w, w)), " +
+				"complex_mul(complex_of_real(&2), complex_mul(z, w))))",
+			bare, nil},
+	})
+}
+
 // TestByArith_SeveralPairsAndInverseOfAProduct: every factor–inverse pair of
 // a monomial cancels, each divisor on its own evidence, and the inverse of a
 // product is the product of the inverses — a divisor a·b cancels factor by

@@ -20,6 +20,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -193,7 +194,8 @@ var NonzeroIdealFiniteIndex = nonzeroIdealFiniteIndexThm{family.Add(registry.Pro
 						Normalized,
 						pDefinition,
 						subringO,
-						fractional_ideal.SubringSubmodule.Read(L).At(O),
+						fractional_ideal.SubringSubmodule.Read(L).At(O, O),
+						set_order.SubsetRefl.At(O),
 						fractional_ideal.ScaleSubmodule.Read(L).At(O, O, dm)))
 				b.Show(
 					"an integer-ring submodule of L inside the integer ring is an ideal of it",

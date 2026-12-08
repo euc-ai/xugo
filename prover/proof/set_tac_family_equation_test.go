@@ -74,3 +74,60 @@ func TestSetTacMembership_FamilyReadsInsertEquationPointwise(t *testing.T) {
 	require.True(t, residual.AlphaEquals(want.Core()), "got %s", ext.PrintTerm(residual))
 	require.False(t, hasEquationAt(residual, m.setT), "no equation between sets survives: %s", ext.PrintTerm(residual))
 }
+
+// builderTheory is the mini set theory with the set-builder's two
+// constants, as sets/set_basic defines them.
+type builderTheory struct {
+	miniSetTheory
+	comprehension, spec core.ConstTerm
+}
+
+func makeBuilderTheory() builderTheory {
+	p := ext.Var("p", core.MakeFun(core.TypeA(), core.TypeBool()))
+	v := ext.Var("v", core.TypeA())
+	q := ext.Var("q", core.TypeBool())
+	t := ext.Var("t", core.TypeA())
+	return builderTheory{
+		miniSetTheory: makeMiniSetTheory(),
+		comprehension: core.NewConstDef(p.To(p).Core(), "set_comprehension"),
+		spec:          core.NewConstDef(v.To(q.To(t.To(q.And(v.Eq(t))))).Core(), "comprehension_spec"),
+	}
+}
+
+// insertFamilies builds, for a set y, a set a and families F(r) indexed
+// by r under a condition P(r), the two spellings of one membership: y in
+// the union of the families insert(a, F(r)), `y ∈ ⋃{insert(a, F(r)) | r |
+// P(r)}`, and y in one of them stated outright, `∃r. P(r) ∧ y ∈ insert(a,
+// F(r))`.
+func insertFamilies(m builderTheory) (viaUnion, outright Prop) {
+	y := ext.Var("y", m.setT)
+	a := ext.Var("a", m.setT)
+	r := ext.Var("r", m.elemT)
+	F := ext.Var("F", core.MakeFun(m.elemT, m.famT))
+	P := ext.Var("P", core.MakeFun(m.elemT, core.TypeBool()))
+	g := ext.Var("g", m.famT)
+
+	family := m.at(m.insert, m.setT).Apply(a, F.Apply(r))
+	builder := m.at(m.comprehension, m.famT).Apply(
+		g.To(ext.Exists(r)(m.at(m.spec, m.famT).Apply(g, P.Apply(r), family))))
+	in := m.at(m.in, m.setT)
+	viaUnion = prop.MakeProp(in.Apply(y, m.at(m.unions, m.setT).Apply(builder)).Core())
+	outright = prop.MakeProp(ext.Exists(r)(P.Apply(r).And(in.Apply(y, family))).Core())
+	return viaUnion, outright
+}
+
+// A membership in a union of families a set-builder ranges over is read
+// as the membership in one of the families stated outright: the builder's
+// witness is substituted through while the memberships at a family are
+// being read, so the equation between sets insert's rule introduces
+// reaches the refuter pointwise in both spellings.
+func TestSetTacMembership_UnionOfBuiltFamiliesReadsAsItsMember(t *testing.T) {
+	m := makeBuilderTheory()
+	viaUnion, outright := insertFamilies(m)
+	stated := expandedConclusion(t, outright)
+	require.False(t, hasEquationAt(stated, m.setT), "the membership stated outright is read pointwise: %s", ext.PrintTerm(stated))
+	through := expandedConclusion(t, viaUnion)
+	require.True(t, through.AlphaEquals(stated),
+		"the union of the built families reads\n  %s\nand its member stated outright\n  %s",
+		ext.PrintTerm(through), ext.PrintTerm(stated))
+}

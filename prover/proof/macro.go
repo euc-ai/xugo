@@ -186,6 +186,24 @@ func closeAutoLeaf(env *ProverEnv, ctx context.Context, leaf *GoalStackNode) boo
 // stage transformed the leaf at all — false means the refuted clause
 // set was the BARE one, so the caller must not pay a rung-3 re-refute
 // of the identical sequent.
+//
+// The stage may leave several leaves: the Basic() that settles its
+// denote splits a disjunctive hypothesis into its cases, an instance
+// `a ∈ L ⇒ Q(a)` the grounding added among them. The attempt refutes
+// each leaf as the stage left it and closes root when every one closes:
+// ok is root closed, never one leaf of several.
+//
+// The stage runs once, on root: a case of the split is not conditioned
+// again before its refute. Every stage has run on the leaf the cases
+// were split from, so each case holds the instances the grounding added
+// and the names the denote gave. The By ladder and the raw set_tac door
+// do condition each next leaf: theirs are the conjuncts of a goal the
+// stage split (splitConj), of which it has conditioned the first alone,
+// and this door leaves that split off. One run bounds the attempt — one
+// stage, one refute a leaf, one plan under the bare leaf's key — where a
+// run per case would ground again at each and its Basic() could split
+// the case again. What the one run gives up is a grounding at a term the
+// split itself introduced, a witness its Basic() opened.
 func autoConditionedRefute(env *ProverEnv, ctx context.Context, root *GoalStackNode) (ok, changed bool) {
 	bareKey := ""
 	if l := byWorkingLeaf(root, nil); l != nil {
@@ -194,17 +212,17 @@ func autoConditionedRefute(env *ProverEnv, ctx context.Context, root *GoalStackN
 	c := &conditioner{env: env, ctx: ctx, s4: &byS4State{}}
 	// The pruned leaf: live, the door refutes the bare leaf, every source
 	// wide, before it comes here (closeAutoLeaf).
-	c.conditionLeaf(root, conditionOpts{ground: true, prune: true, denote: true, recordParts: true, readMemberships: true, readRecords: true})
+	c.conditionLeaf(root, conditionOpts{ground: true, prune: true, denote: true, recordParts: true, readMemberships: true, keepMemberships: true, readRecords: true})
 	if c.cut != "" {
 		// The context ended the stage part way: the leaf is not the
 		// conditioned one, and a close of it is not this attempt's.
 		return false, true
 	}
-	leaf := byWorkingLeaf(root, nil)
-	if leaf == nil {
+	leaves := byWorkingLeaves(root, nil)
+	if len(leaves) == 0 {
 		return root.Proved(), true
 	}
-	changed = string(leaf.Goal.AlphaKey()) != bareKey
+	changed = len(leaves) > 1 || string(leaves[0].Goal.AlphaKey()) != bareKey
 	if !changed {
 		// Conditioning had nothing to say (no split, no strip, no
 		// grounding, no denote): this attempt's clause set IS the bare
@@ -212,9 +230,12 @@ func autoConditionedRefute(env *ProverEnv, ctx context.Context, root *GoalStackN
 		// nothing and doubles the failing-leaf cost — decline instead.
 		return false, false
 	}
-	if !leaf.runStep(_CNFRefute{env: env, ctx: ctx}) {
-		return false, changed
+	for _, leaf := range leaves {
+		if !leaf.runStep(_CNFRefute{env: env, ctx: ctx}) {
+			return false, changed
+		}
 	}
+	Assert(root.Proved())
 	c.persistConditionPlans()
 	return true, changed
 }

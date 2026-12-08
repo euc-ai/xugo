@@ -35,6 +35,7 @@ var textDoorExempt = map[string]string{
 const dslImportPath = "github.com/euc-ai/xugo/ext/dsl"
 
 func TestLintTextDoorsReadOneWay(t *testing.T) {
+	wholeCorpusGate(t)
 	fset := token.NewFileSet()
 	calling := map[string]bool{}
 	err := filepath.WalkDir(moduleRoot, func(path string, d fs.DirEntry, err error) error {

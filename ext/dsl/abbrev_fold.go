@@ -24,6 +24,10 @@ type AbbreviationTerm struct {
 	// (abbreviation.go, instantiateLetters), and the fold reads an
 	// instance at another type back with the use's tie.
 	Letters []core.TypeName
+	// syntax is the notations of the scope the entry was read in, nil
+	// for none: the fold asks them which applications of a term a
+	// notation writes whole (cutsNotation).
+	syntax SyntaxTable
 }
 
 // Terms reads the table's entries as terms under scope, the free
@@ -63,7 +67,7 @@ func (t *AbbreviationTable) Terms(ctx map[string]core.HolType, scope *ParseScope
 				letters = append(letters, core.TypeName(letter))
 			}
 		}
-		out = append(out, AbbreviationTerm{Name: e.Name, Term: res.Term, Letters: letters})
+		out = append(out, AbbreviationTerm{Name: e.Name, Term: res.Term, Letters: letters, syntax: with.Syntax})
 	}
 	return out
 }
@@ -89,13 +93,22 @@ func (t *AbbreviationTable) Terms(ctx map[string]core.HolType, scope *ParseScope
 // arguments, reduced; so a λ the term applies as written — the head of
 // a redex, `(λx. f(x))(a)` — is not that entry's «Name» there, and
 // keeps its spelling, its body folded as any subterm is.
+//
+// A fold cuts no application a notation writes whole: where an entry's
+// body applies one of its binders, `λf. λx. suc(f(x))`, the term's
+// `suc(a + b)` is no instance at `+(a)` and `b` (instanceArguments).
 func FoldAbbreviations(term core.Term, entries []AbbreviationTerm) core.Term {
 	if term == nil || len(entries) == 0 {
 		return term
 	}
-	// applied says t stands applied to an argument.
+	// An applied occurrence keeps a lambda open for instance matching.
+	type occurrence struct {
+		term    core.Term
+		applied bool
+	}
+	folded := map[occurrence]core.Term{}
 	var fold func(t core.Term, applied bool) core.Term
-	fold = func(t core.Term, applied bool) core.Term {
+	compute := func(t core.Term, applied bool) core.Term {
 		for i := len(entries) - 1; i >= 0; i-- {
 			e := entries[i]
 			_, lambda := e.Term.AsAbsTerm()
@@ -128,6 +141,15 @@ func FoldAbbreviations(term core.Term, entries []AbbreviationTerm) core.Term {
 			return core.Abs(x.Var(), body)
 		}
 		return t
+	}
+	fold = func(t core.Term, applied bool) core.Term {
+		key := occurrence{term: t, applied: applied}
+		if got, ok := folded[key]; ok {
+			return got
+		}
+		result := compute(t, applied)
+		folded[key] = result
+		return result
 	}
 	return fold(term, false)
 }
@@ -275,7 +297,7 @@ func abbreviationInstance(e AbbreviationTerm, t core.Term) (lambdaEntry, []core.
 		return lambdaEntry{}, nil, nil, false
 	}
 	args := make([]core.Term, len(at.binders))
-	if !instanceArguments(at.body, t, at.binders, args) {
+	if !instanceArguments(at.body, t, at.binders, args, e.syntax) {
 		return lambdaEntry{}, nil, nil, false
 	}
 	for _, a := range args {
@@ -299,9 +321,90 @@ func abbreviationInstance(e AbbreviationTerm, t core.Term) (lambdaEntry, []core.
 // False where the shapes or the types part, so a candidate has its
 // binder's type. A candidate is only a candidate: abbreviationInstance
 // checks the instance by substitution.
-func instanceArguments(pattern, t core.Term, binders []core.VarTerm, args []core.Term) bool {
+//
+// A binder the pattern applies, `f(x)`, read as written takes for its
+// candidate the function part of t's application: t's subterm less the
+// arguments the pattern applies the binder to. That is the argument an
+// author would have written wherever the part is a term of its own — a
+// name, a variable or a constant at its leading arguments, `s(n)` at
+// `x` for `s(n, x)`. It is none where the part cuts a notation
+// (cutsNotation): `a - b` is one application of the chapter's
+// subtraction, and `complex_sub(a)` at `b` is a reading no author wrote
+// and no printer has a notation for. Such a candidate stands only where
+// the binder also stands whole in the pattern and the same term stands
+// there in t. A binder whose one reading is the cut has no candidate as
+// written: it reads as the reduced application where the pattern
+// applies it to its own bound variables (`λi. a - i`), and t is no
+// instance otherwise.
+func instanceArguments(pattern, t core.Term, binders []core.VarTerm, args []core.Term, syntax SyntaxTable) bool {
+	// Every binder is first read as written wherever it stands. The
+	// binders that reading leaves on a cut alone are then read again
+	// with the cut refused, which is where the reduced application is
+	// tried in its place.
+	refused := make([]bool, len(binders))
+	cuts, ok := readInstanceArguments(pattern, t, binders, args, refused, syntax)
+	if !ok || !slices.Contains(cuts, true) {
+		return ok
+	}
+	clear(args)
+	cuts, ok = readInstanceArguments(pattern, t, binders, args, cuts, syntax)
+	return ok && !slices.Contains(cuts, true)
+}
+
+// cutsNotation reports whether part — the function part the fold reads
+// off an application of the term — is a constant at some, and fewer, of
+// the operands its notation stands on: a template of the term printers
+// (ext.NotationArity); an operator or an outfix a chapter declares,
+// past the constant's implicit prefix; or the operation a record's
+// field carries, past the record. The application part was read off is
+// written whole by that notation. The constant with no operand — alone,
+// at its implicit prefix, at its record (`vec_add(add)`, `R.mul`) — is
+// the operation as a value, and a constant with no such notation is
+// written as a call, of which its leading arguments are a term.
+func cutsNotation(part core.Term, syntax SyntaxTable) bool {
+	head, applied := ext.MatchesApply(part)
+	c, isConst := head.AsConst()
+	if !isConst || len(applied) == 0 {
+		return false
+	}
+	if arity := ext.NotationArity(c); arity > 0 {
+		return len(applied) < arity
+	}
+	if syntax == nil {
+		return false
+	}
+	// operands is how many of the arguments the notation's symbol
+	// stands on, arity how many it takes.
+	operands, arity := 0, 0
+	if declared := syntax.ConstSyntax(string(c.Name())); declared != nil {
+		operands = len(applied) - len(declared.Implicit)
+		switch {
+		case declared.Operator != nil:
+			arity = declared.Operator.Arity()
+		case declared.Outfix != nil:
+			arity = declared.Outfix.Arity()
+		}
+	}
+	if arity == 0 {
+		if record := syntax.StructSyntax(structTypeName(applied[0].Type())); record != nil {
+			if field := record.fieldOfProjection(string(c.Name())); field != nil {
+				operands, arity = len(applied)-1, field.Arity
+			}
+		}
+	}
+	return 0 < operands && operands < arity
+}
+
+// readInstanceArguments is one reading of instanceArguments: args as
+// the walk records them, and for each binder whether its candidate
+// rests on a cut alone — a notation's application read in two, that no
+// whole occurrence of the binder and no other reading gave. A binder in
+// refuseCut takes no such candidate.
+func readInstanceArguments(pattern, t core.Term, binders []core.VarTerm, args []core.Term, refuseCut []bool, syntax SyntaxTable) ([]bool, bool) {
 	type pair struct{ p, t core.VarTerm }
 	var bound []pair
+	// given[i]: binder i's candidate was read where it is no guess.
+	given := make([]bool, len(binders))
 	record := func(i int, q core.Term) bool {
 		if args[i] == nil {
 			args[i] = q
@@ -325,7 +428,9 @@ func instanceArguments(pattern, t core.Term, binders []core.VarTerm, args []core
 	// reducedApplication reads p = g(v₁, …, vₙ), g a binder and the vᵢ
 	// distinct bound variables of the pattern, as the reduced redex q:
 	// g's candidate is λw₁ … wₙ. q, the wᵢ the variables t binds there.
-	reducedApplication := func(p, q core.Term) (bool, bool) {
+	// Where p itself stands applied, q is the function part of t's
+	// application and the candidate's body: a cut of a notation is none.
+	reducedApplication := func(p, q core.Term, applied bool) (bool, bool) {
 		head, pargs := ext.MatchesApply(p)
 		v, isVar := head.AsVar()
 		if !isVar || len(pargs) == 0 {
@@ -351,6 +456,9 @@ func instanceArguments(pattern, t core.Term, binders []core.VarTerm, args []core
 				return false, false
 			}
 		}
+		if applied && cutsNotation(q, syntax) {
+			return true, false
+		}
 		cand := q
 		for k := len(ws) - 1; k >= 0; k-- {
 			cand = core.Abs(ws[k], cand)
@@ -358,10 +466,16 @@ func instanceArguments(pattern, t core.Term, binders []core.VarTerm, args []core
 		if !cand.Type().Equals(binders[i].Type()) {
 			return true, false
 		}
-		return true, record(i, cand)
+		if !record(i, cand) {
+			return true, false
+		}
+		given[i] = true
+		return true, true
 	}
-	var walk func(p, q core.Term) bool
-	walk = func(p, q core.Term) bool {
+	// applied says p stands applied to an argument of the pattern, so q
+	// is the function part of an application of t.
+	var walk func(p, q core.Term, applied bool) bool
+	walk = func(p, q core.Term, applied bool) bool {
 		if !p.Type().Equals(q.Type()) {
 			return false
 		}
@@ -374,7 +488,17 @@ func instanceArguments(pattern, t core.Term, binders []core.VarTerm, args []core
 				}
 			}
 			if i := binderOf(x); i >= 0 {
-				return record(i, q)
+				cut := applied && cutsNotation(q, syntax)
+				if cut && refuseCut[i] && args[i] == nil {
+					return false
+				}
+				if !record(i, q) {
+					return false
+				}
+				if !cut {
+					given[i] = true
+				}
+				return true
 			}
 			v, ok := q.AsVar()
 			return ok && v.EqualsVar(x)
@@ -386,13 +510,14 @@ func instanceArguments(pattern, t core.Term, binders []core.VarTerm, args []core
 			// argument filled with a name reads back as the name; a
 			// reading that fails leaves no candidate behind.
 			if app, ok := q.AsAppliedTerm(); ok {
-				saved := slices.Clone(args)
-				if walk(x.Fun(), app.Fun()) && walk(x.Arg(), app.Arg()) {
+				savedArgs, savedGiven := slices.Clone(args), slices.Clone(given)
+				if walk(x.Fun(), app.Fun(), true) && walk(x.Arg(), app.Arg(), false) {
 					return true
 				}
-				copy(args, saved)
+				copy(args, savedArgs)
+				copy(given, savedGiven)
 			}
-			read, ok := reducedApplication(p, q)
+			read, ok := reducedApplication(p, q, applied)
 			return read && ok
 		case core.AbsTerm:
 			abs, ok := q.AsAbsTerm()
@@ -401,11 +526,18 @@ func instanceArguments(pattern, t core.Term, binders []core.VarTerm, args []core
 			}
 			bound = append(bound, pair{x.Var(), abs.Var()})
 			defer func() { bound = bound[:len(bound)-1] }()
-			return walk(x.Body(), abs.Body())
+			return walk(x.Body(), abs.Body(), false)
 		}
 		return false
 	}
-	return walk(pattern, t)
+	if !walk(pattern, t, false) {
+		return nil, false
+	}
+	cuts := make([]bool, len(binders))
+	for i := range binders {
+		cuts[i] = args[i] != nil && !given[i]
+	}
+	return cuts, true
 }
 
 // StatementScopeVars is the variables a statement's abbreviations are

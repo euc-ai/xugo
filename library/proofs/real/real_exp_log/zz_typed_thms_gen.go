@@ -337,6 +337,18 @@ func (th logOneThm) DepName() string { return th.entry.Name }
 
 func (th logOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
+type logPosThm struct{ entry *registry.ProofEntry }
+
+func (th logPosThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th logPosThm) DepName() string { return th.entry.Name }
+
+func (th logPosThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th logPosThm) At(x Typed[Real]) Fact {
+	return At(th.entry, x)
+}
+
 type logPowThm struct{ entry *registry.ProofEntry }
 
 func (th logPowThm) Entry() *registry.ProofEntry { return th.entry }

@@ -73,3 +73,23 @@ var Field = fieldThm{family.Add(registry.ProofEntry{
 			"division is multiplication by the inverse",
 			Cite(RealDivDef))),
 })}
+
+// FieldOn — ℝ is a field on its carrier, the whole type: a field
+// restricted to 𝕌 is a field on 𝕌, and ℝ's field operations already
+// carry 𝕌 as their carrier, so restricting them changes nothing. A
+// chapter that reads the laws of a field on a set reads them at ℝ
+// through this instance.
+var FieldOn = fieldOnThm{family.Add(registry.ProofEntry{
+	Name: "FieldOn",
+	Key:  "prop_59eaf832720e90c4",
+	Build: family.Theorem("field_on(real_field_ops)", func(a *Argument) {
+		F := a.TermAs[field.FieldOps[Real]]("real_field_ops")
+		a.Show(
+			"ℝ's field restricted to 𝕌 is a field on 𝕌, and the restriction is ℝ's field itself",
+			By(
+				Field,
+				field.FieldOnUniverse.At(F),
+				field.RestrictFieldDef.At(F, a.TermAs[Set[Real]]("𝕌")),
+				RealFieldOpsDef))
+	}),
+})}

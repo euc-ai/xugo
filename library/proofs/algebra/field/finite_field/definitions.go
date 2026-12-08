@@ -28,21 +28,6 @@ var FieldSizeDef = fieldSizeDefThm{family.Define(registry.DefEntry{
 	Equations: []string{"∀F:field_ops(A). field_size(F) = card(F.carrier)"},
 })}
 
-// PrimeCharacteristicDef — `ring_prime_characteristic(R, p)`: p is a prime
-// and the p-fold sum of one is zero in R.
-var PrimeCharacteristicDef = primeCharacteristicDefThm{family.Define(registry.DefEntry{
-	Name:  "PrimeCharacteristicDef",
-	Key:   "prop_7410608b714714b8",
-	Const: "ring_prime_characteristic",
-	Type:  "ring_ops(A) → num → bool",
-	Equations: []string{
-		"∀R:ring_ops(A). ∀p:num. " +
-			"    ring_prime_characteristic(R, p) ⇔ nat_prime(p) ∧ monoid_pow(R.add, R.zero, R.one, p) = R.zero",
-	},
-	Reading: "This predicate asserts a prime annihilator of one. For a nonzero " +
-		"ring it is its characteristic; the zero ring satisfies it at every prime.",
-})}
-
 // FieldCharacteristicDef — characteristic zero or prime characteristic p; field axioms are stated
 // separately.
 var FieldCharacteristicDef = fieldCharacteristicDefThm{family.Define(registry.DefEntry{
@@ -54,7 +39,6 @@ var FieldCharacteristicDef = fieldCharacteristicDefThm{family.Define(registry.De
 			"    (p = 0 ∧ characteristic_zero(field_ring(F))) ∨ " +
 			"    (0 < p ∧ ring_prime_characteristic(field_ring(F), p))",
 	},
-	Deps: []registry.EntryLike{PrimeCharacteristicDef},
 })}
 
 // SameCharacteristicDef — the integer maps of the two fields have the same kernel.

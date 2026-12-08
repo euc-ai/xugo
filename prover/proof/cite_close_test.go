@@ -124,6 +124,27 @@ func TestCite_NormalizeCloseIsTargeted(t *testing.T) {
 	require.NotNil(t, sec.unsolvedLeaf(0))
 }
 
+func TestCite_BareExplicitInstanceRetainsItsType(t *testing.T) {
+	env := makeStepTestEnv()
+	ctx := NewScript(env)
+	a := core.MakeVarType("A")
+	predType := MakeFun(a, TypeBool)
+	env.ProofService.LoadOrStoreConstMeta(core.MakeConstMeta("zz_cite_explicit", predType))
+	pred := ctx.Const("zz_cite_explicit", predType)
+	x := Var("x", a)
+	row := core.TestThm(ext.ForAll(x)(pred.Apply(x)))
+
+	b := core.MakeVarType("B")
+	predAtInd := ext.WrapTerm(pred.Core().TypeSubstitute(core.MakeTypeSubst(a, TypeInd)))
+	sec := ctx.Section(prop.MakeProp(predAtInd.Apply(Var("z", TypeInd)).Core()))
+	instance := ctx.AtTypes(row, b)
+	Cite(instance).applyAction(ctx, sec)
+
+	open := sec.unsolvedLeaf(0)
+	require.NotNil(t, open)
+	require.True(t, open.Goal.AnyHyp(instance.Reference().Conclusion().AlphaEquals))
+}
+
 // TestCite_GroundedAtAPrefixDischargesItsHypotheses: a statement in the
 // standard form cited at a prefix of its binders is installed as the
 // telescope at that prefix (prop.PrefixTelescope), so the hypotheses

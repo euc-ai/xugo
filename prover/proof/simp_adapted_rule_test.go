@@ -116,6 +116,29 @@ func TestSimpAt_AdaptsAPolymorphicRuleAtAHypothesis(t *testing.T) {
 		"got %s", ext.PrintTerm(leaves[0].Goal.Hyp(0)))
 }
 
+// A hypothesis named by its statement takes the step its index takes:
+// `ResidentHyp(stmt).Simp(rules…)` records the tree `SimpAt(k, rules…)`
+// records, with nothing recorded for locating the hypothesis.
+func TestSimpAt_AFactNamedByItsStatementTakesTheIndexedStep(t *testing.T) {
+	build := func(byStatement bool) *GoalStackNode {
+		e := makeAdaptedEnv()
+		target := e.Q.Apply(e.fAtInd.Apply(e.a)).Core()
+		sec := e.ctx.Section(prop.MakeProp(e.P.Apply(e.k).Core(), target))
+		rule := Fwd(depName("zz_simp_poly"))
+		if byStatement {
+			sec.Do(ResidentHyp(target).Simp(rule))
+		} else {
+			sec.Do(SimpAt(0, rule))
+		}
+		return sec
+	}
+	indexed, named := build(false), build(true)
+	require.Equal(t, describeTree(indexed), describeTree(named))
+	leaves := named.UnsolvedLeaves()
+	require.Len(t, leaves, 1)
+	require.Equal(t, 1, leaves[0].Goal.NumHyps(), "the hypothesis is rewritten in its place")
+}
+
 // A polymorphic rule with nothing to rewrite — no instance of it fires
 // on the goal or the residual — stays a legal member of the list: a
 // rule set is passed whole, and not every rule of it fires at every

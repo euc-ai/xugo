@@ -278,6 +278,12 @@ func (_TypeVarBinder) BindM[T ext.TypePhantom]() TypeBinding { return typeVarBin
 // BindN binds the statement's "N" to T; see TypeBinder.
 func (_TypeVarBinder) BindN[T ext.TypePhantom]() TypeBinding { return typeVarBinding[T]("N") }
 
+// BindP binds the statement's "P" to T; see TypeBinder.
+func (_TypeVarBinder) BindP[T ext.TypePhantom]() TypeBinding { return typeVarBinding[T]("P") }
+
+// BindR binds the statement's "R" to T; see TypeBinder.
+func (_TypeVarBinder) BindR[T ext.TypePhantom]() TypeBinding { return typeVarBinding[T]("R") }
+
 // BindU binds the statement's "U" to T; see TypeBinder. U is the
 // host type every free algebra of the cotangent domain lives in.
 func (_TypeVarBinder) BindU[T ext.TypePhantom]() TypeBinding { return typeVarBinding[T]("U") }

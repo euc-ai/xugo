@@ -81,6 +81,7 @@ hosting in a type of one's choosing is `free_algebra`'s.
 | `PolynomialAlgebraRingRestrictVariables` | `polynomial_algebra_ring(R, S)` is `polynomial_algebra_ring(R, 𝕌)` restricted to the polynomials of `S`: the operations do not read `S` |
 | `PolynomialAlgebraConstHom` | the constants are a ring homomorphism from `R` into the polynomials of `S` |
 | `PolynomialAlgebraVarIn` | `x ∈ S` ⇒ the variable `x` is a polynomial of `S` |
+| `PolynomialAlgebraConstIn` | a constant of the carrier is a polynomial of every set of variables |
 | `PolynomialAlgebraSubset` | `S ⊆ T` ⇒ the polynomials of `S` are polynomials of `T` |
 | `PolynomialAlgebraOverMono` | `k ⊆ R.carrier` ⇒ the polynomials of `S` over `restrict_ring(R, k)` are polynomials of `S` over `R` |
 | `PolynomialAlgebraMulRestrict`, `PolynomialAlgebraOneRestrict`, `PolynomialAlgebraConstRestrict` | the product, the one and the constants over `restrict_ring(R, k)` are those over `R` |

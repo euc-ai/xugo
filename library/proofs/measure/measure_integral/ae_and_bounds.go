@@ -193,11 +193,7 @@ var AEBoundedIntegral = aEBoundedIntegralThm{family.Add(registry.ProofEntry{
 		},
 	}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 		f, g *Arrow[A, Real], measure, measurable, integrable, bounded Fact) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		exceptional := a.Conjuncts(
 			a.Unfolded(a.Unfolded(bounded, measure_space.AlmostEverywhereDef), measure_space.NullSetDef),
 			"the points of Ω where |f| exceeds g lie in Ω",
@@ -462,11 +458,7 @@ var BoundedMeasurableProduct = boundedMeasurableProductThm{family.Add(registry.P
 			"measure_integral(Ω, S, μ, λx:A. |h(x) * f(x)|) ≤ C * measure_integral(Ω, S, μ, λx:A. |f(x)|)",
 	}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 		f, h *Arrow[A, Real], C *Expr[Real], measure, integrable, measurable, nonneg, bounded Fact) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		exceptional := a.Conjuncts(
 			a.Unfolded(a.Unfolded(bounded, measure_space.AlmostEverywhereDef), measure_space.NullSetDef),
 			"the points of Ω where |h| exceeds C lie in Ω",
@@ -635,12 +627,7 @@ var SubSigmaRealIntegral = subSigmaRealIntegralThm{family.Add(registry.ProofEntr
 			"measure_integral(Ω, G, μ, f) = measure_integral(Ω, S, μ, f)",
 	}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 		G *Expr[Set[Set[A]]], f *Arrow[A, Real], measure, sigmaG, sub, measurable Fact) {
-		laws := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")
-		sigmaS := laws[0]
+		sigmaS := measure_space.MeasureSigmaAlgebra.Read(measure)
 		measurableS := a.Have(
 			"f is S-measurable, its rays lying in G ⊆ S",
 			"real_measurable(Ω, S, f)",

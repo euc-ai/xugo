@@ -33,7 +33,7 @@ import (
 // and not read here. Definitions are not read: a definition always
 // spells the binders of the constant it defines.
 func TestLintImplicitSpellingNeedsStructure(t *testing.T) {
-	for _, e := range registry.All() {
+	for _, e := range lintEntries(t) {
 		if e.Definition != proof.NotADefinition {
 			continue
 		}

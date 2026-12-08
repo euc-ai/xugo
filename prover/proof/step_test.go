@@ -199,7 +199,7 @@ func TestRwStep_ProtoRoundTrip(t *testing.T) {
 		}
 		require.NotEqual(t, -1, hypIdx)
 
-		step := _RwStep{hypIndex: hypIdx, flip: flip}
+		step := _RwStep{hypIndex: hypIdx, flip: flip, ctx: t.Context()}
 
 		// (a) record: apply the original step.
 		nOrig := CreateGoalStack(goal)

@@ -87,6 +87,86 @@ var ExactComposeZero = exactComposeZeroThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// ExactAtElementwise — exactness at the middle, element by element: f
+// carries S into the kernel of g on T, and every element of T that g
+// sends to e comes from an element of S.
+var ExactAtElementwise = exactAtElementwiseThm{family.Add(registry.ProofEntry{
+	Name: "ExactAtElementwise",
+	Key:  "prop_c5cbcb8969283466",
+	Build: family.Theorem(Statement{
+		Binders: "∀e:H. ∀S:set(D). ∀T:set(E). ∀f:(D → E). ∀g:(E → H).",
+		Conclusion: "exact_at(e, S, T, f, g) ⇔ " +
+			"(∀s:D. s ∈ S ⇒ f(s) ∈ T ∧ g(f(s)) = e) ∧ (∀t:E. t ∈ T ∧ g(t) = e ⇒ (∃s:D. s ∈ S ∧ f(s) = t))",
+	}, func(b *Argument, e *Expr[H], S *Expr[Set[D]], T *Expr[Set[E]], f *Arrow[D, E], g *Arrow[E, H]) {
+		b.Iff()
+		b.Forward(
+			"read the equality of the image and kernel",
+			func(c *Argument, exact Fact) {
+				eq := c.Unfolded(exact, ExactAtDef)
+				c.Do(SplitConjAll(
+					Case(
+						"images belong to the kernel",
+						Derive(func(d *Argument) {
+							d.FixAs[D]("s")
+							d.Show(
+								"the image of s belongs to the middle carrier and maps to zero",
+								BySets(d.Assume(), eq, group_homomorphism.GroupKernelDef.At(e, T, g)))
+						})),
+					Case(
+						"members of the kernel have preimages",
+						Derive(func(d *Argument) {
+							d.FixAs[E]("t")
+							d.Show(
+								"membership in the image gives the preimage",
+								BySets(d.Assume(), eq, group_homomorphism.GroupKernelDef.At(e, T, g)))
+						})),
+				))
+			})
+		b.Backward(
+			"the two witness conditions give equality of the image and kernel",
+			func(c *Argument, witnesses Fact) {
+				rules := c.Conjuncts(
+					witnesses,
+					"images lie in the kernel",
+					"members of the kernel have preimages")
+				intoKernel, fromSource := rules[0], rules[1]
+				eq := c.Have(
+					"the image equals the kernel",
+					"image(f, S) = group_kernel(e, T, g)",
+					Simp(Fwd(set_basic.Extension)),
+					Derive(func(d *Argument) {
+						t := d.FixAs[E]("t")
+						d.Iff()
+						d.Forward(
+							"a member of the image belongs to the kernel",
+							func(k *Argument, im Fact) {
+								s, pre := k.ObtainAs[D](
+									"choose a preimage in S",
+									"∃s:D. s ∈ S ∧ f(s) = t",
+									By(Normalized, im, set_basic.InImage.At(f, S, t)))
+								k.Show(
+									"apply the composite-zero condition to s",
+									BySets(pre, intoKernel.At(s), group_homomorphism.GroupKernelDef.At(e, T, g)))
+							})
+						d.Backward(
+							"a member of the kernel belongs to the image",
+							func(k *Argument, ker Fact) {
+								member := k.Have(
+									"t belongs to the middle carrier and maps to zero",
+									"t ∈ T ∧ g(t) = e",
+									BySets(ker, group_homomorphism.GroupKernelDef.At(e, T, g)))
+								k.Show(
+									"the preimage condition places t in the image",
+									By(member, fromSource.At(t), set_basic.InImage.At(f, S, t)))
+							})
+					}))
+				c.Show(
+					"the equality is exactness",
+					By(eq, ExactAtDef.At(e, S, T, f, g)))
+			})
+	}),
+})}
+
 // ExactAtIsomorphism — the commuting squares carry kernels and images
 // between the two rows; surjectivity supplies lifts and injectivity
 // identifies their images.
@@ -472,4 +552,54 @@ var ModuleCokernelOfSplitting = moduleCokernelOfSplittingThm{family.Add(registry
 					"inverse_on(quotient_module(M, image(f, U.carrier)).carrier, induced_map(q))")),
 				By(quotientIso, IsomorphismInverse.At(R, Q, N, induced)))
 		}),
+})}
+
+// ExactAfterZeroInjective — a homomorphism whose kernel is the image of a map
+// that is zero everywhere is one-to-one: an element it kills is an image of
+// that map, hence zero.
+var ExactAfterZeroInjective = exactAfterZeroInjectiveThm{family.Add(registry.ProofEntry{
+	Name: "ExactAfterZeroInjective",
+	Key:  "prop_70f01a334d3439c9",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). " +
+			"∀X:module_ops(A, B). " +
+			"∀Y:module_ops(A, C). " +
+			"∀S:set(D). " +
+			"∀δ:(D → B). " +
+			"∀g:(B → C).",
+		Hypotheses: []string{
+			"module_homomorphism(R, X, Y, g)",
+			"exact_at(Y.zero, S, X.carrier, δ, g)",
+			"∀s:D. s ∈ S ⇒ δ(s) = X.zero",
+		},
+		Conclusion: "injective_on(X.carrier, g)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		X *Expr[ModuleOps[A, B]],
+		Y *Expr[ModuleOps[A, C]],
+		S *Expr[Set[D]],
+		δ *Arrow[D, B],
+		g *Arrow[B, C],
+		hom, exact, zero Fact,
+	) {
+		kernel := a.Unfolded(exact, ExactAtDef)
+		trivial := a.Have(
+			"an element g kills is zero",
+			"∀u:B. u ∈ X.carrier ∧ g(u) = Y.zero ⇒ u = X.zero",
+			Derive(func(b *Argument) {
+				b.FixAs[B]("u")
+				killed := b.Assume()
+				image := b.Have(
+					"it lies in the kernel, which is the image of δ",
+					"u ∈ image(δ, S)",
+					BySets(kernel, killed, group_homomorphism.GroupKernelDef))
+				b.Show(
+					"so it is δ of some s, which is zero",
+					By(zero, image, set_basic.InImage))
+			}))
+		a.Show(
+			"a homomorphism with trivial kernel is one-to-one",
+			By(trivial, hom, ZeroKernelInjective.At(R, X, Y, g)))
+	}),
 })}

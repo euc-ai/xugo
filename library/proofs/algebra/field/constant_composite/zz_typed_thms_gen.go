@@ -25,6 +25,68 @@ type (
 	FieldOps[X TypePhantom] = field.FieldOps[X]
 )
 
+type closedConstantCompositeUnionThm struct{ entry *registry.ProofEntry }
+
+func (th closedConstantCompositeUnionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedConstantCompositeUnionThm) DepName() string { return th.entry.Name }
+
+func (th closedConstantCompositeUnionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedConstantCompositeUnionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th closedConstantCompositeUnionThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, k)
+}
+
+type closedConstantCompositeUnionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th closedConstantCompositeUnionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th closedConstantCompositeUnionThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedConstantCompositeUnionReading[Car0] {
+	return closedConstantCompositeUnionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th closedConstantCompositeUnionReading[Car0]) At[Type0 TypePhantom](K, k Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, k)
+}
+
+type constantCompositeAbsorbThm struct{ entry *registry.ProofEntry }
+
+func (th constantCompositeAbsorbThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantCompositeAbsorbThm) DepName() string { return th.entry.Name }
+
+func (th constantCompositeAbsorbThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantCompositeAbsorbThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantCompositeAbsorbThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, k, l)
+}
+
+type constantCompositeAbsorbReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantCompositeAbsorbReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantCompositeAbsorbThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantCompositeAbsorbReading[Car0] {
+	return constantCompositeAbsorbReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantCompositeAbsorbReading[Car0]) At[Type0 TypePhantom](K, k, l Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, k, l)
+}
+
 type constantCompositeBasisThm struct{ entry *registry.ProofEntry }
 
 func (th constantCompositeBasisThm) Entry() *registry.ProofEntry { return th.entry }
@@ -74,6 +136,34 @@ func (th constantCompositeDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th constantCompositeDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], K, l Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(F, K, l)
+}
+
+type constantCompositeMonoThm struct{ entry *registry.ProofEntry }
+
+func (th constantCompositeMonoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantCompositeMonoThm) DepName() string { return th.entry.Name }
+
+func (th constantCompositeMonoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantCompositeMonoThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantCompositeMonoThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, l Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, K, k, l)
+}
+
+type constantCompositeMonoReading struct{ fact Fact }
+
+func (th constantCompositeMonoReading) AsFact() Fact { return th.fact }
+
+func (th constantCompositeMonoThm) Read(instance any) constantCompositeMonoReading {
+	return constantCompositeMonoReading{fact: Read(th.entry, instance)}
+}
+
+func (th constantCompositeMonoReading) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+	return th.fact.At(M, K)
 }
 
 type constantCompositeSubfieldThm struct{ entry *registry.ProofEntry }

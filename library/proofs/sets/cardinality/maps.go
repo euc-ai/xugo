@@ -957,6 +957,36 @@ var SurjectiveIffInjective = surjectiveIffInjectiveThm{family.Add(registry.Proof
 		}),
 })}
 
+// InjectiveImpImage — a map of a finite set into itself that separates
+// its points has the whole set as its image. The image of a separating
+// map counts what the set counts, and a subset of a finite set carrying
+// its whole count is the set.
+var InjectiveImpImage = injectiveImpImageThm{family.Add(registry.ProofEntry{
+	Name: "InjectiveImpImage",
+	Key:  "prop_6b81eed3725a3152",
+	Build: family.Theorem(
+		Statement{
+			Binders: "∀s:set(A). ∀f:(A → A).",
+			Hypotheses: []string{
+				"finite(s)",
+				"∀x:A. x ∈ s ⇒ f(x) ∈ s",
+				"injective_on(s, f)",
+			},
+			Conclusion: "image(f, s) = s",
+		},
+		func(a *Argument, s *Expr[Set[A]], f *Arrow[A, A], finite, into, separates Fact) {
+			a.Show(
+				"the image lies in s and counts what s counts, so it is all of s",
+				By(
+					finite,
+					into,
+					separates,
+					set_image.ImageSubsetIff.At(f, s, s),
+					CardImageInj.At(f, s),
+					CardSubsetEq.At(a.TermAs[Set[A]]("image(f, s)"), s)))
+		}),
+})}
+
 // ImageImpInjectiveGen — a map that carries a finite set exactly onto a
 // set of the same size cannot fold two of its points together.
 //
@@ -1622,17 +1652,18 @@ var SameCountIffInjective = sameCountIffInjectiveThm{family.Add(registry.ProofEn
 		}),
 })}
 
-// CardImageSameFibres — two maps with the same fibres on a finite set have
-// images of one size. f is constant on each fibre of g, so it factors
-// through g as f = φ ∘ g on s, and φ is one-to-one on the image of g:
-// the image of f is the image of g carried one-to-one by φ.
+// CardImageSameFibres — two maps with the same fibres on a set have images
+// of one size, when the image of one of them is finite. f is constant on
+// each fibre of g, so it factors through g as f = φ ∘ g on s, and φ is
+// one-to-one on the image of g: the image of f is the image of g carried
+// one-to-one by φ.
 var CardImageSameFibres = cardImageSameFibresThm{family.Add(registry.ProofEntry{
 	Name: "CardImageSameFibres",
-	Key:  "prop_55b93f2ff47a7bc7",
+	Key:  "prop_ff46b2b454d1b953",
 	Build: family.Theorem(Statement{
 		Binders: "∀f:(A → B). ∀g:(A → C). ∀s:set(A).",
 		Hypotheses: []string{
-			"finite(s)",
+			"finite(image(g, s))",
 			"∀x y:A. x ∈ s ∧ y ∈ s ⇒ (f(x) = f(y) ⇔ g(x) = g(y))",
 		},
 		Conclusion: "card(image(f, s)) = card(image(g, s))",
@@ -1657,9 +1688,9 @@ var CardImageSameFibres = cardImageSameFibresThm{family.Add(registry.ProofEntry{
 				Unfold(functions.InjectiveOnDef),
 				BySets(fibres, factors))
 			a.Show(
-				"so the image of f is as large as the image of g, which is finite as the image of the finite s",
+				"so the image of f is as large as the finite image of g",
 				through.Rw(),
-				By(CardImageInj, separates, finite_set.FiniteImage, finite))
+				By(CardImageInj, separates, finite))
 		}),
 })}
 

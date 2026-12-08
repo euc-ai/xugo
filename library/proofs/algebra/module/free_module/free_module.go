@@ -18,8 +18,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -100,6 +99,67 @@ var FreeModuleOn = freeModuleOnThm{family.Add(registry.ProofEntry{
 				Simp(Fwd(FreeModuleRecordFiniteSupp)),
 				By(function_module.FiniteSuppModuleOn.Read(regular)))
 		}),
+})}
+
+// FreeModulePointwise — the sum, negative, scalar multiple and zero of the
+// free module are R's sum, negative, product and zero read at each index.
+var FreeModulePointwise = freeModulePointwiseThm{family.Add(registry.ProofEntry{
+	Name: "FreeModulePointwise",
+	Key:  "prop_eaede65c67340704",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀S:set(D). ∀a b:(D → A). ∀r:A. ∀x:D.",
+		Conclusion: "free_module_record(R, S).add(a, b, x) = R.add(a(x), b(x)) ∧ " +
+			"free_module_record(R, S).neg(a, x) = R.neg(a(x)) ∧ " +
+			"free_module_record(R, S).smul(r, a, x) = R.mul(r, a(x)) ∧ " +
+			"free_module_record(R, S).zero(x) = R.zero",
+	}, func(
+		arg *Argument,
+		R *Expr[RingOps[A]],
+		S *Expr[Set[D]],
+		a *Expr[Fun[D, A]],
+		b *Expr[Fun[D, A]],
+		r *Expr[A],
+		x *Expr[D],
+	) {
+		arg.Show(
+			"the four operations of the free module are R's read pointwise",
+			Simp(
+				Fwd(FreeModuleRecordDef),
+				Fwd(module_record.ModAddDef),
+				Fwd(module_record.ModNegDef),
+				Fwd(module_record.ModZeroDef),
+				Fwd(module_record.ModSmulDef),
+				Fwd(function_module.FunAddDef),
+				Fwd(function_module.FunNegDef),
+				Fwd(function_module.FunZeroDef),
+				Fwd(function_module.FunSmulDef)),
+			Basic())
+	}),
+})}
+
+// FiniteFreeModuleMember — over a finite index set S, a function lies in the
+// free module on S exactly when its values lie in R and it vanishes off S:
+// its support then lies in the finite set S, so it is finite.
+var FiniteFreeModuleMember = finiteFreeModuleMemberThm{family.Add(registry.ProofEntry{
+	Name: "FiniteFreeModuleMember",
+	Key:  "prop_22840d6c21fe10f1",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀S:set(D). ∀c:(D → A).",
+		Hypotheses: []string{"finite(S)"},
+		Conclusion: "c ∈ free_module_record(R, S).carrier ⇔ " +
+			"(∀x:D. c(x) ∈ R.carrier) ∧ (∀x:D. x ∉ S ⇒ c(x) = R.zero)",
+	}, func(a *Argument, R *Expr[RingOps[A]], S *Expr[Set[D]], c *Expr[Fun[D, A]], finite Fact) {
+		support := a.TermAs[Set[D]]("fun_support(R.zero, c)")
+		inside := a.Have(
+			"the support lies in S exactly when the function vanishes off S",
+			"fun_support(R.zero, c) ⊆ S ⇔ (∀x:D. x ∉ S ⇒ c(x) = R.zero)",
+			BySets(At(functions.FunSupportDef, a.TermAs[A]("R.zero"), c)))
+		a.Show(
+			"a support inside the finite set S is finite",
+			Simp(Fwd(FreeModuleRecordDef), Fwd(module_record.ModCarrierDef)),
+			Simp(Fwd(function_module.FiniteSuppMember)),
+			By(finite, inside, At(finite_set.FiniteSubset, support, S)))
+	}),
 })}
 
 // CoordinateProjectionLinear — reading the functions of the free module on
@@ -434,7 +494,11 @@ var FreeModuleExpand = freeModuleExpandThm{family.Add(registry.ProofEntry{
 						b.ForEach(func(x *Expr[D]) Action { return BySets(away.At(x), vanishes) }))
 					b.Show(
 						"a sum of zeros is zero, which is f(y)",
-						By(finite, onSupport, vanishes, module.ModuleSumZero.Read(regular).At(support, valueAtY)))
+						By(
+							finite,
+							onSupport,
+							vanishes,
+							finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(ring)).At(support, valueAtY)))
 				})
 			a.Otherwise(
 				"when f(y) is not zero, y lies in the support and its term is the only one left",
@@ -451,7 +515,7 @@ var FreeModuleExpand = freeModuleExpandThm{family.Add(registry.ProofEntry{
 							terms,
 							away,
 							atY,
-							module.ModuleSumSingle.Read(regular).At(support, y, valueAtY)))
+							finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(support, y, valueAtY)))
 				})
 		}),
 })}
@@ -750,7 +814,12 @@ var DeltaAtBasis = deltaAtBasisThm{family.Add(registry.ProofEntry{
 					"so the sum of the values at y is the term at v",
 					"module_sum(R.add, R.zero, T, λw:(D → A). fun_smul⟨D:D⟩(R.mul, c(w), w, y)) = "+
 						"fun_smul⟨D:D⟩(R.mul, c(v), v, y)",
-					By(finiteT, vIn, terms, others, module.ModuleSumSingle.Read(regular).At(T, v, valueAtY)))
+					By(
+						finiteT,
+						vIn,
+						terms,
+						others,
+						finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(T, v, valueAtY)))
 				b.Show(
 					"c(v) is the term at v, the whole sum of the values at y, which is R.zero",
 					CalcEq(
@@ -883,7 +952,7 @@ var FreeHomExpand = freeHomExpandThm{family.Add(registry.ProofEntry{
 							finite)),
 					FinalLeg(
 						"and each image is f(x) • h(δ_x)",
-						By(module.ModuleSumCongruence, images)),
+						By(finite_sum.ModuleSumCongruence, images)),
 				))
 		}),
 })}
@@ -1096,7 +1165,8 @@ var FreeLiftDelta = freeLiftDeltaThm{family.Add(registry.ProofEntry{
 							inside,
 							inM,
 							offSupport,
-							module.ModuleSumSupport.Read(ambient).At(single, support, terms))),
+							finite_sum.ModuleSumSupport.Read(module.AddMonoidOn.Read(ambient)).At(
+								single, support, terms))),
 					Leg(
 						a.TermAs[B]("delta_at(x, x) • phi(x)"),
 						"a sum over {x} is its term at x",
@@ -1105,7 +1175,7 @@ var FreeLiftDelta = freeLiftDeltaThm{family.Add(registry.ProofEntry{
 							xIn,
 							inM,
 							alone,
-							module.ModuleSumSingle.Read(ambient).At(single, x, terms))),
+							finite_sum.ModuleSumAtOneIndex.Read(module.AddMonoidOn.Read(ambient)).At(single, x, terms))),
 					FinalLeg(
 						"the generator is R.one at x, and R.one fixes phi(x)",
 						atX.Rw(),
@@ -1156,7 +1226,8 @@ var FreeLiftOver = freeLiftOverThm{family.Add(registry.ProofEntry{
 					support,
 					inM,
 					offSupport,
-					module.ModuleSumSupport.Read(ambient).At(T, a.TermAs[Set[D]]("fun_support(R.zero, f)"), terms)))
+					finite_sum.ModuleSumSupport.Read(module.AddMonoidOn.Read(ambient)).At(
+						T, a.TermAs[Set[D]]("fun_support(R.zero, f)"), terms)))
 		}),
 })}
 
@@ -1203,11 +1274,111 @@ var FreeLiftUnique = freeLiftUniqueThm{family.Add(registry.ProofEntry{
 					Leg(
 						a.TermAs[B]("module_sum(M.add, M.zero, fun_support(R.zero, f), λx:D. f(x) • h(delta_at(x)))"),
 						"the two sums agree term by term",
-						By(module.ModuleSumCongruence, termwise)),
+						By(finite_sum.ModuleSumCongruence, termwise)),
 					FinalLeg(
 						"and the sum of the f(x) • h(δ_x) is h(f)",
 						By(FreeHomExpand.Read(ambient).At(S, h, f), linearH, member)),
 				))
+		}),
+})}
+
+// FreeBilinearUnique — two bilinear maps out of the free modules on S and
+// on T that agree on the pairs of generators agree on the two free modules:
+// the uniqueness half of the universal property, one slot at a time. With
+// the generator δ_y in the second slot both maps are linear in the first and
+// agree on the generators of S, so they agree at every w there
+// (FreeLiftUnique); with u in the first slot both are linear in the second
+// and, by that, agree on the generators of T, so they agree at v.
+var FreeBilinearUnique = freeBilinearUniqueThm{family.Add(registry.ProofEntry{
+	Name: "FreeBilinearUnique",
+	Key:  "prop_d5bb1091ae4f253e",
+	Build: module.ModuleOn.Law(Statement{
+		Binders: "∀S:set(D). ∀T:set(E). ∀f g:((D → A) → (E → A) → B). ∀u:(D → A). ∀v:(E → A).",
+		Hypotheses: []string{
+			"bilinear_map(R, free_module_record(R, S), free_module_record(R, T), M, f)",
+			"bilinear_map(R, free_module_record(R, S), free_module_record(R, T), M, g)",
+			"∀x:D. ∀y:E. x ∈ S ∧ y ∈ T ⇒ f(delta_at(x), delta_at(y)) = g(delta_at(x), delta_at(y))",
+			"u ∈ finite_supp(R.zero, R.carrier, S)",
+			"v ∈ finite_supp(R.zero, R.carrier, T)",
+		},
+		Conclusion: "f(u, v) = g(u, v)",
+	},
+		func(
+			a *Argument,
+			ambient module.ModuleFact[on.R, on.M],
+			S *Expr[Set[D]],
+			T *Expr[Set[E]],
+			f, g *Arrow2[Fun[D, A], Fun[E, A], B],
+			u *Arrow[D, A],
+			v *Arrow[E, A],
+			bilinearF, bilinearG, agree, uIn, vIn Fact,
+		) {
+			ring := module.RingOn.Read(ambient)
+			R := a.TermAs[RingOps[A]]("R")
+			M := a.TermAs[ModuleOps[A, B]]("M")
+			freeS := a.TermAs[ModuleOps[A, Fun[D, A]]]("free_module_record(R, S)")
+			freeT := a.TermAs[ModuleOps[A, Fun[E, A]]]("free_module_record(R, T)")
+			firstSlot := a.Have(
+				"with the generator at a point y of T in the second slot, "+
+					"f and g agree at every member of the free module on S",
+				Statement{
+					Binders:    "∀y:E. ∀w:(D → A).",
+					Hypotheses: []string{"y ∈ T", "w ∈ finite_supp(R.zero, R.carrier, S)"},
+					Conclusion: "f(w, delta_at(y)) = g(w, delta_at(y))",
+				},
+				Derive(func(b *Argument) {
+					y := b.FixAs[E]("y")
+					w := b.FixAs[Fun[D, A]]("w")
+					given := b.Conjuncts(
+						b.Assume(),
+						"y is a point of T",
+						"w is a member of the free module on S")
+					linear := b.Have(
+						"the generator at y is a member of the free module on T, so f and g are linear in the first slot",
+						"module_homomorphism(R, free_module_record(R, S), M, λw:(D → A). f(w, delta_at(y))) ∧ "+
+							"module_homomorphism(R, free_module_record(R, S), M, λw:(D → A). g(w, delta_at(y)))",
+						By(
+							given[0],
+							bilinearF,
+							bilinearG,
+							DeltaAtIn.Read(ring).At(T, y),
+							module_homomorphism.BilinearMapDef.At(R, freeS, freeT, M, f),
+							module_homomorphism.BilinearMapDef.At(R, freeS, freeT, M, g)))
+					b.Show(
+						"two linear maps out of the free module on S agreeing on its generators agree at w",
+						By(
+							given[0],
+							given[1],
+							agree,
+							linear,
+							FreeLiftUnique.Read(ambient).At(
+								S,
+								b.TermAs[Fun[Fun[D, A], B]]("λw:(D → A). f(w, delta_at(y))"),
+								b.TermAs[Fun[Fun[D, A], B]]("λw:(D → A). g(w, delta_at(y))"),
+								w)))
+				}))
+			linear := a.Have(
+				"with u in the first slot, f and g are linear in the second",
+				"module_homomorphism(R, free_module_record(R, T), M, f(u)) ∧ "+
+					"module_homomorphism(R, free_module_record(R, T), M, g(u))",
+				By(
+					uIn,
+					bilinearF,
+					bilinearG,
+					module_homomorphism.BilinearMapDef.At(R, freeS, freeT, M, f),
+					module_homomorphism.BilinearMapDef.At(R, freeS, freeT, M, g)))
+			a.Show(
+				"and they agree on the generators of T, by the first slot, so they agree at v",
+				By(
+					uIn,
+					vIn,
+					firstSlot,
+					linear,
+					FreeLiftUnique.Read(ambient).At(
+						T,
+						a.TermAs[Fun[Fun[E, A], B]]("f(u)"),
+						a.TermAs[Fun[Fun[E, A], B]]("g(u)"),
+						v)))
 		}),
 })}
 
@@ -1228,10 +1399,10 @@ var FreeLiftMapLinear = freeLiftMapLinearThm{family.Add(registry.ProofEntry{
 		module.SmulAddRight,
 		module.SmulMul,
 		module.SmulZero,
-		module.ModuleSumCongruence,
-		module.ModuleSumAdd,
+		finite_sum.ModuleSumCongruence,
+		finite_sum.ModuleSumAdd,
 		module.ModuleSumSmul,
-		module.ModuleSumZero,
+		finite_sum.ModuleSumIdentity,
 		comm_ring.MulMonoidOn,
 		comm_monoid.CommOn,
 	},
@@ -1252,9 +1423,9 @@ var FreeLiftMapLinear = freeLiftMapLinearThm{family.Add(registry.ProofEntry{
 		"free_lift is the finite sum over the support of f, which lies inside S (FreeLiftDef, "+
 			"FiniteSuppDef, FiniteSupportDef), each term in M's carrier (SmulIn). Termwise f(x) • (φ(x) + "+
 			"ψ(x)) = f(x) • φ(x) + f(x) • ψ(x) (SmulAddRight), and the sum splits (ModuleSumCongruence, "+
-			"ModuleSumAdd); f(x) • (c • φ(x)) = (f(x) * c) • φ(x) = c • (f(x) • φ(x)) by SmulMul and the "+
-			"ring being commutative (RingOn, MulMonoidOn, CommOn), and ModuleSumSmul takes c out; f(x) • "+
-			"M.zero = M.zero (SmulZero), and a sum of zeros is M.zero (ModuleSumZero)"),
+			"finite_sum.ModuleSumAdd); f(x) • (c • φ(x)) = (f(x) * c) • φ(x) = c • (f(x) • φ(x)) by SmulMul "+
+			"and the ring being commutative (RingOn, MulMonoidOn, CommOn), and ModuleSumSmul takes c out; "+
+			"f(x) • M.zero = M.zero (SmulZero), and a sum of zeros is M.zero (finite_sum.ModuleSumIdentity)"),
 })}
 
 // FreeLiftOntoSpanning — a module is the image of the free module on any
@@ -1422,28 +1593,10 @@ var BasisFreeLiftIsomorphism = basisFreeLiftIsomorphismThm{family.Add(registry.P
 						"off its support c vanishes by definition, so c is the zero function",
 						BySets(onSupport, support, function_module.FunZeroDef))
 				}))
-			kernel := a.Have(
-				"the kernel contains precisely the free module's zero",
-				"group_kernel(M.zero, free_module_record(R, E).carrier, «identityLift») = "+
-					"{free_module_record(R, E).zero}",
-				Simp(Fwd(set_basic.Extension)),
-				Derive(func(b *Argument) {
-					v := b.FixAs[Fun[B, A]]("v")
-					b.Show(
-						"a kernel element is zero, and linearity places zero in the kernel",
-						BySets(
-							group.OneIn.Read(module.AddGroupOn.Read(module_homomorphism.HomSource.Read(linear))),
-							module_homomorphism.HomZero.Read(linear),
-							zeroCoefficients.At(v),
-							group_homomorphism.GroupKernelDef.At(
-								b.TermAs[B]("M.zero"),
-								b.TermAs[Set[Fun[B, A]]]("free_module_record(R, E).carrier"),
-								b.TermAs[Fun[Fun[B, A], B]]("«identityLift»"))))
-				}))
 			injective := a.Have(
-				"the trivial kernel makes the linear lift injective",
+				"only the zero coefficient function maps to zero, so the linear lift is injective",
 				"injective_on(free_module_record(R, E).carrier, «identityLift»)",
-				By(module_homomorphism.KernelTrivialIffInjective.Read(linear), kernel))
+				By(module_homomorphism.ZeroKernelInjective.Read(linear), zeroCoefficients))
 			onto := a.Have(
 				"spanning makes the free lift surjective",
 				"image(«identityLift», free_module_record(R, E).carrier) = M.carrier",

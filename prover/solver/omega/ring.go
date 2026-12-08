@@ -399,6 +399,13 @@ type ringVocab struct {
 	// both); nil for num, whose nat_pow keeps its own unfold shortcuts.
 	powUnfold func(m Term, c uint64) *prop.PropWrapper
 
+	// powSpelling proves `⊢ t = pow(m, c)` for a term t the domain reads
+	// as its power under another spelling than the one powUnfold unfolds,
+	// nil for the power as powUnfold spells it. Nil where the power has
+	// one spelling (num, real, int); a structure ring's power has the
+	// name of every definition that names it (structure_power.go).
+	powSpelling func(t Term) *prop.PropWrapper
+
 	// quotientUnfold proves `⊢ u / v = u · inv(v)` — the proof half of the
 	// quotient basis (domain.go quotientProduct). Set in lockstep with
 	// dom.quotientProduct (quotient_basis.go wires both).
@@ -759,7 +766,7 @@ func (v *ringVocab) normalizeProof(t Term) (linForm, *prop.PropWrapper, bool) {
 		// the unfold names the chain, and the rest of this function does the
 		// SAME work on that chain the model did — so the two agree branch for
 		// branch, fuse fallbacks included, without a second polynomial path.
-		unfold := v.powUnfold(base, c) // ⊢ pow(base, c) = chain
+		unfold := v.powUnfolded(t, base, c) // ⊢ t = chain
 		if unfold == nil {
 			panic("omega: the pow basis accepted an exponent its unfold declined")
 		}
@@ -992,7 +999,7 @@ func (v *ringVocab) normalizeFull(t Term) (linForm, *prop.PropWrapper) {
 		// The pow basis's proof half, as normalizeProof reads it: the
 		// power at a literal exponent IS its product chain, so a ring
 		// identity between a power and a written-out product closes.
-		if unfold := v.powUnfold(base, c); unfold != nil {
+		if unfold := v.powUnfolded(t, base, c); unfold != nil {
 			lf, w := v.normalizeFull(prop.Rhs(unfold))
 			return lf, unfold.EqTrans(w)
 		}
@@ -1073,6 +1080,21 @@ func (v *ringVocab) inverseUnfolded(t Term) *prop.PropWrapper {
 	}
 	if !prop.Lhs(unfold).AlphaEquals(t) || !prop.Rhs(unfold).AlphaEquals(product) {
 		panic("omega: inverse unfold drifted from the product the basis reads")
+	}
+	return unfold
+}
+
+// powUnfolded is the proof half of Domain.powLiteral: `⊢ t =
+// dom.powChain(base, c)` for a term t it read as the power of base at c —
+// powUnfold's chain, met from t's own spelling where the domain's power
+// has more than one (powSpelling). nil where powUnfold declines.
+func (v *ringVocab) powUnfolded(t, base Term, c uint64) *prop.PropWrapper {
+	unfold := v.powUnfold(base, c)
+	if unfold == nil || v.powSpelling == nil {
+		return unfold
+	}
+	if spelled := v.powSpelling(t); spelled != nil {
+		return spelled.EqTrans(unfold)
 	}
 	return unfold
 }

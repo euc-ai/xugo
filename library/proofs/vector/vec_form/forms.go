@@ -5,12 +5,13 @@ package vec_form
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
+	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -113,10 +114,7 @@ var FormZeroDegree = formZeroDegreeThm{family.Add(registry.ProofEntry{
 					"every entry of the identity in dimension zero is outside its active block",
 					"matrix_identity(real_ring, 0) = «empty frame»",
 					Funext(),
-					Simp(
-						Fwd(determinant.MatrixIdentityDef),
-						Fwd(nat_order.LessThanZeroClause),
-						Fwd(real_ring.RealRingDef)),
+					Simp(Fwd(matrix.MatrixIdentityDef), Fwd(nat_order.LessThanZeroClause), Fwd(real_ring.RealRingDef)),
 					Basic())
 				a.Show(
 					"the empty frame has determinant one",
@@ -140,7 +138,7 @@ var FormZeroDegree = formZeroDegreeThm{family.Add(registry.ProofEntry{
 					"the single term is the coefficient times the empty minor's unit determinant",
 					Simp(Fwd(singleIndex), Fwd(emptyBasis), Fwd(emptyMinor)),
 					Simp(Fwd(emptyDeterminant), Fwd(real_ring.MulRightId)),
-					BySets(module.ModuleSumSingleMonoid.Read(addition).At(
+					BySets(finite_sum.ModuleSumSingle.Read(addition).At(
 						a.TermAs[Set[Fun[Nat, Nat]]]("{λj:num. 0}"),
 						a.TermAs[Fun[Nat, Nat]]("λj:num. 0"),
 						a.TermAs[Fun[Fun[Nat, Nat], Real]]("λa:(num → num). ω(x, «empty frame»)"))))

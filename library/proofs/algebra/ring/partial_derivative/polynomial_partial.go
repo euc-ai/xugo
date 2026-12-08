@@ -15,12 +15,13 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
@@ -674,20 +675,19 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 		subK, subT, kInT, ideal, points, polynomial Fact,
 	) {
 		type poly = Fun[Fun[Nat, Nat], A]
-		ring := a.TermAs[RingOps[A]]("R")
+		ringOps := a.TermAs[RingOps[A]]("R")
 		coefficients := a.TermAs[RingOps[A]]("restrict_ring(R, k)")
 		ringT := a.TermAs[RingOps[A]]("restrict_ring(R, T)")
 		identity := a.TermAs[Fun[A, A]]("λa:A. a")
 		indices := a.TermAs[Set[Nat]]("{i:num | i ≤ n}")
 		square := a.TermAs[Set[A]]("«square»")
-		regular := module.RegularModuleOn.Read(R)
 		inclusion := a.Have(
 			"k includes into R as a ring map",
 			"ring_homomorphism(restrict_ring(R, k), R, λa:A. a)",
 			By(
 				subK,
 				ring_homomorphism.RingHomIdentity.Read(R),
-				ring_homomorphism.RingHomRestrictSource.At(ring, ring, identity, k)))
+				ring_homomorphism.RingHomRestrictSource.At(ringOps, ringOps, identity, k)))
 		rings := a.Conjuncts(
 			a.Have(
 				"k and T are rings under the operations of R",
@@ -737,9 +737,9 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 					points,
 					ideals,
 					polynomial_algebra_evaluation.PolynomialAlgebraEvalInSubring.At(
-						coefficients, ring, identity, x, indices, T, F),
+						coefficients, ringOps, identity, x, indices, T, F),
 					polynomial_algebra_evaluation.PolynomialAlgebraEvalInSubring.At(
-						coefficients, ring, identity, y, indices, T, F))
+						coefficients, ringOps, identity, y, indices, T, F))
 			}))
 		linearIn := a.Have(
 			"the linear term of a polynomial and each of its summands lie in R",
@@ -774,7 +774,8 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 					By(
 						summands,
 						num_segment.FiniteBelow,
-						module.ModuleSumIn.Read(regular).At(indices, b.TermAs[Fun[Nat, A]]("«summand»(F)"))))
+						finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(R)).At(
+							indices, b.TermAs[Fun[Nat, A]]("«summand»(F)"))))
 			}))
 		// The record unfolded likewise: the zero evaluation keeps then reads as fun_zero(R.zero).
 		evaluation := a.Simplified(
@@ -782,7 +783,7 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 				inclusion,
 				xInR,
 				polynomial_algebra_evaluation.PolynomialAlgebraEvalHom.At(
-					coefficients, ring, identity, x, indices)),
+					coefficients, ringOps, identity, x, indices)),
 			Fwd(polynomial_algebra.PolynomialAlgebraRingDef))
 		zero := a.Have(
 			"the zero polynomial is a polynomial and evaluates to zero at x",
@@ -809,8 +810,8 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 								"    polynomial_algebra_ring(restrict_ring(R, k), {i:num | i ≤ n}), "+
 								"    polynomial_algebra_const(restrict_ring(R, k)))",
 							By(rings[0], polynomial_algebra.PolynomialAlgebraConstHom.At(coefficients, indices)))),
-						polynomial_algebra_evaluation.PolynomialAlgebraEvalConst.At(coefficients, ring, identity, x, c),
-						polynomial_algebra_evaluation.PolynomialAlgebraEvalConst.At(coefficients, ring, identity, y, c)))
+						polynomial_algebra_evaluation.PolynomialAlgebraEvalConst.At(coefficients, ringOps, identity, x, c),
+						polynomial_algebra_evaluation.PolynomialAlgebraEvalConst.At(coefficients, ringOps, identity, y, c)))
 				vanishing := b.Have(
 					"each term of its linear term is zero, the derivative being the zero polynomial",
 					"∀i:num. i ≤ n ⇒ «summand»(polynomial_algebra_const(restrict_ring(R, k), c), i) = R.zero",
@@ -828,7 +829,7 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 					By(
 						vanishing,
 						num_segment.FiniteBelow,
-						module.ModuleSumZero.Read(regular).At(
+						finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(R)).At(
 							indices, b.TermAs[Fun[Nat, A]]("«summand»(polynomial_algebra_const(restrict_ring(R, k), c))"))))
 				cInR := b.Have(
 					"c lies in R",
@@ -884,9 +885,9 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 						fHas[0],
 						gHas[0],
 						polynomial_algebra_evaluation.PolynomialAlgebraEvalAdd.At(
-							coefficients, ring, identity, x, indices, f, g),
+							coefficients, ringOps, identity, x, indices, f, g),
 						polynomial_algebra_evaluation.PolynomialAlgebraEvalAdd.At(
-							coefficients, ring, identity, y, indices, f, g)))
+							coefficients, ringOps, identity, y, indices, f, g)))
 				termwise := b.Have(
 					"term by term the linear term of f + g is the sum of those of f and g",
 					"∀i:num. i ≤ n ⇒ «summand»(fun_add(f, g), i) = «summand»(f, i) + «summand»(g, i)",
@@ -919,7 +920,7 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 										xInR,
 										derivatives,
 										polynomial_algebra_evaluation.PolynomialAlgebraEvalAdd.At(
-											coefficients, ring, identity, x, indices, partialF, partialG))),
+											coefficients, ringOps, identity, x, indices, partialF, partialG))),
 								FinalLeg(
 									"the coordinate difference distributes over the sum",
 									ByArith(R, iIn, derivatives, xInR.At(i), yInR.At(i), values.At(partialF), values.At(partialG)))))
@@ -936,13 +937,13 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 						fLinear,
 						gLinear,
 						num_segment.FiniteBelow,
-						module.ModuleSumCongruence.At(
+						finite_sum.ModuleSumCongruence.At(
 							b.TermAs[Op[A]]("R.add"),
 							b.TermAs[A]("R.zero"),
 							indices,
 							b.TermAs[Fun[Nat, A]]("«summand»(fun_add(f, g))"),
 							b.TermAs[Fun[Nat, A]]("λi:num. «summand»(f, i) + «summand»(g, i)")),
-						module.ModuleSumAdd.Read(regular).At(
+						finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(R)).At(
 							indices,
 							b.TermAs[Fun[Nat, A]]("«summand»(f)"),
 							b.TermAs[Fun[Nat, A]]("«summand»(g)"))))
@@ -1035,11 +1036,11 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 						varIn,
 						fHas[0],
 						polynomial_algebra_evaluation.PolynomialAlgebraEvalMul.At(
-							coefficients, ring, identity, x, indices, variable, f),
+							coefficients, ringOps, identity, x, indices, variable, f),
 						polynomial_algebra_evaluation.PolynomialAlgebraEvalMul.At(
-							coefficients, ring, identity, y, indices, variable, f),
-						polynomial_algebra_evaluation.PolynomialAlgebraEvalVar.At(coefficients, ring, identity, x, j),
-						polynomial_algebra_evaluation.PolynomialAlgebraEvalVar.At(coefficients, ring, identity, y, j)))
+							coefficients, ringOps, identity, y, indices, variable, f),
+						polynomial_algebra_evaluation.PolynomialAlgebraEvalVar.At(coefficients, ringOps, identity, x, j),
+						polynomial_algebra_evaluation.PolynomialAlgebraEvalVar.At(coefficients, ringOps, identity, y, j)))
 				fValues := values.At(f)
 				fLinear := linearIn.At(f)
 				termwise := b.Have(
@@ -1076,8 +1077,8 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 								varIn,
 								derivativeIn,
 								polynomial_algebra_evaluation.PolynomialAlgebraEvalMul.At(
-									coefficients, ring, identity, x, indices, variable, partialF),
-								polynomial_algebra_evaluation.PolynomialAlgebraEvalVar.At(coefficients, ring, identity, x, j)))
+									coefficients, ringOps, identity, x, indices, variable, partialF),
+								polynomial_algebra_evaluation.PolynomialAlgebraEvalVar.At(coefficients, ringOps, identity, x, j)))
 						picked := c.Conjuncts(
 							c.Have(
 								"f where i = j and the zero polynomial elsewhere is a "+
@@ -1132,7 +1133,7 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 										picked[1],
 										shifted,
 										polynomial_algebra_evaluation.PolynomialAlgebraEvalAdd.At(
-											coefficients, ring, identity, x, indices, shiftedProduct, choice))),
+											coefficients, ringOps, identity, x, indices, shiftedProduct, choice))),
 								FinalLeg(
 									"the coordinate difference distributes, the term of f(x) surviving at j alone",
 									Derive(func(d *Argument) {
@@ -1203,7 +1204,7 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 							"term by term",
 							By(
 								termwise,
-								module.ModuleSumCongruence.At(
+								finite_sum.ModuleSumCongruence.At(
 									b.TermAs[Op[A]]("R.add"),
 									b.TermAs[A]("R.zero"),
 									indices,
@@ -1222,7 +1223,7 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 								scaled,
 								chosen,
 								num_segment.FiniteBelow,
-								module.ModuleSumAdd.Read(regular).At(
+								finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(R)).At(
 									indices,
 									b.TermAs[Fun[Nat, A]]("λi:num. x(j) * «summand»(f, i)"),
 									atJ))),
@@ -1236,8 +1237,8 @@ var TaylorModuloSquare = taylorModuloSquareThm{family.Add(registry.ProofEntry{
 								vanishesOff,
 								xInR,
 								num_segment.FiniteBelow,
-								module.ModuleSumSmul.Read(regular).AsFact().At(indices, x.Apply(j), fTerms),
-								module.ModuleSumSingle.Read(regular).At(indices, j, atJ)))))
+								ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(R)).AsFact().At(indices, x.Apply(j), fTerms),
+								finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(R)).At(indices, j, atJ)))))
 				members := b.Have(
 					"the values, coordinates and linear term in play lie in R",
 					"x(j) ∈ R.carrier ∧ "+

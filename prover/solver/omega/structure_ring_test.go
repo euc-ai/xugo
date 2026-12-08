@@ -277,6 +277,9 @@ func newFakeAlgebra() *fakeAlgebra {
 		InvMul:    fieldLaw(guarded(x, y)(ap(inv, ap(mul, x, y)).Eq(ap(mul, ap(inv, x), ap(inv, y))))),
 		MulLeftInverse: fieldLaw(ForAll(x)(in(x).And(not(x.Eq(zero).Core())).
 			Imply(ap(mul, ap(inv, x), x).Eq(one).Core()))),
+		OneNotZero: fieldLaw(ext.WrapTerm(not(one.Eq(zero).Core()))),
+		PowEqZero: fieldLaw(ForAll(x, n)(in(x).And(pow(mul, one, x, n).Eq(zero).Core()).
+			Imply(x.Eq(zero).Core()))),
 	}
 	return fa
 }
@@ -328,7 +331,7 @@ func installFakeStructureRing(t *testing.T) *fakeAlgebra {
 // reports whether goal decided to ⊤ with hyps ⊆ hyps.
 func structureDecides(t *testing.T, hyps []Term, goal Term) bool {
 	t.Helper()
-	policy := ArithPolicy{Nat: true, Structure: true, StructureInstances: true}
+	policy := ArithPolicy{Nat: true, Structure: true, StructureInstances: true, Stop: t.Context()}
 	w := NewArithCtxWithPolicy(hyps, policy, nil).Decide(goal)
 	if w == nil || !prop.Rhs(w).Equals(prop.T) {
 		return false
@@ -364,7 +367,7 @@ func TestStructureRing_AbstractIdentities(t *testing.T) {
 			goal := core.Eq(r.l, r.r)
 			require.True(t, structureDecides(t, []Term{w.S}, goal), "declined %s", ext.PrintTerm(goal))
 			// Without the fact nothing fires: the ring has no laws to read.
-			require.Nil(t, NewArithCtxWithPolicy(nil, ArithPolicy{Nat: true, Structure: true}, nil).Decide(goal),
+			require.Nil(t, NewArithCtxWithPolicy(nil, ArithPolicy{Nat: true, Structure: true, Stop: t.Context()}, nil).Decide(goal),
 				"decided %s with no structure fact in the context", ext.PrintTerm(goal))
 		})
 	}
@@ -426,7 +429,7 @@ func TestStructureRing_InstanceAndField(t *testing.T) {
 	inv := func(a Term) Term { return ext.Apply(cinv, a) }
 	// No resident fact: the installed instance serves, and the close is hyp-free.
 	goal := core.Eq(mul(add(x, y), add(x, y)), add(add(mul(x, x), mul(add(cone, cone), mul(x, y))), mul(y, y)))
-	w := NewArithCtxWithPolicy(nil, ArithPolicy{Nat: true, Structure: true, StructureInstances: true}, nil).Decide(goal)
+	w := NewArithCtxWithPolicy(nil, ArithPolicy{Nat: true, Structure: true, StructureInstances: true, Stop: t.Context()}, nil).Decide(goal)
 	require.NotNil(t, w)
 	require.True(t, prop.Rhs(w).Equals(prop.T))
 	require.Equal(t, 0, w.NumHyps(), "an instance fact is a theorem: the close carries no hypothesis")
@@ -610,9 +613,9 @@ func TestStructureRing_ContentNamesTheInstanceUse(t *testing.T) {
 	require.True(t, content)
 	require.True(t, viaInstance, "the installed instance reads the atom")
 	// The leaves read the instance only under StructureInstances.
-	withInstances := NewArithCtxWithPolicy(nil, ArithPolicy{Nat: true, Structure: true, StructureInstances: true}, nil).Decide(square)
+	withInstances := NewArithCtxWithPolicy(nil, ArithPolicy{Nat: true, Structure: true, StructureInstances: true, Stop: t.Context()}, nil).Decide(square)
 	require.NotNil(t, withInstances)
-	require.Nil(t, NewArithCtxWithPolicy(nil, ArithPolicy{Nat: true, Structure: true}, nil).Decide(square),
+	require.Nil(t, NewArithCtxWithPolicy(nil, ArithPolicy{Nat: true, Structure: true, Stop: t.Context()}, nil).Decide(square),
 		"without StructureInstances the instance is not read")
 }
 
@@ -730,7 +733,7 @@ func TestStructureRing_VariableRecord(t *testing.T) {
 			hyps := []Term{fact}
 			if !whole {
 				members := sr.members(nil)
-				hyps = append(hyps, members.membership(x), members.membership(y))
+				hyps = append(hyps, members.sr.membership(x), members.sr.membership(y))
 			} else {
 				require.True(t, sr.universe)
 			}
@@ -767,7 +770,7 @@ func TestStructureRing_AtomEquationFromTheContext(t *testing.T) {
 	t.Run("without an equation in the context the atom is not the ring's", func(t *testing.T) {
 		require.False(t, IsStructureRingContent([]Term{w.S}, goal))
 		require.False(t, IsStructureRingContent([]Term{w.S, w.in(p), goal}, goal), "the atom itself is no equation to combine with")
-		require.Nil(t, NewArithCtxWithPolicy([]Term{w.S}, ArithPolicy{Nat: true, Structure: true}, nil).Decide(goal))
+		require.Nil(t, NewArithCtxWithPolicy([]Term{w.S}, ArithPolicy{Nat: true, Structure: true, Stop: t.Context()}, nil).Decide(goal))
 	})
 	t.Run("on a carrier set, the memberships beside the equation", func(t *testing.T) {
 		require.True(t, structureDecides(t, []Term{w.SOn, w.in(p), w.in(r), diff}, goal))

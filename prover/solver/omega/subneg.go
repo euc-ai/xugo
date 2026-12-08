@@ -110,6 +110,11 @@ func (v *subnegVocab) hasSubNeg(t Term) bool {
 	if product, ok := d.fieldProduct(t); ok {
 		return v.hasSubNeg(product)
 	}
+	if base, c, ok := d.powLiteral(t); ok {
+		// A power at a literal exponent is the product it denotes (the pow
+		// basis, domain.go powLiteral): what its base carries, it carries.
+		return c > 0 && v.hasSubNeg(base)
+	}
 	return false
 }
 
@@ -136,6 +141,11 @@ func (v *subnegVocab) subNegOnlyInSquares(t Term) bool {
 	}
 	if product, ok := d.fieldProduct(t); ok {
 		return v.subNegOnlyInSquares(product)
+	}
+	if base, c, ok := d.powLiteral(t); ok {
+		// An even power is the square of the half power; an odd one is a
+		// product that holds its base bare.
+		return c%2 == 0 || v.subNegOnlyInSquares(base)
 	}
 	return true
 }
@@ -222,6 +232,20 @@ func (v *subnegVocab) signedNorm(t Term) (linForm, linForm, *prop.PropWrapper, b
 	// u / v by a symbolic divisor, or the inverse of a product: the
 	// product it denotes.
 	if unfold := v.ring.fieldUnfolded(t); unfold != nil {
+		p, n, w, ok := v.signedNorm(prop.Rhs(unfold))
+		if !ok {
+			return linForm{}, linForm{}, nil, false
+		}
+		return p, n, unfold.EqTrans(w), true
+	}
+
+	// pow(b, c) at a literal c: the product chain it denotes, met from
+	// t's own spelling of the power (ringVocab.powUnfolded).
+	if base, c, ok := d.powLiteral(t); ok {
+		unfold := v.ring.powUnfolded(t, base, c) // ⊢ t = b·(b·(…·1))
+		if unfold == nil {
+			panic("omega: the pow basis accepted an exponent its unfold declined")
+		}
 		p, n, w, ok := v.signedNorm(prop.Rhs(unfold))
 		if !ok {
 			return linForm{}, linForm{}, nil, false
@@ -539,50 +563,6 @@ func (v *subnegVocab) expansionRowOf(m Term) (LinConstraint, bool) {
 	P, N := d.buildTerm(p), d.buildTerm(n)
 	row := v.eqSubLeftAdd(m, P, N).EqMP(w) // ⊢ m + N = P
 	return LinConstraint{Lhs: d.plus(m, N), Rhs: P, Op: opEQ, HypProof: row}, true
-}
-
-// powExpansionRow is expansionRow for a power: one the pow basis leaves as
-// one unknown because its base carries sub/neg (domain.go powLiteral), so
-// that the power of a difference or of a negation meets its expansion as the
-// same product written out does — `pow(b, c) + N = P`, from the domain's own
-// unfold `⊢ pow(b, c) = b·(b·(…·1))` and the chain's signed normal form
-// `⊢ chain = P − N`. ok is false for any other term.
-func (v *subnegVocab) powExpansionRow(t Term) (LinConstraint, bool) {
-	d := v.ring.dom
-	if d.matchPow == nil || v.ring.powUnfold == nil {
-		return LinConstraint{}, false
-	}
-	base, exponent, ok := d.matchPow(t)
-	if !ok || !d.carriesSubNeg(base) {
-		return LinConstraint{}, false
-	}
-	c, ok := BitsToUint(exponent)
-	if !ok || !ext.IsCanonicalNumeral(exponent) || c > powChainMax {
-		return LinConstraint{}, false
-	}
-	unfold := v.ring.powUnfold(base, c) // ⊢ pow(b, c) = chain
-	if unfold == nil {
-		return LinConstraint{}, false
-	}
-	p, n, w, ok := v.toSubForm(prop.Rhs(unfold)) // ⊢ chain = P − N
-	if !ok {
-		return LinConstraint{}, false
-	}
-	P, N := d.buildTerm(p), d.buildTerm(n)
-	row := v.eqSubLeftAdd(t, P, N).EqMP(unfold.EqTrans(w)) // ⊢ pow + N = P
-	return LinConstraint{Lhs: d.plus(t, N), Rhs: P, Op: opEQ, HypProof: row}, true
-}
-
-// powExpansionRows collects powExpansionRow over a constraint set's atoms
-// (Domain.atomsOf).
-func (v *subnegVocab) powExpansionRows(atoms []Term) []LinConstraint {
-	var rows []LinConstraint
-	for _, atom := range atoms {
-		if r, ok := v.powExpansionRow(atom); ok {
-			rows = append(rows, r)
-		}
-	}
-	return rows
 }
 
 // match3 binds (l,r) from a binary matcher; a small switch helper.

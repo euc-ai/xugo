@@ -685,6 +685,54 @@ func (th powerTendsToZeroThm) At(x Typed[Real]) Fact {
 	return At(th.entry, x)
 }
 
+type quotientTendsToNegInfinityThm struct{ entry *registry.ProofEntry }
+
+func (th quotientTendsToNegInfinityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientTendsToNegInfinityThm) DepName() string { return th.entry.Name }
+
+func (th quotientTendsToNegInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientTendsToNegInfinityThm) At(x, y Typed[Fun[Nat, Real]], l, B Typed[Real]) Fact {
+	return At(th.entry, x, y, l, B)
+}
+
+type quotientTendsToNegInfinityReading struct{ fact Fact }
+
+func (th quotientTendsToNegInfinityReading) AsFact() Fact { return th.fact }
+
+func (th quotientTendsToNegInfinityThm) Read(instance any) quotientTendsToNegInfinityReading {
+	return quotientTendsToNegInfinityReading{fact: Read(th.entry, instance)}
+}
+
+func (th quotientTendsToNegInfinityReading) At(y Typed[Fun[Nat, Real]], B Typed[Real]) Fact {
+	return th.fact.At(y, B)
+}
+
+type quotientTendsToPosInfinityThm struct{ entry *registry.ProofEntry }
+
+func (th quotientTendsToPosInfinityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientTendsToPosInfinityThm) DepName() string { return th.entry.Name }
+
+func (th quotientTendsToPosInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientTendsToPosInfinityThm) At(x, y Typed[Fun[Nat, Real]], l, B Typed[Real]) Fact {
+	return At(th.entry, x, y, l, B)
+}
+
+type quotientTendsToPosInfinityReading struct{ fact Fact }
+
+func (th quotientTendsToPosInfinityReading) AsFact() Fact { return th.fact }
+
+func (th quotientTendsToPosInfinityThm) Read(instance any) quotientTendsToPosInfinityReading {
+	return quotientTendsToPosInfinityReading{fact: Read(th.entry, instance)}
+}
+
+func (th quotientTendsToPosInfinityReading) At(y Typed[Fun[Nat, Real]], B Typed[Real]) Fact {
+	return th.fact.At(y, B)
+}
+
 type realCauchyDefThm struct{ entry *registry.ProofEntry }
 
 func (th realCauchyDefThm) Entry() *registry.ProofEntry { return th.entry }

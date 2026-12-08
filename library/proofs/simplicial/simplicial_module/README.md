@@ -88,9 +88,9 @@ homotopy equivalence, chain_complex's `chain_homotopy_equivalence`, with
 the pushforward of an inverse as its inverse. The chains on a constant
 simplicial set have the free module on the set as `H_0` and nothing
 above. This bridge to the free chains lives here rather than in
-simplicial_chain: this chapter reads simplicial_chain
-(AlternatingDoubleSumCancel follows its FaceSumCancel), so
-simplicial_chain cannot read this chapter back.
+simplicial_chain: this chapter reads simplicial_chain's chains,
+boundary and homology, so simplicial_chain cannot read this chapter
+back.
 
 ## Simplicial modules and the face complex
 
@@ -118,7 +118,7 @@ simplicial_chain cannot read this chapter back.
 | `FaceDegeneracyBelowZero` | `i < j`, `M.d(n + 1, i, z) = V.zero` ⇒ `M.d(n + 2, i, M.s(n + 1, j, z)) = V.zero` |
 | `FaceDegeneracyAboveZero` | `j + 1 < i`, `M.d(n + 1, i − 1, z) = V.zero` ⇒ `M.d(n + 2, i, M.s(n + 1, j, z)) = V.zero` |
 | `FaceBoundaryHom` | the face boundary out of `n + 1` is a homomorphism `M.simplices(n + 1) → M.simplices(n)` — card |
-| `AlternatingDoubleSumCancel` | in any module, $\sum_j \sum_i (-1)^{j+i} d_i d_j x = 0$ once $d_i d_j = d_{j-1} d_i$ for `i < j` — card |
+| `AlternatingDoubleSumCancel` | in any module, $\sum_j \sum_i (-1)^{j+i} d_i d_j x = 0$ once $d_i d_j = d_{j-1} d_i$ for `i < j`: the two signs scale each $d_i d_j x$ to it negated `j + i` times (`module.AlternatingSignSmul`), and each one with `j ≤ i` reappears at `(i + 1, j)` negated once more (`finite_sum.ModuleSumAlternatingPairsCancel`) |
 | `FaceComplexChain` | `chain_complex(R, face_complex(R, V, M))` — card |
 | `ConstantSimplicialModule` | a submodule `K`, constant with identity faces and degeneracies, is a simplicial module, `simplicial_module(R, V, constant_simplicial_set(K))` — card |
 | `ConstantFaceComplexHomology` | its face complex has boundaries `{0}` in degree 0 and cycles equal to boundaries above — card |

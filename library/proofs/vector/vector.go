@@ -107,6 +107,11 @@
 // the integer ring, and the one thing ℤ adds, its order — which is
 // ℝ's, so the positivity of the form is carried across the entrywise
 // embedding of ℤⁿ in ℝⁿ and not proved a second time.
+// - tensor/ — tensors placed at sites: a coefficient array with one
+// finite-dimensional local space at each site, the order of restriction
+// by local linear maps, Strassen's spectral points, and the prices of a
+// tensor whose indices stand at points of a metric space, convex as the
+// indices move along geodesics.
 //
 // # The boundary
 //
@@ -161,6 +166,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/vector/pfaffian"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/sphere"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/standard_quotient_spaces"
+	_ "github.com/euc-ai/xugo/library/proofs/vector/tensor"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_critical_point"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_derivative"
 	_ "github.com/euc-ai/xugo/library/proofs/vector/vec_form"

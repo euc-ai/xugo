@@ -9,8 +9,10 @@
 //     spine, one per flat conjunct of a resident conjunction in its
 //     order — of a membership in a set-builder, its reading's
 //     (proof.FactConjuncts) — each claim child a `By(Normalized, fact)`
-//     leaf whose one premise is that fact (derive.go Conjuncts; the
-//     session's `split_conj {hyp_index}`).
+//     leaf whose one premise is that fact; a conjunct resident when its
+//     turn comes has no assert, the verb binding it to the hypothesis
+//     that states it (derive.go Conjuncts; the session's
+//     `split_conj {hyp_index}`).
 //
 // Both records are asserts, so the Derive block reads them as its Haves
 // (collectAssertStaircase, haveHandleIdents) and renders them as the
@@ -18,11 +20,17 @@
 // is the Go value of the statement that introduced it in the block, a
 // Given branch's or a Law door's handle, or the machine spelling
 // `ResidentHyp(<statement>)`.
+//
+// One a.Conjuncts the rendering writes of its own, with no record
+// behind it: above a step that splits the conjunction a statement of
+// the block stated, so that the conjuncts read below the step are
+// values of the block (partsReadOf).
 
 package emit
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"google.golang.org/protobuf/proto"
@@ -42,11 +50,16 @@ type _UnfoldedFact struct {
 // _ConjunctsRun is an a.Conjuncts record: its asserts in the
 // conjunction's order, the conjunction by index in the first assert's
 // goal, and the premise of the first claim's By, which names it.
+// conjunct[k] is the place in the conjunction of the conjunct steps[k]
+// asserts — the index of the fact the verb returns for it — and labels
+// every flat conjunct, a resident one that has no assert included: the
+// verb takes a label for each.
 type _ConjunctsRun struct {
 	steps    []*proof.StepProto
+	conjunct []int
 	hypIndex int
 	premise  *proof.ByPremiseProto
-	parts    []core.Prop
+	labels   []core.Prop
 }
 
 // planHypothesisVerbs finds, in every section, the records of
@@ -77,7 +90,7 @@ func (e *_Emitter) planHypothesisVerbs() {
 				visit(c)
 			}
 		}
-		visit(e.foldFinallyTails(buildMSTree(s.detailedSteps)))
+		visit(e.foldFinallyTails(e.stepTree(s.detailedSteps)))
 	}
 }
 
@@ -130,11 +143,13 @@ func (e *_Emitter) unfoldedAt(n *msNode) (_UnfoldedFact, bool) {
 	return _UnfoldedFact{}, false
 }
 
-// conjunctsRunAt reads the record a.Conjuncts makes, starting at n: one
-// conjunctAssert per flat conjunct of the conjunction n's claim is
-// closed from, in the conjunction's order, each the continuation of the
-// last. nil for anything else, and for a run whose last conjunct its
-// continuation opens at once (an Obtain).
+// conjunctsRunAt reads the record a.Conjuncts makes, starting at n: for
+// each flat conjunct of the conjunction n's claim is closed from, in
+// the conjunction's order, a conjunctAssert on the continuation of the
+// last — or nothing, where the goal at its turn holds the conjunct
+// already. n is the run's first assert. nil for anything else, and for
+// a run whose last asserted conjunct its continuation opens at once (an
+// Obtain).
 func (e *_Emitter) conjunctsRunAt(n *msNode) *_ConjunctsRun {
 	conjunction, idx, premise, ok := e.conjunctAssert(n)
 	if !ok {
@@ -145,20 +160,37 @@ func (e *_Emitter) conjunctsRunAt(n *msNode) *_ConjunctsRun {
 		return nil
 	}
 	run := &_ConjunctsRun{hypIndex: idx, premise: premise}
-	cur := n
+	// The verb refuses a conjunct that is the conclusion of the goal it
+	// runs on, asserted or not: such a record stays the Have it is.
+	if opening, _ := e.reader.Prop(n.step.Goal); opening == nil ||
+		slices.ContainsFunc(parts, opening.Conclusion().AlphaEquals) {
+		return nil
+	}
+	// at is the node at which the next conjunct's turn comes: n, then the
+	// continuation of the assert last read.
+	at, last := n, (*msNode)(nil)
 	for k, part := range parts {
-		if k > 0 {
-			cur = cur.children[1]
+		run.labels = append(run.labels, core.MakeProp(part))
+		if at == nil {
+			return nil
 		}
-		from, _, _, ok := e.conjunctAssert(cur)
-		claim, _ := e.statementAssert(cur)
+		goal, _ := e.reader.Prop(at.step.Goal)
+		if goal == nil {
+			return nil
+		}
+		if goal.AnyHyp(part.AlphaEquals) {
+			continue
+		}
+		from, _, _, ok := e.conjunctAssert(at)
+		claim, _ := e.statementAssert(at)
 		if !ok || !from.AlphaEquals(conjunction) || !claim.Conclusion().AlphaEquals(part) {
 			return nil
 		}
-		run.steps = append(run.steps, cur.step)
-		run.parts = append(run.parts, claim)
+		run.steps = append(run.steps, at.step)
+		run.conjunct = append(run.conjunct, k)
+		last, at = at, at.children[1]
 	}
-	if e.obtainStrip(cur) != nil {
+	if last == nil || e.obtainStrip(last) != nil {
 		return nil
 	}
 	return run
@@ -302,7 +334,7 @@ func (e *_Emitter) factVerbHandles(chain []*msNode, handles []string) {
 			if id := handles[h+k]; id != "" {
 				for use, named := range e.hypHandleByUse {
 					if named == id {
-						e.hypHandleByUse[use] = fmt.Sprintf("%s[%d]", parts, k)
+						e.hypHandleByUse[use] = fmt.Sprintf("%s[%d]", parts, run.conjunct[k])
 					}
 				}
 			}
@@ -354,8 +386,8 @@ func (e *_Emitter) renderFactVerb(b *strings.Builder, chain []*msNode, node *msN
 				panic(fmt.Sprintf("emit: an a.Conjuncts record split across Derive statements (conjunct %d of %d)", k+1, len(run.steps)))
 			}
 		}
-		labels := make([]string, len(run.parts))
-		for k, part := range run.parts {
+		labels := make([]string, len(run.labels))
+		for k, part := range run.labels {
 			labels[k] = fmt.Sprintf("%q", e.goalComment(part))
 		}
 		fmt.Fprintf(b, "%s%s%s.Conjuncts(%s, %s)\n", inner, bind, recv,
@@ -377,6 +409,7 @@ func (e *_Emitter) renderFactVerb(b *strings.Builder, chain []*msNode, node *msN
 // handle, else the machine spelling `ResidentHyp(<statement>)`, whose
 // identifiers are marked used here as a resident premise's are.
 func (e *_Emitter) factExpr(n *msNode, idx int, premise *proof.ByPremiseProto) string {
+	defer e.withBoundHypStep(n.step)()
 	if id, ok := e.hypHandleByUse[_HypUse{step: n.step}]; ok {
 		return id
 	}
@@ -391,4 +424,140 @@ func (e *_Emitter) factExpr(n *msNode, idx int, premise *proof.ByPremiseProto) s
 		return handle
 	}
 	return e.residentHypExpr(hyp)
+}
+
+// _PartsTake is one `ident := a.Conjuncts(fact, …)` the rendering
+// writes above a step that splits fact's conjunction (partsReadOf):
+// the Have's Go value, the conjuncts, and the slice they are bound to,
+// a use of conjunct k `ident[k]`.
+type _PartsTake struct {
+	fact, ident string
+	parts       []core.Term
+}
+
+// _PartsPlan is one step that splits a statement's conjunction, with
+// what reads the conjuncts below it: the step, the conjuncts, and the
+// uses of each conjunct the step left resident on its own.
+type _PartsPlan struct {
+	at    *msNode
+	parts []core.Term
+	uses  []_PartUses
+}
+
+// _PartUses is the uses of one conjunct below one child of the step
+// that split the conjunction, as factUses collects them.
+type _PartUses struct {
+	part   int
+	placed []_PlacedUse
+	held   map[*msNode]core.Term
+}
+
+// partsReadOf plans the reading of chain[i]'s fact by its parts: one
+// plan per step that splits it and has a conjunct read below, none
+// where nothing reads it so. The fact is a conjunction, and a step of a
+// later statement — an Unfold, whose tidy splits a resident conjunction
+// — replaces it by its conjuncts: the Have's handle names nothing past
+// that step (HypHandle.resolve), and a use of a conjunct names a
+// hypothesis no value of the block stands for. Taken with a.Conjuncts
+// while the conjunction is resident, each conjunct is a fact of its own
+// that the step leaves in place.
+//
+// The parts are taken immediately above the step, so that no other
+// step of the record runs on a goal the taking changed and the step
+// leaves the goal the record holds: the step is the first of its
+// statement — the block's Show, the Conjuncts a statement before it, or
+// a later Have's proof, which then opens with a block of its own
+// (renderPartsTaken). A split deeper in a statement keeps its conjuncts'
+// statements. A use is read for a conjunct the step introduced — a
+// hypothesis of the goal it left that the goal it ran on did not hold —
+// and that stays a hypothesis down to the use; no conjunct is the
+// conclusion of the step's goal, which the verb refuses. An a.Conjuncts
+// record's own asserts are that verb's.
+func (e *_Emitter) partsReadOf(chain []*msNode, tail *msNode, i int) []_PartsPlan {
+	if e.conjuncts[chain[i].step] != nil {
+		return nil
+	}
+	claim := e.statementClaim(chain[i])
+	if claim == nil {
+		return nil
+	}
+	whole := claim.Conclusion()
+	parts := proof.FactConjuncts(whole)
+	if len(parts) < 2 {
+		return nil
+	}
+	var plans []_PartsPlan
+	for j := i + 1; j <= len(chain); j++ {
+		at := tail
+		if j < len(chain) {
+			if len(chain[j].children) == 0 || e.sectionCitedSteps[chain[j].children[0].step] {
+				continue
+			}
+			at = chain[j].children[0]
+		}
+		ranOn, _ := e.reader.Prop(at.step.Goal)
+		if ranOn == nil || !ranOn.AnyHyp(whole.AlphaEquals) || slices.ContainsFunc(parts, ranOn.Conclusion().AlphaEquals) {
+			continue
+		}
+		plan := _PartsPlan{at: at, parts: parts}
+		for _, child := range at.children {
+			left, _ := e.reader.Prop(child.step.Goal)
+			if left == nil || left.AnyHyp(whole.AlphaEquals) || e.sectionCitedSteps[child.step] {
+				continue
+			}
+			for k, part := range parts {
+				if !left.AnyHyp(part.AlphaEquals) || ranOn.AnyHyp(part.AlphaEquals) {
+					continue
+				}
+				if placed, held := e.factUses([]*msNode{child}, part); len(placed) > 0 {
+					plan.uses = append(plan.uses, _PartUses{part: k, placed: placed, held: held})
+				}
+			}
+		}
+		if len(plan.uses) > 0 {
+			plans = append(plans, plan)
+		}
+	}
+	return plans
+}
+
+// renderPartsTaken renders the step n, above which facts' parts are
+// taken (partsTaken), as the block that takes them before n's steps,
+//
+//	Derive(func(c *Argument) {
+//		parts3 := c.Conjuncts(fact1, "<conjunct>", …)
+//		c.Show("<goal>", <n and the steps below it>)
+//	}),
+//
+// The asserts the verb records stand between n and the step above it,
+// and nowhere else in the tree.
+func (e *_Emitter) renderPartsTaken(b *strings.Builder, s *_SectionEmit, n *msNode, takes []_PartsTake, indent string) {
+	if e.partsTakenOpened == nil {
+		e.partsTakenOpened = map[*proof.StepProto]bool{}
+	}
+	e.partsTakenOpened[n.step] = true
+	goal, _ := e.reader.Prop(n.step.Goal)
+	recv := e.deriveReceiver(e.deriveDepth)
+	e.deriveDepth++
+	defer func() { e.deriveDepth-- }()
+	defer e.standAt(goal)()
+	fmt.Fprintf(b, "%sDerive(func(%s *Argument) {\n", indent, recv)
+	for _, take := range takes {
+		e.renderPartsTake(b, take, recv, indent+"\t")
+	}
+	fmt.Fprintf(b, "%s\t%s.Show(%q,\n", indent, recv, e.conclusionLabel(goal))
+	e.renderStepExpr(b, s, n, indent+"\t\t")
+	fmt.Fprintf(b, "%s\t)\n", indent)
+	fmt.Fprintf(b, "%s}),\n", indent)
+}
+
+// renderPartsTake writes one take as a statement of the block recv
+// names, the labels the conjuncts' goal texts, as a recorded
+// a.Conjuncts prints them (renderFactVerb).
+func (e *_Emitter) renderPartsTake(b *strings.Builder, take _PartsTake, recv, inner string) {
+	labels := make([]string, len(take.parts))
+	for k, part := range take.parts {
+		labels[k] = fmt.Sprintf("%q", e.goalComment(core.MakeProp(part)))
+	}
+	fmt.Fprintf(b, "%s%s := %s.Conjuncts(%s, %s)\n", inner, take.ident, recv, take.fact, strings.Join(labels, ", "))
 }

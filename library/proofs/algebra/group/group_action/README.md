@@ -49,6 +49,7 @@ is the point alone.
 | Member | Statement |
 |---|---|
 | `InvActCancel` | Acting by g and then by its inverse fixes a point |
+| `ActPermutes` | Acting by an element permutes X: it is one-to-one on X and maps X onto X |
 | `StabilizerSubgroup` | The stabilizer of a point is a subgroup |
 | `ActEqIffStabilizer` | g and h move x to one place exactly when g⁻¹h fixes x |
 | `OrbitStabilizer` | For a finite group, the group's size is the orbit's size times the stabilizer's |
@@ -134,6 +135,9 @@ constant at some x ≠ 1 with x ^ p = 1, and x has order p.
 
 | Member | Statement |
 |---|---|
+| `FoldIn` | The product of a list of carrier points lies in the carrier |
+| `FoldShift` | `list_fold(G.mul, t, b) = list_fold(G.mul, t, G.one) * b` for carrier entries and a carrier point b |
+| `RotateProductOne` | Moving the head of a list of product G.one to its end keeps the product G.one |
 | `ResidueAddGroupOn` | The residues mod n > 0 form a group under addition mod n |
 | `RotatedLength` | A list rotated at length n has length n |
 | `RotatedEntry` | A list rotated by k holds at position j < n the entry at j + k mod n |

@@ -1,7 +1,7 @@
-// definitions.go — the partial derivative as a function, the functions and
-// maps of class Cᵏ and the smooth functions on a set of ℝⁿ, smooth maps and
-// diffeomorphisms, the Jacobian matrix and its determinant, and support
-// in a compact set.
+// definitions.go — the partial derivative as a function and its iterates
+// along a word of coordinates, the functions and maps of class Cᵏ and the
+// smooth functions on a set of ℝⁿ, smooth maps and diffeomorphisms, the
+// Jacobian matrix and its determinant, and support in a compact set.
 
 package vec_smooth
 
@@ -30,6 +30,26 @@ var PartialDerivativeDef = partialDerivativeDefThm{family.Define(registry.DefEnt
 	},
 	Reading: "Where f has no partial derivative at c along j the value is an unspecified " +
 		"real; a statement that reads it asks for the derivative first, or for a class that has it.",
+})}
+
+// OrderedPartialDerivativeDef — `ordered_partial_derivative(g, k, w)`: the
+// ordered partial ∂_{w(k−1)} ⋯ ∂_{w(0)} g of the real function g on ℝⁿ along
+// the first k letters of the word w, by recursion on k: order 0 is g, and
+// order k + 1 is the partial derivative along w(k) of order k.
+var OrderedPartialDerivativeDef = orderedPartialDerivativeDefThm{family.Define(registry.DefEntry{
+	Name:  "OrderedPartialDerivativeDef",
+	Key:   "prop_a7cd1b99debb3215",
+	Const: "ordered_partial_derivative",
+	Type:  "((num → real) → real) → num → (num → num) → (num → real) → real",
+	Deps:  []registry.EntryLike{PartialDerivativeDef},
+	Equations: []string{
+		"∀g:((num → real) → real). ∀w:(num → num). ordered_partial_derivative(g, 0, w) = g",
+		"∀g:((num → real) → real). ∀k:num. ∀w:(num → num). " +
+			"    ordered_partial_derivative(g, suc(k), w) = " +
+			"    partial_derivative(ordered_partial_derivative(g, k, w), w(k))",
+	},
+	Reading: "Only the first k letters of w are read. Where a partial along " +
+		"the way does not exist its value is unspecified, as partial_derivative's is.",
 })}
 
 // ContinuouslyDifferentiableOnDef — `vec_continuously_differentiable_on⟨n⟩(U, k, g)`:

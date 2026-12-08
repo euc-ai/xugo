@@ -13,6 +13,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/relations/equivalence"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
@@ -383,6 +384,60 @@ var LeftCosetInLeftCosets = leftCosetInLeftCosetsThm{family.Add(registry.ProofEn
 		}),
 })}
 
+// LeftCosetImageEq — two points of the carrier have the same coset of a
+// subgroup that is the image of a map exactly when the second is the first
+// times a value of the map: equal cosets are detected on the second point
+// (group.LeftCosetEqOn, group.InLeftCosetOn), and the coset x·f(S) is the
+// image of S under z ↦ x·f(z).
+var LeftCosetImageEq = leftCosetImageEqThm{family.Add(registry.ProofEntry{
+	Name: "LeftCosetImageEq",
+	Key:  "prop_50c4d5c4ac32b6bb",
+	Build: group.GroupOn.Law(Statement{
+		Binders: "∀f:(B → A). ∀S:set(B). ∀x y:A.",
+		Hypotheses: []string{
+			"subgroup(G, image(f, S))",
+			"x ∈ G.carrier",
+			"y ∈ G.carrier",
+		},
+		Conclusion: "left_coset(x, image(f, S)) = left_coset(y, image(f, S)) ⇔ ∃z:B. z ∈ S ∧ y = x * f(z)",
+	},
+		func(
+			a *Argument,
+			grp group.GroupFact[on.G],
+			f *Expr[Fun[B, A]],
+			S *Expr[Set[B]],
+			subgroup Fact,
+			x, y *Member[A, on.G],
+		) {
+			image := a.TermAs[Set[A]]("image(f, S)")
+			inside := a.Have(
+				"the image lies in the carrier",
+				"image(f, S) ⊆ G.carrier",
+				By(subgroup, group.SubgroupSubset.At(a.TermAs[group.GroupOps[A]]("G"), image)))
+			equal := a.Have(
+				"equal cosets are detected on the second point",
+				"left_coset(x, image(f, S)) = left_coset(y, image(f, S)) ⇔ y ∈ left_coset(x, image(f, S))",
+				By(
+					subgroup,
+					inside,
+					x,
+					y,
+					group.LeftCosetEqOn.Read(grp).At(x, y, image),
+					group.InLeftCosetOn.Read(grp).At(x, y, image)))
+			shift := a.TermAs[Fun[A, A]]("λz:A. x * z")
+			translate := a.Have(
+				"the coset is the image of S under z ↦ x·f(z)",
+				"left_coset(x, image(f, S)) = image((λz:A. x * z) ∘ f, S)",
+				By(
+					group.LeftCosetDef.At(a.TermAs[Fun[A, Fun[A, A]]]("G.mul"), x, image),
+					set_image.ImageCompose.At(shift, f, S)))
+			composite := a.TermAs[Fun[B, A]]("(λz:A. x * z) ∘ f")
+			a.Show(
+				"membership in that image chooses a point of S",
+				By(equal, translate, set_basic.InImage.At(composite, S, y), functions.ComposeApply.At(shift, f)))
+		}),
+})}
+
 // SubgroupInLeftCosets — a subgroup is one of its own left cosets by the
 // carrier: it is the coset of the identity (group.LeftCosetOneOn), a
 // point of the carrier.
@@ -411,6 +466,62 @@ var SubgroupInLeftCosets = subgroupInLeftCosetsThm{family.Add(registry.ProofEntr
 			a.Show(
 				"G.one represents N, and lies in G.carrier",
 				By(Normalized, identity, group.OneIn.Read(grp)))
+		}),
+})}
+
+// CosetRelationQuotient — a relation under which, on the carrier, q is
+// related to p exactly when q lies in the left coset p·N of a subgroup N
+// has the left cosets of N as its quotient, and N as the class of the
+// identity. A quotient reads its relation on the carrier alone, where R
+// is the coset relation the left cosets are the quotient by; and the
+// class of the identity is its coset, which is N.
+var CosetRelationQuotient = cosetRelationQuotientThm{family.Add(registry.ProofEntry{
+	Name: "CosetRelationQuotient",
+	Key:  "prop_aff216a4e07d66f6",
+	Build: group.GroupOn.Law(Statement{
+		Binders: "∀N:set(A). ∀R:(A → A → bool).",
+		Hypotheses: []string{
+			"subgroup(G, N)",
+			"∀p q:A. p ∈ G.carrier ⇒ (R(p, q) ⇔ q ∈ left_coset(p, N))",
+		},
+		Conclusion: "quotient_on(G.carrier, R) = left_cosets(G.carrier, N) ∧ " +
+			"equivalence_class(R, G.one) = N",
+	},
+		func(
+			a *Argument,
+			grp group.GroupFact[on.G],
+			N *Expr[Set[A]],
+			R *Arrow2[A, A, Bool],
+			subgroup, relation Fact,
+		) {
+			a.Do(SplitConj(
+				Case(
+					"the quotient by R is the quotient by the coset relation",
+					Derive(func(b *Argument) {
+						restricted := b.Have(
+							"on the carrier R is the coset relation",
+							"relation_on(G.carrier, R) = relation_on(G.carrier, λx:A. λy:A. y ∈ left_coset(x, N))",
+							Funext(),
+							Simp(Fwd(equivalence.RelationOnDef)),
+							By(relation))
+						b.Show(
+							"and a quotient reads its relation on the carrier alone",
+							Simp(Fwd(LeftCosetsDef), Fwd(equivalence.QuotientOnDef)),
+							By(restricted))
+					})),
+				Case(
+					"the class of the identity is N",
+					Derive(func(b *Argument) {
+						identityClass := b.Have(
+							"the class of the identity is its coset",
+							"equivalence_class(R, G.one) = left_coset(G.one, N)",
+							Simp(Fwd(equivalence.EquivalenceClassDef), Fwd(set_basic.Extension)),
+							BySets(relation, group.OneIn.Read(grp)))
+						b.Show(
+							"which is N",
+							identityClass.Rw(),
+							By(group.SubgroupSubset.Read(subgroup), group.LeftCosetOneOn.Read(grp).At(N)))
+					}))))
 		}),
 })}
 

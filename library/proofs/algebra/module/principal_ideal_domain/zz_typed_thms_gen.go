@@ -30,37 +30,6 @@ type (
 	RingOps[X TypePhantom]      = module_record.RingOps[X]
 )
 
-type constantSubringSubmoduleThm struct{ entry *registry.ProofEntry }
-
-func (th constantSubringSubmoduleThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th constantSubringSubmoduleThm) DepName() string { return th.entry.Name }
-
-func (th constantSubringSubmoduleThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th constantSubringSubmoduleThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th constantSubringSubmoduleThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], l, T Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, l, T)
-}
-
-type constantSubringSubmoduleReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th constantSubringSubmoduleReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th constantSubringSubmoduleThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantSubringSubmoduleReading[Car0] {
-	return constantSubringSubmoduleReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th constantSubringSubmoduleReading[Car0]) At[Type0 TypePhantom](l, T Typed[Set[Type0]]) Fact {
-	return th.fact.At(l, T)
-}
-
 type coordinateProjectionSplitThm struct{ entry *registry.ProofEntry }
 
 func (th coordinateProjectionSplitThm) Entry() *registry.ProofEntry { return th.entry }
@@ -337,6 +306,30 @@ func (th finitelyGeneratedFreeThm) Read[S interface {
 
 func (th finitelyGeneratedFreeReading[Car0]) At[Type0 TypePhantom](R, S, I Typed[Set[Type0]]) Fact {
 	return th.fact.At(R, S, I)
+}
+
+type finitelyGeneratedImageThm struct{ entry *registry.ProofEntry }
+
+func (th finitelyGeneratedImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finitelyGeneratedImageThm) DepName() string { return th.entry.Name }
+
+func (th finitelyGeneratedImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finitelyGeneratedImageThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th finitelyGeneratedImageThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], h Typed[Fun[Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N, h)
+}
+
+type finitelyGeneratedImageReading struct{ fact Fact }
+
+func (th finitelyGeneratedImageReading) AsFact() Fact { return th.fact }
+
+func (th finitelyGeneratedImageThm) Read(instance any) finitelyGeneratedImageReading {
+	return finitelyGeneratedImageReading{fact: Read(th.entry, instance)}
 }
 
 type finitelyGeneratedSubmoduleThm struct{ entry *registry.ProofEntry }

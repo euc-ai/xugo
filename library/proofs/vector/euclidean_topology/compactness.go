@@ -2,10 +2,12 @@
 // induction on n, the box of ℝⁿ⁺¹ being the box of ℝⁿ times ⟦a, b⟧ with
 // a coordinate appended; so a sequence of the unit cube, the box ⟦0, 1⟧ⁿ,
 // has a subsequence converging in the cube, and a closed set within a
-// bounded norm is compact (Heine–Borel); the norm is continuous, so the
-// closed unit ball and the unit sphere, cut out by the norm, are closed,
-// hence compact; and the sphere Sⁿ bounds the ball D^(n + 1), what lies
-// inside it being the open unit ball.
+// bounded norm is compact (Heine–Borel); each coordinate, a continuous
+// real function, takes a least and a greatest value on a non-empty compact
+// set; the norm is continuous, so the closed unit ball and the unit
+// sphere, cut out by the norm, are closed, hence compact; and the sphere
+// Sⁿ bounds the ball D^(n + 1), what lies inside it being the open unit
+// ball.
 
 package euclidean_topology
 
@@ -29,6 +31,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/metric_space"
 	"github.com/euc-ai/xugo/library/proofs/topology/product_topology"
+	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
@@ -383,6 +386,50 @@ var CompactIffClosedBounded = compactIffClosedBoundedThm{family.Add(registry.Pro
 						By(closedBounded, HeineBorel))
 				})
 		}),
+})}
+
+// CompactCoordinateExtremes — on a non-empty compact set of ℝⁿ each
+// coordinate takes a least and a greatest value: the coordinate is a
+// continuous real function, and such a function attains its extremes on a
+// non-empty compact set.
+var CompactCoordinateExtremes = compactCoordinateExtremesThm{family.Add(registry.ProofEntry{
+	Name: "CompactCoordinateExtremes",
+	Key:  "prop_1367a5debf615a0a",
+	Build: family.Theorem(Statement{
+		Binders: "∀n i:num. ∀k:set(num → real).",
+		Hypotheses: []string{
+			"compact_in(euclidean_topology(n), k)",
+			"k ≠ ∅",
+		},
+		Conclusion: "∃m M:(num → real). " +
+			"    m ∈ k ∧ M ∈ k ∧ (∀x:(num → real). x ∈ k ⇒ m(i) ≤ x(i) ∧ x(i) ≤ M(i))",
+	}, func(a *Argument, n, i *Expr[Nat], k *Expr[Set[Fun[Nat, Real]]], compact, nonempty Fact) {
+		space := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)")
+		coordinate := a.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). x(i)")
+		m, least := a.ObtainAs[Fun[Nat, Real]](
+			"the i-th coordinate, a continuous real function, takes a least value on k, at some m",
+			"∃m:(num → real). m ∈ k ∧ (∀x:(num → real). x ∈ k ⇒ m(i) ≤ x(i))",
+			By(
+				compact,
+				nonempty,
+				CoordinateContinuous.At(n, i),
+				real_valued.ContinuousCompactMinimum.At(space, coordinate, k)),
+			Named("m"))
+		M, greatest := a.ObtainAs[Fun[Nat, Real]](
+			"and a greatest value, at some M",
+			"∃M:(num → real). M ∈ k ∧ (∀x:(num → real). x ∈ k ⇒ x(i) ≤ M(i))",
+			By(
+				compact,
+				nonempty,
+				CoordinateContinuous.At(n, i),
+				real_valued.ContinuousCompactMaximum.At(space, coordinate, k)),
+			Named("M"))
+		a.Take(m)
+		a.Take(M)
+		a.Show(
+			"every point of k has its i-th coordinate between those of m and M",
+			By(least, greatest))
+	}),
 })}
 
 // NormContinuous — the norm is a continuous real function on ℝⁿ: each of

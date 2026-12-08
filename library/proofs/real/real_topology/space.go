@@ -1,7 +1,8 @@
 // space.go — the real line as a topological space: what an open set of
 // reals is, that the open sets form a topology, and the open and closed
 // sets every later argument is built from — balls, rays and intervals,
-// with membership in the four bounded intervals.
+// with membership in the four bounded intervals and each of them an
+// interval.
 
 package real_topology
 
@@ -254,6 +255,64 @@ var OpenClosedIntervalMembership = openClosedIntervalMembershipThm{family.Add(re
 			arg.Show(
 				"membership in ⟬a, b⟧ is its condition, read at x",
 				BySets())
+		}),
+})}
+
+// ClosedIntervalIsInterval — the closed interval ⟦a, b⟧ is an interval: a
+// real between two of its points lies between a and b.
+var ClosedIntervalIsInterval = closedIntervalIsIntervalThm{family.Add(registry.ProofEntry{
+	Name: "ClosedIntervalIsInterval",
+	Key:  "prop_d9987c951ce595",
+	Build: family.Theorem("∀a b:real. real_interval(⟦a, b⟧)",
+		func(arg *Argument, a, b *Expr[Real]) {
+			arg.Show(
+				"a real between two points of ⟦a, b⟧ lies between a and b",
+				Unfold(RealIntervalDef),
+				ByArith())
+		}),
+})}
+
+// OpenIntervalIsInterval — the open interval ⟬a, b⟭ is an interval: a real
+// between two of its points lies strictly between a and b.
+var OpenIntervalIsInterval = openIntervalIsIntervalThm{family.Add(registry.ProofEntry{
+	Name: "OpenIntervalIsInterval",
+	Key:  "prop_6361c5f8cb35d566",
+	Build: family.Theorem("∀a b:real. real_interval(⟬a, b⟭)",
+		func(arg *Argument, a, b *Expr[Real]) {
+			arg.Show(
+				"a real between two points of ⟬a, b⟭ lies strictly between a and b",
+				Unfold(RealIntervalDef),
+				ByArith())
+		}),
+})}
+
+// ClosedOpenIntervalIsInterval — the half-open interval ⟦a, b⟭ is an
+// interval: a real between two of its points lies from a up to b, b
+// excluded.
+var ClosedOpenIntervalIsInterval = closedOpenIntervalIsIntervalThm{family.Add(registry.ProofEntry{
+	Name: "ClosedOpenIntervalIsInterval",
+	Key:  "prop_662c4348b9b60a99",
+	Build: family.Theorem("∀a b:real. real_interval(⟦a, b⟭)",
+		func(arg *Argument, a, b *Expr[Real]) {
+			arg.Show(
+				"a real between two points of ⟦a, b⟭ lies from a up to b, b excluded",
+				Unfold(RealIntervalDef),
+				ByArith())
+		}),
+})}
+
+// OpenClosedIntervalIsInterval — the half-open interval ⟬a, b⟧ is an
+// interval: a real between two of its points lies above a up to b, b
+// included.
+var OpenClosedIntervalIsInterval = openClosedIntervalIsIntervalThm{family.Add(registry.ProofEntry{
+	Name: "OpenClosedIntervalIsInterval",
+	Key:  "prop_69b81a7e6db333c6",
+	Build: family.Theorem("∀a b:real. real_interval(⟬a, b⟧)",
+		func(arg *Argument, a, b *Expr[Real]) {
+			arg.Show(
+				"a real between two points of ⟬a, b⟧ lies above a up to b, b included",
+				Unfold(RealIntervalDef),
+				ByArith())
 		}),
 })}
 

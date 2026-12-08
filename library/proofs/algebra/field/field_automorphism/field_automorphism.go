@@ -14,17 +14,16 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_group/finite_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/cyclic_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
-	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -92,6 +91,36 @@ var FixedFieldDef = fixedFieldDefThm{family.Define(registry.DefEntry{
 // ---------------------------------------------------------------------------
 // The automorphisms form a group
 // ---------------------------------------------------------------------------
+
+// AutomorphismMapsInto — an automorphism of M over K sends each member of M
+// into M: it is a permutation moving no point outside M, which keeps M in M.
+var AutomorphismMapsInto = automorphismMapsIntoThm{family.Add(registry.ProofEntry{
+	Name: "AutomorphismMapsInto",
+	Key:  "prop_4a186d69ac0d329a",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_ops(A). ∀K M:set(A). ∀p:permutation(A). ∀x:A.",
+		Hypotheses: []string{
+			"p ∈ field_automorphisms(L, K, M)",
+			"x ∈ M",
+		},
+		Conclusion: "permutation_map(p, x) ∈ M",
+	},
+		func(
+			a *Argument,
+			L *Expr[FieldOps[A]],
+			K, M *Expr[Set[A]],
+			p *Expr[Permutation[A]],
+			x *Expr[A],
+			automorphism, member Fact,
+		) {
+			a.Show(
+				"p lies in the symmetric group of M, which keeps M in M",
+				By(
+					a.Unfolded(automorphism, FieldAutomorphismsDef),
+					member,
+					symmetric_group.SymmetricGroupMapsInto.At(M, p, x)))
+		}),
+})}
 
 // AutomorphismsSubgroup — Aut_K(M) is a subgroup of the permutations of
 // the type, inside the symmetric group of M. Composition preserves the
@@ -404,19 +433,6 @@ var GaloisGroupOn = galoisGroupOnThm{family.Add(registry.ProofEntry{
 		func(a *Argument, L field.FieldFact[on.L], K, M *Expr[Set[A]]) {
 			permutations := a.TermAs[group.GroupOps[Permutation[A]]]("permutation_group")
 			automorphisms := a.TermAs[Set[Permutation[A]]]("field_automorphisms(L, K, M)")
-			ambient := a.Have(
-				"the permutations form a group on their universe carrier",
-				"group_on⟨A:permutation(A)⟩(permutation_group)",
-				Derive(func(b *Argument) {
-					onUniverse := b.Have(
-						"the whole-type permutation group is a group on the universe",
-						"group_on(restrict_group(permutation_group, 𝕌⟨A:permutation(A)⟩))",
-						By(symmetric_group.SymmetricGroup.Inst[A](), group.GroupOnUniverse))
-					unrestricted := b.Simplified(onUniverse, Fwd(symmetric_group.RestrictPermutationGroupUniverse))
-					b.Show(
-						"restricting this group to the universe preserves its carrier",
-						By(unrestricted))
-				}))
 			subgroup := a.Have(
 				"the automorphisms fixing K form a subgroup",
 				"subgroup(permutation_group, field_automorphisms(L, K, M))",
@@ -425,7 +441,7 @@ var GaloisGroupOn = galoisGroupOnThm{family.Add(registry.ProofEntry{
 				"the subgroup is a group on its own set",
 				By(
 					Normalized,
-					ambient,
+					symmetric_group.PermutationGroupOn,
 					subgroup,
 					GaloisGroupDef.At(a.TermAs[FieldOps[A]]("L"), K, M),
 					group.SubgroupGroupOn.At(permutations, automorphisms)))
@@ -449,6 +465,57 @@ var GaloisGroupSubgroup = galoisGroupSubgroupThm{family.Add(registry.ProofEntry{
 					"closed under composition and inverse, inside Aut_K(M)",
 				Simp(Fwd(group.SubgroupDef), Fwd(GaloisGroupDef)),
 				By(set_order.SubsetUniv.At(H)))
+		}),
+})}
+
+// GaloisGroupPower — the powers of any permutation s taken in the Galois
+// group are its powers under composition, whether or not s is an
+// automorphism: the Galois group multiplies as the permutation group does,
+// with the same identity.
+var GaloisGroupPower = galoisGroupPowerThm{family.Add(registry.ProofEntry{
+	Name: "GaloisGroupPower",
+	Key:  "prop_58bf09c55caaa49",
+	Build: family.Theorem("∀L:field_ops(A). ∀K M:set(A). ∀s:permutation(A). ∀n:num. "+
+		"    monoid_pow(galois_group(L, K, M).mul, galois_group(L, K, M).one, s, n) = "+
+		"    permutation_pow(s, n)",
+		func(a *Argument, L *Expr[FieldOps[A]], K, M *Expr[Set[A]], s *Expr[Permutation[A]], n *Expr[Nat]) {
+			a.Show(
+				"the Galois group keeps the composition and the identity of the permutation group",
+				Simp(Fwd(GaloisGroupDef), Fwd(group.RestrictGroupDef)),
+				By(symmetric_group.PermutationGroupPower.At(s), symmetric_group.PermutationGroupDef))
+		}),
+})}
+
+// AutomorphismPowerIn — each power of an automorphism of M over K is one:
+// the automorphisms are a group of permutations (AutomorphismsSubgroup),
+// which holds the powers of its members.
+var AutomorphismPowerIn = automorphismPowerInThm{family.Add(registry.ProofEntry{
+	Name: "AutomorphismPowerIn",
+	Key:  "prop_1b97e9784d4feb5",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀K M:set(A). ∀p:permutation(A). ∀n:num.",
+		Hypotheses: []string{
+			"p ∈ field_automorphisms(L, K, M)",
+		},
+		Conclusion: "permutation_pow(p, n) ∈ field_automorphisms(L, K, M)",
+	},
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			K, M *Expr[Set[A]],
+			p *Expr[Permutation[A]],
+			n *Expr[Nat],
+			automorphism Fact,
+		) {
+			a.Show(
+				"a group of permutations holds the powers of its members",
+				By(
+					automorphism,
+					AutomorphismsSubgroup.Read(L).At(K, M),
+					symmetric_group.PermutationPowerIn.At(
+						a.TermAs[Set[Permutation[A]]]("field_automorphisms(L, K, M)"),
+						p,
+						n)))
 		}),
 })}
 
@@ -478,171 +545,102 @@ var AutomorphismsTowerSubgroup = automorphismsTowerSubgroupThm{family.Add(regist
 })}
 
 // AutomorphismOrderFacts — an automorphism of a finite extension has an order,
-// and the order divides the size of the automorphism group. The group is
-// finite, so two powers of s below |G| + 1 coincide and some positive power is
-// the identity (symmetric_group.PermutationPowerRepeat); a least one exists and
-// is the order (symmetric_group.PermutationOrderUnique), and Lagrange divides
-// |G| by the size of the cyclic subgroup, which is the order
-// (symmetric_group.PowersSubgroup).
+// and the order divides the size of the automorphism group. In the finite
+// Galois group s has a positive order dividing the group's size
+// (cyclic_group.OrderDividesCard), the least positive exponent whose power is
+// the identity; the powers there are the powers under composition
+// (GaloisGroupPower), so that order is the order of s as a permutation.
 var AutomorphismOrderFacts = automorphismOrderFactsThm{family.Add(registry.ProofEntry{
 	Name: "AutomorphismOrderFacts",
-	Key:  "prop_d7fa58dfda9a80fe",
+	Key:  "prop_7f650d4cc980e6e7",
 	Build: family.Theorem(Statement{
-		Abbrev: Abbrev{
-			{Name: "power", Text: "λs:permutation(A). λd:num. " +
-				"    monoid_pow⟨A:permutation(A)⟩( " +
-				"        (λp:permutation(A). λq:permutation(A). permutation_compose(p, q)), " +
-				"        permutation_identity⟨A:A⟩, " +
-				"        s, " +
-				"        d)"},
-		},
-		Binders: "∀M:field_on(A). ∀K L:set(A). ∀s:permutation(A).",
+		Binders: "∀L:field_on(A). ∀K M:set(A). ∀s:permutation(A).",
 		Hypotheses: []string{
-			"subfield(M, K)",
-			"subfield(M, L)",
-			"K ⊆ L",
-			"finite_extension(M, K, L)",
-			"s ∈ field_automorphisms(M, K, L)",
+			"subfield(L, K)",
+			"subfield(L, M)",
+			"K ⊆ M",
+			"finite_extension(L, K, M)",
+			"s ∈ field_automorphisms(L, K, M)",
 		},
 		Conclusion: "0 < permutation_order(s) ∧ " +
-			"«power»(s, permutation_order(s)) = permutation_identity ∧ " +
-			"(∀d:num. 0 < d ∧ «power»(s, d) = permutation_identity ⇒ permutation_order(s) ≤ d) ∧ " +
-			"permutation_order(s) ∣ card(field_automorphisms(M, K, L))",
+			"permutation_pow(s, permutation_order(s)) = permutation_identity ∧ " +
+			"permutation_order(s) ∣ card(field_automorphisms(L, K, M))",
 	},
 		func(
 			a *Argument,
-			M field.FieldFact[on.M],
-			K, L *Expr[Set[A]],
+			L field.FieldFact[on.L],
+			K, M *Expr[Set[A]],
 			s *Expr[Permutation[A]],
-			subK, subL, KInL, finiteL, inG Fact,
+			subK, subM, KInM, finiteM, inG Fact,
 		) {
-			G := a.TermAs[Set[Permutation[A]]]("field_automorphisms(M, K, L)")
-			powerMap := a.TermAs[Fun[Nat, Permutation[A]]]("«power»(s)")
-			bound := a.TermAs[Nat]("card(field_automorphisms(M, K, L))")
-			finiteG := a.Have(
-				"the automorphism group is finite",
-				"finite(field_automorphisms(M, K, L))",
-				By(subK, subL, KInL, finiteL, AutomorphismsBound.Read(M).At(K, L)))
-			groupOfL := a.Have(
-				"the automorphisms are a subgroup of the permutations",
-				"subgroup(permutation_group, field_automorphisms(M, K, L))",
-				By(AutomorphismsSubgroup.Read(M).At(K, L)))
-			powersIn := a.Have(
-				"the powers of s stay in the group",
-				"∀n:num. «power»(s, n) ∈ field_automorphisms(M, K, L)",
-				a.ForEach(func(n *Expr[Nat]) Action {
-					return By(groupOfL, inG, At(symmetric_group.PermutationPowerIn, G, s, n))
-				}))
-			annihilatorExists := a.Have(
-				"some positive power of s is the identity",
-				"∃d:num. 0 < d ∧ «power»(s, d) = permutation_identity",
-				Derive(func(b *Argument) {
-					none := b.SupposeNot()
-					distinct := b.Have(
-						"the exponents up to |G| give distinct powers",
-						"injective_on({i:num | i ≤ card(field_automorphisms(M, K, L))}, «power»(s))",
-						Derive(func(c *Argument) {
-							repeats := c.Have(
-								"a repeat of powers would give a positive annihilator",
-								"∀i j:num. i < j ∧ «power»(s, i) = «power»(s, j) ⇒ ⊥",
-								Derive(func(d *Argument) {
-									i, j := d.FixAs[Nat]("i"), d.FixAs[Nat]("j")
-									repeat := d.Assume()
-									d.Show(
-										"the gap annihilates s",
-										By(repeat, none, At(symmetric_group.PermutationPowerRepeat, s, i, j)))
-								}))
-							c.Do(Unfold(functions.InjectiveOnDef))
-							i, j := c.FixAs[Nat]("i"), c.FixAs[Nat]("j")
-							same := c.Assume()
-							c.Show(
-								"neither exponent is below the other",
-								ByArith(same, repeats.At(i, j), repeats.At(j, i)))
-						}))
-					segment := b.TermAs[Set[Nat]]("{i:num | i ≤ card(field_automorphisms(M, K, L))}")
-					sized := b.Have(
-						"their powers number |G| + 1",
-						"has_size(image(«power»(s), {i:num | i ≤ card(field_automorphisms(M, K, L))}), "+
-							"    card(field_automorphisms(M, K, L)) + 1)",
-						By(
-							distinct,
-							num_segment.HasSizeBelow.At(bound),
-							cardinality.HasSizeImageInj.At(
-								powerMap, segment, b.TermAs[Nat]("card(field_automorphisms(M, K, L)) + 1"))))
-					inside := b.Have(
-						"their powers lie in the group",
-						"image(«power»(s), {i:num | i ≤ card(field_automorphisms(M, K, L))}) ⊆ "+
-							"field_automorphisms(M, K, L)",
-						BySets(powersIn))
-					b.Show(
-						"a subset of G has at most |G| members",
-						ByArith(
-							sized,
-							cardinality.HasSizeDef,
-							inside,
-							finiteG,
-							cardinality.BoundedCountOfSubset.At(
-								b.TermAs[Set[Permutation[A]]](
-									"image(«power»(s), {i:num | i ≤ card(field_automorphisms(M, K, L))})"),
-								G,
-								bound)))
-				}))
-			annihilator := a.TermAs[Fun[Nat, Bool]]("λd:num. 0 < d ∧ «power»(s, d) = permutation_identity")
-			e, leastAnnihilator := a.ObtainAs[Nat](
-				"take the least positive annihilating exponent",
-				"∃e:num. "+
-					"    (0 < e ∧ «power»(s, e) = permutation_identity) ∧ "+
-					"    (∀m:num. m < e ⇒ ¬(0 < m ∧ «power»(s, m) = permutation_identity))",
-				By(annihilatorExists, At(nat_order.WellOrdering, annihilator)))
-			parts := a.Conjuncts(
-				leastAnnihilator,
-				"e is positive",
+			ops := a.TermAs[FieldOps[A]]("L")
+			G := a.TermAs[group.GroupOps[Permutation[A]]]("galois_group(L, K, M)")
+			e, eDef := a.LetAs[Nat]("e", "group_element_order(galois_group(L, K, M), s)")
+			groupOn := a.Have(
+				"the automorphisms form the Galois group",
+				"group_on(galois_group(L, K, M))",
+				By(GaloisGroupOn.Read(L).At(K, M)))
+			inFinite := a.Have(
+				"s lies in the Galois group, which is finite",
+				"s ∈ galois_group(L, K, M).carrier ∧ finite(galois_group(L, K, M).carrier)",
+				By(
+					inG,
+					subK,
+					subM,
+					KInM,
+					finiteM,
+					AutomorphismsBound.Read(L).At(K, M),
+					GaloisGroupCarrier.At(ops, K, M)))
+			divides := a.Have(
+				"so the order e of s there is positive and divides the group's size",
+				"0 < e ∧ e ∣ card(field_automorphisms(L, K, M))",
+				By(
+					Normalized,
+					eDef,
+					inFinite,
+					GaloisGroupCarrier.At(ops, K, M),
+					cyclic_group.OrderDividesCard.Read(groupOn).AsFact().At(s)))
+			identity := a.Have(
+				"the Galois group's identity is the identity permutation: each "+
+					"is the zeroth power of s in its group, and the two powers agree",
+				"galois_group(L, K, M).one = permutation_identity",
+				By(
+					GaloisGroupPower.At(ops, K, M, s, a.TermAs[Nat]("0")),
+					comm_monoid.MonoidPowDef,
+					symmetric_group.PermutationPowDef))
+			returns := a.Have(
 				"s^e is the identity",
-				"no smaller exponent is one")
+				"permutation_pow(s, e) = permutation_identity",
+				By(
+					Normalized,
+					eDef,
+					identity,
+					GaloisGroupPower.At(ops, K, M, s, e),
+					cyclic_group.PowOrderIsOne.At(G, s)))
 			least := a.Have(
-				"e is at most every positive annihilator",
-				"∀d:num. 0 < d ∧ «power»(s, d) = permutation_identity ⇒ e ≤ d",
+				"no smaller positive power of s is the identity",
+				"∀d:num. 0 < d ∧ permutation_pow(s, d) = permutation_identity ⇒ e ≤ d",
 				Derive(func(b *Argument) {
 					d := b.FixAs[Nat]("d")
 					annihilates := b.Assume()
 					b.Show(
-						"a smaller one is excluded",
-						ByArith(annihilates, parts[2].At(d)))
+						"the order is the least exponent whose power is the identity",
+						By(
+							Normalized,
+							eDef,
+							annihilates,
+							identity,
+							GaloisGroupPower.At(ops, K, M, s, d),
+							cyclic_group.OrderLeast.At(G, s, d)))
 				}))
 			order := a.Have(
 				"e is the order of s",
 				"permutation_order(s) = e",
-				By(parts[0], parts[1], least, At(symmetric_group.PermutationOrderUnique, s, e)))
-			cyclic := a.TermAs[Set[Permutation[A]]]("{«power»(s, j) | j:num | j < e}")
-			subgroupOfPowers := a.Have(
-				"the powers below e are a subgroup of e members",
-				"subgroup(permutation_group, {«power»(s, j) | j:num | j < e}) ∧ "+
-					"has_size({«power»(s, j) | j:num | j < e}, e)",
-				By(parts[0], parts[1], least, At(symmetric_group.PowersSubgroup, s, e)))
-			cyclicInG := a.Have(
-				"they lie in the group",
-				"{«power»(s, j) | j:num | j < e} ⊆ field_automorphisms(M, K, L)",
-				BySets(powersIn))
-			cyclicData := a.Conjuncts(
-				subgroupOfPowers,
-				"the powers below e are a subgroup",
-				"there are e of them")
-			divides := a.Have(
-				"Lagrange divides |G| by the size of the cyclic subgroup",
-				"e ∣ card(field_automorphisms(M, K, L))",
-				By(
-					cyclicData[0],
-					cyclicInG,
-					groupOfL,
-					finiteG,
-					symmetric_group.RestrictPermutationGroupUniverse,
-					cyclicData[1],
-					cardinality.CardOfSized.At(cyclic, e),
-					finite_group.LagrangeDivides.Read(symmetric_group.SymmetricGroup).At(cyclic, G)))
+				By(divides, returns, least, symmetric_group.PermutationOrderUnique.At(s, e)))
 			a.Do(order.Rw())
 			a.Show(
-				"e is positive, s^e is the identity, no smaller positive power is, and e divides |G|",
-				By(parts[0], parts[1], least, divides))
+				"e is positive, s^e is the identity, and e divides |G|",
+				By(divides, returns))
 		}),
 })}
 
@@ -781,77 +779,77 @@ var EmbeddingPermutation = embeddingPermutationThm{family.Add(registry.ProofEntr
 		}),
 })}
 
-// FiniteSubfieldAutomorphism — a map on l that keeps sums, products and one,
-// fixes k and carries l into itself is an automorphism of l over k, when l is
-// finite over k: it is a k-linear injection of a finite-dimensional space, so
+// FiniteSubfieldAutomorphism — a map on M that keeps sums, products and one,
+// fixes K and carries M into itself is an automorphism of M over K, when M is
+// finite over K: it is a K-linear injection of a finite-dimensional space, so
 // onto (field_extension.FiniteEmbeddingOnto).
 var FiniteSubfieldAutomorphism = finiteSubfieldAutomorphismThm{family.Add(registry.ProofEntry{
 	Name: "FiniteSubfieldAutomorphism",
 	Key:  "prop_9bbb89d3353e7304",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀k l:set(A). ∀f:(A → A).",
+		Binders: "∀L:field_on(A). ∀K M:set(A). ∀f:(A → A).",
 		Hypotheses: []string{
-			"subfield(M, k)",
-			"subfield(M, l)",
-			"k ⊆ l",
-			"finite_extension(M, k, l)",
-			"∀x y:A. x ∈ l ∧ y ∈ l ⇒ f(x + y) = f(x) + f(y)",
-			"∀x y:A. x ∈ l ∧ y ∈ l ⇒ f(x * y) = f(x) * f(y)",
-			"f(M.one) = M.one",
-			"∀x:A. x ∈ k ⇒ f(x) = x",
-			"∀x:A. x ∈ l ⇒ f(x) ∈ l",
+			"subfield(L, K)",
+			"subfield(L, M)",
+			"K ⊆ M",
+			"finite_extension(L, K, M)",
+			"∀x y:A. x ∈ M ∧ y ∈ M ⇒ f(x + y) = f(x) + f(y)",
+			"∀x y:A. x ∈ M ∧ y ∈ M ⇒ f(x * y) = f(x) * f(y)",
+			"f(L.one) = L.one",
+			"∀x:A. x ∈ K ⇒ f(x) = x",
+			"∀x:A. x ∈ M ⇒ f(x) ∈ M",
 		},
 		Conclusion: "∃p:permutation(A). " +
-			"    p ∈ field_automorphisms(M, k, l) ∧ (∀x:A. x ∈ l ⇒ permutation_map(p, x) = f(x))",
+			"    p ∈ field_automorphisms(L, K, M) ∧ (∀x:A. x ∈ M ⇒ permutation_map(p, x) = f(x))",
 	},
 		func(
 			a *Argument,
-			M field.FieldFact[on.M],
-			k, l *Expr[Set[A]],
+			L field.FieldFact[on.L],
+			K, M *Expr[Set[A]],
 			f *Expr[Fun[A, A]],
-			subK, subL, kInL, finiteL, sums, products, unit, fixesK, into Fact,
+			subK, subM, KInM, finiteM, sums, products, unit, fixesK, into Fact,
 		) {
-			m := a.TermAs[FieldOps[A]]("M")
-			lInCarrier := a.Have(
-				"l lies in M",
-				"l ⊆ M.carrier",
-				By(subL, field.SubfieldSubset.At(m, l)))
+			ops := a.TermAs[FieldOps[A]]("L")
+			inCarrier := a.Have(
+				"M lies in L",
+				"M ⊆ L.carrier",
+				By(subM, field.SubfieldSubset.At(ops, M)))
 			rings := a.Have(
-				"l and M are commutative rings",
-				"comm_ring_on(restrict_ring(field_ring(M), l)) ∧ comm_ring_on(field_ring(M))",
-				By(subL, field.RingOn.Read(M), field.SubfieldCommRing.Read(M).At(l)))
+				"M and L are commutative rings",
+				"comm_ring_on(restrict_ring(field_ring(L), M)) ∧ comm_ring_on(field_ring(L))",
+				By(subM, field.RingOn.Read(L), field.SubfieldCommRing.Read(L).At(M)))
 			values := a.Have(
-				"f carries l into M",
-				"∀x:A. x ∈ l ⇒ f(x) ∈ M.carrier",
-				BySets(into, lInCarrier))
+				"f carries M into L",
+				"∀x:A. x ∈ M ⇒ f(x) ∈ L.carrier",
+				BySets(into, inCarrier))
 			ringsSpelled := a.Simplified(rings, Fwd(module_record.RestrictRingDef), Fwd(field.FieldRingDef))
 			homomorphism := a.Have(
-				"f is a ring homomorphism from l to M",
-				"ring_homomorphism(restrict_ring(field_ring(M), l), field_ring(M), f)",
+				"f is a ring homomorphism from M to L",
+				"ring_homomorphism(restrict_ring(field_ring(L), M), field_ring(L), f)",
 				Simp(
 					Fwd(ring_homomorphism.RingHomomorphism),
 					Fwd(module_record.RestrictRingDef),
 					Fwd(field.FieldRingDef)),
 				By(ringsSpelled, values, sums, products, unit))
 			inside := a.Have(
-				"its image lies in l",
-				"image(f, l) ⊆ l",
+				"its image lies in M",
+				"image(f, M) ⊆ M",
 				BySets(into))
 			onto := a.Have(
-				"a k-linear embedding of a finite extension is onto",
-				"image(f, l) = l",
+				"a K-linear embedding of a finite extension is onto",
+				"image(f, M) = M",
 				By(
 					subK,
-					subL,
-					kInL,
-					finiteL,
+					subM,
+					KInM,
+					finiteM,
 					homomorphism,
 					fixesK,
 					inside,
-					field_extension.FiniteEmbeddingOnto.Read(M).At(k, l, f)))
+					field_extension.FiniteEmbeddingOnto.Read(L).At(K, M, f)))
 			a.Show(
-				"so it comes from an automorphism of l over k",
-				By(subL, homomorphism, fixesK, onto, EmbeddingPermutation.Read(M).At(k, l, f)))
+				"so it comes from an automorphism of M over K",
+				By(subM, homomorphism, fixesK, onto, EmbeddingPermutation.Read(L).At(K, M, f)))
 		}),
 })}
 
@@ -869,17 +867,17 @@ var AutomorphismFixesUnits = automorphismFixesUnitsThm{family.Add(registry.Proof
 		},
 		Conclusion: "permutation_map(p, L.zero) = L.zero ∧ permutation_map(p, L.one) = L.one",
 	},
-		func(a *Argument, L field.FieldFact[on.L], K, M *Expr[Set[A]], p *Expr[Permutation[A]], h Fact) {
-			parts := a.Conjuncts(
-				h,
-				"M is a subfield of L",
-				"p is an automorphism of M fixing K")
-			subfield, aut := parts[0], parts[1]
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			K, M *Expr[Set[A]],
+			p *Expr[Permutation[A]],
+			subfield, aut Fact,
+		) {
 			ring := field.RingOn.Read(L)
 			laws := a.Have(
-				"p permutes M and keeps its sums and products",
-				"p ∈ symmetric_group(M) ∧ "+
-					"(∀u v:A. "+
+				"p keeps the sums and products of M",
+				"(∀u v:A. "+
 					"    u ∈ M ∧ v ∈ M ⇒ "+
 					"    permutation_map(p, u + v) = permutation_map(p, u) + permutation_map(p, v)) ∧ "+
 					"(∀u v:A. "+
@@ -887,10 +885,10 @@ var AutomorphismFixesUnits = automorphismFixesUnitsThm{family.Add(registry.Proof
 				BySets(a.Unfolded(aut, FieldAutomorphismsDef)))
 			kept := a.Conjuncts(
 				laws,
-				"p permutes M",
 				"p keeps sums on M",
 				"p keeps products on M")
-			permutes, sums, products := kept[0], kept[1], kept[2]
+			sums, products := kept[0], kept[1]
+			ops := a.TermAs[FieldOps[A]]("L")
 			inL := a.Have(
 				"M lies in L",
 				"M ⊆ L.carrier",
@@ -904,11 +902,11 @@ var AutomorphismFixesUnits = automorphismFixesUnitsThm{family.Add(registry.Proof
 				"so p(zero) and p(one) lie in M, and in L",
 				"permutation_map(p, L.zero) ∈ L.carrier ∧ permutation_map(p, L.one) ∈ L.carrier",
 				BySets(
-					permutes,
+					aut,
 					units,
 					inL,
-					symmetric_group.SymmetricGroupMapsInto.At(M, p, zero),
-					symmetric_group.SymmetricGroupMapsInto.At(M, p, one)))
+					AutomorphismMapsInto.At(ops, K, M, p, zero),
+					AutomorphismMapsInto.At(ops, K, M, p, one)))
 			sumAtZero := a.Have(
 				"p keeps the sum zero + zero",
 				"permutation_map(p, L.zero + L.zero) = permutation_map(p, L.zero) + permutation_map(p, L.zero)",
@@ -920,7 +918,7 @@ var AutomorphismFixesUnits = automorphismFixesUnitsThm{family.Add(registry.Proof
 			doubled := a.Have(
 				"so p(zero) is its own double",
 				"permutation_map(p, L.zero) = permutation_map(p, L.zero) + permutation_map(p, L.zero)",
-				By(Normalized, sumAtZero, zeroDoubled))
+				By(sumAtZero, zeroDoubled))
 			fixesZero := a.Have(
 				"so p(zero) = zero",
 				"permutation_map(p, L.zero) = L.zero",
@@ -941,7 +939,7 @@ var AutomorphismFixesUnits = automorphismFixesUnitsThm{family.Add(registry.Proof
 			idempotent := a.Have(
 				"p keeps the product one · one, so p(one) p(one) = p(one)",
 				"permutation_map(p, L.one) * permutation_map(p, L.one) = permutation_map(p, L.one)",
-				By(Normalized, oneSquared, units, products.At(one, one)))
+				By(oneSquared, units, products.At(one, one)))
 			inverse := a.Have(
 				"p(one) ≠ zero has an inverse in L",
 				"L.inv(permutation_map(p, L.one)) * permutation_map(p, L.one) = L.one",
@@ -983,32 +981,86 @@ var AutomorphismRingHomomorphism = automorphismRingHomomorphismThm{family.Add(re
 			"    field_ring(restrict_field(L, M)), " +
 			"    permutation_map(q))",
 	},
-		func(a *Argument, L field.FieldFact[on.L], K, M *Expr[Set[A]], q *Expr[Permutation[A]], h Fact) {
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			K, M *Expr[Set[A]],
+			q *Expr[Permutation[A]],
+			subfield, aut Fact,
+		) {
 			restricted := a.Have(
 				"M carries the restricted field",
 				"field_on(restrict_field(L, M))",
-				By(h, field.SubfieldFieldOn.Read(L).At(M)))
+				By(subfield, field.SubfieldFieldOn.Read(L).At(M)))
 			laws := a.Have(
-				"q permutes M and preserves its sums and products",
-				"q ∈ symmetric_group(M) ∧ "+
-					"(∀u v:A. "+
+				"q preserves the sums and products of M",
+				"(∀u v:A. "+
 					"    u ∈ M ∧ v ∈ M ⇒ "+
 					"    permutation_map(q, u + v) = permutation_map(q, u) + permutation_map(q, v)) ∧ "+
 					"(∀u v:A. "+
 					"    u ∈ M ∧ v ∈ M ⇒ permutation_map(q, u * v) = permutation_map(q, u) * permutation_map(q, v))",
-				BySets(a.Unfolded(h, FieldAutomorphismsDef)))
+				BySets(a.Unfolded(aut, FieldAutomorphismsDef)))
 			into := a.Have(
 				"q maps M into M",
 				"∀y:A. y ∈ M ⇒ permutation_map(q, y) ∈ M",
-				By(laws, symmetric_group.SymmetricGroupMapsInto))
+				By(aut, AutomorphismMapsInto.Inst[A]().At(a.TermAs[FieldOps[A]]("L"), K, M, q)))
 			units := a.Have(
 				"q fixes zero and one",
 				"permutation_map(q, L.zero) = L.zero ∧ permutation_map(q, L.one) = L.one",
-				By(h, AutomorphismFixesUnits.Read(L).At(K, M, q)))
+				By(subfield, aut, AutomorphismFixesUnits.Read(L).At(K, M, q)))
 			a.Show(
 				"these are the unital ring homomorphism laws on the restricted field",
 				Simp(Fwd(ring_homomorphism.RingHomomorphism)),
 				By(field.RingOn.Read(restricted), into, units, laws))
+		}),
+})}
+
+// AutomorphismRingIsomorphism — a field automorphism restricts to a ring
+// isomorphism on the subfield it permutes: a ring homomorphism there
+// (AutomorphismRingHomomorphism), one-to-one as every permutation is, and
+// onto M because it moves no point outside M.
+var AutomorphismRingIsomorphism = automorphismRingIsomorphismThm{family.Add(registry.ProofEntry{
+	Name: "AutomorphismRingIsomorphism",
+	Key:  "prop_643c0fddd349551c",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀K M:set(A). ∀q:permutation(A).",
+		Hypotheses: []string{
+			"subfield(L, M)",
+			"q ∈ field_automorphisms(L, K, M)",
+		},
+		Conclusion: "ring_isomorphism(field_ring(restrict_field(L, M)), " +
+			"    field_ring(restrict_field(L, M)), " +
+			"    permutation_map(q))",
+	},
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			K, M *Expr[Set[A]],
+			q *Expr[Permutation[A]],
+			subfield, aut Fact,
+		) {
+			f := a.TermAs[Fun[A, A]]("permutation_map(q)")
+			r := a.TermAs[module_record.RingOps[A]]("field_ring(restrict_field(L, M))")
+			supported := a.Have(
+				"the automorphism belongs to the permutations supported on M",
+				"q ∈ symmetric_group(M)",
+				BySets(aut, FieldAutomorphismsDef.At(a.TermAs[FieldOps[A]]("L"), K, M)))
+			injection := a.Have(
+				"a permutation is one-to-one, on M as everywhere",
+				"injective_on(M, permutation_map(q))",
+				BySets(
+					symmetric_group.MapBijective.At(q),
+					functions.InjectiveOnSubset.At(f, M, a.TermAs[Set[A]]("𝕌"))))
+			a.Show(
+				"a ring homomorphism of M, one-to-one on M and onto M",
+				By(
+					subfield,
+					aut,
+					AutomorphismRingHomomorphism.Read(L).At(K, M, q),
+					injection,
+					supported,
+					symmetric_group.SymmetricGroupMapsOnto.At(M, q),
+					ring_homomorphism.RingIsomorphismDef.At(r, r, f)))
 		}),
 })}
 
@@ -1104,393 +1156,197 @@ var AutomorphismPermutesRoots = automorphismPermutesRootsThm{family.Add(registry
 // Fixed fields
 // ---------------------------------------------------------------------------
 
-// FixedFieldSubfield — the members of M fixed by a set of automorphisms
-// of M form a subfield. Preservation gives closure under sums and
-// products; a homomorphism of fields keeps negatives and inverses, which
-// gives closure under those.
+// FixedFieldSubfield — the members of M fixed by a set H of automorphisms
+// of M, over any base K, form a subfield. Each member of H is a ring
+// homomorphism of the field M, as the identity is, and where two
+// homomorphisms of fields agree is a subfield
+// (ring_homomorphism.FieldMapEqualizerSubfield); the fixed field is the
+// intersection of these subfields, one for each member of H, or M itself
+// when H is empty.
 var FixedFieldSubfield = fixedFieldSubfieldThm{family.Add(registry.ProofEntry{
 	Name: "FixedFieldSubfield",
-	Key:  "prop_81584d91a0817989",
-	Reading: "H ⊆ field_automorphisms(L, ∅, M) is load-bearing: the set H " +
+	Key:  "prop_93cae8a1bd4ca1e3",
+	Reading: "H ⊆ field_automorphisms(L, K, M) is load-bearing: the set H " +
 		"holding only the swap of zero and one fixes exactly the points of M " +
 		"other than those two, and a set missing zero and one is no subfield.",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀M:set(A). ∀H:set(permutation(A)).",
+		Binders: "∀L:field_on(A). ∀K M:set(A). ∀H:set(permutation(A)).",
 		Hypotheses: []string{
 			"subfield(L, M)",
-			"H ⊆ field_automorphisms(L, ∅, M)",
+			"H ⊆ field_automorphisms(L, K, M)",
 		},
 		Conclusion: "subfield(L, fixed_field(M, H))",
+		Abbrev: Abbrev{
+			{Name: "equalizer", Text: "λp:permutation(A). {x:A | x ∈ M ∧ permutation_map(p, x) = x}"},
+		},
 	},
-		func(a *Argument, L field.FieldFact[on.L], M *Expr[Set[A]], H *Expr[Set[Permutation[A]]], h Fact) {
-			given := a.Conjuncts(
-				h,
-				"M is a subfield of L",
-				"the members of H are automorphisms of M")
-			subfield, onAut := given[0], given[1]
-			empty := a.TermAs[Set[A]]("∅")
-			inL := a.Have(
-				"M lies in L",
-				"M ⊆ L.carrier",
-				By(subfield, field.SubfieldSubset))
-			actions := a.Have(
-				"each member of H permutes M and preserves its operations",
-				Statement{
-					Binders:    "∀p:permutation(A).",
-					Hypotheses: []string{"p ∈ H"},
-					Conclusion: "p ∈ symmetric_group(M) ∧ " +
-						"(∀x y:A. " +
-						"    x ∈ M ∧ y ∈ M ⇒ " +
-						"    permutation_map(p, x + y) = permutation_map(p, x) + permutation_map(p, y)) ∧ " +
-						"(∀x y:A. " +
-						"    x ∈ M ∧ y ∈ M ⇒ permutation_map(p, x * y) = permutation_map(p, x) * permutation_map(p, y))",
-				},
-				Derive(func(b *Argument) {
-					b.FixAs[Permutation[A]]("p")
-					pIn := b.Assume()
-					aut := b.Have(
-						"p is an automorphism of M",
-						"p ∈ field_automorphisms(L, ∅, M)",
-						By(pIn, onAut, set_basic.SubsetDef))
-					b.Show(
-						"the defining permutation and preservation laws",
-						BySets(b.Unfolded(aut, FieldAutomorphismsDef)))
-				}))
-			units := a.Have(
-				"each member of H fixes zero and one",
-				Statement{
-					Binders:    "∀p:permutation(A).",
-					Hypotheses: []string{"p ∈ H"},
-					Conclusion: "permutation_map(p, L.zero) = L.zero ∧ permutation_map(p, L.one) = L.one",
-				},
-				Derive(func(b *Argument) {
-					p := b.FixAs[Permutation[A]]("p")
-					pIn := b.Assume()
-					aut := b.Have(
-						"p is an automorphism of the subfield M",
-						"p ∈ field_automorphisms(L, ∅, M)",
-						By(pIn, onAut, set_basic.SubsetDef))
-					b.Show(
-						"an automorphism of a subfield fixes its units",
-						By(aut, subfield, AutomorphismFixesUnits.Read(L).At(empty, M, p)))
-				}))
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			K, M *Expr[Set[A]],
+			H *Expr[Set[Permutation[A]]],
+			subfield, onAut Fact,
+		) {
+			ops := a.TermAs[FieldOps[A]]("L")
+			F := a.TermAs[FieldOps[A]]("restrict_field(L, M)")
+			equalizer := a.TermAs[Fun2[Permutation[A], A, Bool]]("«equalizer»")
 			restricted := a.Have(
 				"M carries the restricted field",
 				"field_on(restrict_field(L, M))",
 				By(subfield, field.SubfieldFieldOn.Read(L).At(M)))
-			F := a.TermAs[FieldOps[A]]("restrict_field(L, M)")
-			a.Show(
-				"the fixed points satisfy the subfield conditions",
-				Simp(Fwd(field.SubfieldDef)),
-				SplitConjAll(
-					Case(
-						"the fixed points lie in L",
-						Unfold(FixedFieldDef),
-						BySets(inL)),
-					Case(
-						"zero is fixed and lies in M",
-						Unfold(FixedFieldDef),
-						BySets(units, subfield, field.SubfieldZero)),
-					Case(
-						"one is fixed and lies in M",
-						Unfold(FixedFieldDef),
-						BySets(units, subfield, field.SubfieldOne)),
-					Case(
-						"the sum of fixed points is fixed",
-						Derive(func(b *Argument) {
-							x, y := b.FixAs[A]("x"), b.FixAs[A]("y")
-							both := b.Assume()
-							properties := b.Have(
-								"x and y lie in M and are fixed by H",
-								"x ∈ M ∧ "+
-									"y ∈ M ∧ "+
-									"(∀p:permutation(A). p ∈ H ⇒ permutation_map(p, x) = x) ∧ "+
-									"(∀p:permutation(A). p ∈ H ⇒ permutation_map(p, y) = y)",
-								BySets(b.Unfolded(both, FixedFieldDef)))
-							parts := b.Conjuncts(
-								properties,
-								"x lies in M",
-								"y lies in M",
-								"H fixes x",
-								"H fixes y")
-							xIn, yIn, fixesX, fixesY := parts[0], parts[1], parts[2], parts[3]
-							sumIn := b.Have(
-								"the sum lies in M",
-								"x + y ∈ M",
-								By(xIn, yIn, subfield, field.SubfieldAdd))
-							fixed := b.Have(
-								"H fixes the sum",
-								"∀p:permutation(A). p ∈ H ⇒ permutation_map(p, x + y) = x + y",
-								Derive(func(c *Argument) {
-									p := c.FixAs[Permutation[A]]("p")
-									pIn := c.Assume()
-									sums := c.Have(
-										"p preserves sums on M",
-										"∀u v:A. u ∈ M ∧ v ∈ M ⇒ permutation_map(p, u + v) = permutation_map(p, u) + permutation_map(p, v)",
-										By(Normalized, pIn, actions.At(p)))
-									c.Show(
-										"p preserves the sum and fixes both summands",
-										By(Normalized, pIn, xIn, yIn, fixesX.At(p), fixesY.At(p), sums.At(x, y)))
-								}))
-							b.Show(
-								"the sum belongs to the fixed field",
-								Unfold(FixedFieldDef),
-								BySets(fixed, sumIn))
-						})),
-					Case(
-						"the negative of a fixed point is fixed",
-						Derive(func(b *Argument) {
-							x := b.FixAs[A]("x")
-							xFixed := b.Assume()
-							properties := b.Have(
-								"x lies in M and is fixed by H",
-								"x ∈ M ∧ (∀p:permutation(A). p ∈ H ⇒ permutation_map(p, x) = x)",
-								BySets(b.Unfolded(xFixed, FixedFieldDef)))
-							parts := b.Conjuncts(
-								properties,
-								"x lies in M",
-								"H fixes x")
-							xIn, fixesX := parts[0], parts[1]
-							negIn := b.Have(
-								"the negative lies in M",
-								"-x ∈ M",
-								By(xIn, subfield, field.SubfieldNeg))
-							xMember := b.MemberOf[on.Any](x, xIn)
-							fixed := b.Have(
-								"H fixes the negative",
-								"∀p:permutation(A). p ∈ H ⇒ permutation_map(p, -x) = -x",
-								Derive(func(c *Argument) {
-									p := c.FixAs[Permutation[A]]("p")
-									pIn := c.Assume()
-									hom := c.Have(
-										"p is a ring homomorphism of the field M",
-										"ring_homomorphism(field_ring(restrict_field(L, M)), "+
-											"    field_ring(restrict_field(L, M)), "+
-											"    permutation_map(p))",
-										By(pIn, onAut, subfield, set_basic.SubsetDef, AutomorphismRingHomomorphism.Read(L).At(empty, M, p)))
-									c.Show(
-										"a homomorphism keeps negatives, and p fixes x",
-										By(Normalized, pIn, fixesX.At(p), ring_homomorphism.MapNeg.Read(hom).At(xMember)))
-								}))
-							b.Show(
-								"the negative belongs to the fixed field",
-								Unfold(FixedFieldDef),
-								BySets(fixed, negIn))
-						})),
-					Case(
-						"the product of fixed points is fixed",
-						Derive(func(b *Argument) {
-							x, y := b.FixAs[A]("x"), b.FixAs[A]("y")
-							both := b.Assume()
-							properties := b.Have(
-								"x and y lie in M and are fixed by H",
-								"x ∈ M ∧ "+
-									"y ∈ M ∧ "+
-									"(∀p:permutation(A). p ∈ H ⇒ permutation_map(p, x) = x) ∧ "+
-									"(∀p:permutation(A). p ∈ H ⇒ permutation_map(p, y) = y)",
-								BySets(b.Unfolded(both, FixedFieldDef)))
-							parts := b.Conjuncts(
-								properties,
-								"x lies in M",
-								"y lies in M",
-								"H fixes x",
-								"H fixes y")
-							xIn, yIn, fixesX, fixesY := parts[0], parts[1], parts[2], parts[3]
-							productIn := b.Have(
-								"the product lies in M",
-								"x * y ∈ M",
-								By(xIn, yIn, subfield, field.SubfieldMul))
-							fixed := b.Have(
-								"H fixes the product",
-								"∀p:permutation(A). p ∈ H ⇒ permutation_map(p, x * y) = x * y",
-								Derive(func(c *Argument) {
-									p := c.FixAs[Permutation[A]]("p")
-									pIn := c.Assume()
-									products := c.Have(
-										"p preserves products on M",
-										"∀u v:A. u ∈ M ∧ v ∈ M ⇒ permutation_map(p, u * v) = permutation_map(p, u) * permutation_map(p, v)",
-										By(Normalized, pIn, actions.At(p)))
-									c.Show(
-										"p preserves the product and fixes both factors",
-										By(Normalized, pIn, xIn, yIn, fixesX.At(p), fixesY.At(p), products.At(x, y)))
-								}))
-							b.Show(
-								"the product belongs to the fixed field",
-								Unfold(FixedFieldDef),
-								BySets(fixed, productIn))
-						})),
-					Case(
-						"the inverse of a fixed point is fixed",
-						Derive(func(b *Argument) {
-							x := b.FixAs[A]("x")
-							xFixed := b.Assume()
-							properties := b.Have(
-								"x lies in M and is fixed by H",
-								"x ∈ M ∧ (∀p:permutation(A). p ∈ H ⇒ permutation_map(p, x) = x)",
-								BySets(b.Unfolded(xFixed, FixedFieldDef)))
-							parts := b.Conjuncts(
-								properties,
-								"x lies in M",
-								"H fixes x")
-							xIn, fixesX := parts[0], parts[1]
-							invIn := b.Have(
-								"the inverse lies in M",
-								"L.inv(x) ∈ M",
-								By(xIn, subfield, field.SubfieldInv))
-							xMember := b.MemberOf[on.Any](x, xIn)
-							fixed := b.Have(
-								"H fixes the inverse",
-								"∀p:permutation(A). p ∈ H ⇒ permutation_map(p, L.inv(x)) = L.inv(x)",
-								Derive(func(c *Argument) {
-									p := c.FixAs[Permutation[A]]("p")
-									pIn := c.Assume()
-									hom := c.Have(
-										"p is a ring homomorphism of the field M",
-										"ring_homomorphism(field_ring(restrict_field(L, M)), "+
-											"    field_ring(restrict_field(L, M)), "+
-											"    permutation_map(p))",
-										By(pIn, onAut, subfield, set_basic.SubsetDef, AutomorphismRingHomomorphism.Read(L).At(empty, M, p)))
-									c.Show(
-										"a map keeping zero, one and products keeps inverses, and p fixes x",
-										By(
-											Normalized,
-											pIn,
-											fixesX.At(p),
-											restricted,
-											ring_homomorphism.MapIn.Read(hom),
-											ring_homomorphism.MapZero.Read(hom),
-											ring_homomorphism.MapOne.Read(hom),
-											ring_homomorphism.MapMul.Read(hom),
-											field.MapInv.Read(restricted).At(F, c.TermAs[Fun[A, A]]("permutation_map(p)"), xMember)))
-								}))
-							b.Show(
-								"the inverse belongs to the fixed field",
-								Unfold(FixedFieldDef),
-								BySets(fixed, invIn))
-						}))))
+			equalizers := a.Have(
+				"where a member of H agrees with the identity is a subfield of L",
+				"∀p:permutation(A). p ∈ H ⇒ subfield(L, «equalizer»(p))",
+				Derive(func(b *Argument) {
+					p := b.FixAs[Permutation[A]]("p")
+					pIn := b.Assume()
+					inM := b.Have(
+						"p and the identity are ring homomorphisms of the "+
+							"field M, and where they agree is a subfield of it",
+						"subfield(restrict_field(L, M), «equalizer»(p))",
+						By(
+							pIn,
+							onAut,
+							subfield,
+							restricted,
+							ring_homomorphism.RingHomIdentity.Read(field.RingOn.Read(restricted)),
+							set_basic.SubsetDef,
+							AutomorphismRingHomomorphism.Read(L).At(K, M, p),
+							field.RestrictFieldDef,
+							ring_homomorphism.FieldMapEqualizerSubfield.Read(restricted).At(
+								F,
+								b.TermAs[Fun[A, A]]("permutation_map(p)"),
+								b.TermAs[Fun[A, A]]("λx:A. x"))))
+					b.Show(
+						"a subfield of the subfield M is a subfield of L",
+						By(subfield, inM, field.SubfieldTrans.At(ops, M, b.TermAs[Set[A]]("«equalizer»(p)"))))
+				}))
+			a.Cases(a.TermAs[Bool]("H = ∅"))
+			a.When(
+				"H is empty: every point of M is fixed, and the fixed field is M",
+				func(b *Argument, empty Fact) {
+					whole := b.Have(
+						"the fixed field is M",
+						"fixed_field(M, H) = M",
+						BySets(empty, FixedFieldDef.At(M, H)))
+					b.Show(
+						"M is a subfield",
+						By(Normalized, subfield, whole))
+				})
+			a.Otherwise(
+				"H has members: the fixed field is the intersection of their equalizers with the identity",
+				func(b *Argument, inhabited Fact) {
+					cut := b.Have(
+						"a point is fixed by H exactly when it lies in each of those subfields",
+						"fixed_field(M, H) = ⋂image(«equalizer», H)",
+						Simp(Fwd(set_image.IntersImage)),
+						BySets(inhabited, FixedFieldDef.At(M, H)))
+					b.Show(
+						"a nonempty intersection of subfields is a subfield",
+						By(
+							cut,
+							inhabited,
+							equalizers,
+							set_image.ImageEqEmpty.At(equalizer, H),
+							set_image.ForallInImage.At(
+								equalizer,
+								H,
+								b.TermAs[Set[Set[A]]]("λk:set(A). subfield(L, k)")),
+							field.SubfieldInters.At(ops, b.TermAs[Set[Set[A]]]("image(«equalizer», H)"))))
+				})
 		}),
 })}
 
-// AutomorphismsAgreeOnGenerators — two automorphisms of K(S) that agree on K
-// and on S are equal. The points of K(S) fixed by q⁻¹ ∘ p form a subfield
-// holding K and S, so all of K(S); off K(S) both maps are the identity.
+// AutomorphismsAgreeOnGenerators — two automorphisms of E(S), over any base
+// K, that agree on E and on S are equal. On E(S) they are two ring homomorphisms out of the
+// subfield E(S) agreeing on its generators, so they agree there
+// (algebraic_element.SubfieldMapsAgreeOnAdjoin); off E(S) both are the
+// identity.
 var AutomorphismsAgreeOnGenerators = automorphismsAgreeOnGeneratorsThm{family.Add(registry.ProofEntry{
 	Name: "AutomorphismsAgreeOnGenerators",
-	Key:  "prop_23d58d443726c34b",
+	Key:  "prop_116f8267f258d513",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K S:set(A). ∀p q:permutation(A).",
+		Binders: "∀L:field_on(A). ∀K E S:set(A). ∀p q:permutation(A).",
 		Hypotheses: []string{
-			"K ⊆ M.carrier",
-			"S ⊆ M.carrier",
-			"p ∈ field_automorphisms(M, ∅, field_adjoin(M, K, S))",
-			"q ∈ field_automorphisms(M, ∅, field_adjoin(M, K, S))",
-			"∀x:A. x ∈ K ⇒ permutation_map(p, x) = permutation_map(q, x)",
+			"E ⊆ L.carrier",
+			"S ⊆ L.carrier",
+			"p ∈ field_automorphisms(L, K, field_adjoin(L, E, S))",
+			"q ∈ field_automorphisms(L, K, field_adjoin(L, E, S))",
+			"∀x:A. x ∈ E ⇒ permutation_map(p, x) = permutation_map(q, x)",
 			"∀x:A. x ∈ S ⇒ permutation_map(p, x) = permutation_map(q, x)",
 		},
 		Conclusion: "p = q",
 	},
 		func(
 			a *Argument,
-			M field.FieldFact[on.M],
-			K, S *Expr[Set[A]],
+			L field.FieldFact[on.L],
+			K, E, S *Expr[Set[A]],
 			p, q *Expr[Permutation[A]],
-			KIn, SIn, pAuto, qAuto, onK, onS Fact,
+			EIn, SIn, pAuto, qAuto, onE, onS Fact,
 		) {
-			adjoined := a.TermAs[Set[A]]("field_adjoin(M, K, S)")
-			nothing := a.TermAs[Set[A]]("∅")
-			automorphisms := a.TermAs[Set[Permutation[A]]]("field_automorphisms(M, ∅, field_adjoin(M, K, S))")
-			permutations := a.TermAs[group.GroupOps[Permutation[A]]]("permutation_group")
-			inverse := a.TermAs[Permutation[A]]("permutation_inverse(q)")
-			quotient := a.TermAs[Set[Permutation[A]]]("{permutation_compose(permutation_inverse(q), p)}")
-			fixed := a.TermAs[Set[A]](
-				"fixed_field(field_adjoin(M, K, S), {permutation_compose(permutation_inverse(q), p)})")
+			ops := a.TermAs[FieldOps[A]]("L")
+			adjoined := a.TermAs[Set[A]]("field_adjoin(L, E, S)")
 			adjoin := a.Have(
-				"K(S) is a subfield holding K and S",
-				"subfield(M, field_adjoin(M, K, S)) ∧ K ⊆ field_adjoin(M, K, S) ∧ S ⊆ field_adjoin(M, K, S)",
-				By(KIn, SIn, algebraic_element.AdjoinSubfield.Read(M).At(K, S)))
-			subgroupData := a.Have(
-				"its automorphisms are a subgroup of permutations of K(S)",
-				"subgroup(permutation_group, field_automorphisms(M, ∅, field_adjoin(M, K, S))) ∧ "+
-					"field_automorphisms(M, ∅, field_adjoin(M, K, S)) ⊆ symmetric_group(field_adjoin(M, K, S))",
-				By(AutomorphismsSubgroup.Read(M).At(nothing, adjoined)))
-			quotientAuto := a.Have(
-				"q⁻¹ ∘ p is an automorphism of K(S)",
-				"{permutation_compose(permutation_inverse(q), p)} ⊆ "+
-					"field_automorphisms(M, ∅, field_adjoin(M, K, S))",
-				BySets(
+				"E(S) is a subfield holding E and S",
+				"subfield(L, field_adjoin(L, E, S)) ∧ E ⊆ field_adjoin(L, E, S) ∧ S ⊆ field_adjoin(L, E, S)",
+				By(EIn, SIn, algebraic_element.AdjoinSubfield.Read(L).At(E, S)))
+			restricted := a.Have(
+				"E(S) carries the restricted field",
+				"field_on(restrict_field(L, field_adjoin(L, E, S)))",
+				By(adjoin, field.SubfieldFieldOn.Read(L).At(adjoined)))
+			homomorphisms := a.Have(
+				"p and q are ring homomorphisms out of the subfield E(S)",
+				"ring_homomorphism(restrict_ring(field_ring(L), field_adjoin(L, E, S)), "+
+					"    field_ring(restrict_field(L, field_adjoin(L, E, S))), "+
+					"    permutation_map(p)) ∧ "+
+					"ring_homomorphism(restrict_ring(field_ring(L), field_adjoin(L, E, S)), "+
+					"    field_ring(restrict_field(L, field_adjoin(L, E, S))), "+
+					"    permutation_map(q))",
+				By(
+					Normalized,
+					adjoin,
 					pAuto,
 					qAuto,
-					subgroupData,
-					group.SubgroupInv.At(permutations, automorphisms, q),
-					group.SubgroupMul.At(permutations, automorphisms, inverse, p)))
-			fixedSubfield := a.Have(
-				"the points it fixes form a subfield",
-				"subfield(M, fixed_field(field_adjoin(M, K, S), {permutation_compose(permutation_inverse(q), p)}))",
-				By(adjoin, quotientAuto, FixedFieldSubfield.Read(M).At(adjoined, quotient)))
-			fixedWhereEqual := a.Have(
-				"a point of K(S) where p and q agree is one of them",
-				Statement{
-					Binders: "∀x:A.",
-					Hypotheses: []string{
-						"x ∈ field_adjoin(M, K, S)",
-						"permutation_map(p, x) = permutation_map(q, x)",
-					},
-					Conclusion: "x ∈ " +
-						"fixed_field(field_adjoin(M, K, S), {permutation_compose(permutation_inverse(q), p)})",
-				},
-				Derive(func(b *Argument) {
-					x := b.FixAs[A]("x")
-					agreement := b.Assume()
-					value := b.Have(
-						"q⁻¹ undoes q at x",
-						"permutation_map(permutation_compose(permutation_inverse(q), p), x) = x",
-						By(agreement, symmetric_group.MapCompose.At(inverse, p, x), symmetric_group.MapInverse.At(q, x)))
-					b.Show(
-						"so q⁻¹ ∘ p fixes x",
-						Simp(Fwd(FixedFieldDef)),
-						BySets(agreement, value))
-				}))
-			generators := a.Have(
-				"K and S are fixed",
-				"K ⊆ fixed_field(field_adjoin(M, K, S), {permutation_compose(permutation_inverse(q), p)}) ∧ "+
-					"S ⊆ fixed_field(field_adjoin(M, K, S), {permutation_compose(permutation_inverse(q), p)})",
-				BySets(adjoin, onK, onS, fixedWhereEqual))
-			allFixed := a.Have(
-				"so the fixed subfield is all of K(S)",
-				"field_adjoin(M, K, S) ⊆ "+
-					"fixed_field(field_adjoin(M, K, S), {permutation_compose(permutation_inverse(q), p)})",
-				By(fixedSubfield, generators, algebraic_element.AdjoinLeast.Read(M).At(K, S, fixed)))
+					field.RestrictFieldRing.At(ops, adjoined),
+					AutomorphismRingHomomorphism.Read(L).At(K, adjoined, p),
+					AutomorphismRingHomomorphism.Read(L).At(K, adjoined, q)))
 			agreeEverywhere := a.Have(
 				"p and q agree at every point",
 				"∀x:A. permutation_map(p, x) = permutation_map(q, x)",
 				Derive(func(b *Argument) {
 					x := b.FixAs[A]("x")
-					b.Cases(b.Term("x ∈ field_adjoin(M, K, S)"))
+					b.Cases(b.Term("x ∈ field_adjoin(L, E, S)"))
 					b.When(
-						"a point of K(S) is fixed by q⁻¹ ∘ p",
+						"on E(S) two homomorphisms agreeing on E and on S agree",
 						func(c *Argument, inside Fact) {
-							value := c.Have(
-								"q⁻¹ ∘ p fixes x",
-								"permutation_map(permutation_compose(permutation_inverse(q), p), x) = x",
-								BySets(inside, allFixed, FixedFieldDef))
 							c.Show(
-								"apply q to both sides",
+								"E(S) is generated by E and S",
 								By(
-									Normalized,
-									value,
-									symmetric_group.MapCompose.At(inverse, p, x),
-									symmetric_group.MapInverseRight.At(q, c.TermAs[A]("permutation_map(p, x)"))))
+									restricted,
+									adjoin,
+									homomorphisms,
+									onE,
+									onS,
+									inside,
+									algebraic_element.SubfieldMapsAgreeOnAdjoin.Read(L).At(
+										c.TermAs[FieldOps[A]]("restrict_field(L, field_adjoin(L, E, S))"),
+										adjoined,
+										E,
+										S,
+										c.TermAs[Fun[A, A]]("permutation_map(p)"),
+										c.TermAs[Fun[A, A]]("permutation_map(q)"),
+										x)))
 						})
 					b.Otherwise(
-						"off K(S) both are the identity",
+						"off E(S) both are the identity",
 						func(c *Argument, outside Fact) {
 							c.Show(
-								"each moves no point off K(S)",
+								"each moves no point off E(S)",
 								BySets(
 									outside,
 									pAuto,
 									qAuto,
-									subgroupData,
+									FieldAutomorphismsDef.At(ops, K, adjoined),
 									symmetric_group.InSymmetricGroup.At(adjoined, p),
 									symmetric_group.InSymmetricGroup.At(adjoined, q)))
 						})
@@ -1563,24 +1419,24 @@ var SubfieldFixed = subfieldFixedThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// FixedFieldAutomorphisms — each automorphism in H fixes every point that
-// all of H fixes, so H lies among the automorphisms of M fixing its fixed
-// field: the unit of the Galois connection on the side of the groups, as
-// SubfieldFixed is on the side of the fields.
+// FixedFieldAutomorphisms — each automorphism in H, over any base K, fixes
+// every point that all of H fixes, so H lies among the automorphisms of M
+// fixing its fixed field: the unit of the Galois connection on the side of
+// the groups, as SubfieldFixed is on the side of the fields.
 var FixedFieldAutomorphisms = fixedFieldAutomorphismsThm{family.Add(registry.ProofEntry{
 	Name: "FixedFieldAutomorphisms",
-	Key:  "prop_db8e1c331a1cbb3a",
+	Key:  "prop_e4c730a7c50dd942",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀M:set(A). ∀H:set(permutation(A)).",
+		Binders: "∀L:field_on(A). ∀K M:set(A). ∀H:set(permutation(A)).",
 		Hypotheses: []string{
-			"H ⊆ field_automorphisms(L, ∅, M)",
+			"H ⊆ field_automorphisms(L, K, M)",
 		},
 		Conclusion: "H ⊆ field_automorphisms(L, fixed_field(M, H), M)",
 	},
 		func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			M *Expr[Set[A]],
+			K, M *Expr[Set[A]],
 			H *Expr[Set[Permutation[A]]],
 			onAut Fact,
 		) {
@@ -1592,7 +1448,7 @@ var FixedFieldAutomorphisms = fixedFieldAutomorphismsThm{family.Add(registry.Pro
 					pIn := b.Assume()
 					aut := b.Have(
 						"p is an automorphism of M",
-						"p ∈ field_automorphisms(L, ∅, M)",
+						"p ∈ field_automorphisms(L, K, M)",
 						By(pIn, onAut, set_basic.SubsetDef))
 					b.Show(
 						"p permutes M keeping sums and products, and fixes what every member of H fixes",

@@ -27,7 +27,7 @@ one more section.
 | `TwistIsLattice` | M(P) is a lattice pair when P is invertible |
 | `TwistInvertible` | M(P) is invertible when M and P are |
 | `TwistCommute` | M(P)(Q) = M(Q)(P) — card |
-| `TwistInverseTwist` | M(P) · P = M and (M · P)(P) = M — card |
+| `TwistInverseTwist` | M(P) · P = M and (M · P)(P) = M |
 
 ### Twisting at a regular point
 

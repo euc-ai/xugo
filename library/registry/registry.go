@@ -1176,7 +1176,7 @@ type Family struct {
 
 	// cnfOnce decodes CNF into cnfStore, its read-only certificate
 	// store shared by every env that installs the family, once per
-	// process and only when CNFStore is asked; nil when CNF is empty.
+	// blob and only when CNFStore is asked; nil when CNF is empty.
 	cnfOnce  sync.Once
 	cnfStore *proof.MemoryCNFStore
 
@@ -1218,7 +1218,7 @@ type Family struct {
 
 	// recordOnce reads the per-member capability record (recorded),
 	// dependency record (recordedDeps) and unfold record
-	// (recordedUnfolds) from CNF, once per process (readRecords).
+	// (recordedUnfolds) from CNF, once per blob (readRecords).
 	recordOnce   sync.Once
 	recorded     map[string][]string
 	recordedDeps map[string][]string
@@ -1487,7 +1487,7 @@ func (f *Family) RecordedUnfolds() map[string][]string {
 }
 
 // readRecords reads the member records of the family blob, once per
-// process, from a decode it does not keep. The dependency manifest
+// blob the process holds (AdoptCNF), from a decode it does not keep. The dependency manifest
 // reads every family's records, and the certificates decoded beside
 // them are many times the blob's size: they are held only by
 // CNFStore, for a family a caller installs.
@@ -1528,6 +1528,19 @@ func (f *Family) CNFStore() *proof.MemoryCNFStore {
 		}
 	})
 	return f.cnfStore
+}
+
+// AdoptCNF makes blob the family's recorded blob for the rest of the
+// process: the member records and the certificate store are read from
+// it at their next use, as a binary linked after blob was written to
+// the family's pb reads them. The recorder calls it with the bytes it
+// has just written, so that a member recorded later in the same process
+// meets the records of the members recorded before it. It is called
+// between runs, never beside a reader.
+func (f *Family) AdoptCNF(blob []byte) {
+	f.CNF = blob
+	f.recordOnce, f.cnfOnce = sync.Once{}, sync.Once{}
+	f.cnfStore = nil
 }
 
 // RecordedCapabilities returns e's recorded capability use — the

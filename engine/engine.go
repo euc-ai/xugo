@@ -78,12 +78,6 @@ type Engine struct {
 // EngineOption configures optional Engine features.
 type EngineOption func(*Engine)
 
-// WithDerivationPoolCap overrides the closed-derivation pool's max entry
-// count (default DefaultDerivationPoolCap). n <= 0 selects the default.
-func WithDerivationPoolCap(n int) EngineOption {
-	return func(e *Engine) { e.derivPool = NewDerivationPool(n) }
-}
-
 // DefaultAutoCheckpointCap is the default LRU cap for automatic per-apply
 // checkpoints. See WithAutoCheckpoint.
 const DefaultAutoCheckpointCap = 500
@@ -118,7 +112,7 @@ func WithAutoCheckpointOff() EngineOption {
 const autoCheckpointNamePrefix = "auto_"
 
 // DerivationPoolStats reports the engine-global closed-derivation pool's
-// counters (entries / published / hits / misses / evictions).
+// counters (entries / published / hits / misses).
 func (e *Engine) DerivationPoolStats() DerivationPoolStats {
 	return e.derivPool.Stats()
 }
@@ -131,11 +125,14 @@ func NewEngine(env *proof.ProverEnv, opts ...EngineOption) *Engine {
 	// family vocabulary fails at construction, not mid-session. Keys are
 	// computed on ask (registry.Statement.Key): a hit's, never the
 	// corpus's. The laws readable through the corpus's projections
-	// (retrieve's readings group) are derived from those statements in
-	// the background from here: a request reads the view once it is
-	// there and never waits for it.
+	// (retrieve's readings group) are derived for the goal a request
+	// names, from the structure laws indexed here; what the instance
+	// entries project to is the same for every goal, and is derived in
+	// the background from here: a request reads it once it is there and
+	// never waits for it.
 	registry.ReadStatements()
-	registry.WarmReadables()
+	registry.ReadStructureLaws()
+	go registry.ProjectedFromInstances()
 	return e
 }
 
@@ -146,7 +143,7 @@ func newEngine(env *proof.ProverEnv, opts ...EngineOption) *Engine {
 		env:               env,
 		sessions:          make(map[string]*Session),
 		resumes:           make(map[string]*_ResumeFlight),
-		derivPool:         NewDerivationPool(DefaultDerivationPoolCap),
+		derivPool:         NewDerivationPool(),
 		autoCheckpointCap: DefaultAutoCheckpointCap,
 	}
 	for _, opt := range opts {
@@ -334,6 +331,35 @@ type Session struct {
 	// for auto-matched subgoals. Separate from env.ThmCache to avoid
 	// cross-session pollution.
 	autoMatchCache *proof.ThmCache
+
+	// normalKeys holds what the sibling match reads of each goal it has
+	// asked about (Session.normalKey), by the goal's α-key.
+	normalKeys utils.Map[core.PropKey, goalNormalKey]
+}
+
+// goalNormalKey is what the sibling match reads of a goal's normal form
+// (prop.Normalize): its α-key, and whether it is ⊤, which no section is
+// matched against.
+type goalNormalKey struct {
+	key     core.PropKey
+	trivial bool
+}
+
+// normalKey is the goalNormalKey of goal, computed at the first ask and
+// kept for the session's life. The normal form is a function of the
+// goal up to α, so the key read once stands at every later read: every
+// step asks it of each open leaf of every section and of each proved
+// section's statement, and all but the leaves the step made were asked
+// before. An entry is two keys, so a session keeps them all.
+func (s *Session) normalKey(goal core.Prop) goalNormalKey {
+	id := goal.AlphaKey()
+	if held, ok := s.normalKeys.Load(id); ok {
+		return held
+	}
+	normalized, _ := prop.Normalize(goal)
+	read := goalNormalKey{key: normalized.AlphaKey(), trivial: normalized.Conclusion().Equals(ext.T)}
+	s.normalKeys.Store(id, read)
+	return read
 }
 
 type sectionState struct {
@@ -898,7 +924,6 @@ func (s *Session) corpusBackedInjection(
 // tree shape is already fixed by whatever tactic just ran — this is just a
 // safety measure).
 func (s *Session) applyAutoMatchOnRoots(roots []*proof.GoalStackNode, cache *proof.ThmCache) []AutoMatchedGoal {
-	normalizeCache := &prop.PreCNFCache{}
 	var matched []AutoMatchedGoal
 	for {
 		changedThisPass := false
@@ -907,8 +932,8 @@ func (s *Session) applyAutoMatchOnRoots(roots []*proof.GoalStackNode, cache *pro
 				if leaf.Proved() {
 					continue
 				}
-				normalized, _ := normalizeCache.Normalize(leaf.Goal)
-				if normalized.Conclusion().Equals(ext.T) {
+				normal := s.normalKey(leaf.Goal)
+				if normal.trivial {
 					continue
 				}
 				// A PROVED sibling section whose goal α-matches the leaf
@@ -916,7 +941,7 @@ func (s *Session) applyAutoMatchOnRoots(roots []*proof.GoalStackNode, cache *pro
 				// semantics. Self-reference is impossible by construction:
 				// only PROVED roots are candidates, and a section with an
 				// open leaf is by definition unproved.
-				secThm, secIdx := s.curateSiblingThm(leaf, normalized.AlphaKey(), normalizeCache)
+				secThm, secIdx := s.curateSiblingThm(normal.key)
 				if secThm == nil {
 					continue
 				}
@@ -954,18 +979,12 @@ func (s *Session) applyAutoMatchOnRoots(roots []*proof.GoalStackNode, cache *pro
 // leaf can never close against its own containing section. In-session
 // cycles are likewise impossible by construction (a section can only be
 // cited AFTER it is fully proved; citing can't re-open it).
-//
-// The leaf param is unused for exclusion (per the above) but kept for
-// the call-site read ("which leaf is this lookup for") and any future
-// diagnostics.
-func (s *Session) curateSiblingThm(leaf *proof.GoalStackNode, normKey core.PropKey, normalizeCache *prop.PreCNFCache) (core.Prop, int) {
-	_ = leaf
+func (s *Session) curateSiblingThm(normKey core.PropKey) (core.Prop, int) {
 	for i, sec := range s.sections {
 		if !sec.root.Proved() {
 			continue
 		}
-		secNorm, _ := normalizeCache.Normalize(sec.root.Goal)
-		if secNorm.AlphaKey() != normKey {
+		if s.normalKey(sec.root.Goal).key != normKey {
 			continue
 		}
 		return sec.root.PromisedThm(), i
@@ -980,9 +999,7 @@ func (s *Session) curateSiblingThm(leaf *proof.GoalStackNode, normKey core.PropK
 // of its own; the add-goal door refuses one unless told otherwise, and
 // names the section it found here.
 func (s *Session) ProvedSectionStating(goal core.Prop) int {
-	normalizeCache := &prop.PreCNFCache{}
-	normalized, _ := normalizeCache.Normalize(goal)
-	_, idx := s.curateSiblingThm(nil, normalized.AlphaKey(), normalizeCache)
+	_, idx := s.curateSiblingThm(s.normalKey(goal).key)
 	return idx
 }
 
@@ -1024,29 +1041,26 @@ func (s *Session) applyKnownFallback(clone *proof.GoalStackNode) bool {
 	if proof.TryCloseByConstDef(clone) {
 		return true
 	}
-	normalizeCache := &prop.PreCNFCache{}
 	// A PROVED sibling section is an "already-known fact" (the
 	// Use(lemmaK) semantics). Tried before the registry, mirroring
 	// applyAutoMatchOnRoots' order.
-	sibNormalized, _ := normalizeCache.Normalize(clone.Goal)
-	if !sibNormalized.Conclusion().Equals(ext.T) {
-		if secThm, _ := s.curateSiblingThm(clone, sibNormalized.AlphaKey(), normalizeCache); secThm != nil {
-			secNorm, _ := prop.Normalize(secThm)
-			scratch := &proof.ThmCache{}
-			scratch.SaveThm(secThm, secNorm)
-			if proof.ApplyKnown(clone, scratch) {
-				return true
-			}
-		}
-	}
-	normalized, reconstruct := normalizeCache.Normalize(clone.Goal)
-	if normalized.Conclusion().Equals(ext.T) {
+	normal := s.normalKey(clone.Goal)
+	if normal.trivial {
 		return false
 	}
-	entry, ok := entryByKey(string(normalized.AlphaKey()))
+	if secThm, _ := s.curateSiblingThm(normal.key); secThm != nil {
+		secNorm, _ := prop.Normalize(secThm)
+		scratch := &proof.ThmCache{}
+		scratch.SaveThm(secThm, secNorm)
+		if proof.ApplyKnown(clone, scratch) {
+			return true
+		}
+	}
+	entry, ok := entryByKey(string(normal.key))
 	if !ok || s.citeRefusal(entry) != nil {
 		return false
 	}
+	normalized, reconstruct := prop.Normalize(clone.Goal)
 	entryKey := core.PropKey(entry.Key)
 	fakeThm, normFakeThm := s.corpusBackedInjection(entryKey, normalized, reconstruct)
 	scratch := &proof.ThmCache{}
@@ -2389,7 +2403,7 @@ func (e *Engine) runTacticOnClone(ctx context.Context, s *Session, goal core.Pro
 			// A structure law read at an instance (hypothesis_moves.go):
 			// closes the goal it states, else installs as a resident
 			// hypothesis.
-			if err := e.applyLemmaReadingOnClone(s, clone, tactic); err != nil {
+			if err := e.applyLemmaReadingOnClone(ctx, s, clone, tactic); err != nil {
 				return nil, err
 			}
 			ok = true
@@ -2512,7 +2526,7 @@ func (e *Engine) runTacticOnClone(ctx context.Context, s *Session, goal core.Pro
 			ok = e.tryCloseAsTypeVariantOfEntry(s, clone, tactic)
 		}
 		if ok && len(termSpecWitnesses) > 0 {
-			if cerr := e.applyLemmaTermSpecializeChain(clone, lemmaProp, termSpecWitnesses, origGoalHypKeys); cerr != nil {
+			if cerr := e.applyLemmaTermSpecializeChain(ctx, clone, lemmaProp, termSpecWitnesses, origGoalHypKeys); cerr != nil {
 				return nil, cerr
 			}
 		}
@@ -2770,7 +2784,7 @@ func (e *Engine) runTacticOnClone(ctx context.Context, s *Session, goal core.Pro
 				"cite-node: target's conclusion is already a hyp of the goal or matches its conclusion (no-op)")
 		}
 		if len(citeTermSpecWitnesses) > 0 {
-			if cerr := e.applyLemmaTermSpecializeChain(clone, citePsi, citeTermSpecWitnesses, citeOrigHypKeys); cerr != nil {
+			if cerr := e.applyLemmaTermSpecializeChain(ctx, clone, citePsi, citeTermSpecWitnesses, citeOrigHypKeys); cerr != nil {
 				return nil, cerr
 			}
 		}
@@ -2864,7 +2878,7 @@ func (e *Engine) runTacticOnClone(ctx context.Context, s *Session, goal core.Pro
 			ok = true
 		} else {
 			ok = proof.ApplySpecialize(clone,
-				[]proof.SpecializeHyp{proof.InstHyp(idx, witnesses...)}, keep)
+				[]proof.SpecializeHyp{{HypIndex: idx, Witnesses: witnesses}}, keep)
 			if !ok {
 				return nil, fmt.Errorf(
 					"instantiate on hyp %d had no effect (the ground instance is already in scope)", idx)
@@ -3889,6 +3903,12 @@ func (e *Engine) applyStepLocked(ctx context.Context, s *Session, req *ApplyStep
 					Message: "funext made an equation between sets pointwise, and a set-builder side now stands applied to the point, " +
 						"`{p | φ}(ẋ)`, which no move reads as a membership. " + setEquationRule})
 			}
+		}
+	}
+
+	if req.Tactic.Type == "split_conj" && req.Tactic.HypIndex == nil {
+		if note, wide := outermostSplitNote(inputGoal.Conclusion()); wide {
+			dispatchDiags = append(dispatchDiags, Diagnostic{Type: DiagOutermostSplit, GoalID: req.GoalID, Message: note})
 		}
 	}
 

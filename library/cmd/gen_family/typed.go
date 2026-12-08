@@ -13,14 +13,16 @@ package main
 import (
 	"fmt"
 	"log"
-	"os"
 	"path/filepath"
 
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/library/registry/typedgen"
 )
 
-func genTyped(fam *registry.Family, pkg, dir string, emitOnly bool) {
+// genTyped writes the family's typed wrapper file and wraps the bare
+// vars of its member files. Under check it writes neither and reports
+// 1 when the wrapper file on disk is not the one it renders.
+func genTyped(fam *registry.Family, pkg, dir string, emitOnly, check bool) (stale int) {
 	gloss, err := registry.ChapterGloss(dir)
 	if err != nil {
 		log.Fatalf("%s: typed: %v", fam.Name, err)
@@ -30,15 +32,16 @@ func genTyped(fam *registry.Family, pkg, dir string, emitOnly bool) {
 		log.Fatalf("%s: typed: %v", fam.Name, err)
 	}
 	out := filepath.Join(dir, typedgen.File)
-	if err := os.WriteFile(out, rendered.Source, 0o644); err != nil {
-		log.Fatalf("write %s: %v", out, err)
+	if check {
+		return writeProduct(fam.Name, out, rendered.Source, true)
 	}
+	writeProduct(fam.Name, out, rendered.Source, false)
 	fmt.Printf("%s: wrote %s (%d wrapper(s))\n", fam.Name, typedgen.File, rendered.Wrappers)
 	for _, n := range rendered.Notes {
 		fmt.Println("  " + n)
 	}
 	if emitOnly {
-		return
+		return 0
 	}
 	report, err := rendered.ApplyWraps(dir)
 	if err != nil {
@@ -47,4 +50,5 @@ func genTyped(fam *registry.Family, pkg, dir string, emitOnly bool) {
 	for _, line := range report {
 		fmt.Println(line)
 	}
+	return 0
 }

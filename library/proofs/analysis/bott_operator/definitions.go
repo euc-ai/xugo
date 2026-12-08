@@ -42,15 +42,13 @@ var shiftDef = shiftDefThm{family.Define(registry.DefEntry{
 
 var signDef = signDefThm{family.Define(registry.DefEntry{
 	Name:  "signDef",
-	Key:   "prop_9aa8d59a927f341e",
+	Key:   "prop_b6d2ff59c8e398e1",
 	Const: "bott_exterior_sign",
 	Type:  "num → num → num → complex",
 	Equations: []string{
 		"∀n a i:num. " +
 			"    bott_exterior_sign(n, a, i) = " +
-			"    COND(nat_mod(card({j:num | j ∈ exterior_mask(n, a) ∧ j < i}), 2) = 0, " +
-			"        complex_of_real(&1), " +
-			"        -complex_of_real(&1))",
+			"    COND(nat_mod(exterior_below(n, a, i), 2) = 0, complex_of_real(&1), -complex_of_real(&1))",
 	},
 })}
 

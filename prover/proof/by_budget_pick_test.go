@@ -91,6 +91,7 @@ func TestReportBudgetPick_SaysWhichRowsTheBudgetPicked(t *testing.T) {
 		env:        env,
 		site:       "member.go:12",
 		leafReport: func(f string) { leaf = append(leaf, f) },
+		ctx:        t.Context(),
 	}
 	st := &byLadderState{}
 	st.noteCutOff(5 * time.Second)

@@ -14,6 +14,7 @@ package finite_set
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/internal/setvocab"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
@@ -995,6 +996,178 @@ var FiniteSubsetUnionsChain = finiteSubsetUnionsChainThm{family.Add(registry.Pro
 		}),
 })}
 
+// FiniteSubsetIncreasingUnion — a finite set covered by an increasing sequence of sets lies in all of its
+// late stages. Any two indices compare, so the stages form a chain; the chain covers s, so one stage holds
+// all of s (FiniteSubsetUnionsChain), and every later stage contains that one.
+var FiniteSubsetIncreasingUnion = finiteSubsetIncreasingUnionThm{family.Add(registry.ProofEntry{
+	Name: "FiniteSubsetIncreasingUnion",
+	Key:  "prop_9342662d8d5c16f7",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:(num → set(A)). ∀s:set(A).",
+		Hypotheses: []string{
+			"finite(s)",
+			"∀x:A. x ∈ s ⇒ ∃n:num. x ∈ f(n)",
+			"∀i j:num. i ≤ j ⇒ f(i) ⊆ f(j)",
+		},
+		Conclusion: "∃m:num. ∀n:num. m ≤ n ⇒ s ⊆ f(n)",
+	}, func(a *Argument, f *Arrow[Nat, Set[A]], s *Expr[Set[A]], h Fact) {
+		L, stages := a.LetAs[Set[Set[A]]]("L", "image(f, 𝕌)")
+		each := a.Have(
+			"the image holds each stage",
+			"∀i:num. f(i) ∈ L",
+			BySets(stages))
+		covered := a.Have(
+			"the union of the stages covers the finite set",
+			"s ⊆ ⋃L",
+			BySets(each, h))
+		nonempty := a.Have(
+			"the stage at zero belongs to the image",
+			"L ≠ ∅",
+			BySets(each))
+		index := a.Have(
+			"every member of the image is a stage",
+			"∀u:set(A). u ∈ L ⇒ ∃i:num. u = f(i)",
+			BySets(stages))
+		comparable := a.Have(
+			"two stages are ordered by inclusion",
+			"∀i j:num. f(i) ⊆ f(j) ∨ f(j) ⊆ f(i)",
+			Derive(func(b *Argument) {
+				b.FixAs[Nat]("i")
+				b.FixAs[Nat]("j")
+				order := b.Have(
+					"indices in the natural numbers are comparable",
+					"i ≤ j ∨ j ≤ i",
+					ByArith())
+				b.Show(
+					"monotonicity orders the two stages",
+					By(order, h))
+			}))
+		chain := a.Have(
+			"the stages form a chain",
+			"∀u v:set(A). u ∈ L ∧ v ∈ L ⇒ u ⊆ v ∨ v ⊆ u",
+			By(index, comparable))
+		bound := a.Have(
+			"some member of the chain contains the finite set",
+			"∃u:set(A). u ∈ L ∧ s ⊆ u",
+			By(h, covered, nonempty, chain, FiniteSubsetUnionsChain.At(L, s)))
+		m, stage := a.ObtainAs[Nat](
+			"choose a stage containing the finite set",
+			"∃m:num. s ⊆ f(m)",
+			By(bound, index))
+		a.Take(m)
+		a.Show(
+			"every later stage contains the chosen one",
+			By(h, stage, set_order.SubsetTrans))
+	}),
+})}
+
+// FiniteDescendingStabilizes — a descending sequence of subsets of a finite set has a least term, and from it
+// on the sequence is constant. Its terms are finitely many subsets of S, and any two compare, so they form a
+// finite chain whose intersection is one of them (IntersInChain).
+var FiniteDescendingStabilizes = finiteDescendingStabilizesThm{family.Add(registry.ProofEntry{
+	Name: "FiniteDescendingStabilizes",
+	Key:  "prop_6ac3a698497d3822",
+	Build: family.Theorem(Statement{
+		Binders: "∀S:set(A). ∀P:(num → set(A)).",
+		Hypotheses: []string{
+			"finite(S)",
+			"∀j:num. P(j) ⊆ S",
+			"∀j k:num. j ≤ k ⇒ P(k) ⊆ P(j)",
+		},
+		Conclusion: "∃N:num. (∀j:num. P(N) ⊆ P(j)) ∧ (∀k:num. N ≤ k ⇒ P(k) = P(N))",
+	}, func(
+		a *Argument,
+		S *Expr[Set[A]],
+		P *Arrow[Nat, Set[A]],
+		finiteS, bounded, descending Fact,
+	) {
+		F, fDef := a.LetAs[Set[Set[A]]]("F", "image(P,𝕌)")
+		powerset := a.TermAs[Set[Set[A]]]("{U:set(A) | U ⊆ S}")
+		inPowerset := a.Have(
+			"every term belongs to the power set of S",
+			"F ⊆ {U:set(A) | U ⊆ S}",
+			BySets(fDef, bounded))
+		finite := a.Have(
+			"so the terms are finitely many",
+			"finite(F)",
+			By(inPowerset, finiteS, FinitePowerset.At(S), FiniteSubset.At(F, powerset)))
+		nonempty := a.Have(
+			"the sequence has a first term",
+			"F ≠ ∅",
+			BySets(fDef))
+		chain := a.Have(
+			"any two members of the family are comparable",
+			"∀U V:set(A). U ∈ F ∧ V ∈ F ⇒ U ⊆ V ∨ V ⊆ U",
+			Derive(func(b *Argument) {
+				compare := b.Have(
+					"any two terms compare",
+					"∀i j:num. P(i) ⊆ P(j) ∨ P(j) ⊆ P(i)",
+					Derive(func(c *Argument) {
+						c.FixAs[Nat]("i")
+						c.FixAs[Nat]("j")
+						order := c.Have(
+							"the two indices compare",
+							"i ≤ j ∨ j ≤ i",
+							ByArith())
+						c.Show(
+							"the sequence descends along the larger index",
+							By(order, descending))
+					}))
+				predicate := b.TermAs[Fun2[Set[A], Set[A], Bool]]("λU:set(A). λV:set(A). U ⊆ V ∨ V ⊆ U")
+				b.Show(
+					"each member of the family is a term",
+					By(
+						Broadcast,
+						Normalized,
+						compare,
+						fDef,
+						set_image.ForallInImagePair.At(P, predicate, b.TermAs[Set[Nat]]("𝕌"))))
+			}))
+		N, minimum := a.ObtainAs[Nat](
+			"the intersection of the finite chain is one of its terms, P(N)",
+			"∃N:num. P(N) = ⋂F",
+			By(
+				Normalized,
+				finite,
+				nonempty,
+				chain,
+				fDef,
+				IntersInChain.At(F),
+				set_basic.InImage.At(P, a.TermAs[Set[Nat]]("𝕌"), a.TermAs[Set[A]]("⋂F"))))
+		a.Take(N)
+		least := a.Have(
+			"P(N) lies in each term",
+			"∀j:num. P(N) ⊆ P(j)",
+			Derive(func(b *Argument) {
+				j := b.FixAs[Nat]("j")
+				member := b.Have(
+					"the j-th term is a member of the family",
+					"P(j) ∈ F",
+					By(
+						Normalized,
+						fDef,
+						set_basic.InImage.At(P, b.TermAs[Set[Nat]]("𝕌"), P.Apply(j)),
+						set_basic.InUniv.At(j)))
+				b.Show(
+					"and the intersection lies in each member",
+					BySets(minimum, member))
+			}))
+		a.Do(SplitConj(
+			Case(
+				"P(N) lies in every term",
+				By(least)),
+			Case(
+				"the sequence is constant from N on",
+				Derive(func(b *Argument) {
+					k := b.FixAs[Nat]("k")
+					later := b.Assume()
+					b.Show(
+						"the sequence descends from N to k, the opposite inclusion",
+						By(least, later, descending, set_order.SubsetAntisym.At(P.Apply(k), P.Apply(N))))
+				}))))
+	}),
+})}
+
 // FiniteTransitivityChain — a finite set on which a strict order is
 // everywhere continuable is empty.
 //
@@ -1240,6 +1413,46 @@ var FiniteImagePair = finiteImagePairThm{family.Add(registry.ProofEntry{
 		a.Show(
 			"and the rectangle of the two finite images is finite",
 			By(finiteF, finiteG, inside, FiniteProduct, FiniteSubset))
+	}),
+})}
+
+// FiniteImageCombine — a function of two maps with finitely many values on
+// s has finitely many values there: its value at x is h at the pair
+// (f(x), g(x)), and those pairs are finitely many (FiniteImagePair).
+var FiniteImageCombine = finiteImageCombineThm{family.Add(registry.ProofEntry{
+	Name: "FiniteImageCombine",
+	Key:  "prop_e1e19a99b0f3a300",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:(A → B). ∀g:(A → C). ∀h:(B → C → D). ∀s:set(A).",
+		Hypotheses: []string{
+			"finite(image(f, s))",
+			"finite(image(g, s))",
+		},
+		Conclusion: "finite(image(λx:A. h(f(x), g(x)), s))",
+	}, func(
+		a *Argument,
+		f *Arrow[A, B],
+		g *Arrow[A, C],
+		h *Arrow2[B, C, D],
+		s *Expr[Set[A]],
+		finiteF, finiteG Fact,
+	) {
+		pairing := a.TermAs[Fun[A, Prod[B, C]]]("λx:A. (f(x), g(x))")
+		atPairs := a.TermAs[Fun[Prod[B, C], D]]("λz:prod(B, C). h(fst(z), snd(z))")
+		throughPairs := a.Have(
+			"h(f(x), g(x)) is h read at the pair (f(x), g(x))",
+			"(λx:A. h(f(x), g(x))) = (λz:prod(B, C). h(fst(z), snd(z))) ∘ (λx:A. (f(x), g(x)))",
+			Simp(Fwd(functions.ComposeApply), Fwd(pairs.Fst), Fwd(pairs.Snd)),
+			Basic())
+		a.Show(
+			"so its values are the values of h at the finitely many pairs",
+			throughPairs.Rw(),
+			By(
+				finiteF,
+				finiteG,
+				set_image.ImageCompose.At(atPairs, pairing, s),
+				FiniteImagePair.At(f, g, s),
+				FiniteImage.At(atPairs, a.TermAs[Set[Prod[B, C]]]("image(λx:A. (f(x), g(x)), s)"))))
 	}),
 })}
 
@@ -3139,5 +3352,77 @@ var FiniteImageInfinite = finiteImageInfiniteThm{family.Add(registry.ProofEntry{
 					"which is the lemma above, contraposed",
 					Cite(pigeonhole))
 			})
+		}),
+})}
+
+// FiniteCoverByImages — A set is finite once each of its elements is the image, under one of finitely many maps, of an element of a finite set attached to that map.
+var FiniteCoverByImages = finiteCoverByImagesThm{family.Add(registry.ProofEntry{
+	Name: "FiniteCoverByImages",
+	Key:  "prop_b9afa1b080b6556b",
+	Reading: "S indexes the maps a(f), and W(f) is the finite set attached to f. " +
+		"The set lies in the union of the images a(f)[W(f)], finitely many finite sets.",
+	Build: family.Theorem(Statement{
+		Binders: "∀S:set(M). ∀W:(M → set(Z)). ∀a:(M → Z → A). ∀T:set(A).",
+		Hypotheses: []string{
+			"finite(S)",
+			"∀f:M. f ∈ S ⇒ finite(W(f))",
+			"∀x:A. x ∈ T ⇒ ∃f:M. ∃y:Z. f ∈ S ∧ y ∈ W(f) ∧ a(f, y) = x",
+		},
+		Conclusion: "finite(T)",
+		Abbrev: Abbrev{
+			// The images of the attached sets, as a set of sets.
+			{Name: "images", Text: "image(λf:M. image(a(f), W(f)), S)"},
+		},
+	},
+		func(
+			arg *Argument,
+			S, W, a, T Term,
+			given Fact,
+		) {
+			facts := arg.Conjuncts(
+				given,
+				"finitely many maps",
+				"a finite set for each",
+				"the set is covered by the images")
+			imageOf := arg.Term("λf:M. image(a(f), W(f))")
+			each := arg.Have(
+				"the image of each attached set is finite",
+				"∀f:M. f ∈ S ⇒ finite(image(a(f), W(f)))",
+				Derive(func(b *Argument) {
+					f := b.Fix("f")
+					member := b.Assume()
+					b.Show(
+						"the image of a finite set",
+						By(member, facts[1].At(f), At(FiniteImage, b.Term("a(f)"), b.Term("W(f)"))))
+				}))
+			finitelyMany := arg.Have(
+				"there are finitely many images",
+				"finite(«images»)",
+				By(facts[0], At(FiniteImage, imageOf, S)))
+			allFinite := arg.Have(
+				"each of them is finite",
+				"∀t:set(A). t ∈ «images» ⇒ finite(t)",
+				Derive(func(b *Argument) {
+					t := b.Fix("t")
+					member := b.Assume()
+					b.Show(
+						"it is the image of one of the attached sets",
+						By(member, each, At(set_basic.InImage, imageOf, S, t)))
+				}))
+			both := arg.Have(
+				"finitely many finite sets",
+				"finite(«images») ∧ (∀t:set(A). t ∈ «images» ⇒ finite(t))",
+				By(finitelyMany, allFinite))
+			union := arg.Have(
+				"their union is finite",
+				"finite(⋃«images»)",
+				By(both, At(FiniteUnions, arg.Term("«images»"))))
+			covered := arg.Have(
+				"the set lies in their union",
+				"T ⊆ ⋃«images»",
+				BySets(facts[2]))
+			arg.Show(
+				"a subset of a finite set is finite",
+				By(union, covered, At(FiniteSubset, T, arg.Term("⋃«images»"))))
 		}),
 })}

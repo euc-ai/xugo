@@ -274,12 +274,11 @@ var SylowInSubgroup = sylowInSubgroupThm{family.Add(registry.ProofEntry{
 })}
 
 // SylowInNormalizer — a Sylow p-subgroup inside the normalizer of another
-// is that other one. The normalizer N of Q is a subgroup holding Q
-// (NormalizerSubgroup), in which Q is a Sylow subgroup (SylowInSubgroup)
-// and P a p-subgroup (group_isomorphism.PSubgroupRestrict), so P lies in a
-// conjugate gQg⁻¹ with g in N (PSubgroupInConjugate in the group N). As g
-// normalizes Q, P lies in Q; and P, conjugate to Q in G (SylowConjugacy),
-// has the order of Q (ConjugateCard), so P is Q.
+// is that other one. The normalizer N of Q is a subgroup holding Q, in
+// which Q is normal (NormalizerSubgroup) and a Sylow subgroup
+// (SylowInSubgroup), and P a p-subgroup (group_isomorphism.PSubgroupRestrict),
+// so P lies in Q (PSubgroupInNormalSylow in the group N); and P, conjugate
+// to Q in G (SylowConjugacy), has the order of Q (ConjugateCard), so P is Q.
 var SylowInNormalizer = sylowInNormalizerThm{family.Add(registry.ProofEntry{
 	Name: "SylowInNormalizer",
 	Key:  "prop_61ac5149380722e4",
@@ -301,8 +300,8 @@ var SylowInNormalizer = sylowInNormalizerThm{family.Add(registry.ProofEntry{
 			pSubP := SylowSubgroupPSubgroup.Read(sylowP)
 			subQ := SylowSubgroupSubgroup.Read(sylowQ)
 			normalizer := a.Have(
-				"the normalizer N of Q is a subgroup of G holding Q",
-				"subgroup(G, N) ∧ Q ⊆ N",
+				"the normalizer N of Q is a subgroup of G holding Q, in which Q is normal",
+				"subgroup(G, N) ∧ Q ⊆ N ∧ normal_subgroup(restrict_group(G, N), Q)",
 				By(Normalized, nDef, subQ, group_action.NormalizerSubgroup.Read(grp).At(Q)))
 			restricted := a.Have(
 				"N is a group under the operations of G",
@@ -320,28 +319,16 @@ var SylowInNormalizer = sylowInNormalizerThm{family.Add(registry.ProofEntry{
 				"and P a p-subgroup of N",
 				"p_subgroup(restrict_group(G, N), p, P)",
 				By(pSubP, inN, group_isomorphism.PSubgroupRestrict.At(G, p, P, N)))
-			subQInN := SylowSubgroupSubgroup.Read(sylowQInN)
-			indivisibleInN := SylowSubgroupIndexNotDivisible.Read(sylowQInN)
-			_, conjugate := a.ObtainAs[A](
-				"so P lies in a conjugate gQg⁻¹ of Q in N, by an element g of N",
-				"∃g:A. g ∈ N ∧ P ⊆ group_conjugate(restrict_group(G, N), g, Q)",
+			inQ := a.Have(
+				"so P, a p-subgroup of N, lies in Q, a normal Sylow p-subgroup of N",
+				"P ⊆ Q",
 				By(
 					prime,
-					subQInN,
 					finiteN,
-					indivisibleInN,
+					sylowQInN,
+					normalizer,
 					pSubPInN,
-					quotient_group.LeftCosetsFinite.At(a.TermAs[Op[A]]("G.mul"), N, Q),
-					PSubgroupInConjugate.Read(restricted).At(p, Q, P)))
-			gParts := a.Conjuncts(
-				conjugate,
-				"g lies in N",
-				"P lies in gQg⁻¹")
-			sameConjugate := a.Have(
-				"N carries the operations of G, so gQg⁻¹ in N is gQg⁻¹ in G",
-				"group_conjugate(restrict_group(G, N), g, Q) = group_conjugate(G, g, Q)",
-				Unfold(group_action.GroupConjugateDef))
-			normalizes := a.Unfolded(a.Simplified(gParts[0], Fwd(nDef)), group_action.GroupNormalizerDef)
+					PSubgroupInNormalSylow.Read(restricted).At(p, Q, P)))
 			finiteQ := a.Have(
 				"Q, a subgroup of the finite G, is finite",
 				"finite(Q)",
@@ -364,15 +351,8 @@ var SylowInNormalizer = sylowInNormalizerThm{family.Add(registry.ProofEntry{
 					group.SubgroupSubset.Read(subQ),
 					group_action.ConjugateCard.Read(grp).At(Q, a.MemberOf[on.G](k, kParts[0]))))
 			a.Show(
-				"g normalizes Q, so P lies in gQg⁻¹, which is Q, and "+
-					"a subset of the finite Q with as many points is Q",
-				ByArith(
-					finiteQ,
-					normalizes,
-					gParts[1],
-					sameConjugate,
-					sameOrder,
-					cardinality.CardSubsetLe.At(P, Q)))
+				"a subset of the finite Q with as many points is Q",
+				ByArith(finiteQ, inQ, sameOrder, cardinality.CardSubsetLe.At(P, Q)))
 		}),
 })}
 

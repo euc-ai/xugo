@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package normal_distribution — the normal density and the distribution it gives the line: total mass, affine images and the standard distribution function.
+// Package normal_distribution — the normal density and the law it gives the line: total mass, affine images, the exponential tilt, and the standard distribution function Φ with its tails.
 package normal_distribution
 
 import (
@@ -24,6 +24,18 @@ type (
 	ExtendedNonnegReal = extended_nonneg_real.ExtendedNonnegReal
 )
 
+type normalDensityContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th normalDensityContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalDensityContinuousThm) DepName() string { return th.entry.Name }
+
+func (th normalDensityContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalDensityContinuousThm) At(m, v Typed[Real], J Typed[Set[Real]]) Fact {
+	return At(th.entry, m, v, J)
+}
+
 type normalDensityDefThm struct{ entry *registry.ProofEntry }
 
 func (th normalDensityDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -37,6 +49,42 @@ func (th normalDensityDefThm) DefinedConstant() core.ConstTermMeta {
 }
 
 func (th normalDensityDefThm) At(m, v, x Typed[Real]) Fact {
+	return At(th.entry, m, v, x)
+}
+
+type normalDensityEvenThm struct{ entry *registry.ProofEntry }
+
+func (th normalDensityEvenThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalDensityEvenThm) DepName() string { return th.entry.Name }
+
+func (th normalDensityEvenThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalDensityEvenThm) At(v, x Typed[Real]) Fact {
+	return At(th.entry, v, x)
+}
+
+type normalDensityExpTiltThm struct{ entry *registry.ProofEntry }
+
+func (th normalDensityExpTiltThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalDensityExpTiltThm) DepName() string { return th.entry.Name }
+
+func (th normalDensityExpTiltThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalDensityExpTiltThm) At(m, v, x Typed[Real]) Fact {
+	return At(th.entry, m, v, x)
+}
+
+type normalDensityNonnegThm struct{ entry *registry.ProofEntry }
+
+func (th normalDensityNonnegThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalDensityNonnegThm) DepName() string { return th.entry.Name }
+
+func (th normalDensityNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalDensityNonnegThm) At(m, v, x Typed[Real]) Fact {
 	return At(th.entry, m, v, x)
 }
 
@@ -68,6 +116,78 @@ func (th normalDistributionDefThm) At(m, v Typed[Real], E Typed[Set[Real]]) Fact
 	return At(th.entry, m, v, E)
 }
 
+type normalDistributionExpTiltThm struct{ entry *registry.ProofEntry }
+
+func (th normalDistributionExpTiltThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalDistributionExpTiltThm) DepName() string { return th.entry.Name }
+
+func (th normalDistributionExpTiltThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalDistributionExpTiltThm) At(m, v Typed[Real], h Typed[Fun[Real, Real]]) Fact {
+	return At(th.entry, m, v, h)
+}
+
+type normalDistributionIntervalMassThm struct{ entry *registry.ProofEntry }
+
+func (th normalDistributionIntervalMassThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalDistributionIntervalMassThm) DepName() string { return th.entry.Name }
+
+func (th normalDistributionIntervalMassThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalDistributionIntervalMassThm) At(m, v, l, u Typed[Real]) Fact {
+	return At(th.entry, m, v, l, u)
+}
+
+type normalDistributionIntervalMassReading struct{ fact Fact }
+
+func (th normalDistributionIntervalMassReading) AsFact() Fact { return th.fact }
+
+func (th normalDistributionIntervalMassThm) Read(instance any) normalDistributionIntervalMassReading {
+	return normalDistributionIntervalMassReading{fact: Read(th.entry, instance)}
+}
+
+func (th normalDistributionIntervalMassReading) At(m, v Typed[Real]) Fact {
+	return th.fact.At(m, v)
+}
+
+type normalDistributionLebesgueIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th normalDistributionLebesgueIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalDistributionLebesgueIntegralThm) DepName() string { return th.entry.Name }
+
+func (th normalDistributionLebesgueIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalDistributionLebesgueIntegralThm) At(m, v Typed[Real], h Typed[Fun[Real, Real]]) Fact {
+	return At(th.entry, m, v, h)
+}
+
+type normalDistributionLowerTailThm struct{ entry *registry.ProofEntry }
+
+func (th normalDistributionLowerTailThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalDistributionLowerTailThm) DepName() string { return th.entry.Name }
+
+func (th normalDistributionLowerTailThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalDistributionLowerTailThm) At(m, v, t Typed[Real]) Fact {
+	return At(th.entry, m, v, t)
+}
+
+type normalDistributionNoAtomThm struct{ entry *registry.ProofEntry }
+
+func (th normalDistributionNoAtomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalDistributionNoAtomThm) DepName() string { return th.entry.Name }
+
+func (th normalDistributionNoAtomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalDistributionNoAtomThm) At(m, v, t Typed[Real]) Fact {
+	return At(th.entry, m, v, t)
+}
+
 type normalDistributionProbabilityThm struct{ entry *registry.ProofEntry }
 
 func (th normalDistributionProbabilityThm) Entry() *registry.ProofEntry { return th.entry }
@@ -80,6 +200,118 @@ func (th normalDistributionProbabilityThm) At(m, v Typed[Real]) Fact {
 	return At(th.entry, m, v)
 }
 
+type normalDistributionUpperTailThm struct{ entry *registry.ProofEntry }
+
+func (th normalDistributionUpperTailThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalDistributionUpperTailThm) DepName() string { return th.entry.Name }
+
+func (th normalDistributionUpperTailThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalDistributionUpperTailThm) At(m, v, c Typed[Real]) Fact {
+	return At(th.entry, m, v, c)
+}
+
+type standardNormalCdfBoundsThm struct{ entry *registry.ProofEntry }
+
+func (th standardNormalCdfBoundsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th standardNormalCdfBoundsThm) DepName() string { return th.entry.Name }
+
+func (th standardNormalCdfBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th standardNormalCdfBoundsThm) At(t Typed[Real]) Fact {
+	return At(th.entry, t)
+}
+
+type standardNormalCdfDefThm struct{ entry *registry.ProofEntry }
+
+func (th standardNormalCdfDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th standardNormalCdfDefThm) DepName() string { return th.entry.Name }
+
+func (th standardNormalCdfDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th standardNormalCdfDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th standardNormalCdfDefThm) At(t Typed[Real]) Fact {
+	return At(th.entry, t)
+}
+
+type standardNormalCdfDerivativeThm struct{ entry *registry.ProofEntry }
+
+func (th standardNormalCdfDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th standardNormalCdfDerivativeThm) DepName() string { return th.entry.Name }
+
+func (th standardNormalCdfDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th standardNormalCdfDerivativeThm) At(t Typed[Real]) Fact {
+	return At(th.entry, t)
+}
+
+type standardNormalCdfIntegralThm struct{ entry *registry.ProofEntry }
+
+func (th standardNormalCdfIntegralThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th standardNormalCdfIntegralThm) DepName() string { return th.entry.Name }
+
+func (th standardNormalCdfIntegralThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th standardNormalCdfIntegralThm) At(a, b Typed[Real]) Fact {
+	return At(th.entry, a, b)
+}
+
+type standardNormalCdfIntegralReading struct{ fact Fact }
+
+func (th standardNormalCdfIntegralReading) AsFact() Fact { return th.fact }
+
+func (th standardNormalCdfIntegralThm) Read(instance any) standardNormalCdfIntegralReading {
+	return standardNormalCdfIntegralReading{fact: Read(th.entry, instance)}
+}
+
+type standardNormalCdfLimitsThm struct{ entry *registry.ProofEntry }
+
+func (th standardNormalCdfLimitsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th standardNormalCdfLimitsThm) DepName() string { return th.entry.Name }
+
+func (th standardNormalCdfLimitsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+type standardNormalCdfMonoThm struct{ entry *registry.ProofEntry }
+
+func (th standardNormalCdfMonoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th standardNormalCdfMonoThm) DepName() string { return th.entry.Name }
+
+func (th standardNormalCdfMonoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th standardNormalCdfMonoThm) At(a, b Typed[Real]) Fact {
+	return At(th.entry, a, b)
+}
+
+type standardNormalCdfMonoReading struct{ fact Fact }
+
+func (th standardNormalCdfMonoReading) AsFact() Fact { return th.fact }
+
+func (th standardNormalCdfMonoThm) Read(instance any) standardNormalCdfMonoReading {
+	return standardNormalCdfMonoReading{fact: Read(th.entry, instance)}
+}
+
+type standardNormalCdfReflectThm struct{ entry *registry.ProofEntry }
+
+func (th standardNormalCdfReflectThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th standardNormalCdfReflectThm) DepName() string { return th.entry.Name }
+
+func (th standardNormalCdfReflectThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th standardNormalCdfReflectThm) At(t Typed[Real]) Fact {
+	return At(th.entry, t)
+}
+
 type standardNormalDistributionFunctionLimitThm struct{ entry *registry.ProofEntry }
 
 func (th standardNormalDistributionFunctionLimitThm) Entry() *registry.ProofEntry { return th.entry }
@@ -90,6 +322,42 @@ func (th standardNormalDistributionFunctionLimitThm) AsFact() Fact { return proo
 
 func (th standardNormalDistributionFunctionLimitThm) At(ν Typed[Fun2[Nat, Set[Real], ExtendedNonnegReal]], t Typed[Real]) Fact {
 	return At(th.entry, ν, t)
+}
+
+type standardNormalUpperRayThm struct{ entry *registry.ProofEntry }
+
+func (th standardNormalUpperRayThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th standardNormalUpperRayThm) DepName() string { return th.entry.Name }
+
+func (th standardNormalUpperRayThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th standardNormalUpperRayThm) At(s Typed[Real]) Fact {
+	return At(th.entry, s)
+}
+
+type cdfTendsToOneAlongShiftsThm struct{ entry *registry.ProofEntry }
+
+func (th cdfTendsToOneAlongShiftsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cdfTendsToOneAlongShiftsThm) DepName() string { return th.entry.Name }
+
+func (th cdfTendsToOneAlongShiftsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cdfTendsToOneAlongShiftsThm) At(t Typed[Real]) Fact {
+	return At(th.entry, t)
+}
+
+type cdfTendsToZeroAlongShiftsThm struct{ entry *registry.ProofEntry }
+
+func (th cdfTendsToZeroAlongShiftsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cdfTendsToZeroAlongShiftsThm) DepName() string { return th.entry.Name }
+
+func (th cdfTendsToZeroAlongShiftsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cdfTendsToZeroAlongShiftsThm) At(t Typed[Real]) Fact {
+	return At(th.entry, t)
 }
 
 type normalDensityScaledThm struct{ entry *registry.ProofEntry }

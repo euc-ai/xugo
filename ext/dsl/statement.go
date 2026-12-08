@@ -289,6 +289,88 @@ func CanonicalParts(text string) (Statement, bool) {
 	return s, true
 }
 
+// StatementCut is a statement's canonical text (FormatStmtText) cut
+// where its parts meet: the leading binders, each hypothesis of the
+// top-level implication's ∧-joined antecedent, and each conjunct of the
+// consequent, every piece as the text prints it there — in parentheses
+// where the grammar needs them beside an ∧ or a ⇒. Joined again, the
+// binders, a space, the hypotheses by " ∧ ", " ⇒ " and the conjuncts by
+// " ∧ " are that text: a statement with no hypotheses has no " ⇒ ".
+type StatementCut struct {
+	Binders    string
+	Hypotheses []string
+	Conclusion []string
+}
+
+// CutStatement cuts a statement text where its parts meet
+// (StatementCut). The parts are SplitStatement's, a curried or
+// interleaved statement keeping its premises in the conclusion; a
+// parenthesized conjunction stays one piece. ok is false for a text that
+// does not parse or print, or one with a sequent prefix.
+func CutStatement(text string) (cut StatementCut, ok bool) {
+	ast, err := parseStmtAST(text)
+	if err != nil || ast.hasTurn || len(ast.decls) > 0 {
+		return StatementCut{}, false
+	}
+	parts, ok := splitStatementAST(ast)
+	if !ok {
+		return StatementCut{}, false
+	}
+	cut.Binders = parts.Binders
+	body := ast.body
+	for {
+		q, isQ := body.(*astQuantNode)
+		if !isQ || q.quantifier != utils.ForAllStr {
+			break
+		}
+		body = q.body
+	}
+	// Each piece is printed at the level and in the tail position the
+	// printer gives it inside the whole (stmtPrinter.node): the
+	// antecedent as the left of ⇒, its conjuncts the first as the left
+	// of ∧ and the rest as the right; the consequent as the right of ⇒,
+	// or as the body, its conjuncts the same, the last at the tail of
+	// the text unless it binds, which ∧ parenthesizes.
+	var pr stmtPrinter
+	conclusionLev := levExpr
+	if imp, isImp := body.(*astBinOp); isImp && imp.op == utils.ImplyStr && !impliesAgain(imp.right) {
+		hyps := conjunctionSpine(imp.left)
+		for i, h := range hyps {
+			lev := levConj + 1
+			switch {
+			case len(hyps) == 1:
+				lev = levImpl + 1
+			case i == 0:
+				lev = levConj
+			}
+			t, err := pr.node(h, lev, false)
+			if err != nil {
+				return StatementCut{}, false
+			}
+			cut.Hypotheses = append(cut.Hypotheses, t)
+		}
+		body, conclusionLev = imp.right, levImpl
+	}
+	conjuncts := conjunctionSpine(body)
+	for i, c := range conjuncts {
+		lev, tail := levConj+1, false
+		switch {
+		case len(conjuncts) == 1:
+			lev, tail = conclusionLev, true
+		case i == 0:
+			lev = levConj
+		case i == len(conjuncts)-1:
+			tail = !isWideBinder(c)
+		}
+		t, err := pr.node(c, lev, tail)
+		if err != nil {
+			return StatementCut{}, false
+		}
+		cut.Conclusion = append(cut.Conclusion, t)
+	}
+	return cut, true
+}
+
 // StandardParts reads a statement text in the standard form, `∀xs.
 // H₁ ∧ … ∧ Hₙ ⇒ C` with a conclusion that opens with neither ∀ nor ⇒,
 // into its parts (SplitStatement). A text in any other form — a premise

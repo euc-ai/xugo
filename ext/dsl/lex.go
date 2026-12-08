@@ -143,7 +143,7 @@ const (
 	// Operator and big-operator symbols a chapter's constant declares
 	// (operator.go, bigop.go): the scalar action's infix `•`, the
 	// relation `⟶` (a limit's "tends to", at the comparison level, with
-	// an optional `(at c)` point clause the parser reads like the
+	// an optional `(at …)` point clause the parser reads like the
 	// congruence's `(mod m)`), and the summation and product binders
 	// `Σ`, `Π`. The lexer knows only the alphabet; which constant a
 	// symbol spells is the scope's.
@@ -151,6 +151,10 @@ const (
 	tokTendsTo // ⟶
 	tokBigSum  // Σ
 	tokBigProd // Π
+	// tokInfinity is `+∞` or `-∞` (U+221E, its sign written directly
+	// before it): the point of a limit's `(at +∞)` clause, one token,
+	// read nowhere else. A bare `∞` is no token.
+	tokInfinity // +∞, -∞
 	// The power `x ^ n` a chapter's constant declares (operator.go): it
 	// binds tighter than the prefix `-` and `¬`, looser than `&` and
 	// application, and associates to the right (parser.go's parsePower).
@@ -284,6 +288,20 @@ func intervalBracketHint(r rune) string {
 	return ""
 }
 
+// infinityGlyph is `∞`, which the lexer reads only signed: `+∞` and
+// `-∞` are the tokInfinity of a limit's point clause.
+const infinityGlyph = "∞"
+
+// infinityHint is what the unknown-character refusal adds for a bare
+// `∞`: where an infinity is read, and how it is signed. Empty for any
+// other character.
+func infinityHint(r rune) string {
+	if string(r) == infinityGlyph {
+		return " — an infinity is written +∞ or -∞, the point of a limit's clause `f ⟶ l (at +∞)`"
+	}
+	return ""
+}
+
 func lex(input string) ([]token, *InputDiagnostic) {
 	var tokens []token
 	i := 0
@@ -320,6 +338,15 @@ func lex(input string) ([]token, *InputDiagnostic) {
 				i += 2
 				continue
 			}
+		}
+
+		// A signed infinity, `+∞` or `-∞`: one token, ahead of the
+		// single-char `+` and `-`.
+		if (r == '+' || r == '-') && strings.HasPrefix(input[i+size:], infinityGlyph) {
+			end := i + size + len(infinityGlyph)
+			tokens = append(tokens, token{tokInfinity, input[i:end], pos})
+			i = end
+			continue
 		}
 
 		// Single-char ASCII tokens.
@@ -488,7 +515,7 @@ func lex(input string) ([]token, *InputDiagnostic) {
 			Position:   pos,
 			Length:     size,
 			Code:       CodeUnknownSymbol,
-			Message:    fmt.Sprintf("unexpected character %q%s", string(r), intervalBracketHint(r)),
+			Message:    fmt.Sprintf("unexpected character %q%s%s", string(r), intervalBracketHint(r), infinityHint(r)),
 			Suggestion: "remove this character or replace with a valid symbol",
 		}
 	}

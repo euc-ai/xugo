@@ -24,6 +24,7 @@ package simplicial_module
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -701,22 +702,22 @@ var AlexanderWhitneyChainMap = alexanderWhitneyChainMapThm{family.Add(registry.P
 							"extract the horizontal term p + 1",
 							Simp(Fwd(horizontalInsert)),
 							By(
-								moduleV,
 								lowerIn,
 								horizontalEndIn,
 								horizontalNew,
 								num_segment.Finite.At(a.TermAs[Nat]("0"), p),
-								module.ModuleSumInsert.At(R, V, a.TermAs[Set[Nat]]("0 .. p"), a.TermAs[Nat]("p + 1"), H))),
+								finite_sum.ModuleSumInsert.Read(module.AddMonoidOn.Read(moduleV)).At(
+									a.TermAs[Set[Nat]]("0 .. p"), a.TermAs[Nat]("p + 1"), H))),
 						Case(
 							"extract the vertical term 0",
 							Simp(Fwd(verticalInsert)),
 							By(
-								moduleV,
 								tailIn,
 								verticalEndIn,
 								verticalNew,
 								num_segment.Finite.At(a.TermAs[Nat]("1"), a.TermAs[Nat]("q + 1")),
-								module.ModuleSumInsert.At(R, V, a.TermAs[Set[Nat]]("1 .. q + 1"), a.TermAs[Nat]("0"), G)))))
+								finite_sum.ModuleSumInsert.Read(module.AddMonoidOn.Read(moduleV)).At(
+									a.TermAs[Set[Nat]]("1 .. q + 1"), a.TermAs[Nat]("0"), G)))))
 				reindexedSums := a.Have(
 					"the two diagonal pieces are the lower horizontal sum and the vertical tail",
 					"module_sum(V.add, V.zero, 0 .. p, F) = «spliceLower» ∧ "+
@@ -727,7 +728,7 @@ var AlexanderWhitneyChainMap = alexanderWhitneyChainMapThm{family.Add(registry.P
 							By(
 								given[2],
 								num_segment.MembershipFromZero,
-								module.ModuleSumCongruence.At(
+								finite_sum.ModuleSumCongruence.At(
 									a.TermAs[Op[B]]("V.add"), a.TermAs[B]("V.zero"), a.TermAs[Set[Nat]]("0 .. p"), F, H))),
 						Case(
 							"translate and identify the upper range",
@@ -739,16 +740,15 @@ var AlexanderWhitneyChainMap = alexanderWhitneyChainMapThm{family.Add(registry.P
 									By(
 										shiftedIn,
 										shiftInjective,
-										moduleV,
 										num_segment.Finite.At(a.TermAs[Nat]("1"), a.TermAs[Nat]("q + 1")),
-										module.ModuleSumImage.At(
-											R, V, a.TermAs[Set[Nat]]("1 .. q + 1"), a.TermAs[Fun[Nat, Nat]]("λj:num. j + p"), F))),
+										finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(moduleV)).At(
+											a.TermAs[Set[Nat]]("1 .. q + 1"), a.TermAs[Fun[Nat, Nat]]("λj:num. j + p"), F))),
 								FinalLeg(
 									"the translated upper summands agree",
 									By(
 										given[3],
 										num_segment.Membership,
-										module.ModuleSumCongruence.At(
+										finite_sum.ModuleSumCongruence.At(
 											a.TermAs[Op[B]]("V.add"),
 											a.TermAs[B]("V.zero"),
 											a.TermAs[Set[Nat]]("1 .. q + 1"),
@@ -761,12 +761,11 @@ var AlexanderWhitneyChainMap = alexanderWhitneyChainMapThm{family.Add(registry.P
 					By(
 						splitIn,
 						disjointRanges,
-						moduleV,
 						reindexedSums,
 						num_segment.Finite.At(a.TermAs[Nat]("0"), p),
 						num_segment.Finite.At(a.TermAs[Nat]("p + 1"), a.TermAs[Nat]("p + q + 1")),
-						module.ModuleSumDisjointUnion.At(
-							R, V, a.TermAs[Set[Nat]]("0 .. p"), a.TermAs[Set[Nat]]("p + 1 .. p + q + 1"), F)))
+						finite_sum.ModuleSumDisjointUnion.Read(module.AddMonoidOn.Read(moduleV)).At(
+							a.TermAs[Set[Nat]]("0 .. p"), a.TermAs[Set[Nat]]("p + 1 .. p + q + 1"), F)))
 				partialSumsIn := a.Have(
 					"both nonshared partial sums lie in the module",
 					"«spliceLower» ∈ V.carrier ∧ «spliceTail» ∈ V.carrier",
@@ -1000,7 +999,7 @@ var AlexanderWhitneyChainMap = alexanderWhitneyChainMapThm{family.Add(registry.P
 						cornerSign := b.Have(
 							"the vertical corner carries alternating_sign(p) alone",
 							"«weightedVertical»(0) = alternating_sign(p) • «verticalFaces»(0)",
-							Simp(Fwd(comm_ring.AlternatingSignDef), Fwd(module.SmulOne.Read(commonModule))),
+							Simp(Fwd(group.AlternatingSignDef), Fwd(module.SmulOne.Read(commonModule))),
 							Basic())
 						b.Show(
 							"adjacent coefficients on the shared corner sum to zero",

@@ -2,7 +2,7 @@ package k_compact_support
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_topology"
 	"github.com/euc-ai/xugo/library/proofs/relations/equivalence"
@@ -35,7 +35,7 @@ var TripleInverse = tripleInverseThm{family.Add(registry.ProofEntry{
 		complex_topology.ContinuousAtConj,
 		complex_topology.ContinuousOnIffMap,
 		continuous.Compose,
-		module.ModuleSumMonoidHomomorphism,
+		finite_sum.ModuleSumMonoidHomomorphism,
 		complex_field.ConjMul,
 		complex_field.ConjConj,
 		complex_field.ConjAdd,

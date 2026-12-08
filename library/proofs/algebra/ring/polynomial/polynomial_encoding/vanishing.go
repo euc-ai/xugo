@@ -29,7 +29,7 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// SubstituteLastVariable — fixing the last of N + 1 variables at a value t of the ring gives a
+// substituteLastVariable — fixing the last of N + 1 variables at a value t of the ring gives a
 // polynomial in the first N variables, whose value at an N-tuple x is the value of p at x with t
 // put in the last place. The substitution is evaluation along the constants at the variables sent
 // to t and to themselves, all of them polynomials in the first N variables, so its value is one of
@@ -37,8 +37,8 @@ import (
 // variables. Evaluation at x after it is evaluation of p along the identity at the images of the
 // variables (polynomial_algebra_evaluation.PolynomialAlgebraEvalNatural), and those images are t for the
 // last variable and the coordinates of x for the others.
-var SubstituteLastVariable = substituteLastVariableThm{family.Add(registry.ProofEntry{
-	Name: "SubstituteLastVariable",
+var substituteLastVariable = substituteLastVariableThm{family.Add(registry.ProofEntry{
+	Name: "substituteLastVariable",
 	Key:  "prop_da758e9aa56dad93",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:comm_ring_on(A). ∀N:num. ∀t:A. ∀p:((num → num) → A).",
@@ -221,7 +221,7 @@ var SubstituteLastVariable = substituteLastVariableThm{family.Add(registry.Proof
 							p)))
 				imagesAtX := b.Have(
 					"those images are t for the last variable and the coordinates of x for the others",
-					"(λi:num. polynomial_algebra_eval(R, R, λa:A. a, x, «images»(i))) = (λi:num. COND(i = N, t, x(i)))",
+					"(λi:num. polynomial_algebra_eval(R, R, λa:A. a, x, «images»(i))) = λi:num. COND(i = N, t, x(i))",
 					Funext(),
 					Derive(func(c *Argument) {
 						i := c.FixAs[Nat]("i")
@@ -256,7 +256,7 @@ var SubstituteLastVariable = substituteLastVariableThm{family.Add(registry.Proof
 	}),
 })}
 
-// ZeroAfterEverySubstitution — a polynomial over an infinite domain that vanishes whenever one of
+// zeroAfterEverySubstitution — a polynomial over an infinite domain that vanishes whenever one of
 // its variables y is fixed at a value of the domain is zero. Read p as a polynomial in a new
 // variable X over the polynomials, y going to X and every other variable to its constant: this
 // expansion is a ring homomorphism into the polynomials over the polynomials, and evaluated at a
@@ -266,8 +266,8 @@ var SubstituteLastVariable = substituteLastVariableThm{family.Add(registry.Proof
 // polynomial has finitely many roots (polynomial_roots.RootBound), so the expansion is zero. At the
 // variable y it gives p back, since putting y for y fixes the constants and the variables
 // (polynomial_algebra_evaluation.PolynomialAlgebraEvalUnique); so p is the value of zero, zero.
-var ZeroAfterEverySubstitution = zeroAfterEverySubstitutionThm{family.Add(registry.ProofEntry{
-	Name: "ZeroAfterEverySubstitution",
+var zeroAfterEverySubstitution = zeroAfterEverySubstitutionThm{family.Add(registry.ProofEntry{
+	Name: "zeroAfterEverySubstitution",
 	Key:  "prop_77c7d8e74f3d5e1e",
 	Reading: "The infinite carrier is load-bearing: over a field with q elements " +
 		"the polynomial y^q − y in the one variable y vanishes at every value of y " +
@@ -277,10 +277,9 @@ var ZeroAfterEverySubstitution = zeroAfterEverySubstitutionThm{family.Add(regist
 		Hypotheses: []string{
 			"infinite(R.carrier)",
 			"p ∈ polynomial_algebra(R, 𝕌)",
-			"∀t:A. " +
-				"    t ∈ R.carrier ⇒ «substitution»(polynomial_algebra_const(R, t), p) = (λm:(num → num). R.zero)",
+			"∀t:A. t ∈ R.carrier ⇒ «substitution»(polynomial_algebra_const(R, t), p) = λm:(num → num). R.zero",
 		},
-		Conclusion: "p = (λm:(num → num). R.zero)",
+		Conclusion: "p = λm:(num → num). R.zero",
 		Abbrev: Abbrev{
 			{Name: "substitution", Text: "λs:((num → num) → A). λf:((num → num) → A). " +
 				"    polynomial_algebra_eval(R, " +
@@ -509,7 +508,7 @@ var ZeroAfterEverySubstitution = zeroAfterEverySubstitutionThm{family.Add(regist
 					By(tIn, ring_homomorphism.MapIn.Read(constants).AsFact().At(t)))
 				vanishesAtT := b.Have(
 					"the expansion of p vanishes at the constant t",
-					"«valueAt»(«expansion»(p), polynomial_algebra_const(R, t)) = (λm:(num → num). R.zero)",
+					"«valueAt»(«expansion»(p), polynomial_algebra_const(R, t)) = λm:(num → num). R.zero",
 					By(
 						tIn,
 						constantIn,
@@ -622,9 +621,9 @@ var ZeroAfterEverySubstitution = zeroAfterEverySubstitutionThm{family.Add(regist
 // polynomials in no variables that fixes the constants, so it is the identity
 // (polynomial_algebra_evaluation.PolynomialAlgebraEvalUnique), and that value is zero. In N + 1 variables,
 // fixing the last one at any t of R gives a polynomial in the first N whose value at an N-tuple is
-// the value of p with t put last (SubstituteLastVariable), zero; by the hypothesis of induction it
+// the value of p with t put last (substituteLastVariable), zero; by the hypothesis of induction it
 // is zero, and a polynomial all of whose substitutions of a constant for one variable vanish is
-// zero (ZeroAfterEverySubstitution).
+// zero (zeroAfterEverySubstitution).
 var PolynomialVanishingIsZero = polynomialVanishingIsZeroThm{family.Add(registry.ProofEntry{
 	Name: "PolynomialVanishingIsZero",
 	Key:  "prop_ca5a44febd17d691",
@@ -638,7 +637,7 @@ var PolynomialVanishingIsZero = polynomialVanishingIsZeroThm{family.Add(registry
 			"p ∈ polynomial_algebra(R, {i:num | i < N})",
 			"∀x:(num → A). ring_tuple(R, N, x) ⇒ polynomial_value(R, p, x) = R.zero",
 		},
-		Conclusion: "p = (λm:(num → num). R.zero)",
+		Conclusion: "p = λm:(num → num). R.zero",
 		Abbrev: Abbrev{
 			{Name: "substitution", Text: "λs:((num → num) → A). λf:((num → num) → A). " +
 				"    polynomial_algebra_eval(R, " +
@@ -753,7 +752,7 @@ var PolynomialVanishingIsZero = polynomialVanishingIsZeroThm{family.Add(registry
 						tIn := c.Assume()
 						substituted := c.Conjuncts(
 							GroupPremises(
-								given[1], SubstituteLastVariable.Read(ring).At(c.TermAs[Nat]("N"), c.MemberOf[on.R](t, tIn), p)),
+								given[1], substituteLastVariable.Read(ring).At(c.TermAs[Nat]("N"), c.MemberOf[on.R](t, tIn), p)),
 							"p with t in the last place is a polynomial in the first N variables",
 							"whose value at an N-tuple is the value of p at it with t put last")
 						extended := c.Have(
@@ -837,7 +836,7 @@ var PolynomialVanishingIsZero = polynomialVanishingIsZeroThm{family.Add(registry
 						set_basic.SubsetDef))
 				b.Show(
 					"a polynomial all of whose substitutions of a constant for the last variable vanish is zero",
-					By(given[0], inAll, substitutions, ZeroAfterEverySubstitution.Read(R).At(b.TermAs[Nat]("N"), p)))
+					By(given[0], inAll, substitutions, zeroAfterEverySubstitution.Read(R).At(b.TermAs[Nat]("N"), p)))
 			})
 	}),
 })}

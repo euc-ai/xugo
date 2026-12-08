@@ -112,15 +112,11 @@ var SymmetricGroupMapsInto = symmetricGroupMapsIntoThm{family.Add(registry.Proof
 		},
 		Conclusion: "permutation_map(q, x) ∈ t",
 	},
-		func(arg *Argument, t *Expr[Set[A]], q *Expr[Permutation[A]], x *Expr[A], given Fact) {
-			parts := arg.Conjuncts(
-				given,
-				"q moves no point outside t",
-				"x lies in t")
+		func(arg *Argument, t *Expr[Set[A]], q *Expr[Permutation[A]], x *Expr[A], supported, member Fact) {
 			fixes := arg.Have(
 				"q leaves every point outside t where it is",
 				"∀y:A. y ∉ t ⇒ permutation_map(q, y) = y",
-				By(parts[0], InSymmetricGroup))
+				By(supported, InSymmetricGroup))
 			separates := arg.Have(
 				"and q separates points",
 				"∀u v:A. permutation_map(q, u) = permutation_map(q, v) ⇒ u = v",
@@ -128,9 +124,44 @@ var SymmetricGroupMapsInto = symmetricGroupMapsIntoThm{family.Add(registry.Proof
 			arg.Show(
 				"an image outside t would stay put, making x its own image",
 				By(
-					parts[1],
+					member,
 					fixes.At(arg.TermAs[A]("permutation_map(q, x)")),
 					separates.At(arg.TermAs[A]("permutation_map(q, x)"), x)))
+		}),
+})}
+
+// SymmetricGroupMapsOnto — a permutation moving no point outside t carries
+// t onto t. It keeps t in t, and it keeps the complement of t too, fixing
+// each point there; and a permutation reaches every point, from its image
+// under the inverse permutation, so a point of t is reached from a point
+// that lies in t.
+var SymmetricGroupMapsOnto = symmetricGroupMapsOntoThm{family.Add(registry.ProofEntry{
+	Name: "SymmetricGroupMapsOnto",
+	Key:  "prop_ef7b56ee9aafc9b9",
+	Build: family.Theorem(Statement{
+		Binders:    "∀t:set(A). ∀q:permutation(A).",
+		Hypotheses: []string{"q ∈ symmetric_group(t)"},
+		Conclusion: "image(permutation_map(q), t) = t",
+	},
+		func(arg *Argument, t *Expr[Set[A]], q *Expr[Permutation[A]], supported Fact) {
+			keeps := arg.Have(
+				"q sends a point into t exactly when the point lies in t: a point outside t stays put",
+				"∀x:A. permutation_map(q, x) ∈ t ⇔ x ∈ t",
+				arg.ForEach(func(x *Expr[A]) Action {
+					return By(supported, InSymmetricGroup.At(t, q), SymmetricGroupMapsInto.At(t, q, x))
+				}))
+			reaches := arg.Have(
+				"q reaches every point, from its image under the inverse permutation",
+				"∀y:A. ∃x:A. permutation_map(q, x) = y",
+				arg.ForEach(func(y *Expr[A]) Action {
+					return By(Normalized, MapInverseRight.At(q, y))
+				}))
+			arg.Show(
+				"so q carries t onto t",
+				By(
+					keeps,
+					reaches,
+					set_image.SurjectiveImageEq.At(arg.TermAs[Fun[A, A]]("permutation_map(q)"), t, t)))
 		}),
 })}
 

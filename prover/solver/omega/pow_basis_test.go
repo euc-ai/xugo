@@ -4,8 +4,9 @@ package omega
 // branch): a literal-exponent `real_pow`/`int_pow` is read as the monomial it
 // denotes, so a power and a written-out product are one unknown. These tests
 // pin the two spellings meeting, the lockstep between the model and the
-// unfold, the boundary (symbolic exponent), num's twin, and that the term
-// itself is untouched so the pow handlers still see what the author wrote.
+// unfold, the boundary (symbolic exponent), a base that carries a
+// subtraction, num's twin, and that the term itself is untouched so the pow
+// handlers still see what the author wrote.
 
 import (
 	"slices"
@@ -72,32 +73,89 @@ func TestPowBasis_SymbolicExponentStaysOpaque(t *testing.T) {
 	}
 }
 
-// TestPowBasis_SubNegBaseStaysOpaque: a base carrying subtraction is NOT read
-// as a monomial. linOf never expands a sub — that is the signed normalizer's
-// job, and it runs on hypotheses only — so such a power would read expanded on
-// one side of a refutation and unexpanded on the other. The corpus witness is
-// real_sqrt.ApproachFromAbove, whose hypothesis linking `real_pow(x−w, 2)` to
-// its expansion becomes a tautology the moment the power expands too, leaving
-// the goal's own copy unlinked.
-func TestPowBasis_SubNegBaseStaysOpaque(t *testing.T) {
+// TestPowBasis_SubNegBaseIsItsProduct: a base carrying a subtraction or a
+// negation is read as the same base in a written-out product is. linOf reads
+// the power as the monomial of its factors, the base's difference one atom;
+// the proof side proves that form; and the signed normalizer multiplies the
+// power out to the polynomial it multiplies the product out to.
+func TestPowBasis_SubNegBaseIsItsProduct(t *testing.T) {
 	installTestBundle(t)
 	for _, base := range []string{"x - w", "-x", "(x - w) * y", "x + (y - w)"} {
-		term := realPowT(rr(base), Numeral(2))
-		if _, ok := realDomain.powChainOf(term); ok {
-			t.Errorf("powChainOf expanded a base carrying sub/neg: %s", base)
+		b := rr(base)
+		power, product := realPowT(b, Numeral(2)), realStarT(b, b)
+		if _, ok := realDomain.powChainOf(power); !ok {
+			t.Errorf("powChainOf declined real_pow(%s, 2)", base)
 		}
-		lf, ok := realDomain.linOf(term)
-		if !ok {
-			t.Fatalf("linOf declined real_pow(%s, 2)", base)
+		model, ok := realDomain.linOf(power)
+		written, okWritten := realDomain.linOf(product)
+		if !ok || !okWritten || !sameLinForm(model, written) {
+			t.Errorf("real_pow(%s, 2) read as %v, its product as %v", base,
+				realDomain.buildTerm(model), realDomain.buildTerm(written))
 		}
-		if len(lf.monos) != 1 || !lf.monos[0].atom.AlphaEquals(term) {
-			t.Errorf("real_pow(%s, 2) read as %v; want the opaque atom", base, realDomain.buildTerm(lf))
+		proved, w, ok := realRing.normalizeProof(power)
+		if !ok || !sameLinForm(model, proved) || !prop.Lhs(w).AlphaEquals(power) {
+			t.Errorf("real_pow(%s, 2): the proof form diverges from the model", base)
+		}
+		if !realSubneg.hasSubNeg(power) {
+			t.Errorf("real_pow(%s, 2) carries its base's sub/neg", base)
+		}
+		pp, np, wp, ok := realSubneg.signedNorm(power)
+		pw, nw, _, okWritten := realSubneg.signedNorm(product)
+		if !ok || !okWritten || !sameLinForm(pp, pw) || !sameLinForm(np, nw) {
+			t.Errorf("real_pow(%s, 2) and its product differ in signed form", base)
+		} else if !prop.Lhs(wp).AlphaEquals(power) {
+			t.Errorf("real_pow(%s, 2): the signed form is proved of %v", base, prop.Lhs(wp))
 		}
 	}
-	// A sub-free base still expands — the guard is about sub, not about
-	// compound bases.
-	if _, ok := realDomain.powChainOf(realPowT(rr("x + y"), Numeral(2))); !ok {
-		t.Error("a sub-free compound base must still expand")
+	// A power the basis does not read carries nothing: a symbolic exponent.
+	n := ext.Var(ext.TermName("n"), dsl.NumType)
+	if realSubneg.hasSubNeg(realPowT(rr("x - w"), n)) {
+		t.Error("a symbolic power is one atom, whatever its base")
+	}
+}
+
+// TestPowBasis_SubNegBaseUnderACofactor: the power of a difference is its
+// product wherever it stands — multiplied by another unknown, on either side
+// of the square guard (subneg.go moveAcrossCmp), and in its sign.
+func TestPowBasis_SubNegBaseUnderACofactor(t *testing.T) {
+	installTestBundle(t)
+	rows := []struct {
+		name string
+		hyps []Term
+		goal Term
+	}{
+		{"times a variable, a subtraction beside it", nil,
+			pb("y * real_pow(x - m, 2) = y * x * x - &2 * y * x * m + y * m * m")},
+		{"times a variable, the square the only subtraction", nil,
+			pb("y * real_pow(x - m, 2) + &2 * y * x * m = y * x * x + y * m * m")},
+		{"a cube times a variable", nil,
+			pb("y * real_pow(x - m, 3) = y * x * x * x - &3 * y * x * x * m + &3 * y * x * m * m - y * m * m * m")},
+		{"the power in a hypothesis, the product in the goal",
+			[]Term{pb("y * real_pow(x - m, 2) <= c")}, pb("y * ((x - m) * (x - m)) <= c")},
+		{"the product in a hypothesis, the power in the goal",
+			[]Term{pb("y * ((x - m) * (x - m)) <= c")}, pb("y * real_pow(x - m, 2) <= c")},
+		{"the square's sign bounds what it is below",
+			[]Term{pb("real_pow(x - m, 2) <= c")}, pb("&0 <= c")},
+		{"the square's sign times a positive factor",
+			[]Term{pb("&0 < y")}, pb("&0 <= y * real_pow(x - m, 2)")},
+		{"the square of a nonzero difference is positive",
+			[]Term{pb("~(x = m)")}, pb("&0 < real_pow(x - m, 2)")},
+		{"a negation under a cofactor", nil, pb("y * real_pow(-x, 2) = y * x * x")},
+	}
+	for _, r := range rows {
+		t.Run(r.name, func(t *testing.T) {
+			if !realDecides(t, r.hyps, r.goal) {
+				t.Errorf("declined %v under %v", r.goal, r.hyps)
+			}
+		})
+	}
+	x, m, y := intVar("x"), intVar("m"), intVar("y")
+	square := intPowT(intSubT(x, m), Numeral(2))
+	xx, mm, xm := intStarT(x, x), intStarT(m, m), intStarT(x, m)
+	identity := eqT(intPlusT(intStarT(y, square), intStarT(intLit(2), intStarT(y, xm))),
+		intPlusT(intStarT(y, xx), intStarT(y, mm)))
+	if !intDecides(t, nil, identity) {
+		t.Errorf("declined %v over ℤ", identity)
 	}
 }
 
@@ -229,12 +287,11 @@ func TestPowBasis_NumTwin(t *testing.T) {
 	}
 }
 
-// TestPowBasis_SubNegBaseExpansionRow: a power whose base carries sub/neg
-// stays one unknown (TestPowBasis_SubNegBaseStaysOpaque) and so keeps the
-// sign an even power has; beside it the expansion row gives the same unknown
-// its polynomial, as a square written as a product gets (subneg.go
-// expansionRow), so an identity that needs the power multiplied out closes —
-// in either spelling of the square.
+// TestPowBasis_SubNegBaseExpansionRow: an even power whose base carries
+// sub/neg is the square its product is, one unknown under the square guard,
+// and so keeps the sign a square has; beside it the expansion row gives that
+// unknown its polynomial (subneg.go expansionRow), so an identity that needs
+// the power multiplied out closes — in either spelling of the square.
 func TestPowBasis_SubNegBaseExpansionRow(t *testing.T) {
 	installTestBundle(t)
 	closes := []struct {

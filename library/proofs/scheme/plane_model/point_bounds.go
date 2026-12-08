@@ -22,6 +22,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/good_localization"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_away"
+	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -281,7 +282,7 @@ var PlaneGoodOpenUniformBadPointBound = planeGoodOpenUniformBadPointBoundThm{fam
 				By(
 					subfieldK,
 					curve,
-					curve_point_count.CurveOverLineChartsInField.Read(M).At(K, k, chart, second, overlap, t)))
+					algebraic_curve.CurveOverLineChartsInField.Read(M).At(K, k, chart, second, overlap, t)))
 			finitePoints := arg.Conjuncts(
 				GroupPremises(
 					subfieldK,
@@ -456,7 +457,7 @@ var PlaneGoodOpenUniformBadPointBound = planeGoodOpenUniformBadPointBoundThm{fam
 // finite subfield. The plane charts are a curve over the line at t
 // (PlaneEquationBiaffineCurve); both first charts are subrings of M lying in K,
 // with fraction field K, holding k[t] and free of finite rank over it
-// (curve_point_count.CurveOverLineFirstChart), so finitely generated over it
+// (algebraic_curve.CurveOverLineFirstChart), so finitely generated over it
 // (principal_ideal_domain.FiniteBasisFinitelyGenerated); one nonzero d in k[t]
 // makes them agree (good_localization.ModelsAgreeInSubfield), and d is a(t). The
 // counts are those of two curves over the line in K
@@ -542,8 +543,8 @@ var FunctionFieldModelsAgreeOffFiniteSet = functionFieldModelsAgreeOffFiniteSetT
 					inField,
 					curve,
 					planeCurve,
-					curve_point_count.CurveOverLineFirstChart.Read(M).At(K, k, A0, A1, A01, t),
-					curve_point_count.CurveOverLineFirstChart.Read(M).At(K, k, chart, second, overlap, t),
+					algebraic_curve.CurveOverLineFirstChart.Read(M).At(K, k, A0, A1, A01, t),
+					algebraic_curve.CurveOverLineFirstChart.Read(M).At(K, k, chart, second, overlap, t),
 					principal_ideal_domain.FiniteBasisFinitelyGenerated.At(scalars, vectors),
 					principal_ideal_domain.FiniteBasisFinitelyGenerated.At(scalars, chartVectors),
 					good_localization.ModelsAgreeInSubfield.Read(M).At(K, polynomials, A0, chart)))
@@ -567,7 +568,7 @@ var FunctionFieldModelsAgreeOffFiniteSet = functionFieldModelsAgreeOffFiniteSetT
 					M,
 					inField,
 					curve,
-					curve_point_count.CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t),
+					algebraic_curve.CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t),
 					field.SubfieldSubset.At(ops, K)))
 			nonzero := arg.Have(
 				"a is not the zero polynomial, whose value at t is zero while d is not",

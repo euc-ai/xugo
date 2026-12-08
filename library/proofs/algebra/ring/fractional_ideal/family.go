@@ -25,6 +25,9 @@ var familyCNF []byte
 // family is the family handle. The recorder derives
 // fractional_ideal/fractional_ideal.cnf.pb from the name's basename, and
 // the registered entry prefix is `fractional_ideal.<Member>`.
+// The table's `wf` names spell the chapter's setting, the field L as a
+// module over its subring S: the scalars, the module, its submodules, and
+// the product, inverse, invertibility, span and ideals formed there.
 var family = registry.NewFamily("algebra/ring/fractional_ideal", familyCNF).WithAbbrev(Abbrev{
 	{Name: "wfScalars", Text: "restrict_ring(field_ring(L), S)"},
 	{Name: "wfField", Text: "regular_module(field_ring(L))"},

@@ -10,6 +10,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -60,8 +61,8 @@ var SquareFieldFrobenius = squareFieldFrobeniusThm{family.Add(registry.ProofEntr
 			"ring_prime_characteristic(field_ring(M), p)",
 			By(
 				restrictedPrime,
-				PrimeCharacteristicDef.At(a.TermAs[RingOps[A]]("field_ring(restrict_field(M, k))"), p),
-				PrimeCharacteristicDef.At(ambient, p)))
+				ring.PrimeCharacteristicDef.At(a.TermAs[RingOps[A]]("field_ring(restrict_field(M, k))"), p),
+				ring.PrimeCharacteristicDef.At(ambient, p)))
 		e, sizePower := a.ObtainAs[Nat](
 			"the finite field k has a power of p elements",
 			"∃e:num. s * s = p ^ e",
@@ -72,7 +73,7 @@ var SquareFieldFrobenius = squareFieldFrobeniusThm{family.Add(registry.ProofEntr
 			By(
 				sizePower,
 				prime,
-				PrimeCharacteristicDef.At(ambient, p),
+				ring.PrimeCharacteristicDef.At(ambient, p),
 				nat_prime.PrimePowerSquareRoot.At(p, e, s)))
 		a.Show(
 			"the map is a Frobenius power of M, and an involution of k",

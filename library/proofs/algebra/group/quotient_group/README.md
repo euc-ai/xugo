@@ -36,11 +36,16 @@ operation and a carrier set. Under a group law they are supplied as
 | `LeftCosetsDef` | `left_cosets(mul, c, N) = quotient_on(c, λx y. y ∈ left_coset(mul, x, N))` |
 | `QuotientGroupDef` | `quotient_group(G, N) = mk_group(set_mul(G.mul), N, set_inv(G.inv), left_cosets(G.mul, G.carrier, N))` |
 | `LeftCosetsImage` | for a carrier subset, its cosets are the image of the carrier under the coset map |
+| `LeftCosetImageEq` | two points of the carrier have the same coset of a subgroup f(S) exactly when the second is the first times some f(z), z ∈ S |
 | `LeftCosetsFinite` | `finite(c) ⇒ finite(left_cosets(mul, c, h))`: a finite set has finitely many left cosets of any set, for any operation |
 | `InLeftCosets` | a coset is the coset of some carrier point |
 | `LeftCosetInLeftCosets` | a carrier point's coset of a carrier subset is a coset |
 | `SubgroupInLeftCosets` | `subgroup(G, N) ⇒ N ∈ left_cosets(G.mul, G.carrier, N)` |
+| `CosetRelationQuotient` | `subgroup(G, N) ∧ (∀p q. p ∈ G.carrier ⇒ (R(p, q) ⇔ q ∈ left_coset(G.mul, p, N))) ⇒ quotient_on(G.carrier, R) = left_cosets(G.mul, G.carrier, N) ∧ equivalence_class(R, G.one) = N` |
 | `ForallInLeftCosets`, `ForallInLeftCosetsPair` | universal statements about cosets read at one or two representatives |
+| `LeftTransversalDef` | `left_transversal(G, h, r)`: r picks in each left coset of h a point of the carrier whose coset it is |
+| `LeftTransversalExists` | a subset of the carrier has a left transversal |
+| `LeftTransversalCoordinates` | for a left transversal r of a subgroup h, a carrier point x is r(xh) times the point r(xh)⁻¹·x of h |
 
 The carrier is closed under the coset relation of a carrier subset.
 Its quotient is therefore the image under the class map, and the
@@ -63,7 +68,10 @@ a group.
 |---|---|
 | `LeftCosetMulOn` | for normal `N` and carrier points `x,y`, the product of their cosets is the coset of `x * y` |
 | `LeftCosetInvOn` | the inverse of a carrier point's coset is the coset of its inverse |
+| `QuotientProjectionOn` | The map sending a group element to its coset modulo a normal subgroup is a surjective homomorphism. |
 | `QuotientGroupOn` | `normal_subgroup(G, N) ⇒ group_on(quotient_group(G, N))` |
+| `QuotientAbelianGroupOn` | `abelian_group_on(G) ∧ subgroup(G, N) ⇒ abelian_group_on(quotient_group(G, N))` |
+| `LeftCosetsFixedByMap` | a map of G onto itself that moves every point within its coset of a subgroup N carries each coset of N onto itself |
 | `ProjectionKernelOn` | `subgroup(G, N) ⇒ group_kernel(N, G.carrier, coset_map(G.mul, N)) = N` |
 | `LeftCosetIsSubgroupIffIn` | `subgroup(G, h)` ⇒ `left_coset(G.mul, x, h) = h ⇔ x ∈ h` for `x` in `G.carrier` |
 | `QuotientTrivialIff` | `subgroup(G, N) ⇒ (left_cosets(G.mul, G.carrier, N) = {N} ⇔ N = G.carrier)` |
@@ -85,7 +93,12 @@ say), the index of h is finite exactly when the index of k and that of h
 in k are, and it is then their product, [G : h] = [G : k] · [k : h]:
 each coset of k splits into [k : h] cosets of h, the translates of the
 cosets of h in k. A strictly larger subgroup has a strictly smaller
-finite index.
+finite index. The kernel of an endomorphism of a finite group has as
+many points as its image has cosets, the fibres of the endomorphism being
+the cosets of its kernel. And when maps f and g of a group to itself
+induce endomorphisms of two finite quotients, f of the quotient that
+kills the image of g and g of the one that kills the image of f, the
+two induced endomorphisms have kernels of one order.
 
 | member | statement under `group_on(G)` |
 |---|---|
@@ -93,6 +106,8 @@ finite index.
 | `LagrangeIndex` | `finite(G.carrier) ∧ subgroup(G, h) ⇒ card(G.carrier) = card(h) * card(left_cosets(G.mul, G.carrier, h))`: the order of a finite group is a subgroup's order times its index |
 | `FiniteIffSubgroupAndCosets` | `subgroup(G, h) ⇒ (finite(G.carrier) ⇔ finite(h) ∧ finite(left_cosets(G.mul, G.carrier, h)))`: a group is finite exactly when a subgroup and its set of cosets are |
 | `IndexMultiplicative` | `subgroup(G, k) ∧ h ⊆ k ∧ G.one ∈ h ⇒ (finite(left_cosets(G.mul, G.carrier, h)) ⇔ finite(left_cosets(G.mul, G.carrier, k)) ∧ finite(left_cosets(G.mul, k, h))) ∧ (finite(left_cosets(G.mul, G.carrier, h)) ⇒ card(left_cosets(G.mul, G.carrier, h)) = card(left_cosets(G.mul, G.carrier, k)) * card(left_cosets(G.mul, k, h)))`: the index is multiplicative along a tower, finite or not; `h` need only lie in `k` and hold the identity |
+| `FiniteEndomorphismKernelIndex` | `group_homomorphism(G, G, f) ∧ finite(G.carrier) ⇒ card(group_kernel(G.one, G.carrier, f)) = card(left_cosets(G.mul, G.carrier, image(f, G.carrier)))`: the kernel of an endomorphism of a finite group has as many points as its image has cosets |
+| `FiniteQuotientKernelInterchange` | for `p`, `q` homomorphisms of G onto finite groups H₁, H₂ with kernels `image(g, G.carrier)` and `image(f, G.carrier)`, and endomorphisms `f'`, `g'` of H₁, H₂ with `f'(p(x)) = p(f(x))` and `g'(q(x)) = q(g(x))` on `G.carrier`: `card(group_kernel(H₁.one, H₁.carrier, f')) = card(group_kernel(H₂.one, H₂.carrier, g'))` |
 | `StrictInclusionLowersIndex` | `subgroup(G, h) ∧ subgroup(G, k) ∧ h ⊆ k ∧ h ≠ k ∧ finite(left_cosets(G.mul, G.carrier, h)) ⇒ card(left_cosets(G.mul, G.carrier, k)) < card(left_cosets(G.mul, G.carrier, h))`: a strictly larger subgroup has a strictly smaller finite index |
 
 ## The correspondence
@@ -126,8 +141,18 @@ point is reached by the coset of its preimage.
 |---|---|
 | `InducedMapCosetWithin` | for a subgroup inside the kernel, the induced value of a carrier point's coset is its image under `f` |
 | `InducedMapCoset` | this reading at the kernel itself |
-| `ImageLeftCosetMul` | if `f` carries a subgroup `N` into a subgroup `K`, then `image(f, uN) K = f(u) K` for source carrier points |
 | `FirstIsomorphism` | the induced map is a group isomorphism from the quotient by the kernel onto the image |
+
+## Homomorphisms between quotients
+
+A homomorphism `f` that carries `N` into `M` carries each coset of `N` into one coset of `M`, so it induces a homomorphism of the quotient groups, `X ↦ image(f, X)·M`: the quotient maps compose with `f`, and a map constant on the fibres of a surjective homomorphism factors through it (`group_homomorphism.FactorThroughSurjectionHom`).
+
+| member | statement |
+|---|---|
+| `ImageLeftCosetMul` | if `f` carries a subgroup `N` into a subgroup `K`, then `image(f, uN) K = f(u) K` for source carrier points |
+| `ImageLeftCoset` | `N ⊆ G.carrier ∧ u ∈ G.carrier ⇒ image(f, left_coset(u, N)) = left_coset(f(u), image(f, N))` |
+| `ImageCosetWellDefined` | `subgroup(G, N) ∧ subgroup(H, M) ∧ (∀u. u ∈ N ⇒ f(u) ∈ M) ∧ p ∈ G.carrier ∧ y ∈ left_coset(G.mul, p, N) ⇒ left_coset(H.mul, f(y), M) = left_coset(H.mul, f(p), M)` |
+| `InducedQuotientHom` | `normal_subgroup(G, N) ∧ normal_subgroup(H, M) ∧ (∀u. u ∈ N ⇒ f(u) ∈ M) ⇒ group_homomorphism(quotient_group(G, N), quotient_group(H, M), λX. set_mul(H.mul, image(f, X), M))` |
 
 ## Whole-type views
 

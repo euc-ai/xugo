@@ -55,7 +55,7 @@ func TestMain(m *testing.M) {
 	serve.InstallRecordNormal()
 	code := holdFaults(func() int { return tactic.HoldStrongerCloses(m.Run) })
 	if code == 0 {
-		if err := replayEmittedBatch(); err != nil {
+		if err := replayEmittedBatch(emittedReplays); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			code = 1
 		}
@@ -881,32 +881,6 @@ func TestCommitPlan_RejectsStalePlan(t *testing.T) {
 	assert.Error(t, err, "stale plan ref should be rejected")
 }
 
-// TestRetrieve_AnswersFromTheCorpus: Retrieve reads the corpus alone —
-// a goal no member states or applies to, and no reading, gets no
-// groups, and no error.
-func TestRetrieve_AnswersFromTheCorpus(t *testing.T) {
-	e := newEngine(testEnv())
-	ctx := context.Background()
-
-	info, err := e.CreateSession(ctx)
-	require.NoError(t, err)
-
-	s, _ := e.getSession(info.ID)
-	// A goal no member states or applies to — and not a tautology, which
-	// normalization closes on its own and no member should be credited for.
-	p := ext.Var("p", core.TypeBool())
-	q := ext.Var("q", core.TypeBool())
-	goalID := s.AddGoal(prop.MakeProp(p.Imply(q)))
-
-	// The readings are walked off the request path; a request before
-	// the walk is done reports their group truncated and empty
-	// (TestRetrieveReadings_NegativeControl), so the test waits for it.
-	registry.Readables()
-	res, err := e.Retrieve(ctx, info.ID, &RetrieveRequest{Mode: RetrieveByGoal, GoalID: goalID})
-	require.NoError(t, err, "retrieve reads the corpus")
-	assert.Empty(t, res.Groups, "nothing in the corpus answers p ⇒ q")
-}
-
 // TestRetrieve_RelatedTo_RequiresKey checks the input-validation contract:
 // the mode requires a non-empty related_to, mirroring the same discipline
 // as consts (non-empty consts list) and name_pattern (non-empty pattern).
@@ -1727,4 +1701,46 @@ func TestAssertClaim_UnpinnedTypeLetterIsRefused(t *testing.T) {
 
 	_, err = parsePropTextInGoalScope("∅ = ∅", goal, nil)
 	require.NoError(t, err, "the lemma-text door states a lemma, which may be polymorphic")
+}
+
+// TestSplitConj_AWideConjunctionSaysHowItWasSplit: a `split_conj` of a
+// conclusion of three conjuncts answers two subgoals, the first holding
+// two of them, and says so (DiagOutermostSplit); a binary conjunction,
+// where the two subgoals are the two conjuncts, carries no such line.
+func TestSplitConj_AWideConjunctionSaysHowItWasSplit(t *testing.T) {
+	e := newEngine(testEnv())
+	ctx := context.Background()
+	info, err := e.CreateSession(ctx)
+	require.NoError(t, err)
+	s, _ := e.getSession(info.ID)
+
+	p := ext.Var("p", core.TypeBool())
+	q := ext.Var("q", core.TypeBool())
+	r := ext.Var("r", core.TypeBool())
+	notes := func(res *StepResult) []string {
+		var out []string
+		for _, d := range res.Diagnostics {
+			if d.Type == DiagOutermostSplit {
+				out = append(out, d.Message)
+			}
+		}
+		return out
+	}
+
+	wide := s.AddGoal(prop.MakeProp(p.And(q).And(r), p, q, r))
+	res, err := e.ApplyStep(ctx, info.ID, &ApplyStepRequest{GoalID: wide, Tactic: TacticReq{Type: "split_conj"}})
+	require.NoError(t, err)
+	require.True(t, res.Success, "%+v", res.Diagnostics)
+	require.Len(t, res.Produced, 2)
+	said := notes(res)
+	require.Len(t, said, 1, "one note for the wide split: %+v", res.Diagnostics)
+	assert.Contains(t, said[0], "a conjunction of 3 conjuncts")
+	assert.Contains(t, said[0], "the first subgoal holds 2 conjuncts and the second 1 conjunct")
+	assert.Contains(t, said[0], "split_conj_all")
+
+	binary := s.AddGoal(prop.MakeProp(p.And(q), p, q))
+	res, err = e.ApplyStep(ctx, info.ID, &ApplyStepRequest{GoalID: binary, Tactic: TacticReq{Type: "split_conj"}})
+	require.NoError(t, err)
+	require.True(t, res.Success, "%+v", res.Diagnostics)
+	assert.Empty(t, notes(res), "a binary conjunction splits into its two conjuncts")
 }

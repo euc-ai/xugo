@@ -9,6 +9,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -19,12 +20,14 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
+	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -194,7 +197,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 							ByArith(room))
 						unit := d.TermAs[Fun[Nat, A]]("delta_at(k)")
 						next := d.TermAs[Fun2[Nat, Nat, A]]("matrix_replace_column(«R», n, Q, k, delta_at(k))")
-						padding := determinant.MatrixOverEntries.Read(ringS).At(n, Q)
+						padding := matrix.MatrixOverEntries.Read(ringS).At(n, Q)
 						recursion := d.Have(
 							"the determinant is z times the one for Q with column k replaced "+
 								"by e_k, minus the one for Q, both shifted k columns deep",
@@ -218,7 +221,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 										"    k, "+
 										"    λr:num. z * matrix_identity(field_ring(L), n, r, k) - Q(r, k))",
 									Derive(func(f *Argument) {
-										f.Do(Simp(Fwd(determinant.ColumnReplaceDef)), Funext())
+										f.Do(Simp(Fwd(matrix.ColumnReplaceDef)), Funext())
 										r, s := f.FixAs[Nat]("r"), f.FixAs[Nat]("s")
 										f.Do(CondRewrite())
 										f.Show(
@@ -228,7 +231,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 												kBelow,
 												overQ,
 												padding,
-												determinant.MatrixIdentityDef.At(c, n, r, s),
+												matrix.MatrixIdentityDef.At(c, n, r, s),
 												nat_order.LessThanSucClause.At(s, k),
 												nat_order.NotLessThan.At(r, n),
 												nat_order.NotLessThan.At(s, n)))
@@ -244,7 +247,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 											Fwd(function_module.FunAddDef),
 											Fwd(function_module.FunSmulDef),
 											Fwd(free_module.DeltaAtDef),
-											Fwd(determinant.MatrixIdentityDef)))
+											Fwd(matrix.MatrixIdentityDef)))
 										f.Cases(Equal(r, k))
 										f.When(
 											"on the diagonal",
@@ -267,7 +270,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 									"matrix_replace_column(field_ring(L), n, «shifted»(suc(k), Q), k, delta_at(k)) = "+
 										"«shifted»(k, matrix_replace_column(«R», n, Q, k, delta_at(k)))",
 									Derive(func(f *Argument) {
-										f.Do(Simp(Fwd(determinant.ColumnReplaceDef), Fwd(free_module.DeltaAtDef)), Funext())
+										f.Do(Simp(Fwd(matrix.ColumnReplaceDef), Fwd(free_module.DeltaAtDef)), Funext())
 										r, s := f.FixAs[Nat]("r"), f.FixAs[Nat]("s")
 										f.Do(CondRewrite())
 										f.Show(
@@ -275,7 +278,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 											By(
 												zeroShift,
 												kBelow,
-												determinant.MatrixIdentityDef.At(c, n, r, s),
+												matrix.MatrixIdentityDef.At(c, n, r, s),
 												nat_order.LessThanSucClause.At(s, k),
 												nat_order.LessThanTrans.At(s, k, n),
 												nat_order.LessThanIrrefl.At(k),
@@ -287,7 +290,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 									"matrix_replace_column(field_ring(L), n, «shifted»(suc(k), Q), k, λr:num. Q(r, k)) = "+
 										"«shifted»(k, Q)",
 									Derive(func(f *Argument) {
-										f.Do(Simp(Fwd(determinant.ColumnReplaceDef)), Funext())
+										f.Do(Simp(Fwd(matrix.ColumnReplaceDef)), Funext())
 										r, s := f.FixAs[Nat]("r"), f.FixAs[Nat]("s")
 										f.Do(CondRewrite())
 										f.Show(
@@ -297,7 +300,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 												kBelow,
 												overQ,
 												padding,
-												determinant.MatrixIdentityDef.At(c, n, r, s),
+												matrix.MatrixIdentityDef.At(c, n, r, s),
 												nat_order.LessThanSucClause.At(s, k),
 												nat_order.LessThanTrans.At(s, k, n),
 												nat_order.LessThanIrrefl.At(k),
@@ -317,7 +320,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 												zIn,
 												comm_ring.SubIn.Read(ring),
 												comm_ring.MulIn.Read(ring),
-												determinant.MatrixIdentityDef.At(c, n, i, j),
+												matrix.MatrixIdentityDef.At(c, n, i, j),
 												comm_ring.OneIn.Read(ring),
 												comm_ring.ZeroIn.Read(ring)))
 									}))
@@ -336,7 +339,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 												outside,
 												overQ,
 												padding,
-												determinant.MatrixIdentityDef.At(c, n, i, j),
+												matrix.MatrixIdentityDef.At(c, n, i, j),
 												nat_order.LessThanSucIffLessEq.At(j, k),
 												nat_order.NotLessThan.At(i, n),
 												nat_order.NotLessThan.At(k, n),
@@ -345,7 +348,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 								shiftedOver := e.Have(
 									"so it is a matrix over L",
 									"matrix_over(field_ring(L), n, «shifted»(suc(k), Q))",
-									By(shiftedEntries, shiftedPadding, determinant.MatrixOverEntries.Read(ring).At(n, X)))
+									By(shiftedEntries, shiftedPadding, matrix.MatrixOverEntries.Read(ring).At(n, X)))
 								support := e.Have(
 									"column k of Q vanishes from row n on",
 									"fun_support(L.zero, λx:num. Q(x, k)) ⊆ {i:num | i < n}",
@@ -453,8 +456,8 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 										shiftedOver,
 										kBelow,
 										unitIn,
-										determinant.ReplaceColumnMatrixOver.At(c, n, X, k, unit),
-										determinant.ReplaceColumnMatrixOver.At(c, n, X, k, column)))
+										matrix.ReplaceColumnMatrixOver.At(c, n, X, k, unit),
+										matrix.ReplaceColumnMatrixOver.At(c, n, X, k, column)))
 								rewritten := e.Have(
 									"read through the column identities",
 									"determinant(field_ring(L), n, «shifted»(suc(k), Q)) = "+
@@ -507,7 +510,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 								kBelow,
 								overQ,
 								free_module.DeltaAtIn.Read(ringS).At(below, k),
-								determinant.ReplaceColumnMatrixOver.At(cS, n, Q, k, unit)))
+								matrix.ReplaceColumnMatrixOver.At(cS, n, Q, k, unit)))
 						shallowRoom := nat_order.LessEqOfLessThan.At(k, n)
 						unitPolynomial, unitRelation := d.ObtainAs[Fun[Nat, A]](
 							"shifted k deep, Q with column k replaced by e_k gives a polynomial g₁",
@@ -605,7 +608,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 									"the leading matrix one column deeper is the leading matrix of Q with column k replaced by e_k",
 									"«leading»(suc(k), Q) = «leading»(k, matrix_replace_column(«R», n, Q, k, delta_at(k)))",
 									Derive(func(f *Argument) {
-										f.Do(Simp(Fwd(determinant.ColumnReplaceDef), Fwd(free_module.DeltaAtDef)), Funext())
+										f.Do(Simp(Fwd(matrix.ColumnReplaceDef), Fwd(free_module.DeltaAtDef)), Funext())
 										r, s := f.FixAs[Nat]("r"), f.FixAs[Nat]("s")
 										f.Do(CondRewrite())
 										f.Show(
@@ -615,7 +618,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 												kBelow,
 												overQ,
 												padding,
-												determinant.MatrixIdentityDef.At(c, n, r, s),
+												matrix.MatrixIdentityDef.At(c, n, r, s),
 												nat_order.LessThanSucClause.At(s, k),
 												nat_order.NotLessThan.At(r, n),
 												nat_order.NotLessThan.At(s, n)))
@@ -693,7 +696,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 			"g vanishes past n",
 			"its n-th coefficient",
 			"its value at z")
-		paddingP := determinant.MatrixOverEntries.Read(ringS).At(n, P)
+		paddingP := matrix.MatrixOverEntries.Read(ringS).At(n, P)
 		leadingIdentity := a.Have(
 			"with every column the identity's, the leading matrix is I",
 			"«leading»(n, P) = matrix_identity(field_ring(L), n)",
@@ -703,7 +706,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 				b.Do(CondRewrite())
 				b.Show(
 					"past the block both vanish",
-					By(overS, paddingP, determinant.MatrixIdentityDef.At(c, n, r, s), nat_order.NotLessThan.At(s, n)))
+					By(overS, paddingP, matrix.MatrixIdentityDef.At(c, n, r, s), nat_order.NotLessThan.At(s, n)))
 			}))
 		shiftedAll := a.Have(
 			"and the shifted matrix is z·I − P",
@@ -720,7 +723,7 @@ var CharacteristicPolynomial = characteristicPolynomialThm{family.Add(registry.P
 						outside,
 						overS,
 						paddingP,
-						determinant.MatrixIdentityDef.At(c, n, r, s),
+						matrix.MatrixIdentityDef.At(c, n, r, s),
 						nat_order.NotLessThan.At(s, n),
 						nat_order.LessThanTrans.At(r, s, n)))
 				b.Show(
@@ -781,8 +784,7 @@ var EigenvalueIntegral = eigenvalueIntegralThm{family.Add(registry.ProofEntry{
 		j *Expr[Nat],
 		subS, overS, zIn, vectorIn, jBelow, nonzero, eigen Fact,
 	) {
-		ring := field.RingOn.Read(L)
-		regular := module.RegularModuleOn.Read(ring)
+		commutative := field.RingOn.Read(L)
 		identity := a.TermAs[Fun2[Nat, Nat, A]]("matrix_identity(field_ring(L), n)")
 		shifted := a.TermAs[Fun2[Nat, Nat, A]]("«zI − P»")
 		below := a.TermAs[Set[Nat]]("{k:num | k < n}")
@@ -799,14 +801,14 @@ var EigenvalueIntegral = eigenvalueIntegralThm{family.Add(registry.ProofEntry{
 		ringS := a.Have(
 			"S is a ring under L's operations",
 			"comm_ring_on(restrict_ring(field_ring(L), S))",
-			By(subS, comm_ring.SubringRingOn.Read(ring).At(S)))
+			By(subS, comm_ring.SubringRingOn.Read(commutative).At(S)))
 		entriesP := a.Have(
 			"P's entries lie in L and vanish past the block",
 			"∀i k:num. P(i, k) ∈ L.carrier ∧ (n ≤ i ∨ n ≤ k ⇒ P(i, k) = L.zero)",
 			By(
 				subS,
 				overS,
-				determinant.MatrixOverEntries.Read(ringS).At(n, P),
+				matrix.MatrixOverEntries.Read(ringS).At(n, P),
 				comm_ring.SubringSubset.Read(subS),
 				set_basic.SubsetDef))
 		entriesI := a.Have(
@@ -815,8 +817,8 @@ var EigenvalueIntegral = eigenvalueIntegralThm{family.Add(registry.ProofEntry{
 				"    matrix_identity(field_ring(L), n, i, k) ∈ L.carrier ∧ "+
 				"    (n ≤ i ∨ n ≤ k ⇒ matrix_identity(field_ring(L), n, i, k) = L.zero)",
 			By(
-				determinant.MatrixOverEntries.Read(ring).At(n, identity),
-				determinant.MatrixIdentityOver.Read(ring).At(n)))
+				matrix.MatrixOverEntries.Read(commutative).At(n, identity),
+				matrix.MatrixIdentityOver.Read(commutative).At(n)))
 		zeroShift := a.Have(
 			"shifting zero by z leaves zero",
 			"z * L.zero - L.zero = L.zero",
@@ -824,8 +826,14 @@ var EigenvalueIntegral = eigenvalueIntegralThm{family.Add(registry.ProofEntry{
 		shiftedOver := a.Have(
 			"z·I − P is a matrix over L",
 			"matrix_over(field_ring(L), n, «zI − P»)",
-			Simp(Fwd(determinant.MatrixOverEntries.Read(ring))),
-			By(zIn, entriesP, entriesI, zeroShift, comm_ring.SubIn.Read(ring), comm_ring.MulIn.Read(ring)))
+			Simp(Fwd(matrix.MatrixOverEntries.Read(commutative))),
+			By(
+				zIn,
+				entriesP,
+				entriesI,
+				zeroShift,
+				comm_ring.SubIn.Read(commutative),
+				comm_ring.MulIn.Read(commutative)))
 		kernel := a.Have(
 			"z·I − P kills e",
 			Statement{
@@ -862,7 +870,12 @@ var EigenvalueIntegral = eigenvalueIntegralThm{family.Add(registry.ProofEntry{
 						k := d.FixAs[Nat]("k")
 						d.Show(
 							"products and differences of members of L",
-							By(d.Assume(), atoms.At(k), zIn, comm_ring.MulIn.Read(ring), comm_ring.SubIn.Read(ring)))
+							By(
+								d.Assume(),
+								atoms.At(k),
+								zIn,
+								comm_ring.MulIn.Read(commutative),
+								comm_ring.SubIn.Read(commutative)))
 					}))
 				recombined := b.Have(
 					"the two terms add to z times the identity term",
@@ -885,12 +898,12 @@ var EigenvalueIntegral = eigenvalueIntegralThm{family.Add(registry.ProofEntry{
 						k := d.FixAs[Nat]("k")
 						d.Show(
 							"a product of members of L",
-							By(d.Assume(), atoms.At(k), comm_ring.MulIn.Read(ring)))
+							By(d.Assume(), atoms.At(k), comm_ring.MulIn.Read(commutative)))
 					}))
 				offTerms := b.Have(
 					"and vanishes off the diagonal",
 					"∀k:num. k < n ∧ k ≠ r ⇒ matrix_identity(field_ring(L), n, r, k) * e(k) = L.zero",
-					By(Normalized, vectorIn, determinant.MatrixIdentityDef, comm_ring.MulLeftZeroOn.Read(ring)))
+					By(Normalized, vectorIn, matrix.MatrixIdentityDef, comm_ring.MulLeftZeroOn.Read(commutative)))
 				unitTerm := b.TermAs[Fun[Nat, A]]("λk:num. matrix_identity(field_ring(L), n, r, k) * e(k)")
 				unitSum := b.Have(
 					"so the identity row against e is e(r)",
@@ -906,8 +919,8 @@ var EigenvalueIntegral = eigenvalueIntegralThm{family.Add(registry.ProofEntry{
 						unitTerms,
 						offTerms,
 						num_segment.FiniteBelowStrict.At(n),
-						module.ModuleSumSingle.Read(regular).At(below, r, unitTerm),
-						determinant.MatrixIdentityDef.At(a.TermAs[RingOps[A]]("field_ring(L)"), n, r, r)))
+						finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(commutative)).At(below, r, unitTerm),
+						matrix.MatrixIdentityDef.At(a.TermAs[RingOps[A]]("field_ring(L)"), n, r, r)))
 				shiftedRow := b.TermAs[Fun[Nat, A]](
 					"λk:num. (z * matrix_identity(field_ring(L), n, r, k) - P(r, k)) * e(k)")
 				row := b.TermAs[Fun[Nat, A]]("λk:num. P(r, k) * e(k)")
@@ -926,15 +939,16 @@ var EigenvalueIntegral = eigenvalueIntegralThm{family.Add(registry.ProofEntry{
 						unitSum,
 						zIn,
 						num_segment.FiniteBelowStrict.At(n),
-						module.ModuleSumAdd.Read(regular).At(below, shiftedRow, row),
-						module.ModuleSumCongruence.At(
+						finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
+							below, shiftedRow, row),
+						finite_sum.ModuleSumCongruence.At(
 							b.TermAs[Op[A]]("L.add"),
 							b.TermAs[A]("L.zero"),
 							below,
 							b.TermAs[Fun[Nat, A]](
 								"λk:num. (z * matrix_identity(field_ring(L), n, r, k) - P(r, k)) * e(k) + P(r, k) * e(k)"),
 							b.TermAs[Fun[Nat, A]]("λk:num. z * (matrix_identity(field_ring(L), n, r, k) * e(k))")),
-						module.ModuleSumSmul.Read(regular).AsFact().At(below, z, unitTerm)))
+						ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(below, z, unitTerm)))
 				sums := b.Have(
 					"both row sums lie in L",
 					"module_sum(L.add, "+
@@ -946,8 +960,8 @@ var EigenvalueIntegral = eigenvalueIntegralThm{family.Add(registry.ProofEntry{
 					By(
 						terms,
 						num_segment.FiniteBelowStrict.At(n),
-						module.ModuleSumIn.Read(regular).At(below, shiftedRow),
-						module.ModuleSumIn.Read(regular).At(below, row)))
+						finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(commutative)).At(below, shiftedRow),
+						finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(commutative)).At(below, row)))
 				b.Show(
 					"z·e(r) is also the row sum of P against e, so the other sum is zero",
 					ByArith(L, eigen.At(r), rBelow, vectorIn.At(r), zIn, split, sums))
@@ -1009,7 +1023,6 @@ var FinitelySpannedIntegral = finitelySpannedIntegralThm{family.Add(registry.Pro
 		subS, finiteE, inField, spans, zIn, stable, nonzero Fact,
 	) {
 		ring := field.RingOn.Read(L)
-		regular := module.RegularModuleOn.Read(ring)
 		c := a.TermAs[RingOps[A]]("field_ring(L)")
 		scalars := a.TermAs[RingOps[A]]("«R»")
 		vectors := a.TermAs[module_record.ModuleOps[A, A]]("regular_module(field_ring(L))")
@@ -1090,7 +1103,7 @@ var FinitelySpannedIntegral = finitelySpannedIntegralThm{family.Add(registry.Pro
 						image,
 						counted,
 						enumeration,
-						module.ModuleSumImage.Read(regular).At(indices, e, extended)))
+						finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(indices, e, extended)))
 				restricted := b.Have(
 					"which is the sum over T",
 					"module_sum(L.add, L.zero, E, λx:A. COND(x ∈ T, t(x), L.zero) * x) = "+
@@ -1100,7 +1113,7 @@ var FinitelySpannedIntegral = finitelySpannedIntegralThm{family.Add(registry.Pro
 						extendedIn,
 						extendedOff,
 						parts[1],
-						module.ModuleSumSupport.Read(regular).At(E, T, extended)))
+						finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(ring)).At(E, T, extended)))
 				b.Take(b.TermAs[Fun[Nat, A]]("λk:num. COND(e(k) ∈ T, t(e(k)), L.zero)"))
 				scalarsIn := b.Have(
 					"the coefficients lie in S",
@@ -1113,7 +1126,7 @@ var FinitelySpannedIntegral = finitelySpannedIntegralThm{family.Add(registry.Pro
 						parts[3],
 						reindexed,
 						restricted,
-						module.ModuleSumCongruence.At(
+						finite_sum.ModuleSumCongruence.At(
 							b.TermAs[Op[A]]("L.add"),
 							b.TermAs[A]("L.zero"),
 							T,
@@ -1180,7 +1193,7 @@ var FinitelySpannedIntegral = finitelySpannedIntegralThm{family.Add(registry.Pro
 		paddedOver := a.Have(
 			"cut off past the block, P is a matrix over S",
 			"matrix_over(«R», card(E), λi:num. λk:num. COND(i < card(E) ∧ k < card(E), P(i, k), L.zero))",
-			Simp(Fwd(determinant.MatrixOverEntries.Read(ringS))),
+			Simp(Fwd(matrix.MatrixOverEntries.Read(ringS))),
 			By(matrixRows, subS, comm_ring.SubringZero.At(c, S), nat_order.NotLessThan))
 		eigen := a.Have(
 			"and z·e is still P·e",
@@ -1201,7 +1214,7 @@ var FinitelySpannedIntegral = finitelySpannedIntegralThm{family.Add(registry.Pro
 					By(
 						matrixRows.At(i),
 						iBelow,
-						module.ModuleSumCongruence.At(
+						finite_sum.ModuleSumCongruence.At(
 							b.TermAs[Op[A]]("L.add"),
 							b.TermAs[A]("L.zero"),
 							b.TermAs[Set[Nat]]("{k:num | k < card(E)}"),

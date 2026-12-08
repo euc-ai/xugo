@@ -351,6 +351,22 @@ func (th inImageThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s 
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, y)
 }
 
+type inIndexedUnionsThm struct{ entry *registry.ProofEntry }
+
+func (th inIndexedUnionsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th inIndexedUnionsThm) DepName() string { return th.entry.Name }
+
+func (th inIndexedUnionsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th inIndexedUnionsThm) Inst(bindB, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA)
+}
+
+func (th inIndexedUnionsThm) At[Type0, Type1 TypePhantom](J Typed[Fun2[Type0, Type1, Bool]], p Typed[Set[Type0]], x Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(J, p, x)
+}
+
 type inInsertThm struct{ entry *registry.ProofEntry }
 
 func (th inInsertThm) Entry() *registry.ProofEntry { return th.entry }
@@ -585,6 +601,50 @@ func (th properSubsetDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th properSubsetDefThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
+}
+
+type separationOfSubsetThm struct{ entry *registry.ProofEntry }
+
+func (th separationOfSubsetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th separationOfSubsetThm) DepName() string { return th.entry.Name }
+
+func (th separationOfSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th separationOfSubsetThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th separationOfSubsetThm) At[Type0 TypePhantom](s, t, p Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(s, t, p)
+}
+
+type separationOfSubsetReading struct{ fact Fact }
+
+func (th separationOfSubsetReading) AsFact() Fact { return th.fact }
+
+func (th separationOfSubsetThm) Read(instance any) separationOfSubsetReading {
+	return separationOfSubsetReading{fact: Read(th.entry, instance)}
+}
+
+func (th separationOfSubsetReading) At[Type0 TypePhantom](p Typed[Set[Type0]]) Fact {
+	return th.fact.At(p)
+}
+
+type separationWithinThm struct{ entry *registry.ProofEntry }
+
+func (th separationWithinThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th separationWithinThm) DepName() string { return th.entry.Name }
+
+func (th separationWithinThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th separationWithinThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th separationWithinThm) At[Type0 TypePhantom](s, test, p, q Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(s, test, p, q)
 }
 
 type setCasesThm struct{ entry *registry.ProofEntry }

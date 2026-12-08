@@ -214,7 +214,7 @@ func rungCloses(t *testing.T, goal string, hyps []string, laws ...string) bool {
 	}
 	var claims []*GoalStackNode
 	closed, _ := applyClose(CreateGoalStack(prop.MakeProp(parseGuardSupply(t, goal), hs...)), &claims, heads,
-		rungOpts{depth: antecedentApplies})
+		newRungOpts(t.Context(), antecedentApplies))
 	return closed
 }
 

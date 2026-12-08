@@ -29,10 +29,18 @@ func bareRefuteMiss(goal Prop) (text string) {
 }
 
 func TestCnfRefute_StrictMissSaysWhetherBasicCloses(t *testing.T) {
-	// ∀i. b(i) ⇒ q(i) ⊢ ∀x. b(x) ⇒ q(x): the clause maker does not
-	// refute it outright (the Skolemized goal meets the hypothesis only
-	// by unification), and Basic() closes it by assumption up to α.
-	avoidable := alphaHypGoal(t)
+	ind := TypeInd
+	fun := core.MakeFun(ind, ind)
+	f, g, h, k := ext.Var("f", fun), ext.Var("g", fun), ext.Var("h", fun), ext.Var("k", fun)
+	a, b, c, d := ext.Var("a", ind), ext.Var("b", ind), ext.Var("c", ind), ext.Var("d", ind)
+
+	// f(a) = c, P(f(a)) ⊢ P(c): the clause maker does not refute it
+	// outright (its three unit clauses meet only through the equation,
+	// which the search reads), and Basic() closes it: the equation
+	// rewrites the larger side to the smaller and leaves the conclusion
+	// a hypothesis.
+	P := ext.Var("P", core.MakeFun(ind, core.TypeBool()))
+	avoidable := prop.MakeProp(P.Apply(c).Core(), f.Apply(a).Eq(c).Core(), P.Apply(f.Apply(a)).Core())
 	require.True(t, auditBasicCloses(t.Context(), avoidable), "fixture: Basic() closes it")
 	miss := bareRefuteMiss(avoidable)
 	require.Contains(t, miss, "CNF cache MISS", "fixture: the goal must reach resolution: %s", miss)
@@ -41,10 +49,6 @@ func TestCnfRefute_StrictMissSaysWhetherBasicCloses(t *testing.T) {
 	// f(a) = g(b), g(b) = h(c), h(c) = k(d) ⊢ f(a) = k(d): a chain Basic()
 	// does not close — its links are of one size, so no rewrite shrinks
 	// its target, and none makes the conclusion a hypothesis.
-	ind := TypeInd
-	fun := core.MakeFun(ind, ind)
-	f, g, h, k := ext.Var("f", fun), ext.Var("g", fun), ext.Var("h", fun), ext.Var("k", fun)
-	a, b, c, d := ext.Var("a", ind), ext.Var("b", ind), ext.Var("c", ind), ext.Var("d", ind)
 	wanted := prop.MakeProp(f.Apply(a).Eq(k.Apply(d)).Core(),
 		f.Apply(a).Eq(g.Apply(b)).Core(), g.Apply(b).Eq(h.Apply(c)).Core(), h.Apply(c).Eq(k.Apply(d)).Core())
 	require.False(t, auditBasicCloses(t.Context(), wanted), "fixture: Basic() does not close it")

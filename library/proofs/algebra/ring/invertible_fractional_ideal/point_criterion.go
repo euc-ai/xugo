@@ -1,7 +1,8 @@
 // point_criterion.go — when the ideal of a point is invertible: the ideal
 // (u, v) of two members satisfying a relation whose coefficients span S
 // with them, the Jacobian criterion at a k-rational point, and a maximal
-// ideal one of whose nonzero members generates it away from the ideal.
+// ideal, invertible exactly when one of its nonzero members generates it
+// away from the ideal.
 
 package invertible_fractional_ideal
 
@@ -187,7 +188,8 @@ var RelationIdealInvertible = relationIdealInvertibleThm{family.Add(registry.Pro
 				"«mTimesInverse» ⊆ S",
 				BySets(
 					subring,
-					fractional_ideal.SubringSubmodule.Read(L).At(S),
+					fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+					set_order.SubsetRefl.At(S),
 					fractional_ideal.FractionalInverseDef.At(fieldRing, S, m),
 					fractional_ideal.FractionalMulLeast.Read(L).At(S, inverse, m, S),
 					idealInL,
@@ -252,185 +254,252 @@ var RelationIdealInvertible = relationIdealInvertibleThm{family.Add(registry.Pro
 		}),
 })}
 
-// LocallyPrincipalMaximalInvertible — a maximal ideal of S is invertible when
-// one of its nonzero members generates it away from the ideal: some member of
-// S outside it carries the whole ideal into the multiples of that member. The
-// quotient of the outside member by the generator multiplies the ideal into
-// S, so the ideal times its inverse is an ideal of S holding the ideal and the
-// outside member, which maximality makes S.
-var LocallyPrincipalMaximalInvertible = locallyPrincipalMaximalInvertibleThm{family.Add(registry.ProofEntry{
-	Name: "LocallyPrincipalMaximalInvertible",
-	Key:  "prop_3940f2620cf96550",
-	Reading: "This is m·S_m = u·S_m written without the localization. u ≠ L.zero is load-bearing: " +
-		"at u = L.zero the relations s * z = L.zero with s ≠ L.zero force m = {L.zero}, which is not " +
-		"invertible. Maximality is spent once, on the ideal m · (S : m), which holds m and s ∉ m.",
+// MaximalInvertibleIffLocallyPrincipal — a maximal ideal m of S is invertible
+// exactly when one of its nonzero members u generates it away from m: some s
+// in S off m carries m into the multiples of u. If m is invertible, m · (S : m)
+// is S, which m does not hold, so some u in m and v in (S : m) have u·v off m,
+// and s = u·v does it, s·z = u·(v·z) with v·z in S. Conversely the quotient
+// s/u multiplies m into S, so m · (S : m) is an ideal of S holding m and s,
+// which maximality makes S.
+var MaximalInvertibleIffLocallyPrincipal = maximalInvertibleIffLocallyPrincipalThm{family.Add(registry.ProofEntry{
+	Name: "MaximalInvertibleIffLocallyPrincipal",
+	Key:  "prop_3180e33983aebc72",
+	Reading: "This is m·S_m = u·S_m written without the localization. u ≠ L.zero is " +
+		"load-bearing: at u = L.zero the relations s * z = L.zero with s ≠ L.zero force m = " +
+		"{L.zero}, which is not invertible. Maximality is spent once in each direction: on " +
+		"m · (S : m) not lying in m, and on the ideal m · (S : m), which holds m and s ∉ m.",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀S m:set(A). ∀u s:A.",
+		Binders: "∀L:field_on(A). ∀S m:set(A).",
 		Hypotheses: []string{
 			"subring(field_ring(L), S)",
 			"maximal_ideal(«wfScalars», m)",
-			"u ∈ m",
-			"u ≠ L.zero",
-			"s ∈ S",
-			"s ∉ m",
-			"∀z:A. z ∈ m ⇒ ∃h:A. h ∈ S ∧ s * z = u * h",
 		},
-		Conclusion: "«wfInvertible»(m)",
+		Conclusion: "«wfInvertible»(m) ⇔ " +
+			"(∃u s:A. u ∈ m ∧ u ≠ L.zero ∧ s ∈ S ∧ s ∉ m ∧ (∀z:A. z ∈ m ⇒ ∃h:A. h ∈ S ∧ s * z = u * h))",
 		Abbrev: Abbrev{
-			{Name: "ratio", Text: "s * L.inv(u)"},
 			{Name: "product", Text: "«wfMul»(m, «wfInverse»(m))"},
 		},
-	}, func(a *Argument, L field.FieldFact[on.L], S, m *Expr[Set[A]], u, s *Expr[A], hypotheses Fact) {
-		p := a.Conjuncts(
-			hypotheses,
-			"S is a subring of L",
-			"m is a maximal ideal of S",
-			"u lies in m",
-			"u is nonzero",
-			"s lies in S",
-			"s lies outside m",
-			"s carries m into the multiples of u")
-		subring, maximal, uInM, nonzero, sInS, outside, multiples :=
-			p[0], p[1], p[2], p[3], p[4], p[5], p[6]
+	}, func(a *Argument, L field.FieldFact[on.L], S, m *Expr[Set[A]], subring, maximal Fact) {
 		ringL := field.RingOn.Read(L)
 		fieldRing := a.TermAs[module_record.RingOps[A]]("field_ring(L)")
 		inverse := a.TermAs[Set[A]]("«wfInverse»(m)")
-		product := a.TermAs[Set[A]]("«product»")
-		ratio := a.TermAs[A]("«ratio»")
-		invU := a.TermAs[A]("L.inv(u)")
-		invUIn := field.InvIn.Read(L).AsFact().At(u)
-		sInL := a.Have(
-			"S lies in the field",
-			"S ⊆ L.carrier",
-			By(comm_ring.SubringSubset.Read(subring)))
 		ideal := a.Have(
 			"a maximal ideal is an ideal",
 			"«wfIdeal»(m)",
 			By(maximal, ring_ideal.MaximalIdealIdeal))
-		fractionalIdeal := a.Have(
+		fractional := a.Have(
 			"an integral ideal is a fractional ideal contained in S",
 			"«wfFractional»(m) ∧ m ⊆ S",
 			By(subring, ideal, fractional_ideal.IntegralIdealFractional.Read(L).At(S, m)))
-		idealInL := a.Have(
+		sInL := a.Have(
+			"S lies in the field",
+			"S ⊆ L.carrier",
+			By(comm_ring.SubringSubset.Read(subring)))
+		mInL := a.Have(
 			"m lies in the field",
 			"m ⊆ L.carrier",
-			BySets(fractionalIdeal, sInL))
-		usInL := a.Have(
-			"u and s lie in the field",
-			"u ∈ L.carrier ∧ s ∈ L.carrier",
-			BySets(sInL, idealInL, uInM, sInS))
-		unitU := a.Have(
-			"the inverse of nonzero u cancels u",
-			"L.inv(u) * u = L.one",
-			By(usInL, nonzero, field.MulLeftInverseOn.Read(L).AsFact().At(u)))
-		ratioInL := a.Have(
-			"s divided by u lies in the field",
-			"«ratio» ∈ L.carrier",
-			By(usInL, invUIn, comm_ring.MulIn.Read(ringL).AsFact().At(s, invU)))
-		ratioU := a.Have(
-			"multiplying u by the ratio recovers s",
-			"u * «ratio» = s",
-			ByArith(usInL, Scaled(s, unitU), invUIn))
-		preserves := a.Have(
-			"the ratio multiplies m into S",
-			"∀x:A. x ∈ m ⇒ «ratio» * x ∈ S",
-			Derive(func(b *Argument) {
-				x := b.FixAs[A]("x")
-				xInM := b.Assume()
-				h, multiple := b.UnpackAs[A](GroupPremises(xInM, multiples.At(x)), "h")
-				parts := b.Conjuncts(
-					multiple,
-					"h lies in S",
-					"s times x is u times h")
-				hInS, relation := parts[0], parts[1]
-				xhInL := b.Have(
-					"x and h lie in the field",
-					"x ∈ L.carrier ∧ h ∈ L.carrier",
-					BySets(sInL, idealInL, xInM, hInS))
-				quotient := b.Have(
-					"the ratio takes x to h",
-					"«ratio» * x = h",
-					ByArith(usInL, xhInL, Scaled(invU, relation), Scaled(h, unitU), invUIn))
+			BySets(fractional, sInL))
+		a.Iff()
+		a.Forward(
+			"an invertible m is generated away from m by one of its nonzero members",
+			func(b *Argument, invertible Fact) {
+				whole := b.Have(
+					"m times its inverse is S",
+					"«product» = S",
+					By(invertible, fractional_ideal.InvertibleFractionalDef))
+				u, _, off := b.Obtain2As[A, A](
+					"m · (S : m) = S does not lie in m, so some product u v of its generators lies off m",
+					"∃u v:A. u ∈ m ∧ v ∈ «wfInverse»(m) ∧ u * v ∉ m",
+					By(
+						whole,
+						fractional,
+						subring,
+						maximal,
+						fractional_ideal.FractionalMulLeast.Read(L).At(S, m, inverse, m),
+						ring_ideal.MaximalIdealNotWhole,
+						set_order.SubsetAntisym))
+				q := b.Conjuncts(
+					off,
+					"u lies in m",
+					"v lies in the inverse of m",
+					"u v lies off m")
+				uInM, vInverse, uvOff := q[0], q[1], q[2]
+				multiplies := b.Have(
+					"v multiplies m into S",
+					"v ∈ L.carrier ∧ (∀z:A. z ∈ m ⇒ v * z ∈ S)",
+					BySets(vInverse, fractional_ideal.FractionalInverseDef.At(fieldRing, S, m)))
+				zeroInM := b.Have(
+					"m holds zero",
+					"L.zero ∈ m",
+					By(ideal, ring_ideal.IdealZero))
+				nonzero := b.Have(
+					"u is nonzero, since zero times v lies in m",
+					"u ≠ L.zero",
+					By(Normalized, zeroInM, uvOff, multiplies, comm_ring.MulLeftZeroOn.Read(ringL)))
+				commutes := comm_monoid.CommOn.Read(comm_ring.MulMonoidOn.Read(ringL))
+				uvInS := b.Have(
+					"u v is v u, which v carries into S",
+					"u * v ∈ S",
+					BySets(uInM, mInL, multiplies, commutes))
+				carries := b.Have(
+					"u v carries m into the multiples of u",
+					"∀z:A. z ∈ m ⇒ ∃h:A. h ∈ S ∧ u * v * z = u * h",
+					Derive(func(c *Argument) {
+						c.FixAs[A]("z")
+						zInM := c.Assume()
+						c.Take(c.TermAs[A]("v * z"))
+						inL := c.Have(
+							"u and z lie in the field",
+							"u ∈ L.carrier ∧ z ∈ L.carrier",
+							BySets(uInM, zInM, mInL))
+						regroup := c.Have(
+							"u v z regroups as u (v z)",
+							"u * v * z = u * (v * z)",
+							ByArith(L, inL, multiplies))
+						c.Show(
+							"and v z lies in S",
+							By(zInM, multiplies, regroup))
+					}))
+				b.Take(u)
+				b.Take(b.TermAs[A]("u * v"))
 				b.Show(
-					"and h lies in S",
-					By(Normalized, quotient, hInS))
-			}))
-		ratioInInverse := a.Have(
-			"therefore s divided by u lies in the fractional inverse",
-			"«ratio» ∈ «wfInverse»(m)",
-			BySets(ratioInL, preserves, fractional_ideal.FractionalInverseDef.At(fieldRing, S, m)))
-		productFractional := a.Have(
-			"the product with the inverse is a fractional ideal",
-			"«wfFractional»(«product»)",
-			By(
-				subring,
-				idealInL,
-				fractional_ideal.FractionalInverseSubset.Read(L).At(S, m),
-				fractional_ideal.FractionalMulSubmodule.Read(L).At(S, m, inverse)))
-		productSubset := a.Have(
-			"(S : m) multiplies m into S and the product commutes, so m · (S : m) lies in S",
-			"«product» ⊆ S",
-			BySets(
-				subring,
-				fractional_ideal.SubringSubmodule.Read(L).At(S),
-				fractional_ideal.FractionalInverseDef.At(fieldRing, S, m),
-				fractional_ideal.FractionalMulLeast.Read(L).At(S, inverse, m, S),
-				idealInL,
-				fractional_ideal.FractionalMulComm.Read(L).At(S, m, inverse)))
-		multiplicative := comm_ring.MulMonoidOn.Read(ringL)
-		oneInverse := a.Have(
-			"one multiplies every member of m into S",
-			"L.one ∈ «wfInverse»(m)",
-			BySets(
-				comm_ring.OneIn.Read(ringL),
-				comm_monoid.LeftIdentityOn.Read(multiplicative),
-				fractionalIdeal,
-				idealInL,
-				fractional_ideal.FractionalInverseDef.At(fieldRing, S, m)))
-		mInProduct := a.Have(
-			"multiplication by one puts all of m in the product",
-			"m ⊆ «product»",
-			BySets(
-				comm_monoid.RightIdentityOn.Read(multiplicative),
-				idealInL,
-				oneInverse,
-				At(fractional_ideal.FractionalMulHolds.Read(L), S, m, inverse)))
-		sInProduct := a.Have(
-			"u lies in m and the ratio in (S : m), so m · (S : m) holds their product s",
-			"s ∈ «product»",
-			BySets(
-				uInM,
-				ratioInInverse,
-				ratioU,
-				fractional_ideal.FractionalMulHolds.Read(L).At(S, m, inverse, u, ratio)))
-		productIdeal := a.Have(
-			"the product is an ideal of S",
-			"«wfIdeal»(«product»)",
-			By(
-				subring,
-				productFractional,
-				productSubset,
-				fractional_ideal.IntegralIdealFractional.Read(L).At(S, product)))
-		oneInProduct := a.Have(
-			"the ideal m · (S : m) lies above the maximal m and holds s outside it, so it holds one",
-			"L.one ∈ «product»",
-			By(
-				productIdeal,
-				mInProduct,
-				sInProduct,
-				outside,
-				ring_ideal.MaximalIdealMaximal.Read(maximal).At(product)))
-		productSpan := a.Have(
-			"a subset of S holding one spans S",
-			"«wfSpan»(«product») = S",
-			By(subring, productSubset, oneInProduct, fractional_ideal.SpanHoldingOne.Read(L).At(S, product)))
-		a.Show(
-			"m is fractional and its product with (S : m), a submodule spanning S, is S",
-			By(
-				fractionalIdeal,
-				submodule.SpanOfSubmodule.Read(productFractional),
-				productSpan,
-				fractional_ideal.InvertibleFractionalDef.At(fieldRing, S, m)))
+					"u and s = u v witness it",
+					By(uInM, nonzero, uvInS, uvOff, carries))
+			})
+		a.Backward(
+			"a maximal m generated away from m by a nonzero member is invertible",
+			func(b *Argument, local Fact) {
+				u, s, generated := b.Unpack2As[A, A](local, "u", "s")
+				p := b.Conjuncts(
+					generated,
+					"u lies in m",
+					"u is nonzero",
+					"s lies in S",
+					"s lies outside m",
+					"s carries m into the multiples of u")
+				uInM, nonzero, sInS, outside, multiples := p[0], p[1], p[2], p[3], p[4]
+				product := b.TermAs[Set[A]]("«product»")
+				ratio := b.TermAs[A]("s * L.inv(u)")
+				invU := b.TermAs[A]("L.inv(u)")
+				invUIn := field.InvIn.Read(L).AsFact().At(u)
+				usInL := b.Have(
+					"u and s lie in the field",
+					"u ∈ L.carrier ∧ s ∈ L.carrier",
+					BySets(sInL, mInL, uInM, sInS))
+				unitU := b.Have(
+					"the inverse of nonzero u cancels u",
+					"L.inv(u) * u = L.one",
+					By(usInL, nonzero, field.MulLeftInverseOn.Read(L).AsFact().At(u)))
+				ratioInL := b.Have(
+					"s divided by u lies in the field",
+					"s * L.inv(u) ∈ L.carrier",
+					By(usInL, invUIn, comm_ring.MulIn.Read(ringL).AsFact().At(s, invU)))
+				ratioU := b.Have(
+					"multiplying u by the ratio recovers s",
+					"u * (s * L.inv(u)) = s",
+					ByArith(usInL, Scaled(s, unitU), invUIn))
+				preserves := b.Have(
+					"the ratio multiplies m into S",
+					"∀x:A. x ∈ m ⇒ s * L.inv(u) * x ∈ S",
+					Derive(func(c *Argument) {
+						x := c.FixAs[A]("x")
+						xInM := c.Assume()
+						h, multiple := c.UnpackAs[A](GroupPremises(xInM, multiples.At(x)), "h")
+						parts := c.Conjuncts(
+							multiple,
+							"h lies in S",
+							"s times x is u times h")
+						hInS, relation := parts[0], parts[1]
+						xhInL := c.Have(
+							"x and h lie in the field",
+							"x ∈ L.carrier ∧ h ∈ L.carrier",
+							BySets(sInL, mInL, xInM, hInS))
+						quotient := c.Have(
+							"the ratio takes x to h",
+							"s * L.inv(u) * x = h",
+							ByArith(usInL, xhInL, Scaled(invU, relation), Scaled(h, unitU), invUIn))
+						c.Show(
+							"and h lies in S",
+							By(Normalized, quotient, hInS))
+					}))
+				ratioInInverse := b.Have(
+					"therefore s divided by u lies in the fractional inverse",
+					"s * L.inv(u) ∈ «wfInverse»(m)",
+					BySets(ratioInL, preserves, fractional_ideal.FractionalInverseDef.At(fieldRing, S, m)))
+				productFractional := b.Have(
+					"the product with the inverse is a fractional ideal",
+					"«wfFractional»(«product»)",
+					By(
+						subring,
+						mInL,
+						fractional_ideal.FractionalInverseSubset.Read(L).At(S, m),
+						fractional_ideal.FractionalMulSubmodule.Read(L).At(S, m, inverse)))
+				productSubset := b.Have(
+					"(S : m) multiplies m into S and the product commutes, so m · (S : m) lies in S",
+					"«product» ⊆ S",
+					BySets(
+						subring,
+						fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+						set_order.SubsetRefl.At(S),
+						fractional_ideal.FractionalInverseDef.At(fieldRing, S, m),
+						fractional_ideal.FractionalMulLeast.Read(L).At(S, inverse, m, S),
+						mInL,
+						fractional_ideal.FractionalMulComm.Read(L).At(S, m, inverse)))
+				multiplicative := comm_ring.MulMonoidOn.Read(ringL)
+				oneInverse := b.Have(
+					"one multiplies every member of m into S",
+					"L.one ∈ «wfInverse»(m)",
+					BySets(
+						comm_ring.OneIn.Read(ringL),
+						comm_monoid.LeftIdentityOn.Read(multiplicative),
+						fractional,
+						mInL,
+						fractional_ideal.FractionalInverseDef.At(fieldRing, S, m)))
+				mInProduct := b.Have(
+					"multiplication by one puts all of m in the product",
+					"m ⊆ «product»",
+					BySets(
+						comm_monoid.RightIdentityOn.Read(multiplicative),
+						mInL,
+						oneInverse,
+						At(fractional_ideal.FractionalMulHolds.Read(L), S, m, inverse)))
+				sInProduct := b.Have(
+					"u lies in m and the ratio in (S : m), so m · (S : m) holds their product s",
+					"s ∈ «product»",
+					BySets(
+						uInM,
+						ratioInInverse,
+						ratioU,
+						fractional_ideal.FractionalMulHolds.Read(L).At(S, m, inverse, u, ratio)))
+				productIdeal := b.Have(
+					"the product is an ideal of S",
+					"«wfIdeal»(«product»)",
+					By(
+						subring,
+						productFractional,
+						productSubset,
+						fractional_ideal.IntegralIdealFractional.Read(L).At(S, product)))
+				oneInProduct := b.Have(
+					"the ideal m · (S : m) lies above the maximal m and holds s outside it, so it holds one",
+					"L.one ∈ «product»",
+					By(
+						productIdeal,
+						mInProduct,
+						sInProduct,
+						outside,
+						ring_ideal.MaximalIdealMaximal.Read(maximal).At(product)))
+				productSpan := b.Have(
+					"a subset of S holding one spans S",
+					"«wfSpan»(«product») = S",
+					By(subring, productSubset, oneInProduct, fractional_ideal.SpanHoldingOne.Read(L).At(S, product)))
+				b.Show(
+					"m is fractional and its product with (S : m), a submodule spanning S, is S",
+					By(
+						fractional,
+						submodule.SpanOfSubmodule.Read(productFractional),
+						productSpan,
+						fractional_ideal.InvertibleFractionalDef.At(fieldRing, S, m)))
+			})
 	}),
 })}
 

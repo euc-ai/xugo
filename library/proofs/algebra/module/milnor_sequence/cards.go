@@ -3,7 +3,8 @@ package milnor_sequence
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/polish_group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/derived_limit"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/polish_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/topology/polish_space"
@@ -24,7 +25,7 @@ var ProductComplexCochain = productComplexCochainThm{family.Add(registry.ProofEn
 		"Every law of a cochain complex is read coordinatewise: the degree-n "+
 			"module is the sequence module of the degree-n modules, the "+
 			"differential is a homomorphism and squares to zero at every coordinate."),
-	Deps:    []registry.EntryLike{chain_complex.CochainComplex, derived_limit.SequenceModuleDef},
+	Deps:    []registry.EntryLike{cochain_complex.CochainComplex, derived_limit.SequenceModuleDef},
 	Reading: "No transition maps enter; the hypothesis is only that each complex is one.",
 })}
 
@@ -42,7 +43,7 @@ var LimitComplexCochain = limitComplexCochainThm{family.Add(registry.ProofEntry{
 		"The compatible sequences form a submodule in each degree because the transition components "+
 			"are homomorphisms, and the differential preserves compatibility because they are cochain "+
 			"maps: g(k)(n+1) of the (k+1)-st differential is the k-th differential of g(k)(n)."),
-	Deps: []registry.EntryLike{ProductComplexCochain, chain_complex.CochainComplex},
+	Deps: []registry.EntryLike{ProductComplexCochain, cochain_complex.CochainComplex},
 	Reading: "The operations are the product's, so the laws " +
 		"hold on the subcomplex once it is closed under them.",
 })}
@@ -105,7 +106,7 @@ var ComplexTowerShortExact = complexTowerShortExactThm{family.Add(registry.Proof
 		LimitInclusionCochainMap,
 		ProductShiftCochainMap,
 		derived_limit.TowerOntoShiftOnto,
-		chain_complex.ShortExactCochainComplexes,
+		cohomology_long_exact.ShortExactCochainComplexes,
 	},
 	Reading: "Surjectivity of the transition maps is what makes " +
 		"id − shift onto; without it the sequence is only left exact.",
@@ -132,7 +133,7 @@ var ProductCohomologyClasses = productCohomologyClassesThm{family.Add(registry.P
 			"being chosen in each coordinate; it is linear since the operations are coordinatewise."),
 	Deps: []registry.EntryLike{
 		ProductComplexCochain,
-		chain_complex.CohomologyMapCoset,
+		cochain_complex.CohomologyMapCoset,
 		derived_limit.SequenceModuleDef,
 	},
 	Reading: "The target carrier is every sequence of classes, with no compatibility: this is " +
@@ -164,7 +165,7 @@ var ProductShiftCohomology = productShiftCohomologyThm{family.Add(registry.Proof
 	Deps: []registry.EntryLike{
 		ProductCohomologyClasses,
 		ProductShiftCochainMap,
-		chain_complex.CohomologyMapCoset,
+		cochain_complex.CohomologyMapCoset,
 	},
 	Reading: "The right side is derived_limit's tower_shift for the tower " +
 		"of cohomology modules, whose operations are the quotient module's.",
@@ -193,7 +194,7 @@ var MilnorLimitImage = milnorLimitImageThm{family.Add(registry.ProofEntry{
 		ComplexTowerShortExact,
 		ProductCohomologyClasses,
 		ProductShiftCohomology,
-		chain_complex.CoLongExactMiddle,
+		cohomology_long_exact.CoLongExactMiddle,
 	},
 	Reading: "This is the right end of Milnor's sequence: H^n of the limit maps onto lim H^n " +
 		"of the tower. Surjectivity of the transition maps enters through the short exact sequence.",
@@ -233,7 +234,7 @@ var MilnorDerivedLimitKernel = milnorDerivedLimitKernelThm{family.Add(registry.P
 		ComplexTowerShortExact,
 		ProductCohomologyClasses,
 		ProductShiftCohomology,
-		chain_complex.CoLongExactQuotient,
+		cohomology_long_exact.CoLongExactQuotient,
 	},
 	Reading: "This is the left end of Milnor's sequence: the connecting map " +
 		"induces an injection of lim¹ H^n of the tower into H^(n+1) of the limit, " +

@@ -613,10 +613,7 @@ var ProductSectionMassMeasurable = productSectionMassMeasurableThm{family.Add(re
 				"the cover increases",
 				"the cover fills V")
 			sets, increasing, exhausts := covered[0], covered[1], covered[2]
-			base := a.Have(
-				"the second factor has a σ-algebra",
-				"sigma_algebra_on(V, T)",
-				By(measure, measure_space.MeasureOn.At(V, T, ν)))
+			base := measure_space.MeasureSigmaAlgebra.Read(measure)
 			measurable := a.Have(
 				"every finite restriction gives a measurable section-mass function",
 				"∀n:num. extended_measurable(Ω, S, λx:A. restricted_measure(ν, q(n), «section»(E, x)))",

@@ -67,8 +67,8 @@ import (
 // that is a function of the block's α-class — so the input's binder
 // names and chain order never choose (the refute props of set_image's
 // image lemmas keyed by their Skolem names before that pass existed).
-func quantifiersSort(vars VarList, s Term, quantify ext.QuantifierOp) Term {
-	return blockSort(vars, s, quantify, appearanceOrder)
+func quantifiersSort(vars VarList, s Term, quantify ext.QuantifierOp, frees _BodyFrees) Term {
+	return blockSort(vars, s, quantify, appearanceOrder, frees)
 }
 
 // appearanceOrder is quantifiersSort's rule for the binders the body
@@ -87,18 +87,29 @@ func appearanceOrder(relevant []VarTerm, s Term) []VarTerm {
 
 // blockSort rebuilds the block over s with the binders the body mentions
 // in the order rule gives (innermost-first, as quantify wraps) and the
-// binders it does not mention outside them, by type alone.
-func blockSort(vars VarList, s Term, quantify ext.QuantifierOp, rule func([]VarTerm, Term) []VarTerm) Term {
+// binders it does not mention outside them, by type alone. Which
+// binders the body mentions, and in what order, is read off the body's
+// free variables, which frees answers (nil: the body is walked).
+func blockSort(
+	vars VarList, s Term, quantify ext.QuantifierOp, rule func([]VarTerm, Term) []VarTerm, frees _BodyFrees,
+) Term {
+	free := frees.of(s)
 	var irrelevantVars []VarTerm
 	var boundVars ext.VarList
 	for v := range vars.Iter() {
-		if s.HasFree(v) {
+		if slices.ContainsFunc(free, v.EqualsVar) {
 			boundVars.Add(v)
 		} else {
 			irrelevantVars = append(irrelevantVars, v)
 		}
 	}
-	for _, v := range rule(s.Frees(boundVars.Has), s) {
+	var relevant []VarTerm
+	for _, v := range free {
+		if boundVars.Has(v) {
+			relevant = append(relevant, v)
+		}
+	}
+	for _, v := range rule(relevant, s) {
 		s = quantify(v)(s)
 	}
 	// For irrelevant vars, only type matters, so we sort by type.
@@ -117,20 +128,28 @@ func blockSort(vars VarList, s Term, quantify ext.QuantifierOp, rule func([]VarT
 // iteration a start that is a function of the term's α-class; the
 // iteration itself is unchanged, so a block with one fixed point still
 // reaches it.
-var canonicalBinderStartRewrite = blockStructureRewrite(func(t Term) *PropWrapper {
-	if vars, s := DecomposesFORALL(t); !vars.Empty() {
-		if _t := blockSort(vars, s, ForAll, canonicalStartOrder).Core(); !t.Equals(_t) {
-			return ReorderForAll(t, _t)
+func canonicalBinderStartRewrite(t Term) *PropWrapper {
+	return canonicalBinderStart(_BodyFrees{})(t)
+}
+
+// canonicalBinderStart is canonicalBinderStartRewrite reading the
+// bodies' free variables from frees.
+func canonicalBinderStart(frees _BodyFrees) Rewrite {
+	return blockStructureRewrite(func(t Term) *PropWrapper {
+		if vars, s := DecomposesFORALL(t); !vars.Empty() {
+			if _t := blockSort(vars, s, ForAll, canonicalStartOrder, frees).Core(); !t.Equals(_t) {
+				return ReorderForAll(t, _t)
+			}
+			return nil
+		}
+		if vars, s := DecomposesEXISTS(t); !vars.Empty() {
+			if _t := blockSort(vars, s, Exists, canonicalStartOrder, frees).Core(); !t.Equals(_t) {
+				return ReorderExists(t, _t)
+			}
 		}
 		return nil
-	}
-	if vars, s := DecomposesEXISTS(t); !vars.Empty() {
-		if _t := blockSort(vars, s, Exists, canonicalStartOrder).Core(); !t.Equals(_t) {
-			return ReorderExists(t, _t)
-		}
-	}
-	return nil
-})
+	})
+}
 
 func canonicalStartOrder(relevant []VarTerm, s Term) []VarTerm {
 	order := canonicalBinderOrder(relevant, s)
@@ -138,32 +157,66 @@ func canonicalStartOrder(relevant []VarTerm, s Term) []VarTerm {
 	return order
 }
 
+// _BodyFrees answers a body's free variables, distinct and in order of
+// first occurrence, and remembers every body it was asked, by the
+// body's identity. The passes over a term's blocks ask of one body
+// again and again: the block sort asks at every suffix of a prefix, all
+// of them blocks over one body, a block that changes has every block
+// below it asked again, so a term of blocks nested d deep, each over
+// most of the term, is walked d² times a pass without it, and the
+// rounds of the sorts run the pass over a term most of whose blocks the
+// round before left as they were. One lives for one run of the
+// canonical disjunctive form, in one goroutine. A nil _BodyFrees walks
+// the body at every question.
+type _BodyFrees map[Term][]VarTerm
+
+func (m _BodyFrees) of(s Term) []VarTerm {
+	if m == nil {
+		return s.Frees(nil)
+	}
+	body := s.Core()
+	frees, ok := m[body]
+	if !ok {
+		frees = s.Frees(nil)
+		m[body] = frees
+	}
+	return frees
+}
+
 func univQuantifiersSort(t Term) Term {
+	return univQuantifiersSortWith(t, nil)
+}
+
+func univQuantifiersSortWith(t Term, frees _BodyFrees) Term {
 	vars, s := DecomposesFORALL(t)
 	if vars.Empty() {
 		return t
 	}
-	return quantifiersSort(vars, s, ForAll)
+	return quantifiersSort(vars, s, ForAll, frees)
 }
 
-func existsQuantifiersSort(t Term) Term {
+func existsQuantifiersSortWith(t Term, frees _BodyFrees) Term {
 	vars, s := DecomposesEXISTS(t)
 	if vars.Empty() {
 		return t
 	}
-	return quantifiersSort(vars, s, Exists)
+	return quantifiersSort(vars, s, Exists, frees)
 }
 
 // Proves that the original and reordered quantifications are equivalent.
 func univQuantifiersSortRewrite(t Term) (w *PropWrapper) {
-	if _t := univQuantifiersSort(t).Core(); !t.Equals(_t) {
+	return univQuantifiersSortRewriteWith(t, nil)
+}
+
+func univQuantifiersSortRewriteWith(t Term, frees _BodyFrees) (w *PropWrapper) {
+	if _t := univQuantifiersSortWith(t, frees).Core(); !t.Equals(_t) {
 		return ReorderForAll(t, _t)
 	}
 	return nil
 }
 
-func existsQuantifiersSortRewrite(t Term) (w *PropWrapper) {
-	if _t := existsQuantifiersSort(t).Core(); !t.Equals(_t) {
+func existsQuantifiersSortRewriteWith(t Term, frees _BodyFrees) (w *PropWrapper) {
+	if _t := existsQuantifiersSortWith(t, frees).Core(); !t.Equals(_t) {
 		return ReorderExists(t, _t)
 	}
 	return nil
@@ -175,12 +228,20 @@ func existsQuantifiersSortRewrite(t Term) (w *PropWrapper) {
 // block under an ∃ (finite_set.FiniteImageEqInj: ∃t.∀x.∀y.∀ẋ. against
 // ∃t.∀ẋ.∀x.∀y.) and every ∃ block kept the order the input's conjuncts
 // happened to induce, and two spellings of one statement keyed apart.
-var deepQuantifierBlockSortRewrite = boolStructureRewrite(func(t Term) *PropWrapper {
-	if w := univQuantifiersSortRewrite(t); w != nil {
-		return w
-	}
-	return existsQuantifiersSortRewrite(t)
-})
+func deepQuantifierBlockSortRewrite(t Term) *PropWrapper {
+	return deepQuantifierBlockSort(_BodyFrees{})(t)
+}
+
+// deepQuantifierBlockSort is deepQuantifierBlockSortRewrite reading the
+// bodies' free variables from frees.
+func deepQuantifierBlockSort(frees _BodyFrees) Rewrite {
+	return boolStructureRewrite(func(t Term) *PropWrapper {
+		if w := univQuantifiersSortRewriteWith(t, frees); w != nil {
+			return w
+		}
+		return existsQuantifiersSortRewriteWith(t, frees)
+	})
+}
 
 // boolStructureRewrite applies rule at t and at every position reachable
 // from t through BOOLEAN STRUCTURE only — a quantifier's body, ¬, and the
@@ -757,8 +818,9 @@ func restoreDisjunctDeBruijnVars(w *PropWrapper, vars VarList) *PropWrapper {
 }
 
 // disjunctSortStep is one round of the sorts; stop is polled before each
-// of them.
-func disjunctSortStep(w *PropWrapper, sortForAll bool, stop stopper) *PropWrapper {
+// of them. The sorts of the quantifier blocks read the bodies' free
+// variables from frees.
+func disjunctSortStep(w *PropWrapper, sortForAll bool, stop stopper, frees _BodyFrees) *PropWrapper {
 	// Step 2a: Sort equality terms deeply throughout the expression.
 	// This ensures a=b and b=a normalize to the same form.
 	stop.before(cutSort)
@@ -793,14 +855,14 @@ func disjunctSortStep(w *PropWrapper, sortForAll bool, stop stopper) *PropWrappe
 	// binder before an inner one, and quantifiersSort makes the first
 	// occurring binder the outer one, so neither pass undoes the other.
 	stop.before(cutSort)
-	if u := deepQuantifierBlockSortRewrite(Rhs(w)); u != nil {
+	if u := deepQuantifierBlockSort(frees)(Rhs(w)); u != nil {
 		w = w.EqTrans(u)
 	}
 
 	// Step 3: Sort quantifier variables by type for canonical ordering.
 	// Variables of the same type are ordered by their occurrence in the body.
 	if sortForAll {
-		w = w.RewriteConclRhs(univQuantifiersSortRewrite)
+		w = w.RewriteConclRhs(func(t Term) *PropWrapper { return univQuantifiersSortRewriteWith(t, frees) })
 	}
 	return w
 }
@@ -839,6 +901,7 @@ func disjunctNormalizeRewriteWith(identify bool, stop stopper) Rewrite {
 	return func(t Term) *PropWrapper {
 		assertNoReservedAbsNames(t)
 		stop.before(cutDisjunctStage)
+		frees := _BodyFrees{}
 
 		// Start with basic rewriting to get a clean starting point
 		w := RewriteOrRefl(BasicRewritesWith(ImplyToOrRewrite), t)
@@ -865,7 +928,7 @@ func disjunctNormalizeRewriteWith(identify bool, stop stopper) Rewrite {
 
 		// A canonical start for the sort iteration below (see quantifiersSort).
 		stop.before(cutDisjunctStage)
-		if u := canonicalBinderStartRewrite(Rhs(w)); u != nil {
+		if u := canonicalBinderStart(frees)(Rhs(w)); u != nil {
 			w = w.EqTrans(u)
 		}
 
@@ -890,7 +953,7 @@ func disjunctNormalizeRewriteWith(identify bool, stop stopper) Rewrite {
 			before := Rhs(w)
 			appeared = append(appeared, before)
 
-			w = disjunctSortStep(w, !vars.Empty(), stop)
+			w = disjunctSortStep(w, !vars.Empty(), stop, frees)
 
 			// Check for convergence or cycle detection
 			if before.AlphaEquals(Rhs(w)) ||
@@ -913,7 +976,7 @@ func disjunctNormalizeRewriteWith(identify bool, stop stopper) Rewrite {
 
 		stop.before(cutDisjunctStage)
 		w = restoreDisjunctDeBruijnVars(w, vars)
-		w = disjunctSortStep(w, false, stop)
+		w = disjunctSortStep(w, false, stop, frees)
 		assertNoReservedAbsNames(Rhs(w))
 
 		// Return the normalized result if it differs from input

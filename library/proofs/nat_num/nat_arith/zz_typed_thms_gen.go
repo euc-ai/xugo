@@ -251,6 +251,118 @@ func (th factorialNonzeroThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
+type functionIterateThm struct{ entry *registry.ProofEntry }
+
+func (th functionIterateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th functionIterateThm) DepName() string { return th.entry.Name }
+
+func (th functionIterateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th functionIterateThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th functionIterateThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+type functionIterateAddThm struct{ entry *registry.ProofEntry }
+
+func (th functionIterateAddThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th functionIterateAddThm) DepName() string { return th.entry.Name }
+
+func (th functionIterateAddThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th functionIterateAddThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th functionIterateAddThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], n, m Typed[Nat], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(f, n, m, x)
+}
+
+type functionIterateFixedPointThm struct{ entry *registry.ProofEntry }
+
+func (th functionIterateFixedPointThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th functionIterateFixedPointThm) DepName() string { return th.entry.Name }
+
+func (th functionIterateFixedPointThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th functionIterateFixedPointThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th functionIterateFixedPointThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(f, x, n)
+}
+
+type functionIterateMulThm struct{ entry *registry.ProofEntry }
+
+func (th functionIterateMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th functionIterateMulThm) DepName() string { return th.entry.Name }
+
+func (th functionIterateMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th functionIterateMulThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th functionIterateMulThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], n, m Typed[Nat], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(f, n, m, x)
+}
+
+type functionIterateSucThm struct{ entry *registry.ProofEntry }
+
+func (th functionIterateSucThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th functionIterateSucThm) DepName() string { return th.entry.Name }
+
+func (th functionIterateSucThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th functionIterateSucThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th functionIterateSucThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(f, n, x)
+}
+
+type functionIterateSucInnerThm struct{ entry *registry.ProofEntry }
+
+func (th functionIterateSucInnerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th functionIterateSucInnerThm) DepName() string { return th.entry.Name }
+
+func (th functionIterateSucInnerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th functionIterateSucInnerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th functionIterateSucInnerThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(f, n, x)
+}
+
+type functionIterateZeroThm struct{ entry *registry.ProofEntry }
+
+func (th functionIterateZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th functionIterateZeroThm) DepName() string { return th.entry.Name }
+
+func (th functionIterateZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th functionIterateZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th functionIterateZeroThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(f, x)
+}
+
 type leftAddDistribThm struct{ entry *registry.ProofEntry }
 
 func (th leftAddDistribThm) Entry() *registry.ProofEntry { return th.entry }

@@ -61,7 +61,9 @@ func foldIntLiterals(node astNode, bound map[string]int, declared map[string]boo
 		n.right = coerceIntLiterals(again(n.right), named, changed)
 		n.modulus = coerceIntLiterals(again(n.modulus), named, changed)
 	case *astTendsAt:
-		n.fn, n.limit, n.point = again(n.fn), again(n.limit), again(n.point)
+		for i, o := range n.operands {
+			n.operands[i] = again(o)
+		}
 	case *astNotNode:
 		n.body = again(n.body)
 	case *astCoerce:

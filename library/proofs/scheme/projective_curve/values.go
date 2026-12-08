@@ -1562,10 +1562,7 @@ var PointNormalization = pointNormalizationThm{family.Add(registry.ProofEntry{
 			inclusion := a.Have(
 				"the inclusion of k into M is a ring map",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					kSub,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+				By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			pastZero := a.Have(
 				"the scaled coordinates past n stay zero",
 				"∀i:num. n < i ⇒ w(i) * M.inv(w(p)) = M.zero",
@@ -1692,10 +1689,7 @@ var EvaluationNatural = evaluationNaturalThm{family.Add(registry.ProofEntry{
 			inclusion := a.Have(
 				"the inclusion of k into M is a ring map",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					kSub,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(M)).At(k)))
+				By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			intoS := a.Have(
 				"and so is the inclusion of k into S",
 				"ring_homomorphism(«hilbertCoefficients», restrict_ring(field_ring(M), S), λa:A. a)",
@@ -1799,10 +1793,7 @@ var FormValuesSubspace = formValuesSubspaceThm{family.Add(registry.ProofEntry{
 			inclusion := a.Have(
 				"the inclusion of k into M is a ring map",
 				"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-				By(
-					subfieldK,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(M)).At(k)))
+				By(subfieldK, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			inM := a.Have(
 				"the coordinates of x up to n lie in M",
 				"∀i:num. i ≤ n ⇒ x(i) ∈ M.carrier",

@@ -100,7 +100,7 @@ func (l *_BridgeLibrary) read() []string {
 
 // bridgeVocabulary is the reifier's vocabulary read off the corpus.
 func bridgeVocabulary(t *testing.T) *reify.Vocabulary {
-	lib := &_BridgeLibrary{}
+	lib := &_BridgeLibrary{ctx: t.Context()}
 	vocab, err := reify.NewVocabulary(lib.Constant)
 	require.NoError(t, err)
 	return vocab

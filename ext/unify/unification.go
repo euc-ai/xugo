@@ -57,7 +57,8 @@ func Unify(
 		return []SubstsTuple{{nil, nil}}
 	}
 
-	// Budget installation for callers that didn't set a deadline:
+	// Every call runs under a bound of its own, whatever the caller's
+	// context carries:
 	//
 	//   - Default: a deterministic work budget (_BudgetCtx). Every ctx
 	//     poll — one β-η node visit or one search-loop check — consumes a
@@ -72,15 +73,20 @@ func Unify(
 	//   - XUGO_UNIFY_WALLCLOCK=1: the DefaultUnifyTimeout wall-clock
 	//     cap, an escape hatch and A-B knob.
 	//
-	// Callers that DID set a deadline (e.g. the CNF refuter's proveCtx)
-	// run the same search in the same order, cut by their clock at its
-	// next poll instead of by the budget.
-	if _, ok := ctx.Deadline(); !ok {
+	// A caller's deadline (the CNF refuter's proveCtx) cuts beside the
+	// bound, at the search's next poll: the budget reads its parent
+	// first. The bound is what ends a search whose unifiers do not end —
+	// a flexible head over an argument of type τ → τ, where projections
+	// through the argument compose at every level — so one such pair
+	// stops where it stops without a deadline and never spends the
+	// caller's whole deadline. A context that is already a budget is the
+	// bound of an enclosing call and is kept.
+	if !isBudgetCtx(ctx) {
 		if useWallClock() {
 			var cancel context.CancelFunc
 			ctx, cancel = context.WithTimeout(ctx, DefaultUnifyTimeout)
 			defer cancel()
-		} else if !isBudgetCtx(ctx) {
+		} else {
 			ctx = newBudgetCtx(ctx, unifyBudgetUnits())
 		}
 	}
@@ -365,7 +371,7 @@ func (env _UnifyEnv) expandOneBranch(
 // their first poll immediately (cheap), and results collected before
 // the cut survive.
 //
-// Under a caller's deadline the same order holds and the clock cuts.
+// A caller's deadline cuts beside the budget, in the same order.
 // A search stays one goroutine so that a caller running many searches
 // at once — the CNF refuter resolves every literal of a clause against
 // every subterm of another concurrently — holds one goroutine per

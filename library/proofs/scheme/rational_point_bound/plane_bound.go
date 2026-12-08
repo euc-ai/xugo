@@ -29,6 +29,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
 	"github.com/euc-ai/xugo/library/proofs/scheme/plane_model"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -394,7 +395,7 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 					large,
 					arg.Simplified(
 						BombieriUpperRegularPoints.Read(compositeFieldOn).At(l, lChart, lInfinity, lOverlap, t, s),
-						curve_point_count.InAmbient))),
+						curve_constant_extension.InAmbient))),
 			"the regular points are finite",
 			"and at most s² + (2g + 1)s")
 		finiteRegular, regularBound := bombieri[0], bombieri[1]
@@ -515,7 +516,7 @@ var PlaneModelChartBound = planeModelChartBoundThm{family.Add(registry.ProofEntr
 			By(
 				inField,
 				curve,
-				curve_point_count.CurveOverLineChartsInField.Read(M).At(K, k, chart, infinity, overlap, t)))
+				algebraic_curve.CurveOverLineChartsInField.Read(M).At(K, k, chart, infinity, overlap, t)))
 		finiteBelow := arg.Have(
 			"and it has finitely many points in l",
 			"finite(«below»)",

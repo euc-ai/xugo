@@ -24,6 +24,8 @@ are part of the self-contained notion of homomorphism.
 | `HomRestrictSubring` | a homomorphism over R restricted to K is one over R restricted to any subring S ⊆ K |
 | `HomZero` | preserves zero |
 | `HomNeg` | preserves negation |
+| `HomMultiple` | preserves the multiples k·u = u + ⋯ + u |
+| `HomFromCombinations` | a map of modules into the carrier that preserves the two-term combinations u·x + v·y is linear (`combination_linearity.go`) |
 | `HomSum` | preserves finite sums |
 | `HomCombination` | carries a finite combination `Σ_{x∈s} c(x) • F(x)` of an indexed family of vectors to the combination of the images with the same coefficients |
 | `KernelSubmodule` | the kernel is a submodule of the source |
@@ -36,6 +38,7 @@ are part of the self-contained notion of homomorphism.
 | `HomDiff` | the difference of two linear maps is linear |
 | `HomPointwiseSum` | the pointwise sum of two linear maps is linear |
 | `HomPointwiseNeg` | the pointwise negative of a linear map is linear |
+| `HomFiniteSum` | a finite sum of linear maps `M → N`, `u ↦ Σ_{i ∈ s} F(i, u)`, is linear |
 | `HomScalarMultiple` | a scalar multiple of a linear map is linear |
 | `HomRestrictSource` | a homomorphism restricted to a submodule `S` is a homomorphism out of `restrict_module(M, S)` |
 | `HomCorestrict` | a homomorphism with values in a submodule `T` is a homomorphism into `restrict_module(N, T)` |
@@ -44,6 +47,7 @@ are part of the self-contained notion of homomorphism.
 | `ProjectionHom` | projection onto a quotient is linear |
 | `ProjectionKernel` | the projection's kernel is the submodule |
 | `ProductModuleOn` | `product_module(M, N)` is a module, and `u ↦ (u, 0)`, `n ↦ (0, n)`, `z ↦ fst(z)` are homomorphisms |
+| `HomomorphismRestricts` | a homomorphism restricts to a homomorphism between submodules it carries into one another |
 
 ## Maps out of quotients
 
@@ -85,12 +89,34 @@ recognized from them.
 |---|---|
 | `ModuleIsomorphismDef`, `ModuleIsomorphicDef` | a linear map injective on its source carrier and onto its target; existence of such a map |
 | `IsomorphicOfIsomorphism` | modules with an isomorphism between them are isomorphic |
+| `IsomorphismAdditiveGroups` | an isomorphism of modules is an isomorphism of their additive groups |
+| `IsomorphicTrans` | modules isomorphic to a common third module are isomorphic to each other |
+| `IsomorphicSym` | isomorphism of modules is symmetric, by the inverse of the isomorphism in hand |
+| `IsomorphicSingletonCarrier` | of two isomorphic modules, one is the zero module exactly when the other is |
+| `CokernelIsomorphic` | when g maps Y onto Z and the image of f is the kernel of g, Z is isomorphic to the quotient of Y by the image of f |
+| `QuotientByImageIsomorphism` | isomorphisms of the source and target carrying f to g identify the quotient by the image of f with the quotient by the image of g |
+| `OntoAcrossIsomorphisms` | a homomorphism that isomorphisms of its source and target carry to an onto map is onto |
+| `IsomorphismAcrossIsomorphisms` | a map that isomorphisms of its source and target carry to an isomorphism is an isomorphism |
 | `IsomorphismInverse` | the carrier inverse `inverse_on(M.carrier, f)` is a module isomorphism from `N` to `M` |
+| `HomTwoSidedInverse` | a map back that carries N into M and is inverse to a homomorphism on both carriers is a homomorphism |
 | `IsomorphismCompose` | the composite `g ∘ f` of module isomorphisms `f: M → N` and `g: N → L` is a module isomorphism from `M` to `L` |
 | `IsomorphismCongruence` | a map agreeing with a module isomorphism `f` on the source carrier is a module isomorphism |
 | `IsomorphismOntoImage` | a one-to-one homomorphism is an isomorphism of its source onto `restrict_module` of the target to its image |
 | `KernelTrivialIffInjective` | trivial kernel iff injective on the source carrier |
+| `ZeroKernelInjective` | a homomorphism that sends only the zero vector to zero is injective on the source carrier |
+| `AnnihilationPullback` | a scalar that kills every vector of N kills every vector of a module that embeds in N by a one-to-one homomorphism |
 | `FirstIsomorphism` | the quotient by the kernel is isomorphic to the image |
+| `TransportedModuleIsomorphism` | a map injective on a module record's carrier, onto a module and carrying zero, sums, negatives and scalar multiples is an isomorphism: the module laws come back through it |
+| `CombinationClassModule` | the classes of a relation on representatives that records linear combinations of their values form a module, isomorphic to the module of values by reading a class's value |
+| `CombinationClassValueFiber` | under such a relation, the representatives related to x with coefficients one and zero are those with the value of x |
+| `CombinationThroughClasses` | through an isomorphism of a module of classes onto the values, a relation recording combinations of values records the same combinations of classes |
+| `RepresentativeMapDescends` | a map on representatives that reads a linear map at every member of a class, through an identification of its target, descends to a linear map on the classes |
+| `IsomorphismRestricts` | an isomorphism restricts to an isomorphism between submodules it carries onto each other |
+| `ModuleKernelTransportIsomorphism` | an isomorphism f of modules M ≅ M' carries the kernel of d : M → N onto the kernel of d' : M' → N' when g ∘ d = d' ∘ f for a one-to-one linear g : N → N' |
+| `IsomorphismKeepsTorsion` | an isomorphism carries the elements a scalar kills onto the elements it kills |
+| `IsomorphismScalarKernel` | an isomorphism carries the kernel of a map that agrees with a scalar onto the elements that scalar kills |
+| `CommonKernelIsomorphism` | two homomorphisms onto, from one module and with one kernel, induce an isomorphism of their targets carrying the image of a point under the first to its image under the second |
+| `CommonImageIsomorphism` | two one-to-one homomorphisms into one module with the same image induce an isomorphism between their sources, through which the first is the second |
 
 ## Exactness
 
@@ -106,11 +132,20 @@ laws.
 | `ExactAtDef` | image equals kernel |
 | `ShortExactModules` | a short exact sequence of three module records |
 | `ExactComposeZero` | an exact composite is zero on its source |
+| `ExactAtElementwise` | exactness element by element: the first map lands in the kernel of the second, and every element the second kills comes from the first |
 | `FiveLemma` | two exact five-term rows with commuting vertical maps, isomorphisms at positions two and four, surjectivity at one and injectivity at five have an isomorphism at three — card |
 | `ExactAtIsomorphism` | exactness is equivalent across two commuting squares of module isomorphisms |
+| `ShortExactIsomorphism` | a row of homomorphisms carried by three commuting isomorphisms onto a short exact row is short exact |
+| `ExactAcrossBijections` | a row one-to-one at its first set and exact at its second stays so across vertical maps onto at the first two sets and one-to-one at the last two, the squares commuting (`exact_transport.go`) |
 | `IdempotentSplits` | an idempotent endomorphism `f` splits its module into image and kernel: the two meet only in zero, and every vector is a value of `f` plus a vector of `group_kernel(M.zero, M.carrier, f)` |
 | `KernelRetractionFromInnerInverse` | for linear f and g with f ∘ g ∘ f = f on the source carrier, v ↦ v − g(f(v)) is a linear retraction onto ker f |
 | `ModuleCokernelOfSplitting` | given linear f, q, s, h with q ∘ f = 0 on U, q ∘ s = id on N and f ∘ h + s ∘ q = id on M, N is isomorphic to `quotient_module(M, image(f, U.carrier))` |
+| `SymmetricLinearRows` | a symmetric pairing with linear rows also has linear columns, hence is bilinear. |
+| `HomSub` | A homomorphism carries a difference to the difference of the images. |
+| `HomSubEqualImages` | Two vectors with one image differ by a vector sent to zero. |
+| `HomDifferenceThroughInjective` | If a one-to-one homomorphism sends x to the image of u − v under another homomorphism, whose images of u and v are those of s and t, then x = s − t. |
+| `HomDifferenceThroughInjectiveRight`, `HomDifferenceThroughInjectiveLeft` | The same with v sent to zero gives x = s; with u sent to zero, the vector t whose image is that of v is −x. |
+| `ExactAfterZeroInjective` | a homomorphism whose kernel is the image of a zero map is one-to-one |
 
 A commuting diagram of three module isomorphisms carries exactness from
 either row to the other. The carrier bijections lift preimages, and

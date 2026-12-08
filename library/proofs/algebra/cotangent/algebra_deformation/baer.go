@@ -16,7 +16,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/square_zero_classification"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/standard_resolution"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/transitivity"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
@@ -55,7 +55,7 @@ var BaerSumClass = baerSumClassThm{family.Add(registry.ProofEntry{
 		cohomology_one.ConormalToCocycleDef,
 		cohomology_one.ConormalClassDef,
 		cotangent_complex.CotangentCohomologyDef,
-		chain_complex.CohomologyModuleDef,
+		cochain_complex.CohomologyModuleDef,
 		submodule.QuotientModuleDef,
 		quotient_ring.IdealQuotientProjection,
 		functions.InjectiveOnDef,
@@ -113,7 +113,7 @@ var LeftMapIsRestrictionOfScalars = leftMapIsRestrictionOfScalarsThm{family.Add(
 		square_zero_extension.ExtractConormalDef,
 		cohomology_one.ConormalToCocycleDef,
 		cohomology_one.ConormalClassDef,
-		chain_complex.CohomologyMapDef,
+		cochain_complex.CohomologyMapDef,
 		ring_homomorphism.RingHomomorphism,
 	},
 	Build: family.Card(Statement{

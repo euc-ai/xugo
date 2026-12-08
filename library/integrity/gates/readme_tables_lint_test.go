@@ -26,7 +26,7 @@ func TestLintReadmeTables(t *testing.T) {
 	proofs := filepath.Join(moduleRoot, "library", "proofs")
 	readmes := 0
 	err := filepath.WalkDir(proofs, func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || d.Name() != "README.md" {
+		if err != nil || d.IsDir() || d.Name() != "README.md" || lintWalkSkips(t, path, false) {
 			return err
 		}
 		readmes++
@@ -43,7 +43,7 @@ func TestLintReadmeTables(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if readmes == 0 {
+	if wholeCorpus(t) && readmes == 0 {
 		t.Fatalf("found no README.md under %q", proofs)
 	}
 }

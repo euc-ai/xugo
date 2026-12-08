@@ -13,6 +13,26 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+type intDegreeDefThm struct{ entry *registry.ProofEntry }
+
+func (th intDegreeDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intDegreeDefThm) DepName() string { return th.entry.Name }
+
+func (th intDegreeDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intDegreeDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th intDegreeDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th intDegreeDefThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Int]]) Fact {
+	return th.Inst[Type0]().At(f)
+}
+
 type intSumBridgeThm struct{ entry *registry.ProofEntry }
 
 func (th intSumBridgeThm) Entry() *registry.ProofEntry { return th.entry }

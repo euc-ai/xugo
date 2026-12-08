@@ -4,7 +4,8 @@ package de_rham_cover
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham"
 	"github.com/euc-ai/xugo/library/registry"
@@ -19,9 +20,9 @@ var CoverCohomology = coverCohomologyThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		CoverCochain,
 		CoverComplexDef,
-		chain_complex.InCohomology,
-		chain_complex.CohomologyMapCoset,
-		chain_complex.CohomologyMapHom,
+		cochain_complex.InCohomology,
+		cochain_complex.CohomologyMapCoset,
+		cochain_complex.CohomologyMapHom,
 		module_homomorphism.ProductModuleOn,
 	},
 	Build: family.Card(Statement{
@@ -49,9 +50,9 @@ var ConnectingClass = connectingClassThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		ConnectingDef,
 		de_rham.ClassDef,
-		chain_complex.CoconnectingHomCoset,
-		chain_complex.CochainCoboundaryTwice,
-		chain_complex.ShortExactCochainDegreewise,
+		cohomology_long_exact.CoconnectingHomCoset,
+		cochain_complex.CochainCoboundaryTwice,
+		cohomology_long_exact.ShortExactCochainDegreewise,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n k:num. " +
@@ -89,8 +90,8 @@ var MayerVietorisMaps = mayerVietorisMapsThm{family.Add(registry.ProofEntry{
 		CoverCohomology,
 		ConnectingDef,
 		de_rham.PullbackHom,
-		chain_complex.CohomologyMapHom,
-		chain_complex.CoconnectingHom,
+		cochain_complex.CohomologyMapHom,
+		cohomology_long_exact.CoconnectingHom,
 		module_homomorphism.HomDiff,
 	},
 	Build: family.Card(Statement{
@@ -122,9 +123,9 @@ var MayerVietorisExact = mayerVietorisExactThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		CoverCohomology,
 		ConnectingDef,
-		chain_complex.CoLongExactMiddle,
-		chain_complex.CoLongExactQuotient,
-		chain_complex.CoLongExactSub,
+		cohomology_long_exact.CoLongExactMiddle,
+		cohomology_long_exact.CoLongExactQuotient,
+		cohomology_long_exact.CoLongExactSub,
 		module_homomorphism.ExactAtIsomorphism,
 	},
 	Build: family.Card(Statement{
@@ -154,7 +155,7 @@ var MayerVietorisExact = mayerVietorisExactThm{family.Add(registry.ProofEntry{
 var MayerVietorisStart = mayerVietorisStartThm{family.Add(registry.ProofEntry{
 	Name: "MayerVietorisStart",
 	Key:  "prop_eb9a00e996a4d704",
-	Deps: []registry.EntryLike{CoverCohomology, chain_complex.CoLongExactStart},
+	Deps: []registry.EntryLike{CoverCohomology, cohomology_long_exact.CoLongExactStart},
 	Build: family.Card(Statement{
 		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀U V:set(A).",
 		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)", "U ∈ T", "V ∈ T", "U ∪ V = ⋃T", "«cover exact»"},

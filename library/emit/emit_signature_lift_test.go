@@ -14,6 +14,54 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
+// TestLift_ParameterDoesNotRegisterANameAtTwoTypes: a binder whose name
+// the symbol table holds at two types leaves the name unregistered, so
+// no two ctx.Var lines declare it.
+func TestLift_ParameterDoesNotRegisterANameAtTwoTypes(t *testing.T) {
+	first := ext.Var("P", core.TypeBool()).Core().(core.VarTerm)
+	other := ext.Var("P", core.MakeFun(core.TypeBool(), core.TypeBool())).Core().(core.VarTerm)
+	e := &_Emitter{
+		varDecl:   map[string]core.VarTerm{"P_1": first, "P_2": other},
+		goUsedVar: map[string]bool{"P_1": true, "P_2": true},
+		goalFrees: map[_VarKey]bool{
+			{first.Name(), first.Type().Key()}: true,
+			{other.Name(), other.Type().Key()}: true,
+		},
+	}
+	e.computeRegisterableVarNames()
+	skolem := ext.Var("P_0", first.Type()).Core().(core.VarTerm)
+	e.bindSurface(boundSkolem{binder: "P", skolem: skolem})
+	require.False(t, e.registersVar("P_1"))
+	require.False(t, e.registersVar("P_2"))
+	require.True(t, e.boundVars["P"])
+}
+
+// TestLift_ABinderNameReadsAsItsAliasWhereItRegistersNothing: where no
+// ctx.Var registers a binder's name — the member holds it at two types
+// — a term the closure's Argument reads still spells the Skolem under
+// the binder's name, at the Skolem's type: the Argument's alias reads
+// it. A variable of that name the renaming did not spell is no alias,
+// and keeps its Go expression.
+func TestLift_ABinderNameReadsAsItsAliasWhereItRegistersNothing(t *testing.T) {
+	first := ext.Var("P", core.TypeBool()).Core().(core.VarTerm)
+	other := ext.Var("P", core.MakeFun(core.TypeBool(), core.TypeBool())).Core().(core.VarTerm)
+	skolem := ext.Var("P_0", first.Type()).Core().(core.VarTerm)
+	e := &_Emitter{
+		varDecl:   map[string]core.VarTerm{"P_0": skolem, "P_1": first, "P_2": other},
+		goalFrees: map[_VarKey]bool{{first.Name(), first.Type().Key()}: true, {other.Name(), other.Type().Key()}: true},
+	}
+	e.computeRegisterableVarNames()
+	sk := boundSkolem{binder: "P", skolem: skolem}
+	e.bindSurface(sk)
+	e.surfaceSkolems = []boundSkolem{sk}
+
+	text, _, ok := e.witnessText(ext.Not(skolem).Core())
+	require.True(t, ok)
+	assert.Equal(t, "¬P", text)
+	_, _, ok = e.witnessText(ext.Not(first).Core())
+	assert.False(t, ok, "P at bool is the alias's at the Argument; the variable P_1 is not")
+}
+
 // TestLift_AParameterNameAVariableHoldsMovesTheVariable: the symbol
 // walk registers every variable a member's payloads hold — a λ-binder
 // of a cited statement among them — and allocates the Go identifier
@@ -174,4 +222,44 @@ func TestLift_ASkolemAnotherSectionMintsKeepsBothSignatures(t *testing.T) {
 	}
 	assert.Equal(t, 1, strings.Count(src, "StripQuant()"), "the theorem's inner strip alone is a step\n--- source: ---\n%s", src)
 	assert.NotContains(t, src, "can bind them with", "--- source: ---\n%s", src)
+}
+
+func TestEmit_BoundAntecedentDoesNotOutliveClearedHypothesis(t *testing.T) {
+	env := makeTestEnv(t)
+	p := ext.Var("p", core.TypeBool())
+	p0 := ext.Var("p_0", core.TypeBool())
+	q := ext.Var("q", core.TypeBool())
+	q0 := ext.Var("q_0", core.TypeBool())
+	again := p0.Imply(q0)
+	root := prop.MakeProp(ext.ForAll(p, q)(p.Imply(q.And(p.Imply(q)))).Core())
+	stripped := prop.MakeProp(p0.Imply(q0.And(again)).Core())
+	conjunction := prop.MakeProp(q0.And(again).Core(), p0.Core())
+	wrapper := prop.MakeProp(again.Core(), p0.Core())
+	dropped := prop.MakeProp(again.Core())
+	held := prop.MakeProp(q0.Core(), p0.Core())
+	pb := ext.NewPoolBuilder()
+	step := func(goal, child core.Prop, ministep *proof.StepProto) *proof.StepProto {
+		ministep.Goal = pb.PropRef(goal)
+		ministep.SubGoals = []*ext.HolPropProto{pb.PropRef(child)}
+		return ministep
+	}
+	premise := &proof.ByPremiseProto{Install: pb.PropRef(prop.MakeProp(p0.Core())), Resident: true}
+	record := detailed(pb,
+		step(root, stripped, &proof.StepProto{Step: &proof.StepProto_StripQuant{}}),
+		step(stripped, conjunction, &proof.StepProto{Step: &proof.StepProto_StripImp{}}),
+		&proof.StepProto{
+			Goal:     pb.PropRef(conjunction),
+			SubGoals: []*ext.HolPropProto{pb.PropRef(held), pb.PropRef(wrapper)},
+			Step:     &proof.StepProto_SplitConj{SplitConj: &emptypb.Empty{}},
+		},
+		byStep(pb.PropRef(held), premise),
+		step(wrapper, dropped, &proof.StepProto{
+			Step: &proof.StepProto_ClearHyps{ClearHyps: &proof.ClearHypsProto{HypIndices: []int32{0}}},
+		}),
+		step(dropped, held, &proof.StepProto{Step: &proof.StepProto_StripImp{}}),
+		byStep(pb.PropRef(held), premise),
+	)
+	src := emitMember(t, env, EmitOptions{FuncName: "Build_BoundHypothesisScope"}, record).Source
+	require.Equal(t, 1, strings.Count(src, "By(h)"), src)
+	require.Contains(t, src, "By(ResidentHyp(", src)
 }

@@ -434,6 +434,30 @@ var ImageDiffInj = imageDiffInjThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// ImageDiffInjOn — the same equation under injectivity on a set u holding
+// both s and t, the form ImageInterInjOn takes for the meet. A point of s
+// outside t and a point of t lie in u, where f identifies no two points,
+// so they have different values.
+var ImageDiffInjOn = imageDiffInjOnThm{family.Add(registry.ProofEntry{
+	Name: "ImageDiffInjOn",
+	Key:  "prop_20852dd391010936",
+	Build: family.Theorem(
+		Statement{
+			Binders: "∀f:(A → B). ∀s t u:set(A).",
+			Hypotheses: []string{
+				"injective_on(u, f)",
+				"s ⊆ u",
+				"t ⊆ u",
+			},
+			Conclusion: "image(f, s ∖ t) = image(f, s) ∖ image(f, t)",
+		},
+		func(a *Argument, f *Arrow[A, B], s, t, u *Expr[Set[A]], injective, sInside, tInside Fact) {
+			a.Show(
+				"a point of s outside t and a point of t lie in u, where f identifies no two points",
+				BySets(a.Unfolded(injective, functions.InjectiveOnDef), sInside, tInside))
+		}),
+})}
+
 // ImageDeleteInj — deleting a point commutes with taking the image when
 // that point is the only thing in `s` carrying its value. Otherwise a
 // twin carries the value into the image of the smaller set anyway, while
@@ -456,6 +480,65 @@ var ImageDeleteInj = imageDeleteInjThm{family.Add(registry.ProofEntry{
 			// residual, not in the statement.
 			a.Do(BySets())
 		}),
+})}
+
+// ImageOfReflectedSubset — when a map reflects a condition on E, marking the
+// part D of E whose images meet it, the image of D is the image of E cut by
+// the condition: an image of a point of D meets it, and a point of E whose
+// image meets it lies in D.
+var ImageOfReflectedSubset = imageOfReflectedSubsetThm{family.Add(registry.ProofEntry{
+	Name: "ImageOfReflectedSubset",
+	Key:  "prop_577baf375ee3d346",
+	Build: family.Theorem(Statement{
+		Binders:    "∀f:(A → B). ∀E D:set(A). ∀V:set(B).",
+		Hypotheses: []string{"D ⊆ E", "∀x:A. x ∈ E ⇒ (f(x) ∈ V ⇔ x ∈ D)"},
+		Conclusion: "image(f, D) = V ∩ image(f, E)",
+	}, func(a *Argument, f *Arrow[A, B], E, D *Expr[Set[A]], V *Expr[Set[B]], h Fact) {
+		premises := a.Conjuncts(
+			h,
+			"the smaller source lies in the larger one",
+			"the map reflects the condition")
+		inside := a.Have(
+			"membership passes to the larger source",
+			"∀x:A. x ∈ D ⇒ x ∈ E",
+			By(premises[0], set_basic.SubsetDef.At(D, E)))
+		all := a.TermAs[Set[B]]("image(f, E)")
+		membership := a.Have(
+			"the two sets have the same members",
+			"∀y:B. y ∈ image(f, D) ⇔ y ∈ V ∩ image(f, E)",
+			Derive(func(c *Argument) {
+				y := c.FixAs[B]("y")
+				meet := set_basic.InInter.At(V, all, y)
+				c.Iff()
+				c.Forward(
+					"an image of a member of the smaller source meets the condition",
+					func(d *Argument, in Fact) {
+						x, preimage := d.ObtainAs[A](
+							"choose a preimage in the smaller source",
+							"∃x:A. y = f(x) ∧ x ∈ D",
+							By(in, set_basic.InImage.At(f, D, y)))
+						d.Show(
+							"the preimage lies in the larger source and meets the condition",
+							By(Normalized, preimage, inside.At(x), premises[1].At(x), FunInImage.At(f, E, x), meet))
+					})
+				c.Backward(
+					"a preimage of a member of the intersection lies in the smaller source",
+					func(d *Argument, in Fact) {
+						x, preimage := d.ObtainAs[A](
+							"choose a preimage in the larger source",
+							"∃x:A. y = f(x) ∧ x ∈ E",
+							By(in, meet, set_basic.InImage.At(f, E, y)))
+						d.Show(
+							"the condition puts the chosen preimage in the smaller source",
+							By(Normalized, in, meet, preimage, premises[1].At(x), FunInImage.At(f, D, x)))
+					})
+			}))
+		a.Show(
+			"identify the image by its members",
+			By(
+				membership,
+				set_basic.Extension.At(a.TermAs[Set[B]]("image(f, D)"), a.TermAs[Set[B]]("V ∩ image(f, E)"))))
+	}),
 })}
 
 // ---------------------------------------------------------------------------
@@ -893,6 +976,206 @@ var ImageCongruence = imageCongruenceThm{family.Add(registry.ProofEntry{
 			Conclusion: "image(f, s) = image(g, s)",
 		},
 		BySets()),
+})}
+
+// ImageLeftInverse — a map g that undoes f on a set u takes the image under
+// f of a part s of u back to s: a value g(f(x)) at a point x of s is x.
+var ImageLeftInverse = imageLeftInverseThm{family.Add(registry.ProofEntry{
+	Name: "ImageLeftInverse",
+	Key:  "prop_2377c013ec7a4df3",
+	Build: family.Theorem(
+		Statement{
+			Binders: "∀f:(A → B). ∀g:(B → A). ∀u s:set(A).",
+			Hypotheses: []string{
+				"∀x:A. x ∈ u ⇒ g(f(x)) = x",
+				"s ⊆ u",
+			},
+			Conclusion: "image(g, image(f, s)) = s",
+		},
+		BySets()),
+})}
+
+// ImageSquare — two ways round a square that commutes on s take s to one
+// set: a value q₁(p₁(x)) at a point x of s is the value q₂(p₂(x)).
+var ImageSquare = imageSquareThm{family.Add(registry.ProofEntry{
+	Name: "ImageSquare",
+	Key:  "prop_4feb3a76945729a4",
+	Build: family.Theorem(
+		Statement{
+			Binders: "∀p₁:(A → B). ∀q₁:(B → D). ∀p₂:(A → C). ∀q₂:(C → D). ∀s:set(A).",
+			Hypotheses: []string{
+				"∀x:A. x ∈ s ⇒ q₁(p₁(x)) = q₂(p₂(x))",
+			},
+			Conclusion: "image(q₁, image(p₁, s)) = image(q₂, image(p₂, s))",
+		},
+		BySets()),
+})}
+
+// ImageEqOfSection — a map f carrying t into s, with a map g carrying s
+// into t that f undoes on s, carries t onto s: a point x of s is f(g(x)),
+// with g(x) in t.
+var ImageEqOfSection = imageEqOfSectionThm{family.Add(registry.ProofEntry{
+	Name: "ImageEqOfSection",
+	Key:  "prop_625c788f837774ef",
+	Build: family.Theorem(
+		Statement{
+			Binders: "∀f:(B → A). ∀g:(A → B). ∀s:set(A). ∀t:set(B).",
+			Hypotheses: []string{
+				"image(f, t) ⊆ s",
+				"image(g, s) ⊆ t",
+				"∀x:A. x ∈ s ⇒ f(g(x)) = x",
+			},
+			Conclusion: "image(f, t) = s",
+		},
+		BySets()),
+})}
+
+// UnionsImageSquare — a map h carrying each set d(x), x in S, onto e(h(x))
+// carries their union onto the union of the sets e(y), y in the image of
+// S: a point of either side lies in some d(x) or its image.
+var UnionsImageSquare = unionsImageSquareThm{family.Add(registry.ProofEntry{
+	Name: "UnionsImageSquare",
+	Key:  "prop_7726020e0c2f2156",
+	Build: family.Theorem(
+		Statement{
+			Binders: "∀h:(A → B). ∀d:(A → set(A)). ∀e:(B → set(B)). ∀S:set(A).",
+			Hypotheses: []string{
+				"∀x:A. x ∈ S ⇒ image(h, d(x)) = e(h(x))",
+			},
+			Conclusion: "image(h, ⋃image(d, S)) = ⋃image(e, image(h, S))",
+		},
+		func(
+			a *Argument,
+			h *Arrow[A, B],
+			d *Arrow[A, Set[A]],
+			e *Arrow[B, Set[B]],
+			S *Expr[Set[A]],
+			fibers Fact,
+		) {
+			a.Show(
+				"the image of the union is the union of the images of the sets d(x)",
+				By(
+					Normalized,
+					fibers,
+					ImageSquare.At(d, a.TermAs[Fun[Set[A], Set[B]]]("image(h)"), h, e, S),
+					ImageUnions.At(h, a.TermAs[Set[Set[A]]]("image(d, S)"))))
+		}),
+})}
+
+// ImageOfProducts — a map h carrying u(x, y) to v(h(x), h(y)) for x in S
+// and y in T carries the set of products u(x, y) onto the set of products
+// v of a point of the image of S and a point of the image of T.
+var ImageOfProducts = imageOfProductsThm{family.Add(registry.ProofEntry{
+	Name: "ImageOfProducts",
+	Key:  "prop_ec6bee972d6d8928",
+	Build: family.Theorem(
+		Statement{
+			Binders: "∀h:(A → B). ∀u:(A → A → A). ∀v:(B → B → B). ∀S T:set(A).",
+			Hypotheses: []string{
+				"∀x y:A. x ∈ S ∧ y ∈ T ⇒ h(u(x, y)) = v(h(x), h(y))",
+			},
+			Conclusion: "image(h, {u(x, y) | x:A, y:A | x ∈ S ∧ y ∈ T}) = " +
+				"{v(x, y) | x:B, y:B | x ∈ image(h, S) ∧ y ∈ image(h, T)}",
+		},
+		func(
+			a *Argument,
+			h *Arrow[A, B],
+			u *Arrow2[A, A, A],
+			v *Arrow2[B, B, B],
+			S, T *Expr[Set[A]],
+			preserves Fact,
+		) {
+			images := a.Have(
+				"an image of a product is h applied to a product",
+				"image(h, {u(x, y) | x:A, y:A | x ∈ S ∧ y ∈ T}) = {h(u(x, y)) | x:A, y:A | x ∈ S ∧ y ∈ T}",
+				BySets())
+			products := a.Have(
+				"each pair of image points has a pair of preimages",
+				"{v(x, y) | x:B, y:B | x ∈ image(h, S) ∧ y ∈ image(h, T)} = "+
+					"{v(h(x), h(y)) | x:A, y:A | x ∈ S ∧ y ∈ T}",
+				Simp(Fwd(set_basic.Extension)),
+				Derive(func(b *Argument) {
+					b.FixAs[B]("z")
+					b.Iff()
+					b.Forward(
+						"lift the two image factors independently",
+						func(c *Argument, member Fact) {
+							x, y, factors := c.Obtain2As[B, B](
+								"choose the factors in the images",
+								"∃x y:B. x ∈ image(h, S) ∧ y ∈ image(h, T) ∧ z = v(x, y)",
+								BySets(member))
+							_, first := c.ObtainAs[A](
+								"lift the first factor to S",
+								"∃s:A. s ∈ S ∧ h(s) = x",
+								By(Normalized, factors, set_basic.InImage.At(h, S, x)))
+							_, second := c.ObtainAs[A](
+								"lift the second factor to T",
+								"∃t:A. t ∈ T ∧ h(t) = y",
+								By(Normalized, factors, set_basic.InImage.At(h, T, y)))
+							c.Show(
+								"their images multiply to z",
+								BySets(first, second, factors))
+						})
+					b.Backward(
+						"send the two source factors into their images",
+						func(c *Argument, member Fact) {
+							s, t, factors := c.Obtain2As[A, A](
+								"choose the two source points",
+								"∃s t:A. s ∈ S ∧ t ∈ T ∧ z = v(h(s), h(t))",
+								BySets(member))
+							exists := c.Have(
+								"their images give factors of z",
+								"∃x y:B. x ∈ image(h, S) ∧ y ∈ image(h, T) ∧ z = v(x, y)",
+								Witness(c.TermAs[B]("h(s)")),
+								Witness(c.TermAs[B]("h(t)")),
+								By(factors, FunInImage.At(h, S, s), FunInImage.At(h, T, t)))
+							c.Show(
+								"these two image points give the required product",
+								BySets(exists))
+						})
+				}))
+			equal := a.Have(
+				"on every allowed pair, the image of the product is the product of the images",
+				"{h(u(x, y)) | x:A, y:A | x ∈ S ∧ y ∈ T} = {v(h(x), h(y)) | x:A, y:A | x ∈ S ∧ y ∈ T}",
+				Simp(Fwd(set_basic.Extension)),
+				Derive(func(b *Argument) {
+					b.FixAs[B]("z")
+					b.Iff()
+					b.Forward(
+						"map the product of the chosen factors",
+						func(c *Argument, member Fact) {
+							s, t, factors := c.Obtain2As[A, A](
+								"choose the factors before applying h",
+								"∃s t:A. s ∈ S ∧ t ∈ T ∧ z = h(u(s, t))",
+								BySets(member))
+							z := c.Have(
+								"z is the product of their images",
+								"z = v(h(s), h(t))",
+								By(Normalized, factors, preserves.At(s, t)))
+							c.Show(
+								"retain the same pair of factors",
+								BySets(factors, z))
+						})
+					b.Backward(
+						"read the product law from the images to the source",
+						func(c *Argument, member Fact) {
+							s, t, factors := c.Obtain2As[A, A](
+								"choose the original pair of factors",
+								"∃s t:A. s ∈ S ∧ t ∈ T ∧ z = v(h(s), h(t))",
+								BySets(member))
+							z := c.Have(
+								"z is the image of their product",
+								"z = h(u(s, t))",
+								By(Normalized, factors, preserves.At(s, t)))
+							c.Show(
+								"these factors give z in the image of the product set",
+								BySets(factors, z))
+						})
+				}))
+			a.Show(
+				"the two sets consist of the same products",
+				By(images, products, equal))
+		}),
 })}
 
 // SubsetImage — a subset of an image is an image of a subset. One

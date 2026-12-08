@@ -39,7 +39,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/binomial"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_monus"
-	"github.com/euc-ai/xugo/library/proofs/scheme/spec_functor"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -869,7 +868,7 @@ var HilbertFunctionCodimension = hilbertFunctionCodimensionThm{family.Add(regist
 // those over M as a ring map (polynomial_algebra.PolynomialAlgebraInclusionHom),
 // so the polynomials over k in the prime ideal
 // over M, its contraction, are a prime ideal of the polynomials over k
-// (spec_functor.PreimagePrime). The contraction holds the equations, so it
+// (ring_homomorphism.PreimagePrime). The contraction holds the equations, so it
 // holds the ideal over k, and a polynomial over k in the ideal over M lies in
 // the ideal over k (polynomial_algebra.IdealDescent): the ideal over k is the
 // contraction.
@@ -938,7 +937,8 @@ var CurveIdealPrime = curveIdealPrimeThm{family.Add(registry.ProofEntry{
 				polynomialsOverM,
 				inclusion,
 				primeM,
-				spec_functor.PreimagePrime.At(
+				At(
+					ring_homomorphism.PreimagePrime,
 					ringOverK,
 					ringOverM,
 					a.TermAs[Fun[Fun[Fun[Nat, Nat], A], Fun[Fun[Nat, Nat], A]]]("λP:((num → num) → A). P"),

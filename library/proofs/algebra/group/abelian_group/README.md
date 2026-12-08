@@ -16,7 +16,10 @@ the carrier and lets inversion preserve the order of a product.
 | `GroupOn` | `group_on(G)` |
 | `CommOn` | `x ∈ G.carrier ∧ y ∈ G.carrier ⇒ x * y = y * x` |
 | `MonoidOn` | `comm_monoid_on(G.carrier, G.mul, G.one)` |
+| `SubgroupNormal` | every subgroup of an abelian group is normal |
+| `SubgroupAbelian` | every subgroup of an abelian group is an abelian group: `subgroup(G, h) ⇒ abelian_group_on(restrict_group(G, h))` |
 | `NegAddOn` | `x ∈ G.carrier ∧ y ∈ G.carrier ⇒ G.inv(x * y) = G.inv(x) * G.inv(y)` |
+| `ClearDenominators` | for quotients a = q/p, b = w/d and c = w/e of carrier points, a = b · cⁿ exactly when q · (d · eⁿ) = p · (w · wⁿ) |
 
 An additive group uses a record whose product, identity and inverse are
 its addition, zero and negation. Its subgroups are `subgroup(G, h)`, and

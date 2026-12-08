@@ -1005,6 +1005,58 @@ func (th frontierDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed
 	return th.Inst[Type0]().At(T, s)
 }
 
+type frontierOfOpenThm struct{ entry *registry.ProofEntry }
+
+func (th frontierOfOpenThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th frontierOfOpenThm) DepName() string { return th.entry.Name }
+
+func (th frontierOfOpenThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th frontierOfOpenThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th frontierOfOpenThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, u)
+}
+
+type frontierOfOpenReading struct{ fact Fact }
+
+func (th frontierOfOpenReading) AsFact() Fact { return th.fact }
+
+func (th frontierOfOpenThm) Read(instance any) frontierOfOpenReading {
+	return frontierOfOpenReading{fact: Read(th.entry, instance)}
+}
+
+type frontierSubsetRemovedThm struct{ entry *registry.ProofEntry }
+
+func (th frontierSubsetRemovedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th frontierSubsetRemovedThm) DepName() string { return th.entry.Name }
+
+func (th frontierSubsetRemovedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th frontierSubsetRemovedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th frontierSubsetRemovedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, c Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, u, c)
+}
+
+type frontierSubsetRemovedReading struct{ fact Fact }
+
+func (th frontierSubsetRemovedReading) AsFact() Fact { return th.fact }
+
+func (th frontierSubsetRemovedThm) Read(instance any) frontierSubsetRemovedReading {
+	return frontierSubsetRemovedReading{fact: Read(th.entry, instance)}
+}
+
+func (th frontierSubsetRemovedReading) At[Type0 TypePhantom](c Typed[Set[Type0]]) Fact {
+	return th.fact.At(c)
+}
+
 type generatedContainsThm struct{ entry *registry.ProofEntry }
 
 func (th generatedContainsThm) Entry() *registry.ProofEntry { return th.entry }

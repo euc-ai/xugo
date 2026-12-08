@@ -4,7 +4,8 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/borel_subgroup"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/polish_group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_complex_duality"
 	"github.com/euc-ai/xugo/library/proofs/topology/borel_space"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
@@ -56,10 +57,10 @@ var CohomologyDefinableFunctor = cohomologyDefinableFunctorThm{family.Add(regist
 	Deps: []registry.EntryLike{
 		CohomologyHasPolishCover,
 		borel_space.ContinuousMapBorel,
-		chain_complex.CohomologyMapCompose,
-		chain_complex.CohomologyMapCoset,
-		chain_complex.CohomologyMapHom,
-		chain_complex.CohomologyMapIdentity,
+		cochain_complex.CohomologyMapCompose,
+		cochain_complex.CohomologyMapCoset,
+		cochain_complex.CohomologyMapHom,
+		cochain_complex.CohomologyMapIdentity,
 		continuous.FromSubtopology,
 		continuous.IntoSubtopology,
 	},
@@ -125,8 +126,8 @@ var HomotopyEquivalenceDefinableIso = homotopyEquivalenceDefinableIsoThm{family.
 			"HomotopicSameCohomologyMap makes any homotopic replacement of f or g induce the same comparison."),
 	Deps: []registry.EntryLike{
 		ContinuousQuasiIsoDefinableIso,
-		chain_complex.CochainHomotopyEquivalenceIsomorphism,
-		chain_complex.HomotopicSameCohomologyMap,
+		cochain_complex.CochainHomotopyEquivalenceIsomorphism,
+		cochain_complex.HomotopicSameCohomologyMap,
 	},
 	Reading: "The homotopies are algebraic data and need not be continuous: the coherence equations " +
 		"live on the cohomology carriers. Each direction is read with its own degree-wise cover.",
@@ -164,8 +165,8 @@ var ConnectingMapDefinable = connectingMapDefinableThm{family.Add(registry.Proof
 		CohomologyHasPolishCover,
 		polish_group.ContinuousSurjectionBorelSection,
 		polish_group.ClosedSubgroupPolish,
-		chain_complex.CoconnectingHom,
-		chain_complex.CoconnectingHomCoset,
+		cohomology_long_exact.CoconnectingHom,
+		cohomology_long_exact.CoconnectingHomCoset,
 		borel_space.ContinuousMapBorel,
 		borel_space.BorelMapCompose,
 	},

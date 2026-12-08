@@ -17,6 +17,7 @@ package chase
 // in the report.
 
 import (
+	"context"
 	"fmt"
 	"math/big"
 	"sort"
@@ -605,7 +606,7 @@ func (d *_Diagram) canonEq(t core.Term, kept ...core.Term) *prop.PropWrapper {
 
 // canonicalDegrees is the nat ring normal form's rewrite, read at num
 // terms only.
-var canonicalDegrees = omega.RingNormalizeRewriteWithPolicy(omega.ArithPolicy{Nat: true})
+var canonicalDegrees = omega.RingNormalizeRewriteWithPolicy(omega.ArithPolicy{Nat: true, Stop: context.Background()})
 
 // at hands a law's instance over in the normal form, the λs it is
 // instantiated at left applied where the law applies them

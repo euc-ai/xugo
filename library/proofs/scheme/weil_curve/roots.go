@@ -6,7 +6,6 @@
 package weil_curve
 
 import (
-	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
@@ -32,30 +31,24 @@ import (
 // sum that defect, embedded in ℂ and negated, and neither moves a modulus.
 var PowerSumIsPointDefect = powerSumIsPointDefectThm{family.Add(registry.ProofEntry{
 	Name: "PowerSumIsPointDefect",
-	Key:  "prop_cd0c32e4e3e0b1e8",
+	Key:  "prop_289acb23cbaafc5d",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀a:(num → complex). ∀m:num.",
+		Binders: "∀X:geometric_curve_on(A). ∀a:(num → complex). ∀m:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁)",
-			"curve_reciprocal_roots(«functionRing», k, A₀, A₁, A₀₁, a)",
+			"curve_reciprocal_roots(«functionRing», X.constants, X.chart0, X.chart1, X.overlap, a)",
 			"0 < m",
 		},
 		Conclusion: "complex_abs(finite_power_sum(2 * «genus», a, m)) = " +
-			"real_abs(real_of_num(«count»(m)) - real_of_num(card(k) ^ m + 1))",
+			"real_abs(real_of_num(«count»(m)) - real_of_num(card(X.constants) ^ m + 1))",
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
+		x Fact,
 		a *Arrow[Nat, Complex],
 		m *Expr[Nat],
-		closed, subK, curve, roots, positive Fact,
+		roots, positive Fact,
 	) {
 		trace := arg.Conjuncts(
-			GroupPremises(
-				closed, subK, curve, curve_zeta.CurvePointCountTraceFormula.Read(M).At(K, k, A0, A1, A01, t)),
+			GroupPremises(curve_zeta.CurvePointCountTraceFormula.Read(x)),
 			"P has a family of 2g reciprocal roots",
 			"and every such family computes the point counts and the base changes of P")
 		counting := arg.Conjuncts(
@@ -67,7 +60,7 @@ var PowerSumIsPointDefect = powerSumIsPointDefectThm{family.Add(registry.ProofEn
 		defect := arg.Have(
 			"so the power sum is the defect embedded in ℂ and negated",
 			"finite_power_sum(2 * «genus», a, m) = "+
-				"complex_neg(complex_of_real(real_of_num(«count»(m)) - real_of_num(card(k) ^ m + 1)))",
+				"complex_neg(complex_of_real(real_of_num(«count»(m)) - real_of_num(card(X.constants) ^ m + 1)))",
 			Simp(Fwd(complex_field.OfRealSub)),
 			ByArith(counting[0].At(m), positive))
 		arg.Show(
@@ -86,7 +79,7 @@ var RootOfConstantsPositive = rootOfConstantsPositiveThm{family.Add(registry.Pro
 		Hypotheses: []string{
 			"smooth_finite_curve(F, k, t, A₀, A₁, A₀₁)",
 		},
-		Conclusion: "&0 < real_sqrt(«q»)",
+		Conclusion: "&0 < real_sqrt(real_of_num(card(k)))",
 	}, func(arg *Argument, F *Expr[FieldOps[A]], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
 		constants := arg.Unfolded(
 			arg.Unfolded(curve, smooth_curve.SmoothFiniteFieldCurveDef), algebraic_curve.CurveOverLineDef)
@@ -102,7 +95,7 @@ var RootOfConstantsPositive = rootOfConstantsPositiveThm{family.Add(registry.Pro
 				nat_order.PosIffNonzero.At(arg.TermAs[Nat]("card(k)"))))
 		arg.Show(
 			"so q is positive, and with it √q",
-			ByArith(points, real_sqrt.SqrtPos.At(arg.TermAs[Real]("«q»"))))
+			ByArith(points, real_sqrt.SqrtPos.At(arg.TermAs[Real]("real_of_num(card(k))"))))
 	}),
 })}
 
@@ -115,36 +108,31 @@ var RootOfConstantsPositive = rootOfConstantsPositiveThm{family.Add(registry.Pro
 // them puts each root in the disk of radius √q (ScaledProgressionModulusBound).
 var CurveReciprocalRootsUpperModulus = curveReciprocalRootsUpperModulusThm{family.Add(registry.ProofEntry{
 	Name: "CurveReciprocalRootsUpperModulus",
-	Key:  "prop_d287f15e067960ea",
+	Key:  "prop_9fbb5f5a515ac09d",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀a:(num → complex). ∀i:num.",
+		Binders: "∀X:geometric_curve_on(A). ∀a:(num → complex). ∀i:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁)",
-			"curve_reciprocal_roots(«functionRing», k, A₀, A₁, A₀₁, a)",
+			"curve_reciprocal_roots(«functionRing», X.constants, X.chart0, X.chart1, X.overlap, a)",
 			"i < 2 * «genus»",
 		},
 		Conclusion: "complex_abs(a(i)) ≤ real_sqrt(«q»)",
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
+		x Fact,
 		a *Arrow[Nat, Complex],
 		i *Expr[Nat],
-		closed, subK, curve, roots, member Fact,
+		roots, member Fact,
 	) {
+		curveX := smooth_curve.ReadGeometricCurve(arg, x)
+		k, A0, A1, A01, t :=
+			curveX.Constants, curveX.Chart0, curveX.Chart1, curveX.Overlap, curveX.Coordinate
+		closed, subK, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
 		count := arg.TermAs[Nat]("2 * «genus»")
-		size := arg.TermAs[Nat]("card(k)")
+		size := arg.TermAs[Nat]("card(X.constants)")
 		q := arg.TermAs[Real]("«q»")
 		rootOfQ := arg.TermAs[Real]("real_sqrt(«q»)")
 		_, h0, admissible := arg.Unpack2As[Nat, Nat](
-			GroupPremises(
-				closed,
-				subK,
-				curve,
-				twist_quotient_bound.CoarseBoundAfterAdmissibleBaseChange.Read(M).At(K, k, A0, A1, A01, t)),
+			GroupPremises(twist_quotient_bound.CoarseBoundAfterAdmissibleBaseChange.Read(x)),
 			"r",
 			"h₀")
 		degrees := arg.Conjuncts(
@@ -187,17 +175,12 @@ var CurveReciprocalRootsUpperModulus = curveReciprocalRootsUpperModulusThm{famil
 						d.TermAs[Real]("complex_abs(finite_power_sum(2 * «genus», a, R * (1 + h₀ * n)))"),
 						EqLeg(
 							d.TermAs[Real](
-								"real_abs(real_of_num(«count»(R * (1 + h₀ * n))) - real_of_num(card(k) ^ (R * (1 + h₀ * n)) + 1))"),
+								"real_abs(real_of_num(«count»(R * (1 + h₀ * n))) - "+
+									"    real_of_num(card(X.constants) ^ (R * (1 + h₀ * n)) + 1))"),
 							"it is the defect of the count over the extension of that degree",
-							ByArith(
-								closed,
-								subK,
-								curve,
-								roots,
-								chosen[0],
-								PowerSumIsPointDefect.Read(M).At(K, k, A0, A1, A01, t, a, exponent))),
+							ByArith(closed, subK, curve, roots, chosen[0], PowerSumIsPointDefect.Read(x).At(a, exponent))),
 						LeLeg(
-							d.TermAs[Real]("B * real_sqrt(real_of_num(card(k) ^ (R * (1 + h₀ * n))))"),
+							d.TermAs[Real]("B * real_sqrt(real_of_num(card(X.constants) ^ (R * (1 + h₀ * n))))"),
 							"the coarse bound at R",
 							By(past, coarse)),
 						EqLeg(
@@ -216,7 +199,8 @@ var CurveReciprocalRootsUpperModulus = curveReciprocalRootsUpperModulusThm{famil
 				chosen[0],
 				degrees[1],
 				curve,
-				RootOfConstantsPositive.At(arg.TermAs[FieldOps[A]]("restrict_field(M, K)"), k, A0, A1, A01, t),
+				RootOfConstantsPositive.At(
+					arg.TermAs[FieldOps[A]]("restrict_field(X.ambient, X.functions)"), k, A0, A1, A01, t),
 				reciprocal,
 				chosen[2].At(arg.TermAs[Nat]("R * h₀")),
 				positiveCollision,
@@ -234,14 +218,11 @@ var CurveReciprocalRootsUpperModulus = curveReciprocalRootsUpperModulusThm{famil
 // reciprocal of a root.
 var RiemannHypothesisGeneralCurves = riemannHypothesisGeneralCurvesThm{family.Add(registry.ProofEntry{
 	Name: "RiemannHypothesisGeneralCurves",
-	Key:  "prop_175cf46bc6013698",
+	Key:  "prop_23c737f93c4781c4",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀a:(num → complex).",
+		Binders: "∀X:geometric_curve_on(A). ∀a:(num → complex).",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁)",
-			"curve_reciprocal_roots(«functionRing», k, A₀, A₁, A₀₁, a)",
+			"curve_reciprocal_roots(«functionRing», X.constants, X.chart0, X.chart1, X.overlap, a)",
 		},
 		Conclusion: "(∀i:num. i < 2 * «genus» ⇒ complex_abs(a(i)) = real_sqrt(«q»)) ∧ " +
 			"(∀z:complex. " +
@@ -255,22 +236,24 @@ var RiemannHypothesisGeneralCurves = riemannHypothesisGeneralCurvesThm{family.Ad
 			"    complex_abs(z) = real_of_num(1) / real_sqrt(«q»))",
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
+		x Fact,
 		a *Arrow[Nat, Complex],
-		closed, subK, curve, roots Fact,
+		roots Fact,
 	) {
+		curveX := smooth_curve.ReadGeometricCurve(arg, x)
+		k, A0, A1, A01, t :=
+			curveX.Constants, curveX.Chart0, curveX.Chart1, curveX.Overlap, curveX.Coordinate
+		closed, subK, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
 		count := arg.TermAs[Nat]("2 * «genus»")
 		genus := arg.TermAs[Nat]("«genus»")
 		q := arg.TermAs[Real]("«q»")
 		rootOfQ := arg.TermAs[Real]("real_sqrt(«q»)")
 		positive := arg.Simplified(GroupPremises(
 			curve,
-			RootOfConstantsPositive.At(arg.TermAs[FieldOps[A]]("restrict_field(M, K)"), k, A0, A1, A01, t)))
+			RootOfConstantsPositive.At(
+				arg.TermAs[FieldOps[A]]("restrict_field(X.ambient, X.functions)"), k, A0, A1, A01, t)))
 		trace := arg.Conjuncts(
-			GroupPremises(
-				closed, subK, curve, curve_zeta.CurvePointCountTraceFormula.Read(M).At(K, k, A0, A1, A01, t)),
+			GroupPremises(curve_zeta.CurvePointCountTraceFormula.Read(x)),
 			"the numerator has a family of reciprocal roots",
 			"and each such family has the trace formula's properties")
 		counting := arg.Conjuncts(
@@ -298,7 +281,7 @@ var RiemannHypothesisGeneralCurves = riemannHypothesisGeneralCurvesThm{family.Ad
 					subK,
 					curve,
 					roots,
-					CurveReciprocalRootsUpperModulus.Read(M),
+					CurveReciprocalRootsUpperModulus.Read(x),
 					modulus,
 					finite_spectrum.ProductModulusAtBound.At(count, a, rootOfQ, i))
 			}))
@@ -350,54 +333,43 @@ var RiemannHypothesisGeneralCurves = riemannHypothesisGeneralCurvesThm{family.Ad
 // triangle inequality bounds it by 2g(√q)^m, and (√q)^m is √(q^m).
 var HasseWeilAllExtensions = hasseWeilAllExtensionsThm{family.Add(registry.ProofEntry{
 	Name: "HasseWeilAllExtensions",
-	Key:  "prop_2c1a78078156d8fc",
+	Key:  "prop_acd7f9e62428dc69",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:num.",
+		Binders: "∀X:geometric_curve_on(A). ∀m:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁)",
 			"0 < m",
 		},
-		Conclusion: "real_abs(real_of_num(«count»(m)) - real_of_num(card(k) ^ m + 1)) ≤ " +
-			"real_of_num(2 * «genus») * real_sqrt(real_of_num(card(k) ^ m))",
+		Conclusion: "real_abs(real_of_num(«count»(m)) - real_of_num(card(X.constants) ^ m + 1)) ≤ " +
+			"real_of_num(2 * «genus») * real_sqrt(real_of_num(card(X.constants) ^ m))",
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
+		x Fact,
 		m *Expr[Nat],
-		closed, subK, curve, positive Fact,
+		positive Fact,
 	) {
+		curveX := smooth_curve.ReadGeometricCurve(arg, x)
+		closed, subK, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
 		trace := arg.Conjuncts(
-			GroupPremises(
-				closed, subK, curve, curve_zeta.CurvePointCountTraceFormula.Read(M).At(K, k, A0, A1, A01, t)),
+			GroupPremises(curve_zeta.CurvePointCountTraceFormula.Read(x)),
 			"P has a family of 2g reciprocal roots",
 			"and every such family computes the point counts and the base changes of P")
 		a, roots := arg.UnpackAs[Fun[Nat, Complex]](trace[0], "a")
 		moduli := arg.Conjuncts(
-			GroupPremises(
-				closed, subK, curve, roots, RiemannHypothesisGeneralCurves.Read(M).At(K, k, A0, A1, A01, t, a)),
+			GroupPremises(roots, RiemannHypothesisGeneralCurves.Read(x).At(a)),
 			"each reciprocal root has modulus √q",
 			"each zero of P has modulus 1/√q")
 		count := arg.TermAs[Nat]("2 * «genus»")
-		size := arg.TermAs[Nat]("card(k)")
+		size := arg.TermAs[Nat]("card(X.constants)")
 		q := arg.TermAs[Real]("«q»")
 		rootOfQ := arg.TermAs[Real]("real_sqrt(«q»)")
 		arg.Show(
 			"the distance from q^m + 1 is a sum of 2g powers of modulus (√q)^m",
 			real_order_ring.OrderCalc(arg.Ctx()).CalcLeibniz(
-				arg.TermAs[Real]("real_abs(real_of_num(«count»(m)) - real_of_num(card(k) ^ m + 1))"),
+				arg.TermAs[Real]("real_abs(real_of_num(«count»(m)) - real_of_num(card(X.constants) ^ m + 1))"),
 				EqLeg(
 					arg.TermAs[Real]("complex_abs(finite_power_sum(2 * «genus», a, m))"),
 					"it is the modulus of the power sum of the reciprocal roots",
-					By(
-						closed,
-						subK,
-						curve,
-						roots,
-						positive,
-						PowerSumIsPointDefect.Read(M).At(K, k, A0, A1, A01, t, a, m))),
+					By(closed, subK, curve, roots, positive, PowerSumIsPointDefect.Read(x).At(a, m))),
 				LeLeg(
 					arg.TermAs[Real]("real_of_num(2 * «genus») * real_sqrt(«q») ^ m"),
 					"each of the 2g reciprocal roots has modulus √q",
@@ -406,7 +378,7 @@ var HasseWeilAllExtensions = hasseWeilAllExtensionsThm{family.Add(registry.Proof
 						real_order_ring.LessEqRefl,
 						finite_spectrum.PowerSumModulusBound.At(count, m, a, rootOfQ))),
 				EqLeg(
-					arg.TermAs[Real]("real_of_num(2 * «genus») * real_sqrt(real_of_num(card(k) ^ m))"),
+					arg.TermAs[Real]("real_of_num(2 * «genus») * real_sqrt(real_of_num(card(X.constants) ^ m))"),
 					"the power of the root is the root of the power",
 					ByArith(real_sqrt.SqrtOfPow.At(q, m), real_pow.OfNumPow.At(size, m)))))
 	}),

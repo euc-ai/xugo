@@ -14,6 +14,7 @@ squaring: the zero test, the product and the triangle.
 |---|---|
 | `SumSquaresNonneg` | `&0 ≤ re(z) * re(z) + im(z) * im(z)` |
 | `AbsSquare` | `complex_abs(z) * complex_abs(z) = re(z) * re(z) + im(z) * im(z)` |
+| `MulConjAbs` | `z * conj(z) = complex_of_real(complex_abs(z) ^ 2)` |
 | `AbsNonneg` | `&0 ≤ complex_abs(z)` |
 | `AbsEqZero` | `complex_abs(z) = &0 ⇔ z = complex_of_real(&0)` |
 | `AbsPosIffNonzero` | `&0 < complex_abs(z) ⇔ z ≠ complex_of_real(&0)` |

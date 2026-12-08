@@ -20,6 +20,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -104,7 +105,8 @@ var PolynomialCommonPower = polynomialCommonPowerThm{family.Add(registry.ProofEn
 				finiteE,
 				inL,
 				eachInE,
-				fractional_ideal.SubringSubmodule.Read(L).At(S),
+				fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+				set_order.SubsetRefl.At(S),
 				CommonPower.Read(L).At(S, S, E, t)),
 			Named("n"))
 		a.Take(n)

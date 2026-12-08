@@ -11,14 +11,15 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/first_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -148,7 +149,7 @@ var MonomialAtUpdate = monomialAtUpdateThm{family.Add(registry.ProofEntry{
 				"so the product over the other variables is the same at ρ",
 				"module_sum(R.mul, R.one, «others», «factor») = "+
 					"module_sum(R.mul, R.one, «others», λi:num. monoid_pow(R.mul, R.one, ρ(i), «lower»(m, i)))",
-				By(away, module.ModuleSumCongruence))
+				By(away, finite_sum.ModuleSumCongruence))
 			a.Show(
 				"so the product splits into the power of x at v and the product at ρ over the rest",
 				Simp(Fwd(polynomial_algebra_evaluation.MonomialEvalDef), Fwd(lowered)),
@@ -156,7 +157,7 @@ var MonomialAtUpdate = monomialAtUpdateThm{family.Add(registry.ProofEntry{
 					Leg(
 						a.TermAs[A]("module_sum(R.mul, R.one, «around», «factor»)"),
 						"the product over the support extends to v by factors one",
-						By(factors, cover, unit, module.ModuleSumSupportMonoid.Read(monoid))),
+						By(factors, cover, unit, finite_sum.ModuleSumSupport.Read(monoid))),
 					Leg(
 						a.TermAs[A]("monoid_pow(R.mul, R.one, x, m(v)) * module_sum(R.mul, R.one, «others», «factor»)"),
 						"the factor at v is x to the exponent of v",
@@ -164,7 +165,7 @@ var MonomialAtUpdate = monomialAtUpdateThm{family.Add(registry.ProofEntry{
 							factors,
 							rest,
 							first_order.EnvUpdateDef,
-							module.ModuleSumInsertMonoid.Read(monoid).At(
+							finite_sum.ModuleSumInsert.Read(monoid).At(
 								a.TermAs[Set[Nat]]("«others»"),
 								v,
 								a.TermAs[Fun[Nat, A]]("«factor»")))),
@@ -304,7 +305,7 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 		func(
 			a *Argument,
 			R *Expr[RingOps[A]],
-			ring comm_ring.CommRingFact[on.R],
+			commutative comm_ring.CommRingFact[on.R],
 			ρ *Arrow[Nat, A],
 			p *Arrow[Fun[Nat, Nat], Int],
 			polynomial Fact,
@@ -313,9 +314,8 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 			x *Expr[A],
 			xIn Fact,
 		) {
-			additive := comm_ring.AddMonoidOn.Read(ring)
-			monoid := comm_ring.MulMonoidOn.Read(ring)
-			regular := module.RegularModuleOn.Read(ring)
+			additive := comm_ring.AddMonoidOn.Read(commutative)
+			monoid := comm_ring.MulMonoidOn.Read(commutative)
 			support := a.TermAs[Set[Fun[Nat, Nat]]]("fun_support(int_of_num(0), p)")
 			own := a.Conjuncts(
 				GroupPremises(polynomial, PolynomialSupportFinite.At(p)),
@@ -331,11 +331,16 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 					Conclusion: "monomial_eval(R, fo_update(ρ, v, x), m) = " +
 						"monoid_pow(R.mul, R.one, x, m(v)) * monomial_eval(R, ρ, «lower»(m))",
 				},
-				By(ownMonomials, ring, environment, xIn, MonomialAtUpdate))
+				By(ownMonomials, commutative, environment, xIn, MonomialAtUpdate))
 			loweredIn := a.Have(
 				"and the lowering at ρ lies in R",
 				"∀m:(num → num). m ∈ fun_support(int_of_num(0), p) ⇒ monomial_eval(R, ρ, «lower»(m)) ∈ R.carrier",
-				By(ownMonomials, ring, values, MonomialLowered, polynomial_algebra_evaluation.MonomialEvalIn))
+				By(
+					ownMonomials,
+					commutative,
+					values,
+					MonomialLowered,
+					polynomial_algebra_evaluation.MonomialEvalIn))
 			terms := a.Have(
 				"so each term of the value at the updated environment lies in R",
 				"∀m:(num → num). m ∈ fun_support(int_of_num(0), p) ⇒ «term»(m) ∈ R.carrier",
@@ -343,8 +348,8 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 					split,
 					loweredIn,
 					xIn,
-					comm_ring.MulIn.Read(ring),
-					characteristic_zero.IntegerMapInCarrier.Read(ring),
+					comm_ring.MulIn.Read(commutative),
+					characteristic_zero.IntegerMapInCarrier.Read(commutative),
 					comm_monoid.PowIn.Read(monoid)))
 			raised := a.Have(
 				"setting v back to its exponent recovers a monomial from its lowering",
@@ -384,7 +389,10 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 						"monomial_eval(R, ρ, «lower»(m)) ∈ " +
 						"R.carrier",
 				},
-				By(loweredIn, comm_ring.MulIn.Read(ring), characteristic_zero.IntegerMapInCarrier.Read(ring)))
+				By(
+					loweredIn,
+					comm_ring.MulIn.Read(commutative),
+					characteristic_zero.IntegerMapInCarrier.Read(commutative)))
 			value := a.Have(
 				"the k-th specialized coefficient sums the terms "+
 					"at ρ of the lowerings over the fibre of exponent k",
@@ -413,7 +421,7 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 									fibresFinite.At(k),
 									injective.At(k),
 									coefficientTerms,
-									module.ModuleSumImageMonoid.Read(additive).At(
+									finite_sum.ModuleSumImage.Read(additive).At(
 										b.TermAs[Set[Fun[Nat, Nat]]]("«fibre»(k)"),
 										b.TermAs[Fun[Fun[Nat, Nat], Fun[Nat, Nat]]]("«lower»"),
 										b.TermAs[Fun[Fun[Nat, Nat], A]](
@@ -421,7 +429,7 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 												"    integer_map(R, integer_polynomial_coefficient(v, p, k, m)) * monomial_eval(R, ρ, m)")))),
 							FinalLeg(
 								"on the fibre the coefficient at a lowering is p's at the monomial",
-								By(CoefficientAtLowered, module.ModuleSumCongruence)),
+								By(CoefficientAtLowered, finite_sum.ModuleSumCongruence)),
 						))
 				}))
 			fibreValue := a.Have(
@@ -451,11 +459,11 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 								"integer_map(R, p(m)) ∈ R.carrier ∧ "+
 									"monomial_eval(R, ρ, «lower»(m)) ∈ R.carrier ∧ "+
 									"monoid_pow(R.mul, R.one, x, k) ∈ R.carrier",
-								By(loweredIn.At(m), parts[0], power, characteristic_zero.IntegerMapInCarrier.Read(ring)))
+								By(loweredIn.At(m), parts[0], power, characteristic_zero.IntegerMapInCarrier.Read(commutative)))
 							c.Show(
 								"and the factors commute in R",
 								atK.Rw(),
-								ByArith(ring, factors))
+								ByArith(commutative, factors))
 						}))
 					b.Show(
 						"so x ^ k comes out of the sum, which is the k-th specialized coefficient",
@@ -467,19 +475,19 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 										"    «fibre»(k), "+
 										"    λm:(num → num). «rest»(m) * monoid_pow(R.mul, R.one, x, k))"),
 								"term by term",
-								By(termwise, module.ModuleSumCongruence)),
+								By(termwise, finite_sum.ModuleSumCongruence)),
 							Leg(
 								b.TermAs[A]("module_sum(R.add, R.zero, «fibre»(k), «rest») * monoid_pow(R.mul, R.one, x, k)"),
 								"x ^ k distributes over the sum",
 								By(
 									fibresFinite.At(k),
 									loweredIn,
-									comm_ring.MulIn.Read(ring),
-									characteristic_zero.IntegerMapInCarrier.Read(ring),
-									module.ModuleSumSmulRight.Read(regular).At(
+									comm_ring.MulIn.Read(commutative),
+									characteristic_zero.IntegerMapInCarrier.Read(commutative),
+									ring.RightDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).At(
 										b.TermAs[Set[Fun[Nat, Nat]]]("«fibre»(k)"),
-										b.TermAs[Fun[Fun[Nat, Nat], A]]("«rest»"),
-										power))),
+										power,
+										b.TermAs[Fun[Fun[Nat, Nat], A]]("«rest»")))),
 							FinalLeg(
 								"which is the k-th specialized coefficient times x ^ k",
 								By(value.At(k))),
@@ -502,7 +510,7 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 							value.At(k),
 							fibresFinite.At(k),
 							set_basic.InImage,
-							module.ModuleSumIdentityMonoid.Read(additive).At(
+							finite_sum.ModuleSumIdentity.Read(additive).At(
 								b.TermAs[Set[Fun[Nat, Nat]]]("«fibre»(k)"),
 								b.TermAs[Fun[Fun[Nat, Nat], A]]("«rest»"))))
 				}))
@@ -531,7 +539,7 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 							fibreValue.At(k),
 							fibresFinite.At(k),
 							terms,
-							module.ModuleSumInMonoid.Read(additive).At(
+							finite_sum.ModuleSumIn.Read(additive).At(
 								b.TermAs[Set[Fun[Nat, Nat]]]("«fibre»(k)"),
 								b.TermAs[Fun[Fun[Nat, Nat], A]]("«term»"))))
 				}))
@@ -546,7 +554,11 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 						"monoid_pow(R.mul, R.one, x, k) = " +
 						"R.zero",
 				},
-				By(functions.InFunSupport, comm_ring.MulLeftZeroOn.Read(ring), comm_monoid.PowIn.Read(monoid), xIn))
+				By(
+					functions.InFunSupport,
+					comm_ring.MulLeftZeroOn.Read(commutative),
+					comm_monoid.PowIn.Read(monoid),
+					xIn))
 			a.Show(
 				"grouping the monomials of p by their exponent of v gives the univariate evaluation",
 				Simp(Fwd(polynomial_evaluation.PolynomialEvalDef)),
@@ -563,8 +575,11 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 						By(
 							own[0],
 							terms,
-							module.ModuleSumFibres.Read(regular).At(
+							exponentsFinite,
+							set_order.SubsetRefl.At(a.TermAs[Set[Nat]]("«exponents»")),
+							finite_sum.ModuleSumFibres.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
 								support,
+								a.TermAs[Set[Nat]]("«exponents»"),
 								a.TermAs[Fun[Fun[Nat, Nat], Nat]]("λm:(num → num). m(v)"),
 								a.TermAs[Fun[Fun[Nat, Nat], A]]("«term»")))),
 					Leg(
@@ -576,7 +591,7 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 								"        «specialized»(R, ρ, integer_polynomial_coefficient(v, p), k) * "+
 								"        monoid_pow(R.mul, R.one, x, k))"),
 						"the fibre of exponent k is the k-th specialized coefficient times x ^ k",
-						By(fibreValue, module.ModuleSumCongruence)),
+						By(fibreValue, finite_sum.ModuleSumCongruence)),
 					FinalLeg(
 						"and the exponents of v hold the support of the specialized coefficients",
 						By(
@@ -584,7 +599,7 @@ var CoefficientEvaluation = coefficientEvaluationThm{family.Add(registry.ProofEn
 							covered,
 							summands,
 							zeros,
-							module.ModuleSumSupportMonoid.Read(additive).At(
+							finite_sum.ModuleSumSupport.Read(additive).At(
 								a.TermAs[Set[Nat]]("«exponents»"),
 								a.TermAs[Set[Nat]](
 									"fun_support(R.zero, «specialized»(R, ρ, integer_polynomial_coefficient(v, p)))"),

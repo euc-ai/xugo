@@ -109,6 +109,30 @@ func (th multiplicityOfNonDivisorThm) At(p, n Typed[Nat]) Fact {
 	return At(th.entry, p, n)
 }
 
+type multiplicityPrimePowerThm struct{ entry *registry.ProofEntry }
+
+func (th multiplicityPrimePowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th multiplicityPrimePowerThm) DepName() string { return th.entry.Name }
+
+func (th multiplicityPrimePowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th multiplicityPrimePowerThm) At(p, d Typed[Nat]) Fact {
+	return At(th.entry, p, d)
+}
+
+type multiplicityPrimePowerReading struct{ fact Fact }
+
+func (th multiplicityPrimePowerReading) AsFact() Fact { return th.fact }
+
+func (th multiplicityPrimePowerThm) Read(instance any) multiplicityPrimePowerReading {
+	return multiplicityPrimePowerReading{fact: Read(th.entry, instance)}
+}
+
+func (th multiplicityPrimePowerReading) At(d Typed[Nat]) Fact {
+	return th.fact.At(d)
+}
+
 type multiplicitySelfThm struct{ entry *registry.ProofEntry }
 
 func (th multiplicitySelfThm) Entry() *registry.ProofEntry { return th.entry }
@@ -195,4 +219,16 @@ func (th productOfPrimesDividesThm) Read(instance any) productOfPrimesDividesRea
 
 func (th productOfPrimesDividesReading) At(N Typed[Nat]) Fact {
 	return th.fact.At(N)
+}
+
+type solePrimeDivisorPowerThm struct{ entry *registry.ProofEntry }
+
+func (th solePrimeDivisorPowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th solePrimeDivisorPowerThm) DepName() string { return th.entry.Name }
+
+func (th solePrimeDivisorPowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th solePrimeDivisorPowerThm) At(p, n Typed[Nat]) Fact {
+	return At(th.entry, p, n)
 }

@@ -13,8 +13,8 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/cotangent_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/standard_resolution"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/partial_derivative"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_module"
@@ -162,7 +162,7 @@ var ConstantCotangentDouble = constantCotangentDoubleThm{family.Add(registry.Pro
 		ring_homomorphism.RingHomIdentity,
 		ring_homomorphism.Target,
 		simplicial_module.FaceBoundaryDef,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). ∀T:ring_ops(C). ∀φ:(A → C). ∀N:module_ops(C, D).",
@@ -204,7 +204,7 @@ var ConstantRowsTotal = constantRowsTotalThm{family.Add(registry.ProofEntry{
 		chain_complex.QuasiIsomorphismDef,
 		cotangent_complex.CotangentChainComplex,
 		ring_homomorphism.RingHomIdentity,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 		simplicial_module.FaceBoundaryDef,
 	},
 	Build: family.Card(Statement{
@@ -374,7 +374,7 @@ var MiddleTotalQuasiIsomorphism = middleTotalQuasiIsomorphismThm{family.Add(regi
 		chain_complex.ColumnQuasiIsomorphismTotal,
 		chain_complex.ChainHomotopyEquivalenceQuasiIsomorphism,
 		chain_complex.DoubleColumnChainComplex,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +

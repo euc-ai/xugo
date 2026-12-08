@@ -13,6 +13,7 @@ package function_module
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
@@ -525,6 +526,166 @@ var FunModuleOn = funModuleOnThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// FunctionModuleValueIn — a member of the function module on S takes its
+// values in M, at every point, on S or off it.
+var FunctionModuleValueIn = functionModuleValueInThm{family.Add(registry.ProofEntry{
+	Name: "FunctionModuleValueIn",
+	Key:  "prop_41e13cb9d1bfaafe",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:module_ops(A, B). ∀S:set(D). ∀f:(D → B). ∀x:D.",
+		Hypotheses: []string{
+			"f ∈ function_module(M, S).carrier",
+		},
+		Conclusion: "f(x) ∈ M.carrier",
+	},
+		func(
+			a *Argument,
+			M *Expr[ModuleOps[A, B]],
+			S *Expr[Set[D]],
+			f *Arrow[D, B],
+			x *Expr[D],
+			member Fact,
+		) {
+			valued := a.Simplified(
+				member,
+				Fwd(FunctionModuleDef),
+				Fwd(module_record.ModCarrierDef),
+				Fwd(FunModuleDef))
+			a.Show(
+				"the carrier is the functions valued in M and zero off S",
+				BySets(valued))
+		}),
+})}
+
+// PointwiseMapHom — homomorphisms h(t) : M → N, one at each point t of T,
+// give a homomorphism of function modules, c ↦ (t ↦ h(t, c(q(t))) on T,
+// zero off T), whatever the point q(t) at which c is read: the module laws
+// of the map are those of each h(t), point by point.
+var PointwiseMapHom = pointwiseMapHomThm{family.Add(registry.ProofEntry{
+	Name: "PointwiseMapHom",
+	Key:  "prop_6b5ba2381b76b859",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). " +
+			"∀M:module_ops(A, B). " +
+			"∀N:module_ops(A, C). " +
+			"∀S:set(D). " +
+			"∀T:set(E). " +
+			"∀q:(E → D). " +
+			"∀h:(E → B → C).",
+		Hypotheses: []string{
+			"module_on(R, M)",
+			"module_on(R, N)",
+			"∀t:E. t ∈ T ⇒ module_homomorphism(R, M, N, h(t))",
+		},
+		Conclusion: "module_homomorphism(R, " +
+			"    function_module(M, S), " +
+			"    function_module(N, T), " +
+			"    λc:(D → B). λt:E. COND(t ∈ T, h(t, c(q(t))), N.zero))",
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			M *Expr[ModuleOps[A, B]],
+			N *Expr[ModuleOps[A, C]],
+			S *Expr[Set[D]],
+			T *Expr[Set[E]],
+			q *Arrow[E, D],
+			h *Arrow2[E, B, C],
+			source module.ModuleFact[on.R, on.M],
+			target module.ModuleFact[on.R, on.N],
+			homs Fact,
+		) {
+			additive := module.AddGroupOn.Read(target)
+			zeroIn := group.OneIn.Read(additive)
+			a.Do(
+				Simp(Fwd(module_homomorphism.ModuleHomomorphismDef)),
+				SplitConjAll(
+					Case(
+						"the functions into M on S are a module",
+						By(FunModuleOn.Read(source).At(S))),
+					Case(
+						"and so are the functions into N on T",
+						By(FunModuleOn.Read(target).At(T))),
+					Case(
+						"the image of a function into M is valued in N and zero off T",
+						Derive(func(b *Argument) {
+							b.FixAs[Fun[D, B]]("c")
+							member := b.Assume()
+							values := b.Have(
+								"c takes its values in M",
+								"∀x:D. c(x) ∈ M.carrier",
+								BySets(member, FunModuleDef))
+							images := b.Have(
+								"so on T the value h(t, c(q(t))) lies in N",
+								"∀t:E. t ∈ T ⇒ h(t, c(q(t))) ∈ N.carrier",
+								By(values, homs, module_homomorphism.HomIn))
+							b.Show(
+								"and off T the value is zero",
+								Simp(Fwd(FunModuleDef)),
+								BySets(images, zeroIn))
+						})),
+					Case(
+						"the map is additive, point by point",
+						Derive(func(b *Argument) {
+							b.FixAs[Fun[D, B]]("c")
+							b.FixAs[Fun[D, B]]("d")
+							members := b.Assume()
+							values := b.Have(
+								"c and d take their values in M",
+								"∀x:D. c(x) ∈ M.carrier ∧ d(x) ∈ M.carrier",
+								BySets(members, FunModuleDef))
+							b.Do(Funext())
+							b.FixAs[E]("t")
+							b.Do(Simp(Fwd(FunAddDef)))
+							b.Cases(b.TermAs[Bool]("t ∈ T"))
+							b.When(
+								"on T, h(t) is additive",
+								func(c *Argument, inT Fact) {
+									c.Show(
+										"h(t) at a sum",
+										By(values, homs, inT, module_homomorphism.HomAdd))
+								})
+							b.Otherwise(
+								"off T both sides are zero",
+								func(c *Argument, offT Fact) {
+									c.Show(
+										"zero plus zero",
+										By(offT, group.RightIdentityOn.Read(additive), zeroIn))
+								})
+						})),
+					Case(
+						"the map commutes with scaling, point by point",
+						Derive(func(b *Argument) {
+							b.FixAs[A]("r")
+							b.FixAs[Fun[D, B]]("c")
+							members := b.Assume()
+							values := b.Have(
+								"c takes its values in M",
+								"∀x:D. c(x) ∈ M.carrier",
+								BySets(members, FunModuleDef))
+							b.Do(Funext())
+							b.FixAs[E]("t")
+							b.Do(Simp(Fwd(FunSmulDef)))
+							b.Cases(b.TermAs[Bool]("t ∈ T"))
+							b.When(
+								"on T, h(t) commutes with scaling",
+								func(c *Argument, inT Fact) {
+									c.Show(
+										"h(t) at a multiple",
+										By(members, values, homs, inT, module_homomorphism.HomSmul))
+								})
+							b.Otherwise(
+								"off T both sides are zero",
+								func(c *Argument, offT Fact) {
+									c.Show(
+										"a multiple of zero",
+										By(offT, members, module.SmulZero.Read(target)))
+								})
+						})),
+				))
+		}),
+})}
+
 // ModuleSumApply — a sum of functions into a module, under the pointwise
 // operations, evaluates pointwise. The functions on E into M are a module
 // under the pointwise operations, and evaluation at y sends its zero to
@@ -578,7 +739,7 @@ var ModuleSumApply = moduleSumApplyThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"so evaluation at y is a homomorphism of the additive monoids, and it carries the sum",
 				By(
-					module.ModuleSumMonoidHomomorphism.Read(additive).At(add, zero, evaluation, s, G),
+					finite_sum.ModuleSumMonoidHomomorphism.Read(additive).At(add, zero, evaluation, s, G),
 					finite,
 					members,
 					atZero,
@@ -970,7 +1131,7 @@ var FiniteSuppSumHom = finiteSuppSumHomThm{family.Add(registry.ProofEntry{
 					b.Show(
 						"the terms over s outside the support of g vanish",
 						By(
-							module.ModuleSumSupport.Read(moduleP).At(
+							finite_sum.ModuleSumSupport.Read(module.AddMonoidOn.Read(moduleP)).At(
 								s, b.TermAs[Set[D]]("fun_support(N.zero, g)"), b.TermAs[Fun[D, C]]("λx:D. T(x, g(x))")),
 							finite,
 							inside,
@@ -1124,13 +1285,13 @@ var FiniteSuppSumHom = finiteSuppSumHomThm{family.Add(registry.ProofEntry{
 										"    fun_support(N.zero, u) ∪ fun_support(N.zero, v), "+
 										"    λx:D. T(x, u(x)) + T(x, v(x)))"),
 								"each term splits",
-								By(module.ModuleSumCongruence, splits)),
+								By(finite_sum.ModuleSumCongruence, splits)),
 							FinalLeg(
 								"the sum splits into the sums of the two parts, which are the sums for u and v",
 								sumU.Rw(),
 								sumV.Rw(),
 								By(
-									module.ModuleSumAdd.Read(moduleP).At(
+									finite_sum.ModuleSumAdd.Read(module.AddMonoidOn.Read(moduleP)).At(
 										union, b.TermAs[Fun[D, C]]("λx:D. T(x, u(x))"), b.TermAs[Fun[D, C]]("λx:D. T(x, v(x))")),
 									finite,
 									terms)),
@@ -1211,7 +1372,7 @@ var FiniteSuppSumHom = finiteSuppSumHomThm{family.Add(registry.ProofEntry{
 							Leg(
 								b.TermAs[C]("module_sum(P.add, P.zero, fun_support(N.zero, u), λx:D. c • T(x, u(x)))"),
 								"c passes into each term",
-								By(module.ModuleSumCongruence, regroup)),
+								By(finite_sum.ModuleSumCongruence, regroup)),
 							FinalLeg(
 								"and out of the sum",
 								By(

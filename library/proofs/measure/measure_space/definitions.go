@@ -22,6 +22,14 @@ var MeasureOn = measureOnThm{family.DefineStructure(registry.DefEntry{
 	},
 })}
 
+// MeasureSigmaAlgebra — the measurable sets of a measure form a σ-algebra
+// on its carrier.
+var MeasureSigmaAlgebra = measureSigmaAlgebraThm{family.Add(registry.ProofEntry{
+	Name:  "MeasureSigmaAlgebra",
+	Key:   "prop_d5558a0f70069013",
+	Build: MeasureOn.Axiom("sigma_algebra_on(Ω, S)"),
+})}
+
 var FiniteMeasureDef = finiteMeasureDefThm{family.Define(registry.DefEntry{
 	Name:  "FiniteMeasureDef",
 	Key:   "prop_b891c742134ccf0",

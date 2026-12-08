@@ -184,7 +184,7 @@ var CyclotomicMinimalPolynomial = cyclotomicMinimalPolynomialThm{family.Add(regi
 					b.Have(
 						"so α has a positive order e ≤ n, and αᵉ = 1",
 						"0 < e ∧ monoid_pow(L.mul, L.one, α, e) = L.one ∧ e ≤ n",
-						By(eDef, positive, αRoot, cyclic_group.OrderLeast.At(units, α, n), roots_of_unity.FieldUnitsDef)),
+						By(eDef, positive, αRoot, cyclic_group.OrderLeast.At(units, α, n), field.FieldUnitsDef)),
 					"e is positive",
 					"αᵉ = 1",
 					"e ≤ n")

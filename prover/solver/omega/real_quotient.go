@@ -9,13 +9,12 @@ import (
 
 // A quotient by a numeral, wherever it stands in the sequent.
 //
-// linarith reads `y / &k` as one opaque atom with no relation to `y`. The
+// linarith reads `y / &k` as one opaque atom with no relation to `y`, and the
 // pre-simp clears a literal divisor only when the quotient is a WHOLE side of
-// a comparison (realClearLiteralDivSimp: `x/&2 ≤ y` → `x ≤ y·&2`), and the
-// field handler clears only in the goal — so `&0 < e ⊢ &0 < e/&2` closed
-// while `&0 < e ⊢ x < x + e/&2` and `s − e/&2 < y` did not: the quotient
-// beside another summand never met either. Halving ε is the ε-argument's
-// reflex, so the sequences and function-limit chapters walked into it.
+// a comparison (realClearLiteralDivSimp: `x/&2 ≤ y` → `x ≤ y·&2`): in
+// `&0 < e ⊢ x < x + e/&2` and `s − e/&2 < y` the quotient stands beside
+// another summand. Halving ε is the ε-argument's reflex, so the sequences
+// and function-limit chapters walk into it.
 //
 // The fix is not a rewrite. Multiplying an atom through by k would leave
 // `&k · (y/&k)` for the ring to cancel, once per atom per quotient, and a
@@ -37,7 +36,7 @@ import (
 // `&0 < &k ⇒ (y/&k = y/&k ⇔ y = (y/&k)·&k)`, the left side reflexive and the
 // sign a numeral evaluation — no new bundle field. Only a literal divisor: a
 // symbolic one needs its sign from the context, which is a proof obligation
-// and the field handler's business.
+// and the clearing pass's business (real_clear.go).
 
 // realLiteralQuotients returns the distinct binder-free `y / &k` subterms of
 // terms, k a canonical positive literal. Binder-free (collectBinderFreeSubterms):
@@ -67,7 +66,7 @@ func realQuotientDefiningEq(q Term) *prop.PropWrapper {
 	}
 	// EqDivMulLeft at (z, other := q, num := y):
 	//   &0 < z ⇒ ((q = y/z) ⇔ (y = q·z)), and `y/z` is q itself.
-	thm, cleared := realClearLemma(relEq, true, true, q, y, z)
+	thm, cleared := realClearLemma(relEq, true, q, y, z)
 	if cleared == nil {
 		return nil
 	}

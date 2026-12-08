@@ -196,3 +196,77 @@ var NegAdd = negAddThm{family.Add(registry.ProofEntry{
 	Key:   "prop_c71d709727d56008",
 	Build: AbelianGroupAtUniverse.Law("∀x y:A. G.inv(x * y) = G.inv(x) * G.inv(y)", NegAddOn),
 })}
+
+// ClearDenominators — for quotients a = q/p, b = w/d and c = w/e, the
+// equation a = b·cⁿ holds exactly when q·(d·eⁿ) = p·(w·wⁿ): the two sides
+// of the second are p·(d·eⁿ) times the two sides of the first, since
+// eⁿ·cⁿ = (e·c)ⁿ = wⁿ where the product commutes, and p·(d·eⁿ) cancels.
+var ClearDenominators = clearDenominatorsThm{family.Add(registry.ProofEntry{
+	Name: "ClearDenominators",
+	Key:  "prop_eea2c8a525eac072",
+	Build: AbelianGroupOn.Law(Statement{
+		Binders: "∀p q d e w a b c:A. ∀n:num.",
+		Hypotheses: []string{
+			"p ∈ G.carrier ∧ " +
+				"q ∈ G.carrier ∧ " +
+				"d ∈ G.carrier ∧ " +
+				"e ∈ G.carrier ∧ " +
+				"w ∈ G.carrier ∧ " +
+				"a ∈ G.carrier ∧ " +
+				"b ∈ G.carrier ∧ " +
+				"c ∈ G.carrier",
+			"p * a = q",
+			"d * b = w",
+			"e * c = w",
+		},
+		Conclusion: "a = b * monoid_pow(G.mul, G.one, c, n) ⇔ " +
+			"q * (d * monoid_pow(G.mul, G.one, e, n)) = p * (w * monoid_pow(G.mul, G.one, w, n))",
+	},
+		func(
+			arg *Argument,
+			G AbelianGroupFact[on.G],
+			p, q, d, e, w, a, b, c *Member[A, on.G],
+			n *Expr[Nat],
+			quotients Fact,
+		) {
+			grp := GroupOn.Read(G)
+			en := arg.MemberOf[on.G](
+				arg.TermAs[A]("monoid_pow(G.mul, G.one, e, n)"), group.PowIn.Read(grp).At(e, n))
+			cn := arg.MemberOf[on.G](
+				arg.TermAs[A]("monoid_pow(G.mul, G.one, c, n)"), group.PowIn.Read(grp).At(c, n))
+			encn := arg.MemberOf[on.G](
+				arg.TermAs[A]("monoid_pow(G.mul, G.one, e, n) * monoid_pow(G.mul, G.one, c, n)"),
+				group.MulIn.Read(grp).At(en, cn))
+			den := arg.MemberOf[on.G](
+				arg.TermAs[A]("d * monoid_pow(G.mul, G.one, e, n)"), group.MulIn.Read(grp).At(d, en))
+			bcn := arg.MemberOf[on.G](
+				arg.TermAs[A]("b * monoid_pow(G.mul, G.one, c, n)"), group.MulIn.Read(grp).At(b, cn))
+			dena := arg.MemberOf[on.G](
+				arg.TermAs[A]("d * monoid_pow(G.mul, G.one, e, n) * a"),
+				group.MulIn.Read(grp).At(den, a))
+			denbcn := arg.MemberOf[on.G](
+				arg.TermAs[A]("d * monoid_pow(G.mul, G.one, e, n) * (b * monoid_pow(G.mul, G.one, c, n))"),
+				group.MulIn.Read(grp).At(den, bcn))
+			left := arg.Have(
+				"q·(d·eⁿ) is p·a·(d·eⁿ), that is p·((d·eⁿ)·a)",
+				"q * (d * monoid_pow(G.mul, G.one, e, n)) = p * (d * monoid_pow(G.mul, G.one, e, n) * a)",
+				By(quotients, group.AssocOn.Read(grp).At(p, a, den), CommOn.Read(G).At(a, den)))
+			right := arg.Have(
+				"p·(w·wⁿ) is p·((d·b)·(eⁿ·cⁿ)), that is p·((d·eⁿ)·(b·cⁿ))",
+				"p * (w * monoid_pow(G.mul, G.one, w, n)) = "+
+					"p * (d * monoid_pow(G.mul, G.one, e, n) * (b * monoid_pow(G.mul, G.one, c, n)))",
+				By(
+					quotients,
+					comm_monoid.MulPowOn.Read(MonoidOn.Read(G)).At(e, c, n),
+					group.AssocOn.Read(grp).At(d, b, encn),
+					comm_monoid.LeftCommOn.Read(MonoidOn.Read(G)).At(b, en, cn),
+					group.AssocOn.Read(grp).At(d, en, bcn)))
+			arg.Show(
+				"cancel p, then d·eⁿ",
+				By(
+					left,
+					right,
+					group.LeftCancelOn.Read(grp).At(p, dena, denbcn),
+					group.LeftCancelOn.Read(grp).At(den, a, bcn)))
+		}),
+})}

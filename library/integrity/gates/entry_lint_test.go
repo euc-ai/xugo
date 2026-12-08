@@ -36,11 +36,13 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"maps"
 	"path"
 	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/euc-ai/xugo/library/registry"
@@ -91,19 +93,33 @@ type entryCollection struct {
 // bare-name proof surface; its directory is authoringDir.
 const authoringImportPath = "github.com/euc-ai/xugo/library/authoring"
 
+var (
+	entrySitesOnce sync.Once
+	entrySitesVal  *entryCollection
+)
+
+// collectEntrySites is the walk of the corpus's entry literals, made
+// for the first lint that asks and read by every lint after it; a lint
+// reads the collection and does not write it.
 func collectEntrySites(t *testing.T) *entryCollection {
+	t.Helper()
+	entrySitesOnce.Do(func() { entrySitesVal = walkEntrySites(t) })
+	if entrySitesVal == nil {
+		t.Fatalf("the walk of the entry literals failed in the test that made it")
+	}
+	return entrySitesVal
+}
+
+func walkEntrySites(t *testing.T) *entryCollection {
 	t.Helper()
 	famByDir := claimFamilyByDir()
 	col := &entryCollection{
-		fset:   token.NewFileSet(),
+		fset:   chapterFileSet(t),
 		asts:   map[string]*ast.File{},
 		census: map[string]int{},
 	}
 	for _, f := range chapterProofFiles(t) {
-		af, err := parser.ParseFile(col.fset, f, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
-		}
+		af := chapterAST(t, f)
 		col.asts[f] = af
 	}
 	// Entry sites.
@@ -352,10 +368,11 @@ func TestEntryLintNameMatchesVar(t *testing.T) {
 		t.Fatalf("instrument guard: probe mismatch not detectable")
 	}
 
+	census := maps.Clone(col.census)
 	mismatches := 0
 	for _, s := range col.sites {
 		if s.nameLit == "" {
-			col.census["entry literal without a static Name string"]++
+			census["entry literal without a static Name string"]++
 			continue
 		}
 		want := s.nameLit
@@ -369,7 +386,7 @@ func TestEntryLintNameMatchesVar(t *testing.T) {
 				s.file, s.line, s.varName, s.nameLit, want)
 		}
 	}
-	for class, n := range col.census {
+	for class, n := range census {
 		t.Logf("E0 census: %-58s %4d", class, n)
 	}
 	t.Logf("E0: %d entry declarations checked, %d mismatches", len(col.sites), mismatches)
@@ -515,7 +532,7 @@ func TestLintCardsFileHoldsCards(t *testing.T) {
 	}
 	// Instrument guard: the harvest reaches the cards files — a lint
 	// that reads none of them refuses nothing.
-	if cards == 0 || files == 0 {
+	if wholeCorpus(t) && (cards == 0 || files == 0) {
 		t.Fatalf("instrument guard: %d card(s) harvested from %d cards.go — the collector no longer reads them",
 			cards, files)
 	}

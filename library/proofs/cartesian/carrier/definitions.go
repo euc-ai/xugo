@@ -1,10 +1,12 @@
 // definitions.go — the chapter's definitional layer: the term-level
-// carrier's four constants, each through the define door.
+// carrier's constants, each through the define door.
 //
 // A dimensioned tuple is an ordinary function `num → A` whose entries
 // beyond the active range 0..n-1 are pinned to `junk`. The chapter
-// OWNS that convention as four constants — the membership predicate and
-// the three block operations. Each equation is read in the chapter's own
+// OWNS that convention as its constants — the membership predicate, the
+// three block operations, and the chain operations tuple_operations.go
+// reads (the one-tuple, an entry appended at the end, the entrywise
+// map, an entry deleted). Each equation is read in the chapter's own
 // vocabulary and the kernel mints the constant with its defining theorem
 // ⊢ c = λ…, which is what `ctx.ConstDef`/`ConstDefNormalized` and the
 // rewrite steps consume; the entry is the characterizing statement a
@@ -75,6 +77,52 @@ var TupleDropDef = tupleDropDefThm{family.Define(registry.DefEntry{
 	Const:     "tuple_drop",
 	Type:      "num → (num → A) → num → A",
 	Equations: []string{"∀m:num. ∀u:(num → A). ∀i:num. tuple_drop(m, u, i) = u(i + m)"},
+})}
+
+// TupleSingleDef — the one-tuple: its entry at 0, junk past it.
+var TupleSingleDef = tupleSingleDefThm{family.Define(registry.DefEntry{
+	Name:      "TupleSingleDef",
+	Key:       "prop_87a516efd96069f8",
+	Const:     "tuple_single",
+	Type:      "A → num → A",
+	Equations: []string{"∀x:A. ∀j:num. tuple_single(x, j) = COND(j = 0, x, junk)"},
+})}
+
+// TupleSnocDef — x appended to a tuple of dimension n: the entry at
+// position n is x and every other entry is the tuple's own.
+var TupleSnocDef = tupleSnocDefThm{family.Define(registry.DefEntry{
+	Name:  "TupleSnocDef",
+	Key:   "prop_5cbc4f5503cc3bd0",
+	Const: "tuple_snoc",
+	Type:  "num → (num → A) → A → num → A",
+	Equations: []string{
+		"∀n:num. ∀t:(num → A). ∀x:A. ∀j:num. tuple_snoc(n, t, x, j) = COND(j = n, x, t(j))",
+	},
+})}
+
+// TupleMapDef — the entrywise image of a tuple of dimension n under f,
+// junk past the range.
+var TupleMapDef = tupleMapDefThm{family.Define(registry.DefEntry{
+	Name:  "TupleMapDef",
+	Key:   "prop_5f2d97fb0e32af40",
+	Const: "tuple_map",
+	Type:  "num → (A → B) → (num → A) → num → B",
+	Equations: []string{
+		"∀n:num. ∀f:(A → B). ∀t:(num → A). ∀j:num. tuple_map(n, f, t, j) = COND(j < n, f(t(j)), junk)",
+	},
+})}
+
+// TupleDeleteDef — a tuple with its entry at position i deleted: the
+// entries before i stay where they are and the later ones move down one
+// place.
+var TupleDeleteDef = tupleDeleteDefThm{family.Define(registry.DefEntry{
+	Name:  "TupleDeleteDef",
+	Key:   "prop_66695b500aa76e88",
+	Const: "tuple_delete",
+	Type:  "num → (num → A) → num → A",
+	Equations: []string{
+		"∀i:num. ∀t:(num → A). ∀j:num. tuple_delete(i, t, j) = t(COND(j < i, j, j + 1))",
+	},
 })}
 
 // The minted metas the proofs build terms over (vectors.go). Each is

@@ -5,7 +5,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
@@ -125,7 +125,7 @@ var EffectiveDivisorWeighted = effectiveDivisorWeightedThm{family.Add(registry.P
 							finite,
 							Case(
 								"both empty sums are 0",
-								By(Normalized, nat_sum.Clauses, module.ModuleSumEmpty)),
+								By(Normalized, nat_sum.Clauses, finite_sum.ModuleSumEmpty)),
 							Case(
 								"a new index adds its term to both sums",
 								Derive(func(c *Argument) {
@@ -145,7 +145,7 @@ var EffectiveDivisorWeighted = effectiveDivisorWeightedThm{family.Add(registry.P
 											nat_sum.Clauses,
 											int_embed.OfNumAdd,
 											set_basic.InUniv,
-											Read(module.ModuleSumInsertMonoid, integers).At(
+											Read(finite_sum.ModuleSumInsert, integers).At(
 												u,
 												x,
 												c.TermAs[Fun[_IdealPair, Int]]("λy:prod(set(A), set(A)). f(y)"))))
@@ -174,7 +174,7 @@ var EffectiveDivisorWeighted = effectiveDivisorWeightedThm{family.Add(registry.P
 					casts.At(
 						support,
 						a.TermAs[Fun[_IdealPair, Nat]]("λP:prod(set(A), set(A)). «scPointDegree»(P) * num_of_int(D(P))")),
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Fun2[Int, Int, Int]]("int_add"),
 						a.TermAs[Int]("0"),
 						support,
@@ -217,12 +217,18 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 		},
 	},
 		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
-			correspondence := divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(
-				k, A0, A1, A01, t)
-			overLine := a.Have(
-				"the curve lies over the line of t",
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
 				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			curveCharts := a.Have(
+				"and its charts are Dedekind",
+				"«dedekindCharts»(A₀, A₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			correspondence := a.Simplified(GroupPremises(
+				curveLine,
+				curveCharts,
+				divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t)))
 			data := algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)
 			points := a.Conjuncts(
 				GroupPremises(curve, smooth_curve.ClosedPointsFiniteByDegree.Read(L).At(k, A0, A1, A01, t)),
@@ -239,6 +245,8 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 				By(
 					curve,
 					point,
+					curveLine,
+					curveCharts,
 					closed_divisor.ClosedDivisorPoint.Read(L).At(k, A0, A1, A01, t, P0, a.TermAs[Int]("«genus»"))))
 			basePair := a.Have(
 				"its pair is invertible, of that degree",
@@ -273,7 +281,7 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 						"«scInvertible»(«scMul»(N, «scPair»(E))) ∧ "+
 							"«pairDegree»(«scMul»(N, «scPair»(E))) = «pairDegree»(N) + «pairDegree»(«scPair»(E))",
 						By(
-							overLine,
+							curveLine,
 							data,
 							given[0],
 							basePair,
@@ -294,7 +302,7 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 						"so it has a nonzero section",
 						"∃s:A. s ∈ fst(«scMul»(N, «scPair»(E))) ∩ snd(«scMul»(N, «scPair»(E))) ∧ s ≠ L.zero",
 						By(
-							overLine,
+							curveLine,
 							product,
 							large,
 							curve_degree.LargeDegreeHasSection.Read(L).At(k, A0, A1, A01, t, twisted)))
@@ -332,7 +340,7 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 						"scaling by s keeps the degree",
 						"«pairDegree»(lattice_pair_scale(s, «scPair»(F))) = «pairDegree»(«scPair»(F))",
 						By(
-							overLine,
+							curveLine,
 							effectivePair,
 							sParts[1],
 							curve_degree.DegreeScale.Read(L).At(k, A0, A1, A01, t, b.MemberOf[on.L](s, inL), pairF)))
@@ -417,6 +425,8 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 						By(
 							curve,
 							base,
+							curveLine,
+							curveCharts,
 							closed_divisor.ClosedDivisorNegate.Read(L).At(
 								k, A0, A1, A01, t, b.TermAs[Fun[_IdealPair, Int]]("E"))))
 					difference := b.Have(
@@ -427,6 +437,8 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 							curve,
 							given[3],
 							negated,
+							curveLine,
+							curveCharts,
 							closed_divisor.ClosedDivisorAdd.Read(L).At(
 								k, A0, A1, A01, t, F, b.TermAs[Fun[_IdealPair, Int]]("λP:prod(set(A), set(A)). -E(P)"))))
 					pairF := b.TermAs[_IdealPair]("«scPair»(F)")
@@ -439,7 +451,7 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 						"and so is the inverse of the pair of E",
 						"«scInvertible»(«scInverse»(«scPair»(E)))",
 						By(
-							overLine,
+							curveLine,
 							data,
 							basePair,
 							invertible_lattice_pair.InvertibleLatticeInverse.Read(L).At(A0, A1, A01, t, pairE)))
@@ -448,7 +460,7 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 						"«scMul»(lattice_pair_scale(s, «scPair»(F)), «scInverse»(«scPair»(E))) = "+
 							"lattice_pair_scale(s, «scMul»(«scPair»(F), «scInverse»(«scPair»(E))))",
 						By(
-							overLine,
+							curveLine,
 							data,
 							invertibleF,
 							invertibleInverse,
@@ -466,6 +478,7 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 							given[4],
 							regrouped,
 							difference,
+							curveLine,
 							closed_divisor.PairQuotient.Read(L).At(k, A0, A1, A01, t, N, pairE)))
 					pairDifference := b.TermAs[_IdealPair]("«scPair»(λP:prod(set(A), set(A)). F(P) + -E(P))")
 					differencePair := b.Have(
@@ -483,7 +496,7 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 					b.Show(
 						"so the two have one class",
 						By(
-							overLine,
+							curveLine,
 							data,
 							differencePair,
 							given[0],
@@ -500,7 +513,7 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 					N, pair := b.ObtainAs[_IdealPair](
 						"X is the class of an invertible pair N of degree zero",
 						"∃N:prod(set(A), set(A)). «scInvertible»(N) ∧ «pairDegree»(N) = 0 ∧ X = «pairClass»(N)",
-						By(overLine, member, curve_degree.InPicZero.Read(L).At(k, A0, A1, A01, t, X)))
+						By(curveLine, member, curve_degree.InPicZero.Read(L).At(k, A0, A1, A01, t, X)))
 					given := b.Conjuncts(
 						pair,
 						"N is invertible",
@@ -559,12 +572,12 @@ var DegreeZeroClassGroupFinite = degreeZeroClassGroupFiniteThm{family.Add(regist
 				"∃N:prod(set(A), set(A)). "+
 					"    «scInvertible»(N) ∧ «pairDegree»(N) = 0 ∧ «pairClass»((A₀, A₁)) = «pairClass»(N)",
 				Witness(a.TermAs[_IdealPair]("(A₀, A₁)")),
-				By(overLine, data, curve_degree.DegreeStructure.Read(L).At(k, A0, A1, A01)))
+				By(curveLine, data, curve_degree.DegreeStructure.Read(L).At(k, A0, A1, A01)))
 			nonempty := a.Have(
 				"and Pic⁰ is not empty",
 				"«picZero» ≠ ∅",
 				By(
-					overLine,
+					curveLine,
 					occupied,
 					curve_degree.InPicZero.Read(L).At(k, A0, A1, A01, t, structureClass),
 					set_basic.NotInEmpty.At(structureClass)))
@@ -603,10 +616,14 @@ var ClassOfDifference = classOfDifferenceThm{family.Add(registry.ProofEntry{
 			E, D *Arrow[_IdealPair, Int],
 			curve, divisorE, divisorD Fact,
 		) {
-			overLine := a.Have(
-				"the curve lies over the line of t",
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
 				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			curveCharts := a.Have(
+				"and its charts are Dedekind",
+				"«dedekindCharts»(A₀, A₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
 			pairs := a.Have(
 				"the pairs of E and D are invertible, and so is the inverse of the pair of D",
 				"«scInvertible»(«scPair»(E)) ∧ "+
@@ -616,7 +633,10 @@ var ClassOfDifference = classOfDifferenceThm{family.Add(registry.ProofEntry{
 					curve,
 					divisorE,
 					divisorD,
+					curveLine,
+					curveCharts,
 					divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t),
+					curveLine,
 					divisor_lattice_correspondence.InvertiblePairLaws.Read(L).At(k, A0, A1, A01, t)))
 			pairOfE := a.TermAs[_IdealPair]("«scPair»(E)")
 			pairOfD := a.TermAs[_IdealPair]("«scPair»(D)")
@@ -629,7 +649,7 @@ var ClassOfDifference = classOfDifferenceThm{family.Add(registry.ProofEntry{
 					"    curve_class_inverse(field_ring(L), A₀, A₁, curve_pair_class(field_ring(L), «scPair»(D)))) = "+
 					"curve_pair_class(field_ring(L), «scMul»(«scPair»(E), «scInverse»(«scPair»(D))))",
 				By(
-					overLine,
+					curveLine,
 					algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t),
 					pairs,
 					curve_degree.PairClassMul.Read(L).At(
@@ -638,7 +658,13 @@ var ClassOfDifference = classOfDifferenceThm{family.Add(registry.ProofEntry{
 			pairOfDifference := a.Have(
 				"the pair of E − D is the pair of E times the inverse of the pair of D",
 				"«scPair»(λP:prod(set(A), set(A)). E(P) - D(P)) = «scMul»(«scPair»(E), «scInverse»(«scPair»(D)))",
-				By(curve, divisorE, divisorD, closed_divisor.ClosedDivisorSub.Read(L).At(k, A0, A1, A01, t, E, D)))
+				By(
+					curve,
+					divisorE,
+					divisorD,
+					curveLine,
+					curveCharts,
+					closed_divisor.ClosedDivisorSub.Read(L).At(k, A0, A1, A01, t, E, D)))
 			a.Show(
 				"so the class of E − D is the quotient of the classes",
 				pairOfDifference.Rw(),

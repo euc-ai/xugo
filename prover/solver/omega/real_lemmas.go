@@ -687,14 +687,6 @@ type RealLemmaBundle struct {
 	//   LessThanDivMulLeft: &0<z ⇒ (x < y/z ⇔ x·z < y)        EqDivMulRight: &0<z ⇒ (x/z = y ⇔ x = y·z)
 	//   LessEqDivMulRight: &0<z ⇒ (x/z ≤ y ⇔ x ≤ y·z)        LessThanDivMulRight: &0<z ⇒ (x/z < y ⇔ x < y·z)
 	EqDivMulLeft, LessEqDivMulLeft, LessThanDivMulLeft, EqDivMulRight, LessEqDivMulRight, LessThanDivMulRight *prop.PropWrapper
-
-	// NEGATIVE divisor `z < &0 ⇒ (… ⇔ …)` — the </≤ directions FLIP (= does not);
-	// no entry states them, so serve.InstallRealBundle derives each from its
-	// positive-divisor sibling:
-	//   EqDivMulLeftNeg: z<&0 ⇒ (x = y/z ⇔ y = x·z)       LessEqDivMulLeftNeg: z<&0 ⇒ (x ≤ y/z ⇔ y ≤ x·z)
-	//   LessThanDivMulLeftNeg: z<&0 ⇒ (x < y/z ⇔ y < x·z)       EqDivMulRightNeg: z<&0 ⇒ (x/z = y ⇔ x = y·z)
-	//   LessEqDivMulRightNeg: z<&0 ⇒ (x/z ≤ y ⇔ y·z ≤ x)       LessThanDivMulRightNeg: z<&0 ⇒ (x/z < y ⇔ y·z < x)
-	EqDivMulLeftNeg, LessEqDivMulLeftNeg, LessThanDivMulLeftNeg, EqDivMulRightNeg, LessEqDivMulRightNeg, LessThanDivMulRightNeg *prop.PropWrapper
 }
 
 // realLemmaBundle is the installed real bundle, or nil (placeholder mode).
@@ -943,24 +935,6 @@ func realLessEqDivMulRightThm() *prop.PropWrapper {
 }
 func realLessThanDivMulRightThm() *prop.PropWrapper {
 	return realBundleField(func(b *RealLemmaBundle) *prop.PropWrapper { return b.LessThanDivMulRight })
-}
-func realEqDivMulLeftNegThm() *prop.PropWrapper {
-	return realBundleField(func(b *RealLemmaBundle) *prop.PropWrapper { return b.EqDivMulLeftNeg })
-}
-func realLessEqDivMulLeftNegThm() *prop.PropWrapper {
-	return realBundleField(func(b *RealLemmaBundle) *prop.PropWrapper { return b.LessEqDivMulLeftNeg })
-}
-func realLessThanDivMulLeftNegThm() *prop.PropWrapper {
-	return realBundleField(func(b *RealLemmaBundle) *prop.PropWrapper { return b.LessThanDivMulLeftNeg })
-}
-func realEqDivMulRightNegThm() *prop.PropWrapper {
-	return realBundleField(func(b *RealLemmaBundle) *prop.PropWrapper { return b.EqDivMulRightNeg })
-}
-func realLessEqDivMulRightNegThm() *prop.PropWrapper {
-	return realBundleField(func(b *RealLemmaBundle) *prop.PropWrapper { return b.LessEqDivMulRightNeg })
-}
-func realLessThanDivMulRightNegThm() *prop.PropWrapper {
-	return realBundleField(func(b *RealLemmaBundle) *prop.PropWrapper { return b.LessThanDivMulRightNeg })
 }
 func realAbsDefThm() *prop.PropWrapper {
 	return realBundleField(func(b *RealLemmaBundle) *prop.PropWrapper { return b.AbsDef })

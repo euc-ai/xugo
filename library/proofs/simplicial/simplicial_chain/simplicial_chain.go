@@ -19,6 +19,7 @@ package simplicial_chain
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
@@ -668,7 +669,7 @@ var FaceSumCancel = faceSumCancelThm{family.Add(registry.ProofEntry{
 						"one more step negates the sign: the definition's clause at suc(i), with i + 1 read as suc(i)",
 						"alternating_sign(snd(p) + 1) * alternating_sign(fst(p)) = "+
 							"-(alternating_sign(fst(p)) * alternating_sign(snd(p)))",
-						Simp(Rev(nat_arith.Add1), Fwd(comm_ring.AlternatingSignDef)),
+						Simp(Rev(nat_arith.Add1), Fwd(group.AlternatingSignDef)),
 						ByArith(
 							ring,
 							comm_ring.AlternatingSignIn.Read(ring).At(j),
@@ -708,7 +709,12 @@ var FaceSumCancel = faceSumCancelThm{family.Add(registry.ProofEntry{
 						a.TermAs[Fun[D, A]](
 							"module_sum(fun_add⟨D:D⟩(R.add), fun_zero⟨D:D⟩(R.zero), V, λp:prod(num, num). T(ψ(p)))"),
 						"U is the image of V under the one-to-one ψ",
-						By(a.Simplified(module.ModuleSumImage.Read(chains).At(V, psi, T)), finite, injective, termV, onU)),
+						By(
+							a.Simplified(finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(chains)).At(V, psi, T)),
+							finite,
+							injective,
+							termV,
+							onU)),
 					Leg(
 						a.TermAs[Fun[D, A]](
 							"module_sum(fun_add⟨D:D⟩(R.add), "+
@@ -716,10 +722,13 @@ var FaceSumCancel = faceSumCancelThm{family.Add(registry.ProofEntry{
 								"    V, "+
 								"    λp:prod(num, num). fun_neg⟨D:D⟩(R.neg, T(p)))"),
 						"where each term is the negative of the term at p",
-						By(module.ModuleSumCongruence, negated)),
+						By(finite_sum.ModuleSumCongruence, negated)),
 					FinalLeg(
 						"and the sum of the negatives is the negative of the sum",
-						By(a.Simplified(module.ModuleSumNeg.Read(chains).At(V, T)), finite, termV)),
+						By(
+							a.Simplified(finite_sum.ModuleSumNeg.Read(module.AddAbelianGroupOn.Read(chains)).At(V, T)),
+							finite,
+							termV)),
 				))
 			chainsGroup := a.Simplified(module.AddGroupOn.Read(chains))
 			sumIn := a.Have(
@@ -736,7 +745,7 @@ var FaceSumCancel = faceSumCancelThm{family.Add(registry.ProofEntry{
 						"the double sum is the sum of T over the pairs (j, i)",
 						tDef.Rw(),
 						By(
-							a.Simplified(module.ModuleSumCross.Read(chains).At(
+							a.Simplified(finite_sum.ModuleSumCross.Read(module.AddMonoidOn.Read(chains)).At(
 								a.TermAs[Set[Nat]]("0 .. n + 2"),
 								a.TermAs[Set[Nat]]("0 .. n + 1"),
 								a.TermAs[Fun2[Nat, Nat, Fun[D, A]]](
@@ -754,7 +763,7 @@ var FaceSumCancel = faceSumCancelThm{family.Add(registry.ProofEntry{
 						"which splits over the disjoint halves U and V",
 						By(
 							split,
-							a.Simplified(module.ModuleSumDisjointUnion.Read(chains).At(U, V, T)),
+							a.Simplified(finite_sum.ModuleSumDisjointUnion.Read(module.AddMonoidOn.Read(chains)).At(U, V, T)),
 							finite,
 							apart,
 							termAt,
@@ -952,7 +961,7 @@ var BoundaryFaceSum = boundaryFaceSumThm{family.Add(registry.ProofEntry{
 							FinalLeg(
 								"and the two scalings of each generator compose into one by the product of the signs",
 								By(
-									module.ModuleSumCongruence,
+									finite_sum.ModuleSumCongruence,
 									b.Simplified(module.SmulMul.Read(lower)),
 									comm_ring.AlternatingSignIn.Read(ring),
 									generators)),
@@ -1035,7 +1044,7 @@ var BoundaryFaceSum = boundaryFaceSumThm{family.Add(registry.ProofEntry{
 								"                fun_smul(alternating_sign(j) * alternating_sign(i), "+
 								"                    delta_at(X.d(n + 1, i, X.d(n + 2, j, x))))))"),
 						"term by term, each boundary unfolds to its row of the double sum",
-						By(module.ModuleSumCongruence, termwise)),
+						By(finite_sum.ModuleSumCongruence, termwise)),
 					FinalLeg(
 						"and the double sum over the faces of the faces cancels",
 						By(FaceSumCancel.Read(ring), simplicial, xIn)),
@@ -1699,7 +1708,7 @@ var ChainMapOfSimplicialMap = chainMapOfSimplicialMapThm{family.Add(registry.Pro
 													"    0 .. n + 1, "+
 													"    λi:num. fun_smul(alternating_sign(i), delta_at(Y.d(n + 1, i, F(n + 1, x)))))"),
 											"term by term, F commutes with the faces",
-											By(module.ModuleSumCongruence, termwise)),
+											By(finite_sum.ModuleSumCongruence, termwise)),
 										Leg(
 											c.TermAs[Fun[E, A]]("face_sum(n + 1, F(n + 1, x))"),
 											"which is the face sum of F(n + 1, x)",

@@ -30,7 +30,7 @@ func TestLintReadmeIntroduction(t *testing.T) {
 	proofs := filepath.Join(moduleRoot, "library", "proofs")
 	families := 0
 	err := filepath.WalkDir(proofs, func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || d.Name() != "family.go" {
+		if err != nil || d.IsDir() || d.Name() != "family.go" || lintWalkSkips(t, path, false) {
 			return err
 		}
 		families++
@@ -54,7 +54,7 @@ func TestLintReadmeIntroduction(t *testing.T) {
 		t.Fatal(err)
 	}
 	// A walk that found no family read the wrong tree.
-	if families == 0 {
+	if wholeCorpus(t) && families == 0 {
 		t.Fatalf("found no family.go under %q", proofs)
 	}
 }

@@ -556,6 +556,37 @@ func (th polynomialAlgebraConstHomReading[Car0]) At[Type1 TypePhantom](S Typed[S
 	return th.fact.At(S)
 }
 
+type polynomialAlgebraConstInThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialAlgebraConstInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialAlgebraConstInThm) DepName() string { return th.entry.Name }
+
+func (th polynomialAlgebraConstInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialAlgebraConstInThm) Inst(bindA, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindD)
+}
+
+func (th polynomialAlgebraConstInThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type1]], c Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(R, S, c)
+}
+
+type polynomialAlgebraConstInReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialAlgebraConstInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialAlgebraConstInThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialAlgebraConstInReading[Car0] {
+	return polynomialAlgebraConstInReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialAlgebraConstInReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Type1]], c *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(S, c), c)
+}
+
 type polynomialAlgebraConstMulThm struct{ entry *registry.ProofEntry }
 
 func (th polynomialAlgebraConstMulThm) Entry() *registry.ProofEntry { return th.entry }

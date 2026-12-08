@@ -8,6 +8,11 @@
 // that generated surfaces are not stale, and that the corpus DAG stays
 // acyclic.
 //
+// The suite also holds what a session reads of the corpus as a whole:
+// the members and the readings `retrieve` answers a goal with from the
+// chapters' own structures, and the time a session's read commands take
+// over all of them. The engine's own tests read fixtures.
+//
 // The suite lives here, beside the DAG and the capability manifest, because
 // all three ask the same kind of question and all three read the whole
 // corpus. It is a test-only package: the two non-test files carry the corpus

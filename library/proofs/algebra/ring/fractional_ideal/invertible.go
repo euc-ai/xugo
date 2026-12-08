@@ -1,6 +1,6 @@
 // invertible.go — the invertible fractional ideals: the subring among
-// them, closed under products and inverses, and the natural powers of an
-// invertible ideal inside S; the multiples a · M of fractional ideals, the
+// them, closed under products and inverses, none of them zero, and the
+// natural powers of an invertible ideal inside S; the multiples a · M of fractional ideals, the
 // nonzero ones invertible exactly with M and the principal ideals a · S
 // among the invertible; and the inverse into S of a set holding one, or
 // lying inside S.
@@ -14,6 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -43,7 +44,7 @@ var SubringInvertible = subringInvertibleThm{family.Add(registry.ProofEntry{
 			fractional := a.Have(
 				"S is a fractional ideal of itself",
 				"«wfFractional»(S)",
-				By(SubringSubmodule.Read(L).At(S), subring))
+				By(SubringSubmodule.Read(L).At(S, S), set_order.SubsetRefl.At(S), subring))
 			unit := a.Have(
 				"S is the unit of the product, so S · S = S",
 				"«wfMul»(S, S) = S",
@@ -225,6 +226,80 @@ var InvertibleInverse = invertibleInverseThm{family.Add(registry.ProofEntry{
 					inverseFractional,
 					fractional,
 					commuted))
+		}),
+})}
+
+// InvertibleFractionalNonzero — an invertible fractional ideal is not zero.
+// Were M inside {zero}, every product of a member of M with one of (S : M)
+// would be zero, so M · (S : M), the least fractional ideal holding those
+// products, would lie in the zero submodule; but it is S, which holds
+// one ≠ zero.
+var InvertibleFractionalNonzero = invertibleFractionalNonzeroThm{family.Add(registry.ProofEntry{
+	Name: "InvertibleFractionalNonzero",
+	Key:  "prop_ca54a0b06e7c6d46",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀S M:set(A).",
+		Hypotheses: []string{
+			"subring(field_ring(L), S)",
+			"«wfInvertible»(M)",
+		},
+		Conclusion: "¬(M ⊆ {L.zero})",
+	},
+		func(a *Argument, L field.FieldFact[on.L], S, M *Expr[Set[A]], h Fact) {
+			zeroModule := a.Have(
+				"the zero submodule is a fractional ideal",
+				"«wfFractional»({L.zero})",
+				By(
+					L,
+					h,
+					FieldModuleOn.At(a.TermAs[FieldOps[A]]("L"), S),
+					submodule.ZeroSubmodule.At(
+						a.TermAs[RingOps[A]]("«wfScalars»"),
+						a.TermAs[module_record.ModuleOps[A, A]]("«wfField»"))))
+			zeroProduct := a.Have(
+				"if M is zero then so is its product with its inverse",
+				"M ⊆ {L.zero} ⇒ «wfMul»(M, «wfInverse»(M)) ⊆ {L.zero}",
+				Derive(func(b *Argument) {
+					zero := b.Assume()
+					products := b.Have(
+						"zero multiplied by a member of the inverse is zero",
+						"∀u v:A. u ∈ M ∧ v ∈ «wfInverse»(M) ⇒ u * v ∈ {L.zero}",
+						Derive(func(c *Argument) {
+							c.FixAs[A]("u")
+							v := c.FixAs[A]("v")
+							factors := c.Assume()
+							c.Show(
+								"multiply zero by this member of the field",
+								BySets(
+									L,
+									zero,
+									factors,
+									FractionalInverseSubset.At(c.TermAs[FieldOps[A]]("L"), S, M),
+									field.RingOn.At(c.TermAs[FieldOps[A]]("L")),
+									comm_ring.MulLeftZeroOn.At(c.TermAs[RingOps[A]]("field_ring(L)"), v)))
+						}))
+					b.Show(
+						"the zero submodule holds the product",
+						By(
+							L,
+							zeroModule,
+							products,
+							FractionalMulLeast.At(
+								b.TermAs[FieldOps[A]]("L"),
+								S,
+								M,
+								b.TermAs[Set[A]]("«wfInverse»(M)"),
+								b.TermAs[Set[A]]("{L.zero}"))))
+				}))
+			a.Show(
+				"an invertible ideal multiplies with its inverse to S, which holds one ≠ zero",
+				BySets(
+					L,
+					h,
+					zeroProduct,
+					InvertibleFractionalDef.At(a.TermAs[RingOps[A]]("field_ring(L)"), S, M),
+					comm_ring.SubringOne.At(a.TermAs[RingOps[A]]("field_ring(L)"), S),
+					field.OneNotZeroOn.At(a.TermAs[FieldOps[A]]("L"))))
 		}),
 })}
 
@@ -758,7 +833,12 @@ var PrincipalProduct = principalProductThm{family.Add(registry.ProofEntry{
 			fractional := arg.Have(
 				"yS is a fractional ideal",
 				"«wfFractional»(image(L.mul(y), S))",
-				By(subring, ym, ScaleSubmodule.Read(L).At(S, S, ym), SubringSubmodule.Read(L).At(S)))
+				By(
+					subring,
+					ym,
+					ScaleSubmodule.Read(L).At(S, S, ym),
+					SubringSubmodule.Read(L).At(S, S),
+					set_order.SubsetRefl.At(S)))
 			ySIn := arg.Have(
 				"yS lies in L",
 				"image(L.mul(y), S) ⊆ L.carrier",

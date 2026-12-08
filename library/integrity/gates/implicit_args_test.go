@@ -115,6 +115,8 @@ func TestImplicitArgs_VectorChapters(t *testing.T) {
 		// absent because it spells both — it is asked of subsets with the
 		// same distance.
 		"metric_converges_to": {"M", "d"}, "metric_cauchy": {"M", "d"}, "totally_bounded": {"M", "d"},
+		// A point between two others along a distance reads the same two.
+		"metric_between": {"M", "d"},
 		// Group predicates expose their records; cosets and kernels retain
 		// their operation and identity slots.
 		"subgroup": nil, "normal_subgroup": nil, "group_on": nil, "left_coset": {"mul"}, "group_kernel": {"one'"},

@@ -18,12 +18,16 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
@@ -128,7 +132,7 @@ var EvalBelow = evalBelowThm{family.Add(registry.ProofEntry{
 					terms,
 					offSupport,
 					inside,
-					module.ModuleSumSupport.Read(module.RegularModuleOn.Read(ring)).At(below, support, term),
+					finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(ring)).At(below, support, term),
 					num_segment.FiniteBelowStrict.At(n)))
 		}),
 })}
@@ -243,7 +247,7 @@ var EvalAtZero = evalAtZeroThm{family.Add(registry.ProofEntry{
 				"module_sum(R.add, R.zero, «indices», «terms») = «terms»(0)",
 				By(
 					conditions,
-					module.ModuleSumSingle.Read(module.RegularModuleOn.Read(ring)).At(
+					finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						a.TermAs[Set[Nat]]("«indices»"), a.TermAs[Nat]("0"), a.TermAs[Fun[Nat, A]]("«terms»"))))
 			constantTerm := a.Simplified(single, Fwd(comm_monoid.MonoidPowDef))
 			sumValue := a.Have(
@@ -291,7 +295,6 @@ var EvalFirstTermExpansion = evalFirstTermExpansionThm{family.Add(registry.Proof
 			given Fact,
 			z *Member[A, on.R],
 		) {
-			regular := module.RegularModuleOn.Read(ring)
 			zero, c, zeroth := a.TermAs[A]("R.zero"), a.TermAs[Set[A]]("R.carrier"), a.TermAs[Nat]("0")
 			successor := a.TermAs[Nat]("suc(polynomial_degree(p))")
 			below, term := a.TermAs[Set[Nat]]("«indices»"), a.TermAs[Fun[Nat, A]]("«terms»")
@@ -320,7 +323,9 @@ var EvalFirstTermExpansion = evalFirstTermExpansionThm{family.Add(registry.Proof
 				"split off the constant-index term",
 				"module_sum(R.add, R.zero, «indices», «terms») = "+
 					"«terms»(0) + module_sum(R.add, R.zero, delete(«indices», 0), «terms»)",
-				By(indices, module.ModuleSumDelete.Read(regular).At(below, zeroth, term)))
+				By(
+					indices,
+					finite_sum.ModuleSumDelete.Read(comm_ring.AddMonoidOn.Read(ring)).At(below, zeroth, term)))
 			firstSplit := a.Have(
 				"split off the first nonconstant term",
 				"module_sum(R.add, R.zero, delete(«indices», 0), «terms») = "+
@@ -328,7 +333,8 @@ var EvalFirstTermExpansion = evalFirstTermExpansionThm{family.Add(registry.Proof
 				By(
 					indices,
 					finite_set.FiniteDeleteImp.At(below, zeroth),
-					module.ModuleSumDelete.Read(regular).At(a.TermAs[Set[Nat]]("delete(«indices», 0)"), k, term)))
+					finite_sum.ModuleSumDelete.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+						a.TermAs[Set[Nat]]("delete(«indices», 0)"), k, term)))
 			vanishes := a.Have(
 				"remaining indices outside the tail have zero coefficients",
 				"∀i:num. i ∈ «remaining» ∧ i ∉ «tail» ⇒ «terms»(i) = R.zero",
@@ -370,7 +376,7 @@ var EvalFirstTermExpansion = evalFirstTermExpansionThm{family.Add(registry.Proof
 					vanishes,
 					restriction,
 					indices,
-					module.ModuleSumSupport.Read(regular).At(
+					finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						a.TermAs[Set[Nat]]("«remaining»"), a.TermAs[Set[Nat]]("«tail»"), term)))
 			constant := a.Have(
 				"the constant-index term is the constant coefficient",
@@ -433,7 +439,7 @@ var EvalOneBelow = evalOneBelowThm{family.Add(registry.ProofEntry{
 						By(over, EvalBelow.Read(ring).At(proof.Inhabit(p, vanishes), one))),
 					FinalLeg(
 						"and each of those terms is its coefficient",
-						By(terms, module.ModuleSumCongruence))))
+						By(terms, finite_sum.ModuleSumCongruence))))
 		}),
 })}
 
@@ -511,7 +517,9 @@ var EvalVecTwo = evalVecTwoThm{family.Add(registry.ProofEntry{
 				termDef.Rw(),
 				By(over, EvalBelow.Read(ring).At(proof.InhabitFrom(p, short), x)))
 			clauses := a.Conjuncts(
-				module.ModuleSumBelowClauses.Read(module.RegularModuleOn.Read(ring)).At(term),
+				finite_sum.ModuleSumBelowClauses.Read(
+					comm_ring.AddMonoidOn.Read(ring)).At(
+					term),
 				"the empty sum is zero",
 				"raising the bound by one adds the next term")
 			second := a.Have(
@@ -586,7 +594,9 @@ var EvalVecThree = evalVecThreeThm{family.Add(registry.ProofEntry{
 				termDef.Rw(),
 				By(over, EvalBelow.Read(ring).At(proof.InhabitFrom(p, short), x)))
 			clauses := a.Conjuncts(
-				module.ModuleSumBelowClauses.Read(module.RegularModuleOn.Read(ring)).At(term),
+				finite_sum.ModuleSumBelowClauses.Read(
+					comm_ring.AddMonoidOn.Read(ring)).At(
+					term),
 				"the empty sum is zero",
 				"raising the bound by one adds the next term")
 			third := a.Have(
@@ -655,7 +665,6 @@ var EvalAdd = evalAddThm{family.Add(registry.ProofEntry{
 			x *Expr[A],
 			hypotheses Fact,
 		) {
-			regular := module.RegularModuleOn.Read(ring)
 			zero, c := a.TermAs[A]("R.zero"), a.TermAs[Set[A]]("R.carrier")
 			parts := a.Conjuncts(
 				hypotheses,
@@ -736,7 +745,7 @@ var EvalAdd = evalAddThm{family.Add(registry.ProofEntry{
 								"    {i:num | i < m + n}, "+
 								"    λi:num. p(i) * monoid_pow(R.mul, R.one, x, i) + q(i) * monoid_pow(R.mul, R.one, x, i))"),
 						"split each term",
-						By(splits, module.ModuleSumCongruence)),
+						By(splits, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[A](
 							"module_sum(R.add, R.zero, {i:num | i < m + n}, λi:num. p(i) * monoid_pow(R.mul, R.one, x, i)) + "+
@@ -745,7 +754,7 @@ var EvalAdd = evalAddThm{family.Add(registry.ProofEntry{
 						By(
 							termsIn,
 							num_segment.FiniteBelowStrict.At(mn),
-							module.ModuleSumAdd.Read(regular).At(
+							finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								a.TermAs[Set[Nat]]("{i:num | i < m + n}"),
 								a.TermAs[Fun[Nat, A]]("λi:num. p(i) * monoid_pow(R.mul, R.one, x, i)"),
 								a.TermAs[Fun[Nat, A]]("λi:num. q(i) * monoid_pow(R.mul, R.one, x, i)")))),
@@ -789,7 +798,7 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 	},
 		func(
 			a *Argument,
-			ring comm_ring.CommRingFact[on.R],
+			commutative comm_ring.CommRingFact[on.R],
 			p, q *Arrow[Nat, A],
 			x *Expr[A],
 			hypotheses Fact,
@@ -797,9 +806,9 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 			// The double sum of p(i) q(j) xⁱ⁺ʲ over i < m and j < n that
 			// both sides reach, and the column at i of the regrouped triangle,
 			// over j ≤ m + n - i.
-			regular := module.RegularModuleOn.Read(ring)
-			mulMonoid := comm_ring.MulMonoidOn.Read(ring)
-			leftZero, rightZero := comm_ring.MulLeftZeroOn.Read(ring), comm_ring.MulRightZeroOn.Read(ring)
+			mulMonoid := comm_ring.MulMonoidOn.Read(commutative)
+			leftZero, rightZero :=
+				comm_ring.MulLeftZeroOn.Read(commutative), comm_ring.MulRightZeroOn.Read(commutative)
 			zero, c := a.TermAs[A]("R.zero"), a.TermAs[Set[A]]("R.carrier")
 			parts := a.Conjuncts(
 				hypotheses,
@@ -838,27 +847,30 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 				"p's value is its sum below m",
 				"polynomial_eval(p, x) = "+
 					"module_sum(R.add, R.zero, {i:num | i < m}, λi:num. p(i) * monoid_pow(R.mul, R.one, x, i))",
-				By(pOver, EvalBelow.Read(ring).At(proof.InhabitFrom(p, pVec), xM)))
+				By(pOver, EvalBelow.Read(commutative).At(proof.InhabitFrom(p, pVec), xM)))
 			valueQ := a.Have(
 				"and q's its sum below n",
 				"polynomial_eval(q, x) = "+
 					"module_sum(R.add, R.zero, {j:num | j < n}, λj:num. q(j) * monoid_pow(R.mul, R.one, x, j))",
-				By(qOver, EvalBelow.Read(ring).At(proof.InhabitFrom(q, qVec), xM)))
+				By(qOver, EvalBelow.Read(commutative).At(proof.InhabitFrom(q, qVec), xM)))
 			termsP := a.Have(
 				"each term p(i) x ^ i lies in c",
 				"∀i:num. p(i) * monoid_pow(R.mul, R.one, x, i) ∈ R.carrier",
-				By(pIn, powersIn, comm_ring.MulIn.Read(ring)))
+				By(pIn, powersIn, comm_ring.MulIn.Read(commutative)))
 			termsQ := a.Have(
 				"and each term q(j) x ^ j",
 				"∀j:num. q(j) * monoid_pow(R.mul, R.one, x, j) ∈ R.carrier",
-				By(qIn, powersIn, comm_ring.MulIn.Read(ring)))
+				By(qIn, powersIn, comm_ring.MulIn.Read(commutative)))
 			sumQ := a.TermAs[A](
 				"module_sum(R.add, R.zero, {j:num | j < n}, λj:num. q(j) * monoid_pow(R.mul, R.one, x, j))")
 			sumQIn := a.Have(
 				"so q's sum, a finite sum of members of c, lies in c",
 				"module_sum(R.add, R.zero, {j:num | j < n}, λj:num. q(j) * monoid_pow(R.mul, R.one, x, j)) ∈ "+
 					"R.carrier",
-				By(termsQ, module.ModuleSumIn.Read(regular).At(belowN, termQ), num_segment.FiniteBelowStrict.At(n)))
+				By(
+					termsQ,
+					finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(commutative)).At(belowN, termQ),
+					num_segment.FiniteBelowStrict.At(n)))
 			regroup := a.Have(
 				"p(i) x ^ i times q(j) x ^ j is p(i) q(j) x ^ (i + j)",
 				"∀i j:num. "+
@@ -870,7 +882,7 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 					b.Do(Simp(Fwd(comm_monoid.PowAddOn.Read(mulMonoid))))
 					b.Show(
 						"x ^ (i + j) is x ^ i * x ^ j, and the ring regroups the factors",
-						ByArith(ring, pIn.At(i), qIn.At(j), powersIn.At(i), powersIn.At(j)))
+						ByArith(commutative, pIn.At(i), qIn.At(j), powersIn.At(i), powersIn.At(j)))
 				}))
 			columns := a.Have(
 				"p(i) x ^ i times q's sum is the column of p(i) q(j) x ^ (i + j) over j < n",
@@ -897,12 +909,12 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 								By(
 									termsP.At(i),
 									termsQ,
-									module.ModuleSumSmul.Read(regular).AsFact().At(
+									ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 										belowN, b.TermAs[A]("p(i) * monoid_pow(R.mul, R.one, x, i)"), termQ),
 									num_segment.FiniteBelowStrict.At(n))),
 							FinalLeg(
 								"term by term the factors regroup",
-								By(regroup, module.ModuleSumCongruence)),
+								By(regroup, finite_sum.ModuleSumCongruence)),
 						))
 				}))
 			product := a.Have(
@@ -930,11 +942,12 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 						"q's sum, a member of c, passes into p's",
 						By(
 							termsP,
-							module.ModuleSumSmulRight.Read(regular).At(belowM, termP, a.MemberOf[on.R](sumQ, sumQIn)),
+							ring.RightDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).At(
+								belowM, a.MemberOf[on.R](sumQ, sumQIn), termP),
 							num_segment.FiniteBelowStrict.At(m))),
 					FinalLeg(
 						"column by column",
-						By(columns, module.ModuleSumCongruence)),
+						By(columns, finite_sum.ModuleSumCongruence)),
 				))
 
 			mn := a.TermAs[Nat]("m + n")
@@ -958,7 +971,7 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 			productPast := a.Have(
 				"so the product vanishes past m + n",
 				"vec⟨suc(m + n)⟩(polynomial_mul(p, q))",
-				By(pOver, qOver, pPast, qPast, polynomial.PolynomialMulVec.Read(ring).At(m, n, p, q)))
+				By(pOver, qOver, pPast, qPast, polynomial.PolynomialMulVec.Read(commutative).At(m, n, p, q)))
 			upTo := a.Have(
 				"the indices below suc(m + n) are those up to m + n",
 				"{k:num | k < suc(m + n)} = {k:num | k ≤ m + n}",
@@ -980,21 +993,21 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 							pIn,
 							qIn,
 							powersIn.At(k),
-							comm_ring.MulIn.Read(ring),
-							module.ModuleSumSmulRight.Read(regular).AsFact().At(
+							comm_ring.MulIn.Read(commutative),
+							ring.RightDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 								b.TermAs[Set[Nat]]("{i:num | i ≤ k}"),
-								b.TermAs[Fun[Nat, A]]("λi:num. p(i) * q(k - i)"),
-								b.TermAs[A]("monoid_pow(R.mul, R.one, x, k)")),
+								b.TermAs[A]("monoid_pow(R.mul, R.one, x, k)"),
+								b.TermAs[Fun[Nat, A]]("λi:num. p(i) * q(k - i)")),
 							num_segment.FiniteBelow.At(k)))
 				}))
 			triangleTermsIn := a.Have(
 				"every term p(i) q(k - i) x ^ k lies in c",
 				"∀i k:num. p(i) * q(k - i) * monoid_pow(R.mul, R.one, x, k) ∈ R.carrier",
-				By(pIn, qIn, powersIn, comm_ring.MulIn.Read(ring)))
+				By(pIn, qIn, powersIn, comm_ring.MulIn.Read(commutative)))
 			termsIn := a.Have(
 				"and so does every term p(i) q(j) x ^ (i + j)",
 				"∀i j:num. p(i) * q(j) * monoid_pow(R.mul, R.one, x, i + j) ∈ R.carrier",
-				By(pIn, qIn, powersIn, comm_ring.MulIn.Read(ring)))
+				By(pIn, qIn, powersIn, comm_ring.MulIn.Read(commutative)))
 			pastM := a.Have(
 				"a term with m ≤ i is zero, as p(i) is",
 				"∀i j:num. m ≤ i ⇒ p(i) * q(j) * monoid_pow(R.mul, R.one, x, i + j) = R.zero",
@@ -1047,7 +1060,7 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 						"a finite sum of members of c",
 						By(
 							termsIn,
-							module.ModuleSumIn.Read(regular).At(
+							finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
 								b.TermAs[Set[Nat]]("{j:num | j ≤ m + n - i}"),
 								b.TermAs[Fun[Nat, A]]("λj:num. p(i) * q(j) * monoid_pow(R.mul, R.one, x, i + j)")),
 							num_segment.FiniteBelow.At(b.TermAs[Nat]("m + n - i"))))
@@ -1073,7 +1086,7 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 						By(
 							pastM,
 							bound,
-							module.ModuleSumZero.Read(regular).At(
+							finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
 								b.TermAs[Set[Nat]]("{j:num | j ≤ m + n - i}"),
 								b.TermAs[Fun[Nat, A]]("λj:num. p(i) * q(j) * monoid_pow(R.mul, R.one, x, i + j)")),
 							num_segment.FiniteBelow.At(b.TermAs[Nat]("m + n - i"))))
@@ -1115,7 +1128,7 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 							shorter,
 							termsIn,
 							pastN,
-							module.ModuleSumSupport.Read(regular).At(
+							finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
 								b.TermAs[Set[Nat]]("{j:num | j ≤ m + n - i}"),
 								belowN,
 								b.TermAs[Fun[Nat, A]]("λj:num. p(i) * q(j) * monoid_pow(R.mul, R.one, x, i + j)")),
@@ -1145,8 +1158,8 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 							xIn,
 							productPast,
 							upTo,
-							At(Read(EvalBelow, ring), a.TermAs[Nat]("suc(m + n)"), pq, x),
-							polynomial.PolynomialMulOver.Read(ring))),
+							At(Read(EvalBelow, commutative), a.TermAs[Nat]("suc(m + n)"), pq, x),
+							polynomial.PolynomialMulOver.Read(commutative))),
 					Leg(
 						a.TermAs[A](
 							"module_sum(R.add, "+
@@ -1158,7 +1171,7 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 								"            {i:num | i ≤ k}, "+
 								"            λi:num. p(i) * q(k - i) * monoid_pow(R.mul, R.one, x, k)))"),
 						"each coefficient times x ^ k is its convolution sum",
-						By(rows, module.ModuleSumCongruence)),
+						By(rows, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[A](
 							"module_sum(R.add, "+
@@ -1172,7 +1185,7 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 						"the triangle i ≤ k ≤ m + n, regrouped by i with k = i + j, the ring a module over itself",
 						By(
 							triangleTermsIn,
-							module.ModuleSumTriangleSwap.Read(regular).At(
+							finite_sum.ModuleSumTriangleSwap.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
 								mn,
 								a.TermAs[Fun2[Nat, Nat, A]]("λi:num. λk:num. p(i) * q(k - i) * monoid_pow(R.mul, R.one, x, k)")))),
 					Leg(
@@ -1203,13 +1216,14 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 							inside,
 							columnsIn,
 							columnsPastM,
-							module.ModuleSumSupport.Read(regular).At(a.TermAs[Set[Nat]]("{i:num | i ≤ m + n}"), belowM, column),
+							finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
+								a.TermAs[Set[Nat]]("{i:num | i ≤ m + n}"), belowM, column),
 							num_segment.FiniteBelow.At(mn),
 							nat_order.NotLessThan)),
 					Leg(
 						a.TermAs[A]("«productDoubleSum»"),
 						"in each column below m the terms from n on vanish",
-						By(columnsCut, module.ModuleSumCongruence)),
+						By(columnsCut, finite_sum.ModuleSumCongruence)),
 					FinalLeg(
 						"which is the product of the two values",
 						By(product)),
@@ -1220,7 +1234,7 @@ var EvalMul = evalMulThm{family.Add(registry.ProofEntry{
 // EvalBasisVector — the k-th power of the variable evaluates to xᵏ.
 // basis_vector(k) is a polynomial over c vanishing from suc(k) on, so its
 // value is its sum below suc(k) (EvalBelow); off the index k each term is
-// zero times a power of x, so the sum is its term at k (ModuleSumSingle),
+// zero times a power of x, so the sum is its term at k (ModuleSumAtOneIndex),
 // basis_vector(k, k) * xᵏ = one * xᵏ. No case on one = zero is
 // needed: the basis vector vanishes from suc(k) on whatever one is, and
 // the sum keeps its term at k without asking that it be nonzero.
@@ -1235,7 +1249,6 @@ var EvalBasisVector = evalBasisVectorThm{family.Add(registry.ProofEntry{
 		Conclusion: "polynomial_eval(basis_vector(k), x) = monoid_pow(R.mul, R.one, x, k)",
 	},
 		func(a *Argument, ring comm_ring.CommRingFact[on.R], k *Expr[Nat], x *Member[A, on.R]) {
-			regular := module.RegularModuleOn.Read(ring)
 			zero, one, c := a.TermAs[A]("R.zero"), a.TermAs[A]("R.one"), a.TermAs[Set[A]]("R.carrier")
 			basis, successor := a.TermAs[Fun[Nat, A]]("basis_vector(k)"), a.TermAs[Nat]("suc(k)")
 			over := polynomial.BasisVectorOver.Read(ring).At(k)
@@ -1303,7 +1316,7 @@ var EvalBasisVector = evalBasisVectorThm{family.Add(registry.ProofEntry{
 							offIndex,
 							among,
 							num_segment.FiniteBelowStrict.At(successor),
-							module.ModuleSumSingle.Read(regular).At(below, k, term))),
+							finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(below, k, term))),
 					Leg(
 						a.TermAs[A]("R.one * monoid_pow(R.mul, R.one, x, k)"),
 						"the basis vector is one at k",
@@ -1435,12 +1448,12 @@ var EvalScalar = evalScalarThm{family.Add(registry.ProofEntry{
 	},
 		func(
 			arg *Argument,
-			ring comm_ring.CommRingFact[on.R],
+			commutative comm_ring.CommRingFact[on.R],
 			a, x *Expr[A],
 			p *Arrow[Nat, A],
 			hypotheses Fact,
 		) {
-			mulMonoid := comm_ring.MulMonoidOn.Read(ring)
+			mulMonoid := comm_ring.MulMonoidOn.Read(commutative)
 			parts := arg.Conjuncts(
 				hypotheses,
 				"a lies in c",
@@ -1462,11 +1475,11 @@ var EvalScalar = evalScalarThm{family.Add(registry.ProofEntry{
 			scaledPast := arg.Have(
 				"a • p vanishes from n on as well, a lying in c",
 				"vec⟨n⟩(a • p)",
-				By(vec_space.VecSmulOn.Read(ring).At(aM, pBelow)))
+				By(vec_space.VecSmulOn.Read(commutative).At(aM, pBelow)))
 			scaledOver := arg.Have(
 				"and it is a polynomial over c, the polynomials over c a module over the ring on c",
 				"polynomial_over(R.carrier, a • p)",
-				BySets(module.SmulIn.Read(polynomial.PolynomialModuleOn.Read(ring)), aIn, pOver))
+				BySets(module.SmulIn.Read(polynomial.PolynomialModuleOn.Read(commutative)), aIn, pOver))
 			regroup := arg.Have(
 				"each term (a * p(i)) x ^ i regroups to a (p(i) x ^ i)",
 				"∀i:num.(a • p)(i) * monoid_pow(R.mul, R.one, x, i) = a * (p(i) * monoid_pow(R.mul, R.one, x, i))",
@@ -1475,7 +1488,7 @@ var EvalScalar = evalScalarThm{family.Add(registry.ProofEntry{
 			terms := arg.Have(
 				"the terms p(i) x ^ i lie in c",
 				"∀i:num. p(i) * monoid_pow(R.mul, R.one, x, i) ∈ R.carrier",
-				By(coefficients, powers, comm_ring.MulIn.Read(ring)))
+				By(coefficients, powers, comm_ring.MulIn.Read(commutative)))
 			below := arg.TermAs[Set[Nat]]("{i:num | i < n}")
 			term := arg.TermAs[Fun[Nat, A]]("λi:num. p(i) * monoid_pow(R.mul, R.one, x, i)")
 			arg.Show(
@@ -1487,24 +1500,25 @@ var EvalScalar = evalScalarThm{family.Add(registry.ProofEntry{
 						"a • p is a polynomial over c vanishing from n on",
 						By(
 							scaledOver,
-							EvalBelow.Read(ring).At(proof.InhabitFrom(arg.TermAs[Fun[Nat, A]]("a • p"), scaledPast), xM))),
+							EvalBelow.Read(commutative).At(
+								proof.InhabitFrom(arg.TermAs[Fun[Nat, A]]("a • p"), scaledPast), xM))),
 					Leg(
 						arg.TermAs[A](
 							"module_sum(R.add, R.zero, {i:num | i < n}, λi:num. a * (p(i) * monoid_pow(R.mul, R.one, x, i)))"),
 						"regroup each term",
-						By(regroup, module.ModuleSumCongruence)),
+						By(regroup, finite_sum.ModuleSumCongruence)),
 					Leg(
 						arg.TermAs[A](
 							"a * module_sum(R.add, R.zero, {i:num | i < n}, λi:num. p(i) * monoid_pow(R.mul, R.one, x, i))"),
-						"a factor in c passes out of a finite sum, the ring a module over itself",
+						"a factor in c passes out of a finite sum",
 						By(
 							terms,
 							num_segment.FiniteBelowStrict.At(n),
-							module.ModuleSumSmul.Read(module.RegularModuleOn.Read(ring)).At(
+							ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).At(
 								below, arg.MemberOf[on.R](a, aIn), term))),
 					FinalLeg(
 						"which is a times the value of p, its sum below n",
-						By(pOver, EvalBelow.Read(ring).At(pBelow, xM))),
+						By(pOver, EvalBelow.Read(commutative).At(pBelow, xM))),
 				))
 		}),
 })}
@@ -1619,7 +1633,7 @@ var EvalAtScaledPoint = evalAtScaledPointThm{family.Add(registry.ProofEntry{
 								"    {i:num | i < suc(polynomial_degree(p))}, "+
 								"    λi:num. «weighted»(i) * monoid_pow(R.mul, R.one, x, i))"),
 						"regroup each term",
-						By(regroup, module.ModuleSumCongruence)),
+						By(regroup, finite_sum.ModuleSumCongruence)),
 					FinalLeg(
 						"which is the value of the weighted polynomial, a sum below deg p + 1",
 						By(weightedOver, EvalBelow.Read(ring).At(proof.InhabitFrom(weighted, weightedPast), xM))),
@@ -2044,6 +2058,140 @@ var DividesRoot = dividesRootThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// ProductDerivativeAtRoot — at a root x of q, the derivative of q·r takes the
+// value q′(x)·r(x): the product rule gives (q·r)′ = q′·r + q·r′, and the
+// second term vanishes at x.
+var ProductDerivativeAtRoot = productDerivativeAtRootThm{family.Add(registry.ProofEntry{
+	Name: "ProductDerivativeAtRoot",
+	Key:  "prop_119d4c72fb375723",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀q r:(num → A). ∀x:A.",
+		Hypotheses: []string{
+			"polynomial_over(R.carrier, q)",
+			"polynomial_over(R.carrier, r)",
+			"x ∈ R.carrier",
+			"polynomial_eval(q, x) = R.zero",
+		},
+		Conclusion: "polynomial_eval(polynomial_derivative(polynomial_mul(q, r)), x) = " +
+			"polynomial_eval(polynomial_derivative(q), x) * polynomial_eval(r, x)",
+	}, func(a *Argument, R comm_ring.CommRingFact[on.R], q, r *Expr[Fun[Nat, A]], x *Expr[A], h Fact) {
+		parts := a.Conjuncts(
+			h,
+			"q is a polynomial over R",
+			"r is a polynomial over R",
+			"x lies in R",
+			"x is a root of q")
+		qOver, rOver, xIn, root := parts[0], parts[1], parts[2], parts[3]
+		xm := a.MemberOf[on.R](x, xIn)
+		rule := a.Have(
+			"the product rule",
+			"polynomial_derivative(polynomial_mul(q, r)) = "+
+				"polynomial_mul(polynomial_derivative(q), r) + polynomial_mul(q, polynomial_derivative(r))",
+			By(qOver, rOver, polynomial.CoefficientIn, polynomial.DerivativeMul.Read(R).At(q, r)))
+		dq := a.TermAs[Fun[Nat, A]]("polynomial_derivative(q)")
+		dr := a.TermAs[Fun[Nat, A]]("polynomial_derivative(r)")
+		a.Show(
+			"the value is q′(x) r(x) + q(x) r′(x), and q(x) is zero",
+			rule.Rw(),
+			Simp(
+				Fwd(EvalAdd.Read(R)),
+				Fwd(EvalMul.Read(R)),
+				Fwd(polynomial.PolynomialMulOver.Read(R)),
+				Fwd(polynomial.DerivativeOverCarrier.Read(R))),
+			ByArith(
+				R,
+				root,
+				xIn,
+				qOver,
+				rOver,
+				polynomial.DerivativeOverCarrier.Read(R).At(q),
+				polynomial.DerivativeOverCarrier.Read(R).At(r),
+				EvalIn.Read(R).At(dq, xm),
+				EvalIn.Read(R).At(dr, xm),
+				EvalIn.Read(R).At(r, xm)))
+	}),
+})}
+
+// EvalInIdeal — a polynomial whose coefficients lie in an ideal I takes its
+// values in I: the value is the finite sum of the terms p(i)·xⁱ, each in I,
+// and an ideal is a submodule of the ring, closed under finite sums.
+var EvalInIdeal = evalInIdealThm{family.Add(registry.ProofEntry{
+	Name: "EvalInIdeal",
+	Key:  "prop_fdc95fab02453f4e",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀I:set(A). ∀p:(num → A). ∀x:A.",
+		Hypotheses: []string{
+			"ring_ideal(R, I)",
+			"polynomial_over(R.carrier, p)",
+			"x ∈ R.carrier",
+			"∀i:num. p(i) ∈ I",
+		},
+		Conclusion: "polynomial_eval(p, x) ∈ I",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		I *Expr[Set[A]],
+		p *Expr[Fun[Nat, A]],
+		x *Expr[A],
+		h Fact,
+	) {
+		parts := a.Conjuncts(
+			h,
+			"I is an ideal",
+			"p is a polynomial over R",
+			"x lies in R",
+			"the coefficients lie in I")
+		ideal, pOver, xIn, coefficients := parts[0], parts[1], parts[2], parts[3]
+		r := a.TermAs[RingOps[A]]("R")
+		multiplicative := comm_ring.MulMonoidOn.Read(R)
+		xm := a.MemberOf[on.R](x, xIn)
+		terms := a.Have(
+			"each term p(i) xⁱ lies in I",
+			"∀i:num. p(i) * monoid_pow(R.mul, R.one, x, i) ∈ I",
+			Derive(func(b *Argument) {
+				i := b.FixAs[Nat]("i")
+				coefficient := b.TermAs[A]("p(i)")
+				pm := b.MemberOf[on.R](
+					coefficient,
+					GroupPremises(
+						pOver, polynomial.CoefficientIn.At(b.TermAs[A]("R.zero"), b.TermAs[Set[A]]("R.carrier"), p, i)))
+				power := comm_monoid.PowIn.Read(multiplicative).At(xm, i)
+				b.Show(
+					"I absorbs the factor xⁱ, and the product commutes",
+					By(
+						coefficients.At(i),
+						ideal,
+						pm,
+						power,
+						ring_ideal.IdealMul.At(r, I, power, coefficient),
+						comm_monoid.CommOn.Read(multiplicative).At(pm, power)))
+			}))
+		asSubmodule := a.Have(
+			"an ideal is a submodule of the ring over itself",
+			"submodule(R, regular_module(R), I)",
+			By(R, ideal, submodule.IdealIffRegularSubmodule))
+		expansion := a.Have(
+			"the value is the sum of the terms below the degree",
+			"polynomial_eval(p, x) = "+
+				"module_sum(R.add, "+
+				"    R.zero, "+
+				"    {i:num | i < suc(polynomial_degree(p))}, "+
+				"    λi:num. p(i) * monoid_pow(R.mul, R.one, x, i))",
+			By(xIn, pOver, EvalBelowDegree.Read(R).At(p, xm)))
+		a.Show(
+			"a finite sum of members of I lies in I",
+			expansion.Rw(),
+			By(
+				terms,
+				asSubmodule,
+				num_segment.FiniteBelowStrict,
+				submodule.SubmoduleModuleSum.Read(module.RegularModuleOn.Read(R)).At(
+					I,
+					a.TermAs[Set[Nat]]("{i:num | i < suc(polynomial_degree(p))}"),
+					a.TermAs[Fun[Nat, A]]("λi:num. p(i) * monoid_pow(R.mul, R.one, x, i)"))))
+	}),
+})}
+
 // DivisionValue — evaluation at a point of the ring turns a division into an
 // identity between values: f = g q + r gives f(x) = g(x) q(x) + r(x), since
 // evaluation at x adds and multiplies.
@@ -2138,8 +2286,7 @@ var DivisionValueAtRoot = divisionValueAtRootThm{family.Add(registry.ProofEntry{
 // With p vanishing from n on, its value is the sum of p(i) * xⁱ over
 // the indices below n (EvalBelow); each term lies in c, as its
 // coefficient and the power of x do and c is closed under the product,
-// and a finite sum of members of c lies in c, the ring a module over
-// itself.
+// and a finite sum of members of c lies in c.
 var EvalIn = evalInThm{family.Add(registry.ProofEntry{
 	Name: "EvalIn",
 	Key:  "prop_e79fea3acae870fb",
@@ -2183,11 +2330,12 @@ var EvalIn = evalInThm{family.Add(registry.ProofEntry{
 					"module_sum(R.add, R.zero, {i:num | i < n}, λi:num. p(i) * monoid_pow(R.mul, R.one, x, i))",
 				By(pOver, EvalBelow.Read(ring).At(proof.InhabitFrom(p, pVec), a.MemberOf[on.R](x, xIn))))
 			a.Show(
-				"a finite sum of members of c lies in c, the ring a module over itself",
+				"a finite sum of members of c lies in c",
 				value.Rw(),
 				By(
 					terms,
-					module.ModuleSumIn.Read(module.RegularModuleOn.Read(ring)).At(a.TermAs[Set[Nat]]("{i:num | i < n}"),
+					finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+						a.TermAs[Set[Nat]]("{i:num | i < n}"),
 						a.TermAs[Fun[Nat, A]]("λi:num. p(i) * monoid_pow(R.mul, R.one, x, i)")),
 					num_segment.FiniteBelowStrict.At(n)))
 		}),
@@ -2361,14 +2509,14 @@ var EvalAlongHomomorphism = evalAlongHomomorphismThm{family.Add(registry.ProofEn
 							zeroImage,
 							ring_homomorphism.MapAdd.Read(hom),
 							num_segment.FiniteBelowStrict.At(n),
-							module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(source)).At(
+							finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(source)).At(
 								targetAdd, targetZero, f, indices, sourceTerms))),
 					Leg(
 						a.TermAs[B]("module_sum(S.add, S.zero, «below»(n), «targetTerms»)"),
 						"the transported sum agrees term by term with the summands of evaluation in S",
 						By(
 							termImages,
-							module.ModuleSumCongruence.At(targetAdd, targetZero, indices, imageTerms, targetTerms))),
+							finite_sum.ModuleSumCongruence.At(targetAdd, targetZero, indices, imageTerms, targetTerms))),
 					FinalLeg(
 						"evaluation in S is the sum over the same segment",
 						By(
@@ -2728,7 +2876,7 @@ var EvalPowerSubstitution = evalPowerSubstitutionThm{family.Add(registry.ProofEn
 						finiteInjective[0],
 						finiteInjective[1],
 						terms,
-						module.ModuleSumImageMonoid.Read(comm_ring.AddMonoidOn.Read(R)).At(
+						finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(R)).At(
 							a.TermAs[Set[Nat]]("fun_support(R.zero, h)"),
 							a.TermAs[Fun[Nat, Nat]]("λi:num. p * i"),
 							a.TermAs[Fun[Nat, A]]("λj:num. «H»(j) * monoid_pow(R.mul, R.one, y, j)")))),
@@ -2739,7 +2887,7 @@ var EvalPowerSubstitution = evalPowerSubstitutionThm{family.Add(registry.ProofEn
 						yIn,
 						nat_divides.DividesOwnMultiple,
 						comm_monoid.PowPowOn.Read(comm_ring.MulMonoidOn.Read(R)),
-						module.ModuleSumCongruence))))
+						finite_sum.ModuleSumCongruence))))
 		a.Show(
 			"H is over S and takes the value h(yᵖ) at y",
 			By(over, value))
@@ -2908,13 +3056,13 @@ var EvalTwoVariables = evalTwoVariablesThm{family.Add(registry.ProofEntry{
 				"            λj:num. c(i, j) * monoid_pow(R.mul, R.one, y, j) * monoid_pow(R.mul, R.one, x, i)))",
 		}, func(
 			a *Argument,
-			ring comm_ring.CommRingFact[on.R],
+			commutative comm_ring.CommRingFact[on.R],
 			m, n *Expr[Nat],
 			c *Arrow2[Nat, Nat, A],
 			x, y *Expr[A],
 			inR, pastRow, pastColumn, xIn, yIn Fact,
 		) {
-			powers := comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(ring))
+			powers := comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(commutative))
 			rowsVanish := a.Have(
 				"each row c(i) vanishes from n on",
 				"∀i:num. vec⟨n⟩(c(i))",
@@ -2928,7 +3076,7 @@ var EvalTwoVariables = evalTwoVariablesThm{family.Add(registry.ProofEntry{
 				"∀i:num. "+
 					"    polynomial_eval(c(i), y) = "+
 					"    module_sum(R.add, R.zero, {j:num | j < n}, λj:num. c(i, j) * monoid_pow(R.mul, R.one, y, j))",
-				By(rows, rowsVanish, yIn, EvalBelow.Read(ring)))
+				By(rows, rowsVanish, yIn, EvalBelow.Read(commutative)))
 			zeroRows := a.Have(
 				"from m on the rows are zero",
 				"∀i:num. m ≤ i ⇒ c(i) = vec_zero",
@@ -2936,16 +3084,15 @@ var EvalTwoVariables = evalTwoVariablesThm{family.Add(registry.ProofEntry{
 			valuesVanish := a.Have(
 				"so the values of the rows at y vanish from m on",
 				"vec⟨m⟩(λi:num. polynomial_eval(c(i), y))",
-				By(zeroRows, yIn, vec_space.VecDef, EvalVecZero.Read(ring)))
+				By(zeroRows, yIn, vec_space.VecDef, EvalVecZero.Read(commutative)))
 			values := a.Have(
 				"and they are the coefficients of a polynomial over R",
 				"polynomial_over(R.carrier, λi:num. polynomial_eval(c(i), y))",
-				By(rows, yIn, valuesVanish, polynomial.PolynomialOverDef, EvalIn.Read(ring)))
+				By(rows, yIn, valuesVanish, polynomial.PolynomialOverDef, EvalIn.Read(commutative)))
 			rowTerms := a.Have(
 				"every term c(i, j)·yʲ of a row's value lies in R",
 				"∀i j:num. c(i, j) * monoid_pow(R.mul, R.one, y, j) ∈ R.carrier",
-				By(inR, yIn, comm_ring.MulIn.Read(ring), powers))
-			regular := module.RegularModuleOn.Read(ring)
+				By(inR, yIn, comm_ring.MulIn.Read(commutative), powers))
 			distributed := a.Have(
 				"xⁱ multiplies through the sum that is the value of the row c(i)",
 				"∀i:num. "+
@@ -2964,7 +3111,7 @@ var EvalTwoVariables = evalTwoVariablesThm{family.Add(registry.ProofEntry{
 							xIn,
 							powers,
 							At(
-								module.ModuleSumSmulRight.Read(regular),
+								ring.RightDistribSumOn.Read(comm_ring.RingOn.Read(commutative)),
 								b.TermAs[Set[Nat]]("{j:num | j < n}"),
 								b.TermAs[Fun[Nat, A]]("λj:num. c(i, j) * monoid_pow(R.mul, R.one, y, j)"),
 								b.TermAs[A]("monoid_pow(R.mul, R.one, x, i)")),
@@ -2977,8 +3124,8 @@ var EvalTwoVariables = evalTwoVariablesThm{family.Add(registry.ProofEntry{
 					xIn,
 					values,
 					valuesVanish,
-					At(EvalBelow.Read(ring), m, a.TermAs[Fun[Nat, A]]("λi:num. polynomial_eval(c(i), y)"), x),
-					module.ModuleSumCongruence))
+					At(EvalBelow.Read(commutative), m, a.TermAs[Fun[Nat, A]]("λi:num. polynomial_eval(c(i), y)"), x),
+					finite_sum.ModuleSumCongruence))
 		})
 
 		return ctx.Theorem(headline, func(
@@ -3006,7 +3153,6 @@ var EvalTwoVariables = evalTwoVariablesThm{family.Add(registry.ProofEntry{
 						"R is commutative",
 						ByArith(ring, inR.At(i, j), xIn, yIn, powers.AsFact().At(x, i), powers.AsFact().At(y, j)))
 				}))
-			regular := module.RegularModuleOn.Read(ring)
 			a.Show(
 				"both orders of evaluation sum the same terms",
 				CalcEq(
@@ -3042,7 +3188,7 @@ var EvalTwoVariables = evalTwoVariablesThm{family.Add(registry.ProofEntry{
 						"exchange the two finite sums",
 						By(
 							terms,
-							module.ModuleSumSwap.Read(regular).At(
+							finite_sum.ModuleSumSwap.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								a.TermAs[Set[Nat]]("{i:num | i < m}"),
 								a.TermAs[Set[Nat]]("{j:num | j < n}"),
 								a.TermAs[Fun2[Nat, Nat, A]](
@@ -3200,7 +3346,7 @@ var GeometricFactorization = geometricFactorizationThm{family.Add(registry.Proof
 					Leg(
 						arg.TermAs[A]("module_sum(R.add, R.zero, {i:num | i < d}, λi:num. R.one)"),
 						"each of those coefficients is one",
-						BySets(module.ModuleSumCongruence.At(
+						BySets(finite_sum.ModuleSumCongruence.At(
 							arg.TermAs[Op[A]]("R.add"),
 							arg.TermAs[A]("R.zero"),
 							below,
@@ -3211,7 +3357,7 @@ var GeometricFactorization = geometricFactorizationThm{family.Add(registry.Proof
 						By(
 							num_segment.HasSizeBelowStrict.At(d),
 							cardinality.CardOfSized.At(below, d),
-							module.ModuleSumConstantMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(below, one),
+							finite_sum.ModuleSumConstant.Read(comm_ring.AddMonoidOn.Read(ring)).At(below, one),
 							num_segment.FiniteBelowStrict.At(d))),
 				))
 			arg.Show(

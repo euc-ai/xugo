@@ -4,9 +4,9 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
@@ -18,6 +18,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
+	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -98,7 +99,7 @@ var DeterminantEntryBound = determinantEntryBoundThm{family.Add(registry.ProofEn
 					Case(
 						"the empty product has value one and exponent zero",
 						Simp(
-							Fwd(module.ModuleSumEmpty),
+							Fwd(finite_sum.ModuleSumEmpty),
 							Fwd(oneValue),
 							Fwd(cardinality.CardClauses.Inst[Nat]()),
 							Fwd(real_pow.Pow),
@@ -118,7 +119,7 @@ var DeterminantEntryBound = determinantEntryBoundThm{family.Add(registry.ProofEn
 								By(
 									induction,
 									factorsIn,
-									module.ModuleSumInsertMonoid.Read(comm_ring.MulMonoidOn.Read(R)).At(t, x, f)))
+									finite_sum.ModuleSumInsert.Read(comm_ring.MulMonoidOn.Read(R)).At(t, x, f)))
 							count := b.Have(
 								"the fresh index raises the cardinality by one",
 								"card(insert(x, t)) = suc(card(t))",
@@ -191,7 +192,7 @@ var DeterminantEntryBound = determinantEntryBoundThm{family.Add(registry.ProofEn
 			entriesIn := a.Have(
 				"all entries lie in the rational carrier, including the zero padding",
 				"∀i j:num. P(i, j) ∈ rational_image(L)",
-				By(matrixOver, determinant.MatrixOverEntries.Read(ring).At(n, P)))
+				By(matrixOver, matrix.MatrixOverEntries.Read(ring).At(n, P)))
 			indexCount := a.Have(
 				"the index set is finite with n members",
 				"finite({i:num | i < n}) ∧ card({i:num | i < n}) = n",
@@ -360,7 +361,7 @@ var DeterminantEntryBound = determinantEntryBoundThm{family.Add(registry.ProofEn
 					leibniz,
 					permutationCount,
 					units,
-					module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+					finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						a.TermAs[Op[Real]]("real_add"), a.TermAs[Real]("&0"), inverse, permutations, t)))
 			realSum := a.Have(
 				"the rational value of the determinant is a finite real sum",

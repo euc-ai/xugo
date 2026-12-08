@@ -463,6 +463,14 @@ func (th integerReductionReading[Car0]) At[Type1 TypePhantom](S Typed[RingOps[Ty
 	return th.fact.At(S)
 }
 
+type integerRingCharacteristicZeroThm struct{ entry *registry.ProofEntry }
+
+func (th integerRingCharacteristicZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerRingCharacteristicZeroThm) DepName() string { return th.entry.Name }
+
+func (th integerRingCharacteristicZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
 type integerRingRegularModuleThm struct{ entry *registry.ProofEntry }
 
 func (th integerRingRegularModuleThm) Entry() *registry.ProofEntry { return th.entry }

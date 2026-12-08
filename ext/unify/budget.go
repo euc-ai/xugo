@@ -16,8 +16,8 @@ import (
 var ErrBudgetExhausted = errors.New("unify: work budget exhausted")
 
 // DefaultUnifyBudget is the deterministic work budget (in poll units)
-// installed by Unify when the caller's ctx carries no deadline — the
-// population the DefaultUnifyTimeout wall-clock cap covers under
+// Unify installs on every call, beside any deadline the caller's ctx
+// carries; the DefaultUnifyTimeout wall-clock cap takes its place under
 // XUGO_UNIFY_WALLCLOCK=1. One unit is consumed per ctx poll: one β-η node visit
 // (utils.CheckCtx) or one explicit ctx.Err() check in the search loops.
 //
@@ -87,22 +87,6 @@ func (b *_BudgetCtx) Err() error {
 		return ErrBudgetExhausted
 	}
 	return nil
-}
-
-// WithWorkBudget returns ctx under the bound Unify installs on a context
-// that carries no deadline — the deterministic work budget, or the
-// wall-clock cap under XUGO_UNIFY_WALLCLOCK=1 — whether or not ctx
-// carries one. It is for a caller whose results are read again by a
-// later run that has no deadline (a normal form a recorded key is
-// computed from): its calls stop where they stop without a deadline,
-// and a deadline on ctx can only end one earlier, which the caller then
-// treats as its own context's end and never as "no unifier". A context
-// handed to Unify as it is, with a deadline, is cut by that clock alone.
-func WithWorkBudget(ctx context.Context) (context.Context, context.CancelFunc) {
-	if useWallClock() {
-		return context.WithTimeout(ctx, DefaultUnifyTimeout)
-	}
-	return newBudgetCtx(ctx, unifyBudgetUnits()), func() {}
 }
 
 func isBudgetCtx(ctx context.Context) bool {

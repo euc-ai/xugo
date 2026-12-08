@@ -10,19 +10,8 @@ import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/datatypes/list"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
-)
-
-// The typedef phantoms of other chapters this family's statements or
-// its proof files name, aliased from the packages that own them: a
-// phantom is declared beside its type's mint (the vocabulary's
-// decentralization rule, ext/holtype_phantom.go), and every other
-// family reads it from there, so the Go type is ONE type wherever a
-// signature spells it. A proof file of this family names them bare.
-type (
-	List[X TypePhantom] = list.List[X]
 )
 
 // Z is the statement letter this family's statements bind beyond
@@ -53,6 +42,57 @@ var (
 	GroupMulDef     = groupMulDefThm{GroupOpsData.Fields[0]}
 	GroupOneDef     = groupOneDefThm{GroupOpsData.Fields[1]}
 )
+
+type alternatingSignDefThm struct{ entry *registry.ProofEntry }
+
+func (th alternatingSignDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th alternatingSignDefThm) DepName() string { return th.entry.Name }
+
+func (th alternatingSignDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th alternatingSignDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th alternatingSignDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+type alternatingSignInThm struct{ entry *registry.ProofEntry }
+
+func (th alternatingSignInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th alternatingSignInThm) DepName() string { return th.entry.Name }
+
+func (th alternatingSignInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th alternatingSignInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th alternatingSignInThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], x Typed[Type0], i Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(G, x, i)
+}
+
+type alternatingSignInReading[Car0 on.Carrier] struct {
+	fact     Fact
+	entry    *registry.ProofEntry
+	instance any
+}
+
+func (th alternatingSignInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th alternatingSignInThm) Read[S interface {
+	proof.StructurePhantom
+	GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) alternatingSignInReading[Car0] {
+	return alternatingSignInReading[Car0]{fact: Read(th.entry, instance), entry: th.entry, instance: instance}
+}
+
+func (th alternatingSignInReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0], i Typed[Nat]) *Member[Type0, Car0] {
+	return proof.ReadMember[Type0, Car0](th.entry.Statement().Prop, th.fact, th.instance, x, i)
+}
 
 type assocThm struct{ entry *registry.ProofEntry }
 
@@ -272,68 +312,6 @@ func (th cosetMapDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th cosetMapDefThm) At[Type0 TypePhantom](mul Typed[Op[Type0]], h Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(mul, h)
-}
-
-type foldInThm struct{ entry *registry.ProofEntry }
-
-func (th foldInThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th foldInThm) DepName() string { return th.entry.Name }
-
-func (th foldInThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th foldInThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th foldInThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], t Typed[List[Type0]]) Fact {
-	return th.Inst[Type0]().At(G, t)
-}
-
-type foldInReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th foldInReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th foldInThm) Read[S interface {
-	proof.StructurePhantom
-	GroupStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) foldInReading[Car0] {
-	return foldInReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th foldInReading[Car0]) At[Type0 TypePhantom](t Typed[List[Type0]]) Fact {
-	return th.fact.At(t)
-}
-
-type foldShiftThm struct{ entry *registry.ProofEntry }
-
-func (th foldShiftThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th foldShiftThm) DepName() string { return th.entry.Name }
-
-func (th foldShiftThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th foldShiftThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th foldShiftThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], t Typed[List[Type0]], b Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(G, t, b)
-}
-
-type foldShiftReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th foldShiftReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th foldShiftThm) Read[S interface {
-	proof.StructurePhantom
-	GroupStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) foldShiftReading[Car0] {
-	return foldShiftReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th foldShiftReading[Car0]) At[Type0 TypePhantom](t Typed[List[Type0]], b *Member[Type0, Car0]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(t, b), b)
 }
 
 type groupThm struct{ *registry.Structure }
@@ -1127,6 +1105,37 @@ func (th invUniqueOnThm) Read[S interface {
 
 func (th invUniqueOnReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
+}
+
+type iteratedRootChainThm struct{ entry *registry.ProofEntry }
+
+func (th iteratedRootChainThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th iteratedRootChainThm) DepName() string { return th.entry.Name }
+
+func (th iteratedRootChainThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th iteratedRootChainThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th iteratedRootChainThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], l Typed[Nat], r Typed[Fun[Nat, Type0]], j, n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(G, l, r, j, n)
+}
+
+type iteratedRootChainReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th iteratedRootChainReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th iteratedRootChainThm) Read[S interface {
+	proof.StructurePhantom
+	GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) iteratedRootChainReading[Car0] {
+	return iteratedRootChainReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th iteratedRootChainReading[Car0]) At[Type0 TypePhantom](l Typed[Nat], r Typed[Fun[Nat, Type0]], j, n Typed[Nat]) Fact {
+	return th.fact.At(l, r, j, n)
 }
 
 type leftCancelThm struct{ entry *registry.ProofEntry }
@@ -2234,37 +2243,6 @@ func (th rightInverseOnThm) Read[S interface {
 
 func (th rightInverseOnReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x), x)
-}
-
-type rotateProductOneThm struct{ entry *registry.ProofEntry }
-
-func (th rotateProductOneThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th rotateProductOneThm) DepName() string { return th.entry.Name }
-
-func (th rotateProductOneThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th rotateProductOneThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th rotateProductOneThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h Typed[Type0], t Typed[List[Type0]]) Fact {
-	return th.Inst[Type0]().At(G, h, t)
-}
-
-type rotateProductOneReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th rotateProductOneReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th rotateProductOneThm) Read[S interface {
-	proof.StructurePhantom
-	GroupStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) rotateProductOneReading[Car0] {
-	return rotateProductOneReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th rotateProductOneReading[Car0]) At[Type0 TypePhantom](h *Member[Type0, Car0], t Typed[List[Type0]]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(h, t), h)
 }
 
 type subgroupDefThm struct{ entry *registry.ProofEntry }

@@ -14,12 +14,12 @@
     <a class="brand" href="./">XuGo</a>
     <nav class="nav">
       <a href="../corpus/">全库</a>
-      <a href="landmarks.html">重要定理</a>
+      <a href="landmarks">重要定理</a>
       <a href="#faq">常见问题</a>
-      <a href="architecture.html">架构</a>
-      <a href="practice.html">实践</a>
+      <a href="architecture">架构</a>
+      <a href="practice">实践</a>
       <a href="https://github.com/euc-ai/xugo">GitHub</a>
-      <a href="../index.html" lang="en">EN</a>
+      <a href="../" lang="en">EN</a>
     </nav>
   </div>
 </header>
@@ -33,7 +33,7 @@
   <!-- end README.zh-CN.md -->
   <div class="actions">
     <a class="button primary" href="../corpus/">浏览全库</a>
-    <a class="button" href="landmarks.html">重要定理</a>
+    <a class="button" href="landmarks">重要定理</a>
     <a class="button" href="#faq">常见问题</a>
     <a class="button" href="https://github.com/euc-ai/xugo">GitHub 源码</a>
   </div>
@@ -64,39 +64,32 @@
       </div>
     </div>
     <p>XuGo 基于 Go 语言建立。人和 AI 一起决定证明的目标和结构，AI 探索证明，逻辑内核检查推导。在 XuGo 里，一条定理是一个变量，一个数学章节是一个 Go pkg，整座数学库就是一个可以直接编译、运行和复用的软件工程。</p>
-    <p>XuGo 以极小的概念集合同时托起分析、拓扑、数论、模型论、无穷范畴、代数几何、概率论与因果推理，且不产生类型搬运内耗。XuGo 已经覆盖的数学内容可见 <a href="../corpus/">Corpus</a>。XuGo 已经证明的代表性定理可见<a href="landmarks.html">重要定理</a>。</p>
+    <p>XuGo 以极小的概念集合同时托起分析、拓扑、数论、模型论、无穷范畴、代数几何、概率论与因果推理，且不产生类型搬运内耗。XuGo 已经覆盖的数学内容可见 <a href="../corpus/">Corpus</a>。XuGo 已经证明的代表性定理可见<a href="landmarks">重要定理</a>。</p>
     <!-- end README.zh-CN.md -->
   </div>
 </section>
 
 <section class="section wrap follow" id="highlights">
   <div class="prose">
-    <p>关于架构，请看<a href="architecture.html">架构</a>；关于 XuGo 实践，请看<a href="practice.html">实践</a>。</p>
+    <p>关于架构，请看<a href="architecture">架构</a>；关于 XuGo 实践，请看<a href="practice">实践</a>。</p>
     <p>一些醒目的已证明定理：</p>
   </div>
   <div class="cards">
-    <a class="card" href="../corpus/member/int_num/quadratic_reciprocity/QuadraticReciprocity.html">
-      <span class="area">Number theory</span>
-      <h3>Quadratic reciprocity</h3>
-      <p>For distinct odd primes p and q, (p/q)(q/p) = (−1)<sup>(p−1)/2 · (q−1)/2</sup>, proved with the
-      quadratic Gauss sum in a field of characteristic q.</p>
-      <code>int_num/quadratic_reciprocity.QuadraticReciprocity</code>
-    </a>
-    <a class="card" href="../corpus/member/algebra/field/number_field/class_number/ClassNumberFinite.html">
+    <a class="card" href="../corpus/member/algebra/field/number_field/class_number/ClassNumberFinite">
       <span class="area">Algebraic number theory</span>
       <h3>The class number is finite</h3>
       <p>The ideal class group of a number field is finite: its ring of integers has an
       integral basis, and at that basis the ideals of bounded norm cover the classes.</p>
       <code>algebra/field/number_field/class_number.ClassNumberFinite</code>
     </a>
-    <a class="card" href="../corpus/member/scheme/serre_duality/RiemannRoch.html">
+    <a class="card" href="../corpus/member/scheme/serre_duality/RiemannRoch">
       <span class="area">Curves</span>
       <h3>Riemann–Roch</h3>
       <p>ℓ(M) − dim Hom(M, ω) = deg M + 1 − g for an invertible lattice pair on a curve,
       which may be singular, through Serre duality.</p>
       <code>scheme/serre_duality.RiemannRoch</code>
     </a>
-    <a class="card" href="../corpus/member/scheme/weil_curve/WeilConjecturesOverFiniteFields.html">
+    <a class="card" href="../corpus/member/scheme/weil_curve/WeilConjecturesOverFiniteFields">
       <span class="area">Curves over finite fields</span>
       <h3>The Weil conjectures for curves</h3>
       <p>For every smooth projective curve over every finite field: the zeta function is
@@ -104,28 +97,36 @@
       point counts keep the Hasse–Weil bound.</p>
       <code>scheme/weil_curve.WeilConjecturesOverFiniteFields</code>
     </a>
-    <a class="card" href="../corpus/member/simplicial/kan_fibration/ExactAtTotal.html">
+    <a class="card" href="../corpus/member/scheme/etale/curve/curve_etale_cohomology/EtaleCohomologyOfCurve">
+      <span class="area">Étale cohomology</span>
+      <h3>The étale cohomology of a curve</h3>
+      <p>Over the algebraic closure of a finite field, with coefficients μ<sub>n</sub> for n a power
+      of a prime other than the characteristic: ℤ/n, (ℤ/n)<sup>2g</sup> and ℤ/n in degrees 0, 1 and 2,
+      zero above, and H<sup>1</sup> the n-torsion of Pic<sup>0</sup>, with no Jacobian.</p>
+      <code>scheme/etale/curve/curve_etale_cohomology.EtaleCohomologyOfCurve</code>
+    </a>
+    <a class="card" href="../corpus/member/simplicial/kan_fibration/ExactAtTotal">
       <span class="area">Homotopy theory</span>
       <h3>The exact sequence of a Kan fibration</h3>
       <p>The higher homotopy groups of a Kan complex, and the long exact sequence of a
       fibration through its fibre, total space and base.</p>
       <code>simplicial/kan_fibration.ExactAtTotal</code>
     </a>
-    <a class="card" href="../corpus/member/simplicial/quasi_category/KanIffHomotopyGroupoid.html">
+    <a class="card" href="../corpus/member/simplicial/quasi_category/KanIffHomotopyGroupoid">
       <span class="area">Higher categories</span>
       <h3>Joyal's theorem</h3>
       <p>A quasi-category is a Kan complex exactly when its homotopy category is a
       groupoid.</p>
       <code>simplicial/quasi_category.KanIffHomotopyGroupoid</code>
     </a>
-    <a class="card" href="../corpus/member/vector/euclidean_topology/BrouwerCube.html">
+    <a class="card" href="../corpus/member/vector/euclidean_topology/BrouwerCube">
       <span class="area">Topology</span>
       <h3>Brouwer's fixed point theorem</h3>
       <p>A continuous map of the cube [0, 1]<sup>n</sup> into itself has a fixed point, by
       Kuhn's combinatorial lemma on a labelled grid.</p>
       <code>vector/euclidean_topology.BrouwerCube</code>
     </a>
-    <a class="card" href="../corpus/member/probability/martingale/optional_stopping/OptionalStoppingDominated.html">
+    <a class="card" href="../corpus/member/probability/martingale/optional_stopping/OptionalStoppingDominated">
       <span class="area">Probability</span>
       <h3>The optional stopping theorem</h3>
       <p>An almost surely finite stopping time preserves the expectation of a martingale
@@ -160,7 +161,7 @@
           <li>得到可阅读、可复用的证明的同时，对证明库和引擎的改进提出建议</li>
         </ol>
         <p>引擎的进步降低了证明与重构的成本，数学结构的提纯又减少了重复劳动，并暴露出下一轮值得改进的工具需求。快速编译与重放使这两种改进能够高频发生：工具越完善，证明与重构越容易；数学结构越精炼，后续证明越能直达关键。定理库的增长持续改善着生产它的工具和组织它的概念，并为发现数学上新的结构创造条件。</p>
-        <p>关于人机协作与双循环重构机制，请参阅 <a href="practice.html">XuGo 的实践</a>。</p>
+        <p>关于人机协作与双循环重构机制，请参阅 <a href="practice">XuGo 的实践</a>。</p>
       </div>
     </details>
     <details>
@@ -181,7 +182,7 @@
           <li><b>一个能在本地仓库里工作的 AI agent</b>。Claude Code、Codex 或 Gemini 都可以。</li>
           <li><b>一个你自己感兴趣的数学目标</b>。</li>
         </ul>
-        <p>关于人机协作机制请参阅 <a href="practice.html">XuGo 的实践</a>。</p>
+        <p>关于人机协作机制请参阅 <a href="practice">XuGo 的实践</a>。</p>
       </div>
     </details>
     <details>
@@ -195,8 +196,8 @@
           <li><b>驱动“工具进化”与“数学提纯”的双循环</b>。在庞大复杂的类型系统中，修改底层代数定义往往需要数小时的重新编译，底层重构成本极高。XuGo 的极简 LCF 内核配合模块化重放，修改底层后很快就能重新验证，工具改进与概念提纯这两个循环因而可以高频运转。</li>
         </ul>
         <p>XuGo 关心的不只是“能否用机器验算某条已知定理”，而是实践一种新的数学研究方式。XuGo 的证明明确记录中间结论和所用前提，人与 agent 因而可以比较不同章节的论证，把重复步骤提取为公共引理，并检查哪些假设其实并不需要。原来只服务于一个问题的局部论证因而可能成为适用于更多对象的一般定理。快速编译和证明重放，让“提取引理、修改引用、验证结果”的循环迭代能够成为日常工作。</p>
-        <p>关于这种迭代机制请参阅 <a href="practice.html">XuGo 的实践</a>。</p>
-        <p>关于底层架构的细节请参阅<a href="architecture.html">架构</a>。</p>
+        <p>关于这种迭代机制请参阅 <a href="practice">XuGo 的实践</a>。</p>
+        <p>关于底层架构的细节请参阅<a href="architecture">架构</a>。</p>
       </div>
     </details>
     <details>
@@ -306,7 +307,7 @@ a.Show(
           <li>透明的“未证前沿”追踪：任何定理都能快速查询自己所依赖的未证卡片，当一个顶层定理的卡片依赖清零时，它就真正成为了不依赖任何额外假设的定理。所有未证明卡片都有自己的唯一标识，不是笼统的 <code>sorry</code>。</li>
         </ul>
         <p>卡片不允许循环论证或隐藏假设。XuGo 内置的检查确保了：1. 整个依赖图必须无环。2. 自动计算工具（如自动算数工具 Omega）不能依赖卡片。3. 新常量的定义（如用选择算子构造对象）不能建立在卡片之上。再加上重放时要求证明实际读取的依赖与记录一致，定理的依赖列表里看到的卡片，就是它的证明被记录到的全部未证假设。</p>
-        <p>关于卡片的使用方式详情请参阅 <a href="practice.html">XuGo 的实践</a>。</p>
+        <p>关于卡片的使用方式详情请参阅 <a href="practice">XuGo 的实践</a>。</p>
       </div>
     </details>
     <details>
@@ -323,7 +324,7 @@ a.Show(
           <li>新任务会反过来改善已有数学：库里每条证明都可能成为下一次发现的材料，而新的数学任务又会改变旧证明的组织方式。</li>
         </ul>
         <p>在这个过程中，Agent 利用显式依赖图做逻辑拆解与代码去重，而人类则与独立评审 Agent 一起做数学审美上的裁定。人类教科书的定义粒度是为了适应人类的工作记忆，而 XuGo 允许我们按照逻辑的真实受力结构来重新切割数学概念——这正是新的数学结构潜在发生的地方。</p>
-        <p>关于人机协作与重构机制请参阅 <a href="practice.html">XuGo 的实践</a>。</p>
+        <p>关于人机协作与重构机制请参阅 <a href="practice">XuGo 的实践</a>。</p>
       </div>
     </details>
     <details>
@@ -384,12 +385,12 @@ a.Show(
     <span>XuGo · Apache License 2.0</span>
     <nav>
       <a href="../corpus/">全库</a>
-      <a href="landmarks.html">重要定理</a>
+      <a href="landmarks">重要定理</a>
       <a href="#faq">常见问题</a>
-      <a href="architecture.html">架构</a>
-      <a href="practice.html">实践</a>
+      <a href="architecture">架构</a>
+      <a href="practice">实践</a>
       <a href="https://github.com/euc-ai/xugo">GitHub</a>
-      <a href="../index.html" lang="en">EN</a>
+      <a href="../" lang="en">EN</a>
     </nav>
   </div>
 </footer>
@@ -421,7 +422,7 @@ a.Show(
       const share = theorems > 0 ? done / theorems : 1;
       const link = document.createElementNS(NS, "a");
       link.setAttribute("class", "blk");
-      link.setAttribute("href", `../corpus/index.html?family=${encodeURIComponent(n.family)}`);
+      link.setAttribute("href", `../corpus/?family=${encodeURIComponent(n.family)}`);
       link.appendChild(block(n.x, n.y, n.w, layout.block, "open"));
       if (share > 0) link.appendChild(block(n.x, n.y, n.w * share, layout.block, "done"));
       svg.appendChild(link);

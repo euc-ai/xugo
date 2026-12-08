@@ -33,7 +33,6 @@ import (
 
 	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/euc-ai/xugo/library/index"
-	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
@@ -125,7 +124,7 @@ func TestLintDefinitionMintsOrdered(t *testing.T) {
 	}
 	closure := corpusImportClosure(t)
 	same, foreign := 0, 0
-	for _, e := range registry.All() {
+	for _, e := range lintEntries(t) {
 		if e.Definition != proof.DefinitionDirect {
 			continue
 		}

@@ -2,6 +2,7 @@ package dsl
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -196,6 +197,10 @@ func writtenOffsets(text, norm string, offsets []int) ([]int, error) {
 	}
 	out := make([]int, len(offsets))
 	w := 0
+	// prefixes is writtenPrefixes of the word at read, the word the
+	// last offset inside a word fell in; -1 before any.
+	var prefixes []int
+	read := -1
 	for i, k := range offsets {
 		for w < len(normal) && normal[w][1] <= k {
 			w++
@@ -203,9 +208,17 @@ func writtenOffsets(text, norm string, offsets []int) ([]int, error) {
 		if w == len(normal) || k < normal[w][0] {
 			return nil, fmt.Errorf("offset %d of the normal form is in no word", k)
 		}
+		if k == normal[w][0] {
+			out[i] = written[w][0]
+			continue
+		}
 		word := text[written[w][0]:written[w][1]]
-		j, found := writtenPrefix(word, norm[normal[w][0]:k])
-		if !found {
+		if read != w {
+			prefixes = writtenPrefixes(word, norm[normal[w][0]:normal[w][1]], prefixes)
+			read = w
+		}
+		j := prefixes[k-normal[w][0]]
+		if j < 0 {
 			return nil, fmt.Errorf("no prefix of %q normalizes to %q", word, norm[normal[w][0]:k])
 		}
 		out[i] = written[w][0] + j
@@ -213,12 +226,20 @@ func writtenOffsets(text, norm string, offsets []int) ([]int, error) {
 	return out, nil
 }
 
-// writtenPrefix is the length of the prefix of word whose normal form is
-// want.
-func writtenPrefix(word, want string) (int, bool) {
-	for j := 0; j <= len(word); {
-		if n, _ := NormalizeTextSymbols(word[:j]); n == want {
-			return j, true
+// writtenPrefixes maps each length k of a prefix of normal, word's
+// normal form, to the length of the shortest prefix of word whose
+// normal form is normal[:k], and to -1 where word has no such prefix.
+// The answer is written over into, which is returned grown to
+// len(normal)+1. Every prefix of word is normalized once, so the
+// offsets of one word are all read from one pass over it.
+func writtenPrefixes(word, normal string, into []int) []int {
+	into = slices.Grow(into[:0], len(normal)+1)[:len(normal)+1]
+	for k := range into {
+		into[k] = -1
+	}
+	for j := 0; ; {
+		if n, _ := NormalizeTextSymbols(word[:j]); len(n) <= len(normal) && into[len(n)] < 0 && normal[:len(n)] == n {
+			into[len(n)] = j
 		}
 		if j == len(word) {
 			break
@@ -226,7 +247,7 @@ func writtenPrefix(word, want string) (int, bool) {
 		_, size := utf8.DecodeRuneInString(word[j:])
 		j += size
 	}
-	return 0, false
+	return into
 }
 
 // blankWords are the byte spans of the runs of text between blanks.

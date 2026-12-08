@@ -111,12 +111,9 @@ func discardedActions(fset *token.FileSet, af *ast.File, surface actionSurface) 
 
 func TestLintNoDiscardedAction(t *testing.T) {
 	surface := proverActionSurface(t)
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	for _, path := range chapterProofFiles(t) {
-		af, err := parser.ParseFile(fset, path, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", path, err)
-		}
+		af := chapterAST(t, path)
 		for _, site := range discardedActions(fset, af, surface) {
 			t.Errorf("%s — an Action built as a statement and dropped: the step never runs; "+
 				"put it in an action list (a.Do(…), a Show, a Case)", site)
@@ -131,11 +128,12 @@ func f(a *Argument, parts []Fact) {
 	a.Do(parts[0].Rw(), Unfold("ball"))
 }
 `
-	af, err := parser.ParseFile(fset, "bad.go", bad, 0)
+	badSet := token.NewFileSet()
+	af, err := parser.ParseFile(badSet, "bad.go", bad, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	sites := discardedActions(fset, af, surface)
+	sites := discardedActions(badSet, af, surface)
 	if len(sites) != 2 {
 		t.Fatalf("negative control: want 2 sites, got %d: %v", len(sites), sites)
 	}

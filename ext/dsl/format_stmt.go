@@ -31,6 +31,7 @@ package dsl
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -318,23 +319,27 @@ func (p *stmtPrinter) node(n astNode, ctxLev int, tail bool) (string, error) {
 		return s, nil
 
 	case *astTendsAt:
-		// `f ⟶ l (at c)` — the congruence's shape: relational
-		// precedence, non-associative, the trailing `(at …)` clause
-		// self-delimiting and its point printed at the level its parse
-		// re-accepts (parseSegment).
-		fn, err := p.node(n.fn, levRel+1, false)
+		// The limit mixfix `f ⟶ l (at …)` — the congruence's shape:
+		// relational precedence, non-associative, the trailing clause
+		// self-delimiting and each of its holes printed at the level its
+		// parse re-accepts (parseSegment), the last in tail position and
+		// a point that `within` follows not.
+		fn, err := p.node(n.operands[0], levRel+1, false)
 		if err != nil {
 			return "", err
 		}
-		limit, err := p.node(n.limit, levRel+1, false)
+		limit, err := p.node(n.operands[1], levRel+1, false)
 		if err != nil {
 			return "", err
 		}
-		point, err := p.node(n.point, levSegment, true)
-		if err != nil {
-			return "", err
+		clause := n.operands[2:]
+		holes := make([]string, len(clause))
+		for i, h := range clause {
+			if holes[i], err = p.node(h, levSegment, i == len(clause)-1); err != nil {
+				return "", err
+			}
 		}
-		s := fn + " ⟶ " + limit + " (" + LimitPointClause + " " + point + ")"
+		s := n.form.Spell(fn, limit, holes)
 		if levRel < ctxLev {
 			return "(" + s + ")", nil
 		}
@@ -857,8 +862,7 @@ func astNodeEqual(a, b astNode) bool {
 			astNodeEqual(a.modulus, b.modulus)
 	case *astTendsAt:
 		b, ok := b.(*astTendsAt)
-		return ok && astNodeEqual(a.fn, b.fn) && astNodeEqual(a.limit, b.limit) &&
-			astNodeEqual(a.point, b.point)
+		return ok && a.form == b.form && slices.EqualFunc(a.operands, b.operands, astNodeEqual)
 	case *astNotNode:
 		b, ok := b.(*astNotNode)
 		return ok && astNodeEqual(a.body, b.body)
@@ -1155,9 +1159,9 @@ func (c *genPVarCanon) walk(n astNode) {
 		c.walk(n.right)
 		c.walk(n.modulus)
 	case *astTendsAt:
-		c.walk(n.fn)
-		c.walk(n.limit)
-		c.walk(n.point)
+		for _, o := range n.operands {
+			c.walk(o)
+		}
 	case *astNotNode:
 		c.walk(n.body)
 	case *astNeg:

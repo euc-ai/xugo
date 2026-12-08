@@ -10,6 +10,8 @@ package biaffine_rational_point
 import (
 	_ "embed"
 
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_encoding"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
 	"github.com/euc-ai/xugo/library/registry"
 )

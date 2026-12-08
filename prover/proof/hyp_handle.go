@@ -336,9 +336,9 @@ type _HypGroundAction struct {
 
 func (a _HypGroundAction) applyAction(s *Script, root *GoalStackNode) {
 	leaf, idx := a.h.mustResolve("Ground", root)
-	spec := Specialize(InstHyp(idx, a.witnesses...))
+	spec := Specialize(SpecializeHyp{HypIndex: idx, Witnesses: a.witnesses})
 	if a.keep {
-		spec = SpecializeKeep(InstHyp(idx, a.witnesses...))
+		spec = SpecializeKeep(SpecializeHyp{HypIndex: idx, Witnesses: a.witnesses})
 	}
 	s.Do(leaf, spec)
 }
@@ -389,8 +389,8 @@ func (h *HypHandle) Simp(rules ...SimpRule) Action {
 
 // CongrArg applies forward congruence on the handle's equality hyp
 // under the function fn — the handle form of CongrArg(fn, idx).
-func (h *HypHandle) CongrArg(fn Term) Action {
-	return _HypStepAction{h: h, op: "CongrArg", fn: fn}
+func (h *HypHandle) CongrArg(fn TermLike) Action {
+	return _HypStepAction{h: h, op: "CongrArg", fn: ext.CoreOf(fn)}
 }
 
 // SplitDisj splits the handle's disjunction hyp into its two branches,

@@ -9,7 +9,8 @@
 // `<!-- landmarks topics -->` and `<!-- end landmarks topics -->`. A row
 // links its member's page of its own in the corpus browser (MemberPage),
 // which the site written for publishing holds for every member the list
-// names. The two pages differ in the list only by the prefix of their
+// names, at the address the site serves it at, its path without
+// ".html". The two pages differ in the list only by the prefix of their
 // links into the corpus browser, the Chinese page being one directory
 // down.
 // TestLintSiteLandmarksCurrent (library/integrity/gates) holds both pages
@@ -126,7 +127,7 @@ func Render(list List, corpus string) (subjects, topics string) {
 		for _, r := range s.Rows {
 			fmt.Fprintf(&body,
 				"        <li><a href=\"%s%s\"><span class=\"what\">%s</span><code>%s</code></a></li>\n",
-				corpus, MemberPage(r.Member), escape(r.What), r.Member)
+				corpus, strings.TrimSuffix(MemberPage(r.Member), ".html"), escape(r.What), r.Member)
 		}
 		body.WriteString("      </ul>\n    </section>\n")
 	}

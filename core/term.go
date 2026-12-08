@@ -206,10 +206,11 @@ func kernelTermSubsts(substs []TermSubst) []TermSubst {
 
 // _NodeMemo is what an applied or abstraction node remembers once
 // asked: its keys, whether it holds an abstraction, the names it was
-// asked about. A node carries one word for it, a _NodeMemoSlot, and
-// makes it on the first question. A term is mostly nodes that are never
-// asked anything — a rewrite inside a proof step builds them and the
-// step drops them — and such a node pays the word alone.
+// asked about, its free variables. A node carries one word for it, a
+// _NodeMemoSlot, and makes it on the first question. A term is mostly
+// nodes that are never asked anything — a rewrite inside a proof step
+// builds them and the step drops them — and such a node pays the word
+// alone.
 type _NodeMemo struct {
 	// lazyAlphaKey memoizes AlphaKey.
 	lazyAlphaKey utils.Lazy[TermKey]
@@ -237,6 +238,40 @@ type _NodeMemo struct {
 	// on deeply-nested terms with shared subtrees, that is O(2ⁿ). A node
 	// is asked about few names, so an answer costs one small cell.
 	hasNames atomic.Pointer[_HasNameCell]
+
+	// frees memoizes freeVarsOf, the free variables of an applied node
+	// past the shared-DAG gate.
+	frees atomic.Pointer[_FreeVars]
+}
+
+// _FreeVars is the free variables a node remembers, distinct and in
+// order of first occurrence: a chain of cells, empty for a closed term.
+// A cell, once published, is never written again. The chain is no
+// slice, so reflect's Value.Clear, which zeroes a slice through a
+// read-only value, has nothing here to zero.
+type _FreeVars struct{ first *_FreeVarCell }
+
+type _FreeVarCell struct {
+	v    VarTerm
+	next *_FreeVarCell
+}
+
+// chainOfVars is vars as a chain.
+func chainOfVars(vars []VarTerm) *_FreeVars {
+	chain := new(_FreeVars)
+	for i := len(vars) - 1; i >= 0; i-- {
+		chain.first = &_FreeVarCell{v: vars[i], next: chain.first}
+	}
+	return chain
+}
+
+// list is the chain's variables in a slice of its own.
+func (chain *_FreeVars) list() []VarTerm {
+	var out []VarTerm
+	for c := chain.first; c != nil; c = c.next {
+		out = append(out, c.v)
+	}
+	return out
 }
 
 // _NodeMemoSlot is the word a node carries for its memo: nil until the
@@ -267,14 +302,15 @@ func (s *_NodeMemoSlot) get() *_NodeMemo {
 // nodes it has visited and visits a shared node once. A walk whose
 // answer at a node is a fact of the node alone (HasFree, Frees,
 // AllFree, HasFreeName, typeVars, the keys) carries one memo for the
-// whole walk. A rewrite whose answer at a node also depends on the
-// walk's parameters — Substitute on its substitution list,
-// TypeSubstitute on its list and on the binders above the node, the de
-// Bruijn conversion on its index window — carries one memo per region
-// of fixed parameters: a binder that changes them for its body is
-// itself remembered under the outer parameters, and its body is walked
-// with a memo of its own. Below the gate a walk is the plain recursion
-// and allocates nothing.
+// whole walk; the keys and the free variables are also remembered by
+// the node they were asked of, so a second question costs no walk. A
+// rewrite whose answer at a node also depends on the walk's parameters
+// — Substitute on its substitution list, TypeSubstitute on its list and
+// on the binders above the node, the de Bruijn conversion on its index
+// window — carries one memo per region of fixed parameters: a binder
+// that changes them for its body is itself remembered under the outer
+// parameters, and its body is walked with a memo of its own. Below the
+// gate a walk is the plain recursion and allocates nothing.
 //
 // A walk over two terms (Equals, AlphaEquals, Compare)
 // is not bounded this way. It stops at a pair of identical pointers,
@@ -344,17 +380,22 @@ func hasFreeIn(t Term, v VarTerm, seen map[AppliedTerm]struct{}) bool {
 // first occurrence, over a shared DAG: memo holds the answer at the
 // applied and abstraction nodes visited so far. The answer at a node
 // depends on the node alone — a binder takes its variable out of its
-// body's — so a shared node is walked once. Frees, AllFree and
-// HasFreeName read it past the gate: each is a question about this
-// list, and a walk per tree path over the higher-order unifier's pair
-// terms, whose tree doubles per imitation level, never ends.
+// body's — so a shared node is walked once, and a node that remembers
+// its list (freeVarsOf) is not walked at all. A walk per tree path over
+// the higher-order unifier's pair terms, whose tree doubles per
+// imitation level, never ends.
 func freeVarsIn(t Term, memo map[Term][]VarTerm) []VarTerm {
 	switch t := t.(type) {
 	case AppliedTerm:
 		if r, ok := memo[t]; ok {
 			return r
 		}
-		r := appendDistinctVars(freeVarsIn(t.fun, memo), freeVarsIn(t.arg, memo))
+		var r []VarTerm
+		if chain := rememberedFreeVars(t); chain != nil {
+			r = chain.list()
+		} else {
+			r = appendDistinctVars(freeVarsIn(t.fun, memo), freeVarsIn(t.arg, memo))
+		}
 		memo[t] = r
 		return r
 	case AbsTerm:
@@ -367,6 +408,35 @@ func freeVarsIn(t Term, memo map[Term][]VarTerm) []VarTerm {
 	default:
 		return t.Frees(nil)
 	}
+}
+
+// freeVarsOf is the free variables of t, a term past the shared-DAG
+// gate, distinct and in order of first occurrence. Frees, AllFree and
+// HasFreeName are each a question about this list, and the node
+// remembers it, because a caller asks them of one term again and again:
+// a substitution asks its replacement, at every binder whose body it
+// changed, whether the binder's name is free there, and a walk of the
+// replacement per question makes the substitution of a large term under
+// many binders cost their product.
+func freeVarsOf(t AppliedTerm) *_FreeVars {
+	m := t.memo.get()
+	if chain := m.frees.Load(); chain != nil {
+		return chain
+	}
+	chain := chainOfVars(freeVarsIn(t, map[Term][]VarTerm{}))
+	// Two callers asking at once each publish a chain of the same
+	// variables, and either is the answer.
+	m.frees.Store(chain)
+	return chain
+}
+
+// rememberedFreeVars is the chain t remembers, nil where it was never
+// asked.
+func rememberedFreeVars(t AppliedTerm) *_FreeVars {
+	if m := t.memo.p.Load(); m != nil {
+		return m.frees.Load()
+	}
+	return nil
 }
 
 // appendDistinctVars is first followed by the variables of second it

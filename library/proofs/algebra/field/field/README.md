@@ -34,6 +34,7 @@ may open with `∀F:field_on(A).`.
 | `FieldRingDef` | `field_ring(F)` keeps the ring operations and carrier |
 | `RestrictFieldDef` | `restrict_field(F, K)` keeps the operations and replaces the carrier by `K` |
 | `RestrictFieldRing` | `restrict_ring(field_ring(F), S) = field_ring(restrict_field(F, S))`: restriction commutes with taking the ring |
+| `RestrictFieldTwice` | `restrict_field(restrict_field(F, S), T) = restrict_field(F, T)`: restricting twice is restricting once, to the second set |
 | `FieldOnRing` | `field_on(F) ⇒ field_on(mk_field(field_ring(F).add, …, F.inv, F.div, field_ring(F).carrier))`: a field is the field its ring's operations make with its inverse and division |
 | `RestrictFieldRecords` | Restricting the ring or the regular module of the restricted field K to a set gives the restriction of M's |
 
@@ -57,6 +58,7 @@ hypothesis (`x ∈ F.carrier ⇒ x ≠ F.zero ⇒ F.inv(x) * x = F.one`).
 | `RingOn` | `comm_ring_on(field_ring(F))` |
 | `InvIn` | `x ∈ F.carrier ⇒ F.inv(x) ∈ F.carrier` |
 | `DivIn` | `x ∈ F.carrier ∧ y ∈ F.carrier ⇒ x / y ∈ F.carrier` |
+| `PrimeToCharacteristicFactors` | if `(l·n)·1 ≠ 0` then `n·1 ≠ 0` and `l·1 ≠ 0`, the multiples of one taken in the field's sum |
 
 | whole type | on a set | statement |
 |---|---|---|
@@ -89,6 +91,8 @@ product, a negation — lies in `F.carrier` by the closure law named beside it,
 | `InvNeg` | `InvNegOn` | `F.inv(-x) = -F.inv(x)` |
 | `InvEqZero` | `InvEqZeroOn` | `F.inv(x) = F.zero ⇔ x = F.zero` |
 | `MulEqZero` | `MulEqZeroOn` | `x * y = F.zero ⇔ x = F.zero ∨ y = F.zero` |
+| — | `UnitIffNonzeroOn` | the units of the field's ring are its nonzero members |
+| — | `SubringUnitIffInverse` | a nonzero `x` is a unit of the ring a subset `S` of `F` carries exactly when `x` and `F.inv(x)` lie in `S` |
 | — | `SquareRootsOfSquare` | `z, w ∈ F.carrier ⇒ (w * w = z * z ⇔ w = z ∨ w = -z)`: the square roots of z·z are z and −z |
 | — | `FieldSquareRoots` | `F.one + F.one ≠ F.zero ⇒ (d = F.zero ⇒ has_size(roots, 1)) ∧ (d ≠ F.zero ⇒ has_size(roots, 0) ∨ has_size(roots, 2))`, roots = {z ∈ F.carrier \| z·z = d}: when 2 ≠ 0, zero has one square root and every other element none or two |
 | `PowEqZero` | `PowEqZeroOn` | `x ∈ F.carrier ∧ xⁿ = F.zero ⇒ x = F.zero`: only zero has a power equal to zero (the whole-type law without the membership) |
@@ -99,6 +103,20 @@ product, and a nonzero factor's inverse strips that factor off a
 vanishing product, leaving the other factor zero.
 
 `MulBijective`, on the carrier alone: multiplying by a nonzero member c is a bijection of `F.carrier`, multiplying by `F.inv(c)` its inverse there — `c ∈ F.carrier ∧ c ≠ F.zero ⇒ injective_on(F.carrier, F.mul(c)) ∧ image(F.mul(c), F.carrier) = F.carrier`.
+
+## The multiplicative group
+
+The nonzero elements of a field form an abelian group under its
+product, the multiplicative group, with the operations `field_units(F)`: a product of nonzero
+elements is nonzero, as is the inverse of a nonzero element, and the
+other axioms are the field's own.
+
+| Member | Statement |
+|---|---|
+| `FieldUnitsDef` | `field_units`: field_ops(A) → group_ops(A) |
+| `FieldUnitsAbelianGroupOn` | The nonzero elements of a field form an abelian group under its product |
+| `RestrictFieldUnits` | Restricting the multiplicative group of a field to a set keeps the field's operations |
+| `SubringUnitsSubgroup` | the units of a subring of a field are a subgroup of the nonzero members of any set holding the subring, under the field's product |
 
 ## Division
 
@@ -134,6 +152,7 @@ nor a ring on `R.carrier`.
 | `CarrierSubfield` | the field's carrier is its own subfield |
 | `FieldRingSubfield` | a field is a field under its own ring's operations: `ring_subfield(field_ring(F), F.inv, field_ring(F).carrier)` |
 | `SubfieldSubring` | `subfield(F, k) ⇒ subring(field_ring(F), k)` |
+| `FractionFieldInSubfield` | a subfield holding S holds every subfield made of the fractions of S |
 | `SubfieldCommRing` | `subfield(F, k) ⇒ comm_ring_on(restrict_ring(field_ring(F), k))`: a subfield is a commutative ring under the field's operations |
 | `SubfieldRingSubfield` | `subfield(F, k) ⇒ ring_subfield(restrict_ring(field_ring(F), S), F.inv, k)`: a subfield is a field under the operations of F's ring, restricted to any set |
 | `SubfieldSub` | a subfield holds differences |
@@ -143,6 +162,7 @@ nor a ring on `R.carrier`.
 | `QuadraticFormula` | two being nonzero, a root in `F` of `a + b·x + x·x` with `a`, `b` in a subfield `k` lies in `k` when `b·b − 4a` has a square root in `k` |
 | `SubfieldInter` | two subfields meet in a subfield |
 | `SubfieldInters` | a nonempty family of subfields meets in a subfield |
+| `DirectedUnionSubfield` | the union of a nonempty directed family of subfields is a subfield |
 | `FieldOnRingSubfield` | `field_on(mk_field(R.add, …, R.sub, inv, div, k)) ⇒ ring_subfield(R, inv, k)`: a field under R's operations, whatever its division |
 | `RingSubfieldSubring` | `k ⊆ R.carrier ∧ ring_subfield(R, inv, k) ⇒ subring(R, k)` |
 | `RingSubfieldRestrict` | `ring_subfield(restrict_ring(R, S), inv, k) ⇔ ring_subfield(R, inv, k)`: restricting R's carrier keeps its operations |

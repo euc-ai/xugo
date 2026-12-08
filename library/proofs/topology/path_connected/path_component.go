@@ -274,6 +274,30 @@ var PathComponentEq = pathComponentEqThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// PathComponentDisjoint — two different path components are disjoint: a
+// point of both has each of them as its own path component.
+var PathComponentDisjoint = pathComponentDisjointThm{family.Add(registry.ProofEntry{
+	Name: "PathComponentDisjoint",
+	Key:  "prop_52a8c30bad61fdcc",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀x y:A.",
+		Hypotheses: []string{
+			"path_component(T, x) ≠ path_component(T, y)",
+		},
+		Conclusion: "path_component(T, x) ∩ path_component(T, y) = ∅",
+	},
+		func(a *Argument, T *Expr[Set[Set[A]]], x, y *Expr[A], distinct Fact) {
+			meet := a.SupposeNot()
+			z, common := a.ObtainAs[A](
+				"the two path components share a point z",
+				"∃z:A. z ∈ path_component(T, x) ∧ z ∈ path_component(T, y)",
+				By(meet, set_basic.MemberNotEmpty, set_basic.InInter))
+			a.Show(
+				"the path component of z is then that of x and that of y, which differ",
+				By(Normalized, distinct, common, PathComponentEq.At(T, x, z), PathComponentEq.At(T, y, z)))
+		}),
+})}
+
 // PathImageSubsetComponent — the values of a path lie in the path
 // component of its start: the value g(t) is reached from g(0) by the path
 // run up to time t, s ↦ g(t · s), the path after a map of the line that

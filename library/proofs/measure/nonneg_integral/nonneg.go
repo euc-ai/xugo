@@ -230,12 +230,7 @@ var NonnegIntegralScale = nonnegIntegralScaleThm{family.Add(registry.ProofEntry{
 		c *Expr[Real],
 		nonneg Fact,
 	) {
-		laws := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")
-		sigma := laws[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		atMost := a.Have(
 			"a positive factor d raises the integral by at most d",
 			Statement{

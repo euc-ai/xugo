@@ -174,9 +174,14 @@ func (v *segmentOps) Under(a, b Term) Term { return v.LessThan.Apply(a, b) }
 // closer meets them in", which reads as a wrong premise list and is
 // not. Extension is what keeps both sides in `∈`.
 func samePoints(a *Argument, pointwise string) Term {
-	claim := a.Ctx().MakePropText(pointwise)
-	a.Do(Suffices(claim, "two sets are equal when they have the same members",
-		By(ResidentHyp(claim), set_basic.Extension)))
+	a.Do(Suffices(
+		MakeProp(a.Term(pointwise)),
+		"two sets are equal when they have the same members",
+		Given(func(b *Argument, same Fact) {
+			b.Show(
+				"the two sets have the same members, so they are equal",
+				By(same, set_basic.Extension))
+		})))
 	return a.Fix()
 }
 

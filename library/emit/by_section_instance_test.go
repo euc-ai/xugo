@@ -23,7 +23,7 @@ func TestBySectionInstance_PreservesStatedTelescope(t *testing.T) {
 	install := core.PropTypeInst(stated,
 		core.MakeTypeSubst(core.MakeVarType("A"), core.MakeVarType("B")),
 		core.MakeTypeSubst(core.MakeVarType("B"), core.MakeVarType("A")))
-	_, sub, _ := atTypesInstance(decoy, install)
+	_, sub, _ := new(_Emitter).atTypesInstance(decoy, install)
 	require.False(t, core.PropTypeInst(decoy, sub...).AlphaEquals(install))
 	readers := []*ext.PoolReader{{}, {}, {}}
 	e := &_Emitter{

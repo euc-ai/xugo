@@ -54,8 +54,7 @@ var TraceDualLocalizes = traceDualLocalizesThm{family.Add(registry.ProofEntry{
 		subK, finite, sInK, subS, subX, generated, subN, sInS, nonzero Fact,
 	) {
 		scalarsL := a.TermAs[module_record.RingOps[A]]("field_ring(L)")
-		scalarsK, scalarsS :=
-			a.TermAs[module_record.RingOps[A]]("«ScalarK»"), a.TermAs[module_record.RingOps[A]]("«ScalarS»")
+		scalarsS := a.TermAs[module_record.RingOps[A]]("«ScalarS»")
 		regular := a.TermAs[module_record.ModuleOps[A, A]]("«Regular»")
 		trace := a.TermAs[Fun[A, A]]("field_trace(L, K)")
 		linearK := a.Have(
@@ -80,8 +79,7 @@ var TraceDualLocalizes = traceDualLocalizesThm{family.Add(registry.ProofEntry{
 				subK,
 				sInK,
 				field.SubfieldSubring.Read(L).At(K),
-				fractional_ideal.SubringSubmodule.Read(L).At(K),
-				submodule.SubmoduleRestrictScalars.At(scalarsK, regular, K, scalarsS)))
+				fractional_ideal.SubringSubmodule.Read(L).At(S, K)))
 		latticeN := a.Have(
 			"so is N, an S-submodule of K",
 			"submodule(«ScalarS», «Regular», N)",

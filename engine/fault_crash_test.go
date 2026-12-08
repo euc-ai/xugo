@@ -175,6 +175,51 @@ func TestKeepInFlight_ATacticRunJoinsItsRequestsFile(t *testing.T) {
 	assert.Empty(t, inFlightFiles(t, f.faults))
 }
 
+// TestInFlight_AReaderMeetsTheRequestWholeAtEachWrite: a request's file
+// holds the request whole at every moment from its first write on, the
+// writes that change it included, so whatever reads the store while the
+// serve writes, or after a serve was stopped inside a write, reads a
+// request.
+func TestInFlight_AReaderMeetsTheRequestWholeAtEachWrite(t *testing.T) {
+	store := t.TempDir()
+	request := &_InFlightRequest{
+		store:   store,
+		path:    filepath.Join(store, fmt.Sprintf("serve-%d-1.inflight", os.Getpid())),
+		running: FaultInFlight{Command: "apply", Session: "a-session"},
+	}
+	request.write()
+
+	const writes = 2000
+	written := make(chan struct{})
+	go func() {
+		defer close(written)
+		for i := 1; i <= writes; i++ {
+			request.mu.Lock()
+			request.running.LineageSeq = i
+			request.write()
+			request.mu.Unlock()
+		}
+	}()
+	t.Cleanup(func() { <-written })
+	looks := 0
+	for done := false; !done; looks++ {
+		select {
+		case <-written:
+			done = true
+		default:
+		}
+		data, err := os.ReadFile(request.path)
+		require.NoError(t, err)
+		var running FaultInFlight
+		require.NoError(t, json.Unmarshal(data, &running), "look %d read %q", looks, data)
+		require.Equal(t, "apply", running.Command)
+	}
+	require.Greater(t, looks, 1, "fixture: the reader looked while the writes ran")
+	files, err := os.ReadDir(store)
+	require.NoError(t, err)
+	require.Len(t, files, 1, "the writes leave the request's file and nothing else")
+}
+
 // TestCollectCrashes_AServeStoppedDuringACommandThatIsNoTacticRun: a
 // serve stopped while an inspect had not answered leaves the request
 // behind, and the listing names it by its command, its session and its
@@ -220,9 +265,10 @@ func deadProcess(t *testing.T) int {
 
 // TestCollectCrashes_AProcessThatIsGoneLeavesAFaultRecord: the crash
 // report and the in-flight requests a dead serve left become one open
-// fault record naming its build, and its files are removed. A process
-// that left neither ended in order and leaves no record; the files of a
-// process that still runs are not touched.
+// fault record naming its build, and its files are removed, the
+// temporary file of a write it was stopped inside among them, which is
+// no request. A process that left neither ended in order and leaves no
+// record; the files of a process that still runs are not touched.
 func TestCollectCrashes_AProcessThatIsGoneLeavesAFaultRecord(t *testing.T) {
 	store := t.TempDir()
 	write := func(name, content string) {
@@ -234,6 +280,7 @@ func TestCollectCrashes_AProcessThatIsGoneLeavesAFaultRecord(t *testing.T) {
 		"fatal error: concurrent map writes\n\ngoroutine 41 [running]:\nruntime.fatal(...)\n")
 	write(fmt.Sprintf("serve-%d-7.inflight", crashed),
 		`{"at":"2026-11-12T08:00:00Z","command":"apply","session":"a-session","lineage_seq":29,"goal_id":"s0_g","tactic":{"type":"by"}}`)
+	write(fmt.Sprintf("serve-%d-8.inflight.tmp", crashed), `{"at":"2026-11-12T08:00:01Z","command":"ins`)
 	write(fmt.Sprintf("serve-%d.json", ended), `{"pid":2}`)
 	write(fmt.Sprintf("serve-%d.crash", ended), "")
 	write(fmt.Sprintf("serve-%d.json", running), `{"pid":3}`)

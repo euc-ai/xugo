@@ -174,7 +174,7 @@ func eventsSigmaAlgebra(
 		By(
 			probability,
 			probability_space.ProbabilityOnDef.At(Ω, S, μ),
-			measure_space.MeasureOn.At(Ω, S, μ)))
+			measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 }
 
 // IndependentGeneratedSigma — two π-systems of events, each member of one

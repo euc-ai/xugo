@@ -50,8 +50,8 @@ var EvaluationZeroInIdeal = evaluationZeroInIdealThm{family.Add(registry.ProofEn
 		},
 		Conclusion: "x ∈ point_ideal(A₀, Q)",
 		Abbrev: Abbrev{
-			{Name: "local", Text: "point_local_ring(field_ring(L), A₀, A₁, Q)"},
-			{Name: "maximal", Text: "ideal_span(restrict_ring(field_ring(L), «local»), point_ideal(A₀, Q))"},
+			{Name: "maximalQ", Text: "ideal_span(restrict_ring(field_ring(L), «localRing»(Q)), " +
+				"    point_ideal(A₀, Q))"},
 		},
 	},
 		func(
@@ -65,7 +65,7 @@ var EvaluationZeroInIdeal = evaluationZeroInIdealThm{family.Add(registry.ProofEn
 			member, vanishes Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
-			source := a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), «local»)")
+			source := a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), «localRing»(Q))")
 			target := a.TermAs[RingOps[A]]("«rpScalars»")
 			chart := a.TermAs[Set[A]]("point_chart(A₀, A₁, Q)")
 			evaluation := a.TermAs[Fun[A, A]]("«rpEvaluation»(Q)")
@@ -73,6 +73,7 @@ var EvaluationZeroInIdeal = evaluationZeroInIdealThm{family.Add(registry.ProofEn
 				"Q is a rational point",
 				"biaffine_rational_point(restrict_ring(field_ring(L), A₀₁), k, A₀, A₁, Q)",
 				By(point, lattice_pair_twist.BiaffineRegularPointDef.At(ring, k, A0, A1, A01, Q)))
+			chartData := a.Simplified(GroupPremises(curve, Read(CurveChartData, L).At(k, A0, A1, A01, t)))
 			charts := a.Have(
 				"the charts are subrings of L holding the constants",
 				"subring(field_ring(L), A₀) ∧ subring(field_ring(L), A₁) ∧ k ⊆ A₀ ∧ k ⊆ A₁",
@@ -100,19 +101,21 @@ var EvaluationZeroInIdeal = evaluationZeroInIdealThm{family.Add(registry.ProofEn
 						a.TermAs[Set[A]]("point_ideal(A₀, Q)"))))
 			inLocal := a.Have(
 				"the chart lies in the local ring at the regular point Q",
-				"point_chart(A₀, A₁, Q) ⊆ «local»",
-				By(curve, point, RegularPointLocalRing.Read(L).At(k, A0, A1, A01, t, Q)))
+				"point_chart(A₀, A₁, Q) ⊆ «localRing»(Q)",
+				By(chartData, point, RegularPointLocalRing.Read(L).AsFact().At(k, A0, A1, A01, Q)))
 			// The order at Q is the point's law read at L.
 			pointOrder := RegularPointOrderAndFiltration.Read(L).AsFact().At(k, A0, A1, A01, t)
 			evaluates := a.Have(
 				"evaluation is a ring map onto the constants, fixing them, whose kernel the ideal generates",
-				"ring_homomorphism(restrict_ring(field_ring(L), «local»), «rpScalars», «rpEvaluation»(Q)) ∧ "+
+				"ring_homomorphism(restrict_ring(field_ring(L), «localRing»(Q)), "+
+					"    «rpScalars», "+
+					"    «rpEvaluation»(Q)) ∧ "+
 					"(∀c:A. c ∈ k ⇒ «rpEvaluation»(Q, c) = c) ∧ "+
-					"{c:A | c ∈ «local» ∧ «rpEvaluation»(Q, c) = L.zero} = «maximal»",
+					"{c:A | c ∈ «localRing»(Q) ∧ «rpEvaluation»(Q, c) = L.zero} = «maximalQ»",
 				By(a.Simplified(GroupPremises(curve, point, pointOrder.At(Q)))))
 			inIdeal := a.Have(
 				"the ideal lies in what it generates on the local ring",
-				"point_ideal(A₀, Q) ⊆ «maximal»",
+				"point_ideal(A₀, Q) ⊆ «maximalQ»",
 				Cite(ring_ideal.SpanContains))
 			killed := a.Have(
 				"so evaluation kills the ideal",
@@ -125,7 +128,7 @@ var EvaluationZeroInIdeal = evaluationZeroInIdealThm{family.Add(registry.ProofEn
 			difference := a.TermAs[A]("x + -y")
 			held := a.Have(
 				"y and x - y lie in the local ring, and x and y in L",
-				"y ∈ «local» ∧ x + -y ∈ «local» ∧ x ∈ L.carrier ∧ y ∈ L.carrier",
+				"y ∈ «localRing»(Q) ∧ x + -y ∈ «localRing»(Q) ∧ x ∈ L.carrier ∧ y ∈ L.carrier",
 				BySets(member, near, onChart[1], placed, inLocal))
 			regroup := a.Have(
 				"x is x - y plus y",
@@ -183,12 +186,6 @@ var SectionZerosInside = sectionZerosInsideThm{family.Add(registry.ProofEntry{
 			"(∀Q:prod(set(A), set(A)). " +
 			"    «rpPoint»(Q) ∧ Q ≠ P ∧ «rpEvaluation»(Q, f) = L.zero ⇒ " +
 			"    fst(«zeros») ⊆ fst(Q) ∧ snd(«zeros») ⊆ snd(Q))",
-		Abbrev: Abbrev{
-			{Name: "poleInverse", Text: "lattice_pair_inverse(field_ring(L), A₀, A₁, «rpPolePair»(n))"},
-			{Name: "zeros", Text: "lattice_pair_scale(f, «poleInverse»)"},
-			{Name: "overlap", Text: "restrict_ring(field_ring(L), A₀₁)"},
-			{Name: "local", Text: "point_local_ring(field_ring(L), A₀, A₁)"},
-		},
 	},
 		func(
 			a *Argument,
@@ -205,6 +202,7 @@ var SectionZerosInside = sectionZerosInsideThm{family.Add(registry.ProofEntry{
 			pole := a.TermAs[_LatticePair]("«rpPolePair»(n)")
 			poleInverse := a.TermAs[_LatticePair]("«poleInverse»")
 			datum := GroupPremises(curve, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t))
+			chartData := a.Simplified(GroupPremises(curve, Read(CurveChartData, L).At(k, A0, A1, A01, t)))
 			subrings := a.Have(
 				"the overlap lies in L, the charts are a biaffine datum, and they are subrings of L",
 				"A₀₁ ⊆ L.carrier ∧ "+
@@ -352,15 +350,15 @@ var SectionZerosInside = sectionZerosInsideThm{family.Add(registry.ProofEntry{
 						"where f vanishes")
 					pointQ, distinct, vanishes := assumed[0], assumed[1], assumed[2]
 					evaluation := b.TermAs[Fun[A, A]]("«rpEvaluation»(Q)")
-					source := b.TermAs[RingOps[A]]("restrict_ring(field_ring(L), «local»(Q))")
+					source := b.TermAs[RingOps[A]]("restrict_ring(field_ring(L), «localRing»(Q))")
 					target := b.TermAs[RingOps[A]]("«rpScalars»")
 					inLocal := b.Have(
 						"f lies in the local ring at Q",
-						"f ∈ «local»(Q)",
+						"f ∈ «localRing»(Q)",
 						By(pointQ, distinct, section, b.Simplified(GroupPremises(curve, point, pointOrder.At(P)))))
 					homomorphism := b.Have(
 						"evaluation at Q is a ring map to the constants",
-						"ring_homomorphism(restrict_ring(field_ring(L), «local»(Q)), «rpScalars», «rpEvaluation»(Q))",
+						"ring_homomorphism(restrict_ring(field_ring(L), «localRing»(Q)), «rpScalars», «rpEvaluation»(Q))",
 						By(b.Simplified(GroupPremises(curve, pointQ, pointOrder.At(Q)))))
 					multiples := b.Have(
 						"every multiple of f on the chart by a member of the chart lies in the ideal",
@@ -370,8 +368,10 @@ var SectionZerosInside = sectionZerosInsideThm{family.Add(registry.ProofEntry{
 							both := c.Assume()
 							gLocal := c.Have(
 								"g lies in the local ring",
-								"g ∈ «local»(Q)",
-								BySets(GroupPremises(curve, pointQ, RegularPointLocalRing.Read(L).At(k, A0, A1, A01, t, Q)), both))
+								"g ∈ «localRing»(Q)",
+								BySets(
+									GroupPremises(chartData, pointQ, RegularPointLocalRing.Read(L).AsFact().At(k, A0, A1, A01, Q)),
+									both))
 							value := c.Have(
 								"so v(g) is a constant",
 								"«rpEvaluation»(Q, g) ∈ k",
@@ -496,8 +496,6 @@ var NonzeroSectionZeroCount = nonzeroSectionZeroCountThm{family.Add(registry.Pro
 		},
 		Conclusion: "finite(«zeroSet») ∧ card(«zeroSet») ≤ n",
 		Abbrev: Abbrev{
-			{Name: "poleInverse", Text: "lattice_pair_inverse(field_ring(L), A₀, A₁, «rpPolePair»(n))"},
-			{Name: "zeros", Text: "lattice_pair_scale(f, «poleInverse»)"},
 			{Name: "zeroSet", Text: "{Q:prod(set(A), set(A)) | " +
 				"    «rpPoint»(Q) ∧ Q ≠ P ∧ «rpEvaluation»(Q, f) = L.zero}"},
 		},

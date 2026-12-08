@@ -19,7 +19,6 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -56,10 +55,7 @@ func walkDSLLiterals(t *testing.T, want func(string) bool, visit func(dslLiteral
 	t.Helper()
 	fset := token.NewFileSet()
 	for _, file := range chapterProofFiles(t) {
-		src, err := os.ReadFile(file)
-		if err != nil {
-			t.Fatal(err)
-		}
+		src := chapterSource(t, file)
 		if !want(string(src)) {
 			continue
 		}

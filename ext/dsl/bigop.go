@@ -343,7 +343,12 @@ func freeIn(node astNode, name string) bool {
 	case *astCong:
 		return freeIn(n.left, name) || freeIn(n.right, name) || freeIn(n.modulus, name)
 	case *astTendsAt:
-		return freeIn(n.fn, name) || freeIn(n.limit, name) || freeIn(n.point, name)
+		for _, o := range n.operands {
+			if freeIn(o, name) {
+				return true
+			}
+		}
+		return false
 	case *astNotNode:
 		return freeIn(n.body, name)
 	case *astCoerce:
@@ -441,9 +446,9 @@ func foldBigOps(node astNode, table SyntaxTable, structureOps map[string][]struc
 		n.right = fold(n.right)
 		n.modulus = fold(n.modulus)
 	case *astTendsAt:
-		n.fn = fold(n.fn)
-		n.limit = fold(n.limit)
-		n.point = fold(n.point)
+		for i, o := range n.operands {
+			n.operands[i] = fold(o)
+		}
 	case *astNotNode:
 		n.body = fold(n.body)
 	case *astCoerce:

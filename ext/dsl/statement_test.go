@@ -3,6 +3,7 @@
 package dsl
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -104,6 +105,59 @@ func TestSplitStatement(t *testing.T) {
 	assert.False(t, ok)
 	_, ok = SplitStatement("p ∧")
 	assert.False(t, ok)
+}
+
+// joinCut is a statement cut joined again: the binders, the hypotheses
+// by ∧, ⇒ where there are any, and the conjuncts by ∧.
+func joinCut(c StatementCut) string {
+	body := strings.Join(c.Conclusion, " ∧ ")
+	if len(c.Hypotheses) > 0 {
+		body = strings.Join(c.Hypotheses, " ∧ ") + " ⇒ " + body
+	}
+	if c.Binders == "" {
+		return body
+	}
+	return c.Binders + " " + body
+}
+
+func TestCutStatement(t *testing.T) {
+	// A piece that binds keeps the parentheses the whole gives it beside
+	// ∧ or before ⇒; a conclusion of one conjunct needs none.
+	c, ok := CutStatement("∀J:set(I). ∀w:(I → real). (∀i:I. i ∈ J ⇒ 0 < w(i)) ∧ p(w) ⇒ q(J) ∧ (∀u:I. r(u))")
+	require.True(t, ok)
+	assert.Equal(t, StatementCut{Binders: "∀J:set(I). ∀w:(I → real).",
+		Hypotheses: []string{"(∀i:I. i ∈ J ⇒ 0 < w(i))", "p(w)"},
+		Conclusion: []string{"q(J)", "(∀u:I. r(u))"}}, c)
+	c, ok = CutStatement("∀x:num. (∀y:num. y ≤ x) ⇒ ∀z:num. z = x")
+	require.True(t, ok)
+	assert.Equal(t, StatementCut{Binders: "∀x:num.", Hypotheses: []string{"(∀y:num. y ≤ x)"}, Conclusion: []string{"∀z:num. z = x"}}, c)
+	c, ok = CutStatement("p ∨ q ⇒ r")
+	require.True(t, ok)
+	assert.Equal(t, StatementCut{Hypotheses: []string{"p ∨ q"}, Conclusion: []string{"r"}}, c)
+	c, ok = CutStatement("∀m:num. p ⇒ q ⇒ m = m")
+	require.True(t, ok)
+	assert.Equal(t, StatementCut{Binders: "∀m:num.", Conclusion: []string{"p ⇒ (q ⇒ m = m)"}}, c, "a curried statement keeps its premises in the conclusion")
+	_, ok = CutStatement("p ⊢ q")
+	assert.False(t, ok)
+	_, ok = CutStatement("p ∧")
+	assert.False(t, ok)
+
+	// Joined again, the pieces are the canonical text.
+	for _, in := range []string{
+		"∀m n:num. m ≤ n ∧ (∃d:num. n = m + d) ⇒ m < n ∨ m = n",
+		"∀s t:(A → bool). s ∪ t = t ∪ s",
+		"∀P:(num → num). (∃B:num. ∀n:num. P(n) ≤ B) ⇔ ∃A B:num. ∀n:num. n * P(n) ≤ A * n + B",
+		"∀m:num. (a ∧ b) ∧ c ⇒ m = m ∧ (c ∨ d) ∧ ¬e",
+		"∀x:num. x = 0 ∨ (0 < x ∧ 0 ≤ x) ⇒ x = x",
+		"a ∧ b ∧ (∀x:num. x = x)",
+		"∀x:num. p(x) ⇒ (∀y:num. q(y)) ∧ (∃z:num. r(z))",
+	} {
+		canonical, err := FormatStmtText(in)
+		require.NoError(t, err, in)
+		c, ok := CutStatement(in)
+		require.True(t, ok, in)
+		assert.Equal(t, canonical, joinCut(c), "%+v", c)
+	}
 }
 
 // TestSplitStatementRoundTrip: the parts assemble to the text the

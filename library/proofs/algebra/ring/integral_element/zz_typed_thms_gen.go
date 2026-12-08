@@ -12,6 +12,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -502,6 +503,37 @@ func (th integralElementsSubringReading[Car0]) At[Type0 TypePhantom](S Typed[Set
 	return th.fact.At(S)
 }
 
+type integralFromPowerThm struct{ entry *registry.ProofEntry }
+
+func (th integralFromPowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integralFromPowerThm) DepName() string { return th.entry.Name }
+
+func (th integralFromPowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integralFromPowerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integralFromPowerThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type0]], z Typed[Type0], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, S, z, n)
+}
+
+type integralFromPowerReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th integralFromPowerReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th integralFromPowerThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) integralFromPowerReading[Car0] {
+	return integralFromPowerReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th integralFromPowerReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], z *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(S, z, n), z)
+}
+
 type integralModuleSumThm struct{ entry *registry.ProofEntry }
 
 func (th integralModuleSumThm) Entry() *registry.ProofEntry { return th.entry }
@@ -551,6 +583,22 @@ func (th integralOverDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th integralOverDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(R, x)
+}
+
+type integralOverFiniteCoefficientsThm struct{ entry *registry.ProofEntry }
+
+func (th integralOverFiniteCoefficientsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integralOverFiniteCoefficientsThm) DepName() string { return th.entry.Name }
+
+func (th integralOverFiniteCoefficientsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integralOverFiniteCoefficientsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integralOverFiniteCoefficientsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type0]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, S, x)
 }
 
 type integralOverMonoThm struct{ entry *registry.ProofEntry }
@@ -663,6 +711,22 @@ func (th integrallyClosedDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], 
 	return th.Inst[Type0]().At(R, L)
 }
 
+type integrallyClosedDirectedUnionThm struct{ entry *registry.ProofEntry }
+
+func (th integrallyClosedDirectedUnionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integrallyClosedDirectedUnionThm) DepName() string { return th.entry.Name }
+
+func (th integrallyClosedDirectedUnionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integrallyClosedDirectedUnionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integrallyClosedDirectedUnionThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], F, C Typed[Fun2[Nat, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(R, F, C)
+}
+
 type monicSubringPowerBasisThm struct{ entry *registry.ProofEntry }
 
 func (th monicSubringPowerBasisThm) Entry() *registry.ProofEntry { return th.entry }
@@ -692,6 +756,37 @@ func (th monicSubringPowerBasisThm) Read[S interface {
 
 func (th monicSubringPowerBasisReading[Car0]) At[Type0 TypePhantom](K, S Typed[Set[Type0]], y *Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, S, y), y)
+}
+
+type nonzeroIdealContractionThm struct{ entry *registry.ProofEntry }
+
+func (th nonzeroIdealContractionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nonzeroIdealContractionThm) DepName() string { return th.entry.Name }
+
+func (th nonzeroIdealContractionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nonzeroIdealContractionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th nonzeroIdealContractionThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, T, J Typed[Set[Type0]], θ Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, K, S, T, J, θ)
+}
+
+type nonzeroIdealContractionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th nonzeroIdealContractionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th nonzeroIdealContractionThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) nonzeroIdealContractionReading[Car0] {
+	return nonzeroIdealContractionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th nonzeroIdealContractionReading[Car0]) At[Type0 TypePhantom](K, S, T, J Typed[Set[Type0]], θ *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(K, S, T, J, θ), θ)
 }
 
 type polynomialCommonDenominatorThm struct{ entry *registry.ProofEntry }
@@ -754,6 +849,37 @@ func (th polynomialImageAgreementThm) Read[S interface {
 
 func (th polynomialImageAgreementReading[Car0]) At[Type0, Type1 TypePhantom](T Typed[RingOps[Type1]], Q, S Typed[Set[Type0]], f, g Typed[Fun[Type0, Type1]], z, y Typed[Type0]) Fact {
 	return th.fact.At(T, Q, S, f, g, z, y)
+}
+
+type polynomialImageLyingOverThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialImageLyingOverThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialImageLyingOverThm) DepName() string { return th.entry.Name }
+
+func (th polynomialImageLyingOverThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialImageLyingOverThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialImageLyingOverThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, m Typed[Set[Type0]], z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, K, S, m, z)
+}
+
+type polynomialImageLyingOverReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialImageLyingOverReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialImageLyingOverThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialImageLyingOverReading[Car0] {
+	return polynomialImageLyingOverReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialImageLyingOverReading[Car0]) At[Type0 TypePhantom](K, S, m Typed[Set[Type0]], z *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(K, S, m, z), z)
 }
 
 type polynomialImageSubmoduleThm struct{ entry *registry.ProofEntry }
@@ -878,6 +1004,37 @@ func (th scaledRootIntegralThm) Read[S interface {
 
 func (th scaledRootIntegralReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], p Typed[Fun[Nat, Type0]], d Typed[Type0], x *Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(S, p, d, x), x)
+}
+
+type subfieldCommonDenominatorThm struct{ entry *registry.ProofEntry }
+
+func (th subfieldCommonDenominatorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subfieldCommonDenominatorThm) DepName() string { return th.entry.Name }
+
+func (th subfieldCommonDenominatorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subfieldCommonDenominatorThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subfieldCommonDenominatorThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, S, E Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, K, S, E)
+}
+
+type subfieldCommonDenominatorReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th subfieldCommonDenominatorReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th subfieldCommonDenominatorThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) subfieldCommonDenominatorReading[Car0] {
+	return subfieldCommonDenominatorReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th subfieldCommonDenominatorReading[Car0]) At[Type0 TypePhantom](K, S, E Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, S, E)
 }
 
 type subringFractionFieldThm struct{ entry *registry.ProofEntry }

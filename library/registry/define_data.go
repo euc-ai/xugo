@@ -29,6 +29,7 @@ package registry
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/euc-ai/xugo/core"
@@ -145,11 +146,25 @@ type DatatypeEntries struct {
 	Parts proof.SimpRule
 
 	md *proof.MintedDatatype
+	// name is the handle's name (DataEntry.Name) and family the family
+	// whose DefineData minted the datatype.
+	name   string
+	family *Family
 }
 
 // Minted exposes the minted datatype (emit and tests read the
 // constructor consts off it).
 func (de *DatatypeEntries) Minted() *proof.MintedDatatype { return de.md }
+
+// Name is the datatype's handle name, DataEntry.Name: the name the
+// minting chapter declares the type's phantom under.
+func (de *DatatypeEntries) Name() string { return de.name }
+
+// Family is the family whose DefineData minted the datatype.
+func (de *DatatypeEntries) Family() *Family { return de.family }
+
+// Arity is the number of type parameters the datatype takes.
+func (de *DatatypeEntries) Arity() int { return len(de.md.Def.Params) }
 
 // Entry returns the entry for one derived-theorem kind (nil when
 // absent).
@@ -177,6 +192,17 @@ var datatypeByName = map[core.TypeName]*DatatypeEntries{}
 func DatatypeEntriesFor(name core.TypeName) (*DatatypeEntries, bool) {
 	de, ok := datatypeByName[name]
 	return de, ok
+}
+
+// Datatypes lists the type name of every DefineData'd datatype,
+// sorted.
+func Datatypes() []core.TypeName {
+	names := make([]core.TypeName, 0, len(datatypeByName))
+	for name := range datatypeByName {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	return names
 }
 
 // dataTheoremLibraryNames returns the library names each derived
@@ -256,7 +282,7 @@ func (f *Family) DefineData(e DataEntry) *DatatypeEntries {
 		panic(fmt.Sprintf("registry.DefineData(%s): %v", e.Name, err))
 	}
 
-	de := &DatatypeEntries{md: md}
+	de := &DatatypeEntries{md: md, name: e.Name, family: f}
 	ctorTerms := make([]core.Term, len(md.Ctors))
 	for i, c := range md.Ctors {
 		ctorTerms[i] = c

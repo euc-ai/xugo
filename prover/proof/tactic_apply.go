@@ -475,7 +475,7 @@ func ApplyRingNf(ctx context.Context, n *GoalStackNode) bool {
 }
 
 func ApplyArith(n *GoalStackNode) bool {
-	return n.runStep(_Arith{})
+	return n.runStep(_Arith{ctx: context.Background()})
 }
 
 // ApplyArithSimplify is the standard agent-facing composite: runs the unified
@@ -568,7 +568,7 @@ func closeByStrippedArith(ctx context.Context, n *GoalStackNode) bool {
 	// trial's cost again, and a replay the context stopped half way would
 	// leave n stripped and open.
 	stripConclWrappers(context.Background(), n)
-	n.runStepOnLeaves(context.Background(), _Arith{})
+	n.runStepOnLeaves(context.Background(), _Arith{ctx: context.Background()})
 	n.runStepOnLeaves(context.Background(), _TrivialSimplify{})
 	return true
 }
@@ -693,6 +693,39 @@ func ApplyWitness(n *GoalStackNode, witness Term) bool {
 // goal. See tactic.SpecializeTactic.
 func ApplySpecialize(n *GoalStackNode, specs []SpecializeHyp, keepSources bool) bool {
 	return n.runStep(_SpecializeStep{specs: specs, keepSources: keepSources})
+}
+
+// ApplyCiteDischarge is the last move of a witnessed cite, for the
+// session's twin of `Cite(dep, w…)`: n is the node the cite's composite
+// specialize ran on, and the guards of the instance it grounded are
+// discharged where the context supplies them by assumption, as the Go
+// verb discharges them after its own grounding (citeSpecializeRef). The
+// steps it records under n are the ones that verb records, so the
+// emitted cite replays them (library/emit, planCiteDischarge).
+//
+// ctx is the request's, and cuts the discharge off: a poll before a
+// guard or a piece raises utils.Cut, and so does a comparison's βη
+// normalization, which runs under ctx and unwinds by the quit sentinel
+// (utils.QuitSentinel). n is the caller's scratch tree, which a cut
+// leaves as it found it mid-discharge.
+func ApplyCiteDischarge(ctx context.Context, n *GoalStackNode) {
+	defer func() {
+		if utils.RecoverQuit(recover()) {
+			if ctx.Err() == nil {
+				panic(utils.QuitSentinel{})
+			}
+			panic(utils.Cut{Where: "normalizing an instance guard", Cause: ctx.Err()})
+		}
+	}()
+	dischargeGrounded(ctx, n, n.Goal, nil)
+}
+
+// GuardSuppliedOnSpine reports whether a cite's discharge takes the
+// guard ante of its grounded instance from goal's context: supplied by
+// assumption, the closed reading dischargeGuards asks for on the spine,
+// read under no proof scope as a session's leaf is.
+func GuardSuppliedOnSpine(goal Prop, ante core.Term) bool {
+	return len(unsuppliedPieces(goal, ante, true, newRungOpts(context.Background(), byAssumption))) == 0
 }
 
 // ---------------------------------------------------------------------------

@@ -10,6 +10,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_transport"
 	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
@@ -1244,11 +1245,11 @@ var CharacteristicZero = characteristicZeroThm{family.Add(registry.ProofEntry{
 		a *Argument,
 		ordered OrderedFieldFact[on.F],
 	) {
-		ring := field.RingOn.Read(FieldOn.Read(ordered))
-		zero := a.MemberOf[on.F](a.TermAs[A]("F.zero"), comm_ring.ZeroIn.Read(ring))
+		commutative := field.RingOn.Read(FieldOn.Read(ordered))
+		zero := a.MemberOf[on.F](a.TermAs[A]("F.zero"), comm_ring.ZeroIn.Read(commutative))
 		a.Show(
 			"no positive multiple of one is 0",
-			Unfold(comm_ring.CharacteristicZeroDef),
+			Unfold(ring.CharacteristicZeroDef),
 			Derive(func(b *Argument) {
 				n := b.FixAs[Nat]("n")
 				positive := b.Assume()

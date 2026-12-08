@@ -340,6 +340,37 @@ func (th linearPowersDerivativeReading[Car0]) At[Type0 TypePhantom](m, n Typed[N
 	return WithMembers(th.fact.At(m, n, a, b, s), a, b)
 }
 
+type monicRootFactorizationThm struct{ entry *registry.ProofEntry }
+
+func (th monicRootFactorizationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monicRootFactorizationThm) DepName() string { return th.entry.Name }
+
+func (th monicRootFactorizationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monicRootFactorizationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th monicRootFactorizationThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Fun[Nat, Type0]], a Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, p, a)
+}
+
+type monicRootFactorizationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th monicRootFactorizationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th monicRootFactorizationThm) Read[S interface {
+	proof.StructurePhantom
+	integral_domain.IntegralDomainStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) monicRootFactorizationReading[Car0] {
+	return monicRootFactorizationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th monicRootFactorizationReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]], a *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(p, a), a)
+}
+
 type monicVanishingFixedThm struct{ entry *registry.ProofEntry }
 
 func (th monicVanishingFixedThm) Entry() *registry.ProofEntry { return th.entry }

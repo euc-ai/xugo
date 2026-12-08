@@ -3,7 +3,10 @@
 // order times its index, a group is finite exactly when a subgroup and its
 // cosets are, the index is multiplicative along a tower of subgroups of any
 // group, and a strictly larger subgroup has a strictly smaller finite
-// index. None of it needs a normal subgroup or the quotient group.
+// index. Counted by its fibres, the kernel of an endomorphism of a finite
+// group has the order of the index of its image, and two endomorphisms
+// induced on two quotients that kill each other's images have kernels of
+// one order. None of it needs the quotient group.
 //
 // The group hypothesis is named `grp` throughout: this package imports
 // the group chapter as `group`, and the group chapter's usual name for its
@@ -16,6 +19,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_group/finite_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/relations/equivalence"
@@ -941,5 +945,625 @@ var StrictInclusionLowersIndex = strictInclusionLowersIndexThm{family.Add(regist
 						Simp(Fwd(factorization)),
 						By(growth, nat_arith.MulOne.At(upperCount)))
 				})
+		}),
+})}
+
+// FiniteEndomorphismKernelIndex — the kernel of an endomorphism f of a
+// finite group has as many points as the image of f has cosets. The fibres
+// of f are the cosets of its kernel, so the image has one point for each of
+// them, and Lagrange's theorem, read once at the kernel and once at the
+// image, gives two counts of the group with the same positive factor.
+var FiniteEndomorphismKernelIndex = finiteEndomorphismKernelIndexThm{family.Add(registry.ProofEntry{
+	Name: "FiniteEndomorphismKernelIndex",
+	Key:  "prop_78f5163424c65540",
+	Build: family.Theorem(Statement{
+		Binders:    "∀G:group_ops(A). ∀f:(A → A).",
+		Hypotheses: []string{"group_homomorphism(G, G, f)", "finite(G.carrier)"},
+		Conclusion: "card(group_kernel(G.one, G.carrier, f)) = " +
+			"card(left_cosets(G.mul, G.carrier, image(f, G.carrier)))",
+	}, func(a *Argument, G *Expr[GroupOps[A]], f *Arrow[A, A], given Fact) {
+		N, kernel := a.LetAs[Set[A]]("N", "group_kernel(G.one, G.carrier, f)")
+		I, image := a.LetAs[Set[A]]("I", "image(f, G.carrier)")
+		q, projection := a.LetAs[Fun[A, Set[A]]]("q", "coset_map(G.mul, N)")
+		carrier := a.TermAs[Set[A]]("G.carrier")
+		grp := a.Have(
+			"the source is a group",
+			"group_on(G)",
+			By(given, group_homomorphism.Source.At(G, G, f)))
+		subgroups := a.Have(
+			"the kernel and image are subgroups",
+			"subgroup(G, N) ∧ subgroup(G, I)",
+			By(
+				Normalized,
+				given,
+				kernel,
+				image,
+				group_homomorphism.KernelSubgroup.At(G, G, f),
+				group_homomorphism.ImageSubgroup.At(G, G, f)))
+		fibres := a.Have(
+			"two points have equal images exactly when their kernel cosets agree",
+			"∀x y:A. x ∈ G.carrier ∧ y ∈ G.carrier ⇒ (f(x) = f(y) ⇔ q(x) = q(y))",
+			Derive(func(b *Argument) {
+				x, y := b.FixAs[A]("x"), b.FixAs[A]("y")
+				inside := b.Assume()
+				difference := b.Have(
+					"equal images mean the difference belongs to the kernel",
+					"f(x) = f(y) ⇔ G.mul(G.inv(x), y) ∈ N",
+					By(Normalized, given, kernel, inside, group_homomorphism.EqIffInKernel.At(G, G, f, x, y)))
+				b.Show(
+					"the same difference tests equality of cosets",
+					By(
+						projection,
+						grp,
+						subgroups,
+						inside,
+						difference,
+						group.CosetMapDef.At(b.TermAs[Op[A]]("G.mul"), N),
+						group.LeftCosetEqOn.At(G, x, y, N)))
+			}))
+		inside := a.Have(
+			"the kernel lies in the carrier",
+			"N ⊆ G.carrier",
+			By(subgroups, group.SubgroupSubset.At(G, N)))
+		cosets := a.Have(
+			"every kernel coset has a representative",
+			"left_cosets(G.mul, G.carrier, N) = image(q, G.carrier)",
+			By(Normalized, projection, grp, inside, LeftCosetsImage.At(G, N)))
+		imageCount := a.Have(
+			"the image has one point for every kernel coset",
+			"card(I) = card(left_cosets(G.mul, G.carrier, N))",
+			By(
+				Normalized,
+				given,
+				image,
+				fibres,
+				cosets,
+				finite_set.FiniteImage.At(q, carrier),
+				cardinality.CardImageSameFibres.At(f, q, carrier)))
+		kernelCount := a.Have(
+			"count the group by kernel cosets",
+			"card(G.carrier) = card(N) * card(I)",
+			By(Normalized, given, grp, subgroups, imageCount, LagrangeIndex.At(G, N)))
+		groupCount := a.Have(
+			"count it again by image cosets",
+			"card(G.carrier) = card(I) * card(left_cosets(G.mul, G.carrier, I))",
+			By(given, grp, subgroups, LagrangeIndex.At(G, I)))
+		groupPositive := a.Have(
+			"the group contains its identity",
+			"card(G.carrier) ≠ 0",
+			ByArith(given, grp, finite_group.CarrierCardPositive.At(G)))
+		n, i, j :=
+			a.TermAs[Nat]("card(N)"),
+			a.TermAs[Nat]("card(I)"),
+			a.TermAs[Nat]("card(left_cosets(G.mul, G.carrier, I))")
+		positive := a.Have(
+			"the common image factor is positive",
+			"card(I) ≠ 0",
+			By(Normalized, groupPositive, kernelCount, nat_arith.MulEqZero.At(n, i)))
+		a.Show(
+			"cancel the common image order",
+			By(
+				kernelCount,
+				groupCount,
+				positive,
+				nat_arith.MulSym.At(n, i),
+				nat_arith.MulEqLCancel.At(i, n, j)))
+	}),
+})}
+
+// normalSetProductSwap — a normal subgroup n commutes as a set with any
+// subset s of the carrier: a point x * y of sn is the conjugate
+// x * y * G.inv(x), a point of n, times x, and a point y * x of ns is x
+// times the conjugate G.inv(x) * y * x.
+func normalSetProductSwap(ctx *Script) *GoalStackNode {
+	return ctx.Lemma(group.GroupOn.Statement(Statement{
+		Binders: "∀s n:set(A).",
+		Hypotheses: []string{
+			"s ⊆ G.carrier",
+			"normal_subgroup(G, n)",
+		},
+		Conclusion: "set_mul(s, n) = set_mul(n, s)",
+	}), func(a *Argument, grp group.GroupFact[on.G], s, n *Expr[Set[A]], given Fact) {
+		parts := a.Conjuncts(
+			given,
+			"s lies in G.carrier",
+			"n is normal in G")
+		sInCarrier, normal := parts[0], parts[1]
+		sPoints := a.Unfolded(sInCarrier, set_basic.SubsetDef)
+		nPoints := a.Unfolded(
+			group.SubgroupSubset.Read(group.NormalSubgroupSubgroup.Read(normal)).AsFact(),
+			set_basic.SubsetDef)
+		a.Do(Simp(Fwd(set_basic.Extension)))
+		a.FixAs[A]("z")
+		a.Iff()
+		a.Forward(
+			"a point x * y of sn is the conjugate x * y * G.inv(x), a point of n, times x",
+			func(b *Argument, member Fact) {
+				x, y, split := b.Unpack2As[A, A](b.Have(
+					"z is x * y with x in s and y in n",
+					"∃x y:A. x ∈ s ∧ y ∈ n ∧ z = x * y",
+					By(member, InSetMul)), "x", "y")
+				factors := b.Conjuncts(
+					split,
+					"x lies in s",
+					"y lies in n",
+					"z is x * y")
+				xC := b.MemberOf[on.G](x, b.Have(
+					"x lies in G.carrier",
+					"x ∈ G.carrier",
+					By(sPoints, factors[0])))
+				yC := b.MemberOf[on.G](y, b.Have(
+					"y lies in G.carrier",
+					"y ∈ G.carrier",
+					By(nPoints, factors[1])))
+				conjugate := b.Have(
+					"n holds the conjugate of its point y by x",
+					"x * y * G.inv(x) ∈ n",
+					By(group.NormalSubgroupConjugate, normal, xC, factors[1]))
+				b.Do(factors[2].Rw(), Simp(Fwd(InSetMul)))
+				b.Take(b.TermAs[A]("x * y * G.inv(x)"))
+				b.Take(x)
+				b.Show(
+					"the conjugate lies in n, x in s, and the conjugate times x is x * y, G.inv(x) * x cancelling",
+					By(
+						conjugate,
+						factors[0],
+						group.InvMulCancelRightOn.Read(grp).At(xC, group.MulIn.Read(grp).At(xC, yC))))
+			})
+		a.Backward(
+			"a point y * x of ns is x times the conjugate G.inv(x) * y * x, a point of n",
+			func(b *Argument, member Fact) {
+				y, x, split := b.Unpack2As[A, A](b.Have(
+					"z is y * x with y in n and x in s",
+					"∃y x:A. y ∈ n ∧ x ∈ s ∧ z = y * x",
+					By(member, InSetMul)), "y", "x")
+				factors := b.Conjuncts(
+					split,
+					"y lies in n",
+					"x lies in s",
+					"z is y * x")
+				xC := b.MemberOf[on.G](x, b.Have(
+					"x lies in G.carrier",
+					"x ∈ G.carrier",
+					By(sPoints, factors[1])))
+				yC := b.MemberOf[on.G](y, b.Have(
+					"y lies in G.carrier",
+					"y ∈ G.carrier",
+					By(nPoints, factors[0])))
+				inverse := group.InvIn.Read(grp).At(xC)
+				conjugate := b.Have(
+					"n holds the conjugate of its point y by G.inv(x), and G.inv(G.inv(x)) is x",
+					"G.inv(x) * y * x ∈ n",
+					By(
+						Normalized,
+						inverse,
+						factors[0],
+						group.NormalSubgroupConjugate.Read(normal).AsFact().At(inverse, y),
+						group.InvInvOn.Read(grp).At(xC)))
+				b.Do(factors[2].Rw(), Simp(Fwd(InSetMul)))
+				b.Take(x)
+				b.Take(b.TermAs[A]("G.inv(x) * y * x"))
+				b.Show(
+					"x lies in s, the conjugate in n, and x times the conjugate "+
+						"regroups to x * (G.inv(x) * y) times x, which is y * x",
+					By(
+						factors[1],
+						conjugate,
+						group.AssocOn.Read(grp).At(xC, group.MulIn.Read(grp).At(inverse, yC), xC),
+						group.MulInvCancelLeftOn.Read(grp).At(xC, yC)))
+			})
+	})
+}
+
+// preimageOfSubsetImage — the points of the group that a homomorphism p
+// sends into the image of a subset s are the products of s with the kernel
+// t of p: p(z) = p(x) exactly when z lies in the kernel coset of x.
+func preimageOfSubsetImage(ctx *Script) *GoalStackNode {
+	return ctx.Lemma(Statement{
+		Binders: "∀G:group_ops(A). ∀H:group_ops(B). ∀p:(A → B). ∀s t:set(A). ∀z:A.",
+		Hypotheses: []string{
+			"group_homomorphism(G, H, p)",
+			"s ⊆ G.carrier",
+			"t = group_kernel(H.one, G.carrier, p)",
+			"z ∈ G.carrier",
+		},
+		Conclusion: "p(z) ∈ image(p, s) ⇔ z ∈ set_mul(G.mul, s, t)",
+	}, func(
+		a *Argument,
+		G *Expr[GroupOps[A]],
+		H *Expr[GroupOps[B]],
+		p *Arrow[A, B],
+		s, t *Expr[Set[A]],
+		z *Expr[A],
+		given Fact,
+	) {
+		mul := a.TermAs[Op[A]]("G.mul")
+		fibre := a.Have(
+			"the points with a common image form a kernel coset",
+			"∀x:A. x ∈ s ⇒ (p(x) = p(z) ⇔ z ∈ left_coset(G.mul, x, t))",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				ins := b.Assume()
+				point := b.Have(
+					"the representative is in the group",
+					"x ∈ G.carrier",
+					BySets(ins, given))
+				b.Show(
+					"apply the kernel-coset criterion",
+					By(Normalized, point, given, group_homomorphism.EqIffInLeftCoset.At(G, H, p, x, z)))
+			}))
+		coset := a.Have(
+			"membership in the coset means multiplication by a kernel element",
+			"∀x:A. x ∈ s ⇒ (z ∈ left_coset(G.mul, x, t) ⇔ ∃y:A. y ∈ t ∧ z = G.mul(x, y))",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				b.Assume()
+				b.Show(
+					"unfold the image under left multiplication",
+					BySets(group.LeftCosetDef.At(mul, x, t)))
+			}))
+		a.Show(
+			"the union of these fibres is the product with the kernel",
+			BySets(fibre, coset, InSetMul.At(mul, s, t, z)))
+	})
+}
+
+// liftedCosetFibres — two points of the group have one coset of the image of
+// a subgroup s after projecting by p exactly when their difference lies in s
+// times the kernel t of p.
+func liftedCosetFibres(ctx *Script, preimage *GoalStackNode) *GoalStackNode {
+	return ctx.Lemma(Statement{
+		Binders: "∀G:group_ops(A). ∀H:group_ops(B). ∀p:(A → B). ∀s t:set(A). ∀x y:A.",
+		Hypotheses: []string{
+			"group_homomorphism(G, H, p)",
+			"subgroup(G, s)",
+			"t = group_kernel(H.one, G.carrier, p)",
+			"x ∈ G.carrier",
+			"y ∈ G.carrier",
+		},
+		Conclusion: "coset_map(H.mul, image(p, s), p(x)) = coset_map(H.mul, image(p, s), p(y)) ⇔ " +
+			"G.mul(G.inv(x), y) ∈ set_mul(G.mul, s, t)",
+	}, func(
+		a *Argument,
+		G *Expr[GroupOps[A]],
+		H *Expr[GroupOps[B]],
+		p *Arrow[A, B],
+		s, t *Expr[Set[A]],
+		x, y *Expr[A],
+		given Fact,
+	) {
+		h := a.Conjuncts(
+			given,
+			"p is a homomorphism",
+			"s is a subgroup",
+			"t is the kernel of p",
+			"x lies in G",
+			"y lies in G")
+		source := a.Have(
+			"the source is a group",
+			"group_on(G)",
+			By(h[0], group_homomorphism.Source.At(G, H, p)))
+		target := a.Have(
+			"the target is a group",
+			"group_on(H)",
+			By(h[0], group_homomorphism.Target.At(G, H, p)))
+		points := a.Have(
+			"both projected points are in the target",
+			"p(x) ∈ H.carrier ∧ p(y) ∈ H.carrier",
+			By(
+				h[0],
+				h[3],
+				h[4],
+				group_homomorphism.MapIn.At(G, H, p, x),
+				group_homomorphism.MapIn.At(G, H, p, y)))
+		inverse := a.Have(
+			"the first inverse is in the source",
+			"G.inv(x) ∈ G.carrier",
+			By(source, h[3], group.InvIn.At(G, x)))
+		inv := a.TermAs[A]("G.inv(x)")
+		difference := a.Have(
+			"the difference is in the source",
+			"G.mul(G.inv(x), y) ∈ G.carrier",
+			By(source, inverse, h[4], group.MulIn.At(G, inv, y)))
+		project := a.Have(
+			"the projection carries the difference to the difference",
+			"p(G.mul(G.inv(x), y)) = H.mul(H.inv(p(x)), p(y))",
+			By(
+				Normalized,
+				h[0],
+				inverse,
+				h[3],
+				h[4],
+				group_homomorphism.MapInv.At(G, H, p, x),
+				group_homomorphism.MapMul.At(G, H, p, inv, y)))
+		image := a.TermAs[Set[B]]("image(p, s)")
+		imageSubgroup := a.Have(
+			"the image of the subgroup is a subgroup",
+			"subgroup(H, image(p, s))",
+			By(h[0], h[1], group_homomorphism.SubgroupImage.At(G, H, p, s)))
+		criterion := a.Have(
+			"the cosets agree when the target difference belongs to the image",
+			"coset_map(H.mul, image(p, s), p(x)) = coset_map(H.mul, image(p, s), p(y)) ⇔ "+
+				"H.mul(H.inv(p(x)), p(y)) ∈ image(p, s)",
+			By(
+				imageSubgroup,
+				target,
+				points,
+				group.CosetMapDef.At(a.TermAs[Op[B]]("H.mul"), image),
+				group.LeftCosetEqOn.At(H, p.Apply(x), p.Apply(y), image)))
+		product := a.Have(
+			"lift membership of the projected difference to the source product",
+			"p(G.mul(G.inv(x), y)) ∈ image(p, s) ⇔ G.mul(G.inv(x), y) ∈ set_mul(G.mul, s, t)",
+			By(
+				h[0],
+				h[2],
+				difference,
+				group.SubgroupSubset.At(G, s),
+				h[1],
+				At(
+					ctx.AtTypeVars(preimage, TypeBinder.BindA[A](), TypeBinder.BindB[B]()),
+					G,
+					H,
+					p,
+					s,
+					t,
+					a.TermAs[A]("G.mul(G.inv(x), y)"))))
+		a.Show(
+			"substitute the projected difference in the coset criterion",
+			By(criterion, project, product))
+	})
+}
+
+// cosetsThroughSurjection — through a homomorphism onto H, the cosets of a
+// subgroup N of H are the cosets of the images of the source's points.
+func cosetsThroughSurjection(ctx *Script) *GoalStackNode {
+	return ctx.Lemma(Statement{
+		Binders: "∀G:group_ops(A). ∀H:group_ops(B). ∀p:(A → B). ∀N:set(B).",
+		Hypotheses: []string{
+			"group_homomorphism(G, H, p)",
+			"image(p, G.carrier) = H.carrier",
+			"subgroup(H, N)",
+		},
+		Conclusion: "left_cosets(H.mul, H.carrier, N) = image(λx:A. coset_map(H.mul, N, p(x)), G.carrier)",
+	}, func(
+		a *Argument,
+		G *Expr[GroupOps[A]],
+		H *Expr[GroupOps[B]],
+		p *Arrow[A, B],
+		N *Expr[Set[B]],
+		given Fact,
+	) {
+		cosetMap := a.TermAs[Fun[B, Set[B]]]("coset_map(H.mul, N)")
+		target := a.Have(
+			"the target is a group",
+			"group_on(H)",
+			By(given, group_homomorphism.Target.At(G, H, p)))
+		inside := a.Have(
+			"the subgroup lies in the target",
+			"N ⊆ H.carrier",
+			By(given, group.SubgroupSubset.At(H, N)))
+		cosets := a.Have(
+			"the cosets are the image of the coset map",
+			"left_cosets(H.mul, H.carrier, N) = image(coset_map(H.mul, N), H.carrier)",
+			By(target, inside, LeftCosetsImage.At(H, N)))
+		pull := a.Have(
+			"every representative may be taken from the source",
+			"image(coset_map(H.mul, N), H.carrier) = image(λx:A. coset_map(H.mul, N, p(x)), G.carrier)",
+			By(
+				Normalized,
+				given,
+				set_image.ImageCompose.At(cosetMap, p, a.TermAs[Set[A]]("G.carrier")),
+				functions.ComposeApply.At(cosetMap, p)))
+		a.Show(
+			"the composite projection covers the cosets",
+			By(cosets, pull))
+	})
+}
+
+// FiniteQuotientKernelInterchange — let p and q map G onto finite groups H₁
+// and H₂, with kernels the images of g and of f, and let f' and g' be the
+// endomorphisms of H₁ and H₂ that f and g induce. Then f' and g' have kernels
+// of one order. The order of each kernel is the index of the image of its
+// endomorphism, and two points of G give one coset of the image of f' in H₁
+// exactly when their difference lies in f(G)·g(G), and one coset of the image
+// of g' in H₂ exactly when it lies in g(G)·f(G). The kernel g(G) of p is
+// normal, so the two products are one set.
+var FiniteQuotientKernelInterchange = finiteQuotientKernelInterchangeThm{family.Add(registry.ProofEntry{
+	Name: "FiniteQuotientKernelInterchange",
+	Key:  "prop_121360a58f36168e",
+	Build: family.Sections(Statement{
+		Binders: "∀G:group_ops(A). " +
+			"∀H₁:group_ops(B). " +
+			"∀H₂:group_ops(C). " +
+			"∀p:(A → B). " +
+			"∀q:(A → C). " +
+			"∀f g:(A → A). " +
+			"∀f':(B → B). " +
+			"∀g':(C → C).",
+		Hypotheses: []string{
+			"group_homomorphism(G, H₁, p)",
+			"group_homomorphism(G, H₂, q)",
+			"group_homomorphism(H₁, H₁, f')",
+			"group_homomorphism(H₂, H₂, g')",
+			"finite(H₁.carrier)",
+			"finite(H₂.carrier)",
+			"image(p, G.carrier) = H₁.carrier",
+			"image(q, G.carrier) = H₂.carrier",
+			"group_kernel(H₁.one, G.carrier, p) = image(g, G.carrier)",
+			"group_kernel(H₂.one, G.carrier, q) = image(f, G.carrier)",
+			"∀x:A. x ∈ G.carrier ⇒ f'(p(x)) = p(f(x))",
+			"∀x:A. x ∈ G.carrier ⇒ g'(q(x)) = q(g(x))",
+		},
+		Conclusion: "card(group_kernel(H₁.one, H₁.carrier, f')) = " +
+			"card(group_kernel(H₂.one, H₂.carrier, g'))",
+	},
+		func(ctx *Script, headline string) *GoalStackNode {
+			swap := normalSetProductSwap(ctx)
+			fibre := liftedCosetFibres(ctx, preimageOfSubsetImage(ctx))
+			cosets := cosetsThroughSurjection(ctx)
+			return ctx.Theorem(headline, func(
+				a *Argument,
+				G *Expr[GroupOps[A]],
+				H1 *Expr[GroupOps[B]],
+				H2 *Expr[GroupOps[C]],
+				p *Arrow[A, B],
+				q *Arrow[A, C],
+				f, g *Arrow[A, A],
+				fPrime *Arrow[B, B],
+				gPrime *Arrow[C, C],
+				given Fact,
+			) {
+				h := a.Conjuncts(
+					given,
+					"p is a homomorphism",
+					"q is a homomorphism",
+					"f' is an endomorphism of H₁",
+					"g' is an endomorphism of H₂",
+					"H₁ is finite",
+					"H₂ is finite",
+					"p is onto",
+					"q is onto",
+					"the kernel of p is the image of g",
+					"the kernel of q is the image of f",
+					"f' and p commute",
+					"g' and q commute")
+				s, sDef := a.LetAs[Set[A]]("s", "image(f, G.carrier)")
+				t, tDef := a.LetAs[Set[A]]("t", "image(g, G.carrier)")
+				u, uDef := a.LetAs[Fun[A, Set[B]]]("u", "λx:A. coset_map(H₁.mul, image(f', H₁.carrier), p(x))")
+				v, vDef := a.LetAs[Fun[A, Set[C]]]("v", "λx:A. coset_map(H₂.mul, image(g', H₂.carrier), q(x))")
+				carrier := a.TermAs[Set[A]]("G.carrier")
+				source := a.Have(
+					"the source is a group",
+					"group_on(G)",
+					By(h[0], group_homomorphism.Source.At(G, H1, p)))
+				kernels := a.Have(
+					"s and t are the kernels of q and p, so subgroups, and t is normal",
+					"subgroup(G, s) ∧ subgroup(G, t) ∧ normal_subgroup(G, t)",
+					By(
+						Normalized,
+						h[0],
+						h[1],
+						h[8],
+						h[9],
+						group_homomorphism.KernelSubgroup.At(G, H2, q),
+						group_homomorphism.KernelSubgroup.At(G, H1, p),
+						group_homomorphism.KernelNormal.At(G, H1, p)))
+				product := a.Have(
+					"the normal subgroup t commutes with s as a set",
+					"set_mul(G.mul, s, t) = set_mul(G.mul, t, s)",
+					By(source, kernels, group.SubgroupSubset.At(G, s), At(swap, G, s, t)))
+				firstImage := a.Have(
+					"p carries s onto the image of f'",
+					"image(f', H₁.carrier) = image(p, s)",
+					BySets(h[6], h[10], sDef))
+				secondImage := a.Have(
+					"q carries t onto the image of g'",
+					"image(g', H₂.carrier) = image(q, t)",
+					BySets(h[7], h[11], tDef))
+				same := a.Have(
+					"the two coset projections have the same fibres",
+					"∀x y:A. x ∈ G.carrier ∧ y ∈ G.carrier ⇒ (u(x) = u(y) ⇔ v(x) = v(y))",
+					Derive(func(b *Argument) {
+						x, y := b.FixAs[A]("x"), b.FixAs[A]("y")
+						points := b.Assume()
+						first := b.Have(
+							"the first fibre tests the difference against s·t",
+							"u(x) = u(y) ⇔ G.mul(G.inv(x), y) ∈ set_mul(G.mul, s, t)",
+							By(
+								uDef,
+								firstImage,
+								h[0],
+								kernels,
+								h[8],
+								points,
+								At(
+									ctx.AtTypeVars(fibre, TypeBinder.BindA[A](), TypeBinder.BindB[B]()),
+									G,
+									H1,
+									p,
+									s,
+									t,
+									x,
+									y)))
+						second := b.Have(
+							"the second tests it against t·s",
+							"v(x) = v(y) ⇔ G.mul(G.inv(x), y) ∈ set_mul(G.mul, t, s)",
+							By(
+								vDef,
+								secondImage,
+								h[1],
+								kernels,
+								h[9],
+								points,
+								At(
+									ctx.AtTypeVars(fibre, TypeBinder.BindA[A](), TypeBinder.BindB[C]()),
+									G,
+									H2,
+									q,
+									t,
+									s,
+									x,
+									y)))
+						b.Show(
+							"the two products are one set",
+							By(Normalized, first, second, product))
+					}))
+				firstCosets := a.Have(
+					"the cosets of the image of f' are the values of u",
+					"left_cosets(H₁.mul, H₁.carrier, image(f', H₁.carrier)) = image(u, G.carrier)",
+					By(
+						uDef,
+						h[0],
+						h[6],
+						h[2],
+						group_homomorphism.ImageSubgroup.At(H1, H1, fPrime),
+						At(
+							ctx.AtTypeVars(cosets, TypeBinder.BindA[A](), TypeBinder.BindB[B]()),
+							G,
+							H1,
+							p,
+							a.TermAs[Set[B]]("image(f', H₁.carrier)"))))
+				secondCosets := a.Have(
+					"the cosets of the image of g' are the values of v",
+					"left_cosets(H₂.mul, H₂.carrier, image(g', H₂.carrier)) = image(v, G.carrier)",
+					By(
+						vDef,
+						h[1],
+						h[7],
+						h[3],
+						group_homomorphism.ImageSubgroup.At(H2, H2, gPrime),
+						At(
+							ctx.AtTypeVars(cosets, TypeBinder.BindA[A](), TypeBinder.BindB[C]()),
+							G,
+							H2,
+							q,
+							a.TermAs[Set[C]]("image(g', H₂.carrier)"))))
+				finiteValues := a.Have(
+					"v takes finitely many values, one for each coset of a finite group",
+					"finite(image(v, G.carrier))",
+					By(
+						h[5],
+						secondCosets,
+						LeftCosetsFinite.At(
+							a.TermAs[Op[C]]("H₂.mul"),
+							a.TermAs[Set[C]]("H₂.carrier"),
+							a.TermAs[Set[C]]("image(g', H₂.carrier)"))))
+				equal := a.Have(
+					"maps with the same fibres take equally many values",
+					"card(image(u, G.carrier)) = card(image(v, G.carrier))",
+					By(finiteValues, same, cardinality.CardImageSameFibres.At(u, v, carrier)))
+				a.Show(
+					"each kernel order is the index of the image of its endomorphism",
+					By(
+						firstCosets,
+						secondCosets,
+						equal,
+						h[2],
+						h[3],
+						h[4],
+						h[5],
+						FiniteEndomorphismKernelIndex.At(H1, fPrime),
+						FiniteEndomorphismKernelIndex.At(H2, gPrime)))
+			})
 		}),
 })}

@@ -39,10 +39,11 @@ func TestSitePages(t *testing.T) {
 		require.NoError(t, err)
 		page := string(data)
 		require.True(t, strings.HasPrefix(page, "<!doctype html>\n<!-- Written by `xugo browse ‐‐write` from the proof registry (library/visualize). -->\n"), "%s: a comment holds no double hyphen", path)
-		for _, slot := range []string{pageNoticeSlot, pageSharedSlot, proofHeadSlot, proofSideSlot} {
+		for _, slot := range []string{pageNoticeSlot, pageSharedSlot, siteOwnSlot, proofHeadSlot, proofSideSlot} {
 			require.NotContains(t, page, slot)
 		}
 		require.Contains(t, page, "window.xugoSite = ", "%s holds what the pages share", path)
+		require.Contains(t, page, "const OWN = new Set([]);", "%s: a site told of no own page names none", path)
 		require.Contains(t, page, "fetch(path)", "%s reads the site's files", path)
 		for _, outside := range []string{"<link", " src=", "@import", "url(http", `fetch("http`, `href="/`, `href="http`} {
 			require.NotContains(t, page, outside, "%s asks for nothing outside the site, and by no address of its own", path)
@@ -354,15 +355,27 @@ func TestSiteOwnPages(t *testing.T) {
 	require.Error(t, s.Own(map[string]string{part: "a part"}), "%s is drawn as its door call", part)
 	require.Empty(t, s.own, "a refused list names no page")
 
-	require.NoError(t, s.Own(map[string]string{theorem: `a theorem & its "words"`, definition: ""}))
+	used := said.Uses[0]
+	require.NotContains(t, []string{theorem, definition}, used)
+	require.NoError(t, s.Own(map[string]string{theorem: `a theorem & its "words"`, definition: "", used: ""}))
 	paths := s.Paths()
-	own := []string{MemberPage(definition), MemberPage(theorem)}
+	own := []string{MemberPage(definition), MemberPage(theorem), MemberPage(used)}
 	slices.Sort(own)
-	require.Equal(t, own, paths[len(paths)-2:], "the own pages come last, in id order")
+	require.Equal(t, own, paths[len(paths)-3:], "the own pages come last, in id order")
 	for _, path := range own {
 		id, ok := memberAt(path)
 		require.True(t, ok, path)
 		require.Equal(t, path, MemberPage(id))
+	}
+
+	// Every page names the units given a page of their own, for the
+	// script's links to lead there.
+	ids := []string{definition, theorem, used}
+	slices.Sort(ids)
+	for _, path := range append([]string{siteFamiliesPage, siteProofPage}, own...) {
+		data, err := s.File(path)
+		require.NoError(t, err, path)
+		require.Contains(t, string(data), "const OWN = new Set("+string(encode(ids))+");", path)
 	}
 
 	generic, err := s.File(siteProofPage)
@@ -381,9 +394,20 @@ func TestSiteOwnPages(t *testing.T) {
 	require.NotEmpty(t, glossText(said.Gloss))
 	require.Contains(t, page, `data-member="`+theorem+`"`)
 	require.Contains(t, page, `<div class="statement">`+html.EscapeString(said.Members[0].Text)+`</div>`)
+	// A unit with a page of its own is linked there, any other to
+	// proof.html, each page at its path without ".html": used is one, a
+	// unit citing the theorem the other.
 	for _, id := range append(slices.Clone(said.Uses), said.UsedBy...) {
-		require.Contains(t, page, `<a href="`+html.EscapeString(proofLink(id))+`">`, "%s is linked", id)
+		link := "proof?m=" + pathEscape(id)
+		if id == used || id == definition {
+			link = pathEscape(strings.TrimSuffix(MemberPage(id), ".html"))
+		}
+		require.Equal(t, link, s.link(id), id)
+		require.Contains(t, sideOf(page), `<a href="`+html.EscapeString(link)+`">`, "%s is linked", id)
 	}
+	require.NotEqual(t, used, said.UsedBy[0])
+	require.Contains(t, sideOf(page), `<a href="`+html.EscapeString("proof?m="+pathEscape(said.UsedBy[0]))+`">`)
+	require.NotContains(t, sideOf(page), `.html"`, "a link names a page by its path without .html")
 	// Outside its head and its sidebar the page is proof.html.
 	head := page[strings.Index(page, "<base "):strings.Index(page, "<script>document.documentElement")]
 	rest := strings.Replace(strings.Replace(page, head, "<title>XuGo proof graph</title>\n", 1), sideOf(page), "", 1)
@@ -410,10 +434,11 @@ func TestSiteOwnPages(t *testing.T) {
 	require.ErrorIs(t, err, ErrNoPage)
 }
 
-// sideOf is the sidebar a member's own page is written with.
+// sideOf is the sidebar a member's own page is written with: what the
+// page's sidebar holds, up to the close of its body and of the sidebar.
 func sideOf(page string) string {
 	from := strings.Index(page, `<div class="prerendered"`)
-	return page[from:strings.Index(page, "</div>\n    <div class=\"side-foot\">")]
+	return page[from:strings.Index(page, "</div>\n  </aside>")]
 }
 
 // A chapter's words are marked up as the script marks them: a formula
@@ -429,7 +454,8 @@ func TestGlossMarkup(t *testing.T) {
 }
 
 // The site served answers its files by their paths, "/" being the
-// family graph's page, and refuses what is no reading.
+// family graph's page and a page answered at its path without ".html"
+// as well, and refuses what is no reading.
 func TestSiteServed(t *testing.T) {
 	c, fold := load(t)
 	s := NewSite(c, "xugo browse")
@@ -445,9 +471,11 @@ func TestSiteServed(t *testing.T) {
 		return answer.StatusCode, answer.Header.Get("Content-Type"), string(body)
 	}
 	for path, file := range map[string]string{
-		"/":                siteFamiliesPage,
-		"/index.html":      siteFamiliesPage,
-		"/proof.html":      siteProofPage,
+		"/":           siteFamiliesPage,
+		"/index.html": siteFamiliesPage,
+		"/proof.html": siteProofPage,
+		"/proof":      siteProofPage,
+		"/" + strings.TrimSuffix(MemberPage(fold.units()[0]), ".html"): MemberPage(fold.units()[0]),
 		"/" + siteFamilies: siteFamilies,
 		"/" + siteFamilyDir + c.Families[0].Name + ".json":     siteFamilyDir + c.Families[0].Name + ".json",
 		"/" + siteProofDir + sample(c, fold, 401)[0] + ".json": siteProofDir + sample(c, fold, 401)[0] + ".json",

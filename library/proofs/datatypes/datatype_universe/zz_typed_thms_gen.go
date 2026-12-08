@@ -233,6 +233,18 @@ func (th numPairInjectiveThm) At(x_1, y_1, x_2, y_2 Typed[Nat]) Fact {
 	return At(th.entry, x_1, y_1, x_2, y_2)
 }
 
+type numPairNonzeroThm struct{ entry *registry.ProofEntry }
+
+func (th numPairNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th numPairNonzeroThm) DepName() string { return th.entry.Name }
+
+func (th numPairNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th numPairNonzeroThm) At(x, y Typed[Nat]) Fact {
+	return At(th.entry, x, y)
+}
+
 type numPairProjectionsThm struct{ entry *registry.ProofEntry }
 
 func (th numPairProjectionsThm) Entry() *registry.ProofEntry { return th.entry }

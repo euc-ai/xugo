@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/euc-ai/xugo/ext/dsl"
-	"github.com/euc-ai/xugo/library/registry"
 )
 
 // TestLintStatementStandardForm — every member is stated in the one
@@ -34,7 +33,7 @@ import (
 // binder, which reads as standard while the file does not.
 func TestLintStatementStandardForm(t *testing.T) {
 	checked := 0
-	for _, e := range registry.All() {
+	for _, e := range lintEntries(t) {
 		text := e.Build.Headline
 		if text == "" {
 			text = e.StatementText()
@@ -44,7 +43,7 @@ func TestLintStatementStandardForm(t *testing.T) {
 			t.Errorf("%s: %v", e.Name, err)
 		}
 	}
-	if checked == 0 {
+	if wholeCorpus(t) && checked == 0 {
 		t.Fatal("no statements seen — registry enumeration broke, the gate is vacuous")
 	}
 	t.Logf("checked %d statements", checked)
@@ -76,18 +75,15 @@ func TestLintStatementStandardForm(t *testing.T) {
 // binds and keys as its parts do. The census of the statements read, by
 // form, is logged.
 func TestLintStatementInParts(t *testing.T) {
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	forms := map[string]int{}
 	for _, f := range chapterProofFiles(t) {
-		af, err := parser.ParseFile(fset, f, nil, 0)
-		if err != nil {
-			t.Fatalf("parse %s: %v", f, err)
-		}
+		af := chapterAST(t, f)
 		for _, refusal := range statementsOutOfParts(fset, af, forms) {
 			t.Error(refusal)
 		}
 	}
-	if forms[statementFormParts] == 0 || forms[statementFormString] == 0 {
+	if wholeCorpus(t) && (forms[statementFormParts] == 0 || forms[statementFormString] == 0) {
 		t.Fatalf("no statements read in parts or as strings (%v) — the reader broke, the gate is vacuous", forms)
 	}
 	names := make([]string, 0, len(forms))

@@ -9,6 +9,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ring_of_integers"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -229,7 +230,7 @@ var integerBoxCardinality = integerBoxCardinalityThm{family.Add(registry.ProofEn
 						basisInfo,
 						finiteIndices,
 						weightedIn,
-						module.ModuleSumImage.Read(integerModule).At(
+						finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(integerModule)).At(
 							s, e, b.TermAs[Fun[A, A]]("λz:A. L.mul(integer_map(field_ring(L), h(z)), z)"))))
 			}))
 		imageBox := a.Have(
@@ -294,7 +295,7 @@ var integerBoxCardinality = integerBoxCardinalityThm{family.Add(registry.ProofEn
 								reindexed,
 								recovered,
 								coordinates,
-								module.ModuleSumCongruence.At(
+								finite_sum.ModuleSumCongruence.At(
 									c.TermAs[Fun[A, Fun[A, A]]]("L.add"),
 									c.TermAs[A]("L.zero"),
 									s,
@@ -516,7 +517,7 @@ var smallCoordinateIdealElement = smallCoordinateIdealElementThm{family.Add(regi
 						empty,
 						expansion,
 						oneNonzero,
-						module.ModuleSumEmpty.At(
+						finite_sum.ModuleSumEmpty.At(
 							b.TermAs[Op[A]]("L.add"),
 							b.TermAs[A]("L.zero"),
 							b.TermAs[Fun[A, A]](
@@ -747,8 +748,9 @@ var smallCoordinateIdealElement = smallCoordinateIdealElementThm{family.Add(regi
 						recovered,
 						weighted,
 						supplied,
-						module.ModuleSumImage.Read(moduleOn).At(s, e, b.TermAs[Fun[A, A]]("λz:A. L.mul(coeff(z), z)")),
-						module.ModuleSumCongruence.At(
+						finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(moduleOn)).At(
+							s, e, b.TermAs[Fun[A, A]]("λz:A. L.mul(coeff(z), z)")),
+						finite_sum.ModuleSumCongruence.At(
 							b.TermAs[Op[A]]("L.add"),
 							b.TermAs[A]("L.zero"),
 							s,
@@ -1038,7 +1040,7 @@ var smallNormIdealElement = smallNormIdealElementThm{family.Add(registry.ProofEn
 						empty,
 						expansion,
 						oneNonzero,
-						module.ModuleSumEmpty.At(b.TermAs[Op[A]]("L.add"), b.TermAs[A]("L.zero"),
+						finite_sum.ModuleSumEmpty.At(b.TermAs[Op[A]]("L.add"), b.TermAs[A]("L.zero"),
 							b.TermAs[Fun[A, A]](
 								"λy:A. "+
 									"    L.mul(module_basis_coordinates(restrict_ring(field_ring(L), integer_image(field_ring(L))), "+

@@ -5,19 +5,6 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-var SigmaCountableIntersection = sigmaCountableIntersectionThm{family.Add(registry.ProofEntry{
-	Name: "SigmaCountableIntersection",
-	Reading: "The index type num makes the family nonempty, so the intersection " +
-		"lies inside a(0) ⊆ Ω. An empty family would give the universal set.",
-	Deps: []registry.EntryLike{SigmaFiniteOperations},
-	Key:  "prop_5e1409ff2bdcc8e3",
-	Build: family.Card(Statement{Binders: "∀Ω:set(A). ∀S:set(set(A)). ∀a:(num → set(A)).",
-		Hypotheses: []string{"sigma_algebra_on(Ω, S)", "∀n:num. a(n) ∈ S"},
-		Conclusion: "⋂image(a, 𝕌) ∈ S"},
-		"Use the relative De Morgan identity; the sequence has "+
-			"a first term, so its intersection lies in the carrier."),
-})}
-
 var SigmaJoinUnion = sigmaJoinUnionThm{family.Add(registry.ProofEntry{
 	Name: "SigmaJoinUnion",
 	Key:  "prop_2ff95374383d25f4",

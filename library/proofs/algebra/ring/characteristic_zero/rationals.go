@@ -8,7 +8,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
@@ -1363,7 +1363,7 @@ var IntegerWeightedSumBound = integerWeightedSumBoundThm{family.Add(registry.Pro
 							"both empty sums are zero",
 							ByArith(
 								integerMap,
-								module.ModuleSumEmpty.At(b.TermAs[Op[A]]("L.add"), b.TermAs[A]("L.zero"), F),
+								finite_sum.ModuleSumEmpty.At(b.TermAs[Op[A]]("L.add"), b.TermAs[A]("L.zero"), F),
 								nat_sum.Clauses.Inst(TypeBinder.BindA[Nat](), TypeBinder.BindC[Nat]()),
 								int_real_lift.AbsOfZero))
 					})),
@@ -1405,7 +1405,8 @@ var IntegerWeightedSumBound = integerWeightedSumBoundThm{family.Add(registry.Pro
 								finiteT,
 								fresh,
 								summands,
-								module.ModuleSumInsertMonoid.Read(comm_ring.AddMonoidOn.Read(field.RingOn.Read(L))).At(t, x, F)))
+								finite_sum.ModuleSumInsert.Read(comm_ring.AddMonoidOn.Read(field.RingOn.Read(L))).At(
+									t, x, F)))
 						represented := b.Have(
 							"adding the integer product represents the enlarged sum",
 							"integer_map(field_ring(L), c(x) * d(x) + z) = module_sum(L.add, L.zero, insert(x, t), F)",

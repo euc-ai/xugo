@@ -497,8 +497,8 @@ var coverMatchingObstructionDef = coverMatchingObstructionDefThm{family.Define(r
 			"    left_coset(intersection_cech_complex(R₀, " +
 			"            cover_aq_module⟨U:U⟩(R₀, S, u, N, 1), " +
 			"            cover_aq_restriction⟨U:U⟩(R₀, S, u, N, g, v, 1)).add, " +
-			"        cover_matching_cochain⟨U:U⟩(R, R₀, p₀, S, u, N, g, v, t, ι)(εz:(set(num) → " +
-			"                    prod(prod(B, B) → D, prod(prod(B, B) → D, A → D))). " +
+			"        cover_matching_cochain⟨U:U⟩(R, R₀, p₀, S, u, N, g, v, t, ι)( " +
+			"            εz:(set(num) → prod(prod(B, B) → D, prod(prod(B, B) → D, A → D))). " +
 			"                z ∈ cover_local_deformations(R, R₀, p₀, S, u, N, ι)), " +
 			"        coboundaries(intersection_cech_complex(R₀, " +
 			"                cover_aq_module⟨U:U⟩(R₀, S, u, N, 1), " +

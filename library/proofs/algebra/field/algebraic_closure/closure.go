@@ -611,3 +611,47 @@ var AlgebraicClosureFieldOn = algebraicClosureFieldOnThm{family.Add(registry.Pro
 			By(closed, MField, algebraic, imageSubfield, isomorphism))
 	}),
 })}
+
+// ClosedFieldEmbedding — every field maps by a ring homomorphism into an
+// algebraically closed field, its algebraic closure (AlgebraicClosureFieldOn):
+// the isomorphism onto the image of K followed by the inclusion of that
+// subfield.
+var ClosedFieldEmbedding = closedFieldEmbeddingThm{family.Add(registry.ProofEntry{
+	Name: "ClosedFieldEmbedding",
+	Key:  "prop_c125a7427f833f1b",
+	Build: family.Theorem("∀K:field_on(A). ∃M:field_ops(set(prod(num, num → A))). "+
+		"    algebraically_closed_field_on(M) ∧ "+
+		"    ring_homomorphism(field_ring(K), field_ring(M), «closureEmbedding»)",
+		func(a *Argument, K field.FieldFact[on.K]) {
+			M, closure := a.UnpackAs[FieldOps[ClosurePoint[A]]](AlgebraicClosureFieldOn.Read(K), "M")
+			parts := a.Conjuncts(
+				closure,
+				"M is a field",
+				"M is algebraically closed",
+				"the image of K is a subfield of M",
+				"K is isomorphic to it",
+				"M is algebraic over it")
+			closedField := a.Have(
+				"M is an algebraically closed field",
+				"algebraically_closed_field_on(M)",
+				By(parts[0], parts[1], AlgebraicallyClosedFieldOnIff.At(M)))
+			baseRing := a.TermAs[module_record.RingOps[A]]("field_ring(K)")
+			imageRing := a.TermAs[module_record.RingOps[ClosurePoint[A]]](
+				"restrict_ring(field_ring(M), image(«closureEmbedding», K.carrier))")
+			MRing := a.TermAs[module_record.RingOps[ClosurePoint[A]]]("field_ring(M)")
+			embedding := a.TermAs[Fun[A, ClosurePoint[A]]]("«closureEmbedding»")
+			inclusion := a.TermAs[Fun[ClosurePoint[A], ClosurePoint[A]]]("λy:set(prod(num, num → A)). y")
+			a.Take(M)
+			a.Show(
+				"the isomorphism onto the image of K, followed by the inclusion of that subfield of M",
+				By(
+					closedField,
+					parts[0],
+					parts[2],
+					parts[3],
+					ring_homomorphism.RingIsomorphismDef.At(baseRing, imageRing, embedding),
+					ring_homomorphism.SubfieldInclusionHom.At(
+						M, a.TermAs[Set[ClosurePoint[A]]]("image(«closureEmbedding», K.carrier)")),
+					ring_homomorphism.RingHomCompose.At(baseRing, imageRing, MRing, embedding, inclusion)))
+		}),
+})}

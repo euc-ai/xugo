@@ -29,6 +29,7 @@ Finite generation, torsion freeness and common-denominator localization remain d
 | `FiniteModuleTower` | inside a field L, with R ⊆ S rings and S finitely generated over R, a finitely generated S-submodule of L is a finitely generated R-submodule |
 | `FinitelyGeneratedFree` | inside a field L, a finitely generated S-submodule of L is free of finite rank over a principal ideal domain R ⊆ S over which S is a finitely generated module |
 | `FinitelyGeneratedSubmodule` | over a principal ideal domain, every submodule of a finitely generated module is finitely generated |
+| `FinitelyGeneratedImage` | a module that a linear map takes a finitely generated module onto is finitely generated |
 | `ModuleSaturationMono` | if d carries U into V, the saturation of U at d lies in the saturation of V at d |
 | `ModuleSaturationMember` | v lies in the saturation of U at s exactly when it is a vector that some power of s carries into U |
 | `ModuleSaturationHolds` | a set of vectors lies in its own saturation at any s |
@@ -44,6 +45,5 @@ Finite generation, torsion freeness and common-denominator localization remain d
 | `FiniteModulesSameLocalization` | finitely generated S-submodules with the same K-span have equal saturation at one nonzero scalar of S |
 | `FiniteSubringIntegral` | Every element of a subring of a field, finite as a module over a subring inside it, is integral over that subring |
 | `IntegralTowerOverPrincipal` | An element integral over a ring finite over a subring is integral over that subring |
-| `ConstantSubringSubmodule` | A subring of the field holding l is a submodule over l |
 | `PrincipalIdealDomainIntegrallyClosed` | a principal ideal domain inside a field is integrally closed in its field of fractions |
 | `PolynomialRingIntegrallyClosed` | k[t] is integrally closed in k(t), t algebraic or not |

@@ -1,5 +1,6 @@
-// power.go — the powers of a member of a group on a set, and the
-// exponents at which they lie in a subgroup.
+// power.go — the powers of a member of a group on a set, the exponents at
+// which they lie in a subgroup, the powers along a chain of roots, and
+// the alternating signs: a member negated again and again.
 
 package group
 
@@ -269,6 +270,111 @@ var PowInSubgroupIffDivides = powInSubgroupIffDividesThm{family.Add(registry.Pro
 								"g ^ 0 is the identity of G",
 								By(divides, subgroup, nat_divides.ZeroDivides, comm_monoid.MonoidPowDef, SubgroupOne))
 						})
+				})
+		}),
+})}
+
+// IteratedRootChain — in a chain of l-th roots in a group on a set, each
+// term is the l^n-th power of the term n places later: one more transition
+// multiplies the exponent by l.
+var IteratedRootChain = iteratedRootChainThm{family.Add(registry.ProofEntry{
+	Name: "IteratedRootChain",
+	Key:  "prop_3b301ae94a455e0e",
+	Build: GroupOn.Law(Statement{
+		Binders: "∀l:num. ∀r:(num → A). ∀j n:num.",
+		Hypotheses: []string{
+			"∀k:num. r(k) ∈ G.carrier ∧ r(k) = monoid_pow(G.mul, G.one, r(k + 1), l)",
+		},
+		Conclusion: "monoid_pow(G.mul, G.one, r(j + n), l ^ n) = r(j)",
+	},
+		func(a *Argument, grp GroupFact[on.G], l *Expr[Nat], r *Arrow[Nat, A], given Fact) {
+			j, n := a.FixAs[Nat]("j"), a.FixAs[Nat]("n")
+			a.Induct(n)
+			a.Base(
+				"zero transitions leave the coordinate fixed",
+				func(b *Argument) {
+					unchanged := b.Have(
+						"the initial index is j",
+						"j + 0 = j",
+						ByArith())
+					b.Show(
+						"the exponent is one",
+						By(Normalized, unchanged, given, nat_arith.NatPow, PowOne.Read(grp).AsFact().At(r.Apply(j))))
+				})
+			a.Step(
+				"one more transition multiplies the exponent by l",
+				func(b *Argument, ih Fact) {
+					next := b.Have(
+						"the later index is the successor of the preceding one",
+						"j + suc(n) = (j + n) + 1",
+						ByArith(nat_arith.Add1.At(n)))
+					step := b.Have(
+						"one transition raises the last coordinate to the l-th power",
+						"r(j + suc(n)) ∈ G.carrier ∧ r(j + n) = monoid_pow(G.mul,G.one,r(j + suc(n)),l)",
+						By(Normalized, given, next))
+					b.Show(
+						"compose the last power with the preceding n powers",
+						By(
+							ih,
+							given,
+							step,
+							nat_arith.NatPow,
+							PowPow.Read(grp).AsFact().At(b.TermAs[A]("r(j + suc(n))"), l, b.TermAs[Nat]("l ^ n"))))
+				})
+		}),
+})}
+
+// ---------------------------------------------------------------------------
+// The alternating signs
+// ---------------------------------------------------------------------------
+//
+// A member negated again and again: x, G.inv(x), x, …, the action of
+// (−1)^i written with the group's inverse.
+
+// AlternatingSignDef — `alternating_sign(one, neg, i)`: `one` at 0, and
+// `neg` applied once more at each step. At a member x and a group's
+// inverse it is x, G.inv(x), x, …; under a ring, which writes
+// `alternating_sign(i)` with its one and negation implicit, it is the
+// signs one, −one, one, ….
+var AlternatingSignDef = alternatingSignDefThm{family.Define(registry.DefEntry{
+	Name:     "AlternatingSignDef",
+	Key:      "prop_aa724367e7a9e55a",
+	Const:    "alternating_sign",
+	Type:     "A → (A → A) → num → A",
+	Implicit: []string{"one", "neg"},
+	Equations: []string{
+		"∀one:A. ∀neg:(A → A). alternating_sign(one, neg, 0) = one",
+		"∀one:A. ∀neg:(A → A). ∀i:num. " +
+			"    alternating_sign(one, neg, suc(i)) = neg(alternating_sign(one, neg, i))",
+	},
+})}
+
+// AlternatingSignIn — a member negated any number of times stays in the
+// carrier: by induction on i, the member itself at 0, and the carrier
+// closed under the inverse at each step.
+var AlternatingSignIn = alternatingSignInThm{family.Add(registry.ProofEntry{
+	Name: "AlternatingSignIn",
+	Key:  "prop_5aec14ddbda7a5a0",
+	Build: GroupOn.Law(Statement{
+		Binders: "∀x:A. ∀i:num.",
+		Hypotheses: []string{
+			"x ∈ G.carrier",
+		},
+		Conclusion: "alternating_sign(x, G.inv, i) ∈ G.carrier",
+	},
+		func(a *Argument, grp GroupFact[on.G], x *Member[A, on.G], i *Expr[Nat]) {
+			a.Induct(i)
+			a.Base(
+				"the sign at 0 is x itself",
+				Simp(Fwd(AlternatingSignDef)),
+				By(x))
+			a.Step(
+				"the sign at i + 1 is the inverse of the sign at i",
+				func(b *Argument, ih Fact) {
+					b.Show(
+						"the inverse of a member of the carrier",
+						Simp(Fwd(AlternatingSignDef)),
+						By(ih, InvIn, grp))
 				})
 		}),
 })}

@@ -137,7 +137,7 @@ func TestStructureRing_UnitFacts(t *testing.T) {
 		// A goal the context's equations decide alone does not read the
 		// unit facts: its close carries no evidence.
 		hyps := f.hyps([]core.Term{a, b, v}, f.nonzero(v))
-		w := NewArithCtxWithPolicy(hyps, ArithPolicy{Nat: true, Structure: true}, nil).
+		w := NewArithCtxWithPolicy(hyps, ArithPolicy{Nat: true, Structure: true, Stop: t.Context()}, nil).
 			Decide(core.Eq(f.p(f.q(a, v), b), f.p(b, f.q(a, v))))
 		require.NotNil(t, w)
 		require.True(t, prop.Rhs(w).Equals(prop.T))
@@ -160,6 +160,86 @@ func TestStructureRing_UnitFacts(t *testing.T) {
 		require.Nil(t, bound.proveNonzero(hyps, f.zero), "read v ≠ zero as evidence that zero is nonzero")
 		require.False(t, structureDecides(t, hyps, core.Eq(f.t(f.q(a, f.zero), f.zero), a)), "cancelled a division by zero")
 	}
+}
+
+// TestStructureRing_InsideAnAtom: at a field on a carrier set the
+// membership of an atom is not the membership of what stands inside it —
+// the argument of an inverse, the base of a symbolic power, the factors
+// of a product under an inverse, the atom that zero put for a divisor
+// leaves. The ring reads such a term on its own memberships: where the
+// context holds the atom's and lacks the inside's it finds no unit fact
+// and no evidence there and declines, the same sequent is decided once
+// the inside's are named, and a goal that reads nothing inside the atom
+// closes beside it.
+func TestStructureRing_InsideAnAtom(t *testing.T) {
+	fa := installFakeStructureRing(t)
+	f := fa.fieldWorld(true)
+	a, b, x, u, v := f.x("a"), f.x("b"), f.x("x"), f.x("u"), f.x("v")
+	g := ext.Var("g", core.MakeFun(fa.A, fa.A)).Core()
+	n := ext.Var("n", Numeral(1).Type()).Core()
+	gv, gZero := ext.Apply(g, v), ext.Apply(g, f.zero)
+	negV := f.ng(v)
+	power := ext.Apply(fa.monoidPow, f.mul, f.one, negV, n)
+	product, ratio := f.t(u, v), f.q(u, v)
+	refutes := func(hyps []Term, goal Term) bool {
+		w := NewArithCtxWithPolicy(hyps, ArithPolicy{Nat: true, Structure: true, StructureInstances: true, Stop: t.Context()}, nil).Decide(goal)
+		return w != nil && prop.Rhs(w).Equals(prop.F)
+	}
+	rows := []struct {
+		name    string
+		hyps    []Term // the atom's membership held, the inside's not
+		inside  []Term // what stands inside the atom
+		goal    Term
+		refuted bool // the inside's memberships named, the goal is refuted, not proved
+	}{
+		{name: "the divisor of an inverse atom, for its unit fact",
+			hyps:   []Term{f.in(a), f.in(b), f.in(f.i(v)), f.nonzero(v), core.Eq(f.t(b, f.i(v)), f.t(f.t(a, v), f.i(v)))},
+			inside: []Term{v}, goal: core.Eq(f.t(b, f.i(v)), a)},
+		{name: "the argument of an inverse, for the inverse's evidence",
+			hyps:   []Term{f.in(f.i(negV)), f.nonzero(v)},
+			inside: []Term{v}, goal: core.Eq(f.i(negV), f.zero), refuted: true},
+		{name: "the base of a symbolic power, for the power's evidence",
+			hyps:   []Term{f.in(power), f.nonzero(v)},
+			inside: []Term{v}, goal: core.Eq(power, f.zero), refuted: true},
+		{name: "the arguments of a quotient under an inverse",
+			hyps:   []Term{f.in(f.i(ratio)), f.nonzero(u), f.nonzero(v)},
+			inside: []Term{u, v}, goal: core.Eq(f.i(ratio), f.zero), refuted: true},
+		{name: "the factors of a product under an inverse",
+			hyps:   []Term{f.in(a), f.in(f.i(product))},
+			inside: []Term{u, v}, goal: core.Eq(f.t(a, f.i(product)), f.t(f.i(product), a))},
+		{name: "the factors of a product under an inverse, in a context equation",
+			hyps:   []Term{f.in(a), f.in(b), f.in(f.i(product)), core.Eq(f.p(a, a), f.t(b, f.i(product)))},
+			inside: []Term{u, v}, goal: core.Eq(f.p(f.p(a, a), b), f.p(f.t(b, f.i(product)), b))},
+		{name: "the atom zero put for a divisor leaves",
+			hyps:   []Term{f.in(a), f.in(v), f.in(gv), f.nonzero(f.t(gv, v))},
+			inside: []Term{gZero}, goal: core.Eq(f.t(f.q(a, v), v), a)},
+	}
+	for _, r := range rows {
+		hyps := append([]Term{f.fact}, r.hyps...)
+		require.False(t, structureDecides(t, hyps, r.goal), "%s: decided with no membership inside the atom", r.name)
+		require.False(t, refutes(hyps, r.goal), "%s: refuted with no membership inside the atom", r.name)
+		for _, s := range r.inside {
+			hyps = append(hyps, f.in(s))
+		}
+		if r.refuted {
+			require.True(t, refutes(hyps, r.goal), "%s: not refuted with the memberships named", r.name)
+		} else {
+			require.True(t, structureDecides(t, hyps, r.goal), "%s: declined with the memberships named", r.name)
+		}
+	}
+
+	// A common factor cancels beside an inverse atom whose argument has no
+	// membership: the cancellation reads the atom, not its argument.
+	beside := []Term{f.fact, f.in(a), f.in(b), f.in(x), f.in(f.i(v)), f.nonzero(x), f.nonzero(v),
+		core.Eq(f.t(x, f.t(a, f.i(v))), f.t(x, b))}
+	require.True(t, structureDecides(t, beside, core.Eq(f.t(a, f.i(v)), b)), "a cancellation beside the inverse atom was declined")
+
+	// The factors under an inverse are the atoms the ring names as lacking.
+	set, missing := StructureRingMissingMemberships([]Term{f.fact, f.in(a), f.in(f.i(product))},
+		core.Eq(f.t(a, f.i(product)), f.t(f.i(product), a)))
+	require.True(t, set.AlphaEquals(f.c))
+	require.Len(t, missing, 2)
+	require.True(t, missing[0].AlphaEquals(u) && missing[1].AlphaEquals(v), "named %v", missing)
 }
 
 // TestStructureRing_RealEmbedding: at an instance that names an injective
@@ -197,8 +277,8 @@ func TestStructureRing_RealEmbedding(t *testing.T) {
 	cancels := func(d Term) Term { // x / d · d = x
 		return core.Eq(ext.Apply(cmul, ext.Apply(cdiv, x, d), d), x)
 	}
-	with := ArithPolicy{Nat: true, Real: true, Structure: true, StructureInstances: true}
-	without := ArithPolicy{Nat: true, Structure: true, StructureInstances: true}
+	with := ArithPolicy{Nat: true, Real: true, Structure: true, StructureInstances: true, Stop: t.Context()}
+	without := ArithPolicy{Nat: true, Structure: true, StructureInstances: true, Stop: t.Context()}
 	decides := func(policy ArithPolicy, hyps []Term, goal Term) *prop.PropWrapper {
 		w := NewArithCtxWithPolicy(hyps, policy, nil).Decide(goal)
 		if w == nil || !prop.Rhs(w).Equals(prop.T) {

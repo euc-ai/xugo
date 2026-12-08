@@ -12,6 +12,13 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+// I is the statement letter this family's statements bind beyond
+// the shared A–E: the phantom of the HOL type variable :I, declared
+// here for every proof file of the family.
+type I struct{}
+
+func (I) Reify() HolType { return MakeVarType("I") }
+
 type deleteCommThm struct{ entry *registry.ProofEntry }
 
 func (th deleteCommThm) Entry() *registry.ProofEntry { return th.entry }
@@ -832,6 +839,22 @@ func (th unionIdempotThm) At[Type0 TypePhantom](s Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s)
 }
 
+type unionOfConstantFamilyThm struct{ entry *registry.ProofEntry }
+
+func (th unionOfConstantFamilyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unionOfConstantFamilyThm) DepName() string { return th.entry.Name }
+
+func (th unionOfConstantFamilyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unionOfConstantFamilyThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th unionOfConstantFamilyThm) At[Type0 TypePhantom](G Typed[Set[Set[Type0]]], η Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(G, η)
+}
+
 type unionUnivThm struct{ entry *registry.ProofEntry }
 
 func (th unionUnivThm) Entry() *registry.ProofEntry { return th.entry }
@@ -922,6 +945,22 @@ func (th unionsInsertEmptyThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th unionsInsertEmptyThm) At[Type0 TypePhantom](s Typed[Set[Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(s)
+}
+
+type unionsOfAgreeingFamiliesThm struct{ entry *registry.ProofEntry }
+
+func (th unionsOfAgreeingFamiliesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unionsOfAgreeingFamiliesThm) DepName() string { return th.entry.Name }
+
+func (th unionsOfAgreeingFamiliesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unionsOfAgreeingFamiliesThm) Inst(bindI, bindE, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindI, bindE, bindD)
+}
+
+func (th unionsOfAgreeingFamiliesThm) At[Type0, Type1, Type2 TypePhantom](Q Typed[Set[Type0]], G Typed[Set[Type1]], g Typed[Fun3[Type1, Type0, Type2, Bool]], z, s Typed[Fun2[Type0, Type2, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindE[Type1](), TypeBinder.BindD[Type2]()).At(Q, G, g, z, s)
 }
 
 type unionsPairThm struct{ entry *registry.ProofEntry }

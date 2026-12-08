@@ -16,11 +16,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
@@ -82,21 +83,22 @@ var AddGroup = addGroupThm{family.Add(registry.ProofEntry{
 var CommRing = commRingThm{family.Add(registry.ProofEntry{
 	Name: "CommRing",
 	Key:  "prop_174b933bdeb4e5fe",
-	Build: family.Instance(comm_ring.CommRing,
-		"comm_ring(complex_ring)",
-		Case(
-			"the additive group",
-			Cite(AddGroup)),
-		Case(
-			"the multiplicative monoid",
-			Cite(MulMonoid)),
-		Case(
-			"multiplication distributes over addition",
-			Simp(Parts, Fwd(ComplexAddDef), Fwd(ComplexMulDef)),
-			ByArith()),
-		Case(
-			"subtraction is addition of the negation",
-			Cite(ComplexSubDef))),
+	Build: family.Theorem("comm_ring(complex_ring)", func(a *Argument) {
+		a.Do(Simp(Fwd(comm_ring.CommRingMonoidIff)), SplitConjAll(
+			Case(
+				"the additive group",
+				Cite(AddGroup)),
+			Case(
+				"the multiplicative monoid",
+				Cite(MulMonoid)),
+			Case(
+				"multiplication distributes over addition",
+				Simp(Parts, Fwd(ComplexAddDef), Fwd(ComplexMulDef)),
+				ByArith()),
+			Case(
+				"subtraction is addition of the negation",
+				Cite(ComplexSubDef))))
+	}),
 })}
 
 // CommRingOn — ℂ is a commutative ring on its carrier, the whole type:
@@ -218,7 +220,7 @@ var ComplexCharacteristicZero = complexCharacteristicZeroThm{family.Add(registry
 		"characteristic_zero(complex_ring)",
 		func(arg *Argument) {
 			arg.Do(
-				Unfold(comm_ring.CharacteristicZeroDef),
+				Unfold(ring.CharacteristicZeroDef),
 				Simp(Fwd(ComplexRingDef), Fwd(AddPowOne)))
 			arg.FixAs[Nat]("n")
 			positive := arg.Assume()
@@ -297,6 +299,6 @@ var ComplexProductModuleSum = complexProductModuleSumThm{family.Add(registry.Pro
 		a.Show(
 			"Π is the iterated operation at complex multiplication, which the fold is",
 			Unfold(ComplexProductDef),
-			By(finite, module.ModuleSumIteratedOp.Read(MulMonoid).At(s, f)))
+			By(finite, finite_sum.ModuleSumIteratedOp.Read(MulMonoid).At(s, f)))
 	}),
 })}

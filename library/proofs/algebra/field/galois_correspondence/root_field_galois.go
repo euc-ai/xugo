@@ -971,10 +971,7 @@ var SeparableRootFieldGalois = separableRootFieldGaloisThm{family.Add(registry.P
 				inclusionHom := a.Have(
 					"the base field inclusion is a ring homomorphism",
 					"ring_homomorphism(restrict_ring(field_ring(L), K), field_ring(L), λx:A. x)",
-					By(
-						kField,
-						field.SubfieldSubring.Read(L).At(K),
-						ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(L)).At(K)))
+					By(kField, ring_homomorphism.SubfieldInclusionHom.Read(L).At(K)))
 				extendedInclusionHom := a.Have(
 					"the inclusion extended by zero is a ring homomorphism",
 					"ring_homomorphism(restrict_ring(field_ring(L), K), field_ring(L), h)",

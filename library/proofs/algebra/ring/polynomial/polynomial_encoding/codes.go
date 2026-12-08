@@ -9,7 +9,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
@@ -39,13 +39,13 @@ func integerPolynomialsInSlots(a *Argument) Fact {
 				a.TermAs[RingOps[Int]]("int_ring"), a.TermAs[Set[Nat]]("«U»"))))
 }
 
-// CodeTermsInSlots — the pieces a polynomial code is built from are integer polynomials in the
+// codeTermsInSlots — the pieces a polynomial code is built from are integer polynomials in the
 // variables of its slots «U»: the coordinate variables and the coefficient variables of the bounded
 // monomials, whose slots lie in «U», and with them, in the commutative ring of the integer
 // polynomials in those variables, the powers of the coordinate variables, their products, and
 // each term, a coefficient variable times a product.
-var CodeTermsInSlots = codeTermsInSlotsThm{family.Add(registry.ProofEntry{
-	Name: "CodeTermsInSlots",
+var codeTermsInSlots = codeTermsInSlotsThm{family.Add(registry.ProofEntry{
+	Name: "codeTermsInSlots",
 	Key:  "prop_22487375cd7adb",
 	Build: family.Theorem(Statement{
 		Binders: "∀n d c x:num.",
@@ -80,7 +80,7 @@ var CodeTermsInSlots = codeTermsInSlotsThm{family.Add(registry.ProofEntry{
 				ByArith(
 					polynomial_algebra.PolynomialAlgebraVarIn,
 					int_real_lift.CommRingOn,
-					MonomialSlots.At(n, d),
+					monomialSlots.At(n, d),
 					set_basic.InUnion))
 			powers := a.Have(
 				"the powers of the coordinate variables are polynomials in the slots",
@@ -89,7 +89,7 @@ var CodeTermsInSlots = codeTermsInSlotsThm{family.Add(registry.ProofEntry{
 			productsIn := a.Have(
 				"the monomials' products of powers are polynomials in the slots",
 				"∀m:(num → num). «product»(m) ∈ polynomial_algebra(int_ring, «U»)",
-				By(powers, module.ModuleSumInMonoid.Read(products), num_segment.FiniteBelowStrict))
+				By(powers, finite_sum.ModuleSumIn.Read(products), num_segment.FiniteBelowStrict))
 			termsIn := a.Have(
 				"each term of the code is a polynomial in the slots",
 				"∀m:(num → num). m ∈ bounded_monomials(n, d) ⇒ «term»(m) ∈ polynomial_algebra(int_ring, «U»)",
@@ -102,7 +102,7 @@ var CodeTermsInSlots = codeTermsInSlotsThm{family.Add(registry.ProofEntry{
 
 // PolynomialCodeSupport — a polynomial code is an integer polynomial whose variables lie in its
 // coefficient and coordinate blocks: the integer polynomials in the variables of the two blocks
-// form a commutative ring, which holds every term of the code (CodeTermsInSlots) and so their sum
+// form a commutative ring, which holds every term of the code (codeTermsInSlots) and so their sum
 // over the finitely many bounded monomials.
 var PolynomialCodeSupport = polynomialCodeSupportThm{family.Add(registry.ProofEntry{
 	Name: "PolynomialCodeSupport",
@@ -117,7 +117,7 @@ var PolynomialCodeSupport = polynomialCodeSupportThm{family.Add(registry.ProofEn
 			code := a.TermAs[IntegerPolynomial]("polynomial_code(n, d, c, x)")
 			sums := comm_ring.AddMonoidOn.Read(integerPolynomialsInSlots(a))
 			termsIn := a.Conjuncts(
-				CodeTermsInSlots.At(n, d, c, x),
+				codeTermsInSlots.At(n, d, c, x),
 				"the coordinate variables are polynomials in the slots",
 				"so are the coefficient variables of the bounded monomials",
 				"the powers of the coordinate variables",
@@ -127,7 +127,7 @@ var PolynomialCodeSupport = polynomialCodeSupportThm{family.Add(registry.ProofEn
 				"so is the code, the sum of its terms over the finitely many bounded monomials",
 				"polynomial_code(n, d, c, x) ∈ polynomial_algebra(int_ring, «U»)",
 				Simp(Fwd(polynomialCodeDef)),
-				By(termsIn, module.ModuleSumInMonoid.Read(sums), BoundedMonomialsFinite))
+				By(termsIn, finite_sum.ModuleSumIn.Read(sums), BoundedMonomialsFinite))
 			a.Show(
 				"a polynomial in the variables of «U» is an integer polynomial whose variables lie in «U»",
 				By(inSlots, polynomial_formula.PolynomialOnVariables.At(slotsOf, code)))
@@ -200,7 +200,7 @@ var TwoStageEvaluation = twoStageEvaluationThm{family.Add(registry.ProofEntry{
 			oneR := a.TermAs[A]("R.one")
 			values := a.Unfolded(env, first_order.EnvOKDef)
 			pieces := a.Conjuncts(
-				CodeTermsInSlots.At(n, d, c, x),
+				codeTermsInSlots.At(n, d, c, x),
 				"the coordinate variables are polynomials in the slots",
 				"so are the coefficient variables of the bounded monomials",
 				"the powers of the coordinate variables",
@@ -227,7 +227,7 @@ var TwoStageEvaluation = twoStageEvaluationThm{family.Add(registry.ProofEntry{
 			slots := a.Have(
 				"the coefficient slots of the bounded monomials lie in «U»",
 				"∀m:(num → num). m ∈ bounded_monomials(n, d) ⇒ c + monomial_slot(n, d, m) ∈ «U»",
-				ByArith(MonomialSlots.At(n, d), set_basic.InUnion))
+				ByArith(monomialSlots.At(n, d), set_basic.InUnion))
 			coordinateValues := a.Have(
 				"ρ takes carrier values at the coordinate slots",
 				"∀i:num. i < n ⇒ ρ(x + i) ∈ R.carrier",
@@ -332,7 +332,7 @@ var TwoStageEvaluation = twoStageEvaluationThm{family.Add(registry.ProofEntry{
 								"a ring homomorphism carries a finite product to the product of the images",
 								By(
 									powers.At(m),
-									module.ModuleSumMonoidHomomorphism.Read(products).At(mulR, oneR, eval, below, power),
+									finite_sum.ModuleSumMonoidHomomorphism.Read(products).At(mulR, oneR, eval, below, power),
 									ring_homomorphism.MapOne.Read(hom),
 									ring_homomorphism.MapMul.Read(hom),
 									num_segment.FiniteBelowStrict.At(n))),
@@ -340,7 +340,7 @@ var TwoStageEvaluation = twoStageEvaluationThm{family.Add(registry.ProofEntry{
 								"and the images agree with the powers of the coordinates' values",
 								By(
 									agree,
-									module.ModuleSumCongruence.At(
+									finite_sum.ModuleSumCongruence.At(
 										mulR,
 										oneR,
 										below,
@@ -393,7 +393,7 @@ var TwoStageEvaluation = twoStageEvaluationThm{family.Add(registry.ProofEntry{
 				Simp(Fwd(polynomialCodeDef)),
 				By(
 					termsIn,
-					module.ModuleSumMonoidHomomorphism.Read(sums).At(
+					finite_sum.ModuleSumMonoidHomomorphism.Read(sums).At(
 						addR, zeroR, eval, bounded, a.TermAs[Fun[_Monomial, IntegerPolynomial]]("«term»")),
 					ring_homomorphism.MapZero.Read(hom),
 					ring_homomorphism.MapAdd.Read(hom),
@@ -406,9 +406,10 @@ var TwoStageEvaluation = twoStageEvaluationThm{family.Add(registry.ProofEntry{
 						"polynomial_bound(R, n, d, decode_polynomial(R, n, d, c, ρ))",
 						By(
 							ring,
+							comm_ring.ZeroIn.At(R),
 							env,
 							first_order.EnvOKUnion.At(carrier, coefficientBlock, coordinateBlock, ρ),
-							DecodePolynomialBound.At(R, n, d, c, ρ))),
+							decodePolynomialBound.At(R, n, d, c, ρ))),
 					PolynomialBoundDef),
 				"the decoded polynomial is a polynomial in the variables below n",
 				"supported in the bounded monomials")
@@ -464,9 +465,9 @@ var TwoStageEvaluation = twoStageEvaluationThm{family.Add(registry.ProofEntry{
 						By(
 							inBounded,
 							coordinateValues,
-							ring,
+							comm_ring.MulMonoidOn.Read(ring),
 							decodePolynomialDef.At(R, n, d, c, ρ, m),
-							DecodeTupleMonomialValue.At(R, n, d, x, ρ, m)))
+							decodeTupleMonomialValue.At(R, n, d, x, ρ, m)))
 				}))
 			a.Show(
 				"both sides are the sum over the bounded monomials of "+
@@ -489,7 +490,7 @@ var TwoStageEvaluation = twoStageEvaluationThm{family.Add(registry.ProofEntry{
 						"each term to its coefficient slot's value times the monomial's value",
 						By(
 							termValues,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								addR,
 								zeroR,
 								bounded,
@@ -505,7 +506,7 @@ var TwoStageEvaluation = twoStageEvaluationThm{family.Add(registry.ProofEntry{
 						"which is the decoded polynomial's term at the decoded tuple",
 						By(
 							termsAgree,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								addR,
 								zeroR,
 								bounded,
@@ -581,7 +582,7 @@ var UnivariateCodeSupport = univariateCodeSupportThm{family.Add(registry.ProofEn
 				Simp(Fwd(univariateCodeDef)),
 				By(
 					terms,
-					module.ModuleSumInMonoid.Read(comm_ring.AddMonoidOn.Read(ring)),
+					finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring)),
 					num_segment.FiniteBelowStrict))
 			a.Show(
 				"a polynomial in the variables of «slots» is an integer polynomial whose variables lie in «slots»",
@@ -787,7 +788,7 @@ var UnivariateCodeEvaluation = univariateCodeEvaluationThm{family.Add(registry.P
 						Simp(Fwd(univariateCodeDef)),
 						By(
 							terms,
-							module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(source)).At(
+							finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(source)).At(
 								addR,
 								zeroR,
 								eval,
@@ -805,7 +806,7 @@ var UnivariateCodeEvaluation = univariateCodeEvaluationThm{family.Add(registry.P
 						"each term to the decoded tuple's entry times the power of ρ(x)",
 						By(
 							termValues,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								addR,
 								zeroR,
 								below,

@@ -2,6 +2,7 @@ package int_lattice
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
@@ -25,68 +26,85 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// ConstantSumCardinalityMultiple — summing one vector of an integer module
-// over a finite index set gives the vector times the number of indices: by
-// induction on the index set, the empty sum and the zero multiple are both
-// zero, and a fresh index adds one more copy of the vector.
-var ConstantSumCardinalityMultiple = constantSumCardinalityMultipleThm{family.Add(registry.ProofEntry{
-	Name: "ConstantSumCardinalityMultiple",
-	Key:  "prop_476ec3af7ebb56ed",
+// ScaledLatticeMembership — a vector of ℤⁿ is m times a vector of ℤⁿ
+// exactly when every coordinate below n is divisible by m: the multiples
+// have divisible coordinates, and a vector with divisible coordinates is m
+// times the vector of its quotients, whose tail vanishes as its own does.
+var ScaledLatticeMembership = scaledLatticeMembershipThm{family.Add(registry.ProofEntry{
+	Name: "ScaledLatticeMembership",
+	Key:  "prop_60a62d405b6a3911",
 	Build: family.Theorem(Statement{
-		Binders:    "∀M:module_ops(int, B). ∀x:B. ∀s:set(D).",
-		Hypotheses: []string{"module_on(int_ring, M)", "x ∈ M.carrier", "finite(s)"},
-		Conclusion: "module_sum(M.add, M.zero, s, λu:D. x) = M.smul(int_of_num(card(s)), x)",
-	}, func(
-		a *Argument,
-		M *Expr[ModuleOps[Int, B]],
-		moduleFact Fact,
-		x *Expr[B],
-		inModule Fact,
-		s *Expr[Set[D]],
-		finiteS Fact,
-	) {
-		a.Show(
-			"one copy per element gives the cardinality multiple",
-			ByInduction(finite_set.FiniteInductFresh, finiteS,
-				Case(
-					"the empty sum and the zero multiple are zero",
-					Simp(Fwd(module.ModuleSumEmpty), Fwd(cardinality.CardClauses)),
-					By(
-						module.ZeroSmul.Read(moduleFact),
-						inModule,
-						int_real_lift.IntRingDef,
-						module_record.RingZeroDef)),
-				Case(
-					"adjoining a fresh index adds one copy of the vector",
-					Derive(func(b *Argument) {
-						y := b.FixAs[D]("y")
-						t := b.FixAs[Set[D]]("t")
-						induction := b.Assume()
-						n := b.TermAs[Int]("card(t)")
-						one := b.TermAs[Int]("1")
-						scaled := b.TermAs[B]("M.smul(int_of_num(card(t)), x)")
-						successor := b.Have(
-							"the successor scalar adds one copy of the vector",
-							"M.smul(int_of_num(suc(card(t))), x) = M.add(x, M.smul(int_of_num(card(t)), x))",
-							BySets(
-								inModule,
-								At(module.SmulAddRight.Read(moduleFact), n, one, x),
-								At(module.SmulOne.Read(moduleFact), x),
-								At(module.AddComm.Read(moduleFact), scaled, x),
-								At(module.SmulIn.Read(moduleFact), n, x),
-								int_embed.OfNumSuc.At(b.TermAs[Nat]("card(t)"))))
-						b.Show(
-							"sum insertion agrees with cardinality insertion",
-							By(
-								successor,
-								inModule,
-								induction,
-								At(module.ModuleSumInsert.Read(moduleFact), t, y, b.TermAs[Fun[D, B]]("λu:D. x")),
-								cardinality.InsertCountsOneMore.At(t, y)))
-					}))))
+		Binders:    "∀n:num. ∀m:int. ∀x:(num → int).",
+		Hypotheses: []string{"x ∈ «ℤⁿ».carrier"},
+		Conclusion: "x ∈ image(λy:(num → int). «ℤⁿ».smul(m, y), «ℤⁿ».carrier) ⇔ " +
+			"∀i:num. i < n ⇒ rem(x(i), m) = &0",
+	}, func(s *Argument, n *Expr[Nat], m *Expr[Int], x *Arrow[Nat, Int], given Fact) {
+		_, jDef := s.LetAs[Set[Nat]]("J", "{i:num | i < n}")
+		_, vDef := s.LetAs[ModuleOps[Int, Fun[Nat, Int]]]("V", "free_module_record(int_ring, J)")
+		_, yDef := s.LetAs[Fun[Nat, Int]]("y", "λi:num. div(x(i), m)")
+		carrier := s.Have(
+			"the coordinate lattice is characterized by its zero tail",
+			"∀w:(num → int). w ∈ V.carrier ⇔ (∀j:num. n ≤ j ⇒ w(j) = &0)",
+			vDef.Rw(),
+			jDef.Rw(),
+			Derive(func(t *Argument) {
+				w := t.FixAs[Fun[Nat, Int]]("w")
+				t.Show(
+					"an integer vector lies in ℤⁿ precisely when its tail vanishes",
+					BySets(
+						matrix.CoordinateVectorMember.At(t.TermAs[RingOps[Int]]("int_ring"), n, w),
+						int_real_lift.IntRingDef))
+			}))
+		scalar := s.Have(
+			"integer scalar multiplication is pointwise",
+			"∀w:(num → int). ∀j:num. V.smul(m, w, j) = m * w(j)",
+			By(
+				Normalized,
+				vDef,
+				free_module.FreeModuleRecordDef,
+				module_record.ModSmulDef,
+				function_module.FunSmulDef,
+				int_real_lift.IntRingDef))
+		quotient := s.Have(
+			"the quotient vector has zero tail",
+			"y ∈ V.carrier",
+			By(Normalized, yDef, given, carrier, int_div_rem.ZeroDiv.At(m)))
+		multiples := s.Have(
+			"every scalar multiple has zero coordinate remainders",
+			"∀w:(num → int). ∀j:num. rem(V.smul(m, w, j), m) = &0",
+			By(scalar, int_div_rem.RemMulAddClauses, int_div_rem.ZeroRem.At(m), int_real_lift.AddRightIdentity))
+		forward := s.Have(
+			"the scalar image has divisible coordinates",
+			"x ∈ image(λw:(num → int). V.smul(m, w), V.carrier) ⇒ ∀i:num. i < n ⇒ rem(x(i), m) = &0",
+			BySets(multiples))
+		reverse := s.Have(
+			"divisible coordinates reconstruct the vector from its quotients",
+			"(∀i:num. i < n ⇒ rem(x(i), m) = &0) ⇒ x = V.smul(m, y)",
+			Derive(func(s *Argument) {
+				member := s.Assume()
+				s.Do(Funext())
+				s.FixAs[Nat]("row")
+				remainder := s.Have(
+					"this coordinate has zero remainder",
+					"rem(x(row), m) = &0",
+					ByArith(given, carrier, member, int_div_rem.ZeroRem.At(m)))
+				s.Show(
+					"divisible coordinates reconstruct the vector from its quotients",
+					ByArith(
+						yDef,
+						scalar,
+						remainder,
+						int_div_rem.DivisionIdentity.At(s.TermAs[Int]("x(row)"), m),
+						int_real_lift.MulSym.At(m, s.TermAs[Int]("div(x(row), m)")),
+						int_real_lift.AddRightIdentity))
+			}))
+		s.Show(
+			"the scalar image consists of the vectors with divisible entries",
+			BySets(forward, reverse, quotient))
 	}),
 })}
 
@@ -157,13 +175,18 @@ var FiniteModuleOrderAnnihilates = finiteModuleOrderAnnihilatesThm{family.Add(re
 				onto,
 				oneToOne,
 				finiteCarrier,
-				module.ModuleSumImage.Read(moduleFact).At(carrier, translate, identity)))
+				finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(moduleFact)).At(
+					carrier, translate, identity)))
 		expanded := a.Have(
 			"the translated sum adds a constant sum to the total sum",
 			"module_sum(M.add, M.zero, M.carrier, λy:B. M.add(x, y)) = "+
 				"M.add(module_sum(M.add, M.zero, M.carrier, λy:B. x), "+
 				"    module_sum(M.add, M.zero, M.carrier, λy:B. y))",
-			By(inModule, finiteCarrier, module.ModuleSumAdd.Read(moduleFact).At(carrier, constant, identity)))
+			By(
+				inModule,
+				finiteCarrier,
+				finite_sum.ModuleSumAdd.Read(module.AddMonoidOn.Read(moduleFact)).At(
+					carrier, constant, identity)))
 		sumsInCarrier := a.Have(
 			"both finite sums and zero lie in the additive group",
 			"module_sum(M.add, M.zero, M.carrier, λy:B. x) ∈ M.carrier ∧ "+
@@ -516,7 +539,7 @@ var IntegerBasisSizeUnique = integerBasisSizeUniqueThm{family.Add(registry.Proof
 				CalcEq(Leg(
 					a.TermAs[Int]("module_sum(int_add, &0, E, λe:B. 1)"),
 					"replace each row by one",
-					By(rows, module.ModuleSumCongruence.At(add, zero, E, rowFunction, ones))),
+					By(rows, finite_sum.ModuleSumCongruence.At(add, zero, E, rowFunction, ones))),
 					FinalLeg(
 						"a constant-one sum is the cardinality",
 						By(assumptions, At(constantSum, E), integerOps))))
@@ -526,7 +549,7 @@ var IntegerBasisSizeUnique = integerBasisSizeUniqueThm{family.Add(registry.Proof
 				CalcEq(Leg(
 					a.TermAs[Int]("module_sum(int_add, &0, F, λf:B. 1)"),
 					"replace each column by one",
-					By(columns, module.ModuleSumCongruence.At(add, zero, F, transposed, ones))),
+					By(columns, finite_sum.ModuleSumCongruence.At(add, zero, F, transposed, ones))),
 					FinalLeg(
 						"a constant-one sum is the cardinality",
 						By(assumptions, At(constantSum, F), integerOps))))
@@ -537,7 +560,8 @@ var IntegerBasisSizeUnique = integerBasisSizeUniqueThm{family.Add(registry.Proof
 					assumptions,
 					integerModuleCarrier,
 					At(
-						module.ModuleSumSwap.Read(characteristic_zero.IntegerRingRegularModule),
+						finite_sum.ModuleSumSwap.Read(
+							module.AddMonoidOn.Read(characteristic_zero.IntegerRingRegularModule)),
 						E,
 						F,
 						a.TermAs[Fun2[B, B, Int]]("«pairing»"))))
@@ -549,7 +573,7 @@ var IntegerBasisSizeUnique = integerBasisSizeUniqueThm{family.Add(registry.Proof
 					b.Show(
 						"the two products agree term by term",
 						By(
-							module.ModuleSumCongruence.At(add, zero, E,
+							finite_sum.ModuleSumCongruence.At(add, zero, E,
 								b.TermAs[Fun[B, Int]]("λe:B. «pairing»(e, f)"),
 								b.TermAs[Fun[B, Int]](
 									"λe:B. "+
@@ -571,7 +595,7 @@ var IntegerBasisSizeUnique = integerBasisSizeUniqueThm{family.Add(registry.Proof
 					Leg(
 						a.TermAs[Int]("module_sum(int_add, &0, F, «transpose»)"),
 						"commute the scalar factors",
-						By(commuted, module.ModuleSumCongruence.At(add, zero, F, columnFunction, transposed))),
+						By(commuted, finite_sum.ModuleSumCongruence.At(add, zero, F, columnFunction, transposed))),
 					FinalLeg(
 						"the column total counts F",
 						By(totalF))))
@@ -688,7 +712,7 @@ var IndexedBasisIsomorphism = indexedBasisIsomorphismThm{family.Add(registry.Pro
 					"replace each recovered inverse index by its index",
 					BySets(
 						indices,
-						module.ModuleSumCongruence.At(
+						finite_sum.ModuleSumCongruence.At(
 							arg.TermAs[Fun2[B, B, B]]("M.add"),
 							arg.TermAs[B]("M.zero"),
 							I,
@@ -700,7 +724,7 @@ var IndexedBasisIsomorphism = indexedBasisIsomorphismThm{family.Add(registry.Pro
 							members,
 							data,
 							At(
-								module.ModuleSumImage.Read(parts[0]),
+								finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(parts[0])),
 								I,
 								e,
 								arg.TermAs[Fun[B, B]]("λx:B. M.smul(a(inverse_on(«I», e, x)), x)"))))))
@@ -757,7 +781,7 @@ var IndexedBasisIsomorphism = indexedBasisIsomorphismThm{family.Add(registry.Pro
 					num_segment.FiniteBelowStrict.At(n),
 					zeroTail,
 					At(
-						module.ModuleSumSupport.Read(parts[0]),
+						finite_sum.ModuleSumSupport.Read(module.AddMonoidOn.Read(parts[0])),
 						a.TermAs[Set[Nat]]("«I»"),
 						a.TermAs[Set[Nat]]("fun_support(int_of_num(0), u)"),
 						a.TermAs[Fun[Nat, B]]("λi:num. M.smul(u(i), e(i))"))))
@@ -928,7 +952,7 @@ var IndexedBasisIsomorphism = indexedBasisIsomorphismThm{family.Add(registry.Pro
 											"below n the chosen coefficients are the basis coordinates",
 											BySets(
 												definition,
-												module.ModuleSumCongruence.At(
+												finite_sum.ModuleSumCongruence.At(
 													c.TermAs[Fun2[B, B, B]]("M.add"),
 													c.TermAs[B]("M.zero"),
 													I,
@@ -1011,7 +1035,7 @@ var NonzeroScalarInjective = nonzeroScalarInjectiveThm{family.Add(registry.Proof
 				assumptions,
 				module_dimension.BasisCoordinatesSpec.At(R, M, E, x),
 				module_dimension.BasisCoordinatesSpec.At(R, M, E, y),
-				module.ModuleSumCongruence.At(a.TermAs[Fun2[B, B, B]]("M.add"), a.TermAs[B]("M.zero"), E,
+				finite_sum.ModuleSumCongruence.At(a.TermAs[Fun2[B, B, B]]("M.add"), a.TermAs[B]("M.zero"), E,
 					a.TermAs[Fun[B, B]]("λe:B. M.smul(module_basis_coordinates(int_ring, M, E, x, e), e)"),
 					a.TermAs[Fun[B, B]]("λe:B. M.smul(module_basis_coordinates(int_ring, M, E, y, e), e)"))))
 	})),
@@ -1233,17 +1257,13 @@ var FullRankIffFiniteIndex = fullRankIffFiniteIndexThm{family.Add(registry.Proof
 					inverseDefinition,
 					module_homomorphism.IsomorphismInverse.At(R, V, M, h)))
 			coordinateData := a.Have(
-				"the coordinate map is injective and linear and V is a module",
-				"module_homomorphism(int_ring, M, V, g) ∧ injective_on(M.carrier, g) ∧ module_on(int_ring, V)",
-				By(
-					coordinates,
-					module_homomorphism.ModuleIsomorphismDef.At(R, M, V, g),
-					module_homomorphism.ModuleHomomorphismDef.At(R, M, V, g)))
+				"the coordinate map is injective and linear",
+				"module_homomorphism(int_ring, M, V, g) ∧ injective_on(M.carrier, g)",
+				By(coordinates, module_homomorphism.ModuleIsomorphismDef.At(R, M, V, g)))
 			coordinateParts := a.Conjuncts(
 				coordinateData,
 				"the coordinate map is linear",
-				"the coordinate map is injective",
-				"V is an integer module")
+				"the coordinate map is injective")
 			onSubmodule := a.Have(
 				"restriction gives an injective coordinate map from N",
 				"module_homomorphism(int_ring, restrict_module(M, N), V, g) ∧ injective_on(N, g)",
@@ -1276,60 +1296,17 @@ var FullRankIffFiniteIndex = fullRankIffFiniteIndexThm{family.Add(registry.Proof
 					imageDefinition,
 					linear_independence.InjectiveImageBasis.At(
 						R, a.TermAs[ModuleOps[Int, B]]("restrict_module(M, N)"), V, g, F)))
-			r, b, p, triangular := a.Obtain3As[Nat, Fun2[Nat, Nat, Int], Fun[Nat, Nat]](
-				"choose a triangular coordinate basis",
-				"∃r:num. ∃b:(num → num → int). ∃p:(num → num). r ≤ n ∧ integer_triangular_basis(n, K, r, b, p)",
-				By(Normalized, freeDefinition, coordinateSubmodule, SubmoduleFreeTriangular.At(n, K)),
-				Named("r", "b", "p"))
-			unfolded := a.Unfolded(triangular, IntegerTriangularBasisDef)
-			coordinateLattice := a.TermAs[ModuleOps[Int, Fun[Nat, Int]]]("restrict_module(V, K)")
-			triangleData := a.Have(
-				"the triangular vectors form a finite basis of K with r members",
-				"finite({b(i):num → int | i:num | i < r}) ∧ "+
-					"card({b(i):num → int | i:num | i < r}) = r ∧ "+
-					"module_basis(int_ring, restrict_module(V, K), {b(i):num → int | i:num | i < r})",
-				By(freeDefinition, unfolded, linear_independence.IndexedBasisImage.At(R, coordinateLattice, r, b)))
-			fullRank := a.Have(
-				"basis-cardinality invariance forces r to equal n",
-				"r = n",
+			b, standardTriangle := a.ObtainAs[Fun2[Nat, Nat, Int]](
+				"the coordinate image of N has full rank, so it has a triangular basis with diagonal pivots",
+				"∃b:(num → num → int). integer_triangular_basis(n, K, n, b, λi:num. i)",
 				By(
+					freeDefinition,
+					dimensionDefinition,
 					coordinateSubmodule,
-					At(submodule.SubmoduleModuleOn.Read(coordinateParts[2]), K),
 					imageData,
-					triangleData,
 					parts[6],
-					IntegerBasisSizeUnique.At(
-						coordinateLattice,
-						a.TermAs[Set[Fun[Nat, Int]]]("image(g, F)"),
-						a.TermAs[Set[Fun[Nat, Int]]]("{b(i):num → int | i:num | i < r}"))))
-			fullTriangle := a.Simplified(triangular, Fwd(fullRank))
-			fullUnfolded := a.Unfolded(fullTriangle, IntegerTriangularBasisDef)
-			pivots := a.Conjuncts(
-				a.Have(
-					"the full pivot family strictly increases inside the initial segment",
-					"(∀i:num. i < n ⇒ p(i) < n) ∧ (∀i j:num. i < j ∧ j < n ⇒ p(i) < p(j))",
-					By(fullUnfolded)),
-				"every pivot lies below n",
-				"the pivots strictly increase")
-			climbs := a.Have(
-				"the pivots climb at every step below n",
-				"∀j:num. suc(j) < n ⇒ p(j) < p(suc(j))",
-				Derive(func(b *Argument) {
-					j := b.FixAs[Nat]("j")
-					inside := b.Assume()
-					b.Show(
-						"j lies below its successor",
-						ByArith(inside, pivots[1].At(j, b.TermAs[Nat]("suc(j)"))))
-				}))
-			identity := a.Have(
-				"the full increasing pivot sequence is the identity",
-				"∀i:num. i < n ⇒ p(i) = i",
-				By(At(num_segment.IncreasingSelfMapIsIdentity, n, p), pivots[0], climbs))
-			standardTriangle := a.Have(
-				"the triangular basis has the standard full pivot sequence",
-				"integer_triangular_basis(n, K, n, b, λi:num. i)",
-				Simp(Fwd(IntegerTriangularBasisDef)),
-				By(fullUnfolded, identity))
+					FullRankTriangularBasis.At(n, K, a.TermAs[Set[Fun[Nat, Int]]]("image(g, F)"))),
+				Named("b"))
 			finiteCoordinates := a.Have(
 				"a full triangular coordinate basis has finite index",
 				"finite(left_cosets(V.add, V.carrier, K))",
@@ -1504,7 +1481,7 @@ var BoundedIndexSubmodulesFinite = boundedIndexSubmodulesFiniteThm{family.Add(re
 					moduleFact,
 					conditions,
 					At(scalarDivision, M, k),
-					module.ModuleSumCongruence.At(b.TermAs[Op[B]]("M.add"), b.TermAs[B]("M.zero"), E,
+					finite_sum.ModuleSumCongruence.At(b.TermAs[Op[B]]("M.add"), b.TermAs[B]("M.zero"), E,
 						b.TermAs[Fun[B, B]]("λe:B. M.smul(a(e), e)"),
 						b.TermAs[Fun[B, B]]("λe:B. M.add(M.smul(rem(a(e), k), e), M.smul(k, M.smul(div(a(e), k), e)))"))))
 			guards := b.Have(
@@ -1520,7 +1497,7 @@ var BoundedIndexSubmodulesFinite = boundedIndexSubmodulesFiniteThm{family.Add(re
 				By(
 					pointwise,
 					guards,
-					module.ModuleSumAdd.Read(moduleFact).At(
+					finite_sum.ModuleSumAdd.Read(module.AddMonoidOn.Read(moduleFact)).At(
 						E,
 						b.TermAs[Fun[B, B]]("λe:B. M.smul(rem(a(e), k), e)"),
 						b.TermAs[Fun[B, B]]("λe:B. M.smul(k, M.smul(div(a(e), k), e))")),
@@ -1614,7 +1591,7 @@ var BoundedIndexSubmodulesFinite = boundedIndexSubmodulesFiniteThm{family.Add(re
 									"    E, "+
 									"    λe:B. M.smul(rem(module_basis_coordinates(int_ring, M, E, v, e), k), e))",
 								residueDefinition.Rw(),
-								BySets(module.ModuleSumCongruence.At(b.TermAs[Op[B]]("M.add"), b.TermAs[B]("M.zero"), E,
+								BySets(finite_sum.ModuleSumCongruence.At(b.TermAs[Op[B]]("M.add"), b.TermAs[B]("M.zero"), E,
 									b.TermAs[Fun[B, B]](
 										"λe:B. "+
 											"    M.smul(COND(e ∈ E, rem(module_basis_coordinates(int_ring, M, E, v, e), k), int_of_num(0)), "+

@@ -366,6 +366,79 @@ var AppendCoordinateVec = appendCoordinateVecThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// AppendTruncation — truncating an (n + 1)-vector a to its first n
+// coordinates gives an n-vector, and appending a(n) = t to it gives a back.
+// Coordinate by coordinate: at n the value is t, below n the truncation keeps
+// a(i), and past n both sides vanish.
+var AppendTruncation = appendTruncationThm{family.Add(registry.ProofEntry{
+	Name: "AppendTruncation",
+	Key:  "prop_660301148b2de81c",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀a:(num → real). ∀t:real.",
+		Hypotheses: []string{
+			"vec⟨n + 1⟩(a)",
+			"a(n) = t",
+		},
+		Conclusion: "vec⟨n⟩(λi:num. COND(i < n, a(i), &0)) ∧ " +
+			"«append»(λi:num. COND(i < n, a(i), &0), t) = a",
+	},
+		func(arg *Argument, n *Expr[Nat], a *Arrow[Nat, Real], t *Expr[Real], isVector, last Fact) {
+			beyond := arg.Unfolded(isVector, vec_space.VecDef)
+			truncated := arg.Have(
+				"the truncation vanishes from n on, so it is an n-vector",
+				"vec⟨n⟩(λi:num. COND(i < n, a(i), &0))",
+				Unfold(vec_space.VecDef),
+				Derive(func(b *Argument) {
+					b.FixAs[Nat]("i")
+					past := b.Assume()
+					b.Show(
+						"from n on the test i < n fails and the truncation is zero",
+						ByArith(Normalized, past))
+				}))
+			restored := arg.Have(
+				"appending t to the truncation gives back a",
+				"«append»(λi:num. COND(i < n, a(i), &0), t) = a",
+				Funext(),
+				Derive(func(b *Argument) {
+					i := b.FixAs[Nat]("i")
+					b.Cases(b.Term("i = n"))
+					b.When(
+						"at n the value is t, which is a(n)",
+						func(c *Argument, atN Fact) {
+							c.Show(
+								"t = a(n)",
+								ByArith(Normalized, atN, last))
+						})
+					b.Otherwise(
+						"off n the value is the truncation's",
+						func(c *Argument, offN Fact) {
+							c.Cases(c.Term("i < n"))
+							c.When(
+								"below n the truncation keeps a(i)",
+								func(d *Argument, below Fact) {
+									d.Show(
+										"both sides are a(i)",
+										By(offN, below))
+								})
+							c.Otherwise(
+								"past n both sides vanish, a being an (n + 1)-vector",
+								func(d *Argument, notBelow Fact) {
+									past := d.Have(
+										"i is past n",
+										"n + 1 ≤ i",
+										ByArith(notBelow, offN))
+									d.Show(
+										"a(i) = 0",
+										By(notBelow, offN, beyond.At(i), past))
+								})
+						})
+				}))
+			arg.Show(
+				"the truncation is an n-vector, and appending t to it restores a",
+				By(truncated, restored))
+		}),
+})}
+
 // AppendCoordinateContinuous — appending a coordinate is continuous, from
 // ℝⁿ × ℝ to ℝⁿ⁺¹: the map takes its values in ℝⁿ⁺¹, its coordinate n is
 // the second projection and every other coordinate i is the coordinate i

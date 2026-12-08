@@ -479,9 +479,7 @@ func unifyEq(ctx context.Context, eq Prop, t Term) iter.Seq[Prop] {
 	// Unify the peeled body with t. A name is considered rigid (not unifiable)
 	// if it appears free in t, or if it appears free in _s but is NOT one of
 	// the abstraction variables we peeled off.
-	bounded, cancel := unify.WithWorkBudget(ctx)
-	defer cancel()
-	substs := unify.UnifyTerms(bounded, _s, t,
+	substs := unify.UnifyTerms(ctx, _s, t,
 		func(n TermName) bool {
 			return t.HasFreeName(n) ||
 				(_s.HasFreeName(n) && !ext.NameInVars(vars, n))
@@ -651,8 +649,8 @@ func wrapVarPermutations(vars []VarTerm, permute bool) [][]VarTerm {
 // onto every channel broke 69 stored replays across the REAL/HREAL/
 // TREAL layers — commutativity-class lemmas cited directionally).
 //
-// ctx bounds the rewrite: its unifications run under ctx beside their
-// own work budget (unify.WithWorkBudget), and its walk reads ctx at each
+// ctx bounds the rewrite: its unifications run under ctx beside the work
+// budget each one installs (ext/unify), and its walk reads ctx at each
 // node. Once ctx is done a unification in flight answers "no unifier"
 // at its next poll and the walk enters no further node, so the rewrite
 // answers nil or an equation short of the one it was building: no
@@ -1104,6 +1102,23 @@ func RewriteRefusedOn(t, target Term) bool {
 	}
 	rewrite, selfEmbedding := unifyEqRewriteGuarded(context.Background(), absEq, "", orderedVariants, false)
 	return selfEmbedding && rewrite(target) != nil
+}
+
+// RewriteRefused reports that the rule t of a fixpoint simp set is
+// refused as self-embedding wherever its left side matches: its right
+// side holds an instance of its left (unifyEqRewriteImpl,
+// eqRewriteImpl). A rule the driver derives from an author's — a
+// hypothesis as the set's other rules reduce it — is left out of the
+// set when it is one, where an author's own is named in the step's
+// refusal (RewriteRefusedOn).
+func RewriteRefused(t Term) bool {
+	absEq := contextAbsEqOpt(t, true)
+	if groundAbsEq(absEq) {
+		l, r, ok := MatchesEQ(absEq.Conclusion())
+		return ok && ext.IsSub(l, r)
+	}
+	_, selfEmbedding := unifyEqRewriteGuarded(context.Background(), absEq, "", orderedVariants, false)
+	return selfEmbedding
 }
 
 // SimpSetACGates decides, per clause of one fixpoint simp set, whether

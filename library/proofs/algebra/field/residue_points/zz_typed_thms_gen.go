@@ -26,6 +26,68 @@ type (
 	Permutation[X TypePhantom] = symmetric_group.Permutation[X]
 )
 
+type closedConstantsResiduesThm struct{ entry *registry.ProofEntry }
+
+func (th closedConstantsResiduesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedConstantsResiduesThm) DepName() string { return th.entry.Name }
+
+func (th closedConstantsResiduesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedConstantsResiduesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th closedConstantsResiduesThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, S, m Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, S, m)
+}
+
+type closedConstantsResiduesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th closedConstantsResiduesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th closedConstantsResiduesThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedConstantsResiduesReading[Car0] {
+	return closedConstantsResiduesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th closedConstantsResiduesReading[Car0]) At[Type0 TypePhantom](k, S, m Typed[Set[Type0]]) Fact {
+	return th.fact.At(k, S, m)
+}
+
+type colengthCosetCountThm struct{ entry *registry.ProofEntry }
+
+func (th colengthCosetCountThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th colengthCosetCountThm) DepName() string { return th.entry.Name }
+
+func (th colengthCosetCountThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th colengthCosetCountThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th colengthCosetCountThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, S, H Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, S, H)
+}
+
+type colengthCosetCountReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th colengthCosetCountReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th colengthCosetCountThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) colengthCosetCountReading[Car0] {
+	return colengthCosetCountReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th colengthCosetCountReading[Car0]) At[Type0 TypePhantom](k, S, H Typed[Set[Type0]]) Fact {
+	return th.fact.At(k, S, H)
+}
+
 type constantPointsWithKernelThm struct{ entry *registry.ProofEntry }
 
 func (th constantPointsWithKernelThm) Entry() *registry.ProofEntry { return th.entry }
@@ -55,6 +117,37 @@ func (th constantPointsWithKernelThm) Read[S interface {
 
 func (th constantPointsWithKernelReading[Car0]) At[Type0 TypePhantom](k, S, m Typed[Set[Type0]], n Typed[Nat]) Fact {
 	return th.fact.At(k, S, m, n)
+}
+
+type finiteResiduesPrimeMaximalThm struct{ entry *registry.ProofEntry }
+
+func (th finiteResiduesPrimeMaximalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteResiduesPrimeMaximalThm) DepName() string { return th.entry.Name }
+
+func (th finiteResiduesPrimeMaximalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteResiduesPrimeMaximalThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteResiduesPrimeMaximalThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, S, p Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, S, p)
+}
+
+type finiteResiduesPrimeMaximalReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th finiteResiduesPrimeMaximalReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th finiteResiduesPrimeMaximalThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) finiteResiduesPrimeMaximalReading[Car0] {
+	return finiteResiduesPrimeMaximalReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th finiteResiduesPrimeMaximalReading[Car0]) At[Type0 TypePhantom](k, S, p Typed[Set[Type0]]) Fact {
+	return th.fact.At(k, S, p)
 }
 
 type pointFactorsThroughAutomorphismThm struct{ entry *registry.ProofEntry }
@@ -210,6 +303,37 @@ func (th pointsInSubfieldThm) Read[S interface {
 
 func (th pointsInSubfieldReading[Car0]) At[Type0 TypePhantom](k, S, l Typed[Set[Type0]], φ Typed[Fun[Type0, Type0]]) Fact {
 	return th.fact.At(k, S, l, φ)
+}
+
+type residueFieldFiniteOverConstantsThm struct{ entry *registry.ProofEntry }
+
+func (th residueFieldFiniteOverConstantsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th residueFieldFiniteOverConstantsThm) DepName() string { return th.entry.Name }
+
+func (th residueFieldFiniteOverConstantsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th residueFieldFiniteOverConstantsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th residueFieldFiniteOverConstantsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, S, m Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, S, m)
+}
+
+type residueFieldFiniteOverConstantsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th residueFieldFiniteOverConstantsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th residueFieldFiniteOverConstantsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) residueFieldFiniteOverConstantsReading[Car0] {
+	return residueFieldFiniteOverConstantsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th residueFieldFiniteOverConstantsReading[Car0]) At[Type0 TypePhantom](k, S, m Typed[Set[Type0]]) Fact {
+	return th.fact.At(k, S, m)
 }
 
 type residueModuleOnThm struct{ entry *registry.ProofEntry }

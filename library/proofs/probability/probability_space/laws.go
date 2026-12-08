@@ -39,7 +39,10 @@ var ProbabilityBounds = probabilityBoundsThm{family.Add(registry.ProofEntry{
 		carrier := a.Have(
 			"the carrier is measurable and contains the event",
 			"E ⊆ Ω ∧ Ω ∈ S",
-			BySets(probability, measure_space.MeasureOn.At(Ω, S, μ), sigma_algebra.SigmaAlgebraOnDef.At(Ω, S)))
+			BySets(
+				probability,
+				measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
+				sigma_algebra.SigmaAlgebraOnDef.At(Ω, S)))
 		a.Show(
 			"monotonicity bounds the event and additivity splits the carrier",
 			By(
@@ -84,6 +87,83 @@ var ProbabilityEventFinite = probabilityEventFiniteThm{family.Add(registry.Proof
 					μ.Apply(E), a.TermAs[ExtendedNonnegReal]("extended_of_real(&1)")),
 				extended_nonneg_real.OfRealNotInfinity.At(a.TermAs[Real]("&1")),
 				extended_nonneg_real.OfRealToReal.At(μ.Apply(E))))
+	}),
+})}
+
+// ProbabilityContinuousFromBelow — continuity from below for a probability,
+// read in real masses: when events increase to the whole space, their masses
+// tend to 1. The mass of the union is the supremum of the masses, each mass is
+// finite, and a rising sequence of reals whose images have supremum 1 tends to 1.
+var ProbabilityContinuousFromBelow = probabilityContinuousFromBelowThm{family.Add(registry.ProofEntry{
+	Name: "ProbabilityContinuousFromBelow",
+	Key:  "prop_4fabcb5bf856ad94",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω:set(A). ∀S:set(set(A)). ∀μ:(set(A) → extended_nonneg_real). ∀a:(num → set(A)).",
+		Hypotheses: []string{
+			"probability_on(Ω, S, μ)",
+			"∀n:num. a(n) ∈ S",
+			"∀n:num. a(n) ⊆ a(n + 1)",
+			"⋃image(a, 𝕌) = Ω",
+		},
+		Conclusion: "(λn:num. extended_to_real(μ(a(n)))) ⟶ &1",
+	}, func(
+		arg *Argument,
+		Ω *Expr[Set[A]],
+		S *Expr[Set[Set[A]]],
+		μ *Arrow[Set[A], ExtendedNonnegReal],
+		a *Arrow2[Nat, A, Bool],
+		probability, events, increasing, exhausting Fact,
+	) {
+		measure := ProbabilityOnDef.At(Ω, S, μ)
+		finite := arg.Have(
+			"each mass is finite, the image of its real value",
+			"∀n:num. μ(a(n)) = extended_of_real(extended_to_real(μ(a(n))))",
+			By(events, probability, ProbabilityEventFinite))
+		whole := arg.Have(
+			"the events increase to Ω, so the mass of Ω is the supremum of theirs",
+			"μ(Ω) = extended_sup(image(λn:num. μ(a(n)), 𝕌))",
+			By(
+				Normalized,
+				events,
+				increasing,
+				exhausting,
+				probability,
+				measure,
+				measure_space.MeasureContinuousIncreasing.At(Ω, S, μ, a)))
+		rising := arg.Have(
+			"and their real masses rise",
+			"∀n:num. extended_to_real(μ(a(n))) ≤ extended_to_real(μ(a(n + 1)))",
+			Derive(func(b *Argument) {
+				n := b.FixAs[Nat]("n")
+				next := b.TermAs[Nat]("n + 1")
+				event, nextEvent := b.TermAs[Set[A]]("a(n)"), b.TermAs[Set[A]]("a(n + 1)")
+				b.Show(
+					"a measure is monotone, and both masses are finite",
+					By(
+						finite.At(n),
+						finite.At(next),
+						events.At(n),
+						events.At(next),
+						increasing.At(n),
+						probability,
+						measure,
+						measure_space.MeasureMono.At(Ω, S, μ, event, nextEvent),
+						extended_nonneg_real.OfRealLe.At(
+							b.TermAs[Real]("extended_to_real(μ(a(n)))"),
+							b.TermAs[Real]("extended_to_real(μ(a(n + 1)))")),
+						extended_nonneg_real.ToRealNonneg.At(b.TermAs[ExtendedNonnegReal]("μ(a(n + 1))"))))
+			}))
+		arg.Show(
+			"a rising sequence of masses whose images have supremum μ(Ω) = 1 tends to 1",
+			By(
+				finite,
+				rising,
+				whole,
+				probability,
+				measure,
+				extended_nonneg_real.ToRealNonneg,
+				extended_nonneg_real.SupSequenceOfReal.At(
+					arg.TermAs[Fun[Nat, Real]]("λn:num. extended_to_real(μ(a(n)))"), arg.TermAs[Real]("&1"))))
 	}),
 })}
 
@@ -136,7 +216,10 @@ var ExpectationConstant = expectationConstantThm{family.Add(registry.ProofEntry{
 		carrier := a.Have(
 			"the carrier is measurable in its sigma algebra",
 			"sigma_algebra_on(Ω, S) ∧ Ω ∈ S",
-			By(probability, measure_space.MeasureOn.At(Ω, S, μ), sigma_algebra.SigmaAlgebraOnDef.At(Ω, S)))
+			By(
+				probability,
+				measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
+				sigma_algebra.SigmaAlgebraOnDef.At(Ω, S)))
 		constant := a.TermAs[Fun[A, Real]]("λx:A. c")
 		integrable := a.Have(
 			"the constant is its cut to the carrier there, and the carrier has finite mass",
@@ -516,10 +599,7 @@ var ProbabilityIntegralSqrtUpperBound = probabilityIntegralSqrtUpperBoundThm{fam
 					"the probability law is a measure",
 					"measure_on(Ω, S, μ)",
 					By(probability, ProbabilityOnDef.At(Ω, S, μ)))
-				sigma := a.Have(
-					"the events form a sigma algebra",
-					"sigma_algebra_on(Ω, S)",
-					By(measure, measure_space.MeasureOn.At(Ω, S, μ)))
+				sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 				measurableInput := a.Have(
 					"integrability includes measurability of q",
 					"real_measurable(Ω, S, q)",
@@ -658,7 +738,7 @@ var ExpectationDifferenceOnEvent = expectationDifferenceOnEventThm{family.Add(re
 		measure := a.Have(
 			"the probability is a measure with a sigma algebra",
 			"measure_on(Ω, S, μ) ∧ sigma_algebra_on(Ω, S)",
-			By(assumptions, ProbabilityOnDef.At(Ω, S, μ), measure_space.MeasureOn.At(Ω, S, μ)))
+			By(assumptions, ProbabilityOnDef.At(Ω, S, μ), measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 		parts := a.Have(
 			"the constant and the exceptional penalty are integrable",
 			"real_integrable(Ω, S, μ, λx:A. C) ∧ real_integrable(Ω, S, μ, λx:A. COND(x ∈ E, B, &0))",

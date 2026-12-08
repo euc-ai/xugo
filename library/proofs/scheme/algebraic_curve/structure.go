@@ -662,16 +662,17 @@ var LaurentRingInOverlap = laurentRingInOverlapThm{family.Add(registry.ProofEntr
 		}),
 })}
 
-// CoordinateSpansOverlap — on a curve over the line, a part of chart 0 holding
-// the coordinate t spans the whole overlap: t is a unit there, so the span
-// holds the inverse of t times t, which is one.
+// CoordinateSpansOverlap — for a biaffine triple inside L, a part of chart 0
+// holding the coordinate t spans the whole overlap: t is a unit there, so the
+// span holds the inverse of t times t, which is one.
 var CoordinateSpansOverlap = coordinateSpansOverlapThm{family.Add(registry.ProofEntry{
 	Name: "CoordinateSpansOverlap",
-	Key:  "prop_c4af0f8f5a64d384",
+	Key:  "prop_77990f2f4d935b75",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:set(A).",
+		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:set(A).",
 		Hypotheses: []string{
-			"«wcDatum»",
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«wcOverlap», A₀, A₁, t, L.inv(t))",
 			"m ⊆ A₀",
 			"t ∈ m",
 		},
@@ -680,10 +681,10 @@ var CoordinateSpansOverlap = coordinateSpansOverlapThm{family.Add(registry.Proof
 		func(
 			a *Argument,
 			L field.FieldFact[on.L],
-			k, A0, A1, A01 *Expr[Set[A]],
+			A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			m *Expr[Set[A]],
-			curve, inChart, holdsT Fact,
+			inField, biaffine, inChart, holdsT Fact,
 		) {
 			overlap := a.TermAs[RingOps[A]]("«wcOverlap»")
 			inverse := a.TermAs[A]("L.inv(t)")
@@ -691,7 +692,11 @@ var CoordinateSpansOverlap = coordinateSpansOverlapThm{family.Add(registry.Proof
 			unit := a.Have(
 				"the overlap is a subring of L above chart 0, holding t and its inverse, which multiply to one",
 				"subring(field_ring(L), A₀₁) ∧ A₀ ⊆ A₀₁ ∧ t ∈ A₀₁ ∧ L.inv(t) ∈ A₀₁ ∧ t * L.inv(t) = L.one",
-				BySets(curve, CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
+				BySets(
+					inField,
+					biaffine,
+					a.Unfolded(biaffine, lattice_pair.BiaffineDef),
+					invertible_lattice_pair.ChartRingsInField.Read(L).At(A0, A1, A01, t)))
 			overlapRing := a.Have(
 				"the overlap is a ring",
 				"comm_ring_on(«wcOverlap»)",

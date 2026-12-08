@@ -14,6 +14,22 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+type clampContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th clampContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th clampContinuousThm) DepName() string { return th.entry.Name }
+
+func (th clampContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th clampContinuousThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th clampContinuousThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th clampContinuousThm) At(a, b Typed[Real]) Fact {
+	return At(th.entry, a, b)
+}
+
 type clampedUniformlyContinuousThm struct{ entry *registry.ProofEntry }
 
 func (th clampedUniformlyContinuousThm) Entry() *registry.ProofEntry { return th.entry }
@@ -831,6 +847,14 @@ func (th realUniformlyContinuousOnDefThm) DefinedConstant() core.ConstTermMeta {
 func (th realUniformlyContinuousOnDefThm) At(s Typed[Set[Real]], f Typed[Fun[Real, Real]]) Fact {
 	return At(th.entry, s, f)
 }
+
+type sqrtContinuousAtZeroThm struct{ entry *registry.ProofEntry }
+
+func (th sqrtContinuousAtZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sqrtContinuousAtZeroThm) DepName() string { return th.entry.Name }
+
+func (th sqrtContinuousAtZeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
 type uniformlyContinuousContinuousThm struct{ entry *registry.ProofEntry }
 

@@ -149,6 +149,21 @@ func TestFoldTextLayout(t *testing.T) {
 		first: 16, rest: 40,
 		want: []string{"function_name( ", "    argument_one)"},
 	}, {
+		name:  "an application whose head a line of its own holds and the opener's line does not starts the next line",
+		text:  "outer_term(a)(inner(b, c)(leaf(d)(v)))",
+		first: 24, rest: 24,
+		want: []string{"outer_term(a)( ", "    inner(b, c)( ", "        leaf(d)(v)))"},
+	}, {
+		name:  "a member whose head fits after the opener follows it, though a line of its own holds more of it",
+		text:  "outer_term(inner(λy:A. body(y), i, x))",
+		first: 26, rest: 26,
+		want: []string{"outer_term(inner( ", "        λy:A. body(y), i, x))"},
+	}, {
+		name:  "binders that a line of its own holds and the opener's line does not start the next line",
+		text:  "outer(λv:prod(alpha, beta). body(v), c)",
+		first: 26, rest: 26,
+		want: []string{"outer( ", "    λv:prod(alpha, beta). ", "        body(v), ", "    c)"},
+	}, {
 		name:  "a binder inside parentheses alone takes the one step in",
 		text:  "a ∧ (∀x:A. p(x) ⇒ q(x))",
 		first: 14, rest: 12,

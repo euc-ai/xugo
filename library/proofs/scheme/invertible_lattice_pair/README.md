@@ -23,6 +23,7 @@ to N are the multiplications by the sections of N · M⁻¹.
 | `LatticePairInverseDef` | `lattice_pair_inverse(field_ring(L), A₀, A₁, M)`: the chartwise inverse of fractional ideals |
 | `InvertibleLatticePairDef` | `invertible_lattice_pair(field_ring(L), A₀, A₁, A₀₁, M)`: invertible on each chart, a lattice pair over the overlap |
 | `LatticePairScaleDef` | `lattice_pair_scale(a, M)`: both charts multiplied by a |
+| `InvertiblePairGroupDef` | `invertible_pair_group(field_ring(L), A₀, A₁, A₀₁)`: the invertible pairs as a group under the product, with unit (A₀, A₁) and inverse M⁻¹ |
 
 ### The field and the datum
 
@@ -52,12 +53,17 @@ to N are the multiplications by the sections of N · M⁻¹.
 | `MulComm` | M · N = N · M for pairs whose charts lie in L |
 | `MulOne` | (A₀, A₁) · M = M |
 | `ScaleMulAssoc` | (a · M) · N = a · (M · N) = M · (a · N) for a in the field and pairs whose charts lie in it |
+| `PrincipalPairMul` | (u · (A₀, A₁)) · M = u · M for u in the field and a lattice pair M |
 
 ### Invertible pairs
 
 | Member | Statement |
 |---|---|
 | `LatticePairChartsInField` | the charts of a lattice pair in the field lie in the field |
+| `LatticePairImageInverse` | transporting a pair of sets along a permutation and then along its inverse, in either order, gives the pair |
+| `LatticePairImageMember` | a pair lies in the image of a set of pairs under the transport along a permutation exactly when its transport along the inverse lies in the set |
+| `PointChartImage` | a permutation carries the chart and the ideal of a pair of sets to the chart and the ideal of the transported pair |
+| `OverlapImage` | a ring automorphism of a field that maps each of two biaffine charts onto itself maps their overlap ring onto itself |
 | `InvertibleChartsInField` | the charts of an invertible pair lie in the field |
 | `InvertiblePairSwap` | exchanging the charts of an invertible pair gives an invertible pair over the exchanged charts, with the same ambient |
 | `StructurePairInvertible` | the structure pair (A₀, A₁) is invertible |
@@ -65,8 +71,11 @@ to N are the multiplications by the sections of N · M⁻¹.
 | `InvertibleLatticeProduct` | the product of invertible pairs is invertible |
 | `InvertiblePairsCommMonoid` | the invertible pairs form a commutative monoid under the product, with unit (A₀, A₁) |
 | `InvertibleLatticeInverse` | M⁻¹ is invertible, M · M⁻¹ = (A₀, A₁) and (M⁻¹)⁻¹ = M |
-| `InvertiblePairsGroup` | the invertible pairs are an abelian group under the product, with unit (A₀, A₁) and inverse M⁻¹ |
+| `InvertiblePairsGroup` | the invertible pairs are an abelian group under the product, with unit (A₀, A₁) and inverse M⁻¹: `invertible_pair_group` is an abelian group |
 | `InvertibleLatticeScale` | for a ≠ zero, a · M is invertible iff M is |
+| `PrincipalPairHomomorphism` | u ↦ u · (A₀, A₁) is a homomorphism from the units of L to the group of invertible pairs |
+| `CommonUnitsFixStructurePair` | the units of the ring of functions regular on both charts are the nonzero u with u · (A₀, A₁) = (A₀, A₁) |
+| `ScaleFixedInCharts` | a member a of the field with a · M = M for an invertible pair M lies in both charts |
 
 ### Maps out of an invertible pair
 
@@ -78,3 +87,19 @@ to N are the multiplications by the sections of N · M⁻¹.
 | `InvertibleIsoIffScale` | an invertible M is isomorphic to N iff N = a · M for some a ≠ zero — card |
 | `SectionInclusion` | a nonzero section a of M puts the invertible pair a · (A₀, A₁) inside M chart by chart |
 | `InverseHoldsOne` | one is a section of the inverse of a pair inside the structure pair |
+
+### Transport along a map of the field
+
+| Member | Statement |
+|---|---|
+| `LatticePairImageDef` | The transport of a lattice pair along a map of the field: the images of its two chart modules |
+| `ChartAutomorphismDef` | `chart_automorphism(L, A₀, A₁, A₀₁, f)`: f is a ring automorphism of the field carrying each chart and the overlap onto itself |
+| `ChartAutomorphismParts` | A chart automorphism keeps the ring operations, is one-to-one on the field and onto it, and keeps its nonzero elements, the charts and the overlap |
+| `LatticePairImageComponents` | The charts of a transported pair are the images of the charts |
+| `LatticePairImageScale` | A ring endomorphism of the field carries a scaled pair to its transport scaled by the image of the scalar |
+| `LatticePairImageMul` | A ring endomorphism carrying both charts onto themselves carries a product of pairs to the product of their transports |
+| `LatticePairImagePow` | For two biaffine charts, such an endomorphism carries a power of an invertible pair to the same power of its transport |
+| `LatticePairImageInjective` | A map one-to-one on a set transports distinct pairs of its subsets to distinct pairs |
+| `InvertiblePairImage` | A ring endomorphism keeping the two charts and their overlap carries an invertible pair to an invertible pair |
+| `InvertiblePairsImage` | A chart automorphism of the field permutes the invertible pairs |
+| `ScaledImagePower` | For an automorphism p of a subfield G over K and a pair N inside G with N = a · p(N), N = w · pʲ(N) where w is the twisted norm of a at j |

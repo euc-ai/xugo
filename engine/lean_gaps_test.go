@@ -72,6 +72,31 @@ func TestSimpAtHypothesis(t *testing.T) {
 	require.NotContains(t, emitted.Go, "SimpAt(", "emitted:\n%s", emitted.Go)
 }
 
+// TestSimpAtARewrittenHypothesis: a second `simp_with` at a hypothesis
+// the first rewrote addresses a fact no Go value names — the closure's
+// parameter is the hypothesis as the strip left it. emit names it by its
+// statement, `ResidentHyp(…).Simp(…)`, never by its index, and the
+// member replays.
+func TestSimpAtARewrittenHypothesis(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs the corpus")
+	}
+	const pkg = "zzsimpatstatement"
+	e, s := boundSession(t, "nat_num/nat_arith")
+	addTextGoal(t, s, "∀m n:num. m + 0 = n * 1 ⇒ m = n")
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "strip_quant"})
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "strip_imp"})
+	h0 := 0
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "simp_with", HypIndex: &h0, WithLemmas: []LemmaWithSpec{{Key: "nat_arith.AddZero"}}})
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "simp_with", HypIndex: &h0, WithLemmas: []LemmaWithSpec{{Key: "nat_arith.MulOne"}}})
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "assumption"})
+	src := emitInto(t, e, s, pkg, "ZzSimpAtStatement")
+	t.Logf("--- emitted member: ---\n%s", src)
+	require.Contains(t, src, `ResidentHyp(ctx.MakePropText("m₀ = n₀ * 1")).Simp(`, "emitted:\n%s", src)
+	require.NotContains(t, src, "SimpAt(", "emitted:\n%s", src)
+	replayEmitted(t, pkg, "ZzSimpAtStatement", src)
+}
+
 // TestSimpAll: every target is rewritten — the conclusion and the
 // hypothesis both carry an identity the installed set folds — and the
 // residual is closed by the refuter (the driver may spell a rewritten

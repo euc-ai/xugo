@@ -16,6 +16,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/cotangent_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/simplicial_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
@@ -459,8 +460,8 @@ var KoszulDifferentialHomologyVanishes = koszulDifferentialHomologyVanishesThm{f
 		chain_complex.CyclesDef,
 		chain_complex.BoundariesDef,
 		function_module.FiniteSuppDef,
-		module.ModuleSumInsert,
-		module.ModuleSumEmpty,
+		finite_sum.ModuleSumInsert,
+		finite_sum.ModuleSumEmpty,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). ∀g:A. ∀N:module_ops(set(A), D). ∀n:num.",

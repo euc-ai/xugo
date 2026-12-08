@@ -52,13 +52,21 @@ complement of a rectangle is read.
 
 Each projection of a product is its factor when the other factor is
 non-empty: a point of the other factor pairs every point of this one
-into the product.
+into the product. Maps acting on the coordinates carry products and the
+sets of pairs cut out of them coordinatewise: the swap carries t × s
+onto s × t, and two maps carrying S and T onto themselves, preserving
+and reflecting a relation R between them, carry the pairs of S × T
+related by R onto themselves. A function of two arguments, its second
+read through a map h, takes on s × t the values it takes on s and the
+image of t under h.
 
 | member | statement |
 |---|---|
 | `ImageFstCross` | `¬(t = ∅) ⇒ image(fst, set_cross(s, t)) = s` |
 | `ImageSndCross` | `¬(s = ∅) ⇒ image(snd, set_cross(s, t)) = t` |
 | `CrossSwap` | `set_cross(s, t)` is the image of `set_cross(t, s)` under the swap of coordinates |
+| `ImageRelatedPairs` | Maps f and g carrying S and T onto themselves, and preserving and reflecting a relation R between them, carry the pairs of S × T related by R onto themselves, acting on each coordinate |
+| `ImageCrossPairwise` | the values m(x, h(y)) at the pairs of s × t are the values m(x, z) with x in s and z in the image of t under h |
 
 The size of a product is the size chapters' to state, each at
 `set_cross`: a product of finite sets is finite

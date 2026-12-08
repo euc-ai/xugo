@@ -101,7 +101,7 @@ func TestApplyClose_GuardAtAProjectionSuppliedByTheParts(t *testing.T) {
 			sec.Do(StripImp())
 		}
 		var claims []*GoalStackNode
-		closed, miss := applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies})
+		closed, miss := applyClose(sec, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
 		return closed, miss, sec
 	}
 	for _, c := range []struct{ why, text string }{

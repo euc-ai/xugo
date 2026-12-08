@@ -58,10 +58,9 @@ var ProductMeasureOn = productMeasureOnThm{family.Add(registry.ProofEntry{
 				"the factors have sigma algebras and ν is a measure",
 				"sigma_algebra_on(Ω, S) ∧ measure_on(V, T, ν) ∧ sigma_algebra_on(V, T)",
 				By(
-					measure,
+					measure_space.MeasureSigmaAlgebra.Read(measure),
 					sigmaFinite,
-					measure_space.MeasureOn.At(Ω, S, μ),
-					measure_space.MeasureOn.At(V, T, ν),
+					measure_space.MeasureSigmaAlgebra.At(V, T, ν),
 					measure_space.SigmaFiniteDef.At(V, T, ν)))
 			sectionAdd := b.Have(
 				"the section mass of the disjoint union is the pointwise sum",
@@ -131,10 +130,9 @@ var ProductMeasureOn = productMeasureOnThm{family.Add(registry.ProofEntry{
 				"the factors have sigma algebras and ν is a measure",
 				"sigma_algebra_on(Ω, S) ∧ measure_on(V, T, ν) ∧ sigma_algebra_on(V, T)",
 				By(
-					measure,
+					measure_space.MeasureSigmaAlgebra.Read(measure),
 					sigmaFinite,
-					measure_space.MeasureOn.At(Ω, S, μ),
-					measure_space.MeasureOn.At(V, T, ν),
+					measure_space.MeasureSigmaAlgebra.At(V, T, ν),
 					measure_space.SigmaFiniteDef.At(V, T, ν)))
 			sections := b.Have(
 				"all the sections are measurable for ν",
@@ -220,9 +218,8 @@ var ProductMeasureOn = productMeasureOnThm{family.Add(registry.ProofEntry{
 				"the factor sigma algebras and the empty mass of ν",
 				"sigma_algebra_on(Ω, S) ∧ sigma_algebra_on(V, T) ∧ ν(∅) = &0",
 				By(
-					measure,
+					measure_space.MeasureSigmaAlgebra.Read(measure),
 					sigmaFinite,
-					measure_space.MeasureOn.At(Ω, S, μ),
 					measure_space.MeasureOn.At(V, T, ν),
 					measure_space.SigmaFiniteDef.At(V, T, ν)))
 			carrier := b.TermAs[Set[Prod[A, B]]]("set_cross(Ω, V)")

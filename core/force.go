@@ -69,9 +69,9 @@ func (f Forcer) check() {
 // Force realizes t to the kernel certificate of its statement: t's kernel
 // value itself when that is a ThmCert, and for a ThmPromise the certificate
 // its cell settles with, after running the builder (builder-root) or forcing
-// every dependency (derived). It returns the ThmCert or panics — there is no
-// error path. Realization is synchronous on the caller's goroutine; core
-// spawns no goroutine.
+// every root it stands on (derived). It returns the ThmCert or panics —
+// there is no error path. Realization is synchronous on the caller's
+// goroutine; core spawns no goroutine.
 //
 // This is a top-level entry: ctx supplies values for the builder's work,
 // with cancellation removed. Inside a builder, use the supplied Forcer so
@@ -193,10 +193,10 @@ func (c *_PromiseCell) force(parent *_PromiseCell, ctx context.Context, boundary
 	switch {
 	case c.builder != nil:
 		return c.forceBuilder(parent, ctx, boundary)
-	case len(c.deps) > 0:
+	case c.roots != nil:
 		return c.forceDerived(parent, ctx, boundary)
 	default:
-		panic("theorem promise has neither builder nor dependencies")
+		panic("theorem promise has neither builder nor roots")
 	}
 }
 
@@ -270,7 +270,7 @@ const (
 )
 
 // _ForceDeps holds active dependencies between builder-root promise cells.
-// Derived promises pass their caller's identity through to their deps: each
+// Derived promises pass their caller's identity through to their roots: each
 // force may realize a derived cell independently. Edges count synchronous
 // calls separately from waits, since trust may settle a cell while its
 // builder is still running. Entering an edge and checking for a cycle are

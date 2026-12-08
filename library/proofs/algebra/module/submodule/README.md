@@ -64,7 +64,12 @@ and no module.
 | `SubmoduleCosetEq` | for `x`, `y` in `M.carrier` and `S` a submodule, `x + S = y + S ⇔ x + -y ∈ S` |
 | `SubmoduleNormal` | a submodule is a normal subgroup of `M.carrier` under `M.add` |
 | `QuotientModuleDef` | `quotient_module(M, N)`: the cosets of `N` in `M.carrier`, added as sets, with `N` as the zero, and scaled by `quotient_smul` |
+| `QuotientAddCoset` | `quotient_module(M, N).add(u + N, v + N) = (u + v) + N` for a submodule `N` |
+| `QuotientNegCoset` | `quotient_module(M, N).neg(u + N) = -u + N` for a submodule `N` |
+| `QuotientZeroCoset` | `quotient_module(M, N).zero = M.zero + N` for `N ⊆ M.carrier` |
+| `QuotientCarrierCoset` | the points of `quotient_module(M, N)` are the cosets `u + N` of the vectors `u` of `M`, for `N ⊆ M.carrier` |
 | `QuotientModuleOn` | `module_on(R, quotient_module(M, N))` for a submodule `N` |
+| `QuotientProjectionAdditive` | the projection onto a quotient module, on additive groups: the quotient group is abelian with the cosets as its points, and the projection is a homomorphism onto it with kernel the submodule |
 
 ## The annihilator of a vector of a simple module
 

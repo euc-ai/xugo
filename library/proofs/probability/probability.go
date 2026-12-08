@@ -1,7 +1,8 @@
-// Package probability holds probability measures, real processes, stopping times and martingales, the normal distribution, weak convergence and the central limit theorem.
+// Package probability holds probability measures, real processes, stopping times and martingales, the normal distribution, weak convergence, the central limit theorem and the Black–Scholes price of a European call.
 package probability
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/probability/black_scholes"
 	_ "github.com/euc-ai/xugo/library/proofs/probability/central_limit"
 	_ "github.com/euc-ai/xugo/library/proofs/probability/conditional_distribution"
 	_ "github.com/euc-ai/xugo/library/proofs/probability/conditional_independence"

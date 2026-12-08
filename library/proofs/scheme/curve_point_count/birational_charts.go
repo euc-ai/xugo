@@ -31,8 +31,9 @@ import (
 
 // ChartFibreBound — the first chart of a curve over the line has boundedly many
 // points over each value of t, one bound for every subfield of values: read in M,
-// the chart is a subring holding k and t (CurveOverLineChartsInField), free of
-// finite rank over k[t] (CurveOverLineFirstChart), so finitely generated over it
+// the chart is a subring holding k and t
+// (algebraic_curve.CurveOverLineChartsInField), free of finite rank over k[t]
+// (algebraic_curve.CurveOverLineFirstChart), so finitely generated over it
 // (principal_ideal_domain.FiniteBasisFinitelyGenerated), and k, a subfield of K,
 // is one of M, so algebra_points.UniformFibreBound applies.
 var ChartFibreBound = chartFibreBoundThm{family.Add(registry.ProofEntry{
@@ -85,7 +86,7 @@ var ChartFibreBound = chartFibreBoundThm{family.Add(registry.ProofEntry{
 				By(
 					inField,
 					curve,
-					CurveOverLineFirstChart.Read(M).At(K, k, A0, A1, A01, t),
+					algebraic_curve.CurveOverLineFirstChart.Read(M).At(K, k, A0, A1, A01, t),
 					principal_ideal_domain.FiniteBasisFinitelyGenerated.At(scalars, vectors)))
 			a.Show(
 				"read in M, the chart is a subring holding k and t, finitely "+
@@ -95,7 +96,7 @@ var ChartFibreBound = chartFibreBoundThm{family.Add(registry.ProofEntry{
 					curve,
 					constantsSubfield,
 					generated,
-					CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t),
+					algebraic_curve.CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t),
 					algebra_point_bounds.UniformFibreBound.Read(M).At(A0, k, t)))
 		}),
 })}
@@ -279,10 +280,10 @@ var ChartDividesLinePolynomial = chartDividesLinePolynomialThm{family.Add(regist
 // ChartInsideAway — of two curves over the line with one function field and one
 // field of constants, the first chart B₀ of the second lies in the first chart A₀ of
 // the first with one nonzero element d inverted. B₀ has a finite basis E over k[u]
-// (CurveOverLineFirstChart), which spans it; d clears the denominators of u
-// and of E (integral_element.FiniteCommonDenominator), so A₀[1/d] holds k, u and E,
-// hence the ring k[u][E] they generate; that ring is B₀, being a k[u]-submodule of
-// B₀ holding E, which spans B₀.
+// (algebraic_curve.CurveOverLineFirstChart), which spans it; d clears the
+// denominators of u and of E (integral_element.FiniteCommonDenominator), so
+// A₀[1/d] holds k, u and E, hence the ring k[u][E] they generate; that ring is
+// B₀, being a k[u]-submodule of B₀ holding E, which spans B₀.
 var ChartInsideAway = chartInsideAwayThm{family.Add(registry.ProofEntry{
 	Name: "ChartInsideAway",
 	Key:  "prop_14088adaa513be6f",
@@ -338,7 +339,7 @@ var ChartInsideAway = chartInsideAwayThm{family.Add(registry.ProofEntry{
 			subA := a.Have(
 				"read in M, A₀ is a subring",
 				"subring(field_ring(M), A₀)",
-				By(inField, curveA, CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
+				By(inField, curveA, algebraic_curve.CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
 			modelB := a.Conjuncts(
 				a.Have(
 					"read in M, k[u] and B₀ are subrings, and B₀ holds k[u] and has a finite basis over it",
@@ -350,7 +351,7 @@ var ChartInsideAway = chartInsideAwayThm{family.Add(registry.ProofEntry{
 						"    module_basis(restrict_ring(field_ring(M), «line»), "+
 						"        restrict_module(regular_module(field_ring(M)), B₀), "+
 						"        E))",
-					By(inField, curveB, CurveOverLineFirstChart.Read(M).At(K, k, B0, B1, B01, u))),
+					By(inField, curveB, algebraic_curve.CurveOverLineFirstChart.Read(M).At(K, k, B0, B1, B01, u))),
 				"read in M, k[u] is a subring",
 				"so is B₀",
 				"B₀ holds k[u]",
@@ -379,7 +380,7 @@ var ChartInsideAway = chartInsideAwayThm{family.Add(registry.ProofEntry{
 				BySets(
 					inField,
 					curveB,
-					CurveOverLineChartsInField.Read(M).At(K, k, B0, B1, B01, u),
+					algebraic_curve.CurveOverLineChartsInField.Read(M).At(K, k, B0, B1, B01, u),
 					spans[0],
 					spans[1],
 					finite_set.FiniteInsert.At(u, E)))
@@ -598,7 +599,7 @@ var CurveCountNearAway = curveCountNearAwayThm{family.Add(registry.ProofEntry{
 				a.Have(
 					"read in M, A₀ is a subring holding k and t",
 					"subring(field_ring(M), A₀) ∧ k ⊆ A₀ ∧ t ∈ A₀",
-					By(inField, curve, CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t))),
+					By(inField, curve, algebraic_curve.CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t))),
 				"A₀ is a subring of M",
 				"k lies in A₀",
 				"t lies in A₀")
@@ -752,8 +753,8 @@ var BirationalBiaffinePointCountBound = birationalBiaffinePointCountBoundThm{fam
 					inField,
 					curveA,
 					curveB,
-					CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t),
-					CurveOverLineChartsInField.Read(M).At(K, k, B0, B1, B01, u),
+					algebraic_curve.CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t),
+					algebraic_curve.CurveOverLineChartsInField.Read(M).At(K, k, B0, B1, B01, u),
 					bInAway,
 					aInAway,
 					ring_away.CommonRingAway.Read(M).At(A0, B0, d, e)))

@@ -782,6 +782,61 @@ var UnitNotInProperIdeal = unitNotInProperIdealThm{family.Add(registry.ProofEntr
 		}),
 })}
 
+// IdealCancelUnit — an ideal holding d · u for a unit u holds d: the
+// inverse w of u carries d · u back to d, and the ideal absorbs the
+// multiplication by w.
+var IdealCancelUnit = idealCancelUnitThm{family.Add(registry.ProofEntry{
+	Name: "IdealCancelUnit",
+	Key:  "prop_263aa9515af2766e",
+	Build: comm_ring.CommRingOn.Law(Statement{
+		Binders: "∀I:set(A). ∀d u:A.",
+		Hypotheses: []string{
+			"ring_ideal(R, I)",
+			"d ∈ R.carrier",
+			"ring_unit(R, u)",
+			"d * u ∈ I",
+		},
+		Conclusion: "d ∈ I",
+	},
+		func(
+			a *Argument,
+			R *Expr[module_record.RingOps[A]],
+			ring comm_ring.CommRingFact[on.R],
+			I *Expr[Set[A]],
+			d, u *Expr[A],
+			ideal, member, unit, inI Fact,
+		) {
+			unitParts := a.Conjuncts(
+				a.Unfolded(unit, RingUnitDef),
+				"the unit belongs to the ring",
+				"the unit has an inverse")
+			w, inverse := a.Unpack(unitParts[1], "w")
+			monoid := a.Have(
+				"multiplication forms a commutative monoid on the carrier",
+				"comm_monoid_on(R.carrier, R.mul, R.one)",
+				By(ring, comm_ring.MulMonoidOn))
+			c, op, e := a.Term("R.carrier"), a.Term("R.mul"), a.Term("R.one")
+			du := a.TermAs[A]("d * u")
+			cancel := a.Have(
+				"multiplying the given element by the inverse leaves d",
+				"w * (d * u) = d",
+				By(
+					Normalized,
+					unitParts[0],
+					inverse,
+					ring,
+					member,
+					monoid,
+					At(comm_ring.MulIn, R, d, u),
+					At(comm_monoid.CommOn, c, op, e, w, du),
+					At(comm_monoid.AssocOn, c, op, e, d, u, w),
+					At(comm_monoid.RightIdentityOn, c, op, e, d)))
+			a.Show(
+				"the ideal absorbs multiplication by this inverse",
+				By(Normalized, cancel, inverse, ideal, inI, At(IdealMul, R, I, w, du)))
+		}),
+})}
+
 // ChainUnionIdeal — the union of a non-empty chain of ideals is an ideal:
 // each condition is met inside one member of the chain. Zero lies in any
 // member; a member x of the union lies in a member of the chain, which
@@ -1678,6 +1733,71 @@ var PrincipalIdealMultiples = principalIdealMultiplesThm{family.Add(registry.Pro
 							comm_ring.MulIn.Read(ring).AsFact().At(r, p),
 							comm_monoid.RightIdentityOn.Read(comm_ring.AddMonoidOn.Read(ring)).AsFact().At(product)))
 				})
+		}),
+})}
+
+// IdealGeneratedByDivisor — an ideal is the set of multiples of any of
+// its members that divides every member: it holds each multiple of d by
+// absorption, and each of its members is one by hypothesis.
+var IdealGeneratedByDivisor = idealGeneratedByDivisorThm{family.Add(registry.ProofEntry{
+	Name: "IdealGeneratedByDivisor",
+	Key:  "prop_3a8238e2f1188e04",
+	Build: comm_ring.CommRingOn.Law(Statement{
+		Binders: "∀I:set(A). ∀d:A.",
+		Hypotheses: []string{
+			"ring_ideal(R, I)",
+			"d ∈ I",
+			"∀x:A. x ∈ I ⇒ ∃b:A. b ∈ R.carrier ∧ d * b = x",
+		},
+		Conclusion: "I = image(R.mul(d), R.carrier)",
+	},
+		func(
+			a *Argument,
+			R *Expr[module_record.RingOps[A]],
+			ring comm_ring.CommRingFact[on.R],
+			I *Expr[Set[A]],
+			d *Expr[A],
+			ideal, inI, divisible Fact,
+		) {
+			member := a.Have(
+				"d lies in the ring, as every member of an ideal does",
+				"d ∈ R.carrier",
+				BySets(ideal, inI, IdealSubset.At(R, I)))
+			absorbs := a.Have(
+				"the ideal contains every multiple of d",
+				"∀b:A. b ∈ R.carrier ⇒ d * b ∈ I",
+				Derive(func(e *Argument) {
+					b := e.FixAs[A]("b")
+					inB := e.Assume()
+					e.Show(
+						"commute the factors and use ideal absorption",
+						By(
+							Normalized,
+							ring,
+							ideal,
+							member,
+							inI,
+							inB,
+							At(comm_ring.MulMonoidOn, R),
+							At(comm_monoid.CommOn, e.Term("R.carrier"), e.Term("R.mul"), e.Term("R.one"), d, b),
+							At(IdealMul, R, I, b, d)))
+				}))
+			a.Show(
+				"the two inclusions identify the ideal with the image of multiplication",
+				BySets(absorbs, divisible))
+		}),
+})}
+
+// PrincipalIdealOfZero — the multiples of zero are zero alone: zero
+// times every member of the carrier is zero, and zero is a member.
+var PrincipalIdealOfZero = principalIdealOfZeroThm{family.Add(registry.ProofEntry{
+	Name: "PrincipalIdealOfZero",
+	Key:  "prop_f9486a31f44b953e",
+	Build: comm_ring.CommRingOn.Law("image(R.mul(R.zero), R.carrier) = {R.zero}",
+		func(a *Argument, R *Expr[module_record.RingOps[A]], ring comm_ring.CommRingFact[on.R]) {
+			a.Show(
+				"zero multiplies every ring element to zero, including itself",
+				BySets(ring, At(comm_ring.ZeroIn, R), At(comm_ring.MulLeftZeroOn, R)))
 		}),
 })}
 
@@ -2886,6 +3006,129 @@ var MaximalPowerUnitModulo = maximalPowerUnitModuloThm{family.Add(registry.Proof
 		a.Show(
 			"the span expression for one gives an inverse modulo the power",
 			BySets(oneIn, spanDef, powerIdeal, uIn, SpanInsertIdeal.Read(R).At(power, um)))
+	}),
+})}
+
+// MaximalPowerCancel — an element off a maximal ideal cancels from a product
+// in a power of it: if u ∉ m and u·v ∈ mⁿ, then v ∈ mⁿ. Write one = c·u + t
+// with t ∈ mⁿ (MaximalPowerUnitModulo); then v = c·(u·v) + v·t, and mⁿ holds
+// both terms.
+var MaximalPowerCancel = maximalPowerCancelThm{family.Add(registry.ProofEntry{
+	Name: "MaximalPowerCancel",
+	Key:  "prop_96a040d5edb4ec43",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀m:set(A). ∀u v:A. ∀n:num.",
+		Hypotheses: []string{
+			"maximal_ideal(R, m)",
+			"u ∈ R.carrier",
+			"u ∉ m",
+			"v ∈ R.carrier",
+			"u * v ∈ ideal_pow(R, m, n)",
+		},
+		Conclusion: "v ∈ ideal_pow(R, m, n)",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		m *Expr[Set[A]],
+		u, v *Expr[A],
+		n *Expr[Nat],
+		h Fact,
+	) {
+		parts := a.Conjuncts(
+			h,
+			"m is maximal",
+			"u lies in the ring",
+			"u lies off m",
+			"v lies in the ring",
+			"u v lies in the power")
+		maximal, uIn, outside, vIn, product := parts[0], parts[1], parts[2], parts[3], parts[4]
+		r := a.TermAs[RingOps[A]]("R")
+		power := a.TermAs[Set[A]]("ideal_pow(R, m, n)")
+		powerIdeal := a.Have(
+			"the power of m is an ideal",
+			"ring_ideal(R, ideal_pow(R, m, n))",
+			By(maximal, MaximalIdealIdeal.At(r, m), IdealPowIdeal.Read(R).At(m, n)))
+		c, t, unit := a.Unpack2As[A, A](
+			GroupPremises(maximal, outside, MaximalPowerUnitModulo.Read(R).At(m, a.MemberOf[on.R](u, uIn), n)),
+			"c",
+			"t")
+		given := a.Conjuncts(
+			unit,
+			"c lies in the ring",
+			"t lies in the power",
+			"one is c u + t")
+		cIn, tPower, one := given[0], given[1], given[2]
+		tIn := a.Have(
+			"t lies in the ring",
+			"t ∈ R.carrier",
+			BySets(powerIdeal, tPower, IdealSubset.At(r, power)))
+		regroup := a.Have(
+			"multiply one = c u + t by v",
+			"v = c * (u * v) + v * t",
+			ByArith(R, Scaled(v, one), cIn, tIn, uIn, vIn))
+		a.Show(
+			"the power absorbs c (u v) and v t, and holds their sum",
+			By(
+				Normalized,
+				powerIdeal,
+				cIn,
+				vIn,
+				product,
+				tPower,
+				IdealMul.At(r, power, c, a.TermAs[A]("u * v")),
+				IdealMul.At(r, power, v, t),
+				IdealAdd.At(r, power, a.TermAs[A]("c * (u * v)"), a.TermAs[A]("v * t")),
+				regroup))
+	}),
+})}
+
+// SpanMultiplier — an element that multiplies a set of generators into an
+// ideal I multiplies the ideal they span into I: the w with w·c ∈ I form an
+// ideal (ColonIdeal), which holds the generators and so their span.
+var SpanMultiplier = spanMultiplierThm{family.Add(registry.ProofEntry{
+	Name: "SpanMultiplier",
+	Key:  "prop_d12dd023822cba28",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀X I:set(A). ∀c y:A.",
+		Hypotheses: []string{
+			"ring_ideal(R, I)",
+			"X ⊆ R.carrier",
+			"c ∈ R.carrier",
+			"∀x:A. x ∈ X ⇒ c * x ∈ I",
+			"y ∈ ideal_span(R, X)",
+		},
+		Conclusion: "c * y ∈ I",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		X, I *Expr[Set[A]],
+		c, y *Expr[A],
+		h Fact,
+	) {
+		parts := a.Conjuncts(
+			h,
+			"I is an ideal",
+			"X lies in the ring",
+			"c lies in the ring",
+			"c multiplies X into I",
+			"y lies in the span of X")
+		ideal, xIn, cIn, generators, spanned := parts[0], parts[1], parts[2], parts[3], parts[4]
+		commutes := comm_monoid.CommOn.Read(comm_ring.MulMonoidOn.Read(R))
+		colon := a.Have(
+			"the multipliers of c into I form an ideal",
+			"ring_ideal(R, {w:A | w ∈ R.carrier ∧ w * c ∈ I})",
+			By(ideal, ColonIdeal.Read(R).At(I, a.MemberOf[on.R](c, cIn))))
+		holds := a.Have(
+			"it holds the generators",
+			"X ⊆ {w:A | w ∈ R.carrier ∧ w * c ∈ I}",
+			BySets(generators, cIn, xIn, commutes))
+		least := a.Have(
+			"so it holds their span",
+			"ideal_span(R, X) ⊆ {w:A | w ∈ R.carrier ∧ w * c ∈ I}",
+			By(colon, holds, SpanLeast))
+		a.Show(
+			"y lies in it",
+			BySets(cIn, spanned, least, commutes))
 	}),
 })}
 

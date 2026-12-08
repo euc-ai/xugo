@@ -228,6 +228,34 @@ func (th imageDiffInjThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t)
 }
 
+type imageDiffInjOnThm struct{ entry *registry.ProofEntry }
+
+func (th imageDiffInjOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th imageDiffInjOnThm) DepName() string { return th.entry.Name }
+
+func (th imageDiffInjOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th imageDiffInjOnThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th imageDiffInjOnThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s, t, u Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t, u)
+}
+
+type imageDiffInjOnReading struct{ fact Fact }
+
+func (th imageDiffInjOnReading) AsFact() Fact { return th.fact }
+
+func (th imageDiffInjOnThm) Read(instance any) imageDiffInjOnReading {
+	return imageDiffInjOnReading{fact: Read(th.entry, instance)}
+}
+
+func (th imageDiffInjOnReading) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
+	return th.fact.At(s, t)
+}
+
 type imageEqEmptyThm struct{ entry *registry.ProofEntry }
 
 func (th imageEqEmptyThm) Entry() *registry.ProofEntry { return th.entry }
@@ -242,6 +270,22 @@ func (th imageEqEmptyThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th imageEqEmptyThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s)
+}
+
+type imageEqOfSectionThm struct{ entry *registry.ProofEntry }
+
+func (th imageEqOfSectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th imageEqOfSectionThm) DepName() string { return th.entry.Name }
+
+func (th imageEqOfSectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th imageEqOfSectionThm) Inst(bindB, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA)
+}
+
+func (th imageEqOfSectionThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]], s Typed[Set[Type1]], t Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(f, g, s, t)
 }
 
 type imageIThm struct{ entry *registry.ProofEntry }
@@ -350,6 +394,94 @@ func (th imageIntersSubsetThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th imageIntersSubsetThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Set[Set[Type0]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, g)
+}
+
+type imageLeftInverseThm struct{ entry *registry.ProofEntry }
+
+func (th imageLeftInverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th imageLeftInverseThm) DepName() string { return th.entry.Name }
+
+func (th imageLeftInverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th imageLeftInverseThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th imageLeftInverseThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]], u, s Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, g, u, s)
+}
+
+type imageLeftInverseReading struct{ fact Fact }
+
+func (th imageLeftInverseReading) AsFact() Fact { return th.fact }
+
+func (th imageLeftInverseThm) Read(instance any) imageLeftInverseReading {
+	return imageLeftInverseReading{fact: Read(th.entry, instance)}
+}
+
+func (th imageLeftInverseReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type0]]) Fact {
+	return th.fact.At(f, g)
+}
+
+type imageOfProductsThm struct{ entry *registry.ProofEntry }
+
+func (th imageOfProductsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th imageOfProductsThm) DepName() string { return th.entry.Name }
+
+func (th imageOfProductsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th imageOfProductsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th imageOfProductsThm) At[Type0, Type1 TypePhantom](h Typed[Fun[Type0, Type1]], u Typed[Op[Type0]], v Typed[Op[Type1]], S, T Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(h, u, v, S, T)
+}
+
+type imageOfReflectedSubsetThm struct{ entry *registry.ProofEntry }
+
+func (th imageOfReflectedSubsetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th imageOfReflectedSubsetThm) DepName() string { return th.entry.Name }
+
+func (th imageOfReflectedSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th imageOfReflectedSubsetThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th imageOfReflectedSubsetThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], E, D Typed[Set[Type0]], V Typed[Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, E, D, V)
+}
+
+type imageOfReflectedSubsetReading struct{ fact Fact }
+
+func (th imageOfReflectedSubsetReading) AsFact() Fact { return th.fact }
+
+func (th imageOfReflectedSubsetThm) Read(instance any) imageOfReflectedSubsetReading {
+	return imageOfReflectedSubsetReading{fact: Read(th.entry, instance)}
+}
+
+func (th imageOfReflectedSubsetReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], V Typed[Set[Type1]]) Fact {
+	return th.fact.At(f, V)
+}
+
+type imageSquareThm struct{ entry *registry.ProofEntry }
+
+func (th imageSquareThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th imageSquareThm) DepName() string { return th.entry.Name }
+
+func (th imageSquareThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th imageSquareThm) Inst(bindA, bindB, bindD, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindD, bindC)
+}
+
+func (th imageSquareThm) At[Type0, Type1, Type2, Type3 TypePhantom](p_1 Typed[Fun[Type0, Type1]], q_1 Typed[Fun[Type1, Type2]], p_2 Typed[Fun[Type0, Type3]], q_2 Typed[Fun[Type3, Type2]], s Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindD[Type2](), TypeBinder.BindC[Type3]()).At(p_1, q_1, p_2, q_2, s)
 }
 
 type imageSubsetThm struct{ entry *registry.ProofEntry }
@@ -714,4 +846,20 @@ func (th unionsImageMonotoneThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th unionsImageMonotoneThm) At[Type0, Type1 TypePhantom](f, g Typed[Fun2[Type0, Type1, Bool]], s Typed[Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, g, s)
+}
+
+type unionsImageSquareThm struct{ entry *registry.ProofEntry }
+
+func (th unionsImageSquareThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th unionsImageSquareThm) DepName() string { return th.entry.Name }
+
+func (th unionsImageSquareThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th unionsImageSquareThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th unionsImageSquareThm) At[Type0, Type1 TypePhantom](h Typed[Fun[Type0, Type1]], d Typed[Fun2[Type0, Type0, Bool]], e Typed[Fun2[Type1, Type1, Bool]], S Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(h, d, e, S)
 }

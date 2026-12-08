@@ -317,6 +317,37 @@ func (th connectedComponentDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]
 	return th.Inst[Type0]().At(T, x)
 }
 
+type connectedCrossesFrontierThm struct{ entry *registry.ProofEntry }
+
+func (th connectedCrossesFrontierThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th connectedCrossesFrontierThm) DepName() string { return th.entry.Name }
+
+func (th connectedCrossesFrontierThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th connectedCrossesFrontierThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th connectedCrossesFrontierThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u, k Typed[Set[Type0]], x, y Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(T, u, k, x, y)
+}
+
+type connectedCrossesFrontierReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th connectedCrossesFrontierReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th connectedCrossesFrontierThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) connectedCrossesFrontierReading[Car0] {
+	return connectedCrossesFrontierReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th connectedCrossesFrontierReading[Car0]) At[Type0 TypePhantom](u *Member[Set[Type0], Car0], k Typed[Set[Type0]], x, y Typed[Type0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(u, k, x, y), u)
+}
+
 type connectedIffNoClopenThm struct{ entry *registry.ProofEntry }
 
 func (th connectedIffNoClopenThm) Entry() *registry.ProofEntry { return th.entry }

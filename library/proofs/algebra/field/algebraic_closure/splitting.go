@@ -10,16 +10,13 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/separable_polynomial"
-	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -110,196 +107,6 @@ var SplittingFieldInClosed = splittingFieldInClosedThm{family.Add(registry.Proof
 			{Name: "E", Text: "field_adjoin(M, K, polynomial_roots(M.carrier, p))"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
-		linearProductRoots := ctx.Lemma(Statement{
-			Binders: "∀M:field_on(A). ∀p q:(num → A). ∀r:A.",
-			Hypotheses: []string{
-				"polynomial_over(M.carrier, q)",
-				"r ∈ M.carrier",
-				"p = polynomial_mul(«linear»(r), q)",
-			},
-			Conclusion: "polynomial_roots(M.carrier, p) ⊆ insert(r, polynomial_roots(M.carrier, q))",
-		}, func(a *Argument, M field.FieldFact[on.M], p, q *Arrow[Nat, A], r *Expr[A], given Fact) {
-			ring := field.RingOn.Read(M)
-			linear := a.TermAs[Fun[Nat, A]]("«linear»(r)")
-			forced := a.Have(
-				"a root of a linear product is the linear root or a cofactor root",
-				"∀x:A. x ∈ M.carrier ∧ polynomial_eval(p, x) = M.zero ⇒ x = r ∨ polynomial_eval(q, x) = M.zero",
-				Derive(func(b *Argument) {
-					x := b.FixAs[A]("x")
-					atRoot := b.Conjuncts(
-						b.Assume(),
-						"x lies in M",
-						"p vanishes at x")
-					linearValue := b.Have(
-						"the linear polynomial evaluates as x minus r",
-						"polynomial_over(M.carrier, «linear»(r)) ∧ polynomial_eval(«linear»(r), x) = x - r",
-						By(atRoot[0], given, polynomial_roots.LinearFactor.Read(ring).AsFact().At(r)))
-					values := b.Have(
-						"evaluation multiplies the two factor values in M",
-						"polynomial_eval(«linear»(r), x) ∈ M.carrier ∧ "+
-							"polynomial_eval(q, x) ∈ M.carrier ∧ "+
-							"polynomial_eval(p, x) = polynomial_eval(«linear»(r), x) * polynomial_eval(q, x)",
-						By(
-							atRoot[0],
-							given,
-							linearValue,
-							polynomial_evaluation.EvalIn.Read(ring).AsFact().At(q, x),
-							polynomial_evaluation.EvalIn.Read(ring).AsFact().At(linear, x),
-							polynomial_evaluation.EvalMul.Read(ring).AsFact().At(linear, q, x)))
-					eitherZero := b.Have(
-						"one factor value vanishes in a field",
-						"polynomial_eval(«linear»(r), x) = M.zero ∨ polynomial_eval(q, x) = M.zero",
-						By(
-							atRoot[1],
-							values,
-							field.MulEqZeroOn.Read(M).AsFact().At(
-								b.TermAs[A]("polynomial_eval(«linear»(r), x)"),
-								b.TermAs[A]("polynomial_eval(q, x)"))))
-					b.Show(
-						"a vanishing linear factor forces x to equal r",
-						ByArith(ring, atRoot[0], values, given, linearValue, eitherZero))
-				}))
-			add, mul := a.TermAs[Op[A]]("M.add"), a.TermAs[Op[A]]("M.mul")
-			zero, one := a.TermAs[A]("M.zero"), a.TermAs[A]("M.one")
-			carrier := a.TermAs[Set[A]]("M.carrier")
-			a.Show(
-				"the product roots lie among the linear root and the cofactor roots",
-				BySets(
-					forced,
-					polynomial_roots.PolynomialRootsDef.At(add, zero, mul, one, carrier, p),
-					polynomial_roots.PolynomialRootsDef.At(add, zero, mul, one, carrier, q)))
-		})
-		containedRoots := ctx.Lemma(Statement{
-			Binders: "∀M:field_on(A). ∀S:set(A). ∀n:num. ∀q:(num → A).",
-			Hypotheses: []string{
-				"subfield(M, S)",
-				"polynomial_over(S, q)",
-				"q ≠ vec_zero",
-				"polynomial_splits(restrict_ring(field_ring(M), S), q)",
-				"polynomial_degree(q) ≤ n",
-			},
-			Conclusion: "polynomial_roots(M.carrier, q) ⊆ S",
-		}, func(a *Argument, M field.FieldFact[on.M], S *Expr[Set[A]], subfieldS Fact) {
-			fieldM := a.TermAs[FieldOps[A]]("M")
-			zero := a.TermAs[A]("M.zero")
-			carrier := a.TermAs[Set[A]]("M.carrier")
-			ringM := field.RingOn.Read(M)
-			a.Induct("n")
-			a.Base(
-				"a nonzero constant polynomial has no roots",
-				func(b *Argument) {
-					q := b.FixAs[Fun[Nat, A]]("q")
-					data := b.Assume()
-					constant := b.Have(
-						"q is a degree-zero polynomial over M",
-						"polynomial_over(M.carrier, q) ∧ polynomial_degree(q) = 0",
-						ByArith(
-							subfieldS,
-							data,
-							field.SubfieldSubset.At(fieldM, S),
-							polynomial.PolynomialOverMono.At(zero, S, carrier, q)))
-					b.Show(
-						"its empty root set lies in S",
-						BySets(data, constant, polynomial_roots.DegreeZeroNoRoots.Read(ringM).At(q)))
-				})
-			a.Step(
-				"remove one linear factor and use the smaller degree bound",
-				func(b *Argument, ih Fact) {
-					q := b.FixAs[Fun[Nat, A]]("q")
-					data := b.Assume()
-					b.Cases(b.TermAs[Bool]("polynomial_degree(q) ≤ n"))
-					b.When(
-						"the degree is already within the previous bound",
-						func(c *Argument, bound Fact) {
-							c.Show(
-								"the induction hypothesis already contains every root",
-								By(ih.At(q), bound, data))
-						})
-					b.Otherwise(
-						"the polynomial has the next positive degree",
-						func(c *Argument, above Fact) {
-							positive := c.Have(
-								"the remaining polynomial has positive degree",
-								"0 < polynomial_degree(q)",
-								ByArith(above))
-							fieldS := c.Have(
-								"S inherits its field structure from M",
-								"field_on(restrict_field(M, S))",
-								By(subfieldS, field.SubfieldFieldOn.Read(M).At(S)))
-							r, root := c.ObtainAs[A](
-								"splitting supplies a root in S",
-								"∃r:A. r ∈ S ∧ polynomial_eval(q, r) = M.zero",
-								By(
-									positive,
-									data,
-									field.RestrictFieldRing.At(fieldM, S),
-									separable_polynomial.SplitsRoot.Read(fieldS).At(q)))
-							s, factor := c.ObtainAs[Fun[Nat, A]](
-								"remove this root over S",
-								"∃s:(num → A). "+
-									"    polynomial_over(S, s) ∧ "+
-									"    s ≠ vec_zero ∧ "+
-									"    q = polynomial_mul(«linear»(r), s) ∧ "+
-									"    polynomial_degree(q) = suc(polynomial_degree(s))",
-								By(
-									root,
-									data,
-									polynomial_roots.RootFactorization.Read(
-										integral_domain.FieldIntegralDomain.Read(fieldS)).AsFact().At(
-										q, r)))
-							restrictedRing := field.RingOn.Read(fieldS)
-							polynomialRing := polynomial.PolynomialRingOn.Read(restrictedRing)
-							polynomialProducts := comm_ring.MulMonoidOn.Read(polynomialRing)
-							linear := c.Have(
-								"the linear factor is a polynomial over S",
-								"polynomial_over(S, «linear»(r))",
-								By(root, polynomial_roots.LinearFactor.Read(restrictedRing).AsFact().At(r)))
-							commuted := c.Have(
-								"commute the factors to exhibit the cofactor as a divisor",
-								"q = polynomial_mul(s, «linear»(r))",
-								By(
-									factor,
-									linear,
-									comm_monoid.CommOn.Read(polynomialProducts).AsFact().At(s, c.TermAs[Fun[Nat, A]]("«linear»(r)"))))
-							divides := c.Have(
-								"the cofactor divides q over S",
-								"polynomial_divides(restrict_ring(field_ring(M), S), s, q)",
-								By(
-									commuted,
-									linear,
-									polynomial_division.PolynomialDividesDef.At(
-										c.TermAs[module_record.RingOps[A]]("restrict_ring(field_ring(M), S)"), s, q)))
-							smaller := c.Have(
-								"the cofactor splits and has degree at most n",
-								"polynomial_splits(restrict_ring(field_ring(M), S), s) ∧ polynomial_degree(s) ≤ n",
-								Derive(func(d *Argument) {
-									ringS := d.Have(
-										"the restricted coefficient ring is commutative",
-										"comm_ring_on(restrict_ring(field_ring(M), S))",
-										By(subfieldS, field.SubfieldCommRing.Read(M).At(S)))
-									d.Show(
-										"divisors inherit splitting, and removing a root lowers degree",
-										ByArith(data, factor, divides, separable_polynomial.SplitsDivisor.Read(ringS).At(s, q)))
-								}))
-							cofactorRoots := c.Have(
-								"induction puts every cofactor root in S",
-								"polynomial_roots(M.carrier, s) ⊆ S",
-								By(ih.At(s), smaller, factor))
-							ambient := c.Have(
-								"the root and cofactor also lie over M",
-								"polynomial_over(M.carrier, s) ∧ r ∈ M.carrier",
-								BySets(
-									root,
-									subfieldS,
-									factor,
-									field.SubfieldSubset.At(fieldM, S),
-									polynomial.PolynomialOverMono.At(zero, S, carrier, s)))
-							c.Show(
-								"every root is the chosen root or a cofactor root, hence belongs to S",
-								BySets(M, cofactorRoots, root, factor, ambient, At(linearProductRoots, fieldM, q, s, r)))
-						})
-				})
-		})
 		return ctx.Theorem(headline, func(
 			a *Argument,
 			M field.FieldFact[on.M],
@@ -445,8 +252,7 @@ var SplittingFieldInClosed = splittingFieldInClosedThm{family.Add(registry.Proof
 									candidate,
 									ambientPolynomial,
 									overS,
-									At(containedRoots, fieldM, S, b.TermAs[Nat]("polynomial_degree(p)"), p),
-									nat_order.LessEqRefl,
+									separable_polynomial.SplitsExtension.Read(M).At(S, p),
 									algebraic_element.AdjoinLeast.Read(M).At(K, roots, S)))
 						}))))
 		})

@@ -13,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -24,9 +25,10 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Complex                 = complex_field.Complex
-	FieldOps[X TypePhantom] = field.FieldOps[X]
-	RingOps[X TypePhantom]  = module_record.RingOps[X]
+	Complex                   = complex_field.Complex
+	CurveModel[X TypePhantom] = smooth_curve.CurveModel[X]
+	FieldOps[X TypePhantom]   = field.FieldOps[X]
+	RingOps[X TypePhantom]    = module_record.RingOps[X]
 )
 
 type canonicalClassCountingSymmetryThm struct{ entry *registry.ProofEntry }
@@ -41,23 +43,20 @@ func (th canonicalClassCountingSymmetryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th canonicalClassCountingSymmetryThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], n Typed[Int]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, n)
+func (th canonicalClassCountingSymmetryThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Int]) Fact {
+	return th.Inst[Type0]().At(X, n)
 }
 
-type canonicalClassCountingSymmetryReading[Car0 on.Carrier] struct{ fact Fact }
+type canonicalClassCountingSymmetryReading struct{ fact Fact }
 
-func (th canonicalClassCountingSymmetryReading[Car0]) AsFact() Fact { return th.fact }
+func (th canonicalClassCountingSymmetryReading) AsFact() Fact { return th.fact }
 
-func (th canonicalClassCountingSymmetryThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) canonicalClassCountingSymmetryReading[Car0] {
-	return canonicalClassCountingSymmetryReading[Car0]{fact: Read(th.entry, instance)}
+func (th canonicalClassCountingSymmetryThm) Read(instance any) canonicalClassCountingSymmetryReading {
+	return canonicalClassCountingSymmetryReading{fact: Read(th.entry, instance)}
 }
 
-func (th canonicalClassCountingSymmetryReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], n Typed[Int]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, n)
+func (th canonicalClassCountingSymmetryReading) At(n Typed[Int]) Fact {
+	return th.fact.At(n)
 }
 
 type classComplementBijectionThm struct{ entry *registry.ProofEntry }
@@ -134,23 +133,16 @@ func (th complexZetaProductThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th complexZetaProductThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
+func (th complexZetaProductThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(X)
 }
 
-type complexZetaProductReading[Car0 on.Carrier] struct{ fact Fact }
+type complexZetaProductReading struct{ fact Fact }
 
-func (th complexZetaProductReading[Car0]) AsFact() Fact { return th.fact }
+func (th complexZetaProductReading) AsFact() Fact { return th.fact }
 
-func (th complexZetaProductThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) complexZetaProductReading[Car0] {
-	return complexZetaProductReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th complexZetaProductReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
+func (th complexZetaProductThm) Read(instance any) complexZetaProductReading {
+	return complexZetaProductReading{fact: Read(th.entry, instance)}
 }
 
 type complexZetaRecurrenceThm struct{ entry *registry.ProofEntry }
@@ -165,54 +157,16 @@ func (th complexZetaRecurrenceThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th complexZetaRecurrenceThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
+func (th complexZetaRecurrenceThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(X)
 }
 
-type complexZetaRecurrenceReading[Car0 on.Carrier] struct{ fact Fact }
+type complexZetaRecurrenceReading struct{ fact Fact }
 
-func (th complexZetaRecurrenceReading[Car0]) AsFact() Fact { return th.fact }
+func (th complexZetaRecurrenceReading) AsFact() Fact { return th.fact }
 
-func (th complexZetaRecurrenceThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) complexZetaRecurrenceReading[Car0] {
-	return complexZetaRecurrenceReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th complexZetaRecurrenceReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
-}
-
-type constantExtensionCurveThm struct{ entry *registry.ProofEntry }
-
-func (th constantExtensionCurveThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th constantExtensionCurveThm) DepName() string { return th.entry.Name }
-
-func (th constantExtensionCurveThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th constantExtensionCurveThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th constantExtensionCurveThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, r)
-}
-
-type constantExtensionCurveReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th constantExtensionCurveReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th constantExtensionCurveThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantExtensionCurveReading[Car0] {
-	return constantExtensionCurveReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th constantExtensionCurveReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, r)
+func (th complexZetaRecurrenceThm) Read(instance any) complexZetaRecurrenceReading {
+	return complexZetaRecurrenceReading{fact: Read(th.entry, instance)}
 }
 
 type constantsAtLeastTwoThm struct{ entry *registry.ProofEntry }
@@ -278,23 +232,16 @@ func (th curvePointCountTraceFormulaThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curvePointCountTraceFormulaThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
+func (th curvePointCountTraceFormulaThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(X)
 }
 
-type curvePointCountTraceFormulaReading[Car0 on.Carrier] struct{ fact Fact }
+type curvePointCountTraceFormulaReading struct{ fact Fact }
 
-func (th curvePointCountTraceFormulaReading[Car0]) AsFact() Fact { return th.fact }
+func (th curvePointCountTraceFormulaReading) AsFact() Fact { return th.fact }
 
-func (th curvePointCountTraceFormulaThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) curvePointCountTraceFormulaReading[Car0] {
-	return curvePointCountTraceFormulaReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th curvePointCountTraceFormulaReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
+func (th curvePointCountTraceFormulaThm) Read(instance any) curvePointCountTraceFormulaReading {
+	return curvePointCountTraceFormulaReading{fact: Read(th.entry, instance)}
 }
 
 type curveReciprocalRootsDefThm struct{ entry *registry.ProofEntry }
@@ -329,23 +276,16 @@ func (th curveReciprocalRootsExistThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveReciprocalRootsExistThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
+func (th curveReciprocalRootsExistThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(X)
 }
 
-type curveReciprocalRootsExistReading[Car0 on.Carrier] struct{ fact Fact }
+type curveReciprocalRootsExistReading struct{ fact Fact }
 
-func (th curveReciprocalRootsExistReading[Car0]) AsFact() Fact { return th.fact }
+func (th curveReciprocalRootsExistReading) AsFact() Fact { return th.fact }
 
-func (th curveReciprocalRootsExistThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) curveReciprocalRootsExistReading[Car0] {
-	return curveReciprocalRootsExistReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th curveReciprocalRootsExistReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
+func (th curveReciprocalRootsExistThm) Read(instance any) curveReciprocalRootsExistReading {
+	return curveReciprocalRootsExistReading{fact: Read(th.entry, instance)}
 }
 
 type curveZetaFunctionalEquationThm struct{ entry *registry.ProofEntry }
@@ -360,23 +300,16 @@ func (th curveZetaFunctionalEquationThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveZetaFunctionalEquationThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
+func (th curveZetaFunctionalEquationThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(X)
 }
 
-type curveZetaFunctionalEquationReading[Car0 on.Carrier] struct{ fact Fact }
+type curveZetaFunctionalEquationReading struct{ fact Fact }
 
-func (th curveZetaFunctionalEquationReading[Car0]) AsFact() Fact { return th.fact }
+func (th curveZetaFunctionalEquationReading) AsFact() Fact { return th.fact }
 
-func (th curveZetaFunctionalEquationThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) curveZetaFunctionalEquationReading[Car0] {
-	return curveZetaFunctionalEquationReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th curveZetaFunctionalEquationReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
+func (th curveZetaFunctionalEquationThm) Read(instance any) curveZetaFunctionalEquationReading {
+	return curveZetaFunctionalEquationReading{fact: Read(th.entry, instance)}
 }
 
 type curveZetaNumeratorDefThm struct{ entry *registry.ProofEntry }
@@ -442,23 +375,16 @@ func (th degreeOneDivisorExistsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th degreeOneDivisorExistsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
+func (th degreeOneDivisorExistsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(X)
 }
 
-type degreeOneDivisorExistsReading[Car0 on.Carrier] struct{ fact Fact }
+type degreeOneDivisorExistsReading struct{ fact Fact }
 
-func (th degreeOneDivisorExistsReading[Car0]) AsFact() Fact { return th.fact }
+func (th degreeOneDivisorExistsReading) AsFact() Fact { return th.fact }
 
-func (th degreeOneDivisorExistsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) degreeOneDivisorExistsReading[Car0] {
-	return degreeOneDivisorExistsReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th degreeOneDivisorExistsReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
+func (th degreeOneDivisorExistsThm) Read(instance any) degreeOneDivisorExistsReading {
+	return degreeOneDivisorExistsReading{fact: Read(th.entry, instance)}
 }
 
 type divisorDegreeClassesThm struct{ entry *registry.ProofEntry }
@@ -659,23 +585,20 @@ func (th extensionReciprocalRootsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th extensionReciprocalRootsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Complex]], r Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, a, r)
+func (th extensionReciprocalRootsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], a Typed[Fun[Nat, Complex]], r Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, a, r)
 }
 
-type extensionReciprocalRootsReading[Car0 on.Carrier] struct{ fact Fact }
+type extensionReciprocalRootsReading struct{ fact Fact }
 
-func (th extensionReciprocalRootsReading[Car0]) AsFact() Fact { return th.fact }
+func (th extensionReciprocalRootsReading) AsFact() Fact { return th.fact }
 
-func (th extensionReciprocalRootsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) extensionReciprocalRootsReading[Car0] {
-	return extensionReciprocalRootsReading[Car0]{fact: Read(th.entry, instance)}
+func (th extensionReciprocalRootsThm) Read(instance any) extensionReciprocalRootsReading {
+	return extensionReciprocalRootsReading{fact: Read(th.entry, instance)}
 }
 
-func (th extensionReciprocalRootsReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Complex]], r Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, a, r)
+func (th extensionReciprocalRootsReading) At(a Typed[Fun[Nat, Complex]], r Typed[Nat]) Fact {
+	return th.fact.At(a, r)
 }
 
 type inDegreeClassesThm struct{ entry *registry.ProofEntry }
@@ -721,23 +644,20 @@ func (th indexBaseChangeZetaIdentityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th indexBaseChangeZetaIdentityThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, r)
+func (th indexBaseChangeZetaIdentityThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], r Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, r)
 }
 
-type indexBaseChangeZetaIdentityReading[Car0 on.Carrier] struct{ fact Fact }
+type indexBaseChangeZetaIdentityReading struct{ fact Fact }
 
-func (th indexBaseChangeZetaIdentityReading[Car0]) AsFact() Fact { return th.fact }
+func (th indexBaseChangeZetaIdentityReading) AsFact() Fact { return th.fact }
 
-func (th indexBaseChangeZetaIdentityThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) indexBaseChangeZetaIdentityReading[Car0] {
-	return indexBaseChangeZetaIdentityReading[Car0]{fact: Read(th.entry, instance)}
+func (th indexBaseChangeZetaIdentityThm) Read(instance any) indexBaseChangeZetaIdentityReading {
+	return indexBaseChangeZetaIdentityReading{fact: Read(th.entry, instance)}
 }
 
-func (th indexBaseChangeZetaIdentityReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], r Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, r)
+func (th indexBaseChangeZetaIdentityReading) At(r Typed[Nat]) Fact {
+	return th.fact.At(r)
 }
 
 type pairMultiplesEqIffThm struct{ entry *registry.ProofEntry }
@@ -783,23 +703,20 @@ func (th pointCountPowerSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th pointCountPowerSumThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, a, m)
+func (th pointCountPowerSumThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], a Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, a, m)
 }
 
-type pointCountPowerSumReading[Car0 on.Carrier] struct{ fact Fact }
+type pointCountPowerSumReading struct{ fact Fact }
 
-func (th pointCountPowerSumReading[Car0]) AsFact() Fact { return th.fact }
+func (th pointCountPowerSumReading) AsFact() Fact { return th.fact }
 
-func (th pointCountPowerSumThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) pointCountPowerSumReading[Car0] {
-	return pointCountPowerSumReading[Car0]{fact: Read(th.entry, instance)}
+func (th pointCountPowerSumThm) Read(instance any) pointCountPowerSumReading {
+	return pointCountPowerSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th pointCountPowerSumReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, a, m)
+func (th pointCountPowerSumReading) At(a Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
+	return th.fact.At(a, m)
 }
 
 type sectionLinesCountThm struct{ entry *registry.ProofEntry }
@@ -845,23 +762,16 @@ func (th zetaEulerProductAndLogDerivativeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zetaEulerProductAndLogDerivativeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
+func (th zetaEulerProductAndLogDerivativeThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(X)
 }
 
-type zetaEulerProductAndLogDerivativeReading[Car0 on.Carrier] struct{ fact Fact }
+type zetaEulerProductAndLogDerivativeReading struct{ fact Fact }
 
-func (th zetaEulerProductAndLogDerivativeReading[Car0]) AsFact() Fact { return th.fact }
+func (th zetaEulerProductAndLogDerivativeReading) AsFact() Fact { return th.fact }
 
-func (th zetaEulerProductAndLogDerivativeThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) zetaEulerProductAndLogDerivativeReading[Car0] {
-	return zetaEulerProductAndLogDerivativeReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th zetaEulerProductAndLogDerivativeReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
+func (th zetaEulerProductAndLogDerivativeThm) Read(instance any) zetaEulerProductAndLogDerivativeReading {
+	return zetaEulerProductAndLogDerivativeReading{fact: Read(th.entry, instance)}
 }
 
 type zetaNumeratorRationalityThm struct{ entry *registry.ProofEntry }
@@ -876,23 +786,16 @@ func (th zetaNumeratorRationalityThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th zetaNumeratorRationalityThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
+func (th zetaNumeratorRationalityThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(X)
 }
 
-type zetaNumeratorRationalityReading[Car0 on.Carrier] struct{ fact Fact }
+type zetaNumeratorRationalityReading struct{ fact Fact }
 
-func (th zetaNumeratorRationalityReading[Car0]) AsFact() Fact { return th.fact }
+func (th zetaNumeratorRationalityReading) AsFact() Fact { return th.fact }
 
-func (th zetaNumeratorRationalityThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) zetaNumeratorRationalityReading[Car0] {
-	return zetaNumeratorRationalityReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th zetaNumeratorRationalityReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
+func (th zetaNumeratorRationalityThm) Read(instance any) zetaNumeratorRationalityReading {
+	return zetaNumeratorRationalityReading{fact: Read(th.entry, instance)}
 }
 
 type zetaSimplePoleThm struct{ entry *registry.ProofEntry }

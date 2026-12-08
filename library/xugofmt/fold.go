@@ -726,11 +726,15 @@ func (f *folder) layChain(lo, hi, col, indent, tail int, onFirst, inBraces bool)
 // its own groups: an application `f(…)`, a field's `x(…).f(…)`, a
 // parenthesized term. The head is laid out
 // where it does not fit, and the opener ends its last line. The group's
-// content follows the opener where its first member fits there, or
-// fits on no line and its first line does; it stands on the next line
-// four spaces in where a line of its own holds the first member that
-// the opener's line does not. The later lines are four spaces in either
-// way; the closer ends the last line.
+// content follows the opener where the lead of its first member fits
+// there, or fits on no line and the content's first line does; it
+// stands on the next line four spaces in where a line of its own holds
+// the lead that the opener's line does not. The lead is the member
+// where a line of its own holds it, and else what that line keeps of
+// it before the first group it breaks inside (firstMemberWaits), so a
+// member is broken no further in after the opener than on a line of
+// its own. The later lines are four spaces in either way; the closer
+// ends the last line.
 // Content that opens with a binder, inside parentheses alone, takes no
 // further four spaces: the binder's scope is the one step in.
 func (f *folder) layGroup(lo, hi, col, indent, tail int, onFirst bool) ([]foldLine, bool) {
@@ -788,16 +792,52 @@ func (f *folder) layGroup(lo, hi, col, indent, tail int, onFirst bool) ([]foldLi
 	return lines, true
 }
 
-// firstMemberWaits reports whether the first member of the group
-// opener..closer does not fit at column at, after the opener, and fits
-// on a line of its own indent spaces in: it then starts that line
-// whole, where after the opener it would be broken inside. tail is what
-// follows the content on its last line.
+// firstMemberWaits reports whether the lead of the first member of the
+// group opener..closer does not fit at column at, after the opener, and
+// fits on a line of its own indent spaces in: the content then starts
+// that line, where after the opener the member would be broken further
+// in than a line of its own breaks it. The lead is the member whole
+// where it fits on that line or its layout there does not break it;
+// where it does not fit and is broken, it is the first line the
+// member's layout there takes, up to and with the opener of the
+// first group the line breaks inside: an application's head and
+// opener, the binders the member opens with, or a chain's first
+// operand and its operator. tail is what follows the content on its
+// last line.
 func (f *folder) firstMemberWaits(opener, closer, at, indent, tail int, onFirst, inBraces bool) bool {
 	end, after := closer, tail
 	if seps := f.separators(opener+1, closer, inBraces); len(seps) > 0 {
 		end, after = seps[0], Width(f.spell[seps[0]])
 	}
-	member := Width(f.flat(opener+1, end)) + after
-	return at+member > f.width(onFirst) && indent+member <= f.rest
+	lead := Width(f.flat(opener+1, end)) + after
+	if indent+lead > f.rest {
+		if member := f.lay(opener+1, end, indent, indent, after, false, inBraces); len(member) > 1 {
+			lead = f.unbroken(opener+1, member[0].text)
+		}
+	}
+	return at+lead > f.width(onFirst) && indent+lead <= f.rest
+}
+
+// unbroken is the width of line, the first line of a layout of the
+// tokens from lo, up to and with the opener of the outermost group the
+// line opens and does not close; all of line where it closes each group
+// it opens.
+func (f *folder) unbroken(lo int, line string) int {
+	var ends []int // ends[k]: the columns of line through token lo+k
+	for rest := line; rest != ""; {
+		rest = strings.TrimPrefix(rest, " ")
+		spell := f.spell[lo+len(ends)]
+		if !strings.HasPrefix(rest, spell) {
+			panic("xugofmt: the line " + strconv.Quote(line) + " does not spell its tokens")
+		}
+		rest = rest[len(spell):]
+		ends = append(ends, Width(line[:len(line)-len(rest)]))
+	}
+	hi := lo + len(ends)
+	for i := lo; i < hi; i++ {
+		if f.kind[i] == dsl.LayoutOpen && (f.match[i] < 0 || f.match[i] >= hi) {
+			return ends[i-lo]
+		}
+	}
+	return Width(line)
 }

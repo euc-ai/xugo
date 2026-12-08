@@ -171,20 +171,70 @@ type ProofNode struct {
 
 // ProofStatement is a member's statement as a node carries it: Member
 // the member's bare name, Text the statement as its chapter states it
-// (index.Member.Statement), Abbreviations the names Text spells as
-// «Name», each with the term it stands for, and Reading the statement
-// read in this encoding, where its author wrote one
-// (index.Member.Reading). A definition's says what it mints: Shape the
-// shape its door served (index.Member.Shape), Defines the constants and
-// Type the type.
+// (index.Member.Statement), Parts the same statement in its parts, set
+// out a line each, Abbreviations the names Text spells as «Name», each
+// with the term it stands for, and Reading the statement read in this
+// encoding, where its author wrote one (index.Member.Reading). A card's
+// Note is the route its proof is to take (index.Member.Note), and
+// NoteLinks the member names the note mentions that resolve, each with
+// the member's id (index.CardBacking.NoteNames). A definition's says
+// what it mints: Shape the shape its door served (index.Member.Shape),
+// Defines the constants and Type the type.
 type ProofStatement struct {
-	Member        string          `json:"member"`
-	Text          string          `json:"text"`
-	Abbreviations dsl.Abbrev      `json:"abbreviations,omitempty"`
-	Reading       string          `json:"reading,omitempty"`
-	Shape         string          `json:"shape,omitempty"`
-	Defines       []ProofConstant `json:"defines,omitempty"`
-	Type          string          `json:"type,omitempty"`
+	Member        string            `json:"member"`
+	Text          string            `json:"text"`
+	Parts         *ProofParts       `json:"parts,omitempty"`
+	Abbreviations dsl.Abbrev        `json:"abbreviations,omitempty"`
+	Reading       string            `json:"reading,omitempty"`
+	Note          string            `json:"note,omitempty"`
+	NoteLinks     map[string]string `json:"note_links,omitempty"`
+	Shape         string            `json:"shape,omitempty"`
+	Defines       []ProofConstant   `json:"defines,omitempty"`
+	Type          string            `json:"type,omitempty"`
+}
+
+// ProofParts is a statement cut where its parts meet (dsl.CutStatement):
+// its leading binders, the hypotheses its implication's antecedent
+// joins, and the conjuncts of its conclusion, each as the statement's
+// canonical text (dsl.FormatStmtText) prints it there. Joined again —
+// the binders, the hypotheses by ∧, ⇒, the conjuncts by ∧ — they are
+// that text, so a page may set them out a line each in its place, each
+// line ending in the connective that joins it to the next.
+type ProofParts struct {
+	Binders    string   `json:"binders,omitempty"`
+	Hypotheses []string `json:"hypotheses,omitempty"`
+	Conclusion []string `json:"conclusion"`
+}
+
+// statementParts is a statement text cut where its parts meet, where
+// the cut says more than the text on one line: nil for a text with no
+// binders, no hypotheses and one conjunct, or one the cut cannot read.
+func statementParts(text string) *ProofParts {
+	c, ok := dsl.CutStatement(text)
+	if !ok || c.Binders == "" && len(c.Hypotheses) == 0 && len(c.Conclusion) == 1 {
+		return nil
+	}
+	return &ProofParts{Binders: c.Binders, Hypotheses: c.Hypotheses, Conclusion: c.Conclusion}
+}
+
+// noteLinks are the member names a card's note mentions that resolve,
+// each as the note writes it with the member's id; nil for a member
+// that is no card or whose note names none.
+func noteLinks(m *index.Member) map[string]string {
+	if m.Backing == nil {
+		return nil
+	}
+	var links map[string]string
+	for _, n := range m.Backing.NoteNames {
+		if n.Member == "" {
+			continue
+		}
+		if links == nil {
+			links = map[string]string{}
+		}
+		links[n.Name] = n.Member
+	}
+	return links
 }
 
 // ProofConstant is a constant a definition mints: its name, and the
@@ -624,8 +674,8 @@ func (fold *_Fold) statements(u string) []ProofStatement {
 	members := fold.members(u)
 	stated := make([]ProofStatement, len(members))
 	for i, m := range members {
-		stated[i] = ProofStatement{Member: m.ID[strings.LastIndex(m.ID, ".")+1:], Text: m.Statement, Abbreviations: m.Abbreviations,
-			Reading: m.Reading, Shape: m.Shape, Type: m.DefinesType}
+		stated[i] = ProofStatement{Member: m.ID[strings.LastIndex(m.ID, ".")+1:], Text: m.Statement, Parts: statementParts(m.Statement),
+			Abbreviations: m.Abbreviations, Reading: m.Reading, Note: m.Note, NoteLinks: noteLinks(m), Shape: m.Shape, Type: m.DefinesType}
 		for _, name := range m.Defines {
 			d := fold.corpus.DefinitionOf(name)
 			if d == nil {

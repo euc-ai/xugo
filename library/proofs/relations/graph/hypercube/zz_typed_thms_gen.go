@@ -346,34 +346,6 @@ func (th simpleGraphThm) At[Type0 TypePhantom](S Typed[Set[Type0]], H Typed[Set[
 	return th.Inst[Type0]().At(S, H)
 }
 
-type sumInsertThm struct{ entry *registry.ProofEntry }
-
-func (th sumInsertThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th sumInsertThm) DepName() string { return th.entry.Name }
-
-func (th sumInsertThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th sumInsertThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th sumInsertThm) At[Type0 TypePhantom](i Typed[Type0], S Typed[Set[Type0]], f Typed[Fun[Set[Type0], Real]]) Fact {
-	return th.Inst[Type0]().At(i, S, f)
-}
-
-type sumInsertReading struct{ fact Fact }
-
-func (th sumInsertReading) AsFact() Fact { return th.fact }
-
-func (th sumInsertThm) Read(instance any) sumInsertReading {
-	return sumInsertReading{fact: Read(th.entry, instance)}
-}
-
-func (th sumInsertReading) At[Type0 TypePhantom](i Typed[Type0], f Typed[Fun[Set[Type0], Real]]) Fact {
-	return th.fact.At(i, f)
-}
-
 type supportedDegreeBoundThm struct{ entry *registry.ProofEntry }
 
 func (th supportedDegreeBoundThm) Entry() *registry.ProofEntry { return th.entry }

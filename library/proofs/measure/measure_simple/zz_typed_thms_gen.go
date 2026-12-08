@@ -74,6 +74,34 @@ func (th nonnegSimpleDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed
 	return th.Inst[Type0]().At(Ω, S, f)
 }
 
+type signedSimpleApproximationThm struct{ entry *registry.ProofEntry }
+
+func (th signedSimpleApproximationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th signedSimpleApproximationThm) DepName() string { return th.entry.Name }
+
+func (th signedSimpleApproximationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th signedSimpleApproximationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th signedSimpleApproximationThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], u Typed[Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, u)
+}
+
+type signedSimpleApproximationReading struct{ fact Fact }
+
+func (th signedSimpleApproximationReading) AsFact() Fact { return th.fact }
+
+func (th signedSimpleApproximationThm) Read(instance any) signedSimpleApproximationReading {
+	return signedSimpleApproximationReading{fact: Read(th.entry, instance)}
+}
+
+func (th signedSimpleApproximationReading) At[Type0 TypePhantom](u Typed[Fun[Type0, Real]]) Fact {
+	return th.fact.At(u)
+}
+
 type simpleAddThm struct{ entry *registry.ProofEntry }
 
 func (th simpleAddThm) Entry() *registry.ProofEntry { return th.entry }
@@ -128,6 +156,34 @@ func (th simpleApproximationThm) Read(instance any) simpleApproximationReading {
 
 func (th simpleApproximationReading) At[Type0 TypePhantom](f Typed[Fun[Type0, ExtendedNonnegReal]]) Fact {
 	return th.fact.At(f)
+}
+
+type simpleApproximationRealThm struct{ entry *registry.ProofEntry }
+
+func (th simpleApproximationRealThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th simpleApproximationRealThm) DepName() string { return th.entry.Name }
+
+func (th simpleApproximationRealThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th simpleApproximationRealThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th simpleApproximationRealThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], u Typed[Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, u)
+}
+
+type simpleApproximationRealReading struct{ fact Fact }
+
+func (th simpleApproximationRealReading) AsFact() Fact { return th.fact }
+
+func (th simpleApproximationRealThm) Read(instance any) simpleApproximationRealReading {
+	return simpleApproximationRealReading{fact: Read(th.entry, instance)}
+}
+
+func (th simpleApproximationRealReading) At[Type0 TypePhantom](u Typed[Fun[Type0, Real]]) Fact {
+	return th.fact.At(u)
 }
 
 type simpleIntegralAddThm struct{ entry *registry.ProofEntry }

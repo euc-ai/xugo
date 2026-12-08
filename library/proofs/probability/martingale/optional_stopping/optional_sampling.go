@@ -123,7 +123,7 @@ var OptionalSamplingBounded = optionalSamplingBoundedThm{family.Add(registry.Pro
 			sigma := a.Have(
 				"a measure is defined on a sigma algebra",
 				"sigma_algebra_on(Ω, S)",
-				By(h, measure_space.MeasureOn.At(Ω, S, μ)))
+				By(h, measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 			a.Induct(n)
 			a.Base(
 				"the initial stopped value is integrable",

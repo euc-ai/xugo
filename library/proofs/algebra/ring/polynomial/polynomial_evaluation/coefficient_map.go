@@ -12,11 +12,13 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -95,14 +97,14 @@ var CoefficientMapHomomorphism = coefficientMapHomomorphismThm{family.Add(regist
 					coefficients,
 					additive,
 					num_segment.FiniteBelow.At(n),
-					module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(R)).At(
+					finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(R)).At(
 						addS, zeroS, f, upToN, terms)))
 			a.Show(
 				"the image convolution is the target product",
 				By(
 					mappedSum,
 					coefficients,
-					module.ModuleSumCongruence.At(addS, zeroS, upToN, mappedTerms, productTerms)))
+					finite_sum.ModuleSumCongruence.At(addS, zeroS, upToN, mappedTerms, productTerms)))
 		})
 
 		return ctx.Theorem(headline, func(
@@ -375,5 +377,127 @@ var TransportedEvaluationHomomorphism = transportedEvaluationHomomorphismThm{fam
 					S,
 					a.TermAs[Fun[Fun[Nat, A], Fun[Nat, B]]]("λp:(num → A). λi:num. f(p(i))"),
 					a.TermAs[Fun[Fun[Nat, B], B]]("λq:(num → B). polynomial_eval(q, w)"))))
+	}),
+})}
+
+// PolynomialLiftAlongHom — a polynomial whose coefficients are images under a
+// ring homomorphism f is the image of a polynomial over the source: each
+// coefficient has a preimage, taken to be zero where the coefficient is zero,
+// so the chosen sequence vanishes wherever the given one does.
+var PolynomialLiftAlongHom = polynomialLiftAlongHomThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialLiftAlongHom",
+	Key:  "prop_d787ba129197d581",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀T:ring_ops(B). ∀f:(A → B). ∀p:(num → B).",
+		Hypotheses: []string{
+			"ring_homomorphism(R, T, f)",
+			"polynomial_over(image(f, R.carrier), p)",
+		},
+		Conclusion: "∃q:(num → A). polynomial_over(R.carrier, q) ∧ (λi:num. f(q(i))) = p",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		T *Expr[RingOps[B]],
+		f *Arrow[A, B],
+		p *Expr[Fun[Nat, B]],
+		h Fact,
+	) {
+		parts := a.Conjuncts(
+			h,
+			"f is a ring homomorphism",
+			"p is a polynomial over the image of f")
+		hom, over := parts[0], parts[1]
+		opened := a.Conjuncts(
+			a.Unfolded(over, polynomial.PolynomialOverDef),
+			"p vanishes from some index on",
+			"the coefficients of p are images")
+		n, vanishes := a.UnpackAs[Nat](opened[0], "n")
+		preimages := a.Have(
+			"each coefficient has a preimage, zero where the coefficient is zero",
+			"∀i:num. ∃c:A. c ∈ R.carrier ∧ f(c) = p(i) ∧ (p(i) = T.zero ⇒ c = R.zero)",
+			a.ForEach(func(i *Expr[Nat]) Action {
+				return By(
+					opened[1].At(i),
+					hom,
+					ring_homomorphism.MapZero,
+					comm_ring.ZeroIn.Read(R),
+					set_basic.InImage)
+			}))
+		q, chosen := a.ObtainAs[Fun[Nat, A]](
+			"choose one at every index",
+			"∃q:(num → A). ∀i:num. q(i) ∈ R.carrier ∧ f(q(i)) = p(i) ∧ (p(i) = T.zero ⇒ q(i) = R.zero)",
+			By(preimages))
+		short := a.Have(
+			"q vanishes where p does",
+			"vec⟨n⟩(R.zero, q)",
+			By(
+				chosen,
+				vanishes,
+				At(vec_space.VecDef, a.TermAs[B]("T.zero"), n, p),
+				At(vec_space.VecDef, a.TermAs[A]("R.zero"), n, q)))
+		a.Take(q)
+		a.Show(
+			"so q is a polynomial over R, and f carries it to p",
+			By(
+				Normalized,
+				chosen,
+				short,
+				polynomial.PolynomialOverDef.At(a.TermAs[A]("R.zero"), a.TermAs[Set[A]]("R.carrier"), q)))
+	}),
+})}
+
+// CoefficientMapOverImage — moving the coefficients of a polynomial along a
+// ring homomorphism f gives a polynomial over the image of f: each moved
+// coefficient is an image, and f keeps the zero, so the moved sequence
+// vanishes wherever the given one does.
+var CoefficientMapOverImage = coefficientMapOverImageThm{family.Add(registry.ProofEntry{
+	Name: "CoefficientMapOverImage",
+	Key:  "prop_b9e95b160f012a4",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀T:ring_ops(B). ∀f:(A → B). ∀q:(num → A).",
+		Hypotheses: []string{
+			"ring_homomorphism(R, T, f)",
+			"polynomial_over(R.carrier, q)",
+		},
+		Conclusion: "polynomial_over(image(f, R.carrier), λi:num. f(q(i)))",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		T *Expr[RingOps[B]],
+		f *Arrow[A, B],
+		q *Expr[Fun[Nat, A]],
+		h Fact,
+	) {
+		parts := a.Conjuncts(
+			h,
+			"f is a ring homomorphism",
+			"q is a polynomial over R")
+		hom, over := parts[0], parts[1]
+		opened := a.Conjuncts(
+			a.Unfolded(over, polynomial.PolynomialOverDef),
+			"q vanishes from some index on",
+			"the coefficients of q lie in R")
+		n, vanishes := a.UnpackAs[Nat](opened[0], "n")
+		moved := a.TermAs[Fun[Nat, B]]("λi:num. f(q(i))")
+		short := a.Have(
+			"f keeps the zero, so the moved sequence vanishes from n on",
+			"vec⟨n⟩(T.zero, λi:num. f(q(i)))",
+			By(
+				vanishes,
+				hom,
+				ring_homomorphism.MapZero,
+				At(vec_space.VecDef, a.TermAs[A]("R.zero"), n, q),
+				At(vec_space.VecDef, a.TermAs[B]("T.zero"), n, moved)))
+		images := a.Have(
+			"every moved coefficient is an image",
+			"∀i:num. f(q(i)) ∈ image(f, R.carrier)",
+			By(opened[1], set_image.FunInImage))
+		a.Show(
+			"so the moved sequence is a polynomial over the image",
+			By(
+				short,
+				images,
+				polynomial.PolynomialOverDef.At(
+					a.TermAs[B]("T.zero"), a.TermAs[Set[B]]("image(f, R.carrier)"), moved)))
 	}),
 })}

@@ -30,7 +30,7 @@ func TestApplyClose_StructuralChainSpendsNoDepth(t *testing.T) {
 			sec.Do(StripImp())
 		}
 		var claims []*GoalStackNode
-		closed, miss := applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies})
+		closed, miss := applyClose(sec, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
 		return closed, miss, sec
 	}
 

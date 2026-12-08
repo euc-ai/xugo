@@ -40,6 +40,7 @@ many roots.
 | `FactorTheorem` | over any commutative ring, `polynomial_eval(p, a) = R.zero ⇔ x - a divides p` |
 | `DegreeZeroNoRoots` | a nonzero polynomial of degree zero has no roots: `polynomial_roots(c, p) = ∅` |
 | `RootFactorization` | over a domain, a root `a` of a nonzero `p` gives `p = polynomial_mul(x - a, q)` with `q` nonzero, `polynomial_degree(p) = suc(polynomial_degree(q))` and `polynomial_roots(c, p) = insert(a, polynomial_roots(c, q))` |
+| `MonicRootFactorization` | over a domain, a root a of a monic p gives p = (x − a)·q with q monic and the degree of p one more than that of q |
 | `IrreducibleRootLinear` | an irreducible polynomial over an integral domain with a root in that domain has degree one |
 | `RootBound` | over a domain, a nonzero `p` has at most `polynomial_degree(p)` roots in `c` |
 | `PolynomialCommonMultiple` | over a subfield `k`, finitely many nonzero polynomials `p(s)`, `s ∈ E`, with a nonzero `a`, have a nonzero common multiple `c` at `t`: `c(t) = p(s)(t) · q(t)`, `q` over `k` |

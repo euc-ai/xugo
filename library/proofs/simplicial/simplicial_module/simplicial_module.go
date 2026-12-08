@@ -20,6 +20,7 @@ package simplicial_module
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -30,9 +31,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_monus"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/kan_complex"
-	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_chain"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_homotopy"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
 	"github.com/euc-ai/xugo/library/registry"
@@ -693,25 +694,18 @@ var FaceBoundaryHom = faceBoundaryHomThm{family.Add(registry.ProofEntry{
 
 // AlternatingDoubleSumCancel — in any module, the double alternating sum
 // Σ_j Σ_i (−1)^{j+i} d_i d_j x over the faces of the faces of x vanishes
-// once d_i d_j = d_{j−1} d_i for i < j.
+// once d_i d_j = d_{j−1} d_i for i < j: the two signs scale each d_i d_j x
+// to d_i d_j x negated j + i times (module.AlternatingSignSmul), and the
+// identity makes each d_i d_j x with j ≤ i reappear at (i + 1, j) negated
+// once more (finite_sum.ModuleSumAlternatingPairsCancel at the vectors'
+// abelian group).
 var AlternatingDoubleSumCancel = alternatingDoubleSumCancelThm{family.Add(registry.ProofEntry{
 	Name: "AlternatingDoubleSumCancel",
 	Key:  "prop_4e8d728544d9f403",
 	Reading: "Only the face–face identity for i < j and the membership of the " +
 		"iterated faces in M's carrier are read, no simplicial set; the " +
 		"commutativity of R, which module_on asks, makes the paired signs opposite.",
-	Deps: []registry.EntryLike{
-		module.ModuleOn,
-		comm_ring.AlternatingSignDef,
-		comm_ring.AlternatingSignIn,
-		simplicial_chain.FaceSumCancel,
-		module.ModuleSumDisjointUnion,
-		module.ModuleSumImage,
-		module.ModuleSumCross,
-		module.ModuleSumNeg,
-		module.SmulNeg,
-	},
-	Build: family.Card(module.ModuleOn.Statement(Statement{
+	Build: module.ModuleOn.Law(Statement{
 		Binders: "∀d:(num → num → B → B). ∀n:num. ∀x:B.",
 		Hypotheses: []string{
 			"∀i j:num. i ≤ n + 1 ∧ j ≤ n + 2 ⇒ d(n + 1, i, d(n + 2, j, x)) ∈ M.carrier",
@@ -728,12 +722,117 @@ var AlternatingDoubleSumCancel = alternatingDoubleSumCancelThm{family.Add(regist
 			"                M.smul(R.mul(alternating_sign(j), alternating_sign(i)), " +
 			"                    d(n + 1, i, d(n + 2, j, x))))) = " +
 			"M.zero",
-	}),
-		"FaceSumCancel's argument in any module: the double sum is the sum over pairs (ModuleSumCross); "+
-			"the pairs with j ≤ i go one-to-one onto those with i < j by (j, i) ↦ (i + 1, j), where the "+
-			"face identity makes the two vectors one and the signs are opposite (AlternatingSignDef), so "+
-			"the sum over the second half is the negative of the sum over the first (ModuleSumImage, "+
-			"SmulNeg, ModuleSumNeg) and the two halves cancel (ModuleSumDisjointUnion)"),
+	},
+		func(
+			a *Argument,
+			ambient module.ModuleFact[on.R, on.M],
+			d *Expr[Fun3[Nat, Nat, B, B]],
+			n *Expr[Nat],
+			x *Expr[B],
+			onFaces, identity Fact,
+		) {
+			top := a.Have(
+				"the rows run to n + 2 = (n + 1) + 1",
+				"n + 1 + 1 = n + 2",
+				ByArith())
+			entries := a.Have(
+				"the faces of the faces lie in M",
+				"∀j i:num. j ≤ n + 1 + 1 ∧ i ≤ n + 1 ⇒ d(n + 1, i, d(n + 2, j, x)) ∈ M.carrier",
+				Derive(func(b *Argument) {
+					j, i := b.FixAs[Nat]("j"), b.FixAs[Nat]("i")
+					ranges := b.Assume()
+					bounds := b.Have(
+						"the pair is in the range of the faces",
+						"i ≤ n + 1 ∧ j ≤ n + 2",
+						ByArith(ranges))
+					b.Show(
+						"a face of a face",
+						By(bounds, onFaces.At(i, j)))
+				}))
+			repeats := a.Have(
+				"each face of a face repeats one row below its mirror image",
+				"∀i j:num. j ≤ i ∧ i ≤ n + 1 ⇒ d(n + 1, j, d(n + 2, i + 1, x)) = d(n + 1, i, d(n + 2, j, x))",
+				Derive(func(b *Argument) {
+					b.FixAs[Nat]("i")
+					j := b.FixAs[Nat]("j")
+					ranges := b.Assume()
+					bounds := b.Have(
+						"the identity applies to j < i + 1 ≤ n + 2, and i + 1 − 1 is i",
+						"j < i + 1 ∧ i + 1 ≤ n + 2 ∧ i + 1 - 1 = i",
+						ByArith(ranges))
+					b.Show(
+						"the face identity",
+						By(bounds, identity.At(j, b.TermAs[Nat]("i + 1"))))
+				}))
+			termwise := a.Have(
+				"the two signs scale a face of a face to it negated j + i times",
+				Statement{
+					Binders: "∀j i:num.",
+					Hypotheses: []string{
+						"j ≤ n + 1 + 1",
+						"i ≤ n + 1",
+					},
+					Conclusion: "M.smul(R.mul(alternating_sign(j), alternating_sign(i)), " +
+						"    d(n + 1, i, d(n + 2, j, x))) = " +
+						"alternating_sign(d(n + 1, i, d(n + 2, j, x)), M.neg, j + i)",
+				},
+				Derive(func(b *Argument) {
+					j, i := b.FixAs[Nat]("j"), b.FixAs[Nat]("i")
+					ranges := b.Assume()
+					b.Show(
+						"a product of two signs scaling a vector",
+						By(ranges, entries.At(j, i), module.AlternatingSignSmul.Read(ambient)))
+				}))
+			rows := a.Have(
+				"and so is every row",
+				Statement{
+					Binders: "∀j:num.",
+					Hypotheses: []string{
+						"j ∈ 0 .. n + 2",
+					},
+					Conclusion: "module_sum(M.add, " +
+						"    M.zero, " +
+						"    0 .. n + 1, " +
+						"    λi:num. " +
+						"        M.smul(R.mul(alternating_sign(j), alternating_sign(i)), d(n + 1, i, d(n + 2, j, x)))) = " +
+						"module_sum(M.add, " +
+						"    M.zero, " +
+						"    0 .. n + 1, " +
+						"    λi:num. alternating_sign(d(n + 1, i, d(n + 2, j, x)), M.neg, j + i))",
+				},
+				Simp(Fwd(num_segment.MembershipFromZero)),
+				Derive(func(b *Argument) {
+					j := b.FixAs[Nat]("j")
+					row := b.Assume()
+					b.Show(
+						"term by term",
+						By(row, top, termwise.At(j), num_segment.MembershipFromZero, finite_sum.ModuleSumCongruence))
+				}))
+			a.Show(
+				"the faces of the faces, negated j + i times, cancel in adjacent pairs",
+				CalcEq(
+					Leg(
+						a.TermAs[B]("module_sum(M.add, "+
+							"    M.zero, "+
+							"    0 .. n + 2, "+
+							"    λj:num. "+
+							"        module_sum(M.add, "+
+							"            M.zero, "+
+							"            0 .. n + 1, "+
+							"            λi:num. alternating_sign(d(n + 1, i, d(n + 2, j, x)), M.neg, j + i)))"),
+						"row by row",
+						By(rows, finite_sum.ModuleSumCongruence)),
+					FinalLeg(
+						"the entry at (i + 1, j) repeats the entry at (j, i), negated once more",
+						By(
+							top,
+							entries,
+							repeats,
+							finite_sum.ModuleSumAlternatingPairsCancel.Read(module.AddAbelianGroupOn.Read(ambient)).At(
+								a.TermAs[Fun2[Nat, Nat, B]]("λj:num. λi:num. d(n + 1, i, d(n + 2, j, x))"),
+								a.TermAs[Nat]("n + 1")))),
+				))
+		}),
 })}
 
 // FaceComplexChain — the alternating face complex of a simplicial module
@@ -800,11 +899,11 @@ var ConstantFaceComplexHomology = constantFaceComplexHomologyThm{family.Add(regi
 		ConstantSimplicialModule,
 		FaceComplexDef,
 		FaceBoundaryDef,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 		chain_complex.CyclesDef,
 		chain_complex.BoundariesDef,
-		module.ModuleSumInsert,
-		module.ModuleSumEmpty,
+		finite_sum.ModuleSumInsert,
+		finite_sum.ModuleSumEmpty,
 		module.SmulAddLeft,
 		module.SmulOne,
 		module.ZeroSmul,
@@ -896,10 +995,10 @@ var SimplicialModuleHomotopyChainHomotopy = simplicialModuleHomotopyChainHomotop
 		chain_complex.ComplexModuleDef,
 		module_homomorphism.HomSum,
 		module_homomorphism.HomSmul,
-		module.ModuleSumCross,
-		module.ModuleSumDisjointUnion,
-		module.ModuleSumImage,
-		comm_ring.AlternatingSignDef,
+		finite_sum.ModuleSumCross,
+		finite_sum.ModuleSumDisjointUnion,
+		finite_sum.ModuleSumImage,
+		group.AlternatingSignDef,
 	},
 	Build: family.Card(
 		SimplicialModuleHomotopy.Statement(

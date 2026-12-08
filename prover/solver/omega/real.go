@@ -1,6 +1,7 @@
 package omega
 
 import (
+	"context"
 	"iter"
 	"slices"
 
@@ -271,8 +272,10 @@ func realProveDecAtomChain(hs []Term, goal Term) (*prop.PropWrapper, bool) {
 		return w, true
 	}
 	// Field layer (realProveDivField): inverse cancellation (`y·inv y → &1` for y≠&0)
-	// and denominator clearing (`x ⋈ y/z` → `x·z ⋈ y` under z's sign). No-op when
-	// the goal carries no real_div/real_inv structure.
+	// and the clearing of a divisor of strict sign from every row that
+	// holds its inverse, a hypothesis's and the negated goal's
+	// (real_clear.go). No-op when the sequent carries no real_div/real_inv
+	// structure.
 	if w, ok := realProveDivField(hs, goal); ok {
 		return w, true
 	}
@@ -494,7 +497,7 @@ func RealArithDecideWithHyps(hyps []Term) prop.Rewrite {
 func realArithDecideWithHypsRaw(hyps []Term) prop.Rewrite {
 	anyHyp := func(pred func(prop.Term) bool) bool { return slices.ContainsFunc(hyps, pred) }
 	return prop.BasicRewritesWithEnv(anyHyp,
-		eqHypValues(hyps, isRealTerm, ArithPolicy{Real: true}), prop.CondDecideByHyps(anyHyp),
+		eqHypValues(hyps, isRealTerm, ArithPolicy{Real: true, Stop: context.Background()}), prop.CondDecideByHyps(anyHyp),
 		realArithSimpStep, realMoveAcrossLeaf, realArithDecideLeaf(hyps))
 }
 

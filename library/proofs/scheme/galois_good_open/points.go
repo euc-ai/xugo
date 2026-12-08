@@ -671,16 +671,11 @@ var InvariantChartFacts = invariantChartFactsThm{family.Add(registry.ProofEntry{
 		subfieldL, subringC, CInL, HInAutomorphisms Fact,
 	) {
 		ops := a.TermAs[FieldOps[A]]("M")
-		empty := a.TermAs[Set[A]]("∅")
-		overNothing := a.Have(
-			"H consists of automorphisms over nothing",
-			"H ⊆ field_automorphisms(M, ∅, L)",
-			BySets(HInAutomorphisms, field_automorphism.AutomorphismsAntitone.Read(M).AsFact().At(empty, K, L)))
 		fixed := a.TermAs[Set[A]]("fixed_field(L, H)")
 		subfieldFixed := a.Have(
 			"The fixed field of H is a subfield",
 			"subfield(M, fixed_field(L, H))",
-			By(subfieldL, overNothing, field_automorphism.FixedFieldSubfield.Read(M).AsFact().At(L, H)))
+			By(subfieldL, HInAutomorphisms, field_automorphism.FixedFieldSubfield.Read(M).AsFact().At(K, L, H)))
 		subringFixed := a.Have(
 			"so it is a subring",
 			"subring(field_ring(M), fixed_field(L, H))",

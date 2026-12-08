@@ -201,9 +201,8 @@ var CechComplexDef = cechComplexDefThm{family.Define(registry.DefEntry{
 			"∀res:(set(A) → set(A) → C → C). " +
 			"∀U:(num → set(A)). " +
 			"    cech_complex(R, F, res, U) = " +
-			"    pack_complex(λv:(prod(num, num → num) → C). " +
-			"        λw:(prod(num, num → num) → C). " +
-			"        λt:prod(num, num → num). " +
+			"    pack_complex( " +
+			"        λv:(prod(num, num → num) → C). λw:(prod(num, num → num) → C). λt:prod(num, num → num). " +
 			"            F(cech_meet(U, t)).add(v(t), w(t)), " +
 			"        cech_zero(F, U), " +
 			"        λw:(prod(num, num → num) → C). λt:prod(num, num → num). F(cech_meet(U, t)).neg(w(t)), " +

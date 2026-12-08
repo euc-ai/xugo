@@ -21,3 +21,5 @@ A nonnegative simple function is a measurable real function that is nonnegative 
 | `SimpleIntegralRestrict` | `measure_simple(Ω, S, s) ∧ E ∈ S ⇒` the restriction of s to E is simple, with simple integral `Σ_{y∈image(s, Ω)} extended_of_real(y) * μ({x \| x ∈ Ω ∧ s(x) = y} ∩ E)` under `measure_on(Ω, S, μ)` |
 | `IntegerPartSimple` | h measurable and bounded by `&M` on Ω, `k` its integer part there, `&0 < c` ⇒ `measure_simple(Ω, S, λx. &k(x) / c)` under `sigma_algebra_on(Ω, S)` |
 | `SimpleApproximation` | `extended_measurable(Ω, S, f) ⇒` simple s(n), increasing on Ω, below f, with `f(x) = extended_sup(image(λn. extended_of_real(s(n, x)), 𝕌))` on Ω, under `sigma_algebra_on(Ω, S)` |
+| `SimpleApproximationReal` | `real_measurable(Ω, S, u)`, u ≥ 0 on Ω ⇒ simple s(n), increasing on Ω, `s(n, x) ≤ u(x)` and `(λn. s(n, x)) ⟶ u(x)` on Ω, under `sigma_algebra_on(Ω, S)` |
+| `SignedSimpleApproximation` | `real_measurable(Ω, S, u) ⇒` measurable t(n) with `finite(image(t(n), Ω))`, zero off Ω, `\|u(x) − t(n, x)\| ≤ \|u(x)\|` and `(λn. t(n, x)) ⟶ u(x)` on Ω, under `sigma_algebra_on(Ω, S)` |

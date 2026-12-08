@@ -28,6 +28,11 @@
 // coverage does — and every composition against a precondition Assert
 // is guarded so residual mismatches decline instead of panicking.
 //
+// Phase 1 fuses the equation its unfolding of comprehension_spec left
+// (existsOnePointFuse). Phase 0 fuses the same shape with
+// comprehension_spec still folded (fuseFoldedComprehension), where the
+// set-builder's membership stands unfolded in that phase.
+//
 // The bridge is pure kernel composition (Assume/Deduct/InstExists/
 // HypExists/ConclAND/HypAND + one β) — no search, deterministic, no
 // cited deps.
@@ -438,4 +443,106 @@ func tryFuseAt(t core.Term, wAbs core.AbsTerm, w core.VarTerm, E, R core.Term, s
 
 	// ⊢ t = t' (Deduct removes t' from π₂'s hyps and t from π₁'s).
 	return fin.Deduct(pi1)
+}
+
+// fuseFoldedComprehension is the fusion of phase 0, taken through the
+// comprehension_spec phase 0 leaves folded (comprehension_spec(v, P, t)
+// is `P ∧ v = t`):
+//
+//	∃w. (∃u₁…∃uₖ. comprehension_spec(w, P, T)) ∧ R(w)   ⇔   ∃u₁…∃uₖ. P ∧ R[w:=T]
+//
+// The shape stands in phase 0 exactly where the membership of w in the
+// set-builder was unfolded there, which is where w is itself a set: a
+// union of families `X ∈ ⋃{T(k) | k | φ}` at a set X. R[w:=T] is then
+// the membership `T(k)(X)`, one phase 0 reads, and fused only in phase 1
+// it would be read there instead — an equation between sets its rule
+// introduces (`X = f(z)` at T(k) = image(f, s)) kept where the same
+// membership stated outright, `∃k. φ ∧ X ∈ T(k)`, has it pointwise, and
+// the two spellings of one statement two formulas to the refuter.
+//
+// The bridge opens that one comprehension_spec to `P ∧ w = T` and hands
+// the result to tryFuseAt with the opened conjunct as the comprehension,
+// so the gate is that function's and a decline leaves the term as phase
+// 0 found it: comprehension_spec stays folded for phase 1, where an
+// unfused witness equation is kept.
+func fuseFoldedComprehension(t core.Term, vocab map[core.TermName]bool,
+	anchors map[core.TermName]core.ConstTermMeta) *prop.PropWrapper {
+	if !vocab[comprehensionSpecName] {
+		return nil
+	}
+	wAbs := ext.MatchesEXISTS(t)
+	if wAbs.IsZero() {
+		return nil
+	}
+	l, r, ok := ext.MatchesAND(wAbs.Body())
+	if !ok {
+		return nil
+	}
+	w := wAbs.Var()
+	exists := t.Core().(core.AppliedTerm).Fun()
+	body := wAbs.Body().Core().(core.AppliedTerm) // (∧ l) r
+	for _, swapped := range []bool{false, true} {
+		E, R := l, r
+		if swapped {
+			E, R = r, l
+		}
+		opened := openFoldedComprehension(E, w, anchors) // ⊢ E = ∃u⃗. P ∧ w = T
+		if opened == nil {
+			continue
+		}
+		var bodyEq *prop.PropWrapper
+		if swapped {
+			bodyEq = opened.LeftApply(body.Fun())
+		} else {
+			bodyEq = opened.LeftApply(body.Fun().Core().(core.AppliedTerm).Fun()).RightApply(r)
+		}
+		bridge := bodyEq.Abs(w).LeftApply(exists) // ⊢ t = ∃w. …(∃u⃗. P ∧ w = T)…
+		tOpen := prop.Rhs(bridge)
+		fused := tryFuseAt(tOpen, ext.MatchesEXISTS(tOpen), w, prop.Rhs(opened), R, swapped)
+		if fused == nil {
+			continue
+		}
+		return bridge.EqTrans(fused)
+	}
+	return nil
+}
+
+// openFoldedComprehension matches E as `∃u₁…∃uₖ. comprehension_spec(w,
+// P, T)`, k ≥ 0, and returns `⊢ E = ∃u₁…∃uₖ. P ∧ w = T`; nil where E is
+// not that shape or the constant has no definition in reach.
+func openFoldedComprehension(E core.Term, w core.VarTerm,
+	anchors map[core.TermName]core.ConstTermMeta) *prop.PropWrapper {
+	var prefix []core.AppliedTerm
+	inner := E
+	for {
+		abs := ext.MatchesEXISTS(inner)
+		if abs.IsZero() {
+			break
+		}
+		prefix = append(prefix, inner.Core().(core.AppliedTerm))
+		inner = abs.Body()
+	}
+	atom, ok := inner.Core().(core.AppliedTerm)
+	if !ok {
+		return nil
+	}
+	head, args := appHead(atom)
+	c, ok := head.AsConst()
+	if !ok || c.Name() != comprehensionSpecName || len(args) != 3 || !args[0].Equals(w) {
+		return nil
+	}
+	defThm := anchoredDefThm(anchors, c)
+	if defThm == nil {
+		return nil
+	}
+	eq := prop.WrapProp(defThm)
+	for _, a := range args {
+		eq = eq.RightApply(a)
+	}
+	eq = eq.RewriteConclRhs(prop.DeepBeta) // ⊢ comprehension_spec(w, P, T) = (P ∧ w = T)
+	for i := len(prefix) - 1; i >= 0; i-- {
+		u := prefix[i].Arg().Core().(core.AbsTerm).Var()
+		eq = eq.Abs(u).LeftApply(prefix[i].Fun())
+	}
+	return eq
 }

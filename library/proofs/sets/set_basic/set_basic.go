@@ -113,6 +113,37 @@ var ExtensionWithin = extensionWithinThm{family.Add(registry.ProofEntry{
 		BySets()),
 })}
 
+// SeparationWithin — two properties that agree on the points of s cut the
+// same subset out of s, and leave the same rest of it, whatever test
+// describes s.
+var SeparationWithin = separationWithinThm{family.Add(registry.ProofEntry{
+	Name: "SeparationWithin",
+	Key:  "prop_ac89dedfea476d7",
+	Build: family.Theorem(
+		Statement{
+			Binders: "∀s:set(A). ∀test p q:(A → bool).",
+			Hypotheses: []string{
+				"∀x:A. x ∈ s ⇔ test(x)",
+				"∀x:A. x ∈ s ⇒ (p(x) ⇔ q(x))",
+			},
+			Conclusion: "{x:A | x ∈ s ∧ p(x)} = {x:A | test(x) ∧ q(x)} ∧ " +
+				"{x:A | x ∈ s ∧ ¬p(x)} = {x:A | test(x) ∧ ¬q(x)}",
+		},
+		BySets()),
+})}
+
+// SeparationOfSubset — what a property cuts out of a part s of t is s met
+// with what it cuts out of t.
+var SeparationOfSubset = separationOfSubsetThm{family.Add(registry.ProofEntry{
+	Name: "SeparationOfSubset",
+	Key:  "prop_1fdb59987b3c7728",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s t:set(A). ∀p:(A → bool).",
+		Hypotheses: []string{"s ⊆ t"},
+		Conclusion: "{x:A | x ∈ s ∧ p(x)} = s ∩ {x:A | x ∈ t ∧ p(x)}",
+	}, BySets()),
+})}
+
 // InInsert — adding x to s admits exactly x and whatever s already
 // admitted.
 var InInsert = inInsertThm{family.Add(registry.ProofEntry{
@@ -188,6 +219,16 @@ var InUnions = inUnionsThm{family.Add(registry.ProofEntry{
 	Key:  "prop_49737942ed9cc95a",
 	Build: family.Theorem(
 		"∀s:set(set(A)). ∀x:A. x ∈ ⋃s ⇔ ∃u:set(A). u ∈ s ∧ x ∈ u",
+		BySets()),
+})}
+
+// InIndexedUnions — the union of the sets J(i) over the indices i with p(i)
+// admits what one of those sets admits.
+var InIndexedUnions = inIndexedUnionsThm{family.Add(registry.ProofEntry{
+	Name: "InIndexedUnions",
+	Key:  "prop_adaa51943a3b1101",
+	Build: family.Theorem(
+		"∀J:(B → set(A)). ∀p:(B → bool). ∀x:A. x ∈ ⋃{J(i) | i:B | p(i)} ⇔ ∃i:B. p(i) ∧ x ∈ J(i)",
 		BySets()),
 })}
 

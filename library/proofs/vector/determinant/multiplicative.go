@@ -3,165 +3,16 @@ package determinant
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-// MatrixProductOver — multiplying two matrices over a commutative ring
-// preserves their carrier and square support, by closure of finite sums.
-var MatrixProductOver = matrixProductOverThm{family.Add(registry.ProofEntry{
-	Name: "MatrixProductOver",
-	Key:  "prop_455c316e2f7c7a10",
-	Build: family.Sections(Statement{
-		Binders:    "∀c:comm_ring_on(A). ∀n:num. ∀P Q:(num → num → A).",
-		Hypotheses: []string{"matrix_over(c, n, P)", "matrix_over(c, n, Q)"},
-		Conclusion: "matrix_over(c, n, matrix_product(c, n, P, Q))",
-	}, func(ctx *Script, headline string) *GoalStackNode {
-		products := ctx.Lemma(Statement{
-			Binders: "∀c:comm_ring_on(A). ∀n:num. ∀P Q:(num → num → A).",
-			Hypotheses: []string{
-				"matrix_over(c, n, P)",
-				"matrix_over(c, n, Q)",
-			},
-			Conclusion: "∀i j:num. " +
-				"    matrix_product(c, n, P, Q, i, j) ∈ c.carrier ∧ " +
-				"    (n ≤ i ∨ n ≤ j ⇒ matrix_product(c, n, P, Q, i, j) = c.zero)",
-		},
-			func(
-				a *Argument,
-				c comm_ring.CommRingFact[on.C],
-				n *Expr[Nat],
-				P, Q *Mat[A, DimN, DimN],
-				members Fact,
-				i, j *Expr[Nat],
-			) {
-				terms := a.Have(
-					"each summand lies in the carrier and vanishes outside the product square",
-					"∀k:num. P(i, k) * Q(k, j) ∈ c.carrier ∧ (n ≤ i ∨ n ≤ j ⇒ P(i, k) * Q(k, j) = c.zero)",
-					Derive(func(b *Argument) {
-						b.FixAs[Nat]("k")
-						p, q := b.TermAs[A]("P(i, k)"), b.TermAs[A]("Q(k, j)")
-						b.Show(
-							"a zero row or column annihilates the corresponding product",
-							By(
-								members,
-								MatrixOverEntries.Read(c).At(n, P),
-								MatrixOverEntries.Read(c).At(n, Q),
-								comm_ring.MulIn.Read(c).AsFact().At(p, q),
-								comm_ring.MulLeftZeroOn.Read(c).AsFact().At(q),
-								comm_ring.MulRightZeroOn.Read(c).AsFact().At(p)))
-					}))
-				regular := module.RegularModuleOn.Read(c)
-				indices := a.TermAs[Set[Nat]]("{k:num | k < n}")
-				summand := a.TermAs[Fun[Nat, A]]("λk:num. P(i, k) * Q(k, j)")
-				a.Show(
-					"the finite sum preserves membership and zero absorption",
-					Simp(Fwd(matrix.MatrixProductDef)),
-					By(
-						terms,
-						num_segment.FiniteBelowStrict.At(n),
-						module.ModuleSumIn.Read(regular).AsFact().At(indices, summand),
-						module.ModuleSumZero.Read(regular).AsFact().At(indices, summand)))
-			})
-		return ctx.Theorem(headline, func(
-			a *Argument,
-			c comm_ring.CommRingFact[on.C],
-			n *Expr[Nat],
-			P, Q *Mat[A, DimN, DimN],
-			members Fact,
-		) {
-			product := a.MatAs[A, DimN, DimN]("matrix_product(c, n, P, Q)")
-			a.Show(
-				"the product entry conditions make it a matrix over the ring",
-				By(members, Read(products, c).At(n, P, Q), MatrixOverEntries.Read(c).At(n, product)))
-		})
-	}),
-})}
-
-// MatrixProductRightIdentity — the identity matrix leaves each matrix
-// unchanged: each column below n selects one summand, and every entry outside
-// the square stays zero.
-var MatrixProductRightIdentity = matrixProductRightIdentityThm{family.Add(registry.ProofEntry{
-	Name: "MatrixProductRightIdentity",
-	Key:  "prop_2dda7b53bbfa2d0b",
-	Build: family.Theorem(Statement{
-		Binders:    "∀c:comm_ring_on(A). ∀n:num. ∀P:(num → num → A).",
-		Hypotheses: []string{"matrix_over(c, n, P)"},
-		Conclusion: "matrix_product(c, n, P, matrix_identity(c, n)) = P",
-	}, func(
-		a *Argument,
-		c comm_ring.CommRingFact[on.C],
-		n *Expr[Nat],
-		P *Mat[A, DimN, DimN],
-		member Fact,
-	) {
-		a.Do(Funext())
-		a.FixAs[Nat]("i")
-		j := a.FixAs[Nat]("j")
-		entries := MatrixOverEntries.Read(c).At(n, P)
-		terms := a.Have(
-			"the identity column keeps the matching index and kills every other one",
-			"∀k:num. k < n ⇒ P(i, k) * matrix_identity(c, n, k, j) = COND(k = j, P(i, j), c.zero)",
-			Derive(func(b *Argument) {
-				b.FixAs[Nat]("k")
-				below := b.Assume()
-				p := b.TermAs[A]("P(i, k)")
-				b.Show(
-					"the identity entry is one at the matching index and zero elsewhere",
-					Simp(Fwd(MatrixIdentityDef)),
-					By(
-						below,
-						member,
-						entries,
-						comm_ring.MulRightZeroOn.Read(c).AsFact().At(p),
-						comm_monoid.RightIdentityOn.Read(comm_ring.MulMonoidOn.Read(c)).AsFact().At(p)))
-			}))
-		values := a.Have(
-			"each summand lies in the ring carrier",
-			"∀k:num. k ∈ {r:num | r < n} ⇒ P(i, k) * matrix_identity(c, n, k, j) ∈ c.carrier",
-			BySets(terms, member, entries, comm_ring.ZeroIn.Read(c)))
-		regular := module.RegularModuleOn.Read(c)
-		finiteIndices := num_segment.FiniteBelowStrict.At(n)
-		indices := a.TermAs[Set[Nat]]("{k:num | k < n}")
-		summand := a.TermAs[Fun[Nat, A]]("λk:num. P(i, k) * matrix_identity(c, n, k, j)")
-		a.Do(Simp(Fwd(matrix.MatrixProductDef)))
-		a.Cases(a.Term("j < n"))
-		a.When(
-			"a column below n has its unique diagonal index",
-			func(b *Argument, below Fact) {
-				b.Show(
-					"the finite sum is its one surviving diagonal term",
-					BySets(
-						terms,
-						values,
-						below,
-						finiteIndices,
-						module.ModuleSumSingle.Read(regular).AsFact().At(indices, j, summand)))
-			})
-		a.Otherwise(
-			"a column from n on has only zero summands",
-			func(b *Argument, outside Fact) {
-				b.Show(
-					"the finite sum and the matrix entry are both zero",
-					BySets(
-						outside,
-						terms,
-						member,
-						entries,
-						nat_order.NotLessThan.At(j, n),
-						finiteIndices,
-						module.ModuleSumZero.Read(regular).AsFact().At(indices, summand)))
-			})
-	}),
-})}
 
 // matrixProductReplaceColumn — multiplying by P turns the replacement of
 // column j by u into the replacement of that column by P·u.
@@ -191,7 +42,7 @@ func matrixProductReplaceColumn(ctx *Script) *GoalStackNode {
 		a.When(
 			"inside the square, the selected column uses the column map",
 			func(b *Argument, inside Fact) {
-				b.Do(Simp(Fwd(matrix.MatrixProductDef), Fwd(ColumnReplaceDef)))
+				b.Do(Simp(Fwd(matrix.MatrixProductDef), Fwd(matrix.ColumnReplaceDef)))
 				indices := b.TermAs[Set[Nat]]("{k:num | k < n}")
 				f := b.TermAs[Fun[Nat, A]](
 					"λk:num. P(r, k) * COND(k < n ∧ s < n, COND(s = j, u(k), Q(k, s)), c.zero)")
@@ -204,7 +55,7 @@ func matrixProductReplaceColumn(ctx *Script) *GoalStackNode {
 							BySets(
 								selected,
 								inside,
-								module.ModuleSumCongruence.At(
+								finite_sum.ModuleSumCongruence.At(
 									d.TermAs[Op[A]]("c.add"),
 									d.TermAs[A]("c.zero"),
 									indices,
@@ -219,7 +70,7 @@ func matrixProductReplaceColumn(ctx *Script) *GoalStackNode {
 							BySets(
 								other,
 								inside,
-								module.ModuleSumCongruence.At(
+								finite_sum.ModuleSumCongruence.At(
 									d.TermAs[Op[A]]("c.add"),
 									d.TermAs[A]("c.zero"),
 									indices,
@@ -236,19 +87,22 @@ func matrixProductReplaceColumn(ctx *Script) *GoalStackNode {
 					"the replaced output entry is zero outside the square",
 					"matrix_replace_column(c, n, matrix_product(c, n, P, Q), j, «column map»(u), r, s) = "+
 						"COND(r < n ∧ s < n, COND(s = j, «column map»(u, r), matrix_product(c, n, P, Q, r, s)), c.zero)",
-					By(ColumnReplaceDef.At(ring, n, product, j, column, r, s)))
+					By(matrix.ColumnReplaceDef.At(ring, n, product, j, column, r, s)))
 				b.Do(entry.Rw())
 				q := b.MatAs[A, DimN, DimN]("matrix_replace_column(c, n, Q, j, u)")
 				productIn := b.Have(
 					"the product with the replaced matrix is a matrix over the ring",
 					"matrix_over(c, n, matrix_product(c, n, P, matrix_replace_column(c, n, Q, j, u)))",
-					By(given, ReplaceColumnMatrixOver.At(ring, n, Q, j, u), MatrixProductOver.Read(c).At(n, P, q)))
+					By(
+						given,
+						matrix.ReplaceColumnMatrixOver.At(ring, n, Q, j, u),
+						matrix.MatrixProductOver.Read(c).At(n, P, q)))
 				b.Show(
 					"the product entry vanishes outside the square",
 					By(
 						outside,
 						productIn,
-						MatrixOverEntries.Read(c).At(
+						matrix.MatrixOverEntries.Read(c).At(
 							n, b.MatAs[A, DimN, DimN]("matrix_product(c, n, P, matrix_replace_column(c, n, Q, j, u))")),
 						nat_order.NotLessThan.At(r, n),
 						nat_order.NotLessThan.At(s, n)))
@@ -278,7 +132,7 @@ func determinantCompositeMultilinear(ctx *Script, transport *GoalStackNode) *Goa
 			"module_on(c, free_module_record(c, {i:num | i < n}))",
 			By(c, free_module.FreeModuleOn.At(ring, a.TermAs[Set[Nat]]("{i:num | i < n}"))))
 		// the column map of P is linear on that module
-		linear := a.Simplified(GroupPremises(member, MatrixColumnMapLinear.Read(c).At(n, P)))
+		linear := a.Simplified(GroupPremises(member, matrix.MatrixColumnMapLinear.Read(c).At(n, P)))
 		multilinear := a.Conjuncts(
 			a.Unfolded(DeterminantColumnMultilinear.Read(c).At(n), ColumnMultilinearDef),
 			"determinants take carrier values",
@@ -300,7 +154,7 @@ func determinantCompositeMultilinear(ctx *Script, transport *GoalStackNode) *Goa
 								c,
 								member,
 								given,
-								MatrixProductOver.Read(c).At(n, P, Q),
+								matrix.MatrixProductOver.Read(c).At(n, P, Q),
 								DeterminantInCarrier.Read(c).At(n, b.MatAs[A, DimN, DimN]("matrix_product(c, n, P, Q)"))))
 					})),
 				Case(
@@ -338,7 +192,7 @@ func determinantCompositeMultilinear(ctx *Script, transport *GoalStackNode) *Goa
 								images,
 								given,
 								member,
-								MatrixProductOver.Read(c).At(n, P, Q)))
+								matrix.MatrixProductOver.Read(c).At(n, P, Q)))
 					})),
 				Case(
 					"replacing a column by a multiple commutes with the column map, which is homogeneous",
@@ -378,7 +232,7 @@ func determinantCompositeMultilinear(ctx *Script, transport *GoalStackNode) *Goa
 								images,
 								given,
 								member,
-								MatrixProductOver.Read(c).At(n, P, Q)))
+								matrix.MatrixProductOver.Read(c).At(n, P, Q)))
 					})),
 			))
 	})
@@ -408,7 +262,7 @@ func matrixProductEqualColumns(ctx *Script) *GoalStackNode {
 				Simp(Fwd(matrix.TransposeDef), Fwd(matrix.MatrixProductDef)),
 				By(
 					equal,
-					module.ModuleSumCongruence.At(
+					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Op[A]]("R.add"),
 						a.TermAs[A]("R.zero"),
 						a.TermAs[Set[Nat]]("{k:num | k < n}"),
@@ -484,7 +338,7 @@ func determinantMultiplicative(ctx *Script, headline string) *GoalStackNode {
 									given,
 									member,
 									parts[1].At(b.MatAs[A, DimN, DimN]("matrix_product(c, n, P, Q)"), i, j),
-									MatrixProductOver.Read(c).At(n, P, Q),
+									matrix.MatrixProductOver.Read(c).At(n, P, Q),
 									At(equalColumns, ring, n, P, Q, i, j)))
 						}))))
 		})
@@ -512,7 +366,7 @@ func determinantMultiplicative(ctx *Script, headline string) *GoalStackNode {
 							Q))),
 				FinalLeg(
 					"the identity matrix leaves P unchanged",
-					By(Normalized, c, members, MatrixProductRightIdentity.Read(c).At(n, P)))))
+					By(Normalized, c, members, matrix.MatrixProductRightIdentity.Read(c).At(n, P)))))
 	})
 }
 
@@ -545,7 +399,7 @@ func determinantChangeBasis(
 	productIn := a.Have(
 		"P times U is a matrix over the carrier ring",
 		"matrix_over(c, n, matrix_product(c, n, P, U))",
-		By(given, MatrixProductOver.Read(c).At(n, P, U)))
+		By(given, matrix.MatrixProductOver.Read(c).At(n, P, U)))
 	unitProduct := a.Have(
 		"the determinants of Q and U multiply to one",
 		"determinant(c, n, Q) * determinant(c, n, U) = c.one",

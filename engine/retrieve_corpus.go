@@ -27,18 +27,12 @@ package engine
 // structure law) as ONE atom, and a bare-variable side of any equation
 // covers every equality goal, so the true hit ties with unrelated
 // statements. Matching is exact where path coverage is a heuristic;
-// a scan earns an index when it stops being cheap, which the readings
-// below have: they are many times the members, so the view keeps them
-// by the rigid heads of the conclusions the plan reads them at, and a
-// goal reads the ones at its own head and the wild ones
-// (registry.ReadablesFor) — the rest the plan declines before anything
-// else. Members and readings alike
-// are read from a form prepared once, off the request path
-// (proof.StatedHead: the statement's at construction, the reading's in
-// the walk), which declines, before any instance is enumerated, a
-// conclusion whose typed skeleton the goal's does not carry and a form
-// whose binders neither the goal's hypotheses nor the corpus's facts
-// could pin. A law stated at a structure record (`∀R:comm_ring(A).
+// a scan earns an index when it stops being cheap. A member is read
+// from a form prepared once, off the request path (proof.StatedHead,
+// at construction), which declines, before any instance is enumerated,
+// a conclusion whose typed skeleton the goal's does not carry and a
+// form whose binders neither the goal's hypotheses nor the corpus's
+// facts could pin. A law stated at a structure record (`∀R:comm_ring(A).
 // R.zero * x = R.zero`) meets a goal at an instance (`&0 * x = &0` on
 // ℝ) through the record the instance's fact supplies
 // (`real_ring.CommRing`): the pre-read reads its projections at the
@@ -47,14 +41,17 @@ package engine
 // the record in the instance normal form.
 //
 // A second group answers by goal from what no member states: the laws
-// readable through a PROJECTION (registry.Readables — a law of one
-// structure whose body states another, read at a fact of the first).
-// "A ring homomorphism keeps zero" is `group_homomorphism.MapOne` read
-// at `ring_homomorphism.AdditiveHomomorphism`, which the constitution's
+// readable through a PROJECTION (a law of one structure whose body
+// states another, read at a fact of the first). "A ring homomorphism
+// keeps zero" is `group_homomorphism.MapOne` read at
+// `ring_homomorphism.AdditiveHomomorphism`, which the constitution's
 // §Readings says is cited where it is used and never written as a
-// member; the kernel-derived statement of every such reading is
-// scanned by the same plan, after the members, the candidates the
-// view's head index serves at the goal, and a hit is reported as the
+// member. Such readings are many times the members, and none is kept:
+// the group projects the structure facts the goal has
+// (registry.ProjectedFrom), asks each law of a structure so reached,
+// of its prepared statement, whether it could be read at the projected
+// fact, and has the kernel derive the readings that could, which the
+// same plan then reads, after the members; a hit is reported as the
 // law with the chain and both spellings of the value.
 
 import (
@@ -199,45 +196,95 @@ func unsupplied(re RetrieveEntry) int {
 }
 
 // corpusReadings is the readings group of `retrieve goal`: the laws
-// readable through a projection whose derived statement applies to
-// the goal, read by the same plan as a member's. Each hit is the law,
-// what the reading states, the premises — the first the structure
-// fact the chain is read at — and the chain with both spellings of
-// the value. Ranked by unsupplied premises ascending, then by chain
-// length, then by the law's name; capped at limit. The derived
-// statements are the registry's view, computed once per process in
-// the background from the engine's construction and read at the
-// opened goal's head; a request that arrives before the view is there
-// does not wait for it, and reports the group truncated and empty.
+// readable through a projection that apply to the goal, each read at a
+// structure fact the goal has. The facts are the opened goal's
+// structure hypotheses and the corpus's instance entries, read through
+// every chain of projections (registry.ProjectedFrom,
+// ProjectedFromInstances), a fact two hypotheses reach kept once. Every
+// law of a structure so reached is asked, of its statement as
+// prepared, whether its conclusion could sit against the goal at any
+// of those facts, and then whether it could be read at each
+// (proof.StatedHead.MayConclude, MayReadAt); where it could, the
+// kernel derives the reading
+// (registry.Projected.Read) and the apply rung's plan reads it at the
+// goal as it reads a member's statement. Nothing is kept from one goal
+// to the next but what the instance entries project to; a request that
+// arrives before that is derived answers without it, the group marked
+// truncated. Each hit is
+// the law, what the reading states, the premises — the first the
+// structure fact the chain is read at — and the chain with both
+// spellings of the value. Ranked by unsupplied premises ascending,
+// then by chain length, then by the law's name; capped at limit.
 func corpusReadings(scan goalScan, limit int, deadline time.Time) (RetrieveGroup, bool) {
 	g := RetrieveGroup{MatchedVia: retrieveCorpusReadings, Truncated: scan.truncated}
-	readables, ready := registry.ReadablesForIfReady(scan.opened.Conclusion())
-	if !ready {
-		g.Truncated = true
-		return g, true
+	projected, cut := projectedFacts(scan, deadline)
+	g.Truncated = g.Truncated || cut
+	var structures []string
+	of := map[string][]registry.Projected{}
+	// The goal is read once more with the projected facts for its
+	// facts: they are what a law's components are offered.
+	offered := &proof.FactSource{ByHead: map[core.TermName][]core.Term{}}
+	for _, p := range projected {
+		if _, listed := of[p.Structure]; !listed {
+			structures = append(structures, p.Structure)
+		}
+		of[p.Structure] = append(of[p.Structure], p)
+		offered.ByHead[core.TermName(p.Structure)] = append(offered.ByHead[core.TermName(p.Structure)], p.Fact.Conclusion())
 	}
+	at := proof.HeadGoalOf(scan.opened, offered)
 	type hit struct {
-		entry RetrieveEntry
-		depth int
+		entry   RetrieveEntry
+		reading registry.Readable
+		depth   int
 	}
 	var hits []hit
-	for _, r := range readables {
-		if time.Now().After(deadline) {
-			g.Truncated = true
-			break
+scanning:
+	for _, structure := range structures {
+		for _, law := range registry.LawsOf(structure) {
+			if time.Now().After(deadline) {
+				g.Truncated = true
+				break scanning
+			}
+			stated := law.Statement().Head()
+			if !stated.MayConclude(at) {
+				continue
+			}
+			for _, p := range of[structure] {
+				if !stated.MayReadAt(scan.headGoal, p.Fact.Conclusion()) {
+					continue
+				}
+				r, err := p.Read(law)
+				if err != nil {
+					// The law is stated at a type the fact's components
+					// do not fit: it is no value at this fact.
+					continue
+				}
+				reading, ok := r.Head().Read(scan.headGoal)
+				if !ok {
+					continue
+				}
+				re := corpusEntry(law)
+				re.Match = corpusMatchApply
+				re.Card = r.StandsOnCard()
+				re.Premises = []RetrievePremise{rootPremise(p)}
+				fillHeadReading(&re, reading)
+				re.Reading = readingSpellings(scan.goal, law, p)
+				hits = append(hits, hit{entry: re, reading: r, depth: p.Depth()})
+			}
 		}
-		reading, ok := r.Head().Read(scan.headGoal)
-		if !ok {
-			continue
-		}
-		re := corpusEntry(r.Law)
-		re.Match = corpusMatchApply
-		re.Card = r.StandsOnCard()
-		re.Statement = r.Root().Family().SpellStatement(r.Statement)
-		fillHeadReading(&re, reading)
-		re.Reading = readingSpellings(scan.goal, r, reading)
-		hits = append(hits, hit{re, r.Depth()})
 	}
+	// Two chains may derive one statement — the ring's additive monoid
+	// read directly, or through its additive group; a law of the group
+	// that its monoid states too: it is listed once, at a shortest.
+	sort.SliceStable(hits, func(a, b int) bool { return hits[a].depth < hits[b].depth })
+	once := hits[:0]
+	for _, h := range hits {
+		body := h.reading.Sequent().Conclusion()
+		if !slices.ContainsFunc(once, func(o hit) bool { return o.reading.Sequent().Conclusion().AlphaEquals(body) }) {
+			once = append(once, h)
+		}
+	}
+	hits = once
 	sort.SliceStable(hits, func(a, b int) bool {
 		if ua, ub := unsupplied(hits[a].entry), unsupplied(hits[b].entry); ua != ub {
 			return ua < ub
@@ -251,50 +298,86 @@ func corpusReadings(scan goalScan, limit int, deadline time.Time) (RetrieveGroup
 		hits, g.Truncated = hits[:limit], true
 	}
 	for _, h := range hits {
+		// What a reading states is spelled for the hits listed alone.
+		h.entry.Statement = h.reading.Root().Family().SpellStatement(h.reading.Statement)
 		g.Entries = append(g.Entries, h.entry)
 	}
-	return g, len(g.Entries) > 0
+	// A group cut short before the instance entries' facts were there is
+	// reported even when it lists nothing: its emptiness is no answer.
+	return g, len(g.Entries) > 0 || cut
 }
 
-// readingSpellings spells a readable law's value at the goal: the
-// chain, the Go `Law.Read(Pₙ.Read(… P₁.Read(instance)))` and the
-// session `read_at`. The instance is the premise the rung read for
-// the root structure's fact: a hypothesis of the goal is named by
-// index, a bare fact a member states by that entry, and a fact the
-// goal holds only opened, or not at all, leaves the session spelling
-// out and is written `ResidentHyp(<fact>)` in Go.
-func readingSpellings(goal core.Prop, r registry.Readable, reading *proof.HeadReading) *RetrieveReading {
-	root, _ := registry.ProjectionOf(r.Root())
-	spelled := &RetrieveReading{}
-	for _, p := range r.Through {
-		spelled.Through = append(spelled.Through, p.Name)
-	}
-	var fact core.Term
-	for _, p := range reading.Premises {
-		if head, ok := unify.SpineHeadConst(p.Term); ok && string(head) == root.From {
-			fact = p.Term
+// projectedFacts lists the facts the readings are read at: what the
+// opened goal's structure hypotheses project to, in hypothesis order,
+// each fact once, at a shortest chain, then what the corpus's instance
+// entries do. truncated says the list is short: the deadline ran out
+// before every hypothesis was read, or the instance entries' facts are
+// still being derived — they are derived once, in the background from
+// the engine's construction, and a request does not wait for them.
+func projectedFacts(scan goalScan, deadline time.Time) (projected []registry.Projected, truncated bool) {
+	for _, h := range scan.opened.Hyps() {
+		if time.Now().After(deadline) {
+			truncated = true
 			break
 		}
+		projected = append(projected, registry.ProjectedFrom(h)...)
 	}
-	if fact == nil {
-		panic(fmt.Sprintf("retrieve: the reading of %s through %v read no premise stating %s", r.Law.Name, spelled.Through, root.From))
+	projected = registry.EachFactOnce(projected)
+	if !truncated {
+		instances, ready := registry.ProjectedFromInstancesIfReady()
+		projected, truncated = append(projected, instances...), !ready
 	}
-	instance := fmt.Sprintf("ResidentHyp(%s)", ext.PrintTerm(fact))
-	var at *ReadAtSpec
-	if idx, ok := hypIndex(goal, fact); ok {
-		at = &ReadAtSpec{HypIndex: &idx}
-	} else if premise := corpusPremise(fact, false); premise.Entry != "" {
-		at, instance = &ReadAtSpec{Key: premise.Entry}, premise.Entry
+	return projected, truncated
+}
+
+// rootFact is the structure fact a chain is read at: the entry's, or
+// the hypothesis the projected fact stands under.
+func rootFact(p registry.Projected) core.Term {
+	if p.Entry != nil {
+		return p.Entry.Statement().Prop.Conclusion()
 	}
-	value := instance
-	for _, p := range r.Through {
-		value = p.Name + ".Read(" + value + ")"
-		if at != nil {
-			at = &ReadAtSpec{Key: p.Name, ReadAt: at}
+	return p.Fact.Hyp(0)
+}
+
+// rootPremise reports the structure fact a chain is read at as the
+// reading's first premise: a hypothesis the opened goal holds is
+// resident, and an instance entry's fact is stated by that entry — a
+// card when the entry has no proof yet.
+func rootPremise(p registry.Projected) RetrievePremise {
+	premise := RetrievePremise{Statement: ext.PrintTerm(rootFact(p)), Status: premiseResident}
+	if p.Entry != nil {
+		premise.Status, premise.Entry = premiseEntry, p.Entry.Name
+		if p.Entry.IsCard() {
+			premise.Status = premiseCard
 		}
 	}
-	spelled.Go = r.Law.Name + ".Read(" + value + ")"
-	spelled.ReadAt = at
+	return premise
+}
+
+// readingSpellings spells a law's value at a projected fact: the
+// chain, the Go `Law.Read(Pₙ.Read(… P₁.Read(instance)))` and the
+// session `read_at`. An instance entry is named by its entry in both;
+// a hypothesis of the goal is named by index in the session and
+// written `ResidentHyp(<fact>)` in Go; and a fact the goal holds only
+// opened leaves the session spelling out.
+func readingSpellings(goal core.Prop, law *registry.ProofEntry, p registry.Projected) *RetrieveReading {
+	spelled := &RetrieveReading{}
+	fact := rootFact(p)
+	value := fmt.Sprintf("ResidentHyp(%s)", ext.PrintTerm(fact))
+	var at *ReadAtSpec
+	if p.Entry != nil {
+		at, value = &ReadAtSpec{Key: p.Entry.Name}, p.Entry.Name
+	} else if idx, ok := hypIndex(goal, fact); ok {
+		at = &ReadAtSpec{HypIndex: &idx}
+	}
+	for _, projection := range p.Through {
+		spelled.Through = append(spelled.Through, projection.Name)
+		value = projection.Name + ".Read(" + value + ")"
+		if at != nil {
+			at = &ReadAtSpec{Key: projection.Name, ReadAt: at}
+		}
+	}
+	spelled.Go, spelled.ReadAt = law.Name+".Read("+value+")", at
 	return spelled
 }
 

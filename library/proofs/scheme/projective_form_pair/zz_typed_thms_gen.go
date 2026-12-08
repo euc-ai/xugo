@@ -271,34 +271,3 @@ func (th gradedNullstellensatzThm) Read[S interface {
 func (th gradedNullstellensatzReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, b, N_0 Typed[Nat], X Typed[Fun2[Nat, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
 	return th.fact.At(k, n, b, N_0, X)
 }
-
-type variablePowersGenerateThm struct{ entry *registry.ProofEntry }
-
-func (th variablePowersGenerateThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th variablePowersGenerateThm) DepName() string { return th.entry.Name }
-
-func (th variablePowersGenerateThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th variablePowersGenerateThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th variablePowersGenerateThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]], n, N_0 Typed[Nat], X Typed[Fun2[Nat, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
-	return th.Inst[Type0]().At(M, k, n, N_0, X)
-}
-
-type variablePowersGenerateReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th variablePowersGenerateReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th variablePowersGenerateThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) variablePowersGenerateReading[Car0] {
-	return variablePowersGenerateReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th variablePowersGenerateReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], n, N_0 Typed[Nat], X Typed[Fun2[Nat, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
-	return th.fact.At(k, n, N_0, X)
-}

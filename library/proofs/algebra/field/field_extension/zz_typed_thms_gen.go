@@ -56,6 +56,37 @@ func (th basisDegreeReading[Car0]) At[Type0 TypePhantom](K, M, B Typed[Set[Type0
 	return th.fact.At(K, M, B)
 }
 
+type degreeIndexedBasisThm struct{ entry *registry.ProofEntry }
+
+func (th degreeIndexedBasisThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th degreeIndexedBasisThm) DepName() string { return th.entry.Name }
+
+func (th degreeIndexedBasisThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th degreeIndexedBasisThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th degreeIndexedBasisThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, M Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, K, M)
+}
+
+type degreeIndexedBasisReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th degreeIndexedBasisReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th degreeIndexedBasisThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) degreeIndexedBasisReading[Car0] {
+	return degreeIndexedBasisReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th degreeIndexedBasisReading[Car0]) At[Type0 TypePhantom](K, M Typed[Set[Type0]]) Fact {
+	return th.fact.At(K, M)
+}
+
 type degreeOneIffThm struct{ entry *registry.ProofEntry }
 
 func (th degreeOneIffThm) Entry() *registry.ProofEntry { return th.entry }
@@ -342,6 +373,22 @@ func (th productFormLinearThm) Read[S interface {
 
 func (th productFormLinearReading[Car0]) At[Type0 TypePhantom](F, C Typed[Set[Type0]], T Typed[Fun[Type0, Type0]], b Typed[Type0]) Fact {
 	return th.fact.At(F, C, T, b)
+}
+
+type restrictedFieldExtensionThm struct{ entry *registry.ProofEntry }
+
+func (th restrictedFieldExtensionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th restrictedFieldExtensionThm) DepName() string { return th.entry.Name }
+
+func (th restrictedFieldExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th restrictedFieldExtensionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th restrictedFieldExtensionThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], L, K, N Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, L, K, N)
 }
 
 type ringExtensionModuleOnThm struct{ entry *registry.ProofEntry }

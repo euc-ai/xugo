@@ -1,7 +1,6 @@
 package registry
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -13,25 +12,30 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
-// readableThrough is the whole view's readables whose chain starts at
-// root, in the view's order.
-func readableThrough(root *ProofEntry) []Readable {
-	var out []Readable
-	for _, r := range Readables() {
-		if r.Root() == root {
-			out = append(out, r)
-		}
+// hypothesisOf is a structure law's hypothesis `S(comps)`: a fact of
+// its structure at the law's own components.
+func hypothesisOf(law *ProofEntry) core.Term {
+	v := view()
+	v.prepare()
+	return v.shapes[law].hypothesis
+}
+
+// chain names the projections a fact was read through.
+func chain(p Projected) []string {
+	var out []string
+	for _, e := range p.Through {
+		out = append(out, e.Name)
 	}
 	return out
 }
 
-// A tower of three structures for the readings view: a pointed
-// magma projects to a magma (its operation), a magma projects to a
-// point (its own distinguished element, a derived component), and
-// each level states one law besides. The projections and the laws are
-// registered with stub builds — the view reads statements, never
-// proofs — and the derived statements are checked letter for letter.
-func TestReadingsView(t *testing.T) {
+// A tower of three structures: a pointed magma projects to a magma
+// (its operation), a magma projects to a point (its own distinguished
+// element, a derived component), and each level states one law
+// besides. The projections and the laws are registered with stub
+// builds — a reading reads statements, never proofs — and the derived
+// facts and statements are checked letter for letter.
+func TestProjectedFromWalksTheProjections(t *testing.T) {
 	fam := NewFamily("zz_readings_view", nil)
 	stub := Bare(func(*proof.ProverEnv) (proof.Thm, *proof.Proof) { return nil, nil })
 	magma := fam.DefineStructure(DefEntry{
@@ -53,40 +57,18 @@ func TestReadingsView(t *testing.T) {
 	}
 	// The magma: one law, and a projection to the point at a DERIVED
 	// component, the operation at the element.
-	law("Idem", magma.Statement("∀x:A. op(x, x) = op(x, x)"))
-	law("ToPoint", magma.Statement("zz_rv_point(op(e, e))"))
+	idem := law("Idem", magma.Statement("∀x:A. op(x, x) = op(x, x)"))
+	toPoint := law("ToPoint", magma.Statement("zz_rv_point(op(e, e))"))
 	// The pointed magma: the projection to its magma, and one law.
 	underlying := law("Underlying", pointed.Statement("zz_rv_magma(op, e)"))
 	fixed := law("Fixed", pointed.Statement("op(e, e) = e"))
 	// The point: one law, and a projection BACK to a pointed magma — a
 	// cycle the walk must not follow into a structure it has visited.
-	law("Trivial", point.Statement("e = e"))
+	trivial := law("Trivial", point.Statement("e = e"))
 	back := law("Back", point.Statement("zz_rv_pointed((λx:A. λy:A. e), e)"))
-	// A law of the magma stated at a fixed type: not readable through
-	// a projection whose components are at a letter.
+	// A law of the magma stated at a fixed type: not readable at a fact
+	// whose components are at a letter.
 	atNum := law("AtNum", dsl.Statement{Binders: "∀op:(num → num → num). ∀e:num. ∀x:num.", Hypotheses: []string{"zz_rv_magma(op, e)"}, Conclusion: "op(x, x) = op(x, x)"})
-
-	names := func(entries []*ProofEntry) []string {
-		var out []string
-		for _, e := range entries {
-			out = append(out, e.Name)
-		}
-		return out
-	}
-	laws := func(root *ProofEntry) []string {
-		var out []string
-		for _, r := range readableThrough(root) {
-			out = append(out, r.Law.Name)
-		}
-		return out
-	}
-	readable := func(root *ProofEntry) map[string]Readable {
-		out := map[string]Readable{}
-		for _, r := range readableThrough(root) {
-			out[r.Law.Name] = r
-		}
-		return out
-	}
 
 	var projections []string
 	for _, p := range Projections() {
@@ -101,45 +83,58 @@ func TestReadingsView(t *testing.T) {
 	}, projections, "a projection is a law whose body states another structure; Idem, Fixed, Trivial and AtNum are none")
 	_, isProjection := ProjectionOf(fixed)
 	require.False(t, isProjection)
-	require.Nil(t, readableThrough(fixed))
+	require.Equal(t, []*ProofEntry{idem, toPoint, atNum}, LawsOf("zz_rv_magma"), "the laws of a structure, in registration order")
 
-	// Through Underlying, breadth-first: the magma's laws at the pointed
-	// magma's components, then the point's through ToPoint. Back states
-	// a pointed magma, which the chain has visited, so the walk stops at
-	// it; AtNum does not read at a letter.
-	through := readable(underlying)
-	require.Equal(t, []string{"zz_readings_view.Idem", "zz_readings_view.ToPoint", "zz_readings_view.Trivial", "zz_readings_view.Back"}, laws(underlying))
-	require.Equal(t, []string{"zz_readings_view.Underlying"}, names(through["zz_readings_view.Idem"].Through))
-	require.Equal(t, "⊢ ∀op.∀e.(zz_rv_pointed(op, e) ⇒ (∀x.(op(x, x) = op(x, x))))",
-		prop.PrintProp(through["zz_readings_view.Idem"].Statement),
-		"the derived statement is the law's body at the projection's components, closed over the root's")
-	require.Equal(t, []string{"zz_readings_view.Underlying", "zz_readings_view.ToPoint"}, names(through["zz_readings_view.Trivial"].Through))
-	require.Equal(t, 2, through["zz_readings_view.Trivial"].Depth())
-	require.Same(t, underlying, through["zz_readings_view.Trivial"].Root())
-	require.Equal(t, "⊢ ∀op.∀e.(zz_rv_pointed(op, e) ⇒ (op(e, e) = op(e, e)))",
-		prop.PrintProp(through["zz_readings_view.Trivial"].Statement),
-		"the point's law at the derived component")
-	require.False(t, through["zz_readings_view.Idem"].StandsOnCard())
+	// From a pointed magma, breadth-first: its magma through Underlying,
+	// then the point through ToPoint. Back states a pointed magma, which
+	// the chain has visited, so the walk stops at it.
+	from := ProjectedFrom(hypothesisOf(underlying))
+	require.Len(t, from, 2)
+	require.Equal(t, []string{"zz_readings_view.Underlying"}, chain(from[0]))
+	require.Equal(t, "zz_rv_magma", from[0].Structure)
+	require.Equal(t, "zz_rv_magma(op, e)", ext.PrintTerm(from[0].Fact.Conclusion()))
+	require.Equal(t, 1, from[0].Fact.NumHyps(), "the fact stands under the root fact it was read from")
+	require.Equal(t, "zz_rv_pointed(op, e)", ext.PrintTerm(from[0].Fact.Hyp(0)))
+	require.Nil(t, from[0].Entry)
+	require.Equal(t, []string{"zz_readings_view.Underlying", "zz_readings_view.ToPoint"}, chain(from[1]))
+	require.Equal(t, "zz_rv_point", from[1].Structure)
+	require.Equal(t, "zz_rv_point(op(e, e))", ext.PrintTerm(from[1].Fact.Conclusion()), "a derived component is the term it is")
+	require.Equal(t, 2, from[1].Depth())
 
-	// Through Back: the pointed magma's laws at the trivial operation,
-	// then the magma's through Underlying; ToPoint states a point, which
-	// the chain has visited, so the point's laws are not read again.
-	viaBack := readable(back)
-	require.Equal(t, []string{"zz_readings_view.Underlying", "zz_readings_view.Fixed", "zz_readings_view.Idem", "zz_readings_view.ToPoint"}, laws(back))
-	require.Equal(t, "⊢ ∀e.(zz_rv_point(e) ⇒ (e = e))", prop.PrintProp(viaBack["zz_readings_view.Fixed"].Statement),
+	// The laws of each structure are values at its fact: the body at
+	// the fact's components, under the root fact.
+	read, err := from[0].Read(idem)
+	require.NoError(t, err)
+	require.Equal(t, "⊢ ∀op.∀e.(zz_rv_pointed(op, e) ⇒ (∀x.(op(x, x) = op(x, x))))", prop.PrintProp(read.Statement),
+		"the derived statement is the law's body at the projection's components, closed over the root fact's")
+	require.Equal(t, []*ProofEntry{underlying}, read.Through)
+	require.False(t, read.StandsOnCard())
+	read, err = from[1].Read(trivial)
+	require.NoError(t, err)
+	require.Equal(t, "⊢ ∀op.∀e.(zz_rv_pointed(op, e) ⇒ (op(e, e) = op(e, e)))", prop.PrintProp(read.Statement), "the point's law at the derived component")
+	require.Equal(t, 2, read.Depth())
+	require.Same(t, underlying, read.Root())
+	// A law stated at a type the fact's components do not fit is
+	// refused, with the reading's refusal.
+	_, err = from[0].Read(atNum)
+	require.ErrorContains(t, err, "does not fit the binder")
+
+	// From a point: the pointed magma at the trivial operation through
+	// Back, then its magma through Underlying; ToPoint states a point,
+	// which the chain has visited.
+	viaBack := ProjectedFrom(hypothesisOf(back))
+	require.Len(t, viaBack, 2)
+	require.Equal(t, []string{"zz_readings_view.Back"}, chain(viaBack[0]))
+	require.Equal(t, []string{"zz_readings_view.Back", "zz_readings_view.Underlying"}, chain(viaBack[1]))
+	read, err = viaBack[0].Read(fixed)
+	require.NoError(t, err)
+	require.Equal(t, "⊢ ∀e.(zz_rv_point(e) ⇒ (e = e))", prop.PrintProp(read.Statement),
 		"a derived component is substituted as the term it is, and the body handed over β-normal")
-	require.Equal(t, []string{"zz_readings_view.Back", "zz_readings_view.Underlying"}, names(viaBack["zz_readings_view.Idem"].Through))
 
-	// The unreadable law is reported with the reading's refusal, once
-	// per chain that reached it.
-	var refusals []string
-	for _, s := range UnreadableLaws() {
-		if strings.HasPrefix(s, atNum.Name+" ") {
-			refusals = append(refusals, s)
-		}
-	}
-	require.Len(t, refusals, 2, "AtNum is reached through Underlying and through Back → Underlying: %v", refusals)
-	require.Contains(t, refusals[0], "does not fit the binder")
+	// A term that states no structure, or a structure no projection
+	// leaves, projects to nothing.
+	x := ext.Var("x", core.TypeBool())
+	require.Nil(t, ProjectedFrom(x.Eq(x)))
 }
 
 // A law whose type letter no component fixes is read with that letter
@@ -165,27 +160,27 @@ func TestReadingsLooseLetterStaysApart(t *testing.T) {
 	first := law("First", tagged.Statement("zz_rl_one(a)"))
 	// The law's B is loose: no component of zz_rl_one carries it, and
 	// the instance — the tagged pair — carries a B of its own.
-	law("Loose", one.Statement("∀f:(A → B). f(a) = f(a)"))
-	through := readableThrough(first)
-	require.Len(t, through, 1)
-	require.Equal(t, "⊢ ∀a.∀b.(zz_rl_tagged(a, b) ⇒ (∀f.(f(a) = f(a))))", prop.PrintProp(through[0].Statement))
-	f := ext.MatchesFORALL(ext.MatchesFORALL(through[0].Statement.Conclusion()).Body())
+	loose := law("Loose", one.Statement("∀f:(A → B). f(a) = f(a)"))
+	from := ProjectedFrom(hypothesisOf(first))
+	require.Len(t, from, 1)
+	read, err := from[0].Read(loose)
+	require.NoError(t, err)
+	require.Equal(t, "⊢ ∀a.∀b.(zz_rl_tagged(a, b) ⇒ (∀f.(f(a) = f(a))))", prop.PrintProp(read.Statement))
+	f := ext.MatchesFORALL(ext.MatchesFORALL(read.Statement.Conclusion()).Body())
 	_, body, _ := ext.MatchesIMPLY(f.Body())
-	loose := ext.MatchesFORALL(body).Var()
 	var letters []string
-	for _, v := range loose.Type().TypeVars() {
+	for _, v := range ext.MatchesFORALL(body).Var().Type().TypeVars() {
 		letters = append(letters, string(v.Name()))
 	}
 	require.Equal(t, []string{"A", "C"}, letters,
 		"the law's loose B is renamed away from the instance's B; the instance's A is the law's A")
 }
 
-// A statement two chains derive is read once, through the shorter
-// chain, and a different statement of the same size is still read: a
-// root projects to a group, the group to a monoid, and the group's
-// right unit law is the monoid's, while the monoid's left unit law is
-// a law of its own.
-func TestReadingsOneStatementOnce(t *testing.T) {
+// A fact two chains derive is listed once, at a shortest: a root
+// projects to a group and, straight, to the group's monoid, and the
+// group projects to that monoid too. Over several roots the same holds
+// (EachFactOnce).
+func TestProjectedFromListsAFactOnce(t *testing.T) {
 	fam := NewFamily("zz_readings_once", nil)
 	stub := Bare(func(*proof.ProverEnv) (proof.Thm, *proof.Proof) { return nil, nil })
 	monoid := fam.DefineStructure(DefEntry{
@@ -206,116 +201,82 @@ func TestReadingsOneStatementOnce(t *testing.T) {
 		return fam.Add(ProofEntry{Name: name, Build: BuildSpec{Fn: stub.Fn, Headline: headline}})
 	}
 	toGroup := law("ToGroup", root.Statement("zz_ro_group(op, e)"))
-	law("ToMonoid", group.Statement("zz_ro_monoid(op, e)"))
-	law("RightUnit", group.Statement("∀x:A. op(x, e) = x"))
-	law("MonoidRightUnit", monoid.Statement("∀x:A. op(x, e) = x"))
-	law("MonoidLeftUnit", monoid.Statement("∀x:A. op(e, x) = x"))
+	toMonoid := law("ToMonoid", group.Statement("zz_ro_monoid(op, e)"))
+	law("Straight", root.Statement("zz_ro_monoid(op, e)"))
+	law("LeftUnit", monoid.Statement("∀x:A. op(e, x) = x"))
 
-	through := map[string]Readable{}
-	var laws []string
-	for _, r := range readableThrough(toGroup) {
-		laws = append(laws, r.Law.Name)
-		through[r.Law.Name] = r
+	chains := func(projected []Projected) [][]string {
+		var out [][]string
+		for _, p := range projected {
+			out = append(out, chain(p))
+		}
+		return out
 	}
-	require.Equal(t, []string{"zz_readings_once.ToMonoid", "zz_readings_once.RightUnit", "zz_readings_once.MonoidLeftUnit"}, laws,
-		"the monoid's right unit law, read through ToMonoid, states what the group's states through ToGroup alone")
-	require.Equal(t, 1, through["zz_readings_once.RightUnit"].Depth(), "the statement is kept at its shorter chain")
-	right, left := through["zz_readings_once.RightUnit"].Statement, through["zz_readings_once.MonoidLeftUnit"].Statement
-	require.Equal(t, right.Size(), left.Size(), "the two unit laws are of one size")
-	require.Equal(t, "⊢ ∀op.∀e.(zz_ro_root(op, e) ⇒ (∀x.(op(e, x) = x)))", prop.PrintProp(left),
-		"a statement of the same size and another shape is read")
+	fromRoot := ProjectedFrom(hypothesisOf(toGroup))
+	require.Equal(t, [][]string{{"zz_readings_once.ToGroup"}, {"zz_readings_once.Straight"}}, chains(fromRoot),
+		"the monoid through ToGroup and ToMonoid is the monoid Straight states")
+	fromGroup := ProjectedFrom(hypothesisOf(toMonoid))
+	require.Equal(t, [][]string{{"zz_readings_once.ToMonoid"}}, chains(fromGroup))
+	require.Equal(t, [][]string{{"zz_readings_once.ToGroup"}, {"zz_readings_once.Straight"}}, chains(EachFactOnce(append(fromRoot, fromGroup...))),
+		"the two roots' monoid is one fact, kept at the chain listed first among the shortest")
 }
 
-// The view keeps its readables under the rigid head of their
-// statement's conclusion, and ReadablesFor serves, at a target, the
-// ones at the target's head and the wild ones, in the view's order:
-// exactly the readables whose head may match the target, so a scan
-// reading the candidates alone skips nothing the plan would read.
-func TestReadablesForServesTheHeadsCandidates(t *testing.T) {
-	fam := NewFamily("zz_readings_heads", nil)
+// An instance entry states a bare structure fact, and what the corpus's
+// instance entries project to is derived once and kept: each fact
+// names the entry its chain is read at and stands under no hypothesis,
+// a law read at it states its body outright, and an entry registered
+// later is read when the list is next asked for.
+func TestProjectedFromInstances(t *testing.T) {
+	fam := NewFamily("zz_readings_instances", nil)
 	stub := Bare(func(*proof.ProverEnv) (proof.Thm, *proof.Proof) { return nil, nil })
 	inner := fam.DefineStructure(DefEntry{
-		Name: "Inner", Const: "zz_rh_inner", Type: "(A → A → A) → A → bool",
-		Equations: []string{"∀op:(A → A → A). ∀e:A. zz_rh_inner(op, e) ⇔ op(e, e) = e"},
+		Name: "Inner", Const: "zz_ri_inner", Type: "(A → A) → bool",
+		Equations: []string{"∀f:(A → A). zz_ri_inner(f) ⇔ (∀x:A. f(x) = f(x))"},
 	})
 	outer := fam.DefineStructure(DefEntry{
-		Name: "Outer", Const: "zz_rh_outer", Type: "(A → A → A) → A → bool",
-		Equations: []string{"∀op:(A → A → A). ∀e:A. zz_rh_outer(op, e) ⇔ zz_rh_inner(op, e)"},
+		Name: "Outer", Const: "zz_ri_outer", Type: "(A → A) → bool",
+		Equations: []string{"∀f:(A → A). zz_ri_outer(f) ⇔ zz_ri_inner(f)"},
 	})
+	fam.Define(DefEntry{Name: "Id", Const: "zz_ri_id", Type: "bool → bool", Equations: []string{"∀b:bool. zz_ri_id(b) ⇔ b"}})
+	fam.Define(DefEntry{Name: "Not", Const: "zz_ri_not", Type: "bool → bool", Equations: []string{"∀b:bool. zz_ri_not(b) ⇔ ¬b"}})
 	law := func(name string, statement dsl.Statement) *ProofEntry {
 		headline, err := statement.Text()
 		require.NoError(t, err)
 		return fam.Add(ProofEntry{Name: name, Build: BuildSpec{Fn: stub.Fn, Headline: headline}})
 	}
-	toInner := law("ToInner", outer.Statement("zz_rh_inner(op, e)"))
-	// Four laws of the inner structure: at an equation, at the
-	// structure's own predicate, at both as a conjunction — which the
-	// plan reads conjunct by conjunct, so the law is kept under both
-	// heads — and at a variable, wild.
-	law("Equation", inner.Statement("∀x:A. op(x, e) = x"))
-	law("Again", inner.Statement("zz_rh_inner(op, op(e, e))"))
-	law("Both", inner.Statement("∀x:A. op(x, e) = x ∧ zz_rh_inner(op, op(e, e))"))
-	law("Wild", inner.Statement("∀P:(A → bool). P(e) ⇒ P(e)"))
+	toInner := law("ToInner", outer.Statement("zz_ri_inner(f)"))
+	same := law("Same", inner.Statement("∀x:A. f(x) = f(x)"))
+	instance := fam.Add(ProofEntry{Name: "IdOuter", Build: BuildSpec{Fn: stub.Fn, Headline: "zz_ri_outer(zz_ri_id)"}})
 
-	names := func(readables []Readable) []string {
-		var out []string
-		for _, r := range readables {
-			if r.Law.Family() == fam {
-				out = append(out, r.Law.Name)
+	at := func(entry *ProofEntry) []Projected {
+		var out []Projected
+		for _, p := range ProjectedFromInstances() {
+			if p.Entry == entry {
+				out = append(out, p)
 			}
 		}
 		return out
 	}
-	require.Equal(t, []string{"zz_readings_heads.Equation", "zz_readings_heads.Again", "zz_readings_heads.Both", "zz_readings_heads.Wild"}, names(readableThrough(toInner)))
-	var again core.Term
-	for _, r := range readableThrough(toInner) {
-		if r.Law.Name == "zz_readings_heads.Again" {
-			// The derived statement `∀op e. zz_rh_outer(op, e) ⇒ zz_rh_inner(op, op(e, e))`, at its body.
-			_, again, _ = ext.MatchesIMPLY(ext.MatchesFORALL(ext.MatchesFORALL(r.Statement.Conclusion()).Body()).Body())
-		}
-	}
-	require.NotNil(t, again)
+	projected := at(instance)
+	require.Len(t, projected, 1)
+	require.Equal(t, []*ProofEntry{toInner}, projected[0].Through)
+	require.Equal(t, "zz_ri_inner(zz_ri_id)", ext.PrintTerm(projected[0].Fact.Conclusion()))
+	require.Zero(t, projected[0].Fact.NumHyps(), "an entry's fact stands under no hypothesis")
+	read, err := projected[0].Read(same)
+	require.NoError(t, err)
+	require.Equal(t, "⊢ ∀x.(zz_ri_id(x) ⇔ zz_ri_id(x))", prop.PrintProp(read.Statement), "the body outright: the entry states the root fact")
+	require.Zero(t, read.Sequent().NumHyps())
 
-	x, y := ext.Var("x", core.TypeBool()), ext.Var("y", core.TypeBool())
-	g := ext.Const(core.MakeConstMeta("zz_rh_g", core.MakeFun(core.TypeBool(), core.TypeBool())), core.MakeFun(core.TypeBool(), core.TypeBool()))
-	P := ext.Var("P", core.MakeFun(core.TypeBool(), core.TypeBool()))
-	_, args := ext.MatchesApply(ext.ForAll(x)(x.Eq(x)))
-	lambda := args[0]
-	require.Equal(t, []string{"zz_readings_heads.Equation", "zz_readings_heads.Both", "zz_readings_heads.Wild"}, names(ReadablesFor(x.Eq(y))), "an equation: the equations, the conjunction with one, and the wild")
-	require.Equal(t, []string{"zz_readings_heads.Again", "zz_readings_heads.Both", "zz_readings_heads.Wild"}, names(ReadablesFor(again)), "the structure's predicate: its laws, the conjunction with one, and the wild")
-	require.Equal(t, []string{"zz_readings_heads.Wild"}, names(ReadablesFor(g.Apply(x))), "a constant no reading concludes in: the wild alone")
-	require.Equal(t, []string{"zz_readings_heads.Wild"}, names(ReadablesFor(P.Apply(x))), "a goal headed by a variable: the wild alone")
-	require.Equal(t, []string{"zz_readings_heads.Wild"}, names(ReadablesFor(lambda)), "an abstraction: no law concludes in one")
-
-	// Over the whole view, every family's readables included: the
-	// candidates are the readables one of whose readings' heads may
-	// match the target, in the view's order, each once, and no other.
-	for _, target := range []core.Term{x.Eq(y), again, g.Apply(x), P.Apply(x), lambda} {
-		var want []Readable
-		for _, r := range Readables() {
-			for _, rigid := range r.Head().Rigids() {
-				if rigid.MayMatch(target) {
-					want = append(want, r)
-					break
-				}
-			}
-		}
-		got := ReadablesFor(target)
-		require.Len(t, got, len(want), ext.PrintTerm(target))
-		for i := range want {
-			require.True(t, got[i].Law == want[i].Law && got[i].Statement == want[i].Statement, "%s: candidate %d", ext.PrintTerm(target), i)
-		}
-	}
-	all, ready := ReadablesForIfReady(x.Eq(y))
-	require.True(t, ready, "the view is walked")
-	require.Equal(t, names(ReadablesFor(x.Eq(y))), names(all))
+	second := fam.Add(ProofEntry{Name: "NotOuter", Build: BuildSpec{Fn: stub.Fn, Headline: "zz_ri_outer(zz_ri_not)"}})
+	require.Len(t, at(second), 1, "an entry registered later is read at the next ask")
+	require.Len(t, at(instance), 1)
 }
 
 // The first-level door reads the laws of the structure a projection
-// states and no chain further, and walks nothing of the view: the index
-// lists them under the projection law, and `xugo query` reads the
-// corpus once per question. What it serves is the whole view's first
-// level from that root, statement for statement.
+// states and no chain further: the index lists them under the
+// projection law, and `xugo query` reads the corpus once per question.
+// What it serves is what the projection's own hypothesis projects to
+// through it, statement for statement.
 func TestReadableDirectlyThroughIsTheFirstLevel(t *testing.T) {
 	fam := NewFamily("zz_readings_direct", nil)
 	stub := Bare(func(*proof.ProverEnv) (proof.Thm, *proof.Proof) { return nil, nil })
@@ -353,36 +314,25 @@ func TestReadableDirectlyThroughIsTheFirstLevel(t *testing.T) {
 		"the inner structure's laws, its projection to the point among them; the point's law is a chain further")
 	for _, r := range direct {
 		require.Equal(t, []*ProofEntry{fromLeft}, r.Through)
-		require.Nil(t, r.Head(), "no goal is matched against the door's readables")
 	}
 	require.Nil(t, ReadableDirectlyThrough(fixed), "a law that is no projection reads nothing")
 
-	readings.mu.Lock()
-	v := readings.view
-	readings.mu.Unlock()
-	require.True(t, v == view(), "the view is the registry's as it stands")
-	require.Nil(t, v.roots[fromLeft].readables, "the door walks no root")
-	select {
-	case <-v.ready:
-		t.Fatal("the door walked the whole view")
-	default:
-	}
-
-	whole := readableThrough(fromLeft)
-	require.Equal(t, []string{"zz_readings_direct.Fixed", "zz_readings_direct.ToPoint", "zz_readings_direct.Trivial"}, names(whole))
-	for i, r := range direct {
-		require.Equal(t, whole[i].Through, r.Through, "%s", r.Law.Name)
-		require.True(t, whole[i].Statement.AlphaEquals(r.Statement), "%s: the door derives the whole view's statement", r.Law.Name)
-		require.Equal(t, whole[i].BodyText(), r.BodyText(), "%s", r.Law.Name)
+	from := ProjectedFrom(hypothesisOf(fromLeft))
+	require.Equal(t, []string{"zz_readings_direct.FromLeft"}, chain(from[0]))
+	for _, r := range direct {
+		whole, err := from[0].Read(r.Law)
+		require.NoError(t, err)
+		require.True(t, whole.Statement.AlphaEquals(r.Statement), "%s: the door derives the projected fact's reading", r.Law.Name)
+		require.Equal(t, whole.BodyText(), r.BodyText(), "%s", r.Law.Name)
 	}
 }
 
-// The view moves with what its walk reads and nothing else: an entry
+// The view moves with what a reading reads and nothing else: an entry
 // that is no structure law leaves it as it stands; a law of a
 // structure replaces it, and so does a predicate becoming a structure
 // with no entry registered, which makes a law read before it a
 // projection.
-func TestReadingsViewMovesWithWhatTheWalkReads(t *testing.T) {
+func TestReadingsViewMovesWithWhatAReadingReads(t *testing.T) {
 	fam := NewFamily("zz_readings_moves", nil)
 	stub := Bare(func(*proof.ProverEnv) (proof.Thm, *proof.Proof) { return nil, nil })
 	law := func(name string, statement dsl.Statement) *ProofEntry {
@@ -403,12 +353,10 @@ func TestReadingsViewMovesWithWhatTheWalkReads(t *testing.T) {
 
 	law("Plain", dsl.Statement{Binders: "∀a:bool.", Hypotheses: []string{"a"}, Conclusion: "a"})
 	require.True(t, before == view(), "an entry that is no structure law leaves the view as it stands")
-	require.False(t, before.replaced())
 
 	law("Idem", magma.Statement("∀x:B. op(x, x) = op(x, x)"))
 	withLaw := view()
 	require.False(t, before == withLaw, "a law of a structure replaces it")
-	require.True(t, before.replaced())
 	_, isProjection := ProjectionOf(toBody)
 	require.False(t, isProjection, "zz_rm_body is no structure yet")
 
@@ -417,45 +365,4 @@ func TestReadingsViewMovesWithWhatTheWalkReads(t *testing.T) {
 	p, isProjection := ProjectionOf(toBody)
 	require.True(t, isProjection, "the law read before is a projection now")
 	require.Equal(t, "zz_rm_body", p.To)
-}
-
-// A view replaced before its whole walk dispatches a root walks none:
-// the walk closes ready cut, with nothing indexed, and the doors that
-// read the whole view read the view that replaced it.
-func TestReadingsReplacedViewWalksNoFurtherRoot(t *testing.T) {
-	fam := NewFamily("zz_readings_replaced", nil)
-	stub := Bare(func(*proof.ProverEnv) (proof.Thm, *proof.Proof) { return nil, nil })
-	law := func(name string, statement dsl.Statement) *ProofEntry {
-		headline, err := statement.Text()
-		require.NoError(t, err)
-		return fam.Add(ProofEntry{Name: name, Build: BuildSpec{Fn: stub.Fn, Headline: headline}})
-	}
-	inner := fam.DefineStructure(DefEntry{
-		Name: "Inner", Const: "zz_rx_inner", Type: "(A → A → A) → A → bool",
-		Equations: []string{"∀op:(A → A → A). ∀e:A. zz_rx_inner(op, e) ⇔ op(e, e) = e"},
-	})
-	outer := fam.DefineStructure(DefEntry{
-		Name: "Outer", Const: "zz_rx_outer", Type: "(A → A → A) → A → bool",
-		Equations: []string{"∀op:(A → A → A). ∀e:A. zz_rx_outer(op, e) ⇔ zz_rx_inner(op, e)"},
-	})
-	toInner := law("ToInner", outer.Statement("zz_rx_inner(op, e)"))
-	law("Fixed", inner.Statement("op(e, e) = e"))
-	replaced := view()
-
-	law("Twice", inner.Statement("op(op(e, e), e) = e"))
-	require.False(t, replaced == view())
-	replaced.start()
-	<-replaced.ready
-	require.True(t, replaced.cut, "the walk of a replaced view is cut")
-	require.Nil(t, replaced.roots[toInner].readables, "and walks no root")
-	require.Empty(t, replaced.all)
-
-	var fromWhole []string
-	for _, r := range Readables() {
-		if r.Root() == toInner {
-			fromWhole = append(fromWhole, r.Law.Name)
-		}
-	}
-	require.Equal(t, []string{"zz_readings_replaced.Fixed", "zz_readings_replaced.Twice"}, fromWhole,
-		"the whole view read is the one that replaced it")
 }

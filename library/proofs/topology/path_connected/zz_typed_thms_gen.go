@@ -16,6 +16,22 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+type arcCompactPathConnectedThm struct{ entry *registry.ProofEntry }
+
+func (th arcCompactPathConnectedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th arcCompactPathConnectedThm) DepName() string { return th.entry.Name }
+
+func (th arcCompactPathConnectedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th arcCompactPathConnectedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th arcCompactPathConnectedThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], j Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, j)
+}
+
 type connectedLocallyPathConnectedThm struct{ entry *registry.ProofEntry }
 
 func (th connectedLocallyPathConnectedThm) Entry() *registry.ProofEntry { return th.entry }
@@ -234,6 +250,22 @@ func (th pathComponentDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th pathComponentDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
+}
+
+type pathComponentDisjointThm struct{ entry *registry.ProofEntry }
+
+func (th pathComponentDisjointThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pathComponentDisjointThm) DepName() string { return th.entry.Name }
+
+func (th pathComponentDisjointThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pathComponentDisjointThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pathComponentDisjointThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x, y Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(T, x, y)
 }
 
 type pathComponentEqThm struct{ entry *registry.ProofEntry }
@@ -488,6 +520,34 @@ func (th pathConnectedInDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], 
 	return th.Inst[Type0]().At(T, s)
 }
 
+type pathConnectedInSubtopologyThm struct{ entry *registry.ProofEntry }
+
+func (th pathConnectedInSubtopologyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pathConnectedInSubtopologyThm) DepName() string { return th.entry.Name }
+
+func (th pathConnectedInSubtopologyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pathConnectedInSubtopologyThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pathConnectedInSubtopologyThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s, k Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, s, k)
+}
+
+type pathConnectedInSubtopologyReading struct{ fact Fact }
+
+func (th pathConnectedInSubtopologyReading) AsFact() Fact { return th.fact }
+
+func (th pathConnectedInSubtopologyThm) Read(instance any) pathConnectedInSubtopologyReading {
+	return pathConnectedInSubtopologyReading{fact: Read(th.entry, instance)}
+}
+
+func (th pathConnectedInSubtopologyReading) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+	return th.fact.At(T)
+}
+
 type pathConnectedProductThm struct{ entry *registry.ProofEntry }
 
 func (th pathConnectedProductThm) Entry() *registry.ProofEntry { return th.entry }
@@ -560,6 +620,34 @@ func (th pathConstantThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Type
 	return th.Inst[Type0]().At(T, x)
 }
 
+type pathFirstEntryThm struct{ entry *registry.ProofEntry }
+
+func (th pathFirstEntryThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pathFirstEntryThm) DepName() string { return th.entry.Name }
+
+func (th pathFirstEntryThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pathFirstEntryThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pathFirstEntryThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], p Typed[Fun[Real, Type0]], c Typed[Set[Type0]], u Typed[Real]) Fact {
+	return th.Inst[Type0]().At(T, p, c, u)
+}
+
+type pathFirstEntryReading struct{ fact Fact }
+
+func (th pathFirstEntryReading) AsFact() Fact { return th.fact }
+
+func (th pathFirstEntryThm) Read(instance any) pathFirstEntryReading {
+	return pathFirstEntryReading{fact: Read(th.entry, instance)}
+}
+
+func (th pathFirstEntryReading) At[Type0 TypePhantom](c Typed[Set[Type0]], u Typed[Real]) Fact {
+	return th.fact.At(c, u)
+}
+
 type pathImageConnectedThm struct{ entry *registry.ProofEntry }
 
 func (th pathImageConnectedThm) Entry() *registry.ProofEntry { return th.entry }
@@ -626,6 +714,50 @@ func (th pathInDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th pathInDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(T, g)
+}
+
+type pathInSubtopologyThm struct{ entry *registry.ProofEntry }
+
+func (th pathInSubtopologyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pathInSubtopologyThm) DepName() string { return th.entry.Name }
+
+func (th pathInSubtopologyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pathInSubtopologyThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pathInSubtopologyThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], W Typed[Set[Type0]], g Typed[Fun[Real, Type0]]) Fact {
+	return th.Inst[Type0]().At(T, W, g)
+}
+
+type pathIntervalImageThm struct{ entry *registry.ProofEntry }
+
+func (th pathIntervalImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pathIntervalImageThm) DepName() string { return th.entry.Name }
+
+func (th pathIntervalImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pathIntervalImageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pathIntervalImageThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], p Typed[Fun[Real, Type0]], s Typed[Set[Real]]) Fact {
+	return th.Inst[Type0]().At(T, p, s)
+}
+
+type pathIntervalImageReading struct{ fact Fact }
+
+func (th pathIntervalImageReading) AsFact() Fact { return th.fact }
+
+func (th pathIntervalImageThm) Read(instance any) pathIntervalImageReading {
+	return pathIntervalImageReading{fact: Read(th.entry, instance)}
+}
+
+func (th pathIntervalImageReading) At(s Typed[Set[Real]]) Fact {
+	return th.fact.At(s)
 }
 
 type pathJoinThm struct{ entry *registry.ProofEntry }
@@ -778,6 +910,30 @@ func (th pathReverseDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th pathReverseDefThm) At[Type0 TypePhantom](g Typed[Fun[Real, Type0]]) Fact {
 	return th.Inst[Type0]().At(g)
+}
+
+type pathTraceThm struct{ entry *registry.ProofEntry }
+
+func (th pathTraceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pathTraceThm) DepName() string { return th.entry.Name }
+
+func (th pathTraceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pathTraceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pathTraceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], g Typed[Fun[Real, Type0]]) Fact {
+	return th.Inst[Type0]().At(T, g)
+}
+
+type pathTraceReading struct{ fact Fact }
+
+func (th pathTraceReading) AsFact() Fact { return th.fact }
+
+func (th pathTraceThm) Read(instance any) pathTraceReading {
+	return pathTraceReading{fact: Read(th.entry, instance)}
 }
 
 type unitIntervalPointsThm struct{ entry *registry.ProofEntry }

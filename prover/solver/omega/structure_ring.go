@@ -9,14 +9,20 @@ package omega
 // carrier law at its record, discharges the structure hypothesis from
 // the resident fact or installed instance, and proves the membership
 // guard. On 𝕌 every membership is InUniv; on another carrier every atom
-// needs a resident membership. Formed terms use the closure laws,
-// including inverse and division for a field. Missing atoms are named
-// by StructureRingMissingMemberships; subset inclusions are not inferred.
+// needs a resident membership, and at a carrier that is a set-builder
+// `{p | φ}` the membership is its condition at the point: a resident
+// φ at t holds `t ∈ {p | φ}` (memberCtx.resident). Formed terms use the
+// closure laws, including inverse and division for a field. Missing
+// atoms are named by StructureRingMissingMemberships; subset inclusions
+// are not inferred.
 //
 // Canonical numerals are monoid_pow(add, zero, one, n). The monoid
 // chapter retains its operation, identity and carrier parameters. A
 // concrete instance on 𝕌 may supply a literal reader and a theorem
 // bridging its spelling to that canonical numeral.
+//
+// A power is monoid_pow(mul, one, x, n), and a constant defined as that
+// power is the same power under its own name (structure_power.go).
 //
 // Laws. StructureRingLaws holds the carrier laws the leaves read, in
 // their stated form (the `⇒` is what DemoteHyp peels), the two bridges
@@ -100,6 +106,10 @@ type StructureRingLaws struct {
 	// ── monoid_pow's definition clauses (no structure hypothesis)
 	PowZeroClause *prop.PropWrapper // ∀op e x. monoid_pow(op, e, x, 0) = e
 	PowSucClause  *prop.PropWrapper // ∀op e x n. monoid_pow(op, e, x, suc(n)) = op(x, monoid_pow(op, e, x, n))
+	// ── the definitions that name a monoid power, each read as the power
+	// of a ring whose multiplication and one it is stated at
+	// (structure_power.go)
+	PowerDefinitions []PowerDefinition
 	// ── group_on(G) ⇒ …
 	InvInv      *prop.PropWrapper // ∀x. x ∈ c ⇒ inv(inv(x)) = x
 	InvOne      *prop.PropWrapper // inv(e) = e
@@ -149,11 +159,25 @@ type StructureRingLaws struct {
 	NormalizeWith func(read LibraryRead) prop.Rewrite
 	NormalizeTerm func(core.Term) core.Term
 
+	// MembershipNormal reads every membership in a set-builder a term
+	// spells as its condition at the point, and returns a term that
+	// spells none as it is; MembershipBridge is the kernel's
+	// `⊢ t = MembershipNormal(t)` up to βη (prover/tactic's reading of
+	// the same names). A carrier that is a set-builder holds an atom
+	// whose condition the context holds (memberCtx.resident). Both nil
+	// where no set-builder is read.
+	MembershipNormal func(core.Term) core.Term
+	MembershipBridge func(core.Term) *prop.PropWrapper
+
 	// monoidPow is the `monoid_pow` constant, read off PowZeroClause at
 	// install; member is the membership constant `∈`, read off InUniv
 	// (SetStructureRingLaws).
 	monoidPow Term
 	member    core.ConstTermMeta
+
+	// powerDefinitions is PowerDefinitions by the constant each defines
+	// (readPowerDefinitions).
+	powerDefinitions map[core.ConstTermMeta]*powerDefinition
 }
 
 // StructureInstance is an installed ring or field theorem, in either form.
@@ -238,12 +262,16 @@ func readerOrFallback(r *LibraryReader) *LibraryReader {
 	return r
 }
 
-// _ReadLaws is the carrier laws as one reader reads them: the table and
-// the normal form computed through the reader's read, which every
-// derived fact's conclusion is read in (at, normalFact).
+// _ReadLaws is the carrier laws as one reader reads them: the table, the
+// normal form computed through the reader's read, which every derived
+// fact's conclusion is read in (at, normalFact), and that read.
 type _ReadLaws struct {
 	*StructureRingLaws
 	normalize prop.Rewrite
+	// read is the reader's read of a library theorem by name, nil where
+	// no proof is being built: what a definition that names a power is
+	// read through (structure_power.go).
+	read LibraryRead
 }
 
 // reading is the installed laws as this reader reads them, its rings
@@ -263,7 +291,7 @@ func (r *LibraryReader) reading() (laws _ReadLaws, ok bool) {
 			r.normalize = table.NormalizeWith(r.Read)
 		}
 	}
-	return _ReadLaws{StructureRingLaws: table, normalize: r.normalize}, true
+	return _ReadLaws{StructureRingLaws: table, normalize: r.normalize, read: r.Read}, true
 }
 
 // SetStructureRingLaws installs the carrier laws (nil uninstalls). The
@@ -284,6 +312,7 @@ func SetStructureRingLaws(l *StructureRingLaws) {
 			panic("omega.SetStructureRingLaws: PowZeroClause's left side is not monoid_pow applied to four arguments")
 		}
 		l.monoidPow = head
+		l.readPowerDefinitions()
 		if l.InUniv == nil || l.RingOnUniverse == nil || l.FieldOnUniverse == nil {
 			panic("omega.SetStructureRingLaws: InUniv, RingOnUniverse and FieldOnUniverse are required (a whole-type fact is read on the carrier 𝕌)")
 		}
@@ -294,6 +323,9 @@ func SetStructureRingLaws(l *StructureRingLaws) {
 			panic("omega.SetStructureRingLaws: InUniv's body is not a membership `x ∈ 𝕌`")
 		}
 		l.member = memberConst.Meta()
+		if (l.MembershipNormal == nil) != (l.MembershipBridge == nil) {
+			panic("omega.SetStructureRingLaws: one of MembershipNormal / MembershipBridge is set without the other")
+		}
 	}
 	structureLaws = l
 	resetStructureRings()
@@ -576,6 +608,7 @@ type structureRing struct {
 	comps                     structureComponents
 	set                       Term               // the carrier set of ringFact
 	universe                  bool               // set is 𝕌: every membership is InUniv
+	setReads                  bool               // a membership in set has a reading of its own (a set-builder)
 	instance                  *StructureInstance // the installed instance, nil for a resident fact
 	laws                      _ReadLaws
 
@@ -600,6 +633,11 @@ type structureRing struct {
 	// (structure_refute.go); nil at a ring that is no field.
 	oneNotZeroOnce sync.Once
 	oneNotZero     *prop.PropWrapper
+
+	// powerEquations holds each definition that names this ring's power
+	// as the ring's reader read it, by its entry (powerEquation).
+	powerMu        sync.Mutex
+	powerEquations map[string]*prop.PropWrapper
 }
 
 type unguardedKey struct{ law, fact *prop.PropWrapper }
@@ -672,11 +710,12 @@ func lawAt(law *prop.PropWrapper, lead []Term, fact *prop.PropWrapper, args ...T
 	return w
 }
 
-// at computes the projections of an instantiated carrier law.
+// at reads the carrier's projections while the element binders are still
+// open, then instantiates those binders at the terms the ring is proving.
 func (l _ReadLaws) at(law *prop.PropWrapper, lead []Term, fact *prop.PropWrapper, args ...Term) *prop.PropWrapper {
-	w := lawAt(law, lead, fact, args...)
-	if l.normalize != nil {
-		w = w.RewriteConcl(l.normalize)
+	w := l.normalFact(lawAt(law, lead, fact))
+	if len(args) > 0 {
+		w = w.ConclForAllInsts(args...)
 	}
 	return w
 }
@@ -696,6 +735,10 @@ func (sr *structureRing) build() {
 		sr.ringFact = laws.at(laws.FieldRing, []Term{c.fieldRecord}, sr.fieldFact)
 	}
 	sr.universe = structureSetIsUniverse(laws, sr.set, c.zero)
+	if laws.MembershipNormal != nil && !sr.universe {
+		at := sr.membership(core.Var("x", c.carrier()))
+		sr.setReads = !laws.MembershipNormal(at).Equals(at)
+	}
 	ringOn := []Term{c.ringRecord}
 	sr.monoidMul = laws.at(laws.MulMonoid, ringOn, sr.ringFact)
 	sr.monoidAdd = laws.at(laws.AddMonoid, ringOn, sr.ringFact)
@@ -709,11 +752,13 @@ func (sr *structureRing) build() {
 
 // memberCtx proves the memberships one decision needs: an atom's from
 // the goal's hypotheses — a resident `t ∈ c`, or a conjunct of a
-// resident conjunction — and a formed term's from the closure laws at
-// its parts; on the carrier 𝕌 every membership is InUniv. What it
-// cannot prove it records in missing, and the decision declines: the
-// closer does not infer `t ∈ c` from `t ∈ s` and `s ⊆ c` (the manual's
-// structure ring entry says why), it names the atom instead.
+// resident conjunction, and at a set-builder c the membership's reading,
+// its condition at t, resident the same way — and a formed term's from
+// the closure laws at its parts; on the carrier 𝕌 every membership is
+// InUniv. What it cannot prove it records in missing, and the decision
+// declines: the closer does not infer `t ∈ c` from `t ∈ s` and `s ⊆ c`
+// (the manual's structure ring entry says why), it names the atom
+// instead.
 type memberCtx struct {
 	sr      *structureRing
 	hyps    []Term
@@ -726,10 +771,10 @@ func (sr *structureRing) members(hyps []Term) *memberCtx {
 }
 
 // membership is the term `t ∈ set`.
-func (m *memberCtx) membership(t Term) Term {
-	member := core.MakeConstTerm(m.sr.laws.member,
-		core.MakeFun(t.Type(), core.MakeFun(m.sr.set.Type(), core.TypeBool())))
-	return ext.Apply(member, t, m.sr.set)
+func (sr *structureRing) membership(t Term) Term {
+	member := core.MakeConstTerm(sr.laws.member,
+		core.MakeFun(t.Type(), core.MakeFun(sr.set.Type(), core.TypeBool())))
+	return ext.Apply(member, t, sr.set)
 }
 
 // isMembership reports whether t is `u ∈ set` at this ring's set, and u.
@@ -819,13 +864,56 @@ func (m *memberCtx) proveUncached(t Term) *prop.PropWrapper {
 			}
 		}
 	}
+	// The ring's power under a definition's name: the monoid power's
+	// membership, carried to the name by the definition.
+	if _, base, exponent, ok := sr.namedPower(t); ok {
+		power := closure(laws.PowIn, []Term{sr.set, c.mul, c.one}, sr.monoidMul, base, exponent)
+		if power == nil {
+			return nil
+		}
+		member := core.MakeConstTerm(laws.member, core.MakeFun(t.Type(), core.MakeFun(sr.set.Type(), core.TypeBool())))
+		return sr.powerSpelling(t).LeftApply(member).RightApply(sr.set).EqSym().EqMP(power)
+	}
 	return nil
 }
 
 // resident finds `t ∈ set` among the hypotheses, as a hypothesis or as
-// a conjunct of one.
+// a conjunct of one. At a set whose membership reads — a set-builder
+// `{p | φ}`, where `t ∈ set` is φ at t — a membership the hypotheses do
+// not spell is found by its reading, resident the same way, and carried
+// back across the kernel's bridge. The reading is the one By's
+// conditioning applies to the leaf it hands the closer, where a
+// membership the author named arrives as its condition; the pure
+// reading is compared, and the bridge is built for the one found.
 func (m *memberCtx) resident(t Term) *prop.PropWrapper {
-	target := m.membership(t)
+	target := m.sr.membership(t)
+	if w := m.held(target); w != nil {
+		return w
+	}
+	if !m.sr.setReads {
+		return nil
+	}
+	laws := m.sr.laws
+	read := laws.MembershipNormal(target)
+	w := m.held(read)
+	if w == nil {
+		return nil
+	}
+	bridge := laws.MembershipBridge(target)
+	if bridge == nil {
+		panic(fmt.Sprintf("omega: the membership %s reads as %s and has no bridge", ext.PrintTerm(target), ext.PrintTerm(read)))
+	}
+	across := prop.BetaEtaRefl(prop.Rhs(bridge), read)
+	if across == nil {
+		panic(fmt.Sprintf("omega: the bridge of the membership %s ends at %s, which is not its reading %s up to βη",
+			ext.PrintTerm(target), ext.PrintTerm(prop.Rhs(bridge)), ext.PrintTerm(read)))
+	}
+	return bridge.EqTrans(across).EqSym().EqMP(w)
+}
+
+// held is {h} ⊢ target for a hypothesis h that is target or a
+// conjunction target is a conjunct of, else nil.
+func (m *memberCtx) held(target Term) *prop.PropWrapper {
 	for _, h := range m.hyps {
 		if h.AlphaEquals(target) {
 			return prop.Assume(h)
@@ -963,7 +1051,11 @@ func (m *memberCtx) proveAtoms(terms ...Term) bool {
 }
 
 // atoms lists the leaves of t under the ring's reading: the elements
-// of the carrier the reading does not decompose.
+// of the carrier the reading does not decompose. A quotient and the
+// inverse of a product are read as products (Domain.fieldProduct) by
+// laws guarded at their arguments, so their leaves are the arguments':
+// `inv(a·b) ∈ c` held as it stands does not let the ring read
+// inv(a)·inv(b). The inverses the reading forms are members by closure.
 func (sr *structureRing) atoms(t Term) []Term {
 	d := sr.dom
 	var out []Term
@@ -1001,6 +1093,11 @@ func (sr *structureRing) atoms(t Term) []Term {
 				walk(denominator)
 				return
 			}
+		}
+		if _, ok := d.inverseProduct(t); ok {
+			product, _ := d.matchInverse(t)
+			walk(product)
+			return
 		}
 		if d.isElem(t) {
 			out = append(out, t)
@@ -1207,11 +1304,13 @@ func (sr *structureRing) bind(hyps []Term) *boundRing {
 		isElem: func(t Term) bool { return t.Type().Equals(carrier) },
 		matchPow: func(t Term) (Term, Term, bool) {
 			head, args := ext.MatchesApply(t)
-			if !isMonoidPow(head) || len(args) != 4 ||
-				!args[0].AlphaEquals(c.mul) || !args[1].AlphaEquals(c.one) {
-				return nil, nil, false
+			if isMonoidPow(head) && len(args) == 4 && args[0].AlphaEquals(c.mul) && args[1].AlphaEquals(c.one) {
+				return args[2], args[3], true
 			}
-			return args[2], args[3], true
+			if _, base, exponent, ok := sr.namedPower(t); ok {
+				return base, exponent, true
+			}
+			return nil, nil, false
 		},
 	}
 	if c.fieldRecord != nil {
@@ -1351,6 +1450,7 @@ func (sr *structureRing) bind(hyps []Term) *boundRing {
 		}
 		return unfold(cnt)
 	}
+	ring.powSpelling = sr.powerSpelling
 	if c.fieldRecord != nil {
 		ring.quotientUnfold = func(u, v Term) *prop.PropWrapper {
 			return bound.at(laws.DivMulInv, []Term{c.fieldRecord}, sr.fieldFact, u, v)
@@ -2290,7 +2390,7 @@ func BindStructureRing(laws *StructureRingLaws, read LibraryRead, fact *prop.Pro
 	if !ok {
 		return nil
 	}
-	reading := _ReadLaws{StructureRingLaws: laws}
+	reading := _ReadLaws{StructureRingLaws: laws, read: read}
 	if laws.NormalizeWith != nil {
 		reading.normalize = laws.NormalizeWith(read)
 	}

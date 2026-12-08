@@ -1066,6 +1066,74 @@ var RealMeasurableLimit = realMeasurableLimitThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// RealMeasurableLimitOffNull — a function that is the pointwise limit on Ω of
+// a sequence of measurable functions off a measurable set N, and zero on N,
+// is measurable. Set every f(n) to zero on N (RealMeasurableCut): the cut
+// functions are measurable, and they tend to l at every point of Ω, being
+// constantly zero on N, so RealMeasurableLimit applies to them.
+var RealMeasurableLimitOffNull = realMeasurableLimitOffNullThm{family.Add(registry.ProofEntry{
+	Name: "RealMeasurableLimitOffNull",
+	Key:  "prop_d428dfb765199a20",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω N:set(A). ∀G:set(set(A)). ∀f:(num → A → real). ∀l:(A → real).",
+		Hypotheses: []string{
+			"sigma_algebra_on(Ω, G)",
+			"N ∈ G",
+			"∀n:num. real_measurable(Ω, G, f(n))",
+			"∀x:A. x ∈ Ω ∧ x ∉ N ⇒ (λn:num. f(n, x)) ⟶ l(x)",
+			"∀x:A. x ∈ Ω ∧ x ∈ N ⇒ l(x) = &0",
+		},
+		Conclusion: "real_measurable(Ω, G, l)",
+	}, func(
+		a *Argument,
+		Ω, N *Expr[Set[A]],
+		G *Expr[Set[Set[A]]],
+		f *Arrow[Nat, Fun[A, Real]],
+		l *Arrow[A, Real],
+		sigma, event, measurable, converges, vanishes Fact,
+	) {
+		cut := a.Have(
+			"every f(n), set to zero on N, stays measurable",
+			"∀n:num. real_measurable(Ω, G, λx:A. COND(x ∉ N, f(n, x), &0))",
+			a.ForEach(func(n *Expr[Nat]) Action {
+				return By(sigma, event, measurable.At(n), RealMeasurableCut.At(Ω, G, N, f.Apply(n)))
+			}))
+		limit := a.Have(
+			"the cut functions tend to l at every point of Ω",
+			"∀x:A. x ∈ Ω ⇒ (λn:num. COND(x ∉ N, f(n, x), &0)) ⟶ l(x)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				inΩ := b.Assume()
+				b.Cases(b.TermAs[Bool]("x ∈ N"))
+				b.When(
+					"on N the cut values are constantly zero, and l(x) is zero",
+					func(c *Argument, inN Fact) {
+						c.Show(
+							"a constant sequence tends to its value",
+							By(Normalized, inΩ, inN, vanishes.At(x), real_sequences.LimitConst.At(c.TermAs[Real]("&0"))))
+					})
+				b.Otherwise(
+					"off N the cut values are the values f(n, x)",
+					func(c *Argument, offN Fact) {
+						c.Show(
+							"which tend to l(x) off N",
+							By(inΩ, offN, converges.At(x)))
+					})
+			}))
+		a.Show(
+			"a pointwise limit on Ω of measurable functions is measurable",
+			By(
+				sigma,
+				cut,
+				limit,
+				RealMeasurableLimit.At(
+					Ω,
+					G,
+					a.TermAs[Fun2[Nat, A, Real]]("λn:num. λx:A. COND(x ∉ N, f(n, x), &0)"),
+					l)))
+	}),
+})}
+
 // RealMeasurableIntegerPart — the integer part of a measurable function is
 // measurable: below 0 every integer part exceeds c, and at or above 0, c has
 // an integer part m of its own, an integer part exceeds c exactly when it is

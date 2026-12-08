@@ -468,7 +468,7 @@ type _RefuteState struct {
 	fault *_FaultSlot
 
 	// if filled, nothing needs to be done anymore.
-	proof *_ProofDAG
+	proof *_Proof
 }
 
 func newRefuteState(
@@ -583,16 +583,16 @@ func (s *_RefuteState) findInitClause(c *Clause) *Clause {
 // this call or already present from a concurrent call — and false iff the
 // ProofBuilder panicked.
 //
-// A builder panic (an Assert inside it, such as the cross-context
-// proof-cache-reuse invariant Assert(b.isInitClause(h)) in computeFinalThm)
+// A builder panic (an Assert inside it, such as computeFinalThm's that the
+// state has a record of every hypothesis it is not given)
 // is recovered HERE rather than by the goroutine's guard, because the
-// in-progress proof DAG is rolled back to empty under the lock it was built
+// in-progress proof is rolled back to empty under the lock it was built
 // under, so the state is not left half-built. It is no proof attempt that
 // "did not apply": the fault is recorded on the search's slot, which stops
 // the search, and the search raises it on its caller's goroutine in place of
 // an answer (_Refuter.search). Nothing the search found is trusted past the
 // break.
-func (s *_RefuteState) setProof(root _ProofNode) (committed bool) {
+func (s *_RefuteState) setProof(root _ProofRoot) (committed bool) {
 	// Clear active clauses since they're no longer needed once a proof is found
 	s.activeSet.reset()
 
@@ -610,7 +610,7 @@ func (s *_RefuteState) setProof(root _ProofNode) (committed bool) {
 			fault := utils.RecoveredFault(rec)
 			s.proof.root = nil
 			s.proof.clauseThm = nil
-			clear(s.proof.nodeSet)
+			s.proof.replay = nil
 			committed = false
 			s.fault.record(fault)
 		}
@@ -632,9 +632,9 @@ func (s *_RefuteState) setProof(root _ProofNode) (committed bool) {
 		panic("Proof validation failed: " + err.Error())
 	}
 
-	// Publish only a validated DAG. The cache shares this exact pointer with
+	// Publish only a validated proof. The cache shares this exact pointer with
 	// sibling refutation states, so publishing before validation would let the
-	// panic rollback above turn a live cache entry into a nil-ClauseThm DAG.
+	// panic rollback above turn a live cache entry into a proof of no theorem.
 	s.cache.loadOrStoreProof(s.proof.clauseThm.AlphaKey(), s.proof)
 
 	return true

@@ -327,7 +327,7 @@ var CondExpMono = condExpMonoThm{family.Add(registry.ProofEntry{
 				measure,
 				integrableY,
 				vs,
-				measure_space.MeasureOn.At(Ω, S, μ),
+				measure_space.MeasureSigmaAlgebra.Read(measure),
 				measure_integral.IntegrableSub.At(Ω, S, μ, Y, V),
 				event_integral.IntegrableOnEvent.At(Ω, S, μ, E, difference)))
 		realIntegralZero := a.Have(
@@ -350,7 +350,7 @@ var CondExpMono = condExpMonoThm{family.Add(registry.ProofEntry{
 				integralZero,
 				measure,
 				integrable,
-				measure_space.MeasureOn.At(Ω, S, μ),
+				measure_space.MeasureSigmaAlgebra.Read(measure),
 				measure_integral.RealIntegrableDef.At(Ω, S, μ, h),
 				measurable_function.ExtendedMeasurableOfReal,
 				nonneg_integral.IntegralZeroIffAE.At(

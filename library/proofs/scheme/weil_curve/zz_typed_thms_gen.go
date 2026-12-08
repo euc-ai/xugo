@@ -12,6 +12,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
+	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -23,8 +24,9 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Complex                 = complex_field.Complex
-	FieldOps[X TypePhantom] = field.FieldOps[X]
+	Complex                   = complex_field.Complex
+	CurveModel[X TypePhantom] = smooth_curve.CurveModel[X]
+	FieldOps[X TypePhantom]   = field.FieldOps[X]
 )
 
 type curveReciprocalRootsUpperModulusThm struct{ entry *registry.ProofEntry }
@@ -39,23 +41,48 @@ func (th curveReciprocalRootsUpperModulusThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th curveReciprocalRootsUpperModulusThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Complex]], i Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, a, i)
+func (th curveReciprocalRootsUpperModulusThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], a Typed[Fun[Nat, Complex]], i Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, a, i)
 }
 
-type curveReciprocalRootsUpperModulusReading[Car0 on.Carrier] struct{ fact Fact }
+type curveReciprocalRootsUpperModulusReading struct{ fact Fact }
 
-func (th curveReciprocalRootsUpperModulusReading[Car0]) AsFact() Fact { return th.fact }
+func (th curveReciprocalRootsUpperModulusReading) AsFact() Fact { return th.fact }
 
-func (th curveReciprocalRootsUpperModulusThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) curveReciprocalRootsUpperModulusReading[Car0] {
-	return curveReciprocalRootsUpperModulusReading[Car0]{fact: Read(th.entry, instance)}
+func (th curveReciprocalRootsUpperModulusThm) Read(instance any) curveReciprocalRootsUpperModulusReading {
+	return curveReciprocalRootsUpperModulusReading{fact: Read(th.entry, instance)}
 }
 
-func (th curveReciprocalRootsUpperModulusReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Complex]], i Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, a, i)
+func (th curveReciprocalRootsUpperModulusReading) At(a Typed[Fun[Nat, Complex]], i Typed[Nat]) Fact {
+	return th.fact.At(a, i)
+}
+
+type frobeniusEigenvalueModulusThm struct{ entry *registry.ProofEntry }
+
+func (th frobeniusEigenvalueModulusThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th frobeniusEigenvalueModulusThm) DepName() string { return th.entry.Name }
+
+func (th frobeniusEigenvalueModulusThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th frobeniusEigenvalueModulusThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th frobeniusEigenvalueModulusThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(X, l, a)
+}
+
+type frobeniusEigenvalueModulusReading struct{ fact Fact }
+
+func (th frobeniusEigenvalueModulusReading) AsFact() Fact { return th.fact }
+
+func (th frobeniusEigenvalueModulusThm) Read(instance any) frobeniusEigenvalueModulusReading {
+	return frobeniusEigenvalueModulusReading{fact: Read(th.entry, instance)}
+}
+
+func (th frobeniusEigenvalueModulusReading) At(l Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
+	return th.fact.At(l, a)
 }
 
 type fullWeilConjecturesCurvesThm struct{ entry *registry.ProofEntry }
@@ -70,23 +97,16 @@ func (th fullWeilConjecturesCurvesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th fullWeilConjecturesCurvesThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
+func (th fullWeilConjecturesCurvesThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(X)
 }
 
-type fullWeilConjecturesCurvesReading[Car0 on.Carrier] struct{ fact Fact }
+type fullWeilConjecturesCurvesReading struct{ fact Fact }
 
-func (th fullWeilConjecturesCurvesReading[Car0]) AsFact() Fact { return th.fact }
+func (th fullWeilConjecturesCurvesReading) AsFact() Fact { return th.fact }
 
-func (th fullWeilConjecturesCurvesThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fullWeilConjecturesCurvesReading[Car0] {
-	return fullWeilConjecturesCurvesReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th fullWeilConjecturesCurvesReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
+func (th fullWeilConjecturesCurvesThm) Read(instance any) fullWeilConjecturesCurvesReading {
+	return fullWeilConjecturesCurvesReading{fact: Read(th.entry, instance)}
 }
 
 type fullWeilProjectiveEquationCurvesThm struct{ entry *registry.ProofEntry }
@@ -132,23 +152,20 @@ func (th hasseWeilAllExtensionsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasseWeilAllExtensionsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, m)
+func (th hasseWeilAllExtensionsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], m Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, m)
 }
 
-type hasseWeilAllExtensionsReading[Car0 on.Carrier] struct{ fact Fact }
+type hasseWeilAllExtensionsReading struct{ fact Fact }
 
-func (th hasseWeilAllExtensionsReading[Car0]) AsFact() Fact { return th.fact }
+func (th hasseWeilAllExtensionsReading) AsFact() Fact { return th.fact }
 
-func (th hasseWeilAllExtensionsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) hasseWeilAllExtensionsReading[Car0] {
-	return hasseWeilAllExtensionsReading[Car0]{fact: Read(th.entry, instance)}
+func (th hasseWeilAllExtensionsThm) Read(instance any) hasseWeilAllExtensionsReading {
+	return hasseWeilAllExtensionsReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasseWeilAllExtensionsReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, m)
+func (th hasseWeilAllExtensionsReading) At(m Typed[Nat]) Fact {
+	return th.fact.At(m)
 }
 
 type hasseWeilClosedPointsThm struct{ entry *registry.ProofEntry }
@@ -163,23 +180,20 @@ func (th hasseWeilClosedPointsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th hasseWeilClosedPointsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, m)
+func (th hasseWeilClosedPointsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], m Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, m)
 }
 
-type hasseWeilClosedPointsReading[Car0 on.Carrier] struct{ fact Fact }
+type hasseWeilClosedPointsReading struct{ fact Fact }
 
-func (th hasseWeilClosedPointsReading[Car0]) AsFact() Fact { return th.fact }
+func (th hasseWeilClosedPointsReading) AsFact() Fact { return th.fact }
 
-func (th hasseWeilClosedPointsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) hasseWeilClosedPointsReading[Car0] {
-	return hasseWeilClosedPointsReading[Car0]{fact: Read(th.entry, instance)}
+func (th hasseWeilClosedPointsThm) Read(instance any) hasseWeilClosedPointsReading {
+	return hasseWeilClosedPointsReading{fact: Read(th.entry, instance)}
 }
 
-func (th hasseWeilClosedPointsReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], m Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, m)
+func (th hasseWeilClosedPointsReading) At(m Typed[Nat]) Fact {
+	return th.fact.At(m)
 }
 
 type powerSumIsPointDefectThm struct{ entry *registry.ProofEntry }
@@ -194,23 +208,20 @@ func (th powerSumIsPointDefectThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th powerSumIsPointDefectThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, a, m)
+func (th powerSumIsPointDefectThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], a Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, a, m)
 }
 
-type powerSumIsPointDefectReading[Car0 on.Carrier] struct{ fact Fact }
+type powerSumIsPointDefectReading struct{ fact Fact }
 
-func (th powerSumIsPointDefectReading[Car0]) AsFact() Fact { return th.fact }
+func (th powerSumIsPointDefectReading) AsFact() Fact { return th.fact }
 
-func (th powerSumIsPointDefectThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerSumIsPointDefectReading[Car0] {
-	return powerSumIsPointDefectReading[Car0]{fact: Read(th.entry, instance)}
+func (th powerSumIsPointDefectThm) Read(instance any) powerSumIsPointDefectReading {
+	return powerSumIsPointDefectReading{fact: Read(th.entry, instance)}
 }
 
-func (th powerSumIsPointDefectReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, a, m)
+func (th powerSumIsPointDefectReading) At(a Typed[Fun[Nat, Complex]], m Typed[Nat]) Fact {
+	return th.fact.At(a, m)
 }
 
 type riemannHypothesisGeneralCurvesThm struct{ entry *registry.ProofEntry }
@@ -225,23 +236,20 @@ func (th riemannHypothesisGeneralCurvesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th riemannHypothesisGeneralCurvesThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, a)
+func (th riemannHypothesisGeneralCurvesThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], a Typed[Fun[Nat, Complex]]) Fact {
+	return th.Inst[Type0]().At(X, a)
 }
 
-type riemannHypothesisGeneralCurvesReading[Car0 on.Carrier] struct{ fact Fact }
+type riemannHypothesisGeneralCurvesReading struct{ fact Fact }
 
-func (th riemannHypothesisGeneralCurvesReading[Car0]) AsFact() Fact { return th.fact }
+func (th riemannHypothesisGeneralCurvesReading) AsFact() Fact { return th.fact }
 
-func (th riemannHypothesisGeneralCurvesThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) riemannHypothesisGeneralCurvesReading[Car0] {
-	return riemannHypothesisGeneralCurvesReading[Car0]{fact: Read(th.entry, instance)}
+func (th riemannHypothesisGeneralCurvesThm) Read(instance any) riemannHypothesisGeneralCurvesReading {
+	return riemannHypothesisGeneralCurvesReading{fact: Read(th.entry, instance)}
 }
 
-func (th riemannHypothesisGeneralCurvesReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], a Typed[Fun[Nat, Complex]]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, a)
+func (th riemannHypothesisGeneralCurvesReading) At(a Typed[Fun[Nat, Complex]]) Fact {
+	return th.fact.At(a)
 }
 
 type rootOfConstantsPositiveThm struct{ entry *registry.ProofEntry }

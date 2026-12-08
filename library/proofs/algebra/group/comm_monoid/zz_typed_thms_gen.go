@@ -338,6 +338,65 @@ func (th imageCommMonoidOnReading[Car0]) At[Type0, Type1 TypePhantom](op_2 Typed
 	return th.fact.At(op_2, e_2, d, f)
 }
 
+type interchangeThm struct{ entry *registry.ProofEntry }
+
+func (th interchangeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th interchangeThm) DepName() string { return th.entry.Name }
+
+func (th interchangeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th interchangeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th interchangeThm) At[Type0 TypePhantom](op Typed[Op[Type0]], e, w, x, y, z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(op, e, w, x, y, z)
+}
+
+type interchangeReading struct{ fact Fact }
+
+func (th interchangeReading) AsFact() Fact { return th.fact }
+
+func (th interchangeThm) Read(instance any) interchangeReading {
+	return interchangeReading{fact: Read(th.entry, instance)}
+}
+
+func (th interchangeReading) At[Type0 TypePhantom](w, x, y, z Typed[Type0]) Fact {
+	return th.fact.At(w, x, y, z)
+}
+
+type interchangeOnThm struct{ entry *registry.ProofEntry }
+
+func (th interchangeOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th interchangeOnThm) DepName() string { return th.entry.Name }
+
+func (th interchangeOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th interchangeOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th interchangeOnThm) At[Type0 TypePhantom](c Typed[Set[Type0]], op Typed[Op[Type0]], e, w, x, y, z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(c, op, e, w, x, y, z)
+}
+
+type interchangeOnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th interchangeOnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th interchangeOnThm) Read[S interface {
+	proof.StructurePhantom
+	CommMonoidStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) interchangeOnReading[Car0] {
+	return interchangeOnReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th interchangeOnReading[Car0]) At[Type0 TypePhantom](w, x, y, z *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(w, x, y, z), w, x, y, z)
+}
+
 type leftCommThm struct{ entry *registry.ProofEntry }
 
 func (th leftCommThm) Entry() *registry.ProofEntry { return th.entry }
@@ -486,6 +545,22 @@ func (th monoidPowDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th monoidPowDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
+}
+
+type monoidPowOfShiftThm struct{ entry *registry.ProofEntry }
+
+func (th monoidPowOfShiftThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monoidPowOfShiftThm) DepName() string { return th.entry.Name }
+
+func (th monoidPowOfShiftThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monoidPowOfShiftThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th monoidPowOfShiftThm) At[Type0 TypePhantom](op Typed[Op[Type0]], e Typed[Type0], w Typed[Fun[Nat, Type0]], s, h Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(op, e, w, s, h)
 }
 
 type monoidPowersDefThm struct{ entry *registry.ProofEntry }

@@ -13,9 +13,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/function_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/principal_ideal_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/algebra_points"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_away"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
@@ -487,7 +487,7 @@ var FixedTwistActsOnChart = fixedTwistActsOnChartThm{family.Add(registry.ProofEn
 				data.subfieldComposite,
 				field.SubfieldSubring.Read(M),
 				data.constantsInComposite,
-				principal_ideal_domain.ConstantSubringSubmodule.Read(M).At(constants, composite)))
+				fractional_ideal.SubringSubmodule.Read(M).At(constants, composite)))
 		CInComposite := arg.Have(
 			"holding C, which lies in L",
 			"C ⊆ «composite»",

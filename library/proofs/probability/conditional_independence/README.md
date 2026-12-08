@@ -30,7 +30,7 @@ chapter.
 | `CondIndepProduct` | G ⊥ H \| K exactly when the product of versions for E ∈ G and D ∈ H is a version for E ∩ D — card |
 | `CondIndepSymmetric` | G ⊥ H \| K gives H ⊥ G \| K — card |
 | `CondIndepAbsorbLeft` | G ⊥ H \| K gives σ(G ∪ K) ⊥ H \| K — card |
-| `CondIndepUnconditional` | G ⊥ H \| {∅, Ω} ⇔ independent_sigma(Ω, S, μ, G, H) — card |
+| `CondIndepUnconditional` | conditional independence given the trivial σ-algebra {∅, Ω} is plain independence of G and H — card |
 | `CondIndepPointFiber` | given σ(W), at a point w with {w} measurable: μ(E ∩ D ∩ F) μ(F) = μ(E ∩ F) μ(D ∩ F), F = {W = w} — card |
 
 The framework mechanics are the standard ones — see

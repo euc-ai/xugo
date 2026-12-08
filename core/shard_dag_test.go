@@ -7,6 +7,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/euc-ai/xugo/utils"
 )
 
 // Frees, AllFree and HasFreeName on a shared DAG are bounded by its
@@ -483,4 +485,94 @@ func TestSharedDAGSubstituteSharedBinder(t *testing.T) {
 		level = abs.Body()
 	}
 	assert.True(t, any(chain) == any(chain.Substitute(MakeTermSubst(x, q))), "x is bound everywhere")
+}
+
+// A node past the gate remembers its free variables: Frees, AllFree
+// and HasFreeName cost one walk of the term and its list after that. A
+// substitution asks its replacement, at every binder whose body it
+// changed, whether the binder's name is free there, so with a walk per
+// question the substitution of a term of N nodes under B binders costs
+// N·B. Here N is 6,000 and B is 20,000. The refuter's clause build is
+// such a caller: it derives each ∃ of a hypothesis ∃f₁…fₙ. body by
+// substituting the body's choice term, a term of the body's size, for
+// the variable in the body (ext/clause's removeHypExistsVars).
+func TestSharedDAGFreeVariablesRemembered(t *testing.T) {
+	const frees, levels, binders = 30, 3000, 20000
+	typ := TypeBool()
+	g := Var("g", MakeFun(typ, typ, typ))
+	vs := make([]VarTerm, frees)
+	for i := range vs {
+		vs[i] = Var(TermName(fmt.Sprintf("v%d", i)), typ)
+	}
+	// g(v, g(v′, …)) over the frees in turn: no node is shared, so a
+	// walk visits every level.
+	wide := func() Term {
+		t := Term(vs[0])
+		for i := range levels {
+			t = Apply(Apply(g, vs[i%frees]), t)
+		}
+		return t
+	}
+	big := wide()
+	require.True(t, NaiveWalkNeedsMemo(big), "the replacement is past the gate")
+	x, s := Var("x", typ), Var("s", typ)
+	k := Var("k", MakeFun(MakeFun(typ, typ), typ, typ))
+	body := Term(x)
+	for range binders {
+		body = Apply(Apply(k, Abs(s, x)), body)
+	}
+
+	done := make(chan Term, 1)
+	go func() { done <- body.Substitute(MakeTermSubst(x, big)) }()
+	var got Term
+	select {
+	case got = <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("x ↦ a term past the gate, under 20,000 binders, did not answer within 2s: the replacement is walked once per binder")
+	}
+	assert.False(t, got.HasFree(x))
+	assert.True(t, got.HasFree(vs[0]))
+	node, ok := got.AsAppliedTerm()
+	require.True(t, ok)
+	head, ok := node.Fun().AsAppliedTerm()
+	require.True(t, ok)
+	abs, ok := head.Arg().AsAbsTerm()
+	require.True(t, ok)
+	assert.True(t, abs.Var().Equals(s), "s is not free in the replacement: the binder keeps its name")
+	assert.True(t, any(abs.Body()) == any(big), "the binder's body is the replacement")
+
+	// The remembered list is the list a walk computes, for the node
+	// asked and for a term built over it.
+	names := func(vs []VarTerm) []TermName {
+		return utils.MapSlice(vs, func(v VarTerm) TermName { return v.Name() })
+	}
+	want := names(wide().Frees(nil))
+	assert.Len(t, want, frees+1)
+	assert.Equal(t, want, names(big.Frees(nil)))
+	assert.Equal(t,
+		names(Apply(Apply(g, x), wide()).Frees(nil)),
+		names(Apply(Apply(g, x), big).Frees(nil)),
+		"a walk that meets the node reads its list")
+
+	// A caller's list is its own: writing to it changes no later answer.
+	own := big.Frees(nil)
+	own[0], own[1] = x, x
+	assert.Equal(t, want, names(big.Frees(nil)))
+	assert.Equal(t, want[:frees], names(big.Frees(func(v VarTerm) bool { return !v.Equals(vs[0]) })),
+		"g and v29 … v1: v0, the last to occur, is left out")
+	assert.True(t, big.HasFreeName("v7"))
+	assert.False(t, big.HasFreeName("x"))
+	assert.True(t, big.AllFree(func(v VarTerm) bool { return !v.Equals(x) }))
+	assert.False(t, big.AllFree(func(v VarTerm) bool { return !v.Equals(vs[7]) }))
+
+	// A binder whose name is free in the replacement is renamed, with
+	// the list remembered as with a fresh term.
+	for _, replacement := range []Term{big, wide()} {
+		captured := Abs(vs[1], Apply(Apply(g, vs[1]), x)).Substitute(MakeTermSubst(x, replacement))
+		abs, ok := captured.AsAbsTerm()
+		require.True(t, ok)
+		assert.False(t, abs.Var().Equals(vs[1]), "the binder is renamed away from the replacement's v1")
+		assert.True(t, captured.HasFree(vs[1]), "the replacement's v1 stays free")
+		assert.False(t, captured.HasFree(x))
+	}
 }

@@ -6,6 +6,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -14,7 +15,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/principal_ideal_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
@@ -378,12 +378,13 @@ var FunctionalCoordinates = functionalCoordinatesThm{family.Add(registry.ProofEn
 								"so the sum of the values is the one at f",
 								"module_sum(L.add, L.zero, E, λe:A. l((c(e) * d(e)) * f)) = l((c(f) * d(f)) * f)",
 								By(
-									module_homomorphism.HomTarget.Read(pairing),
 									finiteE,
 									fIn,
 									termsInF,
 									offDiagonal,
-									module.ModuleSumSingle.At(opsF, scalars, E, f, c.TermAs[Fun[A, A]]("λe:A. l((c(e) * d(e)) * f)"))))
+									finite_sum.ModuleSumAtOneIndex.Read(
+										module.AddMonoidOn.Read(module_homomorphism.HomTarget.Read(pairing))).At(
+										E, f, c.TermAs[Fun[A, A]]("λe:A. l((c(e) * d(e)) * f)"))))
 							coefficient := c.Have(
 								"c(f) lies in L",
 								"c(f) ∈ L.carrier",
@@ -423,7 +424,7 @@ var FunctionalCoordinates = functionalCoordinatesThm{family.Add(registry.ProofEn
 							"module_sum(L.add, L.zero, E, λe:A. l(v * e) * d(e))",
 						By(
 							termwise,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								add,
 								zero,
 								E,
@@ -520,7 +521,7 @@ var FunctionalPairingInHomSet = functionalPairingInHomSetThm{family.Add(registry
 				By(
 					subringB,
 					sInB,
-					principal_ideal_domain.ConstantSubringSubmodule.Read(L).At(S, B),
+					fractional_ideal.SubringSubmodule.Read(L).At(S, B),
 					module_homomorphism.HomRestrictSource.Read(overS).At(B)))
 			plain := a.TermAs[Fun[A, A]]("λb:A. l(z * b)")
 			cut := a.TermAs[Fun[A, A]]("λb:A. COND(b ∈ B, l(z * b), L.zero)")

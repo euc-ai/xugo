@@ -10,6 +10,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -1173,7 +1174,7 @@ var TowerIndependent = towerIndependentThm{family.Add(registry.ProofEntry{
 										"and regroups termwise",
 										By(
 											termwise,
-											module.ModuleSumCongruence.At(add, zero, B,
+											finite_sum.ModuleSumCongruence.At(add, zero, B,
 												e.TermAs[Fun[A, A]]("λb:A. a'(b * c) * b * c"), e.TermAs[Fun[A, A]]("λb:A. a'(b * c) * (b * c)")))),
 								))
 						}))
@@ -1208,7 +1209,7 @@ var TowerIndependent = towerIndependentThm{family.Add(registry.ProofEntry{
 								"each c-part regroups",
 								By(
 									regroup,
-									module.ModuleSumCongruence.At(add, zero, C,
+									finite_sum.ModuleSumCongruence.At(add, zero, C,
 										d.TermAs[Fun[A, A]]("λc:A. module_sum(L.add, L.zero, B, λb:A. a'(b * c) * b) * c"),
 										d.TermAs[Fun[A, A]]("λc:A. module_sum(L.add, L.zero, B, λb:A. a'(b * c) * (b * c))")))),
 							Leg(
@@ -1222,7 +1223,7 @@ var TowerIndependent = towerIndependentThm{family.Add(registry.ProofEntry{
 									finC,
 									finB,
 									crossTerms,
-									module.ModuleSumCross.Read(overKN).At(
+									finite_sum.ModuleSumCross.Read(module.AddMonoidOn.Read(overKN)).At(
 										C, B, d.TermAs[Fun2[A, A, A]]("λc:A. λb:A. a'(b * c) * (b * c)")))),
 							Leg(
 								d.Term(
@@ -1231,7 +1232,11 @@ var TowerIndependent = towerIndependentThm{family.Add(registry.ProofEntry{
 										"    image(λp:prod(A, A). snd(p) * fst(p), set_cross(C, B)), "+
 										"    λy:A. a'(y) * y)"),
 								"the pairs index the products one-to-one",
-								By(finCross, oneToOne, pairTerms, module.ModuleSumImage.Read(overKN).At(cross, g, extendedTerms))),
+								By(
+									finCross,
+									oneToOne,
+									pairTerms,
+									finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(overKN)).At(cross, g, extendedTerms))),
 							Leg(
 								d.Term("module_sum(L.add, L.zero, «towerProducts», λy:A. a'(y) * y)"),
 								"the image is the set of products",
@@ -2056,5 +2061,65 @@ var ExtensionDegreePositive = extensionDegreePositiveThm{family.Add(registry.Pro
 				field.SubfieldRingSubfield.Read(M).At(K, K),
 				module_dimension.DimZero.Read(space).At(a.TermAs[Fun[A, A]]("M.inv")),
 				ExtensionDegreeDef.At(m, K, L)))
+	}),
+})}
+
+// RestrictedFieldExtension — a finite extension and its degree read the
+// same in a restriction of the field: the ring and the regular module of
+// restrict_field(M, L), restricted to a set, are M's (RestrictFieldRecords).
+var RestrictedFieldExtension = restrictedFieldExtensionThm{family.Add(registry.ProofEntry{
+	Name: "RestrictedFieldExtension",
+	Key:  "prop_a22f6118c8bd6baf",
+	Build: family.Theorem("∀M:field_ops(A). ∀L K N:set(A). "+
+		"    (finite_extension(restrict_field(M, L), K, N) ⇔ finite_extension(M, K, N)) ∧ "+
+		"    extension_degree(restrict_field(M, L), K, N) = extension_degree(M, K, N)",
+		func(a *Argument, M *Expr[FieldOps[A]], L, K, N *Expr[Set[A]]) {
+			a.Show(
+				"both sides read the same ring of scalars and the same vectors",
+				Simp(Fwd(FiniteExtensionDef), Fwd(ExtensionDegreeDef), Fwd(field.RestrictFieldRecords)),
+				Basic())
+		}),
+})}
+
+// DegreeIndexedBasis — a finite extension M of K has positive degree and a
+// basis indexed by the numbers below its degree: a finite basis of M over
+// K has the degree as its size (BasisDegree), so it is indexed by the
+// numbers below it.
+var DegreeIndexedBasis = degreeIndexedBasisThm{family.Add(registry.ProofEntry{
+	Name: "DegreeIndexedBasis",
+	Key:  "prop_a39632490e47b2e5",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀K M:set(A).",
+		Hypotheses: []string{
+			"subfield(L, K)",
+			"subfield(L, M)",
+			"K ⊆ M",
+			"finite_extension(L, K, M)",
+		},
+		Conclusion: "0 < extension_degree(L, K, M) ∧ " +
+			"(∃e:(num → A). " +
+			"    indexed_module_basis(«scalarsOn»(K), «vectorsOn»(M), extension_degree(L, K, M), e))",
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		K, M *Expr[Set[A]],
+		subK, subM, inclusion, finite Fact,
+	) {
+		R := a.TermAs[module_record.RingOps[A]]("«scalarsOn»(K)")
+		V := a.TermAs[module_record.ModuleOps[A, A]]("«vectorsOn»(M)")
+		E, basis := a.UnpackAs[Set[A]](
+			a.Unfolded(a.Unfolded(finite, FiniteExtensionDef), module_dimension.FiniteDimensionalDef), "E")
+		size := a.Have(
+			"a finite basis has the degree as its size",
+			"card(E) = extension_degree(L, K, M)",
+			By(subK, subM, inclusion, basis, BasisDegree.Read(L).At(K, M, E)))
+		a.Show(
+			"index the basis by the numbers below its size, and the degree is positive",
+			By(
+				Normalized,
+				basis,
+				size,
+				linear_independence.FiniteBasisIndexed.At(R, V, E),
+				GroupPremises(subK, subM, inclusion, finite, ExtensionDegreePositive.Read(L).At(K, M))))
 	}),
 })}

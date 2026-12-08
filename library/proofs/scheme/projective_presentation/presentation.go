@@ -39,7 +39,7 @@ import (
 // ProjectiveGenusIsCurveGenus, PointsMatchCharts).
 var SmoothProjectiveBiaffinePresentation = smoothProjectiveBiaffinePresentationThm{family.Add(registry.ProofEntry{
 	Name: "SmoothProjectiveBiaffinePresentation",
-	Key:  "prop_9be59ec6898866e",
+	Key:  "prop_d56fbb5a00eff7d2",
 	Reading: "The statement keeps of the presentation what " +
 		"weil_curve.FullWeilProjectiveEquationCurves reads: the field, the smooth curve, " +
 		"the genus and the points. It does not state the generic field or separability " +
@@ -52,10 +52,10 @@ var SmoothProjectiveBiaffinePresentation = smoothProjectiveBiaffinePresentationT
 			"∃u:A. u ∈ M.carrier ∧ ¬algebraic_over(M, k, u)",
 			"smooth_projective_equation_curve(M, k, n, E)",
 		},
-		Conclusion: "∃K A₀ A₁ A₀₁:set(A). ∃t:A. " +
-			"    subfield(M, K) ∧ " +
-			"    smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁) ∧ " +
-			"    curve_genus(restrict_ring(field_ring(M), K), k, A₀, A₁, A₀₁) = " +
+		Conclusion: "∃X:geometric_curve_on(A). " +
+			"    X.ambient = M ∧ " +
+			"    X.constants = k ∧ " +
+			"    curve_genus(restrict_ring(field_ring(M), X.functions), k, X.chart0, X.chart1, X.overlap) = " +
 			"    projective_equation_genus(field_ring(M), k, n, E) ∧ " +
 			"    (∀m:num. " +
 			"        0 < m ⇒ " +
@@ -65,9 +65,9 @@ var SmoothProjectiveBiaffinePresentation = smoothProjectiveBiaffinePresentationT
 			"            curve_evaluation_points(M, " +
 			"                k, " +
 			"                finite_constants(field_ring(M), card(k), m), " +
-			"                t, " +
-			"                A₀, " +
-			"                A₁))",
+			"                X.coordinate, " +
+			"                X.chart0, " +
+			"                X.chart1))",
 		Abbrev: Abbrev{
 			// Xⱼ^e for e positive, spelled Xⱼ·Xⱼ^(e−1): it is
 			// homogeneous_polynomial.MixedMonomialForm's X_i·X_j^(r−1) at i = j, which
@@ -274,10 +274,7 @@ var SmoothProjectiveBiaffinePresentation = smoothProjectiveBiaffinePresentationT
 					inclusion := b.Have(
 						"the inclusion of k into M is a ring map",
 						"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-						By(
-							kSub,
-							field.SubfieldSubring.Read(M).At(k),
-							ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+						By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 					indices := b.TermAs[Set[Nat]]("{i:num | i ≤ n}")
 					sum := b.Have(
 						"at a point y of M, (H + F)(y) = H(y) + F(y), both values lying in M",
@@ -428,13 +425,16 @@ var SmoothProjectiveBiaffinePresentation = smoothProjectiveBiaffinePresentationT
 						pair,
 						PointsMatchCharts.Read(M).At(k, K, n, r, m, E, x, F, G))
 				}))
-			a.Take(K)
-			a.Take(chartF)
-			a.Take(chartG)
-			a.Take(a.TermAs[Set[A]]("«overlap»"))
-			a.Take(a.TermAs[A]("«parameter»"))
+			presented := a.Have(
+				"K with the charts of F and G, glued along t, is a geometric curve in M over k",
+				"geometric_curve_on(mk_curve(M, K, k, «chart»(F), «chart»(G), «overlap», «parameter»))",
+				Simp(Fwd(smooth_curve.GeometricCurveOn), smooth_curve.CurveModelData.Parts),
+				By(M, closed, subfieldK, smooth))
+			a.Take(a.TermAs[smooth_curve.CurveModel[A]](
+				"mk_curve(M, K, k, «chart»(F), «chart»(G), «overlap», «parameter»)"))
 			a.Show(
-				"K with the charts of F and G, glued along t, is the presentation",
-				By(subfieldK, smooth, genus, points))
+				"with that genus and those points it is the presentation",
+				Simp(smooth_curve.CurveModelData.Parts),
+				By(presented, genus, points))
 		}),
 })}

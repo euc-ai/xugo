@@ -1,4 +1,4 @@
-# standard_quotient_spaces — the circle, the spheres and the torus as quotient spaces
+# standard_quotient_spaces — the circle, the spheres and the torus as quotient spaces, and the arcs of the circle
 
 The standard spaces of topology arise by gluing. The line wrapped onto
 itself by the integers is the circle, ℝ/ℤ ≅ S¹; the closed ball $D^{n+1}$
@@ -34,7 +34,35 @@ the compact ⟦0, 1⟧ identifies ℝ/ℤ with S¹.
 | `CircleMapContinuous` | `continuous_map(real_topology, euclidean_sphere_topology(1), «circle»)` |
 | `CircleMapFibres` | `«circle»(s) = «circle»(t) ⇔ integer(s - t)` |
 | `CircleMapOnto` | `image(«circle», ⟦&0, &1⟧) = euclidean_sphere(1)` |
+| `CircleMapPeriodic` | `«circle»(r + &1) = «circle»(r)` |
+| `CircleMapInjectiveShort` | `t < s + &1 ⇒ injective_on(⟦s, t⟧, «circle»)` |
+| `CircleMapTurnOnto` | `image(«circle», ⟦s, s + &1⟧) = euclidean_sphere(1)` |
+| `CircleMapContinuousPlane` | `continuous_map(real_topology, euclidean_topology(2), «circle»)` |
 | `CircleQuotient` | `homeomorphic(quotient_topology(real_topology, λx. {y \| integer(y - x)}), euclidean_sphere_topology(1))` — ℝ/ℤ ≅ S¹ |
+
+## Arcs of the circle (arcs.go)
+
+An arc of the circle is the image e(⟦s, t⟧) of a parameter interval
+shorter than one turn, s < t < s + 1. The path r ↦ e(s + (t − s)r)
+carries ⟦0, 1⟧ onto it continuously and one to one, e being one to one on
+less than a turn. A continuous one-to-one map of the compact ⟦0, 1⟧ into
+the Hausdorff plane is a homeomorphism onto its image, so every such arc
+is a copy of the unit interval. Two distinct points e(s) and e(t), with
+s < t < s + 1, cut the circle into the arcs e(⟦s, t⟧) and e(⟦t, s + 1⟧).
+Their parameter intervals make up one turn, whose image is the whole
+circle. They meet only in their common ends: a common point e(p) = e(q)
+has q − p an integer in ⟦0, 1⟧. Each arc less its ends is the continuous
+image of an open interval, so it is path connected. A proper closed
+subset of the circle misses some point e(p), and so misses e(r) for every
+r within some ε of p. It therefore lies in the arc e(⟦p + d, p + 1 − d⟧)
+with d = ε/(4 + 4ε). `circle.CurveProperClosedSubsetArc` carries this last
+fact to any plane curve homeomorphic to the circle.
+
+| member | statement |
+|---|---|
+| `CircleIntervalArc` | the image under `«circle»` of a positive-length closed interval shorter than one turn is homeomorphic to the unit interval |
+| `CircleTwoArcs` | two distinct circle points split the circle into two closed arcs that share exactly those endpoints. Deleting the endpoints from either arc leaves a path-connected set |
+| `CircleProperClosedSubsetArc` | every proper closed subset of the circle lies in a closed arc of the circle |
 
 ## The torus (torus.go)
 

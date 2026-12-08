@@ -169,9 +169,54 @@ func packageAbbreviationSpans(files []*ast.File, consts map[string]string, chapt
 func tableSpan(from, to token.Pos, entries dsl.Abbrev) abbreviationSpan {
 	span := abbreviationSpan{from: from, to: to}
 	if len(entries) > 0 {
-		span.table, span.err = dsl.ParseAbbreviations(entries)
+		span.table, span.err = parsedAbbreviations(entries)
 	}
 	return span
+}
+
+// parsedTable is dsl.ParseAbbreviations' answer for one table.
+type parsedTable struct {
+	table *dsl.AbbreviationTable
+	err   error
+}
+
+// parsedTables is parsedAbbreviations' answers, by the entries read.
+var parsedTables = map[string]parsedTable{}
+
+// parsedAbbreviations is dsl.ParseAbbreviations of entries, read once
+// for each table. A parsed table is not written after it is built, so
+// the spans that read the same entries — every func of a chapter, under
+// the chapter's table — hold one.
+func parsedAbbreviations(entries dsl.Abbrev) (*dsl.AbbreviationTable, error) {
+	var key strings.Builder
+	for _, e := range entries {
+		key.WriteString(e.Name)
+		key.WriteByte(0)
+		key.WriteString(e.Text)
+		key.WriteByte(0)
+	}
+	parsed, done := parsedTables[key.String()]
+	if !done {
+		parsed.table, parsed.err = dsl.ParseAbbreviations(entries)
+		parsedTables[key.String()] = parsed
+	}
+	return parsed.table, parsed.err
+}
+
+// familySpans is familyAbbreviationSpans' answers, by directory.
+var familySpans = map[string]map[*ast.File][]abbreviationSpan{}
+
+// familyAbbreviationSpans is packageAbbreviationSpans of the family
+// package at dir — files its chapter files as chapterAST gives them,
+// consts their string consts — computed once for the walks that read
+// it. A walk reads the spans and does not write them.
+func familyAbbreviationSpans(dir string, files []*ast.File, consts map[string]string, chapter dsl.Abbrev) map[*ast.File][]abbreviationSpan {
+	spans, done := familySpans[dir]
+	if !done {
+		spans = packageAbbreviationSpans(files, consts, chapter)
+		familySpans[dir] = spans
+	}
+	return spans
 }
 
 func joinEntries(lists ...dsl.Abbrev) dsl.Abbrev {

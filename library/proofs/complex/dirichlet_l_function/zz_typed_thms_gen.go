@@ -121,6 +121,30 @@ func (th characterDivisorSumSquareAtLeastOneReading) At(m Typed[Nat]) Fact {
 	return th.fact.At(m)
 }
 
+type divisorSumMultiplicativeThm struct{ entry *registry.ProofEntry }
+
+func (th divisorSumMultiplicativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th divisorSumMultiplicativeThm) DepName() string { return th.entry.Name }
+
+func (th divisorSumMultiplicativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th divisorSumMultiplicativeThm) At(f Typed[Fun[Nat, Real]], m, n Typed[Nat]) Fact {
+	return At(th.entry, f, m, n)
+}
+
+type divisorSumMultiplicativeReading struct{ fact Fact }
+
+func (th divisorSumMultiplicativeReading) AsFact() Fact { return th.fact }
+
+func (th divisorSumMultiplicativeThm) Read(instance any) divisorSumMultiplicativeReading {
+	return divisorSumMultiplicativeReading{fact: Read(th.entry, instance)}
+}
+
+func (th divisorSumMultiplicativeReading) At(f Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(f)
+}
+
 type lSeriesConvergesThm struct{ entry *registry.ProofEntry }
 
 func (th lSeriesConvergesThm) Entry() *registry.ProofEntry { return th.entry }

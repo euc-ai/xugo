@@ -67,19 +67,16 @@ func (th lindelofCountableCoverThm) At[Type0 TypePhantom](T, C Typed[Set[Set[Typ
 	return th.Inst[Type0]().At(T, C)
 }
 
-type lindelofCountableCoverReading[Car0 on.Carrier] struct{ fact Fact }
+type lindelofCountableCoverReading struct{ fact Fact }
 
-func (th lindelofCountableCoverReading[Car0]) AsFact() Fact { return th.fact }
+func (th lindelofCountableCoverReading) AsFact() Fact { return th.fact }
 
-func (th lindelofCountableCoverThm) Read[S interface {
-	proof.StructurePhantom
-	topological_space.IsTopologyStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) lindelofCountableCoverReading[Car0] {
-	return lindelofCountableCoverReading[Car0]{fact: Read(th.entry, instance)}
+func (th lindelofCountableCoverThm) Read(instance any) lindelofCountableCoverReading {
+	return lindelofCountableCoverReading{fact: Read(th.entry, instance)}
 }
 
-func (th lindelofCountableCoverReading[Car0]) At[Type0 TypePhantom](C Typed[Set[Set[Type0]]]) Fact {
-	return th.fact.At(C)
+func (th lindelofCountableCoverReading) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+	return th.fact.At(T)
 }
 
 type lindelofSpaceDefThm struct{ entry *registry.ProofEntry }

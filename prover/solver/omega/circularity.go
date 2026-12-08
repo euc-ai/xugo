@@ -89,10 +89,22 @@ type ArithPolicy struct {
 	// leaf the decider calls (composeArithLeavesWithPolicy), it raises a
 	// utils.Cut once it is done. It selects no bundle; it is carried
 	// here because the policy is the one value every rewrite of a
-	// decision is built with, the case splits' recursions included. nil,
-	// and a context that is never done, never cut: a replay's decision
-	// runs to its end.
+	// decision is built with, the case splits' recursions included. A
+	// context that is never done (context.Background()) never cuts: a
+	// replay's decision runs to its end.
 	Stop context.Context
+	// Applications admits the two readings a close makes of an
+	// application no ring reads once the close as written has failed
+	// (prover/proof, the By ladder's last arith rung): the applications
+	// a leaf spells compared by their arguments in the rounds' last
+	// firing (atom_arguments.go), and a value denied to one
+	// (denied_value.go). It selects no bundle, and is carried here as
+	// Stop is.
+	Applications bool
+	// hypothesis says the decision reads a hypothesis under the others
+	// (ArithCtx.DecideExcept): the cast read-back (cast_goal.go) is the
+	// conclusion's alone, and the decision is built without it.
+	hypothesis bool
 }
 
 // modulus reports whether the policy reads an installed modulus.
@@ -122,6 +134,7 @@ func UnscopedArithPolicy() ArithPolicy {
 		Structure:          StructureBundleAllowsTarget(currentTargetKey),
 		StructureInstances: StructureInstancesAllowTarget(currentTargetKey),
 		Modulus:            ModulusAllowsTarget(currentTargetKey),
+		Stop:               context.Background(),
 	}
 }
 

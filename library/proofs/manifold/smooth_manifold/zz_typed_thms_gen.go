@@ -88,6 +88,34 @@ func (th atlasSubcoverReading) At[Type0 TypePhantom](ℬ Typed[Set[Prod[Set[Type
 	return th.fact.At(ℬ)
 }
 
+type chartCoordinateVectorThm struct{ entry *registry.ProofEntry }
+
+func (th chartCoordinateVectorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartCoordinateVectorThm) DepName() string { return th.entry.Name }
+
+func (th chartCoordinateVectorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartCoordinateVectorThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartCoordinateVectorThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(n, T, c, z)
+}
+
+type chartCoordinateVectorReading struct{ fact Fact }
+
+func (th chartCoordinateVectorReading) AsFact() Fact { return th.fact }
+
+func (th chartCoordinateVectorThm) Read(instance any) chartCoordinateVectorReading {
+	return chartCoordinateVectorReading{fact: Read(th.entry, instance)}
+}
+
+func (th chartCoordinateVectorReading) At[Type0 TypePhantom](z Typed[Type0]) Fact {
+	return th.fact.At(z)
+}
+
 type chartDefThm struct{ entry *registry.ProofEntry }
 
 func (th chartDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -104,6 +132,58 @@ func (th chartDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th chartDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(n, T, c)
+}
+
+type chartInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th chartInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th chartInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartInjectiveThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartInjectiveThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+	return th.Inst[Type0]().At(n, T, c)
+}
+
+type chartInjectiveReading struct{ fact Fact }
+
+func (th chartInjectiveReading) AsFact() Fact { return th.fact }
+
+func (th chartInjectiveThm) Read(instance any) chartInjectiveReading {
+	return chartInjectiveReading{fact: Read(th.entry, instance)}
+}
+
+type chartOpenImageThm struct{ entry *registry.ProofEntry }
+
+func (th chartOpenImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartOpenImageThm) DepName() string { return th.entry.Name }
+
+func (th chartOpenImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartOpenImageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartOpenImageThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], U Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(n, T, c, U)
+}
+
+type chartOpenImageReading struct{ fact Fact }
+
+func (th chartOpenImageReading) AsFact() Fact { return th.fact }
+
+func (th chartOpenImageThm) Read(instance any) chartOpenImageReading {
+	return chartOpenImageReading{fact: Read(th.entry, instance)}
+}
+
+func (th chartOpenImageReading) At[Type0 TypePhantom](U *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(U), U)
 }
 
 type chartRestrictThm struct{ entry *registry.ProofEntry }
@@ -282,6 +362,50 @@ func (th convexOpenContractionReading) At(n Typed[Nat], a *Member[Fun[Nat, Real]
 	return WithMembers(th.fact.At(n, a), a)
 }
 
+type coordinateMapAtChartPointThm struct{ entry *registry.ProofEntry }
+
+func (th coordinateMapAtChartPointThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coordinateMapAtChartPointThm) DepName() string { return th.entry.Name }
+
+func (th coordinateMapAtChartPointThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coordinateMapAtChartPointThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th coordinateMapAtChartPointThm) At[Type0, Type1 TypePhantom](c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], d Typed[Prod[Set[Type1], Fun2[Type1, Nat, Real]]], f Typed[Fun[Type0, Type1]], z Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(c, d, f, z)
+}
+
+type coordinateMapSmoothThm struct{ entry *registry.ProofEntry }
+
+func (th coordinateMapSmoothThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coordinateMapSmoothThm) DepName() string { return th.entry.Name }
+
+func (th coordinateMapSmoothThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coordinateMapSmoothThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th coordinateMapSmoothThm) At[Type0, Type1 TypePhantom](n, m Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]], f Typed[Fun[Type0, Type1]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], d Typed[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, m, T, 𝒜, S, ℬ, f, c, d)
+}
+
+type coordinateMapSmoothReading struct{ fact Fact }
+
+func (th coordinateMapSmoothReading) AsFact() Fact { return th.fact }
+
+func (th coordinateMapSmoothThm) Read(instance any) coordinateMapSmoothReading {
+	return coordinateMapSmoothReading{fact: Read(th.entry, instance)}
+}
+
+func (th coordinateMapSmoothReading) At[Type0, Type1 TypePhantom](c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], d Typed[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]) Fact {
+	return th.fact.At(c, d)
+}
+
 type countableAtlasThm struct{ entry *registry.ProofEntry }
 
 func (th countableAtlasThm) Entry() *registry.ProofEntry { return th.entry }
@@ -304,6 +428,30 @@ func (th countableAtlasReading) AsFact() Fact { return th.fact }
 
 func (th countableAtlasThm) Read(instance any) countableAtlasReading {
 	return countableAtlasReading{fact: Read(th.entry, instance)}
+}
+
+type countableAtlasDomainsThm struct{ entry *registry.ProofEntry }
+
+func (th countableAtlasDomainsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th countableAtlasDomainsThm) DepName() string { return th.entry.Name }
+
+func (th countableAtlasDomainsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th countableAtlasDomainsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th countableAtlasDomainsThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜)
+}
+
+type countableAtlasDomainsReading struct{ fact Fact }
+
+func (th countableAtlasDomainsReading) AsFact() Fact { return th.fact }
+
+func (th countableAtlasDomainsThm) Read(instance any) countableAtlasDomainsReading {
+	return countableAtlasDomainsReading{fact: Read(th.entry, instance)}
 }
 
 type diffeomorphismDefThm struct{ entry *registry.ProofEntry }
@@ -1420,4 +1568,20 @@ func (th smoothProductProjectionsThm) Read(instance any) smoothProductProjection
 
 func (th smoothProductProjectionsReading) At[Type1 TypePhantom](m Typed[Nat], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]]) Fact {
 	return th.fact.At(m, S, ℬ)
+}
+
+type transitionDerivativeInverseThm struct{ entry *registry.ProofEntry }
+
+func (th transitionDerivativeInverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th transitionDerivativeInverseThm) DepName() string { return th.entry.Name }
+
+func (th transitionDerivativeInverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th transitionDerivativeInverseThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th transitionDerivativeInverseThm) At[Type0 TypePhantom, DimN DimPhantom](T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], c, d Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], z Typed[Type0], u *Inhabited[Real, DimN]) proof.PremiseGroup {
+	return GroupPremises(u, th.Inst[Type0]().At(proof.SameDimension(u.Dim()), T, 𝒜, c, d, z, u))
 }

@@ -23,6 +23,7 @@ package free_algebra
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -1023,7 +1024,7 @@ var FreeAlgebraEvalCongruence = freeAlgebraEvalCongruenceThm{family.Add(registry
 		FreeAlgebraEmbeddingDecode,
 		polynomial_algebra.PolynomialAlgebraDef,
 		polynomial_algebra.MonomialsDef,
-		module.ModuleSumCongruence,
+		finite_sum.ModuleSumCongruence,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀ι:(((D → num) → A) → E). " +
@@ -1110,7 +1111,7 @@ var FreeAlgebraMapHom = freeAlgebraMapHomThm{family.Add(registry.ProofEntry{
 		polynomial_algebra_evaluation.PolynomialAlgebraEvalDef,
 		polynomial_algebra_evaluation.MonomialEvalDef,
 		module.ModuleSumIn,
-		module.ModuleSumInMonoid,
+		finite_sum.ModuleSumIn,
 		comm_ring.MulMonoidOn,
 		ring_homomorphism.MapIn,
 	},
@@ -1143,9 +1144,9 @@ var FreeAlgebraMapHom = freeAlgebraMapHomThm{family.Add(registry.ProofEntry{
 			"homomorphism (FreeAlgebraConstHom), so a ring homomorphism (FreeAlgebraEvalHom); φ carries "+
 			"R's carrier into the carrier of R' (MapIn); its values on the algebra on S are finite sums "+
 			"of constants times products of the variables h(x) ∈ T, so in the subring on T(the products "+
-			"by ModuleSumInMonoid at its multiplicative monoid, MulMonoidOn at FreeAlgebraCommRingOn; the "+
-			"sums by ModuleSumIn), which has the same operations (FreeAlgebraOpsIndependentOfVariables); "+
-			"the constant of a goes to the constant of φ(a) (FreeAlgebraEvalConst)"),
+			"by ModuleSumIn at its multiplicative monoid, MulMonoidOn at FreeAlgebraCommRingOn; the sums "+
+			"by ModuleSumIn), which has the same operations (FreeAlgebraOpsIndependentOfVariables); the "+
+			"constant of a goes to the constant of φ(a) (FreeAlgebraEvalConst)"),
 })}
 
 // FreeAlgebraMapConst — the induced map carries the constant a to the
@@ -1386,7 +1387,7 @@ var FreeAlgebraMultHom = freeAlgebraMultHomThm{family.Add(registry.ProofEntry{
 		polynomial_algebra_evaluation.PolynomialAlgebraEvalDef,
 		polynomial_algebra_evaluation.MonomialEvalDef,
 		module.ModuleSumIn,
-		module.ModuleSumInMonoid,
+		finite_sum.ModuleSumIn,
 		comm_ring.MulMonoidOn,
 	},
 	Build: family.Card(Statement{
@@ -1404,11 +1405,11 @@ var FreeAlgebraMultHom = freeAlgebraMultHomThm{family.Add(registry.ProofEntry{
 			"    S, " +
 			"    free_algebra_mult(ι, R))",
 	},
-		"an evaluation into the algebra on 𝕌 with the constants as coefficient map and the identity on "+
-			"the variables, a ring homomorphism (FreeAlgebraEvalHom); its values on the algebra over the "+
-			"algebra on S are finite sums of constants times products of members of the algebra on S, so "+
-			"in that subring (the products by ModuleSumInMonoid at its multiplicative monoid, MulMonoidOn "+
-			"at FreeAlgebraCommRingOn; the sums by ModuleSumIn); FreeAlgebraEvalConst for the constants"),
+		"an evaluation into the algebra on 𝕌 with the constants as coefficient map and the identity "+
+			"on the variables, a ring homomorphism (FreeAlgebraEvalHom); its values on the algebra over "+
+			"the algebra on S are finite sums of constants times products of members of the algebra on S, "+
+			"so in that subring (the products by ModuleSumIn at its multiplicative monoid, MulMonoidOn at "+
+			"FreeAlgebraCommRingOn; the sums by ModuleSumIn); FreeAlgebraEvalConst for the constants"),
 })}
 
 // FreeAlgebraMultVar — the multiplication undoes the variables: μ ∘ η
@@ -1614,9 +1615,9 @@ var FreeAlgebraDisjointCoefficients = freeAlgebraDisjointCoefficientsThm{family.
 		polynomial_algebra.PolynomialAlgebraMulDef,
 		free_module.FreeModuleExpand,
 		FreeAlgebraEmbeddingDecode,
-		module.ModuleSumSupport,
-		module.ModuleSumImage,
-		module.ModuleSumCongruence,
+		finite_sum.ModuleSumSupport,
+		finite_sum.ModuleSumImage,
+		finite_sum.ModuleSumCongruence,
 		finite_set.FiniteImageInjGeneral,
 		finite_set.FiniteSubset,
 	},
@@ -1687,8 +1688,8 @@ var FreeAlgebraBaseMapCoefficientwise = freeAlgebraBaseMapCoefficientwiseThm{fam
 		ring_homomorphism.MapMul,
 		ring_homomorphism.AdditiveHomomorphism,
 		comm_monoid.MapPow,
-		module.ModuleSumSupport,
-		module.ModuleSumMonoidHomomorphism,
+		finite_sum.ModuleSumSupport,
+		finite_sum.ModuleSumMonoidHomomorphism,
 		comm_ring.MulMonoidOn,
 	},
 	Build: family.Card(Statement{
@@ -2009,9 +2010,9 @@ var FreeAlgebraMonicQuadraticReduction = freeAlgebraMonicQuadraticReductionThm{f
 			"        u = " +
 			"        free_algebra_ring(ι, R, S).add(free_algebra_ring(ι, R, S).add(p, " +
 			"                free_algebra_ring(ι, R, S).mul(q, free_algebra_var(ι, R, y))), " +
-			"            free_algebra_ring(ι, R, S).mul(free_algebra_ring(ι, R, S).sub(free_algebra_ring(ι, " +
-			"                        R, " +
-			"                        S).mul(free_algebra_var(ι, R, y), free_algebra_var(ι, R, y)), " +
+			"            free_algebra_ring(ι, R, S).mul(free_algebra_ring(ι, R, S).sub( " +
+			"                    free_algebra_ring(ι, R, S).mul(free_algebra_var(ι, R, y), " +
+			"                        free_algebra_var(ι, R, y)), " +
 			"                    f), " +
 			"                h))) ∧ " +
 			"(∀p q h p' q' h':E. " +
@@ -2023,16 +2024,16 @@ var FreeAlgebraMonicQuadraticReduction = freeAlgebraMonicQuadraticReductionThm{f
 			"    h' ∈ free_algebra(ι, R, S) ∧ " +
 			"    free_algebra_ring(ι, R, S).add(free_algebra_ring(ι, R, S).add(p, " +
 			"            free_algebra_ring(ι, R, S).mul(q, free_algebra_var(ι, R, y))), " +
-			"        free_algebra_ring(ι, R, S).mul(free_algebra_ring(ι, R, S).sub(free_algebra_ring(ι, " +
-			"                    R, " +
-			"                    S).mul(free_algebra_var(ι, R, y), free_algebra_var(ι, R, y)), " +
+			"        free_algebra_ring(ι, R, S).mul(free_algebra_ring(ι, R, S).sub( " +
+			"                free_algebra_ring(ι, R, S).mul(free_algebra_var(ι, R, y), " +
+			"                    free_algebra_var(ι, R, y)), " +
 			"                f), " +
 			"            h)) = " +
 			"    free_algebra_ring(ι, R, S).add(free_algebra_ring(ι, R, S).add(p', " +
 			"            free_algebra_ring(ι, R, S).mul(q', free_algebra_var(ι, R, y))), " +
-			"        free_algebra_ring(ι, R, S).mul(free_algebra_ring(ι, R, S).sub(free_algebra_ring(ι, " +
-			"                    R, " +
-			"                    S).mul(free_algebra_var(ι, R, y), free_algebra_var(ι, R, y)), " +
+			"        free_algebra_ring(ι, R, S).mul(free_algebra_ring(ι, R, S).sub( " +
+			"                free_algebra_ring(ι, R, S).mul(free_algebra_var(ι, R, y), " +
+			"                    free_algebra_var(ι, R, y)), " +
 			"                f), " +
 			"            h')) ⇒ " +
 			"    p = p' ∧ q = q')",

@@ -152,6 +152,22 @@ var FieldOnRing = fieldOnRingThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// RestrictFieldTwice — restricting a field twice is restricting it once, to
+// the second set: both restrictions keep F's operations, and the second
+// carrier replaces the first.
+var RestrictFieldTwice = restrictFieldTwiceThm{family.Add(registry.ProofEntry{
+	Name: "RestrictFieldTwice",
+	Key:  "prop_c0e6e2b6f0b1ea2f",
+	Build: family.Theorem("∀F:field_ops(A). ∀S T:set(A). "+
+		"    restrict_field(restrict_field(F, S), T) = restrict_field(F, T)",
+		func(a *Argument) {
+			a.Show(
+				"both sides pack F's operations with the carrier T",
+				Simp(Fwd(RestrictFieldDef)),
+				Basic())
+		}),
+})}
+
 // RestrictFieldRecords — a set read inside the restricted field K is read
 // inside M: restricting the ring or the regular module of K to a set gives
 // the restriction of M's, since a restriction keeps the operations and only

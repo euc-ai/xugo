@@ -554,6 +554,51 @@ func trivialCondRewriteImpl() Rewrite {
 	return verifyRewrite(rewrite)
 }
 
+// condComputedGuardRewriteImpl is the shallow leaf of CondComputedGuard:
+// a COND whose guard is ⊤ or ⊥, or holds one and comes to one under
+// BasicRewrite, equals its branch — congruence carries `⊢ g ⇔ v` under
+// COND's three applications, and CondClauseT / CondClauseF finish. Any
+// other COND is left alone (nil).
+func condComputedGuardRewriteImpl() Rewrite {
+	truth := func(s Term) bool { return s.Equals(T) || s.Equals(F) }
+	rewrite := func(t Term) *PropWrapper {
+		g, x, y, ok := ext.MatchesCond(t)
+		if !ok {
+			return nil
+		}
+		switch {
+		case g.Equals(T):
+			return CondClauseT(x, y)
+		case g.Equals(F):
+			return CondClauseF(x, y)
+		}
+		if ext.FindTopSubTerm(g, truth) == nil {
+			return nil
+		}
+		computed := BasicRewrite(g) // ⊢ g ⇔ g'
+		if computed == nil || !truth(Rhs(computed)) {
+			return nil
+		}
+		// COND(g, x, y) is ((COND g) x) y: the const at the head is
+		// what the congruence applies, at the term's own instance.
+		app3, _ := t.AsAppliedTerm()
+		app2, _ := app3.Fun().AsAppliedTerm()
+		app1, _ := app2.Fun().AsAppliedTerm()
+		atValue := WrapProp(core.PropRightApply(core.PropRightApply(core.PropLeftApply(app1.Fun(), computed), x), y))
+		if Rhs(computed).Equals(T) {
+			return atValue.EqTrans(CondClauseT(x, y))
+		}
+		return atValue.EqTrans(CondClauseF(x, y))
+	}
+	return verifyRewrite(rewrite)
+}
+
+// condComputedGuardImpl is CondComputedGuard: the shallow leaf under the
+// walk that enters only the subterms holding a COND.
+func condComputedGuardImpl() Rewrite {
+	return deepRewriteCarrying(ext.CondStr, condComputedGuardRewriteImpl())
+}
+
 // condDecideByHypsImpl is CondDecideByHyps: the guard is rewritten to
 // ⊤ (or ⊥) by the hypothesis that asserts it — `{c} ⊢ c ⇔ ⊤` is
 // the assumption c read as an equation with ⊤, congruence carries it under COND's three

@@ -10,11 +10,13 @@ import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/first_order"
+	"github.com/euc-ai/xugo/library/proofs/datatypes/list"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -26,8 +28,10 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	Formula[X TypePhantom] = first_order.Formula[X]
-	RingOps[X TypePhantom] = module_record.RingOps[X]
+	FieldOps[X TypePhantom] = field.FieldOps[X]
+	Formula[X TypePhantom]  = first_order.Formula[X]
+	List[X TypePhantom]     = list.List[X]
+	RingOps[X TypePhantom]  = module_record.RingOps[X]
 )
 
 type allRangeFamilyBridgeThm struct{ entry *registry.ProofEntry }
@@ -108,6 +112,84 @@ func (th allRangeTupleBridgeThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Ty
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, e, s, n, σ, φ, Q)
 }
 
+type basisCoordinateOfParametricPolynomialThm struct{ entry *registry.ProofEntry }
+
+func (th basisCoordinateOfParametricPolynomialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th basisCoordinateOfParametricPolynomialThm) DepName() string { return th.entry.Name }
+
+func (th basisCoordinateOfParametricPolynomialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th basisCoordinateOfParametricPolynomialThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th basisCoordinateOfParametricPolynomialThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, B, U, E Typed[Set[Type0]], e Typed[Type0], S Typed[Set[Nat]], P Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, k, B, U, E, e, S, P)
+}
+
+type basisCoordinateOfParametricPolynomialReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th basisCoordinateOfParametricPolynomialReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th basisCoordinateOfParametricPolynomialThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) basisCoordinateOfParametricPolynomialReading[Car0] {
+	return basisCoordinateOfParametricPolynomialReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th basisCoordinateOfParametricPolynomialReading[Car0]) At[Type0 TypePhantom](k, B, U, E Typed[Set[Type0]], e Typed[Type0], S Typed[Set[Nat]], P Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(k, B, U, E, e, S, P)
+}
+
+type boundedFreeModuleCarrierThm struct{ entry *registry.ProofEntry }
+
+func (th boundedFreeModuleCarrierThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th boundedFreeModuleCarrierThm) DepName() string { return th.entry.Name }
+
+func (th boundedFreeModuleCarrierThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th boundedFreeModuleCarrierThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th boundedFreeModuleCarrierThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, n, d)
+}
+
+type boundedFreeModuleInclusionThm struct{ entry *registry.ProofEntry }
+
+func (th boundedFreeModuleInclusionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th boundedFreeModuleInclusionThm) DepName() string { return th.entry.Name }
+
+func (th boundedFreeModuleInclusionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th boundedFreeModuleInclusionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th boundedFreeModuleInclusionThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, B Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, n, B)
+}
+
+type boundedFreeModuleInclusionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th boundedFreeModuleInclusionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th boundedFreeModuleInclusionThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) boundedFreeModuleInclusionReading[Car0] {
+	return boundedFreeModuleInclusionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th boundedFreeModuleInclusionReading[Car0]) At(n, B Typed[Nat]) Fact {
+	return th.fact.At(n, B)
+}
+
 type boundedMonomialsAreMonomialsThm struct{ entry *registry.ProofEntry }
 
 func (th boundedMonomialsAreMonomialsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -117,6 +199,18 @@ func (th boundedMonomialsAreMonomialsThm) DepName() string { return th.entry.Nam
 func (th boundedMonomialsAreMonomialsThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th boundedMonomialsAreMonomialsThm) At(n, d Typed[Nat]) Fact {
+	return At(th.entry, n, d)
+}
+
+type boundedMonomialsCardBoundsThm struct{ entry *registry.ProofEntry }
+
+func (th boundedMonomialsCardBoundsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th boundedMonomialsCardBoundsThm) DepName() string { return th.entry.Name }
+
+func (th boundedMonomialsCardBoundsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th boundedMonomialsCardBoundsThm) At(n, d Typed[Nat]) Fact {
 	return At(th.entry, n, d)
 }
 
@@ -148,6 +242,30 @@ func (th boundedMonomialsFiniteThm) At(n, d Typed[Nat]) Fact {
 	return At(th.entry, n, d)
 }
 
+type boundedMonomialsRaiseThm struct{ entry *registry.ProofEntry }
+
+func (th boundedMonomialsRaiseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th boundedMonomialsRaiseThm) DepName() string { return th.entry.Name }
+
+func (th boundedMonomialsRaiseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th boundedMonomialsRaiseThm) At(r, B, j Typed[Nat], m Typed[Fun[Nat, Nat]]) Fact {
+	return At(th.entry, r, B, j, m)
+}
+
+type boundedMonomialsRaiseReading struct{ fact Fact }
+
+func (th boundedMonomialsRaiseReading) AsFact() Fact { return th.fact }
+
+func (th boundedMonomialsRaiseThm) Read(instance any) boundedMonomialsRaiseReading {
+	return boundedMonomialsRaiseReading{fact: Read(th.entry, instance)}
+}
+
+func (th boundedMonomialsRaiseReading) At(B Typed[Nat], m Typed[Fun[Nat, Nat]]) Fact {
+	return th.fact.At(B, m)
+}
+
 type codeSupportBelowThm struct{ entry *registry.ProofEntry }
 
 func (th codeSupportBelowThm) Entry() *registry.ProofEntry { return th.entry }
@@ -158,80 +276,6 @@ func (th codeSupportBelowThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th codeSupportBelowThm) At(n, d, c, x, k Typed[Nat]) Fact {
 	return At(th.entry, n, d, c, x, k)
-}
-
-type codeTermsInSlotsThm struct{ entry *registry.ProofEntry }
-
-func (th codeTermsInSlotsThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th codeTermsInSlotsThm) DepName() string { return th.entry.Name }
-
-func (th codeTermsInSlotsThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th codeTermsInSlotsThm) At(n, d, c, x Typed[Nat]) Fact {
-	return At(th.entry, n, d, c, x)
-}
-
-type coefficientBlockRepresentationThm struct{ entry *registry.ProofEntry }
-
-func (th coefficientBlockRepresentationThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th coefficientBlockRepresentationThm) DepName() string { return th.entry.Name }
-
-func (th coefficientBlockRepresentationThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th coefficientBlockRepresentationThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th coefficientBlockRepresentationThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d, c, k Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
-	return th.Inst[Type0]().At(R, n, d, c, k, P)
-}
-
-type coefficientBlockRepresentationReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th coefficientBlockRepresentationReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th coefficientBlockRepresentationThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coefficientBlockRepresentationReading[Car0] {
-	return coefficientBlockRepresentationReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th coefficientBlockRepresentationReading[Car0]) At[Type0 TypePhantom](n, d, c, k Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
-	return th.fact.At(n, d, c, k, P)
-}
-
-type coefficientRepresentationThm struct{ entry *registry.ProofEntry }
-
-func (th coefficientRepresentationThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th coefficientRepresentationThm) DepName() string { return th.entry.Name }
-
-func (th coefficientRepresentationThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th coefficientRepresentationThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th coefficientRepresentationThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d, c Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
-	return th.Inst[Type0]().At(R, n, d, c, p)
-}
-
-type coefficientRepresentationReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th coefficientRepresentationReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th coefficientRepresentationThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coefficientRepresentationReading[Car0] {
-	return coefficientRepresentationReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th coefficientRepresentationReading[Car0]) At[Type0 TypePhantom](n, d, c Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
-	return th.fact.At(n, d, c, p)
 }
 
 type commonDegreeBoundThm struct{ entry *registry.ProofEntry }
@@ -248,6 +292,68 @@ func (th commonDegreeBoundThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th commonDegreeBoundThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, k Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, k, P)
+}
+
+type coordinateProductEquationsThm struct{ entry *registry.ProofEntry }
+
+func (th coordinateProductEquationsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coordinateProductEquationsThm) DepName() string { return th.entry.Name }
+
+func (th coordinateProductEquationsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coordinateProductEquationsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th coordinateProductEquationsThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Nat]], I Typed[Set[Type1]], p Typed[Fun[Fun[Nat, Nat], Type0]], q Typed[Fun2[Type1, Fun[Nat, Nat], Type0]], x, y Typed[Fun[Type1, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, I, p, q, x, y)
+}
+
+type coordinateProductEquationsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th coordinateProductEquationsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th coordinateProductEquationsThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coordinateProductEquationsReading[Car0] {
+	return coordinateProductEquationsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th coordinateProductEquationsReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Nat]], I Typed[Set[Type1]], p Typed[Fun[Fun[Nat, Nat], Type0]], q Typed[Fun2[Type1, Fun[Nat, Nat], Type0]], x, y Typed[Fun[Type1, Nat]]) Fact {
+	return th.fact.At(S, I, p, q, x, y)
+}
+
+type coordinateSumPolynomialThm struct{ entry *registry.ProofEntry }
+
+func (th coordinateSumPolynomialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coordinateSumPolynomialThm) DepName() string { return th.entry.Name }
+
+func (th coordinateSumPolynomialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coordinateSumPolynomialThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th coordinateSumPolynomialThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Nat]], E Typed[Set[Type1]], j Typed[Fun[Type1, Nat]], p Typed[Fun2[Type1, Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, E, j, p)
+}
+
+type coordinateSumPolynomialReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th coordinateSumPolynomialReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th coordinateSumPolynomialThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coordinateSumPolynomialReading[Car0] {
+	return coordinateSumPolynomialReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th coordinateSumPolynomialReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Nat]], E Typed[Set[Type1]], j Typed[Fun[Type1, Nat]], p Typed[Fun2[Type1, Nat, Type0]]) Fact {
+	return th.fact.At(S, E, j, p)
 }
 
 type decodeCongruenceThm struct{ entry *registry.ProofEntry }
@@ -341,37 +447,6 @@ func (th decodeImageReading[Car0, Car1]) At[Type0 TypePhantom](n, d, c Typed[Nat
 	return th.fact.At(n, d, c, ρ)
 }
 
-type decodePolynomialBoundThm struct{ entry *registry.ProofEntry }
-
-func (th decodePolynomialBoundThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th decodePolynomialBoundThm) DepName() string { return th.entry.Name }
-
-func (th decodePolynomialBoundThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th decodePolynomialBoundThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th decodePolynomialBoundThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d, c Typed[Nat], ρ Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, n, d, c, ρ)
-}
-
-type decodePolynomialBoundReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th decodePolynomialBoundReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th decodePolynomialBoundThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) decodePolynomialBoundReading[Car0] {
-	return decodePolynomialBoundReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th decodePolynomialBoundReading[Car0]) At[Type0 TypePhantom](n, d, c Typed[Nat], ρ Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(n, d, c, ρ)
-}
-
 type decodePolynomialsCongruenceThm struct{ entry *registry.ProofEntry }
 
 func (th decodePolynomialsCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
@@ -418,22 +493,6 @@ func (th decodePolynomialsDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th decodePolynomialsDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d, c Typed[Nat], ρ Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(R, n, d, c, ρ, j)
-}
-
-type decodeTupleApartThm struct{ entry *registry.ProofEntry }
-
-func (th decodeTupleApartThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th decodeTupleApartThm) DepName() string { return th.entry.Name }
-
-func (th decodeTupleApartThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th decodeTupleApartThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th decodeTupleApartThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, x, s, k Typed[Nat], ρ, u Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, n, x, s, k, ρ, u)
 }
 
 type decodeTupleCongruenceThm struct{ entry *registry.ProofEntry }
@@ -501,81 +560,6 @@ func (th decodeTupleImageThm) Read[S interface {
 
 func (th decodeTupleImageReading[Car0, Car1]) At[Type0 TypePhantom](n, x Typed[Nat], ρ Typed[Fun[Nat, Type0]]) Fact {
 	return th.fact.At(n, x, ρ)
-}
-
-type decodeTupleMonomialValueThm struct{ entry *registry.ProofEntry }
-
-func (th decodeTupleMonomialValueThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th decodeTupleMonomialValueThm) DepName() string { return th.entry.Name }
-
-func (th decodeTupleMonomialValueThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th decodeTupleMonomialValueThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th decodeTupleMonomialValueThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d, x Typed[Nat], ρ Typed[Fun[Nat, Type0]], m Typed[Fun[Nat, Nat]]) Fact {
-	return th.Inst[Type0]().At(R, n, d, x, ρ, m)
-}
-
-type decodeTupleMonomialValueReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th decodeTupleMonomialValueReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th decodeTupleMonomialValueThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) decodeTupleMonomialValueReading[Car0] {
-	return decodeTupleMonomialValueReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th decodeTupleMonomialValueReading[Car0]) At[Type0 TypePhantom](n, d, x Typed[Nat], ρ Typed[Fun[Nat, Type0]], m Typed[Fun[Nat, Nat]]) Fact {
-	return th.fact.At(n, d, x, ρ, m)
-}
-
-type decodeTupleRingTupleThm struct{ entry *registry.ProofEntry }
-
-func (th decodeTupleRingTupleThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th decodeTupleRingTupleThm) DepName() string { return th.entry.Name }
-
-func (th decodeTupleRingTupleThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th decodeTupleRingTupleThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th decodeTupleRingTupleThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, x Typed[Nat], ρ Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, n, x, ρ)
-}
-
-type decodeUpdatedTupleThm struct{ entry *registry.ProofEntry }
-
-func (th decodeUpdatedTupleThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th decodeUpdatedTupleThm) DepName() string { return th.entry.Name }
-
-func (th decodeUpdatedTupleThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th decodeUpdatedTupleThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th decodeUpdatedTupleThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, x Typed[Nat], ρ, y Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, n, x, ρ, y)
-}
-
-type decodeUpdatedTupleReading struct{ fact Fact }
-
-func (th decodeUpdatedTupleReading) AsFact() Fact { return th.fact }
-
-func (th decodeUpdatedTupleThm) Read(instance any) decodeUpdatedTupleReading {
-	return decodeUpdatedTupleReading{fact: Read(th.entry, instance)}
-}
-
-func (th decodeUpdatedTupleReading) At[Type0 TypePhantom](x Typed[Nat], ρ Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(x, ρ)
 }
 
 type encodeInCarrierThm struct{ entry *registry.ProofEntry }
@@ -724,16 +708,222 @@ func (th existsRangeTupleBridgeThm) At[Type0, Type1 TypePhantom](R Typed[RingOps
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, e, s, n, σ, φ, Q)
 }
 
-type monomialSlotsThm struct{ entry *registry.ProofEntry }
+type fixedParameterFactorsThm struct{ entry *registry.ProofEntry }
 
-func (th monomialSlotsThm) Entry() *registry.ProofEntry { return th.entry }
+func (th fixedParameterFactorsThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th monomialSlotsThm) DepName() string { return th.entry.Name }
+func (th fixedParameterFactorsThm) DepName() string { return th.entry.Name }
 
-func (th monomialSlotsThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th fixedParameterFactorsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th monomialSlotsThm) At(n, d Typed[Nat]) Fact {
-	return At(th.entry, n, d)
+func (th fixedParameterFactorsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th fixedParameterFactorsThm) At[Type0, Type1 TypePhantom](T Typed[RingOps[Type0]], k Typed[Set[Type0]], S Typed[Set[Nat]], y Typed[Type0], c, d Typed[Fun2[Type1, Fun[Nat, Nat], Type0]], l Typed[List[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, k, S, y, c, d, l)
+}
+
+type fixedParameterFactorsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th fixedParameterFactorsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th fixedParameterFactorsThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fixedParameterFactorsReading[Car0] {
+	return fixedParameterFactorsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th fixedParameterFactorsReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], S Typed[Set[Nat]], y *Member[Type0, Car0], c, d Typed[Fun2[Type1, Fun[Nat, Nat], Type0]], l Typed[List[Type1]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(k, S, y, c, d, l), y)
+}
+
+type indexedParameterExpressionsThm struct{ entry *registry.ProofEntry }
+
+func (th indexedParameterExpressionsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedParameterExpressionsThm) DepName() string { return th.entry.Name }
+
+func (th indexedParameterExpressionsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedParameterExpressionsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th indexedParameterExpressionsThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type1]], n, x, c Typed[Nat], P Typed[Fun2[Type1, Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, n, x, c, P)
+}
+
+type indexedParameterExpressionsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th indexedParameterExpressionsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th indexedParameterExpressionsThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) indexedParameterExpressionsReading[Car0] {
+	return indexedParameterExpressionsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th indexedParameterExpressionsReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Type1]], n, x, c Typed[Nat], P Typed[Fun2[Type1, Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(S, n, x, c, P)
+}
+
+type linearFormPolynomialThm struct{ entry *registry.ProofEntry }
+
+func (th linearFormPolynomialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th linearFormPolynomialThm) DepName() string { return th.entry.Name }
+
+func (th linearFormPolynomialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th linearFormPolynomialThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th linearFormPolynomialThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Nat]], E Typed[Set[Type1]], j Typed[Fun[Type1, Nat]], c Typed[Fun[Type1, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, E, j, c)
+}
+
+type linearFormPolynomialReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th linearFormPolynomialReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th linearFormPolynomialThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) linearFormPolynomialReading[Car0] {
+	return linearFormPolynomialReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th linearFormPolynomialReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Nat]], E Typed[Set[Type1]], j Typed[Fun[Type1, Nat]], c Typed[Fun[Type1, Type0]]) Fact {
+	return th.fact.At(S, E, j, c)
+}
+
+type parameterCoefficientFamilyThm struct{ entry *registry.ProofEntry }
+
+func (th parameterCoefficientFamilyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th parameterCoefficientFamilyThm) DepName() string { return th.entry.Name }
+
+func (th parameterCoefficientFamilyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th parameterCoefficientFamilyThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th parameterCoefficientFamilyThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, B Typed[Set[Type0]], h Typed[Fun2[Type0, Nat, Type0]], S Typed[Set[Nat]], P Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, k, B, h, S, P)
+}
+
+type parameterCoefficientFamilyReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th parameterCoefficientFamilyReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th parameterCoefficientFamilyThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) parameterCoefficientFamilyReading[Car0] {
+	return parameterCoefficientFamilyReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th parameterCoefficientFamilyReading[Car0]) At[Type0 TypePhantom](k, B Typed[Set[Type0]], h Typed[Fun2[Type0, Nat, Type0]], S Typed[Set[Nat]], P Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(k, B, h, S, P)
+}
+
+type parameterEvaluationOnSlotsThm struct{ entry *registry.ProofEntry }
+
+func (th parameterEvaluationOnSlotsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th parameterEvaluationOnSlotsThm) DepName() string { return th.entry.Name }
+
+func (th parameterEvaluationOnSlotsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th parameterEvaluationOnSlotsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th parameterEvaluationOnSlotsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Nat]], p Typed[Fun[Fun[Nat, Nat], Type0]], u, v Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, S, p, u, v)
+}
+
+type parameterFactorProductThm struct{ entry *registry.ProofEntry }
+
+func (th parameterFactorProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th parameterFactorProductThm) DepName() string { return th.entry.Name }
+
+func (th parameterFactorProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th parameterFactorProductThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th parameterFactorProductThm) At[Type0, Type1 TypePhantom](R, T Typed[RingOps[Type0]], S Typed[Set[Nat]], c, d Typed[Fun2[Type1, Fun[Nat, Nat], Type0]], l Typed[List[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, T, S, c, d, l)
+}
+
+type parameterPolynomialVectorsThm struct{ entry *registry.ProofEntry }
+
+func (th parameterPolynomialVectorsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th parameterPolynomialVectorsThm) DepName() string { return th.entry.Name }
+
+func (th parameterPolynomialVectorsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th parameterPolynomialVectorsThm) Inst(bindA, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC)
+}
+
+func (th parameterPolynomialVectorsThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Type1]], n, x, c Typed[Nat], P Typed[Fun3[Type1, Nat, Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1]()).At(R, S, n, x, c, P)
+}
+
+type parameterPolynomialVectorsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th parameterPolynomialVectorsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th parameterPolynomialVectorsThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) parameterPolynomialVectorsReading[Car0] {
+	return parameterPolynomialVectorsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th parameterPolynomialVectorsReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[Set[Type1]], n, x, c Typed[Nat], P Typed[Fun3[Type1, Nat, Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(S, n, x, c, P)
+}
+
+type parametricSpanProductThm struct{ entry *registry.ProofEntry }
+
+func (th parametricSpanProductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th parametricSpanProductThm) DepName() string { return th.entry.Name }
+
+func (th parametricSpanProductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th parametricSpanProductThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th parametricSpanProductThm) At[Type0, Type1, Type2 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], I Typed[Set[Nat]], K Typed[Set[Fun[Nat, Type0]]], U Typed[Fun2[Type1, Type2, Bool]], H Typed[Fun3[Type1, Type2, Fun[Nat, Nat], Type0]], N Typed[Fun3[Fun[Nat, Type0], Type1, Type0, Bool]], l Typed[List[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(L, S, I, K, U, H, N, l)
+}
+
+type parametricSpanProductReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th parametricSpanProductReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th parametricSpanProductThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) parametricSpanProductReading[Car0] {
+	return parametricSpanProductReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th parametricSpanProductReading[Car0]) At[Type0, Type1, Type2 TypePhantom](S Typed[Set[Type0]], I Typed[Set[Nat]], K Typed[Set[Fun[Nat, Type0]]], U Typed[Fun2[Type1, Type2, Bool]], H Typed[Fun3[Type1, Type2, Fun[Nat, Nat], Type0]], N Typed[Fun3[Fun[Nat, Type0], Type1, Type0, Bool]], l Typed[List[Type1]]) Fact {
+	return th.fact.At(S, I, K, U, H, N, l)
 }
 
 type polynomialBoundDefThm struct{ entry *registry.ProofEntry }
@@ -858,22 +1048,6 @@ func (th polynomialDeterminedByValuesReading[Car0]) At[Type0 TypePhantom](N Type
 	return th.fact.At(N, p, q)
 }
 
-type polynomialMapCongruenceThm struct{ entry *registry.ProofEntry }
-
-func (th polynomialMapCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th polynomialMapCongruenceThm) DepName() string { return th.entry.Name }
-
-func (th polynomialMapCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th polynomialMapCongruenceThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th polynomialMapCongruenceThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], P, Q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
-	return th.Inst[Type0]().At(R, n, P, Q)
-}
-
 type polynomialMapDefThm struct{ entry *registry.ProofEntry }
 
 func (th polynomialMapDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -996,6 +1170,68 @@ func (th polynomialMapSurjectiveDefThm) At[Type0 TypePhantom](R Typed[RingOps[Ty
 	return th.Inst[Type0]().At(R, n, P)
 }
 
+type polynomialMultipleZerosThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialMultipleZerosThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialMultipleZerosThm) DepName() string { return th.entry.Name }
+
+func (th polynomialMultipleZerosThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialMultipleZerosThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialMultipleZerosThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S Typed[Set[Nat]], P Typed[Fun[Fun[Nat, Nat], Type0]], c Typed[Type0], x Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, S, P, c, x)
+}
+
+type polynomialMultipleZerosReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialMultipleZerosReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialMultipleZerosThm) Read[S interface {
+	proof.StructurePhantom
+	integral_domain.IntegralDomainStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialMultipleZerosReading[Car0] {
+	return polynomialMultipleZerosReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialMultipleZerosReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Nat]], P Typed[Fun[Fun[Nat, Nat], Type0]], c *Member[Type0, Car0], x Typed[Fun[Nat, Type0]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(S, P, c, x), c)
+}
+
+type polynomialValueConstThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialValueConstThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialValueConstThm) DepName() string { return th.entry.Name }
+
+func (th polynomialValueConstThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialValueConstThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialValueConstThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Fun[Nat, Type0]], c Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, x, c)
+}
+
+type polynomialValueConstReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialValueConstReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialValueConstThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialValueConstReading[Car0] {
+	return polynomialValueConstReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialValueConstReading[Car0]) At[Type0 TypePhantom](x Typed[Fun[Nat, Type0]], c *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(x, c), c)
+}
+
 type polynomialValueDefThm struct{ entry *registry.ProofEntry }
 
 func (th polynomialValueDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1014,6 +1250,146 @@ func (th polynomialValueDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th polynomialValueDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Fun[Fun[Nat, Nat], Type0]], x Typed[Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, p, x)
+}
+
+type polynomialValueHomThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialValueHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialValueHomThm) DepName() string { return th.entry.Name }
+
+func (th polynomialValueHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialValueHomThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialValueHomThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Fun[Nat, Type0]], S Typed[Set[Nat]]) Fact {
+	return th.Inst[Type0]().At(R, x, S)
+}
+
+type polynomialValueHomReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialValueHomReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialValueHomThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialValueHomReading[Car0] {
+	return polynomialValueHomReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialValueHomReading[Car0]) At[Type0 TypePhantom](x Typed[Fun[Nat, Type0]], S Typed[Set[Nat]]) Fact {
+	return th.fact.At(x, S)
+}
+
+type polynomialValueInThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialValueInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialValueInThm) DepName() string { return th.entry.Name }
+
+func (th polynomialValueInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialValueInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialValueInThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Fun[Nat, Type0]], S Typed[Set[Nat]], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, x, S, p)
+}
+
+type polynomialValueInReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialValueInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialValueInThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialValueInReading[Car0] {
+	return polynomialValueInReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialValueInReading[Car0]) At[Type0 TypePhantom](x Typed[Fun[Nat, Type0]], S Typed[Set[Nat]], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(x, S, p)
+}
+
+type polynomialValueMulThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialValueMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialValueMulThm) DepName() string { return th.entry.Name }
+
+func (th polynomialValueMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialValueMulThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialValueMulThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Fun[Nat, Type0]], S Typed[Set[Nat]], p, q Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, x, S, p, q)
+}
+
+type polynomialValueMulReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialValueMulReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialValueMulThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialValueMulReading[Car0] {
+	return polynomialValueMulReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialValueMulReading[Car0]) At[Type0 TypePhantom](x Typed[Fun[Nat, Type0]], S Typed[Set[Nat]], p, q Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(x, S, p, q)
+}
+
+type polynomialValueVarThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialValueVarThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialValueVarThm) DepName() string { return th.entry.Name }
+
+func (th polynomialValueVarThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialValueVarThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialValueVarThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, x, i)
+}
+
+type polynomialValueVarReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialValueVarReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialValueVarThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialValueVarReading[Car0] {
+	return polynomialValueVarReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialValueVarReading[Car0]) At[Type0 TypePhantom](x Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
+	return th.fact.At(x, i)
+}
+
+type polynomialValueZeroThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialValueZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialValueZeroThm) DepName() string { return th.entry.Name }
+
+func (th polynomialValueZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialValueZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialValueZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], x Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, x)
 }
 
 type polynomialVanishingIsZeroThm struct{ entry *registry.ProofEntry }
@@ -1045,6 +1421,130 @@ func (th polynomialVanishingIsZeroThm) Read[S interface {
 
 func (th polynomialVanishingIsZeroReading[Car0]) At[Type0 TypePhantom](N Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(N, p)
+}
+
+type reindexedGeneratorIdealThm struct{ entry *registry.ProofEntry }
+
+func (th reindexedGeneratorIdealThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th reindexedGeneratorIdealThm) DepName() string { return th.entry.Name }
+
+func (th reindexedGeneratorIdealThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th reindexedGeneratorIdealThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th reindexedGeneratorIdealThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type1]], T, S Typed[Set[Nat]], j Typed[Fun2[Type1, Nat, Nat]], U Typed[Fun2[Type1, Type2, Bool]], H Typed[Fun3[Type1, Type2, Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, I, T, S, j, U, H)
+}
+
+type reindexedGeneratorIdealReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th reindexedGeneratorIdealReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th reindexedGeneratorIdealThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) reindexedGeneratorIdealReading[Car0] {
+	return reindexedGeneratorIdealReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th reindexedGeneratorIdealReading[Car0]) At[Type0, Type1, Type2 TypePhantom](I Typed[Set[Type1]], T, S Typed[Set[Nat]], j Typed[Fun2[Type1, Nat, Nat]], U Typed[Fun2[Type1, Type2, Bool]], H Typed[Fun3[Type1, Type2, Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(I, T, S, j, U, H)
+}
+
+type reindexedPolynomialSystemsThm struct{ entry *registry.ProofEntry }
+
+func (th reindexedPolynomialSystemsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th reindexedPolynomialSystemsThm) DepName() string { return th.entry.Name }
+
+func (th reindexedPolynomialSystemsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th reindexedPolynomialSystemsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th reindexedPolynomialSystemsThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], I Typed[Set[Type1]], T, S Typed[Set[Nat]], j Typed[Fun2[Type1, Nat, Nat]], D Typed[Fun2[Type1, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, I, T, S, j, D)
+}
+
+type reindexedPolynomialSystemsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th reindexedPolynomialSystemsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th reindexedPolynomialSystemsThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) reindexedPolynomialSystemsReading[Car0] {
+	return reindexedPolynomialSystemsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th reindexedPolynomialSystemsReading[Car0]) At[Type0, Type1 TypePhantom](I Typed[Set[Type1]], T, S Typed[Set[Nat]], j Typed[Fun2[Type1, Nat, Nat]], D Typed[Fun2[Type1, Fun[Fun[Nat, Nat], Type0], Bool]]) Fact {
+	return th.fact.At(I, T, S, j, D)
+}
+
+type renameParametersThm struct{ entry *registry.ProofEntry }
+
+func (th renameParametersThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th renameParametersThm) DepName() string { return th.entry.Name }
+
+func (th renameParametersThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th renameParametersThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th renameParametersThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], S, T Typed[Set[Nat]], j Typed[Fun[Nat, Nat]], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, S, T, j, p)
+}
+
+type renameParametersReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th renameParametersReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th renameParametersThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) renameParametersReading[Car0] {
+	return renameParametersReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th renameParametersReading[Car0]) At[Type0 TypePhantom](S, T Typed[Set[Nat]], j Typed[Fun[Nat, Nat]], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(S, T, j, p)
+}
+
+type residueDifferencePolynomialThm struct{ entry *registry.ProofEntry }
+
+func (th residueDifferencePolynomialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th residueDifferencePolynomialThm) DepName() string { return th.entry.Name }
+
+func (th residueDifferencePolynomialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th residueDifferencePolynomialThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th residueDifferencePolynomialThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k Typed[Set[Type0]], S Typed[Set[Nat]], i, n Typed[Nat], P Typed[Fun[Fun[Nat, Nat], Type0]], z Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(R, k, S, i, n, P, z)
+}
+
+type residueDifferencePolynomialReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th residueDifferencePolynomialReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th residueDifferencePolynomialThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) residueDifferencePolynomialReading[Car0] {
+	return residueDifferencePolynomialReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th residueDifferencePolynomialReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]], S Typed[Set[Nat]], i, n Typed[Nat], P Typed[Fun[Fun[Nat, Nat], Type0]], z *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(k, S, i, n, P, z), z)
 }
 
 type ringTupleDefThm struct{ entry *registry.ProofEntry }
@@ -1111,37 +1611,6 @@ func (th ringTuplesFiniteThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n T
 	return th.Inst[Type0]().At(R, n)
 }
 
-type substituteLastVariableThm struct{ entry *registry.ProofEntry }
-
-func (th substituteLastVariableThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th substituteLastVariableThm) DepName() string { return th.entry.Name }
-
-func (th substituteLastVariableThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th substituteLastVariableThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th substituteLastVariableThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], N Typed[Nat], t Typed[Type0], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
-	return th.Inst[Type0]().At(R, N, t, p)
-}
-
-type substituteLastVariableReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th substituteLastVariableReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th substituteLastVariableThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) substituteLastVariableReading[Car0] {
-	return substituteLastVariableReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th substituteLastVariableReading[Car0]) At[Type0 TypePhantom](N Typed[Nat], t *Member[Type0, Car0], p Typed[Fun[Fun[Nat, Nat], Type0]]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(N, t, p), t)
-}
-
 type tupleOfPolynomialThm struct{ entry *registry.ProofEntry }
 
 func (th tupleOfPolynomialThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1172,21 +1641,6 @@ func (th tuplesAsVectorsThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th tuplesAsVectorsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], a Typed[Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(R, n, a)
-}
-
-type tuplesAsVectorsReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th tuplesAsVectorsReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th tuplesAsVectorsThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) tuplesAsVectorsReading[Car0] {
-	return tuplesAsVectorsReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th tuplesAsVectorsReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], a Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(n, a)
 }
 
 type twoStageEvaluationThm struct{ entry *registry.ProofEntry }
@@ -1287,6 +1741,391 @@ func (th univariateCodeSupportThm) At(n, c, x Typed[Nat]) Fact {
 	return At(th.entry, n, c, x)
 }
 
+type zeroInversePolynomialSystemsThm struct{ entry *registry.ProofEntry }
+
+func (th zeroInversePolynomialSystemsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th zeroInversePolynomialSystemsThm) DepName() string { return th.entry.Name }
+
+func (th zeroInversePolynomialSystemsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th zeroInversePolynomialSystemsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th zeroInversePolynomialSystemsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], T Typed[Set[Nat]], D Typed[Set[Fun[Fun[Nat, Nat], Type0]]], e, i Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, T, D, e, i)
+}
+
+type zeroInversePolynomialSystemsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th zeroInversePolynomialSystemsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th zeroInversePolynomialSystemsThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) zeroInversePolynomialSystemsReading[Car0] {
+	return zeroInversePolynomialSystemsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th zeroInversePolynomialSystemsReading[Car0]) At[Type0 TypePhantom](T Typed[Set[Nat]], D Typed[Set[Fun[Fun[Nat, Nat], Type0]]], e, i Typed[Nat]) Fact {
+	return th.fact.At(T, D, e, i)
+}
+
+type codeTermsInSlotsThm struct{ entry *registry.ProofEntry }
+
+func (th codeTermsInSlotsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th codeTermsInSlotsThm) DepName() string { return th.entry.Name }
+
+func (th codeTermsInSlotsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th codeTermsInSlotsThm) At(n, d, c, x Typed[Nat]) Fact {
+	return At(th.entry, n, d, c, x)
+}
+
+type coefficientBlockRepresentationThm struct{ entry *registry.ProofEntry }
+
+func (th coefficientBlockRepresentationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coefficientBlockRepresentationThm) DepName() string { return th.entry.Name }
+
+func (th coefficientBlockRepresentationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coefficientBlockRepresentationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coefficientBlockRepresentationThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d, c, k Typed[Nat], P Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, d, c, k, P)
+}
+
+type coefficientCountDefThm struct{ entry *registry.ProofEntry }
+
+func (th coefficientCountDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coefficientCountDefThm) DepName() string { return th.entry.Name }
+
+func (th coefficientCountDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coefficientCountDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th coefficientCountDefThm) At(n, d Typed[Nat]) Fact {
+	return At(th.entry, n, d)
+}
+
+type coefficientRepresentationThm struct{ entry *registry.ProofEntry }
+
+func (th coefficientRepresentationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coefficientRepresentationThm) DepName() string { return th.entry.Name }
+
+func (th coefficientRepresentationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coefficientRepresentationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coefficientRepresentationThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d, c Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, d, c, p)
+}
+
+type coefficientRepresentationReading struct{ fact Fact }
+
+func (th coefficientRepresentationReading) AsFact() Fact { return th.fact }
+
+func (th coefficientRepresentationThm) Read(instance any) coefficientRepresentationReading {
+	return coefficientRepresentationReading{fact: Read(th.entry, instance)}
+}
+
+func (th coefficientRepresentationReading) At(c Typed[Nat]) Fact {
+	return th.fact.At(c)
+}
+
+type coefficientwiseLinearEvaluationThm struct{ entry *registry.ProofEntry }
+
+func (th coefficientwiseLinearEvaluationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coefficientwiseLinearEvaluationThm) DepName() string { return th.entry.Name }
+
+func (th coefficientwiseLinearEvaluationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coefficientwiseLinearEvaluationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coefficientwiseLinearEvaluationThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, V, W Typed[Set[Type0]], q Typed[Fun[Type0, Type0]], S Typed[Set[Nat]], P Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, k, V, W, q, S, P)
+}
+
+type coefficientwiseLinearEvaluationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th coefficientwiseLinearEvaluationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th coefficientwiseLinearEvaluationThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coefficientwiseLinearEvaluationReading[Car0] {
+	return coefficientwiseLinearEvaluationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th coefficientwiseLinearEvaluationReading[Car0]) At[Type0 TypePhantom](k, V, W Typed[Set[Type0]], q Typed[Fun[Type0, Type0]], S Typed[Set[Nat]], P Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(k, V, W, q, S, P)
+}
+
+type decodePolynomialBoundThm struct{ entry *registry.ProofEntry }
+
+func (th decodePolynomialBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th decodePolynomialBoundThm) DepName() string { return th.entry.Name }
+
+func (th decodePolynomialBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th decodePolynomialBoundThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th decodePolynomialBoundThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d, c Typed[Nat], ρ Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, d, c, ρ)
+}
+
+type decodePolynomialDefThm struct{ entry *registry.ProofEntry }
+
+func (th decodePolynomialDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th decodePolynomialDefThm) DepName() string { return th.entry.Name }
+
+func (th decodePolynomialDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th decodePolynomialDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th decodePolynomialDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th decodePolynomialDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d, c Typed[Nat], ρ Typed[Fun[Nat, Type0]], m Typed[Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(R, n, d, c, ρ, m)
+}
+
+type decodeTupleApartThm struct{ entry *registry.ProofEntry }
+
+func (th decodeTupleApartThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th decodeTupleApartThm) DepName() string { return th.entry.Name }
+
+func (th decodeTupleApartThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th decodeTupleApartThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th decodeTupleApartThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, x, s, k Typed[Nat], ρ, u Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, x, s, k, ρ, u)
+}
+
+type decodeTupleMonomialValueThm struct{ entry *registry.ProofEntry }
+
+func (th decodeTupleMonomialValueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th decodeTupleMonomialValueThm) DepName() string { return th.entry.Name }
+
+func (th decodeTupleMonomialValueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th decodeTupleMonomialValueThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th decodeTupleMonomialValueThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d, x Typed[Nat], ρ Typed[Fun[Nat, Type0]], m Typed[Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(R, n, d, x, ρ, m)
+}
+
+type decodeTupleRingTupleThm struct{ entry *registry.ProofEntry }
+
+func (th decodeTupleRingTupleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th decodeTupleRingTupleThm) DepName() string { return th.entry.Name }
+
+func (th decodeTupleRingTupleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th decodeTupleRingTupleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th decodeTupleRingTupleThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, x Typed[Nat], ρ Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, x, ρ)
+}
+
+type decodeUpdatedTupleThm struct{ entry *registry.ProofEntry }
+
+func (th decodeUpdatedTupleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th decodeUpdatedTupleThm) DepName() string { return th.entry.Name }
+
+func (th decodeUpdatedTupleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th decodeUpdatedTupleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th decodeUpdatedTupleThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, x Typed[Nat], ρ, y Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, x, ρ, y)
+}
+
+type decodeUpdatedTupleReading struct{ fact Fact }
+
+func (th decodeUpdatedTupleReading) AsFact() Fact { return th.fact }
+
+func (th decodeUpdatedTupleThm) Read(instance any) decodeUpdatedTupleReading {
+	return decodeUpdatedTupleReading{fact: Read(th.entry, instance)}
+}
+
+func (th decodeUpdatedTupleReading) At[Type0 TypePhantom](x Typed[Nat], ρ Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(x, ρ)
+}
+
+type encodePolynomialsDefThm struct{ entry *registry.ProofEntry }
+
+func (th encodePolynomialsDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th encodePolynomialsDefThm) DepName() string { return th.entry.Name }
+
+func (th encodePolynomialsDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th encodePolynomialsDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th encodePolynomialsDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+type monomialListingDefThm struct{ entry *registry.ProofEntry }
+
+func (th monomialListingDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monomialListingDefThm) DepName() string { return th.entry.Name }
+
+func (th monomialListingDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monomialListingDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th monomialListingDefThm) At(n, d Typed[Nat]) Fact {
+	return At(th.entry, n, d)
+}
+
+type monomialSlotDefThm struct{ entry *registry.ProofEntry }
+
+func (th monomialSlotDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monomialSlotDefThm) DepName() string { return th.entry.Name }
+
+func (th monomialSlotDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monomialSlotDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th monomialSlotDefThm) At(n, d Typed[Nat], m Typed[Fun[Nat, Nat]]) Fact {
+	return At(th.entry, n, d, m)
+}
+
+type monomialSlotsThm struct{ entry *registry.ProofEntry }
+
+func (th monomialSlotsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monomialSlotsThm) DepName() string { return th.entry.Name }
+
+func (th monomialSlotsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monomialSlotsThm) At(n, d Typed[Nat]) Fact {
+	return At(th.entry, n, d)
+}
+
+type polynomialCodeDefThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialCodeDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialCodeDefThm) DepName() string { return th.entry.Name }
+
+func (th polynomialCodeDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialCodeDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th polynomialCodeDefThm) At(n, d, c, x Typed[Nat]) Fact {
+	return At(th.entry, n, d, c, x)
+}
+
+type polynomialMapCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialMapCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialMapCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th polynomialMapCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialMapCongruenceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialMapCongruenceThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], P, Q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, P, Q)
+}
+
+type substituteLastVariableThm struct{ entry *registry.ProofEntry }
+
+func (th substituteLastVariableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th substituteLastVariableThm) DepName() string { return th.entry.Name }
+
+func (th substituteLastVariableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th substituteLastVariableThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th substituteLastVariableThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], N Typed[Nat], t Typed[Type0], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(R, N, t, p)
+}
+
+type substituteLastVariableReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th substituteLastVariableReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th substituteLastVariableThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) substituteLastVariableReading[Car0] {
+	return substituteLastVariableReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th substituteLastVariableReading[Car0]) At[Type0 TypePhantom](N Typed[Nat], t *Member[Type0, Car0], p Typed[Fun[Fun[Nat, Nat], Type0]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(N, t, p), t)
+}
+
+type univariateCodeDefThm struct{ entry *registry.ProofEntry }
+
+func (th univariateCodeDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th univariateCodeDefThm) DepName() string { return th.entry.Name }
+
+func (th univariateCodeDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th univariateCodeDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th univariateCodeDefThm) At(n, c, x Typed[Nat]) Fact {
+	return At(th.entry, n, c, x)
+}
+
 type univariatePolynomialValueThm struct{ entry *registry.ProofEntry }
 
 func (th univariatePolynomialValueThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1347,120 +2186,4 @@ func (th zeroAfterEverySubstitutionThm) Read[S interface {
 
 func (th zeroAfterEverySubstitutionReading[Car0]) At[Type0 TypePhantom](y Typed[Nat], p Typed[Fun[Fun[Nat, Nat], Type0]]) Fact {
 	return th.fact.At(y, p)
-}
-
-type coefficientCountDefThm struct{ entry *registry.ProofEntry }
-
-func (th coefficientCountDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th coefficientCountDefThm) DepName() string { return th.entry.Name }
-
-func (th coefficientCountDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th coefficientCountDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th coefficientCountDefThm) At(n, d Typed[Nat]) Fact {
-	return At(th.entry, n, d)
-}
-
-type decodePolynomialDefThm struct{ entry *registry.ProofEntry }
-
-func (th decodePolynomialDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th decodePolynomialDefThm) DepName() string { return th.entry.Name }
-
-func (th decodePolynomialDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th decodePolynomialDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th decodePolynomialDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th decodePolynomialDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n, d, c Typed[Nat], ρ Typed[Fun[Nat, Type0]], m Typed[Fun[Nat, Nat]]) Fact {
-	return th.Inst[Type0]().At(R, n, d, c, ρ, m)
-}
-
-type encodePolynomialsDefThm struct{ entry *registry.ProofEntry }
-
-func (th encodePolynomialsDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th encodePolynomialsDefThm) DepName() string { return th.entry.Name }
-
-func (th encodePolynomialsDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th encodePolynomialsDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th encodePolynomialsDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-type monomialListingDefThm struct{ entry *registry.ProofEntry }
-
-func (th monomialListingDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th monomialListingDefThm) DepName() string { return th.entry.Name }
-
-func (th monomialListingDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th monomialListingDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th monomialListingDefThm) At(n, d Typed[Nat]) Fact {
-	return At(th.entry, n, d)
-}
-
-type monomialSlotDefThm struct{ entry *registry.ProofEntry }
-
-func (th monomialSlotDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th monomialSlotDefThm) DepName() string { return th.entry.Name }
-
-func (th monomialSlotDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th monomialSlotDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th monomialSlotDefThm) At(n, d Typed[Nat], m Typed[Fun[Nat, Nat]]) Fact {
-	return At(th.entry, n, d, m)
-}
-
-type polynomialCodeDefThm struct{ entry *registry.ProofEntry }
-
-func (th polynomialCodeDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th polynomialCodeDefThm) DepName() string { return th.entry.Name }
-
-func (th polynomialCodeDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th polynomialCodeDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th polynomialCodeDefThm) At(n, d, c, x Typed[Nat]) Fact {
-	return At(th.entry, n, d, c, x)
-}
-
-type univariateCodeDefThm struct{ entry *registry.ProofEntry }
-
-func (th univariateCodeDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th univariateCodeDefThm) DepName() string { return th.entry.Name }
-
-func (th univariateCodeDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th univariateCodeDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th univariateCodeDefThm) At(n, c, x Typed[Nat]) Fact {
-	return At(th.entry, n, c, x)
 }

@@ -3,7 +3,8 @@
 // scaled by a member of the subring that clears its coefficients, is
 // integral over it. An element algebraic over a subfield is integral over
 // the subfield, and one integral over a set is integral over any larger
-// set.
+// set and over a finite subset of it, so that integral closure passes to a
+// directed union.
 
 package integral_element
 
@@ -13,6 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -22,6 +24,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
@@ -55,7 +58,7 @@ var IntegralAddNegMul = integralAddNegMulThm{family.Add(registry.ProofEntry{
 			{Name: "Sxy", Text: "polynomial_image(field_ring(L), «Sx», y)"},
 			{Name: "powers", Text: "λw:A. λf:(num → A). " +
 				"    {monoid_pow(L.mul, L.one, w, i) | i:num | i < polynomial_degree(f)}"},
-			{Name: "products", Text: "λU:set(A). λV:set(A). {b * c | b:A, c:A | b ∈ U ∧ c ∈ V}"},
+			{Name: "products", Text: "λU V:set(A). {b * c | b:A, c:A | b ∈ U ∧ c ∈ V}"},
 		},
 	}, func(
 		a *Argument,
@@ -278,7 +281,7 @@ var IntegralModuleSum = integralModuleSumThm{family.Add(registry.ProofEntry{
 				ByInduction(finite_set.FiniteInductFreshOn, finiteI, terms,
 					Case(
 						"the empty sum is zero",
-						By(zeroIntegral, module.ModuleSumEmpty)),
+						By(zeroIntegral, finite_sum.ModuleSumEmpty)),
 					Case(
 						"one more index adds an integral element to an integral sum",
 						Derive(func(b *Argument) {
@@ -298,11 +301,11 @@ var IntegralModuleSum = integralModuleSumThm{family.Add(registry.ProofEntry{
 							sumIn := b.Have(
 								"the sum over t lies in L",
 								"module_sum(L.add, L.zero, t, f) ∈ L.carrier",
-								By(finT, onT, module.ModuleSumInMonoid.Read(additive).AsFact().At(t, f)))
+								By(finT, onT, finite_sum.ModuleSumIn.Read(additive).AsFact().At(t, f)))
 							peel := b.Have(
 								"the sum over insert(x, t) adds f(x) to the sum over t",
 								"module_sum(L.add, L.zero, insert(x, t), f) = f(x) + module_sum(L.add, L.zero, t, f)",
-								By(notIn, finT, fxIn, onT, module.ModuleSumInsertMonoid.Read(additive).AsFact().At(t, x, f)))
+								By(notIn, finT, fxIn, onT, finite_sum.ModuleSumInsert.Read(additive).AsFact().At(t, x, f)))
 							b.Do(peel.Rw())
 							b.Show(
 								"a sum of two integral elements is integral",
@@ -655,4 +658,134 @@ var IntegralOverMono = integralOverMonoThm{family.Add(registry.ProofEntry{
 				"the same monic relation, its coefficients in the larger set",
 				By(inclusion, relation, polynomial.PolynomialOverMono.At(zero, S, B, p)))
 		}),
+})}
+
+// IntegralOverFiniteCoefficients — an element integral over S is integral
+// over a finite subset of S: a monic equation for it has finitely many
+// coefficients, each zero off a finite support, and it is a monic equation
+// over the set of them.
+var IntegralOverFiniteCoefficients = integralOverFiniteCoefficientsThm{family.Add(registry.ProofEntry{
+	Name: "IntegralOverFiniteCoefficients",
+	Key:  "prop_aaeec864e3ed50a5",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀S:set(A). ∀x:A.",
+		Hypotheses: []string{"integral_over(restrict_ring(R, S), x)"},
+		Conclusion: "∃D:set(A). finite(D) ∧ D ⊆ S ∧ integral_over(restrict_ring(R, D), x)",
+	}, func(a *Argument, R *Expr[RingOps[A]], S *Expr[Set[A]], x *Expr[A], integral Fact) {
+		p, equation := a.ObtainAs[Fun[Nat, A]](
+			"choose a monic equation for x",
+			"∃p:(num → A). "+
+				"    polynomial_over(R.zero, S, p) ∧ "+
+				"    polynomial_monic(R.zero, R.one, p) ∧ "+
+				"    0 < polynomial_degree(R.zero, p) ∧ "+
+				"    polynomial_eval(R.add, R.zero, R.mul, R.one, p, x) = R.zero",
+			By(integral, IntegralOverDef.At(a.TermAs[RingOps[A]]("restrict_ring(R, S)"), x)))
+		zero := a.TermAs[A]("R.zero")
+		support := a.TermAs[Set[Nat]]("fun_support(R.zero, p)")
+		values := a.TermAs[Set[A]]("image(p, 𝕌)")
+		nonzero := a.TermAs[Set[A]]("image(p, fun_support(R.zero, p))")
+		data := a.Have(
+			"the coefficients lie in S and their support is finite",
+			"finite(fun_support(R.zero, p)) ∧ (∀i:num. p(i) ∈ S)",
+			By(equation, polynomial.PolynomialFiniteSupport.At(zero, S, p)))
+		included := a.Have(
+			"a coefficient is zero or belongs to the image of the support",
+			"image(p, 𝕌) ⊆ insert(R.zero, image(p, fun_support(R.zero, p)))",
+			BySets())
+		finite := a.Have(
+			"the full coefficient image is finite",
+			"finite(image(p, 𝕌))",
+			By(
+				included,
+				data,
+				finite_set.FiniteImage.At(p, support),
+				finite_set.FiniteInsert.At(zero, nonzero),
+				finite_set.FiniteSubset.At(
+					values, a.TermAs[Set[A]]("insert(R.zero, image(p, fun_support(R.zero, p)))"))))
+		a.Take(values)
+		a.Do(SplitConjAll(
+			Case(
+				"the coefficient set is finite",
+				By(finite)),
+			Case(
+				"all its members lie in S",
+				BySets(data)),
+			Case(
+				"the same polynomial is a monic equation over its own coefficients",
+				Simp(Fwd(IntegralOverDef)),
+				Witness(p),
+				BySets(data, equation, polynomial.PolynomialFiniteSupport.At(zero, values, p))),
+		))
+	}),
+})}
+
+// IntegrallyClosedDirectedUnion — rings C(r) integrally closed in sets F(r),
+// both increasing along divisibility of the positive indices r, make the
+// union of the rings integrally closed in the union of the sets. A monic
+// equation over the union has finitely many coefficients, which lie in one
+// ring, and its root lies in one set: at a common multiple of the two indices
+// the root is integral over a ring integrally closed in a set holding it.
+var IntegrallyClosedDirectedUnion = integrallyClosedDirectedUnionThm{family.Add(registry.ProofEntry{
+	Name: "IntegrallyClosedDirectedUnion",
+	Key:  "prop_e60eb745b527ef73",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀F C:(num → set(A)).",
+		Hypotheses: []string{
+			"∀r s:num. 0 < r ∧ 0 < s ∧ r ∣ s ⇒ F(r) ⊆ F(s) ∧ C(r) ⊆ C(s)",
+			"∀r:num. 0 < r ⇒ integrally_closed_in(restrict_ring(R, C(r)), F(r))",
+		},
+		Conclusion: "integrally_closed_in(restrict_ring(R, ⋃{C(r) | r:num | 0 < r}), " +
+			"    ⋃{F(r) | r:num | 0 < r})",
+	}, func(a *Argument, R *Expr[RingOps[A]], F, C *Arrow2[Nat, A, Bool], increasing, normal Fact) {
+		a.Do(Simp(Fwd(IntegrallyClosedDef), Fwd(module_record.RestrictRingCarrier)))
+		x := a.FixAs[A]("x")
+		root := a.Assume()
+		D, coefficients := a.ObtainAs[Set[A]](
+			"choose finitely many coefficients of a monic equation for x",
+			"∃D:set(A). finite(D) ∧ D ⊆ ⋃{C(r) | r:num | 0 < r} ∧ integral_over(restrict_ring(R, D), x)",
+			By(root, IntegralOverFiniteCoefficients.At(R, a.TermAs[Set[A]]("⋃{C(r) | r:num | 0 < r}"), x)))
+		chartIncreases := a.Have(
+			"the rings increase along divisibility",
+			"∀r s:num. 0 < r ∧ 0 < s ∧ r ∣ s ⇒ C(r) ⊆ C(s)",
+			By(increasing))
+		j, atChart := a.ObtainAs[Nat](
+			"descend the coefficients to a common ring",
+			"∃j:num. 0 < j ∧ D ⊆ C(j)",
+			By(coefficients, chartIncreases, nat_divides.DivisibilityUnionFiniteSubset.At(C, D)))
+		i, atField := a.ObtainAs[Nat](
+			"choose a level whose set contains x",
+			"∃i:num. 0 < i ∧ x ∈ F(i)",
+			BySets(root))
+		multiple := a.Have(
+			"the product is a positive multiple of both indices",
+			"0 < i * j ∧ i ∣ i * j ∧ j ∣ i * j",
+			ByArith(
+				atField,
+				atChart,
+				nat_divides.DividesOwnMultiple.At(i, j),
+				nat_divides.DividesOwnMultiple.At(j, i)))
+		includes := a.Have(
+			"the product level contains the two original levels",
+			"F(i) ⊆ F(i * j) ∧ C(j) ⊆ C(i * j)",
+			By(increasing, atField, atChart, multiple))
+		common := a.Have(
+			"the root and the coefficients are defined at the product level",
+			"x ∈ F(i * j) ∧ D ⊆ C(i * j)",
+			BySets(includes, atField, atChart))
+		inChart := a.Have(
+			"integral closure at that level puts x in its ring",
+			"x ∈ C(i * j)",
+			By(
+				common,
+				multiple,
+				coefficients,
+				IntegralOverMono.At(R, D, a.TermAs[Set[A]]("C(i * j)"), x),
+				normal,
+				IntegrallyClosedDef.At(
+					a.TermAs[RingOps[A]]("restrict_ring(R, C(i * j))"), a.TermAs[Set[A]]("F(i * j)")),
+				module_record.RestrictRingCarrier))
+		a.Show(
+			"the integral root belongs to the union of the rings",
+			BySets(inChart, multiple))
+	}),
 })}

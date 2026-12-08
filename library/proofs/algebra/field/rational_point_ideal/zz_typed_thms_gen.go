@@ -26,6 +26,99 @@ type (
 	RingOps[X TypePhantom]  = module_record.RingOps[X]
 )
 
+type chartCharacterEquationsThm struct{ entry *registry.ProofEntry }
+
+func (th chartCharacterEquationsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartCharacterEquationsThm) DepName() string { return th.entry.Name }
+
+func (th chartCharacterEquationsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartCharacterEquationsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartCharacterEquationsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, U, E Typed[Set[Type0]], t Typed[Type0], S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]]) Fact {
+	return th.Inst[Type0]().At(L, k, U, E, t, S, slot)
+}
+
+type chartCharacterEquationsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th chartCharacterEquationsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th chartCharacterEquationsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) chartCharacterEquationsReading[Car0] {
+	return chartCharacterEquationsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th chartCharacterEquationsReading[Car0]) At[Type0 TypePhantom](k, U, E Typed[Set[Type0]], t *Member[Type0, Car0], S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(k, U, E, t, S, slot), t)
+}
+
+type chartCharacterTableThm struct{ entry *registry.ProofEntry }
+
+func (th chartCharacterTableThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartCharacterTableThm) DepName() string { return th.entry.Name }
+
+func (th chartCharacterTableThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartCharacterTableThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartCharacterTableThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, U, E Typed[Set[Type0]], t, c Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, k, U, E, t, c)
+}
+
+type chartCharacterTableReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th chartCharacterTableReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th chartCharacterTableThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) chartCharacterTableReading[Car0] {
+	return chartCharacterTableReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th chartCharacterTableReading[Car0]) At[Type0 TypePhantom](k, U, E Typed[Set[Type0]], t *Member[Type0, Car0], c Typed[Type0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(k, U, E, t, c), t)
+}
+
+type chartPolynomialCoordinatesThm struct{ entry *registry.ProofEntry }
+
+func (th chartPolynomialCoordinatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartPolynomialCoordinatesThm) DepName() string { return th.entry.Name }
+
+func (th chartPolynomialCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartPolynomialCoordinatesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartPolynomialCoordinatesThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, U, E Typed[Set[Type0]], t Typed[Type0], S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]]) Fact {
+	return th.Inst[Type0]().At(L, k, U, E, t, S, slot)
+}
+
+type chartPolynomialCoordinatesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th chartPolynomialCoordinatesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th chartPolynomialCoordinatesThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) chartPolynomialCoordinatesReading[Car0] {
+	return chartPolynomialCoordinatesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th chartPolynomialCoordinatesReading[Car0]) At[Type0 TypePhantom](k, U, E Typed[Set[Type0]], t *Member[Type0, Car0], S Typed[Set[Nat]], slot Typed[Fun[Type0, Nat]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(k, U, E, t, S, slot), t)
+}
+
 type monogenicChartSubringThm struct{ entry *registry.ProofEntry }
 
 func (th monogenicChartSubringThm) Entry() *registry.ProofEntry { return th.entry }
@@ -119,6 +212,68 @@ func (th monogenicRelationInvertibleReading[Car0]) At[Type0 TypePhantom](l Typed
 	return WithMembers(th.fact.At(l, s, y, g, h, ψ), s, y)
 }
 
+type parametricChartIdealThm struct{ entry *registry.ProofEntry }
+
+func (th parametricChartIdealThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th parametricChartIdealThm) DepName() string { return th.entry.Name }
+
+func (th parametricChartIdealThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th parametricChartIdealThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th parametricChartIdealThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, T, E Typed[Set[Type0]], s Typed[Type0], S Typed[Set[Nat]], i Typed[Nat], n Typed[Fun[Type0, Nat]], Q Typed[Fun2[Type0, Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst[Type0]().At(L, k, T, E, s, S, i, n, Q)
+}
+
+type parametricChartIdealReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th parametricChartIdealReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th parametricChartIdealThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) parametricChartIdealReading[Car0] {
+	return parametricChartIdealReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th parametricChartIdealReading[Car0]) At[Type0 TypePhantom](k, T, E Typed[Set[Type0]], s Typed[Type0], S Typed[Set[Nat]], i Typed[Nat], n Typed[Fun[Type0, Nat]], Q Typed[Fun2[Type0, Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(k, T, E, s, S, i, n, Q)
+}
+
+type pointIdealFromModuleGeneratorsThm struct{ entry *registry.ProofEntry }
+
+func (th pointIdealFromModuleGeneratorsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pointIdealFromModuleGeneratorsThm) DepName() string { return th.entry.Name }
+
+func (th pointIdealFromModuleGeneratorsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pointIdealFromModuleGeneratorsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pointIdealFromModuleGeneratorsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, T, E Typed[Set[Type0]], s Typed[Type0], ψ Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, T, E, s, ψ)
+}
+
+type pointIdealFromModuleGeneratorsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th pointIdealFromModuleGeneratorsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th pointIdealFromModuleGeneratorsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) pointIdealFromModuleGeneratorsReading[Car0] {
+	return pointIdealFromModuleGeneratorsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th pointIdealFromModuleGeneratorsReading[Car0]) At[Type0 TypePhantom](k, T, E Typed[Set[Type0]], s Typed[Type0], ψ Typed[Fun[Type0, Type0]]) Fact {
+	return th.fact.At(k, T, E, s, ψ)
+}
+
 type pointKillsDifferenceThm struct{ entry *registry.ProofEntry }
 
 func (th pointKillsDifferenceThm) Entry() *registry.ProofEntry { return th.entry }
@@ -210,4 +365,35 @@ func (th simpleRootRelationThm) Read[S interface {
 
 func (th simpleRootRelationReading[Car0]) At[Type0 TypePhantom](l Typed[Set[Type0]], s, y *Member[Type0, Car0], G Typed[Fun[Nat, Type0]], ψ Typed[Fun[Type0, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(l, s, y, G, ψ), s, y)
+}
+
+type specializedCoordinateRowThm struct{ entry *registry.ProofEntry }
+
+func (th specializedCoordinateRowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th specializedCoordinateRowThm) DepName() string { return th.entry.Name }
+
+func (th specializedCoordinateRowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th specializedCoordinateRowThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th specializedCoordinateRowThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], k Typed[Set[Type0]], t Typed[Type0], E Typed[Set[Type1]], S Typed[Set[Nat]], j Typed[Fun[Type1, Nat]], b Typed[Fun[Type1, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, k, t, E, S, j, b)
+}
+
+type specializedCoordinateRowReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th specializedCoordinateRowReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th specializedCoordinateRowThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) specializedCoordinateRowReading[Car0] {
+	return specializedCoordinateRowReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th specializedCoordinateRowReading[Car0]) At[Type0, Type1 TypePhantom](k Typed[Set[Type0]], t *Member[Type0, Car0], E Typed[Set[Type1]], S Typed[Set[Nat]], j Typed[Fun[Type1, Nat]], b Typed[Fun[Type1, Type0]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(k, t, E, S, j, b), t)
 }

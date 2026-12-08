@@ -139,7 +139,7 @@ var CondExpZeroPredictableProduct = condExpZeroPredictableProductThm{family.Add(
 			setting := a.Have(
 				"μ is a measure on S, and S and G are σ-algebras on Ω",
 				"measure_on(Ω, S, μ) ∧ sigma_algebra_on(Ω, S) ∧ sigma_algebra_on(Ω, G)",
-				By(centered, IsCondExpDef.At(Ω, S, μ, G, X, zero), measure_space.MeasureOn.At(Ω, S, μ)))
+				By(centered, IsCondExpDef.At(Ω, S, μ, G, X, zero), measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 
 			// Truncate h at n.
 			size := a.Have(

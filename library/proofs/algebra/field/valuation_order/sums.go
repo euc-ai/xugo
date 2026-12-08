@@ -5,7 +5,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
@@ -95,7 +95,7 @@ var UniqueExtremeOrderNonzero = uniqueExtremeOrderNonzeroThm{family.Add(registry
 					comm_monoid.LeftIdentityOn.Read(additive)))
 			a.Show(
 				"The finite sum of such elements is one of them",
-				By(finite, terms, module.ModuleSumInMonoid.Read(monoid).At(E, f)))
+				By(finite, terms, finite_sum.ModuleSumIn.Read(monoid).At(E, f)))
 		})
 		return ctx.Theorem(headline,
 			func(
@@ -132,7 +132,7 @@ var UniqueExtremeOrderNonzero = uniqueExtremeOrderNonzeroThm{family.Add(registry
 						finite,
 						distinguishedIn,
 						values,
-						module.ModuleSumDeleteMonoid.Read(additive).At(E, i, f)))
+						finite_sum.ModuleSumDelete.Read(additive).At(E, i, f)))
 				restIn := a.Have(
 					"The rest lies in the ring carrier",
 					"rest ∈ R.carrier",
@@ -140,7 +140,7 @@ var UniqueExtremeOrderNonzero = uniqueExtremeOrderNonzeroThm{family.Add(registry
 						finite,
 						values,
 						restDef,
-						module.ModuleSumInMonoid.Read(additive).At(restIndices, f),
+						finite_sum.ModuleSumIn.Read(additive).At(restIndices, f),
 						finite_set.FiniteDeleteImp.At(E, i),
 						set_basic.InDelete))
 				nonzeroRest := a.Assuming(
@@ -171,6 +171,57 @@ var UniqueExtremeOrderNonzero = uniqueExtremeOrderNonzeroThm{family.Add(registry
 						distinguishedIn,
 						restBound))
 			})
+	}),
+})}
+
+// InverseOrder — under a valuation on a field, one has order zero and the
+// inverse of a nonzero element has the opposite order: one is its own square,
+// so its order is twice itself, and x⁻¹·x = 1 adds the orders of x⁻¹ and x to
+// that of one.
+var InverseOrder = inverseOrderThm{family.Add(registry.ProofEntry{
+	Name: "InverseOrder",
+	Key:  "prop_955f7ade3e90d334",
+	Build: family.Theorem(Statement{
+		Binders:    "∀L:field_on(A). ∀v:(A → int).",
+		Hypotheses: []string{"valuation_order(field_ring(L), v)"},
+		Conclusion: "v(L.one) = &0 ∧ (∀x:A. x ∈ L.carrier ∧ x ≠ L.zero ⇒ v(L.inv(x)) = -v(x))",
+	}, func(a *Argument, L field.FieldFact[on.L], v *Arrow[A, Int], valuation Fact) {
+		ring := field.RingOn.Read(L)
+		laws := a.Unfolded(valuation, ValuationOrderDef)
+		one := a.MemberOf[on.L](a.TermAs[A]("L.one"), comm_ring.OneIn.Read(ring))
+		oneOrder := a.Have(
+			"one has order zero, being nonzero and its own square",
+			"v(L.one) = &0",
+			ByArith(
+				laws.At(one, one),
+				field.OneNotZeroOn.Read(L),
+				one,
+				comm_monoid.LeftIdentityOn.Read(comm_ring.MulMonoidOn.Read(ring))))
+		inverses := a.Have(
+			"an inverse has the opposite order",
+			"∀x:A. x ∈ L.carrier ∧ x ≠ L.zero ⇒ v(L.inv(x)) = -v(x)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				given := b.Conjuncts(
+					b.Assume(),
+					"x lies in L",
+					"x is not zero")
+				xm := b.MemberOf[on.L](x, given[0])
+				inverse := field.InvIn.Read(L).At(xm)
+				b.Show(
+					"the orders of x⁻¹ and x add to that of x⁻¹·x = 1, which is zero",
+					ByArith(
+						oneOrder,
+						given[1],
+						inverse,
+						xm,
+						field.InvEqZeroOn.Read(L).At(xm),
+						field.MulLeftInverseOn.Read(L).At(xm),
+						laws.At(inverse, xm)))
+			}))
+		a.Show(
+			"one has order zero, and an inverse the opposite order",
+			By(oneOrder, inverses))
 	}),
 })}
 

@@ -855,7 +855,7 @@ func (s *_RefuteState) checkCache(ctx context.Context, succeedChan chan<- struct
 		}
 		clauseThm := p.ClauseThm()
 		if clauseThm == nil {
-			// Invalid/in-progress DAGs must never be published, but keep cache
+			// Invalid/in-progress proofs must never be published, but keep cache
 			// reads defensive so one bad entry cannot crash a worker goroutine.
 			continue
 		}

@@ -170,3 +170,19 @@ func (th fieldNormZeroIffZeroThm) Read[S interface {
 func (th fieldNormZeroIffZeroReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], a *Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(K, a), a)
 }
+
+type regularModuleRecordsThm struct{ entry *registry.ProofEntry }
+
+func (th regularModuleRecordsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th regularModuleRecordsThm) DepName() string { return th.entry.Name }
+
+func (th regularModuleRecordsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th regularModuleRecordsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th regularModuleRecordsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, K)
+}

@@ -21,11 +21,11 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/resolution_comparison"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/simplicial_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/partial_derivative"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_homotopy"
@@ -594,7 +594,7 @@ var DifferentialHomotopyChainHomotopy = differentialHomotopyChainHomotopyThm{fam
 		simplicial_module.SimplicialModuleHomotopy,
 		simplicial_module.SimplicialModuleHomotopyChainHomotopy,
 		simplicial_module.FaceComplexDef,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +

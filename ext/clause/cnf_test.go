@@ -889,3 +889,60 @@ func TestDenoteRoundsStopsBetweenRounds(t *testing.T) {
 	assert.Nil(t, w)
 	assert.Equal(t, 2, calls)
 }
+
+// TestRemoveHypExistsVars_ABlockOverAWideBodyIsLinearInTheBody: the
+// existential block of a hypothesis is removed, and the removal checked
+// by putting the block back, at a cost linear in the body for each
+// variable. Putting a variable back substitutes the body's choice term
+// for it in the body, and every binder there that holds the variable
+// asks the choice term whether the binder's name is free in it. The
+// kernel answers from the choice term's remembered free variables
+// (core's freeVarsOf); with a walk of the choice term per binder the
+// block costs some fifty times as much at this size, and more as the
+// body grows. The check reads no clock, so no request's budget bounds
+// it. The size here, 17 functions over a body of 11,000 nodes, is that
+// of the clause form of a premise read at placed tensors, whose record
+// projections compute into set-builders.
+func TestRemoveHypExistsVars_ABlockOverAWideBodyIsLinearInTheBody(t *testing.T) {
+	const fns, atoms = 17, 1000
+	f := make([]*ext.TermWrapper, fns)
+	for i := range f {
+		f[i] = Var(TermName("f_"+strconv.Itoa(i)), MakeFun(TypeA, TypeA))
+	}
+	s := Var("s", TypeA)
+	bound, _ := s.AsVar()
+	P := Var("P", MakeFun(MakeFun(TypeA, TypeA), TypeBool))
+	G := Var("G", MakeFun(TypeA, TypeA, TypeA))
+	// P(λs. G(fᵢ(s), G(fⱼ(s), fₖ(s)))), a triple of the functions to an
+	// atom: each function is read under the binder of a sixth of the atoms.
+	atom := func(n int) *ext.TermWrapper {
+		i, j, k := n%fns, (n/fns)%fns, (n/(fns*fns))%fns
+		return P.Apply(Abs(bound, G.Apply(f[i].Apply(s), G.Apply(f[j].Apply(s), f[k].Apply(s)))))
+	}
+	body := Term(atom(0))
+	for n := 1; n < atoms; n++ {
+		body = atom(n).And(body)
+	}
+	require.True(t, core.NaiveWalkNeedsMemo(body), "the body, and so each choice term, is past the shared-DAG gate")
+	h := Exists(utils.MapSlice(f, func(w *ext.TermWrapper) Term { return w })...)(body)
+	goal := MakeProp(F, h)
+
+	type removal struct {
+		w           *PropWrapper
+		reconstruct utils.EndoFunc[Prop]
+	}
+	done := make(chan removal, 1)
+	go func() {
+		w, reconstruct := removeHypExistsVars(goal, h)
+		done <- removal{w, reconstruct}
+	}()
+	select {
+	case r := <-done:
+		require.Equal(t, 1, r.w.NumHyps())
+		assertTermAlphaEqual(t, r.w.Hyp(0), body)
+		assert.True(t, r.reconstruct(r.w).AlphaEquals(goal), "the block is put back")
+	case <-time.After(3 * time.Second):
+		t.Fatal("removing a block of 17 variables over 1,000 atoms did not end within 3s: " +
+			"each variable's choice term is walked once per binder of the body")
+	}
+}

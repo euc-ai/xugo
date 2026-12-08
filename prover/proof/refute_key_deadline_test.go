@@ -122,7 +122,7 @@ func TestCNFRefute_TheKeyNormalizationIsCutOffByTheRequestsContext(t *testing.T)
 		raised, elapsed, reads := run(func(env *ProverEnv, ctx context.Context) {
 			ApplyByStep(CreateGoalStack(goal), env, ctx, spec)
 		})
-		cutOff, isCutOff := raised.(byCutOff)
+		cutOff, isCutOff := raised.(*byCutOff)
 		require.True(t, isCutOff, "after %v the By raised %v", elapsed, raised)
 		require.Contains(t, cutOff.stage, inside)
 		require.Zero(t, reads, "the store was read: the key was computed")

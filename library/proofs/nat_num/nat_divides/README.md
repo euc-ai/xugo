@@ -45,6 +45,7 @@ same defining theorem behind it.
 | `MulDividesMulLeft` | `∀c m n:num. m ∣ n ⇒ c * m ∣ c * n` |
 | `MultiplesBelowCount` | `∀p m:num. 0 < p ⇒ has_size({a:num \| a < p * m ∧ p ∣ a}, m)` — the multiples of p below p·m (`multiples.go`) |
 | `DivisorsFinite` | `∀n:num. 0 < n ⇒ finite({d:num \| d ∣ n})` — a positive number has finitely many divisors (`multiples.go`) |
+| `DivisibilityUnionFiniteSubset` | `∀L:(num → set(A)). ∀S:set(A). (∀r s:num. 0 < r ∧ 0 < s ∧ r ∣ s ⇒ L(r) ⊆ L(s)) ∧ finite(S) ∧ S ⊆ ⋃{L(r) \| r:num \| 0 < r} ⇒ ∃r:num. 0 < r ∧ S ⊆ L(r)` — a finite set inside a union of sets that grow along divisibility lies in one of them (`multiples.go`) |
 | `DividesFactorial` | `∀d m:num. 1 ≤ d ∧ d ≤ m ⇒ d ∣ factorial(m)` — every number from 1 to m divides m! (`factorial.go`) |
 
 The chapter's own members reach the multiple behind `d ∣ n` by

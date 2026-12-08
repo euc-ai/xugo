@@ -524,9 +524,10 @@ func (_StripImp) apply(p Prop) *SubGoals { return tactic.ConclImplyTactic(p) }
 // _SplitHypConj is the premise split of By's conditioning stage: ONE
 // conjunctive hyp — top-level ∧, or ∀-prefixed with the prefix
 // distributed — replaced by its two conjuncts (first matching hyp; the
-// stage loops to fixpoint). It runs only inside the By composite, which replays by
-// re-running the stage; the proto tag exists for the composite's subtree
-// walk, not for standalone dispatch.
+// stage loops to a fixpoint), and the split a guard discharge takes a
+// guard's conjunct out of a resident fact by (proveResident). The By
+// composite replays by re-running its stage; SplitHypConj runs the step
+// by itself, where a member replays a discharge's recorded steps.
 type _SplitHypConj struct{}
 
 func (_SplitHypConj) String() string { return "SplitHypConj" }
@@ -783,13 +784,30 @@ func (_Refl) apply(p Prop) *SubGoals { return tactic.ReflTactic(p) }
 // context holds a statement up to that reading, run on the leaf it
 // closes, before the assumption step. One child; refused where the leaf
 // spells no such membership.
-type _MembershipRead struct{}
+//
+// beside is RUNTIME-ONLY, set by the conditioning stage where the closer
+// is the refuter: a row that is a membership, or the negation of one, in
+// a set-builder the leaf also holds as a term stays beside its reading
+// (tactic.MembershipReadBesideTactic). Unset — MembershipRead(), the rung,
+// and a step read back from a record — every membership is read in
+// place.
+type _MembershipRead struct{ beside bool }
 
-func (_MembershipRead) String() string { return "MembershipRead" }
+func (x _MembershipRead) String() string {
+	if x.beside {
+		return "MembershipReadBeside"
+	}
+	return "MembershipRead"
+}
 func (_MembershipRead) proto(b *ext.PoolBuilder) isStepProto_Step {
 	return &StepProto_MembershipRead{MembershipRead: &emptypb.Empty{}}
 }
-func (_MembershipRead) apply(p Prop) *SubGoals { return tactic.MembershipReadTactic(p) }
+func (x _MembershipRead) apply(p Prop) *SubGoals {
+	if x.beside {
+		return tactic.MembershipReadBesideTactic(p)
+	}
+	return tactic.MembershipReadTactic(p)
+}
 
 type _Left struct{}
 
@@ -855,8 +873,9 @@ type _RwStep struct {
 	hypIndex int
 	flip     bool
 	// ctx is runtime-only: a session's step is cut off by it, between
-	// the passes of the fixpoint (tactic.RwHypTacticUntil). nil for a
-	// step that is recorded or replayed, which runs to its end.
+	// the passes of the fixpoint (tactic.RwHypTacticUntil).
+	// context.Background() for a step that is recorded or replayed,
+	// which runs to its end.
 	ctx context.Context
 }
 
@@ -874,6 +893,12 @@ func (step _RwStep) proto(b *ext.PoolBuilder) isStepProto_Step {
 }
 func (step _RwStep) apply(p Prop) *SubGoals {
 	return tactic.RwHypTacticUntil(step.ctx, step.hypIndex, step.flip)(p)
+}
+
+// applyScoped reads the record equations of the equation's computed
+// reading as the proof's cites (libraryRead).
+func (step _RwStep) applyScoped(p Prop, scope *ProofScope) *SubGoals {
+	return tactic.RwHypTacticReading(step.ctx, step.hypIndex, step.flip, libraryRead(scope))(p)
 }
 
 // _TransStep splits ⊢ a = c via the agent-supplied middle term.
@@ -989,8 +1014,8 @@ type _Arith struct {
 	// alone, which is what is recorded and replayed.
 	rounds *_ArithRounds
 	// ctx is runtime-only: the decision is cut off by it, before a leaf
-	// of the decider (omega.ArithPolicy.Stop). nil for a step that is
-	// recorded or replayed, which runs to its end.
+	// of the decider (omega.ArithPolicy.Stop). context.Background() for
+	// a step that is recorded or replayed, which runs to its end.
 	ctx context.Context
 }
 
@@ -1000,6 +1025,9 @@ type _Arith struct {
 type _ArithRounds struct {
 	passOver []tactic.ArithRewrite
 	fired    tactic.ArithRewrite
+	// applications says the close is the ladder's last arith rung, whose
+	// firings read the leaf's applications (omega.ArithPolicy.Applications).
+	applications bool
 }
 
 func (_Arith) String() string { return "Arith" }
@@ -1031,6 +1059,7 @@ func (x _Arith) applyWithPolicy(p Prop, policy omega.ArithPolicy, reader *omega.
 	if x.rounds == nil {
 		return tactic.ArithTactic(p, policy, reader)
 	}
+	policy.Applications = x.rounds.applications
 	out, fired := tactic.ArithTacticPassingOver(p, policy, reader, x.rounds.passOver)
 	x.rounds.fired = fired
 	return out
@@ -1048,8 +1077,9 @@ func (x _Arith) applyWithPolicy(p Prop, policy omega.ArithPolicy, reader *omega.
 // gate and records the same capability edge.
 type _RingNormalize struct {
 	// ctx is runtime-only: the rewrite is cut off by it, before a
-	// subterm is normalized (omega.ArithPolicy.Stop). nil for a step
-	// that is recorded or replayed, which runs to its end.
+	// subterm is normalized (omega.ArithPolicy.Stop).
+	// context.Background() for a step that is recorded or replayed,
+	// which runs to its end.
 	ctx context.Context
 }
 
@@ -1800,6 +1830,100 @@ func choiceFunctionOfHypothesis(goal Prop) Thm {
 	return nil
 }
 
+// statedTwiceRoute is the by_closer route of a leaf statedTwice closes.
+const statedTwiceRoute = "one statement twice up to the normal form (no key)"
+
+// statedTwice proves a leaf whose refute set — its hypotheses and the
+// negation of its conclusion — holds one statement twice up to the
+// pre-CNF normal form: two members, one the negation of the other. The
+// conclusion is then a hypothesis in another spelling (a conjunction
+// regrouped, a quantifier block reordered, `⇒` against `¬ ∨`), or one
+// hypothesis contradicts another, and the close is that identity — no
+// search and no key. The refuter is the wrong tool for such a leaf: it
+// clausifies the two spellings apart and has to find by search what the
+// normal form states outright, which it does not finish where a
+// quantifier under the statement applies a bound function.
+//
+// The rule reads the refute set and not the goal's two sides, so a leaf
+// closes the same whether it arrives as `Γ ⊢ C` or already in
+// refutation form, `Γ, ¬C ⊢ ⊥`.
+//
+// A member's normal form is the one the refuter's prelude takes next
+// from the same cache. What this adds is one normal form a member, of
+// its negation — computed from the member and not from the member's own
+// normal form, whose quantifier prefix is already in an order the
+// negation's prefix is not the mirror of. nil where no two members
+// meet, and where ctx ends first.
+func (env *ProverEnv) statedTwice(ctx context.Context, goal Prop) Thm {
+	members := goal.Hyps()
+	conclusion := goal.Conclusion()
+	// The conclusion's member is ¬conclusion, and its negation is read
+	// as the conclusion itself: a hypothesis then meets the conclusion
+	// at their own two forms, where the forms of their negations can
+	// differ — the negation of an equivalence stays on the side it was
+	// written on, `¬(a ⇔ b)` as `¬a ⇔ b`.
+	concluded := -1
+	if !conclusion.Equals(F) {
+		concluded = len(members)
+		members = append(members, ext.Not(conclusion).Core())
+	}
+	if len(members) < 2 {
+		return nil
+	}
+	negation := func(b int) Term {
+		if b == concluded {
+			return conclusion
+		}
+		return ext.Not(members[b]).Core()
+	}
+	cache := env.cnfNormalizeCache().PreCNF
+	// forms[a] is ⊢ m = P for the member m, and negated[a] is ⊢ ¬m = N.
+	forms := make([]*prop.PropWrapper, len(members))
+	negated := make([]*prop.PropWrapper, len(members))
+	tasks := utils.Tasks{}
+	for a, m := range members {
+		tasks.Go(func() {
+			if ctx.Err() != nil {
+				return
+			}
+			forms[a] = cache.NormalizeTermNameFaithful(m)
+			negated[a] = cache.NormalizeTermNameFaithful(negation(a))
+		})
+	}
+	tasks.Wait()
+	if ctx.Err() != nil {
+		return nil
+	}
+	held := make(map[core.TermKey]int, len(members))
+	for a := range members {
+		key := prop.Rhs(forms[a]).AlphaKey()
+		if _, ok := held[key]; !ok {
+			held[key] = a
+		}
+	}
+	for b := range members {
+		a, ok := held[prop.Rhs(negated[b]).AlphaKey()]
+		if !ok || !prop.Rhs(forms[a]).AlphaEquals(prop.Rhs(negated[b])) {
+			continue
+		}
+		if a == b {
+			panic(fmt.Sprintf("statedTwice: %s and its negation have one normal form", ext.PrintTerm(members[a])))
+		}
+		// m_a ⊢ ¬m_b, where ¬m_b is the conclusion for b its member.
+		closed := forms[a].EqTrans(negated[b].EqSym()).EqMP(prop.Assume(members[a]))
+		if b == concluded {
+			return core.AsThm(closed)
+		}
+		// m_a, m_b ⊢ ⊥, and a hypothesis ¬conclusion moves back.
+		refuted := closed.DeriveTrans(prop.Contradict(members[b]))
+		if a == concluded {
+			return core.AsThm(prop.DoubleNeg(conclusion).EqMP(refuted.NegHyp(members[a])))
+		}
+		return core.AsThm(refuted)
+	}
+	return nil
+}
+
 func (env *ProverEnv) tryCNFRefute(parentCtx context.Context, goal Prop) Thm {
 	// Per-hypothesis CNF preprocessing is split into
 	// prelude (PreCNFNormalizeTerm, cached on raw key) → middle
@@ -1820,6 +1944,13 @@ func (env *ProverEnv) tryCNFRefute(parentCtx context.Context, goal Prop) Thm {
 	// function is built.
 	if thm := choiceFunctionOfHypothesis(goal); thm != nil {
 		noteByClose(parentCtx, "choice function of a hypothesis (no key)")
+		return thm
+	}
+	// A leaf that holds one statement twice up to the normal form is
+	// closed on that identity, on normal forms the prelude below reads
+	// again from the cache.
+	if thm := env.statedTwice(preludeCtx, goal); thm != nil {
+		noteByClose(parentCtx, statedTwiceRoute)
 		return thm
 	}
 

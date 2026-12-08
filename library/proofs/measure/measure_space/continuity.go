@@ -36,7 +36,7 @@ var MeasureAddDiff = measureAddDiffThm{family.Add(registry.ProofEntry{
 			"the part of t outside s is measurable",
 			"t ∖ s ∈ S",
 			By(
-				a.Unfolded(measure, MeasureOn),
+				MeasureSigmaAlgebra.Read(measure),
 				sigma_algebra.SigmaFiniteOperations.At(Ω, S),
 				measurableS,
 				measurableT))
@@ -455,12 +455,7 @@ var MeasureContinuousDecreasing = measureContinuousDecreasingThm{family.Add(regi
 	}), func(arg *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]],
 		μ *Arrow[Set[A], ExtendedNonnegReal], measure Fact,
 		b *Arrow[Nat, Set[A]], measurable, decreasing, finite Fact) {
-		laws := arg.Conjuncts(
-			arg.Unfolded(measure, MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")
-		sigma := laws[0]
+		sigma := MeasureSigmaAlgebra.Read(measure)
 		closure := arg.Unfolded(sigma, sigma_algebra.SigmaAlgebraOnDef)
 		operations := sigma_algebra.SigmaFiniteOperations.At(Ω, S)
 		zero := arg.TermAs[Nat]("0")

@@ -68,7 +68,7 @@ func TestStep_InterfaceSatisfaction(t *testing.T) {
 	// MiniStep — env-touching. Constructed via raw struct literals
 	// rather than the Script helpers (the helpers panic on missing
 	// ProofService entries when run against a MockConstMetaService).
-	var _ Action = _CNFRefute{}
+	var _ Action = _CNFRefute{ctx: t.Context()}
 	var _ Action = _InductionStep{}
 
 	// MiniStep — Prop / Term carrying
@@ -85,7 +85,7 @@ func TestStep_InterfaceSatisfaction(t *testing.T) {
 
 	// Macros — the one that remains (the `auto` closer); raw struct
 	// literal to avoid Script-helper env panics.
-	var _ Action = AutoExpand{}
+	var _ Action = AutoExpand{Ctx: t.Context()}
 
 	// Combinators / fused-idiom Step constructors
 	var _ Action = Chain(Refl(), StripQuant())

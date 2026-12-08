@@ -5,9 +5,10 @@
 // negatives of forms of one degree are forms of that degree, the product of
 // forms of degrees d and e is a form of degree d + e, and a power of a form
 // of degree d is one of degree d times the exponent.
-// A form's coefficients carried along a ring homomorphism make a form of the
-// same degree. The part of degree s of a polynomial, its coefficients at the monomials of
-// degree s, is a form of degree s, and multiplying by a form of degree e
+// A form's coefficients carried along a map keeping zero, a ring homomorphism
+// among them, make a form of the same degree. The part of degree s of a
+// polynomial, its coefficients at the monomials of degree s, is a form of
+// degree s, and multiplying by a form of degree e
 // moves the parts up by e, leaving none below e. A form of degree d,
 // evaluated where every value is scaled by c, scales by c to the d-th power,
 // so a form vanishing at a point vanishes at its multiples, and a ratio P/H^a
@@ -30,17 +31,21 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/partial_derivative"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_encoding"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
@@ -50,6 +55,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
+	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -447,10 +453,68 @@ var FormPower = formPowerThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// FormCoefficientMap — carrying the coefficients of a form of degree d along
+// a map φ that keeps zero and sends them into T gives a form of degree d:
+// the carried polynomial is supported where the form is, and where it is
+// nonzero so is the form, of degree d there.
+var FormCoefficientMap = formCoefficientMapThm{family.Add(registry.ProofEntry{
+	Name: "FormCoefficientMap",
+	Key:  "prop_f91dc5bbe8102e44",
+	Reading: "φ is any map, neither additive nor multiplicative: it only has to send " +
+		"zero to zero and the coefficients of P into T. Taking a coefficient of a polynomial " +
+		"in t, a coordinate in a basis, a ring homomorphism (CarriedForm) are such maps.",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀T:ring_ops(B). ∀φ:(A → B). ∀n d:num. ∀P:((num → num) → A).",
+		Hypotheses: []string{
+			"φ(R.zero) = T.zero",
+			"∀m:(num → num). φ(P(m)) ∈ T.carrier",
+			"homogeneous_polynomial(R, n, d, P)",
+		},
+		Conclusion: "homogeneous_polynomial(T, n, d, λm:(num → num). φ(P(m)))",
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			T *Expr[RingOps[B]],
+			φ *Arrow[A, B],
+			n, d *Expr[Nat],
+			P *Arrow[Fun[Nat, Nat], A],
+			keepsZero, intoT, form Fact,
+		) {
+			variables := a.TermAs[Set[Nat]]("{i:num | i ≤ n}")
+			carried := a.TermAs[Fun[Fun[Nat, Nat], B]]("λm:(num → num). φ(P(m))")
+			support := a.Have(
+				"φ keeps zero, so the carried polynomial is supported where P is",
+				"fun_support(T.zero, λm:(num → num). φ(P(m))) ⊆ fun_support(R.zero, P)",
+				BySets(keepsZero))
+			isPolynomial := a.Have(
+				"so it is finitely supported on the monomials of "+
+					"the variables up to n, its coefficients lying in T",
+				"(λm:(num → num). φ(P(m))) ∈ polynomial_algebra(T, {i:num | i ≤ n})",
+				By(
+					FormPolynomial.Read(form),
+					support,
+					intoT,
+					polynomial_algebra.PolynomialAlgebraMember.At(R, variables, P),
+					polynomial_algebra.PolynomialAlgebraMember.At(T, variables, carried),
+					finite_set.FiniteSubset,
+					set_order.SubsetTrans))
+			degree := a.Have(
+				"where φ(P(m)) is nonzero so is P(m), φ keeping zero, and m has degree d",
+				"∀m:(num → num). φ(P(m)) ≠ T.zero ⇒ sum({i:num | i ≤ n}, m) = d",
+				a.ForEach(func(m *Expr[Fun[Nat, Nat]]) Action {
+					return By(FormDegree.Read(form).At(m), keepsZero)
+				}))
+			a.Show(
+				"a polynomial whose monomials have degree d",
+				Unfold(HomogeneousPolynomialDef),
+				By(isPolynomial, degree))
+		}),
+})}
+
 // CarriedForm — carrying the coefficients of a form of degree d along a ring
-// homomorphism φ gives a form of degree d: φ keeps zero, so the carried
-// polynomial is supported where the form is, and its coefficients φ(P(m)) lie
-// in T; where it is nonzero so is the form, of degree d there.
+// homomorphism φ gives a form of degree d, φ keeping zero and sending the
+// coefficients, which lie in R, into T (FormCoefficientMap).
 var CarriedForm = carriedFormThm{family.Add(registry.ProofEntry{
 	Name: "CarriedForm",
 	Key:  "prop_67082bed09024493",
@@ -476,33 +540,279 @@ var CarriedForm = carriedFormThm{family.Add(registry.ProofEntry{
 			form Fact,
 		) {
 			variables := a.TermAs[Set[Nat]]("{i:num | i ≤ n}")
-			carried := a.TermAs[Fun[Fun[Nat, Nat], B]]("λm:(num → num). φ(P(m))")
-			support := a.Have(
-				"φ keeps zero, so the carried polynomial is supported where P is",
-				"fun_support(T.zero, λm:(num → num). φ(P(m))) ⊆ fun_support(R.zero, P)",
-				BySets(hom, ring_homomorphism.MapZero))
-			isPolynomial := a.Have(
-				"so it is finitely supported on the monomials of the "+
-					"variables up to n, its coefficients φ(P(m)) lying in T",
-				"(λm:(num → num). φ(P(m))) ∈ polynomial_algebra(T, {i:num | i ≤ n})",
-				By(
-					FormPolynomial.Read(form),
-					support,
-					ring_homomorphism.MapIn.Read(hom),
-					polynomial_algebra.PolynomialAlgebraMember.At(R, variables, P),
-					polynomial_algebra.PolynomialAlgebraMember.At(T, variables, carried),
-					finite_set.FiniteSubset,
-					set_order.SubsetTrans))
-			degree := a.Have(
-				"where φ(P(m)) is nonzero so is P(m), φ keeping zero, and m has degree d",
-				"∀m:(num → num). φ(P(m)) ≠ T.zero ⇒ sum({i:num | i ≤ n}, m) = d",
+			intoT := a.Have(
+				"the coefficients of P lie in R, so φ sends them into T",
+				"∀m:(num → num). φ(P(m)) ∈ T.carrier",
 				a.ForEach(func(m *Expr[Fun[Nat, Nat]]) Action {
-					return By(FormDegree.Read(form).At(m), ring_homomorphism.MapZero.Read(hom))
+					return By(
+						FormPolynomial.Read(form),
+						polynomial_algebra.PolynomialAlgebraMember.At(R, variables, P),
+						ring_homomorphism.MapIn.Read(hom))
 				}))
 			a.Show(
-				"a polynomial whose monomials have degree d",
-				Unfold(HomogeneousPolynomialDef),
-				By(isPolynomial, degree))
+				"φ keeps zero",
+				By(form, intoT, ring_homomorphism.MapZero.Read(hom), FormCoefficientMap.At(R, T, φ, n, d, P)))
+		}),
+})}
+
+// MonomialValueDegree — a monomial m in the variables up to n, evaluated at
+// polynomials of degree at most s, has degree at most s times the degree of
+// m: it is the product of the powers Y(i)^m(i) over the variables m uses,
+// each of degree at most s·m(i) (polynomial.DegreePowLe), and the degree of a
+// finite product is at most the sum of these bounds
+// (polynomial.DegreeProductLe).
+var MonomialValueDegree = monomialValueDegreeThm{family.Add(registry.ProofEntry{
+	Name: "MonomialValueDegree",
+	Key:  "prop_62e8b0e609b7f9ab",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀n s:num. ∀Y:(num → num → A). ∀m:(num → num).",
+		Hypotheses: []string{
+			"m ∈ monomials({i:num | i ≤ n})",
+			"∀i:num. i ≤ n ⇒ Y(i) ∈ polynomial_ring(R).carrier ∧ polynomial_degree(Y(i)) ≤ s",
+		},
+		Conclusion: "polynomial_degree(monomial_eval(polynomial_ring(R), Y, m)) ≤ " +
+			"s * sum({i:num | i ≤ n}, m)",
+		Abbrev: Abbrev{
+			{Name: "power", Text: "λi:num. " +
+				"    monoid_pow(polynomial_ring(R).mul, polynomial_ring(R).one, Y(i), m(i))"},
+		},
+	},
+		func(
+			a *Argument,
+			R comm_ring.CommRingFact[on.R],
+			n, s *Expr[Nat],
+			Y *Arrow2[Nat, Nat, A],
+			m *Arrow[Nat, Nat],
+			monomial, bounds Fact,
+		) {
+			record := a.TermAs[RingOps[A]]("R")
+			variables := a.TermAs[Set[Nat]]("{i:num | i ≤ n}")
+			used := a.TermAs[Set[Nat]]("fun_support(0, m)")
+			zero := a.TermAs[Nat]("0")
+			support := a.Have(
+				"m uses finitely many variables, all of them up to n",
+				"finite(fun_support(0, m)) ∧ fun_support(0, m) ⊆ {i:num | i ≤ n}",
+				BySets(
+					monomial,
+					polynomial_algebra.MonomialsDef.At(variables),
+					function_module.FiniteSupportDef.At(zero, m)))
+			powers := a.Have(
+				"each power Y(i)^m(i) over the variables m uses is a polynomial of degree at most s·m(i)",
+				Statement{
+					Binders: "∀i:num.",
+					Hypotheses: []string{
+						"i ∈ fun_support(0, m)",
+					},
+					Conclusion: "polynomial_over(R.carrier, «power»(i)) ∧ polynomial_degree(«power»(i)) ≤ s * m(i)",
+				},
+				Derive(func(b *Argument) {
+					i := b.FixAs[Nat]("i")
+					active := b.Assume()
+					below := b.Have(
+						"i is a variable up to n",
+						"i ≤ n",
+						BySets(active, support))
+					factor := b.Have(
+						"so Y(i) is a polynomial of degree at most s",
+						"polynomial_over(R.carrier, Y(i)) ∧ polynomial_degree(Y(i)) ≤ s",
+						By(below, bounds.At(i), polynomial.PolynomialRingDef.At(record)))
+					power := b.TermAs[Nat]("m(i)")
+					base := b.TermAs[Fun[Nat, A]]("Y(i)")
+					b.Show(
+						"by the degree of a power",
+						ByArith(
+							factor,
+							polynomial.PolynomialRingDef.At(record),
+							polynomial.PolynomialPowDef.At(
+								b.TermAs[Op[A]]("R.add"),
+								b.TermAs[A]("R.zero"),
+								b.TermAs[Op[A]]("R.mul"),
+								b.TermAs[A]("R.one"),
+								base,
+								power),
+							polynomial.PolynomialPowOver.Read(R).At(power, base),
+							polynomial.DegreePowLe.Read(R).At(power, base)))
+				}))
+			product := a.Have(
+				"so their product, the value of the monomial, has degree at most the sum of the s·m(i)",
+				"polynomial_degree(monomial_eval(polynomial_ring(R), Y, m)) ≤ "+
+					"sum(fun_support(0, m), λi:num. s * m(i))",
+				By(
+					support,
+					powers,
+					polynomial_algebra_evaluation.MonomialEvalDef.At(
+						a.TermAs[RingOps[Fun[Nat, A]]]("polynomial_ring(R)"), Y, m),
+					polynomial.DegreeProductLe.Read(R).At(
+						used, a.TermAs[Fun2[Nat, Nat, A]]("«power»"), a.TermAs[Fun[Nat, Nat]]("λi:num. s * m(i)"))))
+			degree := a.Have(
+				"m vanishes off the variables it uses, so its degree is its sum over them",
+				"sum(fun_support(0, m), m) = sum({i:num | i ≤ n}, m)",
+				BySets(support, nat_sum.Superset.At(used, variables, m), functions.FunSupportDef.At(zero, m)))
+			a.Show(
+				"and the sum of the s·m(i) is s times the degree of m",
+				By(product, degree, support, nat_sum.ScalarLeft.At(s, m, used)))
+		}),
+})}
+
+// FormValueDegree — a form of degree d over the polynomials, its coefficients
+// of degree at most c, evaluated at polynomials of degree at most s, has
+// degree at most c + d·s. Its value is the sum of the terms P(m)·Y^m over the
+// monomials of P, each of degree at most c + d·s (MonomialValueDegree,
+// polynomial.DegreeMulLe), so every coefficient past c + d·s is a sum of zeros.
+var FormValueDegree = formValueDegreeThm{family.Add(registry.ProofEntry{
+	Name: "FormValueDegree",
+	Key:  "prop_3c4634f532c845f1",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀n d c s:num. ∀P:((num → num) → num → A). ∀Y:(num → num → A).",
+		Hypotheses: []string{
+			"homogeneous_polynomial(polynomial_ring(R), n, d, P)",
+			"∀m:(num → num). polynomial_degree(P(m)) ≤ c",
+			"∀i:num. i ≤ n ⇒ Y(i) ∈ polynomial_ring(R).carrier ∧ polynomial_degree(Y(i)) ≤ s",
+		},
+		Conclusion: "polynomial_degree(polynomial_value(polynomial_ring(R), P, Y)) ≤ c + d * s",
+		Abbrev: Abbrev{
+			{Name: "support", Text: "fun_support(polynomial_ring(R).zero, P)"},
+			{Name: "term", Text: "λm:(num → num). " +
+				"    polynomial_ring(R).mul(P(m), monomial_eval(polynomial_ring(R), Y, m))"},
+		},
+	},
+		func(
+			a *Argument,
+			R comm_ring.CommRingFact[on.R],
+			n, d, c, s *Expr[Nat],
+			P *Arrow2[Fun[Nat, Nat], Nat, A],
+			Y *Arrow2[Nat, Nat, A],
+			form, coefficientDegrees, bounds Fact,
+		) {
+			record := a.TermAs[RingOps[A]]("R")
+			polynomials := a.TermAs[RingOps[Fun[Nat, A]]]("polynomial_ring(R)")
+			variables := a.TermAs[Set[Nat]]("{i:num | i ≤ n}")
+			polynomialRing := polynomial.PolynomialRingOn.Read(R)
+			coefficients := a.Have(
+				"P is finitely supported on monomials of the variables up to n, its coefficients polynomials",
+				"finite(«support») ∧ "+
+					"«support» ⊆ monomials({i:num | i ≤ n}) ∧ "+
+					"(∀m:(num → num). P(m) ∈ polynomial_ring(R).carrier)",
+				By(
+					FormPolynomial.Read(form),
+					polynomial_algebra.PolynomialAlgebraMember.At(polynomials, variables, P)))
+			terms := a.Have(
+				"each term P(m)·Y^m at a monomial of P is a polynomial of degree at most c + d·s",
+				Statement{
+					Binders: "∀m:(num → num).",
+					Hypotheses: []string{
+						"m ∈ «support»",
+					},
+					Conclusion: "«term»(m) ∈ polynomial_ring(R).carrier ∧ polynomial_degree(«term»(m)) ≤ c + d * s",
+				},
+				Derive(func(b *Argument) {
+					m := b.FixAs[Fun[Nat, Nat]]("m")
+					used := b.Assume()
+					monomial := b.Have(
+						"m is a monomial of degree d in the variables up to n",
+						"m ∈ monomials({i:num | i ≤ n}) ∧ sum({i:num | i ≤ n}, m) = d",
+						BySets(used, coefficients, FormDegree.Read(form).At(m)))
+					coefficient := b.TermAs[Fun[Nat, A]]("P(m)")
+					value := b.TermAs[Fun[Nat, A]]("monomial_eval(polynomial_ring(R), Y, m)")
+					valueIn := b.Have(
+						"Y^m is a polynomial",
+						"monomial_eval(polynomial_ring(R), Y, m) ∈ polynomial_ring(R).carrier",
+						By(
+							monomial,
+							bounds,
+							polynomialRing,
+							polynomial_algebra_evaluation.MonomialEvalIn.At(polynomials, variables, Y, m)))
+					valueDegree := b.Have(
+						"of degree at most s·d",
+						"polynomial_degree(monomial_eval(polynomial_ring(R), Y, m)) ≤ s * d",
+						By(R, monomial, bounds, MonomialValueDegree.At(record, n, s, Y, m)))
+					termIn := b.Have(
+						"so P(m)·Y^m is a polynomial",
+						"«term»(m) ∈ polynomial_ring(R).carrier",
+						By(valueIn, coefficients, comm_ring.MulIn.Read(polynomialRing).AsFact().At(coefficient, value)))
+					termDegree := b.Have(
+						"of degree at most c + d·s",
+						"polynomial_degree(«term»(m)) ≤ c + d * s",
+						ByArith(
+							valueIn,
+							valueDegree,
+							coefficients,
+							coefficientDegrees.At(m),
+							polynomial.PolynomialRingDef.At(record),
+							polynomial.DegreeMulLe.Read(R).AsFact().At(coefficient, value)))
+					b.Show(
+						"both",
+						By(termIn, termDegree))
+				}))
+			vanishes := a.Have(
+				"the value vanishes past c + d·s, a sum of terms that vanish there",
+				"vec⟨suc(c + d * s)⟩(polynomial_value(polynomial_ring(R), P, Y))",
+				Simp(Fwd(vec_space.VecDef)),
+				Derive(func(b *Argument) {
+					j := b.FixAs[Nat]("j")
+					past := b.Assume()
+					each := b.Have(
+						"every term vanishes at j, past its degree",
+						"∀m:(num → num). m ∈ «support» ⇒ «term»(m, j) = R.zero",
+						Derive(func(e *Argument) {
+							m := e.FixAs[Fun[Nat, Nat]]("m")
+							used := e.Assume()
+							term := e.TermAs[Fun[Nat, A]]("«term»(m)")
+							beyond := e.Have(
+								"j lies past the degree of the term",
+								"suc(polynomial_degree(«term»(m))) ≤ j",
+								ByArith(terms.At(m), used, past))
+							e.Show(
+								"a polynomial vanishes past its degree",
+								By(
+									terms.At(m),
+									used,
+									beyond,
+									polynomial.PolynomialRingDef.At(record),
+									polynomial.DegreeVec.At(e.TermAs[A]("R.zero"), e.TermAs[Set[A]]("R.carrier"), term),
+									At(
+										vec_space.VecDef,
+										e.TermAs[A]("R.zero"),
+										e.TermAs[Nat]("suc(polynomial_degree(«term»(m)))"),
+										term)))
+						}))
+					sum := b.Have(
+						"the coefficient of the value at j is the sum of the coefficients of the terms",
+						"polynomial_value(polynomial_ring(R), P, Y, j) = "+
+							"module_sum(R.add, R.zero, «support», λm:(num → num). «term»(m, j))",
+						By(
+							R,
+							terms,
+							coefficients,
+							polynomial_encoding.PolynomialValueDef.At(polynomials, P, Y),
+							polynomial_algebra_evaluation.PolynomialAlgebraEvalDef.At(
+								polynomials,
+								polynomials,
+								b.TermAs[Fun2[Fun[Nat, A], Nat, A]]("λp:(num → A). p"),
+								Y,
+								P),
+							polynomial.PolynomialSumCoefficient.Read(R).At(
+								b.TermAs[Set[Fun[Nat, Nat]]]("«support»"),
+								b.TermAs[Fun2[Fun[Nat, Nat], Nat, A]]("«term»"),
+								j)))
+					b.Show(
+						"a sum of zeros",
+						By(
+							each,
+							sum,
+							coefficients,
+							finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(R)).At(
+								b.TermAs[Set[Fun[Nat, Nat]]]("«support»"),
+								b.TermAs[Fun[Fun[Nat, Nat], A]]("λm:(num → num). «term»(m, j)"))))
+				}))
+			a.Show(
+				"so the degree of the value is at most c + d·s",
+				By(
+					vanishes,
+					polynomial.DegreeLeast.At(
+						a.TermAs[A]("R.zero"),
+						a.TermAs[Fun[Nat, A]]("polynomial_value(polynomial_ring(R), P, Y)"),
+						a.TermAs[Nat]("c + d * s"))))
 		}),
 })}
 
@@ -700,7 +1010,7 @@ var FormTimesPart = formTimesPartThm{family.Add(registry.ProofEntry{
 								Simp(Fwd(polynomial_algebra.PolynomialAlgebraMulDef)),
 								By(
 									termwise,
-									module.ModuleSumCongruence.At(
+									finite_sum.ModuleSumCongruence.At(
 										c.TermAs[Op[A]]("R.add"),
 										c.TermAs[A]("R.zero"),
 										c.TermAs[Set[monomial]]("{m₁:(num → num) | ∀x:num. m₁(x) ≤ m(x)}"),
@@ -927,7 +1237,7 @@ var FormTimesTruncation = formTimesTruncationThm{family.Add(registry.ProofEntry{
 								Simp(Fwd(polynomial_algebra.PolynomialAlgebraMulDef)),
 								By(
 									termwise,
-									module.ModuleSumCongruence.At(
+									finite_sum.ModuleSumCongruence.At(
 										d.TermAs[Op[A]]("R.add"),
 										d.TermAs[A]("R.zero"),
 										d.TermAs[Set[monomial]]("{m₁:(num → num) | ∀x:num. m₁(x) ≤ m(x)}"),
@@ -1112,7 +1422,7 @@ var FormScaling = formScalingThm{family.Add(registry.ProofEntry{
 					cIn,
 					terms,
 					At(
-						module.ModuleSumCongruence,
+						finite_sum.ModuleSumCongruence,
 						a.TermAs[Op[B]]("T.add"),
 						a.TermAs[B]("T.zero"),
 						a.TermAs[Set[Fun[Nat, Nat]]]("fun_support(R.zero, P)"),
@@ -1120,7 +1430,7 @@ var FormScaling = formScalingThm{family.Add(registry.ProofEntry{
 							"λm:(num → num). T.mul(φ(P(m)), monomial_eval(T, λi:num. T.mul(θ(i), c), m))"),
 						a.TermAs[Fun[Fun[Nat, Nat], B]](
 							"λm:(num → num). T.mul(monoid_pow(T.mul, T.one, c, d), T.mul(φ(P(m)), monomial_eval(T, θ, m)))")),
-					module.ModuleSumSmul.Read(module.RegularModuleOn.Read(target)).AsFact().At(
+					ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(target)).AsFact().At(
 						a.TermAs[Set[Fun[Nat, Nat]]]("fun_support(R.zero, P)"),
 						a.TermAs[B]("monoid_pow(T.mul, T.one, c, d)"),
 						a.TermAs[Fun[Fun[Nat, Nat], B]]("λm:(num → num). T.mul(φ(P(m)), monomial_eval(T, θ, m))")),
@@ -1219,10 +1529,7 @@ var FormRatioScaling = formRatioScalingThm{family.Add(registry.ProofEntry{
 			inclusion := arg.Have(
 				"the inclusion of k into M is a ring map",
 				"ring_homomorphism(«scalars», field_ring(M), λa:A. a)",
-				By(
-					kSub,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+				By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			evaluation := arg.Have(
 				"so evaluation at y is a ring map out of the polynomials over k",
 				"ring_homomorphism(«polynomials», "+
@@ -1304,10 +1611,7 @@ var EvaluationRingHom = evaluationRingHomThm{family.Add(registry.ProofEntry{
 			inclusion := a.Have(
 				"the inclusion of k into M is a ring homomorphism",
 				"ring_homomorphism(«scalars», field_ring(M), λa:A. a)",
-				By(
-					subfieldK,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(M)).At(k)))
+				By(subfieldK, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			a.Show(
 				"so is evaluation at x, its coordinates lying in M",
 				By(inclusion, coordinates, polynomial_algebra_evaluation.PolynomialAlgebraEvalHom))
@@ -1358,10 +1662,7 @@ var FormNumerators = formNumeratorsThm{family.Add(registry.ProofEntry{
 			inclusion := a.Have(
 				"the inclusion of k into M is a ring map",
 				"ring_homomorphism(«scalars», field_ring(M), λa:A. a)",
-				By(
-					kSub,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(M)).At(k)))
+				By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			coefficientRing := ring_homomorphism.Source.Read(inclusion)
 			evaluation := a.Have(
 				"evaluation at y is a ring map from the polynomials over k into M",
@@ -1530,10 +1831,7 @@ var MixedMonomialForm = mixedMonomialFormThm{family.Add(registry.ProofEntry{
 			inclusion := a.Have(
 				"the inclusion of k into M is a ring map",
 				"ring_homomorphism(«scalars», field_ring(M), λa:A. a)",
-				By(
-					kSub,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(M)).At(k)))
+				By(kSub, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			coefficientRing := ring_homomorphism.Source.Read(inclusion)
 			evaluation := a.Have(
 				"evaluation at y is a ring map from the polynomials over k into M",
@@ -1594,7 +1892,6 @@ var MixedMonomialForm = mixedMonomialFormThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"of degree r, with value y(i)·y(j)^(r−1), evaluation keeping products and powers",
 				By(
-					Normalized,
 					productForm,
 					nat_arith.MulOne.At(r),
 					a.Have(
@@ -1993,7 +2290,7 @@ var HomogenizedForm = homogenizedFormThm{family.Add(registry.ProofEntry{
 				By(
 					finite,
 					summands,
-					module.ModuleSumInMonoid.Read(monoid).At(
+					finite_sum.ModuleSumIn.Read(monoid).At(
 						support,
 						a.TermAs[Fun[Nat, Fun[Fun[Nat, Nat], A]]](
 							"λi:num. "+
@@ -2043,14 +2340,13 @@ var EulerIdentity = eulerIdentityThm{family.Add(registry.ProofEntry{
 		func(
 			a *Argument,
 			R *Expr[RingOps[A]],
-			ring comm_ring.CommRingFact[on.R],
+			commutative comm_ring.CommRingFact[on.R],
 			k *Expr[Set[A]],
 			n, d *Expr[Nat],
 			P *Arrow[Fun[Nat, Nat], A],
 			x *Arrow[Nat, A],
 			coefficients, homogeneous, coordinates Fact,
 		) {
-			regular := module.RegularModuleOn.Read(ring)
 			variables := a.TermAs[Set[Nat]]("{i:num | i ≤ n}")
 			support := a.TermAs[Set[Fun[Nat, Nat]]]("fun_support(R.zero, P)")
 			term := a.TermAs[Fun[Fun[Nat, Nat], A]]("«term»")
@@ -2076,7 +2372,7 @@ var EulerIdentity = eulerIdentityThm{family.Add(registry.ProofEntry{
 				},
 				a.ForEach(func(i *Expr[Nat]) Action {
 					return By(
-						ring,
+						commutative,
 						coefficients,
 						isPolynomial,
 						coordinates,
@@ -2101,18 +2397,20 @@ var EulerIdentity = eulerIdentityThm{family.Add(registry.ProofEntry{
 					b.Show(
 						"so m evaluates in R, and P(m) lies in k",
 						By(
-							ring,
+							commutative,
 							coordinates,
 							inclusion,
 							parts[2],
 							At(polynomial_algebra_evaluation.MonomialEvalIn, R, variables, x, m),
 							monomial,
-							comm_ring.MulIn.Read(ring)))
+							comm_ring.MulIn.Read(commutative)))
 				}))
 			numerals := a.Have(
 				"every numeral lies in R",
 				"∀j:num. monoid_pow(R.add, R.zero, R.one, j) ∈ R.carrier",
-				By(comm_ring.OneIn.Read(ring), comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(ring))))
+				By(
+					comm_ring.OneIn.Read(commutative),
+					comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(commutative))))
 			degrees := a.Have(
 				"the numerals of the exponents of a monomial of P add up to the numeral of d",
 				Statement{
@@ -2133,7 +2431,7 @@ var EulerIdentity = eulerIdentityThm{family.Add(registry.ProofEntry{
 							nonzero,
 							FormDegree.Read(homogeneous).At(m),
 							variablesFinite,
-							Read(module.NatSumNumeral, ring).At(variables, m)))
+							Read(comm_ring.NatSumNumeral, commutative).At(variables, m)))
 				}))
 			perMonomial := a.Have(
 				"at each monomial of P the weighted terms add up over the variables to d · P(m) · x^m",
@@ -2154,10 +2452,10 @@ var EulerIdentity = eulerIdentityThm{family.Add(registry.ProofEntry{
 							terms.At(m),
 							numerals,
 							variablesFinite,
-							module.ModuleSumSmulRight.Read(regular).AsFact().At(
+							ring.RightDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 								variables,
-								b.TermAs[Fun[Nat, A]]("λi:num. monoid_pow(R.add, R.zero, R.one, m(i))"),
-								b.TermAs[A]("«term»(m)"))))
+								b.TermAs[A]("«term»(m)"),
+								b.TermAs[Fun[Nat, A]]("λi:num. monoid_pow(R.add, R.zero, R.one, m(i))"))))
 				}))
 			weightedIn := a.Have(
 				"the weighted terms lie in R",
@@ -2169,7 +2467,7 @@ var EulerIdentity = eulerIdentityThm{family.Add(registry.ProofEntry{
 					},
 					Conclusion: "«weighted»(i, m) ∈ R.carrier",
 				},
-				By(numerals, terms, comm_ring.MulIn.Read(ring)))
+				By(numerals, terms, comm_ring.MulIn.Read(commutative)))
 			a.Show(
 				"so the sum of xᵢ · ∂ᵢP(x) is d · P(x)",
 				CalcEq(
@@ -2182,7 +2480,7 @@ var EulerIdentity = eulerIdentityThm{family.Add(registry.ProofEntry{
 						"each xᵢ · ∂ᵢP(x) is its sum over the monomials of P",
 						By(
 							perVariable,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								add,
 								zero,
 								variables,
@@ -2207,7 +2505,7 @@ var EulerIdentity = eulerIdentityThm{family.Add(registry.ProofEntry{
 							variablesFinite,
 							parts[0],
 							weightedIn,
-							module.ModuleSumSwap.Read(regular).At(
+							finite_sum.ModuleSumSwap.Read(comm_ring.AddMonoidOn.Read(commutative)).At(
 								variables, support, a.TermAs[Fun2[Nat, Fun[Nat, Nat], A]]("«weighted»")))),
 					Leg(
 						a.TermAs[A](
@@ -2218,7 +2516,7 @@ var EulerIdentity = eulerIdentityThm{family.Add(registry.ProofEntry{
 						"at each monomial the exponents add up to the degree d",
 						By(
 							perMonomial,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								add,
 								zero,
 								support,
@@ -2234,7 +2532,7 @@ var EulerIdentity = eulerIdentityThm{family.Add(registry.ProofEntry{
 							parts[0],
 							numerals,
 							terms,
-							module.ModuleSumSmul.Read(regular).AsFact().At(support, degree, term))),
+							ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(support, degree, term))),
 					FinalLeg(
 						"and the sum over the monomials of P is its value at x",
 						By(polynomial_algebra_evaluation.PolynomialAlgebraEvalDef.At(
@@ -2371,10 +2669,7 @@ var GradientScaling = gradientScalingThm{family.Add(registry.ProofEntry{
 			inclusion := a.Have(
 				"k includes into M as a ring map",
 				"ring_homomorphism(«scalars», field_ring(M), λa:A. a)",
-				By(
-					subK,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+				By(subK, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			partials := a.Have(
 				"each partial of P is a form of degree d − 1, so its value scales by c^(d − 1)",
 				"∀i:num. "+
@@ -2519,7 +2814,7 @@ var EulerGradientKernel = eulerGradientKernelThm{family.Add(registry.ProofEntry{
 					"    M.zero, "+
 					"    {i:num | i ≤ n}, "+
 					"    λi:num. b(i) * «valueAt»(b, polynomial_algebra_partial(«scalars», i, P)))",
-				By(termwise, module.ModuleSumCongruence))
+				By(termwise, finite_sum.ModuleSumCongruence))
 			eulerSum := a.Have(
 				"Euler's identity: the sum is d times P(b), which is zero",
 				"module_sum(M.add, "+
@@ -2584,10 +2879,7 @@ var VariableMinusOneGradient = variableMinusOneGradientThm{family.Add(registry.P
 			inclusion := a.Have(
 				"k includes into M as a ring map",
 				"ring_homomorphism(«scalars», field_ring(M), λa:A. a)",
-				By(
-					subK,
-					field.SubfieldSubring.Read(M).At(k),
-					ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+				By(subK, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 			coefficientsRing := ring_homomorphism.Source.Read(inclusion)
 			_, relationDef := a.LetAs[Fun[Fun[Nat, Nat], A]]("Q", "«relation»")
 			oneInK := a.Have(
@@ -2744,4 +3036,141 @@ var VariableMinusOneGradient = variableMinusOneGradientThm{family.Add(registry.P
 						})
 				}))
 		}),
+})}
+
+// FormCommonDenominator — a form over a subfield B of L, B the fraction field
+// of the subring S, has a common denominator in S: a nonzero c ∈ S with c·P a
+// form over S of the same degree. The nonzero coefficients of P, with zero,
+// form a finite subset of B, which has a common denominator in S
+// (integral_element.FiniteCommonDenominator), and multiplying the coefficients by it keeps zero
+// (FormCoefficientMap).
+var FormCommonDenominator = formCommonDenominatorThm{family.Add(registry.ProofEntry{
+	Name: "FormCommonDenominator",
+	Key:  "prop_e943b80940db0b27",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀B S:set(A). ∀n d:num. ∀P:((num → num) → A).",
+		Hypotheses: []string{
+			"subfield(L, B)",
+			"subring(field_ring(L), S)",
+			"fraction_field_carrier(restrict_ring(field_ring(L), B), S)",
+			"homogeneous_polynomial(restrict_ring(field_ring(L), B), n, d, P)",
+		},
+		Conclusion: "∃c:A. " +
+			"    c ∈ S ∧ " +
+			"    c ≠ L.zero ∧ " +
+			"    homogeneous_polynomial(restrict_ring(field_ring(L), S), n, d, λm:(num → num). c * P(m))",
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		B, S *Expr[Set[A]],
+		n, d *Expr[Nat],
+		P *Arrow[Fun[Nat, Nat], A],
+		BField, subring, fractions, form Fact,
+	) {
+		fieldOps := a.TermAs[FieldOps[A]]("L")
+		fieldRing := a.TermAs[RingOps[A]]("field_ring(L)")
+		overB := a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), B)")
+		overS := a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), S)")
+		variables := a.TermAs[Set[Nat]]("{i:num | i ≤ n}")
+
+		// B is a field with the operations of L, and the fraction field of S.
+		restrictedField := a.Have(
+			"B is a field under the operations of L",
+			"field_on(restrict_field(L, B))",
+			By(BField, field.SubfieldFieldOn.Read(L).At(B)))
+		restricted := a.Have(
+			"the ring of that field is the restriction of the ring of L to B",
+			"restrict_ring(field_ring(L), B) = field_ring(restrict_field(L, B))",
+			Cite(field.RestrictFieldRing))
+		SInB := a.Have(
+			"S lies in B",
+			"S ⊆ B",
+			By(fractions, field.FractionFieldCarrierDef))
+		subringOfB := a.Have(
+			"S is a subring of the field B",
+			"subring(field_ring(restrict_field(L, B)), S)",
+			Simp(Rev(restricted)),
+			By(subring, SInB, comm_ring.SubringRestrict.At(fieldRing, S, B)))
+		fractionsOfB := a.Have(
+			"B is the fraction field of S",
+			"fraction_field_carrier(field_ring(restrict_field(L, B)), S)",
+			Simp(Rev(restricted)),
+			By(fractions))
+
+		// The nonzero coefficients of P, with zero, form a finite subset E of B.
+		coefficients := a.Have(
+			"P has finitely many nonzero coefficients, all of them in B",
+			"finite(fun_support(L.zero, P)) ∧ (∀m:(num → num). P(m) ∈ B)",
+			By(
+				FormPolynomial.Read(form),
+				polynomial_algebra.PolynomialAlgebraMember.At(overB, variables, P),
+				module_record.RestrictRingDef.At(fieldRing, B),
+				field.FieldRingDef.At(fieldOps)))
+		E, EDef := a.LetAs[Set[A]]("E", "insert(L.zero, image(P, fun_support(L.zero, P)))")
+		finiteE := a.Have(
+			"the nonzero coefficients, with zero, form a finite set E",
+			"finite(E)",
+			By(
+				EDef,
+				coefficients,
+				finite_set.FiniteImage.At(P, a.TermAs[Set[Fun[Nat, Nat]]]("fun_support(L.zero, P)")),
+				finite_set.FiniteRules))
+		insideB := a.Have(
+			"E lies in B",
+			"E ⊆ B",
+			BySets(field.SubfieldZero.At(fieldOps, B), BField, EDef, coefficients))
+		everyCoefficient := a.Have(
+			"every coefficient of P lies in E",
+			"∀m:(num → num). P(m) ∈ E",
+			BySets(EDef, functions.FunSupportDef.At(a.TermAs[A]("L.zero"), P)))
+		c, denominator := a.ObtainAs[A](
+			"E has a common denominator c ∈ S, B being the fraction field of S",
+			"∃c:A. c ∈ S ∧ c ≠ L.zero ∧ image(L.mul(c), E) ⊆ S",
+			By(
+				restrictedField,
+				subringOfB,
+				fractionsOfB,
+				finiteE,
+				insideB,
+				integral_element.FiniteCommonDenominator.At(a.TermAs[FieldOps[A]]("restrict_field(L, B)"), S, E)),
+			Named("c"))
+		parts := a.Conjuncts(
+			denominator,
+			"c lies in S",
+			"c is not zero",
+			"c clears E")
+		a.Take(c)
+		cleared := a.Have(
+			"c clears every coefficient of P, each a member of E",
+			"∀m:(num → num). c * P(m) ∈ restrict_ring(field_ring(L), S).carrier",
+			BySets(everyCoefficient, parts[2], module_record.RestrictRingDef.At(fieldRing, S)))
+		cInL := a.Have(
+			"c lies in the field",
+			"c ∈ field_ring(L).carrier",
+			BySets(parts[0], comm_ring.SubringSubset.Read(subring)))
+		keepsZero := a.Have(
+			"multiplying by c keeps zero",
+			"c * restrict_ring(field_ring(L), B).zero = restrict_ring(field_ring(L), S).zero",
+			By(
+				cInL,
+				module_record.RestrictRingDef.At(fieldRing, B),
+				module_record.RestrictRingDef.At(fieldRing, S),
+				field.FieldRingDef.At(fieldOps),
+				comm_ring.MulRightZeroOn.Read(field.RingOn.Read(L)).AsFact().At(c)))
+		a.Show(
+			"so c·P is a form over S of the same degree",
+			By(
+				parts[0],
+				parts[1],
+				form,
+				cleared,
+				keepsZero,
+				FormCoefficientMap.At(
+					overB,
+					overS,
+					a.TermAs[Fun[A, A]]("λx:A. c * x"),
+					n,
+					d,
+					P)))
+	}),
 })}

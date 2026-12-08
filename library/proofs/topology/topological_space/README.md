@@ -179,7 +179,8 @@ A limit point of s is a point of the space every open neighbourhood of
 which holds a point of s other than itself: `derived_set(T, s)`. The
 closure of a subset of the space is the set with its limit points. The
 frontier of s is its closure less its interior, `frontier(T, s)`. It
-is closed.
+is closed. The frontier of an open set is its closure less the set, and
+an open set closed in the space less c has its frontier in c.
 
 | member | statement |
 |---|---|
@@ -189,6 +190,8 @@ is closed.
 | `ClosureDerived` | `s ⊆ ⋃T ⇒ closure(s) = s ∪ derived_set(s)` |
 | `FrontierClosures` | `s ⊆ ⋃T ⇒ frontier(s) = closure(s) ∩ closure(⋃T ∖ s)` |
 | `FrontierClosed` | `s ⊆ ⋃T ⇒ closed_in(frontier(s))` |
+| `FrontierOfOpen` | `u ∈ T ⇒ frontier(T, u) = closure(T, u) ∖ u` |
+| `FrontierSubsetRemoved` | `u ∈ T ∧ closed_in(subtopology(T, ⋃T ∖ c), u) ⇒ frontier(T, u) ⊆ c` — an open set closed in the space less c has its frontier in c |
 
 ## Bases and generated topologies (base.go)
 

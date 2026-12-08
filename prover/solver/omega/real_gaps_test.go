@@ -1,7 +1,7 @@
 package omega
 
-// Three ℝ shapes at the fragment's edge, and the asymmetry underneath two of
-// them: a division in a HYPOTHESIS (the field handler proves goals only), a
+// Three ℝ shapes at the fragment's edge: a division by a literal in a
+// HYPOTHESIS (cleared as a rewrite, wherever the simp step runs), a
 // `&n` coercion (which linOf atomizes rather than declining outright), and a
 // SQUARE, which the signed normalizer must not dissolve before the handler
 // that prices it sees it.

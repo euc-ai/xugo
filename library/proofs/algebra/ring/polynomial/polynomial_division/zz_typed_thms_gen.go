@@ -13,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -304,8 +305,8 @@ func (th dividesDegreeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th dividesDegreeThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(F, p, q)
+func (th dividesDegreeThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, p, q)
 }
 
 type dividesDegreeReading[Car0 on.Carrier] struct{ fact Fact }
@@ -314,13 +315,44 @@ func (th dividesDegreeReading[Car0]) AsFact() Fact { return th.fact }
 
 func (th dividesDegreeThm) Read[S interface {
 	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
+	integral_domain.IntegralDomainStructure | proof.AnyStructure
 }, Car0 on.Carrier](instance proof.Instance[S, Car0]) dividesDegreeReading[Car0] {
 	return dividesDegreeReading[Car0]{fact: Read(th.entry, instance)}
 }
 
 func (th dividesDegreeReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p, q)
+}
+
+type dividesDerivativeZeroThm struct{ entry *registry.ProofEntry }
+
+func (th dividesDerivativeZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dividesDerivativeZeroThm) DepName() string { return th.entry.Name }
+
+func (th dividesDerivativeZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dividesDerivativeZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th dividesDerivativeZeroThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, p)
+}
+
+type dividesDerivativeZeroReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th dividesDerivativeZeroReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th dividesDerivativeZeroThm) Read[S interface {
+	proof.StructurePhantom
+	integral_domain.IntegralDomainStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) dividesDerivativeZeroReading[Car0] {
+	return dividesDerivativeZeroReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th dividesDerivativeZeroReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(p)
 }
 
 type dividesMonoThm struct{ entry *registry.ProofEntry }
@@ -864,6 +896,37 @@ func (th polynomialIrreducibleDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type
 	return th.Inst[Type0]().At(R, p)
 }
 
+type powDividesNextPowThm struct{ entry *registry.ProofEntry }
+
+func (th powDividesNextPowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powDividesNextPowThm) DepName() string { return th.entry.Name }
+
+func (th powDividesNextPowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powDividesNextPowThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th powDividesNextPowThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(R, n, p)
+}
+
+type powDividesNextPowReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th powDividesNextPowReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th powDividesNextPowThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powDividesNextPowReading[Car0] {
+	return powDividesNextPowReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th powDividesNextPowReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], p Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(n, p)
+}
+
 type pseudoDivisionThm struct{ entry *registry.ProofEntry }
 
 func (th pseudoDivisionThm) Entry() *registry.ProofEntry { return th.entry }
@@ -924,4 +987,35 @@ func (th pseudoRemainderDividesThm) Read[S interface {
 
 func (th pseudoRemainderDividesReading[Car0]) At[Type0 TypePhantom](c *Member[Type0, Car0], k Typed[Nat], f, g, s, r Typed[Fun[Nat, Type0]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(c, k, f, g, s, r), c)
+}
+
+type uniformPolynomialCombinationThm struct{ entry *registry.ProofEntry }
+
+func (th uniformPolynomialCombinationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th uniformPolynomialCombinationThm) DepName() string { return th.entry.Name }
+
+func (th uniformPolynomialCombinationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th uniformPolynomialCombinationThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindB)
+}
+
+func (th uniformPolynomialCombinationThm) At[Type0, Type1, Type2 TypePhantom](F Typed[FieldOps[Type0]], E Typed[Set[Type1]], G Typed[Set[Type2]], T Typed[Fun3[Type2, Type1, Nat, Type0]], w Typed[Fun2[Type1, Nat, Type0]], q Typed[Fun[Nat, Type0]], D, H Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(F, E, G, T, w, q, D, H)
+}
+
+type uniformPolynomialCombinationReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th uniformPolynomialCombinationReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th uniformPolynomialCombinationThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) uniformPolynomialCombinationReading[Car0] {
+	return uniformPolynomialCombinationReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th uniformPolynomialCombinationReading[Car0]) At[Type0, Type1, Type2 TypePhantom](E Typed[Set[Type1]], G Typed[Set[Type2]], T Typed[Fun3[Type2, Type1, Nat, Type0]], w Typed[Fun2[Type1, Nat, Type0]], q Typed[Fun[Nat, Type0]], D, H Typed[Nat]) Fact {
+	return th.fact.At(E, G, T, w, q, D, H)
 }

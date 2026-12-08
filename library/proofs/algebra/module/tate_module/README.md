@@ -1,0 +1,72 @@
+# tate_module — the ℓ-adic Tate module of an abelian group as a module over the ℓ-adic integers, the structure of a group of ℓ-power order with finite ℓ-torsion, and the rank read off the growth of the fixed points of an endomorphism
+
+The Tate module of an abelian group G at ℓ is the inverse limit of its ℓ^k-torsion under multiplication by ℓ. Here a group is a `group_ops` record written multiplicatively, so the torsion `group_torsion(G, l ^ k)` of [abelian_torsion](../../group/abelian_torsion/README.md) is the kernel of the ℓ^k-th power and the transition map is the ℓ-th power. `tate_module(G, l)` is `adic_limit_module` of [adic_integers](../../ring/adic_integers/README.md) on that tower: its members are the sequences s with s(k) in the ℓ^k-torsion and s(k) the ℓ-th power of s(k + 1) (`TateModuleMembership`), and the operations act coordinate by coordinate, a residue sequence acting on the k-th coordinate through its k-th residue (`TateModuleCoordinates`). An abelian group is a module over the integers through its powers (`GroupIntegerModuleOn`); the Tate module of an abelian group is a module over the ℓ-adic integers, and a homomorphism of groups induces a linear map of Tate modules, `tate_module_map`, applied coordinate by coordinate (`TateModuleOn`).
+
+The inverse limit of any tower of abelian groups whose j-th group ℓ^j kills is a module over the ℓ-adic integers (`AdicLimitModuleOn`), and a levelwise isomorphism onto a second such tower that commutes with the bonds induces an isomorphism of the two limits (`AdicLimitIsomorphism`): the step that identifies a curve's Kummer limit with the Tate module of its class group. Restricting an abelian group to its members of ℓ-power order keeps its ℓ-torsion and its Tate module (`TateModulePrimaryPart`).
+
+A group whose members have ℓ-power order and whose ℓ-torsion is finite is a finite group times finitely many copies of the Prüfer group. The facts about the group alone are [abelian_torsion](../../group/abelian_torsion/README.md)'s: every ℓ^k-torsion is then finite, the divisible part `group_divisible_part(G, l)`, the members divisible by every power of ℓ, is a subgroup of finite index on which the ℓ-th power is onto, and the ℓ-primary part of any abelian group keeps its torsion layers. This chapter reads them through the Tate module: a coordinate of the Tate module ranges over the ℓ^k-torsion of the divisible part (`TateCoordinateImage`), the Tate module is torsion-free and finitely generated, and `FiniteLayerStructure` assembles the structure: the ℓ^k-torsion of the divisible part is `cyclic_power_group(l ^ k, s)`, the group (ℤ/ℓ^k)^s, and the Tate module is free of rank s. `PrimaryPartLayerStructure` gives the same structure to the ℓ-primary part of any abelian group with finite ℓ-torsion. An endomorphism with finite kernel on the divisible part has a kernel of order ℓ^v, where v is the valuation of the determinant of the induced map of the Tate module (`KernelOrderDeterminant`). The proof reads the kernel on a high enough torsion layer (abelian_torsion's `FiniteKernelInTorsionLayer`), counts it as the m-torsion of the cokernel of an integer lift of the matrix, a finite group whose order is the absolute value of the determinant (`IntegerMatrixQuotientTorsion`), and reads the valuation off the residues of that determinant (`AdicDeterminantResidue`, `AdicValuationFromTorsionOrder`), against the order of the p^k-torsion of a finite abelian group, at least the p-part of the order of the group by Sylow's theorem (sylow's `PrimePowerTorsionLowerBound`) and at most it (abelian_torsion's `PrimePowerTorsionUpperBound`).
+
+The last members read the rank off a count, with no structure known in advance. Let σ be an endomorphism and G_k the fixed points of its ℓ^k-th iterate `function_iterate(σ, l ^ k)`, the iterate of [nat_arith](../../../nat_num/nat_arith/README.md). If the orders of the G_k grow at most like $\ell^{c + r \cdot k}$ and the G_k exhaust the ℓ-torsion, then the ℓ-torsion is finite (abelian_torsion's `LinearGrowthFiniteLayer`): on the ℓ-torsion, a vector space over the field of ℓ elements, the ℓ^k-th iterate minus one is the ℓ^k-th power of σ − 1 (abelian_torsion's `PrimePowerIterateSplit`), and a kernel that grew by a dimension at every step would outrun a linear bound. If the orders are eventually exactly $\ell^{c + r \cdot k}$ and the G_k exhaust G, the Tate module is free of rank r (`GrowthSlopeIsRank`). This is how the rank 2g of the Tate module of a curve's class group is obtained from its class numbers over the extensions of the constant field.
+
+To read the exact statements and dependencies, run `xugo query family algebra/module/tate_module`.
+
+## The Tate module
+
+| Member | Status | Statement and purpose |
+|---|---|---|
+| `GroupIntegerModuleDef` | definition | A group read as a module over the integers: an integer acts by the power. |
+| `GroupIntegerModuleOn` | theorem | Integer powers give an abelian group the structure of a module over the integers. |
+| `GroupIntegerModuleHom` | theorem | A homomorphism of abelian groups is linear for the integer power actions. |
+| `AdditiveMapIntegerLinear` | theorem | A homomorphism from the additive group of a module over the integers to an abelian group is linear into the group read as a module over the integers: `int_lattice.IntegerLinearFromAdditive` at the group read as a module. |
+| `FieldAutomorphismUnitsIsomorphism` | theorem | An automorphism of a subfield carries a set of its nonzero members onto its image, isomorphically as modules over the integers when both are groups under the product. |
+| `GroupIntegerModuleNaturalPower` | theorem | A natural number acts on a group read as a module over the integers by its ordinary power. |
+| `TorsionEmbeddingAnnihilates` | theorem | A module over the integers whose additive group embeds in the n-torsion of a group is killed by n. |
+| `TateModuleDef` | definition | The inverse limit of the ℓ^k-torsion of a group under the ℓ-th power, with the action of the residue sequences. |
+| `TateModuleMapDef` | definition | The map of sequences a map of groups induces, applied coordinate by coordinate. |
+| `TateModuleMembership` | theorem | A sequence is in the Tate module exactly when its k-th term lies in the ℓ^k-torsion and is the ℓ-th power of the next term. |
+| `TateModuleCoordinates` | theorem | Zero, sum, negative and scalar action of the Tate module, read at level k: the unit, the product, the inverse, and the integer power by the k-th residue. |
+| `TateModuleOn` | theorem | The Tate module of an abelian group is a module over the ℓ-adic integers, its members are the compatible sequences of ℓ^k-torsion points, and a homomorphism of abelian groups induces a linear map of Tate modules. |
+
+## Inverse limits of towers
+
+| Member | Status | Statement and purpose |
+|---|---|---|
+| `AdicLimitCarrier` | theorem | A point of the inverse limit of a tower of groups is a compatible sequence of points of its groups. |
+| `AdicLimitMapInto` | theorem | A map of towers that turns the bonds of one into those of the other carries inverse limit into inverse limit, coordinate by coordinate. |
+| `AdicLimitModuleOn` | theorem | The inverse limit of a tower of abelian groups whose j-th group is killed by ℓ^j is a module over the ℓ-adic integers. |
+| `AdicLimitIsomorphism` | theorem | Levelwise group isomorphisms of towers that commute with the bonds induce an isomorphism of the inverse limits over the ℓ-adic integers. |
+
+## The ℓ-primary part
+
+| Member | Status | Statement and purpose |
+|---|---|---|
+| `TateModulePrimaryPart` | theorem | Restricting an abelian group to its ℓ-primary part keeps its ℓ-torsion and its Tate module. |
+| `PrimaryPartLayerStructure` | theorem | The ℓ-primary part of an abelian group with finite ℓ-torsion has the finite-layer structure of `FiniteLayerStructure`. |
+| `DivisibleTorsionLayers` | theorem | If the ℓ-th power is onto, the ℓ^r-torsion is a product of cyclic groups of order ℓ^r, as many as the rank of the Tate module. |
+
+## Groups of ℓ-power order with finite ℓ-torsion
+
+| Member | Status | Statement and purpose |
+|---|---|---|
+| `TateCoordinateImage` | theorem | Evaluation at level k maps the Tate module onto the ℓ^k-torsion of the divisible part. |
+| `TateCoordinateKernel` | theorem | The kernel of evaluation at level k consists exactly of the ℓ^k-multiples in the Tate module. |
+| `TateModuleTorsionFree` | theorem | A nonzero ℓ-adic scalar acts injectively on the Tate module at a prime ℓ. |
+| `TateModuleFinitelyGenerated` | theorem | With finite ℓ-torsion, Tate sequences lifting the finitely many points of the first layer generate the Tate module over the ℓ-adic integers. |
+| `FiniteLayerStructure` | theorem | In an abelian group of ℓ-power order with finite ℓ-torsion, the divisible part is a divisible subgroup of finite index whose ℓ^k-torsion is (ℤ/ℓ^k)^s, and the Tate module is free of rank s. |
+
+## The order of a kernel
+
+| Member | Status | Statement and purpose |
+|---|---|---|
+| `AdicDeterminantResidue` | theorem | Reduction of an ℓ-adic matrix determinant agrees with the determinant of an integer lift of its entries. |
+| `IntegerMatrixQuotientTorsion` | theorem | The kernel count modulo m equals the m-torsion count of the integer cokernel, whose order is the absolute determinant. |
+| `AdicValuationFromTorsionOrder` | theorem | A finite primary torsion layer smaller than its modulus detects the first nonzero residue of the adic order lift. |
+| `KernelOrderDeterminant` | theorem | In such a group, an endomorphism with finite kernel on the divisible part has a kernel there of order ℓ^v, where the determinant of the induced map of the Tate module is ℓ^v times a unit. |
+
+## The rank from the growth of fixed points
+
+| Member | Status | Statement and purpose |
+|---|---|---|
+| `GrowthSlopeIsRank` | theorem | If the fixed points exhaust the group and their order is $\ell^{c + r \cdot k}$ for all large k, the Tate module is free of rank r. |
+| `PrimaryGrowthSlopeIsRank` | theorem | If the points of ℓ-power order fixed by the (m·ℓ^j)-th iterates of an endomorphism number $\ell^{c + r \cdot j}$ and exhaust the ℓ-primary part, the ℓ-torsion is finite and the Tate module is free of rank r. |
+| `IntegerModuleIsomorphismGroups` | theorem | A module isomorphism onto the integer module of a group is a group isomorphism of the additive group onto the group. |

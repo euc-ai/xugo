@@ -80,8 +80,8 @@ var coverTripleDefectDef = coverTripleDefectDefThm{family.Define(registry.DefEnt
 			"∀x:B. " +
 			"    cover_triple_defect(R, S, f, N, g, v)(p, w, x) = " +
 			"    COND(w ∈ ordered_cech_indices(2), " +
-			"        N(cech_support(w)).add(N(cech_support(w)).add(N(cech_support(w)).add(N( " +
-			"                        cech_support(w)).add(N(cech_support(w)).add(cover_path_defect(R, " +
+			"        N(cech_support(w)).add(N(cech_support(w)).add(N(cech_support(w)).add( " +
+			"                    N(cech_support(w)).add(N(cech_support(w)).add(cover_path_defect(R, " +
 			"                                S, " +
 			"                                f, " +
 			"                                N, " +

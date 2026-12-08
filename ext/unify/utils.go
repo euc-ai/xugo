@@ -57,12 +57,11 @@ var (
 )
 
 const (
-	// DefaultUnifyTimeout is the wall-clock cap Unify installs under
-	// XUGO_UNIFY_WALLCLOCK=1 when the caller's ctx has no deadline (the
-	// default is the deterministic work budget, DefaultUnifyBudget).
-	// Callers that want a different cap should wrap their ctx with
-	// context.WithTimeout before calling Unify; Unify will then respect that
-	// deadline instead.
+	// DefaultUnifyTimeout is the wall-clock cap Unify installs on every
+	// call under XUGO_UNIFY_WALLCLOCK=1 (the default is the deterministic
+	// work budget, DefaultUnifyBudget). A deadline on the caller's ctx
+	// cuts beside it, so a caller can shorten a search and never lengthen
+	// it.
 	DefaultUnifyTimeout = 100 * time.Millisecond
 
 	// _UNIFY_SIZE_LIMIT_THRES is the threshold for detecting when

@@ -2,7 +2,7 @@ package smooth_projection_bundle
 
 import (
 	_ "embed"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"

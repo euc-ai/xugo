@@ -49,3 +49,4 @@ subfield k of S or the residue field S/m, as stated.
 | `NonzeroIdealQuotientFinite` | S/I is finite-dimensional over k for every nonzero ideal I of S, when k ⊆ S is a subfield and S/a · S is finite-dimensional for every nonzero a ∈ S |
 | `InvertibleMeetQuotientsFinite` | when L is the field of fractions of S, k ⊆ S a subfield and S/a · S finite-dimensional for every nonzero a ∈ S, an invertible J has S/(J ∩ S) and J/(J ∩ S) finite-dimensional |
 | `InvertibleColengthQuotient` | dim((S : I) · N / N) = dim(S/I) for invertible N and an invertible ideal I |
+| `FiniteColengthUpFiniteExtension` | finite colength over k passes up a ring spanned over its subring by finitely many elements |

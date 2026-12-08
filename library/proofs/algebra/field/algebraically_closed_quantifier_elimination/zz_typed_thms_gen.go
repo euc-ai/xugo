@@ -12,6 +12,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/first_order"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/list"
 	"github.com/euc-ai/xugo/library/registry"
@@ -28,6 +29,7 @@ type (
 	FieldOps[X TypePhantom] = field.FieldOps[X]
 	Formula[X TypePhantom]  = first_order.Formula[X]
 	List[X TypePhantom]     = list.List[X]
+	RingOps[X TypePhantom]  = module_record.RingOps[X]
 )
 
 type decisionByCasesThm struct{ entry *registry.ProofEntry }
@@ -100,6 +102,68 @@ func (th decisionByLargerListThm) Read(instance any) decisionByLargerListReading
 
 func (th decisionByLargerListReading) At(E_2 Typed[List[IntegerPolynomial]]) Fact {
 	return th.fact.At(E_2)
+}
+
+type formulaFiniteOrCofiniteThm struct{ entry *registry.ProofEntry }
+
+func (th formulaFiniteOrCofiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formulaFiniteOrCofiniteThm) DepName() string { return th.entry.Name }
+
+func (th formulaFiniteOrCofiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formulaFiniteOrCofiniteThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th formulaFiniteOrCofiniteThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], T Typed[Set[Type1]], ρ Typed[Fun2[Type1, Nat, Type0]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, T, ρ, φ)
+}
+
+type formulaFiniteOrCofiniteReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formulaFiniteOrCofiniteReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formulaFiniteOrCofiniteThm) Read[S interface {
+	proof.StructurePhantom
+	algebraic_closure.AlgebraicallyClosedFieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formulaFiniteOrCofiniteReading[Car0] {
+	return formulaFiniteOrCofiniteReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formulaFiniteOrCofiniteReading[Car0]) At[Type0, Type1 TypePhantom](T Typed[Set[Type1]], ρ Typed[Fun2[Type1, Nat, Type0]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+	return th.fact.At(T, ρ, φ)
+}
+
+type formulaOnRationalPointsThm struct{ entry *registry.ProofEntry }
+
+func (th formulaOnRationalPointsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th formulaOnRationalPointsThm) DepName() string { return th.entry.Name }
+
+func (th formulaOnRationalPointsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th formulaOnRationalPointsThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th formulaOnRationalPointsThm) At[Type0, Type1, Type2 TypePhantom](F Typed[FieldOps[Type0]], S Typed[RingOps[Type1]], T Typed[Set[Type2]], π Typed[Fun2[Type2, Type1, Type0]], ξ Typed[Fun[Nat, Type1]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(F, S, T, π, ξ, φ)
+}
+
+type formulaOnRationalPointsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th formulaOnRationalPointsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th formulaOnRationalPointsThm) Read[S interface {
+	proof.StructurePhantom
+	algebraic_closure.AlgebraicallyClosedFieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) formulaOnRationalPointsReading[Car0] {
+	return formulaOnRationalPointsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th formulaOnRationalPointsReading[Car0]) At[Type0, Type1, Type2 TypePhantom](S Typed[RingOps[Type1]], T Typed[Set[Type2]], π Typed[Fun2[Type2, Type1, Type0]], ξ Typed[Fun[Nat, Type1]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+	return th.fact.At(S, T, π, ξ, φ)
 }
 
 type modelSpecializationThm struct{ entry *registry.ProofEntry }

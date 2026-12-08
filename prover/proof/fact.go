@@ -122,9 +122,10 @@ type Fact struct {
 	// prefer the lexical Fact (a closure param, a.Hyp, a handle).
 	residentContent any
 	// coefficient — the SCALED flavor (Scaled): once the fact, an
-	// equation l = r, is installed and grounded, the consuming By adds
-	// its congruence c·l = c·r under the carrier's multiplication as a
-	// hypothesis, proved from the equation. Lean's linear_combination
+	// equation l = r, is installed and grounded and the guards of its
+	// instance are discharged, the consuming By adds its congruence
+	// c·l = c·r under the carrier's multiplication as a hypothesis,
+	// proved from the equation. Lean's linear_combination
 	// coefficient: a polynomial multiplier the arithmetic closer's
 	// equality deciders cannot search for (they combine equations by
 	// integers), supplied by the author.
@@ -277,6 +278,55 @@ func targetFact(who string, target CiteTarget) Fact {
 	return target.AsFact()
 }
 
+// SpecializeResident is Specialize with each ∀-hypothesis named as a
+// resident fact at its witnesses — `At(ResidentHyp(stmt), w…)`, or a
+// bound handle's `h.At(w…)` — instead of by its position: the facts are
+// located on the leaf first, then grounded in ONE recorded step, every
+// instance added and every source dropped. It discharges no guard (a
+// grounding that does is GroundHyp, or a fact's `f.At(w…)` as a step),
+// so it replays a recorded specialize as it stands. SpecializeResidentKeep
+// keeps the sources.
+func SpecializeResident(instances ...Fact) Action {
+	return _SpecializeResidentAction{instances: instances}
+}
+
+// SpecializeResidentKeep is SpecializeResident with the grounded sources
+// kept resident (SpecializeKeep).
+func SpecializeResidentKeep(instances ...Fact) Action {
+	return _SpecializeResidentAction{instances: instances, keepSources: true}
+}
+
+type _SpecializeResidentAction struct {
+	instances   []Fact
+	keepSources bool
+}
+
+func (a _SpecializeResidentAction) applyAction(s *Script, root *GoalStackNode) {
+	verb := "SpecializeResident"
+	if a.keepSources {
+		verb = "SpecializeResidentKeep"
+	}
+	if len(a.instances) == 0 {
+		panic(verb + ": no fact to ground")
+	}
+	leaf := root.unsolvedLeaf(0)
+	if leaf == nil {
+		panic(verb + ": no unsolved leaf remaining" + closedLeafNote(root))
+	}
+	specs := make([]SpecializeHyp, len(a.instances))
+	for i, instance := range a.instances {
+		if instance.handle == nil && instance.residentContent == nil {
+			panic(fmt.Sprintf("%s: %s is not resident — name a hypothesis of the leaf (ResidentHyp or a bound handle)",
+				verb, instance.describe()))
+		}
+		if len(instance.witnesses) == 0 {
+			panic(fmt.Sprintf("%s: %s has no witnesses — ground it with At(fact, w…)", verb, instance.describe()))
+		}
+		specs[i] = SpecializeHyp{HypIndex: instance.residentIndex(verb, leaf), Witnesses: instance.witnesses}
+	}
+	s.Do(leaf, _SpecializeStep{specs: specs, keepSources: a.keepSources})
+}
+
 // ResidentHyp names a RESIDENT hypothesis of the consuming leaf as a
 // premise, located by content (α-match against a Prop's conclusion or
 // a bare Term) — the machine-rendered spelling of the resident flavor:
@@ -339,8 +389,18 @@ func (f Fact) At(witnesses ...TermLike) Fact {
 //	ByArith(Scaled(a.Term("e"), h1), Scaled(a.Term("b"), h2))
 //
 // The target may be witnessed (`Scaled(c, At(law, w…))`) — the tuple
-// grounds first, the instance is what is scaled. A fact pinned by name
-// (Where) or a self-proving premise takes no coefficient.
+// grounds first, the instance is what is scaled. An instance behind
+// guards, `x ∈ s ⇒ l = r`, is scaled behind them: the By discharges the
+// guards from the premises of its list, so the instance travels with
+// the fact that states the guard,
+//
+//	ByArith(…, Scaled(c, GroupPremises(xIn, law.At(x))))
+//
+// and a guard no premise supplies is refused, by name. The congruence
+// stands beside the equation at every firing of the arithmetic closer,
+// whatever its rounds and a Normalized shaping rewrite in between. A
+// fact pinned by name (Where) or a self-proving premise takes no
+// coefficient.
 func Scaled(coefficient TermLike, target CiteTarget) Fact {
 	if coefficient == nil {
 		panic("Scaled: a coefficient term is required")
@@ -469,7 +529,7 @@ func (f Fact) Subst() Action {
 }
 
 // CongrArg applies forward congruence on this fact's equation under fn.
-func (f Fact) CongrArg(fn Term) Action {
+func (f Fact) CongrArg(fn TermLike) Action {
 	return f.inHandStep("CongrArg", "only a fact in hand drives congruence", true,
 		func(h *HypHandle) Action { return h.CongrArg(fn) })
 }
@@ -686,7 +746,7 @@ func groundResident(who string, s *Script, leaf *GoalStackNode, idx int, witness
 	}
 	node := leaf
 	if !goalHasHypAlpha(leaf.Goal, instance) {
-		s.Do(leaf, SpecializeKeep(InstHyp(idx, wits...)))
+		s.Do(leaf, SpecializeKeep(SpecializeHyp{HypIndex: idx, Witnesses: wits}))
 		node = leaf.unsolvedLeaf(0)
 	}
 	at, err := findHypIndex(node.Goal, instance)
@@ -695,7 +755,7 @@ func groundResident(who string, s *Script, leaf *GoalStackNode, idx int, witness
 			who, desc, err, ext.PrintTerm(instance)))
 	}
 	suppliers := listedSuppliers(who, desc, listed, source)
-	node, instance = dischargeGuards(node, node.Goal.Hyp(at), false, rungOpts{}, suppliers)
+	node, instance = dischargeGuards(node, node.Goal.Hyp(at), false, newRungOpts(context.Background(), 0), suppliers)
 	suppliers.refuseSurplus()
 	return node, instance
 }
@@ -705,7 +765,7 @@ func groundResident(who string, s *Script, leaf *GoalStackNode, idx int, witness
 // that holds source alone — or nil when the tuple does not ground it.
 func residentInstance(leaf *GoalStackNode, source core.Term, wits []Term) core.Term {
 	alone := core.MakeProp(leaf.Goal.Conclusion(), source)
-	sub := tactic.SpecializeTacticReading([]SpecializeHyp{InstHyp(0, wits...)}, true,
+	sub := tactic.SpecializeTacticReading([]SpecializeHyp{{HypIndex: 0, Witnesses: wits}}, true,
 		libraryRead(leaf.ProofScope()))(alone)
 	if sub == nil || sub.Size() != 1 {
 		return nil
@@ -758,6 +818,9 @@ func inHandHandleListing(verb string, s *Script, root *GoalStackNode, x any, lis
 // The install is the PLAIN ADD of the fact's stated form — one
 // hypothesis, as the By executor installs a witnessed premise — bare or
 // witnessed: nothing of the fact is read off the context on the way in.
+// A bare fact whose stated form is a hypothesis of the leaf already — an
+// earlier verb of the scope brought the same fact in — is bound to that
+// hypothesis, and no step is recorded for it (residentStatedHypothesis).
 // A witnessed fact is then grounded as the Cite verb grounds its
 // cite-at-use instance (citeSpecializeRef), its witness tuple read in
 // the TARGET'S stated binder order (witness_order.go), so `At(dep, w…)`
@@ -786,6 +849,9 @@ func installFactResident(who string, s *Script, root *GoalStackNode, f Fact, lis
 	// instance that was already resident, and merged with it, is found
 	// as surely as a new one.
 	var source *HypHandle
+	// residentIdx is the hypothesis a bare fact is bound to where its
+	// stated form was resident and nothing installed; -1 otherwise.
+	residentIdx := -1
 	if len(f.witnesses) > 0 {
 		ref, witnesses := L, f.witnesses
 		if reading {
@@ -803,11 +869,20 @@ func installFactResident(who string, s *Script, root *GoalStackNode, f Fact, lis
 			panic(fmt.Sprintf("%s: %s closes the goal outright — there is nothing left to bring it to bear on "+
 				"(cite it instead: Show(…, Cite(dep)) / By(dep))", who, name))
 		}
-		if !addStatedHypothesis(anchor, L) {
-			panic(fmt.Sprintf("%s: %s does not install (already resident?)\n  on leaf goal: %s",
-				who, name, prop.PrintProp(anchor.Goal)))
+		switch {
+		case addStatedHypothesis(anchor, L):
+			closeReproductionObligation(s, anchor, L)
+		default:
+			var resident bool
+			// A named fact states no sequent, and a reading is derived
+			// under the hypothesis the leaf holds, so the plain add
+			// applies; it installs nothing only where the form is resident.
+			if residentIdx, resident = residentStatedHypothesis(anchor.Goal, L); !resident {
+				panic(fmt.Sprintf("%s: %s does not install, and no hypothesis of the leaf is its stated form (engine invariant)\n"+
+					"  the fact: %s\n  on leaf goal: %s",
+					who, name, prop.PrintProp(L), prop.PrintProp(anchor.Goal)))
+			}
 		}
-		closeReproductionObligation(s, anchor, L)
 	}
 	leaves := anchor.UnsolvedLeaves()
 	if len(leaves) == 0 {
@@ -821,9 +896,12 @@ func installFactResident(who string, s *Script, root *GoalStackNode, f Fact, lis
 	leaf := leaves[0]
 	var idx int
 	var err error
-	if source != nil {
+	switch {
+	case source != nil:
 		idx, err = source.resolve(leaf)
-	} else {
+	case residentIdx >= 0:
+		idx = residentIdx
+	default:
 		idx, err = locateInstalled(before, leaf.Goal, L)
 	}
 	if err != nil {
@@ -833,7 +911,7 @@ func installFactResident(who string, s *Script, root *GoalStackNode, f Fact, lis
 	h := NewHypHandle(name)
 	node, installed := leaf, leaf.Goal.Hyp(idx)
 	if source == nil {
-		node, installed = dischargeGuards(leaf, installed, false, rungOpts{}, suppliers)
+		node, installed = dischargeGuards(leaf, installed, false, newRungOpts(context.Background(), 0), suppliers)
 	}
 	suppliers.refuseSurplus()
 	h.bindTo(node, installed)
@@ -855,6 +933,30 @@ func readingSuppliers(target any, leaf *GoalStackNode) []core.Term {
 		}
 	}
 	return out
+}
+
+// residentStatedHypothesis is the index of the hypothesis of goal that
+// is L's stated form as the plain add would install it
+// (addStatedHypothesis, at the same candidates), the case in which that
+// add installs nothing; ok is false where goal holds no such
+// hypothesis.
+func residentStatedHypothesis(goal Prop, L Prop) (idx int, ok bool) {
+	candidates := []Prop{L}
+	if ext.PropHasTypeVars(L) {
+		if adapted := typematch.TryAdaptLemmaTypes(L, goal); adapted != nil {
+			candidates = []Prop{adapted, L}
+		}
+	}
+	for _, lemma := range candidates {
+		form, applies := tactic.LemmaAddHypForm(lemma, goal)
+		if !applies {
+			continue
+		}
+		if idx, err := alphaHypIndex(goal, form); err == nil {
+			return idx, true
+		}
+	}
+	return -1, false
 }
 
 // addStatedHypothesis installs L's stated form as ONE hypothesis of the
@@ -952,7 +1054,8 @@ func (a _FactContextAction) applyAction(s *Script, root *GoalStackNode) {
 // with every index resolved against the same goal snapshot (the
 // batch-step contract). Lean's `clear h₁ h₂`. Arguments are Fact values
 // or anything that reads as one (CiteTarget), so a proof still holding
-// *HypHandles passes them unchanged.
+// *HypHandles passes them unchanged; a hypothesis no handle names is
+// named by its statement, `ResidentHyp(stmt)`.
 //
 // Every argument must be RESIDENT. Clear drops a hypothesis of the proof
 // in progress; a named fact that was never installed has none to drop,
@@ -984,7 +1087,7 @@ func (a _ClearAction) applyAction(s *Script, root *GoalStackNode) {
 		switch {
 		case f.claim != nil:
 			panic("Clear: a self-proving premise is not a hypothesis of this proof — nothing to drop")
-		case f.handle == nil:
+		case f.handle == nil && f.residentContent == nil:
 			panic(fmt.Sprintf("Clear: %s is not resident — Clear drops a hypothesis of the proof in "+
 				"progress, and a named fact was never installed. If it IS installed, name the "+
 				"resident fact (an Argument verb's return value, or a.Hyp(…)).", f.describe()))
@@ -992,6 +1095,9 @@ func (a _ClearAction) applyAction(s *Script, root *GoalStackNode) {
 			panic(fmt.Sprintf("Clear: %s carries pending witnesses — a ground instance that was never "+
 				"materialized has nothing to drop. Clear the fact itself (the instance, once "+
 				"materialized, is a separate hypothesis).", f.describe()))
+		}
+		if f.handle == nil {
+			f.handle = f.residentHandle("Clear", s, root)
 		}
 		handles[i] = f.handle
 	}
@@ -2072,8 +2178,17 @@ func (c _CiteAction) applyAction(s *Script, root *GoalStackNode) {
 
 	// Stage 2 — preserving install (the session `lemma` dispatch:
 	// hyp-preserving, type-adaptation-aware; ground lemmas record the
-	// same _LemmaPreserveTactic ministep UseLemmaExact does).
-	if !ApplyLemmaPreserve(leaf, L) {
+	// same _LemmaPreserveTactic ministep UseLemmaExact does). An explicit
+	// instance installs at the types its author chose, with no
+	// adaptation to the goal, as the witnessed form installs it
+	// (citeSpecializeRef).
+	install := ApplyLemmaPreserve
+	if isExplicitInstance(factTarget(c.target)) {
+		install = func(node *GoalStackNode, lemma Prop) bool {
+			return ApplyLemmaPreserveExactWithSource(node, lemma, "")
+		}
+	}
+	if !install(leaf, L) {
 		panic(fmt.Sprintf("Cite: %s neither closes the leaf nor installs "+
 			"(already resident, or nothing to rewrite?)\n  on leaf goal: %s",
 			prop.PrintProp(L), prop.PrintProp(leaf.Goal)))
@@ -2376,7 +2491,7 @@ func (a _CiteACRegroupAction) applyAction(s *Script, root *GoalStackNode) {
 	for i, v := range vars {
 		witnesses[i] = v
 	}
-	s.Do(res, Specialize(InstHyp(idx, witnesses...)))
+	s.Do(res, Specialize(SpecializeHyp{HypIndex: idx, Witnesses: witnesses}))
 }
 
 // withHypothesisPremises inserts, before each premise reading a law

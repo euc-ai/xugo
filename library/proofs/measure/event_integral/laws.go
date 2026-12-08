@@ -245,11 +245,7 @@ var EventIntegralAdd = eventIntegralAddThm{family.Add(registry.ProofEntry{
 		f, g *Arrow[A, Real],
 		integrableF, integrableG Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		a.Do(Unfold(EventIntegralDef))
 		cut := a.Have(
 			"cutting distributes over addition, since zero plus zero is zero",
@@ -297,11 +293,7 @@ var EventIntegralSub = eventIntegralSubThm{family.Add(registry.ProofEntry{
 		f, g *Arrow[A, Real],
 		integrableF, integrableG Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		a.Do(Unfold(EventIntegralDef))
 		cut := a.Have(
 			"cutting distributes over subtraction, since zero minus zero is zero",
@@ -386,7 +378,7 @@ var EventIntegralUnion = eventIntegralUnionThm{family.Add(registry.ProofEntry{
 		cuts := a.Have(
 			"cutting to either measurable event preserves integrability",
 			"real_integrable(Ω, S, μ, «cutOff»(E, f)) ∧ real_integrable(Ω, S, μ, «cutOff»(D, f))",
-			By(measure, eventE, eventD, integrable, measure_space.MeasureOn.At(Ω, S, μ), IntegrableOnEvent))
+			By(measure_space.MeasureSigmaAlgebra.Read(measure), eventE, eventD, integrable, IntegrableOnEvent))
 		a.Show(
 			"integration adds the two integrable cuts",
 			Simp(Fwd(EventIntegralDef), Fwd(union)),
@@ -749,8 +741,7 @@ var EventIntegralDominatedConvergence = eventIntegralDominatedConvergenceThm{fam
 					By(
 						measurable,
 						event,
-						measure,
-						measure_space.MeasureOn.At(Ω, S, μ),
+						measure_space.MeasureSigmaAlgebra.Read(measure),
 						gMeasurable,
 						measurable_function.RealMeasurableOnEvent.AsFact().At(Ω, S, E))),
 				"each cut function is measurable",
@@ -862,10 +853,7 @@ var EventIntegralTailLimit = eventIntegralTailLimitThm{family.Add(registry.Proof
 			c *Arrow[Nat, Real],
 			measurable, integrable, unbounded Fact,
 		) {
-			sigma := a.Have(
-				"the measurable sets form a sigma algebra",
-				"sigma_algebra_on(Ω, S)",
-				By(measure, measure_space.MeasureOn.At(Ω, S, μ)))
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			carrier := a.Have(
 				"so the carrier is an event",
 				"Ω ∈ S",
@@ -1020,8 +1008,7 @@ var EventIntegralL1Limit = eventIntegralL1LimitThm{family.Add(registry.ProofEntr
 					"the cuts of the f(n) and of g to E are integrable",
 					"(∀n:num. real_integrable(Ω, S, μ, «cutOff»(E, f(n)))) ∧ real_integrable(Ω, S, μ, «cutOff»(E, g))",
 					By(
-						measure,
-						measure_space.MeasureOn.At(Ω, S, μ),
+						measure_space.MeasureSigmaAlgebra.Read(measure),
 						event,
 						integrable,
 						integrableG,
@@ -1036,7 +1023,7 @@ var EventIntegralL1Limit = eventIntegralL1LimitThm{family.Add(registry.ProofEntr
 				a.ForEach(func(n *Expr[Nat]) Action {
 					return By(
 						measure,
-						measure_space.MeasureOn.At(Ω, S, μ),
+						measure_space.MeasureSigmaAlgebra.Read(measure),
 						cuts[0].At(n),
 						cuts[1],
 						integrable.At(n),

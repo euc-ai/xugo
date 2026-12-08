@@ -148,27 +148,19 @@ var WeilConjecturesOfAgreeingCounts = weilConjecturesOfAgreeingCountsThm{family.
 // moduli, and the predicate is closed from its definition.
 var FullWeilConjecturesCurves = fullWeilConjecturesCurvesThm{family.Add(registry.ProofEntry{
 	Name: "FullWeilConjecturesCurves",
-	Key:  "prop_2f7f8ea53f542954",
+	Key:  "prop_93bfdf092c4b7cbd",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁)",
-		},
-		Conclusion: "weil_conjectures(card(k), «genus», «count», «numerator») ∧ " +
+		Binders: "∀X:geometric_curve_on(A).",
+		Conclusion: "weil_conjectures(card(X.constants), «genus», «count», «numerator») ∧ " +
 			"(λn:num. «effective»(int_of_num(n))) = " +
 			"formal_exp_zero(real_ring, " +
 			"    λm:num. COND(m = 0, real_of_num(0), real_of_num(«count»(m)) / real_of_num(m)))",
 	}, func(
 		arg *Argument,
-		M field.FieldFact[on.M],
-		K, k, A0, A1, A01 *Expr[Set[A]],
-		t *Expr[A],
-		hypotheses Fact,
+		x Fact,
 	) {
 		rationality := arg.Conjuncts(
-			GroupPremises(hypotheses, curve_zeta.ZetaNumeratorRationality.Read(M).At(K, k, A0, A1, A01, t)),
+			curve_zeta.ZetaNumeratorRationality.Read(x),
 			"P has integer coefficients",
 			"P has constant term one",
 			"P has degree at most 2g",
@@ -176,13 +168,12 @@ var FullWeilConjecturesCurves = fullWeilConjecturesCurvesThm{family.Add(registry
 			"P at one is the order of the degree-zero class group",
 			"(1 − T)(1 − qT) times the effective-divisor series is P")
 		functional := arg.Conjuncts(
-			GroupPremises(hypotheses, curve_zeta.CurveZetaFunctionalEquation.Read(M).At(K, k, A0, A1, A01, t)),
+			curve_zeta.CurveZetaFunctionalEquation.Read(x),
 			"P has degree exactly 2g",
 			"its top coefficient is q^g",
 			"its coefficients are reciprocal")
 		logarithm := arg.Conjuncts(
-			GroupPremises(
-				hypotheses, curve_zeta.ZetaEulerProductAndLogDerivative.Read(M).At(K, k, A0, A1, A01, t)),
+			curve_zeta.ZetaEulerProductAndLogDerivative.Read(x),
 			"the effective-divisor series solves the recurrence with the point counts as its counting sequence",
 			"its coefficients are those of the Euler product")
 		series := arg.TermAs[Fun[Nat, Real]]("λn:num. «effective»(n)")
@@ -197,7 +188,7 @@ var FullWeilConjecturesCurves = fullWeilConjecturesCurvesThm{family.Add(registry
 		// through the exponential.
 		zeta := arg.Simplified(rationality[5], Fwd(exponential))
 		trace := arg.Conjuncts(
-			GroupPremises(hypotheses, curve_zeta.CurvePointCountTraceFormula.Read(M).At(K, k, A0, A1, A01, t)),
+			curve_zeta.CurvePointCountTraceFormula.Read(x),
 			"P has a family of 2g reciprocal roots",
 			"and every such family computes the point counts and the base changes of P")
 		roots := arg.Have(
@@ -209,7 +200,7 @@ var FullWeilConjecturesCurves = fullWeilConjecturesCurvesThm{family.Add(registry
 				"    (∀m:num. "+
 				"        0 < m ⇒ "+
 				"        complex_of_real(real_of_num(«count»(m))) = "+
-				"        complex_sub(complex_of_real(real_of_num(card(k) ^ m + 1)), "+
+				"        complex_sub(complex_of_real(real_of_num(card(X.constants) ^ m + 1)), "+
 				"            finite_power_sum(2 * «genus», a, m)))",
 			Derive(func(arg *Argument) {
 				a, reciprocal := arg.UnpackAs[Fun[Nat, Complex]](trace[0], "a")
@@ -219,7 +210,7 @@ var FullWeilConjecturesCurves = fullWeilConjecturesCurvesThm{family.Add(registry
 					"P is the product of the 2g factors 1 − a(i)T")
 				moduli := arg.Conjuncts(
 					GroupPremises(
-						hypotheses, reciprocal, RiemannHypothesisGeneralCurves.Read(M).At(K, k, A0, A1, A01, t, a)),
+						reciprocal, RiemannHypothesisGeneralCurves.Read(x).At(a)),
 					"each reciprocal root has modulus √q",
 					"each zero of P has modulus 1/√q")
 				counting := arg.Conjuncts(
@@ -235,7 +226,7 @@ var FullWeilConjecturesCurves = fullWeilConjecturesCurvesThm{family.Add(registry
 			}))
 		weil := arg.Have(
 			"these facts, with the bound in every extension, are the Weil conjectures for the curve",
-			"weil_conjectures(card(k), «genus», «count», «numerator»)",
+			"weil_conjectures(card(X.constants), «genus», «count», «numerator»)",
 			Simp(Fwd(WeilConjecturesDef)),
 			By(
 				rationality[0],
@@ -245,8 +236,7 @@ var FullWeilConjecturesCurves = fullWeilConjecturesCurvesThm{family.Add(registry
 				zeta,
 				functional[2],
 				roots,
-				hypotheses,
-				HasseWeilAllExtensions.Read(M)))
+				HasseWeilAllExtensions.Read(x)))
 		arg.Show(
 			"the conjectures, and the effective-divisor series as the exponential of the counts",
 			By(weil, exponential))
@@ -266,10 +256,10 @@ var FullWeilConjecturesCurves = fullWeilConjecturesCurvesThm{family.Add(registry
 // curve's through that equality of counts and the equality of genera.
 var FullWeilProjectiveEquationCurves = fullWeilProjectiveEquationCurvesThm{family.Add(registry.ProofEntry{
 	Name: "FullWeilProjectiveEquationCurves",
-	Key:  "prop_908253eba990108a",
-	Reading: "The transcendental point is the presentation's own need: the " +
-		"function field K sits inside M at transcendence degree one over k, so M " +
-		"must not be algebraic over k. WeilConjecturesOverFiniteFields discharges it.",
+	Key:  "prop_6c4d5d80199421f7",
+	Reading: "The transcendental point is the presentation's own need: the function " +
+		"field X.functions sits inside M at transcendence degree one over k, so M must " +
+		"not be algebraic over k. WeilConjecturesOverFiniteFields discharges it.",
 	Build: family.Theorem(Statement{
 		Binders: "∀M:field_on(A). ∀k:set(A). ∀n:num. ∀E:set((num → num) → A).",
 		Hypotheses: []string{
@@ -277,17 +267,23 @@ var FullWeilProjectiveEquationCurves = fullWeilProjectiveEquationCurvesThm{famil
 			"∃u:A. u ∈ M.carrier ∧ ¬algebraic_over(M, k, u)",
 			"smooth_projective_equation_curve(M, k, n, E)",
 		},
-		Conclusion: "∃K A₀ A₁ A₀₁:set(A). ∃t:A. " +
-			"    subfield(M, K) ∧ " +
-			"    smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁) ∧ " +
-			"    curve_genus(restrict_ring(field_ring(M), K), k, A₀, A₁, A₀₁) = " +
+		Conclusion: "∃X:geometric_curve_on(A). " +
+			"    X.ambient = M ∧ " +
+			"    X.constants = k ∧ " +
+			"    curve_genus(restrict_ring(field_ring(M), X.functions), k, X.chart0, X.chart1, X.overlap) = " +
 			"    projective_equation_genus(field_ring(M), k, n, E) ∧ " +
 			"    (∀m:num. " +
-			"        0 < m ⇒ card(«points»(m)) = curve_extension_count(field_ring(M), k, A₀, A₁, A₀₁, m)) ∧ " +
+			"        0 < m ⇒ " +
+			"        card(«points»(m)) = " +
+			"        curve_extension_count(field_ring(M), k, X.chart0, X.chart1, X.overlap, m)) ∧ " +
 			"    weil_conjectures(card(k), " +
 			"        projective_equation_genus(field_ring(M), k, n, E), " +
 			"        λm:num. card(«points»(m)), " +
-			"        curve_zeta_numerator(restrict_ring(field_ring(M), K), k, A₀, A₁, A₀₁))",
+			"        curve_zeta_numerator(restrict_ring(field_ring(M), X.functions), " +
+			"            k, " +
+			"            X.chart0, " +
+			"            X.chart1, " +
+			"            X.overlap))",
 		Abbrev: Abbrev{
 			{Name: "constants", Text: "finite_constants(field_ring(M), card(k))"},
 			{Name: "points", Text: "λr:num. " +
@@ -302,35 +298,48 @@ var FullWeilProjectiveEquationCurves = fullWeilProjectiveEquationCurvesThm{famil
 		closed, transcendental, curve Fact,
 	) {
 		// The claim keeps of the presentation what this proof reads.
-		K, A0, A1, A01, t, presented := a.Obtain5As[Set[A], Set[A], Set[A], Set[A], A](
-			"The presentation of the curve supplies its function "+
-				"field K, two charts, their overlap and a parameter",
-			"∃K A₀ A₁ A₀₁:set(A). ∃t:A. "+
-				"    subfield(M, K) ∧ "+
-				"    smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁) ∧ "+
-				"    curve_genus(restrict_ring(field_ring(M), K), k, A₀, A₁, A₀₁) = "+
+		X, presented := a.ObtainAs[smooth_curve.CurveModel[A]](
+			"The presentation of the curve is a geometric curve X in M over k",
+			"∃X:geometric_curve_on(A). "+
+				"    X.ambient = M ∧ "+
+				"    X.constants = k ∧ "+
+				"    curve_genus(restrict_ring(field_ring(M), X.functions), k, X.chart0, X.chart1, X.overlap) = "+
 				"    projective_equation_genus(field_ring(M), k, n, E) ∧ "+
 				"    (∀r:num. "+
 				"        0 < r ⇒ "+
 				"        ∃f:((num → A) → prod(bool, A → A)). "+
 				"            injective_on(«points»(r), f) ∧ "+
-				"            image(f, «points»(r)) = curve_evaluation_points(M, k, «constants»(r), t, A₀, A₁))",
+				"            image(f, «points»(r)) = "+
+				"            curve_evaluation_points(M, k, «constants»(r), X.coordinate, X.chart0, X.chart1))",
 			By(
 				closed,
 				transcendental,
 				curve,
-				projective_presentation.SmoothProjectiveBiaffinePresentation.Read(M).At(k, n, E)))
+				projective_presentation.SmoothProjectiveBiaffinePresentation.Read(M).At(k, n, E)),
+			Named("X"))
 		data := a.Conjuncts(
 			presented,
-			"K is a subfield of M",
-			"the presentation is a smooth finite curve",
+			"X is a geometric curve",
+			"its ambient field is M",
+			"its constants are k",
 			"of the curve's genus",
 			"and its evaluation points are the curve's projective points")
-		subK, smooth, genus, carried := data[0], data[1], data[2], data[3]
+		x, ambientM, constantsK, genus, carried := data[0], data[1], data[2], data[3], data[4]
+		parts := smooth_curve.ReadGeometricCurve(a, x)
+		K, A0, A1, A01, t := parts.Functions, parts.Chart0, parts.Chart1, parts.Overlap, parts.Coordinate
+		subK := a.Simplified(parts.Subfield, Fwd(ambientM))
+		smooth := a.Simplified(parts.Smooth, Fwd(ambientM), Fwd(constantsK))
 		smoothDatum := a.Unfolded(smooth, smooth_curve.SmoothFiniteFieldCurveDef)
 		count := a.Have(
 			"Over each extension the curve counts the projective points",
-			"∀m:num. 0 < m ⇒ card(«points»(m)) = «count»(m)",
+			Statement{
+				Binders: "∀m:num.",
+				Hypotheses: []string{
+					"0 < m",
+				},
+				Conclusion: "card(«points»(m)) = " +
+					"curve_extension_count(field_ring(M), k, X.chart0, X.chart1, X.overlap, m)",
+			},
 			Derive(func(b *Argument) {
 				m := b.FixAs[Nat]()
 				positive := b.Assume()
@@ -348,9 +357,9 @@ var FullWeilProjectiveEquationCurves = fullWeilProjectiveEquationCurvesThm{famil
 				evaluation := b.Conjuncts(
 					b.Have(
 						"The charts count the evaluation points",
-						"finite(curve_evaluation_points(M, k, «constants»(m), t, A₀, A₁)) ∧ "+
-							"card(curve_evaluation_points(M, k, «constants»(m), t, A₀, A₁)) = "+
-							"curve_rational_point_count(field_ring(M), k, «constants»(m), A₀, A₁, A₀₁)",
+						"finite(curve_evaluation_points(M, k, «constants»(m), X.coordinate, X.chart0, X.chart1)) ∧ "+
+							"card(curve_evaluation_points(M, k, «constants»(m), X.coordinate, X.chart0, X.chart1)) = "+
+							"curve_rational_point_count(field_ring(M), k, «constants»(m), X.chart0, X.chart1, X.overlap)",
 						By(
 							subK,
 							smoothDatum,
@@ -377,12 +386,14 @@ var FullWeilProjectiveEquationCurves = fullWeilProjectiveEquationCurvesThm{famil
 							"an injective image has as many points",
 							By(transport[0], finitePoints, cardinality.CardImageInj.At(f, points))),
 						Leg(
-							b.TermAs[Nat]("card(curve_evaluation_points(M, k, «constants»(m), t, A₀, A₁))"),
+							b.TermAs[Nat](
+								"card(curve_evaluation_points(M, k, «constants»(m), X.coordinate, X.chart0, X.chart1))"),
 							"which are the evaluation points",
 							transport[1].Rw(),
 							Basic()),
 						Leg(
-							b.TermAs[Nat]("curve_rational_point_count(field_ring(M), k, «constants»(m), A₀, A₁, A₀₁)"),
+							b.TermAs[Nat](
+								"curve_rational_point_count(field_ring(M), k, «constants»(m), X.chart0, X.chart1, X.overlap)"),
 							"which the charts count",
 							By(evaluation[1])),
 						FinalLeg(
@@ -394,7 +405,7 @@ var FullWeilProjectiveEquationCurves = fullWeilProjectiveEquationCurvesThm{famil
 					))
 			}))
 		weil := a.Conjuncts(
-			GroupPremises(closed, subK, smooth, FullWeilConjecturesCurves.Read(M).At(K, k, A0, A1, A01, t)),
+			a.Simplified(FullWeilConjecturesCurves.Read(x), Fwd(ambientM), Fwd(constantsK)),
 			"the presentation satisfies the Weil conjectures",
 			"and its effective-divisor series is the formal exponential of its counts")
 		weilCurve := a.Have(
@@ -403,17 +414,17 @@ var FullWeilProjectiveEquationCurves = fullWeilProjectiveEquationCurvesThm{famil
 			"weil_conjectures(card(k), "+
 				"    projective_equation_genus(field_ring(M), k, n, E), "+
 				"    λm:num. card(«points»(m)), "+
-				"    «numerator»)",
+				"    curve_zeta_numerator(restrict_ring(field_ring(M), X.functions), "+
+				"        k, "+
+				"        X.chart0, "+
+				"        X.chart1, "+
+				"        X.overlap))",
 			genus.RwRev(),
 			By(weil[0], count, WeilConjecturesOfAgreeingCounts))
-		a.Take(K)
-		a.Take(A0)
-		a.Take(A1)
-		a.Take(A01)
-		a.Take(t)
+		a.Take(X)
 		a.Show(
 			"The presentation carries the conjectures to the curve",
-			By(subK, smooth, genus, count, weilCurve))
+			By(x, ambientM, constantsK, genus, count, weilCurve))
 	}),
 })}
 

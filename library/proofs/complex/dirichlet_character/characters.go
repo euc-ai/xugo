@@ -8,7 +8,6 @@ package dirichlet_character
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/roots_of_unity"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
@@ -503,7 +502,7 @@ var CharacterIffGroupCharacter = characterIffGroupCharacterThm{family.Add(regist
 							By(
 								complex_field.FieldOn,
 								abelian_group.GroupOn.At(complexUnits),
-								roots_of_unity.FieldUnitsAbelianGroupOn.At(complexField))),
+								field.FieldUnitsAbelianGroupOn.At(complexField))),
 						Case(
 							"on unit residues the restriction is nonzero",
 							Derive(func(b *Argument) {

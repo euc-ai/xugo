@@ -1,0 +1,795 @@
+// diagonals.go — the laws of the diagonal tensors, which share one label
+// among a set of sites: how a diagonal combines with other tensors.
+
+package site_tensor
+
+import (
+	"github.com/euc-ai/xugo/ext/on"
+	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
+	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
+	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/registry"
+)
+
+// DiagonalProduct — the tensor product of two diagonals on the same sites
+// is the diagonal on the pairs of their labels. At a site of S both sides
+// carry the pairs of a label of L and a label of K, and off S the pair of
+// λk. 0 with itself, which is λk. 0. At a choice z that pairs at each site
+// a label of each factor, z is the site-by-site pairing of two families U
+// and V, the product's coefficient is the two diagonals' coefficients at U
+// and at V multiplied, and that product is the diagonal on the pairs read at
+// the pairing; at any other choice both coefficients vanish, since the
+// diagonal choice of a pair pairs at each site a label of each factor.
+var DiagonalProduct = diagonalProductThm{family.Add(registry.ProofEntry{
+	Name: "DiagonalProduct",
+	Key:  "prop_2ab6e505df48386b",
+	Build: family.Sections(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀S:set(B). ∀L K:set(num → num).",
+		Conclusion: "site_product(R, site_diagonal(R, S, L), site_diagonal(R, S, K)) = " +
+			"site_diagonal(R, S, «pairs»)",
+		Abbrev: Abbrev{
+			{Name: "pairs", Text: "{label_pair(u, v) | u, v | u ∈ L ∧ v ∈ K}"},
+		},
+	}, func(ctx *Script, headline string) *GoalStackNode {
+		pairOfChoices := ctx.Lemma("∀S:set(B). ∀u v:(num → num). ∀s:B. "+
+			"    label_pair(COND(s ∈ S, u, λk:num. 0), COND(s ∈ S, v, λk:num. 0)) = "+
+			"    COND(s ∈ S, label_pair(u, v), λk:num. 0)",
+			func(a *Argument, S *Expr[Set[B]], u, v *Arrow[Nat, Nat], s *Expr[B]) {
+				a.Show(
+					"at a site of S both sides pair u with v, and elsewhere the pair of λk. 0 with itself is λk. 0",
+					By(LabelPairZero))
+			})
+		pairingCoefficient := ctx.Lemma("∀R:comm_ring_on(A). "+
+			"∀S:set(B). "+
+			"∀L K:set(num → num). "+
+			"∀U V:(B → num → num). "+
+			"    site_diagonal(R, S, «pairs»).coeff(λs:B. label_pair(U(s), V(s))) = "+
+			"    site_diagonal(R, S, L).coeff(U) * site_diagonal(R, S, K).coeff(V)",
+			func(
+				a *Argument,
+				R comm_ring.CommRingFact[on.R],
+				S *Expr[Set[B]],
+				L, K *Expr[Set[Fun[Nat, Nat]]],
+				U, V *Arrow2[B, Nat, Nat],
+			) {
+				indicator := a.Have(
+					"one or zero as a condition holds or fails: the product of two such is that of the conjunction",
+					"∀a b:bool. COND(a, R.one, R.zero) * COND(b, R.one, R.zero) = COND(a ∧ b, R.one, R.zero)",
+					By(
+						comm_ring.MulLeftZeroOn.Read(R),
+						comm_ring.MulRightZeroOn.Read(R),
+						comm_ring.OneIn.Read(R),
+						comm_ring.ZeroIn.Read(R),
+						comm_monoid.LeftIdentityOn.Read(comm_ring.MulMonoidOn.Read(R))))
+				choices := a.Have(
+					"the pairing of U and V is the diagonal choice of a pair of labels "+
+						"exactly when U and V are diagonal choices of labels of L and of K",
+					"(∃p:(num → num). p ∈ «pairs» ∧ ∀s:B. label_pair(U(s), V(s)) = COND(s ∈ S, p, λk:num. 0)) ⇔ "+
+						"(∃l:(num → num). l ∈ L ∧ U = (λs:B. COND(s ∈ S, l, λk:num. 0))) ∧ "+
+						"(∃l:(num → num). l ∈ K ∧ V = (λs:B. COND(s ∈ S, l, λk:num. 0)))",
+					Derive(func(b *Argument) {
+						b.Iff()
+						b.Forward(
+							"the pair is of labels u and v, and pairing is one-to-one at every site",
+							func(c *Argument, diagonal Fact) {
+								_, choice := c.Unpack(diagonal, "p")
+								parts := c.Conjuncts(
+									choice,
+									"p is a pair of labels",
+									"the pairing is p's diagonal choice")
+								u, v, labels := c.Unpack2(parts[0], "u", "v")
+								uv := c.Conjuncts(
+									labels,
+									"u is a label of L",
+									"v is a label of K",
+									"p pairs u with v")
+								halves := c.Simplified(parts[1], Fwd(uv[2]), Rev(pairOfChoices), Fwd(LabelPairInjective))
+								c.Show(
+									"U and V are the diagonal choices of u and of v",
+									SplitConj(
+										Case(
+											"U is the diagonal choice of u",
+											Witness(u),
+											By(halves, uv[0])),
+										Case(
+											"V is the diagonal choice of v",
+											Witness(v),
+											By(halves, uv[1]))))
+							})
+						b.Backward(
+							"the diagonal choices of l and m pair to the diagonal choice of the pair of l and m",
+							func(c *Argument, both Fact) {
+								sides := c.Conjuncts(
+									both,
+									"U is the diagonal choice of a label of L",
+									"V is the diagonal choice of a label of K")
+								_, first := c.Unpack(sides[0], "l")
+								_, second := c.Unpack(sides[1], "m")
+								lParts := c.Conjuncts(
+									first,
+									"l is a label of L",
+									"U is its diagonal choice")
+								mParts := c.Conjuncts(
+									second,
+									"m is a label of K",
+									"V is its diagonal choice")
+								c.Take(c.Term("label_pair(l, m)"))
+								c.Show(
+									"the pair of l and m is a pair of labels, and its diagonal choice is the pairing",
+									Simp(Fwd(lParts[1]), Fwd(mParts[1]), Fwd(pairOfChoices)),
+									By(lParts[0], mParts[0]))
+							})
+					}))
+				a.Show(
+					"read by the definition each coefficient is one or zero as its "+
+						"condition holds, and the conditions on the right together are the left's",
+					Simp(Fwd(SiteDiagonalDef), Fwd(SiteCoeffDef)),
+					Simp(Fwd(indicator), Rev(choices)),
+					TrivialNormalized())
+			})
+		return ctx.Theorem(headline, func(
+			a *Argument,
+			R comm_ring.CommRingFact[on.R],
+			S *Expr[Set[B]],
+			L, K *Expr[Set[Fun[Nat, Nat]]],
+		) {
+			labels := a.Have(
+				"the two tensors have the same labels at every site",
+				"∀s:B. "+
+					"    site_product(R, site_diagonal(R, S, L), site_diagonal(R, S, K)).labels(s) = "+
+					"    site_diagonal(R, S, «pairs»).labels(s)",
+				Derive(func(b *Argument) {
+					b.FixAs[B]()
+					b.Do(Simp(Fwd(SiteProductDef), Fwd(SiteDiagonalDef), Fwd(SiteLabelsDef)))
+					b.Cases(b.Term("s ∈ S"))
+					b.When(
+						"at a site of S both are the pairs of a label of L and a label of K",
+						func(c *Argument, inS Fact) {
+							c.Show(
+								"the diagonals' labels there are L and K",
+								By(inS))
+						})
+					b.Otherwise(
+						"off S both factors have the one label λk. 0, whose pair with itself is λk. 0",
+						func(c *Argument, offS Fact) {
+							c.Show(
+								"so the one pair is λk. 0, the diagonal's one label there",
+								BySets(offS, LabelPairZero))
+						})
+				}))
+			coefficients := a.Have(
+				"the two tensors have the same coefficient at every choice of labels",
+				"∀z:(B → num → num). "+
+					"    site_product(R, site_diagonal(R, S, L), site_diagonal(R, S, K)).coeff(z) = "+
+					"    site_diagonal(R, S, «pairs»).coeff(z)",
+				Derive(func(b *Argument) {
+					b.FixAs[Fun[B, Fun[Nat, Nat]]]()
+					b.Do(Simp(Fwd(SiteProductDef), Fwd(SiteDiagonalDef), Fwd(SiteCoeffDef)))
+					b.Cases(b.Term("∀s:B. ∃u v:(num → num). " +
+						"    u ∈ COND(s ∈ S, L, {λk:num. 0}) ∧ v ∈ COND(s ∈ S, K, {λk:num. 0}) ∧ z(s) = label_pair(u, v)"))
+					b.When(
+						"z pairs at each site a label of each diagonal",
+						func(c *Argument, choice Fact) {
+							_, _, families := c.Obtain2As[Fun[B, Fun[Nat, Nat]], Fun[B, Fun[Nat, Nat]]](
+								"the labels z pairs form two families U and V, and z is their pairing",
+								"∃U V:(B → num → num). "+
+									"    (∀s:B. U(s) ∈ COND(s ∈ S, L, {λk:num. 0}) ∧ V(s) ∈ COND(s ∈ S, K, {λk:num. 0})) ∧ "+
+									"    z = (λs:B. label_pair(U(s), V(s)))",
+								By(choice))
+							parts := c.Conjuncts(
+								families,
+								"U and V choose labels of the two diagonals",
+								"z pairs U with V")
+							c.Show(
+								"z is a choice of pairs whose halves are U and V, and "+
+									"the diagonal on the pairs at their pairing is the product",
+								Simp(Fwd(choice), Fwd(parts[1]), Fwd(LabelPairEval)),
+								By(R, pairingCoefficient))
+						})
+					b.Otherwise(
+						"z does not pair a label of each diagonal at every site",
+						func(c *Argument, noChoice Fact) {
+							choiceOfPairs := c.Have(
+								"the diagonal choice of a pair of labels pairs at each site a label of each diagonal",
+								Statement{
+									Hypotheses: []string{
+										"∃p:(num → num). p ∈ «pairs» ∧ z = (λs:B. COND(s ∈ S, p, λk:num. 0))",
+									},
+									Conclusion: "∀s:B. ∃u v:(num → num). " +
+										"    u ∈ COND(s ∈ S, L, {λk:num. 0}) ∧ v ∈ COND(s ∈ S, K, {λk:num. 0}) ∧ z(s) = label_pair(u, v)",
+								},
+								Derive(func(d *Argument) {
+									diagonal := d.Assume()
+									_, choice := d.Unpack(diagonal, "p")
+									parts := d.Conjuncts(
+										choice,
+										"p is a pair of labels",
+										"z is p's diagonal choice")
+									_, _, labels := d.Unpack2(parts[0], "u", "v")
+									uv := d.Conjuncts(
+										labels,
+										"u is a label of L",
+										"v is a label of K",
+										"p pairs u with v")
+									d.Do(parts[1].Rw(), uv[2].Rw(), Simp(Rev(pairOfChoices)))
+									d.FixAs[B]()
+									d.Take(d.Term("COND(s ∈ S, u, λk:num. 0)"))
+									d.Take(d.Term("COND(s ∈ S, v, λk:num. 0)"))
+									d.Show(
+										"at s, the diagonal choices of u and v, which lie among the labels of the two diagonals",
+										BySets(uv[0], uv[1]))
+								}))
+							noDiagonal := c.Have(
+								"so z is the diagonal choice of no pair of labels",
+								"¬∃p:(num → num). p ∈ «pairs» ∧ z = (λs:B. COND(s ∈ S, p, λk:num. 0))",
+								By(noChoice, choiceOfPairs))
+							c.Show(
+								"both coefficients are zero",
+								Simp(Fwd(noChoice), Fwd(noDiagonal)),
+								Basic())
+						})
+				}))
+			a.Show(
+				"tensors with the same labels and coefficients are equal",
+				By(labels, coefficients, SiteTensorData.Ext))
+		})
+	}),
+})}
+
+// DiagonalDirectSum — on a nonempty set of sites, the direct sum of the
+// diagonals with labels L and K is the diagonal whose labels are those of L
+// tagged 0 and those of K tagged 1. Both tensors carry these tagged labels at
+// each site of the set and λk. 0 elsewhere. At a choice z tagged 0 throughout,
+// with labels of L, the direct sum's coefficient is the first diagonal's at the
+// odd halves of z, and those halves are the diagonal choice of a label l of L
+// exactly when z is the diagonal choice of l tagged 0; a choice the diagonal
+// takes at a tagged label m carries m at a site of the set, so m is tagged 0
+// there and its odd halves are a label of L. Tagged 1 likewise with K. At any
+// other choice the direct sum's coefficient is zero, and so is the diagonal's:
+// a diagonal choice of a label tagged 0 passes the first test, one tagged 1
+// the second.
+var DiagonalDirectSum = diagonalDirectSumThm{family.Add(registry.ProofEntry{
+	Name: "DiagonalDirectSum",
+	Key:  "prop_db64c8be62acd6ae",
+	Build: family.Sections(Statement{
+		Binders: "∀R:ring_ops(A). ∀J:set(B). ∀L K:set(num → num).",
+		Hypotheses: []string{
+			"J ≠ ∅",
+		},
+		Conclusion: "site_direct_sum(R, J, site_diagonal(R, J, L), site_diagonal(R, J, K)) = " +
+			"site_diagonal(R, J, «tagged»)",
+		Abbrev: Abbrev{
+			{Name: "tagged", Text: "{label_pair(number_label(0), u) | u | u ∈ L} ∪ " +
+				"{label_pair(number_label(1), v) | v | v ∈ K}"},
+		},
+	}, func(ctx *Script, headline string) *GoalStackNode {
+		halves := ctx.Lemma(Statement{
+			Binders: "∀J:set(B). ∀t l:(num → num). ∀z:(B → num → num).",
+			Hypotheses: []string{
+				"∀s:B. s ∈ J ⇒ ∃u:(num → num). z(s) = label_pair(t, u)",
+				"∀s:B. s ∉ J ⇒ z(s) = (λk:num. 0)",
+			},
+			Conclusion: "(λs:B. λk:num. z(s)(2 * k + 1)) = (λs:B. COND(s ∈ J, l, λk:num. 0)) ⇔ " +
+				"z = (λs:B. COND(s ∈ J, label_pair(t, l), λk:num. 0))",
+		}, func(
+			a *Argument,
+			J *Expr[Set[B]],
+			t, l *Arrow[Nat, Nat],
+			z *Arrow2[B, Nat, Nat],
+			tagged, offJ Fact,
+		) {
+			a.Iff()
+			a.Forward(
+				"at a site of J, z carries t paired with the label its odd halves read, and that label is l",
+				func(b *Argument, oddHalves Fact) {
+					onJ := b.Have(
+						"at each site of J, z carries the pair of t with l",
+						"∀s:B. s ∈ J ⇒ z(s) = label_pair(t, l)",
+						Derive(func(c *Argument) {
+							s := c.FixAs[B]("s")
+							inJ := c.Assume()
+							u, at := c.UnpackAs[Fun[Nat, Nat]](GroupPremises(inJ, tagged.At(s)), "u")
+							same := c.Have(
+								"the odd places of the pair of t with u read u, and the odd halves of z read l there",
+								"u = l",
+								Funext(),
+								c.ForEach(func(k *Expr[Nat]) Action {
+									return By(Normalized, oddHalves, at, inJ, At(LabelPairEval, t, u, k))
+								}))
+							c.Show(
+								"so z carries the pair of t with l at s",
+								By(Normalized, same, at))
+						}))
+					b.Show(
+						"site by site: the pair of t with l on J, and λk. 0 off J",
+						Funext(),
+						By(Normalized, onJ, offJ))
+				})
+			a.Backward(
+				"the odd places of the pair of t with l read l, and those of λk. 0 read 0",
+				func(b *Argument, diagonal Fact) {
+					b.Show(
+						"place by place, by the reading of a pair of labels",
+						Funext(),
+						By(diagonal, LabelPairEval))
+				})
+		})
+		uniform := ctx.Lemma(Statement{
+			Binders: "∀J:set(B). ∀L M:set(num → num). ∀t:(num → num). ∀z:(B → num → num).",
+			Hypotheses: []string{
+				"J ≠ ∅",
+				"∀u:(num → num). u ∈ L ⇒ label_pair(t, u) ∈ M",
+				"∀s:B. s ∈ J ⇒ ∃u:(num → num). u ∈ L ∧ z(s) = label_pair(t, u)",
+				"∀s:B. s ∉ J ⇒ z(s) = (λk:num. 0)",
+			},
+			Conclusion: "(∃l:(num → num). " +
+				"    l ∈ L ∧ (λs:B. λk:num. z(s)(2 * k + 1)) = (λs:B. COND(s ∈ J, l, λk:num. 0))) ⇔ " +
+				"(∃m:(num → num). m ∈ M ∧ z = (λs:B. COND(s ∈ J, m, λk:num. 0)))",
+		}, func(
+			a *Argument,
+			J *Expr[Set[B]],
+			L, M *Expr[Set[Fun[Nat, Nat]]],
+			t *Arrow[Nat, Nat],
+			z *Arrow2[B, Nat, Nat],
+			nonempty, into, labelled, offJ Fact,
+		) {
+			tagged := a.Have(
+				"z carries a label paired after t at every site of J",
+				"∀s:B. s ∈ J ⇒ ∃u:(num → num). z(s) = label_pair(t, u)",
+				By(Normalized, labelled))
+			a.Iff()
+			a.Forward(
+				"if the odd halves of z are the diagonal choice of "+
+					"l, then z is the diagonal choice of l paired after t",
+				func(b *Argument, found Fact) {
+					l, picked := b.UnpackAs[Fun[Nat, Nat]](found, "l")
+					b.Take(b.Term("label_pair(t, l)"))
+					b.Show(
+						"l paired after t lies in M, and z is its diagonal choice",
+						By(into, picked, tagged, offJ, At(halves, J, t, l, z)))
+				})
+			a.Backward(
+				"if z is the diagonal choice of m, then m is what z "+
+					"carries at a site of J: a label u of L paired after t",
+				func(b *Argument, found Fact) {
+					_, picked := b.UnpackAs[Fun[Nat, Nat]](found, "m")
+					diagonal := b.Conjuncts(
+						picked,
+						"m is a label of M",
+						"z is its diagonal choice")[1]
+					site, inJ := b.ObtainAs[B](
+						"J has a site a",
+						"∃a:B. a ∈ J",
+						By(nonempty, set_basic.MemberNotEmpty))
+					u, atSite := b.UnpackAs[Fun[Nat, Nat]](GroupPremises(inJ, labelled.At(site)), "u")
+					carried := b.Conjuncts(
+						atSite,
+						"u is a label of L",
+						"z carries u paired after t at a")
+					pairing := b.Have(
+						"so m, the label z carries at a, is u paired after t",
+						"m = label_pair(t, u)",
+						By(inJ, diagonal, carried[1]))
+					b.Take(u)
+					b.Show(
+						"u lies in L, and the odd halves of z are its diagonal choice",
+						By(carried[0], tagged, offJ, pairing, diagonal, At(halves, J, t, u, z)))
+				})
+		})
+		return ctx.Theorem(headline, func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			J *Expr[Set[B]],
+			L, K *Expr[Set[Fun[Nat, Nat]]],
+			nonempty Fact,
+		) {
+			taggedLabels := a.TermAs[Set[Fun[Nat, Nat]]]("«tagged»")
+			intoFirst := a.Have(
+				"a label of L tagged 0 is a tagged label",
+				"∀u:(num → num). u ∈ L ⇒ label_pair(number_label(0), u) ∈ «tagged»",
+				BySets())
+			intoSecond := a.Have(
+				"and so is a label of K tagged 1",
+				"∀v:(num → num). v ∈ K ⇒ label_pair(number_label(1), v) ∈ «tagged»",
+				BySets())
+			labels := a.Have(
+				"the two tensors have the same labels at every site: "+
+					"the tagged labels at a site of J, and λk. 0 elsewhere",
+				"∀s:B. "+
+					"    site_direct_sum(R, J, site_diagonal(R, J, L), site_diagonal(R, J, K)).labels(s) = "+
+					"    site_diagonal(R, J, «tagged»).labels(s)",
+				a.ForEach(func(_ *Expr[B]) Action {
+					return Chain(Simp(Fwd(SiteDirectSumDef)), Basic())
+				}))
+			coefficients := a.Have(
+				"the two tensors have the same coefficient at every choice of labels",
+				"∀z:(B → num → num). "+
+					"    site_direct_sum(R, J, site_diagonal(R, J, L), site_diagonal(R, J, K)).coeff(z) = "+
+					"    site_diagonal(R, J, «tagged»).coeff(z)",
+				Derive(func(b *Argument) {
+					z := b.FixAs[Fun[B, Fun[Nat, Nat]]]("z")
+					b.Do(Simp(Fwd(SiteDirectSumDef)))
+					b.Cases(b.Term("(∀s:B. " +
+						"    s ∈ J ⇒ " +
+						"    ∃u:(num → num). u ∈ COND(s ∈ J, L, {λk:num. 0}) ∧ z(s) = label_pair(number_label(0), u)) ∧ " +
+						"(∀s:B. s ∉ J ⇒ z(s) = (λk:num. 0))"))
+					b.When(
+						"z passes the first test: a label of L tagged 0 at every site of J, and λk. 0 elsewhere",
+						func(c *Argument, first Fact) {
+							labelled := c.Have(
+								"at each site of J, z carries a label of L tagged 0",
+								"∀s:B. s ∈ J ⇒ ∃u:(num → num). u ∈ L ∧ z(s) = label_pair(number_label(0), u)",
+								By(first))
+							conditions := c.Have(
+								"the odd halves of z are the diagonal choice of a label of "+
+									"L exactly when z is the diagonal choice of a tagged label",
+								"(∃l:(num → num). l ∈ L ∧ (λs:B. λk:num. z(s)(2 * k + 1)) = (λs:B. COND(s ∈ J, l, λk:num. 0))) ⇔ "+
+									"(∃m:(num → num). m ∈ «tagged» ∧ z = (λs:B. COND(s ∈ J, m, λk:num. 0)))",
+								By(
+									nonempty,
+									intoFirst,
+									labelled,
+									first,
+									At(uniform, J, L, taggedLabels, c.TermAs[Fun[Nat, Nat]]("number_label(0)"), z)))
+							c.Show(
+								"so the first diagonal's coefficient at the odd halves of z is the tagged diagonal's at z",
+								Simp(Fwd(conditions)),
+								Refl())
+						})
+					b.Otherwise(
+						"z fails the first test",
+						func(c *Argument, notFirst Fact) {
+							c.Cases(c.Term("(∀s:B. " +
+								"    s ∈ J ⇒ " +
+								"    ∃v:(num → num). v ∈ COND(s ∈ J, K, {λk:num. 0}) ∧ z(s) = label_pair(number_label(1), v)) ∧ " +
+								"(∀s:B. s ∉ J ⇒ z(s) = (λk:num. 0))"))
+							c.When(
+								"z passes the second test: a label of K tagged 1 at every site of J, and λk. 0 elsewhere",
+								func(d *Argument, second Fact) {
+									labelled := d.Have(
+										"at each site of J, z carries a label of K tagged 1",
+										"∀s:B. s ∈ J ⇒ ∃v:(num → num). v ∈ K ∧ z(s) = label_pair(number_label(1), v)",
+										By(second))
+									conditions := d.Have(
+										"the odd halves of z are the diagonal choice of a label of "+
+											"K exactly when z is the diagonal choice of a tagged label",
+										"(∃l:(num → num). l ∈ K ∧ (λs:B. λk:num. z(s)(2 * k + 1)) = (λs:B. COND(s ∈ J, l, λk:num. 0))) ⇔ "+
+											"(∃m:(num → num). m ∈ «tagged» ∧ z = (λs:B. COND(s ∈ J, m, λk:num. 0)))",
+										By(
+											nonempty,
+											intoSecond,
+											labelled,
+											second,
+											At(uniform, J, K, taggedLabels, d.TermAs[Fun[Nat, Nat]]("number_label(1)"), z)))
+									d.Show(
+										"so the second diagonal's coefficient at the odd halves of z is the tagged diagonal's at z",
+										Simp(Fwd(conditions)),
+										Refl())
+								})
+							c.Otherwise(
+								"z fails the second test too",
+								func(d *Argument, notSecond Fact) {
+									d.Cases(d.Term("∃m:(num → num). m ∈ «tagged» ∧ z = (λs:B. COND(s ∈ J, m, λk:num. 0))"))
+									d.When(
+										"z cannot be the diagonal choice of a tagged label m",
+										func(e *Argument, found Fact) {
+											_, picked := e.UnpackAs[Fun[Nat, Nat]](found, "m")
+											parts := e.Conjuncts(
+												picked,
+												"m is a tagged label",
+												"z is its diagonal choice")
+											notFirstBlock := e.Have(
+												"m is no label of L tagged 0, for z would then pass the first test",
+												"m ∉ {label_pair(number_label(0), u) | u | u ∈ L}",
+												By(notFirst, parts[1]))
+											notSecondBlock := e.Have(
+												"nor a label of K tagged 1, for z would then pass the second",
+												"m ∉ {label_pair(number_label(1), v) | v | v ∈ K}",
+												By(notSecond, parts[1]))
+											e.Show(
+												"yet a tagged label is one or the other",
+												By(parts[0], notFirstBlock, notSecondBlock, set_basic.InUnion))
+										})
+									d.Otherwise(
+										"so both coefficients are zero",
+										func(e *Argument, none Fact) {
+											e.Show(
+												"the direct sum's, z failing both tests, and the tagged diagonal's, z being no diagonal choice",
+												Simp(Fwd(notFirst), Fwd(notSecond), Fwd(none)),
+												Basic())
+										})
+								})
+						})
+				}))
+			a.Show(
+				"tensors with the same labels and coefficients are equal",
+				By(labels, coefficients, SiteTensorData.Ext))
+		})
+	}),
+})}
+
+// UnitDiagonal — the unit tensor is the diagonal with the one label λk. 0, on
+// any set of sites S: both carry that one label at every site, and the diagonal
+// choice of λk. 0 is λk. 0 at every site, where both coefficients are one.
+var UnitDiagonal = unitDiagonalThm{family.Add(registry.ProofEntry{
+	Name: "UnitDiagonal",
+	Key:  "prop_3be58117887b6186",
+	Build: family.Theorem("∀R:ring_ops(A). ∀S:set(B). site_unit(R) = site_diagonal(R, S, {λk:num. 0})",
+		func(a *Argument, R *Expr[RingOps[A]], S *Expr[Set[B]]) {
+			a.Show(
+				"the labels are λk. 0 at every site, and the one diagonal choice is λk. 0 at every site",
+				Simp(Fwd(SiteUnitDef), Fwd(SiteDiagonalDef)),
+				BySets())
+		}),
+})}
+
+// DiagonalSingletonUnit — on a finite set of sites J containing S, the
+// diagonal on S with the one label l and the unit tensor are restrictions of
+// each other. The unit is the diagonal on S with the one label λk. 0
+// (UnitDiagonal), and of two diagonals on S with one label each, each is a
+// restriction of the other (DiagonalBelow, both ways).
+var DiagonalSingletonUnit = diagonalSingletonUnitThm{family.Add(registry.ProofEntry{
+	Name: "DiagonalSingletonUnit",
+	Key:  "prop_76d93a40ba1aea3",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀J S:set(B). ∀l:(num → num).",
+		Hypotheses: []string{
+			"finite(J)",
+			"S ⊆ J",
+		},
+		Conclusion: "site_restriction(R, J, site_diagonal(R, S, {l}), site_unit(R)) ∧ " +
+			"site_restriction(R, J, site_unit(R), site_diagonal(R, S, {l}))",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		J, S *Expr[Set[B]],
+		l *Arrow[Nat, Nat],
+		finiteJ, inside Fact,
+	) {
+		ring := a.TermAs[RingOps[A]]("R") // the ring_ops term R, for the members bound at ring_ops
+		one, zero := a.TermAs[Set[Fun[Nat, Nat]]]("{l}"), a.TermAs[Set[Fun[Nat, Nat]]]("{λk:num. 0}")
+		singletons := a.Have(
+			"{l} and {λk. 0} are finite and not empty, and each has as many labels as the other, one",
+			"finite({l}) ∧ "+
+				"finite({λk:num. 0}) ∧ "+
+				"{l} ≠ ∅ ∧ "+
+				"{λk:num. 0} ≠ ∅ ∧ "+
+				"card({l}) ≤ card({λk:num. 0}) ∧ "+
+				"card({λk:num. 0}) ≤ card({l})",
+			By(finite_set.FiniteSing, cardinality.CardSing, set_algebra.InsertNotEmpty, nat_order.LessEqRefl))
+		a.Show(
+			"the unit is the diagonal with the one label λk. 0, and "+
+				"two diagonals with one label each restrict to each other",
+			By(
+				Normalized,
+				finiteJ,
+				inside,
+				singletons,
+				At(UnitDiagonal, ring, S),
+				Read(DiagonalBelow, R).At(J, S, one, zero),
+				Read(DiagonalBelow, R).At(J, S, zero, one)))
+	}),
+})}
+
+// DiagonalBelow — on a finite set of sites J containing S, the diagonal on S
+// with the labels L is a restriction of the diagonal with the labels K when L
+// is not empty and has no more labels than K. An injection ψ of L into K gives
+// the label map of RestrictionByLabelMap: ψ at a site of S, λk. 0 at any other.
+// A choice y of the smaller diagonal's labels is a diagonal choice exactly when
+// its image is one. The image of the diagonal choice of l is that of ψ(l); and
+// when the image is the diagonal choice of some m, ψ(y(s)) = m at every site s
+// of S, so y, ψ being one-to-one on L, takes one label on S and is its diagonal
+// choice — with S empty, the diagonal choice of any label of L, which is where
+// L ≠ ∅ is needed. So the two coefficients, one or zero as the choice is
+// diagonal or not, agree.
+var DiagonalBelow = diagonalBelowThm{family.Add(registry.ProofEntry{
+	Name: "DiagonalBelow",
+	Key:  "prop_d56e47d93caf66f9",
+	Build: family.Sections(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀J S:set(B). ∀L K:set(num → num).",
+		Hypotheses: []string{
+			"finite(J)",
+			"S ⊆ J",
+			"finite(L)",
+			"finite(K)",
+			"L ≠ ∅",
+			"card(L) ≤ card(K)",
+		},
+		Conclusion: "site_restriction(R, J, site_diagonal(R, S, L), site_diagonal(R, S, K))",
+	}, func(ctx *Script, headline string) *GoalStackNode {
+		constantChoice := ctx.Lemma(Statement{
+			Binders: "∀S:set(B). ∀L:set(num → num). ∀y:(B → num → num).",
+			Hypotheses: []string{
+				"L ≠ ∅",
+				"∀s:B. s ∈ S ⇒ y(s) ∈ L",
+				"∀s:B. s ∉ S ⇒ y(s) = λk:num. 0",
+				"∀s t:B. s ∈ S ∧ t ∈ S ⇒ y(s) = y(t)",
+			},
+			Conclusion: "∃l:(num → num). l ∈ L ∧ y = λs:B. COND(s ∈ S, l, λk:num. 0)",
+		}, func(
+			a *Argument,
+			S *Expr[Set[B]],
+			L *Expr[Set[Fun[Nat, Nat]]],
+			y *Arrow[B, Fun[Nat, Nat]],
+			nonempty, onS, offS, constant Fact,
+		) {
+			a.Cases(a.Term("∃s:B. s ∈ S"))
+			a.When(
+				"S has a site s₀, and y takes its label y(s₀) at every site of S",
+				func(b *Argument, site Fact) {
+					s0, inS := b.UnpackAs[B](site, "s₀")
+					b.Take(y.Apply(s0))
+					b.Show(
+						"y(s₀) is a label of L, and y is y(s₀) on S and λk. 0 elsewhere",
+						By(inS, onS, offS, constant))
+				})
+			a.Otherwise(
+				"S has no site, so y is λk. 0 at every site",
+				func(b *Argument, noSite Fact) {
+					l, inL := b.ObtainAs[Fun[Nat, Nat]](
+						"L is not empty: it has a label l",
+						"∃l:(num → num). l ∈ L",
+						By(nonempty, set_basic.MemberNotEmpty))
+					b.Take(l)
+					b.Show(
+						"y is the diagonal choice of l, which is λk. 0 at every site",
+						By(Normalized, noSite, offS, inL))
+				})
+		})
+		return ctx.Theorem(headline, func(
+			a *Argument,
+			R comm_ring.CommRingFact[on.R],
+			J, S *Expr[Set[B]],
+			L, K *Expr[Set[Fun[Nat, Nat]]],
+			finiteJ, inside, finiteL, finiteK, nonempty, fewer Fact,
+		) {
+			ψ, injection := a.ObtainAs[Fun[Fun[Nat, Nat], Fun[Nat, Nat]]](
+				"L has no more labels than K: an injection ψ of L into K",
+				"∃ψ:((num → num) → num → num). image(ψ, L) ⊆ K ∧ injective_on(L, ψ)",
+				By(finiteL, finiteK, fewer, cardinality.CardLeInj.At(L, K)))
+			parts := a.Conjuncts(
+				injection,
+				"ψ sends L into K",
+				"ψ is one-to-one on L")
+			intoK, injective := parts[0], parts[1]
+			labels := a.Have(
+				"a label u of the smaller diagonal goes to ψ(u) at a "+
+					"site of S and to λk. 0 elsewhere, a label of the larger",
+				Statement{
+					Binders:    "∀s:B. ∀u:(num → num).",
+					Hypotheses: []string{"u ∈ site_diagonal(R, S, L).labels(s)"},
+					Conclusion: "COND(s ∈ S, ψ(u), λk:num. 0) ∈ site_diagonal(R, S, K).labels(s)",
+				},
+				Simp(Fwd(SiteDiagonalDef), Fwd(SiteLabelsDef)),
+				Derive(func(b *Argument) {
+					b.FixAs[B]()
+					b.FixAs[Fun[Nat, Nat]]()
+					b.Cases(b.Term("s ∈ S"))
+					b.When(
+						"at a site of S the labels are L and K, and ψ sends L into K",
+						func(c *Argument, inS Fact) {
+							c.Show(
+								"ψ(u) is a label of K",
+								By(inS, intoK, set_image.ImageSubsetIff))
+						})
+					b.Otherwise(
+						"off S both diagonals have the one label λk. 0",
+						func(c *Argument, offS Fact) {
+							c.Show(
+								"λk. 0 is the larger diagonal's label there",
+								By(offS, set_basic.InSing))
+						})
+				}))
+			coefficients := a.Have(
+				"at a choice y of the smaller diagonal's labels its coefficient is the larger's at the image of y",
+				Statement{
+					Binders:    "∀y:(B → num → num).",
+					Hypotheses: []string{"y ∈ indexed_functions(J, λs:B. λk:num. 0, site_diagonal(R, S, L).labels)"},
+					Conclusion: "site_diagonal(R, S, L).coeff(y) = " +
+						"site_diagonal(R, S, K).coeff(λs:B. COND(s ∈ J, COND(s ∈ S, ψ(y(s)), λk:num. 0), λk:num. 0))",
+				},
+				Derive(func(b *Argument) {
+					b.FixAs[Fun[B, Fun[Nat, Nat]]]()
+					choice := b.Unfolded(b.Assume(), indexed_functions.IndexedFunctionsDef)
+					labelsOfY := b.Have(
+						"y is a label of L at each site of S, which lies in J, and λk. 0 at every other site",
+						"(∀s:B. s ∈ S ⇒ y(s) ∈ L) ∧ (∀s:B. s ∉ S ⇒ y(s) = λk:num. 0)",
+						BySets(choice, inside))
+					image := b.Have(
+						"so the image of y is ψ(y(s)) at a site s of S and λk. 0 elsewhere",
+						"(λs:B. COND(s ∈ J, COND(s ∈ S, ψ(y(s)), λk:num. 0), λk:num. 0)) = "+
+							"(λs:B. COND(s ∈ S, ψ(y(s)), λk:num. 0))",
+						BySets(inside))
+					choices := b.Have(
+						"y is the diagonal choice of a label of L exactly when its image is that of a label of K",
+						"(∃l:(num → num). l ∈ L ∧ y = (λs:B. COND(s ∈ S, l, λk:num. 0))) ⇔ "+
+							"(∃m:(num → num). "+
+							"    m ∈ K ∧ (λs:B. COND(s ∈ S, ψ(y(s)), λk:num. 0)) = (λs:B. COND(s ∈ S, m, λk:num. 0)))",
+						Derive(func(c *Argument) {
+							c.Iff()
+							c.Forward(
+								"the image of the diagonal choice of l is the diagonal choice of ψ(l), a label of K",
+								func(d *Argument, diagonal Fact) {
+									_, choiceOfL := d.UnpackAs[Fun[Nat, Nat]](diagonal, "l")
+									d.Take(d.TermAs[Fun[Nat, Nat]]("ψ(l)"))
+									d.Show(
+										"ψ(l) lies in K, and the image of y is ψ(l) at every site of S",
+										By(intoK, choiceOfL, set_image.ImageSubsetIff))
+								})
+							c.Backward(
+								"an image that is the diagonal choice of m makes y constant on S, a diagonal choice",
+								func(d *Argument, imageDiagonal Fact) {
+									_, choiceOfM := d.UnpackAs[Fun[Nat, Nat]](imageDiagonal, "m")
+									constant := d.Have(
+										"ψ(y(s)) = m at every site s of S, and ψ is one-to-one on L, so y takes one label on S",
+										"∀s t:B. s ∈ S ∧ t ∈ S ⇒ y(s) = y(t)",
+										By(injective, choiceOfM, labelsOfY, functions.InjectiveOnDef.At(L, ψ)))
+									d.Show(
+										"a choice of labels of L constant on S is a diagonal choice",
+										By(constantChoice, nonempty, labelsOfY, constant))
+								})
+						}))
+					b.Show(
+						"each coefficient is one or zero as its choice is diagonal or not, and the two conditions agree",
+						Simp(Fwd(SiteDiagonalDef), Fwd(SiteCoeffDef), Fwd(image), Fwd(choices)),
+						Refl())
+				}))
+			a.Show(
+				"the smaller diagonal is the larger with its labels renamed",
+				By(
+					finiteJ,
+					inside,
+					finiteL,
+					finiteK,
+					labels,
+					coefficients,
+					Read(DiagonalOn, R).At(J, S, L),
+					Read(DiagonalOn, R).At(J, S, K),
+					Read(RestrictionByLabelMap, R).At(
+						J,
+						a.TermAs[SiteTensor[A, B]]("site_diagonal(R, S, L)"),
+						a.TermAs[SiteTensor[A, B]]("site_diagonal(R, S, K)"),
+						a.TermAs[Fun3[B, Fun[Nat, Nat], Nat, Nat]]("λs:B. λu:(num → num). COND(s ∈ S, ψ(u), λk:num. 0)"))))
+		})
+	}),
+})}
+
+// DiagonalNonzero — over a nonzero ring a diagonal with at least one label is
+// not zero: at the choice that puts one label l of L at every site of S, and
+// λk. 0 at the other sites, its coefficient is one.
+var DiagonalNonzero = diagonalNonzeroThm{family.Add(registry.ProofEntry{
+	Name: "DiagonalNonzero",
+	Key:  "prop_e5bfd123d4991bbe",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀S:set(B). ∀L:set(num → num).",
+		Hypotheses: []string{
+			"R.one ≠ R.zero",
+			"L ≠ ∅",
+		},
+		Conclusion: "∃y:(B → num → num). site_diagonal(R, S, L).coeff(y) ≠ R.zero",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		S *Expr[Set[B]],
+		L *Expr[Set[Fun[Nat, Nat]]],
+		nontrivial, nonempty Fact,
+	) {
+		_, label := a.ObtainAs[Fun[Nat, Nat]](
+			"L has a label l",
+			"∃l:(num → num). l ∈ L",
+			BySets(nonempty))
+		a.Take(a.TermAs[Fun2[B, Nat, Nat]]("λs:B. COND(s ∈ S, l, λk:num. 0)"))
+		a.Show(
+			"there every site of S carries the one label l of L, so the coefficient is one, which is not zero",
+			Simp(Fwd(SiteDiagonalDef), Fwd(SiteCoeffDef)),
+			By(nontrivial, label))
+	}),
+})}

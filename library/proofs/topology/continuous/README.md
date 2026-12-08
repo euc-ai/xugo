@@ -79,6 +79,7 @@ the space and takes its values in the subset.
 | `Constant` | `is_topology(T) ∧ c ∈ ⋃S ⇒ continuous_map(T, S, λx. c)` |
 | `Eq` | `(∀x. x ∈ ⋃T ⇒ f(x) = g(x)) ∧ continuous_map(T, S, f) ⇒ continuous_map(T, S, g)` |
 | `FromSubtopology` | `continuous_map(T, S, f) ⇒ continuous_map(subtopology(T, s), S, f)` |
+| `FromSubtopologyAt` | `continuous_map_at(T, S, f, x) ∧ x ∈ s ⇒ continuous_map_at(subtopology(T, s), S, f, x)` |
 | `IntoSubtopology` | `continuous_map(T, subtopology(S, t), f) ⇔ continuous_map(T, S, f) ∧ (∀x. x ∈ ⋃T ⇒ f(x) ∈ t)` |
 
 ## Normalized continuous maps (hom_sets.go)
@@ -248,7 +249,11 @@ a compact space onto a Hausdorff space is a homeomorphism.
 A space with a continuous one-to-one map into a Hausdorff space is
 Hausdorff, so of two homeomorphic spaces one is Hausdorff exactly when
 the other is; the same holds of compactness and of connectedness, by
-the image theorems along the map and its inverse.
+the image theorems along the map and its inverse. A homeomorphism of two
+topological spaces carries the closure and the frontier of a subset of
+the first to the closure and the frontier of its image: the map and its
+inverse each carry a closure into the closure of the image, and a
+frontier is the meet of the closures of the set and of its complement.
 
 | member | statement |
 |---|---|
@@ -256,6 +261,8 @@ the image theorems along the map and its inverse.
 | `HomeomorphicHausdorff` | `homeomorphic(T, S) ⇒ (hausdorff(T) ⇔ hausdorff(S))` |
 | `HomeomorphicCompact` | `homeomorphic(T, S) ⇒ (compact_in(T, ⋃T) ⇔ compact_in(S, ⋃S))` |
 | `HomeomorphicConnected` | `homeomorphic(T, S) ⇒ (connected_in(T, ⋃T) ⇔ connected_in(S, ⋃S))` |
+| `HomeomorphismImageClosure` | `homeomorphic_map(T, S, f) ∧ is_topology(T) ∧ is_topology(S) ∧ s ⊆ ⋃T ⇒ image(f, closure(T, s)) = closure(S, image(f, s))` |
+| `HomeomorphismImageFrontier` | `homeomorphic_map(T, S, f) ∧ is_topology(T) ∧ is_topology(S) ∧ s ⊆ ⋃T ⇒ image(f, frontier(T, s)) = frontier(S, image(f, s))` |
 
 ## Embeddings and retracts
 
@@ -272,20 +279,18 @@ space is closed.
 | `CompactHausdorffEmbedding` | `is_topology(S) ∧ hausdorff(S) ∧ compact_in(T, ⋃T) ∧ continuous_map(T, S, f) ∧ injective_on(⋃T, f) ⇒ embedding_map(T, S, f)` |
 | `RetractClosed` | `hausdorff(T) ∧ retract_of(s) ⇒ closed_in(s)` |
 
-## The fixed point property (fixed_point.go)
+## The fixed point property
 
 A space has the fixed point property when every continuous map of it
-into itself fixes one of its points: `fixed_point_property(T)`. The
-property is topological, carried across a homeomorphism by conjugating
-the map, and it passes to a retract, a self-map of the retract followed
-after the retraction being a self-map of the space whose fixed point is
-already in the retract. Brouwer's theorem is that compact convex sets of
-ℝⁿ have it (vector/convex_topology).
+into itself fixes one of its points, `fixed_point_property(T)`. The
+property passes to a retract and to a homeomorphic space: a continuous
+map h of S gives the continuous map g ∘ h ∘ f of T, whose fixed point x
+makes f(x) a fixed point of h. Brouwer's theorem for compact convex
+subsets of ℝⁿ is in `vector/convex_topology`.
 
 | member | statement |
 |---|---|
-| `HomeomorphicFixedPoint` | `homeomorphic(T, S) ∧ fixed_point_property(T) ⇒ fixed_point_property(S)` — card |
-| `RetractFixedPoint` | `retract_of(T, s) ∧ fixed_point_property(T) ⇒ fixed_point_property(subtopology(T, s))` — card |
+| `RetractionFixedPoint` | `continuous_map(T, S, f) ∧ continuous_map(S, T, g) ∧ (∀y. y ∈ ⋃S ⇒ f(g(y)) = y) ∧ fixed_point_property(T) ⇒ fixed_point_property(S)` |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

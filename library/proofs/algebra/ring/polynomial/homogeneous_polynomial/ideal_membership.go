@@ -15,13 +15,12 @@ package homogeneous_polynomial
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_encoding"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
@@ -86,32 +85,159 @@ var PolynomialBoundUpTo = polynomialBoundUpToThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// PolynomialBoundTopForm — a polynomial Q of degree at most B > 0 is a
+// polynomial of degree at most B − 1 plus a form of degree B: its part of
+// degree B is a form (FormPart), and the rest vanishes at every monomial of
+// degree B or more, where Q itself is zero or the part cancels it.
+var PolynomialBoundTopForm = polynomialBoundTopFormThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialBoundTopForm",
+	Key:  "prop_bb3d0c96da3381e4",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀n B:num. ∀Q:((num → num) → A).",
+		Hypotheses: []string{
+			"0 < B",
+			"polynomial_bound(R, n + 1, B, Q)",
+		},
+		Conclusion: "∃U V:((num → num) → A). " +
+			"    polynomial_bound(R, n + 1, B - 1, U) ∧ " +
+			"    homogeneous_polynomial(R, n, B, V) ∧ " +
+			"    Q = «polynomialRing».add(U, V)",
+		Abbrev: Abbrev{
+			{Name: "polynomialRing", Text: "polynomial_algebra_ring(R, {i:num | i ≤ n})"},
+			{Name: "top", Text: "λw:(num → num). COND(sum({i:num | i ≤ n}, w) = B, Q(w), R.zero)"},
+		},
+	},
+		func(
+			a *Argument,
+			R comm_ring.CommRingFact[on.R],
+			n, B *Expr[Nat],
+			Q *Arrow[Fun[Nat, Nat], A],
+			positive, bounded Fact,
+		) {
+			type monomial = Fun[Nat, Nat]
+			type polynomial = Fun[monomial, A]
+			ring := a.TermAs[RingOps[A]]("R")
+			variables := a.TermAs[Set[Nat]]("{i:num | i ≤ n}")
+			top := a.TermAs[polynomial]("«top»")
+			rest := a.TermAs[polynomial]("«polynomialRing».sub(Q, «top»)")
+			polynomials := a.Have(
+				"the polynomials in the variables up to n form a commutative ring",
+				"comm_ring_on(«polynomialRing»)",
+				By(R, polynomial_algebra.PolynomialAlgebraCommRingOn.At(ring, variables)))
+			member := a.Have(
+				"Q is a polynomial in the variables up to n",
+				"Q ∈ polynomial_algebra(R, {i:num | i ≤ n})",
+				By(bounded, PolynomialBoundUpTo.At(ring, n, B, Q)))
+			degreeAtMostB := a.Have(
+				"Q is zero at every monomial of degree above B",
+				"∀w:(num → num). Q(w) ≠ R.zero ⇒ sum({i:num | i ≤ n}, w) ≤ B",
+				By(bounded, PolynomialBoundUpTo.At(ring, n, B, Q)))
+			topForm := a.Have(
+				"the part of Q of degree B is a form of degree B",
+				"homogeneous_polynomial(R, n, B, «top»)",
+				By(R, member, FormPart.At(ring, n, B, Q)))
+			restPolynomial := a.Have(
+				"so the rest is a polynomial",
+				"«polynomialRing».sub(Q, «top») ∈ polynomial_algebra(R, {i:num | i ≤ n})",
+				By(
+					member,
+					polynomials,
+					FormPolynomial.At(ring, n, B, top),
+					topForm,
+					R,
+					polynomial_algebra.PolynomialAlgebraRingDef.At(ring, variables),
+					At(comm_ring.SubIn.Inst[polynomial](), a.Term("«polynomialRing»"), Q, top)))
+			restDegree := a.Have(
+				"and it is zero at every monomial of degree B or more",
+				"∀w:(num → num). «polynomialRing».sub(Q, «top», w) ≠ R.zero ⇒ sum({i:num | i ≤ n}, w) ≤ B - 1",
+				Derive(func(b *Argument) {
+					w := b.FixAs[monomial]("w")
+					nonzero := b.Assume()
+					vanishes := b.Have(
+						"at a monomial of degree at least B the rest vanishes",
+						"B ≤ sum({i:num | i ≤ n}, w) ⇒ «polynomialRing».sub(Q, «top», w) = R.zero",
+						Derive(func(c *Argument) {
+							high := c.Assume()
+							c.Do(Unfold(polynomial_algebra.PolynomialAlgebraRingDef), CondRewrite())
+							coefficient := c.Have(
+								"the coefficient of Q at w lies in R",
+								"Q(w) ∈ R.carrier",
+								By(member, polynomial_algebra.PolynomialAlgebraMember.At(ring, variables, Q)))
+							c.Do(SplitConj(
+								Case(
+									"at degree B the part of degree B cancels Q(w)",
+									ByArith(R, coefficient)),
+								Case(
+									"above degree B the coefficient Q(w) is itself zero",
+									Derive(func(d *Argument) {
+										offB := d.Assume()
+										above := d.Have(
+											"w has degree above B",
+											"B < sum({i:num | i ≤ n}, w)",
+											ByArith(offB, high))
+										zero := d.Have(
+											"so Q is zero at w",
+											"Q(w) = R.zero",
+											ByArith(degreeAtMostB.At(w), above))
+										d.Show(
+											"and Q(w) − 0 is zero",
+											ByArith(R, zero, coefficient))
+									}))))
+						}))
+					b.Show(
+						"so a monomial where the rest is not zero has degree below B",
+						ByArith(nonzero, vanishes, positive))
+				}))
+			restBound := a.Have(
+				"so the rest has degree at most B − 1",
+				"polynomial_bound(R, n + 1, B - 1, «polynomialRing».sub(Q, «top»))",
+				By(restDegree, restPolynomial, PolynomialBoundUpTo.At(ring, n, a.TermAs[Nat]("B - 1"), rest)))
+			a.Take(rest)
+			a.Take(top)
+			a.Show(
+				"Q is the rest plus its part of degree B",
+				By(
+					R,
+					member,
+					topForm,
+					restBound,
+					FormPolynomial.At(ring, n, B, top),
+					polynomial_algebra.PolynomialAlgebraCommRingOn.At(ring, variables),
+					At(comm_ring.SubAddCancelOn.Inst[polynomial](), a.Term("«polynomialRing»"), Q, top)))
+		}),
+})}
+
 // BoundedIdealMembership — a polynomial h of degree at most B lies in the
-// ideal the forms P(0), …, P(r − 1) generate exactly when it is a
-// combination of them with cofactors of degree at most B. A member of the
-// ideal is a combination Σ P(j)·G(j) with polynomial cofactors
-// (submodule.SpanFamilyCombinations). Let d(j) be the degree of P(j) and
-// H(j) the terms of G(j) of degree at most B − d(j). h, of degree at most B,
-// is its own part of degree at most B; that part of a sum is the sum of the
-// parts, and the part of degree at most B of P(j)·G(j) is P(j)·H(j)
-// (FormTimesTruncation). So h = Σ P(j)·H(j), each H(j) of degree at most B.
+// ideal the forms P(0), …, P(r − 1), of degrees d(0), …, d(r − 1), generate
+// exactly when it is a combination Σ P(j)·H(j) with each cofactor H(j) of
+// degree at most B − d(j). A member of the ideal is a combination
+// Σ P(j)·G(j) with polynomial cofactors (submodule.SpanFamilyCombinations);
+// take for H(j) the terms of G(j) of degree at most B − d(j). h, of degree
+// at most B, is its own part of degree at most B; that part of a sum is the
+// sum of the parts, and the part of degree at most B of P(j)·G(j) is
+// P(j)·H(j) (FormTimesTruncation).
 var BoundedIdealMembership = boundedIdealMembershipThm{family.Add(registry.ProofEntry{
 	Name: "BoundedIdealMembership",
-	Key:  "prop_fa70763b8b162aa6",
+	Key:  "prop_b4cb73eb5f49f6c7",
 	Reading: "Homogeneity of the generators is load-bearing: for a generator that is not a form, " +
-		"a member of low degree can need cofactors of high degree whose high terms cancel in the " +
-		"sum. The bound counts total degree in the variables 0, …, n, read as polynomial_bound's " +
-		"variables below n + 1. With r = 0 the ideal is zero and so is the empty combination.",
+		"a member of low degree can need cofactors of high degree whose high terms cancel in the sum. " +
+		"The bound counts total degree in the variables 0, …, n, read as polynomial_bound's variables " +
+		"below n + 1. B − d(j) is truncated: a generator of degree above B needs no cofactor, and the " +
+		"bound 0 admits the zero one. With r = 0 the ideal is zero and so is the empty combination.",
 	Build: family.Theorem(Statement{
-		Binders: "∀R:ring_ops(A). ∀n r B:num. ∀P:(num → (num → num) → A). ∀h:((num → num) → A).",
+		Binders: "∀R:ring_ops(A). " +
+			"∀n r B:num. " +
+			"∀P:(num → (num → num) → A). " +
+			"∀d:(num → num). " +
+			"∀h:((num → num) → A).",
 		Hypotheses: []string{
 			"comm_ring_on(R)",
-			"∀j:num. j < r ⇒ ∃e:num. homogeneous_polynomial(R, n, e, P(j))",
+			"∀j:num. j < r ⇒ homogeneous_polynomial(R, n, d(j), P(j))",
 			"polynomial_bound(R, n + 1, B, h)",
 		},
 		Conclusion: "h ∈ ideal_span(«polynomialRing», image(P, {j:num | j < r})) ⇔ " +
 			"∃H:(num → (num → num) → A). " +
-			"    (∀j:num. j < r ⇒ polynomial_bound(R, n + 1, B, H(j))) ∧ " +
+			"    (∀j:num. j < r ⇒ polynomial_bound(R, n + 1, B - d(j), H(j))) ∧ " +
 			"    h = " +
 			"    module_sum(«polynomialRing».add, " +
 			"        «polynomialRing».zero, " +
@@ -128,9 +254,10 @@ var BoundedIdealMembership = boundedIdealMembershipThm{family.Add(registry.Proof
 			R *Expr[RingOps[A]],
 			n, r, B *Expr[Nat],
 			P *Arrow[Nat, Fun[Fun[Nat, Nat], A]],
+			d *Arrow[Nat, Nat],
 			h *Arrow[Fun[Nat, Nat], A],
 			ring comm_ring.CommRingFact[on.R],
-			forms, bounded Fact,
+			degrees, bounded Fact,
 		) {
 			type monomial = Fun[Nat, Nat]
 			type polynomial = Fun[monomial, A]
@@ -139,10 +266,6 @@ var BoundedIdealMembership = boundedIdealMembershipThm{family.Add(registry.Proof
 				"the polynomials in the variables up to n form a commutative ring",
 				"comm_ring_on(«polynomialRing»)",
 				By(ring, polynomial_algebra.PolynomialAlgebraCommRingOn.At(R, variables)))
-			_, degrees := a.ObtainAs[Fun[Nat, Nat]](
-				"each generator P(j) is a form, of degree d(j)",
-				"∃d:(num → num). ∀j:num. j < r ⇒ homogeneous_polynomial(R, n, d(j), P(j))",
-				By(forms))
 			generators := a.Have(
 				"so the generators are polynomials",
 				"∀j:num. j < r ⇒ P(j) ∈ polynomial_algebra(R, {i:num | i ≤ n})",
@@ -170,13 +293,13 @@ var BoundedIdealMembership = boundedIdealMembershipThm{family.Add(registry.Proof
 			a.Do(combinations.Rw())
 			a.Iff()
 			a.Backward(
-				"cofactors of degree at most B are polynomial cofactors",
+				"cofactors of degree at most B − d(j) are polynomial cofactors",
 				func(b *Argument, given Fact) {
 					H, form := b.UnpackAs[Fun[Nat, polynomial]](given, "H")
 					b.Take(H)
 					b.Show(
-						"a polynomial of degree at most B is a polynomial in the variables up to n",
-						By(form, At(PolynomialBoundUpTo, R, n, B)))
+						"a polynomial of bounded degree is a polynomial in the variables up to n",
+						By(form, At(PolynomialBoundUpTo, R, n)))
 				})
 			a.Forward(
 				"truncate each cofactor G(j) to its terms of degree at most B − d(j)",
@@ -245,8 +368,8 @@ var BoundedIdealMembership = boundedIdealMembershipThm{family.Add(registry.Proof
 										R, n, c.TermAs[Nat]("d(j)"), B, c.TermAs[polynomial]("P(j)"), c.TermAs[polynomial]("G(j)"))))
 						}))
 					boundedCofactors := b.Have(
-						"each H(j) is a polynomial of degree at most B",
-						"∀j:num. j < r ⇒ polynomial_bound(R, n + 1, B, H(j))",
+						"each H(j) is a polynomial of degree at most B − d(j)",
+						"∀j:num. j < r ⇒ polynomial_bound(R, n + 1, B - d(j), H(j))",
 						Derive(func(c *Argument) {
 							j := c.FixAs[Nat]("j")
 							below := c.Assume()
@@ -274,8 +397,8 @@ var BoundedIdealMembership = boundedIdealMembershipThm{family.Add(registry.Proof
 									set_order.SubsetTrans,
 									comm_ring.ZeroIn.Read(ring)))
 							degree := c.Have(
-								"a monomial where H(j) is not zero has degree at most B − d(j), so at most B",
-								"∀m:(num → num). H(j, m) ≠ R.zero ⇒ sum({i:num | i ≤ n}, m) ≤ B",
+								"a monomial where H(j) is not zero has degree at most B − d(j)",
+								"∀m:(num → num). H(j, m) ≠ R.zero ⇒ sum({i:num | i ≤ n}, m) ≤ B - d(j)",
 								Derive(func(e *Argument) {
 									e.FixAs[monomial]("m")
 									nonzero := e.Assume()
@@ -284,12 +407,15 @@ var BoundedIdealMembership = boundedIdealMembershipThm{family.Add(registry.Proof
 										"sum({i:num | i ≤ n}, m) + d(j) ≤ B",
 										By(nonzero, cofactors))
 									e.Show(
-										"so the monomial has degree at most B",
+										"so the monomial has degree at most B − d(j)",
 										ByArith(kept))
 								}))
 							c.Show(
 								"which is the bound",
-								By(isPolynomial, degree, PolynomialBoundUpTo.At(R, n, B, c.TermAs[polynomial]("H(j)"))))
+								By(
+									isPolynomial,
+									degree,
+									PolynomialBoundUpTo.At(R, n, c.TermAs[Nat]("B - d(j)"), c.TermAs[polynomial]("H(j)"))))
 						}))
 					combination := b.Have(
 						"h is Σ P(j)·H(j)",
@@ -325,7 +451,7 @@ var BoundedIdealMembership = boundedIdealMembershipThm{family.Add(registry.Proof
 									keepsZero,
 									products,
 									num_segment.FiniteBelowStrict,
-									module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(polynomials)).At(
+									finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(polynomials)).At(
 										b.TermAs[Op[polynomial]]("«polynomialRing».add"),
 										b.TermAs[polynomial]("«polynomialRing».zero"),
 										b.TermAs[Fun[polynomial, polynomial]]("«upTo»(B)"),
@@ -335,7 +461,7 @@ var BoundedIdealMembership = boundedIdealMembershipThm{family.Add(registry.Proof
 								"and the part of degree at most B of each P(j)·G(j) is P(j)·H(j)",
 								By(
 									truncated,
-									module.ModuleSumCongruence.At(
+									finite_sum.ModuleSumCongruence.At(
 										b.TermAs[Op[polynomial]]("«polynomialRing».add"),
 										b.TermAs[polynomial]("«polynomialRing».zero"),
 										b.TermAs[Set[Nat]]("{j:num | j < r}"),
@@ -343,7 +469,7 @@ var BoundedIdealMembership = boundedIdealMembershipThm{family.Add(registry.Proof
 										b.TermAs[Fun[Nat, polynomial]]("λj:num. «polynomialRing».mul(P(j), H(j))"))))))
 					b.Take(H)
 					b.Show(
-						"H(j) are cofactors of degree at most B",
+						"H(j) are cofactors of degree at most B − d(j)",
 						By(boundedCofactors, combination))
 				})
 		}),
@@ -458,7 +584,7 @@ var PointwiseIdealMembership = pointwiseIdealMembershipThm{family.Add(registry.P
 						By(
 							terms,
 							num_segment.FiniteBelowStrict,
-							module.ModuleSumIn.Read(module.RegularModuleOn.Read(polynomials)).At(below, summands)))
+							finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(polynomials)).At(below, summands)))
 					values := b.Have(
 						"evaluation at a point x of R carries the combination to the combination of the values",
 						Statement{
@@ -481,23 +607,18 @@ var PointwiseIdealMembership = pointwiseIdealMembershipThm{family.Add(registry.P
 								ByArith(tuple, polynomial_encoding.RingTupleDef))
 							evaluation := c.Have(
 								"evaluation at x is a ring homomorphism from the polynomials in the variables up to n",
-								"ring_homomorphism(«polynomialRing», R, polynomial_algebra_eval(R, R, λa:A. a, x))",
+								"ring_homomorphism(«polynomialRing», R, λp:((num → num) → A). polynomial_value(R, p, x))",
 								By(
-									ring_homomorphism.RingHomIdentity.Read(ring),
+									ring,
 									coordinates,
-									polynomial_algebra_evaluation.PolynomialAlgebraEvalHom.At(
-										ringR,
-										ringR,
-										c.TermAs[Fun[A, A]]("λa:A. a"),
-										x,
-										c.TermAs[Set[Nat]]("{i:num | i ≤ n}"))))
+									polynomial_encoding.PolynomialValueHom.At(ringR, x, c.TermAs[Set[Nat]]("{i:num | i ≤ n}"))))
 							sum := c.Have(
 								"it carries the sum to the sum of the values of the terms",
-								"polynomial_algebra_eval(R, R, λa:A. a, x, «combinationSum»(H)) = "+
+								"polynomial_value(R, «combinationSum»(H), x) = "+
 									"module_sum(R.add, "+
 									"    R.zero, "+
 									"    {j:num | j < r}, "+
-									"    λj:num. polynomial_algebra_eval(R, R, λa:A. a, x, polynomial_algebra_mul(R, P(j), H(j))))",
+									"    λj:num. polynomial_value(R, polynomial_algebra_mul(R, P(j), H(j)), x))",
 								By(
 									terms,
 									num_segment.FiniteBelowStrict,
@@ -509,26 +630,21 @@ var PointwiseIdealMembership = pointwiseIdealMembershipThm{family.Add(registry.P
 									Hypotheses: []string{
 										"j < r",
 									},
-									Conclusion: "polynomial_algebra_eval(R, R, λa:A. a, x, polynomial_algebra_mul(R, P(j), H(j))) = " +
-										"polynomial_algebra_eval(R, R, λa:A. a, x, P(j)) * polynomial_algebra_eval(R, R, λa:A. a, x, H(j))",
+									Conclusion: "polynomial_value(R, polynomial_algebra_mul(R, P(j), H(j)), x) = " +
+										"polynomial_value(R, P(j), x) * polynomial_value(R, H(j), x)",
 								},
 								By(generators, cofactors, ring_homomorphism.MapMul.Read(evaluation)))
 							c.Show(
 								"so the value of the combination is the combination of the values",
-								Simp(Fwd(polynomial_encoding.PolynomialValueDef)),
 								By(
 									sum,
 									products,
-									module.ModuleSumCongruence.At(
+									finite_sum.ModuleSumCongruence.At(
 										c.TermAs[Op[A]]("R.add"),
 										c.TermAs[A]("R.zero"),
 										below,
-										c.TermAs[Fun[Nat, A]](
-											"λj:num. polynomial_algebra_eval(R, R, λa:A. a, x, polynomial_algebra_mul(R, P(j), H(j)))"),
-										c.TermAs[Fun[Nat, A]](
-											"λj:num. "+
-												"    polynomial_algebra_eval(R, R, λa:A. a, x, P(j)) * "+
-												"    polynomial_algebra_eval(R, R, λa:A. a, x, H(j))"))))
+										c.TermAs[Fun[Nat, A]]("λj:num. polynomial_value(R, polynomial_algebra_mul(R, P(j), H(j)), x)"),
+										c.TermAs[Fun[Nat, A]]("λj:num. polynomial_value(R, P(j), x) * polynomial_value(R, H(j), x)"))))
 						}))
 					b.Show(
 						"the combination is a polynomial with those values",
@@ -540,7 +656,84 @@ var PointwiseIdealMembership = pointwiseIdealMembershipThm{family.Add(registry.P
 				"h ∈ ideal_span(«polynomialRing», image(P, {j:num | j < r})) ⇔ "+
 					"∃H:(num → (num → num) → A). "+
 					"    (∀j:num. j < r ⇒ polynomial_bound(R, n + 1, B, H(j))) ∧ h = «combinationSum»(H)",
-				By(ring, forms, bounded, BoundedIdealMembership.At(ringR, n, r, B, P, h)))
+				Derive(func(b *Argument) {
+					d, degrees := b.ObtainAs[Fun[Nat, Nat]](
+						"each generator P(j) is a form, of degree d(j)",
+						"∃d:(num → num). ∀j:num. j < r ⇒ homogeneous_polynomial(R, n, d(j), P(j))",
+						By(forms))
+					sharp := b.Have(
+						"h lies in the ideal exactly when it is a combination with cofactors of degree at most B − d(j)",
+						"h ∈ ideal_span(«polynomialRing», image(P, {j:num | j < r})) ⇔ "+
+							"∃H:(num → (num → num) → A). "+
+							"    (∀j:num. j < r ⇒ polynomial_bound(R, n + 1, B - d(j), H(j))) ∧ h = «combinationSum»(H)",
+						By(ring, degrees, bounded, BoundedIdealMembership.At(ringR, n, r, B, P, d, h)))
+					span := b.Have(
+						"and exactly when it is a combination with polynomial cofactors",
+						"h ∈ ideal_span(«polynomialRing», image(P, {j:num | j < r})) ⇔ "+
+							"∃G:(num → (num → num) → A). "+
+							"    (∀j:num. j < r ⇒ G(j) ∈ «polynomialRing».carrier) ∧ "+
+							"    h = "+
+							"    module_sum(«polynomialRing».add, "+
+							"        «polynomialRing».zero, "+
+							"        {j:num | j < r}, "+
+							"        λj:num. «polynomialRing».mul(P(j), G(j)))",
+						By(generators, submodule.SpanFamilyCombinations.Read(polynomials).At(P, r, h)))
+					b.Iff()
+					b.Forward(
+						"cofactors of degree at most B − d(j) have degree at most B",
+						func(c *Argument, inIdeal Fact) {
+							H, form := c.UnpackAs[Fun[Nat, polynomial]](
+								c.Have(
+									"so h is a combination with cofactors of degree at most B − d(j)",
+									"∃H:(num → (num → num) → A). "+
+										"    (∀j:num. j < r ⇒ polynomial_bound(R, n + 1, B - d(j), H(j))) ∧ h = «combinationSum»(H)",
+									By(inIdeal, sharp)),
+								"H")
+							parts := c.Conjuncts(
+								form,
+								"each H(j) has degree at most B − d(j)",
+								"h is Σ P(j)·H(j)")
+							weaker := c.Have(
+								"so each H(j) has degree at most B",
+								"∀j:num. j < r ⇒ polynomial_bound(R, n + 1, B, H(j))",
+								Derive(func(e *Argument) {
+									j := e.FixAs[Nat]("j")
+									below := e.Assume()
+									lower := e.Have(
+										"B − d(j) is at most B",
+										"B - d(j) ≤ B",
+										ByArith())
+									e.Show(
+										"a bound at most B",
+										By(
+											parts[0].At(j),
+											below,
+											lower,
+											polynomial_encoding.PolynomialBoundMono.At(
+												ringR, e.TermAs[Nat]("n + 1"), e.TermAs[Nat]("B - d(j)"), B, e.TermAs[polynomial]("H(j)"))))
+								}))
+							c.Take(H)
+							c.Show(
+								"the same cofactors",
+								By(weaker, parts[1]))
+						})
+					b.Backward(
+						"a combination with cofactors of degree at most B lies in the ideal",
+						func(c *Argument, given Fact) {
+							_, form := c.UnpackAs[Fun[Nat, polynomial]](given, "H")
+							parts := c.Conjuncts(
+								form,
+								"each H(j) has degree at most B",
+								"h is Σ P(j)·H(j)")
+							cofactors := c.Have(
+								"each H(j) is a polynomial in the variables up to n",
+								"∀j:num. j < r ⇒ H(j) ∈ polynomial_algebra(R, {i:num | i ≤ n})",
+								By(parts[0], At(PolynomialBoundUpTo, ringR, n, B)))
+							c.Show(
+								"a combination with polynomial cofactors",
+								By(span, cofactors, parts[1]))
+						})
+				}))
 			a.Do(membership.Rw())
 			a.Iff()
 			a.Forward(
@@ -707,8 +900,8 @@ var FormIdealPrimeCriterion = formIdealPrimeCriterionThm{family.Add(registry.Pro
 						"polynomial_value(R, f, x) * polynomial_value(R, g, x)",
 				},
 				Derive(func(b *Argument) {
-					b.FixAs[polynomial]("f")
-					b.FixAs[polynomial]("g")
+					f := b.FixAs[polynomial]("f")
+					g := b.FixAs[polynomial]("g")
 					x := b.FixAs[Fun[Nat, A]]("x")
 					given := b.Conjuncts(
 						b.Assume(),
@@ -719,25 +912,14 @@ var FormIdealPrimeCriterion = formIdealPrimeCriterionThm{family.Add(registry.Pro
 						"the coordinates of x up to n lie in F",
 						"∀i:num. i ∈ {i:num | i ≤ n} ⇒ x(i) ∈ R.carrier",
 						ByArith(given[2], polynomial_encoding.RingTupleDef))
-					evaluation := b.Have(
-						"evaluation at x is a ring homomorphism from the polynomials in the variables up to n",
-						"ring_homomorphism(«polynomialRing», R, polynomial_algebra_eval(R, R, λa:A. a, x))",
-						By(
-							ring_homomorphism.RingHomIdentity.Read(ring),
-							coordinates,
-							polynomial_algebra_evaluation.PolynomialAlgebraEvalHom.At(
-								ringR,
-								ringR,
-								b.TermAs[Fun[A, A]]("λa:A. a"),
-								x,
-								b.TermAs[Set[Nat]]("{i:num | i ≤ n}"))))
 					b.Show(
 						"so it takes f·g to f(x)·g(x)",
 						By(
+							ring,
+							coordinates,
 							given[0],
 							given[1],
-							ring_homomorphism.MapMul.Read(evaluation),
-							polynomial_encoding.PolynomialValueDef))
+							polynomial_encoding.PolynomialValueMul.At(ringR, x, b.TermAs[Set[Nat]]("{i:num | i ≤ n}"), f, g)))
 				}))
 			one := a.TermAs[polynomial]("polynomial_algebra_one(R)")
 			constants := a.Have(
@@ -756,11 +938,7 @@ var FormIdealPrimeCriterion = formIdealPrimeCriterionThm{family.Add(registry.Pro
 					b.Show(
 						"evaluation fixes the constant 1",
 						constantOne.RwRev(),
-						Simp(Fwd(polynomial_encoding.PolynomialValueDef)),
-						By(
-							ring_homomorphism.RingHomIdentity.Read(ring),
-							comm_ring.OneIn.Read(ring),
-							polynomial_algebra_evaluation.PolynomialAlgebraEvalConst))
+						By(ring, comm_ring.OneIn.Read(ring), polynomial_encoding.PolynomialValueConst))
 				}))
 			oneBound := a.Have(
 				"the constant 1 is a form of degree 0, so of degree at most 0",

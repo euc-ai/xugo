@@ -37,6 +37,9 @@ the chapter then interprets. **NotEqualSets** is its contrapositive,
 and the one an argument by contradiction reaches for: if agreeing on
 every element is what equality means, then two sets differ exactly
 when some element exists that they disagree about.
+**SeparationWithin** reads it at two separations of one set: properties
+that agree on the points of s cut the same subset and leave the same
+rest of it, whatever test describes s.
 
 Its proof is a single unfolding, and that is worth a word lest it look
 too thin. Sets are functions, and the normalizer already dissolves an

@@ -3,13 +3,13 @@
 // carried within ε of the value there. It combines first: a function of
 // two reals continuous at the pair of values carries two real functions
 // continuous at x to one continuous at x, so their sum and their product
-// are. Continuity being continuity at every point, the same laws hold for
-// continuous functions, and by induction for a finite sum; the negative of
-// one is its product with −1. The distance from a fixed point of a metric
-// space is continuous. What composing with a continuous function of the
-// line gives is continuous.Compose after real_continuous's laws. On a
-// nonempty compact set such a function attains a least value and a
-// greatest one.
+// are. A constant real function is continuous. Continuity being continuity
+// at every point, the same laws hold for continuous functions, and by
+// induction for a finite sum; the negative of one is its product with −1.
+// The distance from a fixed point of a metric space is continuous. What
+// composing with a continuous function of the line gives is
+// continuous.Compose after real_continuous's laws. On a nonempty compact
+// set such a function attains a least value and a greatest one.
 
 package real_valued
 
@@ -426,6 +426,32 @@ var ContinuousRealJoint = continuousRealJointThm{family.Add(registry.ProofEntry{
 				topology,
 				pointwise,
 				continuous.ContinuousIffAt.At(T, line, a.TermAs[Fun[A, Real]]("λx:A. F(f(x), g(x))"))))
+	}),
+})}
+
+// ContinuousRealConstant — a constant real function on a space is
+// continuous: its value is a point of the line, and a constant map is
+// continuous.
+var ContinuousRealConstant = continuousRealConstantThm{family.Add(registry.ProofEntry{
+	Name: "ContinuousRealConstant",
+	Key:  "prop_2db4d2dc22821531",
+	Build: family.Theorem(Statement{
+		Binders:    "∀T:set(set(A)). ∀c:real.",
+		Hypotheses: []string{"is_topology(T)"},
+		Conclusion: "continuous_map(T, real_topology, λx:A. c)",
+	}, func(
+		a *Argument,
+		T *Expr[Set[Set[A]]],
+		c *Expr[Real],
+		topology topological_space.IsTopologyFact[on.T],
+	) {
+		a.Show(
+			"c is a point of the line, and a map constant at a point of the line is continuous",
+			By(
+				Normalized,
+				real_topology.RealSpace,
+				set_basic.InUniv,
+				continuous.Constant.Read(topology).At(a.TermAs[Set[Set[Real]]]("real_topology"), c)))
 	}),
 })}
 

@@ -2,13 +2,16 @@
 // polynomial over c lies in c, a polynomial over a subset of c is one over
 // c, a map sending the zero to a zero carries its coefficients to a
 // polynomial of the same length, which a map injective
-// on c keeps nonzero, and the powers of the variable and the zero
-// polynomial are polynomials over c; under the pointwise sum and the
-// convolution product, which keeps sequences in c, has as constant coefficient
+// on c keeps nonzero, the elements of the polynomial ring are the sequences
+// vanishing from some index on with every coefficient in the carrier, and
+// the powers of the variable and the zero polynomial are polynomials over c;
+// under the pointwise sum and the convolution product, which keeps sequences
+// in c, has as constant coefficient
 // the product of the constant coefficients and goes to the convolution of the
 // images under a ring homomorphism, the polynomials form a ring, and a module
-// over the ring; a power of a polynomial is the one polynomial at zero and one more
-// factor at a successor, and is over c with it; the powers of the variable
+// over the ring, a coefficient of a finite sum being the sum of the
+// coefficients; a power of a polynomial is the one polynomial at zero and one
+// more factor at a successor, and is over c with it; the powers of the variable
 // are the basis polynomials, multiply by adding exponents, shift
 // coefficients and expand every polynomial, the
 // polynomials below a degree have the first powers as a basis, a scalar
@@ -24,12 +27,14 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -319,6 +324,23 @@ var PolynomialFiniteSupport = polynomialFiniteSupportThm{family.Add(registry.Pro
 		}),
 })}
 
+// PolynomialRingCarrier — a sequence is an element of the polynomial ring
+// over R exactly when it is zero from some index on and every coefficient
+// lies in R's carrier: the ring's carrier is the polynomials over R's
+// carrier, and a polynomial is a vector of some length.
+var PolynomialRingCarrier = polynomialRingCarrierThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialRingCarrier",
+	Key:  "prop_eb0f26bfab37f518",
+	Build: family.Theorem("∀R:ring_ops(A). ∀p:(num → A). "+
+		"    p ∈ polynomial_ring(R).carrier ⇔ "+
+		"    (∃n:num. ∀i:num. n ≤ i ⇒ p(i) = R.zero) ∧ (∀i:num. p(i) ∈ R.carrier)",
+		func(a *Argument, R *Expr[RingOps[A]], p *Arrow[Nat, A]) {
+			a.Show(
+				"the carrier is the polynomials over R's carrier, each a vector of some length",
+				By(PolynomialRingDef.At(R), PolynomialOverDef, vec_space.VecDef))
+		}),
+})}
+
 // BasisVectorOver — each basis_vector(k), the polynomial xᵏ, is a
 // polynomial over c: its coefficients are one and zero, and every one
 // past k is zero.
@@ -396,7 +418,7 @@ var SeriesMulIn = seriesMulInThm{family.Add(registry.ProofEntry{
 				coefficients,
 				comm_ring.MulIn.Read(ring),
 				num_segment.FiniteBelow.At(n),
-				module.ModuleSumInMonoid.Read(comm_ring.AddMonoidOn.Read(ring))))
+				finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring))))
 	}),
 })}
 
@@ -509,14 +531,14 @@ var PolynomialMulComm = polynomialMulCommThm{family.Add(registry.ProofEntry{
 						a.TermAs[A]("module_sum(R.add, R.zero, {i:num | i ≤ n}, λi:num. p(n - i) * q(n - (n - i)))"),
 						"reindex along the reflection",
 						By(
-							module.ModuleSumImage.Read(module.RegularModuleOn.Read(ring)).At(
+							finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								indices, reflect, a.TermAs[Fun[Nat, A]]("λi:num. p(i) * q(n - i)")),
 							num_segment.FiniteBelow.At(n),
 							oneToOne,
 							products)),
 					FinalLeg(
 						"and swap the factors of each term",
-						BySets(swapped, module.ModuleSumCongruence)),
+						BySets(swapped, finite_sum.ModuleSumCongruence)),
 				))
 		}),
 })}
@@ -526,7 +548,7 @@ var PolynomialMulComm = polynomialMulCommThm{family.Add(registry.ProofEntry{
 // left side is the sum over i ≤ n of p(i) times the coefficient of
 // polynomial_mul(q, r) at n - i, and the right side the sum over k ≤ n of
 // the coefficient of polynomial_mul(p, q) at k times r(n - k). The outer
-// factor passes into each inner sum, the ring being a module over itself,
+// factor passes into each inner sum,
 // so both sides are double sums of the products p(i) * q(j) * r(n - i - j):
 // the left over i and then j ≤ n - i, the right over k and then i ≤ k with
 // j = k - i. These are the two ways of summing the triangle i ≤ k ≤ n
@@ -541,9 +563,13 @@ var PolynomialMulAssoc = polynomialMulAssocThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "polynomial_mul(p, polynomial_mul(q, r)) = polynomial_mul(polynomial_mul(p, q), r)",
 	},
-		func(a *Argument, ring comm_ring.CommRingFact[on.R], p, q, r *Arrow[Nat, A], coefficients Fact) {
-			regular := module.RegularModuleOn.Read(ring)
-			mulIn := comm_ring.MulIn.Read(ring)
+		func(
+			a *Argument,
+			commutative comm_ring.CommRingFact[on.R],
+			p, q, r *Arrow[Nat, A],
+			coefficients Fact,
+		) {
+			mulIn := comm_ring.MulIn.Read(commutative)
 			a.Do(Funext())
 			n := a.FixAs[Nat]("n")
 			a.Do(Simp(Fwd(PolynomialMulDef)))
@@ -559,7 +585,7 @@ var PolynomialMulAssoc = polynomialMulAssocThm{family.Add(registry.ProofEntry{
 						By(
 							coefficients,
 							mulIn,
-							module.ModuleSumSmul.Read(regular).AsFact().At(
+							ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 								b.TermAs[Set[Nat]]("{j:num | j ≤ n - i}"),
 								p.Apply(i),
 								b.TermAs[Fun[Nat, A]]("λj:num. q(j) * r(n - i - j)")),
@@ -577,10 +603,10 @@ var PolynomialMulAssoc = polynomialMulAssocThm{family.Add(registry.ProofEntry{
 						By(
 							coefficients,
 							mulIn,
-							module.ModuleSumSmulRight.Read(regular).AsFact().At(
+							ring.RightDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 								b.TermAs[Set[Nat]]("{i:num | i ≤ k}"),
-								b.TermAs[Fun[Nat, A]]("λi:num. p(i) * q(k - i)"),
-								b.TermAs[A]("r(n - k)")),
+								b.TermAs[A]("r(n - k)"),
+								b.TermAs[Fun[Nat, A]]("λi:num. p(i) * q(k - i)")),
 							num_segment.FiniteBelow.At(k)))
 				}))
 			regroup := a.Have(
@@ -601,7 +627,7 @@ var PolynomialMulAssoc = polynomialMulAssocThm{family.Add(registry.ProofEntry{
 						"and the product of three members of c associates",
 						middle.Rw(),
 						last.Rw(),
-						By(comm_monoid.AssocOn.Read(comm_ring.MulMonoidOn.Read(ring)), coefficients))
+						By(comm_monoid.AssocOn.Read(comm_ring.MulMonoidOn.Read(commutative)), coefficients))
 				}))
 			triangle := a.TermAs[Fun2[Nat, Nat, A]]("λi:num. λk:num. p(i) * q(k - i) * r(n - k)")
 			a.Show(
@@ -615,7 +641,7 @@ var PolynomialMulAssoc = polynomialMulAssocThm{family.Add(registry.ProofEntry{
 								"    λi:num. "+
 								"        module_sum(R.add, R.zero, {j:num | j ≤ n - i}, λj:num. p(i) * (q(j) * r(n - i - j))))"),
 						"p(i) passes into each inner sum",
-						By(intoInner, module.ModuleSumCongruence)),
+						By(intoInner, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[A](
 							"module_sum(R.add, "+
@@ -627,7 +653,7 @@ var PolynomialMulAssoc = polynomialMulAssocThm{family.Add(registry.ProofEntry{
 								"            {j:num | j ≤ n - i}, "+
 								"            λj:num. p(i) * q(i + j - i) * r(n - (i + j))))"),
 						"each product regroups",
-						By(regroup, module.ModuleSumCongruence)),
+						By(regroup, finite_sum.ModuleSumCongruence)),
 					Leg(
 						a.TermAs[A](
 							"module_sum(R.add, "+
@@ -635,10 +661,13 @@ var PolynomialMulAssoc = polynomialMulAssocThm{family.Add(registry.ProofEntry{
 								"    {k:num | k ≤ n}, "+
 								"    λk:num. module_sum(R.add, R.zero, {i:num | i ≤ k}, λi:num. p(i) * q(k - i) * r(n - k)))"),
 						"the triangle i ≤ k ≤ n summed by k = i + j instead of by i",
-						By(coefficients, mulIn, module.ModuleSumTriangleSwap.Read(regular).At(n, triangle))),
+						By(
+							coefficients,
+							mulIn,
+							finite_sum.ModuleSumTriangleSwap.Read(comm_ring.AddMonoidOn.Read(commutative)).At(n, triangle))),
 					FinalLeg(
 						"r(n - k) leaves each inner sum",
-						By(outOfInner, module.ModuleSumCongruence)),
+						By(outOfInner, finite_sum.ModuleSumCongruence)),
 				))
 		}),
 })}
@@ -670,7 +699,7 @@ var PolynomialMulLeftComm = polynomialMulLeftCommThm{family.Add(registry.ProofEn
 // Coefficientwise: at n the one polynomial is one at the index 0 and zero
 // elsewhere, so every term of the sum of basis_vector(0, i) * p(n - i)
 // over i ≤ n but the one at 0 is zero, the sum is its term at 0
-// (ModuleSumSingle), and that term is one * p(n) = p(n).
+// (ModuleSumAtOneIndex), and that term is one * p(n) = p(n).
 var PolynomialOneMul = polynomialOneMulThm{family.Add(registry.ProofEntry{
 	Name: "PolynomialOneMul",
 	Key:  "prop_6a02798e0e61fd0f",
@@ -682,7 +711,6 @@ var PolynomialOneMul = polynomialOneMulThm{family.Add(registry.ProofEntry{
 		Conclusion: "polynomial_mul(basis_vector(0), p) = p",
 	},
 		func(a *Argument, ring comm_ring.CommRingFact[on.R], p *Arrow[Nat, A], coefficients Fact) {
-			regular := module.RegularModuleOn.Read(ring)
 			zero, one, c, zeroIndex :=
 				a.TermAs[A]("R.zero"), a.TermAs[A]("R.one"), a.TermAs[Set[A]]("R.carrier"), a.TermAs[Nat]("0")
 			oneCoefficients := a.Have(
@@ -736,7 +764,8 @@ var PolynomialOneMul = polynomialOneMulThm{family.Add(registry.ProofEntry{
 							vanish,
 							zeroAmong,
 							num_segment.FiniteBelow.At(n),
-							module.ModuleSumSingle.Read(regular).At(indices, zeroIndex, term))),
+							finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+								indices, zeroIndex, term))),
 					Leg(
 						a.TermAs[A]("R.one * p(n)"),
 						"the one polynomial is R.one at 0, and n - 0 = n",
@@ -784,12 +813,12 @@ var PolynomialMulDistrib = polynomialMulDistribThm{family.Add(registry.ProofEntr
 						a.TermAs[A](
 							"module_sum(R.add, R.zero, {i:num | i ≤ n}, λi:num. p(i) * q(n - i) + p(i) * r(n - i))"),
 						"split each term",
-						By(splits, module.ModuleSumCongruence)),
+						By(splits, finite_sum.ModuleSumCongruence)),
 					FinalLeg(
 						"a finite sum of sums is the sum of the two sums",
 						By(
 							products,
-							module.ModuleSumAdd.Read(module.RegularModuleOn.Read(ring)).At(
+							finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 								a.TermAs[Set[Nat]]("{i:num | i ≤ n}"),
 								a.TermAs[Fun[Nat, A]]("λi:num. p(i) * q(n - i)"),
 								a.TermAs[Fun[Nat, A]]("λi:num. p(i) * r(n - i)")),
@@ -912,7 +941,7 @@ var PolynomialMulSubLeft = polynomialMulSubLeftThm{family.Add(registry.ProofEntr
 
 // PolynomialMulAtZero — the constant coefficient of a convolution product
 // is the product of the constant coefficients: at 0 the convolution sum runs
-// over the one index 0 (ModuleSumSingle), where its term is p(0) * q(0).
+// over the one index 0 (ModuleSumAtOneIndex), where its term is p(0) * q(0).
 var PolynomialMulAtZero = polynomialMulAtZeroThm{family.Add(registry.ProofEntry{
 	Name: "PolynomialMulAtZero",
 	Key:  "prop_b7b6097c984262c7",
@@ -935,7 +964,7 @@ var PolynomialMulAtZero = polynomialMulAtZeroThm{family.Add(registry.ProofEntry{
 					coefficients,
 					comm_ring.MulIn.Read(ring),
 					num_segment.FiniteBelow.At(zeroIndex),
-					module.ModuleSumSingle.Read(module.RegularModuleOn.Read(ring)).At(
+					finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						arg.TermAs[Set[Nat]]("{i:num | i ≤ 0}"),
 						zeroIndex,
 						arg.TermAs[Fun[Nat, A]]("λi:num. p(i) * q(0 - i)"))))
@@ -1001,7 +1030,7 @@ var ConvolutionRingMap = convolutionRingMapThm{family.Add(registry.ProofEntry{
 				terms,
 				additive,
 				num_segment.FiniteBelow.At(n),
-				module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(R)).At(
+				finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(R)).At(
 					a.TermAs[Fun[B, Fun[B, B]]]("S.add"),
 					a.TermAs[B]("S.zero"),
 					ι,
@@ -1012,7 +1041,7 @@ var ConvolutionRingMap = convolutionRingMapThm{family.Add(registry.ProofEntry{
 			By(
 				mappedSum,
 				terms,
-				module.ModuleSumCongruence.At(
+				finite_sum.ModuleSumCongruence.At(
 					a.TermAs[Fun[B, Fun[B, B]]]("S.add"),
 					a.TermAs[B]("S.zero"),
 					a.TermAs[Set[Nat]]("{i:num | i ≤ n}"),
@@ -1197,7 +1226,7 @@ var PolynomialRingOn = polynomialRingOnThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"the two structures, distributivity and the difference are the conditions of a commutative ring",
 				BySets(
-					comm_ring.CommRingOn.At(polynomialRing),
+					comm_ring.CommRingOnMonoidIff.At(polynomialRing),
 					ringAdditive,
 					multiplicative,
 					coefficients,
@@ -1306,6 +1335,57 @@ var PolynomialModuleOn = polynomialModuleOnThm{family.Add(registry.ProofEntry{
 						By(coefficients, vec_space.SmulOneOn.Read(ring))),
 				))
 		}),
+})}
+
+// PolynomialSumCoefficient — a coefficient of a finite sum of polynomials is
+// the sum of their coefficients: taking the coefficient at k is additive on
+// the polynomial ring and keeps its zero, so it passes through the finite sum.
+var PolynomialSumCoefficient = polynomialSumCoefficientThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialSumCoefficient",
+	Key:  "prop_a9485ade2a7a6cf8",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀s:set(B). ∀F:(B → num → A). ∀k:num.",
+		Hypotheses: []string{
+			"finite(s)",
+			"∀x:B. x ∈ s ⇒ F(x) ∈ polynomial_ring(R).carrier",
+		},
+		Conclusion: "module_sum(polynomial_ring(R).add, polynomial_ring(R).zero, s, F, k) = " +
+			"module_sum(R.add, R.zero, s, λx:B. F(x, k))",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		s *Expr[Set[B]],
+		F *Arrow2[B, Nat, A],
+		k *Expr[Nat],
+		finiteFamily Fact,
+	) {
+		polyAdd := comm_ring.AddMonoidOn.Read(PolynomialRingOn.Read(R))
+		zeroAt := a.Have(
+			"the zero polynomial has zero coefficient",
+			"polynomial_ring(R).zero(k) = R.zero",
+			Simp(Fwd(PolynomialRingDef), Fwd(vec_space.VecZeroDef)),
+			Arith(),
+			TrivialNormalized())
+		addAt := a.Have(
+			"polynomial addition acts coefficientwise",
+			"∀u v:(num → A). polynomial_ring(R).add(u, v, k) = R.add(u(k), v(k))",
+			Simp(Fwd(PolynomialRingDef), Fwd(vec_space.VecAddDef)),
+			Arith(),
+			TrivialNormalized())
+		a.Show(
+			"the coefficient at k is additive and keeps zero, so it passes through the finite sum",
+			By(
+				zeroAt,
+				addAt,
+				finiteFamily,
+				At(
+					finite_sum.ModuleSumMonoidHomomorphism.Read(polyAdd),
+					a.TermAs[Op[A]]("R.add"),
+					a.TermAs[A]("R.zero"),
+					a.TermAs[Fun[Fun[Nat, A], A]]("λp:(num → A). p(k)"),
+					s,
+					F)))
+	}),
 })}
 
 // BasisVectorMul — powers of the variable multiply by adding exponents:
@@ -1460,9 +1540,9 @@ var PolynomialPowOver = polynomialPowOverThm{family.Add(registry.ProofEntry{
 // p times xˢ is p's term at j - s, and zero below s. The coefficient is
 // the sum over i ≤ j of p(i) * basis_vector(s, j - i), and a term vanishes
 // unless j - i = s, the basis vector being zero off its index. When s ≤ j
-// the sum is its one term at i = j - s (ModuleSumSingle), p(j - s) * one;
+// the sum is its one term at i = j - s (ModuleSumAtOneIndex), p(j - s) * one;
 // when j < s no j - i reaches s, and the sum is a sum of zeros
-// (ModuleSumZero).
+// (finite_sum.ModuleSumIdentity).
 var PolynomialMulBasisVector = polynomialMulBasisVectorThm{family.Add(registry.ProofEntry{
 	Name: "PolynomialMulBasisVector",
 	Reading: "The COND carries num's truncated subtraction: below s, j - s is 0, " +
@@ -1483,7 +1563,6 @@ var PolynomialMulBasisVector = polynomialMulBasisVectorThm{family.Add(registry.P
 			s, j *Expr[Nat],
 			coefficients Fact,
 		) {
-			regular := module.RegularModuleOn.Read(ring)
 			zero, one, c := a.TermAs[A]("R.zero"), a.TermAs[A]("R.one"), a.TermAs[Set[A]]("R.carrier")
 			vanish := a.Have(
 				"a term p(i) * basis_vector(s, j - i) vanishes unless "+
@@ -1556,7 +1635,8 @@ var PolynomialMulBasisVector = polynomialMulBasisVectorThm{family.Add(registry.P
 									offIndex,
 									among,
 									finite,
-									module.ModuleSumSingle.Read(regular).At(indices, b.TermAs[Nat]("j - s"), term))),
+									finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+										indices, b.TermAs[Nat]("j - s"), term))),
 							FinalLeg(
 								"there the basis vector is at its own index, one, the unit of the product",
 								By(
@@ -1580,7 +1660,11 @@ var PolynomialMulBasisVector = polynomialMulBasisVectorThm{family.Add(registry.P
 						}))
 					b.Show(
 						"a finite sum of zeros is zero",
-						By(above, every, finite, module.ModuleSumZero.Read(regular).At(indices, term)))
+						By(
+							above,
+							every,
+							finite,
+							finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(ring)).At(indices, term)))
 				})
 		}),
 })}
@@ -1712,7 +1796,7 @@ var PolynomialExpansion = polynomialExpansionThm{family.Add(registry.ProofEntry{
 				"p is a polynomial over c",
 				"vanishing from n on")
 			over, vanishes := parts[0], parts[1]
-			moduleOfPolynomials, regular := PolynomialModuleOn.Read(ring), module.RegularModuleOn.Read(ring)
+			moduleOfPolynomials := PolynomialModuleOn.Read(ring)
 			zero, one, c := a.TermAs[A]("R.zero"), a.TermAs[A]("R.one"), a.TermAs[Set[A]]("R.carrier")
 			coefficients := a.Have(
 				"every coefficient of p lies in c",
@@ -1777,7 +1861,12 @@ var PolynomialExpansion = polynomialExpansionThm{family.Add(registry.ProofEntry{
 									Leg(
 										d.TermAs[A]("p(j) * basis_vector(j, j)"),
 										"the terms off j vanish, the ring a module over itself",
-										By(entries, offIndex, among, finite, module.ModuleSumSingle.Read(regular).At(indices, j, term))),
+										By(
+											entries,
+											offIndex,
+											among,
+											finite,
+											finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(indices, j, term))),
 									FinalLeg(
 										"basis_vector(j, j) is one, the unit of the product",
 										By(
@@ -1801,7 +1890,11 @@ var PolynomialExpansion = polynomialExpansionThm{family.Add(registry.ProofEntry{
 								By(past, vanishes, vec_space.VecDef.At(zero, p), nat_order.NotLessThan.At(j, n)))
 							d.Show(
 								"a sum of vanishing terms is zero, the ring a module over itself",
-								By(vanishing, pZero, finite, module.ModuleSumZero.Read(regular).At(indices, term)))
+								By(
+									vanishing,
+									pZero,
+									finite,
+									finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(ring)).At(indices, term)))
 						})
 				}))
 			a.Show(
@@ -1823,7 +1916,7 @@ var PolynomialExpansion = polynomialExpansionThm{family.Add(registry.ProofEntry{
 							vec_space.VecZeroDef,
 							vec_space.VecAddDef,
 							finite,
-							module.ModuleSumMonoidHomomorphism.Read(module.AddMonoidOn.Read(moduleOfPolynomials)).At(
+							finite_sum.ModuleSumMonoidHomomorphism.Read(module.AddMonoidOn.Read(moduleOfPolynomials)).At(
 								a.TermAs[Op[A]]("R.add"),
 								zero,
 								a.TermAs[Fun[Fun[Nat, A], A]]("λq:(num → A). q(j)"),
@@ -1874,8 +1967,7 @@ var PolynomialsBelowDim = polynomialsBelowDimThm{family.Add(registry.ProofEntry{
 // product of sequences with every term in c comes out of the product.
 // Coefficientwise: at n each term p(i) * (a * q(n - i)) is
 // a * (p(i) * q(n - i)), the product of members of c commuting, and a
-// member of c passes out of the finite sum of those terms, the ring a
-// module over itself.
+// member of c passes out of the finite sum of those terms.
 var PolynomialMulScalar = polynomialMulScalarThm{family.Add(registry.ProofEntry{
 	Name: "PolynomialMulScalar",
 	Key:  "prop_b782d1bdd1c5a60",
@@ -1889,7 +1981,7 @@ var PolynomialMulScalar = polynomialMulScalarThm{family.Add(registry.ProofEntry{
 	},
 		func(
 			arg *Argument,
-			ring comm_ring.CommRingFact[on.R],
+			commutative comm_ring.CommRingFact[on.R],
 			a *Expr[A],
 			p, q *Arrow[Nat, A],
 			hypotheses Fact,
@@ -1902,13 +1994,13 @@ var PolynomialMulScalar = polynomialMulScalarThm{family.Add(registry.ProofEntry{
 			products := arg.Have(
 				"every product of a coefficient of p by one of q lies in c",
 				"∀i j:num. p(i) * q(j) ∈ R.carrier",
-				By(coefficients, comm_ring.MulIn.Read(ring)))
+				By(coefficients, comm_ring.MulIn.Read(commutative)))
 			arg.Do(Funext())
 			n := arg.FixAs[Nat]("n")
 			moved := arg.Have(
 				"a moves to the front of each term, the product of members of c commuting",
 				"∀i:num. p(i) * (a * q(n - i)) = a * (p(i) * q(n - i))",
-				By(aIn, coefficients, comm_monoid.LeftCommOn.Read(comm_ring.MulMonoidOn.Read(ring))))
+				By(aIn, coefficients, comm_monoid.LeftCommOn.Read(comm_ring.MulMonoidOn.Read(commutative))))
 			arg.Show(
 				"the coefficients at n agree",
 				Simp(Fwd(PolynomialMulDef), Fwd(vec_space.VecScalarMulDef)),
@@ -1916,13 +2008,13 @@ var PolynomialMulScalar = polynomialMulScalarThm{family.Add(registry.ProofEntry{
 					Leg(
 						arg.TermAs[A]("module_sum(R.add, R.zero, {i:num | i ≤ n}, λi:num. a * (p(i) * q(n - i)))"),
 						"move a to the front of each term",
-						By(moved, module.ModuleSumCongruence)),
+						By(moved, finite_sum.ModuleSumCongruence)),
 					FinalLeg(
 						"a member of c passes out of a finite sum",
 						By(
 							products,
 							num_segment.FiniteBelow.At(n),
-							module.ModuleSumSmul.Read(module.RegularModuleOn.Read(ring)).At(
+							ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).At(
 								arg.TermAs[Set[Nat]]("{i:num | i ≤ n}"),
 								arg.MemberOf[on.R](a, aIn),
 								arg.TermAs[Fun[Nat, A]]("λi:num. p(i) * q(n - i)")))),
@@ -1957,14 +2049,10 @@ var PolynomialMulConstant = polynomialMulConstantThm{family.Add(registry.ProofEn
 				"p is a polynomial over c")
 			aIn, pOver := parts[0], parts[1]
 			aMember, onePolynomial := arg.MemberOf[on.R](a, aIn), arg.TermAs[Fun[Nat, A]]("basis_vector(0)")
-			pMember := arg.Have(
-				"p lies in the ring of polynomials over c",
-				"p ∈ «polynomialRingCarrier»",
-				BySets(pOver))
 			timesOne := arg.Have(
 				"p times the one polynomial is p",
 				"polynomial_mul(p, basis_vector(0)) = p",
-				ByArith(PolynomialRingOn.Read(ring), pMember))
+				ByArith(PolynomialRingOn.Read(ring), pOver))
 			arg.Show(
 				"a passes out of the product of p and the one polynomial, which is p",
 				CalcEq(

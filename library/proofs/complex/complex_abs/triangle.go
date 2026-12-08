@@ -7,8 +7,8 @@ package complex_abs
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
@@ -279,7 +279,7 @@ var AbsSumTriangle = absSumTriangleThm{family.Add(registry.ProofEntry{
 				Case(
 					"the empty sums and their moduli vanish",
 					ByArith(
-						module.ModuleSumEmpty.At(
+						finite_sum.ModuleSumEmpty.At(
 							a.TermAs[Op[Complex]]("complex_add"), a.TermAs[Complex]("complex_of_real(&0)"), F),
 						real_sum.Clauses,
 						AbsOfReal.At(a.TermAs[Real]("&0")))),
@@ -294,7 +294,7 @@ var AbsSumTriangle = absSumTriangleThm{family.Add(registry.ProofEntry{
 							"module_sum(complex_add, &0, insert(x, u), F) = F(x) + module_sum(complex_add, &0, u, F)",
 							By(
 								induction,
-								module.ModuleSumInsertMonoid.Read(additive).At(u, x, F),
+								finite_sum.ModuleSumInsert.Read(additive).At(u, x, F),
 								set_basic.InUniv.Inst[Complex]()))
 						realInsert := b.Have(
 							"the sum of moduli splits off the new modulus",

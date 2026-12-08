@@ -6,6 +6,9 @@
 // at most D over k lies in the field of q^s elements once every positive
 // m ≤ D divides s. A closed field is itself infinite: were it finite, with q
 // elements, the subfield of q² elements above it would be the field itself.
+// The q-th power maps the union of these fields, the closure of the subfield
+// of q elements, onto itself; and a permutation acting as the q-th power on a
+// subfield acts there as the q^i-th power after i iterations.
 
 package finite_field
 
@@ -24,6 +27,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/separable_polynomial"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
@@ -264,6 +268,74 @@ var ClosedFieldInfinite = closedFieldInfiniteThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// AlgebraicElementsInfinite — inside an algebraically closed field the points
+// algebraic over a finite subfield k are infinitely many. Were they n in number,
+// the subfield of q^(n+1) elements above k, q = card(k), would lie among them,
+// and q^(n+1) > n + 1 for q ≥ 2.
+var AlgebraicElementsInfinite = algebraicElementsInfiniteThm{family.Add(registry.ProofEntry{
+	Name: "AlgebraicElementsInfinite",
+	Key:  "prop_2a88211ebc4a0c57",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀k:set(A).",
+		Hypotheses: []string{
+			"algebraically_closed_field(M)",
+			"subfield(M, k)",
+			"finite(k)",
+		},
+		Conclusion: "infinite(algebraic_elements(M, k))",
+		Abbrev: Abbrev{
+			{Name: "extension", Text: "finite_constants(field_ring(M), " +
+				"    card(k), " +
+				"    card(algebraic_elements(M, k)) + 1)"},
+		},
+	},
+		func(a *Argument, M field.FieldFact[on.M], k *Expr[Set[A]], closed, sub, finite Fact) {
+			q := a.TermAs[Nat]("card(k)")
+			n := a.TermAs[Nat]("card(algebraic_elements(M, k)) + 1")
+			extension := a.TermAs[Set[A]]("«extension»")
+			constants := a.TermAs[Set[A]]("algebraic_elements(M, k)")
+			two := a.Have(
+				"k has at least two elements",
+				"2 ≤ card(k)",
+				By(sub, finite, FiniteSubfieldAtLeastTwo.Read(M).At(k)))
+			degree := a.Have(
+				"the proposed size plus one is a positive degree",
+				"0 < card(algebraic_elements(M, k)) + 1",
+				ByArith())
+			order := a.Have(
+				"above k, the closed field holds the subfield of q^(n+1) elements",
+				"has_size(«extension», card(k) ^ (card(algebraic_elements(M, k)) + 1))",
+				By(closed, sub, finite, degree, FiniteConstantsSubfield.Read(M).At(k, n)))
+			inside := a.Have(
+				"its points are algebraic over k",
+				"«extension» ⊆ algebraic_elements(M, k)",
+				By(sub, finite, degree, FiniteConstantsInClosure.Read(M).At(k, n)))
+			larger := a.Have(
+				"and they are more than the proposed size",
+				"card(algebraic_elements(M, k)) + 1 < card(k) ^ (card(algebraic_elements(M, k)) + 1)",
+				By(two, nat_order.LessThanPowSelf.At(q, n)))
+			notInfinite := a.SupposeNot()
+			finiteClosure := a.Have(
+				"suppose the algebraic points finite",
+				"finite(algebraic_elements(M, k))",
+				By(notInfinite, finite_set.InfiniteDef))
+			bounded := a.Have(
+				"then the subfield, a subset of them, is no larger",
+				"card(«extension») ≤ card(algebraic_elements(M, k))",
+				By(finiteClosure, inside, cardinality.CardSubset.At(extension, constants)))
+			count := a.Have(
+				"while it has q^(n+1) elements",
+				"card(«extension») = card(k) ^ (card(algebraic_elements(M, k)) + 1)",
+				By(
+					order,
+					cardinality.HasSizeDef.At(
+						extension, a.TermAs[Nat]("card(k) ^ (card(algebraic_elements(M, k)) + 1)"))))
+			a.Show(
+				"which exceeds the proposed size",
+				ByArith(bounded, count, larger))
+		}),
+})}
+
 // FiniteConstantsImage — a ring map ι of an algebraically closed field M into a
 // field N carries the subfield of Q = card(k)^m elements of M onto the points of
 // N fixed by the Q-th power, k a finite subfield of M and m > 0: ι keeps powers,
@@ -401,7 +473,7 @@ var FiniteSubfieldPowerEndomorphism = finiteSubfieldPowerEndomorphismThm{family.
 					"the characteristic equation uses the same zero, one and addition",
 					Witness(p),
 					Witness(e),
-					By(Normalized, characteristicK, size, PrimeCharacteristicDef))
+					By(Normalized, characteristicK, size, ring.PrimeCharacteristicDef))
 			}))
 		positive := a.Have(
 			"the exponent e·m is positive",
@@ -555,6 +627,131 @@ var FiniteConstantsInClosure = finiteConstantsInClosureThm{family.Add(registry.P
 				algebraic,
 				FiniteConstantsDef.At(ring, size, m),
 				algebraic_element.AlgebraicElementsDef.At(ops, k)))
+	}),
+})}
+
+// FiniteConstantsUnion — over a finite subfield k of q elements, the points of
+// M algebraic over k are exactly the points fixed by some q^r-th power,
+// r > 0: inside an algebraically closed M, the algebraic closure of the
+// field of q elements is the union of its fields of q^r elements. An
+// algebraic x generates over k a field k(x) of q^d elements, d its positive
+// degree, whose points the q^d-th power fixes; and a point fixed by a
+// q^r-th power is algebraic over k (FiniteConstantsInClosure).
+var FiniteConstantsUnion = finiteConstantsUnionThm{family.Add(registry.ProofEntry{
+	Name: "FiniteConstantsUnion",
+	Key:  "prop_e8742ae40b49fab2",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀k:set(A).",
+		Hypotheses: []string{
+			"subfield(M, k)",
+			"finite(k)",
+		},
+		Conclusion: "algebraic_elements(M, k) = " +
+			"⋃{finite_constants(field_ring(M), card(k), r) | r:num | 0 < r}",
+	}, func(a *Argument, M field.FieldFact[on.M], k *Expr[Set[A]], subfieldK, finiteK Fact) {
+		ops := a.TermAs[FieldOps[A]]("M")
+		q := a.TermAs[Nat]("card(k)")
+		a.Do(Simp(Fwd(set_basic.Extension)))
+		x := a.FixAs[A]("x")
+		a.Iff()
+		a.Forward(
+			"an algebraic x is fixed by the q^d-th power, d its degree over k",
+			func(b *Argument, closure Fact) {
+				inM := b.Have(
+					"x is a point of M",
+					"x ∈ M.carrier",
+					BySets(closure, algebraic_element.AlgebraicElementsDef.At(ops, k)))
+				algebraic := b.Have(
+					"algebraic over k",
+					"algebraic_over(M, k, x)",
+					BySets(closure, algebraic_element.AlgebraicElementsDef.At(ops, k)))
+				xm := b.MemberOf[on.M](x, inM)
+				adjoined := b.TermAs[Set[A]]("field_adjoin(M, k, {x})")
+				degree := b.TermAs[Nat]("extension_degree(M, k, field_adjoin(M, k, {x}))")
+				between := b.Conjuncts(
+					GroupPremises(subfieldK, algebraic_element.AdjoinElementSubfield.Read(M).At(k, xm)),
+					"k(x) is a subfield of M",
+					"holding k",
+					"and x")
+				finiteExtension := b.Conjuncts(
+					GroupPremises(subfieldK, algebraic, algebraic_element.AdjoinDegree.Read(M).At(k, xm)),
+					"k(x) is finite over k",
+					"of the degree of the minimal polynomial of x")
+				positive := b.Have(
+					"which is positive",
+					"0 < extension_degree(M, k, field_adjoin(M, k, {x}))",
+					By(
+						subfieldK,
+						algebraic,
+						finiteExtension[1],
+						algebraic_element.MinimalPolynomialPositive.Read(M).At(k, xm)))
+				size := b.Have(
+					"so k(x) has q^d elements",
+					"finite(field_adjoin(M, k, {x})) ∧ "+
+						"card(field_adjoin(M, k, {x})) = card(k) ^ extension_degree(M, k, field_adjoin(M, k, {x}))",
+					By(
+						subfieldK,
+						between[0],
+						between[1],
+						finiteK,
+						finiteExtension[0],
+						cardinality.HasSizeDef,
+						FiniteExtensionSize.Read(M).At(k, adjoined)))
+				fixed := b.Have(
+					"so the q^d-th power fixes each point of k(x)",
+					"field_adjoin(M, k, {x}) ⊆ "+
+						"finite_constants(field_ring(M), card(k), extension_degree(M, k, field_adjoin(M, k, {x})))",
+					By(between[0], size, FiniteSubfieldInConstants.Read(M).At(adjoined, q, degree)))
+				b.Show(
+					"x among them, d being positive",
+					BySets(between[2], positive, fixed))
+			})
+		a.Backward(
+			"a point fixed by a q^r-th power, r > 0, is algebraic over k",
+			func(b *Argument, atLevel Fact) {
+				r, level := b.ObtainAs[Nat](
+					"choose a positive r whose power fixes x",
+					"∃r:num. 0 < r ∧ x ∈ finite_constants(field_ring(M), card(k), r)",
+					BySets(atLevel))
+				b.Show(
+					"the points that power fixes are algebraic over k",
+					BySets(level, subfieldK, finiteK, FiniteConstantsInClosure.Read(M).At(k, r)))
+			})
+	}),
+})}
+
+// FiniteAlgebraicSetAtLevel — finitely many points algebraic over a finite
+// subfield k lie in one field of |k|^r elements, r > 0: the algebraic closure
+// of k is the union of those fields, which increase along divisibility of r.
+var FiniteAlgebraicSetAtLevel = finiteAlgebraicSetAtLevelThm{family.Add(registry.ProofEntry{
+	Name: "FiniteAlgebraicSetAtLevel",
+	Key:  "prop_df82ad2a86b09f37",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀k S:set(A).",
+		Hypotheses: []string{
+			"subfield(M, k)",
+			"finite(k)",
+			"finite(S)",
+			"S ⊆ algebraic_elements(M, k)",
+		},
+		Conclusion: "∃r:num. 0 < r ∧ S ⊆ finite_constants(field_ring(M), card(k), r)",
+	}, func(
+		a *Argument,
+		M field.FieldFact[on.M],
+		k, S *Expr[Set[A]],
+		subK, finiteK, finiteS, algebraic Fact,
+	) {
+		a.Show(
+			"the closed constants are the union of the levels, directed along divisibility",
+			By(
+				subK,
+				finiteK,
+				finiteS,
+				algebraic,
+				FiniteConstantsUnion.Read(M).At(k),
+				FiniteConstantsMono.Read(field.RingOn.Read(M)),
+				nat_divides.DivisibilityUnionFiniteSubset.At(
+					a.TermAs[Fun2[Nat, A, Bool]]("λr:num. finite_constants(field_ring(M), card(k), r)"), S)))
 	}),
 })}
 
@@ -1094,7 +1291,7 @@ var FrobeniusOfFiniteSubfield = frobeniusOfFiniteSubfieldThm{family.Add(registry
 		characteristicM := a.Have(
 			"M has the characteristic of k: the same zero, one and addition",
 			"ring_prime_characteristic(field_ring(M), p)",
-			By(Normalized, characteristicK, PrimeCharacteristicDef))
+			By(Normalized, characteristicK, ring.PrimeCharacteristicDef))
 		a.Show(
 			"a power of the characteristic is a ring map",
 			By(
@@ -1102,6 +1299,135 @@ var FrobeniusOfFiniteSubfield = frobeniusOfFiniteSubfieldThm{family.Add(registry
 				size,
 				characteristicM,
 				FrobeniusRingHomomorphism.Read(field.RingOn.Read(M)).At(p, e)))
+	}),
+})}
+
+// FrobeniusPermutesClosedConstants — inside an algebraically closed M, the
+// card(k)-th power maps the algebraic closure of a finite subfield k onto
+// itself: the closure is the union of the fields of card(k)^r elements, r > 0
+// (FiniteConstantsUnion), and the power, a ring endomorphism of M, maps each
+// of them onto itself (FiniteConstantsImage).
+var FrobeniusPermutesClosedConstants = frobeniusPermutesClosedConstantsThm{family.Add(registry.ProofEntry{
+	Name: "FrobeniusPermutesClosedConstants",
+	Key:  "prop_56f2a403dcf50e86",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀k:set(A).",
+		Hypotheses: []string{
+			"algebraically_closed_field(M)",
+			"subfield(M, k)",
+			"finite(k)",
+		},
+		Conclusion: "image(frobenius_power(field_ring(M), card(k)), algebraic_elements(M, k)) = " +
+			"algebraic_elements(M, k)",
+	}, func(a *Argument, M field.FieldFact[on.M], k *Expr[Set[A]], closed, subK, finiteK Fact) {
+		fieldM := a.TermAs[FieldOps[A]]("M")
+		power := a.TermAs[Fun[A, A]]("frobenius_power(field_ring(M), card(k))")
+		endomorphism := a.Have(
+			"the card(k)-th power is a ring endomorphism of M",
+			"ring_homomorphism(field_ring(M), field_ring(M), frobenius_power(field_ring(M), card(k)))",
+			By(subK, finiteK, FrobeniusOfFiniteSubfield.Read(M).At(k)))
+		levels := a.Have(
+			"it maps each field of card(k)^r elements onto itself",
+			Statement{
+				Binders:    "∀r:num.",
+				Hypotheses: []string{"0 < r"},
+				Conclusion: "image(frobenius_power(field_ring(M), card(k)), " +
+					"    finite_constants(field_ring(M), card(k), r)) = " +
+					"finite_constants(field_ring(M), card(k), r)",
+			},
+			By(M, closed, subK, finiteK, endomorphism, At(FiniteConstantsImage, fieldM, fieldM, power, k)))
+		a.Show(
+			"so it maps their union onto itself",
+			BySets(levels, subK, finiteK, FiniteConstantsUnion.Read(M).At(k)))
+	}),
+})}
+
+// FrobeniusPermutationPower — a permutation p acting as the q-th power on a
+// set C of elements of M closed under the q-th power acts there as the q^i-th
+// power after i iterations: by induction on i, p^(i+1) sends x to
+// (x^(q^i))^q = x^(q^(i+1)), x^(q^i) lying in C.
+var FrobeniusPermutationPower = frobeniusPermutationPowerThm{family.Add(registry.ProofEntry{
+	Name: "FrobeniusPermutationPower",
+	Key:  "prop_2c21b9d41a837eef",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀C:set(A). ∀p:permutation(A). ∀q i:num. ∀c:A.",
+		Hypotheses: []string{
+			"C ⊆ M.carrier",
+			"∀x:A. x ∈ C ⇒ monoid_pow(M.mul, M.one, x, q) ∈ C",
+			"∀x:A. x ∈ C ⇒ permutation_map(p, x) = monoid_pow(M.mul, M.one, x, q)",
+			"c ∈ C",
+		},
+		Conclusion: "permutation_map(permutation_pow(p, i), c) = monoid_pow(M.mul, M.one, c, q^i)",
+	}, func(
+		a *Argument,
+		M field.FieldFact[on.M],
+		C *Expr[Set[A]],
+		p *Expr[symmetric_group.Permutation[A]],
+		q, i *Expr[Nat],
+		c *Expr[A],
+		inCarrier, closed, action, resident Fact,
+	) {
+		monoid := comm_ring.MulMonoidOn.Read(field.RingOn.Read(M))
+		values := a.Have(
+			"iterate the permutation on all points of C, whose powers stay in C",
+			Statement{
+				Binders:    "∀j:num. ∀x:A.",
+				Hypotheses: []string{"x ∈ C"},
+				Conclusion: "permutation_map(permutation_pow(p, j), x) = monoid_pow(M.mul, M.one, x, q ^ j) ∧ " +
+					"monoid_pow(M.mul, M.one, x, q ^ j) ∈ C",
+			},
+			Derive(func(b *Argument) {
+				j := b.FixAs[Nat]("j")
+				b.Induct(j)
+				b.Base(
+					"no iteration: p^0 is the identity and q^0 is one",
+					func(d *Argument) {
+						x := d.FixAs[A]("x")
+						member := d.Assume()
+						inside := d.Have(
+							"x lies in M",
+							"x ∈ M.carrier",
+							BySets(member, inCarrier))
+						d.Do(Simp(
+							Fwd(symmetric_group.PermutationPowDef),
+							Fwd(nat_arith.NatPow),
+							Fwd(symmetric_group.MapIdentity)))
+						d.Show(
+							"and the first power of x is x, which lies in C",
+							By(Normalized, member, inside, comm_monoid.PowOneOn.Read(monoid).AsFact().At(x)))
+					})
+				b.Step(
+					"one more factor of p raises to the q-th power once more",
+					func(d *Argument, inductive Fact) {
+						x := d.FixAs[A]("x")
+						member := d.Assume()
+						exponent := d.TermAs[Nat]("q ^ j")
+						value := d.TermAs[A]("monoid_pow(M.mul, M.one, x, q ^ j)")
+						inside := d.Have(
+							"x lies in M",
+							"x ∈ M.carrier",
+							BySets(member, inCarrier))
+						exponentStep := d.Have(
+							"the exponent is multiplied by q",
+							"q ^ suc(j) = (q ^ j) * q",
+							By(Normalized, nat_arith.NatPow, nat_arith.MulSym.At(q, exponent)))
+						d.Do(
+							exponentStep.Rw(),
+							Simp(Fwd(symmetric_group.PermutationPowDef), Fwd(symmetric_group.MapCompose)))
+						d.Show(
+							"apply p to the q^j-th power in C, then multiply the exponents",
+							By(
+								member,
+								inside,
+								inductive.At(x),
+								action.At(value),
+								closed.At(value),
+								comm_monoid.PowPowOn.Read(monoid).AsFact().At(x, exponent, q)))
+					})
+			}))
+		a.Show(
+			"specialize to c",
+			By(resident, values.At(i, c)))
 	}),
 })}
 

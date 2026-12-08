@@ -16,9 +16,9 @@ package cotangent_examples
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/simplicial_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/free_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
@@ -591,9 +591,9 @@ var KoszulProductRegular = koszulProductRegularThm{family.Add(registry.ProofEntr
 		free_algebra.FreeAlgebraCommRingOn,
 		free_algebra.FreeAlgebraOpsIndependentOfVariables,
 		simplicial_ring.UniverseEmbeddingHost,
-		module.ModuleSumInsertMonoid,
-		module.ModuleSumEmpty,
-		module.ModuleSumInMonoid,
+		finite_sum.ModuleSumInsert,
+		finite_sum.ModuleSumEmpty,
+		finite_sum.ModuleSumIn,
 		comm_ring.MulMonoidOn,
 	},
 	Build: family.Card(Statement{
@@ -609,13 +609,13 @@ var KoszulProductRegular = koszulProductRegularThm{family.Add(registry.ProofEntr
 			"    universe_algebra_ring(R, 𝕌⟨A:U⟩).zero ⇒ " +
 			"    u = universe_algebra_ring(R, 𝕌⟨A:U⟩).zero)",
 	},
-		"Π_n is a fold of the multiplicative monoid of the algebra of degree n (MulMonoidOn "+
-			"at FreeAlgebraCommRingOn, whose operations are the host's by "+
-			"FreeAlgebraOpsIndependentOfVariables): along it (ModuleSumInsertMonoid, "+
-			"ModuleSumEmpty) each factor lies in that algebra (FreeAlgebraVarIn), so Π_n does "+
-			"(ModuleSumInMonoid), and each factor is var y − c with c not involving y — x_{j+1} "+
-			"for y = x_j, 0 for y = x_n, the names distinct (KoszulNames) — so it is not a zero "+
-			"divisor (FreeAlgebraMonicLinearRegular), and a product of non-zero-divisors is none"),
+		"Π_n is a fold of the multiplicative monoid of the algebra of degree n "+
+			"(MulMonoidOn at FreeAlgebraCommRingOn, whose operations are the host's by "+
+			"FreeAlgebraOpsIndependentOfVariables): along it (ModuleSumInsert, ModuleSumEmpty) "+
+			"each factor lies in that algebra (FreeAlgebraVarIn), so Π_n does (ModuleSumIn), "+
+			"and each factor is var y − c with c not involving y — x_{j+1} for y = x_j, 0 for "+
+			"y = x_n, the names distinct (KoszulNames) — so it is not a zero divisor "+
+			"(FreeAlgebraMonicLinearRegular), and a product of non-zero-divisors is none"),
 })}
 
 // KoszulMooreTerms — the Moore terms of degree n are the multiples of Π_n.
@@ -676,9 +676,9 @@ var KoszulBoundaryOfProduct = koszulBoundaryOfProductThm{family.Add(registry.Pro
 		KoszulProductRegular,
 		ring_homomorphism.MapMul,
 		ring_homomorphism.MapOne,
-		module.ModuleSumInsertMonoid,
-		module.ModuleSumImageMonoid,
-		module.ModuleSumMonoidHomomorphism,
+		finite_sum.ModuleSumInsert,
+		finite_sum.ModuleSumImage,
+		finite_sum.ModuleSumMonoidHomomorphism,
 		comm_ring.MulMonoidOn,
 		ring_homomorphism.Source,
 		free_algebra.FreeAlgebraHomomorphismDef,
@@ -701,8 +701,8 @@ var KoszulBoundaryOfProduct = koszulBoundaryOfProductThm{family.Add(registry.Pro
 			"factor x_j − x_{j+1} for 2 ≤ j ≤ n + 1 to x_{j−1} − x_j, and x_{n+2} to x_{n+1} (KoszulFaces); "+
 			"the image of the product is the product of the images (ModuleSumMonoidHomomorphism at d_0's "+
 			"MapMul and MapOne, on the multiplicative monoid of the algebra of degree n + 2 by Source and "+
-			"MulMonoidOn); the first factor comes off by ModuleSumInsertMonoid and the rest is reindexed by "+
-			"j ↦ j − 1 (ModuleSumImageMonoid); Π_1 = x_1 goes to g the same way"),
+			"MulMonoidOn); the first factor comes off by ModuleSumInsert and the rest is reindexed by j ↦ j "+
+			"− 1 (ModuleSumImage); Π_1 = x_1 goes to g the same way"),
 })}
 
 // KoszulCycleDivisible — in degree n + 2, if Π_{n+2}·q is a Moore cycle

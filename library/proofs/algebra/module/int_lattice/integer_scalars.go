@@ -7,6 +7,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -32,49 +33,32 @@ import (
 var IntegerRingPrincipalIdealDomain = integerRingPrincipalIdealDomainThm{family.Add(registry.ProofEntry{
 	Name: "IntegerRingPrincipalIdealDomain",
 	Key:  "prop_ac0ef2fa36e55fa4",
-	Build: family.Sections("principal_ideal_domain(int_ring)", func(
-		ctx *Script,
-		headline string,
-	) *GoalStackNode {
-		domain := ctx.Lemma("integral_domain_on(int_ring)", func(a *Argument) {
-			a.Show(
-				"one is nonzero and an integer product vanishes only with a zero factor",
-				Simp(Fwd(int_real_lift.IntRingDef), Fwd(integral_domain.IntegralDomainOn)),
-				By(
-					int_real_lift.CommRingOn,
-					int_real_lift.IntRingDef,
-					int_real_lift.MulEqZero,
-					int_real_lift.ZeroLessThanOne,
-					int_real_lift.NotEqualOfLessThan.At(a.TermAs[Int]("0"), a.TermAs[Int]("1"))))
-		})
-
-		return ctx.Theorem(headline, func(a *Argument) {
-			a.Show(
-				"the integer domain has a generator for each ideal",
-				Simp(Fwd(principal_ideal_domain.PrincipalIdealDomainDef)),
-				SplitConj(
-					Case(
-						"the integer ring is an integral domain",
-						Cite(domain)),
-					Case(
-						"an additive subgroup generator generates the ideal",
-						Derive(func(b *Argument) {
-							I := b.FixAs[Set[Int]]("I")
-							ideal := b.Assume()
-							_, generated := b.ObtainAs[Nat](
-								"choose the ideal's nonnegative additive generator",
-								"∃d:num. I = image(λz:int. d * z, 𝕌)",
-								By(
-									ideal,
-									quotient_ring.IdealSubgroup.Read(int_real_lift.CommRingOn).At(I),
-									int_div_rem.IntegerSubgroupPrincipal.At(I)))
-							b.Take(b.TermAs[Int]("d"))
-							b.Show(
-								"the generator lies in the integer carrier and has the required multiples",
-								BySets(generated))
-						})),
-				))
-		})
+	Build: family.Theorem("principal_ideal_domain(int_ring)", func(a *Argument) {
+		a.Show(
+			"the integer domain has a generator for each ideal",
+			Simp(Fwd(principal_ideal_domain.PrincipalIdealDomainDef)),
+			SplitConj(
+				Case(
+					"the integer ring is an integral domain",
+					Cite(int_real_lift.IntegralDomainOn)),
+				Case(
+					"an additive subgroup generator generates the ideal",
+					Derive(func(b *Argument) {
+						I := b.FixAs[Set[Int]]("I")
+						ideal := b.Assume()
+						_, generated := b.ObtainAs[Nat](
+							"choose the ideal's nonnegative additive generator",
+							"∃d:num. I = image(λz:int. d * z, 𝕌)",
+							By(
+								ideal,
+								quotient_ring.IdealSubgroup.Read(int_real_lift.CommRingOn).At(I),
+								int_div_rem.IntegerSubgroupPrincipal.At(I)))
+						b.Take(b.TermAs[Int]("d"))
+						b.Show(
+							"the generator lies in the integer carrier and has the required multiples",
+							BySets(generated))
+					})),
+			))
 	}),
 })}
 
@@ -264,7 +248,7 @@ var IntegerScalarRestriction = integerScalarRestrictionThm{family.Add(registry.P
 								"module_sum(M.add, M.zero, T, λx:B. a(x) • x)",
 							By(
 								representatives,
-								module.ModuleSumCongruence.At(
+								finite_sum.ModuleSumCongruence.At(
 									b.TermAs[Op[B]]("M.add"),
 									b.TermAs[B]("M.zero"),
 									T,
@@ -311,7 +295,6 @@ var IntegerScalarRestriction = integerScalarRestrictionThm{family.Add(registry.P
 				"spanning and independence are both preserved",
 				Simp(Fwd(linear_independence.ModuleBasisDef), Fwd(spans), Fwd(module_record.ScalarRestrictionDef)),
 				By(
-					Normalized,
 					R,
 					charZero,
 					At(toIntegers, r, M, E),

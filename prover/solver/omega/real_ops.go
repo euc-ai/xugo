@@ -38,7 +38,8 @@ func realProveSplit(prove, leaf proveFn, hyps []Term, goal Term, done []Term) (*
 
 // realProveLeaf is the real split's leaf prover: the handlers of the decide
 // chain that read the hypotheses and prove without re-entering it — the
-// sign-known nonlinear fragment, the cancellation and the products pass. A
+// sign-known nonlinear fragment, the clearing of a divisor, the cancellation
+// and the products pass. A
 // branch's pin `s = &1` reaches `s·s = &1` here; the linear prover alone
 // reads s·s as an unknown.
 func realProveLeaf(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
@@ -46,7 +47,7 @@ func realProveLeaf(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
 	for _, handler := range []func([]Term, Term) (*prop.PropWrapper, bool){
 		realProveMonotone, realProvePowSign, realProvePowBaseMono, realProvePowExpMono,
 		realProveAbsTriangle, realProveStrictSquare, realProveMulEqZeroSquare, realProveZeroPower,
-		realProveCancelMul, realProveProducts,
+		realProveCleared, realProveCancelMul, realProveProducts,
 	} {
 		if w, ok := handler(hs, goal); ok {
 			return w, true
@@ -885,19 +886,14 @@ func realProveStrictSquare(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 //     `inv &1 → &1` (InvOne);
 //   - inverse cancellation (hyp-aware): `y · inv y → &1`, `inv y · y → &1`,
 //     `y / y → &1` when `y ≠ &0` is derivable (MulRightInverse / MulLeftInverse / DivRefl);
-//   - denominator clearing (hyp-aware): a comparison/equality atom with a division
-//     `x ⋈ y/z` (or `x/z ⋈ y`, ⋈ ∈ {=,≤,<}) is cleared to a division-free
-//     `x·z ⋈ y` (or `x ⋈ y·z`) via {Eq,LessEq,LessThan}DivMul{Left,Right}, discharging the
-//     divisor's sign: `&0 < z` (incl. a positive literal, via the of_num bridge)
-//     applies the positive lemma; `z < &0` applies the sign-flipped negative lemma;
-//     an unknown-sign `z ≠ &0` (an explicit hyp, or a derivable strict sign) splits
-//     on `z < &0 ∨ &0 < z` (LessThanTrichotomy). The cleared atom recurses through the
-//     full decider (so its `x·z` product reaches monotone scaling / linarith).
+//   - denominator clearing (hyp-aware, real_clear.go): a comparison that holds
+//     a quotient by a divisor of strict sign — a hypothesis's or the goal's,
+//     the quotient a whole side, a factor or a summand — is read multiplied
+//     through by the divisor beside the context's rows; an equation on
+//     evidence that the divisor is not zero.
 //
-// Out of scope (the field frontier): multiple / nested denominators in one atom,
-// and a divisor whose sign/nonzeroness is not derivable. The negative-divisor
-// lemmas have no entry of their own: serve.InstallRealBundle derives each from
-// its positive-divisor sibling.
+// Out of scope (the field frontier): a divisor whose sign/nonzeroness is not
+// derivable, and an ordering whose divisor is only known not to be zero.
 
 // ── Field leaves (macro instantiations of the bundle fields) ─────────────────
 
@@ -1060,90 +1056,15 @@ func matchRealRel(t Term) (relKind, Term, Term, bool) {
 	return 0, nil, nil, false
 }
 
-// ── Denominator clearing ─────────────────────────────────────────────────────
-
-// realClearAtom clears a single division from the comparison/equality atom `goal`
-// (`x ⋈ y/z` or `x/z ⋈ y`), returning `⊢ goal` by reducing to the division-free
-// cleared atom (recursing through the decider) under the divisor's sign. nil/false
-// when the atom carries no clearable division or the sign does not settle.
-func realClearAtom(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
-	rel, l, r, ok := matchRealRel(goal)
-	if !ok {
-		return nil, false
-	}
-	if y, z, ok := MatchesRealDiv(r); ok { // division on the RIGHT: l ⋈ y/z
-		return realClearWith(hyps, goal, rel, l, y, z, true)
-	}
-	if y, z, ok := MatchesRealDiv(l); ok { // division on the LEFT: y/z ⋈ r
-		return realClearWith(hyps, goal, rel, r, y, z, false)
-	}
-	return nil, false
-}
-
-// realClearWith clears the division by `z` under its sign and recurses. `rightDiv`
-// selects which side held the quotient; `other` is the non-quotient side, `num` the
-// quotient's numerator.
-func realClearWith(hyps []Term, goal Term, rel relKind, other, num, z Term, rightDiv bool) (*prop.PropWrapper, bool) {
-	if pos := realSignPos(hyps, z); pos != nil { // &0 < z
-		return realClearSigned(hyps, goal, rel, other, num, z, pos, true, rightDiv)
-	}
-	if neg := realSignNeg(hyps, z); neg != nil { // z < &0
-		return realClearSigned(hyps, goal, rel, other, num, z, neg, false, rightDiv)
-	}
-	// Unknown sign: split on z<&0 ∨ &0<z (z ≠ &0 derivable), each branch clears.
-	neq0 := realProveNeqZero(hyps, z)
-	if neq0 == nil {
-		return nil, false
-	}
-	tri := realTrichotomyNeq(z, realLit(0)) // {¬(z=&0)} ⊢ (z<&0) ∨ (&0<z)
-	if tri == nil {
-		return nil, false
-	}
-	gNeg, gPos := realLtT(z, realLit(0)), realLtT(realLit(0), z)
-	negBr, ok := realClearAtom(append(slices.Clone(hyps), gNeg), goal)
-	if !ok {
-		return nil, false
-	}
-	posBr, ok := realClearAtom(append(slices.Clone(hyps), gPos), goal)
-	if !ok {
-		return nil, false
-	}
-	out := prop.ByCases(goal, gNeg, gPos).
-		DeriveHypFrom(tri).
-		DeriveHypFrom(negBr.PromoteHyp(gNeg)).
-		DeriveHypFrom(posBr.PromoteHyp(gPos))
-	return out.DeriveHypFrom(neq0), true // {hyps} ⊢ goal
-}
-
-// realClearSigned clears with a KNOWN-sign divisor: the *DivMul{Left,Right} (isPos) or their Neg twins
-// (z<0, sign-flipped) iff, modus-ponens'd with the sign proof, gives `⊢ goal ⇔
-// cleared`; prove the cleared atom and bridge back. signProof : {hyps} ⊢ signCond.
-func realClearSigned(hyps []Term, goal Term, rel relKind, other, num, z Term, signProof *prop.PropWrapper, isPos, rightDiv bool) (*prop.PropWrapper, bool) {
-	thm, cleared := realClearLemma(rel, isPos, rightDiv, other, num, z)
-	if cleared == nil { // unhandled (rel, side) combo; thm itself may be nil (→ placeholder)
-		return nil, false
-	}
-	signCond := realLtT(realLit(0), z)
-	if !isPos {
-		signCond = realLtT(z, realLit(0))
-	}
-	imp := realImplyLeaf(thm, []Term{z, other, num}, imply(signCond, eqT(goal, cleared)))
-	iff := signProof.DeriveTrans(imp.DemoteHyp()) // {hyps} ⊢ goal ⇔ cleared
-	proof, ok := realProveDecAtom(slices.Values(hyps), cleared)
-	if !ok {
-		return nil, false
-	}
-	return iff.EqSym().EqMP(proof), true // ⊢ goal
-}
+// ── Clearing a literal divisor ──────────────────────────────────────────────
 
 // realClearLemma selects the clearing bundle field + the cleared (division-free)
-// atom for a (rel, sign, side). The iff each field carries is `goal ⇔ cleared` (the
-// leaf builds it at the call-site goal). `prod = other·z`. The </≤ directions flip
-// for a negative divisor; `=` never flips.
-func realClearLemma(rel relKind, isPos, rightDiv bool, other, num, z Term) (*prop.PropWrapper, Term) {
+// atom for a relation and the side its quotient stands on, the divisor
+// positive. The iff each field carries is `goal ⇔ cleared` (the leaf builds it
+// at the call-site goal). `prod = other·z`.
+func realClearLemma(rel relKind, rightDiv bool, other, num, z Term) (*prop.PropWrapper, Term) {
 	prod := realStarT(other, z)
-	switch {
-	case rightDiv && isPos: // other ⋈ num/z  →  other·z ⋈ num   (= : num = other·z)
+	if rightDiv { // other ⋈ num/z  →  other·z ⋈ num   (= : num = other·z)
 		switch rel {
 		case relLe:
 			return realLessEqDivMulLeftThm(), realLeT(prod, num)
@@ -1152,33 +1073,15 @@ func realClearLemma(rel relKind, isPos, rightDiv bool, other, num, z Term) (*pro
 		case relEq:
 			return realEqDivMulLeftThm(), eqT(num, prod)
 		}
-	case rightDiv && !isPos: // other ⋈ num/z, z<0  →  flipped: num ⋈ other·z   (= : num = other·z)
-		switch rel {
-		case relLe:
-			return realLessEqDivMulLeftNegThm(), realLeT(num, prod)
-		case relLt:
-			return realLessThanDivMulLeftNegThm(), realLtT(num, prod)
-		case relEq:
-			return realEqDivMulLeftNegThm(), eqT(num, prod)
-		}
-	case !rightDiv && isPos: // num/z ⋈ other  →  num ⋈ other·z   (= : num = other·z)
-		switch rel {
-		case relLe:
-			return realLessEqDivMulRightThm(), realLeT(num, prod)
-		case relLt:
-			return realLessThanDivMulRightThm(), realLtT(num, prod)
-		case relEq:
-			return realEqDivMulRightThm(), eqT(num, prod)
-		}
-	case !rightDiv && !isPos: // num/z ⋈ other, z<0  →  flipped: other·z ⋈ num   (= : num = other·z)
-		switch rel {
-		case relLe:
-			return realLessEqDivMulRightNegThm(), realLeT(prod, num)
-		case relLt:
-			return realLessThanDivMulRightNegThm(), realLtT(prod, num)
-		case relEq:
-			return realEqDivMulRightNegThm(), eqT(num, prod)
-		}
+		return nil, nil
+	}
+	switch rel { // num/z ⋈ other  →  num ⋈ other·z   (= : num = other·z)
+	case relLe:
+		return realLessEqDivMulRightThm(), realLeT(num, prod)
+	case relLt:
+		return realLessThanDivMulRightThm(), realLtT(num, prod)
+	case relEq:
+		return realEqDivMulRightThm(), eqT(num, prod)
 	}
 	return nil, nil
 }
@@ -1186,18 +1089,15 @@ func realClearLemma(rel relKind, isPos, rightDiv bool, other, num, z Term) (*pro
 // realClearLiteralDivSimp clears a division by a positive LITERAL divisor out of
 // a comparison atom, as a hypothesis-FREE rewrite: `⊢ (x/&k ⋈ y) = (x ⋈ y·&k)`.
 //
-// The field handler below does the same clearing, but it PROVES a goal — it
-// recurses into the decider on the cleared atom — so it reaches a division only
-// where the division sits in the GOAL. A division in a HYPOTHESIS never met it,
-// and linarith reads `x/&2` as an opaque atom unrelated to `x`, so
-// `x/&2 ≤ y ⊢ x ≤ &2·y` failed while its goal-side mirror closed. As a rewrite
-// this fires wherever the simp step runs — on hypotheses in the pre-simp and on
-// goals in the deep rewrite alike — and needs no sign hypothesis, the divisor's
-// positivity being a numeral evaluation.
+// linarith reads `x/&2` as an opaque atom unrelated to `x`. As a rewrite the
+// clearing fires wherever the simp step runs — on hypotheses in the pre-simp
+// and on goals in the deep rewrite alike — and needs no sign hypothesis, the
+// divisor's positivity being a numeral evaluation.
 //
 // Only a literal divisor: a symbolic one needs its sign from the context, which
-// is a proof obligation and therefore the handler's business, not a rewrite's.
-// Strictly removes one `real_div` node, so the fixpoint converges.
+// is a proof obligation and therefore the clearing pass's business
+// (real_clear.go), not a rewrite's. Strictly removes one `real_div` node, so
+// the fixpoint converges.
 func realClearLiteralDivSimp(t Term) *prop.PropWrapper {
 	rel, l, r, ok := matchRealRel(t)
 	if !ok {
@@ -1222,7 +1122,7 @@ func realClearLiteralDivSimp(t Term) *prop.PropWrapper {
 	if !ok || !prop.Rhs(pos).Equals(prop.T) {
 		return nil
 	}
-	thm, cleared := realClearLemma(rel, true, rightDiv, other, num, z)
+	thm, cleared := realClearLemma(rel, rightDiv, other, num, z)
 	if cleared == nil {
 		return nil
 	}
@@ -1235,15 +1135,16 @@ func realClearLiteralDivSimp(t Term) *prop.PropWrapper {
 
 // realProveDivField is the field-layer entry the decide leaf calls (after the
 // linear/monotone handlers): first try inverse cancellation (fold a cancellable
-// `y·inv y` / `y/y` to &1, then re-decide), then denominator clearing. nil/false
-// when the goal carries no field structure these close.
+// `y·inv y` / `y/y` to &1, then re-decide), then the clearing of the divisors
+// the context's rows and the goal hold (real_clear.go). nil/false when the
+// sequent carries no field structure these close.
 func realProveDivField(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	if w := prop.DeepRewrite(realCancelRewrite(hyps))(goal); w != nil {
 		if proof, ok := realProveDecAtom(slices.Values(hyps), prop.Rhs(w)); ok {
 			return w.EqSym().EqMP(proof), true // ⊢ goal
 		}
 	}
-	return realClearAtom(hyps, goal)
+	return realProveCleared(hyps, goal)
 }
 
 // real_pow (real exponentiation `real_pow : real → num → real`) — the real twin of

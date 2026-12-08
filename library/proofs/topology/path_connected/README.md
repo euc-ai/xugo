@@ -72,6 +72,37 @@ notion.
 | `ImagePathConnected` | `continuous_map(T, S, f) ∧ path_connected_in(T, s) ⇒ path_connected_in(S, image(f, s))` |
 | `IntervalPathConnected` | `real_interval(s) ⇒ path_connected_in(real_topology, s)` |
 
+## Paths in a subspace
+
+A map whose values on ⟦0, 1⟧ lie in a set W is continuous into the
+subspace W exactly when it is continuous into the space, so it is a path
+in the one exactly when in the other. A subset of the subspace is then
+path-connected in either exactly when in the other, as compactness is
+(`compact.CompactInSubtopology`).
+
+| member | statement |
+|---|---|
+| `PathInSubtopology` | `image(g, ⟦0, 1⟧) ⊆ W ⇒ (path_in(subtopology(T, W), g) ⇔ path_in(T, g))` |
+| `PathConnectedInSubtopology` | `k ⊆ s ⇒ (path_connected_in(subtopology(T, s), k) ⇔ path_connected_in(T, k))` |
+
+## The values of a path
+
+A path carries an interval of times to a path-connected set: the
+interval is path-connected in the line, so in the unit interval. So the
+trace of a path is compact and path-connected and holds its two ends.
+An arc, a set homeomorphic to ⟦0, 1⟧, is the trace of the homeomorphism
+read as a path, so it too is compact and path-connected.
+The times at which a path lies in a closed set are the preimage of that
+set, closed in ⟦0, 1⟧ and so compact: a path that meets a closed set
+meets it a first time, at the infimum of those times.
+
+| member | statement |
+|---|---|
+| `PathIntervalImage` | `path_in(T, p) ∧ real_interval(s) ∧ s ⊆ ⟦0, 1⟧ ⇒ path_connected_in(T, image(p, s))` |
+| `PathTrace` | `path_in(T, g) ⇒ compact_in(T, image(g, ⟦0, 1⟧)) ∧ path_connected_in(T, image(g, ⟦0, 1⟧)) ∧ g(&0) ∈ image(g, ⟦0, 1⟧) ∧ g(&1) ∈ image(g, ⟦0, 1⟧)` |
+| `ArcCompactPathConnected` | `j ⊆ ⋃T ∧ homeomorphic(subtopology(real_topology, ⟦0, 1⟧), subtopology(T, j)) ⇒ compact_in(T, j) ∧ path_connected_in(T, j)` — an arc is the trace of a path |
+| `PathFirstEntry` | `path_in(T, p) ∧ closed_in(T, c) ∧ u ∈ ⟦0, 1⟧ ∧ p(u) ∈ c ⇒ ∃v. v ∈ ⟦0, 1⟧ ∧ p(v) ∈ c ∧ (∀w. w ∈ ⟦0, 1⟧ ∧ w < v ⇒ p(w) ∉ c)` — the first time a path meets a closed set |
+
 ## Path components (path_component.go)
 
 The path component of a point is the set of points a path joins to it:
@@ -98,6 +129,7 @@ Its classes and quotient are identified by `PathComponentClass` and
 | `PathComponentSym` | `y ∈ path_component(T, x) ⇒ x ∈ path_component(T, y)` |
 | `PathComponentTrans` | `y ∈ path_component(T, x) ∧ z ∈ path_component(T, y) ⇒ z ∈ path_component(T, x)` |
 | `PathComponentEq` | `y ∈ path_component(T, x) ⇒ path_component(T, y) = path_component(T, x)` |
+| `PathComponentDisjoint` | `path_component(T, x) ≠ path_component(T, y) ⇒ path_component(T, x) ∩ path_component(T, y) = ∅` |
 | `PathComponentEquivalence` | path-component membership is an equivalence on `⋃T` |
 | `PathComponentClass` | for a point of `⋃T`, its path component is its carrier equivalence class |
 | `PathComponentsQuotient` | the image of the path-component map on `⋃T` is its `quotient_on` |

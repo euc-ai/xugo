@@ -51,6 +51,7 @@ set like every other law.
 |---|---|---|
 | `RightIdentity` | `RightIdentityOn` | `op(x, e) = x` |
 | `LeftComm` | `LeftCommOn` | `op(x, op(y, z)) = op(y, op(x, z))` |
+| `Interchange` | `InterchangeOn` | `op(op(w, x), op(y, z)) = op(op(w, y), op(x, z))` |
 
 ## The homomorphic image of a commutative monoid
 
@@ -90,6 +91,7 @@ structure's components, and a chapter at an instance binds them once
 | `PowIn` | `x ∈ c ⇒ x ^ n ∈ c` |
 | `RootOfUnityPowOn` | `x ∈ c ∧ x ^ n = e ⇒ (x ^ k) ^ n = e` |
 | `MapPow` | `h(e) = e₂ ∧ (∀u v. h(op(u, v)) = op₂(h(u), h(v))) ⇒ h(x ^ n) = monoid_pow(op₂, e₂, h(x), n)` |
+| `MonoidPowOfShift` | a sequence `w` with `w(0) = e` and `w(s + j) = op(w(s), w(j))` has `w(s * h) = w(s) ^ h` |
 
 | whole type | on a set | statement |
 |---|---|---|

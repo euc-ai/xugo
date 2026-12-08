@@ -167,3 +167,48 @@ var SigmaFiniteIntersection = sigmaFiniteIntersectionThm{family.Add(registry.Pro
 					}))))
 	}),
 })}
+
+// SigmaCountableIntersection — a σ-algebra on Ω holds the intersection of a
+// sequence of its sets. Every term lies in Ω, so the intersection is Ω less the
+// union of the terms' complements in Ω: each complement lies in the σ-algebra,
+// so does their countable union, and so does its complement.
+var SigmaCountableIntersection = sigmaCountableIntersectionThm{family.Add(registry.ProofEntry{
+	Name: "SigmaCountableIntersection",
+	Key:  "prop_5e1409ff2bdcc8e3",
+	Reading: "The index type num makes the family nonempty, so the intersection " +
+		"lies inside a(0) ⊆ Ω. An empty family would give the universal set.",
+	Build: family.Theorem(Statement{
+		Binders: "∀Ω:set(A). ∀S:set(set(A)). ∀a:(num → set(A)).",
+		Hypotheses: []string{
+			"sigma_algebra_on(Ω, S)",
+			"∀n:num. a(n) ∈ S",
+		},
+		Conclusion: "⋂image(a, 𝕌) ∈ S",
+	}, func(
+		arg *Argument,
+		Ω *Expr[Set[A]],
+		S *Expr[Set[Set[A]]],
+		a *Arrow[Nat, Set[A]],
+		sigma, members Fact,
+	) {
+		laws := arg.Conjuncts(
+			arg.Unfolded(sigma, SigmaAlgebraOnDef),
+			"Every measurable set lies in the carrier",
+			"The carrier is measurable",
+			"Relative complements are measurable",
+			"Countable unions are measurable")
+		inside, complements, countable := laws[0], laws[2], laws[3]
+		deMorgan := arg.Have(
+			"Every term lies in Ω, so the intersection is Ω less the union of the complements",
+			"⋂image(a, 𝕌) = Ω ∖ ⋃image(λn:num. Ω ∖ a(n), 𝕌)",
+			BySets(inside, members))
+		union := arg.Have(
+			"The complements of the terms are measurable, and so is their countable union",
+			"⋃image(λn:num. Ω ∖ a(n), 𝕌) ∈ S",
+			By(countable, complements, members))
+		arg.Show(
+			"The complement of that union in Ω is measurable",
+			deMorgan.Rw(),
+			By(complements, union))
+	}),
+})}

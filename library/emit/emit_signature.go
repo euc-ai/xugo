@@ -217,7 +217,7 @@ func (e *_Emitter) planSectionLifts() {
 	mentions := make([]map[_VarKey]bool, len(e.sections))
 	for i, s := range e.sections {
 		e.reader = s.reader
-		root := e.foldFinallyTails(buildMSTree(s.detailedSteps))
+		root := e.foldFinallyTails(e.stepTree(s.detailedSteps))
 		e.sectionLifts[i] = e.readSectionBinding(root, e.sectionInitGoal(s).Conclusion(), e.declSet())
 		mentions[i] = e.sectionVarKeys(s)
 	}
@@ -521,6 +521,17 @@ func (e *_Emitter) binderParamName(binder string) string {
 // binds as an Arrow into its values' phantom, `*Arrow[Nat, Set[A]]`,
 // the parameter's Apply then taking the one argument the body gives it.
 func (e *_Emitter) termParamType(t core.HolType, applied int) string {
+	spelled := e.termParamPhantom(t, applied)
+	if spelled == "" {
+		return "Term"
+	}
+	e.noteLetters(t, false)
+	return spelled
+}
+
+// termParamPhantom is termParamType's typed spelling, "" where no
+// phantom in the family's scope spells the type.
+func (e *_Emitter) termParamPhantom(t core.HolType, applied int) string {
 	if ext.IsFunType(t) {
 		spine := ext.MatchesFun(t)
 		args, result := spine[:len(spine)-1], spine[len(spine)-1]
@@ -528,7 +539,7 @@ func (e *_Emitter) termParamType(t core.HolType, applied int) string {
 			dom, okDom := e.phantomInScope(args[0])
 			values, okValues := e.phantomInScope(core.MakeFun(args[1], result))
 			if !okDom || !okValues {
-				return "Term"
+				return ""
 			}
 			return fmt.Sprintf("*Arrow[%s, %s]", dom, values)
 		}
@@ -537,7 +548,7 @@ func (e *_Emitter) termParamType(t core.HolType, applied int) string {
 			for _, s := range spine {
 				p, ok := e.phantomInScope(s)
 				if !ok {
-					return "Term"
+					return ""
 				}
 				parts = append(parts, p)
 			}
@@ -550,7 +561,7 @@ func (e *_Emitter) termParamType(t core.HolType, applied int) string {
 	if ph, ok := e.phantomInScope(t); ok {
 		return fmt.Sprintf("*Expr[%s]", ph)
 	}
-	return "Term"
+	return ""
 }
 
 // familyImportPath is the import path of the family the member lands
@@ -731,34 +742,51 @@ func (e *_Emitter) bindLift(b *sectionBinding) {
 	for _, p := range b.imports {
 		e.addImport(p)
 	}
-	// A step rewriting with a bound antecedent addresses it through the
-	// parameter, as a Given branch's steps address its hypothesis.
-	var visit func(n *msNode)
-	visit = func(n *msNode) {
+	// Follow the section's antecedents along each branch. Once a step
+	// drops one, identical content admitted later is a different fact.
+	var visit func(*msNode, []*boundHyp)
+	visit = func(n *msNode, live []*boundHyp) {
 		if n == nil || e.sectionCitedSteps[n.step] {
 			return
 		}
-		if idx, ok := hypAddressedBy(n.step); ok {
-			if goal, _ := e.reader.Prop(n.step.Goal); goal != nil && idx < goal.NumHyps() {
-				for _, h := range b.hyps {
-					if goal.Hyp(idx).AlphaEquals(h.stated.Conclusion()) {
-						if e.hypHandleByUse == nil {
-							e.hypHandleByUse = map[_HypUse]string{}
-						}
-						if _, bound := e.hypHandleByUse[_HypUse{step: n.step}]; !bound {
-							e.hypHandleByUse[_HypUse{step: n.step}] = h.handle
-							h.used = true
-						}
-						break
+		goal, _ := e.reader.Prop(n.step.Goal)
+		if goal != nil {
+			for _, h := range live {
+				if !goal.AnyHyp(h.stated.Conclusion().AlphaEquals) {
+					live = slices.DeleteFunc(slices.Clone(live), func(h *boundHyp) bool {
+						return !goal.AnyHyp(h.stated.Conclusion().AlphaEquals)
+					})
+					break
+				}
+			}
+		}
+		if len(live) != len(b.hyps) {
+			if e.boundHypsAt == nil {
+				e.boundHypsAt = map[*proof.StepProto][]*boundHyp{}
+			}
+			e.boundHypsAt[n.step] = live
+		}
+		if idx, ok := hypAddressedBy(n.step); ok && goal != nil && idx < goal.NumHyps() {
+			for _, h := range live {
+				if goal.Hyp(idx).AlphaEquals(h.stated.Conclusion()) {
+					if e.hypHandleByUse == nil {
+						e.hypHandleByUse = map[_HypUse]string{}
 					}
+					if _, bound := e.hypHandleByUse[_HypUse{step: n.step}]; !bound {
+						e.hypHandleByUse[_HypUse{step: n.step}] = h.handle
+						h.used = true
+					}
+					break
 				}
 			}
 		}
 		for _, c := range n.children {
-			visit(c)
+			visit(c, live)
 		}
 	}
-	visit(b.rest)
+	if len(b.hyps) > 0 {
+		visit(b.rest, b.hyps)
+	}
 }
 
 // movableIdent reports whether name is a variable's identifier — one
@@ -799,17 +827,20 @@ func (e *_Emitter) reserveBoundName(name string) {
 // the Skolem and the binder name are the boundary's declarations, which
 // no registration-only ctx.Var repeats (boundVars), and the statement's
 // bound variable of that name, where the symbol table holds it under a
-// Go name the signature binds, takes another ident. That a claim text
-// spells the Skolem under the binder's name is the closure's
-// (enterLift, surfaceNamed). A split Skolem (planSectionLifts) is the
-// boundary's declaration in the closures that bind it only: a text
-// another section's script reads it in registers it as any other.
+// Go name the signature binds, takes another ident. That a claim or a
+// term text spells the Skolem under the binder's name is the closure's
+// (enterLift, surfaceNamed): its Argument reads the name as its alias
+// for the Skolem, at the Skolem's type, a reading that needs no ctx.Var
+// (surfaceAliased). So the member holds the binder's name at the
+// Skolem's type: a name a ctx.Var would register at another type
+// (registerableVars) is held at two and registers at neither, and a
+// text spelling that variable passes it (varOverrideEntries). A split Skolem
+// (planSectionLifts) is the boundary's declaration in the closures that
+// bind it only: a text another section's script reads it in registers
+// it as any other.
 func (e *_Emitter) bindSurface(sk boundSkolem) {
 	if e.boundVars == nil {
 		e.boundVars = map[string]bool{}
-	}
-	if e.registerableVarNames == nil {
-		e.registerableVarNames = map[string]bool{}
 	}
 	bound := _VarKey{core.TermName(sk.binder), sk.skolem.Type().Key()}
 	if old, declared := e.varIdent[bound]; declared && e.boundNames[old] {
@@ -822,7 +853,16 @@ func (e *_Emitter) bindSurface(sk boundSkolem) {
 		e.boundVars[string(sk.skolem.Name())] = true
 	}
 	e.boundVars[sk.binder] = true
-	e.registerableVarNames[sk.binder] = true
+	if held, registers := e.registerableVars[sk.binder]; registers && !held.Equals(sk.skolem.Type()) {
+		delete(e.registerableVars, sk.binder)
+	}
+}
+
+// withBoundHypStep sets the proof step whose scope a rendered premise reads.
+func (e *_Emitter) withBoundHypStep(step *proof.StepProto) func() {
+	previous := e.boundHypStep
+	e.boundHypStep = step
+	return func() { e.boundHypStep = previous }
 }
 
 // boundHandleFor is the parameter a bound antecedent renders as where
@@ -832,7 +872,11 @@ func (e *_Emitter) boundHandleFor(stated core.Prop) string {
 	if stated == nil {
 		return ""
 	}
-	for _, h := range e.boundHyps {
+	live := e.boundHyps
+	if stepHyps, ok := e.boundHypsAt[e.boundHypStep]; ok {
+		live = stepHyps
+	}
+	for _, h := range live {
 		if stated.Conclusion().AlphaEquals(h.stated.Conclusion()) {
 			h.used = true
 			return h.handle
@@ -876,23 +920,45 @@ func (e *_Emitter) surfaceNamedTerm(t core.Term) core.Term {
 }
 
 // surfaceSubsts is the renaming surfaceNamed applies over terms: each
-// Skolem the boundary fixes, free in them, to its binder's name, except
-// where the binder's name is free in them already.
+// Skolem surfaceRenamed names, to its binder's name.
 func (e *_Emitter) surfaceSubsts(terms ...core.Term) []core.TermSubst {
+	var substs []core.TermSubst
+	for _, sk := range e.surfaceRenamed(terms...) {
+		substs = append(substs, core.MakeTermSubst(sk.skolem, ext.Var(ext.TermName(sk.binder), sk.skolem.Type()).Core()))
+	}
+	return substs
+}
+
+// surfaceRenamed is the bound Skolems surfaceNamed spells under their
+// binders' names over terms: each Skolem the boundary fixes, free in
+// them, except where the binder's name is free in them already.
+func (e *_Emitter) surfaceRenamed(terms ...core.Term) []boundSkolem {
 	free := map[string]bool{}
 	for _, t := range terms {
 		for _, v := range t.Frees(func(core.VarTerm) bool { return true }) {
 			free[string(v.Name())] = true
 		}
 	}
-	var substs []core.TermSubst
+	var renamed []boundSkolem
 	for _, sk := range e.surfaceSkolems {
 		if sk.binder == string(sk.skolem.Name()) || free[sk.binder] || !free[string(sk.skolem.Name())] {
 			continue
 		}
-		substs = append(substs, core.MakeTermSubst(sk.skolem, ext.Var(ext.TermName(sk.binder), sk.skolem.Type()).Core()))
+		renamed = append(renamed, sk)
 	}
-	return substs
+	return renamed
+}
+
+// surfaceAliased is the variables surfaceNamedTerm spells t's Skolems
+// by, each a binder's name at its Skolem's type: names the closure's
+// Argument reads as the Skolems they alias (proof.Argument's surface
+// names), so a text spelling one needs no ctx.Var to read it.
+func (e *_Emitter) surfaceAliased(t core.Term) map[_VarKey]bool {
+	aliased := map[_VarKey]bool{}
+	for _, sk := range e.surfaceRenamed(t) {
+		aliased[_VarKey{core.TermName(sk.binder), sk.skolem.Type().Key()}] = true
+	}
+	return aliased
 }
 
 // componentSkolem reports whether v is a Skolem the boundary fixes

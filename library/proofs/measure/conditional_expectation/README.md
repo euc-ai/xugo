@@ -11,10 +11,10 @@ Conditional expectation is a relation between integrable real functions: the out
 | `CondExpLinear` | is_cond_exp(Ω, S, μ, G, λx:A. a * X(x) + b * U(x), λx:A. a * Y(x) + b * V(x)) |
 | `CondExpMono` | conditional expectation preserves almost-everywhere order |
 | `CondExpUnique` | measure_ae_eq(Ω, S, μ, Y, Z): monotonicity read both ways |
-| `CondExpContraction` | measure_integral(Ω, S, μ, λx:A. \|Y(x)\|) ≤ measure_integral(Ω, S, μ, λx:A. \|X(x)\|) — card |
-| `CondExpTower` | is_cond_exp(Ω, S, μ, H, X, Z) — card |
+| `CondExpContraction` | the integral of the absolute value of a conditional expectation of X is at most the integral of the absolute value of X — card |
+| `CondExpTower` | tower property: if Y is a conditional expectation of X given G and Z is one of Y given H ⊆ G, then Z is a conditional expectation of X given H — card |
 | `CondExpKnownFactor` | is_cond_exp(Ω, S, μ, G, λx:A. h(x) * X(x), λx:A. h(x) * Y(x)); any a.e. absolute bound C |
-| `CondExpAE` | is_cond_exp(Ω, S, μ, G, U, V) — card |
+| `CondExpAE` | if Y is a conditional expectation of X given G, then so is V of U for any measurable U a.e. equal to X and G-measurable V a.e. equal to Y — card |
 | `CondExpIntegral` | measure_integral(Ω, S, μ, X) = measure_integral(Ω, S, μ, Y) |
 | `CondExpDominatedLimit` | `is_cond_exp(Ω, S, μ, G, U, V)` when related sequences converge almost everywhere to measurable U, V and each has an integrable dominating function |
 | `CondExpFiniteRangeFactor` | `is_cond_exp(Ω, S, μ, G, hX, hY)` when `is_cond_exp(Ω, S, μ, G, X, Y)` and h is G-measurable with finite image on Ω; signed factors are allowed |

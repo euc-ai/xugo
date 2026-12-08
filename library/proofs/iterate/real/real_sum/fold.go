@@ -12,7 +12,7 @@ package real_sum
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
@@ -49,7 +49,7 @@ var RealModuleSum = realModuleSumThm{family.Add(registry.ProofEntry{
 		a.Show(
 			"Σ is the iterated operation at real addition, which the fold is",
 			Unfold(RealSumDef),
-			By(finite, module.ModuleSumIteratedOp.Read(real_ring.AddMonoid).At(s, f)))
+			By(finite, finite_sum.ModuleSumIteratedOp.Read(real_ring.AddMonoid).At(s, f)))
 	}),
 })}
 

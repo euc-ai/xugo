@@ -194,11 +194,7 @@ func (l *_ElementarityLibrary) Constant(name core.TermName) core.ConstTermMeta {
 func (l *_ElementarityLibrary) Arith(goal core.Prop) core.Prop {
 	root := CreateGoalStack(goal)
 	root.SetProofScope(l.scope)
-	ctx := l.step.ctx
-	if ctx == nil {
-		ctx = context.Background()
-	}
-	ApplyArithSimplify(ctx, root)
+	ApplyArithSimplify(l.step.ctx, root)
 	if !root.Proved() {
 		return nil
 	}
@@ -243,7 +239,7 @@ func (t ElementarityAction) applyAction(s *Script, root *GoalStackNode) {
 	if anchor == nil {
 		panic("ByElementarity: no unsolved leaves remaining (section already proved — extra ByElementarity call?)" + closedLeafNote(root))
 	}
-	step := _ElementarityStep{}
+	step := _ElementarityStep{ctx: context.Background()}
 	if t.source != nil {
 		if dep, ok := t.source.(NamedDep); ok {
 			step.entry = dep.DepName()

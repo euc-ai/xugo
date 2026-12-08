@@ -249,7 +249,7 @@ var SplitSquareZeroRing = splitSquareZeroRingThm{family.Add(registry.ProofEntry{
 			ring := a.Have(
 				"the split operations make a commutative ring",
 				"comm_ring_on(split_square_zero(P, ε, N))",
-				Simp(Fwd(comm_ring.CommRingOn)),
+				Simp(Fwd(comm_ring.CommRingOnMonoidIff)),
 				SplitConjAll(
 					Case(
 						"the sum gives an abelian group",

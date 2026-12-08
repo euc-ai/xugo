@@ -25,6 +25,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/separable_polynomial"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
@@ -177,7 +178,7 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 			f, h *Arrow[Nat, A],
 			closed, characteristic, coprime, fOver, positive, hIntegral, factorization Fact,
 		) {
-			ring := field.RingOn.Read(L)
+			fieldRing := field.RingOn.Read(L)
 			divides := a.SupposeNot()
 			k, cofactor := a.ObtainAs[Fun[Nat, A]](
 				"f divides H: H = f k",
@@ -193,7 +194,7 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 				By(
 					hIntegral,
 					characteristic_zero.IntegerImageDef,
-					characteristic_zero.IntegerMapHom.Read(ring),
+					characteristic_zero.IntegerMapHom.Read(fieldRing),
 					polynomial.PolynomialOverMono))
 			β, root := a.ObtainAs[A](
 				"f, of positive degree over the closed field L, has a root β",
@@ -207,7 +208,7 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 			pPositive := a.Have(
 				"p, the prime characteristic of L, is positive",
 				"0 < p",
-				ByArith(characteristic, finite_field.PrimeCharacteristicDef, nat_prime.PrimeAtLeastTwo))
+				ByArith(characteristic, ring.PrimeCharacteristicDef, nat_prime.PrimeAtLeastTwo))
 			atRoot := a.Have(
 				"H = f k vanishes at the root β of f",
 				"polynomial_eval(«H»(h), β) = L.zero",
@@ -216,7 +217,7 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 					quotient[1],
 					fOver,
 					quotient[0],
-					polynomial_evaluation.EvalMulRoot.Read(ring).At(f, k, βm)))
+					polynomial_evaluation.EvalMulRoot.Read(fieldRing).At(f, k, βm)))
 			substituted := a.Have(
 				"H(β) is h(βᵖ), so h vanishes at βᵖ",
 				"polynomial_eval(h, monoid_pow(L.mul, L.one, β, p)) = L.zero",
@@ -224,8 +225,9 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 					pPositive,
 					atRoot,
 					hOver,
-					comm_ring.CarrierSubring.Read(ring),
-					polynomial_evaluation.EvalPowerSubstitution.Read(ring).At(a.TermAs[Set[A]]("L.carrier"), p, h, βm)))
+					comm_ring.CarrierSubring.Read(fieldRing),
+					polynomial_evaluation.EvalPowerSubstitution.Read(fieldRing).At(
+						a.TermAs[Set[A]]("L.carrier"), p, h, βm)))
 			vanishes := a.Have(
 				"in characteristic p, h(βᵖ) = h(β)ᵖ, so h vanishes at β",
 				"polynomial_eval(h, β) = L.zero",
@@ -234,8 +236,8 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 					characteristic,
 					hOver,
 					hIntegral,
-					finite_field.IntegerPolynomialFrobenius.Read(ring).At(p, h, βm),
-					polynomial_evaluation.EvalIn.Read(ring).At(h, βm),
+					finite_field.IntegerPolynomialFrobenius.Read(fieldRing).At(p, h, βm),
+					polynomial_evaluation.EvalIn.Read(fieldRing).At(h, βm),
 					field.PowEqZeroOn.Read(L)))
 			numeralNonzero := a.Have(
 				"n·1 ≠ 0 in L, p not dividing n",
@@ -247,7 +249,7 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 					characteristic,
 					finite_field.FieldCharacteristicDef,
 					finite_field.IntegerMapKernel.At(a.TermAs[FieldOps[A]]("L"), p, a.TermAs[Int]("int_of_num(n)")),
-					characteristic_zero.IntegerMapOfNum.Read(ring).At(n),
+					characteristic_zero.IntegerMapOfNum.Read(fieldRing).At(n),
 					int_divides.OfNumDivides.At(p, n)))
 			a.Show(
 				"so xⁿ − 1 = f h is separable and its factors share no root, yet β is a root of both",
@@ -260,7 +262,7 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 					hOver,
 					separable_polynomial.PowerMinusOneSeparable.Read(L).At(n),
 					field.OneNotZeroOn.Read(L),
-					separable_polynomial.SeparableFactorsShareNoRoot.Read(ring).At(f, h, βm)))
+					separable_polynomial.SeparableFactorsShareNoRoot.Read(fieldRing).At(f, h, βm)))
 		})
 
 		// In characteristic zero, a monic factor f of xⁿ − 1 = f h over ℤ does not
@@ -288,8 +290,8 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 			f, h *Arrow[Nat, A],
 			characteristic, prime, coprime, fIntegral, monic, positive, hIntegral, factorization Fact,
 		) {
-			ring := field.RingOn.Read(L)
-			integers := characteristic_zero.IntegerImageCommRing.Read(ring)
+			fieldRing := field.RingOn.Read(L)
+			integers := characteristic_zero.IntegerImageCommRing.Read(fieldRing)
 			divides := a.SupposeNot()
 			k, cofactor := a.ObtainAs[Fun[Nat, A]](
 				"f divides H over ℤ: H = f k with k over ℤ",
@@ -320,7 +322,7 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 					characteristic,
 					σDef,
 					ringM,
-					characteristic_zero.IntegerReduction.Read(ring).At(
+					characteristic_zero.IntegerReduction.Read(fieldRing).At(
 						a.TermAs[RingOps[algebraic_closure.ClosurePoint[Set[Int]]]]("field_ring(M)"))))
 			keeps := a.Have(
 				"σ keeps zero and one",
@@ -481,7 +483,7 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 			n, p *Expr[Nat],
 			characteristic, ζIn, root, prime, coprime Fact,
 		) {
-			ring := field.RingOn.Read(L)
+			fieldRing := field.RingOn.Read(L)
 			ζm := a.MemberOf[on.L](ζ, ζIn)
 			positive := a.Have(
 				"n is positive: p divides 0 and does not divide n",
@@ -566,15 +568,15 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 					fMonic,
 					positive,
 					field.OneNotZeroOn.Read(L),
-					separable_polynomial.PowerMinusOneMonic.Read(ring).At(n),
+					separable_polynomial.PowerMinusOneMonic.Read(fieldRing).At(n),
 					hOver,
 					quotient[1],
-					polynomial_division.MonicQuotientOver.Read(ring).At(integers, f, powerMinusOne, h)))
+					polynomial_division.MonicQuotientOver.Read(fieldRing).At(integers, f, powerMinusOne, h)))
 			fOver := a.Have(
 				"f is over L, ℤ lying in L",
 				"polynomial_over(L.carrier, f)",
 				By(integersSubring, fIntegral, comm_ring.SubringSubset, polynomial.PolynomialOverMono))
-			powers := comm_ring.MulMonoidOn.Read(ring)
+			powers := comm_ring.MulMonoidOn.Read(fieldRing)
 			ζpm := comm_monoid.PowIn.Read(powers).At(ζm, p)
 			atζp := a.Have(
 				"ζᵖ is again an n-th root of unity, so a root of xⁿ − 1",
@@ -582,7 +584,7 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 				By(
 					root,
 					comm_monoid.RootOfUnityPowOn.Read(powers).At(ζm, n, p),
-					separable_polynomial.PowerMinusOneRoot.Read(ring).At(n, ζpm)))
+					separable_polynomial.PowerMinusOneRoot.Read(fieldRing).At(n, ζpm)))
 			conjugate := a.Have(
 				"ζᵖ is a root of f",
 				"polynomial_eval(f, monoid_pow(L.mul, L.one, ζ, p)) = L.zero",
@@ -597,8 +599,8 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 							quotient[1],
 							fOver,
 							hOver,
-							polynomial_evaluation.EvalMul.Read(ring).At(f, h, ζpm),
-							polynomial_evaluation.EvalIn.Read(ring),
+							polynomial_evaluation.EvalMul.Read(fieldRing).At(f, h, ζpm),
+							polynomial_evaluation.EvalIn.Read(fieldRing),
 							field.MulEqZeroOn.Read(L)))
 					substitution := b.Conjuncts(
 						b.Have(
@@ -610,7 +612,7 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 								integersSubring,
 								hIntegral,
 								nat_prime.PrimeAtLeastTwo.At(p),
-								polynomial_evaluation.EvalPowerSubstitution.Read(ring).At(integers, p, h, ζm))),
+								polynomial_evaluation.EvalPowerSubstitution.Read(fieldRing).At(integers, p, h, ζm))),
 						"H has integer coefficients",
 						"H(ζ) = h(ζᵖ)")
 					substituted := b.TermAs[Fun[Nat, A]]("«H»(h)")
@@ -652,7 +654,7 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 							substitution[0],
 							kOver,
 							quotientH[1],
-							polynomial_division.MonicQuotientOver.Read(ring).At(integers, f, substituted, k),
+							polynomial_division.MonicQuotientOver.Read(fieldRing).At(integers, f, substituted, k),
 							polynomial_division.PolynomialDividesDef))
 					b.Show(
 						"which reduction modulo p forbids",

@@ -1274,7 +1274,8 @@ var NonzeroMaximalInvertible = nonzeroMaximalInvertibleThm{family.Add(registry.P
 			By(
 				generators,
 				subringS,
-				fractional_ideal.SubringSubmodule.Read(L).At(S),
+				fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+				set_order.SubsetRefl.At(S),
 				fractional_ideal.FractionalMulLeast.Read(L)))
 		productIdeal := a.Have(
 			"the product is an ideal of S",

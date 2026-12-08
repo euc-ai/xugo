@@ -75,7 +75,7 @@ type _RefuteCache struct {
 	// for contradicts between clause pairs
 	contradicts utils.Map[_KeyPair, *ClauseThm]
 	// for proofs
-	proof utils.Map[PropKey, *_ProofDAG]
+	proof utils.Map[PropKey, *_Proof]
 }
 
 func (c *_RefuteCache) loadContradict(c0, c1 *Clause) *ClauseThm {
@@ -91,7 +91,7 @@ func (c *_RefuteCache) storeContradict(c0, c1 *Clause, t *ClauseThm) {
 	}
 }
 
-func (c *_RefuteCache) loadOrStoreProof(key PropKey, proof *_ProofDAG) {
+func (c *_RefuteCache) loadOrStoreProof(key PropKey, proof *_Proof) {
 	c.proof.LoadOrStore(key, proof)
 }
 

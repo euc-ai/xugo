@@ -29,7 +29,7 @@ func TestApplyClose_MissOnAConclusionThatMatchesEveryEquationSaysSo(t *testing.T
 	miss := func(goal, head core.Term) string {
 		root := CreateGoalStack(prop.MakeProp(goal, head))
 		var claims []*GoalStackNode
-		closed, diag := applyClose(root, &claims, nil, rungOpts{depth: antecedentApplies})
+		closed, diag := applyClose(root, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
 		require.False(t, closed, "the antecedent is not in the context")
 		return diag
 	}

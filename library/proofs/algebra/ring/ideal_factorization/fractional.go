@@ -6,14 +6,18 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ideal_class_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/invertible_fractional_ideal"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/subring_localization"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -209,7 +213,8 @@ var InvertibleIdealsIntegrallyClosed = invertibleIdealsIntegrallyClosedThm{famil
 						finitePowers,
 						powersIn,
 						spanned,
-						fractional_ideal.SubringSubmodule.Read(L).At(S),
+						fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+						set_order.SubsetRefl.At(S),
 						integral_element.FiniteSpanCommonDenominator.Read(L).At(S, S, powers, adjoined)))
 				adjoinedRing := b.Conjuncts(
 					GroupPremises(subring, algebraic_element.PolynomialImageSubring.Read(L).At(S, zm)),
@@ -360,4 +365,101 @@ var FractionalIdealsFreeAbelian = fractionalIdealsFreeAbelianThm{family.Add(regi
 	},
 		"The unique finite integer exponent function is inverse to the product map. Product and "+
 			"inverse laws make this bijection an isomorphism with the direct sum of copies of Z."),
+})}
+
+// InvertibleIdealsIntegrallyClosedInFractions — a subring S of a field L all
+// of whose nonzero ideals are invertible is integrally closed in its field of
+// fractions inside L, the fractions of S with nonzero denominators. That field
+// K is a field of its own with S's ideals still invertible in it
+// (fractional_ideal.InvertibleFieldRestriction), and S has K for its field of
+// fractions, where InvertibleIdealsIntegrallyClosed applies.
+var InvertibleIdealsIntegrallyClosedInFractions = invertibleIdealsIntegrallyClosedInFractionsThm{family.Add(registry.ProofEntry{
+	Name: "InvertibleIdealsIntegrallyClosedInFractions",
+	Key:  "prop_3e06ac428cc34c30",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀S:set(A).",
+		Hypotheses: []string{
+			"subring(field_ring(L), S)",
+			"∀I:set(A). ring_ideal(«R», I) ∧ I ≠ {L.zero} ⇒ invertible_fractional(field_ring(L), S, I)",
+		},
+		Conclusion: "integrally_closed_in(«R», subring_localization(field_ring(L), S, {L.zero}))",
+		Abbrev: Abbrev{
+			// L restricted to the field S generates inside it.
+			{Name: "LK", Text: "restrict_field(L, field_adjoin(L, S, ∅))"},
+		},
+	}, func(a *Argument, L field.FieldFact[on.L], S *Expr[Set[A]], subring, invertible Fact) {
+		lops := a.TermAs[FieldOps[A]]("L")
+		fieldRing := a.TermAs[RingOps[A]]("field_ring(L)")
+		K := a.TermAs[Set[A]]("field_adjoin(L, S, ∅)")
+		generated := a.Conjuncts(
+			GroupPremises(subring, integral_element.SubringFractionField.Read(L).At(S)),
+			"the field S generates is a subfield of L",
+			"it holds S",
+			"it is the field of fractions of S")
+		subfieldK, sInK, fractions := generated[0], generated[1], generated[2]
+		fieldK := a.Have(
+			"L restricted to the generated field is a field, with S a subring of it",
+			"field_on(«LK») ∧ subring(field_ring(«LK»), S)",
+			By(
+				Normalized,
+				L,
+				subfieldK,
+				subring,
+				sInK,
+				field.SubfieldFieldOn.At(lops, K),
+				comm_ring.SubringRestrict.At(fieldRing, S, K),
+				field.RestrictFieldRing.At(lops, K)))
+		restricted := a.Conjuncts(
+			fieldK,
+			"the restriction is a field",
+			"S is a subring of it")
+		sameRing := a.Have(
+			"S has the same ring structure in the restriction",
+			"restrict_ring(field_ring(«LK»), S) = «R»",
+			By(
+				Normalized,
+				field.RestrictFieldRing.At(lops, K),
+				module_record.RestrictRingTwice.At(fieldRing, K, S)))
+		idealsInK := a.Have(
+			"the nonzero ideals of S stay invertible in the generated field",
+			Statement{
+				Binders:    "∀I:set(A).",
+				Hypotheses: []string{"ring_ideal(restrict_ring(field_ring(«LK»), S), I)", "I ≠ {L.zero}"},
+				Conclusion: "invertible_fractional(field_ring(«LK»), S, I)",
+			},
+			Derive(func(b *Argument) {
+				I := b.FixAs[Set[A]]("I")
+				given := b.Conjuncts(
+					b.Simplified(b.Assume(), Fwd(sameRing)),
+					"I is an ideal of S",
+					"I is not zero")
+				inS := b.Have(
+					"I lies in S, and so in the generated field",
+					"I ⊆ field_adjoin(L, S, ∅)",
+					BySets(given[0], sInK, ring_ideal.IdealSubset))
+				b.Show(
+					"I is invertible in L, and restricts",
+					By(
+						subfieldK,
+						subring,
+						sInK,
+						inS,
+						given[0],
+						given[1],
+						invertible.At(I),
+						At(Read(fractional_ideal.InvertibleFieldRestriction, L), K, S, I)))
+			}))
+		fractionsK := a.Simplified(fractions, Fwd(field.RestrictFieldRing))
+		closed := a.Have(
+			"S is integrally closed in its field of fractions, the generated field",
+			"integrally_closed_in(restrict_ring(field_ring(«LK»), S), «LK».carrier)",
+			By(
+				restricted[1],
+				fractionsK,
+				idealsInK,
+				InvertibleIdealsIntegrallyClosed.Read(restricted[0]).At(S)))
+		a.Show(
+			"the generated field is the fractions of S at zero",
+			By(closed, sameRing, subring, At(Read(subring_localization.SubringLocalizationAtZero, L), S)))
+	}),
 })}

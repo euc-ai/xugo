@@ -3516,9 +3516,9 @@ func walkResolverNames(node astNode, bound map[string]int, visit func(name strin
 		walkResolverNames(n.right, bound, visit)
 		walkResolverNames(n.modulus, bound, visit)
 	case *astTendsAt:
-		walkResolverNames(n.fn, bound, visit)
-		walkResolverNames(n.limit, bound, visit)
-		walkResolverNames(n.point, bound, visit)
+		for _, o := range n.operands {
+			walkResolverNames(o, bound, visit)
+		}
 	case *astNotNode:
 		walkResolverNames(n.body, bound, visit)
 	case *astTermLit:

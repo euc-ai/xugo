@@ -468,6 +468,28 @@ var SubAddNegOn = subAddNegOnThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// SubZeroOn — subtracting the zero vector changes nothing at a ring on c,
+// for a sequence with every entry in c: a member of c less zero is itself,
+// read at every index.
+var SubZeroOn = subZeroOnThm{family.Add(registry.ProofEntry{
+	Name: "SubZeroOn",
+	Key:  "prop_a87999b7581aa406",
+	Build: comm_ring.CommRingOn.Law(Statement{
+		Binders: "∀u:(num → A).",
+		Hypotheses: []string{
+			"∀i:num. u(i) ∈ R.carrier",
+		},
+		Conclusion: "u - vec_zero = u",
+	},
+		func(a *Argument, ring comm_ring.CommRingFact[on.R], u *Arrow[Nat, A], entries Fact) {
+			a.Show(
+				"entry by entry, a member of c less zero is itself",
+				Funext(),
+				Simp(Fwd(VecSubDef), Fwd(VecZeroDef)),
+				ByArith(ring, entries))
+		}),
+})}
+
 // SmulAddLeftOn — scaling distributes over the sum at a ring on c, for a
 // scalar in c and sequences with every entry in c: the ring's left
 // distributive law on c, read at every index.

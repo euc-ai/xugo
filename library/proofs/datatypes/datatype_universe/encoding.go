@@ -127,6 +127,18 @@ var NumPairInjective = numPairInjectiveThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// NumPairNonzero — no pair is encoded by 0: num_pair(x, y) = 2^x · (2y + 1)
+// is a power of 2 times an odd number, a product of two positive factors.
+var NumPairNonzero = numPairNonzeroThm{family.Add(registry.ProofEntry{
+	Name: "NumPairNonzero",
+	Key:  "prop_4b219e4ca84f5e5e",
+	Build: family.Theorem("∀x y:num. num_pair(x, y) ≠ 0", func(a *Argument, x, y *Expr[Nat]) {
+		a.Show(
+			"2^x and 2y + 1 are both positive",
+			ByArith(numPairDef.At(x, y)))
+	}),
+})}
+
 // NumTagInjective — num_tag(b, x), which is suc(2x) when b holds and 2x
 // otherwise, is injective in the pair (b, x). Two values with the same
 // tag agree exactly when the x's do (suc and the factor 2 ≠ 0 cancel);

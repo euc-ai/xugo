@@ -74,6 +74,13 @@ type structureOperator struct {
 	// and the operation is the projection proj applied to it. "" for a
 	// component variable a structure fact binds.
 	proj, typeName string
+	// via is set for a field of a record ONE LEVEL DOWN: the variable's
+	// own field read by the projection via is the value of the structure
+	// type typeName, and the operation is proj applied to that —
+	// `field_mul(curve_ambient(X))` under a curve X. Such a candidate is
+	// read only where no variable and no field of a variable takes the
+	// operands (structureOperation).
+	via string
 	// reads is the printer's mark that the parser reads the symbol back
 	// as this very component (markStructureSymbolsRead): the folds write
 	// a symbol for a component only where it is set. The parser never
@@ -182,7 +189,7 @@ func structureOperators(table SyntaxTable, roots []astNode, resident []core.Term
 		ops[symbol] = append(ops[symbol], structureOperator{name: name, arity: arity, seq: seq})
 		seq++
 	}
-	addFields := func(name, typeName string) {
+	addSymbols := func(name, via, typeName string) {
 		s := table.StructSyntax(typeName)
 		if s == nil {
 			return
@@ -193,15 +200,34 @@ func structureOperators(table SyntaxTable, roots []astNode, resident []core.Term
 			}
 			dup := false
 			for _, o := range ops[f.Symbol] {
-				if o.name == name && o.proj == f.Const && o.arity == f.Arity {
+				if o.name == name && o.via == via && o.proj == f.Const && o.arity == f.Arity {
 					dup = true
 				}
 			}
 			if dup {
 				continue
 			}
-			ops[f.Symbol] = append(ops[f.Symbol], structureOperator{name: name, arity: f.Arity, seq: seq, proj: f.Const, typeName: typeName})
+			ops[f.Symbol] = append(ops[f.Symbol], structureOperator{name: name, arity: f.Arity, seq: seq, proj: f.Const, typeName: typeName, via: via})
 			seq++
+		}
+	}
+	// A variable of a structure type holds the symbols its fields carry,
+	// and those the fields of each field that is itself a structure
+	// value carry, one level down.
+	addFields := func(name, typeName string) {
+		s := table.StructSyntax(typeName)
+		if s == nil {
+			return
+		}
+		addSymbols(name, "", typeName)
+		for _, f := range s.Fields {
+			meta := table.ConstMeta(f.Const)
+			if meta.IsZero() {
+				continue
+			}
+			if parts := ext.MatchesFun(meta.AbsType()); len(parts) == 2 {
+				addSymbols(name, f.Const, structTypeName(parts[1]))
+			}
 		}
 	}
 	for _, root := range roots {
@@ -478,8 +504,20 @@ func componentSymbol(ops map[string][]structureOperator, name string, arity int)
 // — whatever it then yields; or, for a field of a structure value, the
 // projection applied to a variable of the type, where that takes the
 // operands. Two candidates are two structures at one signature, which
-// the text must spell.
+// the text must spell. Where none of those takes the operands, the
+// fields of the structure values one level down are read by the same
+// rule (structureOperator.via): `a * b` under a curve X whose ambient
+// field holds the operations is `X.ambient.mul(a, b)`.
 func (env *typeEnv) structureOperation(symbol string, operands []core.HolType) (core.Term, error) {
+	if found, err := env.structureOperationAmong(symbol, operands, false); found != nil || err != nil {
+		return found, err
+	}
+	return env.structureOperationAmong(symbol, operands, true)
+}
+
+// structureOperationAmong is structureOperation over the candidates
+// bound directly (nested false) or one level down (nested true).
+func (env *typeEnv) structureOperationAmong(symbol string, operands []core.HolType, nested bool) (core.Term, error) {
 	takes := func(t core.HolType) bool {
 		parts := ext.MatchesFun(t)
 		if len(parts) <= len(operands) {
@@ -494,7 +532,7 @@ func (env *typeEnv) structureOperation(symbol string, operands []core.HolType) (
 	}
 	var found core.Term
 	for _, o := range env.structureOps[symbol] {
-		if o.arity != len(operands) {
+		if o.arity != len(operands) || (o.via != "") != nested {
 			continue
 		}
 		name := canonicalResidentName(o.name, env.bound, env.declared, env.residentNames)
@@ -504,7 +542,7 @@ func (env *typeEnv) structureOperation(symbol string, operands []core.HolType) (
 		}
 		var v core.Term
 		if o.proj != "" {
-			if structTypeName(t) != o.typeName {
+			if o.via == "" && structTypeName(t) != o.typeName {
 				continue
 			}
 			meta, err := env.constMeta(o.proj)
@@ -514,6 +552,16 @@ func (env *typeEnv) structureOperation(symbol string, operands []core.HolType) (
 			x, err := buildVarTerm(name, env, false)
 			if err != nil {
 				return nil, err
+			}
+			if o.via != "" {
+				outer, err := env.constMeta(o.via)
+				if err != nil {
+					continue
+				}
+				x, err = buildAppViaMeta(env, outer, []core.Term{x})
+				if err != nil || structTypeName(x.Type()) != o.typeName {
+					continue
+				}
 			}
 			head, err := buildAppViaMeta(env, meta, []core.Term{x})
 			if err != nil || !takes(head.Type()) {
@@ -627,9 +675,9 @@ func foldStructureOperators(node astNode, ops map[string][]structureOperator, bo
 		n.right = foldStructureOperators(n.right, ops, bound, declared, changed)
 		n.modulus = foldStructureOperators(n.modulus, ops, bound, declared, changed)
 	case *astTendsAt:
-		n.fn = foldStructureOperators(n.fn, ops, bound, declared, changed)
-		n.limit = foldStructureOperators(n.limit, ops, bound, declared, changed)
-		n.point = foldStructureOperators(n.point, ops, bound, declared, changed)
+		for i, o := range n.operands {
+			n.operands[i] = foldStructureOperators(o, ops, bound, declared, changed)
+		}
 	case *astNotNode:
 		n.body = foldStructureOperators(n.body, ops, bound, declared, changed)
 	case *astCoerce:

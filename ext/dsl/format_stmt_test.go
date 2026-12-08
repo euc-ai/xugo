@@ -47,6 +47,55 @@ func TestGroupedBinderParse(t *testing.T) {
 	}
 }
 
+// TestGroupedBinderLambda: λ takes a binder group as ∀ and ∃ do. The
+// group desugars to the nested single-binder spelling — typed, untyped
+// and under an abbreviation entry alike — and the spellings that
+// parsed before the group did read as they did.
+func TestGroupedBinderLambda(t *testing.T) {
+	cases := []struct{ grouped, nested string }{
+		{"∀f:(num → num → num). f = (λx y:num. f(x, y))",
+			"∀f:(num → num → num). f = (λx:num. λy:num. f(x, y))"},
+		{"∀f:(num → num → num). f = (λx y. f(x, y))",
+			"∀f:(num → num → num). f = (λx. λy. f(x, y))"},
+		{"∀g:(num → num → num → bool). g = (λa b c:num. g(a, b, c))",
+			"∀g:(num → num → num → bool). g = (λ(a:num) (b:num) (c:num). g(a, b, c))"},
+		{"∀f:(num → num). f = (λx:num. f(x))",
+			"∀f:(num → num). f = (λx:num. f(x))"},
+	}
+	for _, c := range cases {
+		g := ParsePropText(c.grouped)
+		n := ParsePropText(c.nested)
+		if g.Prop == nil {
+			t.Fatalf("grouped %q: %v", c.grouped, g.Errors)
+		}
+		if n.Prop == nil {
+			t.Fatalf("nested %q: %v", c.nested, n.Errors)
+		}
+		if gs, ns := termText(g), termText(n); gs != ns {
+			t.Errorf("grouped %q ≠ nested %q:\n got  %s\n want %s", c.grouped, c.nested, gs, ns)
+		}
+	}
+
+	// An abbreviation entry whose text is a λ over a group: the entry
+	// reads as the one written a binder a λ.
+	grouped, err := ParseAbbreviations(Abbrev{{Name: "Both", Text: "λa b:num. a + b = b + a"}})
+	if err != nil {
+		t.Fatalf("an abbreviation entry over a binder group: %v", err)
+	}
+	nested, err := ParseAbbreviations(Abbrev{{Name: "Both", Text: "λa:num. λb:num. a + b = b + a"}})
+	if err != nil {
+		t.Fatalf("the nested entry: %v", err)
+	}
+	short := ParseTermTextInScope("«Both»(1, 2)", nil, &ParseScope{Abbreviations: grouped}, nil)
+	long := ParseTermTextInScope("«Both»(1, 2)", nil, &ParseScope{Abbreviations: nested}, nil)
+	if len(short.Errors) > 0 || len(long.Errors) > 0 {
+		t.Fatalf("«Both»(1, 2): %v / %v", short.Errors, long.Errors)
+	}
+	if !short.Term.AlphaEquals(long.Term) {
+		t.Errorf("the grouped entry reads %s, the nested one %s", ext.PrintTerm(short.Term), ext.PrintTerm(long.Term))
+	}
+}
+
 // TestGroupedBinderEpsilonRejected: ε stays single-binder.
 func TestGroupedBinderEpsilonRejected(t *testing.T) {
 	res := ParsePropText("∀y:num. (εx z:num. x = z) = y")
@@ -117,6 +166,46 @@ func TestFormatStmtText(t *testing.T) {
 			t.Errorf("FormatStmtText(%q):\n got  %q\n want %q", c.in, got, c.want)
 		}
 		// The canonical form is a fixed point.
+		again, err := FormatStmtText(got)
+		if err != nil {
+			t.Errorf("FormatStmtText fixed-point (%q): %v", got, err)
+		} else if again != got {
+			t.Errorf("not idempotent: %q → %q", got, again)
+		}
+	}
+}
+
+// TestFormatStmtTextLimitMixfix: each form of the limit mixfix prints at
+// the relational level with its clause after it, the clause's holes at
+// the segment level, and the print is a fixed point. A point that
+// `within` follows is no tail: a binder there keeps its parens. The
+// clause words are identifiers everywhere else.
+func TestFormatStmtTextLimitMixfix(t *testing.T) {
+	cases := []struct{ in, want string }{
+		{"∀g:(real → real). g ⟶ g(c)+c (at c+c)",
+			"∀g:(real → real). g ⟶ g(c) + c (at c + c)"},
+		{"∀g:(real → real). g ⟶ g(c)+c (at c+c within s∪t)",
+			"∀g:(real → real). g ⟶ g(c) + c (at c + c within s ∪ t)"},
+		{"(g ⟶ l (at +∞)) ∧ ¬(g ⟶ l (at −∞))",
+			"g ⟶ l (at +∞) ∧ ¬(g ⟶ l (at -∞))"},
+		{"g ⟶ l (at h x within {x | c < x})",
+			"g ⟶ l (at h(x) within {x | c < x})"},
+		{"g ⟶ l (at (λx. x) within s)",
+			"g ⟶ l (at (λx. x) within s)"},
+		{"g ⟶ l (at within within within)",
+			"g ⟶ l (at within within within)"},
+		{"∀within:real. f within = within",
+			"∀within:real. f(within) = within"},
+	}
+	for _, c := range cases {
+		got, err := FormatStmtText(c.in)
+		if err != nil {
+			t.Errorf("FormatStmtText(%q): %v", c.in, err)
+			continue
+		}
+		if got != c.want {
+			t.Errorf("FormatStmtText(%q):\n got  %q\n want %q", c.in, got, c.want)
+		}
 		again, err := FormatStmtText(got)
 		if err != nil {
 			t.Errorf("FormatStmtText fixed-point (%q): %v", got, err)

@@ -353,14 +353,19 @@ var RemRight = remRightThm{family.Add(registry.ProofEntry{
 // The permission does not come from anything about division. It is read
 // off congruence alone: an argument and the remainder it leaves are
 // congruent, congruent quantities may be combined, and congruent
-// quantities leave the same remainder. Three of the four members below
-// are exactly that reading and nothing else, one per ring operation;
-// they differ only in which compatibility law the first step spends.
+// quantities leave the same remainder. Three of the first four members
+// below are exactly that reading and nothing else, one per ring
+// operation; they differ only in which compatibility law the first step
+// spends.
 //
 // The fourth is the exception. Its second operand is a count rather
 // than an integer the relation relates, so there is no compatibility
 // law of that shape for it to spend; it spends the multiplicative one a
 // variable number of times instead, and says so at its own entry.
+//
+// The last three take the remainder early under a negation, and at one
+// summand of a sum or one factor of a product, leaving the other as it
+// is.
 
 // RemOfSum. Each operand is congruent to the remainder it leaves, and
 // congruences add, so the two sums are congruent — and congruent
@@ -532,6 +537,65 @@ var RemOfPower = remOfPowerThm{family.Add(registry.ProofEntry{
 							// which on the right asks for the base a second time
 							int_div_rem.RemRem))
 				})
+		}),
+})}
+
+// RemOfNegation — a negation leaves the same remainder when its operand
+// is reduced first: the negation is the difference from zero, which
+// RemOfDifference reduces at both operands, and zero is its own
+// remainder.
+var RemOfNegation = remOfNegationThm{family.Add(registry.ProofEntry{
+	Name: "RemOfNegation",
+	Key:  "prop_1a7dbca0f599b5c5",
+	Build: family.Theorem("∀x n:int. rem(-x, n) = rem(-rem(x, n), n)",
+		func(a *Argument, x, n *Expr[Int]) {
+			a.Show(
+				"negation subtracts from zero, and zero is its own remainder",
+				By(RemOfDifference.At(a.TermAs[Int]("0"), x, n), int_div_rem.ZeroRem, int_real_lift.SubLeftZero))
+		}),
+})}
+
+// RemOfSumReducedSummand — a sum leaves the same remainder when one of
+// its summands is reduced first and the other is not: RemOfSum reduces
+// both summands on either side, and the summand that was reduced already
+// is unchanged by a second reduction.
+var RemOfSumReducedSummand = remOfSumReducedSummandThm{family.Add(registry.ProofEntry{
+	Name: "RemOfSumReducedSummand",
+	Key:  "prop_5545b5f1dbc215af",
+	Build: family.Theorem("∀x y n:int. "+
+		"    rem(rem(x, n) + y, n) = rem(x + y, n) ∧ rem(x + rem(y, n), n) = rem(x + y, n)",
+		func(a *Argument, x, y, n *Expr[Int]) {
+			a.Show(
+				"both sides reduce both summands, and a remainder reduced again is unchanged",
+				By(
+					Normalized,
+					RemOfSum.At(x, y, n),
+					RemOfSum.At(a.TermAs[Int]("rem(x, n)"), y, n),
+					RemOfSum.At(x, a.TermAs[Int]("rem(y, n)"), n),
+					int_div_rem.RemRem.At(x, n),
+					int_div_rem.RemRem.At(y, n)))
+		}),
+})}
+
+// RemOfProductReducedFactor — a product leaves the same remainder when
+// one of its factors is reduced first and the other is not: RemOfProduct
+// reduces both factors on either side, and the factor that was reduced
+// already is unchanged by a second reduction.
+var RemOfProductReducedFactor = remOfProductReducedFactorThm{family.Add(registry.ProofEntry{
+	Name: "RemOfProductReducedFactor",
+	Key:  "prop_66e48d2f4fde7245",
+	Build: family.Theorem("∀x y n:int. "+
+		"    rem(rem(x, n) * y, n) = rem(x * y, n) ∧ rem(x * rem(y, n), n) = rem(x * y, n)",
+		func(a *Argument, x, y, n *Expr[Int]) {
+			a.Show(
+				"both sides reduce both factors, and a remainder reduced again is unchanged",
+				By(
+					Normalized,
+					RemOfProduct.At(x, y, n),
+					RemOfProduct.At(a.TermAs[Int]("rem(x, n)"), y, n),
+					RemOfProduct.At(x, a.TermAs[Int]("rem(y, n)"), n),
+					int_div_rem.RemRem.At(x, n),
+					int_div_rem.RemRem.At(y, n)))
 		}),
 })}
 
@@ -779,6 +843,52 @@ var ProductCongruent = productCongruentThm{family.Add(registry.ProofEntry{
 				MulCongruent,
 				CongruentIffSameRem,
 				Where(monoidal.Related, "R", a.Term("λu:int. λv:int. u ≡ v (mod n)"))))
+	}),
+})}
+
+// ModularInverseUnique — an inverse of x modulo n is unique modulo n.
+// Read as remainders, the first inverse equation multiplied by v leaves
+// v's remainder and the second multiplied by u leaves u's, and the two
+// triple products are one product.
+var ModularInverseUnique = modularInverseUniqueThm{family.Add(registry.ProofEntry{
+	Name: "ModularInverseUnique",
+	Key:  "prop_562dee4e402a4e82",
+	Build: family.Theorem(Statement{
+		Binders: "∀x u v n:int.",
+		Hypotheses: []string{
+			"x * u ≡ &1 (mod n)",
+			"x * v ≡ &1 (mod n)",
+		},
+		Conclusion: "u ≡ v (mod n)",
+	}, func(a *Argument, x, u, v, n *Expr[Int], left, right Fact) {
+		one := a.TermAs[Int]("&1")
+		leftProduct := a.Have(
+			"multiplying the first inverse equation by v gives v",
+			"rem(x * u * v, n) = rem(v, n)",
+			By(
+				Normalized,
+				left,
+				CongruentIffSameRem.At(a.TermAs[Int]("x * u"), one, n),
+				RemOfProductReducedFactor.At(a.TermAs[Int]("x * u"), v, n),
+				RemOfProductReducedFactor.At(one, v, n),
+				int_real_lift.MulLeftIdentity.At(v)))
+		rightProduct := a.Have(
+			"multiplying the second inverse equation by u gives u",
+			"rem(x * v * u, n) = rem(u, n)",
+			By(
+				Normalized,
+				right,
+				CongruentIffSameRem.At(a.TermAs[Int]("x * v"), one, n),
+				RemOfProductReducedFactor.At(a.TermAs[Int]("x * v"), u, n),
+				RemOfProductReducedFactor.At(one, u, n),
+				int_real_lift.MulLeftIdentity.At(u)))
+		swap := a.Have(
+			"the two triple products agree",
+			"x * u * v = x * v * u",
+			ByArith())
+		a.Show(
+			"both inverses therefore leave the same remainder",
+			By(swap, leftProduct, rightProduct, CongruentIffSameRem.At(u, v, n)))
 	}),
 })}
 

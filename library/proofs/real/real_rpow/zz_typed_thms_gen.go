@@ -61,6 +61,18 @@ func (th logRpowSeriesConvergesThm) At(σ Typed[Real]) Fact {
 	return At(th.entry, σ)
 }
 
+type monotoneMultiplicativePowerThm struct{ entry *registry.ProofEntry }
+
+func (th monotoneMultiplicativePowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monotoneMultiplicativePowerThm) DepName() string { return th.entry.Name }
+
+func (th monotoneMultiplicativePowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monotoneMultiplicativePowerThm) At(f Typed[Fun[Nat, Real]], n Typed[Nat]) Fact {
+	return At(th.entry, f, n)
+}
+
 type realRpowDefThm struct{ entry *registry.ProofEntry }
 
 func (th realRpowDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -99,6 +111,18 @@ func (th rpowAddOneThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th rpowAddOneThm) At(x, a Typed[Real]) Fact {
 	return At(th.entry, x, a)
+}
+
+type rpowBaseInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th rpowBaseInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rpowBaseInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th rpowBaseInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rpowBaseInjectiveThm) At(x, y, a Typed[Real]) Fact {
+	return At(th.entry, x, y, a)
 }
 
 type rpowDerivativeBaseThm struct{ entry *registry.ProofEntry }
@@ -230,6 +254,30 @@ func (th rpowLessBaseNegativeThm) Read(instance any) rpowLessBaseNegativeReading
 }
 
 func (th rpowLessBaseNegativeReading) At(a Typed[Real]) Fact {
+	return th.fact.At(a)
+}
+
+type rpowLessEqBaseThm struct{ entry *registry.ProofEntry }
+
+func (th rpowLessEqBaseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rpowLessEqBaseThm) DepName() string { return th.entry.Name }
+
+func (th rpowLessEqBaseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rpowLessEqBaseThm) At(x, y, a Typed[Real]) Fact {
+	return At(th.entry, x, y, a)
+}
+
+type rpowLessEqBaseReading struct{ fact Fact }
+
+func (th rpowLessEqBaseReading) AsFact() Fact { return th.fact }
+
+func (th rpowLessEqBaseThm) Read(instance any) rpowLessEqBaseReading {
+	return rpowLessEqBaseReading{fact: Read(th.entry, instance)}
+}
+
+func (th rpowLessEqBaseReading) At(a Typed[Real]) Fact {
 	return th.fact.At(a)
 }
 
@@ -461,6 +509,18 @@ func (th rpowTailSumBoundThm) At(x Typed[Real], N, M Typed[Nat]) Fact {
 	return At(th.entry, x, N, M)
 }
 
+type rpowTendsToZeroThm struct{ entry *registry.ProofEntry }
+
+func (th rpowTendsToZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th rpowTendsToZeroThm) DepName() string { return th.entry.Name }
+
+func (th rpowTendsToZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th rpowTendsToZeroThm) At(u Typed[Fun[Nat, Real]], a Typed[Real]) Fact {
+	return At(th.entry, u, a)
+}
+
 type rpowZeroBaseThm struct{ entry *registry.ProofEntry }
 
 func (th rpowZeroBaseThm) Entry() *registry.ProofEntry { return th.entry }
@@ -482,5 +542,17 @@ func (th rpowZeroExponentThm) DepName() string { return th.entry.Name }
 func (th rpowZeroExponentThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th rpowZeroExponentThm) At(x Typed[Real]) Fact {
+	return At(th.entry, x)
+}
+
+type sqrtDerivativeThm struct{ entry *registry.ProofEntry }
+
+func (th sqrtDerivativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sqrtDerivativeThm) DepName() string { return th.entry.Name }
+
+func (th sqrtDerivativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sqrtDerivativeThm) At(x Typed[Real]) Fact {
 	return At(th.entry, x)
 }

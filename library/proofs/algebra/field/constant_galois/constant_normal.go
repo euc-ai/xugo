@@ -707,7 +707,7 @@ var ConstantTraceDual = constantTraceDualThm{family.Add(registry.ProofEntry{
 				BySets(EInL, lInC))
 			_, nonzero := a.UnpackAs[A](
 				GroupPremises(
-					data[1], data[8], M, data[9], form[0], field_automorphism.GaloisTraceNonzero.At(m, K, composite)),
+					data[8], M, form[0], field_automorphism.GaloisTraceNonzero.At(m, K, composite)),
 				"b")
 			f, onBasis := a.ObtainAs[A](
 				"the form does not vanish on all of E, which spans the composite",

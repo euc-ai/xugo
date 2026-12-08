@@ -303,7 +303,7 @@ func EmitMember(
 	loadConstMeta ext.LoadConstMeta,
 	opts EmitOptions,
 ) (EmitResult, error) {
-	return emitMemberWithReservedImports(sections, loadConstMeta, opts, nil, nil)
+	return emitMemberReserving(sections, loadConstMeta, opts, nil, nil, nil)
 }
 
 // SectionOrder decides which of the given sections a member renders,
@@ -356,6 +356,7 @@ func SectionOrder(sections []*proof.DetailedProofProto, loadConstMeta ext.LoadCo
 		return theoremOrder(sections, theorems, loadConstMeta, opts)
 	}
 	e.planSectionCites()
+	e.planCiteDischarges()
 	e.planByInductions()
 	e.planHypothesisVerbs()
 	e.collectSymbols()
@@ -496,15 +497,18 @@ func (err *SectionOrderError) Error() string {
 	return fmt.Sprintf("sections %v are cited by no section the member's statement reaches", err.Uncited)
 }
 
-// emitMemberWithReservedImports renders the member, its symbols kept off
-// importIdents and its texts checked beside the declared variables
-// declaredSeed names (_Emitter.declaredSeed).
-func emitMemberWithReservedImports(
+// emitMemberReserving renders the member, its symbols and parameters
+// kept off reservedNames (_Emitter.reservedNames), its texts checked
+// beside the declared variables declaredSeed names
+// (_Emitter.declaredSeed) and its labels folding the abbreviations
+// labelAbbrev names (_Emitter.labelAbbrev).
+func emitMemberReserving(
 	sections []*proof.DetailedProofProto,
 	loadConstMeta ext.LoadConstMeta,
 	opts EmitOptions,
-	importIdents map[string]bool,
+	reservedNames map[string]bool,
 	declaredSeed map[string]core.HolType,
+	labelAbbrev map[string]bool,
 ) (EmitResult, error) {
 	if opts.Family == "" {
 		return EmitResult{}, fmt.Errorf("EmitOptions.Family is required — every rendered file is a family member")
@@ -515,14 +519,16 @@ func emitMemberWithReservedImports(
 	if len(sections) == 0 {
 		return EmitResult{}, fmt.Errorf("empty section list")
 	}
-	e, err := newEmitter(loadConstMeta, opts, importIdents, declaredSeed)
+	e, err := newEmitter(loadConstMeta, opts, reservedNames, declaredSeed)
 	if err != nil {
 		return EmitResult{}, err
 	}
+	e.labelAbbrev = labelAbbrev
 	if err := e.decodeSections(sections); err != nil {
 		return EmitResult{}, err
 	}
 	e.planSectionCites()
+	e.planCiteDischarges()
 	e.planByInductions()
 	e.planHypothesisVerbs()
 	e.collectSymbols()
@@ -547,7 +553,7 @@ func emitMemberWithReservedImports(
 		if declaredSeed != nil {
 			return EmitResult{}, err
 		}
-		return emitMemberWithReservedImports(sections, loadConstMeta, opts, importIdents, declared)
+		return emitMemberReserving(sections, loadConstMeta, opts, reservedNames, declared, labelAbbrev)
 	}
 	for step, facts := range e.branchFacts {
 		if !e.branchFactOpened[step] {
@@ -555,15 +561,24 @@ func emitMemberWithReservedImports(
 				"its uses name a fact the member never declares", facts[0].ident)
 		}
 	}
-	// Rendering discovers the dependency imports. If a symbol took one
-	// of their package names, allocate the symbols again with those
-	// names reserved; the dependency expressions retain their qualifiers.
+	for step, takes := range e.partsTaken {
+		if !e.partsTakenOpened[step] {
+			return EmitResult{}, fmt.Errorf("emit: the step above which %s is taken is rendered by no step renderer that opens it — "+
+				"its uses name a slice the member never declares", takes[0].ident)
+		}
+	}
+	// Rendering discovers the dependency imports, and the statement
+	// letters the member spells as types. If a symbol took a package's
+	// name, or a symbol or a parameter a spelled letter
+	// (spelledLettersTaken), allocate them again with those names
+	// reserved; the dependency expressions retain their qualifiers and
+	// the letters their phantoms.
 	file, err := parser.ParseFile(token.NewFileSet(), "member.go", src, parser.ImportsOnly)
 	if err != nil {
 		return EmitResult{}, fmt.Errorf("emit: parse rendered imports: %w", err)
 	}
 	reserved := map[string]bool{}
-	for name := range importIdents {
+	for name := range reservedNames {
 		reserved[name] = true
 	}
 	collision := false
@@ -574,8 +589,22 @@ func emitMemberWithReservedImports(
 			collision = true
 		}
 	}
+	for _, letter := range e.spelledLettersTaken() {
+		reserved[letter] = true
+		collision = true
+	}
 	if collision {
-		return emitMemberWithReservedImports(sections, loadConstMeta, opts, reserved, declaredSeed)
+		return emitMemberReserving(sections, loadConstMeta, opts, reserved, declaredSeed, labelAbbrev)
+	}
+	// A label folds every entry of the tables the sections were read
+	// under, and the member's Statement literal declares the entries its
+	// labels spell beside the ones its parsed texts do. A member whose
+	// door has no literal to declare on — one string, an Instance — has
+	// its labels spell entries nothing declares: it is rendered again,
+	// its labels folding the declared entries alone. The parsed texts do
+	// not read the labels, so that rendering declares the same entries.
+	if labelAbbrev == nil && e.labelsSpellUndeclared() {
+		return emitMemberReserving(sections, loadConstMeta, opts, reservedNames, declaredSeed, e.declaredAbbreviations())
 	}
 	src, err = importAuthoring(src)
 	if err != nil {
@@ -591,18 +620,21 @@ func emitMemberWithReservedImports(
 }
 
 // newEmitter is an emitter for one rendering under opts, its symbols
-// kept off importIdents and its texts checked beside declaredSeed.
-func newEmitter(loadConstMeta ext.LoadConstMeta, opts EmitOptions, importIdents map[string]bool, declaredSeed map[string]core.HolType) (*_Emitter, error) {
+// and parameters kept off reservedNames and its texts checked beside
+// declaredSeed.
+func newEmitter(loadConstMeta ext.LoadConstMeta, opts EmitOptions, reservedNames map[string]bool, declaredSeed map[string]core.HolType) (*_Emitter, error) {
 	abbrevTable, err := dsl.ParseAbbreviations(opts.Abbreviations)
 	if err != nil {
 		return nil, fmt.Errorf("EmitOptions.Abbreviations: %v", err)
 	}
 	e := &_Emitter{
 		opts:            opts,
-		importIdents:    importIdents,
+		reservedNames:   reservedNames,
 		loadConstMeta:   loadConstMeta,
 		abbrevTable:     abbrevTable,
 		abbrevUsed:      map[string]bool{},
+		abbrevShown:     map[string]bool{},
+		abbrevDeclared:  map[string]bool{},
 		constIdent:      map[_ConstKey]string{},
 		constMeta:       map[string]core.ConstTermMeta{},
 		constInstType:   map[string]core.HolType{},
@@ -661,9 +693,22 @@ type _BranchFact struct {
 }
 
 type _Emitter struct {
-	opts          EmitOptions
-	importIdents  map[string]bool
+	opts EmitOptions
+	// reservedNames are the Go names an earlier rendering of the member
+	// found its file to hold outside its symbols and its parameters: the
+	// packages it imports, and the statement letters it spells as types
+	// where a symbol or a parameter had taken the letter
+	// (spelledLettersTaken). No symbol and no parameter takes one
+	// (reservedIdent).
+	reservedNames map[string]bool
 	loadConstMeta ext.LoadConstMeta
+
+	// lettersSpelled are the statement letters this rendering spelled as
+	// Go types, each the phantom of its type variable — `TermAs[A]`,
+	// `Inst[A]()`, `*Expr[Set[A]]` — and lettersInBodies those of them a
+	// closure's body spelled, where the closure's parameters are in
+	// scope (noteLetters).
+	lettersSpelled, lettersInBodies map[string]bool
 
 	// abbrevTable is EmitOptions.Abbreviations parsed, nil for none;
 	// abbrevUsed the names the member's rendered texts spell — its
@@ -672,6 +717,18 @@ type _Emitter struct {
 	// stand on (usedAbbreviations, headlineArg).
 	abbrevTable *dsl.AbbreviationTable
 	abbrevUsed  map[string]bool
+	// abbrevShown is the names the member's labels and context comments
+	// spell (noteShown), which its Statement literal declares beside
+	// the ones its parsed texts spell (spelledAbbreviations), and
+	// abbrevDeclared the names of the entries that literal holds
+	// (noteDeclared). labelAbbrev, where set, is the names a label may
+	// fold — the entries a first rendering declared and the chapter's
+	// (declaredAbbreviations), for a member whose door has no literal
+	// to declare on; nil on that first rendering, whose labels fold
+	// every entry.
+	abbrevShown    map[string]bool
+	abbrevDeclared map[string]bool
+	labelAbbrev    map[string]bool
 
 	// reader is the pool reader for the section currently being emitted,
 	// set at each section's entry. Every goal / term / prop ref in that
@@ -681,6 +738,10 @@ type _Emitter struct {
 	printer *ext.GoTermPrinter
 
 	sections []*_SectionEmit
+
+	// forms are the canonical and install forms of the statements read
+	// so far (emit_forms.go).
+	forms _Forms
 
 	// hypHandleByUse maps a recorded use of a hypothesis — a
 	// hyp-addressing ministep (Rw / Subst / CongrArg / a simp at a
@@ -706,11 +767,24 @@ type _Emitter struct {
 	branchFacts      map[*proof.StepProto][]_BranchFact
 	branchFactOpened map[*proof.StepProto]bool
 
+	// partsTaken maps a step that opens a Have's proof to the facts
+	// whose parts are taken above it (partsReadOf): the step renders as
+	// a Derive block opening with their a.Conjuncts (renderPartsTaken).
+	// partsTakenOpened marks the steps rendered so far.
+	partsTaken       map[*proof.StepProto][]_PartsTake
+	partsTakenOpened map[*proof.StepProto]bool
+
 	// simpRulesKeptByStep maps a recorded simp_with step to the rules
 	// the rendering keeps (simpRulesKept), noted for the symbol walk
 	// before any step renders (noteSimpRulesKept); a step not noted
 	// prints every rule.
 	simpRulesKeptByStep map[*proof.StepProto][]bool
+	// simpFusionByStep holds, per simp_with step, the fused Simp its
+	// record renders as, nil where the step keeps its recorded SimpWith
+	// (simpFusion). It is planned once: the walk that names the resident
+	// hypotheses a block's steps use reads which rules the fused form
+	// spells as resident facts, before any step renders.
+	simpFusionByStep map[*proof.StepProto]*_SimpFusion
 
 	// byInductions maps the first assert of a recorded induction by a
 	// cited principle — the obligations asserted one each, the by that
@@ -749,10 +823,23 @@ type _Emitter struct {
 	// a boundary fixes — each Skolem and the binder name it is aliased
 	// by, which no registration-only ctx.Var repeats — and extraImports
 	// the packages the signatures and the cards spell.
-	boundHyps       []*boundHyp
-	boundNames      map[string]bool
-	boundVars       map[string]bool
-	surfaceSkolems  []boundSkolem
+	boundHyps []*boundHyp
+	// boundHypsAt records the surviving parameters where some antecedent
+	// was dropped. A later assumption with the same content has its own handle.
+	boundHypsAt    map[*proof.StepProto][]*boundHyp
+	boundHypStep   *proof.StepProto
+	boundNames     map[string]bool
+	boundVars      map[string]bool
+	surfaceSkolems []boundSkolem
+	// blockDeclared is the witnesses the Obtains of the blocks rendering
+	// now have opened, in order: each declared in the script's parse
+	// scope by its verb, for the rest of its block (blockDeclares).
+	blockDeclared []core.VarTerm
+	// receiverGoal is the goal the Argument a text is written for
+	// (argumentReceiver) stands at when the statement being rendered
+	// runs — the texts in its arguments are read then, at its doors
+	// (standAt); nil where no block's statement is being rendered.
+	receiverGoal    core.Prop
 	closureReceiver string
 	extraImports    map[string]bool
 	// splitSkolems are the Skolems of a member of several sections that
@@ -781,8 +868,9 @@ type _Emitter struct {
 	// rendering. checkedTexts are those texts, as chosen, re-read in the
 	// scope the replay gives them once the rendering knows it
 	// (verifyTextsAtReplayScope).
-	declaredSeed map[string]core.HolType
-	checkedTexts []_CheckedText
+	declaredSeed        map[string]core.HolType
+	checkedTexts        []_CheckedText
+	checkedWitnessTexts []_CheckedWitnessText
 
 	// typedefsInScope is the typedef metatypes whose phantom the family
 	// the member lands in has in scope (phantomInScope), read once;
@@ -838,10 +926,24 @@ type _Emitter struct {
 	// sectionCites holds, per `assert` step whose claim an earlier
 	// section of the member proves, how the assert renders as a cite of
 	// that section's node (planSectionCites); sectionCitedSteps are the
-	// steps of those claims' recorded proofs, which the cite stands for
-	// and no rendering prints.
+	// steps a cite stands for and no rendering prints: those claims'
+	// recorded proofs, and the steps of a witnessed cite's own guard
+	// discharge (planCiteDischarge).
 	sectionCites      map[*proof.StepProto]sectionCite
 	sectionCitedSteps map[*proof.StepProto]bool
+
+	// citeDischargeSplits are the modus ponens steps of the guard
+	// discharge a grounding verb runs after its own grounding, which the
+	// verb stands for (planCiteDischarge): the step tree is read without
+	// them (stepTree). groundDischarged are the groundings such steps
+	// were folded under: one a cite does not fuse with renders as the
+	// verb that grounds a resident fact and discharges, GroundHyp.
+	// citeUnfused are the groundings whose record lacks a discharge the
+	// cite verb would run, so the cite and its grounding keep their own
+	// renderings.
+	citeDischargeSplits map[*proof.StepProto]bool
+	groundDischarged    map[*proof.StepProto]bool
+	citeUnfused         map[*proof.StepProto]bool
 
 	// sectionTextForm[i] holds section i's statement as parser text
 	// (every member section is spelled as text — family.Theorem,
@@ -879,11 +981,13 @@ type _Emitter struct {
 	// chartered spelling for genuine nesting).
 	deriveDepth int
 
-	// registerableVarNames is the set of free-var NAMES emit may declare
-	// via ctx.Var (collected at exactly one type). Computed once after
-	// assignVarIdents; read by textDoorScope, varOverrideEntries and
-	// renderDecls.
-	registerableVarNames map[string]bool
+	// registerableVars maps each free-var name emit may declare via
+	// ctx.Var to the one type it declares it at: a name the member holds
+	// at that type alone (computeRegisterableVarNames, bindSurface). A
+	// variable registers only at its name's type (registersAt), so no
+	// ctx.Var registers a name at a second type. Read by textDoorScope,
+	// varOverrideEntries, witnessText and renderDecls.
+	registerableVars map[string]core.HolType
 
 	// caps is the dependency-capability list computed once by
 	// dependencyCapabilities, returned as EmitResult.Capabilities.
@@ -985,8 +1089,7 @@ func (e *_Emitter) decodeSections(sections []*proof.DetailedProofProto) error {
 		}
 		e.reader = s.reader
 		s.goal, _ = e.reader.Prop(d.Steps[0].Goal)
-		normalized, _ := proof.Normalize(s.goal)
-		s.outKey, s.normKey = s.goal.AlphaKey(), normalized.AlphaKey()
+		s.outKey, s.normKey = s.goal.AlphaKey(), e.normalize(s.goal).AlphaKey()
 		e.sections = append(e.sections, s)
 	}
 	return nil
@@ -1056,7 +1159,7 @@ func (e *_Emitter) readingSection() *_SectionEmit {
 func (e *_Emitter) collectSymbols() {
 	for _, s := range e.sections {
 		e.reader = s.reader
-		e.noteSimpRulesKept(buildMSTree(s.detailedSteps))
+		e.noteSimpRulesKept(e.stepTree(s.detailedSteps))
 		// A section's statement is spelled as the pre-Normalize goal the
 		// recorded steps actually saw (sectionInitGoal); walk that exact
 		// prop so the consts/vars its text reads get declared.
@@ -1158,11 +1261,20 @@ func (e *_Emitter) walkMiniStep(step *proof.StepProto) {
 		{
 			e.walkTerm(e.reader.Term(s.Witness))
 		}
+	case *proof.StepProto_ClearHyps:
+		goal, _ := e.reader.Prop(step.Goal)
+		for _, index := range s.ClearHyps.GetHypIndices() {
+			e.walkTerm(goal.Hyp(int(index)))
+		}
+	case *proof.StepProto_Rw:
+		goal, _ := e.reader.Prop(step.Goal)
+		e.walkTerm(goal.Hyp(int(s.Rw.GetHypIndex())))
 	case *proof.StepProto_Specialize:
-		// specialize composite (proto tag 52): every witness term of every
-		// per-hyp entry becomes a Go reference at the call site.
+		// Specialize names the source hypotheses and their witnesses.
 		if s.Specialize != nil {
+			goal, _ := e.reader.Prop(step.Goal)
 			for _, h := range s.Specialize.GetHyps() {
+				e.walkTerm(goal.Hyp(int(h.GetHypIndex())))
 				for _, ref := range h.GetWitnesses() {
 					e.walkTerm(e.reader.Term(ref))
 				}
@@ -1287,8 +1399,14 @@ func (e *_Emitter) walkMiniStep(step *proof.StepProto) {
 		// such, and walking them held a name at an instance the member
 		// never spells, one every text then passed as a scope override.
 		// A reading prints its entries and the hypothesis it is under,
-		// never its derived statement.
+		// never its derived statement. A simp at a hypothesis no handle
+		// names prints that hypothesis's statement (simpCallExpr).
 		if s.SimpWith != nil {
+			if at := s.SimpWith.GetAtHyp(); at > 0 {
+				if goal, _ := e.reader.Prop(step.Goal); goal != nil && int(at) <= goal.NumHyps() {
+					e.walkTerm(goal.Hyp(int(at - 1)))
+				}
+			}
 			kept := e.simpRulesKeptByStep[step]
 			for i, ref := range s.SimpWith.GetRules() {
 				if reading := simpRuleReading(s.SimpWith, i); reading != nil {
@@ -1632,7 +1750,7 @@ func (e *_Emitter) renderFamilyDefineFile(s *_SectionEmit, c core.ConstTerm, mea
 	isLift := measure == nil && proof.IsQuotientLiftConst(c, managerResolver())
 	var obligation string
 	if measure != nil || isLift {
-		root := buildMSTree(s.detailedSteps)
+		root := e.stepTree(s.detailedSteps)
 		var tb strings.Builder
 		for _, ch := range root.children {
 			e.renderStepExpr(&tb, s, ch, "\t\t")
@@ -2161,7 +2279,7 @@ func (e *_Emitter) renderFamilyDefineSpecFile(s *_SectionEmit, consts []core.Con
 	// struct-literal position with no Script in scope, and a real
 	// existence proof references declared consts/vars and env-bound
 	// constructors.
-	root := buildMSTree(s.detailedSteps)
+	root := e.stepTree(s.detailedSteps)
 	var eb strings.Builder
 	for _, ch := range root.children {
 		e.renderStepExpr(&eb, s, ch, "\t\t\t")
@@ -2388,7 +2506,7 @@ func (e *_Emitter) renderFamilyDefineTypeFile(s *_SectionEmit, abs core.ConstTer
 	// as the Existence field.
 	existenceExpr := ""
 	if !td.Trivial {
-		root := buildMSTree(s.detailedSteps)
+		root := e.stepTree(s.detailedSteps)
 		if root == nil || len(root.children) != 1 {
 			panic("emit: a type-definition section with a proved inhabitation records exactly one child")
 		}
@@ -2532,7 +2650,7 @@ func (e *_Emitter) renderFamilyDefineQuotientFile(s *_SectionEmit, mk core.Const
 	// leaf it is (a landed entry by key, else the session-define tier's
 	// conventional name) — marked so it is a declared dep, and spelled
 	// as the Equivalence field.
-	root := buildMSTree(s.detailedSteps)
+	root := e.stepTree(s.detailedSteps)
 	if root == nil || len(root.children) != 1 {
 		panic("emit: a quotient-definition section records exactly one child, the equivalence")
 	}
@@ -2831,7 +2949,7 @@ func (e *_Emitter) readLawDoor(s *_SectionEmit) (lawDoor, bool) {
 	if !ok || e.opts.StructureDoorInUse != nil && !e.opts.StructureDoorInUse(string(pred.Name())) {
 		return lawDoor{}, false
 	}
-	root := e.foldFinallyTails(buildMSTree(s.detailedSteps))
+	root := e.foldFinallyTails(e.stepTree(s.detailedSteps))
 	sq, isStrip := root.step.Step.(*proof.StepProto_StripQuant)
 	if !isStrip || (sq.StripQuant != nil && sq.StripQuant.HypIndex != nil) || len(root.children) != 1 {
 		return lawDoor{}, false
@@ -3052,7 +3170,7 @@ func (e *_Emitter) readInstanceDoor(s *_SectionEmit) (instanceDoor, bool) {
 	if !isConst || len(components) == 0 {
 		return instanceDoor{}, false
 	}
-	root := buildMSTree(s.detailedSteps)
+	root := e.stepTree(s.detailedSteps)
 	if parametric {
 		sq, strips := root.step.Step.(*proof.StepProto_StripQuant)
 		if !strips || (sq.StripQuant != nil && sq.StripQuant.HypIndex != nil) || len(root.children) != 1 {
@@ -3195,7 +3313,10 @@ func (e *_Emitter) renderInstanceCaseBody(s *_SectionEmit, branch *msNode) strin
 	if staircase {
 		e.renderDeriveStatements(&steps, s, chain, tail, "a", "\t\t\t\t")
 	} else {
+		branchGoal, _ := e.reader.Prop(branch.step.Goal)
+		restore := e.standAt(branchGoal)
 		e.renderStepExpr(&steps, s, branch, "\t\t\t")
+		restore()
 	}
 	var decls strings.Builder
 	e.renderDecls(&decls)
@@ -3749,6 +3870,8 @@ func (e *_Emitter) renderFamilyStepsFrom(b *strings.Builder, s *_SectionEmit, ro
 		e.renderDeriveStatements(b, s, chain, tail, recv, "\t\t")
 		return
 	}
+	rootGoal, _ := e.reader.Prop(root.step.Goal)
+	defer e.standAt(rootGoal)()
 	fmt.Fprintf(b, "\t\t%s.Do(\n", recv)
 	e.renderStepExpr(b, s, root, "\t\t\t")
 	fmt.Fprintf(b, "\t\t)\n")
@@ -3762,7 +3885,7 @@ func (e *_Emitter) renderFamilyStepsFrom(b *strings.Builder, s *_SectionEmit, ro
 // steps reference — for a simp rule, by whether the Simp fusion cited
 // it or the pinned literal spelled it out.
 func (e *_Emitter) renderFamilyBody(b *strings.Builder, s *_SectionEmit) {
-	e.renderFamilyBodyFrom(b, s, e.foldFinallyTails(buildMSTree(s.detailedSteps)))
+	e.renderFamilyBodyFrom(b, s, e.foldFinallyTails(e.stepTree(s.detailedSteps)))
 }
 
 // renderFamilyBodyFrom is renderFamilyBody from a node of the section's
@@ -3987,22 +4110,26 @@ func (e *_Emitter) sortedDepNames() []string {
 // (`X := ctx.Const(…)`) only when a rendered Go expression references
 // it, and a registration-only line is dropped when nothing needs it —
 // the family vocabulary already registers the name, or (for a var) no
-// rendered text mentions it.
+// rendered text mentions it. A name the family's vocabulary serves is
+// registered by no line at all: a Go expression that references it
+// binds the value alone (`X := ctx.ConstAt(…)`), since ctx.Const would
+// pin the name to this instance for every text the member parses after
+// it, where the vocabulary reads it at the instance each text needs.
 func (e *_Emitter) renderDecls(b *strings.Builder) {
 	var constLines []string
 	for _, ident := range sortedValues(e.constIdent) {
 		meta := e.constMeta[ident]
 		typeExpr := e.printer.PrintType(e.constInstType[ident])
+		if e.familyDeclaresConst(string(meta.Name())) {
+			if e.goUsedConst[ident] {
+				constLines = append(constLines, fmt.Sprintf("\t%s := ctx.ConstAt(%q, %s)\n",
+					ident, string(meta.Name()), typeExpr))
+			}
+			continue
+		}
 		if e.goUsedConst[ident] {
 			constLines = append(constLines, fmt.Sprintf("\t%s := ctx.Const(%q, %s)\n",
 				ident, string(meta.Name()), typeExpr))
-			continue
-		}
-		// A registration-only declaration of a name the family's
-		// vocabulary already installs is redundant (EmitOptions.
-		// FamilyVocab): the member's texts parse under the family
-		// scope, which carries the name before the body runs.
-		if e.familyDeclaresConst(string(meta.Name())) {
 			continue
 		}
 		constLines = append(constLines, fmt.Sprintf("\tctx.Const(%q, %s)\n",
@@ -4053,32 +4180,43 @@ func (e *_Emitter) renderDecls(b *strings.Builder) {
 
 // registersVar reports whether the member's declarations register the
 // variable of ident id in the script's parse scope — `ctx.Var`, where
-// `Var` builds a term and registers nothing: a variable the Go body
-// uses, held at one type, that is a variable of the proof — free in a
-// goal some step sees (goalFrees), or read by a rendered text — or one
-// only a rendered text reads (scopeOnlyVarDeclared). A variable the Go
-// body uses only to build a term that binds it (`ForAll(n)(…)`, a λ's
-// binder) is no name of the script's: registered, it would be the `n`
-// every later text and every closure binding an `n` reads.
-// renderDecls declares by it, and the replay scope a text is checked
-// in (replayScopeVars) is read off it.
+// `Var` builds a term and registers nothing: a variable at the one type
+// its name registers at (registersAt) that the Go body uses and that is
+// a variable of the proof — free in a goal some step sees (goalFrees),
+// or read by a rendered text — or one only a rendered text reads
+// (scopeOnlyVarDeclared). A variable the Go body uses only to build a
+// term that binds it (`ForAll(n)(…)`, a λ's binder) is no name of the
+// script's: registered, it would be the `n` every later text and every
+// closure binding an `n` reads. renderDecls declares by it, and the
+// replay scope a text is checked in (replayScopeVars) is read off it.
 func (e *_Emitter) registersVar(id string) bool {
 	v := e.varDecl[id]
 	name := string(v.Name())
+	if !e.registersAt(name, v.Type()) {
+		return false
+	}
 	if e.goUsedVar[id] {
-		return e.registerableVarNames[name] && (e.goalFrees[_VarKey{v.Name(), v.Type().Key()}] || e.textScopeVars[name])
+		return e.goalFrees[_VarKey{v.Name(), v.Type().Key()}] || e.textScopeVars[name]
 	}
 	return e.scopeOnlyVarDeclared(name)
 }
 
+// registersAt reports whether a ctx.Var may register name at ty: the
+// member holds the name at that type alone (registerableVars).
+func (e *_Emitter) registersAt(name string, ty core.HolType) bool {
+	held, ok := e.registerableVars[name]
+	return ok && held.Equals(ty)
+}
+
 // scopeOnlyVarDeclared reports whether a var the Go body never
-// references is still declared for its ParseScope entry: exactly when a
-// rendered text mentions the name (textScopeVars — the bodies render
-// before the declarations, so this is known) and neither the family's
-// own vocabulary (EmitOptions.FamilyVocab) nor the closure's boundary
-// (boundVars) already registers it.
+// references, at its name's registered type, is still declared for its
+// ParseScope entry: exactly when a rendered text mentions the name
+// (textScopeVars — the bodies render before the declarations, so this
+// is known) and neither the family's own vocabulary
+// (EmitOptions.FamilyVocab) nor the closure's boundary (boundVars)
+// already registers it.
 func (e *_Emitter) scopeOnlyVarDeclared(name string) bool {
-	return e.registerableVarNames[name] && !e.familyDeclaresVar(name) && e.textScopeVars[name] && !e.boundVars[name]
+	return !e.familyDeclaresVar(name) && e.textScopeVars[name] && !e.boundVars[name]
 }
 
 // sectionConstOverrides returns the Go expressions for the per-section
@@ -4253,8 +4391,13 @@ func (e *_Emitter) sectionInitGoal(s *_SectionEmit) core.Prop {
 // renders as one verb), then the case-eligible / Expect block forms,
 // then the plain ministep followed by its children.
 func (e *_Emitter) renderStepExpr(b *strings.Builder, s *_SectionEmit, n *msNode, indent string) {
+	defer e.withBoundHypStep(n.step)()
 	if facts, binds := e.branchFacts[n.step]; binds && !e.branchFactOpened[n.step] {
 		e.renderBranchFact(b, s, n, facts, indent)
+		return
+	}
+	if takes := e.partsTaken[n.step]; len(takes) > 0 && !e.partsTakenOpened[n.step] {
+		e.renderPartsTaken(b, s, n, takes, indent)
 		return
 	}
 	if n.finallyFold > 0 {
@@ -4434,17 +4577,11 @@ func (e *_Emitter) condRewriteLeftToBasic(n *msNode) bool {
 // as the positional form's. The step's own goal decides: only a step
 // addressing the introduced hypothesis at its UNCHANGED content (the
 // same identity the handle resolves at replay) takes the handle; a
-// step addressing a hyp no branch introduced keeps its positional
-// spelling, which the lint then names.
+// step addressing a different hypothesis uses the step's own renderer.
 //
-// A step granting SEVERAL hypotheses — a constructor with two
-// recursive arguments — has the closure form too (GivenEach:
-// func(b *Argument, left, right Fact) / func(b *Argument, ihs []Fact),
-// hypotheses in the constructor's argument order), but that order is
-// the induction template's, which the recorded tree does not carry; so
-// such a branch stays positional here and SAYS SO in a comment naming
-// the lint and the closure to rewrite it into, instead of handing the
-// author a body that fails a gate without a word.
+// A step granting several hypotheses leaves their constructor order
+// implicit. Content-addressed rewrites render directly. A comment
+// names GivenEach for the forms that still require an index.
 //
 // Returns false — nothing written — when the branch is not this shape;
 // the caller renders the flat action list as before.
@@ -4461,35 +4598,57 @@ func (e *_Emitter) renderGivenBranch(b *strings.Builder, s *_SectionEmit, parent
 	// hypothesis each addresses (at unchanged content). A step a Derive
 	// block already bound to a Have handle is that handle's.
 	uses := make([][]*proof.StepProto, len(introduced))
-	total := 0
-	var visit func(n *msNode)
-	visit = func(n *msNode) {
+	total, positional := 0, 0
+	var visit func(n *msNode, live []core.Term)
+	visit = func(n *msNode, live []core.Term) {
 		if n == nil || e.sectionCitedSteps[n.step] {
 			return
 		}
-		if idx, ok := e.hypAddressedByStep(n.step); ok {
+		goal, _ := e.reader.Prop(n.step.Goal)
+		if goal == nil {
+			return
+		}
+		// A later assertion can give the same proposition a new handle.
+		// Carry each introduced hypothesis only through goals that retain it.
+		retained := live
+		copied := false
+		for k, h := range live {
+			if h != nil && !goal.AnyHyp(h.AlphaEquals) {
+				if !copied {
+					retained = slices.Clone(live)
+					copied = true
+				}
+				retained[k] = nil
+			}
+		}
+		if idx, ok := e.hypAddressedByStep(n.step); ok && idx < goal.NumHyps() {
 			if _, bound := e.hypHandleByUse[_HypUse{step: n.step}]; !bound {
-				if goal, _ := e.reader.Prop(n.step.Goal); goal != nil && idx < goal.NumHyps() {
-					for k, h := range introduced {
-						if goal.Hyp(idx).AlphaEquals(h) {
-							uses[k] = append(uses[k], n.step)
-							total++
-							break
+				for k, h := range retained {
+					if h != nil && goal.Hyp(idx).AlphaEquals(h) {
+						uses[k] = append(uses[k], n.step)
+						total++
+						switch n.step.Step.(type) {
+						case *proof.StepProto_Subst, *proof.StepProto_CongrArg:
+							positional++
 						}
+						break
 					}
 				}
 			}
 		}
 		for _, c := range n.children {
-			visit(c)
+			visit(c, retained)
 		}
 	}
-	visit(child)
+	visit(child, introduced)
 	if total == 0 {
 		return false
 	}
 	if len(introduced) > 1 {
-		fmt.Fprintf(b, "%s// NOTE: this branch rewrites with %d of the %d hypotheses the step introduced,\n", indent, total, len(introduced))
+		if positional == 0 {
+			return false
+		}
+		fmt.Fprintf(b, "%s// NOTE: this branch has %d indexed uses of its %d introduced hypotheses,\n", indent, positional, len(introduced))
 		fmt.Fprintf(b, "%s// addressed by POSITION below — TestLintNoPositionalHypIndices refuses that in a\n", indent)
 		fmt.Fprintf(b, "%s// chapter file. Take them as values in the constructor's argument order:\n", indent)
 		fmt.Fprintf(b, "%s// GivenEach(func(b *Argument, ihs []Fact) { b.Show(\"…\", …, ihs[k].Rw(), …) }), or\n", indent)
@@ -4511,6 +4670,7 @@ func (e *_Emitter) renderGivenBranch(b *strings.Builder, s *_SectionEmit, parent
 	recv := e.deriveReceiver(e.deriveDepth)
 	e.deriveDepth++
 	defer func() { e.deriveDepth-- }()
+	defer e.standAt(childGoal)()
 	fmt.Fprintf(b, "%sGiven(func(%s *Argument, %s Fact) {\n", indent, recv, ident)
 	fmt.Fprintf(b, "%s\t%s.Show(%q,\n", indent, recv, e.conclusionLabel(childGoal))
 	e.renderStepExpr(b, s, child, indent+"\t\t")
@@ -4616,10 +4776,10 @@ func (e *_Emitter) emitMiniStepCaseHead(step *proof.StepProto) (string, bool) {
 		return "SplitHypImply(", false
 	case *proof.StepProto_ByCase:
 		t := e.reader.Term(s.ByCase)
-		return fmt.Sprintf("ByCaseStep(%s", e.caseTermExpr(t)), true
+		return fmt.Sprintf("ByCaseStep(%s", e.witnessExpr(t)), true
 	case *proof.StepProto_Induction:
 		t := e.reader.Term(s.Induction)
-		return fmt.Sprintf("ctx.InductStep(%s.Core()", e.goTermExpr(t)), true
+		return fmt.Sprintf("ctx.InductStep(%s", e.goTermExpr(t)), true
 	case *proof.StepProto_Lemma:
 		// A `Lemma` ministep INTRODUCES its payload as a sub-claim:
 		// LemmaTactic makes child(0) = the lemma (proved by the Case
@@ -4958,20 +5118,16 @@ type sectionCite struct {
 func (e *_Emitter) planSectionCites() {
 	e.sectionCites = map[*proof.StepProto]sectionCite{}
 	e.sectionCitedSteps = map[*proof.StepProto]bool{}
-	var setAside func(n *msNode)
-	setAside = func(n *msNode) {
-		e.sectionCitedSteps[n.step] = true
-		for _, c := range n.children {
-			setAside(c)
-		}
-	}
+	e.citeDischargeSplits = map[*proof.StepProto]bool{}
+	e.groundDischarged = map[*proof.StepProto]bool{}
+	e.citeUnfused = map[*proof.StepProto]bool{}
 	for _, s := range e.sections {
 		e.reader = s.reader
 		var visit func(n *msNode)
 		visit = func(n *msNode) {
 			if cite, ok := e.sectionCiteAt(s, n); ok {
 				e.sectionCites[n.step] = cite
-				setAside(n.children[0])
+				e.setAside(n.children[0])
 				visit(n.children[1])
 				return
 			}
@@ -5045,9 +5201,7 @@ func (e *_Emitter) citeInstallsAsAsserted(n *msNode, statement core.Prop) bool {
 	if prop.IsStronger(statement, goal) {
 		return false
 	}
-	normalizedGoal, _ := proof.Normalize(goal)
-	normalizedStatement, _ := proof.Normalize(statement)
-	if normalizedGoal.AlphaKey() == normalizedStatement.AlphaKey() {
+	if e.normalize(goal).AlphaKey() == e.normalize(statement).AlphaKey() {
 		return false
 	}
 	installed := proof.LemmaPreserveInstall(statement, goal)
@@ -5061,13 +5215,13 @@ func (e *_Emitter) citeInstallsAsAsserted(n *msNode, statement core.Prop) bool {
 // verb's witness form performs: a specialize of ONE hypothesis, the one
 // the cite installs (installedHypIndexStatic, the runtime locator's
 // mirror), at one or more witnesses. The witness form also discharges
-// the guards of the instance it leaves from the context
-// (prover/proof/apply_close.go, dischargeGuards), which the recorded
-// specialize did not, and types a statement with type variables by its
+// the guards of the instance it leaves from the context, so the record
+// has to hold that discharge wherever the verb runs it
+// (planCiteDischarge), and types a statement with type variables by its
 // witnesses before it installs it (witness_order.go), where the bare
-// verb reads the goal; so an instance that is an implication, and a
-// statement with type variables, keep their own Specialize after a
-// bare cite.
+// verb reads the goal; so a grounding recorded without the verb's
+// discharge, and a statement with type variables, keep their own
+// Specialize after a bare cite.
 func (e *_Emitter) citeGroundsInstalled(n *msNode, statement core.Prop) bool {
 	if ext.PropHasTypeVars(statement) {
 		return false
@@ -5090,12 +5244,10 @@ func (e *_Emitter) citeGroundsInstalled(n *msNode, statement core.Prop) bool {
 	if installedHypIndexStatic(before, after, statement) != int(entry.GetHypIndex()) {
 		return false
 	}
-	instance := hypsIntroduced(after, grounded)
-	if len(instance) != 1 {
+	if len(hypsIntroduced(after, grounded)) != 1 {
 		return false
 	}
-	_, _, guarded := ext.MatchesIMPLY(instance[0])
-	return !guarded
+	return e.planCiteDischarge(spec)
 }
 
 // tryCiteFusion checks whether (a, b) is the `Lemma(L) + KnownThm(L)`
@@ -5108,6 +5260,30 @@ func (e *_Emitter) citeGroundsInstalled(n *msNode, statement core.Prop) bool {
 // not a recording: its replay re-derives the state, so it wants the verb
 // that reads as mathematics.
 func (e *_Emitter) tryCiteFusion(a, b *proof.StepProto) (string, bool) {
+	if !e.citesItsClaim(a, b) {
+		return "", false
+	}
+	var lemmaRef *ext.HolPropProto
+	switch s := a.Step.(type) {
+	case *proof.StepProto_Lemma:
+		lemmaRef = s.Lemma
+	case *proof.StepProto_LemmaPreserve:
+		lemmaRef = s.LemmaPreserve
+	}
+	bKnown := b.Step.(*proof.StepProto_KnownThm)
+	propA, _ := e.reader.Prop(lemmaRef)
+	if r := bKnown.KnownThm.GetReading(); r.GetLaw() != nil {
+		// The install of a law read at an instance, its claim certified
+		// by the reading (the session's `lemma {key, read_at}`).
+		return e.readingExpr(r, e.hypHandleByUse[_HypUse{step: b}]), true
+	}
+	return e.lemmaRefExprCtx(propA, leafCite), true
+}
+
+// citesItsClaim reports whether (a, b) is the `Lemma(L) + KnownThm(L)`
+// idiom tryCiteFusion renders: a is a lemma / lemma_preserve ministep
+// and b a KnownThm whose StrongerGoal is alpha-equal to a's payload.
+func (e *_Emitter) citesItsClaim(a, b *proof.StepProto) bool {
 	var lemmaRef *ext.HolPropProto
 	switch s := a.Step.(type) {
 	case *proof.StepProto_Lemma:
@@ -5115,23 +5291,15 @@ func (e *_Emitter) tryCiteFusion(a, b *proof.StepProto) (string, bool) {
 	case *proof.StepProto_LemmaPreserve:
 		lemmaRef = s.LemmaPreserve
 	default:
-		return "", false
+		return false
 	}
 	bKnown, ok := b.Step.(*proof.StepProto_KnownThm)
 	if !ok {
-		return "", false
+		return false
 	}
 	propA, _ := e.reader.Prop(lemmaRef)
 	propB, _ := e.reader.Prop(bKnown.KnownThm.GetStrongerGoal())
-	if propA.AlphaKey() != propB.AlphaKey() {
-		return "", false
-	}
-	if r := bKnown.KnownThm.GetReading(); r.GetLaw() != nil {
-		// The install of a law read at an instance, its claim certified
-		// by the reading (the session's `lemma {key, read_at}`).
-		return e.readingExpr(r, e.hypHandleByUse[_HypUse{step: b}]), true
-	}
-	return e.lemmaRefExprCtx(propA, leafCite), true
+	return propA.AlphaKey() == propB.AlphaKey()
 }
 
 // tryCiteSpecializeFusion extends tryCiteFusion one node further: when
@@ -5160,56 +5328,27 @@ func (e *_Emitter) tryCiteFusion(a, b *proof.StepProto) (string, bool) {
 //
 // The content half of the locator is what makes ABSORPTION SITES fuse:
 // a cite into a clause-shaped goal nets the lemma's hyp AND the goal's
-// folded disjuncts, so a pure diff is ambiguous; the unfused fallback
-// puts a bare hyp index in the output, which trips
-// TestLintNoPositionalHypIndices. Same session move, same recorded
-// steps, one rendering.
+// folded disjuncts, so a pure diff is ambiguous, and the unfused
+// fallback would render one session move as two steps. Same session
+// move, same recorded steps, one rendering.
+//
+// A grounding whose record lacks a discharge the cite verb would run
+// declines too (citeUnfused).
 //
 // Returns the full call argument list (payload expr + witness exprs),
 // the fused constructor name, and the specialize node whose children
 // are the continuation the caller must keep walking.
 func (e *_Emitter) tryCiteSpecializeFusion(n *msNode) (name, args string, spec *msNode, ok bool) {
-	if len(n.children) != 2 {
+	spec, ok = e.citeGrounding(n)
+	if !ok || e.citeUnfused[spec.step] {
 		return "", "", nil, false
 	}
-	// Only the `lemma_preserve` install fuses. A tag-10 `lemma` install
-	// replays through the ADAPTIVE ApplyLemma, while the fused Action
-	// installs the payload exactly — the two can pick different σ. This
-	// is checked on the proto, since both installs render as the same
-	// `Cite` verb.
-	if _, isPreserve := n.step.Step.(*proof.StepProto_LemmaPreserve); !isPreserve {
-		return "", "", nil, false
-	}
-	expr, citeOK := e.tryCiteFusion(n.step, n.children[0].step)
-	if !citeOK {
-		return "", "", nil, false
-	}
-	spec = n.children[1]
-	sp, isSpec := spec.step.Step.(*proof.StepProto_Specialize)
-	if !isSpec || len(sp.Specialize.GetHyps()) != 1 {
-		return "", "", nil, false
-	}
+	expr, _ := e.tryCiteFusion(n.step, n.children[0].step)
+	sp := spec.step.Step.(*proof.StepProto_Specialize)
 	entry := sp.Specialize.GetHyps()[0]
-	if len(entry.GetWitnesses()) == 0 {
-		return "", "", nil, false
-	}
-	if n.step.Goal == nil || spec.step.Goal == nil {
-		return "", "", nil, false
-	}
-	// NB: PoolReader.Prop's second return is the recorded ClaimProved
-	// flag, not a success indicator — mirror keyFromGoalProto's nil
-	// check instead.
-	before, _ := e.reader.Prop(n.step.Goal)
-	after, _ := e.reader.Prop(spec.step.Goal)
-	if before == nil || after == nil {
-		return "", "", nil, false
-	}
-	installed, _ := e.reader.Prop(n.step.Step.(*proof.StepProto_LemmaPreserve).LemmaPreserve)
-	if installed == nil {
-		return "", "", nil, false
-	}
-	if installedHypIndexStatic(before, after, installed) != int(entry.GetHypIndex()) {
-		return "", "", nil, false
+	payload, _ := e.reader.Prop(n.step.GetLemmaPreserve())
+	if pinned, ok := e.pinWitnessedCite(payload, entry.GetWitnesses()); ok {
+		expr = pinned
 	}
 	name = "Cite"
 	if sp.Specialize.GetKeepSources() {
@@ -5223,11 +5362,263 @@ func (e *_Emitter) tryCiteSpecializeFusion(n *msNode) (name, args string, spec *
 	return name, strings.Join(parts, ", "), spec, true
 }
 
+// pinWitnessedCite preserves the type instance recorded for a named
+// theorem when the witness types do not determine all its letters.
+func (e *_Emitter) pinWitnessedCite(payload core.Prop, witnesses []uint32) (string, bool) {
+	if payload == nil {
+		return "", false
+	}
+	leaf, ok := e.resolveExternalLeafProp(payload)
+	if !ok || leaf.Kind != LeafLibraryThm || leaf.Stated == nil {
+		return "", false
+	}
+	form := e.installForm(leaf.Stated)
+	if !leaf.Stated.AlphaEquals(payload) && !form.form.AlphaEquals(payload) {
+		return "", false // a proper instance already has its own rendering
+	}
+	fixed := map[core.TypeName]bool{}
+	for _, ref := range witnesses {
+		for _, v := range e.reader.Term(ref).Type().TypeVars() {
+			fixed[v.Name()] = true
+		}
+	}
+	if !slices.ContainsFunc(form.typeVars, func(v core.VarType) bool { return !fixed[v.Name()] }) {
+		return "", false
+	}
+	bind := make([]core.TypeSubst, 0, len(form.typeVars))
+	for _, v := range form.typeVars {
+		bind = append(bind, core.MakeTypeSubst(v, v))
+	}
+	if expr, ok := e.wrapperInstAt(leaf.ThmName, leaf.Key, bind); ok {
+		return expr, true
+	}
+	var args strings.Builder
+	for _, v := range form.typeVars {
+		fmt.Fprintf(&args, ", %s", e.printer.PrintType(v))
+	}
+	return fmt.Sprintf("ctx.AtTypes(ctx.Dep(%s)%s)", e.depNameExpr(leaf.ThmName, leaf.Key), args.String()), true
+}
+
+// citeGrounding reports the specialize node a `lemma_preserve +
+// known_thm` cite at n is grounded by, where the three record a
+// witnessed cite — tryCiteSpecializeFusion's reading of the record,
+// without the rendering.
+func (e *_Emitter) citeGrounding(n *msNode) (*msNode, bool) {
+	if len(n.children) != 2 {
+		return nil, false
+	}
+	// Only the `lemma_preserve` install fuses. A tag-10 `lemma` install
+	// replays through the ADAPTIVE ApplyLemma, while the fused Action
+	// installs the payload exactly — the two can pick different σ. This
+	// is checked on the proto, since both installs render as the same
+	// `Cite` verb.
+	preserve, isPreserve := n.step.Step.(*proof.StepProto_LemmaPreserve)
+	if !isPreserve || !e.citesItsClaim(n.step, n.children[0].step) {
+		return nil, false
+	}
+	spec := n.children[1]
+	sp, isSpec := spec.step.Step.(*proof.StepProto_Specialize)
+	if !isSpec || len(sp.Specialize.GetHyps()) != 1 {
+		return nil, false
+	}
+	entry := sp.Specialize.GetHyps()[0]
+	if len(entry.GetWitnesses()) == 0 {
+		return nil, false
+	}
+	if n.step.Goal == nil || spec.step.Goal == nil {
+		return nil, false
+	}
+	// NB: PoolReader.Prop's second return is the recorded ClaimProved
+	// flag, not a success indicator — mirror keyFromGoalProto's nil
+	// check instead.
+	before, _ := e.reader.Prop(n.step.Goal)
+	after, _ := e.reader.Prop(spec.step.Goal)
+	if before == nil || after == nil {
+		return nil, false
+	}
+	installed, _ := e.reader.Prop(preserve.LemmaPreserve)
+	if installed == nil {
+		return nil, false
+	}
+	if installedHypIndexStatic(before, after, installed) != int(entry.GetHypIndex()) {
+		return nil, false
+	}
+	return spec, true
+}
+
+// planCiteDischarges reads, in every section, the record under each
+// witnessed cite of a registered fact or a reading against the cite
+// verb's own guard discharge (planCiteDischarge), and so the record
+// under every other grounding of one resident fact, which no cite fuses
+// with: a statement a Have installed, one with type variables. A cite
+// of an earlier section is read where its rendering is decided
+// (citeGroundsInstalled).
+func (e *_Emitter) planCiteDischarges() {
+	for _, s := range e.sections {
+		e.reader = s.reader
+		var visit func(n *msNode)
+		visit = func(n *msNode) {
+			if e.sectionCitedSteps[n.step] && !e.citeDischargeSplits[n.step] {
+				return
+			}
+			if spec, ok := e.citeGrounding(n); ok && !e.planCiteDischarge(spec) {
+				e.citeUnfused[spec.step] = true
+			}
+			if groundsOneFact(n.step) && !e.citeUnfused[n.step] {
+				e.planCiteDischarge(n)
+			}
+			for _, c := range n.children {
+				visit(c)
+			}
+		}
+		visit(buildMSTree(s.detailedSteps))
+	}
+}
+
+// groundsOneFact reports whether step is a specialize of one hypothesis
+// at one or more witnesses: the grounding a witnessed cite and
+// GroundHyp run.
+func groundsOneFact(step *proof.StepProto) bool {
+	sp, ok := step.Step.(*proof.StepProto_Specialize)
+	return ok && len(sp.Specialize.GetHyps()) == 1 && len(sp.Specialize.GetHyps()[0].GetWitnesses()) > 0
+}
+
+// planCiteDischarge reads the steps recorded under spec, the grounding
+// of one fact at its witnesses, against what a grounding verb does
+// after its own grounding when the member replays — a witnessed cite
+// (prover/proof, citeSpecializeRef) and GroundHyp alike
+// (dischargeGrounded): it discharges each leading guard of the instance
+// that the context supplies by assumption, by a modus ponens on the
+// instance whose ¬guard branch it closes, and goes on in the consequent
+// branch. A session's witnessed cite records those steps
+// (proof.ApplyCiteDischarge), and they are the verb's: the modus ponens
+// steps are folded out of the step tree (citeDischargeSplits, stepTree)
+// and set aside with their ¬guard branches (sectionCitedSteps), so what
+// follows the verb in the member is what follows the discharge in the
+// record. A modus ponens whose one branch is the ¬guard branch — the
+// context held the guard's negation — closed the leaf, in the record as
+// under the verb: it is folded with the rest, and nothing follows the
+// verb. A grounding with a step folded under it is noted
+// (groundDischarged).
+//
+// It reports false where the verb would discharge a guard and the
+// record holds no such step, or a modus ponens with two branches
+// neither of which holds the consequent: the verb would leave another
+// leaf than the recorded one.
+func (e *_Emitter) planCiteDischarge(spec *msNode) bool {
+	if len(spec.children) != 1 {
+		return true
+	}
+	node := spec.children[0]
+	grounded, _ := e.reader.Prop(spec.step.Goal)
+	goal, _ := e.reader.Prop(node.step.Goal)
+	if grounded == nil || goal == nil {
+		return true
+	}
+	added := hypsIntroduced(grounded, goal)
+	if len(added) != 1 {
+		return true
+	}
+	instance := added[0]
+	var splits, negated []*msNode
+	for node != nil {
+		guard, rest, guarded := ext.MatchesIMPLY(instance)
+		if !guarded || guard.AlphaEquals(rest) || !proof.GuardSuppliedOnSpine(goal, guard) {
+			break
+		}
+		split, isSplit := node.step.Step.(*proof.StepProto_SplitHypImply)
+		if !isSplit || split.SplitHypImply.HypIndex == nil {
+			return false
+		}
+		if idx := int(split.SplitHypImply.GetHypIndex()); idx >= goal.NumHyps() || !goal.Hyp(idx).AlphaEquals(instance) {
+			return false
+		}
+		// The branch that holds the consequent is the one the proof
+		// continues on, as the discharge itself tells the two apart; a
+		// ¬guard branch alone is the discharge closing the leaf.
+		var consequent *msNode
+		var consequentGoal core.Prop
+		for _, kid := range node.children {
+			kidGoal, _ := e.reader.Prop(kid.step.Goal)
+			if kidGoal != nil && kidGoal.AnyHyp(rest.AlphaEquals) {
+				consequent, consequentGoal = kid, kidGoal
+			} else {
+				negated = append(negated, kid)
+			}
+		}
+		if consequent == nil && len(node.children) != 1 {
+			return false
+		}
+		splits = append(splits, node)
+		node, goal, instance = consequent, consequentGoal, rest
+	}
+	for _, n := range splits {
+		e.citeDischargeSplits[n.step] = true
+		e.sectionCitedSteps[n.step] = true
+	}
+	for _, n := range negated {
+		e.setAside(n)
+	}
+	if len(splits) > 0 {
+		e.groundDischarged[spec.step] = true
+	}
+	return true
+}
+
+// setAside marks n's subtree as steps a cite stands for
+// (sectionCitedSteps).
+func (e *_Emitter) setAside(n *msNode) {
+	e.sectionCitedSteps[n.step] = true
+	for _, c := range n.children {
+		e.setAside(c)
+	}
+}
+
+// stepTree is buildMSTree read without the modus ponens steps of a
+// grounding verb's guard discharge (planCiteDischarge): the node such a
+// step hung under continues at its consequent branch, and has no
+// continuation where the discharge closed the leaf.
+func (e *_Emitter) stepTree(steps []*proof.StepProto) *msNode {
+	root := buildMSTree(steps)
+	if root != nil && len(e.citeDischargeSplits) > 0 {
+		e.foldCiteDischarges(root)
+	}
+	return root
+}
+
+func (e *_Emitter) foldCiteDischarges(n *msNode) {
+	kept := n.children[:0]
+	for _, c := range n.children {
+		for c != nil && e.citeDischargeSplits[c.step] {
+			c = e.dischargeConsequent(c)
+		}
+		if c == nil {
+			continue
+		}
+		kept = append(kept, c)
+		e.foldCiteDischarges(c)
+	}
+	n.children = kept
+}
+
+// dischargeConsequent is the consequent branch of a discharge's modus
+// ponens step: the one child the plan did not set aside as a ¬guard
+// branch, nil where the step closed the leaf and has none.
+func (e *_Emitter) dischargeConsequent(split *msNode) *msNode {
+	for _, kid := range split.children {
+		if !e.sectionCitedSteps[kid.step] || e.citeDischargeSplits[kid.step] {
+			return kid
+		}
+	}
+	return nil
+}
+
 // deriveStaircaseMin is the chain length at which a right-nested
 // AssertStep run becomes a Derive block. Two consecutive claim/continue
 // nestings is the constitution's own flag rule for the staircase shape
 // (§"Argument structure"): one assert is a genuine binary branch and
-// keeps AssertStep.
+// keeps AssertStep, unless a verb of the block reads it
+// (collectAssertStaircase).
 const deriveStaircaseMin = 2
 
 // collectAssertStaircase walks the residual spine of a right-nested
@@ -5258,7 +5649,9 @@ const deriveStaircaseMin = 2
 // An assert whose continuation opens the asserted ∃ at once
 // (obtainStrip) is an Obtain, and the run continues below the strip. An
 // Obtain has no AssertStep spelling a chapter writes, so a run holding
-// one is a block however short.
+// one is a block however short. So is a lone assert read by its parts
+// (partsReadOf): the a.Conjuncts that takes them is a statement of the
+// block, and its fact the Have's value.
 func (e *_Emitter) collectAssertStaircase(n *msNode) (chain []*msNode, tail *msNode, ok bool) {
 	cur := n
 	obtains := false
@@ -5284,7 +5677,10 @@ func (e *_Emitter) collectAssertStaircase(n *msNode) (chain []*msNode, tail *msN
 		}
 		cur = cur.children[1]
 	}
-	if cur == nil || len(chain) == 0 || len(chain) < deriveStaircaseMin && !obtains {
+	if cur == nil || len(chain) == 0 {
+		return nil, nil, false
+	}
+	if len(chain) < deriveStaircaseMin && !obtains && len(e.partsReadOf(chain, cur, 0)) == 0 {
 		return nil, nil, false
 	}
 	return chain, cur, true
@@ -5324,6 +5720,114 @@ func existsPrefixLen(t core.Term) int {
 		n++
 	}
 	return n
+}
+
+// obtainedWitnesses is the variables an Obtain's strip fixes — the
+// free variables of the goal it leaves that the goal it runs on does
+// not hold — which the verb declares in the script's parse scope for
+// the rest of its block (proof.Argument.skolemizeSpine).
+func (e *_Emitter) obtainedWitnesses(strip *msNode) []core.VarTerm {
+	before, _ := e.reader.Prop(strip.step.Goal)
+	after, _ := e.reader.Prop(strip.children[0].step.Goal)
+	if before == nil || after == nil {
+		return nil
+	}
+	held := map[_VarKey]bool{}
+	for _, v := range propFrees(before) {
+		held[_VarKey{v.Name(), v.Type().Key()}] = true
+	}
+	var fixed []core.VarTerm
+	for _, v := range propFrees(after) {
+		if k := (_VarKey{v.Name(), v.Type().Key()}); !held[k] {
+			held[k] = true
+			fixed = append(fixed, v)
+		}
+	}
+	return fixed
+}
+
+// blockDeclares reports whether a block rendering now declares v in the
+// script's parse scope where a text beside the step being rendered is
+// read: a Skolem the closure's boundary fixes (surfaceSkolems), or a
+// witness an Obtain of an enclosing block has opened (blockDeclared).
+// Each is declared under its minted name at its own type for the life
+// of its block (proof.Argument.declare), whatever other type the member
+// holds the name at elsewhere: no ctx.Var registers a name held at two
+// (registersAt), and a block's exit withdraws what it declared.
+func (e *_Emitter) blockDeclares(v core.VarTerm) bool {
+	for _, sk := range e.surfaceSkolems {
+		if sk.skolem.Equals(v) {
+			return true
+		}
+	}
+	for _, w := range e.blockDeclared {
+		if w.Equals(v) {
+			return true
+		}
+	}
+	return false
+}
+
+// standAt sets the goal the receiving Argument stands at (receiverGoal)
+// while a statement of its block renders, and returns the call that
+// restores the one before.
+func (e *_Emitter) standAt(goal core.Prop) func() {
+	before := e.receiverGoal
+	e.receiverGoal = goal
+	return func() { e.receiverGoal = before }
+}
+
+// goalReads reports whether an Argument standing at goal reads v under
+// its minted name with no declaration of the script's: its doors read
+// the variables of their goal the script's scope does not declare
+// (proof.Argument.goalVariables). So goal states v, holds its name at
+// no other type, and nothing declares that name apart from v
+// (declaredApart) — a variable a strip run as a plain step fixed, under
+// a name the member holds at two types and so registers at neither.
+func (e *_Emitter) goalReads(v core.VarTerm, goal core.Prop) bool {
+	if goal == nil || e.declaredApart(v) {
+		return false
+	}
+	stated := false
+	for _, w := range propFrees(goal) {
+		switch {
+		case w.Equals(v):
+			stated = true
+		case w.Name() == v.Name():
+			return false
+		}
+	}
+	return stated
+}
+
+// declaredApart reports whether the replay's scope may read v's name as
+// something other than v where a text beside the step being rendered is
+// read: a ctx.Var registering the name at another type
+// (registerableVars, declaredSeed), the family's vocabulary registering
+// it, a block declaring another variable of the name (blockDeclares),
+// or the closure's alias of that name for a Skolem that is not v.
+func (e *_Emitter) declaredApart(v core.VarTerm) bool {
+	name := string(v.Name())
+	if held, registers := e.registerableVars[name]; registers && !held.Equals(v.Type()) {
+		return true
+	}
+	if held, seeded := e.declaredSeed[name]; seeded && !held.Equals(v.Type()) {
+		return true
+	}
+	if e.familyDeclaresVar(name) {
+		return true
+	}
+	for _, sk := range e.surfaceSkolems {
+		if (sk.skolem.Name() == v.Name() || sk.binder == name) && !sk.skolem.Equals(v) {
+			return true
+		}
+	}
+	for _, w := range e.blockDeclared {
+		if w.Name() == v.Name() && !w.Equals(v) {
+			return true
+		}
+	}
+	return false
 }
 
 // obtainedInstance is the hypothesis an Obtain's Skolemization adds —
@@ -5388,7 +5892,7 @@ func (e *_Emitter) planByInductions() {
 				visit(c)
 			}
 		}
-		visit(e.foldFinallyTails(buildMSTree(s.detailedSteps)))
+		visit(e.foldFinallyTails(e.stepTree(s.detailedSteps)))
 	}
 }
 
@@ -5399,6 +5903,16 @@ func (e *_Emitter) planByInductions() {
 // are, in order, the asserted claims, each of which the by also names
 // as a resident premise. Every other premise is an extra. Anything else
 // is nil: an assert run whose tail is not that by is a Derive block.
+//
+// A claim is its obligation, binder names and all. The verb asserts each
+// obligation under the principle's own names, and a case's proof reads
+// the names its claim was asserted under: a variable the case fixes is
+// named after its binder, the case's text spells that name, and the
+// conditioning plan of a leaf is keyed by it. A claim spelled under
+// other names — the obligation up to its bound names, as an author's own
+// assert can be — would put its proof on leaves its record does not
+// hold, so such a run is not the shape, and its asserts render as
+// recorded.
 func (e *_Emitter) byInductionAt(n *msNode) *byInductionFusion {
 	var chain []*msNode
 	cur := n
@@ -5449,7 +5963,7 @@ func (e *_Emitter) byInductionAt(n *msNode) *byInductionFusion {
 	claims := make([]core.Prop, len(chain))
 	for i, node := range chain {
 		claim, _ := e.reader.Prop(node.step.Step.(*proof.StepProto_Assert).Assert)
-		if claim == nil || !claim.Conclusion().AlphaEquals(obligations[i].Conclusion()) {
+		if claim == nil || !claim.Conclusion().Equals(obligations[i].Conclusion()) {
 			return nil
 		}
 		claims[i] = claim
@@ -5671,93 +6185,30 @@ func (e *_Emitter) renderDeriveBlock(b *strings.Builder, s *_SectionEmit, chain 
 //     so does a `by` outside the stretch — another branch, an earlier
 //     Have's proof — where the ident is not in scope.
 //
+// A Have whose conjunction a later step splits is read by its parts
+// past that step (partsReadOf): it is bound, and the uses of a conjunct
+// are named `partsN[k]`, the slice the block takes from the Have's fact.
+//
 // A use an enclosing block's Have already names is left to that Have.
 //
-// Returns one ident per chain node ("" for a Have nothing uses) and
-// records the use → ident mapping the step and premise renderers read.
-func (e *_Emitter) haveHandleIdents(chain []*msNode, tail *msNode) []string {
+// Returns one ident per chain node ("" for a Have nothing uses) and the
+// parts the block takes as statements before its Show, and records the
+// use → ident mapping the step and premise renderers read.
+func (e *_Emitter) haveHandleIdents(chain []*msNode, tail *msNode) ([]string, []_PartsTake) {
 	idents := make([]string, len(chain))
 	var pending []_PendingBranches
 	for i, node := range chain {
-		claim, _ := e.reader.Prop(node.step.Step.(*proof.StepProto_Assert).Assert)
-		if strip := e.obtained[node.step]; strip != nil {
-			claim = e.obtainedInstance(strip)
-		}
+		claim := e.statementClaim(node)
 		if claim == nil {
 			continue
 		}
-		var placed []_PlacedUse
-		var path []*msNode
-		note := func(use _HypUse, rewrite bool) {
-			if _, named := e.hypHandleByUse[use]; !named {
-				placed = append(placed, _PlacedUse{use: use, path: slices.Clone(path), rewrite: rewrite})
-			}
-		}
-		// held is the hypothesis as it stands at each node visited: the
-		// fact as the Have stated it, or as a Simp at it rewrote it.
-		held := map[*msNode]core.Term{}
-		// resident says content is a hypothesis of every goal from the
-		// Have's continuation down to n's parent.
-		var visit func(n *msNode, resident bool, content core.Term)
-		visit = func(n *msNode, resident bool, content core.Term) {
-			if n == nil || e.sectionCitedSteps[n.step] {
-				return
-			}
-			path = append(path, n)
-			defer func() { path = path[:len(path)-1] }()
-			held[n] = content
-			goal, _ := e.reader.Prop(n.step.Goal)
-			resident = resident && goal != nil && goal.AnyHyp(content.AlphaEquals)
-			rewrites := false
-			if idx, ok := hypAddressedBy(n.step); ok {
-				if goal != nil && idx < goal.NumHyps() && goal.Hyp(idx).AlphaEquals(content) {
-					_, rewrites = n.step.Step.(*proof.StepProto_SimpWith)
-					note(_HypUse{step: n.step}, rewrites)
-				}
-			}
-			if by, ok := n.step.Step.(*proof.StepProto_By); ok && resident {
-				for _, p := range e.byPremisesPrinted(by.By) {
-					if e.residentPremiseOf(p, content) || e.readingUnderPremiseOf(p, content) {
-						note(_HypUse{premise: p}, false)
-					}
-				}
-			}
-			if simp, ok := n.step.Step.(*proof.StepProto_SimpWith); ok && resident && simp.SimpWith != nil {
-				// A resident simp rule stating this hypothesis is a use of
-				// the fact (residentSimpRules): the rule renders as it.
-				refs := simp.SimpWith.GetRules()
-				rules := make([]core.Prop, len(refs))
-				for r, ref := range refs {
-					rules[r], _ = e.reader.Prop(ref)
-				}
-				for r, isResident := range residentSimpRules(goal, simp.SimpWith, rules) {
-					if isResident && rules[r].Conclusion().AlphaEquals(content) {
-						note(_HypUse{step: n.step, rule: r + 1}, false)
-					}
-				}
-			}
-			for k, c := range n.children {
-				next := content
-				if rewrites && k == len(n.children)-1 {
-					// A Simp at the fact rewrites it in its place, and
-					// the fact goes on naming the rewritten hypothesis
-					// from the residual — the step's last child — down
-					// (HypHandle.Simp).
-					if residual, _ := e.reader.Prop(c.step.Goal); residual != nil {
-						if introduced := hypsIntroduced(goal, residual); len(introduced) == 1 {
-							next = introduced[0]
-						}
-					}
-				}
-				visit(c, resident, next)
-			}
-		}
+		var roots []*msNode
 		for _, later := range chain[i+1:] {
 			if len(later.children) > 0 {
-				visit(later.children[0], true, claim.Conclusion())
+				roots = append(roots, later.children[0])
 			}
 		}
-		visit(tail, true, claim.Conclusion())
+		placed, held := e.factUses(append(roots, tail), claim.Conclusion())
 		kept, branches := branchLocalUses(placed)
 		if len(kept) > 0 {
 			e.factHandleCount++
@@ -5766,12 +6217,112 @@ func (e *_Emitter) haveHandleIdents(chain []*msNode, tail *msNode) []string {
 		}
 		pending = append(pending, _PendingBranches{held: held, branches: branches})
 	}
+	// A Have read by its parts is bound after the facts read whole, so
+	// a use a Have's own handle names stays that Have's.
+	var flat []_PartsTake
+	for i := range chain {
+		for _, plan := range e.partsReadOf(chain, tail, i) {
+			if idents[i] == "" {
+				e.factHandleCount++
+				idents[i] = e.freshIdent(fmt.Sprintf("fact%d", e.factHandleCount), e.handleNamesTaken())
+			}
+			e.factHandleCount++
+			take := _PartsTake{fact: idents[i], parts: plan.parts,
+				ident: e.freshIdent(fmt.Sprintf("parts%d", e.factHandleCount), e.handleNamesTaken())}
+			for _, uses := range plan.uses {
+				kept, branches := branchLocalUses(uses.placed)
+				e.nameHandleUses(kept, fmt.Sprintf("%s[%d]", take.ident, uses.part))
+				pending = append(pending, _PendingBranches{held: uses.held, branches: branches})
+			}
+			if plan.at == tail {
+				flat = append(flat, take)
+				continue
+			}
+			if e.partsTaken == nil {
+				e.partsTaken = map[*proof.StepProto][]_PartsTake{}
+			}
+			e.partsTaken[plan.at.step] = append(e.partsTaken[plan.at.step], take)
+		}
+	}
 	// The subtrees that bind a fact of their own are named after the
 	// block's Haves, which keep the block's numbering.
 	for _, p := range pending {
 		e.bindBranchFacts(p.held, p.branches)
 	}
-	return idents
+	return idents, flat
+}
+
+// factUses collects, under each root in rendering order, the uses of
+// the hypothesis content states that no handle names yet — the uses
+// haveHandleIdents reads, each with its path from its root — and the
+// hypothesis as it stands at each node visited: content, or what a Simp
+// at it rewrote it into. Nothing is recorded.
+func (e *_Emitter) factUses(roots []*msNode, content core.Term) ([]_PlacedUse, map[*msNode]core.Term) {
+	var placed []_PlacedUse
+	var path []*msNode
+	note := func(use _HypUse, rewrite bool) {
+		if _, named := e.hypHandleByUse[use]; !named {
+			placed = append(placed, _PlacedUse{use: use, path: slices.Clone(path), rewrite: rewrite})
+		}
+	}
+	held := map[*msNode]core.Term{}
+	// resident says content is a hypothesis of every goal from the
+	// first root down to n's parent.
+	var visit func(n *msNode, resident bool, content core.Term)
+	visit = func(n *msNode, resident bool, content core.Term) {
+		if n == nil || e.sectionCitedSteps[n.step] {
+			return
+		}
+		path = append(path, n)
+		defer func() { path = path[:len(path)-1] }()
+		held[n] = content
+		goal, _ := e.reader.Prop(n.step.Goal)
+		resident = resident && goal != nil && goal.AnyHyp(content.AlphaEquals)
+		rewrites := false
+		if idx, ok := hypAddressedBy(n.step); ok {
+			if resident && idx < goal.NumHyps() && goal.Hyp(idx).AlphaEquals(content) {
+				_, rewrites = n.step.Step.(*proof.StepProto_SimpWith)
+				note(_HypUse{step: n.step}, rewrites)
+			}
+		}
+		if by, ok := n.step.Step.(*proof.StepProto_By); ok && resident {
+			for _, p := range e.byPremisesPrinted(by.By) {
+				if e.residentPremiseOf(p, content) || e.readingUnderPremiseOf(p, content) {
+					note(_HypUse{premise: p}, false)
+				}
+			}
+		}
+		if _, ok := n.step.Step.(*proof.StepProto_SimpWith); ok && resident {
+			// A fused Simp reads resident rule handles. The exact
+			// SimpWith fallback instead carries the recorded rule props.
+			if fusion := e.simpFusion(n); fusion != nil {
+				for _, rule := range fusion.rules {
+					if rule.resident != nil && rule.resident.Conclusion().AlphaEquals(content) {
+						note(_HypUse{step: n.step, rule: rule.index + 1}, false)
+					}
+				}
+			}
+		}
+		for k, c := range n.children {
+			next := content
+			if rewrites && k == len(n.children)-1 {
+				// A Simp at the fact rewrites it in its place, and
+				// the fact goes on naming the rewritten hypothesis
+				// from the residual — the step's last child — down
+				// (HypHandle.Simp).
+				if residual, _ := e.reader.Prop(c.step.Goal); residual != nil {
+					if introduced := hypsIntroduced(goal, residual); len(introduced) == 1 {
+						next = introduced[0]
+					}
+				}
+			}
+			visit(c, resident, next)
+		}
+	}
+	for _, root := range roots {
+		visit(root, true, content)
+	}
+	return placed, held
 }
 
 // _PendingBranches is one Have's subtrees that bind a fact of their own,
@@ -5906,6 +6457,7 @@ func (e *_Emitter) renderBranchFact(b *strings.Builder, s *_SectionEmit, n *msNo
 	recv := e.deriveReceiver(e.deriveDepth)
 	e.deriveDepth++
 	defer func() { e.deriveDepth-- }()
+	defer e.standAt(goal)()
 	fmt.Fprintf(b, "%sDerive(func(%s *Argument) {\n", indent, recv)
 	for _, fact := range facts {
 		statement := prop.MakeProp(fact.content)
@@ -5945,9 +6497,15 @@ func hypAddressedBy(step *proof.StepProto) (int, bool) {
 // is itself an Argument context: a body that is one whole staircase
 // renders directly on the closure's own `a`, no nested Derive wrapper.
 func (e *_Emitter) renderDeriveStatements(b *strings.Builder, s *_SectionEmit, chain []*msNode, tail *msNode, recv, inner string) {
-	handles := e.haveHandleIdents(chain, tail)
+	handles, flat := e.haveHandleIdents(chain, tail)
 	e.factVerbHandles(chain, handles)
+	// What the block's Obtains declare is withdrawn at its exit.
+	defer func(held int) { e.blockDeclared = e.blockDeclared[:held] }(len(e.blockDeclared))
+	// Each statement's texts are read with the block at that statement's
+	// goal.
+	defer e.standAt(e.receiverGoal)()
 	for i, node := range chain {
+		e.receiverGoal, _ = e.reader.Prop(node.step.Goal)
 		// An a.Unfolded and an a.Conjuncts render as the verbs
 		// (emit_hypothesis_verbs.go).
 		if e.renderFactVerb(b, chain, node, handles[i], recv, inner) {
@@ -5983,8 +6541,17 @@ func (e *_Emitter) renderDeriveStatements(b *strings.Builder, s *_SectionEmit, c
 			e.renderStepExpr(b, s, node.children[0], inner+"\t")
 		}
 		fmt.Fprintf(b, "%s)\n", inner)
+		if strip := e.obtained[node.step]; strip != nil {
+			e.blockDeclared = append(e.blockDeclared, e.obtainedWitnesses(strip)...)
+		}
 	}
 	tailGoal, _ := e.reader.Prop(tail.step.Goal)
+	e.receiverGoal = tailGoal
+	// The parts a step that opens the Show splits are taken as
+	// statements of this block (partsReadOf).
+	for _, take := range flat {
+		e.renderPartsTake(b, take, recv, inner)
+	}
 	fmt.Fprintf(b, "%s%s.Show(%q,\n", inner, recv, e.conclusionLabel(tailGoal))
 	e.renderStepExpr(b, s, tail, inner+"\t")
 	fmt.Fprintf(b, "%s)\n", inner)
@@ -6051,7 +6618,7 @@ func (e *_Emitter) tryAtTypesFusion(n *msNode) (string, []*msNode, bool) {
 			return expr, n.children[1:], true
 		}
 	}
-	_, full, ok := atTypesInstance(source, payload)
+	_, full, ok := e.atTypesInstance(source, payload)
 	if !ok {
 		return "", nil, false
 	}
@@ -6080,7 +6647,7 @@ func (e *_Emitter) tryAtTypesFusion(n *msNode) (string, []*msNode, bool) {
 // phantom spells, and a statement of several letters one of which has
 // no Bind method.
 func (e *_Emitter) wrapperInstExpr(name string, key core.PropKey, source, payload core.Prop) (string, bool) {
-	_, full, ok := atTypesInstance(source, payload)
+	_, full, ok := e.atTypesInstance(source, payload)
 	if !ok {
 		return "", false
 	}
@@ -6103,6 +6670,7 @@ func (e *_Emitter) wrapperInstAt(name string, key core.PropKey, full []core.Type
 		if !ok {
 			return "", false
 		}
+		e.noteLetters(full[0].HolType, true)
 		e.markDepName(name, key)
 		return fmt.Sprintf("%s.Inst[%s]()", ref.Expr, phantom), true
 	}
@@ -6134,6 +6702,9 @@ func (e *_Emitter) typeBindings(full []core.TypeSubst) (string, bool) {
 		}
 		bindings = append(bindings, fmt.Sprintf("TypeBinder.Bind%s[%s]()", letter, phantom))
 	}
+	for _, s := range full {
+		e.noteLetters(s.HolType, true)
+	}
 	sort.Strings(bindings)
 	return strings.Join(bindings, ", "), true
 }
@@ -6154,6 +6725,44 @@ func (e *_Emitter) sectionInstExpr(target string, full []core.TypeSubst) string 
 		fmt.Fprintf(&args, ", %s", e.printer.PrintType(s.HolType))
 	}
 	return fmt.Sprintf("ctx.AtTypes(%s%s)", target, args.String())
+}
+
+// noteLetters records the statement letters of t, a type the rendering
+// spells by its phantom (phantomInScope): spelled in a closure's body
+// where body is set, in a section closure's signature otherwise.
+func (e *_Emitter) noteLetters(t core.HolType, body bool) {
+	for _, v := range t.TypeVars() {
+		letter := string(v.Name())
+		if e.lettersSpelled == nil {
+			e.lettersSpelled, e.lettersInBodies = map[string]bool{}, map[string]bool{}
+		}
+		e.lettersSpelled[letter] = true
+		if body {
+			e.lettersInBodies[letter] = true
+		}
+	}
+}
+
+// spelledLettersTaken are the statement letters this rendering spelled
+// as types under a Go name the member itself declares, sorted: a
+// symbol's identifier — a constant's or a variable's local, which a
+// member of several sections declares above its sections' closures,
+// their signatures included — or, for a letter a closure's body
+// spells, a parameter of a lifted signature.
+// The declaration shadows library/authoring's phantom of that name, so
+// `TermAs[A]` under a local `A := ctx.Var("A", …)` names a variable
+// where a type stands, and the member does not compile. A member that
+// spells the letter nowhere keeps the name: a binder `D` lifts to the
+// parameter `D` beside the unspelled phantom D.
+func (e *_Emitter) spelledLettersTaken() []string {
+	var taken []string
+	for letter := range e.lettersSpelled {
+		if !e.constMeta[letter].IsZero() || !e.varDecl[letter].IsZero() || e.lettersInBodies[letter] && e.boundNames[letter] {
+			taken = append(taken, letter)
+		}
+	}
+	sort.Strings(taken)
+	return taken
 }
 
 // phantomInScope is phantomSpelling for a line of the member being
@@ -6310,7 +6919,7 @@ func phantomSpelling(t core.HolType, letters map[string]bool) (string, bool) {
 // to the recorded payload, so a mis-derived σ can only ever produce a
 // DECLINE, never a wrong cite.
 func (e *_Emitter) atTypesArgs(source, payload core.Prop) (string, bool) {
-	at, _, ok := atTypesInstance(source, payload)
+	at, _, ok := e.atTypesInstance(source, payload)
 	if !ok {
 		return "", false
 	}
@@ -6336,9 +6945,9 @@ func (e *_Emitter) atTypesArgs(source, payload core.Prop) (string, bool) {
 // re-normalized), then stated-against-recorded, and the derived σ is
 // verified by rebuilding the matched half exactly as AtTypes will. A σ
 // that rebuilds none declines.
-func atTypesInstance(source, payload core.Prop) (at []core.HolType, full []core.TypeSubst, ok bool) {
-	norm := proof.InstallForm(source)
-	vars := proof.OrderedPropTypeVars(norm)
+func (e *_Emitter) atTypesInstance(source, payload core.Prop) (at []core.HolType, full []core.TypeSubst, ok bool) {
+	install := e.installForm(source)
+	norm, vars := install.form, install.typeVars
 	if len(vars) == 0 {
 		return nil, nil, false // AtTypes panics on a monomorphic dep
 	}
@@ -6347,8 +6956,7 @@ func atTypesInstance(source, payload core.Prop) (at []core.HolType, full []core.
 	// the record against the canonical form of the source (an adapted
 	// instance the session re-normalized), the reference half (a By
 	// premise's install, a Simp rule: the stated form at the instance).
-	canonical, _ := proof.Normalize(source)
-	payloadNorm, _ := proof.Normalize(payload)
+	canonical, payloadNorm := e.normalize(source), e.normalize(payload)
 	var substs []core.TypeSubst
 	if norm.NumHyps() == 0 && payload.NumHyps() == 0 {
 		substs, ok = proof.NormalizedPropTypeMatch(norm, payload)
@@ -6441,19 +7049,17 @@ func (e *_Emitter) servedRuleForm(leaf ExternalLeaf, payload core.Prop, expr str
 	if leaf.Kind != LeafLibraryThm || leaf.Stated == nil {
 		return nil
 	}
-	if _, full, ok := atTypesInstance(leaf.Stated, payload); ok {
+	if _, full, ok := e.atTypesInstance(leaf.Stated, payload); ok {
 		ref := core.PropTypeInst(leaf.Stated, full...)
 		if ref.NumHyps() == 0 {
 			return ref
 		}
-		norm, _ := proof.Normalize(leaf.Stated)
-		return core.PropTypeInst(norm, full...)
+		return core.PropTypeInst(e.normalize(leaf.Stated), full...)
 	}
 	if leaf.Stated.NumHyps() == 0 || strings.HasPrefix(expr, "MakeFact(ctx."+"Dep(") {
 		return leaf.Stated
 	}
-	norm, _ := proof.Normalize(leaf.Stated)
-	return norm
+	return e.normalize(leaf.Stated)
 }
 
 // certSlotExpr renders a recorded certificate statement for a Thm slot
@@ -6530,20 +7136,82 @@ func (e *_Emitter) thmSlotTarget(l core.Prop) (expr string, section, ok bool) {
 // Returns the `Simp(...)` expression and the residual children the
 // caller must keep walking.
 func (e *_Emitter) trySimpFusion(n *msNode) (string, []*msNode, bool) {
+	if _, ok := n.step.Step.(*proof.StepProto_SimpWith); !ok {
+		return "", nil, false
+	}
+	fusion, planned := e.simpFusionByStep[n.step]
+	if !planned {
+		fusion = e.planSimpFusion(n)
+	}
+	if fusion == nil {
+		return "", nil, false
+	}
+	parts := make([]string, 0, len(fusion.rules))
+	for _, rule := range fusion.rules {
+		target := rule.target
+		switch {
+		case rule.resident != nil:
+			target = e.residentRuleExpr(n.step, rule.index, rule.resident)
+		case target == "":
+			target = e.readingExpr(simpRuleReading(fusion.simp, rule.index), "")
+		}
+		parts = append(parts, fmt.Sprintf("%s(%s)", rule.ctor, target))
+	}
+	return e.simpCallExpr(n.step, fusion.simp.GetAtHyp(), parts), fusion.residuals, true
+}
+
+// _SimpFusionRule is one rule of a fused Simp: the recorded rule at
+// index, its constructor (Fwd, Rev), and what the constructor takes —
+// target, a rendered cite target; resident, the hypothesis the rule
+// states, rendered where the step renders (residentRuleExpr), since the
+// handle it is named by is allocated after the plan; neither, a reading.
+type _SimpFusionRule struct {
+	index    int
+	ctor     string
+	target   string
+	resident core.Prop
+}
+
+// _SimpFusion is the fused Simp a simp_with step renders as: its rules
+// in print order, and the children the caller keeps walking.
+type _SimpFusion struct {
+	simp      *proof.SimpWithProto
+	rules     []_SimpFusionRule
+	residuals []*msNode
+}
+
+// simpFusion is planSimpFusion for n's step, planned once
+// (simpFusionByStep): nil where the step keeps its recorded SimpWith.
+func (e *_Emitter) simpFusion(n *msNode) *_SimpFusion {
+	if e.simpFusionByStep == nil {
+		e.simpFusionByStep = map[*proof.StepProto]*_SimpFusion{}
+	}
+	if fusion, ok := e.simpFusionByStep[n.step]; ok {
+		return fusion
+	}
+	fusion := e.planSimpFusion(n)
+	e.simpFusionByStep[n.step] = fusion
+	return fusion
+}
+
+// planSimpFusion reads the record under simp_with step n against the
+// fused Simp (trySimpFusion's doc): the plan, or nil where the step
+// keeps its recorded SimpWith.
+func (e *_Emitter) planSimpFusion(n *msNode) *_SimpFusion {
 	s, isSimp := n.step.Step.(*proof.StepProto_SimpWith)
 	if !isSimp || s.SimpWith == nil {
-		return "", nil, false
+		return nil
 	}
 	refs := s.SimpWith.GetRules()
 	if len(refs) == 0 {
-		return "", nil, false
+		return nil
 	}
 	flips := s.SimpWith.GetRuleFlip()
 	ruleProps := make([]core.Prop, len(refs))
 	for i, ref := range refs {
 		l, _ := e.reader.Prop(ref)
 		if l == nil {
-			return "", nil, false
+			return nil
 		}
 		ruleProps[i] = l
 	}
@@ -6553,7 +7221,7 @@ func (e *_Emitter) trySimpFusion(n *msNode) (string, []*msNode, bool) {
 	// Simp leaves exactly the residual. More than one unmatched child
 	// means the recorded fan-out is not what Simp will produce.
 	if len(rest) > 1 {
-		return "", nil, false
+		return nil
 	}
 	printed := make([]int, 0, len(refs))
 	for i := range ruleProps {
@@ -6565,9 +7233,9 @@ func (e *_Emitter) trySimpFusion(n *msNode) (string, []*msNode, bool) {
 	var skip map[int]bool
 	if goal != nil && len(rest) == 1 {
 		residual, _ := e.reader.Prop(rest[0].step.Goal)
-		bare, skip = e.simpEntryRulesGoAdapts(s.SimpWith, goal, residual, ruleProps, resident, flips, printed)
+		bare, skip = e.simpEntryRulesGoAdapts(s.SimpWith, goal, residual, ruleProps, resident, flips, printed, n.children)
 	}
-	parts := make([]string, 0, len(refs))
+	parts := make([]_SimpFusionRule, 0, len(refs))
 	for _, i := range printed {
 		l := ruleProps[i]
 		if skip[i] {
@@ -6580,7 +7248,7 @@ func (e *_Emitter) trySimpFusion(n *msNode) (string, []*msNode, bool) {
 			if i < len(flips) && flips[i] {
 				ctor = "Rev"
 			}
-			parts = append(parts, fmt.Sprintf("%s(%s)", ctor, e.readingExpr(reading, "")))
+			parts = append(parts, _SimpFusionRule{index: i, ctor: ctor})
 			continue
 		}
 		if resident[i] {
@@ -6591,7 +7259,7 @@ func (e *_Emitter) trySimpFusion(n *msNode) (string, []*msNode, bool) {
 			if i < len(flips) && flips[i] {
 				ctor = "Rev"
 			}
-			parts = append(parts, fmt.Sprintf("%s(%s)", ctor, e.residentRuleExpr(n.step, i, l)))
+			parts = append(parts, _SimpFusionRule{index: i, ctor: ctor, resident: l})
 			continue
 		}
 		var target string
@@ -6601,7 +7269,7 @@ func (e *_Emitter) trySimpFusion(n *msNode) (string, []*msNode, bool) {
 		} else {
 			var ok bool
 			if target, served, ok = e.simpRuleTarget(l); !ok {
-				return "", nil, false
+				return nil
 			}
 		}
 		flip := i < len(flips) && flips[i]
@@ -6617,7 +7285,7 @@ func (e *_Emitter) trySimpFusion(n *msNode) (string, []*msNode, bool) {
 				// at the instance where the record is one.
 				normTarget, normFlip, isNorm := e.simpRuleNormalizedTarget(l)
 				if !isNorm {
-					return "", nil, false
+					return nil
 				}
 				target = normTarget
 				if normFlip {
@@ -6629,9 +7297,9 @@ func (e *_Emitter) trySimpFusion(n *msNode) (string, []*msNode, bool) {
 		if flip {
 			ctor = "Rev"
 		}
-		parts = append(parts, fmt.Sprintf("%s(%s)", ctor, target))
+		parts = append(parts, _SimpFusionRule{index: i, ctor: ctor, target: target})
 	}
-	return e.simpCallExpr(n.step, s.SimpWith.GetAtHyp(), parts), rest, true
+	return &_SimpFusion{simp: s.SimpWith, rules: parts, residuals: rest}
 }
 
 // simpRulesKept reports, per rule of a recorded simp_with, whether the
@@ -6751,8 +7419,9 @@ func (e *_Emitter) residentRuleExpr(step *proof.StepProto, i int, l core.Prop) s
 
 // simpCallExpr spells a simp step's call: `Simp(rules…)` on the
 // conclusion; at a hypothesis (SimpWithProto.at_hyp = k+1), the fact's
-// own verb `fact.Simp(rules…)` when a Have bound the hypothesis to a Go
-// ident, else the positional `SimpAt(k, rules…)` emit falls back to.
+// own verb, `fact.Simp(rules…)` — the fact the Go ident a Have or a
+// parameter bound the hypothesis to, else the hypothesis named by its
+// statement, `ResidentHyp(…).Simp(rules…)`.
 func (e *_Emitter) simpCallExpr(step *proof.StepProto, atHyp int32, parts []string) string {
 	rules := strings.Join(parts, ", ")
 	if atHyp <= 0 {
@@ -6761,7 +7430,8 @@ func (e *_Emitter) simpCallExpr(step *proof.StepProto, atHyp int32, parts []stri
 	if h, ok := e.hypHandleByUse[_HypUse{step: step}]; ok {
 		return fmt.Sprintf("%s.Simp(%s)", h, rules)
 	}
-	return fmt.Sprintf("SimpAt(%d, %s)", atHyp-1, rules)
+	goal, _ := e.reader.Prop(step.Goal)
+	return fmt.Sprintf("%s.Simp(%s)", e.residentHypExpr(core.MakeProp(goal.Hyp(int(atHyp-1)))), rules)
 }
 
 // simpBareEntryRule is a recorded rule instance a Simp call cites as
@@ -6787,7 +7457,7 @@ type simpBareEntryRule struct {
 // Each entry is decided on its own, the entries already decided bare
 // standing bare in its trial; instances in two orientations, and an
 // entry stated as a sequent, keep each instance explicit.
-func (e *_Emitter) simpEntryRulesGoAdapts(sw *proof.SimpWithProto, goal, residual core.Prop, rules []core.Prop, resident, flips []bool, printed []int) (bare map[int]simpBareEntryRule, skip map[int]bool) {
+func (e *_Emitter) simpEntryRulesGoAdapts(sw *proof.SimpWithProto, goal, residual core.Prop, rules []core.Prop, resident, flips []bool, printed []int, children []*msNode) (bare map[int]simpBareEntryRule, skip map[int]bool) {
 	if residual == nil {
 		return nil, nil
 	}
@@ -6801,21 +7471,27 @@ func (e *_Emitter) simpEntryRulesGoAdapts(sw *proof.SimpWithProto, goal, residua
 	}
 	groups := map[string]*entryGroup{}
 	groupOf := map[int]string{}
+	grounded := map[int]bool{}
 	var names []string
 	for _, i := range printed {
 		l := rules[i]
 		var leaf ExternalLeaf
 		found := false
-		if simpRuleReading(sw, i) == nil && !resident[i] {
+		eligible := simpRuleReading(sw, i) == nil && !resident[i]
+		if eligible {
 			leaf, found = e.resolveExternalLeafProp(l)
 			found = found && leaf.Kind == LeafLibraryThm && leaf.Stated != nil && leaf.Stated.NumHyps() == 0
 		}
 		own := found && sameStatement(l, leaf.Stated)
 		instance := false
 		if found && !own {
-			_, _, instance = atTypesInstance(leaf.Stated, l)
+			_, _, instance = e.atTypesInstance(leaf.Stated, l)
 		}
-		if !own && !instance {
+		if eligible && !own && !instance {
+			leaf, found = e.simpGroundRuleSource(l, children)
+			grounded[i] = found
+		}
+		if !own && !instance && !grounded[i] {
 			continue
 		}
 		g := groups[leaf.ThmName]
@@ -6896,7 +7572,14 @@ func (e *_Emitter) simpEntryRulesGoAdapts(sw *proof.SimpWithProto, goal, residua
 				continue
 			}
 			first := g.members[0]
-			bare[first] = simpBareEntryRule{target: target, served: e.servedRuleForm(g.leaf, rules[first], target)}
+			served := e.servedRuleForm(g.leaf, rules[first], target)
+			if grounded[first] {
+				// The rule is the grounded proposition, as recorded: its
+				// cited source stands for it in the member because the
+				// residual check above passed with the source in its place.
+				served = rules[first]
+			}
+			bare[first] = simpBareEntryRule{target: target, served: served}
 			rest = g.members[1:]
 		}
 		for _, i := range rest {
@@ -6904,6 +7587,38 @@ func (e *_Emitter) simpEntryRulesGoAdapts(sw *proof.SimpWithProto, goal, residua
 		}
 	}
 	return bare, skip
+}
+
+// simpGroundRuleSource recovers the library rule behind a ground
+// obligation discharged by a type instance or a single cited premise.
+// The caller checks the rewrite with that rule at its stated telescope
+// before using it in place of the grounded proposition.
+func (e *_Emitter) simpGroundRuleSource(rule core.Prop, children []*msNode) (ExternalLeaf, bool) {
+	for _, child := range children {
+		goal, _ := e.reader.Prop(child.step.Goal)
+		if !sameStatement(rule, goal) {
+			continue
+		}
+		var source *ext.HolPropProto
+		switch step := child.step.Step.(type) {
+		case *proof.StepProto_TypeInst:
+			source = step.TypeInst
+		case *proof.StepProto_By:
+			premises := step.By.GetPremises()
+			if len(premises) == 1 && !premises[0].GetResident() && premises[0].GetReading().GetLaw() == nil {
+				source = premises[0].GetInstall()
+			}
+		}
+		if source == nil {
+			continue
+		}
+		statement, _ := e.reader.Prop(source)
+		leaf, found := e.resolveExternalLeafProp(statement)
+		if found && leaf.Kind == LeafLibraryThm && leaf.Stated != nil && leaf.Stated.NumHyps() == 0 {
+			return leaf, true
+		}
+	}
+	return ExternalLeaf{}, false
 }
 
 // simpRuleNormalizedTarget renders a recorded simp rule that is a
@@ -6938,7 +7653,7 @@ func (e *_Emitter) simpRuleNormalizedTarget(l core.Prop) (target string, flip, o
 		e.markDepName(leaf.ThmName, leaf.Key)
 		return named, true, true
 	}
-	if at, full, hit := atTypesInstance(normalized, l); hit {
+	if at, full, hit := e.atTypesInstance(normalized, l); hit {
 		// The instance is read off the NORMALIZED form, the dep the
 		// AtTypes call receives: Normalize does not commute with type
 		// instantiation, so the stated form's σ is not the answer.
@@ -7111,6 +7826,7 @@ func reindentMiniStep(line, callerIndent string) string {
 // LeanRw / TypeInst / KnownThm payloads resolve to either an earlier
 // section's node or an external-leaf expression.
 func (e *_Emitter) emitMiniStep(step *proof.StepProto) string {
+	defer e.withBoundHypStep(step)()
 	// Ministep constructors render as bare names (`Basic()`,
 	// `Witness(t)`) — library/authoring declares them.
 	// InductStep reads the Script's induction principles and stays
@@ -7146,6 +7862,8 @@ func (e *_Emitter) emitMiniStep(step *proof.StepProto) string {
 		return "SplitConj()"
 	case *proof.StepProto_SplitConjAll:
 		return "SplitConjAll()"
+	case *proof.StepProto_SplitHypConj:
+		return "SplitHypConj()"
 	case *proof.StepProto_SplitDisj:
 		// The caseless forms: the typed SplitDisj takes its two branches.
 		if s.SplitDisj != nil && s.SplitDisj.HypIndex != nil {
@@ -7189,6 +7907,12 @@ func (e *_Emitter) emitMiniStep(step *proof.StepProto) string {
 		return "Assumption()"
 	case *proof.StepProto_Refl:
 		return "Refl()"
+	case *proof.StepProto_MembershipRead:
+		return "MembershipRead()"
+	case *proof.StepProto_RecordRead:
+		return "RecordRead()"
+	case *proof.StepProto_NumeralRead:
+		return "NumeralRead()"
 	case *proof.StepProto_Left:
 		return "Left()"
 	case *proof.StepProto_Right:
@@ -7220,12 +7944,13 @@ func (e *_Emitter) emitMiniStep(step *proof.StepProto) string {
 		t := e.reader.Term(s.CongrFun.GetArgument())
 		return fmt.Sprintf("CongrFun(%s, %d)", e.printer.PrintTerm(t), s.CongrFun.GetHypIndex())
 	case *proof.StepProto_ClearHyps:
-		// Batch weakening: drops the whole index set in one step.
-		parts := make([]string, len(s.ClearHyps.GetHypIndices()))
-		for i, idx := range s.ClearHyps.GetHypIndices() {
-			parts[i] = fmt.Sprintf("%d", idx)
+		// All fact addresses are resolved against the same input goal.
+		goal, _ := e.reader.Prop(step.Goal)
+		facts := make([]string, len(s.ClearHyps.GetHypIndices()))
+		for i, index := range s.ClearHyps.GetHypIndices() {
+			facts[i] = e.residentHypExpr(core.MakeProp(goal.Hyp(int(index))))
 		}
-		return fmt.Sprintf("ClearHyps(%s)", strings.Join(parts, ", "))
+		return fmt.Sprintf("Clear(%s)", strings.Join(facts, ", "))
 	case *proof.StepProto_CnfRefute:
 		// CnfRefute needs env, but the package-level constructor returns a
 		// nil-env step and Script.Do injects env when it runs — so emit
@@ -7284,66 +8009,70 @@ func (e *_Emitter) emitMiniStep(step *proof.StepProto) string {
 			}
 		}
 		flipsWire := s.SimpWith.GetRuleFlip()
+		flipParts := make([]string, len(flipsWire))
 		anyFlip := false
-		for _, f := range flipsWire {
-			if f {
-				anyFlip = true
-				break
-			}
+		for i, flipped := range flipsWire {
+			flipParts[i] = fmt.Sprint(flipped)
+			anyFlip = anyFlip || flipped
 		}
 		if at := s.SimpWith.GetAtHyp(); at > 0 {
-			// At a hypothesis the Go surface is the rule form (fact.Simp /
-			// SimpAt over Fwd / Rev targets); the resolved props become
-			// rule targets as they are.
-			ruleParts := make([]string, len(parts))
-			for i, p := range parts {
-				ctor := "Fwd"
-				if i < len(flipsWire) && flipsWire[i] {
-					ctor = "Rev"
-				}
-				ruleParts[i] = fmt.Sprintf("%s(MakeFact(%s))", ctor, p)
+			// The unfused step keeps its rule obligations as explicit children.
+			hypothesis, named := e.hypHandleByUse[_HypUse{step: step}]
+			if !named {
+				goal, _ := e.reader.Prop(step.Goal)
+				hypothesis = e.residentHypExpr(core.MakeProp(goal.Hyp(int(at - 1))))
 			}
-			return sx + e.simpCallExpr(step, at, ruleParts)
+			return fmt.Sprintf("ctx.SimpWithAt(%s, []Prop{%s}, []bool{%s})",
+				hypothesis, strings.Join(parts, ", "), strings.Join(flipParts, ", "))
 		}
 		if !anyFlip {
 			return sx + fmt.Sprintf("SimpWith(%s)", strings.Join(parts, ", "))
-		}
-		flipParts := make([]string, len(flipsWire))
-		for i, f := range flipsWire {
-			if f {
-				flipParts[i] = "true"
-			} else {
-				flipParts[i] = "false"
-			}
 		}
 		return sx + fmt.Sprintf("SimpWithFlipped([]Prop{%s}, []bool{%s})",
 			strings.Join(parts, ", "), strings.Join(flipParts, ", "))
 	case *proof.StepProto_Witness:
 		t := e.reader.Term(s.Witness)
-		return fmt.Sprintf("Witness(%s)", e.printer.PrintTerm(t))
+		return fmt.Sprintf("Witness(%s)", e.witnessExpr(t))
 	case *proof.StepProto_Specialize:
-		// specialize composite: one InstHyp(idx, terms...) per grounded
-		// ∀-hyp; every index refers to the step's own input goal.
-		// Multi-entry calls break onto separate lines (with a `\n\t`
-		// continuation convention the caller re-indents) so the mega-
-		// grounding case reads down the page instead of scrolling.
-		entries := make([]string, len(s.Specialize.GetHyps()))
-		for i, h := range s.Specialize.GetHyps() {
-			args := make([]string, 0, len(h.GetWitnesses())+1)
-			args = append(args, fmt.Sprintf("%d", h.GetHypIndex()))
+		// The specialize composite: each grounded ∀-hypothesis named by
+		// its statement at its witnesses, `At(ResidentHyp(…), w…)`, every
+		// index read against the step's own input goal;
+		// SpecializeResidentKeep where the sources stay. Several facts
+		// break onto separate lines (the `\n\t` continuation the caller
+		// re-indents), so a wide grounding reads down the page. The verb
+		// discharges no guard, as the recorded step discharged none.
+		goal, _ := e.reader.Prop(step.Goal)
+		if e.groundDischarged[step] {
+			// The grounding of one fact with the guard discharge the
+			// record holds under it (planCiteDischarge): GroundHyp grounds
+			// the hypothesis its statement names and runs that discharge.
+			h := s.Specialize.GetHyps()[0]
+			args := []string{e.hypothesisAtDoorExpr(core.MakeProp(goal.Hyp(int(h.GetHypIndex()))))}
 			for _, ref := range h.GetWitnesses() {
-				args = append(args, e.goTermExpr(e.reader.Term(ref)))
+				args = append(args, e.witnessExpr(e.reader.Term(ref)))
 			}
-			entries[i] = fmt.Sprintf("InstHyp(%s)", strings.Join(args, ", "))
+			name := "GroundHyp"
+			if s.Specialize.GetKeepSources() {
+				name = "GroundHypKeep"
+			}
+			return fmt.Sprintf("%s(%s)", name, strings.Join(args, ", "))
 		}
-		name := "Specialize"
+		facts := make([]string, len(s.Specialize.GetHyps()))
+		for i, h := range s.Specialize.GetHyps() {
+			args := []string{e.residentHypExpr(core.MakeProp(goal.Hyp(int(h.GetHypIndex()))))}
+			for _, ref := range h.GetWitnesses() {
+				args = append(args, e.witnessExpr(e.reader.Term(ref)))
+			}
+			facts[i] = fmt.Sprintf("At(%s)", strings.Join(args, ", "))
+		}
+		name := "SpecializeResident"
 		if s.Specialize.GetKeepSources() {
-			name = "SpecializeKeep"
+			name = "SpecializeResidentKeep"
 		}
-		if len(entries) <= 1 {
-			return fmt.Sprintf("%s(%s)", name, strings.Join(entries, ", "))
+		if len(facts) <= 1 {
+			return fmt.Sprintf("%s(%s)", name, strings.Join(facts, ", "))
 		}
-		return name + "(\n\t" + strings.Join(entries, ",\n\t") + ",\n)"
+		return name + "(\n\t" + strings.Join(facts, ",\n\t") + ",\n)"
 	case *proof.StepProto_Subst:
 		if h, ok := e.hypHandleByUse[_HypUse{step: step}]; ok {
 			return h + ".Subst()"
@@ -7356,15 +8085,19 @@ func (e *_Emitter) emitMiniStep(step *proof.StepProto) string {
 		// handle form (`fact1.Rw()` / `fact1.RwRev()`) — the same
 		// ministep, addressed by the Fact instead of the position the
 		// chapter lint bans, with the direction in the verb rather than
-		// in an argument (the authoring surface carries no flip bool;
-		// only the positional Step below still takes one).
+		// in a positional bool argument.
 		if h, ok := e.hypHandleByUse[_HypUse{step: step}]; ok {
 			if s.Rw.GetFlip() {
 				return h + ".RwRev()"
 			}
 			return h + ".Rw()"
 		}
-		return fmt.Sprintf("Rw(%d, %v)", s.Rw.GetHypIndex(), s.Rw.GetFlip())
+		goal, _ := e.reader.Prop(step.Goal)
+		hyp := e.residentHypExpr(core.MakeProp(goal.Hyp(int(s.Rw.GetHypIndex()))))
+		if s.Rw.GetFlip() {
+			return hyp + ".RwRev()"
+		}
+		return hyp + ".Rw()"
 	case *proof.StepProto_Trans:
 		t := e.reader.Term(s.Trans)
 		return fmt.Sprintf("Trans(%s)", e.goTermExpr(t))
@@ -7473,11 +8206,11 @@ func (e *_Emitter) emitMiniStep(step *proof.StepProto) string {
 		return fmt.Sprintf("PairedBetaStep(%s)", e.lemmaRefExpr(src))
 	case *proof.StepProto_ByCase:
 		t := e.reader.Term(s.ByCase)
-		return fmt.Sprintf("ByCaseStep(%s)", e.caseTermExpr(t))
+		return fmt.Sprintf("ByCaseStep(%s)", e.witnessExpr(t))
 	case *proof.StepProto_Induction:
 		// InductStep needs env (pulls _0 / suc + num_induction) — kept on ctx.
 		t := e.reader.Term(s.Induction)
-		return fmt.Sprintf("%sInductStep(%s.Core())", sx, e.goTermExpr(t))
+		return fmt.Sprintf("%sInductStep(%s)", sx, e.goTermExpr(t))
 	case *proof.StepProto_AxiomDef:
 		ct := e.constAt(s.AxiomDef.GetConst())
 		return fmt.Sprintf("AxiomDefStep(%s)", e.printer.PrintTerm(ct))
@@ -7702,7 +8435,7 @@ func (e *_Emitter) leanRwRuleTarget(l core.Prop) (string, bool) {
 		e.markDepName(leaf.ThmName, leaf.Key)
 		return fmt.Sprintf("%sDep(%s)", sx, e.depNameExpr(leaf.ThmName, leaf.Key)), true
 	}
-	if _, full, ok := atTypesInstance(leaf.Stated, l); ok &&
+	if _, full, ok := e.atTypesInstance(leaf.Stated, l); ok &&
 		core.PropTypeInst(leaf.Stated, full...).AlphaEquals(l) {
 		args, _ := e.atTypesArgs(leaf.Stated, l)
 		e.markDepName(leaf.ThmName, leaf.Key)
@@ -7725,7 +8458,7 @@ func (e *_Emitter) pinnedRuleNote(l core.Prop) string {
 	if !ok || leaf.Kind != LeafLibraryThm || leaf.Stated == nil || sameStatement(l, leaf.Stated) {
 		return ""
 	}
-	if _, _, isType := atTypesInstance(leaf.Stated, l); isType {
+	if _, _, isType := e.atTypesInstance(leaf.Stated, l); isType {
 		return ""
 	}
 	witnesses, ok := termInstanceWitnesses(leaf.Stated, l)
@@ -7847,11 +8580,11 @@ func (e *_Emitter) resolveExternalLeafProp(l core.Prop) (ExternalLeaf, bool) {
 	if e.opts.ResolveExternalLeaf == nil {
 		return ExternalLeaf{}, false
 	}
-	normalized, _ := proof.Normalize(l)
-	for _, k := range []core.PropKey{l.AlphaKey(), normalized.AlphaKey()} {
-		if leaf, ok := e.opts.ResolveExternalLeaf(k); ok {
-			return leaf, true
-		}
+	if leaf, ok := e.opts.ResolveExternalLeaf(l.AlphaKey()); ok {
+		return leaf, true
+	}
+	if leaf, ok := e.opts.ResolveExternalLeaf(e.normalize(l).AlphaKey()); ok {
+		return leaf, true
 	}
 	return ExternalLeaf{}, false
 }
@@ -7969,7 +8702,7 @@ func (e *_Emitter) tryConstDefByName(l core.Prop, ctx leafCtx, allowInstance boo
 		return "", false
 	}
 	nDef, _ := proof.Normalize(meta.DefThm())
-	nLeaf, _ := proof.Normalize(l)
+	nLeaf := e.normalize(l)
 	if !nDef.AlphaEquals(nLeaf) {
 		if !allowInstance {
 			return "", false
@@ -8217,8 +8950,7 @@ func (e *_Emitter) resolveLemmaRefDetailed(l core.Prop) (name string, viaNormali
 			return e.citeSection(c), false, true
 		}
 	}
-	normalized, _ := proof.Normalize(l)
-	key = normalized.AlphaKey()
+	key = e.normalize(l).AlphaKey()
 	for _, c := range citable {
 		if c.normKey == key {
 			return e.citeSection(c), true, true
@@ -8415,9 +9147,10 @@ func (e *_Emitter) freshIdent(base string, taken map[string]bool) string {
 // rather than to a declared symbol: a Go keyword or predeclared name, a
 // name the closures bind (goReservedIdents), a parameter of the lifted
 // signature (boundNames), or an earlier section's ctx.Lemma local, or
-// an imported package.
+// a name an earlier rendering reserved (reservedNames): an imported
+// package, a statement letter the member spells as a type.
 func (e *_Emitter) reservedIdent(name string) bool {
-	if goReservedIdents[name] || e.importIdents[name] || e.boundNames[name] {
+	if goReservedIdents[name] || e.reservedNames[name] || e.boundNames[name] {
 		return true
 	}
 	for _, s := range e.sections {
@@ -8701,17 +9434,15 @@ func (e *_Emitter) markGoUsedFromMiniStep(step *proof.StepProto) {
 	case *proof.StepProto_DefExpand:
 		// `Unfold(<definition>)` references no declared term.
 	case *proof.StepProto_Witness:
-		{
-			e.markGoUsedFromTerm(
-				e.reader.Term(s.Witness))
-		}
+		// The witness is marked where it is printed (witnessExpr), as a
+		// case term is.
 	case *proof.StepProto_Specialize:
-		// A grounding's witnesses are marked where they are printed:
-		// `Specialize(InstHyp(i, <w>, …), …)` prints Go expressions
-		// (goTermExpr), and a cite fused with its grounding — of an
-		// entry or of an earlier section — prints each through
-		// witnessExpr, as a text that references no local where the
-		// text reads back.
+		// A grounding's witnesses are marked where they are printed
+		// (witnessExpr) — `SpecializeResident(At(<hyp>, <w>, …), …)` and
+		// a cite fused with its grounding, of an entry or of an earlier
+		// section, alike — as a text that references no local where the
+		// text reads back; each grounded hypothesis where residentHypExpr
+		// prints it.
 	case *proof.StepProto_Elementarity:
 		// Renders as `ByElementarity(<source>, <facts>…).At(<params>…)`: a
 		// resident statement is marked where residentHypExpr prints it;
@@ -8756,7 +9487,7 @@ func (e *_Emitter) markGoUsedFromMiniStep(step *proof.StepProto) {
 			e.markGoUsedFromTerm(e.reader.Term(ref))
 		}
 	case *proof.StepProto_ByCase:
-		// The case term is marked where it is printed (caseTermExpr): as
+		// The case term is marked where it is printed (witnessExpr): as
 		// a text the Argument parses, which references no local, or as
 		// a Go expression over the member's declarations.
 	case *proof.StepProto_Induction:
@@ -8822,16 +9553,11 @@ func (e *_Emitter) markGoUsedFromMiniStep(step *proof.StepProto) {
 			e.markGoUsedFromTerm(e.reader.Term(s.CongrFun.GetArgument()))
 		}
 	case *proof.StepProto_Assert:
-		// Assert's claim renders as its text (claimExpr): the parser
-		// re-introduces the binders, and the only Go expressions at the
-		// call site are the scope-override const args. An assert rendered
-		// whole as a cite of an earlier section prints no claim, nor does
-		// one an a.Unfolded or an a.Conjuncts made (factVerbAssert).
-		if s.Assert != nil && !e.sectionCites[step].installs && !e.byInductionAsserts[step] && !e.factVerbAssert(step) {
-			if claim, _ := e.reader.Prop(s.Assert); claim != nil {
-				e.markTextOverrides(claim)
-			}
-		}
+		// Assert's claim renders as its text: the parser re-introduces
+		// the binders, and the only Go expressions at the call site are
+		// the scope overrides of a claim the Script's door parses, marked
+		// where that call is printed (claimExpr) — a claim the block's
+		// claim door reads passes none (claimArg).
 	}
 }
 
@@ -8871,19 +9597,21 @@ type varOverrideEntry struct {
 	v     core.VarTerm
 }
 
-// varOverrideEntries is one entry per free variable of p whose NAME the
-// member holds at more than one type (kernel-distinct variables of one
-// name, minted in disjoint branches): `Script.Var` refuses a second
-// type for a name, so no registration can serve the text, and the text
-// passes the variable it means instead, as it passes a constant's
-// instance (sectionScopeOverrideEntries). Sorted by ident, for
-// deterministic output; a variable with no Go ident is no entry, and a
-// text spelling it does not read back.
+// varOverrideEntries is one entry per free variable of p that no
+// ctx.Var registers at its type (registersAt), its name being one the
+// member holds at more than one type — kernel-distinct variables of
+// one name, minted in disjoint branches, or a variable and a binder's
+// alias (bindSurface): `Script.Var` refuses a second type for a name,
+// so no registration can serve the text, and the text passes the
+// variable it means instead, as it passes a constant's instance
+// (sectionScopeOverrideEntries). Sorted by ident, for deterministic
+// output; a variable with no Go ident is no entry, and a text spelling
+// it does not read back.
 func (e *_Emitter) varOverrideEntries(p core.Prop) []varOverrideEntry {
 	seen := map[_VarKey]bool{}
 	var entries []varOverrideEntry
 	for _, v := range propFrees(p) {
-		if e.registerableVarNames[string(v.Name())] {
+		if e.registersAt(string(v.Name()), v.Type()) {
 			continue
 		}
 		k := _VarKey{v.Name(), v.Type().Key()}
@@ -8926,23 +9654,25 @@ func (e *_Emitter) markTextOverrides(p core.Prop) {
 // the member declares exactly the scope entries a rendered text
 // consults (textScopeVars, scopeOnlyVarDeclared).
 func (e *_Emitter) noteTextScopeVars(p core.Prop) {
-	for name := range e.textFreeVars(p) {
-		if !e.registerableVarNames[name] {
+	for _, v := range propFrees(p) {
+		if !e.registersAt(string(v.Name()), v.Type()) {
 			continue
 		}
 		if e.textScopeVars == nil {
 			e.textScopeVars = map[string]bool{}
 		}
-		e.textScopeVars[name] = true
+		e.textScopeVars[string(v.Name())] = true
 	}
 }
 
-// computeRegisterableVarNames fills e.registerableVarNames: the free-var
-// NAMES emit may declare through `ctx.Var`, being those it collected at
-// exactly one type. Multi-type names are excluded — a text passes the
-// variable it means instead (varOverrideEntries). Runs after
-// assignVarIdents, whose varDecl map is
-// the collected (ident → var) table.
+// computeRegisterableVarNames fills e.registerableVars: the free-var
+// names emit may declare through `ctx.Var`, being those it collected at
+// exactly one type, each at that type. Multi-type names are excluded —
+// a text passes the variable it means instead (varOverrideEntries).
+// Runs after assignVarIdents, whose varDecl map is the collected
+// (ident → var) table: every variable a payload holds, a λ- or
+// ∀-binder among them (walkTerm), since a term rendered as a Go
+// expression binds it through a Go local.
 func (e *_Emitter) computeRegisterableVarNames() {
 	types := map[string]core.HolType{}
 	ambiguous := map[string]bool{}
@@ -8956,10 +9686,10 @@ func (e *_Emitter) computeRegisterableVarNames() {
 		}
 		types[name] = v.Type()
 	}
-	e.registerableVarNames = map[string]bool{}
-	for name := range types {
+	e.registerableVars = map[string]core.HolType{}
+	for name, ty := range types {
 		if !ambiguous[name] {
-			e.registerableVarNames[name] = true
+			e.registerableVars[name] = ty
 		}
 	}
 }
@@ -8983,14 +9713,14 @@ func (e *_Emitter) computeRegisterableVarNames() {
 // A text declares its free-variable types in Go, so the string states
 // only mathematical content: the scope's Vars are seeded with the
 // text's own free variables that renderDecls registers (a name the
-// member holds at one type) and what the call's variable overrides
-// overlay (varOverrideEntries). A text parsed after the member's
-// declarations is parsed beside all of them at replay, and beside the
-// Skolems the boundary of the closure it is read in declares
-// (closureSkolems); which declarations those are is known once the
-// bodies render, so textDoorScopeAt adds the ones a previous rendering
-// registered, and verifyTextsAtReplayScope reads every such text again
-// beside this rendering's.
+// member holds at the variable's type alone, registersAt) and what the
+// call's variable overrides overlay (varOverrideEntries). A text parsed
+// after the member's declarations is parsed beside all of them at
+// replay, and beside the Skolems the boundary of the closure it is read
+// in declares (closureSkolems); which declarations those are is known
+// once the bodies render, so textDoorScopeAt adds the ones a previous
+// rendering registered, and verifyTextsAtReplayScope reads every such
+// text again beside this rendering's.
 func (e *_Emitter) textDoorScope(p core.Prop) *dsl.ParseScope {
 	return e.textDoorScopeAt(p, false)
 }
@@ -9009,7 +9739,7 @@ func (e *_Emitter) textDoorScopeAt(p core.Prop, afterDecls bool) *dsl.ParseScope
 		scope.Vars = map[string]core.HolType{}
 	}
 	for name, ty := range e.textFreeVars(p) {
-		if e.registerableVarNames[name] {
+		if e.registersAt(name, ty) {
 			scope.Vars[name] = ty
 		}
 	}
@@ -9129,8 +9859,22 @@ func (e *_Emitter) replayScopeVars() map[string]core.HolType {
 	return vars
 }
 
-// verifyTextsAtReplayScope re-reads every text chosen for a proposition
-// parsed after the member's declarations (checkedTexts) in the scope
+// _CheckedWitnessText is a term text read by the Argument, with the
+// witness and its expected type in the names the reader accepts.
+type _CheckedWitnessText struct {
+	text     string
+	term     core.Term
+	expected core.HolType
+	scope    *dsl.ParseScope
+}
+
+func (w _CheckedWitnessText) readsBack(text string) bool {
+	read := dsl.ParseTermTextInScope(text, nil, w.scope, w.expected)
+	return len(read.Errors) == 0 && read.Term != nil && read.Term.AlphaEquals(w.term)
+}
+
+// verifyTextsAtReplayScope re-reads texts chosen for propositions and
+// witnesses parsed after the member's declarations in the scope
 // the replay gives it — its own variables, the Skolems its closure's
 // boundary declares, the variables the rendering registers
 // (replayScopeVars), the resident facts of its door — and returns those
@@ -9173,6 +9917,12 @@ func (e *_Emitter) verifyTextsAtReplayScope() (map[string]core.HolType, error) {
 				c.text, strings.Join(slices.Sorted(maps.Keys(beside)), ", "), read)
 		}
 	}
+	for _, witness := range e.checkedWitnessTexts {
+		addUnset(witness.scope.Vars, declared)
+		if !witness.readsBack(witness.text) {
+			return declared, fmt.Errorf("emit: the witness text %q does not read back at replay beside the member's declarations", witness.text)
+		}
+	}
 	return declared, nil
 }
 
@@ -9182,7 +9932,11 @@ func (e *_Emitter) verifyTextsAtReplayScope() (map[string]core.HolType, error) {
 // `{f(b, p) | b:A, p:… | P}` and a paired lambda `λ(x, y). t`, folded
 // into the chapter's spelling where the fold reads back, a set binder
 // spelled `set(τ)`, redundant instance ties and numeric embeddings dropped
-// (dsl.SurfaceForm), each where the result reads back.
+// (dsl.SurfaceForm), each where the result reads back. Where the door
+// holds two structures at an operation's operands and so refuses the
+// symbol the fold writes, the operation is written as its structure's
+// component and the rest is folded all the same
+// (dsl.ChapterSpellingByComponent).
 // If an abbreviation expands differently from the printed proposition,
 // the unfolded surface spelling remains a candidate.
 //
@@ -9225,6 +9979,17 @@ func (e *_Emitter) surfaceClaimAtDoor(named, goal core.Prop) (string, error) {
 			if _, set := scope.Vars[string(v.Name())]; !set {
 				scope.Vars[string(v.Name())] = v.Type()
 			}
+		}
+	}
+	// The door reads the goal's hypotheses under the binders' names as
+	// under the Skolems' (proof.Script.parseScopeWithAliases): a structure
+	// fact over a Skolem binds its symbols for a claim spelling the binder.
+	for _, sk := range e.surfaceSkolems {
+		if minted := string(sk.skolem.Name()); sk.binder != minted {
+			if scope.ResidentNames == nil {
+				scope.ResidentNames = map[string]string{}
+			}
+			scope.ResidentNames[minted] = sk.binder
 		}
 	}
 	return e.surfaceTextIn("claim", named, scope, false, goal.Hyps())
@@ -9273,6 +10038,16 @@ func (e *_Emitter) surfaceTextIn(role string, p core.Prop, scope *dsl.ParseScope
 		short, err := dsl.ChapterSpelling(text, scope.Syntax, scope.ImplicitBindings)
 		if err == nil && short != text && readsBack(short) {
 			return dsl.SurfaceForm(short, readsBack), true
+		}
+		// The door may hold a second structure at an operation's
+		// operands, and then refuses the symbol the spelling folded the
+		// operation into: the spelling that keeps each operation its
+		// structure's component reads there.
+		if err != nil || short != text {
+			named, err := dsl.ChapterSpellingByComponent(text, scope.Syntax, scope.ImplicitBindings)
+			if err == nil && named != text && named != short && readsBack(named) {
+				return dsl.SurfaceForm(named, readsBack), true
+			}
 		}
 		if readsBack(text) {
 			return dsl.SurfaceForm(text, readsBack), true
@@ -9396,11 +10171,22 @@ func (e *_Emitter) tryTextForm(p core.Prop, afterDecls bool) (string, bool) {
 	// The chapter's spelling: implicit structure arguments the scope
 	// reads back are dropped, and the short text is checked to parse to
 	// the same prop under the same scope before it replaces the long one.
-	if short, err := dsl.ChapterSpelling(text, scope.Syntax, scope.ImplicitBindings); err == nil && short != text {
+	// Where the scope refuses a symbol the spelling folded a structure's
+	// operation into — a second structure holds it at the operands — the
+	// spelling that keeps each operation its structure's component is
+	// checked the same way.
+	for _, spell := range []func(string, dsl.SyntaxTable, map[string]core.Term) (string, error){
+		dsl.ChapterSpelling, dsl.ChapterSpellingByComponent,
+	} {
+		short, err := spell(text, scope.Syntax, scope.ImplicitBindings)
+		if err != nil || short == text {
+			continue
+		}
 		back := dsl.ParsePropTextAtDoor(short, scope)
 		if len(back.Errors) == 0 && back.Prop.AlphaKey() == p.AlphaKey() &&
 			propEqualsSyntactic(back.Prop, p) {
 			text = short
+			break
 		}
 	}
 	var defined core.ConstTerm
@@ -9485,6 +10271,13 @@ func (e *_Emitter) miniStepPropExpr(p core.Prop) string {
 // values the text passes as scope overrides are marked referenced
 // here, as a printed payload's are.
 func (e *_Emitter) residentHypExpr(hyp core.Prop) string {
+	return "ResidentHyp(" + e.hypothesisAtDoorExpr(hyp) + ")"
+}
+
+// hypothesisAtDoorExpr is the statement of a resident hypothesis as the
+// call that parses it at the member's door, `ctx.MakePropText("…")`:
+// what ResidentHyp and GroundHyp locate the hypothesis by.
+func (e *_Emitter) hypothesisAtDoorExpr(hyp core.Prop) string {
 	stated := core.MakeProp(hyp.Conclusion())
 	text, err := e.surfaceTextIn("hypothesis", stated, e.textDoorScopeAt(stated, true), true, nil)
 	if err != nil {
@@ -9495,11 +10288,11 @@ func (e *_Emitter) residentHypExpr(hyp core.Prop) string {
 		if text, ok = e.tryTextForm(stated, true); !ok {
 			e.failText(fmt.Errorf("emit: section %q: the resident hypothesis %s has no text that reads back at the member's door; %v",
 				e.readingSectionName(), prop.PrintProp(stated), err))
-			return "ResidentHyp(nil)"
+			return "nil"
 		}
 	}
 	e.markTextOverrides(stated)
-	return fmt.Sprintf("ResidentHyp(%s)", e.propTextExpr(stated, text))
+	return e.propTextExpr(stated, text)
 }
 
 // propTextExpr renders a text of p as the call that parses it back,
@@ -9524,6 +10317,7 @@ func (e *_Emitter) claimExpr(claim core.Prop) string {
 	if err != nil {
 		e.failText(err)
 	}
+	e.markTextOverrides(claim)
 	return e.propTextExpr(claim, text)
 }
 
@@ -9537,16 +10331,16 @@ func (e *_Emitter) claimExpr(claim core.Prop) string {
 // claim's line is indent, a tab, the quoted text and a comma, and past
 // xugofmt.LineWidth columns from its indentation the parts are written. A claim that fits,
 // or has no premise, is the one string. Where the text needs the scope
-// overrides only a `ctx.MakePropText` call takes, the claim is that
-// call (claimExpr). A text the claim door does not read back fails the
-// emit (failText), as a claimExpr text does. indent is the indentation
-// of the line the verb opens on, which a Statement literal's lines
-// after the first take.
+// overrides only a `ctx.MakePropText` call takes (claimNeedsOverride),
+// the claim is that call (claimExpr). A text the claim door does not
+// read back fails the emit (failText), as a claimExpr text does. indent
+// is the indentation of the line the verb opens on, which a Statement
+// literal's lines after the first take.
 func (e *_Emitter) claimArg(claim, goal core.Prop, indent string) string {
-	if len(e.textOverrides(claim)) > 0 {
+	named := e.surfaceNamed(claim)
+	if e.claimNeedsOverride(claim, named, goal) {
 		return e.claimExpr(claim)
 	}
-	named := e.surfaceNamed(claim)
 	text, err := e.surfaceClaimAtDoor(named, goal)
 	if err != nil {
 		e.failText(err)
@@ -9560,6 +10354,43 @@ func (e *_Emitter) claimArg(claim, goal core.Prop, indent string) string {
 		return statementLiteral(parts, indent)
 	}
 	return quoted
+}
+
+// claimNeedsOverride reports whether a text of claim, asserted at goal
+// — named, as the block's claim door reads it (surfaceNamed) — needs a
+// scope override, which that door does not take: a constant the member
+// registers at several instances, or a variable no declaration serves
+// at its type (varOverrideEntries). Two kinds of variable need none,
+// whatever the member holds their names at elsewhere. A binder the
+// closure bound: the door reads the binder's name as the Skolem the
+// closure fixed (proof.Argument's surface names), and the script's
+// registrations do not enter. And a variable the goal states that a
+// block the claim stands in declares (blockDeclares) or that nothing
+// declares (goalReads): the door reads the script's scope narrowed to
+// the goal's own names, with the goal's variables it does not declare
+// (proof.Argument.claimScope).
+func (e *_Emitter) claimNeedsOverride(claim, named, goal core.Prop) bool {
+	if len(e.sectionConstOverrides(claim)) > 0 {
+		return true
+	}
+	aliased := map[_VarKey]bool{}
+	for _, sk := range e.surfaceRenamed(append([]core.Term{claim.Conclusion()}, claim.Hyps()...)...) {
+		aliased[_VarKey{core.TermName(sk.binder), sk.skolem.Type().Key()}] = true
+	}
+	stated := map[_VarKey]bool{}
+	for _, v := range propFrees(goal) {
+		stated[_VarKey{v.Name(), v.Type().Key()}] = true
+	}
+	for _, v := range propFrees(named) {
+		k := _VarKey{v.Name(), v.Type().Key()}
+		if aliased[k] || e.registersAt(string(v.Name()), v.Type()) || stated[k] && e.blockDeclares(v) || e.goalReads(v, goal) {
+			continue
+		}
+		if _, declared := e.identOfVar(k); declared {
+			return true
+		}
+	}
+	return false
 }
 
 // claimParts is a claim text in parts where it has a premise, `∀xs.
@@ -9586,7 +10417,8 @@ func (e *_Emitter) failText(err error) {
 }
 
 // witnessExpr renders a witness a fact is grounded at — in a `by`
-// premise's `At(fact, w…)` and in a fused `Cite(fact, w…)`. A variable
+// premise's `At(fact, w…)` and in a fused `Cite(fact, w…)` — and the
+// term a case split is on, `ByCaseStep(t, …)`. A variable
 // is the Go local it is declared as. Any other term is the text a
 // chapter writes, parsed by the Argument its steps run under —
 // `a.TermAs[Real]("(m - l) / &2")` where a phantom in the family's
@@ -9600,17 +10432,6 @@ func (e *_Emitter) failText(err error) {
 // registered by the symbol walk either way.
 func (e *_Emitter) witnessExpr(w core.Term) string {
 	expr, _ := e.termExpr(w)
-	return expr
-}
-
-// caseTermExpr renders the term a case split is on — `ByCaseStep(t,
-// …)`, which takes the kernel term — as witnessExpr renders a witness,
-// a text read at the Argument unwrapped (`.Core()`).
-func (e *_Emitter) caseTermExpr(t core.Term) string {
-	expr, text := e.termExpr(t)
-	if text {
-		return expr + ".Core()"
-	}
 	return expr
 }
 
@@ -9635,6 +10456,7 @@ func (e *_Emitter) termExpr(w core.Term) (expr string, isText bool) {
 	if phantom == "" {
 		return fmt.Sprintf("%s.Term(%q)", e.argumentReceiver(), text), true
 	}
+	e.noteLetters(w.Type(), true)
 	return fmt.Sprintf("%s.TermAs[%s](%q)", e.argumentReceiver(), phantom, text), true
 }
 
@@ -9651,16 +10473,21 @@ func (e *_Emitter) termExpr(w core.Term) (expr string, isText bool) {
 // Argument.Term takes no scope override — under which a polymorphic
 // constant's type letters are the constant's own (FreshenMetaLetters).
 // Its model here: the witness's free variables at their types, as the
-// member's `ctx.Var` lines register them; the witness's constants at
-// their own instances, as the member's `ctx.Const` lines register them,
-// except a constant the family's scope already serves, for which the
-// member has no line and the parse instantiates the constant's meta.
+// member's `ctx.Var` lines register them and as the Argument aliases a
+// bound binder's name to its Skolem (surfaceAliased); the witness's
+// constants at their own instances, as the member's `ctx.Const` lines
+// register them, except a constant the family's scope already serves,
+// for which the member has no line and the parse instantiates the
+// constant's meta.
 //
 // A witness keeps its Go expression when it is a variable, when one of
-// its free variables cannot be registered (a name the member holds at
-// two types, registerableVarNames' rule), when the member holds one of
-// its constants at several instances (the Script reads the name at
-// whichever registered first), and when the text does not read back.
+// its free variables is neither such an alias, nor registered at its
+// type (a name the member holds at two types, registersAt), nor
+// declared by a block the witness stands in (blockDeclares), nor a
+// variable of the goal its Argument stands at (goalReads), when the
+// member holds one of its constants at several instances (the Script
+// reads the name at whichever registered first), and when the text
+// does not read back.
 func (e *_Emitter) witnessText(w core.Term) (text, phantom string, ok bool) {
 	// A variable is its Go local — but a bundle's component, which the
 	// boundary fixes under its own name and no parameter binds, is the
@@ -9676,12 +10503,14 @@ func (e *_Emitter) witnessText(w core.Term) (text, phantom string, ok bool) {
 		phantom, expected = "", nil
 	}
 	// The Argument the text is read at aliases every bound binder by its
-	// own name: the text spells it so.
+	// own name: the text spells it so, and reads it with no registration.
+	aliased := e.surfaceAliased(w)
 	w = e.surfaceNamedTerm(w)
 	vars := map[string]core.HolType{}
 	for _, v := range w.Frees(func(core.VarTerm) bool { return true }) {
 		name := string(v.Name())
-		if !e.registerableVarNames[name] {
+		if !aliased[_VarKey{v.Name(), v.Type().Key()}] && !e.registersAt(name, v.Type()) && !e.blockDeclares(v) &&
+			!e.goalReads(v, e.receiverGoal) {
 			return "", "", false
 		}
 		vars[name] = v.Type()
@@ -9696,21 +10525,40 @@ func (e *_Emitter) witnessText(w core.Term) (text, phantom string, ok bool) {
 		}
 	}
 	scope.Vars = vars
+	// Argument.Term reads every closure alias, including a structure
+	// whose operator can compete with a structure in the witness.
+	scope.ResidentNames = map[string]string{}
+	for _, sk := range e.surfaceSkolems {
+		name := string(sk.skolem.Name())
+		scope.Vars[sk.binder] = sk.skolem.Type()
+		scope.Vars[name] = sk.skolem.Type()
+		if name != sk.binder {
+			scope.ResidentNames[name] = sk.binder
+		}
+	}
+	addUnset(scope.Vars, e.declaredSeed)
 	scope.FreshenMetaLetters = true
-	// The chapter's spelling where it reads back, else the parser's
-	// own print where that does.
+	// The chapter's spelling where it reads back; where the Argument
+	// holds a second structure at an operation's operands, and so
+	// refuses the symbol that spelling folds the operation into, the
+	// spelling that keeps the operation its structure's component,
+	// `F.div(x, y)` (dsl.ChapterSpellingByComponent); else the parser's
+	// own print where that reads back.
 	plain := ext.FormatTermForParser(e.foldTerm(w, scope))
-	texts := []string{plain}
+	var texts []string
 	if short := e.display(plain); short != plain {
-		texts = []string{short, plain}
+		texts = append(texts, short)
 	}
-	reads := func(text string) bool {
-		read := dsl.ParseTermTextInScope(text, nil, scope, expected)
-		return len(read.Errors) == 0 && read.Term != nil && read.Term.AlphaEquals(w)
+	if named, err := dsl.ChapterSpellingByComponent(plain, scope.Syntax, scope.ImplicitBindings); err == nil && named != plain && !slices.Contains(texts, named) {
+		texts = append(texts, named)
 	}
+	texts = append(texts, plain)
+	checked := _CheckedWitnessText{term: w, expected: expected, scope: scope}
 	for _, text := range texts {
-		if reads(text) {
-			return e.noteAbbreviations(dsl.SurfaceForm(text, reads)), phantom, true
+		if checked.readsBack(text) {
+			checked.text = dsl.SurfaceForm(text, checked.readsBack)
+			e.checkedWitnessTexts = append(e.checkedWitnessTexts, checked)
+			return e.noteAbbreviations(checked.text), phantom, true
 		}
 	}
 	return "", "", false
@@ -9721,10 +10569,19 @@ func (e *_Emitter) witnessText(w core.Term) (text, phantom string, ok bool) {
 // scope over p's own free variables; p itself when the member has no
 // table.
 func (e *_Emitter) foldProp(p core.Prop, scope *dsl.ParseScope) core.Prop {
+	return e.foldPropBy(p, scope, nil)
+}
+
+// foldPropBy is foldProp by the entries only names: every entry where
+// only is nil.
+func (e *_Emitter) foldPropBy(p core.Prop, scope *dsl.ParseScope, only map[string]bool) core.Prop {
 	if e.abbrevTable == nil || p == nil {
 		return p
 	}
 	terms := e.abbrevTable.Terms(dsl.StatementScopeVars(p), scope)
+	if only != nil {
+		terms = slices.DeleteFunc(terms, func(entry dsl.AbbreviationTerm) bool { return !only[entry.Name] })
+	}
 	if len(terms) == 0 {
 		return p
 	}
@@ -9756,15 +10613,39 @@ func (e *_Emitter) noteAbbreviations(text string) string {
 	return text
 }
 
-// usedAbbreviations is the entries the member declares: the ones its
-// rendered texts spell, and what those stand on, in table order, the
-// chapter's among them left out.
+// usedAbbreviations is the entries the member's parsed texts spell,
+// and what those stand on, in table order, the chapter's among them
+// left out: the entries the member has to declare, whichever door
+// states it.
 func (e *_Emitter) usedAbbreviations() dsl.Abbrev {
 	names := make([]string, 0, len(e.abbrevUsed))
 	for name := range e.abbrevUsed {
 		names = append(names, name)
 	}
 	return e.ownEntries(e.abbrevTable.Needed(names))
+}
+
+// spelledAbbreviations is the entries the member's Statement literal
+// declares: usedAbbreviations and the entries its labels and context
+// comments spell (abbrevShown), so a reader finds every «Name» of the
+// file in its table.
+func (e *_Emitter) spelledAbbreviations() dsl.Abbrev {
+	names := make([]string, 0, len(e.abbrevUsed)+len(e.abbrevShown))
+	for name := range e.abbrevUsed {
+		names = append(names, name)
+	}
+	for name := range e.abbrevShown {
+		names = append(names, name)
+	}
+	return e.ownEntries(e.abbrevTable.Needed(names))
+}
+
+// noteDeclared records the entries the member's Statement literal
+// holds.
+func (e *_Emitter) noteDeclared(entries dsl.Abbrev) {
+	for _, entry := range entries {
+		e.abbrevDeclared[entry.Name] = true
+	}
 }
 
 // ownEntries is entries without the chapter's: an entry the family's
@@ -9787,27 +10668,30 @@ func (e *_Emitter) ownEntries(entries dsl.Abbrev) dsl.Abbrev {
 // headlineArg is the member's statement argument, as the Go the member
 // keeps: the headline in parts where it has a premise or the member
 // spells an abbreviation of its own, the one string otherwise. The
-// member declares every entry its rendered texts spell beyond the
-// chapter's table — the headline's, its sections' and its proof's
-// (usedAbbreviations) — because the Script reads all of them under the
-// headline's table (registry.BuildSpec.installAbbreviations): the
+// member declares every entry its file spells beyond the chapter's
+// table — the headline's, its sections' and its proof's texts, and the
+// labels and context comments beside them (spelledAbbreviations) —
+// because the Script reads all of its texts under the
+// headline's table (registry.BuildSpec.installAbbreviations) and a
+// reader looks a label's names up there: the
 // landed entry's own parts where the
 // headline is its authored text (EmitOptions.StatementParts), the
 // entries the proof adds appended to the author's; the printed headline
 // split into parts otherwise. A headline that cannot be written in
-// parts while a text spells a name is an emit error: the declaration
-// has no place to go. indent is the indentation of the line the call
+// parts while a parsed text spells a name is an emit error: the
+// declaration has no place to go; where only a label does, the label
+// spells the entry out (labelAbbrev). indent is the indentation of the line the call
 // opens on: gofmt sets the literal's fields one tab deeper and its
 // closing brace there.
 func (e *_Emitter) headlineArg(indent string) string {
 	text := e.noteAbbreviations(e.familyGoalText)
-	used := e.usedAbbreviations()
+	used, spelled := e.usedAbbreviations(), e.spelledAbbreviations()
 	var parts *dsl.Statement
 	if authored := e.opts.StatementParts; authored != nil && text == e.opts.StatementText {
-		parts = authoredStatement(authored, used)
+		parts = authoredStatement(authored, spelled)
 	} else if parts = e.splitParts(text); parts != nil {
-		parts.Abbrev = used
-		if len(parts.Hypotheses) == 0 && len(used) == 0 {
+		parts.Abbrev = spelled
+		if len(parts.Hypotheses) == 0 && len(spelled) == 0 {
 			parts = nil
 		}
 	}
@@ -9818,6 +10702,7 @@ func (e *_Emitter) headlineArg(indent string) string {
 		}
 		return fmt.Sprintf("%q", text)
 	}
+	e.noteDeclared(parts.Abbrev)
 	return statementLiteral(parts, indent)
 }
 
@@ -9857,7 +10742,7 @@ func authoredStatement(authored *dsl.Statement, used dsl.Abbrev) *dsl.Statement 
 // scope for every claim of the law.
 func (e *_Emitter) lawArg(text, indent string) string {
 	text = e.noteAbbreviations(text)
-	used := e.usedAbbreviations()
+	used, spelled := e.usedAbbreviations(), e.spelledAbbreviations()
 	parts := e.splitParts(text)
 	if parts == nil {
 		if len(used) > 0 {
@@ -9865,10 +10750,11 @@ func (e *_Emitter) lawArg(text, indent string) string {
 		}
 		return fmt.Sprintf("%q", text)
 	}
-	if len(parts.Hypotheses) == 0 && len(used) == 0 {
+	if len(parts.Hypotheses) == 0 && len(spelled) == 0 {
 		return fmt.Sprintf("%q", text)
 	}
-	parts.Abbrev = used
+	parts.Abbrev = spelled
+	e.noteDeclared(parts.Abbrev)
 	return statementLiteral(parts, indent)
 }
 
@@ -10112,7 +10998,7 @@ func (e *_Emitter) display(text string) string {
 // For the per-section method comment (emitted above the func, where a
 // long line is fine), use goalCommentFull instead.
 func (e *_Emitter) goalComment(p core.Prop) string {
-	return capLabelRunes(e.goalCommentFull(p))
+	return e.noteShown(capLabelRunes(e.goalCommentFull(p)))
 }
 
 // conclusionLabel renders a goal's CONCLUSION as a one-line label in
@@ -10122,15 +11008,57 @@ func (e *_Emitter) conclusionLabel(p core.Prop) string {
 	if p == nil {
 		return ""
 	}
-	return capLabelRunes(oneLine(e.display(ext.PrintTerm(e.displayed(p).Conclusion()))))
+	// Only the conclusion is shown, so only it is folded: a goal's
+	// hypotheses can be many and large.
+	named := e.surfaceNamed(p)
+	shown := e.foldPropBy(core.MakeProp(named.Conclusion()), e.buildParseScope(named), e.labelAbbrev)
+	return e.noteShown(capLabelRunes(oneLine(e.display(ext.PrintTerm(shown.Conclusion())))))
 }
 
 // displayed is p as a label or a comment shows it: every binder a
 // term parameter binds under its own name (surfaceNamed), and every
-// subterm the member's abbreviations name folded to its «Name».
+// subterm the member's abbreviations name folded to its «Name» — the
+// entries the member declares alone where its door has no literal to
+// declare a label's on (labelAbbrev): a label spells no name its reader
+// finds in no table.
 func (e *_Emitter) displayed(p core.Prop) core.Prop {
 	p = e.surfaceNamed(p)
-	return e.foldProp(p, e.buildParseScope(p))
+	return e.foldPropBy(p, e.buildParseScope(p), e.labelAbbrev)
+}
+
+// noteShown records the names a label or a context comment spells, and
+// returns the text. A name its cap cut is not spelled.
+func (e *_Emitter) noteShown(text string) string {
+	for _, name := range dsl.AbbreviationNames(text) {
+		e.abbrevShown[name] = true
+	}
+	return text
+}
+
+// declaredAbbreviations is the names a reader of the member finds
+// declared: the entries its Statement literal holds (abbrevDeclared)
+// and the chapter's (FamilyVocab.Abbrev). Read once the member has
+// rendered.
+func (e *_Emitter) declaredAbbreviations() map[string]bool {
+	declared := maps.Clone(e.abbrevDeclared)
+	if v := e.opts.FamilyVocab; v != nil {
+		for name := range v.Abbrev {
+			declared[name] = true
+		}
+	}
+	return declared
+}
+
+// labelsSpellUndeclared reports whether a label or a context comment
+// of the rendering spells an entry the member does not declare.
+func (e *_Emitter) labelsSpellUndeclared() bool {
+	declared := e.declaredAbbreviations()
+	for name := range e.abbrevShown {
+		if e.abbrevTable.Has(name) && !declared[name] {
+			return true
+		}
+	}
+	return false
 }
 
 // goalCommentFull is goalComment without the truncation. A closed
@@ -10168,15 +11096,15 @@ func capLabelRunes(s string) string {
 
 // contextComment renders the goal state at a specific point in the
 // proof as a `// context:` comment block in the chapter's spelling:
-// one `h<i>:` line per hypothesis (0-based, matching InstHyp /
-// ClearHyps / Subst / Rw indexing) followed by a `concl:` line. Each
+// one `h<i>:` line per hypothesis (0-based, the indexing of the
+// positional verbs Subst and SplitHypImplyAt) followed by a `concl:` line. Each
 // line is prefixed by `indent + "// "` and truncated to a per-line
 // rune cap so long HOL terms don't blow out the emitted file's column
 // width.
 //
 // Emitted at the top of every Case body (both inline and hoisted-into-
-// sibling-methods) so that `Specialize(InstHyp(2, …))` /
-// `ClearHyps(2, 3)` indices are readable without running the proof.
+// sibling-methods) so that a positional index is readable without
+// running the proof.
 // Returns "" when p is nil.
 func (e *_Emitter) contextComment(indent string, p core.Prop) string {
 	if p == nil {
@@ -10190,7 +11118,7 @@ func (e *_Emitter) contextComment(indent string, p core.Prop) string {
 		fmt.Fprintf(&b, "%s//   h%d: %s\n", indent, i, truncate(e.display(ext.PrintTerm(h))))
 	}
 	fmt.Fprintf(&b, "%s//   concl: %s\n", indent, truncate(e.display(ext.PrintTerm(p.Conclusion()))))
-	return b.String()
+	return e.noteShown(b.String())
 }
 
 // renderElementarityExpr renders an `elementarity` composite as the call it

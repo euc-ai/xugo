@@ -35,6 +35,9 @@ func TestLintProofNamesRecordedDeps(t *testing.T) {
 	}
 	refused := map[string]bool{}
 	for _, m := range c.Members {
+		if !lintReadsFamily(t, m.Family) {
+			continue
+		}
 		steps, err := c.Outline(m)
 		if err != nil {
 			if reason := err.Error(); !refused[reason] {

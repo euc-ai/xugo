@@ -292,9 +292,9 @@ func foldOverloads(node astNode, table SyntaxTable, textNames map[string]bool, b
 		n.right = fold(n.right)
 		n.modulus = fold(n.modulus)
 	case *astTendsAt:
-		n.fn = fold(n.fn)
-		n.limit = fold(n.limit)
-		n.point = fold(n.point)
+		for i, o := range n.operands {
+			n.operands[i] = fold(o)
+		}
 	case *astNotNode:
 		n.body = fold(n.body)
 	case *astCoerce:

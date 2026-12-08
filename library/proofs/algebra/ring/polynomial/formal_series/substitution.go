@@ -11,7 +11,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -274,7 +274,6 @@ var SeriesSubstituteMul = seriesSubstituteMulThm{family.Add(registry.ProofEntry{
 					"off the dilated segment every summand vanishes",
 					"∀i:num. i ∈ {j:num | j ≤ d * k} ∧ i ∉ dilated ⇒ F(i) = R.zero",
 					BySets(vanishes, image))
-				regular := module.RegularModuleOn.Read(ring)
 				restrict := arg.Have(
 					"restrict the sum to its contributing indices",
 					"module_sum(R.add, R.zero, {i:num | i ≤ d * k}, F) = module_sum(R.add, R.zero, dilated, F)",
@@ -283,7 +282,8 @@ var SeriesSubstituteMul = seriesSubstituteMulThm{family.Add(registry.ProofEntry{
 						outside,
 						inside,
 						num_segment.FiniteBelow.At(arg.TermAs[Nat]("d * k")),
-						module.ModuleSumSupport.Read(regular).At(arg.TermAs[Set[Nat]]("{i:num | i ≤ d * k}"), dilated, F)))
+						finite_sum.ModuleSumSupport.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+							arg.TermAs[Set[Nat]]("{i:num | i ≤ d * k}"), dilated, F)))
 				reindex := arg.Have(
 					"reindex the finite sum by dilation",
 					"module_sum(R.add, R.zero, dilated, F) = "+
@@ -293,7 +293,7 @@ var SeriesSubstituteMul = seriesSubstituteMulThm{family.Add(registry.ProofEntry{
 						inside,
 						injective,
 						num_segment.FiniteBelow.At(k),
-						module.ModuleSumImage.Read(regular).At(
+						finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 							arg.TermAs[Set[Nat]]("{j:num | j ≤ k}"), arg.TermAs[Fun[Nat, Nat]]("λj:num. d * j"), F)))
 				terms := arg.Have(
 					"the reindexed summands are the original convolution summands",
@@ -369,7 +369,7 @@ var SeriesSubstituteMul = seriesSubstituteMulThm{family.Add(registry.ProofEntry{
 					BySets(
 						zero,
 						num_segment.FiniteBelow.At(n),
-						module.ModuleSumZero.Read(module.RegularModuleOn.Read(ring)).At(
+						finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 							arg.TermAs[Set[Nat]]("{i:num | i ≤ n}"),
 							arg.TermAs[Fun[Nat, A]](
 								"λi:num. R.mul(series_substitute(R, p, d, i), series_substitute(R, q, d, n - i))"))))
@@ -511,11 +511,12 @@ var SeriesSubstitutePolynomial = seriesSubstitutePolynomialThm{family.Add(regist
 										injective,
 										supportFinite,
 										coefficients,
-										module.ModuleSumImage.Read(module.RegularModuleOn.Read(ring)).At(support, dilation, substituted))),
+										finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+											support, dilation, substituted))),
 								Leg(
 									arg.TermAs[A]("module_sum(R.add, R.zero, fun_support(R.zero, p), p)"),
 									"the coefficient at d * i is the coefficient of p at i",
-									By(given, At(SeriesSubstituteAtMultiple, R, p, d), module.ModuleSumCongruence)),
+									By(given, At(SeriesSubstituteAtMultiple, R, p, d), finite_sum.ModuleSumCongruence)),
 								FinalLeg(
 									"which is the value of p at one",
 									By(coefficients, polynomial_evaluation.EvalOneSupport.Read(ring).At(p))),
@@ -694,7 +695,6 @@ var EvalSeriesSubstitute = evalSeriesSubstituteThm{family.Add(registry.ProofEntr
 		zero, carrier := a.TermAs[A]("R.zero"), a.TermAs[Set[A]]("R.carrier")
 		support, dilation :=
 			a.TermAs[Set[Nat]]("fun_support(R.zero, c)"), a.TermAs[Fun[Nat, Nat]]("λi:num. d * i")
-		regular := module.RegularModuleOn.Read(ring)
 		coefficients := a.Have(
 			"the coefficients of c and of its substitution lie in R",
 			"∀i:num. c(i) ∈ R.carrier ∧ series_substitute(R, c, d, i) ∈ R.carrier",
@@ -755,7 +755,7 @@ var EvalSeriesSubstitute = evalSeriesSubstituteThm{family.Add(registry.ProofEntr
 						injective,
 						terms,
 						polynomial.PolynomialFiniteSupport.At(zero, carrier, c),
-						module.ModuleSumImage.Read(regular).At(
+						finite_sum.ModuleSumImage.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 							support,
 							dilation,
 							a.TermAs[Fun[Nat, A]]("λn:num. series_substitute(R, c, d, n) * monoid_pow(R.mul, R.one, x, n)")))),
@@ -768,7 +768,7 @@ var EvalSeriesSubstitute = evalSeriesSubstituteThm{family.Add(registry.ProofEntr
 					"term by term",
 					By(
 						reindexed,
-						module.ModuleSumCongruence.At(
+						finite_sum.ModuleSumCongruence.At(
 							a.TermAs[Op[A]]("R.add"),
 							zero,
 							support,

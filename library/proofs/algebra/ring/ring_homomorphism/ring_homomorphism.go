@@ -15,10 +15,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -309,7 +310,7 @@ var MapSum = mapSumThm{family.Add(registry.ProofEntry{
 					MapZero.Read(hom),
 					MapAdd.Read(hom),
 					Read(
-						module.ModuleSumMonoidHomomorphism,
+						finite_sum.ModuleSumMonoidHomomorphism,
 						comm_ring.AddMonoidOn.Read(Source.Read(hom))).At(
 						a.TermAs[Op[B]]("S.add"),
 						a.TermAs[B]("S.zero"),
@@ -561,21 +562,48 @@ var ImageCommRingOn = imageCommRingOnThm{family.Add(registry.ProofEntry{
 							Fwd(comm_ring.SubAddNegOn.Read(R))),
 						Basic())
 				}))
-			// Unfolding comm_ring_on opens the source's comm_ring_on(R) as
-			// well, so the four conditions are had above, before it.
 			a.Show(
 				"the four facts above are the conditions of a commutative ring on S.carrier",
-				Unfold(comm_ring.CommRingOn),
-				By(abelian, multiplicativeMonoid, distributes, difference))
+				By(comm_ring.CommRingOnMonoidIff, abelian, multiplicativeMonoid, distributes, difference))
 		}),
+})}
+
+// FieldHomomorphismMapInv — a ring homomorphism between two fields carries
+// the inverse of a point to the inverse of its image: it keeps zero, one
+// and products, which is all a map between fields needs to keep inverses
+// (field.MapInv).
+var FieldHomomorphismMapInv = fieldHomomorphismMapInvThm{family.Add(registry.ProofEntry{
+	Name: "FieldHomomorphismMapInv",
+	Key:  "prop_7f8e3af4b15d1ef6",
+	Build: family.Theorem(Statement{
+		Binders:    "∀F:field_on(A). ∀G:field_on(B). ∀f:(A → B). ∀x:A.",
+		Hypotheses: []string{"ring_homomorphism(field_ring(F), field_ring(G), f)", "x ∈ F.carrier"},
+		Conclusion: "f(F.inv(x)) = G.inv(f(x))",
+	}, func(
+		a *Argument,
+		F field.FieldFact[on.F],
+		G field.FieldFact[on.G],
+		f *Arrow[A, B],
+		x *Member[A, on.F],
+		hom Fact,
+	) {
+		a.Show(
+			"f keeps zero, one and products between the two fields",
+			By(
+				G,
+				field.MapInv.Read(F).At(a.TermAs[field.FieldOps[B]]("G"), f, x),
+				MapIn.Read(hom),
+				MapMul.Read(hom),
+				MapZero.Read(hom),
+				MapOne.Read(hom)))
+	}),
 })}
 
 // ImageSubfield — the image of a field under a ring homomorphism into a
 // field is a subfield of the target. The image lies in the target's
 // carrier; it holds the target's zero and one, the images of the
 // source's; and the sum, the negative, the product and the inverse of
-// images are the images of the source's, f keeping the inverse because
-// it keeps zero, one and products between two fields (field.MapInv).
+// images are the images of the source's (FieldHomomorphismMapInv).
 var ImageSubfield = imageSubfieldThm{family.Add(registry.ProofEntry{
 	Name: "ImageSubfield",
 	Key:  "prop_4443fe2097cf022e",
@@ -587,21 +615,6 @@ var ImageSubfield = imageSubfieldThm{family.Add(registry.ProofEntry{
 		g := a.TermAs[field.FieldOps[B]]("G")
 		fCarrier := a.TermAs[Set[A]]("F.carrier")
 		source := field.RingOn.Read(F)
-		inverse := a.Have(
-			"f carries the inverse of a point of F to the inverse of its image",
-			"∀x:A. x ∈ F.carrier ⇒ f(F.inv(x)) = G.inv(f(x))",
-			Derive(func(b *Argument) {
-				x := b.MemberOf[on.F](b.FixAs[A]("x"), b.Assume())
-				b.Show(
-					"f keeps zero, one and products between the two fields",
-					By(
-						G,
-						field.MapInv.Read(F).At(g, f, x),
-						MapIn.Read(hom),
-						MapMul.Read(hom),
-						MapZero.Read(hom),
-						MapOne.Read(hom)))
-			}))
 		a.Show(
 			"the image meets each condition of a subfield",
 			Simp(Fwd(field.SubfieldDef.Inst[B]())),
@@ -694,8 +707,191 @@ var ImageSubfield = imageSubfieldThm{family.Add(registry.ProofEntry{
 						reciprocal := field.InvIn.Read(F).At(x)
 						b.Show(
 							"f keeps the inverse",
-							By(Normalized, x, reciprocal, inverse.At(x), set_image.FunInImage.At(f, fCarrier, reciprocal)))
+							By(
+								Normalized,
+								G,
+								hom,
+								x,
+								reciprocal,
+								FieldHomomorphismMapInv.Read(F).At(g, f, x),
+								set_image.FunInImage.At(f, fCarrier, reciprocal)))
 					}))))
+	}),
+})}
+
+// MaximalKernelImageSubfield — a ring homomorphism into a field whose zeros
+// on R are a maximal ideal m has a subfield for its image, the residue field
+// of m: the image is a subring, and an image f(x) off zero has the inverse
+// f(v), for v an inverse of x modulo m.
+var MaximalKernelImageSubfield = maximalKernelImageSubfieldThm{family.Add(registry.ProofEntry{
+	Name: "MaximalKernelImageSubfield",
+	Key:  "prop_f577c85c9bdb5dd",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀G:field_on(B). ∀f:(A → B). ∀m:set(A).",
+		Hypotheses: []string{
+			"ring_homomorphism(R, field_ring(G), f)",
+			"maximal_ideal(R, m)",
+			"∀x:A. x ∈ R.carrier ⇒ (f(x) = G.zero ⇔ x ∈ m)",
+		},
+		Conclusion: "subfield(G, image(f, R.carrier))",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		G field.FieldFact[on.G],
+		f *Arrow[A, B],
+		m *Expr[Set[A]],
+		hom, maximal, zeros Fact,
+	) {
+		r := a.TermAs[RingOps[A]]("R")
+		carrier := a.TermAs[Set[A]]("R.carrier")
+		image := a.TermAs[Set[B]]("image(f, R.carrier)")
+		inside := a.Have(
+			"m lies in R",
+			"m ⊆ R.carrier",
+			By(maximal, ring_ideal.MaximalIdealIdeal.At(r, m), ring_ideal.IdealSubset.At(r, m)))
+		subring := a.Have(
+			"the image is a subring of G",
+			"subring(field_ring(G), image(f, R.carrier))",
+			By(hom, ImageSubring))
+		inverses := a.Have(
+			"the inverse of an image is an image",
+			"∀x:A. x ∈ R.carrier ⇒ G.inv(f(x)) ∈ image(f, R.carrier)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				xm := b.MemberOf[on.R](x, b.Assume())
+				b.Cases(b.Term("f(x) = G.zero"))
+				b.When(
+					"the inverse of zero is zero, the image of zero",
+					func(c *Argument, zero Fact) {
+						c.Show(
+							"G.inv(f(x)) is G.zero = f(R.zero)",
+							By(
+								zero,
+								hom,
+								field.InvZeroOn.Read(G),
+								MapZero,
+								comm_ring.ZeroIn.Read(R),
+								set_image.FunInImage.At(f, carrier, c.TermAs[A]("R.zero"))))
+					})
+				b.Otherwise(
+					"off m, x has an inverse v modulo m, and f(v) is the inverse of f(x)",
+					func(c *Argument, nonzero Fact) {
+						off := c.Have(
+							"x lies off m",
+							"x ∉ m",
+							By(xm, nonzero, zeros.At(x)))
+						v, unit := c.UnpackAs[A](
+							GroupPremises(maximal, off, ring_ideal.MaximalUnitModulo.Read(R).At(m, xm)),
+							"v")
+						parts := c.Conjuncts(
+							unit,
+							"v lies in R",
+							"v x − 1 lies in m")
+						difference := c.TermAs[A]("v * x - R.one")
+						vanishes := c.Have(
+							"f(v x − 1) is zero",
+							"f(v * x - R.one) = G.zero",
+							By(parts[1], inside, set_basic.SubsetDef, zeros.At(difference)))
+						product := c.Have(
+							"so f(v) f(x) = 1",
+							"f(v) * f(x) = G.one",
+							ByArith(
+								G,
+								vanishes,
+								xm,
+								parts[0],
+								MapSub.Read(hom),
+								MapMul.Read(hom),
+								MapOne.Read(hom),
+								MapIn.Read(hom),
+								comm_ring.MulIn.Read(R),
+								comm_ring.OneIn.Read(R)))
+						c.Show(
+							"f(v) is the inverse of f(x), and an image",
+							By(
+								nonzero,
+								product,
+								xm,
+								parts[0],
+								MapIn.Read(hom),
+								set_image.FunInImage.At(f, carrier, v),
+								field.InvLeftUniqueOn.Read(G)))
+					})
+			}))
+		onImage := a.Have(
+			"the image is closed under the inverse",
+			"∀y:B. y ∈ image(f, R.carrier) ⇒ G.inv(y) ∈ image(f, R.carrier)",
+			By(inverses, set_image.ForallInImage))
+		a.Show(
+			"a subring closed under the inverse is a subfield",
+			By(
+				onImage,
+				subring,
+				field.SubfieldDef.At(a.TermAs[field.FieldOps[B]]("G"), image),
+				comm_ring.SubringDef.At(a.TermAs[RingOps[B]]("field_ring(G)"), image)))
+	}),
+})}
+
+// KernelIntoDomainPrime — the kernel of a ring homomorphism into an integral domain is a prime ideal: it is
+// an ideal; it misses one, which f keeps and which is not zero in a domain; and a product lies in it only
+// through a factor, a domain having no zero divisors.
+var KernelIntoDomainPrime = kernelIntoDomainPrimeThm{family.Add(registry.ProofEntry{
+	Name: "KernelIntoDomainPrime",
+	Key:  "prop_a74a1d4aa09037ba",
+	Build: family.Theorem(Statement{
+		Binders:    "∀S:integral_domain_on(B). ∀R:ring_ops(A). ∀f:(A → B).",
+		Hypotheses: []string{"ring_homomorphism(R, S, f)"},
+		Conclusion: "prime_ideal(R, ring_kernel(S.zero, R.carrier, f))",
+	}, func(
+		a *Argument,
+		S integral_domain.IntegralDomainFact[on.S],
+		R *Expr[RingOps[A]],
+		f *Arrow[A, B],
+		hom Fact,
+	) {
+		ideal := a.Have(
+			"the kernel is an ideal",
+			"ring_ideal(R, ring_kernel(S.zero, R.carrier, f))",
+			By(KernelIdeal.Read(hom)))
+		kernelPoints := a.Have(
+			"the kernel is what f sends to zero",
+			"∀x:A. x ∈ ring_kernel(S.zero, R.carrier, f) ⇔ x ∈ R.carrier ∧ f(x) = S.zero",
+			BySets(RingKernelDef))
+		proper := a.Have(
+			"f keeps one, so one is outside the kernel",
+			"R.one ∉ ring_kernel(S.zero, R.carrier, f)",
+			By(kernelPoints, MapOne.Read(hom), integral_domain.OneNotZero.Read(S)))
+		products := a.Have(
+			"a product lies in the kernel only through a factor",
+			Statement{
+				Binders: "∀x y:A.",
+				Hypotheses: []string{
+					"x ∈ R.carrier",
+					"y ∈ R.carrier",
+					"R.mul(x, y) ∈ ring_kernel(S.zero, R.carrier, f)",
+				},
+				Conclusion: "x ∈ ring_kernel(S.zero, R.carrier, f) ∨ y ∈ ring_kernel(S.zero, R.carrier, f)",
+			},
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				y := b.FixAs[A]("y")
+				members := b.Assume()
+				b.Show(
+					"the values f(x) and f(y) have product zero in a domain, which has no zero divisors",
+					By(
+						kernelPoints,
+						members,
+						MapMul.Read(hom),
+						MapIn.Read(hom),
+						integral_domain.NoZeroDivisors.Read(S).AsFact().At(f.Apply(x), f.Apply(y))))
+			}))
+		a.Show(
+			"so the kernel is prime",
+			By(
+				ideal,
+				proper,
+				products,
+				ring_ideal.PrimeIdealDef.At(R, a.TermAs[Set[A]]("ring_kernel(S.zero, R.carrier, f)"))))
 	}),
 })}
 
@@ -806,7 +1002,88 @@ var SubfieldHomomorphismEmbedding = subfieldHomomorphismEmbeddingThm{family.Add(
 	}),
 })}
 
-// RingHomIdentity — the identity of a commutative ring on c is a ring
+// FieldEmbeddingInverse — the inverse of an embedding of a subfield k of M
+// into a field L is a ring homomorphism from the image of k back onto k. The
+// embedding is one-to-one with a subfield for its image
+// (SubfieldHomomorphismEmbedding), so taken into that image it is an
+// isomorphism, and the inverse of an isomorphism is one.
+var FieldEmbeddingInverse = fieldEmbeddingInverseThm{family.Add(registry.ProofEntry{
+	Name: "FieldEmbeddingInverse",
+	Key:  "prop_8062dfe98639c5e1",
+	Build: family.Theorem(Statement{
+		Binders: "∀M:field_on(A). ∀L:field_on(B). ∀k:set(A). ∀σ:(A → B).",
+		Hypotheses: []string{
+			"subfield(M, k)",
+			"ring_homomorphism(restrict_ring(field_ring(M), k), field_ring(L), σ)",
+		},
+		Conclusion: "ring_homomorphism(restrict_ring(field_ring(L), image(σ, k)), " +
+			"    restrict_ring(field_ring(M), k), " +
+			"    inverse_on(k, σ))",
+	}, func(
+		a *Argument,
+		M field.FieldFact[on.M],
+		L field.FieldFact[on.L],
+		k *Expr[Set[A]],
+		σ *Arrow[A, B],
+		subfield, hom Fact,
+	) {
+		source := a.TermAs[RingOps[A]]("restrict_ring(field_ring(M), k)")
+		target := a.TermAs[RingOps[B]]("field_ring(L)")
+		imageRing := a.TermAs[RingOps[B]]("restrict_ring(field_ring(L), image(σ, k))")
+		image := a.TermAs[Set[B]]("image(σ, k)")
+		embedding := a.Have(
+			"σ is one-to-one on k, and its image is a subfield of L",
+			"subfield(L, image(σ, k)) ∧ injective_on(k, σ)",
+			By(
+				M,
+				L,
+				subfield,
+				hom,
+				SubfieldHomomorphismEmbedding.At(
+					a.TermAs[field.FieldOps[A]]("M"), a.TermAs[field.FieldOps[B]]("L"), k, σ)))
+		onto := a.Have(
+			"σ maps k into its image, a subring of L",
+			"ring_homomorphism(restrict_ring(field_ring(M), k), restrict_ring(field_ring(L), image(σ, k)), σ)",
+			BySets(
+				embedding,
+				hom,
+				field.SubfieldSubring.Read(L).At(image),
+				RingHomCorestrict.At(source, target, σ, image),
+				set_basic.InImage))
+		isomorphism := a.Have(
+			"one-to-one and onto its image, σ is an isomorphism of k onto it",
+			"ring_isomorphism(restrict_ring(field_ring(M), k), restrict_ring(field_ring(L), image(σ, k)), σ)",
+			By(embedding, onto, RingIsomorphismDef.At(source, imageRing, σ)))
+		a.Show(
+			"the inverse of an isomorphism is an isomorphism back, a homomorphism in particular",
+			By(
+				isomorphism,
+				IsomorphismInverse.At(source, imageRing, σ),
+				RingIsomorphismDef.At(imageRing, source, a.TermAs[Fun[B, A]]("inverse_on(k, σ)"))))
+	}),
+})}
+
+// SubfieldInclusionHom — a subfield includes into its field as a ring
+// homomorphism: it is a subring of the field's ring (SubfieldSubring), whose
+// inclusion is one (SubringInclusionHom).
+var SubfieldInclusionHom = subfieldInclusionHomThm{family.Add(registry.ProofEntry{
+	Name: "SubfieldInclusionHom",
+	Key:  "prop_245323bbc0fb7396",
+	Build: family.Theorem(Statement{
+		Binders:    "∀M:field_on(A). ∀k:set(A).",
+		Hypotheses: []string{"subfield(M, k)"},
+		Conclusion: "ring_homomorphism(restrict_ring(field_ring(M), k), field_ring(M), λa:A. a)",
+	}, func(a *Argument, M field.FieldFact[on.M], k *Expr[Set[A]], subfield Fact) {
+		a.Show(
+			"k is a subring of the ring of M, and a subring includes as a ring homomorphism",
+			By(
+				subfield,
+				field.SubfieldSubring.Read(M).At(k),
+				SubringInclusionHom.Read(field.RingOn.Read(M)).At(k)))
+	}),
+})}
+
+// RingHomIdentity —the identity of a commutative ring on c is a ring
 // homomorphism from the ring to itself. Both ring conditions of the
 // definition are the hypothesis, and at λx. x its four map conditions are identities:
 // x ∈ c ⇒ x ∈ c, x + y = x + y, x * y = x * y and one = one.
@@ -891,6 +1168,66 @@ var PreimageIdeal = preimageIdealThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"these are the conditions defining an ideal of the source",
 				By(inC, zeroIn, sums, products, ring_ideal.RingIdealDef))
+		}),
+})}
+
+// PreimagePrime — the contraction of a prime ideal of S along a ring
+// homomorphism is a prime ideal of R. A prime ideal is an ideal, and the
+// preimage of an ideal is an ideal; φ sends the one of R to the one of S,
+// which q omits; and φ(x) * φ(y) = φ(x * y), so when x * y lies in the
+// contraction one of φ(x), φ(y) lies in q by its primality.
+var PreimagePrime = preimagePrimeThm{family.Add(registry.ProofEntry{
+	Name: "PreimagePrime",
+	Key:  "prop_9f4f16dc0af069f8",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀S:comm_ring_on(B). ∀φ:(A → B). ∀q:set(B).",
+		Hypotheses: []string{
+			"ring_homomorphism(R, S, φ)",
+			"prime_ideal(S, q)",
+		},
+		Conclusion: "prime_ideal(R, preimage_on(R.carrier, φ, q))",
+	},
+		func(a *Argument, R comm_ring.CommRingFact[on.R], S comm_ring.CommRingFact[on.S], φ *Arrow[A, B],
+			hom RingHomomorphismFact[on.R, on.S], q *Expr[Set[B]], prime Fact) {
+			ideal := a.Have(
+				"q is an ideal of S",
+				"ring_ideal(S, q)",
+				By(ring_ideal.PrimeIdealIdeal.Read(prime)))
+			contracted := a.Have(
+				"so its contraction is an ideal of R",
+				"ring_ideal(R, preimage_on(R.carrier, φ, q))",
+				By(PreimageIdeal.Read(hom).At(q), ideal))
+			proper := a.Have(
+				"φ sends the one of R to the one of S, which q omits",
+				"R.one ∉ preimage_on(R.carrier, φ, q)",
+				BySets(MapOne.Read(hom), ring_ideal.PrimeIdealProper.Read(prime)))
+			primality := a.Have(
+				"φ(x) * φ(y) = φ(x * y) lies in q, so φ(x) or φ(y) does",
+				Statement{
+					Binders: "∀x y:A.",
+					Hypotheses: []string{
+						"x ∈ R.carrier",
+						"y ∈ R.carrier",
+						"x * y ∈ preimage_on(R.carrier, φ, q)",
+					},
+					Conclusion: "x ∈ preimage_on(R.carrier, φ, q) ∨ y ∈ preimage_on(R.carrier, φ, q)",
+				},
+				Derive(func(b *Argument) {
+					x := b.FixAs[A]("x")
+					y := b.FixAs[A]("y")
+					members := b.Assume()
+					b.Show(
+						"q is prime and holds the product of the images",
+						BySets(
+							members,
+							At(MapMul.Read(hom), x, y),
+							At(MapIn.Read(hom), x),
+							At(MapIn.Read(hom), y),
+							At(ring_ideal.PrimeIdealPrime.Read(prime), φ.Apply(x), φ.Apply(y))))
+				}))
+			a.Show(
+				"these are the conditions defining a prime ideal of R",
+				By(contracted, proper, primality, ring_ideal.PrimeIdealDef))
 		}),
 })}
 
@@ -1241,7 +1578,35 @@ var RingHomCongruence = ringHomCongruenceThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// RingIsomorphismDef — `ring_isomorphism(R, S, f)`: a homomorphism
+// RingHomNormalize — a homomorphism normalized off its source carrier, with
+// one value z everywhere else, is still a homomorphism: on R.carrier the
+// normalized map has the homomorphism's values (NormalizeOnIn), and the laws
+// read no others (RingHomCongruence).
+var RingHomNormalize = ringHomNormalizeThm{family.Add(registry.ProofEntry{
+	Name: "RingHomNormalize",
+	Key:  "prop_a1d36445a9bcb87e",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀S:ring_ops(B). ∀z:B. ∀f:(A → B).",
+		Hypotheses: []string{"ring_homomorphism(R, S, f)"},
+		Conclusion: "ring_homomorphism(R, S, normalize_on(R.carrier, z, f))",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		S *Expr[RingOps[B]],
+		z *Expr[B],
+		f *Arrow[A, B],
+		hom Fact,
+	) {
+		a.Show(
+			"the normalized map agrees with f on R.carrier",
+			By(
+				hom,
+				RingHomCongruence.At(R, S, f, a.TermAs[Fun[A, B]]("normalize_on(R.carrier, z, f)")),
+				functions.NormalizeOnIn))
+	}),
+})}
+
+// RingIsomorphismDef —`ring_isomorphism(R, S, f)`: a homomorphism
 // that is injective on c and carries c onto c'.
 var RingIsomorphismDef = ringIsomorphismDefThm{family.Define(registry.DefEntry{
 	Name:     "RingIsomorphismDef",
@@ -1256,6 +1621,44 @@ var RingIsomorphismDef = ringIsomorphismDefThm{family.Define(registry.DefEntry{
 			"    ring_homomorphism(R, S, f) ∧ injective_on(R.carrier, f) ∧ image(f, R.carrier) = S.carrier",
 	},
 	Deps: []registry.EntryLike{RingHomomorphism},
+})}
+
+// IsomorphismNonzeroImage — an isomorphism carries the nonzero elements of R onto those of S.
+var IsomorphismNonzeroImage = isomorphismNonzeroImageThm{family.Add(registry.ProofEntry{
+	Name: "IsomorphismNonzeroImage",
+	Key:  "prop_df8b65969fbe4932",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀S:ring_ops(B). ∀f:(A→B).",
+		Hypotheses: []string{"ring_isomorphism(R,S,f)"},
+		Conclusion: "image(f,R.carrier ∖ {R.zero})=S.carrier ∖ {S.zero}",
+	}, func(a *Argument, R *Expr[RingOps[A]], S *Expr[RingOps[B]], f *Arrow[A, B], iso Fact) {
+		laws := a.Conjuncts(
+			a.Have(
+				"the isomorphism is a bijective ring homomorphism",
+				"ring_homomorphism(R,S,f) ∧ injective_on(R.carrier,f) ∧ image(f,R.carrier)=S.carrier",
+				By(iso, RingIsomorphismDef.At(R, S, f))),
+			"the ring operations are preserved",
+			"the carrier map is injective",
+			"the carrier map is onto")
+		zero := comm_ring.ZeroIn.Read(Source.Read(laws[0]))
+		zeroImage := a.Have(
+			"zero is carried to zero",
+			"image(f,{R.zero})={S.zero}",
+			BySets(MapZero.Read(laws[0])))
+		inside := a.Have(
+			"the carrier contains the sets in the difference",
+			"R.carrier⊆R.carrier ∧ {R.zero}⊆R.carrier",
+			BySets(zero))
+		carrier := a.TermAs[Set[A]]("R.carrier")
+		a.Show(
+			"an injective image preserves the difference of the carrier and the zero singleton",
+			By(
+				laws[1],
+				laws[2],
+				zeroImage,
+				inside,
+				set_image.ImageDiffInjOn.At(f, carrier, a.TermAs[Set[A]]("{R.zero}"), carrier)))
+	}),
 })}
 
 // IsomorphismInverse — the inverse laws and cancellation transport the
@@ -1740,6 +2143,72 @@ var RingMapEqualizerSubring = ringMapEqualizerSubringThm{family.Add(registry.Pro
 		}),
 })}
 
+// FieldMapEqualizerSubfield — the elements where two homomorphisms between
+// fields agree form a subfield of the source. They form a subring
+// (RingMapEqualizerSubring), and each map keeps inverses
+// (FieldHomomorphismMapInv), so the inverse of a point where they agree
+// is one too.
+var FieldMapEqualizerSubfield = fieldMapEqualizerSubfieldThm{family.Add(registry.ProofEntry{
+	Name: "FieldMapEqualizerSubfield",
+	Key:  "prop_9265fc3e542f6074",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:field_on(A). ∀G:field_on(B). ∀f g:(A → B).",
+		Hypotheses: []string{
+			"ring_homomorphism(field_ring(F), field_ring(G), f)",
+			"ring_homomorphism(field_ring(F), field_ring(G), g)",
+		},
+		Conclusion: "subfield(F, «agreement»)",
+		Abbrev: Abbrev{
+			{Name: "agreement", Text: "{x:A | x ∈ F.carrier ∧ f(x) = g(x)}"},
+		},
+	},
+		func(
+			a *Argument,
+			F field.FieldFact[on.F],
+			G field.FieldFact[on.G],
+			f, g *Arrow[A, B],
+			fMap, gMap Fact,
+		) {
+			target := a.TermAs[field.FieldOps[B]]("G")
+			subring := a.Have(
+				"where f and g agree is a subring",
+				"subring(field_ring(F), «agreement»)",
+				By(
+					fMap,
+					gMap,
+					RingMapEqualizerSubring.At(
+						a.TermAs[RingOps[A]]("field_ring(F)"),
+						a.TermAs[RingOps[B]]("field_ring(G)"),
+						f,
+						g)))
+			inverses := a.Have(
+				"both maps keep inverses",
+				"∀u:A. u ∈ «agreement» ⇒ F.inv(u) ∈ «agreement»",
+				Derive(func(b *Argument) {
+					u := b.FixAs[A]("u")
+					agree := b.Conjuncts(
+						b.Assume(),
+						"u lies in F",
+						"f and g agree at u")
+					uF := b.MemberOf[on.F](u, agree[0])
+					b.Show(
+						"the inverse lies in F, and both images are the inverse of the common image",
+						BySets(
+							G,
+							fMap,
+							gMap,
+							agree[1],
+							field.InvIn.Read(F).At(uF),
+							FieldHomomorphismMapInv.Read(F).At(target, f, uF),
+							FieldHomomorphismMapInv.Read(F).At(target, g, uF)))
+				}))
+			a.Show(
+				"a subring closed under inverses is a subfield",
+				Simp(Fwd(field.SubfieldDef)),
+				BySets(inverses, a.Unfolded(subring, comm_ring.SubringDef)))
+		}),
+})}
+
 // RingMapPreimageSubring — the elements a ring map sends into a subring of its
 // target form a subring: the map keeps zero, one, sums, negatives and products.
 var RingMapPreimageSubring = ringMapPreimageSubringThm{family.Add(registry.ProofEntry{
@@ -1911,7 +2380,7 @@ var RingMapProductSum = ringMapProductSumThm{family.Add(registry.ProofEntry{
 					MapZero.Read(hom),
 					MapAdd.Read(hom),
 					Read(
-						module.ModuleSumMonoidHomomorphism,
+						finite_sum.ModuleSumMonoidHomomorphism,
 						comm_ring.AddMonoidOn.Read(source)).At(
 						add,
 						zero,
@@ -1921,7 +2390,7 @@ var RingMapProductSum = ringMapProductSumThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"and term by term that is the sum of the products of the images",
 				sum.Rw(),
-				By(terms, module.ModuleSumCongruence.At(add, zero, I, imaged, split)))
+				By(terms, finite_sum.ModuleSumCongruence.At(add, zero, I, imaged, split)))
 		}),
 })}
 

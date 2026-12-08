@@ -1,6 +1,7 @@
 // multiplicity.go — the multiplicity of p in n: its characterization by the
 // powers of p dividing n, which it counts, its values at a non-divisor of n and
-// at p itself, its cofactor, and its sum over a product.
+// at p itself, its cofactor, its sum over a product, and its value at a power
+// of a prime.
 
 package nat_multiplicity
 
@@ -349,6 +350,77 @@ var MultiplicityCofactor = multiplicityCofactorThm{family.Add(registry.ProofEntr
 	}),
 })}
 
+// SolePrimeDivisorPower — for 2 ≤ p, a nonzero n whose only prime divisor is p is p to its multiplicity:
+// write n = pᵛ · c with p ∤ c (MultiplicityCofactor). A cofactor c > 1 would have a prime factor, which
+// divides n and so is p, against p ∤ c; and c ≠ 0, since p divides 0. So c = 1.
+var SolePrimeDivisorPower = solePrimeDivisorPowerThm{family.Add(registry.ProofEntry{
+	Name: "SolePrimeDivisorPower",
+	Key:  "prop_d70fd1a92183914b",
+	Build: family.Theorem(Statement{
+		Binders: "∀p n:num.",
+		Hypotheses: []string{
+			"2 ≤ p",
+			"n ≠ 0",
+			"∀q:num. nat_prime(q) ∧ q ∣ n ⇒ q = p",
+		},
+		Conclusion: "n = p ^ nat_multiplicity(p, n)",
+	}, func(a *Argument, p, n *Expr[Nat], h Fact) {
+		c, cofactor := a.ObtainAs[Nat](
+			"remove the full prime power from the number",
+			"∃c:num. n = p ^ nat_multiplicity(p, n) * c ∧ ¬(p ∣ c)",
+			By(h, MultiplicityCofactor.At(p, n)))
+		small := a.Have(
+			"the remaining factor cannot exceed one",
+			"¬(1 < c)",
+			Derive(func(b *Argument) {
+				impossible := b.Have(
+					"a larger cofactor would contain another prime",
+					"1 < c ⇒ False",
+					Derive(func(s *Argument) {
+						large := s.Assume()
+						q, divisor := s.ObtainAs[Nat](
+							"choose a prime divisor of the cofactor",
+							"∃q:num. nat_prime(q) ∧ q ∣ c",
+							By(large, nat_prime.PrimeFactor.At(c)))
+						power := s.TermAs[Nat]("p ^ nat_multiplicity(p, n)")
+						product := s.Have(
+							"the prime divides the cofactor times the removed power",
+							"q ∣ c * p ^ nat_multiplicity(p, n)",
+							By(divisor, nat_divides.DividesMul.At(q, c, power)))
+						reverse := s.Have(
+							"the number is this product",
+							"n = c * p ^ nat_multiplicity(p, n)",
+							ByArith(cofactor))
+						divides := s.Have(
+							"the cofactor's prime divides the original number",
+							"q ∣ n",
+							By(Normalized, product, reverse))
+						only := s.Have(
+							"the prime divisor must be p",
+							"q = p",
+							By(h, divides, divisor))
+						s.Show(
+							"p cannot divide its own cofactor",
+							By(Normalized, only, divisor, cofactor))
+					}))
+				b.Show(
+					"the cofactor is at most one",
+					By(impossible))
+			}))
+		nonzero := a.Have(
+			"the cofactor is nonzero since p divides zero",
+			"c ≠ 0",
+			By(Normalized, cofactor, nat_divides.DividesZero.At(p)))
+		unit := a.Have(
+			"the cofactor is one",
+			"c = 1",
+			ByArith(nonzero, small))
+		a.Show(
+			"only the full prime power remains",
+			ByArith(unit, cofactor))
+	}),
+})}
+
 // MultiplicityMul — the multiplicity of a prime p adds over a product of
 // nonzero numbers. With a and b the multiplicities of p in m and n, write
 // m = pᵃ · r and n = pᵇ · s with p ∤ r and p ∤ s (MultiplicityCofactor),
@@ -435,4 +507,45 @@ var MultiplicityMul = multiplicityMulThm{family.Add(registry.ProofEntry{
 				nat_arith.MulEqZero.At(m, n),
 				MultiplicityUnique.At(p, arg.TermAs[Nat]("m * n"), k)))
 	}),
+})}
+
+// MultiplicityPrimePower — The exponent of p in its d-th power is d.
+var MultiplicityPrimePower = multiplicityPrimePowerThm{family.Add(registry.ProofEntry{
+	Name: "MultiplicityPrimePower", Key: "prop_11fb6b1028ae09be",
+	Build: family.Theorem(Statement{
+		Binders:    "∀p d:num.",
+		Hypotheses: []string{"nat_prime(p)"},
+		Conclusion: "nat_multiplicity(p,p^d)=d",
+	},
+		func(a *Argument, p, d *Expr[Nat], prime Fact) {
+			big := a.Have(
+				"a prime is at least two",
+				"2≤p",
+				By(prime, nat_prime.PrimeAtLeastTwo.At(p)))
+			one := a.Have(
+				"a prime does not divide one",
+				"¬(p ∣ 1)",
+				ByArith(big, nat_divides.DividesOne.At(p)))
+			nz := a.Have(
+				"its powers never vanish",
+				"∀k:num. p^k≠0",
+				ByArith(big, nat_arith.PowEqZero))
+			a.Induct(d)
+			a.Base(
+				"one has multiplicity zero",
+				func(b *Argument) {
+					b.Show(
+						"use the zeroth power and the nondivisor rule",
+						Simp(Fwd(nat_arith.NatPow)),
+						By(one, MultiplicityOfNonDivisor.At(p, b.TermAs[Nat]("1"))))
+				})
+			a.Step(
+				"multiplying by p adds one",
+				func(b *Argument, ih Fact) {
+					b.Show(
+						"multiplicities add in the successor power",
+						Simp(Fwd(nat_arith.NatPow)),
+						ByArith(prime, big, nz, ih, MultiplicityMul.At(p, p, b.TermAs[Nat]("p^d")), MultiplicitySelf.At(p)))
+				})
+		}),
 })}

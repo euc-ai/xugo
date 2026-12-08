@@ -98,7 +98,7 @@ func TestKeyTemplateIsTheACKey(t *testing.T) {
 
 // referenceACKey serializes a term up to the normalizer's symmetries in
 // one walk, a free variable mapped by subst written as its token: the
-// specification keyTemplate is checked against.
+// specification _KeyTemplate is checked against.
 func referenceACKey(t Term, subst map[string]string, bound []VarTerm) string {
 	switch t := t.Core().(type) {
 	case VarTerm:

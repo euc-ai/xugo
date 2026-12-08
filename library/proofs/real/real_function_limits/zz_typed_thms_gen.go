@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package real_function_limits — limits of real functions at a point.
+// Package real_function_limits — limits of real functions: at a point, within a set, and at ±∞.
 package real_function_limits
 
 import (
@@ -209,6 +209,54 @@ func (th limitAtNegThm) Read(instance any) limitAtNegReading {
 	return limitAtNegReading{fact: Read(th.entry, instance)}
 }
 
+type limitAtNegInfinityImpSequentialThm struct{ entry *registry.ProofEntry }
+
+func (th limitAtNegInfinityImpSequentialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th limitAtNegInfinityImpSequentialThm) DepName() string { return th.entry.Name }
+
+func (th limitAtNegInfinityImpSequentialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th limitAtNegInfinityImpSequentialThm) At(f Typed[Fun[Real, Real]], l Typed[Real], a Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, f, l, a)
+}
+
+type limitAtNegInfinityImpSequentialReading struct{ fact Fact }
+
+func (th limitAtNegInfinityImpSequentialReading) AsFact() Fact { return th.fact }
+
+func (th limitAtNegInfinityImpSequentialThm) Read(instance any) limitAtNegInfinityImpSequentialReading {
+	return limitAtNegInfinityImpSequentialReading{fact: Read(th.entry, instance)}
+}
+
+func (th limitAtNegInfinityImpSequentialReading) At(a Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(a)
+}
+
+type limitAtPosInfinityImpSequentialThm struct{ entry *registry.ProofEntry }
+
+func (th limitAtPosInfinityImpSequentialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th limitAtPosInfinityImpSequentialThm) DepName() string { return th.entry.Name }
+
+func (th limitAtPosInfinityImpSequentialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th limitAtPosInfinityImpSequentialThm) At(f Typed[Fun[Real, Real]], l Typed[Real], a Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, f, l, a)
+}
+
+type limitAtPosInfinityImpSequentialReading struct{ fact Fact }
+
+func (th limitAtPosInfinityImpSequentialReading) AsFact() Fact { return th.fact }
+
+func (th limitAtPosInfinityImpSequentialThm) Read(instance any) limitAtPosInfinityImpSequentialReading {
+	return limitAtPosInfinityImpSequentialReading{fact: Read(th.entry, instance)}
+}
+
+func (th limitAtPosInfinityImpSequentialReading) At(a Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(a)
+}
+
 type limitAtPositiveThm struct{ entry *registry.ProofEntry }
 
 func (th limitAtPositiveThm) Entry() *registry.ProofEntry { return th.entry }
@@ -325,6 +373,30 @@ func (th limitAtUniqueReading) At(m Typed[Real]) Fact {
 	return th.fact.At(m)
 }
 
+type limitWithinImpSequentialThm struct{ entry *registry.ProofEntry }
+
+func (th limitWithinImpSequentialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th limitWithinImpSequentialThm) DepName() string { return th.entry.Name }
+
+func (th limitWithinImpSequentialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th limitWithinImpSequentialThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real], s Typed[Set[Real]], a Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, f, c, l, s, a)
+}
+
+type limitWithinImpSequentialReading struct{ fact Fact }
+
+func (th limitWithinImpSequentialReading) AsFact() Fact { return th.fact }
+
+func (th limitWithinImpSequentialThm) Read(instance any) limitWithinImpSequentialReading {
+	return limitWithinImpSequentialReading{fact: Read(th.entry, instance)}
+}
+
+func (th limitWithinImpSequentialReading) At(a Typed[Fun[Nat, Real]]) Fact {
+	return th.fact.At(a)
+}
+
 type puncturedBallPointThm struct{ entry *registry.ProofEntry }
 
 func (th puncturedBallPointThm) Entry() *registry.ProofEntry { return th.entry }
@@ -353,6 +425,54 @@ func (th realLimitAtDefThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact 
 	return At(th.entry, f, c, l)
 }
 
+type realLimitAtNegInfinityDefThm struct{ entry *registry.ProofEntry }
+
+func (th realLimitAtNegInfinityDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realLimitAtNegInfinityDefThm) DepName() string { return th.entry.Name }
+
+func (th realLimitAtNegInfinityDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realLimitAtNegInfinityDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th realLimitAtNegInfinityDefThm) At(f Typed[Fun[Real, Real]], l Typed[Real]) Fact {
+	return At(th.entry, f, l)
+}
+
+type realLimitAtPosInfinityDefThm struct{ entry *registry.ProofEntry }
+
+func (th realLimitAtPosInfinityDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realLimitAtPosInfinityDefThm) DepName() string { return th.entry.Name }
+
+func (th realLimitAtPosInfinityDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realLimitAtPosInfinityDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th realLimitAtPosInfinityDefThm) At(f Typed[Fun[Real, Real]], l Typed[Real]) Fact {
+	return At(th.entry, f, l)
+}
+
+type realLimitWithinDefThm struct{ entry *registry.ProofEntry }
+
+func (th realLimitWithinDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realLimitWithinDefThm) DepName() string { return th.entry.Name }
+
+func (th realLimitWithinDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realLimitWithinDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th realLimitWithinDefThm) At(f Typed[Fun[Real, Real]], c Typed[Real], s Typed[Set[Real]], l Typed[Real]) Fact {
+	return At(th.entry, f, c, s, l)
+}
+
 type sequentialImpLimitAtThm struct{ entry *registry.ProofEntry }
 
 func (th sequentialImpLimitAtThm) Entry() *registry.ProofEntry { return th.entry }
@@ -363,4 +483,40 @@ func (th sequentialImpLimitAtThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th sequentialImpLimitAtThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real]) Fact {
 	return At(th.entry, f, c, l)
+}
+
+type sequentialImpLimitAtNegInfinityThm struct{ entry *registry.ProofEntry }
+
+func (th sequentialImpLimitAtNegInfinityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sequentialImpLimitAtNegInfinityThm) DepName() string { return th.entry.Name }
+
+func (th sequentialImpLimitAtNegInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sequentialImpLimitAtNegInfinityThm) At(f Typed[Fun[Real, Real]], l Typed[Real]) Fact {
+	return At(th.entry, f, l)
+}
+
+type sequentialImpLimitAtPosInfinityThm struct{ entry *registry.ProofEntry }
+
+func (th sequentialImpLimitAtPosInfinityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sequentialImpLimitAtPosInfinityThm) DepName() string { return th.entry.Name }
+
+func (th sequentialImpLimitAtPosInfinityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sequentialImpLimitAtPosInfinityThm) At(f Typed[Fun[Real, Real]], l Typed[Real]) Fact {
+	return At(th.entry, f, l)
+}
+
+type sequentialImpLimitWithinThm struct{ entry *registry.ProofEntry }
+
+func (th sequentialImpLimitWithinThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sequentialImpLimitWithinThm) DepName() string { return th.entry.Name }
+
+func (th sequentialImpLimitWithinThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sequentialImpLimitWithinThm) At(f Typed[Fun[Real, Real]], c, l Typed[Real], s Typed[Set[Real]]) Fact {
+	return At(th.entry, f, c, l, s)
 }

@@ -212,3 +212,31 @@ func TestEmitSection_HavePremiseIsItsHandle(t *testing.T) {
 	assert.Contains(t, out.Go, "By(fact2, At(h3, c)),", "the Show cites the second Have and the hypothesis no Have states\n--- source: ---\n%s", out.Go)
 	assert.Equal(t, 0, strings.Count(out.Go, "ResidentHyp("), "every hypothesis is a Have or a parameter, none a text\n--- source: ---\n%s", out.Go)
 }
+
+// TestEmitSection_AWitnessSpellsItsFieldWhenTwoAreInScope: with two
+// fields in scope the Argument that parses a witness refuses the bare
+// symbol, `x / y`, which names neither field's division. The witness is
+// written with the operation as its field's component, `F.div(x, y)`,
+// and the member replays.
+func TestEmitSection_AWitnessSpellsItsFieldWhenTwoAreInScope(t *testing.T) {
+	e, s := boundSession(t, "algebra/field/field")
+	addDoorGoal(t, s, "∀F G:field_ops(A). ∀P:(A → bool). ∀x y:A. "+
+		"(∀z:A. P(z)) ⇒ P(F.div(x, y)) ∧ P(G.div(x, y))")
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "strip_quant"})
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "strip_imp"})
+	applyOnSoleGoal(t, e, s.ID, TacticReq{Type: "split_conj"})
+	for _, field := range []string{"F", "G"} {
+		index := 0
+		witness := "field_div(" + field + "₀, x₀, y₀)"
+		applyOnGoalWhere(t, e, s, holds("field_div("+field+"₀"), TacticReq{
+			Type:   "by",
+			ByHyps: []ByHypSpec{{HypIndex: &index, Terms: []string{witness}}},
+		})
+	}
+	out := emitSoleResult(t, e, s, "Build_ZzTwoFieldsWitness")
+	assert.NotContains(t, out.Go, `TermAs[A]("x / y")`, "--- source: ---\n%s", out.Go)
+	for _, field := range []string{"F", "G"} {
+		assert.Contains(t, out.Go, `TermAs[A]("`+field+`.div(x, y)")`, "--- source: ---\n%s", out.Go)
+	}
+	replayEmittedInFamily(t, "algebra/field/field", "ZzTwoFieldsWitness", out)
+}

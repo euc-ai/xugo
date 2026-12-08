@@ -8,6 +8,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/relations/equivalence"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -323,6 +324,141 @@ var LagrangeDividesOn = lagrangeDividesOnThm{family.Add(registry.ProofEntry{
 					nat_divides.DividesOwnMultiple.At(
 						a.TermAs[Nat]("card(h)"),
 						a.TermAs[Nat]("card(image(coset_map(G.mul, h), G.carrier))"))))
+		}),
+})}
+
+// LagrangeCosetFibres — Lagrange's count through a map: when the fibres of f on a finite subgroup k are
+// the left cosets of a subgroup h inside it, k has card(h) points for each value f takes on it. The coset
+// map of h has the same fibres on k as f, so the two images are equally large, and Lagrange's theorem
+// counts k by the cosets.
+var LagrangeCosetFibres = lagrangeCosetFibresThm{family.Add(registry.ProofEntry{
+	Name: "LagrangeCosetFibres",
+	Key:  "prop_af702cb680e73285",
+	Build: group.GroupOn.Law(Statement{
+		Binders: "∀h k:set(A). ∀f:(A → B).",
+		Hypotheses: []string{
+			"subgroup(G, h)",
+			"subgroup(G, k)",
+			"h ⊆ k",
+			"finite(k)",
+			"∀x y:A. x ∈ k ∧ y ∈ k ⇒ (f(x) = f(y) ⇔ G.inv(x) * y ∈ h)",
+		},
+		Conclusion: "card(k) = card(h) * card(image(f, k))",
+	},
+		func(a *Argument, grp group.GroupFact[on.G], h, k *Expr[Set[A]], f *Arrow[A, B], given Fact) {
+			G := a.TermAs[group.GroupOps[A]]("G")
+			cosetMap := a.TermAs[Fun[A, Set[A]]]("coset_map(G.mul, h)")
+			carrier := a.Have(
+				"k lies in the ambient group carrier",
+				"k ⊆ G.carrier",
+				By(given, group.SubgroupSubset.At(G, k)))
+			fibres := a.Have(
+				"the coset map of h and f have the same fibres on k",
+				"∀x y:A. x ∈ k ∧ y ∈ k ⇒ (coset_map(G.mul, h, x) = coset_map(G.mul, h, y) ⇔ f(x) = f(y))",
+				Derive(func(q *Argument) {
+					x := q.FixAs[A]("x")
+					y := q.FixAs[A]("y")
+					xy := q.Assume()
+					members := q.Have(
+						"both points lie in the group carrier",
+						"x ∈ G.carrier ∧ y ∈ G.carrier",
+						BySets(carrier, xy))
+					q.Do(Simp(Fwd(group.CosetMapDef)))
+					eqf := q.Have(
+						"the fibres of f test membership of the quotient in h",
+						"f(x) = f(y) ⇔ G.inv(x) * y ∈ h",
+						By(given, xy))
+					eqCos := q.Have(
+						"two cosets of h agree exactly when the quotient lies in h",
+						"left_coset(x, h) = left_coset(y, h) ⇔ G.inv(x) * y ∈ h",
+						By(grp, given, members, group.LeftCosetEqOn.At(G, x, y, h)))
+					q.Show(
+						"both equivalences test the same membership",
+						By(eqf, eqCos))
+				}))
+			same := a.Have(
+				"the two finite images have the same size",
+				"card(image(coset_map(G.mul, h), k)) = card(image(f, k))",
+				By(
+					given,
+					fibres,
+					finite_set.FiniteImage.At(f, k),
+					cardinality.CardImageSameFibres.At(cosetMap, f, k)))
+			a.Show(
+				"Lagrange counts the points of k by the cosets of h",
+				By(Normalized, given, same, LagrangeOn.Read(grp).At(h, k)))
+		}),
+})}
+
+// ProperSubgroupAtMostHalf — a proper subgroup of a finite subgroup has at most half its points: by
+// Lagrange's theorem the larger order is the smaller one times the number of cosets, and a proper
+// inclusion leaves at least two cosets.
+var ProperSubgroupAtMostHalf = properSubgroupAtMostHalfThm{family.Add(registry.ProofEntry{
+	Name: "ProperSubgroupAtMostHalf",
+	Key:  "prop_e387d3a701262c9b",
+	Build: group.GroupOn.Law(Statement{
+		Binders: "∀h k:set(A).",
+		Hypotheses: []string{
+			"subgroup(G, h)",
+			"subgroup(G, k)",
+			"h ⊆ k",
+			"h ≠ k",
+			"finite(k)",
+		},
+		Conclusion: "2 * card(h) ≤ card(k)",
+	},
+		func(a *Argument, grp group.GroupFact[on.G], h, k *Expr[Set[A]], subgroups Fact) {
+			strictSize := a.Have(
+				"Proper inclusion in a finite set strictly increases cardinality",
+				"card(h) < card(k)",
+				Derive(func(a *Argument) {
+					proper := a.Have(
+						"The two subgroups give a proper inclusion",
+						"h ⊊ k",
+						BySets(subgroups))
+					a.Show(
+						"the cardinality of a proper subset of a finite set",
+						By(proper, subgroups, cardinality.CardPsubset.At(h, k)))
+				}))
+			cosetCount := a.Have(
+				"Lagrange counts the larger subgroup by the cosets of the smaller",
+				"card(k) = card(h) * card(image(coset_map(G.mul, h), k))",
+				By(subgroups, LagrangeOn.Read(grp).At(h, k)))
+			indexBound := a.Have(
+				"A strict increase requires at least two cosets",
+				"2 ≤ card(image(coset_map(G.mul, h), k))",
+				Derive(func(a *Argument) {
+					smallIndices := a.Have(
+						"An index smaller than two is zero or one",
+						"2 ≤ card(image(coset_map(G.mul, h), k)) ∨ "+
+							"card(image(coset_map(G.mul, h), k)) = 0 ∨ "+
+							"card(image(coset_map(G.mul, h), k)) = 1",
+						ByArith())
+					zeroIndex := a.Have(
+						"Index zero would make the larger subgroup empty",
+						"card(image(coset_map(G.mul, h), k)) = 0 ⇒ card(k) = 0",
+						Derive(func(a *Argument) {
+							indexValue := a.Assume()
+							a.Show(
+								"Lagrange's count at index zero",
+								ByArith(cosetCount, indexValue))
+						}))
+					unitIndex := a.Have(
+						"Index one would give equal subgroup orders",
+						"card(image(coset_map(G.mul, h), k)) = 1 ⇒ card(k) = card(h)",
+						Derive(func(a *Argument) {
+							indexValue := a.Assume()
+							a.Show(
+								"Lagrange's count at index one",
+								ByArith(cosetCount, indexValue))
+						}))
+					a.Show(
+						"index zero and index one are both excluded",
+						ByArith(smallIndices, unitIndex, zeroIndex, strictSize))
+				}))
+			a.Show(
+				"Lagrange's count with index at least two",
+				ByArith(indexBound, cosetCount, nat_order.LessEqMulMono))
 		}),
 })}
 

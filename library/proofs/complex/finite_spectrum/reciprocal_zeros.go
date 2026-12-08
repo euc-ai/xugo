@@ -9,6 +9,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
@@ -184,7 +185,7 @@ var ReciprocalProductTop = reciprocalProductTopThm{family.Add(registry.ProofEntr
 					Fwd(ReciprocalProductClauses),
 					Fwd(vec_space.BasisVectorDef),
 					Fwd(num_segment.BelowStrictClauses),
-					Fwd(module.ModuleSumEmpty),
+					Fwd(finite_sum.ModuleSumEmpty),
 					Fwd(comm_monoid.MonoidPowDef)),
 				ByArith())
 			arg.Step(
@@ -208,7 +209,8 @@ var ReciprocalProductTop = reciprocalProductTopThm{family.Add(registry.ProofEntr
 							set_basic.InUniv,
 							num_segment.FiniteBelowStrict.At(s),
 							nat_order.LessThanIrrefl.At(s),
-							module.ModuleSumInsertMonoid.Read(comm_ring.MulMonoidOn.Read(complex_field.CommRingOn)).AsFact().At(
+							finite_sum.ModuleSumInsert.Read(
+								comm_ring.MulMonoidOn.Read(complex_field.CommRingOn)).AsFact().At(
 								segment, s, a)))
 					step.Do(Simp(Fwd(ReciprocalProductClauses)))
 					step.Do(SplitConj(

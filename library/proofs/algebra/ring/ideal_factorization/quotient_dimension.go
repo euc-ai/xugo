@@ -10,6 +10,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -98,10 +99,9 @@ var DivisionShrinksColength = divisionShrinksColengthThm{family.Add(registry.Pro
 				By(
 					subring,
 					kInS,
-					fractional_ideal.SubringSubmodule.Read(L).At(S),
-					submodule.SubmoduleRestrictScalars.At(chart, space, S, scalars),
-					module_record.RestrictRingDef.At(ring, k),
-					module_record.RestrictRingDef.At(ring, S)))
+					fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+					set_order.SubsetRefl.At(S),
+					fractional_ideal.SubringSubmodule.Read(L).At(k, S)))
 			chain := a.Conjuncts(
 				a.Have(
 					"along S ⊇ J ⊇ H, J/H is finite-dimensional and the dimensions add",
@@ -160,7 +160,6 @@ var DivisionShrinksColength = divisionShrinksColengthThm{family.Add(registry.Pro
 							c.Show(
 								"cancelling the invertible H, Q is S",
 								By(
-									Normalized,
 									proper,
 									multiples,
 									invertibleH,

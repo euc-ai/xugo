@@ -17,7 +17,7 @@ XuGo is infrastructure designed from the ground up for this, for people and AI d
 
 XuGo is built in Go. People and AI decide together what to prove and how a chapter is organized; the AI explores the proofs; a logical kernel checks every inference. In XuGo a theorem is a variable, a chapter of mathematics is a Go package, and the whole library is a software project that compiles, runs and is reused like any other.
 
-XuGo carries analysis, topology, number theory, model theory, ∞-categories, algebraic geometry, probability and causal reasoning together on a very small set of concepts, with none of the internal friction of type transport. The mathematics XuGo covers can be seen in the [Corpus](https://xugo.ai/corpus/); representative theorems XuGo has proved are on the [Landmarks](https://xugo.ai/landmarks.html) page.
+XuGo carries analysis, topology, number theory, model theory, ∞-categories, algebraic geometry, probability and causal reasoning together on a very small set of concepts, with none of the internal friction of type transport. The mathematics XuGo covers can be seen in the [Corpus](https://xugo.ai/corpus/); representative theorems XuGo has proved are on the [Landmarks](https://xugo.ai/landmarks) page.
 
 <details>
 <summary>Is XuGo for AI agents or for people?</summary>
@@ -38,7 +38,7 @@ A typical session runs:
 
 Progress in the engine lowers the cost of proving and restructuring; distilling the mathematics reduces repeated work and exposes the next tool worth improving. Fast compilation and replay let both kinds of improvement happen often: the better the tools, the easier proving and restructuring become; the more refined the structures, the more directly later proofs reach the point. The growth of the library keeps improving the tools that produce it and the concepts that organize it, and creates the conditions for finding new structure in mathematics.
 
-For the collaboration between people and AI and the double loop of restructuring, see [Practice](https://xugo.ai/practice.html).
+For the collaboration between people and AI and the double loop of restructuring, see [Practice](https://xugo.ai/practice).
 </details>
 
 <details>
@@ -62,7 +62,7 @@ There are only two things to prepare:
 - **An AI agent that can work in a local repository.** Claude Code, Codex or Gemini will do.
 - **A mathematical goal that interests you.**
 
-For the collaboration between people and AI, see [Practice](https://xugo.ai/practice.html).
+For the collaboration between people and AI, see [Practice](https://xugo.ai/practice).
 </details>
 
 <details>
@@ -78,10 +78,10 @@ XuGo's design choices aim at three core problems that are hard to reconcile in t
 
 XuGo cares not only about whether a machine can check a known theorem, but about practising a new way of doing mathematical research. XuGo's proofs record their intermediate conclusions and the premises they use explicitly, so people and agents can compare the arguments of different chapters, extract repeated steps as shared lemmas, and check which hypotheses are in fact unnecessary. A local argument that served one problem may thus become a general theorem that applies to more objects. Fast compilation and proof replay make the cycle of extracting a lemma, changing the citations and verifying the result an everyday iteration.
 
-For this mechanism, see [Practice](https://xugo.ai/practice.html).
+For this mechanism, see [Practice](https://xugo.ai/practice).
 
 
-For the details of the underlying architecture, see [Architecture](https://xugo.ai/architecture.html).
+For the details of the underlying architecture, see [Architecture](https://xugo.ai/architecture).
 </details>
 
 
@@ -232,7 +232,7 @@ Under this mechanism:
 
 Cards admit no circular argument and no hidden assumption. XuGo's built-in checks ensure that 1. the whole dependency graph is acyclic; 2. the automatic computation tools (such as the arithmetic tool Omega) cannot depend on cards; 3. the definition of a new constant (such as an object constructed with the choice operator) cannot be built on cards. Together with the requirement at replay that the dependencies a proof actually reads match its record, the cards in a theorem's dependency list are all the unproved assumptions its proof is recorded to use.
 
-For how cards are used, see [Practice](https://xugo.ai/practice.html).
+For how cards are used, see [Practice](https://xugo.ai/practice).
 </details>
 
 <details>
@@ -256,7 +256,7 @@ XuGo's approach is threefold. First, it writes every structural condition as an 
 
 In this process agents use the explicit dependency graph for logical decomposition and code deduplication, while people, with independent referee agents, make the rulings of mathematical taste. The granularity of the definitions in human textbooks is fitted to human working memory; XuGo lets us recut mathematical concepts along the real load-bearing structure of the logic, and that is exactly where new mathematical structure can arise.
 
-For the collaboration and restructuring mechanisms, see [Practice](https://xugo.ai/practice.html).
+For the collaboration and restructuring mechanisms, see [Practice](https://xugo.ai/practice).
 </details>
 
 <details>

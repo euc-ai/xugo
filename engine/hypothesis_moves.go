@@ -34,14 +34,15 @@ import (
 // goal rewrites it; otherwise the reading is installed as a resident
 // hypothesis, exactly as derived, its claim child closed from the
 // derived theorem, and a term_specialize PREFIX then grounds the
-// installed hypothesis at the tuple, the ∀-source dropped (Go:
-// `Cite(Law.Read(h), w…)`). A tuple on an install that closed the goal
-// is accepted when it names the instance closed with, and on one that
-// rewrote the goal is refused naming the roads. Text, type_specialize
+// installed hypothesis at the tuple, the ∀-source dropped, and
+// discharges the instance's guards where the context supplies them by
+// assumption (Go: `Cite(Law.Read(h), w…)`). A tuple on an install that
+// closed the goal is accepted when it names the instance closed with,
+// and on one that rewrote the goal is refused naming the roads. Text, type_specialize
 // and a sparse table are refused by name: the law is an entry, the
 // reading's types are the instance's or pinned off the goal or the
 // tuple, and a binder pinned by name is a `by` premise's Where.
-func (e *Engine) applyLemmaReadingOnClone(s *Session, clone *proof.GoalStackNode, tactic TacticReq) error {
+func (e *Engine) applyLemmaReadingOnClone(ctx context.Context, s *Session, clone *proof.GoalStackNode, tactic TacticReq) error {
 	goal := clone.Goal
 	if tactic.LemmaText != "" || tactic.Lemma != nil {
 		return fmt.Errorf("lemma: read_at reads a law at an instance — name the law by its key, or a proved section of this session by its id, not by text")
@@ -129,6 +130,7 @@ func (e *Engine) applyLemmaReadingOnClone(s *Session, clone *proof.GoalStackNode
 		return fmt.Errorf("lemma: %s: the tuple (%s) does not ground the reading's leading binders\n  reading: %s",
 			reading.describe, strings.Join(printed, ", "), extprop.PrintProp(install))
 	}
+	proof.ApplyCiteDischarge(ctx, residual)
 	return nil
 }
 
@@ -162,12 +164,13 @@ func installedReadingIndex(goal, residual, install core.Prop) (int, error) {
 // `a.Conjuncts(fact, …)`, recorded as the
 // verb records it (prover/proof/derive.go): one assert per conjunct,
 // each on the continuation of the last, its claim closed by `By(Normalized,
-// fact)` with the conjunction its one resident premise. The conjunction
-// stays resident beside its parts, as it does in Go. Refused: a
-// conjunct that is the conclusion, in the verb's words; one already
-// resident, and one that repeats an earlier conjunct, which the verb
-// binds to the hypothesis stating it and this record, one assert per
-// conjunct, has no step for.
+// fact)` with the conjunction its one resident premise. A conjunct
+// resident when its turn comes — a hypothesis held before the split, or
+// one an earlier conjunct of it left — is that hypothesis, as the verb
+// binds it, and no assert is recorded for it. The conjunction stays
+// resident beside its parts, as it does in Go. Refused: a conjunct that
+// is the conclusion, in the verb's words, and a conjunction every
+// conjunct of which is resident, which the move would leave as it is.
 func (e *Engine) applyConjunctsOnClone(ctx context.Context, s *Session, clone *proof.GoalStackNode, idx int) error {
 	goal := clone.Goal
 	if err := conjunctsSplittable(goal, idx); err != nil {
@@ -180,11 +183,14 @@ func (e *Engine) applyConjunctsOnClone(ctx context.Context, s *Session, clone *p
 		Describe: fmt.Sprintf("hyp %d", idx),
 	}
 	continuation := clone
-	for i, part := range proof.FactConjuncts(conjunction) {
+	for _, part := range proof.FactConjuncts(conjunction) {
+		if continuation.Goal.AnyHyp(part.AlphaEquals) {
+			continue
+		}
 		claim := core.MakeProp(part)
 		if !proof.ApplyAssert(continuation, claim) {
-			return fmt.Errorf("split_conj hyp_index %d: conjunct %d (%s) repeats an earlier conjunct — "+
-				"state the distinct conjuncts with `assert` (Go: Have)", idx, i+1, ext.PrintTerm(part))
+			panic(fmt.Sprintf("split_conj: the assert of the conjunct %s, which no hypothesis states, did not apply",
+				ext.PrintTerm(part)))
 		}
 		claimBranch, next := assertBranches(continuation, claim)
 		if !proof.ApplyByStep(claimBranch, s.env, ctx, proof.BySpec{
@@ -236,18 +242,23 @@ func membershipReadingNote(hyp core.Term) string {
 // conjunctsSplittable refuses a `split_conj {hyp_index}` with a
 // conjunct that is the goal's conclusion — the Go `a.Conjuncts` refuses
 // it in these words: the author wanted the whole fact, not its part —
-// or one already resident, which the Go verb binds to that hypothesis
-// and the move's record, one assert per conjunct, has no step for.
+// and one every conjunct of which the goal already holds, which the
+// move would add nothing to.
 func conjunctsSplittable(goal core.Prop, idx int) error {
-	for i, part := range proof.FactConjuncts(goal.Hyp(idx)) {
+	parts := proof.FactConjuncts(goal.Hyp(idx))
+	resident := 0
+	for i, part := range parts {
 		switch {
 		case goal.Conclusion().AlphaEquals(part):
 			return fmt.Errorf("split_conj hyp_index %d: conjunct %d (%s) is the goal's conclusion — close with "+
 				"`by {by_hyps:[{hyp_index:%d}]}` instead of splitting (Go: By(f))", idx, i+1, ext.PrintTerm(part), idx)
 		case goal.AnyHyp(part.AlphaEquals):
-			return fmt.Errorf("split_conj hyp_index %d: conjunct %d (%s) is already resident — use the hypothesis in hand, "+
-				"and state the rest with `assert` (Go: Have)", idx, i+1, ext.PrintTerm(part))
+			resident++
 		}
+	}
+	if resident == len(parts) {
+		return fmt.Errorf("split_conj hyp_index %d: every conjunct of the hypothesis is already resident — "+
+			"there is nothing to split; use the hypotheses in hand", idx)
 	}
 	return nil
 }

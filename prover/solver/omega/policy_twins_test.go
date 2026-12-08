@@ -1,6 +1,7 @@
 package omega
 
 import (
+	"context"
 	"testing"
 
 	"github.com/euc-ai/xugo/ext/prop"
@@ -13,10 +14,10 @@ import (
 // the wrong policy field fails the test rather than passing vacuously.
 
 var (
-	allOn   = ArithPolicy{Nat: true, Real: true, Int: true}
-	natOff  = ArithPolicy{Nat: false, Real: true, Int: true}
-	realOff = ArithPolicy{Nat: true, Real: false, Int: true}
-	intOff  = ArithPolicy{Nat: true, Real: true, Int: false}
+	allOn   = ArithPolicy{Nat: true, Real: true, Int: true, Stop: context.Background()}
+	natOff  = ArithPolicy{Nat: false, Real: true, Int: true, Stop: context.Background()}
+	realOff = ArithPolicy{Nat: true, Real: false, Int: true, Stop: context.Background()}
+	intOff  = ArithPolicy{Nat: true, Real: true, Int: false, Stop: context.Background()}
 )
 
 // checkRingTwin drives one ring twin against its ungated original on a pair the

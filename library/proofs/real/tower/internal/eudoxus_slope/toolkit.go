@@ -145,7 +145,7 @@ var LinearBound = linearBoundThm{family.Add(registry.ProofEntry{
 			// B₀·(n₀+1), is the goal up to ring re-association of the bound.
 			identity := a.Have(
 				"(B₀ + x₀(1))·n₀ + B₀ = n₀·x₀(1) + B₀·(n₀+1) — distribute and re-associate, a ring identity",
-				ctx.MakePropText("(B₀ + dest_nadd(x₀, 1)) * n₀ + B₀ = n₀ * dest_nadd(x₀, 1) + B₀ * (n₀ + 1)"),
+				"(B₀ + dest_nadd(x₀, 1)) * n₀ + B₀ = n₀ * dest_nadd(x₀, 1) + B₀ * (n₀ + 1)",
 				ByArith())
 			a.Show(
 				"x₀(n₀) = 1·x₀(n₀) ≤ n₀·x₀(1) + B₀·(n₀+1) — the dist "+
@@ -194,7 +194,6 @@ var stepBound = stepBoundThm{family.Add(registry.ProofEntry{
 			ctx := a.Ctx()
 			v := ops(ctx)
 			one := ctx.Numeral(1)
-			n_0 := ctx.Var("n_0", NumType)
 			// f is the slope's underlying function at t: dest_nadd(x₀, t).
 			f := func(t Term) Term { return v.at(x, t) }
 
@@ -202,35 +201,25 @@ var stepBound = stepBoundThm{family.Add(registry.ProofEntry{
 			// unpacked to its Skolem bound B₀.
 			B_0, additiveX := a.Unpack(At(additive, x))
 
-			a.Do(
-				// The uniform step bound: B := B₀ + f(1).
-				Witness(v.sum(B_0, f(one))),
-				StripQuant(),
-				AssertStep(ctx.MakePropText(
-					"dist((dest_nadd(x₀, suc(n₀)), dest_nadd(x₀, n₀) + dest_nadd(x₀, 1))) ≤ B₀"),
-					Case(
-						"near-additivity at (n₀, 1) — f(suc n₀) = f(n₀ + "+
-							"1) (nat_arith.Add1) lies within B₀ of f(n₀) + f(1)",
-						additiveX.At(n_0, one),
-						Cite(nat_arith.Add1),
-					),
-					Case(
-						"dist(f(suc n₀), f(n₀)) ≤ B₀ + f(1) by the triangle through the "+
-							"midpoint f(n₀) + f(1), whose leg back to f(n₀) is exactly f(1)",
-						Given(func(b *Argument, midpoint Fact) {
-							b.Show(
-								"linear arithmetic over the three ground dist estimates",
-								ByArith(
-									midpoint,
-									// nat_dist(f(suc n₀), f(n₀)) ≤ nat_dist(f(suc n₀), f(n₀)+f(1)) + nat_dist(f(n₀)+f(1), f(n₀))
-									At(nat_monus.DistTriangle,
-										f(v.Suc.Apply(n_0)), v.sum(f(n_0), f(one)), f(n_0)),
-									// f(1) = nat_dist(f(n₀)+f(1), f(n₀))
-									At(nat_monus.DistLeftAdd, f(n_0), f(one))))
-						}),
-					),
-				),
-			)
+			// The uniform step bound: B := B₀ + f(1).
+			a.Take(v.sum(B_0, f(one)))
+			n := a.Fix()
+			midpoint := a.Have(
+				"near-additivity at (n₀, 1) — f(suc n₀) = f(n₀ + "+
+					"1) (nat_arith.Add1) lies within B₀ of f(n₀) + f(1)",
+				"dist((dest_nadd(x₀, suc(n₀)), dest_nadd(x₀, n₀) + dest_nadd(x₀, 1))) ≤ B₀",
+				additiveX.At(n, one),
+				Cite(nat_arith.Add1))
+			a.Show(
+				"dist(f(suc n₀), f(n₀)) ≤ B₀ + f(1) by the triangle through the "+
+					"midpoint f(n₀) + f(1), whose leg back to f(n₀) is exactly f(1)",
+				ByArith(
+					midpoint,
+					// nat_dist(f(suc n₀), f(n₀)) ≤ nat_dist(f(suc n₀), f(n₀)+f(1)) + nat_dist(f(n₀)+f(1), f(n₀))
+					At(nat_monus.DistTriangle,
+						f(v.Suc.Apply(n)), v.sum(f(n), f(one)), f(n)),
+					// f(1) = nat_dist(f(n₀)+f(1), f(n₀))
+					At(nat_monus.DistLeftAdd, f(n), f(one))))
 		}),
 })}
 
@@ -292,7 +281,7 @@ var shiftBound = shiftBoundThm{family.Add(registry.ProofEntry{
 								Given(func(b *Argument, ih Fact) {
 									idxShift := b.Have(
 										"index arithmetic — the shifted argument m + suc n IS the successor suc(m + n)",
-										ctx.MakePropText("m₀ + suc(n₀) = suc(m₀ + n₀)"),
+										"m₀ + suc(n₀) = suc(m₀ + n₀)",
 										ByArith())
 									// The identity is consumed as a REWRITE of the goal, which
 									// becomes nat_dist(x(suc(m+n)), x(m)) ≤ B·suc n.
@@ -361,7 +350,6 @@ var lipschitz = lipschitzThm{family.Add(registry.ProofEntry{
 			ops(ctx)
 
 			B_0 := ctx.Var("B_0", NumType)
-			d_0 := ctx.Var("d_0", NumType)
 			ctx.Var("m_0", NumType)
 			ctx.Var("n_0", NumType)
 
@@ -387,11 +375,11 @@ var lipschitz = lipschitzThm{family.Add(registry.ProofEntry{
 						At(nat_order.LessEqTotal, m, n).SplitDisj(
 							LeftHolds(
 								"m₀ ≤ n₀ — write n₀ = m₀ + d and read the bound off the shift estimate at (m₀, d)",
-								lipschitzLeft(ctx, shiftEst, m, d_0),
+								lipschitzLeft(shiftEst, m),
 							),
 							RightHolds(
 								"n₀ ≤ m₀ — mirror gap m₀ = n₀ + d, shift estimate at (n₀, d)",
-								lipschitzRight(ctx, shiftEst, n, d_0),
+								lipschitzRight(shiftEst, n),
 							),
 						),
 					)
@@ -414,52 +402,38 @@ var lipschitz = lipschitzThm{family.Add(registry.ProofEntry{
 })}
 
 // lipschitzLeft: under m₀ ≤ n₀, prove nat_dist(x(m₀), x(n₀)) ≤ B·nat_dist(m₀, n₀).
-func lipschitzLeft(ctx *Script, shiftEst Fact, m_0, d_0 Term) Action {
-	return AssertStep(ctx.MakePropText("∃d:num. n₀ = m₀ + d"),
-		Case(
+func lipschitzLeft(shiftEst Fact, m_0 Term) Action {
+	return Derive(func(a *Argument) {
+		d_0, gapEq := a.Obtain(
 			"m₀ reaches n₀ by some gap d — nat_order.LessEqExists on the branch hypothesis",
-			Cite(nat_order.LessEqExists),
-		),
-		Case(
+			"∃d:num. n₀ = m₀ + d",
+			Cite(nat_order.LessEqExists))
+		a.Do(gapEq.Rw()) // rewrite n₀ → m₀ + d₀ in goal and hyps
+		a.Show(
 			"in gap form the goal IS the shift bound at (m₀, d₀), up to dist algebra",
-			Given(func(a *Argument, gapExists Fact) {
-				// skolemize the gap: d₀ with n₀ = m₀ + d₀
-				_, gapEq := a.Unpack(gapExists)
-				a.Do(
-					gapEq.Rw(), // rewrite n₀ → m₀ + d₀ in goal and hyps
-					// shift bound: nat_dist(x(m₀+d₀), x(m₀)) ≤ B·d₀; the dist
-					// calculus is the closer's: nat_dist(a,b) = nat_dist(b,a),
-					// nat_dist(m, m+d) = d
-					ByArith(shiftEst.At(m_0, d_0)),
-				)
-			}),
-		),
-	)
+			// shift bound: nat_dist(x(m₀+d₀), x(m₀)) ≤ B·d₀; the dist
+			// calculus is the closer's: nat_dist(a,b) = nat_dist(b,a),
+			// nat_dist(m, m+d) = d
+			ByArith(shiftEst.At(m_0, d_0)))
+	})
 }
 
 // lipschitzRight: under n₀ ≤ m₀, the mirror image — same steps with the
 // roles of m₀ and n₀ exchanged (here the goal's dist is already in
 // shift orientation, but the arith dist calculus absorbs either way).
-func lipschitzRight(ctx *Script, shiftEst Fact, n_0, d_0 Term) Action {
-	return AssertStep(ctx.MakePropText("∃d:num. m₀ = n₀ + d"),
-		Case(
+func lipschitzRight(shiftEst Fact, n_0 Term) Action {
+	return Derive(func(a *Argument) {
+		d_0, gapEq := a.Obtain(
 			"n₀ reaches m₀ by some gap d — nat_order.LessEqExists on the branch hypothesis",
-			Cite(nat_order.LessEqExists),
-		),
-		Case(
+			"∃d:num. m₀ = n₀ + d",
+			Cite(nat_order.LessEqExists))
+		a.Do(gapEq.Rw()) // rewrite m₀ → n₀ + d₀ in goal and hyps
+		a.Show(
 			"in gap form the goal IS the shift bound at (n₀, d₀), up to dist algebra",
-			Given(func(a *Argument, gapExists Fact) {
-				// skolemize the gap: d₀ with m₀ = n₀ + d₀
-				_, gapEq := a.Unpack(gapExists)
-				a.Do(
-					gapEq.Rw(), // rewrite m₀ → n₀ + d₀ in goal and hyps
-					// shift bound: nat_dist(x(n₀+d₀), x(n₀)) ≤ B·d₀; the dist
-					// calculus nat_dist(n+d, n) = d closes the estimate
-					ByArith(shiftEst.At(n_0, d_0)),
-				)
-			}),
-		),
-	)
+			// shift bound: nat_dist(x(n₀+d₀), x(n₀)) ≤ B·d₀; the dist
+			// calculus nat_dist(n+d, n) = d closes the estimate
+			ByArith(shiftEst.At(n_0, d_0)))
+	})
 }
 
 // homogeneous — near-homogeneity of a slope: x(m·n) ≈ m·x(n)
@@ -625,9 +599,6 @@ func homogeneousScaleAndCancel(v *slopeVocab, cauchy Fact, lemma2 *GoalStackNode
 		a.Show(
 			"cancel the factor n₀ — nat_order.LessEqMulCancel turns n₀·defect ≤ "+
 				"n₀·target into defect ≤ target ∨ n₀ = 0, and n₀ ≠ 0 leaves the bound",
-			// Drop the wide Cauchy ∀-hyp — the finish is propositional in
-			// the ⇔, the scaled bound, and n₀ ≠ 0.
-			Clear(cauchy),
 			At(nat_order.LessEqMulCancel, n_0, defect, target).SplitIff(
 				BothHold(
 					"the ⇔ holds — the scaled bound selects defect ≤ target "+
@@ -1158,130 +1129,82 @@ var ArchMult = archMultThm{family.Add(registry.ProofEntry{
 			v := ops(ctx)
 			zero := ctx.Numeral(0)
 
-			B_0 := ctx.Var("B_0", NumType)
-			n_0 := ctx.Var("n_0", NumType)
-			n_1 := ctx.Var("n_1", NumType)
-
 			// Cauchy of x₀ + its Cauchy-with-0 failure supply the
-			// witnesses N₀ := n₀ and B := B₀·n₀. Every cited fact is named
-			// at its use site; Cite computes each one's canonical install
-			// form, which is what the specialize chain matches against.
-			a.Do(archMultBody(ctx, v, k, x, B_0, n_0, n_1, zero))
+			// witnesses N₀ := n₀ and B := B₀·n₀.
+			a.Do(archMultBody(ctx, v, k, x, zero))
 		}),
 })}
 
 // archMultBody — the argument under the assumption x₀ ≁ 0.
 //
-// 1. Cauchy of x₀ (Skolemize ∃B as B₀; keep the ∀m∀n form under a
-// handle for later grounding at (n₀, n₁)).
-// 2. Unfold ¬nadd_eq to ∀B∃n ¬(…); ground at B₀+k₀, Skolemize as n₀
-// — the index where the Cauchy-with-0 bound fails.
-// 3. Witness N := n₀ and B := B₀·n₀ in the goal; Skolemize the free
-// n₁ where the pointwise bound must hold.
-// 4. Ground the morphism identities (OfNum, Mul), a Cauchy instance
-// at (n₀, n₁), and dist at both distance pairs — one named handle
-// per instance.
+// 1. Cauchy of x₀, its constant Skolemized as B₀.
+// 2. Unfold ¬nadd_eq to ∀B∃n ¬(…); at the threshold B₀+k₀ the failing
+// index is n₀.
+// 3. Witness N := n₀ and B := B₀·n₀ in the goal; fix the index n₁
+// where the pointwise bound must hold.
+// 4. The morphism identities (OfNum, Mul), the Cauchy instance at
+// (n₀, n₁) and dist at both distance pairs are ground instances the
+// two legs list where they use them.
 // 5. Case-split n₁ = 0 vs n₁ ≠ 0 and finish each with the appropriate
 // cited fact.
-func archMultBody(
-	ctx *Script, v *slopeVocab,
-	k_0, x_0, B_0, n_0 Term, n_1 *TermWrapper, zero Term,
-) Action {
+func archMultBody(ctx *Script, v *slopeVocab, k_0, x_0, zero Term) Action {
 	return Derive(func(a *Argument) {
-		// (1) Cauchy of x₀: install the ∀-source, ground it at x_0
-		// (source kept — the Clear in (4) drops it explicitly), and
-		// Skolemize the resulting ∃B as B₀.
-		a.Do(Cite(Cauchy))
-		cauchySrc := a.Hyp(ctx.DepNormalized(Cauchy))
-		a.Do(cauchySrc.At(x_0))
-		_, cauchyAtX := a.Unpack(a.Hyp(
-			"∃B:num. ∀m n:num. dist((m * dest_nadd(x₀, n), n * dest_nadd(x₀, m))) ≤ B * (m + n)"))
+		// (1) Cauchy of x₀: ∃B. ∀m n. nat_dist(m·x₀(n), n·x₀(m)) ≤ B·(m+n).
+		B_0, cauchyAtX := a.Unpack(At(Cauchy, x_0))
 
 		// (2) Unfold ¬nadd_eq in the assumption, ground at B₀+k₀,
 		// Skolemize the failing index n₀.
 		a.Do(Unfold(NaddEqDef))
 		failSrc := a.Hyp("∀B:num. ∃n:num. ¬(dist((dest_nadd(x₀, n), dest_nadd(nadd_of_num(0), n))) ≤ B)")
-		a.Do(failSrc.At(v.sum(B_0, k_0)), Clear(failSrc))
-		a.Unpack(a.Hyp(
-			"∃n:num. ¬(dist((dest_nadd(x₀, n), dest_nadd(nadd_of_num(0), n))) ≤ B₀ + k₀)"))
+		n_0, failure := a.Unpack(failSrc.At(v.sum(B_0, k_0)))
 
-		// (3) Witness N := n₀; unfold nadd_le; witness B := B₀·n₀;
-		// Skolemize the free n₁.
-		a.Do(
-			Witness(n_0),
-			Unfold(NaddLeDef),
-			Witness(v.mul(B_0, n_0)),
-			StripQuant(),
-		)
+		// (3) Witness N := n₀; unfold nadd_le; witness B := B₀·n₀; fix n₁.
+		a.Take(n_0)
+		a.Do(Unfold(NaddLeDef))
+		a.Take(v.mul(B_0, n_0))
+		n_1 := a.Fix()
 
-		// (4) Install OfNum and Mul as ∀-sources, then mint one ground
-		// instance per point of use. f.At keeps the source, so the next
-		// instance grounds the same ∀-hyp again.
-		a.Do(Cite(OfNum), Cite(Mul))
-		ofNumSrc := a.Hyp(ctx.DepNormalized(OfNum))
-		mulSrc := a.Hyp(ctx.DepNormalized(Mul))
-		a.Do(
-			ofNumSrc.At(k_0, n_1),
-			ofNumSrc.At(zero, n_0),
-			ofNumSrc.At(n_0, v.at(x_0, n_1)),
-			mulSrc.At(n_1, v.NaddOfNum.Apply(n_0), x_0),
-			cauchyAtX.At(n_0, n_1),
-		)
-		ofNumKN := a.Hyp("k₀ * n₁ = dest_nadd(nadd_of_num(k₀), n₁)")
-		ofNumZN := a.Hyp("0 * n₀ = dest_nadd(nadd_of_num(0), n₀)")
-		ofNumN0X := a.Hyp("n₀ * dest_nadd(x₀, n₁) = dest_nadd(nadd_of_num(n₀), dest_nadd(x₀, n₁))")
-		mulN0X := a.Hyp(
-			"dest_nadd(nadd_of_num(n₀), dest_nadd(x₀, n₁)) = dest_nadd(nadd_of_num(n₀) * x₀, n₁)")
-		cauchyN0N1 := a.Hyp("dist((n₀ * dest_nadd(x₀, n₁), n₁ * dest_nadd(x₀, n₀))) ≤ B₀ * (n₀ + n₁)")
-		a.Do(Clear(cauchySrc, ofNumSrc, mulSrc, cauchyAtX))
-
+		// (4) The ground instances the legs read.
+		ofNumKN := At(OfNum, k_0, n_1)  // k₀·n₁ = dest_nadd(nadd_of_num(k₀), n₁)
+		ofNumZN := At(OfNum, zero, n_0) // 0·n₀ = dest_nadd(nadd_of_num(0), n₀)
+		// n₀·x₀(n₁) = dest_nadd(nadd_of_num(n₀), x₀(n₁))
+		ofNumN0X := At(OfNum, n_0, v.at(x_0, n_1))
+		// dest_nadd(nadd_of_num(n₀), x₀(n₁)) = dest_nadd(n₀·x₀, n₁)
+		mulN0X := At(Mul, n_1, v.NaddOfNum.Apply(n_0), x_0)
+		cauchyN0N1 := cauchyAtX.At(n_0, n_1) // nat_dist(n₀·x₀(n₁), n₁·x₀(n₀)) ≤ B₀·(n₀+n₁)
 		// The dist expansions for the two distance pairs (Cauchy's pair
 		// and the failure's pair).
-		a.Do(Cite(nat_monus.Dist))
-		distSrc := a.Hyp(ctx.DepNormalized(nat_monus.Dist))
-		a.Do(
-			distSrc.At(v.mul(n_0, v.at(x_0, n_1)), v.mul(n_1, v.at(x_0, n_0))),
-			distSrc.At(v.at(x_0, n_0), v.at(v.NaddOfNum.Apply(zero), n_0)),
-		)
-		distCauchyEq := a.Hyp("dist((n₀ * dest_nadd(x₀, n₁), n₁ * dest_nadd(x₀, n₀))) = " +
-			"(n₀ * dest_nadd(x₀, n₁) - n₁ * dest_nadd(x₀, n₀)) + " +
-			"(n₁ * dest_nadd(x₀, n₀) - n₀ * dest_nadd(x₀, n₁))")
-		distFailEq := a.Hyp("dist((dest_nadd(x₀, n₀), dest_nadd(nadd_of_num(0), n₀))) = " +
-			"(dest_nadd(x₀, n₀) - dest_nadd(nadd_of_num(0), n₀)) + " +
-			"(dest_nadd(nadd_of_num(0), n₀) - dest_nadd(x₀, n₀))")
-		a.Do(Clear(distSrc))
+		distCauchyEq := At(nat_monus.Dist, v.mul(n_0, v.at(x_0, n_1)), v.mul(n_1, v.at(x_0, n_0)))
+		distFailEq := At(nat_monus.Dist, v.at(x_0, n_0), v.at(v.NaddOfNum.Apply(zero), n_0))
 
 		// (5) Case-split on n₁ = 0.
-		a.Do(ByCaseStep(n_1.Eq(zero),
-			Case(
-				"n₁ = 0: LHS = k₀·0 = 0; nat_order.ZeroLessEq dominates 0 ≤ anything",
-				archMultZeroLeg(ctx),
-			),
-			Case(
-				"n₁ ≠ 0: Cauchy(n₀, n₁) + nat_order.LessEqMulCancel(n₁) transport x(n₀) > B₀+k₀ to the goal",
-				archMultCancelLeg(ctx, v, k_0, n_0, n_1, B_0, x_0, zero,
-					cauchyN0N1, distCauchyEq, distFailEq,
-					ofNumKN, ofNumZN, ofNumN0X, mulN0X),
-			),
-		))
+		a.Cases(n_1.Eq(zero))
+		a.When(
+			"n₁ = 0: LHS = k₀·0 = 0; nat_order.ZeroLessEq dominates 0 ≤ anything",
+			archMultZeroLeg(k_0, zero))
+		a.Otherwise(
+			"n₁ ≠ 0: Cauchy(n₀, n₁) + nat_order.LessEqMulCancel(n₁) transport x(n₀) > B₀+k₀ to the goal",
+			archMultCancelLeg(ctx, v, k_0, n_0, n_1, B_0, x_0, zero,
+				failure, cauchyN0N1, distCauchyEq, distFailEq,
+				ofNumKN, ofNumZN, ofNumN0X, mulN0X))
 	})
 }
 
 // archMultZeroLeg — the n₁ = 0 branch: rewrite the goal by n₁=0 so
 // the LHS folds to k₀·0=0, and nat_order.ZeroLessEq covers 0 ≤ RHS.
-func archMultZeroLeg(ctx *Script) Action {
+func archMultZeroLeg(k_0, zero Term) func(*Argument, Fact) {
 	// nEqZero is the branch's own hypothesis, n₁ = 0.
-	return Given(func(a *Argument, nEqZero Fact) {
+	return func(a *Argument, nEqZero Fact) {
 		a.Do(nEqZero.Rw())
 		kAt0IsZero := a.Have(
 			"dest_nadd(nadd_of_num(k₀), 0) = 0 — OfNum + k₀·0 = 0",
-			ctx.MakePropText("dest_nadd(nadd_of_num(k₀), 0) = 0"),
-			ByArith(a.Hyp("k₀ * 0 = dest_nadd(nadd_of_num(k₀), 0)")))
+			"dest_nadd(nadd_of_num(k₀), 0) = 0",
+			ByArith(At(OfNum, k_0, zero)))
 		a.Do(kAt0IsZero.Rw())
 		a.Show(
 			"nat_order.ZeroLessEq closes 0 ≤ dest_nadd(nadd_of_num(n₀) * x₀, 0) + B₀·n₀",
 			Cite(nat_order.ZeroLessEq))
-	})
+	}
 }
 
 // archMultCancelLeg — the n₁ ≠ 0 branch (the analytic core).
@@ -1299,10 +1222,11 @@ func archMultZeroLeg(ctx *Script) Action {
 func archMultCancelLeg(
 	ctx *Script, v *slopeVocab,
 	k_0, n_0, n_1, B_0, x_0, zero Term,
-	cauchyN0N1, distCauchyEq, distFailEq,
+	failure, cauchyN0N1, distCauchyEq, distFailEq,
 	ofNumKN, ofNumZN, ofNumN0X, mulN0X Fact,
-) Action {
-	return Derive(func(a *Argument) {
+) func(*Argument, Fact) {
+	// n1Nonzero is the branch's own hypothesis, n₁ ≠ 0.
+	return func(a *Argument, n1Nonzero Fact) {
 		// The ℕ-multiplication AC deriver: the closer's two operand
 		// commutations are one self-proving `ac` premise each, written
 		// once as their endpoints in the closing list.
@@ -1314,7 +1238,7 @@ func archMultCancelLeg(
 		// Cauchy → monus → additive form.
 		monusForm := a.Have(
 			"monus form of Cauchy: (n₁·x(n₀)) − (n₀·x(n₁)) ≤ B₀·(n₀+n₁)",
-			ctx.MakePropText("n₁ * dest_nadd(x₀, n₀) - n₀ * dest_nadd(x₀, n₁) ≤ B₀ * (n₀ + n₁)"),
+			"n₁ * dest_nadd(x₀, n₀) - n₀ * dest_nadd(x₀, n₁) ≤ B₀ * (n₀ + n₁)",
 			ByArith(cauchyN0N1, distCauchyEq))
 		addForm := a.Have(
 			"additive form: n₁·x(n₀) ≤ n₀·x(n₁) + B₀·(n₀+n₁)",
@@ -1328,28 +1252,20 @@ func archMultCancelLeg(
 		// rearrangements and ride along in the closing list below.)
 		distBN := a.Have(
 			"distributivity B₀·(n₀+n₁) = B₀·n₀ + B₀·n₁",
-			ctx.MakePropText("B₀ * (n₀ + n₁) = B₀ * n₀ + B₀ * n₁"),
+			"B₀ * (n₀ + n₁) = B₀ * n₀ + B₀ * n₁",
 			ByArith())
 		distNB := a.Have(
 			"distributivity n₁·(B₀+k₀) = n₁·B₀ + n₁·k₀",
-			ctx.MakePropText("n₁ * (B₀ + k₀) = n₁ * B₀ + n₁ * k₀"),
+			"n₁ * (B₀ + k₀) = n₁ * B₀ + n₁ * k₀",
 			ByArith())
 
-		// Convert the failure witness to its arithmetic content up-front,
-		// so the arith closer sees B₀+k₀ < x(n₀) directly without having
-		// to route through the dist expansion inside a negated hyp (the
-		// destructive-partial-expansion pattern the brief warned about).
-		// nat_dist(x(n₀), 0·n₀) collapses to x(n₀) — first spell that
-		// collapse as its own eq, then nat_order.NotLessEq turns the
-		// negated failure hyp into the strict pointwise form.
-		a.Have(
-			"dist(x(n₀), 0·n₀) = x(n₀) — both monus differences vanish (0·n₀ = 0)",
-			MakeProp(v.d(v.at(x_0, n_0), v.mul(zero, n_0)).Eq(v.at(x_0, n_0))),
-			ByArith(ofNumZN, distFailEq))
+		// The failure witness in its arithmetic content: nat_dist(x(n₀),
+		// 0·n₀) is x(n₀), both monus differences vanishing (0·n₀ = 0), so
+		// the failed bound reads B₀+k₀ < x(n₀).
 		strict := a.Have(
 			"failure witness pointwise: B₀+k₀ < x(n₀)",
 			MakeProp(v.LtOp.Apply(v.sum(B_0, k_0), v.at(x_0, n_0))),
-			Cite(nat_order.NotLessEq))
+			ByArith(failure, ofNumZN, distFailEq))
 
 		// Scale the strict bound by n₁ ≠ 0. nat_order.LessEqMulCancel:
 		// (n₁·x(n₀) ≤ n₁·(B₀+k₀)) ⇔ (n₁ = 0 ∨ x(n₀) ≤ B₀+k₀), whose right
@@ -1360,7 +1276,7 @@ func archMultCancelLeg(
 			MakeProp(v.LtOp.Apply(v.mul(n_1, v.sum(B_0, k_0)), v.mul(n_1, v.at(x_0, n_0)))),
 			ByArith(
 				strict,
-				a.Hyp("n₁ ≠ 0"),
+				n1Nonzero,
 				At(nat_order.LessEqMulCancel, n_1, v.at(x_0, n_0), v.sum(B_0, k_0)),
 				At(nat_order.NotLessEq, v.mul(n_1, v.at(x_0, n_0)), v.mul(n_1, v.sum(B_0, k_0)))))
 
@@ -1379,7 +1295,7 @@ func archMultCancelLeg(
 				ofNumKN,
 				ofNumN0X,
 				mulN0X))
-	})
+	}
 }
 
 // nonzero — a nonzero slope has an eventually-nonzero underlying
@@ -1401,9 +1317,7 @@ var nonzero = nonzeroThm{family.Add(registry.ProofEntry{
 	Name: "nonzero",
 	Key:  "prop_cca8e131f591e4cb",
 	// Assume x ≢ 0, then read the witness off ArchMult and the pointwise
-	// bound it supplies. Only the ∀x binds at the boundary: the
-	// ⇒-antecedent stays a tracked hypothesis (`notZero`) because it is
-	// Cleared once it has killed ArchMult's degenerate disjunct.
+	// bound it supplies.
 	Build: family.Theorem(Statement{
 		Binders: "∀x:nadd.",
 		Hypotheses: []string{
@@ -1416,39 +1330,26 @@ var nonzero = nonzeroThm{family.Add(registry.ProofEntry{
 			v := ops(ctx)
 			one := ctx.Numeral(1) // both the ArchMult scale factor and the witness slack
 
-			N_0 := ctx.Var("N_0", NumType) // the scale ArchMult supplies
-			B_0 := ctx.Var("B_0", NumType) // the shift the pointwise bound supplies
-			n_0 := ctx.Var("n_0", NumType) // an arbitrary index for the witness check
-
 			notZero := a.Assume() // assume x₀ ≢ 0
 
-			a.Do(
-				// ArchMult at (x₀, 1), its x₀ ≢ 0 guard discharged from the
-				// assumption: ∃N. 1 ≤ N·x₀.
-				Cite(ArchMult, x, one),
-				StripQuant(), // Skolemize the scale as N₀
-				// The assumption has done its work.
-				Clear(notZero),
-				// (1 ≤ N₀·x₀) unfolds to ∃B. ∀n. 1(n) ≤ (N₀·x₀)(n) + B.
-				Unfold(NaddLeDef),
-			)
-			// Skolemize the shift as B₀.
-			_, pointwiseBound := a.Unpack(a.Hyp(
-				"∃B:num. ∀n:num. dest_nadd(nadd_of_num(1), n) ≤ dest_nadd(nadd_of_num(N₀) * x₀, n) + B"))
+			// ArchMult at (x₀, 1), its x₀ ≢ 0 guard discharged from the
+			// assumption: ∃N. 1 ≤ N·x₀, the scale Skolemized as N₀.
+			N_0, scaled := a.Unpack(GroupPremises(notZero, At(ArchMult, x, one)))
+			// (1 ≤ N₀·x₀) unfolds to ∃B. ∀n. 1(n) ≤ (N₀·x₀)(n) + B; the
+			// shift is Skolemized as B₀.
+			B_0, pointwiseBound := a.Unpack(a.Unfolded(scaled, NaddLeDef))
 
-			a.Do(
-				// Witness: N := B₀ + 1. Beyond that, the shift can't
-				// absorb the extra unit if x₀(n) vanished.
-				Witness(v.sum(B_0, one)),
-				StripQuant(), // fix the arbitrary index n₀ of the witness check
-				StripImp(),   // assume the index is beyond the witness: B₀ + 1 ≤ n₀
-			)
+			// Witness: N := B₀ + 1. Beyond that, the shift can't absorb the
+			// extra unit if x₀(n) vanished.
+			a.Take(v.sum(B_0, one))
+			n_0 := a.Fix()     // an arbitrary index n₀ of the witness check
+			past := a.Assume() // the index is beyond the witness: B₀ + 1 ≤ n₀
 			// The residual is a pure ℕ estimate, and its pivot is the
 			// collapsed bound: where x₀ vanishes, the shift alone has
 			// to cover the index.
 			pivot := a.Have(
 				"n₀ ≤ B₀ whenever x₀ vanishes at n₀ — the pointwise bound with x₀(n₀) = 0 substituted",
-				ctx.MakePropText("dest_nadd(x₀, n₀) = 0 ⇒ n₀ ≤ B₀"),
+				"dest_nadd(x₀, n₀) = 0 ⇒ n₀ ≤ B₀",
 				ByArith(
 					// the ∀-bound at n₀
 					pointwiseBound.At(n_0),
@@ -1463,7 +1364,7 @@ var nonzero = nonzeroThm{family.Add(registry.ProofEntry{
 					At(OfNum, N_0, v.at(x, n_0))))
 			a.Show(
 				"beyond the witness B₀ + 1 that pivot is contradictory, so x₀(n₀) ≠ 0",
-				ByArith(pivot, a.Hyp(MakeProp(v.le(v.sum(B_0, one), n_0)))))
+				ByArith(pivot, past))
 		}),
 })}
 
@@ -1498,12 +1399,10 @@ var lowerBound = lowerBoundThm{family.Add(registry.ProofEntry{
 	Name: "lowerBound",
 	Key:  "prop_31c1ec11ca5cf0da",
 	// Linear spine: nonzero and ArchMult supply the threshold N₀ and
-	// scale N₁ (their degenerate nadd_eq disjuncts are dismissed against
-	// the assumption x₀ ≁ 0); witness A := N₁ + B₀, N := N₀; the
-	// pointwise leaf folds the additive slack into the coefficient via
-	// nat_order.LessEqMulCancel + nat_arith.RightAddDistrib. The trailing
-	// Fact is the ⇒'s assumption x₀ ≁ 0, listed with ArchMult's instance
-	// for its guard.
+	// scale N₁ (each with its x₀ ≁ 0 guard discharged from the
+	// assumption); witness A := N₁ + B₀, N := N₀; the pointwise leaf
+	// folds the additive slack into the coefficient via
+	// nat_order.LessEqMulCancel + nat_arith.RightAddDistrib.
 	Build: family.Theorem(Statement{
 		Binders: "∀x:nadd.",
 		Hypotheses: []string{
@@ -1516,32 +1415,15 @@ var lowerBound = lowerBoundThm{family.Add(registry.ProofEntry{
 			v := ops(ctx)
 			one := ctx.Numeral(1) // the ArchMult scale factor
 
-			N_0 := ctx.Var("N_0", NumType) // the nonvanishing threshold from nonzero
-			N_1 := ctx.Var("N_1", NumType) // the multiplicative scale from ArchMult
-			B_0 := ctx.Var("B_0", NumType) // the additive slack from nadd_le's unfolding
-			n_0 := ctx.Var("n_0", NumType) // an arbitrary index for the witness check
+			// nonzero at x₀: ∃N. ∀n. N ≤ n ⇒ x(n) ≠ 0, the threshold
+			// Skolemized as N₀.
+			N_0, nonvanish := a.Unpack(GroupPremises(xNotZero, At(nonzero, x)))
 
-			a.Do(
-				// nonzero at x₀: ∃N. ∀n. (¬(N ≤ n) ∨ x(n) ≠ 0) ∨ x ≡ 0.
-				// Skolemize N₀ before def_expand touches its ∀-body — the
-				// ∨ nadd_eq disjunct simplifies away against the
-				// assumption when nadd_le is unfolded below.
-				CiteKeep(nonzero, x),
-				StripQuant(), // Skolemize the threshold as N₀
-			)
-
-			// ArchMult at (x₀, 1), its x₀ ≢ 0 guard discharged from the
-			// assumption: ∃N. 1 ≤ N·x₀. Unpack Skolemizes the scale as N₁.
-			_, _ = a.Unpack(GroupPremises(xNotZero, At(ArchMult, x, one)))
-
-			a.Do(
-				// (1 ≤ N₁·x₀) unfolds to ∃B. ∀n. 1(n) ≤ (N₁·x₀)(n) + B;
-				// Skolemize the slack as B₀.
-				Unfold(NaddLeDef),
-				StripQuant(),
-			)
-			// nadd_le's pointwise unfold, now Skolemized at B₀.
-			archBound := a.Hyp("∀n:num. dest_nadd(nadd_of_num(1), n) ≤ dest_nadd(nadd_of_num(N₁) * x₀, n) + B₀")
+			// ArchMult at (x₀, 1): ∃N. 1 ≤ N·x₀, the scale Skolemized as N₁.
+			N_1, scaled := a.Unpack(GroupPremises(xNotZero, At(ArchMult, x, one)))
+			// (1 ≤ N₁·x₀) unfolds to ∃B. ∀n. 1(n) ≤ (N₁·x₀)(n) + B; the
+			// slack is Skolemized as B₀.
+			B_0, archBound := a.Unpack(a.Unfolded(scaled, NaddLeDef))
 
 			// Witnesses: A := N₁ + B₀ (folded coefficient), N := N₀
 			// (nonzero's threshold). Above N₀ the unit lower bound on
@@ -1549,23 +1431,16 @@ var lowerBound = lowerBoundThm{family.Add(registry.ProofEntry{
 			// fold into the coefficient.
 			a.Take(v.sum(N_1, B_0))
 			a.Take(N_0)
-			a.Fix()            // fix an arbitrary index n₀
+			n_0 := a.Fix()     // fix an arbitrary index n₀
 			past := a.Assume() // it is past the threshold: N₀ ≤ n₀
 
-			// nonzero's ∀-hyp, its x₀ ≢ 0 guard already discharged from
-			// the assumption. Ground at n₀ — the assumed N₀ ≤ n₀ discharges
-			// the threshold guard as well, leaving the nonvanishing
-			// x(n₀) ≠ 0 resident — and drop the spent ∀-source.
-			nonvanish := a.Hyp("∀n:num. N₀ ≤ n ⇒ dest_nadd(x₀, n) ≠ 0")
-			a.Do(GroupPremises(past, nonvanish.At(n_0)), Clear(nonvanish))
-			nonvanishAt := a.Hyp("dest_nadd(x₀, n₀) ≠ 0")
-
-			// x(n₀) ≠ 0 — fold the additive slack into the coefficient.
+			// x(n₀) ≠ 0 past the threshold — fold the additive slack into
+			// the coefficient.
 			folded := a.Have(
 				"B₀ ≤ B₀·x(n₀) — nat_order.LessEqMulCancel folds the "+
 					"unit lower bound on x(n₀) into a multiplicative one",
 				MakeProp(v.le(B_0, v.mul(B_0, v.at(x, n_0)))),
-				ByArith(nonvanishAt, At(nat_order.LessEqMulCancel, B_0, one, v.at(x, n_0))))
+				ByArith(past, nonvanish.At(n_0), At(nat_order.LessEqMulCancel, B_0, one, v.at(x, n_0))))
 			arch := a.Have(
 				"n₀ ≤ N₁·x(n₀) + B₀ — the folded ArchMult bound, reading dest_nadd "+
 					"through Mul + OfNum at (n₀, N₁·x₀) and (1, n₀) and (N₁, x(n₀))",
@@ -1618,9 +1493,8 @@ var recipGrowthBound = recipGrowthBoundThm{family.Add(registry.ProofEntry{
 	// suffices to bound eventually; fix i₀ past the threshold suc(N₀); if
 	// x(i₀) = 0 the ℕ division convention closes; the surviving pointwise
 	// leaf is the analytical core nat_div(i₀², x(i₀)) ≤ A₀·i₀ via nat_div_mod.Division +
-	// the ≤ right-cancel (×2). The trailing `_ Fact` absorbs the ⇒:
-	// x₀ ≁ 0 collapses lowerBound's zero-slope disjunct as a resident
-	// hypothesis, so the body never needs it by name.
+	// the ≤ right-cancel (×2). The trailing Fact is the ⇒'s assumption
+	// x₀ ≁ 0, listed with lowerBound's instance for its guard.
 	Build: family.Theorem(
 		Statement{
 			Binders: "∀x:nadd.",
@@ -1639,92 +1513,63 @@ var recipGrowthBound = recipGrowthBoundThm{family.Add(registry.ProofEntry{
 			ctx.Const("nat_mod", MakeFun(NumType, MakeFun(NumType, NumType)))
 
 			zero := ctx.Numeral(0)
+			n := ctx.Var("n", NumType) // λ-binder for nat_order.BoundsIgnore's (P, Q) arguments
 
-			A_0 := ctx.Var("A_0", NumType) // lowerBound's linear coefficient
-			N_0 := ctx.Var("N_0", NumType) // lowerBound's threshold
-			i_0 := ctx.Var("i_0", NumType) // arbitrary pointwise index in the eventual RHS
-			n := ctx.Var("n", NumType)     // λ-binder for nat_order.BoundsIgnore's (P, Q) arguments
+			// lowerBound at x_0, its x_0 ≁ 0 guard discharged from the
+			// assumption: ∃A N. ∀n. N ≤ n ⇒ n ≤ A·x(n), Skolemized as (A_0, N_0).
+			A_0, N_0, lbBody := a.Unpack2(GroupPremises(xNotZero, At(lowerBound, x)))
+
+			a.Take(A_0) // The reciprocal's linear coefficient.
+
+			// nat_order.BoundsIgnore at (λn. rinv(x_0, n), λn. A_0·n): the goal
+			// (∃B ∀i. rinv ≤ A_0·i + B) follows from the eventually-bounded
+			// form (∃B ∃N ∀i. N ≤ i ⇒ rinv ≤ A_0·i + B).
+			a.Do(Suffices(MakeProp(a.Term("∃B N:num. ∀i:num. N ≤ i ⇒ nadd_rinv(x₀, i) ≤ A₀ * i + B")),
+				"nat_order.BoundsIgnore ⇐ upgrades the eventually-bounded form to the globally-bounded goal",
+				Given(func(b *Argument, eventually Fact) {
+					b.Show(
+						"the two forms are equivalent by nat_order.BoundsIgnore",
+						By(eventually, At(nat_order.BoundsIgnore, n.To(v.NaddRinv.Apply(x, n)), n.To(v.mul(A_0, n)))))
+				})))
+
+			// Eventually, rinv(x_0, i) ≤ A_0·i — witness B := 0, N := suc(N_0).
+			witnessN := v.Suc.Apply(N_0) // suc(N₀) — the eventual-bound threshold
+			a.Take(zero)
+			a.Take(witnessN)
+			i_0 := a.Fix()      // fix the arbitrary index i_0
+			above := a.Assume() // it is past the threshold: suc(N_0) ≤ i_0
 
 			// Named subterms — the estimate reads by structure.
 			xi := v.at(x, i_0)                 // x(i₀)
 			iSq := v.mul(i_0, i_0)             // i₀²
 			divAt := DIV.Apply(iSq, xi)        // nat_div(i₀², x(i₀)) = nadd_rinv(x_0, i_0) after def_expand
 			aiXi := v.mul(v.mul(A_0, i_0), xi) // (A₀·i₀)·x(i₀) — the coefficient's scaled shadow
-			witnessN := v.Suc.Apply(N_0)       // suc(N₀) — the eventual-bound threshold
 
-			// biIff keeps a *HypHandle. nat_order.BoundsIgnore is higher-order,
-			// so citing it at two λ-arguments lands a ⇔ whose P(i)/Q(i)
-			// occurrences are un-β-reduced applications
-			// ((λn.nadd_rinv(x₀,n))(i) ≤ (λn.A₀*n)(i) + B, twice over): the
-			// hyp IS content-addressable, but only by a text that
-			// transcribes the redexes, which is the machine-shaped
-			// restatement a.Hyp exists to avoid. Its one use is the Clear
-			// below.
-			biIff := NewHypHandle("biIff") // nat_order.BoundsIgnore specialized to (λn.rinv(x_0,n), λn.A_0·n)
+			// Above threshold: unfold rinv → nat_div.
+			a.Do(Unfold(naddRinvDef)) // rinv(x_0, i_0) → nat_div(i_0², x(i_0))
 
-			// lowerBound at x_0: ∃A ∃N. ∀n. (¬(N ≤ n) ∨ n ≤ A·x(n)) ∨ x_0 ~ 0;
-			// Unpack2 installs it and Skolemizes (A_0, N_0).
-			_, _, lbBody := a.Unpack2(GroupPremises(xNotZero, At(lowerBound, x)))
-
-			a.Take(A_0) // The reciprocal's linear coefficient.
-
-			a.Do(
-				// nat_order.BoundsIgnore at (λn. rinv(x_0, n), λn. A_0·n): the goal
-				// (∃B ∀i. rinv ≤ A_0·i + B) reduces to the eventually-bounded
-				// form (∃B ∃N ∀i. ¬(N ≤ i) ∨ rinv ≤ A_0·i + B).
-				biIff.From(Cite(nat_order.BoundsIgnore,
-					n.To(v.NaddRinv.Apply(x, n)),
-					n.To(v.mul(A_0, n)))),
-
-				Suffices(ctx.MakePropText("∃B N:num. ∀i:num. ¬(N ≤ i) ∨ nadd_rinv(x₀, i) ≤ A₀ * i + B"),
-					"nat_order.BoundsIgnore ⇐ upgrades the eventually-bounded form to the globally-bounded goal",
-					Basic()),
-			)
-
-			// Eventually, rinv(x_0, i) ≤ A_0·i — witness B := 0, N := suc(N_0).
-			a.Take(zero)
-			a.Take(witnessN)
-			a.Fix() // fix the arbitrary index i_0
-
-			a.Do(
-				Assuming(
-					v.le(witnessN, i_0),
-					"below threshold: ¬(suc(N_0) ≤ i_0) is the goal's left disjunct — direct",
-					TrivialNormalized()),
-
-				// Above threshold: unfold rinv → nat_div, ground lowerBound at i_0.
-				Clear(biIff),        // ⇔ spent — its role was structuring the suffices bridge
-				lbBody.At(i_0),      // the x_0 ~ 0 disjunct collapses against the section's ¬nadd_eq
-				Clear(lbBody),       // wide ∀-hyp done its work
-				Unfold(naddRinvDef), // rinv(x_0, i_0) → nat_div(i_0², x(i_0))
-			)
-
-			// The bound at i_0 waits on its threshold guard; suc(N_0) ≤ i_0
+			// The lower bound at i_0 waits on its threshold guard; suc(N_0) ≤ i_0
 			// is one past it — SucLessEqIffLessThan reads that hypothesis as
 			// N_0 < i_0, LessEqOfLessThan weakens it — and the guarded fact
 			// then applies.
-			lbAt := a.Hyp("N₀ ≤ i₀ ⇒ i₀ ≤ A₀ * dest_nadd(x₀, i₀)")
 			aboveThreshold := a.Have(
 				"N_0 ≤ i_0, one below the assumed suc(N_0) ≤ i_0",
 				MakeProp(v.le(N_0, i_0)),
-				By(
-					a.Hyp("suc(N₀) ≤ i₀"),
-					At(nat_order.SucLessEqIffLessThan, N_0, i_0),
-					At(nat_order.LessEqOfLessThan, N_0, i_0)))
+				By(above, At(nat_order.SucLessEqIffLessThan, N_0, i_0), At(nat_order.LessEqOfLessThan, N_0, i_0)))
 			lower := a.Have(
 				"so the lower bound holds at i_0",
 				MakeProp(v.le(i_0, v.mul(A_0, xi))),
-				By(lbAt, aboveThreshold))
+				By(lbBody.At(i_0), aboveThreshold))
 
-			a.Do(
-				// split on x(i_0) = 0.
-				Unless(
-					xi.Eq(zero),
-					"x(i_0) = 0: div(_, 0) = 0 by ℕ convention closes nat_div ≤ A_0·i_0 + 0",
-					ByArith(ResidentHyp(MakeProp(xi.Eq(zero))))),
-			)
-			// x(i_0) ≠ 0 — the analytical core.
-			divisorNonzero := a.Hyp(xi.Neq(zero))
+			// split on x(i_0) = 0; the analytical core is x(i_0) ≠ 0.
+			divisorNonzero := a.Unless(
+				xi.Eq(zero),
+				"x(i_0) = 0: div(_, 0) = 0 by ℕ convention closes nat_div ≤ A_0·i_0 + 0",
+				Given(func(b *Argument, xiZero Fact) {
+					b.Show(
+						"nat_div(i_0², 0) = 0 ≤ A_0·i_0 + 0",
+						ByArith(xiZero))
+				}))
 
 			// The ≤-chain nat_div·x(i_0) ≤ i_0² ≤ (A_0·i_0)·x(i_0).
 			chained := a.Calc(CalcRel{
@@ -1869,7 +1714,6 @@ var NaddEqTrans = naddEqTransThm{family.Add(registry.ProofEntry{
 			v := ops(ctx)
 			nadd := MakeType("nadd")
 			x0, y0, z0 := ctx.Var("x_0", nadd), ctx.Var("y_0", nadd), ctx.Var("z_0", nadd)
-			n0 := ctx.Var("n_0", NumType)
 			a.Do(
 				// Each equivalence unfolds to ∃B.∀n. nat_dist(·(n), ·(n)) ≤ B.
 				Unfold(NaddEqDef),
@@ -1886,17 +1730,14 @@ var NaddEqTrans = naddEqTransThm{family.Add(registry.ProofEntry{
 			B0, boundXY := a.Unpack(boundXYEx)
 			B1, boundYZ := a.Unpack(boundYZEx)
 
-			a.Do(
-				// The bounds compose: B := B₀ + B₁ works for the pair x₀, z₀.
-				Witness(v.sum(B0, B1)),
-				StripQuant(), // fix the evaluation point n₀
-			)
+			// The bounds compose: B := B₀ + B₁ works for the pair x₀, z₀.
+			a.Take(v.sum(B0, B1))
+			n0 := a.Fix() // fix the evaluation point n₀
 			legSum := a.Have(
 				"the leg estimates add — LessEqAdd2 sums the two uniform bounds read "+
 					"at n₀: the x₀–y₀ distance is at most B₀, the y₀–z₀ distance at most B₁",
-				ctx.MakePropText(
-					"dist((dest_nadd(x₀, n₀), dest_nadd(y₀, n₀))) + dist((dest_nadd(y₀, n₀), dest_nadd(z₀, n₀))) ≤ "+
-						"B₀ + B₁"),
+				"dist((dest_nadd(x₀, n₀), dest_nadd(y₀, n₀))) + dist((dest_nadd(y₀, n₀), dest_nadd(z₀, n₀))) ≤ "+
+					"B₀ + B₁",
 				By(
 					boundXY.At(n0),
 					boundYZ.At(n0),

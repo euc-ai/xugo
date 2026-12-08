@@ -1176,3 +1176,60 @@ func TestObtain_OpensItsOwnClaim(t *testing.T) {
 		require.True(t, sec.Proved(), run.name)
 	}
 }
+
+// TestClear_ContentMatchesTheBoundFact verifies that the content address
+// gives the same single weakening step as a bound handle.
+func TestClear_ContentMatchesTheBoundFact(t *testing.T) {
+	build := func(byContent bool) *GoalStackNode {
+		e := makeSpineTestEnv()
+		x := Var("x", TypeInd)
+		spent := ForAll(x)(e.R1.Apply(x))
+		sec := e.ctx.Section(MakeProp(e.Qb, spent, e.Qb))
+		if byContent {
+			sec.Do(Chain(Clear(ResidentHyp(spent.Core())), Assumption()))
+		} else {
+			h := NewHypHandle("spent")
+			sec.Do(Chain(h.FromResident(spent.Core()), Clear(h), Assumption()))
+		}
+		return sec
+	}
+	content, handle := build(true), build(false)
+	require.True(t, content.Proved())
+	require.True(t, handle.Proved())
+	require.Equal(t, describeTree(handle), describeTree(content))
+}
+
+// TestSimpWithAt_RewritesTheNamedHypothesisAndLeavesItsRules: the rule
+// rewrites the hypothesis the fact names and nothing else of the leaf,
+// and the rule proposition stays an obligation beside the rewritten
+// leaf — the tree SimpWithFlipped at that hypothesis's index records.
+func TestSimpWithAt_RewritesTheNamedHypothesisAndLeavesItsRules(t *testing.T) {
+	build := func(byContent bool) *GoalStackNode {
+		e := makeSpineTestEnv()
+		d := Var("d", TypeInd)
+		rule := MakeProp(e.c.Eq(d).Core())
+		target := e.R1.Apply(e.c).Core()
+		sec := e.ctx.Section(MakeProp(e.Qb, target, e.R2.Apply(e.c)))
+		if byContent {
+			sec.Do(e.ctx.SimpWithAt(ResidentHyp(target), []Prop{rule}, []bool{false}))
+		} else {
+			at, err := findHypIndex(sec.Goal, target)
+			require.NoError(t, err)
+			require.True(t, ApplySimpWithFlippedAt(sec, at, []Prop{rule}, []bool{false}))
+		}
+		return sec
+	}
+	content, indexed := build(true), build(false)
+	require.Equal(t, describeTree(indexed), describeTree(content))
+	e := makeSpineTestEnv()
+	d := Var("d", TypeInd)
+	var rewritten *GoalStackNode
+	for _, leaf := range content.UnsolvedLeaves() {
+		if leaf.Goal.AnyHyp(e.R1.Apply(d).Core().AlphaEquals) {
+			rewritten = leaf
+		}
+	}
+	require.NotNil(t, rewritten, "a leaf holds the hypothesis rewritten by the rule")
+	require.True(t, rewritten.Goal.AnyHyp(e.R2.Apply(e.c).Core().AlphaEquals), "the other hypothesis is as it was")
+	require.Len(t, content.UnsolvedLeaves(), 2, "the rule's obligation and the rewritten leaf")
+}

@@ -21,7 +21,7 @@ import (
 func TestSimp_ExactnessOfHomologyClasses(t *testing.T) {
 	rule, ok := registry.ByName("module_homomorphism.ExactAtDef")
 	require.True(t, ok)
-	for _, name := range []string{"chain_complex.LongExactMiddle", "chain_complex.LongExactSub", "chain_complex.CoLongExactMiddle"} {
+	for _, name := range []string{"chain_complex.LongExactMiddle", "chain_complex.LongExactSub", "cohomology_long_exact.CoLongExactMiddle"} {
 		t.Run(name, func(t *testing.T) {
 			member, ok := registry.ByName(name)
 			require.True(t, ok)

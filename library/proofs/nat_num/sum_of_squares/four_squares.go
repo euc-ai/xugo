@@ -374,8 +374,7 @@ var HalfOfFourSquares = halfOfFourSquaresThm{family.Add(registry.ProofEntry{
 			},
 			Conclusion: "∃e f g h:num. n = e * e + f * f + g * g + h * h",
 			Abbrev: Abbrev{
-				{Name: "paired", Text: "λw:num. λx:num. λy:num. λz:num. " +
-					"    (nat_even(w) ⇔ nat_even(x)) ∧ (nat_even(y) ⇔ nat_even(z))"},
+				{Name: "paired", Text: "λw x y z:num. (nat_even(w) ⇔ nat_even(x)) ∧ (nat_even(y) ⇔ nat_even(z))"},
 			},
 		},
 		func(ctx *Script, headline string) *GoalStackNode {

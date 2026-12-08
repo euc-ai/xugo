@@ -101,16 +101,22 @@ for one base they hold in any group, proved here on the carrier.
 | `PowPow` | (x ^ m) ^ n = x ^ (m · n) for a member x |
 | `OnePow` | every power of the identity is the identity |
 | `PowInSubgroupIffDivides` | the exponents at which a member's powers lie in a subgroup are the multiples of one exponent d (0 when no positive power does) |
+| `IteratedRootChain` | in a chain of ℓ-th roots, each term is the ℓ^n-th power of the term n places later |
 
-## Products of lists
+## The alternating signs
 
-`lists.go`. The product of a list of carrier points, `list_fold(G.mul, l, G.one)`.
+`power.go`. A member negated again and again, x, `G.inv(x)`, x, …, is
+`alternating_sign(x, G.inv, i)`: the action of (−1)^i written with the
+group's inverse. The constant reads only the starting point and the
+negation, so a ring writes its signs one, −one, one, … as
+`alternating_sign(i)`, its one and negation implicit (`comm_ring`), and
+an abelian group's alternating double sum cancels in adjacent pairs
+(`finite_sum.ModuleSumAlternatingPairsCancel`).
 
 | member | statement |
 |---|---|
-| `FoldIn` | the product of a list of carrier points lies in the carrier |
-| `FoldShift` | `list_fold(G.mul, t, b) = list_fold(G.mul, t, G.one) * b` for carrier entries and a carrier point b |
-| `RotateProductOne` | moving the head of a list of product G.one to its end keeps the product G.one |
+| `AlternatingSignDef` | `alternating_sign(one, neg, i)`: `one` at 0, `neg` applied once more at each step |
+| `AlternatingSignIn` | `x ∈ G.carrier ⇒ alternating_sign(x, G.inv, i) ∈ G.carrier`, by induction on i (`InvIn`) |
 
 ## Cosets
 

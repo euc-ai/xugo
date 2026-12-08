@@ -163,6 +163,8 @@ first use and the extrema laws.
 | `LimitMul` | `a ⟶ l ∧ b ⟶ m ⇒ (λn. a(n) · b(n)) ⟶ l · m` |
 | `LimitScale` | `a ⟶ l ⇒ (λn. k · a(n)) ⟶ k · l` |
 | `LimitSqueezeDistance` | `(∀n. real_abs(c(n) − p(n)) ≤ g(n)) ∧ g ⟶ &0 ∧ p ⟶ l ⇒ c ⟶ l` |
+| `QuotientTendsToPosInfinity` | `x ⟶ l ∧ &0 < l ∧ (∀n. &0 < y(n)) ∧ y ⟶ &0 ⇒ ∃N. ∀n. N ≤ n ⇒ B ≤ x(n) / y(n)`: a quotient whose numerator tends to a positive limit and whose denominator tends to 0 through positive values passes every bound |
+| `QuotientTendsToNegInfinity` | `x ⟶ l ∧ l < &0 ∧ (∀n. &0 < y(n)) ∧ y ⟶ &0 ⇒ ∃N. ∀n. N ≤ n ⇒ x(n) / y(n) ≤ B`: with a negative limit the quotient falls below every bound |
 | `IncreasingLessEq` | `(∀k. a(k) ≤ a(k + 1)) ⇒ ∀m n. m ≤ n ⇒ a(m) ≤ a(n)` |
 | `DecreasingLessEq` | `(∀k. a(k + 1) ≤ a(k)) ⇒ ∀m n. m ≤ n ⇒ a(n) ≤ a(m)` |
 | `IncreasingBoundedConvergesToSup` | `(∀n. a(n) ≤ a(n + 1)) ∧ (∀n. a(n) ≤ B) ⇒ a ⟶ real_sup(image(a, 𝕌))` |

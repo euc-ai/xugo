@@ -248,6 +248,53 @@ func TestByArith_StructureRing_AtomEquation(t *testing.T) {
 	require.Contains(t, res.Diagnostics[0].Message, "hold no membership in it for u₀", "the decline names the equation's atom:\n%s", res.Diagnostics[0].Message)
 }
 
+// TestByArith_StructureRing_SetBuilderCarrier: at a ring whose carrier
+// is a set-builder `{a | P(a)}` the atoms' memberships are named as the
+// memberships or as their conditions, `P(x)`: `by {arith:true}` closes
+// with either, the two mixed included. With an atom's condition missing
+// the close is refused, and the refusal — the Go close's own, which the
+// session reports — names the ring's carrier and the atom.
+func TestByArith_StructureRing_SetBuilderCarrier(t *testing.T) {
+	e := byArithEngine(t)
+	ringOn := "∀R:ring_ops(A). ∀P:A→bool. comm_ring_on(restrict_ring(R, {a:A | P(a)})) ⇒ "
+	identity := "R.mul(R.add(x, y), x) = R.add(R.mul(x, x), R.mul(y, x))"
+	strips := []string{"strip_quant", "strip_imp", "strip_quant", "strip_imp"}
+	runByArithRowsIn(t, e, constSyntax(), []byArithRow{
+		{"the memberships named", ringOn + "∀x y:A. x ∈ {a:A | P(a)} ∧ y ∈ {a:A | P(a)} ⇒ " + identity, strips, []int{0, 1}},
+		{"the conditions named", ringOn + "∀x y:A. P(x) ∧ P(y) ⇒ " + identity, strips, []int{0, 1}},
+		{"a membership and a condition", ringOn + "∀x y:A. x ∈ {a:A | P(a)} ∧ P(y) ⇒ " + identity, strips, []int{0, 1}},
+	})
+	// The refusal names the atom whose condition the premises lack.
+	ctx := context.Background()
+	idx := func(i int) *int { return &i }
+	stmt := ringOn + "∀x y:A. P(x) ⇒ " + identity
+	info, err := e.CreateSession(ctx)
+	require.NoError(t, err)
+	s, err := e.getSession(info.ID)
+	require.NoError(t, err)
+	parsed := dsl.ParsePropTextInScope(stmt, &dsl.ParseScope{
+		ConstResolver: envConstResolver(s.env), StrictResolution: true, FreshenMetaLetters: true, Syntax: constSyntax(),
+	})
+	require.Empty(t, parsed.Errors, "add-goal %q", stmt)
+	s.mu.Lock()
+	gid := s.AddGoal(parsed.Prop)
+	s.mu.Unlock()
+	for _, typ := range strips {
+		res, err := e.ApplyStep(ctx, info.ID, &ApplyStepRequest{GoalID: gid, Tactic: TacticReq{Type: typ}})
+		require.NoError(t, err, "strip %s", typ)
+		require.Len(t, res.Produced, 1, "strip %s", typ)
+		gid = res.Produced[0].GoalID
+	}
+	res, err := e.ApplyStep(ctx, info.ID, &ApplyStepRequest{GoalID: gid,
+		Tactic: TacticReq{Type: "by", Arith: true, ByHyps: []ByHypSpec{{HypIndex: idx(0)}, {HypIndex: idx(1)}}}})
+	require.NoError(t, err)
+	require.NotEqual(t, "close", res.Effect, "closed without y's membership")
+	require.NotEmpty(t, res.Diagnostics)
+	message := res.Diagnostics[0].Message
+	require.Contains(t, message, "hold no membership in it for y₀", "the refusal names the atom:\n%s", message)
+	require.Equal(t, 1, strings.Count(message, "hold no membership in it for"), "the refusal names the atom once:\n%s", message)
+}
+
 // byHypContaining is the index of the first hypothesis of the goal
 // whose print contains sub — the kernel keeps hypotheses sorted, so a
 // test names one by content, never by the order it was stripped in.

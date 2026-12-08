@@ -83,10 +83,7 @@ var PlaneLineCurve = planeLineCurveThm{family.Add(registry.ProofEntry{
 		inclusion := a.Have(
 			"k includes into M as a ring map",
 			"ring_homomorphism(«hilbertCoefficients», field_ring(M), λa:A. a)",
-			By(
-				subK,
-				field.SubfieldSubring.Read(M).At(k),
-				ring_homomorphism.SubringInclusionHom.Read(ringM).At(k)))
+			By(subK, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 		form := a.Have(
 			"X₂ is a form of degree one over k",
 			"homogeneous_polynomial(«hilbertCoefficients», "+

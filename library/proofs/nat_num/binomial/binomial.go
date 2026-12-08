@@ -398,6 +398,61 @@ var Symmetry = symmetryThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// BinomialNextRatio — neighbouring entries of a row stand in the ratio
+// (n − k) : (k + 1), stated without a division. While column k + 1 lies
+// within the row, both sides times k!·(n − (k + 1))! are n!: the factorial
+// formula at column k + 1 evaluates the left side, once (k + 1)·k! is read as
+// (k + 1)!, and at column k the right side, once (n − k)·(n − (k + 1))! is
+// read as (n − k)!; the factorials are not 0 and cancel. Past the end of the
+// row both sides are 0, n − k stopping at 0 and the entry at column k + 1
+// vanishing.
+var BinomialNextRatio = binomialNextRatioThm{family.Add(registry.ProofEntry{
+	Name: "BinomialNextRatio",
+	Key:  "prop_314533257073b490",
+	Build: family.Theorem("∀n k:num. (k + 1) * binomial(n, k + 1) = (n - k) * binomial(n, k)",
+		func(a *Argument, n, k *Expr[Nat]) {
+			next := a.TermAs[Nat]("k + 1")
+			a.Cases(a.Term("k < n"))
+			a.When(
+				"column k + 1 lies within row n",
+				func(b *Argument, within Fact) {
+					oneMore := b.Have(
+						"(k + 1)! is k + 1 times k!",
+						"factorial(k + 1) = (k + 1) * factorial(k)",
+						By(nat_arith.Factorial, nat_arith.Add1))
+					restPlusOne := b.Have(
+						"and n − k is one more than n − (k + 1)",
+						"n - k = suc(n - (k + 1))",
+						ByArith(within))
+					scaled := b.Have(
+						"so both sides, times k!·(n − (k + 1))!, are n!",
+						"(k + 1) * factorial(k) * factorial(n - (k + 1)) * binomial(n, k + 1) = "+
+							"factorial(k) * ((n - k) * factorial(n - (k + 1))) * binomial(n, k)",
+						CalcEq(
+							Leg(
+								b.TermAs[Nat]("factorial(n)"),
+								"(k + 1)·k! is (k + 1)!, and the factorial formula at column k + 1 gives n!",
+								ByArith(within, oneMore, FactorialFormula.At(n, next))),
+							FinalLeg(
+								"the factorial formula at column k, (n − k)! being (n − k)·(n − (k + 1))!",
+								ByArith(within, restPlusOne, nat_arith.Factorial, FactorialFormula.At(n, k)))))
+					b.Show(
+						"the factorials are not 0, so they cancel",
+						ByArith(
+							scaled,
+							nat_arith.FactorialNonzero.At(k),
+							nat_arith.FactorialNonzero.At(b.TermAs[Nat]("n - (k + 1)"))))
+				})
+			a.Otherwise(
+				"column k + 1 lies past the end of row n",
+				func(b *Argument, past Fact) {
+					b.Show(
+						"n − k stops at 0, and the entry at column k + 1 is 0",
+						ByArith(past, nat_monus.SubEqZero.At(n, k), EqZero.At(n, next)))
+				})
+		}),
+})}
+
 // ---------------------------------------------------------------------------
 // The binomial theorem
 // ---------------------------------------------------------------------------

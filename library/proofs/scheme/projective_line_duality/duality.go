@@ -14,6 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/laurent_polynomial"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
@@ -1792,7 +1793,6 @@ var DualityInverseLinear = dualityInverseLinearThm{family.Add(registry.ProofEntr
 			inverse := a.TermAs[Fun[B, A]]("«plInverseOf»")
 			functionalMap := a.TermAs[Fun[B, A]]("«plFunctionalOnAmbient»")
 			ringL := field.RingOn.Read(L)
-			regular := module.RegularModuleOn.Read(ringL)
 
 			functional := a.Have(
 				"y ↦ u([y]) is a k-linear map from the ambient into k",
@@ -1903,7 +1903,7 @@ var DualityInverseLinear = dualityInverseLinearThm{family.Add(registry.ProofEntr
 							atX[0],
 							atX[2],
 							terms,
-							module.ModuleSumIn.Read(regular).At(
+							finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ringL)).At(
 								b.TermAs[Set[Int]]("«plShiftedSupport»"),
 								b.TermAs[Fun[Int, A]](
 									"λm:int. "+
@@ -2486,7 +2486,7 @@ var DualityInverseLaurentLinear = dualityInverseLaurentLinearThm{family.Add(regi
 										"        laurent_monomial(t, i) * "+
 										"        projective_line_duality_inverse(L, k, t, V, M, u, x))"),
 								"term by term",
-								By(termwise, module.ModuleSumCongruence)),
+								By(termwise, finite_sum.ModuleSumCongruence)),
 							Leg(
 								b.TermAs[A](
 									"«dualityInverseLaurentLinearSumOfC» * projective_line_duality_inverse(L, k, t, V, M, u, x)"),

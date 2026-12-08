@@ -11,8 +11,8 @@ import (
 func TestPairedEquation_APairIsTheRuleItsEquationWouldBe(t *testing.T) {
 	n, m := numVar("n"), numVar("m")
 	pair := []Term{le(n, m), le(m, n)}
-	stated := varEqSubsts([]Term{eqT(n, m)}, isNat, nil, ArithPolicy{})
-	rules := varEqSubsts(pair, isNat, nil, ArithPolicy{Nat: true})
+	stated := varEqSubsts([]Term{eqT(n, m)}, isNat, nil, ArithPolicy{Stop: t.Context()})
+	rules := varEqSubsts(pair, isNat, nil, ArithPolicy{Nat: true, Stop: t.Context()})
 	if len(stated) != 1 || len(rules) != 1 {
 		t.Fatalf("want one rule each way, got %d stated and %d paired", len(stated), len(rules))
 	}
@@ -29,7 +29,7 @@ func TestPairedEquation_APairIsTheRuleItsEquationWouldBe(t *testing.T) {
 	if len(rule.at) != 2 {
 		t.Errorf("the rule is read off %v, not off two hypotheses", rule.at)
 	}
-	if got := varEqSubsts(pair, isNat, nil, ArithPolicy{}); len(got) != 0 {
+	if got := varEqSubsts(pair, isNat, nil, ArithPolicy{Stop: t.Context()}); len(got) != 0 {
 		t.Error("a pair was read at a carrier the policy does not admit")
 	}
 }
@@ -39,7 +39,7 @@ func TestPairedEquation_APairIsTheRuleItsEquationWouldBe(t *testing.T) {
 func TestPairedEquation_AStrictNeighbourPairs(t *testing.T) {
 	n, m := numVar("n"), numVar("m")
 	hyps := []Term{le(n, m), lt(m, plus(n, Numeral(1)))}
-	if got := varEqSubsts(hyps, isNat, nil, ArithPolicy{Nat: true}); len(got) != 1 {
+	if got := varEqSubsts(hyps, isNat, nil, ArithPolicy{Nat: true, Stop: t.Context()}); len(got) != 1 {
 		t.Errorf("n ≤ m beside m < n + 1 made %d rules", len(got))
 	}
 }
@@ -56,7 +56,7 @@ func TestPairedEquation_NoPairNoRule(t *testing.T) {
 		{lt(n, plus(m, Numeral(1))), lt(m, plus(n, Numeral(1)))},
 		{and(le(n, m), le(m, n))},
 	} {
-		if got := varEqSubsts(hyps, isNat, nil, ArithPolicy{Nat: true}); len(got) != 0 {
+		if got := varEqSubsts(hyps, isNat, nil, ArithPolicy{Nat: true, Stop: t.Context()}); len(got) != 0 {
 			t.Errorf("%v made the rule %v → %v", hyps, got[0].from, got[0].to)
 		}
 	}

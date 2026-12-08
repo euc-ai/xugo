@@ -11,6 +11,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
+	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -22,6 +23,7 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
+	CurveModel[X TypePhantom]  = smooth_curve.CurveModel[X]
 	FieldOps[X TypePhantom]    = field.FieldOps[X]
 	Permutation[X TypePhantom] = symmetric_group.Permutation[X]
 )
@@ -50,23 +52,16 @@ func (th coarseBoundAfterAdmissibleBaseChangeThm) Inst[Type0 TypePhantom]() Fact
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coarseBoundAfterAdmissibleBaseChangeThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t)
+func (th coarseBoundAfterAdmissibleBaseChangeThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(X)
 }
 
-type coarseBoundAfterAdmissibleBaseChangeReading[Car0 on.Carrier] struct{ fact Fact }
+type coarseBoundAfterAdmissibleBaseChangeReading struct{ fact Fact }
 
-func (th coarseBoundAfterAdmissibleBaseChangeReading[Car0]) AsFact() Fact { return th.fact }
+func (th coarseBoundAfterAdmissibleBaseChangeReading) AsFact() Fact { return th.fact }
 
-func (th coarseBoundAfterAdmissibleBaseChangeThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coarseBoundAfterAdmissibleBaseChangeReading[Car0] {
-	return coarseBoundAfterAdmissibleBaseChangeReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th coarseBoundAfterAdmissibleBaseChangeReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t)
+func (th coarseBoundAfterAdmissibleBaseChangeThm) Read(instance any) coarseBoundAfterAdmissibleBaseChangeReading {
+	return coarseBoundAfterAdmissibleBaseChangeReading{fact: Read(th.entry, instance)}
 }
 
 type coarseBoundAtExtendedConstantsThm struct{ entry *registry.ProofEntry }
@@ -81,23 +76,20 @@ func (th coarseBoundAtExtendedConstantsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th coarseBoundAtExtendedConstantsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], L Typed[Set[Type0]], u Typed[Type0], r, R Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(M, K, k, A_0, A_1, A_01, t, L, u, r, R)
+func (th coarseBoundAtExtendedConstantsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], L Typed[Set[Type0]], u Typed[Type0], r, R Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, L, u, r, R)
 }
 
-type coarseBoundAtExtendedConstantsReading[Car0 on.Carrier] struct{ fact Fact }
+type coarseBoundAtExtendedConstantsReading struct{ fact Fact }
 
-func (th coarseBoundAtExtendedConstantsReading[Car0]) AsFact() Fact { return th.fact }
+func (th coarseBoundAtExtendedConstantsReading) AsFact() Fact { return th.fact }
 
-func (th coarseBoundAtExtendedConstantsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) coarseBoundAtExtendedConstantsReading[Car0] {
-	return coarseBoundAtExtendedConstantsReading[Car0]{fact: Read(th.entry, instance)}
+func (th coarseBoundAtExtendedConstantsThm) Read(instance any) coarseBoundAtExtendedConstantsReading {
+	return coarseBoundAtExtendedConstantsReading{fact: Read(th.entry, instance)}
 }
 
-func (th coarseBoundAtExtendedConstantsReading[Car0]) At[Type0 TypePhantom](K, k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], L Typed[Set[Type0]], u Typed[Type0], r, R Typed[Nat]) Fact {
-	return th.fact.At(K, k, A_0, A_1, A_01, t, L, u, r, R)
+func (th coarseBoundAtExtendedConstantsReading) At[Type0 TypePhantom](L Typed[Set[Type0]], u *Member[Type0, on.Any], r, R Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(L, u, r, R), u)
 }
 
 type exactGaloisClosureThm struct{ entry *registry.ProofEntry }

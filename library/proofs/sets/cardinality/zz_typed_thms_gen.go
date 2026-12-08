@@ -384,18 +384,6 @@ func (th cardImageSameFibresThm) At[Type0, Type1, Type2 TypePhantom](f Typed[Fun
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(f, g, s)
 }
 
-type cardImageSameFibresReading struct{ fact Fact }
-
-func (th cardImageSameFibresReading) AsFact() Fact { return th.fact }
-
-func (th cardImageSameFibresThm) Read(instance any) cardImageSameFibresReading {
-	return cardImageSameFibresReading{fact: Read(th.entry, instance)}
-}
-
-func (th cardImageSameFibresReading) At[Type0, Type1, Type2 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Fun[Type0, Type2]]) Fact {
-	return th.fact.At(f, g)
-}
-
 type cardLeDiffAddThm struct{ entry *registry.ProofEntry }
 
 func (th cardLeDiffAddThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1622,6 +1610,34 @@ func (th imageImpInjectiveGenThm) Read(instance any) imageImpInjectiveGenReading
 
 func (th imageImpInjectiveGenReading) At[Type0, Type1 TypePhantom](t Typed[Set[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
 	return th.fact.At(t, f)
+}
+
+type injectiveImpImageThm struct{ entry *registry.ProofEntry }
+
+func (th injectiveImpImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th injectiveImpImageThm) DepName() string { return th.entry.Name }
+
+func (th injectiveImpImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th injectiveImpImageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th injectiveImpImageThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(s, f)
+}
+
+type injectiveImpImageReading struct{ fact Fact }
+
+func (th injectiveImpImageReading) AsFact() Fact { return th.fact }
+
+func (th injectiveImpImageThm) Read(instance any) injectiveImpImageReading {
+	return injectiveImpImageReading{fact: Read(th.entry, instance)}
+}
+
+func (th injectiveImpImageReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]]) Fact {
+	return th.fact.At(f)
 }
 
 type insertCountsAtMostOneMoreThm struct{ entry *registry.ProofEntry }

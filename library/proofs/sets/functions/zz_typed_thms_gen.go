@@ -50,6 +50,34 @@ func (th bijectiveLeftRightInverseThm) At[Type0, Type1 TypePhantom](f Typed[Fun[
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f)
 }
 
+type bijectiveOnComposeThm struct{ entry *registry.ProofEntry }
+
+func (th bijectiveOnComposeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bijectiveOnComposeThm) DepName() string { return th.entry.Name }
+
+func (th bijectiveOnComposeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bijectiveOnComposeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th bijectiveOnComposeThm) At[Type0, Type1, Type2 TypePhantom](S Typed[Set[Type0]], T Typed[Set[Type1]], V Typed[Set[Type2]], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], h Typed[Fun[Type0, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(S, T, V, f, g, h)
+}
+
+type bijectiveOnComposeReading struct{ fact Fact }
+
+func (th bijectiveOnComposeReading) AsFact() Fact { return th.fact }
+
+func (th bijectiveOnComposeThm) Read(instance any) bijectiveOnComposeReading {
+	return bijectiveOnComposeReading{fact: Read(th.entry, instance)}
+}
+
+func (th bijectiveOnComposeReading) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Type1]], V Typed[Set[Type2]], g Typed[Fun[Type1, Type2]], h Typed[Fun[Type0, Type2]]) Fact {
+	return th.fact.At(T, V, g, h)
+}
+
 type bijectiveOnLeftRightInverseThm struct{ entry *registry.ProofEntry }
 
 func (th bijectiveOnLeftRightInverseThm) Entry() *registry.ProofEntry { return th.entry }
@@ -64,6 +92,34 @@ func (th bijectiveOnLeftRightInverseThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th bijectiveOnLeftRightInverseThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]], t Typed[Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s, t)
+}
+
+type bijectiveOnSingletonThm struct{ entry *registry.ProofEntry }
+
+func (th bijectiveOnSingletonThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bijectiveOnSingletonThm) DepName() string { return th.entry.Name }
+
+func (th bijectiveOnSingletonThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bijectiveOnSingletonThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th bijectiveOnSingletonThm) At[Type0, Type1 TypePhantom](S Typed[Set[Type0]], T Typed[Set[Type1]], f Typed[Fun[Type0, Type1]], s Typed[Type0], t Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(S, T, f, s, t)
+}
+
+type bijectiveOnSingletonReading struct{ fact Fact }
+
+func (th bijectiveOnSingletonReading) AsFact() Fact { return th.fact }
+
+func (th bijectiveOnSingletonThm) Read(instance any) bijectiveOnSingletonReading {
+	return bijectiveOnSingletonReading{fact: Read(th.entry, instance)}
+}
+
+func (th bijectiveOnSingletonReading) At[Type0, Type1 TypePhantom](T Typed[Set[Type1]], s *Member[Type0, on.Any], t Typed[Type1]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(T, s, t), s)
 }
 
 type cantorThm struct{ entry *registry.ProofEntry }
@@ -850,6 +906,34 @@ func (th surjectiveRightInverseThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th surjectiveRightInverseThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f)
+}
+
+type twoReservedTupleValuesThm struct{ entry *registry.ProofEntry }
+
+func (th twoReservedTupleValuesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th twoReservedTupleValuesThm) DepName() string { return th.entry.Name }
+
+func (th twoReservedTupleValuesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th twoReservedTupleValuesThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th twoReservedTupleValuesThm) At[Type0, Type1, Type2 TypePhantom](E Typed[Set[Type0]], k Typed[Set[Type1]], j Typed[Fun[Type0, Type2]], g Typed[Fun[Type0, Type1]], c, d Typed[Type1], p, q Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(E, k, j, g, c, d, p, q)
+}
+
+type twoReservedTupleValuesReading struct{ fact Fact }
+
+func (th twoReservedTupleValuesReading) AsFact() Fact { return th.fact }
+
+func (th twoReservedTupleValuesThm) Read(instance any) twoReservedTupleValuesReading {
+	return twoReservedTupleValuesReading{fact: Read(th.entry, instance)}
+}
+
+func (th twoReservedTupleValuesReading) At[Type0, Type1, Type2 TypePhantom](k Typed[Set[Type1]], g Typed[Fun[Type0, Type1]], c, d Typed[Type1], p, q Typed[Type2]) Fact {
+	return th.fact.At(k, g, c, d, p, q)
 }
 
 type twoSidedInverseBijectionThm struct{ entry *registry.ProofEntry }

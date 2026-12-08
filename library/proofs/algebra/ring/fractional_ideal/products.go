@@ -1,10 +1,10 @@
-// products.go — the module algebra of fractional ideals: the field as a
-// module over a subring S, a fractional ideal holding the finite sums of
-// its members; the product M · N, the colon of a fractional
-// ideal by a subset of the field and the inverse (S : M) as S-submodules
-// of it; the product's universal property and the laws it obeys; and
-// (S : M) as the one fractional ideal whose product with M is S when
-// there is one.
+// products.go — the module algebra of fractional ideals: the field, and
+// each subring holding S, as modules over a subring S, a fractional ideal
+// holding the finite sums of its members; the product M · N, the colon of
+// a fractional ideal by a subset of the field and the inverse (S : M) as
+// S-submodules of it; the product's universal property and the laws it
+// obeys; and (S : M) as the one fractional ideal whose product with M is S
+// when there is one.
 
 package fractional_ideal
 
@@ -96,40 +96,79 @@ var FieldModuleOn = fieldModuleOnThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// SubringSubmodule — a subring of the field is a fractional ideal of
-// itself: S is an S-submodule of L. Under the field's addition S is a
-// group inside L, so an additive subgroup of it, and the product of two
-// members of S stays in S.
+// SubringSubmodule — a subring T of the field holding S is a submodule
+// over S: under the field's addition T is a group inside L, so an additive
+// subgroup of it, and the product of two members of T stays in T, so T is a
+// submodule over itself; and the scalars of S are scalars of T. At T = S, a
+// subring of the field is a fractional ideal of itself.
 var SubringSubmodule = subringSubmoduleThm{family.Add(registry.ProofEntry{
 	Name: "SubringSubmodule",
-	Key:  "prop_98ffa1df2d11c91c",
+	Key:  "prop_a9da51febd9ccdde",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀S:set(A).",
+		Binders: "∀L:field_on(A). ∀S T:set(A).",
 		Hypotheses: []string{
-			"subring(field_ring(L), S)",
+			"subring(field_ring(L), T)",
+			"S ⊆ T",
 		},
-		Conclusion: "«wfFractional»(S)",
+		Conclusion: "«wfFractional»(T)",
 	},
-		func(a *Argument, L field.FieldFact[on.L], S *Expr[Set[A]], subring Fact) {
+		func(a *Argument, L field.FieldFact[on.L], S, T *Expr[Set[A]], subring, sInT Fact) {
 			ring := a.Have(
-				"S is a ring under the field's operations",
-				"comm_ring_on(restrict_ring(field_ring(L), S))",
-				By(subring, comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(S)))
+				"T is a ring under the field's operations",
+				"comm_ring_on(restrict_ring(field_ring(L), T))",
+				By(subring, comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(T)))
 			additive := a.Have(
-				"a group under the field's addition inside L, S is an additive subgroup of L",
-				"subgroup(additive_group(field_ring(L)), S)",
+				"a group under the field's addition inside L, T is an additive subgroup of L",
+				"subgroup(additive_group(field_ring(L)), T)",
 				By(
 					group.SubgroupGroupOn.Read(
 						abelian_group.GroupOn.Read(comm_ring.AddGroupOn.Read(field.RingOn.Read(L)))).At(
-						S),
+						T),
 					comm_ring.SubringSubset.Read(subring),
 					abelian_group.GroupOn.Read(comm_ring.AddGroupOn.Read(ring)),
 					group.RestrictGroupDef,
 					module_record.AdditiveGroupDef))
-			a.Show(
-				"closed under the product by its own members, it is an S-submodule of the field",
+			overT := a.Have(
+				"closed under the product by its own members, T is a submodule of the field over itself",
+				"submodule(restrict_ring(field_ring(L), T), «wfField», T)",
 				Simp(Fwd(submodule.SubmoduleDef), Fwd(module_record.ModuleAdditiveGroupDef)),
 				By(additive, module_record.AdditiveGroupDef, comm_ring.MulIn.Read(ring)))
+			a.Show(
+				"and the scalars of S are scalars of T",
+				By(sInT, submodule.SubmoduleRestrictScalars.Read(overT).At(a.TermAs[RingOps[A]]("«wfScalars»"))))
+		}),
+})}
+
+// SubringModuleOn — a subring T of the field that holds a subring S is a
+// module over S under the field's operations: holding S, T is an S-submodule
+// of L (SubringSubmodule), and so of the S-module L (FieldModuleOn),
+// a module in its own right.
+var SubringModuleOn = subringModuleOnThm{family.Add(registry.ProofEntry{
+	Name: "SubringModuleOn",
+	Key:  "prop_1b991f55d9471148",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀S T:set(A).",
+		Hypotheses: []string{
+			"subring(field_ring(L), S)",
+			"subring(field_ring(L), T)",
+			"S ⊆ T",
+		},
+		Conclusion: "module_on(«wfScalars», restrict_module(«wfField», T))",
+	},
+		func(a *Argument, L field.FieldFact[on.L], S, T *Expr[Set[A]], scalars, subring, holds Fact) {
+			scalarRing := a.TermAs[RingOps[A]]("«wfScalars»")
+			vectors := a.TermAs[module_record.ModuleOps[A, A]]("«wfField»")
+			fractional := a.Have(
+				"holding S, the subring T is an S-submodule of L",
+				"«wfFractional»(T)",
+				By(subring, holds, SubringSubmodule.Read(L).At(S, T)))
+			a.Show(
+				"so T is an S-submodule of the S-module L, a module under the field's operations",
+				By(
+					scalars,
+					fractional,
+					FieldModuleOn.Read(L).At(S),
+					submodule.SubmoduleModuleOn.At(scalarRing, vectors, T)))
 		}),
 })}
 
@@ -278,7 +317,12 @@ var SpanHoldingOne = spanHoldingOneThm{family.Add(registry.ProofEntry{
 			within := a.Have(
 				"the span of X lies in S, a submodule holding X",
 				"«wfSpan»(X) ⊆ S",
-				By(submodule.SpanLeast, SubringSubmodule.Read(L).At(S), subring, inS))
+				By(
+					submodule.SpanLeast,
+					SubringSubmodule.Read(L).At(S, S),
+					set_order.SubsetRefl.At(S),
+					subring,
+					inS))
 			everySubmodule := a.Have(
 				"a submodule holding X holds L.one, so every r = r · L.one of S",
 				"∀N:set(A). «wfFractional»(N) ∧ X ⊆ N ⇒ S ⊆ N",
@@ -386,7 +430,12 @@ var SpanHoldingUnit = spanHoldingUnitThm{family.Add(registry.ProofEntry{
 			within := a.Have(
 				"the span lies in S, an S-submodule of L holding X",
 				"«wfSpan»(X) ⊆ S",
-				By(subring, xInS, SubringSubmodule.Read(L).At(S), submodule.SpanLeast.At(scalars, vectors, X, S)))
+				By(
+					subring,
+					xInS,
+					SubringSubmodule.Read(L).At(S, S),
+					set_order.SubsetRefl.At(S),
+					submodule.SpanLeast.At(scalars, vectors, X, S)))
 			a.Show(
 				"the span is its own span, and a subset of S holding one spans S",
 				CalcEq(
@@ -436,7 +485,12 @@ var SpanInSubringIsIdealSpan = spanInSubringIsIdealSpanThm{family.Add(registry.P
 			spanInS := a.Have(
 				"S is an S-submodule of L holding X, so the module span lies in S by minimality",
 				"«wfSpan»(X) ⊆ S",
-				By(subring, SubringSubmodule.Read(L).At(S), xInS, submodule.SpanLeast.At(scalars, vectors, X, S)))
+				By(
+					subring,
+					SubringSubmodule.Read(L).At(S, S),
+					set_order.SubsetRefl.At(S),
+					xInS,
+					submodule.SpanLeast.At(scalars, vectors, X, S)))
 			spanSubmodule := a.Have(
 				"X lies in L, a module over S, so the module span is an S-submodule of L",
 				"«wfFractional»(«wfSpan»(X))",
@@ -533,10 +587,6 @@ var SubringTowerSpan = subringTowerSpanThm{family.Add(registry.ProofEntry{
 				"and over R",
 				"module_on(«ringOn»(R), «wfField»)",
 				By(subringR, FieldModuleOn.Read(L).At(R)))
-			sOverS := a.Have(
-				"S is an S-submodule of L",
-				"«wfFractional»(S)",
-				By(subringS, SubringSubmodule.Read(L).At(S)))
 			spansInL := a.Conjuncts(
 				a.Have(
 					"S is an R-submodule, R lying in S, so B, spanning "+
@@ -544,7 +594,8 @@ var SubringTowerSpan = subringTowerSpanThm{family.Add(registry.ProofEntry{
 					"B ⊆ S ∧ module_span(«ringOn»(R), «wfField», B) = S",
 					By(
 						rInS,
-						submodule.SubmoduleRestrictScalars.Read(sOverS).At(scalars),
+						subringS,
+						SubringSubmodule.Read(L).At(R, S),
 						spanB,
 						linear_independence.SpanningRestrict.Read(overR).At(S, B),
 						module_record.RestrictModuleDef.At(vectors, S))),
@@ -982,7 +1033,8 @@ var FractionalInverseSubmodule = fractionalInverseSubmoduleThm{family.Add(regist
 				By(
 					ColonSubmodule.Read(L).At(S, S, M),
 					comm_ring.SubringSubset.Read(isSubring),
-					SubringSubmodule.Read(L).At(S),
+					SubringSubmodule.Read(L).At(S, S),
+					set_order.SubsetRefl.At(S),
 					isSubring,
 					mInL))
 		}),
@@ -1434,6 +1486,32 @@ var FractionalMulOne = fractionalMulOneThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// FractionalMulInSubring — the product of two subsets of a subring S lies
+// in S: it grows with its factors, and S · S is S.
+var FractionalMulInSubring = fractionalMulInSubringThm{family.Add(registry.ProofEntry{
+	Name: "FractionalMulInSubring",
+	Key:  "prop_97069c6ac7590f3d",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀S I J:set(A).",
+		Hypotheses: []string{
+			"subring(field_ring(L), S)",
+			"I ⊆ S",
+			"J ⊆ S",
+		},
+		Conclusion: "«wfMul»(I, J) ⊆ S",
+	},
+		func(a *Argument, L field.FieldFact[on.L], S, I, J *Expr[Set[A]], hypotheses Fact) {
+			a.Show(
+				"I · J lies in S · S, which is S",
+				By(
+					hypotheses,
+					FractionalMulMono.Read(L).At(S, I, S, J, S),
+					FractionalMulOne.Read(L).At(S, S),
+					SubringSubmodule.Read(L).At(S, S),
+					set_order.SubsetRefl.At(S)))
+		}),
+})}
+
 // FractionalIdealsCommMonoid — the S-submodules of a field form a
 // commutative monoid under fractional-ideal multiplication, with S as
 // identity. Submodules lie in the field, so the product laws apply;
@@ -1459,7 +1537,7 @@ var FractionalIdealsCommMonoid = fractionalIdealsCommMonoidThm{family.Add(regist
 				SplitConjAll(
 					Case(
 						"S is a fractional ideal of itself",
-						By(subring, SubringSubmodule.Read(L).At(S))),
+						By(subring, SubringSubmodule.Read(L).At(S, S), set_order.SubsetRefl.At(S))),
 					Case(
 						"the product of fractional ideals is a fractional ideal",
 						By(subring, fractionalsInL, At(FractionalMulSubmodule.Read(L), S))),

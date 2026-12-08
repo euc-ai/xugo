@@ -2,8 +2,6 @@ package gates
 
 import (
 	"go/ast"
-	"go/parser"
-	"go/token"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -24,10 +22,10 @@ import (
 // not parse as a type describes the constant in words and is not read.
 func TestLintReadmeDefinitionTypes(t *testing.T) {
 	proofs := filepath.Join(moduleRoot, "library", "proofs")
-	types := definitionTypes(t, proofs)
+	types := definitionTypes(t)
 	row := regexp.MustCompile("^\\|\\s*`[A-Za-z0-9_]+`\\s*\\|\\s*`([a-z][a-z0-9_]*)`:\\s*(.+?)\\s*\\|\\s*$")
 	err := filepath.WalkDir(proofs, func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || d.Name() != "README.md" {
+		if err != nil || d.IsDir() || d.Name() != "README.md" || lintWalkSkips(t, path, false) {
 			return err
 		}
 		src, err := os.ReadFile(path)
@@ -67,20 +65,12 @@ func TestLintReadmeDefinitionTypes(t *testing.T) {
 // definitionTypes reads every `registry.DefEntry{…}` literal of the proof
 // files and returns its Const's Type text. A constant two literals define
 // with two types is left out: the row cannot be held to either.
-func definitionTypes(t *testing.T, root string) map[string]string {
+func definitionTypes(t *testing.T) map[string]string {
 	t.Helper()
 	types := map[string]string{}
 	twice := map[string]bool{}
-	fset := token.NewFileSet()
-	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
-			return err
-		}
-		file, err := parser.ParseFile(fset, path, nil, 0)
-		if err != nil {
-			return err
-		}
-		ast.Inspect(file, func(n ast.Node) bool {
+	for _, path := range chapterProofFiles(t) {
+		ast.Inspect(chapterAST(t, path), func(n ast.Node) bool {
 			lit, ok := n.(*ast.CompositeLit)
 			if !ok {
 				return true
@@ -116,10 +106,6 @@ func definitionTypes(t *testing.T, root string) map[string]string {
 			types[constant] = typ
 			return true
 		})
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
 	}
 	for constant := range twice {
 		delete(types, constant)

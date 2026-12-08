@@ -12,22 +12,31 @@ Go at the version `go.mod` names; there is nothing else to install.
 ```sh
 go build ./... && go vet ./...
 go build -o xugo ./engine/cmd/xugo/
-XUGO_REPLAY_ONE=<family>.<Name> go test ./library/integrity/gates/ -run '^TestReplayAll$' -count=1
+XUGO_REPLAY_ONE=<family>.<Name> go test -v ./library/integrity/gates/ -run '^TestReplayAll$' -count=1
 go test -count=1 -run TestLint ./library/integrity/gates/
 ```
 
 The second line builds the CLI and the session server (git ignores the
 binary). The third replays one member through the kernel and the
 fourth is the lint battery: the two are the check for a change to one
-proof. `CONTRIBUTING.md` has every check a change passes before it
-merges, the whole-corpus battery among them, and the constitution's
-§"Verification contract" says which edits need more than one member's
-replay. Several tests hold a wall-clock budget, so run one heavy suite
-at a time.
+proof. A change that adds, moves, renames or restates a member runs
+`go generate ./library/...` first (`CONTRIBUTING.md`, "Generated
+files"), and is committed only once the replay and the lint battery
+pass after it: a stale generated file or a red lint breaks the next
+change built on the commit. `CONTRIBUTING.md` has every check a change
+passes before it merges, the whole-corpus battery among them, and the
+constitution's §"Verification contract" says which edits need more
+than one member's replay. Several tests hold a wall-clock budget, so
+run one heavy suite at a time. A check writes its whole output to a
+file, and its verdict is read from that file: a pipe's exit status is
+its last command's, and a tail or a filter drops the failing test's
+name. A replay runs with `-v`: only then does its log name each member
+it replayed and the size of its selection, so one run is the whole
+evidence and is never repeated to see what a bare `ok` hid.
 
 Go shares its build cache between checkouts and worktrees only under
 `-trimpath`, set once per machine in `GOFLAGS`: without it a new tree
-compiles the whole corpus again, tens of seconds and a few gigabytes.
+compiles the whole corpus again, a few gigabytes of it.
 `engine/xugo-engine.md`, "Session commands", has the command and the
 reason. The setting is the machine owner's: where `go env GOFLAGS`
 does not show it, tell the user once and go on, and never pass
@@ -80,6 +89,19 @@ whose instructions are `.claude/agents/xugo-prover.md`. What they
 produce is held to `library/chapter_constitution.md`; the session's
 commands and the Go a chapter is written in are
 `engine/xugo-engine.md`.
+
+A proof lands as mathematics: its claims stated as text, its argument
+as `Have`/`Case`/`By`, each premise named by a handle (the prover
+file's Phase 2). It never lands as the emitter's transcription of the
+session that found it, which names hypotheses by restating them, and
+the lint battery refuses that transcription in every proof file. An
+instruction to skip a review or to stop once a proof replays waives
+the review, not the curation. A proof that replays before it is
+curated is work in progress and is reported as such. A proof is
+written by a `xugo-prover` started cold from its brief and the prover
+file, not by a fork that inherits the orchestrator's conversation, on
+every harness; the skill's rule 1 says when the orchestrator works one
+itself.
 
 The skill's section "The harness" maps the same pipeline to Claude
 Code, Codex and Gemini (Antigravity and Gemini CLI): cold sub-agents,

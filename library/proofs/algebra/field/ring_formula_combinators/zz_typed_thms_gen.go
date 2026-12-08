@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package ring_formula_combinators — polynomial equations and the true formula over fields.
+// Package ring_formula_combinators — definable predicates over a field, and the formulas that build them.
 package ring_formula_combinators
 
 import (
@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/datatypes/first_order"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -23,7 +24,353 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	FieldOps[X TypePhantom] = field.FieldOps[X]
+	Formula[X TypePhantom]  = first_order.Formula[X]
 )
+
+type definableCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th definableCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th definableCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th definableCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th definableCongruenceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th definableCongruenceThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], V, P, Q Typed[Set[Fun[Nat, Type0]]]) Fact {
+	return th.Inst[Type0]().At(F, n, V, P, Q)
+}
+
+type definableCongruenceReading struct{ fact Fact }
+
+func (th definableCongruenceReading) AsFact() Fact { return th.fact }
+
+func (th definableCongruenceThm) Read(instance any) definableCongruenceReading {
+	return definableCongruenceReading{fact: Read(th.entry, instance)}
+}
+
+func (th definableCongruenceReading) At[Type0 TypePhantom](Q Typed[Set[Fun[Nat, Type0]]]) Fact {
+	return th.fact.At(Q)
+}
+
+type definableConjunctionThm struct{ entry *registry.ProofEntry }
+
+func (th definableConjunctionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th definableConjunctionThm) DepName() string { return th.entry.Name }
+
+func (th definableConjunctionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th definableConjunctionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th definableConjunctionThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], V, P, Q Typed[Set[Fun[Nat, Type0]]]) Fact {
+	return th.Inst[Type0]().At(F, n, V, P, Q)
+}
+
+type definableConjunctionReading struct{ fact Fact }
+
+func (th definableConjunctionReading) AsFact() Fact { return th.fact }
+
+func (th definableConjunctionThm) Read(instance any) definableConjunctionReading {
+	return definableConjunctionReading{fact: Read(th.entry, instance)}
+}
+
+func (th definableConjunctionReading) At[Type0 TypePhantom](Q Typed[Set[Fun[Nat, Type0]]]) Fact {
+	return th.fact.At(Q)
+}
+
+type definableFiniteConjunctionThm struct{ entry *registry.ProofEntry }
+
+func (th definableFiniteConjunctionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th definableFiniteConjunctionThm) DepName() string { return th.entry.Name }
+
+func (th definableFiniteConjunctionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th definableFiniteConjunctionThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th definableFiniteConjunctionThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], V Typed[Set[Fun[Nat, Type0]]], I Typed[Set[Type1]], D Typed[Fun2[Type1, Fun[Nat, Type0], Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, n, V, I, D)
+}
+
+type definableFiniteConjunctionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th definableFiniteConjunctionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th definableFiniteConjunctionThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) definableFiniteConjunctionReading[Car0] {
+	return definableFiniteConjunctionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th definableFiniteConjunctionReading[Car0]) At[Type0, Type1 TypePhantom](n Typed[Nat], V Typed[Set[Fun[Nat, Type0]]], I Typed[Set[Type1]], D Typed[Fun2[Type1, Fun[Nat, Type0], Bool]]) Fact {
+	return th.fact.At(n, V, I, D)
+}
+
+type definableGuardedConjunctionThm struct{ entry *registry.ProofEntry }
+
+func (th definableGuardedConjunctionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th definableGuardedConjunctionThm) DepName() string { return th.entry.Name }
+
+func (th definableGuardedConjunctionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th definableGuardedConjunctionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th definableGuardedConjunctionThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], V, P, Q Typed[Set[Fun[Nat, Type0]]]) Fact {
+	return th.Inst[Type0]().At(F, n, V, P, Q)
+}
+
+type definableGuardedConjunctionReading struct{ fact Fact }
+
+func (th definableGuardedConjunctionReading) AsFact() Fact { return th.fact }
+
+func (th definableGuardedConjunctionThm) Read(instance any) definableGuardedConjunctionReading {
+	return definableGuardedConjunctionReading{fact: Read(th.entry, instance)}
+}
+
+func (th definableGuardedConjunctionReading) At[Type0 TypePhantom](Q Typed[Set[Fun[Nat, Type0]]]) Fact {
+	return th.fact.At(Q)
+}
+
+type definableNegationThm struct{ entry *registry.ProofEntry }
+
+func (th definableNegationThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th definableNegationThm) DepName() string { return th.entry.Name }
+
+func (th definableNegationThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th definableNegationThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th definableNegationThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], V, P Typed[Set[Fun[Nat, Type0]]]) Fact {
+	return th.Inst[Type0]().At(F, n, V, P)
+}
+
+type definableNegationReading struct{ fact Fact }
+
+func (th definableNegationReading) AsFact() Fact { return th.fact }
+
+func (th definableNegationThm) Read(instance any) definableNegationReading {
+	return definableNegationReading{fact: Read(th.entry, instance)}
+}
+
+type definableNonzeroCoordinateThm struct{ entry *registry.ProofEntry }
+
+func (th definableNonzeroCoordinateThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th definableNonzeroCoordinateThm) DepName() string { return th.entry.Name }
+
+func (th definableNonzeroCoordinateThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th definableNonzeroCoordinateThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th definableNonzeroCoordinateThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], n, x Typed[Nat], V Typed[Set[Fun[Nat, Type0]]], E Typed[Set[Type1]], j Typed[Fun[Type1, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, n, x, V, E, j)
+}
+
+type definableNonzeroCoordinateReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th definableNonzeroCoordinateReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th definableNonzeroCoordinateThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) definableNonzeroCoordinateReading[Car0] {
+	return definableNonzeroCoordinateReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th definableNonzeroCoordinateReading[Car0]) At[Type0, Type1 TypePhantom](n, x Typed[Nat], V Typed[Set[Fun[Nat, Type0]]], E Typed[Set[Type1]], j Typed[Fun[Type1, Nat]]) Fact {
+	return th.fact.At(n, x, V, E, j)
+}
+
+type definablePinnedProjectionThm struct{ entry *registry.ProofEntry }
+
+func (th definablePinnedProjectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th definablePinnedProjectionThm) DepName() string { return th.entry.Name }
+
+func (th definablePinnedProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th definablePinnedProjectionThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th definablePinnedProjectionThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], x, m Typed[Nat], Q Typed[Set[Fun[Nat, Type0]]], E Typed[Set[Type1]], f, h Typed[Fun[Type1, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, x, m, Q, E, f, h)
+}
+
+type definablePinnedProjectionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th definablePinnedProjectionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th definablePinnedProjectionThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) definablePinnedProjectionReading[Car0] {
+	return definablePinnedProjectionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th definablePinnedProjectionReading[Car0]) At[Type0, Type1 TypePhantom](x, m Typed[Nat], Q Typed[Set[Fun[Nat, Type0]]], E Typed[Set[Type1]], f, h Typed[Fun[Type1, Nat]]) Fact {
+	return th.fact.At(x, m, Q, E, f, h)
+}
+
+type definableZeroSetThm struct{ entry *registry.ProofEntry }
+
+func (th definableZeroSetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th definableZeroSetThm) DepName() string { return th.entry.Name }
+
+func (th definableZeroSetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th definableZeroSetThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th definableZeroSetThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n, x Typed[Nat], V Typed[Set[Fun[Nat, Type0]]], Z Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+	return th.Inst[Type0]().At(F, n, x, V, Z)
+}
+
+type definableZeroSetReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th definableZeroSetReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th definableZeroSetThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) definableZeroSetReading[Car0] {
+	return definableZeroSetReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th definableZeroSetReading[Car0]) At[Type0 TypePhantom](n, x Typed[Nat], V Typed[Set[Fun[Nat, Type0]]], Z Typed[Set[Fun[Fun[Nat, Nat], Type0]]]) Fact {
+	return th.fact.At(n, x, V, Z)
+}
+
+type guardedPinnedProjectionThm struct{ entry *registry.ProofEntry }
+
+func (th guardedPinnedProjectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th guardedPinnedProjectionThm) DepName() string { return th.entry.Name }
+
+func (th guardedPinnedProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th guardedPinnedProjectionThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th guardedPinnedProjectionThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], n, m, x Typed[Nat], Z Typed[Set[Fun[Fun[Nat, Nat], Type0]]], W, D Typed[Set[Fun[Nat, Type0]]], E Typed[Set[Type1]], f, h Typed[Fun[Type1, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, n, m, x, Z, W, D, E, f, h)
+}
+
+type guardedPinnedProjectionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th guardedPinnedProjectionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th guardedPinnedProjectionThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) guardedPinnedProjectionReading[Car0] {
+	return guardedPinnedProjectionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th guardedPinnedProjectionReading[Car0]) At[Type0, Type1 TypePhantom](n, m, x Typed[Nat], Z Typed[Set[Fun[Fun[Nat, Nat], Type0]]], W, D Typed[Set[Fun[Nat, Type0]]], E Typed[Set[Type1]], f, h Typed[Fun[Type1, Nat]]) Fact {
+	return th.fact.At(n, m, x, Z, W, D, E, f, h)
+}
+
+type parametricBoundedRowsThm struct{ entry *registry.ProofEntry }
+
+func (th parametricBoundedRowsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th parametricBoundedRowsThm) DepName() string { return th.entry.Name }
+
+func (th parametricBoundedRowsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th parametricBoundedRowsThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindB)
+}
+
+func (th parametricBoundedRowsThm) At[Type0, Type1, Type2 TypePhantom](F Typed[FieldOps[Type0]], n, x, c Typed[Nat], W Typed[Set[Fun2[Nat, Fun[Nat, Nat], Type0]]], E Typed[Set[Type1]], G Typed[Set[Type2]], T Typed[Fun[Type2, Fun3[Type1, Nat, Fun[Nat, Nat], Type0]]], w Typed[Fun3[Type1, Nat, Fun[Nat, Nat], Type0]], q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(F, n, x, c, W, E, G, T, w, q)
+}
+
+type parametricBoundedRowsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th parametricBoundedRowsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th parametricBoundedRowsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) parametricBoundedRowsReading[Car0] {
+	return parametricBoundedRowsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th parametricBoundedRowsReading[Car0]) At[Type0, Type1, Type2 TypePhantom](n, x, c Typed[Nat], W Typed[Set[Fun2[Nat, Fun[Nat, Nat], Type0]]], E Typed[Set[Type1]], G Typed[Set[Type2]], T Typed[Fun[Type2, Fun3[Type1, Nat, Fun[Nat, Nat], Type0]]], w Typed[Fun3[Type1, Nat, Fun[Nat, Nat], Type0]], q Typed[Fun2[Nat, Fun[Nat, Nat], Type0]]) Fact {
+	return th.fact.At(n, x, c, W, E, G, T, w, q)
+}
+
+type quantifiedPolynomialRowsThm struct{ entry *registry.ProofEntry }
+
+func (th quantifiedPolynomialRowsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quantifiedPolynomialRowsThm) DepName() string { return th.entry.Name }
+
+func (th quantifiedPolynomialRowsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quantifiedPolynomialRowsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th quantifiedPolynomialRowsThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], s, n, r Typed[Nat], G Typed[Set[Type1]], T Typed[Fun3[Type1, Nat, Nat, IntegerPolynomial]], u Typed[Fun2[Type1, Nat, IntegerPolynomial]], w, v Typed[Fun2[Nat, Nat, IntegerPolynomial]], q Typed[Fun[Nat, IntegerPolynomial]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, s, n, r, G, T, u, w, v, q)
+}
+
+type quantifiedPolynomialRowsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th quantifiedPolynomialRowsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th quantifiedPolynomialRowsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) quantifiedPolynomialRowsReading[Car0] {
+	return quantifiedPolynomialRowsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th quantifiedPolynomialRowsReading[Car0]) At[Type1 TypePhantom](s, n, r Typed[Nat], G Typed[Set[Type1]], T Typed[Fun3[Type1, Nat, Nat, IntegerPolynomial]], u Typed[Fun2[Type1, Nat, IntegerPolynomial]], w, v Typed[Fun2[Nat, Nat, IntegerPolynomial]], q Typed[Fun[Nat, IntegerPolynomial]]) Fact {
+	return th.fact.At(s, n, r, G, T, u, w, v, q)
+}
+
+type ringDefinableDefThm struct{ entry *registry.ProofEntry }
+
+func (th ringDefinableDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ringDefinableDefThm) DepName() string { return th.entry.Name }
+
+func (th ringDefinableDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ringDefinableDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th ringDefinableDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th ringDefinableDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], V, P Typed[Set[Fun[Nat, Type0]]]) Fact {
+	return th.Inst[Type0]().At(F, n, V, P)
+}
 
 type ringEqualityFormulaEvalThm struct{ entry *registry.ProofEntry }
 
@@ -103,6 +450,224 @@ func (th ringTrueFormulaSupportThm) Entry() *registry.ProofEntry { return th.ent
 func (th ringTrueFormulaSupportThm) DepName() string { return th.entry.Name }
 
 func (th ringTrueFormulaSupportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+type boundedPolynomialRowFormulaThm struct{ entry *registry.ProofEntry }
+
+func (th boundedPolynomialRowFormulaThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th boundedPolynomialRowFormulaThm) DepName() string { return th.entry.Name }
+
+func (th boundedPolynomialRowFormulaThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th boundedPolynomialRowFormulaThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th boundedPolynomialRowFormulaThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], s, r Typed[Nat], G Typed[Set[Type1]], d, m Typed[Nat], T Typed[Fun3[Type1, Nat, Nat, IntegerPolynomial]], w Typed[Fun2[Nat, Nat, IntegerPolynomial]], q Typed[Fun[Nat, IntegerPolynomial]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, s, r, G, d, m, T, w, q)
+}
+
+type boundedPolynomialRowFormulaReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th boundedPolynomialRowFormulaReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th boundedPolynomialRowFormulaThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) boundedPolynomialRowFormulaReading[Car0] {
+	return boundedPolynomialRowFormulaReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th boundedPolynomialRowFormulaReading[Car0]) At[Type1 TypePhantom](s, r Typed[Nat], G Typed[Set[Type1]], d, m Typed[Nat], T Typed[Fun3[Type1, Nat, Nat, IntegerPolynomial]], w Typed[Fun2[Nat, Nat, IntegerPolynomial]], q Typed[Fun[Nat, IntegerPolynomial]]) Fact {
+	return th.fact.At(s, r, G, d, m, T, w, q)
+}
+
+type decodedWitnessProjectionThm struct{ entry *registry.ProofEntry }
+
+func (th decodedWitnessProjectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th decodedWitnessProjectionThm) DepName() string { return th.entry.Name }
+
+func (th decodedWitnessProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th decodedWitnessProjectionThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th decodedWitnessProjectionThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], x, n, c, b Typed[Nat], σ, η Typed[Fun[Nat, Type0]], φ Typed[Formula[IntegerPolynomial]], H Typed[Set[Fun[Nat, Type0]]], E Typed[Set[Type1]], h Typed[Fun[Type1, Nat]], τ Typed[Fun[Type1, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, x, n, c, b, σ, η, φ, H, E, h, τ)
+}
+
+type decodedWitnessProjectionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th decodedWitnessProjectionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th decodedWitnessProjectionThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) decodedWitnessProjectionReading[Car0] {
+	return decodedWitnessProjectionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th decodedWitnessProjectionReading[Car0]) At[Type0, Type1 TypePhantom](x, n, c, b Typed[Nat], σ, η Typed[Fun[Nat, Type0]], φ Typed[Formula[IntegerPolynomial]], H Typed[Set[Fun[Nat, Type0]]], E Typed[Set[Type1]], h Typed[Fun[Type1, Nat]], τ Typed[Fun[Type1, Type0]]) Fact {
+	return th.fact.At(x, n, c, b, σ, η, φ, H, E, h, τ)
+}
+
+type packPolynomialWitnessesThm struct{ entry *registry.ProofEntry }
+
+func (th packPolynomialWitnessesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th packPolynomialWitnessesThm) DepName() string { return th.entry.Name }
+
+func (th packPolynomialWitnessesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th packPolynomialWitnessesThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th packPolynomialWitnessesThm) At[Type0, Type1, Type2 TypePhantom](F Typed[FieldOps[Type0]], G Typed[Set[Type1]], E Typed[Set[Type2]], d, m Typed[Nat], α Typed[Fun[Prod[Type1, Nat], Nat]], β Typed[Fun[Prod[Type2, Nat], Nat]], u Typed[Fun2[Type1, Nat, Type0]], v Typed[Fun2[Type2, Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(F, G, E, d, m, α, β, u, v)
+}
+
+type packPolynomialWitnessesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th packPolynomialWitnessesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th packPolynomialWitnessesThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) packPolynomialWitnessesReading[Car0] {
+	return packPolynomialWitnessesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th packPolynomialWitnessesReading[Car0]) At[Type0, Type1, Type2 TypePhantom](G Typed[Set[Type1]], E Typed[Set[Type2]], d, m Typed[Nat], α Typed[Fun[Prod[Type1, Nat], Nat]], β Typed[Fun[Prod[Type2, Nat], Nat]], u Typed[Fun2[Type1, Nat, Type0]], v Typed[Fun2[Type2, Nat, Type0]]) Fact {
+	return th.fact.At(G, E, d, m, α, β, u, v)
+}
+
+type pinnedCoordinateFormulaThm struct{ entry *registry.ProofEntry }
+
+func (th pinnedCoordinateFormulaThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pinnedCoordinateFormulaThm) DepName() string { return th.entry.Name }
+
+func (th pinnedCoordinateFormulaThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pinnedCoordinateFormulaThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th pinnedCoordinateFormulaThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], E Typed[Set[Type1]], x, y Typed[Fun[Type1, Nat]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, E, x, y, φ)
+}
+
+type pinnedCoordinateFormulaReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th pinnedCoordinateFormulaReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th pinnedCoordinateFormulaThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) pinnedCoordinateFormulaReading[Car0] {
+	return pinnedCoordinateFormulaReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th pinnedCoordinateFormulaReading[Car0]) At[Type1 TypePhantom](E Typed[Set[Type1]], x, y Typed[Fun[Type1, Nat]], φ Typed[Formula[IntegerPolynomial]]) Fact {
+	return th.fact.At(E, x, y, φ)
+}
+
+type pinnedCoordinateProjectionThm struct{ entry *registry.ProofEntry }
+
+func (th pinnedCoordinateProjectionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pinnedCoordinateProjectionThm) DepName() string { return th.entry.Name }
+
+func (th pinnedCoordinateProjectionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pinnedCoordinateProjectionThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th pinnedCoordinateProjectionThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], E Typed[Set[Type1]], f, h Typed[Fun[Type1, Nat]], s, n Typed[Nat], φ Typed[Formula[IntegerPolynomial]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, E, f, h, s, n, φ)
+}
+
+type pinnedCoordinateProjectionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th pinnedCoordinateProjectionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th pinnedCoordinateProjectionThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) pinnedCoordinateProjectionReading[Car0] {
+	return pinnedCoordinateProjectionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th pinnedCoordinateProjectionReading[Car0]) At[Type1 TypePhantom](E Typed[Set[Type1]], f, h Typed[Fun[Type1, Nat]], s, n Typed[Nat], φ Typed[Formula[IntegerPolynomial]]) Fact {
+	return th.fact.At(E, f, h, s, n, φ)
+}
+
+type polynomialWitnessSlotsThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialWitnessSlotsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialWitnessSlotsThm) DepName() string { return th.entry.Name }
+
+func (th polynomialWitnessSlotsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialWitnessSlotsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th polynomialWitnessSlotsThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], s, n, d Typed[Nat], a Typed[Fun[Nat, Nat]]) Fact {
+	return th.Inst[Type0]().At(F, s, n, d, a)
+}
+
+type polynomialWitnessSlotsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th polynomialWitnessSlotsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th polynomialWitnessSlotsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) polynomialWitnessSlotsReading[Car0] {
+	return polynomialWitnessSlotsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialWitnessSlotsReading[Car0]) At(s, n, d Typed[Nat], a Typed[Fun[Nat, Nat]]) Fact {
+	return th.fact.At(s, n, d, a)
+}
+
+type quantifiedCoefficientEquationsThm struct{ entry *registry.ProofEntry }
+
+func (th quantifiedCoefficientEquationsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quantifiedCoefficientEquationsThm) DepName() string { return th.entry.Name }
+
+func (th quantifiedCoefficientEquationsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quantifiedCoefficientEquationsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th quantifiedCoefficientEquationsThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], s, n, r, m Typed[Nat], p Typed[Fun2[Nat, Nat, IntegerPolynomial]]) Fact {
+	return th.Inst[Type0]().At(F, s, n, r, m, p)
+}
+
+type reindexWitnessRowsThm struct{ entry *registry.ProofEntry }
+
+func (th reindexWitnessRowsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th reindexWitnessRowsThm) DepName() string { return th.entry.Name }
+
+func (th reindexWitnessRowsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th reindexWitnessRowsThm) Inst(bindC, bindB, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindC, bindB, bindA)
+}
+
+func (th reindexWitnessRowsThm) At[Type0, Type1, Type2 TypePhantom](E Typed[Set[Type0]], r Typed[Nat], f Typed[Fun[Nat, Type0]], rank Typed[Fun[Type0, Nat]], U Typed[Set[Type1]], P Typed[Fun3[Type1, Type0, Type2, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindC[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(E, r, f, rank, U, P)
+}
 
 type ringEqualityFormulaDefThm struct{ entry *registry.ProofEntry }
 

@@ -1,6 +1,7 @@
 package proof
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/euc-ai/xugo/core"
@@ -34,7 +35,8 @@ func (_applyResidentAction) applyAction(s *Script, root *GoalStackNode) {
 		for leaf.runStep(_SplitHypConj{}) {
 			leaf = root.unsolvedLeaf(0)
 		}
-		closed, diag := applyClose(root, new([]*GoalStackNode), nil, rungOpts{depth: antecedentApplies, plain: true})
+		closed, diag := applyClose(root, new([]*GoalStackNode), nil,
+			rungOpts{depth: antecedentApplies, ctx: context.Background(), discharge: context.Background(), plain: true})
 		if closed {
 			return
 		}

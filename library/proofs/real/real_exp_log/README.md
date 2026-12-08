@@ -56,8 +56,8 @@ succeeds, `y` being a value of exp, so `exp(log(y)) = y`. Every law of
 log is then a law of exp read backwards: `x·y = exp(log x + log y)`,
 `1/x = exp(−log x)`, `xⁿ = exp(n·log x)`, and log undoes exp — and a
 quotient is a product with a reciprocal; exp orders `log x` and `log y`
-as they stand, so log is strictly increasing, and nonnegative from 1
-on. Continuity is the order
+as they stand, so log is strictly increasing, nonnegative from 1 on and
+positive above it. Continuity is the order
 again: `y = exp(log y)` lies strictly between `exp(log y − ε)` and
 `exp(log y + ε)`, and a point within `y`'s distance to the nearer of the
 two lies between them too, so its logarithm is within `ε` of `log y`.
@@ -99,6 +99,7 @@ has derivative `exp(log y) = y ≠ 0` at `log y`, log is continuous at
 | `LogProduct` | `finite(k) ∧ (∀i. i ∈ k ⇒ &0 < x(i)) ⇒ &0 < Π_{i∈k} x(i) ∧ real_log(Π_{i∈k} x(i)) = Σ_{i∈k} real_log(x(i))` |
 | `LogLessIff` | `&0 < x ∧ &0 < y ⇒ (real_log(x) < real_log(y) ⇔ x < y)` |
 | `LogNonneg` | `&1 ≤ x ⇒ &0 ≤ real_log(x)` |
+| `LogPos` | `&1 < x ⇒ &0 < real_log(x)` |
 | `LogPowerLessEq` | for naturals a, b ≥ 1, `a ^ k ≤ b ^ l ⇒ &k * log(&a) ≤ &l * log(&b)` |
 | `LogContinuous` | `&0 < y ⇒ real_continuous_at(real_log, y)` |
 | `LogDerivative` | `&0 < y ⇒ real_derivative_at(real_log, y, real_inv(y))` |

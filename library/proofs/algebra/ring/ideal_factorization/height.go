@@ -14,6 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
+	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -453,6 +454,115 @@ var GeneratedModuloFiniteColength = generatedModuloFiniteColengthThm{family.Add(
 			"T is finite, lies in I, and generates I modulo H",
 			Unfold(quotient_group.SetMulDef),
 			BySets(finiteT, TInI, a.Unfolded(cover, quotient_group.SetMulDef), combinations))
+	}),
+})}
+
+// FiniteColengthFinitelyGenerated — when every nonzero ideal of S has finite
+// colength over a subfield k inside S, every nonzero ideal H of S is finitely
+// generated. A nonzero a ∈ H spans a principal ideal of finite colength, so
+// finitely many members of H generate it modulo (a); adjoining a to them
+// generates H.
+var FiniteColengthFinitelyGenerated = finiteColengthFinitelyGeneratedThm{family.Add(registry.ProofEntry{
+	Name: "FiniteColengthFinitelyGenerated",
+	Key:  "prop_1a5e8351dde3b6f7",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀S k H:set(A).",
+		Hypotheses: []string{
+			"subring(field_ring(L), S)",
+			"subfield(L, k)",
+			"k ⊆ S",
+			"∀J:set(A). " +
+				"    ring_ideal(«R», J) ∧ J ≠ {L.zero} ⇒ " +
+				"    finite_dimensional(«scalars», quotient_module(«vectors», J))",
+			"ring_ideal(«R», H)",
+			"H ≠ {L.zero}",
+		},
+		Conclusion: "∃G:set(A). finite(G) ∧ G ⊆ H ∧ H = ideal_span(«R», G)",
+		Abbrev: Abbrev{
+			{Name: "scalars", Text: "restrict_ring(field_ring(L), k)"},
+			{Name: "vectors", Text: "restrict_module(regular_module(field_ring(L)), S)"},
+			{Name: "principal", Text: "ideal_span(«R», {a})"},
+			{Name: "oldSpan", Text: "ideal_span(«R», G)"},
+			{Name: "newSpan", Text: "ideal_span(«R», insert(a, G))"},
+		},
+	}, func(a *Argument, L field.FieldFact[on.L], S, k, H *Expr[Set[A]], data Fact) {
+		ring := a.TermAs[RingOps[A]]("«R»")
+		chart := a.Have(
+			"S is a commutative ring",
+			"comm_ring_on(«R»)",
+			By(data, comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(S)))
+		inside := a.Have(
+			"H lies in S and contains zero",
+			"H ⊆ S ∧ L.zero ∈ H",
+			By(data, ring_ideal.IdealSubset.At(ring, H), ring_ideal.IdealZero.At(ring, H)))
+		x, nonzero := a.ObtainAs[A](
+			"choose a nonzero member of H",
+			"∃a:A. a ∈ H ∧ a ≠ L.zero",
+			BySets(data, inside))
+		singleton := a.TermAs[Set[A]]("{a}")
+		principal := a.TermAs[Set[A]]("«principal»")
+		single := a.Have(
+			"the singleton lies in S and in H",
+			"{a} ⊆ S ∧ {a} ⊆ H",
+			BySets(nonzero, inside))
+		ideal := a.Have(
+			"its principal ideal lies in H and contains a",
+			"ring_ideal(«R», «principal») ∧ «principal» ⊆ H ∧ a ∈ «principal»",
+			BySets(
+				single,
+				data,
+				ring_ideal.SpanIdeal.Read(chart).At(singleton),
+				ring_ideal.SpanLeast.At(ring, singleton, H),
+				ring_ideal.SpanContains.At(ring, singleton)))
+		positive := a.Have(
+			"the principal ideal is nonzero",
+			"«principal» ≠ {L.zero}",
+			BySets(ideal, nonzero))
+		colength := a.Have(
+			"the principal ideal has finite colength",
+			"finite_dimensional(«scalars», quotient_module(«vectors», «principal»))",
+			By(ideal, positive, data))
+		G, lifts := a.ObtainAs[Set[A]](
+			"lift finitely many generators modulo the principal ideal",
+			"∃G:set(A). finite(G) ∧ G ⊆ H ∧ H ⊆ set_mul(L.add, ideal_span(«R», G), «principal»)",
+			By(data, ideal, colength, GeneratedModuloFiniteColength.Read(L).At(S, k, principal, H)))
+		all := a.TermAs[Set[A]]("insert(a, G)")
+		span := a.TermAs[Set[A]]("«newSpan»")
+		parts := a.Have(
+			"the enlarged generating set lies in S and in H and contains each part",
+			"insert(a, G) ⊆ S ∧ insert(a, G) ⊆ H ∧ G ⊆ insert(a, G) ∧ {a} ⊆ insert(a, G)",
+			BySets(nonzero, inside, lifts))
+		spans := a.Have(
+			"its ideal span lies in H and contains both smaller spans",
+			"ring_ideal(«R», «newSpan») ∧ «newSpan» ⊆ H ∧ «oldSpan» ⊆ «newSpan» ∧ «principal» ⊆ «newSpan»",
+			By(
+				data,
+				parts,
+				ring_ideal.SpanIdeal.Read(chart).At(all),
+				ring_ideal.SpanLeast.At(ring, all, H),
+				ring_ideal.SpanMono.At(ring, G, all),
+				ring_ideal.SpanMono.At(ring, singleton, all)))
+		closed := a.Have(
+			"sums from the two smaller spans lie in the enlarged span",
+			"∀x y:A. x ∈ «oldSpan» ∧ y ∈ «principal» ⇒ L.add(x, y) ∈ «newSpan»",
+			Derive(func(b *Argument) {
+				x, y := b.FixAs[A]("x"), b.FixAs[A]("y")
+				in := b.Assume()
+				b.Show(
+					"the ideal is closed under their sum",
+					BySets(spans, in, ring_ideal.IdealAdd.At(ring, span, x, y)))
+			}))
+		sum := a.Have(
+			"the full ideal sum lies in the enlarged span",
+			"set_mul(L.add, «oldSpan», «principal») ⊆ «newSpan»",
+			BySets(
+				closed,
+				quotient_group.SetMulDef.At(
+					a.TermAs[Fun2[A, A, A]]("L.add"), a.TermAs[Set[A]]("«oldSpan»"), principal)))
+		a.Take(all)
+		a.Show(
+			"adjoining a to the lifts gives finite generators of H",
+			BySets(lifts, parts, spans, sum, finite_set.FiniteInsert.At(x, G)))
 	}),
 })}
 

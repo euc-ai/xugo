@@ -3,7 +3,10 @@ package measure_space
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/sigma_algebra"
 	"github.com/euc-ai/xugo/library/registry"
@@ -19,12 +22,7 @@ var NullCountableUnion = nullCountableUnionThm{family.Add(registry.ProofEntry{
 	}), func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]],
 		μ *Arrow[Set[A], ExtendedNonnegReal], measure Fact,
 		E *Arrow[Nat, Set[A]], nulls Fact) {
-		laws := a.Conjuncts(
-			a.Unfolded(measure, MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")
-		closure := a.Unfolded(laws[0], sigma_algebra.SigmaAlgebraOnDef)
+		closure := a.Unfolded(MeasureSigmaAlgebra.Read(measure), sigma_algebra.SigmaAlgebraOnDef)
 		covered := a.Unfolded(nulls, NullSetDef)
 		N, covers := a.ObtainAs[Fun[Nat, Set[A]]](
 			"choose for each n a measurable set N(n) of measure zero holding E(n)",
@@ -356,5 +354,110 @@ var AEOperation = aEOperationThm{family.Add(registry.ProofEntry{
 					μ,
 					a.TermAs[Set[A]]("λx:A. f(x) = g(x) ∧ h(x) = k(x)"),
 					a.TermAs[Set[A]]("λx:A. op(f(x), h(x)) = op(g(x), k(x))"))))
+	}),
+})}
+
+// BorelCantelli — the first Borel–Cantelli lemma: when the measures of a
+// sequence of measurable sets have a finite sum, almost every point lies in
+// only finitely many of the sets. The points lying in infinitely many of
+// them form the intersection over N of the unions of the sets from N on, a
+// measurable set. Its measure is at most that of each of those unions, so at
+// most the tail of the series from N, and the tails of a finite series have
+// infimum 0: it is null. A point off it misses one of the unions, so lies in
+// none of the sets from there on.
+var BorelCantelli = borelCantelliThm{family.Add(registry.ProofEntry{
+	Name: "BorelCantelli",
+	Key:  "prop_408db89868f36780",
+	Build: family.Theorem(MeasureOn.Statement(Statement{
+		Binders: "∀a:(num → set(A)).",
+		Hypotheses: []string{
+			"∀n:num. a(n) ∈ S",
+			"extended_series(λn:num. μ(a(n))) ≠ extended_infinity",
+		},
+		Conclusion: "measure_ae(Ω, S, μ, λx:A. ∃N:num. ∀n:num. N ≤ n ⇒ x ∉ a(n))",
+		Abbrev: Abbrev{
+			{Name: "tail", Text: "λN:num. ⋃image(λk:num. a(N + k), 𝕌)"},
+			{Name: "infinitelyOften", Text: "⋂image(«tail», 𝕌)"},
+		},
+	}), func(arg *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]],
+		μ *Arrow[Set[A], ExtendedNonnegReal], measure Fact,
+		a *Arrow[Nat, Set[A]], measurable, finite Fact) {
+		sigma := MeasureSigmaAlgebra.Read(measure)
+		closure := arg.Unfolded(sigma, sigma_algebra.SigmaAlgebraOnDef)
+		tails := arg.TermAs[Fun[Nat, Set[A]]]("«tail»")
+		often := arg.TermAs[Set[A]]("«infinitelyOften»")
+		oftenMeasure := μ.Apply(often)
+		measurableTail := arg.Have(
+			"the union of the sets from N on is measurable, a countable union of measurable sets",
+			"∀N:num. ⋃image(λk:num. a(N + k), 𝕌) ∈ S",
+			By(closure, measurable))
+		measurableOften := arg.Have(
+			"so is the set of points in infinitely many a(n), the intersection of those unions",
+			"«infinitelyOften» ∈ S",
+			By(sigma, measurableTail, sigma_algebra.SigmaCountableIntersection.At(Ω, S, tails)))
+		belowTails := arg.Have(
+			"its measure is at most the tail of the series from any N",
+			"∀N:num. μ(«infinitelyOften») ≤ extended_series(λk:num. μ(a(N + k)))",
+			Derive(func(b *Argument) {
+				N := b.FixAs[Nat]("N")
+				tail := b.TermAs[Set[A]]("⋃image(λk:num. a(N + k), 𝕌)")
+				inside := b.Have(
+					"it lies in the union of the sets from N on",
+					"«infinitelyOften» ⊆ ⋃image(λk:num. a(N + k), 𝕌)",
+					By(set_image.FunInRange.At(tails, N), set_basic.InInters, set_basic.SubsetDef))
+				b.Show(
+					"which measures at most the series of their measures",
+					By(
+						measure,
+						measurableOften,
+						measurableTail.At(N),
+						inside,
+						measurable,
+						MeasureMono.At(Ω, S, μ, often, tail),
+						MeasureCountableSubadditive.At(Ω, S, μ, b.TermAs[Fun[Nat, Set[A]]]("λk:num. a(N + k)")),
+						extended_nonneg_real.LeTrans))
+			}))
+		null := arg.Have(
+			"so its measure is 0, the tails of the finite series having infimum 0",
+			"μ(«infinitelyOften») = &0",
+			By(
+				finite,
+				belowTails,
+				extended_nonneg_real.SeriesTailInfZero.At(
+					arg.TermAs[Fun[Nat, ExtendedNonnegReal]]("λn:num. μ(a(n))")),
+				extended_nonneg_real.InfSequenceGreatest.At(
+					arg.TermAs[Fun[Nat, ExtendedNonnegReal]]("λN:num. extended_series(λk:num. μ(a(N + k)))"),
+					oftenMeasure),
+				extended_nonneg_real.ZeroLe.At(oftenMeasure),
+				extended_nonneg_real.LeAntisym.At(
+					oftenMeasure, arg.TermAs[ExtendedNonnegReal]("extended_of_real(&0)"))))
+		escape := arg.Have(
+			"a point in only finitely many a(n) lies in none of them from some N on",
+			"∀x:A. x ∉ «infinitelyOften» ⇒ ∃N:num. ∀n:num. N ≤ n ⇒ x ∉ a(n)",
+			Derive(func(b *Argument) {
+				b.FixAs[A]("x")
+				outside := b.Simplified(b.Assume(), Fwd(set_image.IntersImage))
+				N, missed := b.ObtainAs[Nat](
+					"it misses the union of the sets from some N on",
+					"∃N:num. x ∉ ⋃image(λk:num. a(N + k), 𝕌)",
+					By(outside))
+				b.Take(N)
+				b.Show(
+					"every n from N on is N + k for some k",
+					BySets(missed, nat_order.LessEqExists))
+			}))
+		arg.Show(
+			"almost every point lies off that null set, so in only finitely many a(n)",
+			By(
+				measurableOften,
+				null,
+				escape,
+				AEOffNullSet.At(Ω, S, μ, often),
+				AEMono.At(
+					Ω,
+					S,
+					μ,
+					arg.TermAs[Set[A]]("λx:A. x ∉ «infinitelyOften»"),
+					arg.TermAs[Set[A]]("λx:A. ∃N:num. ∀n:num. N ≤ n ⇒ x ∉ a(n)"))))
 	}),
 })}

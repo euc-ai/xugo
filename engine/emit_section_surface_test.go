@@ -70,7 +70,7 @@ func TestEmitSection_AHypothesisWithoutAHandleIsItsSurfaceText(t *testing.T) {
 	assert.Equal(t, "∀n:num. ∀g:(num → num). g ∈ {f:num → num | ∀j:num. f(j) < n} ∧ 0 ∈ {m:num | m < n} ⇒ g(0) < n", headlineOf(t, src), "--- source: ---\n%s", src)
 	for _, want := range []string{
 		"\t\tfunc(a *Argument, n *Expr[Nat], g *Arrow[Nat, Nat], h, _ Fact) {\n",
-		"ByCaseStep(a.TermAs[Bool](\"g ∈ {f:num → num | f(0) < n}\").Core(),\n",
+		"ByCaseStep(a.TermAs[Bool](\"g ∈ {f:num → num | f(0) < n}\"),\n",
 		"By(ResidentHyp(ctx.MakePropText(\"g₀ ∈ {f:num → num | f(0) < n₀}\"))),\n",
 		"By(ResidentHyp(ctx.MakePropText(\"g₀ ∉ {f:num → num | f(0) < n₀}\")), h),\n",
 	} {

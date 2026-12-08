@@ -117,6 +117,94 @@ func (th decompositionEqThm) At[Type0 TypePhantom](n Typed[Nat], x, y Typed[Fun[
 	return th.Inst[Type0]().At(n, x, y)
 }
 
+type deleteAfterPrependThm struct{ entry *registry.ProofEntry }
+
+func (th deleteAfterPrependThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th deleteAfterPrependThm) DepName() string { return th.entry.Name }
+
+func (th deleteAfterPrependThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th deleteAfterPrependThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th deleteAfterPrependThm) At[Type0 TypePhantom](i Typed[Nat], x Typed[Type0], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(i, x, t)
+}
+
+type deleteClosedThm struct{ entry *registry.ProofEntry }
+
+func (th deleteClosedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th deleteClosedThm) DepName() string { return th.entry.Name }
+
+func (th deleteClosedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th deleteClosedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th deleteClosedThm) At[Type0 TypePhantom](n, i Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(n, i, t)
+}
+
+type deleteClosedReading struct{ fact Fact }
+
+func (th deleteClosedReading) AsFact() Fact { return th.fact }
+
+func (th deleteClosedThm) Read(instance any) deleteClosedReading {
+	return deleteClosedReading{fact: Read(th.entry, instance)}
+}
+
+func (th deleteClosedReading) At[Type0 TypePhantom](t Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(t)
+}
+
+type deleteFirstOfPrependThm struct{ entry *registry.ProofEntry }
+
+func (th deleteFirstOfPrependThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th deleteFirstOfPrependThm) DepName() string { return th.entry.Name }
+
+func (th deleteFirstOfPrependThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th deleteFirstOfPrependThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th deleteFirstOfPrependThm) At[Type0 TypePhantom](x Typed[Type0], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(x, t)
+}
+
+type deleteTwiceThm struct{ entry *registry.ProofEntry }
+
+func (th deleteTwiceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th deleteTwiceThm) DepName() string { return th.entry.Name }
+
+func (th deleteTwiceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th deleteTwiceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th deleteTwiceThm) At[Type0 TypePhantom](i, j Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(i, j, t)
+}
+
+type deleteTwiceReading struct{ fact Fact }
+
+func (th deleteTwiceReading) AsFact() Fact { return th.fact }
+
+func (th deleteTwiceThm) Read(instance any) deleteTwiceReading {
+	return deleteTwiceReading{fact: Read(th.entry, instance)}
+}
+
+func (th deleteTwiceReading) At[Type0 TypePhantom](t Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(t)
+}
+
 type dropClosedThm struct{ entry *registry.ProofEntry }
 
 func (th dropClosedThm) Entry() *registry.ProofEntry { return th.entry }
@@ -253,6 +341,338 @@ func (th lowBlockRoundTripReading) At[Type0 TypePhantom](y Typed[Fun[Nat, Type0]
 	return th.fact.At(y)
 }
 
+type mapClosedThm struct{ entry *registry.ProofEntry }
+
+func (th mapClosedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mapClosedThm) DepName() string { return th.entry.Name }
+
+func (th mapClosedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mapClosedThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th mapClosedThm) At[Type0, Type1 TypePhantom](n Typed[Nat], f Typed[Fun[Type0, Type1]], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, f, t)
+}
+
+type mapComposeThm struct{ entry *registry.ProofEntry }
+
+func (th mapComposeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mapComposeThm) DepName() string { return th.entry.Name }
+
+func (th mapComposeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mapComposeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th mapComposeThm) At[Type0, Type1, Type2 TypePhantom](n Typed[Nat], f Typed[Fun[Type0, Type1]], g Typed[Fun[Type1, Type2]], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(n, f, g, t)
+}
+
+type mapDeleteThm struct{ entry *registry.ProofEntry }
+
+func (th mapDeleteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mapDeleteThm) DepName() string { return th.entry.Name }
+
+func (th mapDeleteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mapDeleteThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th mapDeleteThm) At[Type0, Type1 TypePhantom](n, i Typed[Nat], f Typed[Fun[Type0, Type1]], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, i, f, t)
+}
+
+type mapDeleteReading struct{ fact Fact }
+
+func (th mapDeleteReading) AsFact() Fact { return th.fact }
+
+func (th mapDeleteThm) Read(instance any) mapDeleteReading {
+	return mapDeleteReading{fact: Read(th.entry, instance)}
+}
+
+func (th mapDeleteReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(f, t)
+}
+
+type mapPrependThm struct{ entry *registry.ProofEntry }
+
+func (th mapPrependThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mapPrependThm) DepName() string { return th.entry.Name }
+
+func (th mapPrependThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mapPrependThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th mapPrependThm) At[Type0, Type1 TypePhantom](n Typed[Nat], f Typed[Fun[Type0, Type1]], x Typed[Type0], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, f, x, t)
+}
+
+type mapSingleThm struct{ entry *registry.ProofEntry }
+
+func (th mapSingleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mapSingleThm) DepName() string { return th.entry.Name }
+
+func (th mapSingleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mapSingleThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th mapSingleThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], x Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, x)
+}
+
+type mapSnocThm struct{ entry *registry.ProofEntry }
+
+func (th mapSnocThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mapSnocThm) DepName() string { return th.entry.Name }
+
+func (th mapSnocThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mapSnocThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th mapSnocThm) At[Type0, Type1 TypePhantom](n Typed[Nat], f Typed[Fun[Type0, Type1]], t Typed[Fun[Nat, Type0]], x Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, f, t, x)
+}
+
+type mapTailThm struct{ entry *registry.ProofEntry }
+
+func (th mapTailThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mapTailThm) DepName() string { return th.entry.Name }
+
+func (th mapTailThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mapTailThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th mapTailThm) At[Type0, Type1 TypePhantom](n Typed[Nat], f Typed[Fun[Type0, Type1]], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, f, t)
+}
+
+type mapTakeThm struct{ entry *registry.ProofEntry }
+
+func (th mapTakeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mapTakeThm) DepName() string { return th.entry.Name }
+
+func (th mapTakeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mapTakeThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th mapTakeThm) At[Type0, Type1 TypePhantom](k, n Typed[Nat], f Typed[Fun[Type0, Type1]], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(k, n, f, t)
+}
+
+type mapTakeReading struct{ fact Fact }
+
+func (th mapTakeReading) AsFact() Fact { return th.fact }
+
+func (th mapTakeThm) Read(instance any) mapTakeReading {
+	return mapTakeReading{fact: Read(th.entry, instance)}
+}
+
+func (th mapTakeReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(f, t)
+}
+
+type prependClosedThm struct{ entry *registry.ProofEntry }
+
+func (th prependClosedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th prependClosedThm) DepName() string { return th.entry.Name }
+
+func (th prependClosedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th prependClosedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th prependClosedThm) At[Type0 TypePhantom](n Typed[Nat], x Typed[Type0], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(n, x, t)
+}
+
+type prependClosedReading struct{ fact Fact }
+
+func (th prependClosedReading) AsFact() Fact { return th.fact }
+
+func (th prependClosedThm) Read(instance any) prependClosedReading {
+	return prependClosedReading{fact: Read(th.entry, instance)}
+}
+
+func (th prependClosedReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+	return th.fact.At(x)
+}
+
+type prependEntriesThm struct{ entry *registry.ProofEntry }
+
+func (th prependEntriesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th prependEntriesThm) DepName() string { return th.entry.Name }
+
+func (th prependEntriesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th prependEntriesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th prependEntriesThm) At[Type0 TypePhantom](x Typed[Type0], t Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(x, t, j)
+}
+
+type prependHeadTailThm struct{ entry *registry.ProofEntry }
+
+func (th prependHeadTailThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th prependHeadTailThm) DepName() string { return th.entry.Name }
+
+func (th prependHeadTailThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th prependHeadTailThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th prependHeadTailThm) At[Type0 TypePhantom](t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(t)
+}
+
+type singleEntryThm struct{ entry *registry.ProofEntry }
+
+func (th singleEntryThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th singleEntryThm) DepName() string { return th.entry.Name }
+
+func (th singleEntryThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th singleEntryThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th singleEntryThm) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(x)
+}
+
+type singleIsPrependThm struct{ entry *registry.ProofEntry }
+
+func (th singleIsPrependThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th singleIsPrependThm) DepName() string { return th.entry.Name }
+
+func (th singleIsPrependThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th singleIsPrependThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th singleIsPrependThm) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(x)
+}
+
+type snocClosedThm struct{ entry *registry.ProofEntry }
+
+func (th snocClosedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th snocClosedThm) DepName() string { return th.entry.Name }
+
+func (th snocClosedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th snocClosedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th snocClosedThm) At[Type0 TypePhantom](n Typed[Nat], t Typed[Fun[Nat, Type0]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(n, t, x)
+}
+
+type snocClosedReading struct{ fact Fact }
+
+func (th snocClosedReading) AsFact() Fact { return th.fact }
+
+func (th snocClosedThm) Read(instance any) snocClosedReading {
+	return snocClosedReading{fact: Read(th.entry, instance)}
+}
+
+func (th snocClosedReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+	return th.fact.At(x)
+}
+
+type snocDecompositionThm struct{ entry *registry.ProofEntry }
+
+func (th snocDecompositionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th snocDecompositionThm) DepName() string { return th.entry.Name }
+
+func (th snocDecompositionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th snocDecompositionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th snocDecompositionThm) At[Type0 TypePhantom](n Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(n, t)
+}
+
+type tailOfPrependThm struct{ entry *registry.ProofEntry }
+
+func (th tailOfPrependThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th tailOfPrependThm) DepName() string { return th.entry.Name }
+
+func (th tailOfPrependThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th tailOfPrependThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th tailOfPrependThm) At[Type0 TypePhantom](x Typed[Type0], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(x, t)
+}
+
+type takeBeforeDeleteThm struct{ entry *registry.ProofEntry }
+
+func (th takeBeforeDeleteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th takeBeforeDeleteThm) DepName() string { return th.entry.Name }
+
+func (th takeBeforeDeleteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th takeBeforeDeleteThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th takeBeforeDeleteThm) At[Type0 TypePhantom](i, j Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(i, j, t)
+}
+
+type takeBeforeDeleteReading struct{ fact Fact }
+
+func (th takeBeforeDeleteReading) AsFact() Fact { return th.fact }
+
+func (th takeBeforeDeleteThm) Read(instance any) takeBeforeDeleteReading {
+	return takeBeforeDeleteReading{fact: Read(th.entry, instance)}
+}
+
+func (th takeBeforeDeleteReading) At[Type0 TypePhantom](t Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(t)
+}
+
 type takeBetaThm struct{ entry *registry.ProofEntry }
 
 func (th takeBetaThm) Entry() *registry.ProofEntry { return th.entry }
@@ -285,6 +705,34 @@ func (th takeClosedThm) At[Type0 TypePhantom](n Typed[Nat], g Typed[Fun[Nat, Typ
 	return th.Inst[Type0]().At(n, g)
 }
 
+type takeDeleteThm struct{ entry *registry.ProofEntry }
+
+func (th takeDeleteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th takeDeleteThm) DepName() string { return th.entry.Name }
+
+func (th takeDeleteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th takeDeleteThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th takeDeleteThm) At[Type0 TypePhantom](i, j Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(i, j, t)
+}
+
+type takeDeleteReading struct{ fact Fact }
+
+func (th takeDeleteReading) AsFact() Fact { return th.fact }
+
+func (th takeDeleteThm) Read(instance any) takeDeleteReading {
+	return takeDeleteReading{fact: Read(th.entry, instance)}
+}
+
+func (th takeDeleteReading) At[Type0 TypePhantom](t Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(t)
+}
+
 type takeEtaThm struct{ entry *registry.ProofEntry }
 
 func (th takeEtaThm) Entry() *registry.ProofEntry { return th.entry }
@@ -307,6 +755,78 @@ func (th takeEtaReading) AsFact() Fact { return th.fact }
 
 func (th takeEtaThm) Read(instance any) takeEtaReading {
 	return takeEtaReading{fact: Read(th.entry, instance)}
+}
+
+type takePrependThm struct{ entry *registry.ProofEntry }
+
+func (th takePrependThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th takePrependThm) DepName() string { return th.entry.Name }
+
+func (th takePrependThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th takePrependThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th takePrependThm) At[Type0 TypePhantom](n Typed[Nat], x Typed[Type0], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(n, x, t)
+}
+
+type takeSnocThm struct{ entry *registry.ProofEntry }
+
+func (th takeSnocThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th takeSnocThm) DepName() string { return th.entry.Name }
+
+func (th takeSnocThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th takeSnocThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th takeSnocThm) At[Type0 TypePhantom](k, n Typed[Nat], t Typed[Fun[Nat, Type0]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(k, n, t, x)
+}
+
+type takeSnocReading struct{ fact Fact }
+
+func (th takeSnocReading) AsFact() Fact { return th.fact }
+
+func (th takeSnocThm) Read(instance any) takeSnocReading {
+	return takeSnocReading{fact: Read(th.entry, instance)}
+}
+
+func (th takeSnocReading) At[Type0 TypePhantom](t Typed[Fun[Nat, Type0]], x Typed[Type0]) Fact {
+	return th.fact.At(t, x)
+}
+
+type takeTakeThm struct{ entry *registry.ProofEntry }
+
+func (th takeTakeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th takeTakeThm) DepName() string { return th.entry.Name }
+
+func (th takeTakeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th takeTakeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th takeTakeThm) At[Type0 TypePhantom](i, j Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(i, j, t)
+}
+
+type takeTakeReading struct{ fact Fact }
+
+func (th takeTakeReading) AsFact() Fact { return th.fact }
+
+func (th takeTakeThm) Read(instance any) takeTakeReading {
+	return takeTakeReading{fact: Read(th.entry, instance)}
+}
+
+func (th takeTakeReading) At[Type0 TypePhantom](t Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(t)
 }
 
 type takeUniqueThm struct{ entry *registry.ProofEntry }
@@ -335,6 +855,22 @@ func (th takeUniqueThm) Read(instance any) takeUniqueReading {
 
 func (th takeUniqueReading) At[Type0 TypePhantom](g Typed[Fun[Nat, Type0]]) Fact {
 	return th.fact.At(g)
+}
+
+type takeZeroThm struct{ entry *registry.ProofEntry }
+
+func (th takeZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th takeZeroThm) DepName() string { return th.entry.Name }
+
+func (th takeZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th takeZeroThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th takeZeroThm) At[Type0 TypePhantom](t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(t)
 }
 
 type tupleCatDefThm struct{ entry *registry.ProofEntry }
@@ -375,6 +911,26 @@ func (th tupleDefThm) At[Type0 TypePhantom](n Typed[Nat], f Typed[Fun[Nat, Type0
 	return th.Inst[Type0]().At(n, f)
 }
 
+type tupleDeleteDefThm struct{ entry *registry.ProofEntry }
+
+func (th tupleDeleteDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th tupleDeleteDefThm) DepName() string { return th.entry.Name }
+
+func (th tupleDeleteDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th tupleDeleteDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th tupleDeleteDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th tupleDeleteDefThm) At[Type0 TypePhantom](i Typed[Nat], t Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(i, t, j)
+}
+
 type tupleDropDefThm struct{ entry *registry.ProofEntry }
 
 func (th tupleDropDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -393,6 +949,66 @@ func (th tupleDropDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th tupleDropDefThm) At[Type0 TypePhantom](m Typed[Nat], u Typed[Fun[Nat, Type0]], i Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(m, u, i)
+}
+
+type tupleMapDefThm struct{ entry *registry.ProofEntry }
+
+func (th tupleMapDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th tupleMapDefThm) DepName() string { return th.entry.Name }
+
+func (th tupleMapDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th tupleMapDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th tupleMapDefThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th tupleMapDefThm) At[Type0, Type1 TypePhantom](n Typed[Nat], f Typed[Fun[Type0, Type1]], t Typed[Fun[Nat, Type0]], j Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, f, t, j)
+}
+
+type tupleSingleDefThm struct{ entry *registry.ProofEntry }
+
+func (th tupleSingleDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th tupleSingleDefThm) DepName() string { return th.entry.Name }
+
+func (th tupleSingleDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th tupleSingleDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th tupleSingleDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th tupleSingleDefThm) At[Type0 TypePhantom](x Typed[Type0], j Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(x, j)
+}
+
+type tupleSnocDefThm struct{ entry *registry.ProofEntry }
+
+func (th tupleSnocDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th tupleSnocDefThm) DepName() string { return th.entry.Name }
+
+func (th tupleSnocDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th tupleSnocDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th tupleSnocDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th tupleSnocDefThm) At[Type0 TypePhantom](n Typed[Nat], t Typed[Fun[Nat, Type0]], x Typed[Type0], j Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(n, t, x, j)
 }
 
 type tupleTakeDefThm struct{ entry *registry.ProofEntry }

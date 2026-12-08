@@ -25,6 +25,18 @@ func (th binomialDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
+type binomialNextRatioThm struct{ entry *registry.ProofEntry }
+
+func (th binomialNextRatioThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th binomialNextRatioThm) DepName() string { return th.entry.Name }
+
+func (th binomialNextRatioThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th binomialNextRatioThm) At(n, k Typed[Nat]) Fact {
+	return At(th.entry, n, k)
+}
+
 type centralBinomialLowerBoundThm struct{ entry *registry.ProofEntry }
 
 func (th centralBinomialLowerBoundThm) Entry() *registry.ProofEntry { return th.entry }

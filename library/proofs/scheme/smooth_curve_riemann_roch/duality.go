@@ -18,7 +18,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/divisor_lattice_correspondence"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/scheme/serre_duality"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -113,13 +112,19 @@ var CanonicalDivisorModel = canonicalDivisorModelThm{family.Add(registry.ProofEn
 		},
 	},
 		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
-			fieldL := a.TermAs[FieldOps[A]]("L")
-			datum := a.Have(
-				"the charts make a curve over the line of t",
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
 				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
-			correspondence := divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(
-				k, A0, A1, A01, t)
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			curveCharts := a.Have(
+				"and its charts are Dedekind",
+				"«dedekindCharts»(A₀, A₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			fieldL := a.TermAs[FieldOps[A]]("L")
+			correspondence := a.Simplified(GroupPremises(
+				curveLine,
+				curveCharts,
+				divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t)))
 
 			// A dualizing model exists, and a closed divisor represents it.
 			N, model := a.UnpackAs[_IdealPair](
@@ -170,7 +175,7 @@ var CanonicalDivisorModel = canonicalDivisorModelThm{family.Add(registry.ProofEn
 				"«scDegree»(«canonical») = &(2 * curve_genus(field_ring(L), k, A₀, A₁, A₀₁)) - &2",
 				ByArith(
 					pair[1],
-					datum,
+					curveLine,
 					chosen[1],
 					serre_duality.DualizingDegree.Read(L).At(k, t, A0, A1, A01, canonicalPair)))
 
@@ -189,9 +194,10 @@ var CanonicalDivisorModel = canonicalDivisorModelThm{family.Add(registry.ProofEn
 					divisor := b.Assume()
 					difference := b.Conjuncts(
 						GroupPremises(
-							curve,
 							chosen[0],
 							divisor,
+							curveLine,
+							curveCharts,
 							closed_divisor.ClosedDivisorSub.Read(L).At(k, A0, A1, A01, t, canonical, D)),
 						"W − D is a closed divisor",
 						"its pair is the pair of W times the inverse of the pair of D",
@@ -209,7 +215,7 @@ var CanonicalDivisorModel = canonicalDivisorModelThm{family.Add(registry.ProofEn
 							"    regular_module(field_ring(L)), "+
 							"    «scMul»(«canonicalPair», «scInverse»(«scPair»(D))))",
 						By(
-							datum,
+							curveLine,
 							chosen[1],
 							invertibleD,
 							serre_duality.DualizingMapsDimension.Read(L).At(k, A0, A1, A01, t, canonicalPair, pairD)))

@@ -7,9 +7,9 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
@@ -22,18 +22,18 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// FiniteOrbitPolynomial — a finite automorphism orbit is the root set of
-// a polynomial over the fixed field, separable and split over M: multiply
-// its distinct linear factors and use invariance of the finite product to
-// fix every coefficient.
+// FiniteOrbitPolynomial — a finite orbit of automorphisms over any base K is
+// the root set of a polynomial over the fixed field, separable and split
+// over M: multiply its distinct linear factors and use invariance of the
+// finite product to fix every coefficient.
 var FiniteOrbitPolynomial = finiteOrbitPolynomialThm{family.Add(registry.ProofEntry{
 	Name: "FiniteOrbitPolynomial",
-	Key:  "prop_e4d6f2a04d232366",
+	Key:  "prop_1ac7da7ddbeaad54",
 	Build: family.Sections(Statement{
-		Binders: "∀L:field_on(A). ∀M:set(A). ∀H:set(permutation(A)). ∀x:A.",
+		Binders: "∀L:field_on(A). ∀K M:set(A). ∀H:set(permutation(A)). ∀x:A.",
 		Hypotheses: []string{
 			"subfield(L, M)", "finite(H)", "subgroup(permutation_group, H)",
-			"H ⊆ field_automorphisms(L, ∅, M)", "x ∈ M",
+			"H ⊆ field_automorphisms(L, K, M)", "x ∈ M",
 		},
 		Conclusion: "∃p:(num → A). " +
 			"    polynomial_over(L.zero, fixed_field(M, H), p) ∧ " +
@@ -138,14 +138,16 @@ var FiniteOrbitPolynomial = finiteOrbitPolynomialThm{family.Add(registry.ProofEn
 			F field.FieldFact[on.F],
 			h *Arrow[A, A],
 			u, v *Arrow[Nat, A],
-			hypotheses Fact,
+			hom, overU, overV Fact,
 		) {
 			Ft := b.TermAs[FieldOps[A]]("F")
 			b.Show(
 				"coefficient maps preserve polynomial multiplication",
 				By(
 					field.CarrierSubfield.Read(F),
-					hypotheses,
+					hom,
+					overU,
+					overV,
 					algebraic_element.FieldEmbeddingPolynomials.At(Ft, Ft, h, b.TermAs[Set[A]]("F.carrier"), u)))
 		})
 		permutationInjective := ctx.Lemma(
@@ -164,7 +166,7 @@ var FiniteOrbitPolynomial = finiteOrbitPolynomialThm{family.Add(registry.ProofEn
 			H *Expr[Set[Permutation[A]]],
 			x *Expr[A],
 			q *Expr[Permutation[A]],
-			hypotheses Fact,
+			finiteH, subgroupH, qIn Fact,
 		) {
 			O, oDef := b.LetAs[Set[A]]("O", "«orbit»(H, x)")
 			qm := b.TermAs[Fun[A, A]]("permutation_map(q)")
@@ -174,7 +176,7 @@ var FiniteOrbitPolynomial = finiteOrbitPolynomialThm{family.Add(registry.ProofEn
 				By(
 					Normalized,
 					oDef,
-					hypotheses,
+					finiteH,
 					finite_set.FiniteImage.At(
 						b.TermAs[Fun[Permutation[A], A]]("λp:permutation(A). permutation_map(p, x)"), H)))
 			forward := b.Have(
@@ -188,22 +190,18 @@ var FiniteOrbitPolynomial = finiteOrbitPolynomialThm{family.Add(registry.ProofEn
 						BySets(
 							oDef,
 							pIn,
-							hypotheses,
+							subgroupH,
+							qIn,
 							group.SubgroupMul.At(c.TermAs[group.GroupOps[Permutation[A]]]("permutation_group"), H, q, p),
 							symmetric_group.MapCompose.At(q, p, x)))
 				}))
-			subset := b.Have(
-				"the orbit image is contained in the orbit",
-				"image(permutation_map(q), O) ⊆ O",
+			into := b.Have(
+				"q maps the orbit into itself",
+				"∀y:A. y ∈ O ⇒ permutation_map(q, y) ∈ O",
 				BySets(forward, oDef))
 			b.Show(
 				"an injective self-map of a finite set is onto",
-				By(
-					finite,
-					At(permutationInjective, O, q),
-					subset,
-					cardinality.CardImageInj.At(qm, O),
-					cardinality.CardSubsetEq.At(b.TermAs[Set[A]]("image(permutation_map(q), O)"), O)))
+				By(finite, into, At(permutationInjective, O, q), cardinality.InjectiveImpImage.At(O, qm)))
 		})
 		mapProduct := ctx.Lemma(Statement{
 			Binders: "∀F:field_on(A). ∀h:(A → A). ∀S:set(A).",
@@ -214,19 +212,19 @@ var FiniteOrbitPolynomial = finiteOrbitPolynomialThm{family.Add(registry.ProofEn
 				"injective_on(S, h)",
 			},
 			Conclusion: "«mapped»(h, «product»(F, S)) = «product»(F, image(h, S))",
-		}, func(b *Argument, F field.FieldFact[on.F], h *Arrow[A, A], S *Expr[Set[A]], hypotheses Fact) {
-			given := b.Conjuncts(
-				hypotheses,
-				"h is a ring homomorphism",
-				"S is finite",
-				"S lies in F",
-				"h is injective on S")
+		}, func(
+			b *Argument,
+			F field.FieldFact[on.F],
+			h *Arrow[A, A],
+			S *Expr[Set[A]],
+			hom, finiteS, SInF, injective Fact,
+		) {
 			Ft := b.TermAs[FieldOps[A]]("F")
 			monoid := comm_ring.MulMonoidOn.Read(polynomial.PolynomialRingOn.Read(field.RingOn.Read(F)))
 			one := b.Have(
 				"the coefficient map fixes the empty product",
 				"«mapped»(h, basis_vector(0)) = basis_vector(0)",
-				By(F, given[0], At(mapOne, Ft, h)))
+				By(F, hom, At(mapOne, Ft, h)))
 			multiplicative := b.Have(
 				"the coefficient map is multiplicative on the polynomial ring",
 				Statement{
@@ -239,15 +237,15 @@ var FiniteOrbitPolynomial = finiteOrbitPolynomialThm{family.Add(registry.ProofEn
 					inRing := c.Assume()
 					c.Show(
 						"naturality applies to these polynomials",
-						By(F, inRing, given[0], At(mapMul, Ft, h, u, v)))
+						By(F, inRing, hom, At(mapMul, Ft, h, u, v)))
 				}))
 			factors := b.Have(
 				"the original and mapped linear factors lie in the polynomial ring",
 				"∀a:A. a ∈ S ⇒ «line»(F, a) ∈ «polynomials»(F) ∧ «line»(F, h(a)) ∈ «polynomials»(F)",
 				BySets(
-					ring_homomorphism.MapIn.Read(given[0]),
+					ring_homomorphism.MapIn.Read(hom),
 					polynomial_roots.LinearFactor.Read(field.RingOn.Read(F)),
-					given[2]))
+					SInF))
 			operation := b.TermAs[Op[Fun[Nat, A]]]("polynomial_mul(F.add, F.zero, F.mul)")
 			unit := b.TermAs[Fun[Nat, A]]("basis_vector(F.zero, F.one, 0)")
 			line := b.TermAs[Fun[A, Fun[Nat, A]]]("λa:A. «line»(F, a)")
@@ -260,11 +258,11 @@ var FiniteOrbitPolynomial = finiteOrbitPolynomialThm{family.Add(registry.ProofEn
 					"    λa:A. «mapped»(h, «line»(F, a)))",
 				BySets(
 					Normalized,
-					given[1],
+					finiteS,
 					factors,
 					multiplicative,
 					one,
-					module.ModuleSumMonoidHomomorphism.Read(monoid).At(
+					finite_sum.ModuleSumMonoidHomomorphism.Read(monoid).At(
 						operation, unit, b.TermAs[Fun[Fun[Nat, A], Fun[Nat, A]]]("λp:(num → A). «mapped»(h, p)"), S, line)))
 			mappedFactor := b.Have(
 				"each factor maps to the factor at its image root",
@@ -274,7 +272,7 @@ var FiniteOrbitPolynomial = finiteOrbitPolynomialThm{family.Add(registry.ProofEn
 					inS := c.Assume()
 					c.Show(
 						"the linear coefficient formula is natural",
-						BySets(F, inS, given[2], given[0], At(mapLinear, Ft, h, a)))
+						BySets(F, inS, SInF, hom, At(mapLinear, Ft, h, a)))
 				}))
 			b.Show(
 				"reindex the product by the injective image map",
@@ -291,60 +289,48 @@ var FiniteOrbitPolynomial = finiteOrbitPolynomialThm{family.Add(registry.ProofEn
 						b.TermAs[Fun[Nat, A]](
 							"module_sum(polynomial_mul(F.add, F.zero, F.mul), basis_vector(0), S, λa:A. «line»(F, h(a)))"),
 						"replace each mapped factor by its image factor",
-						By(mappedFactor, module.ModuleSumCongruence)),
+						By(mappedFactor, finite_sum.ModuleSumCongruence)),
 					FinalLeg(
 						"an injective reindexing gives the product over the image",
 						BySets(
 							Normalized,
-							given[1],
+							finiteS,
 							factors,
-							given[3],
-							module.ModuleSumImageMonoid.Read(monoid).At(S, h, line)))))
+							injective,
+							finite_sum.ModuleSumImage.Read(monoid).At(S, h, line)))))
 		})
 		return ctx.Theorem(headline, func(
 			b *Argument,
 			L field.FieldFact[on.L],
-			M *Expr[Set[A]],
+			K, M *Expr[Set[A]],
 			H *Expr[Set[Permutation[A]]],
 			x *Expr[A],
-			hypotheses Fact,
+			subfieldM, finiteH, subgroupH, automorphisms, xIn Fact,
 		) {
-			given := b.Conjuncts(
-				hypotheses,
-				"M is a subfield",
-				"H is finite",
-				"H is a subgroup",
-				"H consists of automorphisms of M",
-				"x lies in M")
 			F, fDef := b.LetAs[FieldOps[A]]("F", "restrict_field(L, M)")
 			O, oDef := b.LetAs[Set[A]]("O", "«orbit»(H, x)")
 			P, pDef := b.LetAs[Fun[Nat, A]]("P", "«product»(F, O)")
 			fieldF := b.Have(
 				"the restriction to M is a field",
 				"field_on(F)",
-				By(Normalized, fDef, given[0], field.SubfieldFieldOn.Read(L).At(M)))
+				By(Normalized, fDef, subfieldM, field.SubfieldFieldOn.Read(L).At(M)))
 			finite := b.Have(
 				"the orbit is finite",
 				"finite(O)",
 				By(
 					Normalized,
-					given[1],
+					finiteH,
 					oDef,
 					finite_set.FiniteImage.At(
 						b.TermAs[Fun[Permutation[A], A]]("λq:permutation(A). permutation_map(q, x)"), H)))
-			preservesM := b.Have(
-				"every element of H permutes M",
-				"H ⊆ symmetric_group(M)",
-				Derive(func(c *Argument) {
-					opened := c.Unfolded(given[3], FieldAutomorphismsDef)
-					c.Show(
-						"automorphisms belong to the symmetric group of M",
-						BySets(opened))
-				}))
 			orbitInM := b.Have(
-				"every orbit point lies in M",
+				"every orbit point lies in M, an automorphism of M sending x into M",
 				"O ⊆ M",
-				BySets(oDef, given[4], preservesM, symmetric_group.SymmetricGroupMapsInto))
+				BySets(
+					oDef,
+					xIn,
+					automorphisms,
+					AutomorphismMapsInto.Inst[A]().At(b.TermAs[FieldOps[A]]("L"), K, M)))
 			orbitInF := b.Have(
 				"the orbit lies in the restricted field",
 				"O ⊆ F.carrier",
@@ -373,22 +359,17 @@ var FiniteOrbitPolynomial = finiteOrbitPolynomialThm{family.Add(registry.ProofEn
 					qIn := c.Assume()
 					automorphism := c.Have(
 						"q is an automorphism of M",
-						"q ∈ field_automorphisms(L, ∅, M)",
-						BySets(qIn, given[3]))
+						"q ∈ field_automorphisms(L, K, M)",
+						BySets(qIn, automorphisms))
 					qm := c.TermAs[Fun[A, A]]("permutation_map(q)")
 					hom := c.Have(
 						"q induces a ring homomorphism of the restricted field",
 						"ring_homomorphism(field_ring(F), field_ring(F), permutation_map(q))",
-						By(
-							Normalized,
-							fDef,
-							automorphism,
-							given[0],
-							AutomorphismRingHomomorphism.Read(L).At(c.TermAs[Set[A]]("∅"), M, q)))
+						By(Normalized, fDef, automorphism, subfieldM, AutomorphismRingHomomorphism.Read(L).At(K, M, q)))
 					stable := c.Have(
 						"q maps the orbit onto itself",
 						"image(permutation_map(q), O) = O",
-						By(Normalized, given[1], oDef, qIn, given[2], At(orbitStable, H, x, q)))
+						By(Normalized, finiteH, oDef, qIn, subgroupH, At(orbitStable, H, x, q)))
 					c.Show(
 						"naturality and orbit stability fix the product",
 						By(

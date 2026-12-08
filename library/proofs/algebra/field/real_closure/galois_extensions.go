@@ -277,13 +277,6 @@ var FiniteGaloisImaginaryAdjoin = finiteGaloisImaginaryAdjoinThm{family.Add(regi
 					fixesK,
 					field_automorphism.AutomorphismsBound.Read(fieldM).At(K, N),
 					finite_set.FiniteSubset.At(H, aut)))
-			ambient := a.Have(
-				"Forgetting the fixed base preserves field automorphisms",
-				"H ⊆ field_automorphisms(M, ∅, N)",
-				BySets(
-					fieldM,
-					fixesK,
-					field_automorphism.AutomorphismsAntitone.Read(fieldM).At(a.TermAs[Set[A]]("∅"), K, N)))
 			intermediate := a.Have(
 				"By the Galois correspondence the fixed field F of H is a subfield lying between K and N",
 				"subfield(M, fixed_field(N, H)) ∧ K ⊆ fixed_field(N, H) ∧ fixed_field(N, H) ⊆ N",
@@ -302,8 +295,8 @@ var FiniteGaloisImaginaryAdjoin = finiteGaloisImaginaryAdjoinThm{family.Add(regi
 					finiteH,
 					subN,
 					subgroupH,
-					ambient,
-					field_automorphism.ArtinFixedField.Read(fieldM).At(N, H)))
+					fixesK,
+					field_automorphism.ArtinFixedField.Read(fieldM).At(K, N, H)))
 			finiteTower := a.Have(
 				"Both parts of the intermediate tower are finite",
 				"finite_extension(M, K, fixed_field(N, H)) ∧ finite_extension(M, fixed_field(N, H), N)",

@@ -257,6 +257,34 @@ func (th dividesZeroThm) At(d Typed[Nat]) Fact {
 	return At(th.entry, d)
 }
 
+type divisibilityUnionFiniteSubsetThm struct{ entry *registry.ProofEntry }
+
+func (th divisibilityUnionFiniteSubsetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th divisibilityUnionFiniteSubsetThm) DepName() string { return th.entry.Name }
+
+func (th divisibilityUnionFiniteSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th divisibilityUnionFiniteSubsetThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th divisibilityUnionFiniteSubsetThm) At[Type0 TypePhantom](L Typed[Fun2[Nat, Type0, Bool]], S Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S)
+}
+
+type divisibilityUnionFiniteSubsetReading struct{ fact Fact }
+
+func (th divisibilityUnionFiniteSubsetReading) AsFact() Fact { return th.fact }
+
+func (th divisibilityUnionFiniteSubsetThm) Read(instance any) divisibilityUnionFiniteSubsetReading {
+	return divisibilityUnionFiniteSubsetReading{fact: Read(th.entry, instance)}
+}
+
+func (th divisibilityUnionFiniteSubsetReading) At[Type0 TypePhantom](L Typed[Fun2[Nat, Type0, Bool]]) Fact {
+	return th.fact.At(L)
+}
+
 type divisorQuotientThm struct{ entry *registry.ProofEntry }
 
 func (th divisorQuotientThm) Entry() *registry.ProofEntry { return th.entry }

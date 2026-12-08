@@ -79,7 +79,13 @@ one.
     `v = e` gets (`denied_value.go`): the equation joins the context as the
     definition it would be there, and a hypothesis it then reads ⊥ refutes
     it. `0 < g·u ⊢ 0 < u` over ℕ, `g·u = &1 ⊢ ¬(u = &0)` over ℤ, ℝ and ℂ,
-    `0 < r ∧ r = g·v ⊢ 0 < v`.
+    `0 < r ∧ r = g·v ⊢ 0 < v`. A target that denies a value to an
+    **application no ring reads** — `¬(g(w) = e)`, on ℕ `0 < g(w)` — is
+    read as a rewrite, an application being no variable of a rule: every
+    hypothesis that spells it is read with the value in its place, and one
+    that reads ⊥ under the others refutes the equation. `u·g(w) = w ∧
+    ¬(w = &0) ⊢ ¬(g(w) = &0)` at every carrier, under a policy that
+    admits it (`ArithPolicy.Applications`, a close's last rung).
   - **On ℕ a product is zero exactly where a factor is** (`nat_products.go`,
     `nat_arith.MulEqZero`): a hypothesis `a·b = 0` splits into `a = 0 ∨ b = 0`,
     and a product of the sequent whose factors are shown positive joins
@@ -212,8 +218,8 @@ one.
 - **Not decided.** Full ℤ completeness (an equation with no atom of
   coefficient ±1, cuts on rows Fourier–Motzkin itself derives, Cooper QE —
   beyond ℚ-Farkas, discreteness, the gcd-equality test, the rounding of a
-  row and the elimination of equations) and multi / nested-denominator ℝ
-  field clearing. See
+  row and the elimination of equations) and the ℝ divisors the clearing
+  has no evidence for. See
   [Future work](#future-work).
 
 ## What it provides
@@ -409,7 +415,9 @@ along the way. That expansion is a LOSS for exactly one shape — a SQUARE. A
 unconditionally), while its expansion `x² − 2xy + y²` needs `2xy ≤ x² + y²`,
 a sum-of-squares fact outside the fragment. So an atom whose every sub sits
 inside a square is left alone (`subNegOnlyInSquares`), and
-`⊢ &0 ≤ (x−y)·(x−y)` and `(x−y)·(x−y) ≤ c ⊢ &0 ≤ c` both close.
+`⊢ &0 ≤ (x−y)·(x−y)` and `(x−y)·(x−y) ≤ c ⊢ &0 ≤ c` both close. An even
+power at a literal exponent is such a square, `real_pow(x−y, 2)` as
+`(x−y)·(x−y)`.
 
 Only a square. Every other product carrying a sub still expands, because there
 the FOIL is what relates the product to its factors and nothing else does
@@ -443,6 +451,13 @@ are facts about the same thing. The TERM is untouched — only its linear form
 expands — so the pow handlers (sign, base and exponent monotonicity, the
 of_num bridge) go on meeting the spelling the author wrote, and none of the
 term growth the simp step avoids by unfolding only `c ≤ 1` is incurred.
+
+The base is read as it is read in a written-out product, a base that carries
+a subtraction or a negation included: `linOf` takes `real_pow(x−w, 2)` as
+the monomial `(x−w)·(x−w)`, the difference one atom, and the signed
+normalizer (`subneg.go` `signedNorm`) unfolds the power and multiplies the
+chain out. So the square guard, the sign rows and the expansion row meet
+one square in two spellings, with no case of their own for a power.
 
 The lockstep is the **chain**: each domain's unfold proves
 `pow(m, c) = m·(m·(…·1))`, the untrusted extraction reads that same chain, and
@@ -520,6 +535,8 @@ split*:
 | `nat_dist` | bridge `nat_dist(m,n) → (m−n)+(n−m)` into the monus layer | `nat_sub.go` |
 | `v = e` hyp, at every carrier | a target the hyps as written do not decide is decided with v read at e in the target and the context together: a value, or a definition, the definitions acyclic and a structure's own elements left alone | `variable_subst.go` |
 | a target `¬(v = e)`, at every carrier; on ℕ `0 < v` in each spelling | the value is read into the hypotheses as the definition it would be there, and a hypothesis it reads ⊥ refutes it | `denied_value.go` |
+| a target `¬(g(w) = e)` at an application no ring reads, at every carrier; on ℕ `0 < g(w)` | in a close's last rung (`ArithPolicy.Applications`): the value is put for the application in every hypothesis that spells it, and one that then reads ⊥ refutes it | `denied_value.go` |
+| two applications of one head no ring reads, under the ring's operations | in a close's last rung (`ArithPolicy.Applications`): the last firing of the rounds compares the applications the leaf spells by their arguments and rewrites one equal to an earlier one to it, through every hypothesis and the conclusion | `atom_arguments.go` |
 | a product `a·b`, on ℕ | a hypothesis `a·b = 0` splits into `a = 0 ∨ b = 0` (`MulEqZero`); a product of the sequent with both factors shown positive is enriched with `0 < a·b`, for a linear run and for the case split | `nat_products.go` |
 | a power `bᵉ`, on ℕ | a power of the sequent whose base is shown positive is enriched with `0 < bᵉ` (`PowPositive`); a hypothesis `bᵉ = 0` gives `b = 0` and `0 < e` (`PowEqZero`) | `nat_products.go` |
 | a comparison of two products, on ℕ | a goal `P·a ⋈ P·b` from `a ⋈ b`, factor by factor for two products with nothing shared, summand by summand for two sums, and from the hypotheses' comparisons scaled by the cofactors in sight; a hypothesis `P·a ⋈ P·b` with P shown positive enriched with `a ⋈ b`; a goal `a ⋈ b` from a `P·a ⋈ P·b` the hypotheses prove linearly | `nat_scaling.go` |
@@ -718,7 +735,7 @@ normalized definition — and the `>`/`≥` bridges +
 `real_sub`/`real_abs`/`real_max`/`real_min`/`real_sgn` defs; `CurryIffConj` for
 `LessEqAntisym`; `fromGeneral` for the `*Add2`/`*AddLeft`/`*MulLeft` / sign-of-product /
 move-across / pow-monotonicity families and `LessEqOfEq`, with `LessEqOfEqSwapped`
-derived; `negDiv.derive` for the negative-divisor field-clearing variants.
+derived.
 
 `initEngine` (`engine/cmd/xugo/main.go`) calls `serve.InstallNatBundle()` and
 `serve.InstallRealBundle()` at startup, so the engine's `arith` move and
@@ -848,25 +865,15 @@ MulRightNeg) — all bound by `serve.InstallRealBundle`. The
   div/rem). Closes the field fragment reducing to ring/linear/sign WITHOUT RCF:
   simp folds (`x/&1 → x`, `inv &1 → &1`); inverse cancellation (`y·inv y → &1`,
   `inv y·y → &1`, `y/y → &1` for `y ≠ &0`, via MulRightInverse/MulLeftInverse/DivRefl); and
-  **denominator clearing** — a comparison/equality atom `x ⋈ y/z` (or `x/z ⋈ y`) is
-  cleared to a division-free `x·z ⋈ y` via {Eq,LessEq,LessThan}DivMul{Left,Right}, discharging
-  the divisor's sign (`&0 < z` incl. a positive literal; `z < &0` the sign-flipped
-  lemma; unknown `z ≠ &0` splits on `z<&0 ∨ &0<z`). The cleared atom recurses through
-  the decider — a hyp-echo (a goal that is literally a hypothesis) closes a nonlinear
-  cleared atom that ℝ-linarith would otherwise defer. Out of scope (field frontier):
-  multiple/nested denominators, and a divisor with no derivable sign/nonzeroness.
+  **denominator clearing** — every comparison of a refutation that holds a
+  quotient, a hypothesis or the negated goal, is also read multiplied through
+  by its divisors (`real_clear.go`): an ordering on each divisor's strict
+  sign, an equation on its being nonzero, a nested divisor in a further round.
+  What stays out of reach is under [Future work](#future-work).
   A POSITIVE LITERAL divisor also clears as a hypothesis-free REWRITE
-  (`realClearLiteralDivSimp`, in the simp step), so it fires wherever the simp
-  runs — on hypotheses in the pre-simp as well as on goals. The clearing
-  handler PROVES a goal, so a division in a HYPOTHESIS never meets it, and
-  without the rewrite linarith would read `x/&2` as an atom unrelated to `x`;
-  with it `x/&2 ≤ y ⊢ x ≤ &2·y` closes. A
-  SYMBOLIC divisor stays the handler's: its sign is a proof obligation, not a
-  rewrite's business.
-  The positive-divisor clearing lemmas (`{Eq,LessEq,LessThan}DivMul{Left,Right}`) are
-  bound directly. The negative-divisor fields have no member to bind: the
-  install derives them from the positive ones (`negDiv.derive`,
-  `library/serve/real_bundle_neg_div.go`).
+  (`realClearLiteralDivSimp`, in the simp step), which asks for no sign and
+  fires wherever the simp runs, on hypotheses in the pre-simp as well as on
+  goals: with it `x/&2 ≤ y ⊢ x ≤ &2·y` closes.
 
 ### The `real_of_num` homomorphism collapse
 
@@ -1590,7 +1597,11 @@ IsStronger is what refuses a close whose fact the goal lacks;
 `ring_hyp_leaves_test.go` pins this), or an installed instance theorem
 (`StructureInstance`: ℂ's `complex_field.Field`, hyp-free). Every
 membership guard is discharged: on `𝕌` by `InUniv`, on another carrier
-from the context. The numerals are the additive powers of one,
+from the context — a resident `t ∈ c`, or at a set-builder carrier
+`{p | φ}` the membership's reading, φ at t, found by the pure reading
+and carried back across its bridge (`memberCtx.resident`; the table's
+`MembershipNormal` and `MembershipBridge`, prover/tactic's, installed
+as the instance normal form is). The numerals are the additive powers of one,
 `monoid_pow(add, zero, one, n)`,
 folded by comm_monoid.PowAdd at the additive
 monoid and comm_ring.AddPowMul; a literal spelled otherwise — the `zero`
@@ -1602,6 +1613,23 @@ exponent is the pow basis's chain; a field's `div(u, v)` is the quotient
 basis's `mul(u, inv(v))`; the equality move-across laws are DERIVED from
 group right cancellation, `SubAddNeg` and the identity laws rather than
 read.
+
+A power has the name of every definition that names it
+(`structure_power.go`): a constant defined as `monoid_pow(M, E, p, n)` —
+`polynomial_pow` — is, at a ring whose multiplication and one are M and
+E at the term's arguments, the same power. `Domain.matchPow` reads its
+base and exponent, so every reader of a power reads it (`linOf`, the
+ring's two normalizers, the signed normalizer, `poly`, `atoms`), and a
+proof starts from the definition's instance `⊢ c(…) = monoid_pow(mul,
+one, p, n)` (`structureRing.powerSpelling`): the unfold of a power
+through `ringVocab.powUnfolded`, which meets `powUnfold`'s chain from
+the term's own spelling (`powSpelling`, nil for num, real and int, whose
+power has one spelling), the membership of a power (`PowIn`), and the
+field's power law. The definitions are `StructureRingLaws.PowerDefinitions`,
+listed by `registry.DefinitionsApplying` and read through the proof's
+`LibraryReader` as the record equations are, so a definition is a
+recorded dependency of the proof that read a power through it and no
+root of the capability.
 
 Dispatch: an equation at a carrier that is not num / real / int, whose
 operators are the components of a fact available in the goal's
@@ -1663,6 +1691,18 @@ time. All three are one cancellation (`cancelFrom`): the equation times
 `PowEqZero` (`field.PowEqZeroOn`): it is not zero where its base is not,
 and a context equation `xⁿ = zero` gives `x = zero`.
 
+On a carrier set the memberships a decision checks ahead (`proveAtoms`)
+are those of the leaves of the ring's reading (`atoms`), and the leaves
+of a quotient and of the inverse of a product are their arguments', the
+laws that read them (`DivMulInv`, `InvMul`) being guarded there. A term
+taken from inside an atom is read on its own atoms' memberships, which
+the atom's does not carry: the argument of an inverse atom as the
+divisor of a unit fact, the argument of an inverse or the base of a
+symbolic power as the part whose evidence is read, a side with zero put
+for a divisor. The evidence (`residentNonzero`, `unitNonzero`) holds
+none for a term that lacks one, and `proveEqUnderZero` declines such a
+side, so `memberCtx.must` meets no guard the decision did not check.
+
 A
 POLYNOMIAL coefficient is the author's: `ScaleEquation` is what a `Scaled(c, h)`
 By premise adds — the congruence `{l = r} ⊢ c·l = c·r` under the
@@ -1686,7 +1726,8 @@ code, grep its prefix; to find the shared engines, look at the unprefixed files.
 | the pow basis, the quotient basis and the inverse basis (a literal power, a symbolic quotient, the inverse of a product read as monomials) | `pow_basis.go`, `quotient_basis.go` |
 | the ring normal form as a rewrite (`RingNormalizeRewrite`) | `ring_nf.go` |
 | ground congruence: a compound hypothesis equation substituted into the term the decider reads | `congruence_subst.go` |
-| the variable-sided rule (a hypothesis `v = e` read as a definition), and a target that denies a value decided by the same reading | `variable_subst.go`, `denied_value.go` |
+| the variable-sided rule (a hypothesis `v = e` read as a definition), and a target that denies a value — a variable's by the same reading, an application's by a rewrite | `variable_subst.go`, `denied_value.go` |
+| two applications of one head compared by their arguments: as a decision's target, and through a whole leaf in a close's last firing | `argument_congruence.go`, `atom_arguments.go` |
 | a zero-sided equation read in either orientation | `zero_sided.go` |
 | the structure ring (the ring at a ring or field record fact), a factor beside its inverse at a field, the refutation of an equation the context denies, and at a field the cancellation of a common factor and a power's zero test | `structure_ring.go`, `structure_unit_facts.go`, `structure_refute.go` |
 | a factor beside its inverse in a monomial: the cofactor search ℝ and the structure ring share | `unit_facts.go` |
@@ -1714,7 +1755,7 @@ code, grep its prefix; to find the shared engines, look at the unprefixed files.
 | linarith certificate replay (the `IsStronger` discharge) | `real_linarith.go` |
 | operator handlers — case splits + monotone/sign-of-product/square + field (`real_div`/`real_inv`) + `real_pow` + abs/sgn algebraic laws + `real_of_num` collapse | `real_ops.go` |
 | pairwise products, monomial sign rows, the cancellation from a hypothesis of a positive factor and, for an equation, of a factor that is not zero | `real_products.go`, `real_sign_rows.go`, `real_cancel.go` |
-| field evidence: a quotient by a numeral anywhere in the sequent — added, or multiplied by a cofactor — nonzeroness of a term, a factor beside its inverse in a monomial | `real_quotient.go`, `real_nonzero.go`, `real_unit_facts.go` |
+| field evidence: a quotient by a numeral anywhere in the sequent — added, or multiplied by a cofactor — nonzeroness of a term, a factor beside its inverse in a monomial; a comparison holding a quotient multiplied through by its divisors | `real_quotient.go`, `real_nonzero.go`, `real_unit_facts.go`, `real_clear.go` |
 | **int (`int` type)** | |
 | decide leaf + the full handler chain (`int_pow`/eq-subst/enum/`int_of_num` collapse/Image/`int_divides`/Euclidean `div`-`rem`/monotone/MulEqZero) | `int.go` |
 | `IntLemmaBundle` + ring leaves + `intRing` norm + the `IntOfRealThm` lift | `int_lemmas.go` |
@@ -1755,12 +1796,17 @@ panic, the only place orientation/shape drift against the bound theorems surface
   refutation (it is a sufficient condition for SAT). ℚ-Farkas, the rounding
   of a row, the elimination, monus and the hyp/COND splits cover the common
   corpus goals.
-- **ℝ field-clearing depth.** The denominator-clearing path handles one
-  outer division per atom; multi / nested denominators
-  (`a/b + c/d`, `a/(b/c)`, …) need a generalization. Full
-  division/inverse automation is demand-driven and unbuilt — the
-  sub-RCF / field suite decides the sign-known fragment plus
-  the positive-divisor clearing, which covers the common corpus goals.
+- **ℝ field-clearing depth.** Every comparison of a refutation holding a
+  quotient — goal or hypothesis, the quotient a side, factor or summand, by
+  one divisor or several — is read multiplied through by its divisors, an
+  ordering on each divisor's strict sign, an equation on its being nonzero,
+  a nested divisor in a further round (`real_clear.go`). Out of reach: an
+  ordering by a divisor only known nonzero, unless the `≠` is a hypothesis
+  the split turns into two signs; a divisor whose sign or nonzeroness is
+  neither stated nor a linear consequence (`p ≠ &0 ∧ q ≠ &0` does not clear
+  `a/(p/q) = b`; `a/(p/(q/r))` wants `&0 < q/r`); a quotient inside a
+  function's argument; more than twelve cleared comparisons in one
+  decision.
 - **`int` completeness frontier (ℤ-unique, demand-driven).** The
   rank-1 layer (gcd-equality test, gcd rounding cut, `Image` sign split,
   bounded / literal-divisor `int_divides`,

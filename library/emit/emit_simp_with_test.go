@@ -182,3 +182,29 @@ func TestEmit_SimpFusionKeepsResidentRulesBesideNamedRules(t *testing.T) {
 		})
 	}
 }
+
+func TestEmit_UnfusedSimpAtUsesItsHypothesisHandle(t *testing.T) {
+	env := makeTestEnv(t)
+	e, err := newEmitter(env.ProofService.LoadConstMeta, EmitOptions{Family: emitTestFamily}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	x := ext.WrapTerm(ext.Var("x", core.TypeA()))
+	rule := prop.MakeProp(x.Eq(x).Core())
+	pb := ext.NewPoolBuilder()
+	step := &proof.StepProto{
+		Goal: pb.PropRef(prop.MakeProp(x.Eq(x).Core(), ext.Var("p", core.TypeBool()))),
+		Step: &proof.StepProto_SimpWith{
+			SimpWith: &proof.SimpWithProto{AtHyp: 1, Rules: []*ext.HolPropProto{pb.PropRef(rule)}},
+		},
+	}
+	e.reader = ext.NewPoolReader(pb.Pool(), env.ProofService.LoadConstMeta)
+	e.walkMiniStep(step)
+	if got := e.emitMiniStep(step); !strings.HasPrefix(got, "ctx.SimpWithAt(ResidentHyp(") {
+		t.Errorf("content-addressed hypothesis rewrite: %s", got)
+	}
+	e.hypHandleByUse = map[_HypUse]string{{step: step}: "parts[2]"}
+	if got := e.emitMiniStep(step); !strings.HasPrefix(got, "ctx.SimpWithAt(parts[2], ") {
+		t.Fatalf("named hypothesis rewrite: %s", got)
+	}
+}

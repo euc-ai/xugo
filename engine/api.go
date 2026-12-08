@@ -194,7 +194,8 @@ type TacticReq struct {
 	// strip_quant then leaves the conclusion alone. Optional for
 	// "split_conj" and "def_expand": absent, they act on the conclusion;
 	// set, split_conj splits THAT conjunctive hypothesis into its
-	// conjuncts, the conjunction kept (Go: `a.Conjuncts(fact, …)`), and
+	// conjuncts, the conjunction kept and a conjunct already resident
+	// left as the hypothesis it is (Go: `a.Conjuncts(fact, …)`), and
 	// def_expand opens Const in THAT hypothesis alone, the unfolded
 	// statement joining the hypotheses beside the folded one (Go:
 	// `a.Unfolded(fact, <c's definition>)`).
@@ -993,6 +994,14 @@ const (
 	// sets, so an equation between set variables or constants, which
 	// funext leaves as applications too, carries no such line.
 	DiagSetEquation DiagnosticType = "set_equation"
+	// DiagOutermostSplit is informational, attached to a SUCCESSFUL
+	// `split_conj` of a conclusion of three or more flat conjuncts: how
+	// many conjuncts the conclusion holds, how many each of the two
+	// subgoals took — the split is at the outermost ∧, and
+	// `A ∧ B ∧ C` reads `(A ∧ B) ∧ C` — and that `split_conj_all` gives
+	// one subgoal a conjunct. Two subgoals from a wide conjunction read
+	// as a lost conjunct where a display cuts the first one short.
+	DiagOutermostSplit DiagnosticType = "outermost_split"
 	// DiagEngineFault is the diagnostic of a tactic that met an engine
 	// fault (fault.go) — a defect of the engine, where a tactic_failure
 	// is a move that did not apply. It carries no repair hint.

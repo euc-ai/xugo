@@ -10,6 +10,7 @@ A probability space is a measure space of total mass one. Expectation is its rea
 | `ExpectationDef` | expectation |
 | `ProbabilityBounds` | `probability_on(Ω, S, μ) ∧ E ∈ S ⇒ μ(E) ≤ &1 ∧ μ(Ω ∖ E) + μ(E) = &1` |
 | `ProbabilityEventFinite` | `probability_on(Ω, S, μ) ∧ E ∈ S ⇒ μ(E) ≠ extended_infinity ∧ μ(E) = extended_of_real(extended_to_real(μ(E)))` |
+| `ProbabilityContinuousFromBelow` | `probability_on(Ω, S, μ) ∧ (∀n. a(n) ∈ S) ∧ (∀n. a(n) ⊆ a(n + 1)) ∧ ⋃image(a, 𝕌) = Ω ⇒ (λn. extended_to_real(μ(a(n)))) ⟶ &1`: an increasing sequence of events exhausting Ω has masses tending to 1 |
 | `ProbabilitySigmaFinite` | `probability_on(Ω, S, μ) ⇒ sigma_finite_on(Ω, S, μ)` |
 | `ExpectationConstant` | `probability_on(Ω, S, μ) ⇒ real_integrable(Ω, S, μ, λx. c) ∧ expectation(Ω, S, μ, λx. c) = c` |
 | `SquareIntegrableIntegrable` | `probability_on(Ω, S, μ) ∧ real_measurable(Ω, S, Y) ∧ real_integrable(Ω, S, μ, λx. Y(x) * Y(x)) ⇒ real_integrable(Ω, S, μ, Y)` |

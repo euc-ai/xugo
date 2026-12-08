@@ -67,6 +67,25 @@ var InvertibleLatticePairDef = invertibleLatticePairDefThm{family.Define(registr
 	Deps: []registry.EntryLike{},
 })}
 
+// InvertiblePairGroupDef — `invertible_pair_group(R, A₀, A₁, A₀₁)`: the
+// invertible lattice pairs as a group under the chartwise product, with
+// the structure pair (A₀, A₁) as unit and the chartwise inverse.
+var InvertiblePairGroupDef = invertiblePairGroupDefThm{family.Define(registry.DefEntry{
+	Name:  "InvertiblePairGroupDef",
+	Key:   "prop_a4448d1d7b0b7d3e",
+	Const: "invertible_pair_group",
+	Type:  "ring_ops(A) → set(A) → set(A) → set(A) → group_ops(prod(set(A), set(A)))",
+	Equations: []string{
+		"∀R:ring_ops(A). ∀A₀ A₁ A₀₁:set(A). " +
+			"    invertible_pair_group(R, A₀, A₁, A₀₁) = " +
+			"    mk_group(lattice_pair_mul(R, A₀, A₁), " +
+			"        (A₀, A₁), " +
+			"        lattice_pair_inverse(R, A₀, A₁), " +
+			"        {N:prod(set(A), set(A)) | invertible_lattice_pair(R, A₀, A₁, A₀₁, N)})",
+	},
+	Deps: []registry.EntryLike{LatticePairMulDef, LatticePairInverseDef, InvertibleLatticePairDef},
+})}
+
 // LatticePairScaleDef — `lattice_pair_scale(a, M)`, written a · M: both
 // charts multiplied by the element a of the field.
 var LatticePairScaleDef = latticePairScaleDefThm{family.Define(registry.DefEntry{

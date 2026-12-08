@@ -124,22 +124,14 @@ var OfRealInv = ofRealInvThm{family.Add(registry.ProofEntry{
 	Key:  "prop_6483436194d50ff8",
 	Build: family.Theorem("∀x:real. complex_of_real(real_inv(x)) = complex_inv(complex_of_real(x))",
 		func(a *Argument, x *Expr[Real]) {
-			reals := a.TermAs[field.FieldOps[Real]]("restrict_field(real_field_ops, 𝕌)")
-			complexes := a.TermAs[field.FieldOps[Complex]]("restrict_field(complex_field_ops, 𝕌)")
-			realsWhole := a.Have(
-				"ℝ is a field on the whole of ℝ",
-				"field_on(restrict_field(real_field_ops, 𝕌))",
-				By(real_field.Field, field.FieldOnUniverse))
-			complexesWhole := a.Have(
-				"ℂ is a field on the whole of ℂ",
-				"field_on(restrict_field(complex_field_ops, 𝕌))",
-				By(Field, field.FieldOnUniverse))
+			reals := a.TermAs[field.FieldOps[Real]]("real_field_ops")
+			complexes := a.TermAs[field.FieldOps[Complex]]("complex_field_ops")
 			a.Show(
 				"the embedding respects zero, one and products, so it carries inverses to inverses",
 				By(
 					field.MapInv.At(reals, complexes, a.TermAs[Fun[Real, Complex]]("complex_of_real"), x),
-					realsWhole,
-					complexesWhole,
+					real_field.FieldOn,
+					FieldOn,
 					OfRealMul,
 					set_basic.InUniv))
 		}),

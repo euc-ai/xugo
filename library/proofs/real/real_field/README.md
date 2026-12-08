@@ -24,7 +24,10 @@ states its ring as an equation, `field_ring(real_field_ops) =
 real_ring`: both records pack the same operations. `Field` states
 `field(real_field_ops)`: its ring is `real_ring` by that equation, and
 the remaining cases are the inverse axioms, division and the
-distinctness of zero and one inherited from ℕ.
+distinctness of zero and one inherited from ℕ. `FieldOn` states
+`field_on(real_field_ops)`, the same field read on its carrier `𝕌`: a
+law of a field on a set is read at ℝ through it
+(`determinant.MatrixInverse.Read(real_field.FieldOn)`).
 
 ## The laws of the inverse and of division
 

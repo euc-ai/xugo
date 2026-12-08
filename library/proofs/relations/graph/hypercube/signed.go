@@ -6,7 +6,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
-	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -285,53 +284,6 @@ var BlockSigning = blockSigningThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
-// SumInsert splits a sum on the enlarged cube into its two sums on the
-// old cube. In the second sum each subset carries the new coordinate.
-var SumInsert = sumInsertThm{family.Add(registry.ProofEntry{
-	Name: "SumInsert",
-	Key:  "prop_bcc316b320afa4a4",
-	Build: family.Theorem(Statement{
-		Binders:    "∀i:A. ∀S:set(A). ∀f:(set(A) → real).",
-		Hypotheses: []string{"finite(S)", "i ∉ S"},
-		Conclusion: "sum({X:set(A) | X ⊆ insert(i, S)}, f) = " +
-			"sum(«vertices», f) + Σ_{X∈«vertices»} f(insert(i, X))",
-		Abbrev: Abbrev{
-			{Name: "vertices", Text: "{X:set(A) | X ⊆ S}"},
-			{Name: "upper", Text: "image(λX:set(A). insert(i, X), «vertices»)"},
-		},
-	}, func(a *Argument, i *Expr[A], S *Expr[Set[A]], f *Arrow[Set[A], Real], finiteS, fresh Fact) {
-		vertices := a.TermAs[Set[Set[A]]]("«vertices»")
-		upper := a.TermAs[Set[Set[A]]]("«upper»")
-		insertAt := a.TermAs[Fun[Set[A], Set[A]]]("λX:set(A). insert(i, X)")
-		separate := a.Have(
-			"the new coordinate separates the two slices",
-			"disjoint(«vertices», «upper»)",
-			BySets(fresh))
-		injective := a.Have(
-			"deleting the new coordinate recovers the original vertex",
-			"injective_on(«vertices», λX:set(A). insert(i, X))",
-			Unfold(functions.InjectiveOnDef),
-			BySets(fresh))
-		reindex := a.Have(
-			"insertion indexes the upper slice by the original vertices",
-			"sum(«upper», f) = Σ_{X∈«vertices»} f(insert(i, X))",
-			By(injective, real_sum.Image.At(vertices, insertAt, f), functions.ComposeApply))
-		finiteVertices := a.Have(
-			"a finite coordinate set has finitely many subsets",
-			"finite(«vertices»)",
-			By(finiteS, finite_set.FinitePowerset.At(S)))
-		a.Show(
-			"the slices cover the enlarged cube, so their disjoint sums add",
-			Simp(Fwd(finite_set.PowersetClauses)),
-			By(
-				finiteVertices,
-				separate,
-				reindex,
-				finite_set.FiniteImage.At(insertAt, vertices),
-				real_sum.Union.At(vertices, upper, f)))
-	}),
-})}
-
 // BlockAction evaluates a row of the doubled matrix on each slice. Its
 // off-diagonal identity blocks return the opposite slice at the same vertex.
 var BlockAction = blockActionThm{family.Add(registry.ProofEntry{
@@ -468,8 +420,8 @@ var BlockAction = blockActionThm{family.Add(registry.ProofEntry{
 					upperValue,
 					lowerValue,
 					opposite,
-					SumInsert.At(i, S, lowerRow),
-					SumInsert.At(i, S, upperRow)))
+					real_sum.SubsetsSumInsert.At(i, S, lowerRow),
+					real_sum.SubsetsSumInsert.At(i, S, upperRow)))
 		})
 	}),
 })}

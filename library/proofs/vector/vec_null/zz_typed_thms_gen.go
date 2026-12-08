@@ -13,6 +13,18 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+type boundedPowerImageNullThm struct{ entry *registry.ProofEntry }
+
+func (th boundedPowerImageNullThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th boundedPowerImageNullThm) DepName() string { return th.entry.Name }
+
+func (th boundedPowerImageNullThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th boundedPowerImageNullThm) At(n, m, q Typed[Nat], S Typed[Set[Fun[Nat, Real]]], f Typed[Fun2[Fun[Nat, Real], Nat, Real]], B, C Typed[Real]) Fact {
+	return At(th.entry, n, m, q, S, f, B, C)
+}
+
 type compactNullSlicesThm struct{ entry *registry.ProofEntry }
 
 func (th compactNullSlicesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -145,6 +157,30 @@ func (th nullSetDefThm) At(n Typed[Nat], S Typed[Set[Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, S)
 }
 
+type nullSetFiniteCubesThm struct{ entry *registry.ProofEntry }
+
+func (th nullSetFiniteCubesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nullSetFiniteCubesThm) DepName() string { return th.entry.Name }
+
+func (th nullSetFiniteCubesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nullSetFiniteCubesThm) At(n Typed[Nat], S Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, S)
+}
+
+type nullSetPositiveDimensionThm struct{ entry *registry.ProofEntry }
+
+func (th nullSetPositiveDimensionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nullSetPositiveDimensionThm) DepName() string { return th.entry.Name }
+
+func (th nullSetPositiveDimensionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nullSetPositiveDimensionThm) At(n Typed[Nat], S Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, S)
+}
+
 type nullSubsetThm struct{ entry *registry.ProofEntry }
 
 func (th nullSubsetThm) Entry() *registry.ProofEntry { return th.entry }
@@ -169,6 +205,54 @@ func (th nullSubsetReading) At(n Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
+type nullSwapCoordinatesThm struct{ entry *registry.ProofEntry }
+
+func (th nullSwapCoordinatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nullSwapCoordinatesThm) DepName() string { return th.entry.Name }
+
+func (th nullSwapCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nullSwapCoordinatesThm) At(n, i, j Typed[Nat], S Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, i, j, S)
+}
+
+type nullSwapCoordinatesReading struct{ fact Fact }
+
+func (th nullSwapCoordinatesReading) AsFact() Fact { return th.fact }
+
+func (th nullSwapCoordinatesThm) Read(instance any) nullSwapCoordinatesReading {
+	return nullSwapCoordinatesReading{fact: Read(th.entry, instance)}
+}
+
+func (th nullSwapCoordinatesReading) At(j Typed[Nat], S Typed[Set[Fun[Nat, Real]]]) Fact {
+	return th.fact.At(j, S)
+}
+
+type nullUnionThm struct{ entry *registry.ProofEntry }
+
+func (th nullUnionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nullUnionThm) DepName() string { return th.entry.Name }
+
+func (th nullUnionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nullUnionThm) At(n Typed[Nat], S, T Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, S, T)
+}
+
+type nullUnionReading struct{ fact Fact }
+
+func (th nullUnionReading) AsFact() Fact { return th.fact }
+
+func (th nullUnionThm) Read(instance any) nullUnionReading {
+	return nullUnionReading{fact: Read(th.entry, instance)}
+}
+
+func (th nullUnionReading) At(T Typed[Set[Fun[Nat, Real]]]) Fact {
+	return th.fact.At(T)
+}
+
 type nullZeroDimensionThm struct{ entry *registry.ProofEntry }
 
 func (th nullZeroDimensionThm) Entry() *registry.ProofEntry { return th.entry }
@@ -191,4 +275,16 @@ func (th openNonemptyNotNullThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th openNonemptyNotNullThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
 	return At(th.entry, n, U)
+}
+
+type paddedCubeSeriesSumThm struct{ entry *registry.ProofEntry }
+
+func (th paddedCubeSeriesSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th paddedCubeSeriesSumThm) DepName() string { return th.entry.Name }
+
+func (th paddedCubeSeriesSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th paddedCubeSeriesSumThm) At(m, N Typed[Nat], R Typed[Real]) Fact {
+	return At(th.entry, m, N, R)
 }

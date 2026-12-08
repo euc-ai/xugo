@@ -850,6 +850,61 @@ var FromSubtopology = fromSubtopologyThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// FromSubtopologyAt — a map continuous at a point of a subset s is
+// continuous there on the subspace s: the point is a point of the space in
+// s, and an open set about x that f carries into an open set v traces on s
+// an open set of the subspace about x, carried into v as well. No axiom of
+// either space enters.
+var FromSubtopologyAt = fromSubtopologyAtThm{family.Add(registry.ProofEntry{
+	Name: "FromSubtopologyAt",
+	Key:  "prop_80982d17db572b30",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀S:set(set(B)). ∀f:(A → B). ∀s:set(A). ∀x:A.",
+		Hypotheses: []string{
+			"continuous_map_at(T, S, f, x)",
+			"x ∈ s",
+		},
+		Conclusion: "continuous_map_at(subtopology(T, s), S, f, x)",
+	}, func(
+		a *Argument,
+		T *Expr[Set[Set[A]]],
+		S *Expr[Set[Set[B]]],
+		f *Arrow[A, B],
+		s *Expr[Set[A]],
+		x *Expr[A],
+		continuousAt, inS Fact,
+	) {
+		atX := a.Conjuncts(
+			a.Unfolded(continuousAt, ContinuousMapAtDef),
+			"x is a point of the space",
+			"f(x) is a point of the second space",
+			"every open set about f(x) receives an open set about x")
+		inSubspace := a.Have(
+			"x, a point of the space in s, is a point of the subspace",
+			"x ∈ ⋃subtopology(T, s)",
+			BySets(atX[0], inS, topological_space.SubtopologySpace.At(T, s)))
+		receives := a.Have(
+			"every open set v about f(x) receives an open set of the subspace about x",
+			"∀v:set(B). v ∈ S ∧ f(x) ∈ v ⇒ ∃u:set(A). u ∈ subtopology(T, s) ∧ x ∈ u ∧ ∀y:A. y ∈ u ⇒ f(y) ∈ v",
+			Derive(func(b *Argument) {
+				v := b.FixAs[Set[B]]("v")
+				around := b.Assume()
+				u, intoV := b.ObtainAs[Set[A]](
+					"f, continuous at x, carries some open u about x into v",
+					"∃u:set(A). u ∈ T ∧ x ∈ u ∧ ∀y:A. y ∈ u ⇒ f(y) ∈ v",
+					By(atX[2].At(v), around))
+				b.Take(b.TermAs[Set[A]]("u ∩ s"))
+				b.Show(
+					"its trace u ∩ s is open in the subspace, holds x and is carried into v",
+					BySets(intoV, inS, topological_space.TraceOpen.At(T, s, u)))
+			}))
+		a.Show(
+			"so f is continuous at x on the subspace",
+			Simp(Fwd(ContinuousMapAtDef)),
+			By(inSubspace, atX[1], receives))
+	}),
+})}
+
 // IntoSubtopology — a map is continuous into a subspace exactly when it
 // is continuous into the space and takes its values in the subset. The
 // subspace's points are the points of the second space in t, and its

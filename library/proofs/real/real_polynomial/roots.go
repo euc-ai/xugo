@@ -169,7 +169,6 @@ var DifferenceFactors = differenceFactorsThm{family.Add(registry.ProofEntry{
 								// 1, so n is too, and then n − 1 + 1 is n, which i
 								// does not pass.
 								By(
-									Normalized,
 									bounds,
 									num_segment.RestrictBelow.At(zero, top, i),
 									nat_order.LessEqTrans.At(one, i, n),

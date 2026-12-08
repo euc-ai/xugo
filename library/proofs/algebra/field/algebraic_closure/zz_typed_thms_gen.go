@@ -126,6 +126,37 @@ func (th algebraicClosureInHostThm) Read[S interface {
 	return algebraicClosureInHostReading[Car0]{fact: Read(th.entry, instance)}
 }
 
+type algebraicElementsAlgebraicallyClosedThm struct{ entry *registry.ProofEntry }
+
+func (th algebraicElementsAlgebraicallyClosedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th algebraicElementsAlgebraicallyClosedThm) DepName() string { return th.entry.Name }
+
+func (th algebraicElementsAlgebraicallyClosedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th algebraicElementsAlgebraicallyClosedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th algebraicElementsAlgebraicallyClosedThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k)
+}
+
+type algebraicElementsAlgebraicallyClosedReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th algebraicElementsAlgebraicallyClosedReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th algebraicElementsAlgebraicallyClosedThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) algebraicElementsAlgebraicallyClosedReading[Car0] {
+	return algebraicElementsAlgebraicallyClosedReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th algebraicElementsAlgebraicallyClosedReading[Car0]) At[Type0 TypePhantom](k Typed[Set[Type0]]) Fact {
+	return th.fact.At(k)
+}
+
 type algebraicElementsClosedThm struct{ entry *registry.ProofEntry }
 
 func (th algebraicElementsClosedThm) Entry() *registry.ProofEntry { return th.entry }
@@ -186,6 +217,37 @@ func (th algebraicExtensionBoundThm) Read[S interface {
 
 func (th algebraicExtensionBoundReading[Car0]) At[Type0, Type1 TypePhantom](ι Typed[Fun[Type1, Type0]], k Typed[Set[Type1]]) Fact {
 	return th.fact.At(ι, k)
+}
+
+type algebraicExtensionEmbeddingThm struct{ entry *registry.ProofEntry }
+
+func (th algebraicExtensionEmbeddingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th algebraicExtensionEmbeddingThm) DepName() string { return th.entry.Name }
+
+func (th algebraicExtensionEmbeddingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th algebraicExtensionEmbeddingThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th algebraicExtensionEmbeddingThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], T Typed[FieldOps[Type1]], D, E Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, T, D, E, f)
+}
+
+type algebraicExtensionEmbeddingReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th algebraicExtensionEmbeddingReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th algebraicExtensionEmbeddingThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) algebraicExtensionEmbeddingReading[Car0] {
+	return algebraicExtensionEmbeddingReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th algebraicExtensionEmbeddingReading[Car0]) At[Type0, Type1 TypePhantom](T Typed[FieldOps[Type1]], D, E Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.fact.At(T, D, E, f)
 }
 
 type algebraicExtensionRoomThm struct{ entry *registry.ProofEntry }
@@ -340,6 +402,64 @@ func (th chainUnionFieldOnThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th chainUnionFieldOnThm) At[Type0 TypePhantom](c Typed[Set[FieldOps[Type0]]], K Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(c, K)
+}
+
+type closedFieldEmbeddingThm struct{ entry *registry.ProofEntry }
+
+func (th closedFieldEmbeddingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedFieldEmbeddingThm) DepName() string { return th.entry.Name }
+
+func (th closedFieldEmbeddingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedFieldEmbeddingThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th closedFieldEmbeddingThm) At[Type0 TypePhantom](K Typed[FieldOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(K)
+}
+
+type closedFieldEmbeddingReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th closedFieldEmbeddingReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th closedFieldEmbeddingThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedFieldEmbeddingReading[Car0] {
+	return closedFieldEmbeddingReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type closedFieldImageContainsAlgebraicThm struct{ entry *registry.ProofEntry }
+
+func (th closedFieldImageContainsAlgebraicThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedFieldImageContainsAlgebraicThm) DepName() string { return th.entry.Name }
+
+func (th closedFieldImageContainsAlgebraicThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedFieldImageContainsAlgebraicThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th closedFieldImageContainsAlgebraicThm) At[Type0, Type1 TypePhantom](F Typed[FieldOps[Type0]], L Typed[FieldOps[Type1]], f Typed[Fun[Type0, Type1]], z Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(F, L, f, z)
+}
+
+type closedFieldImageContainsAlgebraicReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th closedFieldImageContainsAlgebraicReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th closedFieldImageContainsAlgebraicThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedFieldImageContainsAlgebraicReading[Car0] {
+	return closedFieldImageContainsAlgebraicReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th closedFieldImageContainsAlgebraicReading[Car0]) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type1]], f Typed[Fun[Type0, Type1]], z Typed[Type1]) Fact {
+	return th.fact.At(L, f, z)
 }
 
 type closedFieldSplitsThm struct{ entry *registry.ProofEntry }
@@ -645,6 +765,37 @@ func (th finiteAdjoinEmbeddingReading[Car0]) At[Type0, Type1 TypePhantom](T Type
 	return th.fact.At(T, K, S, f)
 }
 
+type finiteExtensionEmbeddingThm struct{ entry *registry.ProofEntry }
+
+func (th finiteExtensionEmbeddingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteExtensionEmbeddingThm) DepName() string { return th.entry.Name }
+
+func (th finiteExtensionEmbeddingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteExtensionEmbeddingThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th finiteExtensionEmbeddingThm) At[Type0, Type1 TypePhantom](L Typed[FieldOps[Type0]], T Typed[FieldOps[Type1]], D, E Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(L, T, D, E, f)
+}
+
+type finiteExtensionEmbeddingReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th finiteExtensionEmbeddingReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th finiteExtensionEmbeddingThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) finiteExtensionEmbeddingReading[Car0] {
+	return finiteExtensionEmbeddingReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th finiteExtensionEmbeddingReading[Car0]) At[Type0, Type1 TypePhantom](T Typed[FieldOps[Type1]], D, E Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.fact.At(T, D, E, f)
+}
+
 type fixedFieldEmbeddingExtendsThm struct{ entry *registry.ProofEntry }
 
 func (th fixedFieldEmbeddingExtendsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -674,6 +825,37 @@ func (th fixedFieldEmbeddingExtendsThm) Read[S interface {
 
 func (th fixedFieldEmbeddingExtendsReading[Car0]) At[Type0 TypePhantom](G Typed[FieldOps[Type0]], ι Typed[Fun[Type0, Type0]]) Fact {
 	return th.fact.At(G, ι)
+}
+
+type integrallyClosedLyingOverThm struct{ entry *registry.ProofEntry }
+
+func (th integrallyClosedLyingOverThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integrallyClosedLyingOverThm) DepName() string { return th.entry.Name }
+
+func (th integrallyClosedLyingOverThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integrallyClosedLyingOverThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integrallyClosedLyingOverThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]], x Typed[Type0], m Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, S, x, m)
+}
+
+type integrallyClosedLyingOverReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th integrallyClosedLyingOverReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th integrallyClosedLyingOverThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) integrallyClosedLyingOverReading[Car0] {
+	return integrallyClosedLyingOverReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th integrallyClosedLyingOverReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]], x *Member[Type0, Car0], m Typed[Set[Type0]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(S, x, m), x)
 }
 
 type maximalAlgebraicExtensionThm struct{ entry *registry.ProofEntry }
@@ -918,6 +1100,37 @@ func (th nonzeroValueThm) Read[S interface {
 
 func (th nonzeroValueReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
+}
+
+type nthRootInClosedFieldThm struct{ entry *registry.ProofEntry }
+
+func (th nthRootInClosedFieldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nthRootInClosedFieldThm) DepName() string { return th.entry.Name }
+
+func (th nthRootInClosedFieldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nthRootInClosedFieldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th nthRootInClosedFieldThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], u Typed[Type0], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(F, u, n)
+}
+
+type nthRootInClosedFieldReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th nthRootInClosedFieldReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th nthRootInClosedFieldThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) nthRootInClosedFieldReading[Car0] {
+	return nthRootInClosedFieldReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th nthRootInClosedFieldReading[Car0]) At[Type0 TypePhantom](u *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(u, n), u)
 }
 
 type positiveDegreeRootThm struct{ entry *registry.ProofEntry }

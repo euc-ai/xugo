@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_complex_duality"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/registry"
@@ -273,7 +274,7 @@ func (th connectingMapDefinableReading[Car0]) AsFact() Fact { return th.fact }
 
 func (th connectingMapDefinableThm) Read[S interface {
 	proof.StructurePhantom
-	chain_complex.ShortExactCochainComplexesStructure | proof.AnyStructure
+	cohomology_long_exact.ShortExactCochainComplexesStructure | proof.AnyStructure
 }, Car0 on.Carrier](instance proof.Instance[S, Car0]) connectingMapDefinableReading[Car0] {
 	return connectingMapDefinableReading[Car0]{fact: Read(th.entry, instance)}
 }

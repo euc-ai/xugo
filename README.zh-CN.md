@@ -17,7 +17,7 @@ XuGo 是为此原生设计的人与 AI 共同做数学的基础设施：
 
 XuGo 基于 Go 语言建立。人和 AI 一起决定证明的目标和结构，AI 探索证明，逻辑内核检查推导。在 XuGo 里，一条定理是一个变量，一个数学章节是一个 Go pkg，整座数学库就是一个可以直接编译、运行和复用的软件工程。
 
-XuGo 以极小的概念集合同时托起分析、拓扑、数论、模型论、无穷范畴、代数几何、概率论与因果推理，且不产生类型搬运内耗。XuGo 已经覆盖的数学内容可见 [Corpus](https://xugo.ai/corpus/)。XuGo 已经证明的代表性定理可见[重要定理](https://xugo.ai/zh/landmarks.html)。
+XuGo 以极小的概念集合同时托起分析、拓扑、数论、模型论、无穷范畴、代数几何、概率论与因果推理，且不产生类型搬运内耗。XuGo 已经覆盖的数学内容可见 [Corpus](https://xugo.ai/corpus/)。XuGo 已经证明的代表性定理可见[重要定理](https://xugo.ai/zh/landmarks)。
 
 <details>
 <summary>XuGo 是给 AI agent 用的还是给人用的？</summary>
@@ -38,7 +38,7 @@ XuGo 为双方安排了清晰的分工，把数学方向、品味与结构取舍
 
 引擎的进步降低了证明与重构的成本，数学结构的提纯又减少了重复劳动，并暴露出下一轮值得改进的工具需求。快速编译与重放使这两种改进能够高频发生：工具越完善，证明与重构越容易；数学结构越精炼，后续证明越能直达关键。定理库的增长持续改善着生产它的工具和组织它的概念，并为发现数学上新的结构创造条件。
 
-关于人机协作与双循环重构机制，请参阅 [XuGo 的实践](https://xugo.ai/zh/practice.html)。
+关于人机协作与双循环重构机制，请参阅 [XuGo 的实践](https://xugo.ai/zh/practice)。
 </details>
 
 <details>
@@ -62,7 +62,7 @@ XuGo 为双方安排了清晰的分工，把数学方向、品味与结构取舍
 - **一个能在本地仓库里工作的 AI agent**。Claude Code、Codex 或 Gemini 都可以。
 - **一个你自己感兴趣的数学目标**。
 
-关于人机协作机制请参阅 [XuGo 的实践](https://xugo.ai/zh/practice.html)。
+关于人机协作机制请参阅 [XuGo 的实践](https://xugo.ai/zh/practice)。
 </details>
 
 <details>
@@ -78,10 +78,10 @@ XuGo 的设计选择旨在解决三个在传统定理证明器中难以兼顾的
 
 XuGo 关心的不只是“能否用机器验算某条已知定理”，而是实践一种新的数学研究方式。XuGo 的证明明确记录中间结论和所用前提，人与 agent 因而可以比较不同章节的论证，把重复步骤提取为公共引理，并检查哪些假设其实并不需要。原来只服务于一个问题的局部论证因而可能成为适用于更多对象的一般定理。快速编译和证明重放，让“提取引理、修改引用、验证结果”的循环迭代能够成为日常工作。
 
-关于这种迭代机制请参阅 [XuGo 的实践](https://xugo.ai/zh/practice.html)。
+关于这种迭代机制请参阅 [XuGo 的实践](https://xugo.ai/zh/practice)。
 
 
-关于底层架构的细节请参阅[架构](https://xugo.ai/zh/architecture.html)。
+关于底层架构的细节请参阅[架构](https://xugo.ai/zh/architecture)。
 </details>
 
 
@@ -93,7 +93,7 @@ XuGo 关心的不只是“能否用机器验算某条已知定理”，而是实
 
 把下面这段发给能运行终端命令的 AI：
 
-> 请帮我安装 XuGo。克隆 https://github.com/euc-ai/xugo.git，阅读仓库里的 skill 文档，按 go.mod 的要求准备 Go，并在仓库根目录构建 xugo。然后在本地打开 browse 页面。完成后告诉我仓库装在哪里，以及页面的访问地址。
+> 请帮我安装 XuGo。克隆 <https://github.com/euc-ai/xugo.git>，阅读仓库里的 skill 文档，按 go.mod 的要求准备 Go，并在仓库根目录构建 xugo。然后在本地打开 browse 页面。完成后告诉我仓库装在哪里，以及页面的访问地址。
 
 **自己在终端安装**
 
@@ -230,7 +230,7 @@ theorem inner_mul_inner_self_le (x y : F) :
 
 卡片不允许循环论证或隐藏假设。XuGo 内置的检查确保了：1. 整个依赖图必须无环。2. 自动计算工具（如自动算数工具 Omega）不能依赖卡片。3. 新常量的定义（如用选择算子构造对象）不能建立在卡片之上。再加上重放时要求证明实际读取的依赖与记录一致，定理的依赖列表里看到的卡片，就是它的证明被记录到的全部未证假设。
 
-关于卡片的使用方式详情请参阅 [XuGo 的实践](https://xugo.ai/zh/practice.html)。
+关于卡片的使用方式详情请参阅 [XuGo 的实践](https://xugo.ai/zh/practice)。
 </details>
 
 
@@ -255,7 +255,7 @@ XuGo 的做法是：第一，它把所有结构条件都写成集合上的显式
 
 在这个过程中，Agent 利用显式依赖图做逻辑拆解与代码去重，而人类则与独立评审 Agent 一起做数学审美上的裁定。人类教科书的定义粒度是为了适应人类的工作记忆，而 XuGo 允许我们按照逻辑的真实受力结构来重新切割数学概念——这正是新的数学结构潜在发生的地方。
 
-关于人机协作与重构机制请参阅 [XuGo 的实践](https://xugo.ai/zh/practice.html)。
+关于人机协作与重构机制请参阅 [XuGo 的实践](https://xugo.ai/zh/practice)。
 </details>
 
 

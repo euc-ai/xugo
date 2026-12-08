@@ -3,7 +3,12 @@
 // with a common end join into one, so two path-connected sets sharing a
 // point unite to one; continuous maps carry path-connected sets to
 // path-connected sets; and every interval of the line is path-connected,
-// by the straight path.
+// by the straight path. A map with its values in a subspace is a path in
+// the subspace exactly when it is one in the space, so a subset of the
+// subspace is path-connected in the one exactly when in the other. The
+// trace of a path is compact and path-connected, and so is an arc, the
+// trace of a homeomorphism of ⟦0, 1⟧; a path that meets a closed set meets
+// it a first time.
 
 package path_connected
 
@@ -14,9 +19,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
+	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/connected"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -732,5 +739,265 @@ var IntervalPathConnected = intervalPathConnectedThm{family.Add(registry.ProofEn
 										ByArith())))
 						})),
 				))
+		}),
+})}
+
+// ---------------------------------------------------------------------------
+// Paths in a subspace
+// ---------------------------------------------------------------------------
+
+// PathInSubtopology — a map whose values on ⟦0, 1⟧ lie in W is a path in
+// the subspace W exactly when it is a path in the space: a map into W is
+// continuous into the subspace exactly when it is continuous into the space.
+var PathInSubtopology = pathInSubtopologyThm{family.Add(registry.ProofEntry{
+	Name: "PathInSubtopology",
+	Key:  "prop_d6bdd96b729c9573",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀W:set(A). ∀g:(real → A).",
+		Hypotheses: []string{
+			"image(g, ⟦&0, &1⟧) ⊆ W",
+		},
+		Conclusion: "path_in(subtopology(T, W), g) ⇔ path_in(T, g)",
+	},
+		func(a *Argument, T *Expr[Set[Set[A]]], W *Expr[Set[A]], g *Arrow[Real, A], inside Fact) {
+			unit := a.TermAs[Set[Set[Real]]]("subtopology(real_topology, ⟦&0, &1⟧)")
+			intoW := a.Have(
+				"g carries each point of the unit interval into W",
+				"∀t:real. t ∈ ⋃subtopology(real_topology, ⟦&0, &1⟧) ⇒ g(t) ∈ W",
+				By(inside, UnitIntervalPoints, set_image.ImageSubsetIff))
+			a.Show(
+				"a map into W is continuous into the subspace W exactly when it is continuous into the space",
+				Unfold(PathInDef),
+				By(intoW, continuous.IntoSubtopology.At(unit, T, g, W)))
+		}),
+})}
+
+// PathConnectedInSubtopology — a subset k of s is path-connected in the
+// subspace s exactly when it is path-connected in the space: k lies in the
+// points of the one exactly when in those of the other, and a map whose
+// values lie in k is a path in the one exactly when in the other.
+var PathConnectedInSubtopology = pathConnectedInSubtopologyThm{family.Add(registry.ProofEntry{
+	Name: "PathConnectedInSubtopology",
+	Key:  "prop_41e752491e245fb",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀s k:set(A).",
+		Hypotheses: []string{
+			"k ⊆ s",
+		},
+		Conclusion: "path_connected_in(subtopology(T, s), k) ⇔ path_connected_in(T, k)",
+	},
+		func(a *Argument, T *Expr[Set[Set[A]]], s, k *Expr[Set[A]], inside Fact) {
+			points := a.Have(
+				"k lies in the points of the subspace, those of the "+
+					"space in s, exactly when it lies in those of the space",
+				"k ⊆ ⋃subtopology(T, s) ⇔ k ⊆ ⋃T",
+				Simp(Fwd(topological_space.SubtopologySpace), Fwd(set_order.SubsetInter)),
+				By(inside))
+			paths := a.Have(
+				"a map whose values lie in k, and so in s, is a path "+
+					"in the subspace exactly when it is one in the space",
+				"∀g:(real → A). image(g, ⟦&0, &1⟧) ⊆ k ⇒ (path_in(subtopology(T, s), g) ⇔ path_in(T, g))",
+				By(inside, At(PathInSubtopology, T, s), set_order.SubsetTrans))
+			a.Show(
+				"so the same paths join the same points of k in both",
+				Unfold(PathConnectedInDef),
+				By(points, paths))
+		}),
+})}
+
+// ---------------------------------------------------------------------------
+// The values of a path
+// ---------------------------------------------------------------------------
+
+// PathIntervalImage — a path carries an interval of times in ⟦0, 1⟧ to a
+// path-connected set: the interval is path-connected in the line, so in the
+// unit interval, which holds it, and the path is continuous there.
+var PathIntervalImage = pathIntervalImageThm{family.Add(registry.ProofEntry{
+	Name: "PathIntervalImage",
+	Key:  "prop_5436a17c329aa716",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀p:(real → A). ∀s:set(real).",
+		Hypotheses: []string{
+			"path_in(T, p)",
+			"real_interval(s)",
+			"s ⊆ ⟦&0, &1⟧",
+		},
+		Conclusion: "path_connected_in(T, image(p, s))",
+	},
+		func(
+			a *Argument,
+			T *Expr[Set[Set[A]]],
+			p *Arrow[Real, A],
+			s *Expr[Set[Real]],
+			path, interval, inside Fact,
+		) {
+			line := a.TermAs[Set[Set[Real]]]("real_topology")
+			unit := a.TermAs[Set[Real]]("⟦&0, &1⟧")
+			inUnit := a.Have(
+				"s, an interval, is path-connected in the line, and so in the unit interval, which holds it",
+				"path_connected_in(subtopology(real_topology, ⟦&0, &1⟧), s)",
+				By(interval, inside, IntervalPathConnected.At(s), PathConnectedInSubtopology.At(line, unit, s)))
+			a.Show(
+				"p, continuous on the unit interval, carries it to a path-connected set",
+				By(ImagePathConnected.Read(a.Unfolded(path, PathInDef)), inUnit))
+		}),
+})}
+
+// PathTrace — the trace of a path, its values on ⟦0, 1⟧, is a compact
+// path-connected set holding the two ends of the path: the unit interval
+// is a compact interval, and the path is continuous on it.
+var PathTrace = pathTraceThm{family.Add(registry.ProofEntry{
+	Name: "PathTrace",
+	Key:  "prop_6d8ca5e7c7dd21f",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀g:(real → A).",
+		Hypotheses: []string{
+			"path_in(T, g)",
+		},
+		Conclusion: "compact_in(T, «trace») ∧ " +
+			"path_connected_in(T, «trace») ∧ " +
+			"g(&0) ∈ «trace» ∧ " +
+			"g(&1) ∈ «trace»",
+		Abbrev: Abbrev{
+			{Name: "trace", Text: "image(g, ⟦&0, &1⟧)"},
+		},
+	},
+		func(a *Argument, T *Expr[Set[Set[A]]], g *Arrow[Real, A], path Fact) {
+			unit := a.TermAs[Set[Real]]("⟦&0, &1⟧")
+			continuousOnUnit := a.Unfolded(path, PathInDef)
+			compactUnit := a.Have(
+				"⟦0, 1⟧ is compact in the line, and so in its own subspace",
+				"compact_in(subtopology(real_topology, ⟦&0, &1⟧), ⟦&0, &1⟧)",
+				By(real_topology.ClosedIntervalCompact, compact.CompactInOwnSubtopology))
+			interval := a.Have(
+				"⟦0, 1⟧ is an interval: a real between two of its points lies between 0 and 1",
+				"real_interval(⟦&0, &1⟧)",
+				Unfold(real_topology.RealIntervalDef),
+				ByArith())
+			a.Show(
+				"so the trace is compact and path-connected, and holds the values at 0 and 1",
+				SplitConjAll(
+					Case(
+						"g, continuous on the unit interval, carries it to a compact set",
+						By(continuous.ImageCompact.Read(continuousOnUnit), compactUnit)),
+					Case(
+						"and the interval ⟦0, 1⟧ to a path-connected set",
+						By(path, interval, PathIntervalImage.At(T, g, unit), set_order.SubsetRefl)),
+					Case(
+						"g starts at its value at 0",
+						By(set_image.FunInImage)),
+					Case(
+						"and ends at its value at 1",
+						By(set_image.FunInImage))))
+		}),
+})}
+
+// ArcCompactPathConnected — an arc, a set homeomorphic to the unit
+// interval, is compact and path-connected: a homeomorphism of ⟦0, 1⟧ onto
+// it is a path whose trace is the arc.
+var ArcCompactPathConnected = arcCompactPathConnectedThm{family.Add(registry.ProofEntry{
+	Name: "ArcCompactPathConnected",
+	Key:  "prop_eaac0eed69c129d5",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀j:set(A).",
+		Hypotheses: []string{
+			"j ⊆ ⋃T",
+			"homeomorphic(subtopology(real_topology, ⟦&0, &1⟧), subtopology(T, j))",
+		},
+		Conclusion: "compact_in(T, j) ∧ path_connected_in(T, j)",
+	},
+		func(a *Argument, T *Expr[Set[Set[A]]], j *Expr[Set[A]], inside, arc Fact) {
+			unit := a.TermAs[Set[Set[Real]]]("subtopology(real_topology, ⟦&0, &1⟧)")
+			subspace := a.TermAs[Set[Set[A]]]("subtopology(T, j)")
+			g, homeomorphism := a.ObtainAs[Fun[Real, A]](
+				"take a homeomorphism g of the unit interval onto the subspace on j",
+				"∃g:(real → A). homeomorphic_map(subtopology(real_topology, ⟦&0, &1⟧), subtopology(T, j), g)",
+				By(arc, continuous.HomeomorphicDef))
+			path := a.Have(
+				"g is a path in the space, continuous into the subspace on j",
+				"path_in(T, g)",
+				By(
+					PathInDef,
+					continuous.HomeomorphismContinuous.Read(homeomorphism),
+					continuous.IntoSubtopology.At(unit, T, g, j)))
+			onto := a.Have(
+				"g carries the points of the unit interval onto those of the subspace on j",
+				"image(g, ⋃subtopology(real_topology, ⟦&0, &1⟧)) = ⋃subtopology(T, j)",
+				By(homeomorphism, continuous.HomeomorphismIffOpenBijection.At(unit, subspace, g)))
+			unitPoints := a.Have(
+				"the points of the unit interval, a subspace of the line, are those of ⟦0, 1⟧",
+				"⋃subtopology(real_topology, ⟦&0, &1⟧) = ⟦&0, &1⟧",
+				Simp(
+					Fwd(topological_space.SubtopologySpace),
+					Fwd(real_topology.RealSpace),
+					Fwd(set_algebra.InterUniv)),
+				Basic())
+			arcPoints := a.Have(
+				"the points of the subspace on j are those of j, which lies in the space",
+				"⋃subtopology(T, j) = j",
+				BySets(inside, topological_space.SubtopologySpace.At(T, j)))
+			a.Show(
+				"so j, the trace of the path g, is compact and path-connected",
+				By(onto, unitPoints, arcPoints, path, PathTrace.At(T, g)))
+		}),
+})}
+
+// PathFirstEntry — a path that meets a closed set meets it a first time: the
+// times at which it lies in the set are the preimage of a closed set, so
+// closed in ⟦0, 1⟧ and compact, and their infimum is the first of them.
+var PathFirstEntry = pathFirstEntryThm{family.Add(registry.ProofEntry{
+	Name: "PathFirstEntry",
+	Key:  "prop_49e72f3513c4e941",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀p:(real → A). ∀c:set(A). ∀u:real.",
+		Hypotheses: []string{
+			"path_in(T, p)",
+			"closed_in(T, c)",
+			"u ∈ ⟦&0, &1⟧",
+			"p(u) ∈ c",
+		},
+		Conclusion: "∃v:real. v ∈ ⟦&0, &1⟧ ∧ p(v) ∈ c ∧ (∀w:real. w ∈ ⟦&0, &1⟧ ∧ w < v ⇒ p(w) ∉ c)",
+		Abbrev: Abbrev{
+			{Name: "hits", Text: "preimage_on(⋃subtopology(real_topology, ⟦&0, &1⟧), p, c)"},
+		},
+	},
+		func(
+			a *Argument,
+			T *Expr[Set[Set[A]]],
+			p *Arrow[Real, A],
+			c *Expr[Set[A]],
+			u *Expr[Real],
+			path, closed, uIn, hit Fact,
+		) {
+			hits := a.TermAs[Set[Real]]("«hits»")
+			continuousOnUnit := a.Unfolded(path, PathInDef)
+			closedInUnit := a.Have(
+				"the times at which p lies in c are the preimage of c "+
+					"under p, continuous on the unit interval, so closed there",
+				"closed_in(subtopology(real_topology, ⟦&0, &1⟧), «hits»)",
+				By(closed, continuousOnUnit, continuous.ClosedPreimage))
+			closedInLine := a.Have(
+				"so they lie in ⟦0, 1⟧ and are closed in the line, where ⟦0, 1⟧ is closed",
+				"closed_in(real_topology, «hits») ∧ «hits» ⊆ ⟦&0, &1⟧",
+				By(
+					closedInUnit,
+					real_topology.ClosedIntervalClosed,
+					topological_space.ClosedInClosedSubtopology.Read(real_topology.RealTopology)))
+			compactHits := a.Have(
+				"a closed set inside the compact ⟦0, 1⟧ is compact",
+				"compact_in(real_topology, «hits»)",
+				By(closedInLine, real_topology.ClosedIntervalCompact, compact.ClosedSubsetCompact))
+			nonempty := a.Have(
+				"u is one of those times, so there are some",
+				"«hits» ≠ ∅",
+				BySets(uIn, hit, UnitIntervalPoints.At(u)))
+			first := a.Have(
+				"so the compact set of those times holds its infimum, the least of them",
+				"inf(«hits») ∈ «hits» ∧ (∀x:real. x ∈ «hits» ⇒ inf(«hits») ≤ x)",
+				By(compactHits, nonempty, real_topology.InfCompactAttained.At(hits)))
+			a.Take(a.TermAs[Real]("inf(«hits»)"))
+			a.Show(
+				"the infimum is a time of ⟦0, 1⟧ at which p lies in c, and an earlier such time would lie below it",
+				ByArith(first, UnitIntervalPoints))
 		}),
 })}

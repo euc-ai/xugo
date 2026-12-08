@@ -377,31 +377,41 @@ It is a command, not an RPC, and drives no engine.
 The site is two pages and the files they paint, and a page holds no
 graph: it asks for its data.
 
-- `/` (`index.html`) is the family graph (`query graph families`). A
-  family clicked is locked and read in the sidebar: what its README
-  opens with, the families nearest it either way, and its definitions,
-  theorems and cards by name, each a link. The page opens at a font size
-  of 6 px, whatever the screen. The address names the locked family and
-  a font size other than 6 (`?family=<name>&size=10`).
-- `proof.html?m=<member>` is the member's graph (`query graph proof`),
-  the member named by its id, `<family>.<Name>`. The sidebar gives the
-  node read — its statement, its gloss, what it stands on and what
-  stands on it, each name a link to that member's page — and a node
-  clicked twice opens its page. A definition's page draws what it is
-  built from and who uses it, and its sidebar lists both. The address
-  names the grain and the font size (`&grain=deep&size=14`), and a link
-  carries both along; the grains are offered where they draw different
-  graphs.
-- `member/<family>/<Name>.html` is a member's page as a file of its
-  own: the same page, painted by the same script, with its title, a
-  description and the sidebar the script writes on opening written into
-  it, for a reader that runs no script, a search engine's among them; a
-  script that runs hides that sidebar and writes its own. Its base
-  address is the site's directory. Served, every member has one; a site
-  written holds those of the members `--landmarks DIR` names, the rows
-  of DIR's `landmarks.json`, each titled with what its row says it is.
-- On either page a click on the drawing's blank, a drag aside, clears
-  the lock and the search, as the Clear focus button does.
+- `/` (`index.html`) is the family graph (`query graph families`), the
+  drawing alone until a family is clicked. A family clicked is locked
+  and read in the sidebar: its gloss, what its README opens with, the
+  families nearest it either way, and its definitions, theorems and
+  cards by name, each a link. The page opens at a font size of 8 px,
+  whatever the screen. The address names the locked family and a font
+  size other than 8 (`?family=<name>&size=10`).
+- `proof?m=<member>` (`proof.html`) is the member's graph (`query graph
+  proof`), the member named by its id, `<family>.<Name>`. The sidebar
+  gives the node read — its gloss, its statement cut a line per part,
+  its reading, a card's route, what it stands on and what stands on it,
+  each name a link to that member's page — and a node clicked twice
+  opens its page. A definition's page draws what it is built from and
+  who uses it, and its sidebar lists both. The page opens at a font size
+  of 12 px. The address names the grain and a font size other than 12
+  (`&grain=deep&size=14`), and a link carries both along; the grains are
+  offered where they draw different graphs.
+- `member/<family>/<Name>` (`member/<family>/<Name>.html`) is a member's
+  page as a file of its own: the same page, painted by the same script,
+  with its title, a description and the sidebar the script writes on
+  opening written into it, for a reader that runs no script, a search
+  engine's among them; a script that runs hides that sidebar and writes
+  its own. Its base address is the site's directory. Served, every
+  member has one; a site written holds those of the members `--landmarks
+  DIR` names, the rows of DIR's `landmarks.json`, each titled with what
+  its row says it is, and every link the site writes to one of those
+  members, from a search, a sidebar or a node, leads to its page of its
+  own.
+- On either page the zoom in the drawing's bottom left corner sets the
+  font size, a whole pixel from 6 to 24, and a click on the size it
+  shows takes it back to the size the page opened at; a click on the
+  drawing's blank, a drag aside, clears the lock and the search, as the
+  Clear focus button does; and the divider before the sidebar is dragged
+  to set its width, between a quarter and two fifths of the window,
+  which every page then keeps.
 - `data/families.json` is the family graph's layout.
   `data/family/<family>.json` is what the site says of a family and of
   each of its units, once: the family's gloss and its README's
@@ -419,6 +429,9 @@ graph: it asks for its data.
   the nearest name first, and lists the first 40. It reads the families'
   files, at the first search.
 
+A page is read at its file's path without `.html`, and every link the
+site writes names that address; served, the file's path answers too, and
+a site written is published on a host that serves `x.html` at `x`.
 Serving, a page is drawn when it is asked for, and a member's registered
 name or own key names its page too. A site written holds a page for every
 member — a door call's parts share the call's — and its links are relative,
@@ -467,6 +480,17 @@ takes no other call: `inspect`, `apply`, `add-goal`, `session-lineage` and
 the rest are refused with `session <id> is being resumed: …`, so no move lands
 between two replayed events and no read sees a state halfway through —
 resume again to wait for it.
+
+**What a session costs as it grows.** A session is one tree, held in
+memory for the serve's life. A resume re-issues the whole transcript
+before the session takes a new move, again after every restart, and
+only as far as the engine still takes each step as it did; an
+`emit-section` with `include_prior` omitted renders every proved
+section of the session to read the target's cites. A landed member has
+none of these costs: the entry replays alone, and a session cites it in
+one step, whatever its proof took. So a proof that would make a large
+lineage is cut at statements, each part landed as a member and cited by
+a fresh session (the `/prove` skill, "Where a proof is divided").
 
 Refused: an id live in this serve (it is usable as it stands — a session
 whose resume finished after its client left is one), and a string that is
@@ -703,6 +727,10 @@ target: omitted, the sections the target cites, directly or through
 another section, opened before the target or after it; `[]`, none; a
 list, exactly those, each one the target's cites reach — a section
 nothing cites would render as a local nothing reads, and is refused.
+Omitted, the cites are read off one rendering of every proved section
+of the session, so the answer's time grows with the session and not
+with the member; a list renders the listed sections alone, and an
+earlier answer's `sections_included`, less the target, is such a list.
 A definition section is a member of its own: a theorem that uses a
 session definition cites the definition's family entry, and a list that
 names a definition beside other sections is refused. The texts are
@@ -745,13 +773,24 @@ bound antecedent is its parameter (`Law.Read(φ)`, `By(h, …)`), a Go
 expression over a bound binder's Skolem is the parameter, no `ctx.Var`
 registers one, and the claim of a Have or an Obtain is the statement
 string the block's claim door reads, each bound binder spelled under its
-own name (`"p < p + (q + 1)"`, the door's alias of `p₀`); an
+own name (`"p < p + (q + 1)"`, the door's alias of `p₀`) and the
+member's abbreviations folded — whatever else the member holds the
+Skolem's name at, another section's variable of that name at another
+type among them: the door reads the binder's name as the Skolem its
+closure fixed, and under its minted name a witness an Obtain of the
+block opened and a variable a strip run as a plain step fixed, which
+the block's goal states. Only a claim over a variable the door reads
+as another — a name a declaration of the member holds at another type
+where the claim stands — is `ctx.MakePropText(…, x.Core())`, the
+variable passed. An
 `AssertStep(ctx.MakePropText(…))` branch and a
 `ResidentHyp(ctx.MakePropText(…))` — a hypothesis no Go value names,
 located by content at the leaf — are parsed at the Script's door, which
 has no alias: their texts spell the minted names, in the chapter's
-surface form (the set-builder sugar, the member's abbreviations folded,
-the ties the parse needs). A hypothesis whose surface print does not
+surface form (the set-builder sugar, the ties the parse needs, and the
+abbreviations that door reads: an entry written over a binder the
+closure bound is read at the closure's doors and not at the Script's,
+so such a text spells the entry's term out). A hypothesis whose surface print does not
 read back at that door keeps the name-faithful print a payload takes;
 one with no text that reads back fails the emit naming it. A Have's fact
 that a later branch rewrites in place while the proof after the branch
@@ -760,8 +799,8 @@ opening a `Derive` block, one line for each such fact — so the rewrite
 moves the branch's handle and the Have's stays where it was bound. A constant
 the family's scope serves gets no `ctx.Const` line and no scope override
 at any instance: the Script reads it at each occurrence's own. The term
-a `case_split` is on is the text the Argument reads, unwrapped
-(`ByCaseStep(a.TermAs[Bool]("s < k").Core(), …)`). A strip the lift cannot read
+a `case_split` is on is written as a witness is, the text the Argument
+reads (`ByCaseStep(a.TermAs[Bool]("s < k"), …)`). A strip the lift cannot read
 as the boundary binds it — a partial strip, a strip after another step, a
 binder whose name the closure cannot take (`ctx`, `env`, a constant's Go
 name) — stays a step of the body; a section whose proof opens with such
@@ -833,15 +872,22 @@ the next step grounds the installed fact), and otherwise the assert as
 recorded with `Cite(lemmaN)` closing its claim branch; a section not
 included keeps its inlined proof.
 
-A WITNESS of a `by` premise (`At(fact, w…)`) or of a cite fused with its
-grounding (`Cite(fact, w…)`, of an entry or of an earlier section) that is
+A WITNESS of a `by` premise (`At(fact, w…)`), of a cite fused with its
+grounding (`Cite(fact, w…)`, of an entry or of an earlier section), of a
+grounding rendered by itself (`GroundHyp(…, w…)`,
+`SpecializeResident(At(…, w…))`) or of
+an ∃ (`Witness(w)`) that is
 no variable is the text a chapter writes, parsed by the Argument its steps
 run under and typed by its phantom — `a.TermAs[Real]("(m - l) / &2")` —
 where the type has a phantom in scope, and by its untyped door,
 `a.Term("normal_distribution(&0, &1)")`, where none spells the type —
 where the text reads back as the witness
 in the member's scope, every bound binder spelled under its own name
-(the Argument's alias of its Skolem); a witness with no text that reads
+(the Argument's alias of its Skolem) and, under its minted name, a
+variable a block the witness stands in declares — a Skolem its closure
+fixed, a witness an Obtain before it opened — or one the goal states
+at which its Argument stands when the step runs, at whatever other type
+the member holds that name; a witness with no text that reads
 back is the Go term expression, and a variable is its Go local — except a bundle's
 component, which the boundary fixes under its own name and no
 parameter binds: that is the text of the name, `a.TermAs[RingOps[A]]("c")`.
@@ -854,7 +900,52 @@ instance the session pinned among them (`BindA[A]()`). An earlier section
 of the member cited at a type instance is bound by its letters too,
 `ctx.AtTypeVars(lemma1, TypeBinder.BindA[<T>]())`. A statement letter with
 no `Bind` method, or a type no phantom in scope spells, keeps the
-positional `ctx.AtTypes(…, τ…)`.
+positional `ctx.AtTypes(…, τ…)`. A cite of a landed entry fused with its
+grounding names the entry bare where the witnesses' types fix every
+letter of the statement, as the verb infers the instance from them; where
+they leave a letter loose — a letter only a guard mentions — the cite
+pins the recorded instance, `Cite(<Entry>.Inst(TypeBinder.BindA[A](),
+…), w…)`.
+
+A witness's text is the chapter's spelling where that reads back in the
+scope its Argument parses it in. With two structures of one kind in
+scope the Argument refuses a bare operator, which names neither
+(`x / y` under two fields), and the witness is written with the
+operation as its structure's component, `F.div(x, y)`.
+
+A hypothesis a step addresses that no handle names is named by its
+statement, not its index: a recorded `clear_hyps` is
+`Clear(ResidentHyp(…), …)`, a `rw` at a hypothesis
+`ResidentHyp(…).Rw()` / `.RwRev()`, a `specialize`
+`SpecializeResident(At(ResidentHyp(…), w…))`, and a `simp_with` at a
+hypothesis `ResidentHyp(…).Simp(rules…)`, or
+`ctx.SimpWithAt(ResidentHyp(…), …)` where its rules keep their recorded
+proofs. A handle is the hypothesis's only
+while the hypothesis stands: once a step drops it, the same statement
+assumed again is another fact, named by the handle of the step that
+assumed it.
+
+These spellings — `ResidentHyp(…)`, a claim or a hypothesis as
+`ctx.MakePropText(…)`, `AssertStep`, `Clear`, `GroundHyp` /
+`GroundHypKeep`, `SpecializeResident` / `SpecializeResidentKeep` — are
+the transcription of the session as it went: what the emitter writes
+for a step taken on a hypothesis no Go value names. A landed proof
+file calls none of them (`TestLintNoRawTranscription`), and the
+prover file's Phase 2 re-spells each before the proof lands. A claim
+is the text of a Have, an Obtain or a Suffices (`MakeProp(a.Term(…))`
+where a `Prop` is wanted). A hypothesis is the handle that names it:
+the Have's value, the parameter of a `Given(func(b *Argument, h Fact)
+…)` opening a branch or a Suffices bridge, `a.Hyp(<statement>)` where
+no verb returns it. An `AssertStep` is a Have. A `Clear` goes, the
+close's `By` reading only what it lists. A grounding in place is
+`h.At(w…)` where the instance is used. A ground instance a rewrite
+needs is a Have of it cited to the law, then `h.Rw()`.
+
+A Go name the member declares never shadows a phantom the member spells:
+a variable `A`, of the proof or of a λ, is declared under another
+identifier (`A_2 := ctx.Var("A", …)`) in a member that writes the
+statement letter A as a type (`TermAs[A]`, `Inst[A]()`), and keeps the
+name `A` in a member that writes it nowhere.
 
 **A chapter's phantom is spelled only where the family has it**: the phantom
 of a type minted below the chapters (`Real`, `Int`, `Ind`) is
@@ -868,7 +959,15 @@ and the witness is read by `a.Term` — lines that compile there. In a Have
 chain, a later `by`'s resident premise that is the hypothesis an earlier
 Have of the same block stated is that Have's handle — `fact1`,
 `At(fact1, w…)` when grounded — where the claim stays a hypothesis down to
-that `by`; every other resident premise is `ResidentHyp(…)`. A recorded
+that `by`. A Have that states a conjunction is read by its parts past a
+step that splits it — the tidy of an `Unfold` leaves its conjuncts in its
+place — where that step is the first of a later statement: the parts are
+taken immediately above the step, `parts2 := a.Conjuncts(fact1,
+"<conjunct>", …)`, as a statement before the block's `Show` (a lone Have
+is a block for it) or in a block that opens the later Have's proof, and a
+premise that is a conjunct the step left is `parts2[k]`. Every other
+resident premise is `ResidentHyp(…)`, a conjunct split deeper in a
+statement among them. A recorded
 `cond_rewrite` on a goal with no COND, whose residual a `basic` leaf closes
 and which `Basic()` closes as it stands (checked when rendered), is that
 `Basic()` alone. A session `by_induction` — the asserts of a principle's
@@ -902,7 +1001,10 @@ Script's, which resolves a constant the family's scope serves through
 the inventory at the constant's own letters, so a `⟨A:τ⟩` tie whose
 removal leaves a letter unpinned stays (the claim door refuses the pinless
 text, `dsl.UnpinnedLetters`); a Have's claim under the goal's resident
-facts too. A statement a landed entry states — the card a session fills —
+facts too. Where that door holds two structures at an operation's
+operands it refuses the symbol, and the text names the operation by its
+structure — `S₀.mul(S₀.zero, y₀) = S₀.zero` — with every other notation
+folded (`dsl.ChapterSpellingByComponent`). A statement a landed entry states — the card a session fills —
 is emitted under the entry's own text (`registry.ProofEntry.StatementText`:
 `∀S:(num → set(I))` where the printer spells the arrow, a tie on the atom
 the author tied), where it reads back; the entry's `statement_typed` is the
@@ -1272,22 +1374,33 @@ another structure is a PROJECTION — `ring_homomorphism.AdditiveHomomorphism`
 states a group homomorphism, `comm_ring.AddGroupOn` an abelian group on the
 carrier, `field.Ring` a ring — and read at a fact of its structure it is an
 instance of the other, so every law of the other is a value at it, and so
-on through the structures a chain of projections reaches
-(registry.Readables: each chain to its fixpoint, no structure visited
-twice, one entry per derived statement, the shorter chain kept). Such a
+on through the structures a chain of projections reaches. Such a
 value is cited where it is used and is no member (the constitution's
 §Readings): "a ring homomorphism keeps zero" is `group_homomorphism.MapOne`
-read at `AdditiveHomomorphism`. The kernel derives each reading's statement
-once per process (proof.ReadLawAt, written back over the root structure's
-components), in the background from the engine's construction; the group
-matches those statements by the plan above, and a request that arrives
-before the walk is done answers without waiting, the group truncated and
-empty. A hit is `{entry, key, family, statement, match:"apply", witnesses, premises,
-card, reading}`: the law by its registered name and own key, `statement`
-what the reading states — the law's body at the components the chain pins,
-under the root structure's hypothesis, in that chapter's spelling — the
-first premise the structure fact the chain is read at, `card` when the law
-or a projection in the chain is one, and `reading: {through, go, read_at}`:
+read at `AdditiveHomomorphism`. The group reads from the structure facts the
+goal has: the hypotheses of the goal as opened that state a structure, and
+the corpus's instance entries (`real_ring.CommRing`). Each is read through
+every chain of projections (registry.ProjectedFrom: each chain to its
+fixpoint, no structure visited twice, a fact two chains derive kept at a
+shortest), and each law of a structure so reached whose conclusion could
+meet the goal at the derived fact is read there by the kernel
+(proof.ReadLawStated) and matched by the plan above; a statement two chains
+or two laws derive is listed once, at a shortest chain. The readings are
+derived for the goal at hand and none is kept, so a goal that holds no fact
+of a structure, and that no instance entry reaches, reads nothing through
+it: strip to the fact, or supply it, first. What the instance entries
+project to is the same for every goal: it is derived once, in the
+background from the engine's construction, and a request that arrives
+before it is there answers without it, the group marked truncated. A hit
+is `{entry, key, family,
+statement, match:"apply", witnesses, premises, card, reading}`: the law by
+its registered name and own key, `statement` what the reading states — the
+law's body at the components the chain pins, under the structure fact where
+that is a hypothesis, in the root chapter's spelling — `witnesses` the
+law's binders the fact left to pin, the first premise the structure fact
+the chain is read at (`resident`, or stated by the instance entry its
+`entry` names), `card` when the law or a projection in the chain is one,
+and `reading: {through, go, read_at}`:
 the chain outermost first, the Go value
 `group_homomorphism.MapOne.Read(ring_homomorphism.AdditiveHomomorphism.Read(ResidentHyp(ring_homomorphism(…))))`
 (an instance entry by its name; a hypothesis as `ResidentHyp(<fact>)`, where
@@ -1295,11 +1408,10 @@ a chapter writes its Fact parameter), and the `read_at` the law's `by`
 premise takes —
 `{"key":"ring_homomorphism.AdditiveHomomorphism","read_at":{"hyp_index":0}}`
 — given when the fact is a hypothesis of the goal as it stands or an
-instance entry; a fact the goal holds only opened, or not at all, leaves it
-out (strip to it, or supply it, then name it). Ranked by unsupplied
-premises, then chain length, then name; capped and truncated like the
-corpus group. The members' group never lists a reading, so a goal no
-projection reaches answers as before.
+instance entry; a fact the goal holds only opened leaves it out (strip to
+it, then name it). Ranked by unsupplied premises, then chain length, then
+name; capped and truncated like the corpus group. The members' group never
+lists a reading, and a goal no projection reaches has no readings group.
 
 ### Checks (stateless)
 
@@ -1566,6 +1678,26 @@ witness the output door prints spells `«R»` where the term stands, and
 the typed text (`statement_typed`) stays written out, since it is
 checked against a key at a door that reads under no session's table.
 
+The fold never cuts an application a notation writes whole. An entry
+whose body applies one of its own binders — `absPow ≔ λp:real.
+λf:(A → complex). λx:A. real_rpow(|f(x)|, p)` — folds where the term
+applies a function that is a term of its own: a name
+(`«absPow»(p, f, x)`), a variable or a constant at its leading
+arguments (`«absPow»(p, s(n), x)` for `|s(n, x)|`), an operator at all
+its operands (`g ∘ h`). `real_rpow(|f(x) - g(x)|, p)` is printed as it
+stands: `f(x) - g(x)` is one application of ℂ's subtraction, and the
+entry at `complex_sub(f(x))` and `g(x)` is a text no author writes. The
+notations are the infix and prefix operators of the built-in domains,
+an operator or an outfix a chapter declares, and the operation a
+record's field carries (`a * z` under `R:ring_ops(A)` is not `R.mul(a)`
+at `z`); a constant alone or at its implicit prefix (`vec_add(add)`,
+`R.mul`) is the operation as a value and fills a slot as any name does.
+Where the entry binds the slot's argument itself — `some ≔ λH:(num →
+bool). ∃v:num. H(v) ∧ P(v)` — such a term reads back as the λ the
+expansion reduced: `∃v:num. m = v ∧ P(v)` is `«some»(λv:num. m = v)`. A
+slot that also stands whole in the entry (`λφ. W(φ) ∧ φ(m) = m`) takes
+the term standing there, whatever it is.
+
 ### Connectives
 
 | Write        | Means | Notes |
@@ -1632,6 +1764,23 @@ the record and its normalized fields from its instance theorem, so a
 concrete chapter's short spelling uses the concrete operations. Fields
 shared by several instance records retain their record qualifiers.
 
+**A field that is itself a record of operations is a record in scope,
+one level down.** A curve's record holds its ambient field as one value,
+`X.ambient : field_ops(A)`, and a square-zero extension its ring,
+`E.ring`. Under `∀X:geometric_curve_on(A)` a component no record bound
+directly declares is read at that field, and so is a symbol at operands
+no record bound directly takes: `a * b` is `X.ambient.mul(a, b)`,
+`a / b` is `X.ambient.div(a, b)`, `lattice_pair_scale(a, N)` is
+`lattice_pair_scale(X.ambient.mul, a, N)`. The order is: a name the text
+binds, a record bound directly, a record one level down, the family's
+instance. So a text that also binds the field, `∀M:field_on(A)`, reads
+M as it did, and a component is M's by its name whatever the carrier.
+Two records one level down at one carrier are refused as two records
+bound directly are, and the text spells the field
+(`X.ambient.mul(a, b)`); on two carriers each serves its own operands.
+The reading goes one level and no further. The output door prints the
+short form back where the parser reads it as the same field.
+
 The leading arguments are either the components or absent: a prefix
 spelled in part is an error. They are the components when they spell
 the bound ones — the name where a binder binds it, the minted variable
@@ -1692,7 +1841,11 @@ statement — `inspect` / `apply` `statement`, `hypotheses[].term` and
 `parse-prop` / `parse-term` previews, `session-create`'s installed
 rules, `defer` / `cards` / `lineage` / `dump-section` statements — and
 every prose label `emit-section` writes (a Have, Show
-or Case label, a `// context:` comment) goes through one door
+or Case label, a `// context:` comment — each folds the session's
+abbreviations, and the member's Statement declares the entries they
+spell beside the ones its texts spell; a member whose door has no
+Statement to declare on, an Instance, spells such an entry out) goes
+through one door
 (engine/spelling.go, `Session.Spelling`): the kernel printers' text,
 read back through the chapter's spelling (ext/dsl `ChapterSpelling`,
 served as `DisplaySpelling`) under the bound family's instance
@@ -1851,16 +2004,32 @@ prefix `-` and `¬`, looser than `&` and application, and associates to
 the right, so `-x ^ 2` is `-(x ^ 2)`, a negated base is written
 `(-x) ^ 2`, `&2 ^ n` is `(&2) ^ n`, and `x ^ m ^ n` is `x ^ (m ^ n)`. `⟶` sits at the comparison level, non-associative:
 `a ⟶ l + e` is `a ⟶ (l + e)`, and `a ⟶ l ⟶ m` is the chained-relational
-parse error `a < b < c` is. `⟶` alone also has a THREE-hole form, the
-limit mixfix `"f ⟶ l (at c)"`: the relation followed by a point clause,
-parsed exactly as the congruence `x ≡ y (mod m)` is (the clause is part
-of the production, `at` is not a reserved word, and an application in
-the limit slot does not swallow it). The clause form is served by the
-constant declaring `⟶` at arity 3 and the bare form by the one at arity
-2 — two constants, told apart by the clause, not by operand type — and
-the notation's holes are read in reading order (function, limit, point)
-against the constant's own argument order, so `real_limit_at(f, c, l)` may
-declare `"f ⟶ l (at c)"`.
+parse error `a < b < c` is. `⟶` alone also has the LIMIT MIXFIX: the
+relation followed by a point clause, parsed exactly as the congruence
+`x ≡ y (mod m)` is (the clause is part of the production, `at` is not a
+reserved word, and an application in the limit slot does not swallow
+it). Its four forms are `"f ⟶ l (at c)"`, three holes;
+`"f ⟶ l (at c within s)"`, four, the point followed by the clause word
+`within` and a set; and `"f ⟶ l (at +∞)"` and `"f ⟶ l (at -∞)"`, two,
+whose point is the literal infinity: `+` or `-` written directly before
+`∞` (U+221E), one token, read nowhere else — a bare `∞` is refused.
+`within` is a clause word only after the clause's point, at the
+clause's own level: it ends
+the point, so `(at g c within s)` is the point `g(c)` within `s`, while
+inside a group of the point and everywhere outside the clause `within`
+is an identifier. Each form is an operator of its own, served only by
+the constants that declare it: `(at c)` by the constant declaring `⟶` at
+arity 3, `(at c within s)` by the one at arity 4, each infinity by the
+constants declaring that infinity, and the bare form by the one
+declaring the infix at arity 2 — so a function's `f ⟶ l` never reads
+as a limit at infinity, nor a sequence's `a ⟶ l (at +∞)` as the
+sequence's limit; the constants are told apart by the clause, not by
+operand type. A notation's holes are read in reading order (function,
+limit, then the clause's point and set) against the constant's own
+argument order, so `real_limit_at(f, c, l)` may declare
+`"f ⟶ l (at c)"` and `real_limit_within(f, c, s, l)`
+`"f ⟶ l (at c within s)"`. A one-sided limit is the limit within a
+half-line, `f ⟶ l (at c within {x | c < x})`.
 
 | Write | Means |
 |---|---|
@@ -1869,7 +2038,9 @@ declare `"f ⟶ l (at c)"`.
 | `‖u + v‖_(m + 1)` | `vec_norm⟨m + 1⟩(vec_add(real_add, u, v))` under vector/euclidean |
 | `⟪u, v⟫_n` | `dot⟨n⟩(real_add, real_mul, u, v)` under vector/euclidean |
 | `a ⟶ l` | `real_converges_to(a, l)` under real/real_sequences |
-| `f ⟶ l (at c)` | the constant declaring `⟶` at arity 3, its point clause read like `(mod m)` — REFUSED where no chapter declares one |
+| `f ⟶ l (at c)` | the constant declaring `⟶` at arity 3, its point clause read like `(mod m)` — `real_limit_at(f, c, l)` under real/real_function_limits; REFUSED where no chapter declares one |
+| `f ⟶ l (at c within s)` | the constant declaring `⟶` at arity 4 — `real_limit_within(f, c, s, l)` under real/real_function_limits; REFUSED where no chapter declares one |
+| `f ⟶ l (at +∞)`, `f ⟶ l (at -∞)` | the constant declaring that infinity's form — `real_limit_at_pos_infinity(f, l)`, `real_limit_at_neg_infinity(f, l)` under real/real_function_limits; never the bare `⟶`'s, and REFUSED where no chapter declares one |
 | `c • u - v` | `vec_sub(real_add, real_neg, vec_scalar_mul(real_mul, c, u), v)` — `•` sits between `+ -` and `* /`, right-associative |
 | `-u` | `vec_neg(real_neg, u)` |
 | `z ^ n` | `monoid_pow(complex_mul, complex_of_real(&1), z, n)` where the family binds ℂ's product monoid — REFUSED where nothing binds `op`, `e` |
@@ -2439,7 +2610,8 @@ wherever `o` is not declared, while `∘` builds the const in any scope.
 | Write | Means | Notes |
 |-------|-------|-------|
 | `λx:T. body` | single binder | type optional when inferable |
-| `λ(x:T) (y:T). body` | `λx:T. λy:T. body` | paren-grouped currying; one typed binder per group |
+| `λx y:T. body` | `λx:T. λy:T. body` | a binder group, as under `∀` and `∃`; the annotation, optional as for one binder, types every name |
+| `λ(x:T) (y:T). body` | `λx:T. λy:T. body` | paren-grouped currying; one typed binder per group, for binders of different types |
 | `λ(u:T₁, x:T₂). body` | pair-PATTERN lambda | see below |
 | `λ((a:T, b:T), c:T). body` | nested pattern | pattern tree mirrors the pair nesting |
 | `εx:T. body` | the Hilbert choice binder | `ε` is the binder only when a binder NAME follows it directly; a bare `ε` — `∀ε:real. &0 < ε ⇒ …`, `… < ε)`, the Skolem `ε₀` — is an ordinary identifier, so analysis writes its ε-δ with the letters it uses |
@@ -2740,7 +2912,7 @@ axis to peel is the agent's planning decision).
 | Tactic | What it does | Triggers when |
 |--------|-------------|---------------|
 | `strip_imp` | ⊢ A⇒B → A ⊢ B | concl is A ⇒ B |
-| `split_conj` | ⊢ A∧B → ⊢ A and ⊢ B — at the outermost ∧, and ∧ is left-associative: `A ∧ B ∧ C ∧ D` splits into `A ∧ B ∧ C` and `D`. With `hyp_index`, the HYPOTHESIS at that index instead: `A ∧ B ∧ C ⊢ G` → `A ∧ B ∧ C, A, B, C ⊢ G`, every flat conjunct of its spine, the conjunction kept, the conclusion untouched — the session twin of the Go verb `a.Conjuncts(fact, …)`, recorded as the verb records it (one assert per conjunct, in order, each closed by `By(Normalized, fact)`) and emitted as `parts := a.Conjuncts(<fact>, "<label>"…)`, one label per conjunct, a later use of a conjunct `parts[k]`. Refused, naming the conjunct: one that is the goal's conclusion (close with `by` on the fact), as the verb refuses it; one already resident (use it, and `assert` the rest) and one that repeats an earlier conjunct, which the verb binds to the hypothesis that states it and this record, one assert per conjunct, has no step for; a hypothesis that is no conjunction fails cleanly (`split_conj hyp_index 2 (…) is not A ∧ B`). A hypothesis that is a membership in a set-builder of a conjunction is split through its predicate: `f ∈ {g | P(g) ∧ Q(g) ∧ R(g)}` gives `P(f)`, `Q(f)`, `R(f)` (the set-builder reading, §"Structural moves at a hypothesis"), and the refusal of one whose reading is no conjunction names the reading (`… is not A ∧ B, nor is its reading P(f)`). | concl is A ∧ B; optional `hyp_index: int` |
+| `split_conj` | ⊢ A∧B → ⊢ A and ⊢ B — at the outermost ∧, and ∧ is left-associative: `A ∧ B ∧ C ∧ D` splits into `A ∧ B ∧ C` and `D`. On a conclusion of three or more conjuncts the response says so in an `outermost_split` diagnostic: how many conjuncts there are, how many each of the two subgoals holds, and that `split_conj_all` gives one subgoal a conjunct. With `hyp_index`, the HYPOTHESIS at that index instead: `A ∧ B ∧ C ⊢ G` → `A ∧ B ∧ C, A, B, C ⊢ G`, every flat conjunct of its spine, the conjunction kept, the conclusion untouched — the session twin of the Go verb `a.Conjuncts(fact, …)`, recorded as the verb records it (one assert per conjunct, in order, each closed by `By(Normalized, fact)`) and emitted as `parts := a.Conjuncts(<fact>, "<label>"…)`, one label per conjunct, a later use of a conjunct `parts[k]`. A conjunct resident when its turn comes — a hypothesis the goal held before the split, or one an earlier conjunct of the same conjunction left, `(A ∧ B) ∧ A` — is that hypothesis, as the verb binds it: no assert is recorded for it, and the emitted `a.Conjuncts` still carries a label for it. Refused, naming the cause: a conjunct that is the goal's conclusion (close with `by` on the fact), as the verb refuses it; a conjunction every conjunct of which is already resident, which the move would leave as it is; a hypothesis that is no conjunction fails cleanly (`split_conj hyp_index 2 (…) is not A ∧ B`). A hypothesis that is a membership in a set-builder of a conjunction is split through its predicate: `f ∈ {g | P(g) ∧ Q(g) ∧ R(g)}` gives `P(f)`, `Q(f)`, `R(f)` (the set-builder reading, §"Structural moves at a hypothesis"), and the refusal of one whose reading is no conjunction names the reading (`… is not A ∧ B, nor is its reading P(f)`). | concl is A ∧ B; optional `hyp_index: int` |
 | `split_conj_all` | ⊢ A∧B∧…∧Z → ⊢ A, ⊢ B, …, ⊢ Z (N flat subgoals, one step) | concl flattens to ≥3 ∧-conjuncts |
 | `split_disj` | A∨B ⊢ C → A ⊢ C and B ⊢ C. Optional `hyp_index` targets a specific ∨-hyp when several are resident (`split_disj({"hyp_index":15})` splits hyp 15, not the first ∨-hyp the engine scans to), or a membership in a set-builder whose predicate is a disjunction (`x ∈ {y | P(y) ∨ K(y)}` into `P(x)` and `K(x)`). Absent → pick the first — the pre-fix behavior every existing corpus record was built under. | a hypothesis is A ∨ B; optional `hyp_index: int` |
 | `split_iff` | ⊢ A⇔B → `[0] B ⊢ A` (the ⇐ direction FIRST), then `[1] A ⊢ B` — read `produced`, not the statement's order. Declines where one half subsumes the other and the two merge into one (`L ⊢ L ⇔ ⊥`): simplify instead. | concl is A ⇔ B |
@@ -2770,7 +2942,7 @@ axis to peel is the agent's planning decision).
 | `intro` | Smart dispatch: ⇒ → `strip_imp`, ∀ → `strip_quant`. The committed ministep is the canonical name (`strip_imp` / `strip_quant`). | concl is `A ⇒ B` or `∀x. P` |
 | `lean_rw` | LEAN-style equational rewrite. **Entry below: `lean_rw`.** | the lemma's conclusion (after stripping outer ∀) is `=` or `⇔`; optional `term_specialize: {"<binder_name>": "<witness_text>", …}`; optional `type_specialize: {"<typevar_name>": "<type_expr>", …}` |
 | `arith` | THE unified num-arithmetic move. **Entry below: `arith`.** | the goal contains some num arithmetic content (a `+`/`*` subterm or a comparison atom, anywhere) |
-| `ring_nf` | **The ring normal form as a REWRITE** — Lean's `ring_nf` beside the closer in `arith`: every arithmetic subterm of the conclusion and of each hypothesis (num, int, real) is rewritten to the sum of monomials the ring normalizer reads — each a numeral coefficient times a sorted product of atoms, the constant last, a unit coefficient and a zero constant elided — so two spellings of one polynomial meet as one term for every step that follows, the refuter and a cited law included (`(b + a) * 2 ≤ c` is `2 * a + 2 * b ≤ c`; `(x + y) * (x + y)` is `x * x + 2 * (x * y) + y * y`). Subtraction and negation stay atoms; a power with a literal exponent is read as its monomial. Shape-gated on arithmetic content, progress-or-fail, deterministic (replay re-runs it; no CNF key); the Go face is `RingNf()`. |
+| `ring_nf` | **The ring normal form as a REWRITE** — Lean's `ring_nf` beside the closer in `arith`: every arithmetic subterm of the conclusion and of each hypothesis (num, int, real) is rewritten to the sum of monomials the ring normalizer reads — each a numeral coefficient times a sorted product of atoms, the constant last, a unit coefficient and a zero constant elided — so two spellings of one polynomial meet as one term for every step that follows, the refuter and a cited law included (`(b + a) * 2 ≤ c` is `2 * a + 2 * b ≤ c`; `(x + y) * (x + y)` is `x * x + 2 * (x * y) + y * y`). Subtraction and negation stay atoms; a power with a literal exponent is read as its monomial, a power of such an atom included (`(x - a) ^ 2` is `(x - a) * (x - a)`). Shape-gated on arithmetic content, progress-or-fail, deterministic (replay re-runs it; no CNF key); the Go face is `RingNf()`. |
 
 `case_split`, `witness`, `instantiate`, `subst`, `rw`, and `trans` are
 structural in spirit but take a parameter; `inspect` surfaces them
@@ -2831,6 +3003,21 @@ function-equality / pointwise-iff goals `auto` times out (and says so)
 rather than failing fast — decompose with `congr` / `funext` /
 `split_hyp_iff` instead.
 
+Every unification of the refuter's search stops at the unifier's own
+work budget (`ext/unify`, `DefaultUnifyBudget`) as well as at the
+refuter's deadline, so no one pair spends the ceiling. The pair that
+needs it: a law's equality at a function type is read pointwise,
+`zero(ẋ) = u(i, ẋ)`, with the law's own binders at the heads. Where the
+argument `ẋ` has a type `τ → τ` — sequences of polynomials over a
+parameter algebra, `(num → num) → A` — the unifiers of that literal do
+not end, and the pair answers "no unifier" at the budget while the
+search goes on through the other clauses. A law whose binders stand at
+the heads of its literals is still the refuter's widest premise: a
+quantified set read as a membership `c(p(i))` unifies with every
+membership of the leaf. Pinned at the leaf's terms (`.At`, or the
+witness obtained first and then the law pinned at it) the heads are
+rigid and the close is first-order.
+
 #### `set_tac` — Go `SetTac()`; the recorded mode `SetTacMembership()` / `SetTacLegacy()`
 
 **The set closer, recorded as ONE first-class ministep**
@@ -2863,6 +3050,20 @@ applies to `P(a)` there and `∀y. … ⇒ y ∈ s ∪ t` only here).
 
 The goal takes one apply and its antecedents one more, as on the stage; the
 refute is reached only by what neither closes.
+
+**A membership at a family of sets has one reading.** Where the element
+is itself a set, an equation between sets a membership rule introduces
+— image's `X = f(z)`, insert's `X = a` — reaches the refuter pointwise,
+as one the goal states does. That holds for the membership stated
+outright and for the one a union over a set-builder ranges over: at a
+set `X`, `X ∈ ⋃{image(f, S(r)) | r | 0 < r}` and `∃r. 0 < r ∧ X ∈
+image(f, S(r))` are read to the same formula — the builder's witness
+is substituted through before the membership is read — so the
+equivalence of the two is a residual with one formula on both sides
+and closes with no refutation and no key. The witness equation of a
+three-part set-builder is kept an equation in both positions: `X ∈
+{f(z) | z | z ∈ s}` reads `∃z. z ∈ s ∧ X = f(z)` stated outright and
+under the union alike.
 
 **Close-or-fail**: the ministep records ONLY when every residual leaf closes
 — a fail leaves the session untouched; fall back to manual `def_expand`
@@ -2972,9 +3173,11 @@ auto-adapted instance). Refused beside `type_specialize` / `term_specialize`
 refused by name on `by` and `auto_with`. **`hyp_index` addresses a
 HYPOTHESIS** (Lean's `simp at h`): that hypothesis is rewritten in its
 place, the rules' side conditions discharged against the other hypotheses,
-the conclusion untouched; the Go face is `fact.Simp(rules…)`
-(`SimpAt(i, rules…)` positionally, which emit falls back to when no Fact
-names the hypothesis). **The matcher reads an antecedent as written.** A
+the conclusion untouched; the Go face is `fact.Simp(rules…)`, and for a
+hypothesis no Go value names `ResidentHyp(<statement>).Simp(rules…)`,
+which is what emit writes there and a landed proof writes as
+`a.Hyp(<statement>).Simp(rules…)` (`SimpAt(i, rules…)` is the same step by
+index). **The matcher reads an antecedent as written.** A
 conditional rule whose antecedent is `A ∧ B` does not fire where the
 target's antecedent is `A ∧ B ∧ R` — `(A ∧ B ∧ R) ⇒ Q` is not read as
 `A ∧ B ⇒ (R ⇒ Q)`; matching modulo that equivalence would change which
@@ -3145,6 +3348,19 @@ it fires where the goal holds that hypothesis. `flip` composes;
 `term_specialize`, `type_specialize` and `normalized` are refused on a
 reading. The fired rule's child certifies from the derived theorem; recorded
 in `SimpWithProto.rule_reading`, emitted as `Simp(Fwd(Law.Read(Instance)))`.
+
+**A COND whose guard the rules turn to a truth value is its branch**: a
+negated fact given as a rule, `{hyp_index: i}` at `¬c`, reads `c` as `⊥`,
+and `COND(c, a, b)` is then `b` — and so `COND(¬c, a, b)` is `a`,
+`COND(c ∧ d, a, b)` is `b`, and a guard a rule turned to `∀x. ⊤` selects
+its first branch. The driver computes the guard of a COND that holds a
+truth value by the propositional rewrites `basic` applies, and where it
+comes to `⊤` or `⊥` the COND collapses. Only the guard is computed: a guard
+the truth value does not decide keeps the spelling the rules left
+(`COND(⊥ ∨ d, a, b)`), and a truth value the rules left outside any COND
+stands (`⊥ ∧ d ∨ e`), for a `basic` after the step to reduce. Like the
+decision below it is a consequence of the rewrite, never progress of the
+rule set.
 
 **A COND a rule INTRODUCES is decided by the resident guard**: the driver
 reads the goal's hypotheses for a COND's guard exactly as it reads them for
@@ -3557,9 +3773,10 @@ nothing to do and the refusal names the move, `lemma` at that key.
 
 **On success `by_closer` names the routes used by the successful attempt:**
 premise installation, apply/conditioning, shaping, arithmetic, sets, chase,
-the choice function of a hypothesis, CNF preprocessing without a key, a
-cached CNF certificate, or a live refute; a close made by the conditioned
-rung's run on the pruned leaf names that as well.
+the choice function of a hypothesis, one statement the leaf holds twice up
+to the normal form, CNF preprocessing without a key, a cached CNF
+certificate, or a live refute; a close made by the conditioned rung's run
+on the pruned leaf names that as well.
 A branched close can name more than one route. Failed ladder attempts and
 economy probes are excluded. The recorded `By(…; cnf)` still names the
 configured closer, not this runtime result.
@@ -3781,7 +3998,14 @@ offers — `set_order.UnionSubset` cited at sets of `prod(B, C) → A`, the
 law's own letter inside the instance, among them. The closer receives the
 install alone, so a leaf only a refutation closes at an instance other
 than the install's needs that instance pinned (`type_specialize`, a typed
-`.At`, `.Inst`, `.Read`). So a law stated for an
+`.At`, `.Inst`, `.Read`). The install reads the leaf as the premises
+listed before the law have built it: a law whose instance only a later
+premise brings — `polynomial.PolynomialOverDef` listed ahead of a dep
+whose statement holds `polynomial_over` at `(num → num) → A`, where the
+leaf so far holds memberships at `A` — installs where the leaf stood, at
+its own letter. List the law after that premise, or pin it. A failed By
+names such an install: the instance a later premise offers, and that it
+came after the law. So a law stated for an
 arbitrary operation/predicate/relation
 (`∀op. monoidal_op(op) ⇒ ∀f p s. … ⇒ iterated_op(op, s, f) = …`) closes its
 instance BARE — at an operation that is a variable or a partial application
@@ -4111,6 +4335,45 @@ peels it; if NOT in the map, peeling stops there. Every map key must be
 consumed — an unmatched key (typo, or named binder lives below a
 non-specialized outer binder) is a hard error.
 
+**The instance's guards are discharged where the context holds them**, as
+the Go `Cite(dep, w…)` the step is emitted as discharges them (the
+Playbook's "Collapse the wide-∀ residual at load time", the SPINE
+reading): each leading antecedent of the instance that is resident as
+written, or conjunct by conjunct — each conjunct a hypothesis or a
+conjunct of one — or reads ⊤ at its numerals, is taken by modus ponens,
+and the hypothesis the step leaves is the consequent.
+`nat_order.LessEqTrans` at `{m: a₀, n: b₀, p: c₀}` with `a₀ ≤ b₀` and
+`b₀ ≤ c₀` resident leaves `a₀ ≤ c₀`; a law stated at a structure,
+`∀F:field_on(A). ∀x. x ∈ F.carrier ∧ x ≠ F.zero ⇒ …`, has the structure
+fact as its first guard and the conjunction as its second, and both go.
+A guard the context does not hold stays in the instance, with the guards
+after it: nothing is proved for the author, and a `by` naming the
+instance and the facts closes what the step did not. `new_hyps` shows
+which it was. The same holds for a reading cited at a tuple (`read_at`)
+and for `cite-node` with `term_specialize`. `instantiate` discharges
+nothing: it is the bare grounding, and a bare `lemma` followed by an
+`instantiate` is emitted as those two steps.
+
+**`emit-section` writes the discharge as the grounding verb's own.** The
+modus ponens steps and what closed their ¬guard branches are printed by
+no line of the member, a discharge that closed the goal included: the
+verb runs them again when the member replays. Where the cite and its
+grounding are the one `Cite(dep, w…)`, that is the verb. Where they are
+not — a `cite-node` of a section whose statement has type variables,
+which a witnessed `Cite` would type by its tuple before it installs —
+the cite stays bare and the grounding is
+`GroundHyp(ctx.MakePropText("<the installed statement>"), w…)`, which
+grounds the resident hypothesis its statement names and discharges as
+the session did. A grounding the session recorded with no discharge
+(`instantiate`, `specialize`) is
+`SpecializeResident(At(ResidentHyp(…), w…))`, which discharges nothing.
+A recorded discharge neither verb stands for is printed a step at a
+time — `SplitHypImplyAt`, and under it `SplitHypConj()`,
+`MembershipRead()`, `RecordRead()`, `NumeralRead()`, the steps that
+take a guard from a conjunct of a hypothesis or through a reading —
+and replays; a curated proof spells none of these, its `By` conditions
+and reads the leaf.
+
 **Polymorphic binders are handled automatically**: when a binder's type
 contains a type variable (e.g. `∀P:(A→bool)→bool. …`), the witness's
 concrete type is unified against the binder type and σ_type extends to the
@@ -4192,7 +4455,8 @@ ENTRY's, `symmetric_group.SymmetricGroup` is `group⟨A:permutation(A)⟩(…)`
 — is pinned off the goal when the cite is bare and off the tuple when it
 is witnessed, as a `by` premise's is, and a hypothesis's letters stay
 rigid. A `term_specialize` PREFIX of the reading's binders grounds the
-installed hypothesis at the tuple and drops the ∀-source, emitted
+installed hypothesis at the tuple, drops the ∀-source and discharges the
+instance's guards where the context holds them, emitted
 `Cite(<Law>.Read(<fact>), w…)`; an install whose chain closes the goal at
 the very instance the tuple names is accepted as Go's witnessed Cite
 accepts it, and one whose chain rewrote the goal is refused, naming the
@@ -4234,7 +4498,13 @@ opens it as a new obligation.
 
 **When to use**: sibling sub-goals (from `split_conj` / `case_split` /
 `split_disj` / induction step-cases) share a non-trivial intermediate lemma
-— prove it once in the first branch, cite-node it in the others. Under the
+— prove it once, cite-node it in the others. The emitted Go pays for the
+cite: a cite of an included section's root renders as a cite of that
+section's `ctx.Lemma` local, its proof written once, and a cite of any
+other node writes the cited proof out again in full where it is cited. So
+the shared lemma is a section of its own, stated, proved and cited at its
+root, or a member; never a node inside one branch cited from the others,
+and never a graft from another session (below), which is inlined. Under the
 per-leaf dispatch model the orchestrator rarely produces multi-branch
 sessions where this fires; most sessions stay one-goal-deep and
 `closed_subtrees` stays empty. The mechanism comes alive when a single
@@ -4248,10 +4518,14 @@ sequent's canonical content hash (the `<hash>` part of the id; the `s<N>_`
 prefix is session-local presentation and is ignored). Same soundness gate,
 same recorded step structure — the cited subtree is inlined into the
 assert's first branch, so stored decompositions replay without the pool.
-This is the merge layer for parallel divide-and-conquer proving: sub-agents
-prove phases in separate sessions and a collector session cite-nodes their
-results by id. Pool entries are LRU-capped; a miss just means re-prove
-(never an error class of its own).
+It joins the live sessions of one serve: a sequent a sibling session of
+the same process has closed is taken without a second proof. An entry
+lasts as long as the serve; a miss, an id no session of this serve
+closed, just means re-prove (never an error class of its own). Nothing
+in the pool outlasts its serve, and a prover that starts a serve of its
+own has left it: a part of a proof that must outlast the serve lands as
+a member and is cited by name (§"`session-create {"resume":"<id>"}`",
+"What a session costs as it grows").
 
 #### `def_expand` — Go `Unfold(<definition>)` / `DefExpandStep`
 
@@ -4442,6 +4716,20 @@ does not apply — it is not a way to turn the hypothesis round. Subsumes the
 manual `congr_arg`-per-layer / `subst`-per-target loop that bloated the
 nadd-metric proofs.
 
+**The equation is read as written, and in the instance normal form where
+the written side occurs nowhere.** A step that computed a projection of a
+packed record in the goal — a `simp_with`, a cited instance — leaves a
+hypothesis that states the projection folded: the goal holds
+`monoid_pow(λf g. f ∘ g, …)`, the induction hypothesis
+`monoid_pow(endomorphism_ring(G).mul, …) = t`. The rewrite then computes
+the equation the same way and rewrites the computed side; the hypothesis
+stands as stated. It matches the instance normal form and nothing past
+it: where a later rule rewrote inside the computed projection (`f ∘ g`
+opened to `λx. f(g(x))`), the two sides are again two spellings. The
+hypothesis is then a rule of a `simp_with` beside that rule,
+`[{key: functions.ComposeApply}, {hyp_index: i}]`, which reads it as
+the set reduces it (§`simp_with`, "A resident rule").
+
 **Structural matching only**: the hyp must be a top-level ground equality —
 `instantiate` a ∀-quantified equation to ground form first (the Go
 `f.At(w…).Rw()` grounds and rewrites in one). A ∀-equation that must
@@ -4578,10 +4866,11 @@ real_min(d, &1) * w ≤ w`, `&0 < w ∧ ε ≤ &1 ∧ real_min(a, &1) * w <
 ε * w ⊢ a < ε`, `d ≤ &1 ⊢ real_min(d, &1) * w = d * w` with no sign of
 `w`, `a ≤ b ⊢ f(real_min(a, b)) = f(a)`, `nat_min(d, 1) * w ≤ w`. No
 `MinIsArgument` or `MinLowerBound` is handed over for the operator's
-sake. What the arms leave is decided as a split's branch is: the field
-handler is not asked there, so an operator in a DIVISOR (`&0 ≤ x ⊢
-x / real_max(w, &1) ≤ x`) still wants the operator's bound as a
-premise, and ℕ's `a − b` has no arm to be read at where it is not zero.
+sake. What the arms leave is decided as a split's branch is: a divisor
+is cleared there on a sign the branch's premises state or give
+linearly, so an operator in a DIVISOR (`&0 ≤ x ⊢ x / real_max(w, &1) ≤
+x`) still wants the operator's bound as a premise, and ℕ's `a − b` has
+no arm to be read at where it is not zero.
 
 It also strips a **leading `∀`/`⇒` wrapper** on the conclusion when that
 exposes a decidable sequent: `⊢ (a≤b)⇒(b≤c)⇒(a≤c)` and
@@ -5057,7 +5346,7 @@ change); `intro` and `lean_rw` are real engine-level dispatchers.
 | `simp_all`     | `simp_all`     | the installed set over every target, to a fixpoint; Go `SimpAll(rules…)` |
 | `@[simp]`      | `Simp: true` on a chapter's `registry.ProofEntry` | the chapter's simp set: read by a bound session's bare `simp` / `simp_all` beside its definitions, and by `Simp(fam.SimpSet())` in Go |
 | `ring_nf`      | `ring_nf`      | every arithmetic subterm to its ring normal form; Go `RingNf()` |
-| `ring` / `linarith` / `nlinarith` / `omega` / `norm_num` / `positivity` | `by {arith:true}` (Go `ByArith`) | one closer: ring over the monomial basis, Farkas, the pairwise products of the context's differences (the nlinarith step), the integer layer, sign rows, the field layer; a num hypothesis reaches a real or int refutation through its cast |
+| `ring` / `linarith` / `nlinarith` / `omega` / `norm_num` / `positivity` | `by {arith:true}` (Go `ByArith`) | one closer: ring over the monomial basis, Farkas, the pairwise products of the context's differences (the nlinarith step), the integer layer, sign rows, the field layer; a num hypothesis reaches a real or int refutation through its cast, and a num goal beside facts about casts is decided at its image and read back (where Lean writes `exact_mod_cast`) |
 | `exact?` / `apply?` | `apply_search` | the corpus member that closes the goal, committed as its `lemma` cite; `retrieve` is the listing |
 | `cases`        | `case_split`   | bool only; non-bool LEAN `cases` is not modeled |
 | `rfl`          | `refl`         | |
@@ -5437,13 +5726,26 @@ sides must be resident** — a hypothesis `x ∈ c`, or a conjunct of one
 (`x ∈ c ∧ y ∈ c ∧ …`, the shape a carrier law's guards arrive in) —
 and a term the ring forms lies in c by the closure laws (ZeroIn, OneIn,
 AddIn, NegIn, MulIn, SubIn; PowIn for a power and a numeral), which the
-closer reads itself. A membership the context lacks is a decline that
-names the atom (`by {arith:true}` reports it: "the premises hold no
+closer reads itself. **At a carrier that is a set-builder `{p | φ}` the
+membership is its condition at the point**, the reading the apply rung
+compares in (`by`'s entry, "The rung's identity"; `tactic.MembershipNormal`)
+and By's conditioning applies to the leaf: a resident φ at x, a hypothesis or a conjunct of
+one, holds `x ∈ {p | φ}`, carried back across the definitions' bridge.
+So at the ring of polynomials over `R.carrier`, whose carrier is
+`{p | polynomial_over(R.carrier, p)}`, the facts `polynomial_over(R.carrier, u)`
+a chapter already holds are the memberships, and
+`ByArith(polynomial.PolynomialRingOn.Read(ring), uOver, vOver)` closes
+with no Have restating them as `u ∈ «polynomialRingCarrier»`. The
+condition is found as a whole: at `{p | φ ∧ ψ}` it is the conjunction
+`φ ∧ ψ` at x that is resident, not its two parts apart. A membership
+the context lacks is a decline that
+names the atom (the Go `ByArith` and `by {arith:true}` report it: "the premises hold no
 membership in it for y", the ring named); `y ∈ s` with `s ⊆ c` resident is NOT read — the closer does
 not infer memberships through subsets, since every such inference is
 one more rule of a second, weaker set prover inside the ring, and the
 boundary "resident, as a hypothesis or a conjunct" is one an author can
-hold. Have the membership (`BySets(subset, yIn)`), once, as the
+hold; a set-builder's condition is no such inference, the membership
+and the condition being one statement by the set's definition. Have the membership (`BySets(subset, yIn)`), once, as the
 conjunction the chapter's other steps read. So over ℂ
 `complex_mul(complex_add(z, w), complex_add(z, w)) =
 complex_add(complex_add(complex_mul(z, z), complex_mul(complex_of_real(&2),
@@ -5452,7 +5754,9 @@ complex_mul(z, w))), complex_mul(w, w))` closes by one bare `by
 difference of squares, a negation through a product, a quotient read as
 a product with the inverse (`(z + w)/w = z/w + w/w`), a negated square
 (`(-z) * (-z) = z * z`), and a power at a
-literal exponent (`monoid_pow(mul, one, x, 2) = mul(x, x)`); in an
+literal exponent (`monoid_pow(mul, one, x, 2) = mul(x, x)`), the power
+of a difference among them (`(z - w) ^ 2 = (z - w) * (z - w)`, and
+multiplied out under a cofactor); in an
 abstract chapter the same goals close with the fact named, and on a
 carrier set with the fact and the atoms' memberships named. What it
 decides: a ring identity, an equation the context denies (below), and an
@@ -5485,6 +5789,36 @@ its own depends on no instance; a member in a capability's foundation — the al
 chapters' own laws for the first, ℂ's instance and what it rests on for
 the second — may not use it, by the same gate as `arith:real`.
 
+**A power under a name of its own.** A constant a chapter defines as a
+monoid power is that power wherever the ring reads one.
+`polynomial_pow(p, n)` is defined as `monoid_pow(polynomial_mul,
+basis_vector(0), p, n)`, and the ring of polynomials has that
+multiplication and that one, so
+`ByArith(polynomial.PolynomialRingOn.Read(ring), gIn)` closes
+`polynomial_pow(g, 1) = g`, `polynomial_pow(g, 0) = basis_vector(0)` and
+`polynomial_pow(g, 3) = polynomial_pow(g, 2) * g` with no
+`Unfold(polynomial.PolynomialPowDef)` before it and no
+`PolynomialPowSuc` or `PolynomialPowZero` cited for a numeral exponent —
+in the goal, in a premise equation and under a subtraction alike. The
+name is read as `monoid_pow(mul, one, x, n)` is, with the same
+boundaries. At a literal exponent it is the product, so on a carrier set
+the atom is its BASE: the step names `g ∈ c`, and a premise
+`polynomial_pow(g, 2) ∈ c` holds nothing the ring asks for. At an
+exponent that is not a literal it is an atom, in the carrier by its
+base, and nothing is computed in the exponent: `0 + 1` is a literal by
+the numeral fold, `suc(0)` is not one, `polynomial_pow(p, suc(n)) = p *
+polynomial_pow(p, n)` is `PolynomialPowSuc`'s to cite, and two powers
+whose exponents are spelled apart (`n + 1`, `suc(n)`) are two atoms,
+which the argument comparison below does not read, a power being the
+ring's operation. The same constant at another ring's operations is
+no power of this ring and stays an atom. The constants read are the
+definitions whose one equation is `∀x̄. c(x̄) = monoid_pow(M, E, p, n)`
+(`registry.DefinitionsApplying`), each at a ring whose multiplication
+and one are M and E at the term's arguments, as written. Such a
+definition is no root of `arith:structure`: the proof cites it where a
+step reads a power through it, and it is a recorded dependency of that
+member, as a record equation is.
+
 **A scaled premise (`coefficient`, Go `Scaled(c, h)`) — Lean's
 `linear_combination c * h`.** The deciders combine the context's
 equations by integers; a coefficient that is itself a term is supplied
@@ -5499,6 +5833,20 @@ install the text is read as it stands. The premise is installed as usual and its
 proved from the equation (keyless), so `a + b = c·d ⊢ (a + b)·e = c·d·e`
 closes once `e` scales the premise — over ℂ, over ℝ and ℤ (whose linear
 layers read the scaled rows over the monomial basis) and over num alike.
+An instance behind guards — a resident law `∀y. y ∈ s ⇒ l = r` at a
+point, `{hyp_index:…, terms:["x"], coefficient:"e"}` — is scaled behind
+them: the guards are discharged from the premises of the list once all
+are installed, so the fact that states a guard (`x ∈ s`) is listed with
+the instance, on either side of it, and a step whose list supplies no
+fact for a guard is refused, naming the guard. The congruence stands beside its
+equation at every firing of the closer. The simplifier between two
+firings, and the `Basic()` of a `normalized` shaping, rewrite by the
+leaf's equations, to which `c·l = c·r` beside `l = r` is `c·r = c·r`
+and is dropped; the closer puts it back before each firing, from the
+equation as the leaf then spells it. So a premise the closer has to
+resolve before it can decide the goal — the coefficient's membership in
+the carrier arriving as a conjunct of a guarded instance — does not
+cost the scaled row.
 An equation that defines a variable needs no coefficient: `a = b·c,
 d = c·e ⊢ a·e = b·d` closes with a and d read at their definitions. Two
 premises that bound one difference from both sides are such an equation
@@ -5539,13 +5887,53 @@ two abstractions by their bodies, so a set-builder's bound is reached:
 1}) = card({j | j < n − i})`. At a carrier a ring reads — a number
 carrier, or a structure ring's under its `comm_ring_on` or `field_on`
 fact — an equation of the ring's sums and products is the ring's own,
-and only two applications the ring does not read are compared
+and a decision compares only two applications the ring does not read
 (`g(n + 1 + 1) = g(n + 2)` for `g : num → num`); so `a + b = c·d ⊢ (a +
 b)·e = c·d·e` still takes `Scaled`. A comparison of two such atoms,
-`g(n + 1 + 1) ≤ g(n + 2)`, is the layers' formula and is not read by its
-arguments. The plain `by` does
+`g(n + 1 + 1) ≤ g(n + 2)`, is the layers' formula, and no decision reads
+it by its arguments; the close does, as the next paragraph says. The
+plain `by` does
 not compare arguments: the refuter meets the same equation through a
 premise that states it ground, `n − 1 − i = q + 1`.
+
+**The same two applications UNDER the ring's operations** (omega
+`atom_arguments.go`) are read by the close as a whole and not by one
+decision: `g(x + y − y) + &1 = g(x) + &1`, `g(n + 1 + 1) + 1 = 3 ⊢
+g(n + 2) = 2`, `g(n + 1 + 1) ≤ g(n + 2)`, `c · g(x + y − y) ≤ &1 ⊢ c ·
+g(x) ≤ &1` close over ℕ, ℝ, ℂ and at a ring or field fact. A `by
+{arith:true}` close that has failed as written is run once more, and in
+that run, where no other firing is left, the applications no ring reads
+that the leaf spells outside a binder — in its premises and its goal,
+each at a carrier a ring reads — are compared head by head by the
+comparison above, and one equal to a smaller one is rewritten to it
+through the whole leaf; the rounds then go on with one term where there
+were two. The argument
+equation is the closer's own decision under the leaf's premises, so it
+may rest on them: at a field, `a ≠ F.zero` makes `g(a · a⁻¹)` and
+`g(F.one)` one term, and a map's law at a point and its inverse beside
+its value at one,
+
+```
+a ≠ F.zero,  g(a · a⁻¹) = g(a) · g(a⁻¹),  g(F.one) = F.one  ⊢  g(a) · g(a⁻¹) = F.one
+```
+
+closes with a, `g(a)` and `g(a⁻¹)` in the carrier and no step that
+states `a · a⁻¹ = F.one`: neither `g(a · a⁻¹)` nor `g(F.one)` needs a
+membership, the first being rewritten to the second and the second to
+`F.one` by the premise. A scaled premise is followed through the
+rewrite, so `Scaled(f, law.At(a, a⁻¹))` scales the law as the leaf then
+spells it. This reading comes last because it is the dearest: every two
+applications of one head that differ cost a decision that declines, and
+a decision reads the library as it goes. So it has a rung of its own in
+the By's ladder, the last (`prover/proof` `applicationsRung`, route
+"reading the leaf's applications"): a close made without it is made by
+the steps it was made by and on the library reads it recorded, a
+member's replay passes through the rung only where its recording closed
+there, and a leaf that fails, fails after it. Two applications whose
+arguments the premises do not make equal stay two unknowns, and so do
+two under a binder that binds a variable of theirs, and two the closer's
+own normal form already spells as one (`log(&2 ^ n)` beside
+`log(&(2 ^ n))`).
 
 **At a field, a factor and its INVERSE cancel** wherever they stand in
 a monomial, as over ℝ (next section), on the context's evidence that
@@ -5605,7 +5993,14 @@ not zero gives the equation of what is left of them, the sides read by
 their factors as over ℕ: `x ≠ &0 ∧ x * y = z * x ⊢ y = z`, `x ≠ c ∧ (x −
 c) * y = (x − c) * z ⊢ y = z`, at ℂ and at an abstract field alike, with
 no `integral_domain.MulCancelLeft` cited. A literal factor is a
-coefficient to the ring and is not cancelled.
+coefficient to the ring and is not cancelled. On a carrier set each of
+these reads the memberships of the term its law is stated at, and the
+membership of an atom says nothing of what stands inside it: `F.inv(t)
+∈ c ∧ t ≠ F.zero` cancels nothing without `t ∈ c`, the guard of the
+inverse's own law; an inverse or a power is shown not zero on an
+argument or a base whose atoms are in the carrier; and the inverse of a
+product, read at its factors, has their atoms, so `F.inv(a · b) ∈ c`
+holds nothing the ring asks for and the decline names a and b.
 
 ### The modulus of ℂ — its laws and its sign
 
@@ -5691,9 +6086,13 @@ c`; a tolerance `η = e / d` with `&0 < η` and `&0 < e` resident prices
 e·e·inv(d), where d has no sign in sight), and an inverse atom takes
 its sign from its argument's (`&0 < a ∧ &0 < v ∧ a / v ≤ c ⊢ &0 < c`).
 
-A power with a LITERAL exponent is the monomial it denotes, so
-`real_pow(x, 2)` and `x * x` are one unknown: a hypothesis spelled one
-way meets a goal spelled the other, and `real_pow(x + y, 2)` expands.
+A power with a LITERAL exponent is the product it denotes, whatever its
+base, so `real_pow(x, 2)` and `x * x` are one unknown: a hypothesis
+spelled one way meets a goal spelled the other, and `real_pow(x + y, 2)`
+expands. A base that carries a subtraction or a negation is read as that
+base in a written-out product is (below, "What still needs a premise,
+and what does not"): `(x − m) ^ 2` is `(x − m)·(x − m)` under a cofactor
+and inside a quotient as it is standing alone.
 The term is untouched, so `PowTwo` is needed only where a proof step
 genuinely wants the product written out. `int_pow` and num's `nat_pow`
 read the same way.
@@ -5716,10 +6115,9 @@ divisor combine and a quotient is linear beside the facts that name
 it: `(f + g − (p + q)) / (x − c) = (f − p) / (x − c) + (g − q) / (x −
 c)`, the same for a scalar multiple, a negative and a product; `q = a /
 v ∧ r = b / v ⊢ (a + b) / v = q + r`. No `Unfold(real_field.RealDivDef)` before an
-arithmetic close. The term is untouched, so the field handler goes on
-clearing the `/` the author wrote (`&0 < v ∧ a ≤ b·v ⊢ a / v ≤ b`), and
-a LITERAL divisor keeps its stronger reading (below). Nothing about the
-divisor is assumed: `x / y = x · inv y` is the definition.
+arithmetic close. The term is untouched, and a LITERAL divisor keeps its
+stronger reading (below). Nothing about the divisor is assumed: `x / y =
+x · inv y` is the definition.
 
 The INVERSE OF A PRODUCT is the product of the inverses it denotes,
 `inv(a · b)` read as `inv(a) · inv(b)`, in the same three readers (ℝ and
@@ -5747,7 +6145,10 @@ then off each cofactor found, which is the monomial the fact reduces to —
 the second pair's cancellation exists only there. A divisor that is a
 product cancels factor by factor, `a ≠ &0 ∧ b ≠ &0 ⊢ x / (a · b) · a · b
 = x`, one factor at a time, `b ≠ &0 ⊢ x / (a · b) · b = x / a`, and on the
-product's own evidence, `a · b ≠ &0 ⊢ x / (a · b) · a · b = x`. The
+product's own evidence, `a · b ≠ &0 ⊢ x / (a · b) · a · b = x`. A
+divisor that is the square of a difference cancels in either spelling of
+the square, `x ≠ m ⊢ a / (x − m) ^ 2 · (x − m) ^ 2 = a`, and with `(x −
+m)·(x − m)` for the power. The
 facts of one decision are capped (twenty-four), which four pairs in one
 monomial exceed: split such a monomial by a step. The EVIDENCE is read in each form a context
 holds it (`real_nonzero.go`): `t ≠ &0` as written, or in the square
@@ -5759,6 +6160,52 @@ strict comparison whose two sides become one polynomial with &0 put for
 it — `a · b ≠ &0`, `&0 < a · b`. A goal `x − c ≠ &0` closes on the same
 evidence. With no evidence nothing cancels: `a / v · v = a` fails at
 v = &0, and `&0 ≤ v` is not evidence.
+
+A DIVISOR is cleared from a comparison on its strict sign, wherever
+its quotient stands in the comparison — a whole side, a factor, a
+summand — and whether the comparison is the goal or a premise (ℝ; omega
+`real_clear.go`): `&0 < v ∧ a ≤ b·v ⊢ a / v ≤ b` and `&0 < v ∧ a / v ≤
+b ⊢ a ≤ b·v`; `&0 < P ∧ &8·B < P·d ⊢ &4·(&2·B / P) < d`; `&0 < v ∧ a /
+v + c ≤ b ⊢ a + c·v ≤ b·v`; with a subtraction in the numerator or
+beside the quotient, `&0 < v ∧ f − p ≤ φ·v ⊢ (f − p) / v ≤ φ`. Every
+comparison of the refutation that holds a quotient — a premise's, the
+negated goal's — is read a second time multiplied through by its
+divisors, each as often as the comparison divides by it, and the pairs
+that leaves cancel as above. Several divisors clear together (`&0 < v ∧
+&0 < w ∧ a·w + c·v ≤ b·v·w ⊢ a / v + c / w ≤ b`), a negative one turns
+the comparison (`v < &0 ∧ b·v ≤ a ⊢ a / v ≤ b`), and an inverse
+standing alone is the quotient of `&1` (`&0 < δ ∧ inv δ < K ⊢ inv K <
+δ`). The sign is the closer's own side condition, as a cancelled
+factor's is: stated, or a linear consequence of the premises (`c < x`
+for the divisor `x − c`, a num premise `0 < P` for the cast `&P`), and
+STRICT. A divisor that is a PRODUCT clears on its factors' signs, or on
+the sign of the product where no factor has one of its own (`&0 < σ·s
+∧ a ≤ b·(σ·s) ⊢ a / (σ·s) ≤ b`, and with `&1 ≤ σ·s` for the sign); a
+sign for one factor and none for the product clears nothing. A divisor
+that holds a quotient of its own is cleared of it in turn (`&0 < p ∧
+&0 < q ∧ a ≤ b·(p / q) ⊢ a / (p / q) ≤ b`). An EQUATION is cleared on
+weaker evidence, that the divisor is not zero, in each form the
+cancellation reads it: `v ≠ &0 ∧ a / v = b ⊢ a = b·v`, `x ≠ c ∧ f − p =
+φ·(x − c) ⊢ φ = (f − p) / (x − c)`. An equation GOAL is multiplied
+through by each divisor as often as its sides divide by it and no
+further — `k / σ ^ 2 * σ` divides by σ once — so a premise scaled for
+the cleared equation meets it: `&0 < σ·s ∧ k·s ^ 2 = k·u ⊢ k·u / (σ·s)
+= k / σ ^ 2 * (σ·s)`. The
+cleared comparison is a fact beside the one it came from, and what
+reads the premises reads it too: the linear refutation, and the
+products pass, which multiplies it as it multiplies any premise, within
+its own twelve facts — `&0 < v ∧ &0 ≤ x ∧ &1 ≤ v ⊢ x / v ≤ x`, `&0 < v
+∧ a / v ≤ b ∧ &0 ≤ c ⊢ a·c ≤ b·v·c`, and a premise that must be DIVIDED
+for the goal's sake, `&0 < x ∧ &0 < n ∧ x·s + &1 ≤ R ∧ s + R / n = S ⊢
+S ≤ R·(&1 / n + &1 / x)`. A branch of an operator's split reads it at
+the branch's pin (`&0 < r ⊢ |a − a| < r / (&n + &1)`), and a divisor
+that holds a quotient of its own cancels it (`&0 < C ∧ &0 < ε ⊢ &3·C /
+(&1 + &3·C / ε) < ε`). No clearing law (`real_order_field.LessEqDivMulRight`
+and its siblings) is cited to a `ByArith` for any of this: the closer
+decides a cited instance from the other premises, as it does every
+hypothesis, and what is left of the instance is `⊤`. The comparisons
+cleared in one decision are the first twelve that hold a divisor with
+its evidence.
 
 A product compared with its OWN bare factor is the monotone scaling with
 `&1` in the empty slot, over ℝ and ℤ alike: `&0 < x ∧ x ≤ &1 ⊢ x·x ≤ x`,
@@ -5807,6 +6254,28 @@ hyp-free on purpose: the arith step drops a hypothesis decided ⊤ under
 the others, and a comparison of images decided from num facts the rows
 did not hold would take with it what the refutation still needs.
 
+The way back is the cast's injectivity and order (omega
+`cast_goal.go`). A num comparison that num's own decision leaves open,
+beside a hypothesis that spells the cast of a num term, is decided at
+its image `&a ⋈ &b` — the num facts lifted as above, the facts about the
+casts as they stand — and read back through `OfNumEq`, `OfNumLe` and
+`OfNumLt` (at ℤ; `OfNumLessEq`, `OfNumLessThan` at ℝ), `≥` and `>` as
+the swapped `≤` and `<`. So `&x = &0 ∧ &y = &0 ⊢ x = 0 ∧ y = 0`,
+`z ≤ x ∧ z ≤ y ∧ &z = &x + &y ⊢ x = 0` and `&x − &y = &0 ⊢ x = y` close
+under `ByArith` with no `int_embed.OfNumEq` handed over, and a step that
+went to the integer equations first and to injectivity second is one
+`ByArith`. ℝ is not discrete, so there an order the image leaves open is
+asked once more as num's discreteness spells it, `a < b` as `a + 1 ≤ b`
+and `a ≤ b` as `¬(b + 1 ≤ a)`: `&1 < r ∧ r ≤ &m ⊢ 2 ≤ m` closes, the
+goal-side twin of a strict hypothesis's integrality row. Only the bridge
+is read: `&x ≤ &1 ⊢ x = 0` stays open, and a cast of a truncated
+difference is still the unknown it was. The read-back is the
+conclusion's: a hypothesis is read under the others without it, so a num
+fact and its image are not each dropped as redundant beside the other
+(the num fact dropped, its row is gone from every later decision). A
+contradiction between num facts and facts about their casts is found
+from the cast's side, where the num facts are rows.
+
 ### The zero test
 
 Whether a term is zero is read on both sides of the turnstile, in
@@ -5821,8 +6290,18 @@ closes over ℤ, ℝ and ℂ (`g * &0 = &1` is false), `¬(g * u = &0) ⊢ ¬(u 
 &0)`, `x * w < y * w ⊢ ¬(x = y)`, and through a definition `0 < r ∧ r =
 g * v ⊢ ¬(v = 0)`. On ℕ a variable is positive exactly where it is not
 zero, so the goals `0 < v`, `1 ≤ v` and `v > 0` are read the same way:
-`0 < g * u ⊢ 0 < u`, `1 ≤ g * u ⊢ 1 ≤ u`. The goal must deny a VARIABLE
-a value; a compound term's is the next paragraph's, or a premise. A
+`0 < g * u ⊢ 0 < u`, `1 ≤ g * u ⊢ 1 ≤ u`. An APPLICATION no ring reads is
+an unknown as a variable is, and a goal that denies it a value is read
+the same way, the value put for the application in every premise that
+spells it: `u * g(w) = w ∧ ¬(w = &0) ⊢ ¬(g(w) = &0)` closes over ℕ, ℤ, ℝ
+and ℂ and at a field fact with the memberships named, the zero on either
+side, and on ℕ as `0 < g(w)`. The value is any term that does not spell
+the application. An application's value is read in the same last run of
+the close as two applications' arguments are ("The same two applications
+UNDER the ring's operations", above), and a close made without it is
+made as it was. The goal must deny a variable or such an application a
+value; a term of the ring's own operations is the next paragraph's, or a
+premise. A
 STRICT goal is read the same way beside the opposite bound: `a < b`
 denies `b ≤ a`, which beside a premise `a ≤ b` is the equation `a = b`
 (the pair of the scaled-premise paragraph above, from the other side of
@@ -5877,40 +6356,13 @@ monomials:
    an inverse standing alone takes its sign from its argument's, so a
    quotient is priced through an equation and inside a sum: `s = x / p ∧
    &0 < p ∧ &0 ≤ x ⊢ &0 ≤ s`, `&0 ≤ M ∧ &0 < x ⊢ &1 ≤ (M + &1) / x + &1`.)
-2. A symbolic divisor cleared from a HYPOTHESIS — `&0 < v ∧ a / v ≤ b ⊢
-   a ≤ b·v`. The field handler clears a goal; a hypothesis's quotient
-   is read as the monomial a·inv(v), and multiplying the row by v is
-   division by a variable. Cite `real_order_field.LessEqDivMulRight`.
-   (The converse of a sign row — a FACTOR's sign off the monomial's,
-   `x·y = &1 ∧ &0 < x ⊢ &0 < y` — is a product of the negated goal with
-   the sign fact and closes through the products pass.)
-3. A symbolic divisor cleared from a goal that carries a SUBTRACTION
-   in the NUMERATOR or on the OTHER SIDE of its quotient: `&0 < v ∧ f −
-   p ≤ φ·v ⊢ (f − p) / v ≤ φ`; `&0 < v ∧ a ≤ (φ − ψ)·v ⊢ a / v ≤ φ − ψ`;
-   `x ≠ c ∧ f − p = φ·(x − c) ⊢ φ = (f − p) / (x − c)`. The subtraction
-   is moved across before the field handler runs, the quotient is then
-   monomials `·inv(v)` on both sides and no longer a side of the
-   comparison, and what is left is a hypothesis scaled by inv(v) —
-   division by a variable once more. (A subtraction in the DIVISOR
-   alone clears: `c < x ∧ a ≤ φ·(x − c) ⊢ a / (x − c) ≤ φ`; so does a
-   goal with no subtraction: `v ≠ &0 ∧ f + p = φ·v ⊢ (f + p) / v = φ`.)
-   For an equation, rewrite the goal's numerator by the hypothesis
-   first (`h.Rw()`, then `ByArith(<the evidence>)`): `φ = (φ·(x − c)) /
-   (x − c)` is a unit pair, and the closer's. For an ordering, state
-   the quotient times its divisor as a fact (`(f − p) / v · v = f − p`,
-   the closer's too): with it resident the ordering closes, the product
-   of the fact with the divisor's sign being the row that was missing.
-
-Items 2 and 3 are one boundary, held on purpose. A divisor is cleared
-where the quotient is a whole side of the GOAL and nowhere else — not
-among the goal's summands, not in a hypothesis. Clearing from the
-summands costs nothing and gains little; clearing from a hypothesis
-gains nothing and doubles, at the least, every decision that fails on a context holding a
-quotient — and the arith step decides each hypothesis under the others,
-decisions that are made to fail. One without the other is a closer that
-reads a quotient in the goal and not the same quotient in a hypothesis,
-so neither is in.
-
+2. The strict sign of a divisor, where the premises neither state it
+   nor give it linearly. A comparison is multiplied through by its
+   divisor only on that sign: `a ≤ b·v ⊢ a / v ≤ b` does not close
+   with no sign of `v`, with `&0 ≤ v`, or with `v ≠ &0` — an ordering's
+   direction is the sign's, so a divisor only known nonzero clears an
+   equation and nothing else. Name the sign fact; with it, the same
+   quotient clears in the goal and in a premise.
 The failing `by`'s hint names these.
 
 Three shapes that need no premise: a division by a literal in a HYPOTHESIS
@@ -5922,13 +6374,16 @@ same unknown also gets its expansion as a row of its own, `(x−y)·(x−y) +
 &2·x·y = x·x + y·y`, so an identity that needs the square multiplied out
 (the two-squares identity behind `|z·w| = |z|·|w|`) closes beside the sign
 facts rather than instead of them. A POWER of such a base is the same
-square spelled otherwise: the pow basis reads `real_pow(t, c)` /
-`int_pow(t, c)` with a literal exponent as its monomial only when `t` carries
-no subtraction or negation, so `real_pow(−x, 2)` and `real_pow(x − y, 2)`
-stay one unknown each — and each gets its expansion as a row too, from the
-power's own unfold, so `real_pow(−x, 2) = real_pow(x, 2)`,
-`real_pow(−&1, 2) = &1` and `real_pow(−x, 3) = −(x·x·x)` close with no
-premise. And a GROUND equation premise between two compound terms of one
+product spelled otherwise, `real_pow(x − y, 2)` read as `(x − y)·(x − y)`
+and an even power as the square it is: one unknown with its sign and its
+expansion row where its base's subtraction is the only one in sight
+(`(x − m) ^ 2 ≤ c ⊢ &0 ≤ c`; `&0 < v ⊢ &0 ≤ (x − m) ^ 2 / v`;
+`y·(x − m) ^ 2 ≤ c ⊢ y·((x − m)·(x − m)) ≤ c`), and multiplied out with
+everything around it where another subtraction stands beside it, a
+cofactor and a divisor included — completing the square closes as one
+step, `&0 < v ⊢ x − (x − m) ^ 2 / (&2·v) = m + v / &2 − (x − (m + v)) ^ 2
+/ (&2·v)`. So `real_pow(−x, 2) = real_pow(x, 2)`, `real_pow(−&1, 2) = &1`
+and `real_pow(−x, 3) = −(x·x·x)` close with no premise. And a GROUND equation premise between two compound terms of one
 carrier — a number carrier or a ring fact's: `pi / &2 = &2`, `x + y = &3`,
 `A′ = −A` at a `comm_ring_on` — is substituted, bigger side to smaller (an
 abstraction's body counted with it), into the goal before the closer reads it, so an atom whose argument
@@ -5964,7 +6419,10 @@ decides stays as the author wrote it, and so does a premise, which the
 second reading can only find contradictory. In a `by {arith:true}` close
 with nothing else left to fire, the leaf is read whole at the definitions
 — every premise and the goal, the defining equations gone
-with their variables — before the rounds go on. Every other
+with their variables — before the rounds go on, and in the close's last
+run, where that fires nothing either, with the applications it spells
+compared by their arguments ("The same two applications UNDER the
+ring's operations", above). Every other
 product carrying a
 subtraction still expands, which is what `x·(a−b) ≤ c ⊢ x·a ≤ c + x·b`
 needs. A fourth: a division by a
@@ -6394,6 +6852,19 @@ plain shapes and runs out of budget on a set-valued f of two
 arguments. Bind the fact in the goal's order, or state the function's
 bare specification first and derive the rest from it.
 
+**f. The goal restates a resident fact.** An `∃` goal that is a
+resident `∃` fact in another spelling — a guard regrouped, `A ∧ B ∧ C`
+against `A ∧ (B ∧ C)`, the conjuncts in another order, an implication
+against its disjunction — needs no witness and no opening of the fact:
+a `by` that names the fact closes on the identity of the two normal
+forms, with no search and no key (`by_closer`: "one statement twice up
+to the normal form (no key)"; "A leaf that holds one statement twice",
+under the conditioning stage). The normal form identifies spellings,
+not statements: a goal with a conjunct the fact lacks, or a bound the
+fact states otherwise, is another statement, and there the fact is
+opened (`strip_quant` on the hypothesis / `Obtain`), the goal witnessed
+at its Skolems, and the body closed.
+
 **Type adaptation seeds from the ∃-binder.** A 1-arg
 primitive-recursion lemma `∀f e. ∃fn:num→A. …` adapts to a
 higher-arity goal `∃fn:num→num→num. …` automatically — the engine
@@ -6420,7 +6891,8 @@ Peels outer binders BY NAME at cite time. Collapses `lemma →
 instantiate(t1) → … → instantiate(tk) → clear(∀-hyps)` (2k+1
 round-trips) into ONE apply. The residual leaf carries the ground
 (or partially specialized) instance — no wide ∀-hyp left to
-refute-poison `auto`.
+refute-poison `auto` — with the guards the context holds discharged,
+as the Go `Cite(dep, w…)` below leaves it (the SPINE reading).
 
 ```json
 # Before (3 calls for one lemma at one witness):
@@ -7016,8 +7488,8 @@ on parallel goroutines, so its CPU is several times its wall.
 
 **Where the second shape stops.** The spine discharges a guard by
 assumption alone (§"Collapse the wide-∀ residual at load time"): as
-written, conjunct by conjunct, never a conjunct of a resident
-conjunction; a guard it does not find leaves the claim open. A rewrite
+written, or conjunct by conjunct, each conjunct a hypothesis or a
+conjunct of one; a guard it does not find leaves the claim open. A rewrite
 can η-contract the goal — `λy. (p, y)` becomes `,(p)` — and the
 instance a `Cite` installs, still spelled with the λ, is then not the
 goal to an α-match. In those places keep the `By`, after the rewrite,
@@ -7032,10 +7504,10 @@ as on one it cites (`member_unfolds` beside `member_deps`), so trading
 a bare definition cite for an `Unfold` moves the entry from the one
 row to the other and keeps the edge. Measured, member alone:
 CompactBounded, whose compactness step was `By(subcover.At(cover),
-open, covers)`, went from 17 CPU-seconds to half of one as
+open, covers)`, ran about thirty times faster as
 `subcover.At(cover), Assumption()`; IsomorphismInverse, its bare
 `RingHomomorphism` opening the goal by `Simp(Fwd(RingHomomorphism))`
-instead, from 14 to about 1. Check the two shapes before suspecting
+instead, about fourteen times. Check the two shapes before suspecting
 the engine.
 
 # Design rules
@@ -7146,7 +7618,13 @@ goal that closes on its bare spelling still closes. No budget moves.
   (`by_shape:{raw:true}`) turns the stage off for one call.
 - **G4 — what is recorded replays untouched.** The bare form's key is
   tried first (the ladder below), so no recorded certificate goes
-  stale when a stage changes.
+  stale when a stage changes. A new reading or capability is a rung of
+  its own after the `By` as written — not a first look at every
+  decision, which changes the path of proofs that close without it
+  (the capabilities they record, the premises they leave unused, their
+  keys), and not a last firing inside an existing rung, since what a
+  rung that fails reads still counts against the member's recorded
+  dependencies.
 - **G5 — diagnostics name what was tried.** A conditioned close that
   fails lists the stage's actions — splits, witnesses, denoted terms.
 - **G6 — acceptance is the battery**
@@ -7163,7 +7641,7 @@ uses; two are retired.
 | Stage | What it does | For which closers |
 |---|---|---|
 | S1 | a premise whose matrix is a conjunction is installed as its conjuncts | `set_tac`, arith |
-| S2 | the residual goal's ∀-binders are fixed, its antecedents moved into the hypotheses, a conjunctive goal split into its conjuncts, each a leaf of its own from there on, and every membership in a set-builder the leaf spells — in the goal or a hypothesis — read as its condition at the point, `x ∈ {p | φ}` as φ[x/p] and the three-part `t ∈ {f(k) | k | φ}` as `∃k. φ ∧ t = f(k)`, and a membership in a constant declared to read its membership (`registry.DefEntry.MembershipRead`) as the set-builder its definition is — `x ∈ ⟦a, b⟧` as `a ≤ x ∧ x ≤ b`, `i ∈ m .. n` as `m ≤ i ∧ i ≤ n` — through the kernel's bridge (the apply rung's reading, SA): the refuter unfolds no definition, so a membership it met unread was an opaque atom — `x ∈ {i | i < n}` beside `x < n` did not meet, and a membership whose condition the context contradicts ran to the ceiling. With it, for the refuter, the arithmetic closer and `set_tac`, every record projection of a packed value the leaf spells — in the goal or a hypothesis — is read as the part (S5's form; the rung's `RecordRead` step run on the leaf), the two readings taken until neither changes the leaf, since a part may spell a set-builder and a read condition a projection: these closers compare terms as written, and unread a resident `x ∈ V.carrier` at a packed `V` and a cited instance's `x ∈ hom_set(…)` were two atoms to each of them, so a claim spelled `{P} ⊆ polynomial_algebra_ring(R, S).carrier` did not meet `P ∈ polynomial_algebra(R, S)`. The readings run after SA and S4, which match the leaf as spelled — a law's guard `x ∈ M.carrier` finds its `M` in the hypothesis the author wrote | every closer but word arithmetic |
+| S2 | the residual goal's ∀-binders are fixed, its antecedents moved into the hypotheses, a conjunctive goal split into its conjuncts, each a leaf of its own from there on, and every membership in a set-builder the leaf spells — in the goal or a hypothesis — read as its condition at the point, `x ∈ {p | φ}` as φ[x/p] and the three-part `t ∈ {f(k) | k | φ}` as `∃k. φ ∧ t = f(k)`, and a membership in a constant declared to read its membership (`registry.DefEntry.MembershipRead`) as the set-builder its definition is — `x ∈ ⟦a, b⟧` as `a ≤ x ∧ x ≤ b`, `i ∈ m .. n` as `m ≤ i ∧ i ≤ n` — through the kernel's bridge (the apply rung's reading, SA): the refuter unfolds no definition, so a membership it met unread was an opaque atom — `x ∈ {i | i < n}` beside `x < n` did not meet, and a membership whose condition the context contradicts ran to the ceiling. For the refuter a membership is also the one statement that ties its point to the set, so a row of the refutation — a hypothesis, or the goal negated — that is a membership, or the negation of one, in a set-builder the leaf also holds as a term (a side of an equation, an argument) stays beside its reading, stated at the set as the read leaf spells it: the hypothesis is kept and its reading joins it, the goal is read and its negation joins the hypotheses. `m ∈ {x | P(x)}` beside `{x | P(x)} = T` gives `m ∈ T` by congruence, and `P(m)` alone gives nothing of T. A membership inside a compound row — a disjunction, an implication, a law — is read in place with the row, and so is one in a constant declared to read its membership; the arithmetic closer is handed every membership read in place. With it, for the refuter, the arithmetic closer and `set_tac`, every record projection of a packed value the leaf spells — in the goal or a hypothesis — is read as the part (S5's form; the rung's `RecordRead` step run on the leaf), the two readings taken until neither changes the leaf, since a part may spell a set-builder and a read condition a projection: these closers compare terms as written, and unread a resident `x ∈ V.carrier` at a packed `V` and a cited instance's `x ∈ hom_set(…)` were two atoms to each of them, so a claim spelled `{P} ⊆ polynomial_algebra_ring(R, S).carrier` did not meet `P ∈ polynomial_algebra(R, S)`. The readings run after SA and S4, which match the leaf as spelled — a law's guard `x ∈ M.carrier` finds its `M` in the hypothesis the author wrote | every closer but word arithmetic |
 | SA | the apply rung — `apply h; assumption` over the leaf's context and the named premises' STATED forms: binders pinned from the goal and the context — a function binder the conclusion has pinned, read where the head applies it at a point as that function at the point, `g(c)` at `g := λt. (x - t) ^ n` as `(x - c) ^ n` — each antecedent closed as a goal of its own by one more apply whose antecedents the context holds, a STRUCTURAL apply (every antecedent it leaves a smaller term than its goal) spending none of that depth, so that closure laws descend the term they are cited at however deep it nests; the instantiation dry-run through the kernel before it is committed, and what the dry run closed taken by the commit as it stands; the goal, the context and the head's pieces compared in the rung's reading (`x ∈ {p | φ}` as φ[x/p]; a record projection of a packed value as the part; a statement at its numerals — a term with no variable built from natural-number literals by `+`, `−`, `·` and `suc` as its value, `2 + 1` as `3`, likewise a sum or a product of `&` literals in ℝ and ℤ, and a comparison with no variable, its sides built from literals by `+`, `−`, `·` and ℝ's `/`, as ⊤ or ⊥, the constant folded out of what holds it, `0 < 2 ∧ A` as `A`; nothing that names a variable is read, `0 ≤ n` and `n + 1 + 1` among them, and no factorial, power, quotient of naturals, root or absolute value, which are the arithmetic closer's; the numerals are evaluated by that closer's theorems, so the reading runs under the proof's arithmetic policy, is off in a proof those theorems rest on, and a reading that fired is recorded as a use of them) — the match as spelled first, then in that form — and the leaf read through the kernel (its memberships, its record projections, its numerals) before it closes by assumption; a goal that reads ⊤ at its numerals is closed by that reading, and so is a leaf one of whose hypotheses reads ⊥. The numeral reading is the rung's alone: the leaf a closer is handed is not rewritten by it, since the refuter does not compute and a numeral fact its author listed (`3 ≠ 0`) is a fact it uses once its own substitution has made the comparison. Keyless and deterministic; run first on a goal the context already holds, as written or in that reading, before S2 strips it — a goal naming a predicate applied, `∀E. fin(E) ⇒ «Motive»(E)` beside the law spelled with the motive's body, is that law up to β, and stripped it is a redex no law matches — else once S1 and S2 have exposed the goal, and again after S4 | the refuter, `set_tac` |
 | S4 | grounding — a wide ∀-premise is instantiated at the ground terms the leaf already spells (e-matching). The stage has two leaves it can hand a closer. The WHOLE leaf holds the instances beside every premise. The PRUNED leaf has each premise every binder of which a match pins replaced by its instances — unless the plan is a GUESS: its witnesses came from matching the premise's CONCLUSION alone, and the instance has an antecedent the leaf does not hold (as written or conjunct by conjunct, the apply rung's reading). The leaf always spells the conclusion such a match lands on, so the match says nothing about which instance the close wants, and the premise stays on both leaves — `∀d. d ∈ s ⇒ disjoint(x, d)` at `disjoint(x, ⋃s)` grounds at d := ⋃s and is kept, so the set driver reaches it at the Skolem point of `a ∈ ⋃s`. Neither leaf is the safe one. Pruned, a close loses the premise at a point the stage could not ground it at: a witness the refutation makes, a term another instance produces — `∀y. P(y) ⇒ y = z` beside `P(z)` grounds at z, and a goal `∃!x. P(x)` wants it at the two witnesses of its refutation. Whole, the search can be lost among the wide forms, and a simplifier discards an instance that stands beside the premise it came from. Which a close needs is known only once a search has run, so a `by` is run on the whole leaf, which loses no premise, and where that fails on the pruned one ("The ladder around the stage"). The one stage that searches; its output is recorded as plans | the refuter, `set_tac` |
 | S5 | the record reading at the refuter's own instantiations — for every projection the leaf applies to a bound variable, or to a name a hypothesis equates with a record value (a Let's: `Zn = free_module_record(R, S)` beside `Zn.add`), and every record value of that variable's type the leaf spells (a constructor or a definition a projection reads through, applied in full, ground in the leaf), the part equation `p(v) = part` is installed as a hypothesis, and the ones the close used are read through the record equations as the proof's cites; a clause with a variable of a record type is instantiated at such a value inside the search, and the projection of the value it then spells is a redex only these equations reduce (`RecordParts`; prover/tactic `RecordPartsTactic`). The equations join the leaf with the premises, so every rung of the ladder closes with them in hand, and again on the conditioned leaf, where a strip may expose a value; a function of the leaf and the installed equations, recorded nowhere | the refuter |
@@ -7233,9 +7711,9 @@ exact keys alone: a recording that closed at either wrote its
 certificate with the row that names it, so the replay of the same leaf
 closes there with no refute prop normalized, and where neither closes
 the two rungs run as described here, on the keys (measured over the
-corpus: 2,164 misses of rung 1's key in a replay, 108 seconds of
-normal form, 1,654 of them at a `by` whose rung 2 then read a
-certificate that its exact key names). A session
+corpus: 2,164 misses of rung 1's key in a replay, 1,654 of them at a
+`by` whose rung 2 then read a certificate that its exact key names). A
+session
 and the recorder ask it there too: their store also holds the plans of
 other spellings of the leaf, a plan's key being the leaf before any
 shaping, and is no record of how this `by` closes. Rung 2 runs the
@@ -7258,6 +7736,35 @@ the pruned leaf was run that failure says so: the wide premises are
 then not what the search is lost in. The standalone doors, `set_tac`
 and `auto`, ground to the pruned leaf, and their own ladders run the
 bare leaf beside it.
+
+**A leaf that holds one statement twice.** A leaf handed to the
+refuter, at whichever rung, is first read as its refute set — the
+hypotheses and the conclusion negated — at the pre-CNF normal form, the
+first stage of the refuter's own preprocessing. Where two members are
+each other's negation at that form, the leaf is closed on the identity
+through the kernel's equations between a term and its normal form: no
+search, no key (prover/proof `statedTwice`; `by_closer`: "one statement
+twice up to the normal form (no key)"). That is a goal which is a named
+premise in another spelling — a conjunction regrouped, a quantifier
+block reordered, an implication against its disjunction — and equally
+two premises one of which negates the other. The rule reads the refute
+set and not the two sides of the leaf, so it closes `Γ ⊢ C` and the
+refutation form `Γ, ¬C ⊢ ⊥` alike, the keyless rung's leaf first: the
+capability does not depend on the rung that meets the leaf or on the
+side the fact stands on. A refutation is the wrong tool here. It
+clausifies the two spellings apart and has to find by search what the
+normal form states outright, and the search does not end where a
+quantifier under the statement applies a bound function: `∃d σ φ. … ∧
+(∀ρ. A ∧ B ∧ (C ∧ D) ⇒ E)` restated with `A ∧ B ∧ C ∧ D` ran out of
+every budget it was given. The cost is one more normal form for each
+member of the refute set, that of its negation, kept in the cache the
+refuter's prelude reads the members' own forms from; it is taken from
+the member and not from the member's normal form, whose quantifier
+prefix already stands in an order the negation's is not the mirror of.
+A recording made before the rule keeps replaying (G4): a `by` it now
+closes reads its certificate no more, and the row stays in the blob,
+read by no one, until the member is next recorded — its row record
+then no longer names the certificate, and the family's GC drops it.
 
 **Recording.** The deterministic stages record nothing; replay
 re-runs them. S4's plans — pairs of a premise and a witness tuple —
@@ -7299,6 +7806,27 @@ than splitting a conjunction — a `Have`, a case split, halving an ⇔ —
 is proof structure. And premises that are insufficient stay
 insufficient: conditioning adds no fact.
 
+**A premise needed under another premise's binder.** A ∀-premise the
+close needs at a term bound inside another premise or the goal — `∀r.
+X ∈ image(f, G(r)) ⇔ ∃Y. X = f(Y) ∧ Y ∈ G(r)` beside `X ∈ U ⇔ ∃r. 0 <
+r ∧ X ∈ image(f, G(r))` — has no term of the leaf to be grounded at:
+its triggers match nothing ground. S4 then fills its leading binder by
+type, at the ground terms of that type the leaf happens to spell (the
+`0` of `0 < r`, a `card(k)` inside `G`: the e-matcher's last level, at
+most four terms a binder), and does the same for every piece of the
+other premises quantified over that type. None of these is the
+instance the close uses, which the refuter makes at its own Skolem
+term, and each one that is a disjunction or an ⇔ is split into its
+cases by the `Basic()` that follows a denotation (S6), so the close is
+made, keyed and planned on every part: one ⇔ closed this way on a
+small statement records eight keys and eight plans, where the step
+with the bound variable fixed first — the ⇔ halved, the `r` obtained,
+the premise cited `.At(r)` — records one key or none. The groundings
+stand in the close's `conditioning applied first` list as guesses, and
+a `by_records` of many keys and plans for one ⇔ is this shape. The
+variable is fixed in the proof's structure and the premise cited at
+it.
+
 ## A closer's capability is symmetric or absent
 
 An author learns what a closer does from what they have seen it
@@ -7311,9 +7839,10 @@ in the goal and not the same quotient in a hypothesis" is an exception
 found only by failing, and what is generalized from it is wrong. A
 missing capability costs one cited step where it is wanted; an
 asymmetric one costs failed attempts. Where only one side is
-affordable, neither goes in — the boundary of the ℝ closer's divisor
-clearing (the Playbook's arithmetic section, "Items 2 and 3 are one
-boundary") is this rule applied.
+affordable, neither goes in. The ℝ closer's divisor clearing is this
+rule applied: a comparison is multiplied through by its divisor as a
+row of the refutation, and a premise is such a row as the negated goal
+is (the Playbook's arithmetic section, "A DIVISOR is cleared").
 
 What such a pass costs is read off the decisions that FAIL, not off
 the proofs that replay. A pass that enriches the context and re-runs
@@ -7322,7 +7851,10 @@ arithmetic step decides each hypothesis under the others — decisions
 made to fail — so the cost is multiplied by the size of the context.
 A replay runs closes on the premises an author named and cannot see
 it; the engine's `TestInspect_ArithProbeOnWideRealContext` is the
-instrument.
+instrument. A pass is affordable on both sides where a decision that
+fails pays for a reading of its rows and no proof: the divisor
+clearing reads each cleared comparison off its row as linear forms,
+assumes it, and proves it only where a refutation rests on it.
 
 ## A structure is read on its carrier
 
@@ -7581,10 +8113,10 @@ a.Unpack(isSuc)`) — programmatic claims only.
 **Two shapes legitimately stay outside the binding form** — boundaries
 of the mechanism, not failures:
 
-- **A ⇒-antecedent the proof later `Clear`s or grounds BY HANDLE stays
-  a `HypHandle`**, not a `Fact` parameter: a `Fact` has `.At(…)` but no
-  `Clear`-able identity. (The real fix is the close becoming a
-  `By(premises…)`, which clears by construction — but that is an
+- **A ⇒-antecedent the proof later grounds BY HANDLE (`h.Ground(w…)`)
+  stays a `HypHandle`**, not a `Fact` parameter: a `Fact` has `.At(…)`
+  but no identity to ground in place. (The real fix is the close
+  becoming a `By(premises…)` that reads the instance — but that is an
   ARGUMENT change, so it does not belong in a boundary conversion.)
 - **A body that must unfold a definition BEFORE stripping keeps the
   zero-parameter form.** `DefExpandStep` on a ∀-form goal behaves
@@ -7799,7 +8331,19 @@ DimM]("L")`.
 Every family carries `zz_typed_thms_gen.go`, generated from the entries'
 own statements by `library/cmd/gen_family`, which `go generate
 ./library/proofs` runs once over every registered family; a new family
-joins by being registered, its package linked from an aggregator. Per
+joins by being registered, its package linked from an aggregator. That
+run links the corpus, so every chapter must compile first.
+`go run ./library/cmd/gen_family_bootstrap -dir <domain>/<family>[,…]`
+generates the named families from a build that links them alone, while
+their citers do not compile yet: a definition moved into a new family,
+or a member whose citers read a wrapper it does not have until the run.
+The family itself must compile. A typedef in a statement is spelled by
+its phantom: a datatype `DefineData` mints by the type its chapter
+declares under the handle's name (`DataEntry.Name`) in `vocab.go`,
+which the generator reads from the registry, so a new record type needs
+that declaration and nothing in the generator; a typedef minted
+through another door has a row of `typedefPhantoms`
+(library/registry/typedgen). Per
 theorem the generator writes:
 
 - `At(w…)` / `Cite(w…)` — the ground cite, the type instance INFERRED
@@ -8098,7 +8642,10 @@ registration.
   by that symbol, `c + d` for `ring_add(R)(c, d)`, wherever a binder or a
   declared variable of the record's type is in scope, resolved at the
   operands' types like a structure fact's components (two values of one
-  record at one carrier refuse the symbol). Intrinsic arithmetic and
+  record at one carrier refuse the symbol), and, where no such
+  variable takes the operands, by a field of one that is itself a
+  record carrying the symbol, `a * b` for `X.ambient.mul(a, b)`
+  (§"Implicit structure arguments"). Intrinsic arithmetic and
   applicable declared operators retain their precedence; use the field
   explicitly when they serve the same operand types. The chapter
   spelling keeps the field whenever the bare symbol would be ambiguous
@@ -8579,7 +9126,7 @@ inheritance the definition's shape — is the constitution's
   membership names that membership as a rule (`Simp(Fwd(LeftIdentityOn.Read(monoid)),
   Fwd(zeroIn))`, `module.ZeroSmul`); and a closure member listed beside
   a wide ∀-premise can move the conditioning stage's grounding guess off
-  the ∀ (`module.ModuleSumNeg` keeps its Have for that membership). A
+  the ∀ (`finite_sum.ModuleSumNeg` keeps its Have for that membership). A
   structure with no carrier or more than two has no phantom, and its
   laws read untyped.
 
@@ -8721,7 +9268,10 @@ discharges its `t ∈ L` from the datum exactly as `By(datum, …)` would
 have — the one reading for a fact in hand and for a By premise, whose
 leaf holds the listed premises alone; the verb then acts on the
 instance. An instance already resident is taken as it stands, recording
-nothing for the grounding. A guard the context supplies through a fact
+nothing for the grounding, and so is a bare named fact: a law's
+reading listed in a second premise group of the scope, or after
+`a.Simplified` of the same reading, is the hypothesis the first verb
+left, and no step is recorded for it. A guard the context supplies through a fact
 the verb was not handed is REFUSED, naming the clause, the resident fact
 that states it and the spelling that lists it (`… is guarded by u₀ ∈ s₀,
 which the context supplies and the fact in hand does not list: u₀ ∈ s₀ —
@@ -8787,7 +9337,10 @@ listed fact states each one this fact would — is refused, naming it
 (`… is listed with facts it does not need …`); of two that state one
 guard, the later is named. A guard that reads ⊤ at its numerals (`0 < 2`)
 is discharged with no fact listed; a fact that states it, listed, still
-states a guard of the instance and is not named. A member listed in a group (a `Member`, an
+states a guard of the instance and is not named. Nor is a fact that
+states a guard only once the numerals on both sides are read: the
+guard's `T(1)` against a law that spells `T(0 + 1)`, read at 0 and
+simplified by `0 + 1 = 1` to list it. A member listed in a group (a `Member`, an
 inhabited vector) stands for its evidence, which travels with it whether
 a guard reads it or not, as does the evidence a typed reading's `.At`
 attaches; neither is named, and a plain fact that only repeats a
@@ -8932,7 +9485,9 @@ body that consumes its hypothesis through goal-surface handle verbs
 moving what the terminal refute sees.
 
 `a.Obtain` / `a.Fix` register their minted Skolems in the ParseScope,
-so later claim texts spell them with no `ctx.Var` declaration. The
+so later claim texts spell them with no `ctx.Var` declaration; a
+variable a strip run as a plain step left in the block's goal is read
+there too, though nothing registers it. The
 surface-name contract is ONE NAME, ONE MEANING: an uncontested binder
 name is offered as the spelling (write it directly); a name already
 live — a declared variable, an alias, a constant, another goal free —
@@ -9120,7 +9675,11 @@ declare (`ctx.Var("R_0", …)`). An `a.Have` claim that is not closed is
 read, as the session reads a claim, beside its goal's own variables and
 surface names and the goal's hypotheses — never a variable the script
 registered for another section or branch, which no goal of the block
-states. emit checks every text it renders in the scope the replay parses
+states, and a variable of the goal the script does not declare — one a
+strip run as a plain step fixed (`a.Do(StripQuant())`, a step of a
+Case) — at the type the goal holds it at; `a.Term` and `a.TermAs` read
+their goal's undeclared variables the same way. A name the script
+declares keeps that declaration. emit checks every text it renders in the scope the replay parses
 it in: an `a.Have` claim at its goal's; a `ctx.MakePropText` text beside
 all the member's declarations and the Skolems its closure's parameters
 fix (`R₀`, never the binder's own name `R`, which only the claim door
@@ -9161,8 +9720,9 @@ categories below cover ~95 % of what a file calls.
 
 | Call | Returns | Use |
 |---|---|---|
-| `ctx.MakePropText(s)`                      | `Prop`           | build a `Prop` from text (for short `AssertStep` claims). Text is content-only: no ⊢, neither hypotheses nor `name:type` decls left of it (lint-enforced) — declare frees via `ctx.Var` instead. `ctx.MakePropText(s, overrides…)` pins a name for that one parse: a constant at the instance passed, or a variable — where disjoint branches mint one name at two types, `ctx.Var` refuses the second type, so each is a plain `Var(name, τ)` value and every text spelling the name passes the one it means (emit renders exactly this). Inside a `family.Theorem` closure the Script-scoped parser knows the MINTED names (`m₀`, `n₀`) and NOT the binder-name aliases (`m`, `n`) that `a.Have` claim texts accept — `a.Ctx().MakePropText("m + n = n + m")` fails with `variable "m" has no type declaration`; spell `m₀ + n₀ = n₀ + m₀` |
+| `ctx.MakePropText(s)`                      | `Prop`           | build a `Prop` from text, parsed at the Script's door — what emit writes for a claim or a hypothesis the session named by content; a landed proof file does not call it (`TestLintNoRawTranscription`): a claim is a Have's text, and a `Prop` a verb wants is `MakeProp(a.Term(…))`. Text is content-only: no ⊢, neither hypotheses nor `name:type` decls left of it (lint-enforced) — declare frees via `ctx.Var` instead. `ctx.MakePropText(s, overrides…)` pins a name for that one parse: a constant at the instance passed, or a variable — where disjoint branches mint one name at two types, `ctx.Var` refuses the second type, so each is a plain `Var(name, τ)` value and every text spelling the name passes the one it means (emit renders exactly this). Inside a `family.Theorem` closure the Script-scoped parser knows the MINTED names (`m₀`, `n₀`) and NOT the binder-name aliases (`m`, `n`) that `a.Have` claim texts accept — `a.Ctx().MakePropText("m + n = n + m")` fails with `variable "m" has no type declaration`; spell `m₀ + n₀ = n₀ + m₀` |
 | `ctx.Const(name, ty)`                      | `*TermWrapper`   | declare a constant |
+| `ctx.ConstAt(name, ty)`                    | `*TermWrapper`   | the constant at the instance `ty` as a VALUE, registering nothing. `ctx.Const` also pins the name to that instance for every text the script parses after it; a name the family's vocabulary serves is read by a text at the instance the text needs, and `ConstAt` leaves it so. `emit-section` binds a vocabulary constant a Go expression references this way (`c := ctx.ConstAt("c", …)`), and writes no line for one only texts name |
 | `ctx.Var(name, ty)`                        | `*TermWrapper`   | declare a proof-level free AND register it in the parse scope. **Not for section Skolems** — those arrive as closure parameters (§"The section boundary binds"); not for a statement's const alphabet — that is the family vocabulary. What remains: a variable of the proof a Go expression or a text names — a Skolem a mid-body strip mints that no deduction verb returns. The binder of a Go-built term (a λ's, a `ForAll`'s) is `Var(name, ty)`, which builds the variable and registers nothing: registered, the name would be the one every later text reads and no closure binding it could alias, and `emit-section` writes the two so. Idempotent same-type; panics on a same-name different-type re-declaration |
 | `ctx.ConstAs[φ](name)` / `ctx.VarAs[φ](name)` | `*Expr[φ]` | the typed spellings of `Const`/`Var`: the type is a phantom expression (`Fun2[indexSet, indexSet, Bool]`) instead of a `MakeFun`/`MakeVarType` assembly — the declaration reads as the type it declares, and the HANDLE is ready for typed slots — an application of it is text over the registered names — `ctx.TermText("plus(a, b)")`, or `a.TermAs[φ](text)` where a typed slot wants it — and `Equal` / `Lambda` build on the handles directly. Same ParseScope registration/panics |
 | `ctx.Nat(n)`                               | `*Expr[Nat]`     | `Numeral` in the typed world — numerals are `:num` |
@@ -9170,9 +9730,9 @@ categories below cover ~95 % of what a file calls.
 | `ctx.Dep(Entry)`                          | `ThmCert`        | the claiming dep verb: LibraryThm lookup + claim, idempotent, the entry in its RAW stated form — what `LeanRw`, a `Simp` rule and the marked raw-form cite take. The harness serves every entry your member's record names; you do not build deps yourself |
 | `ctx.ClaimProvedThm(thm)`                  | —                | realize a harness-loaded dep so citations resolve |
 | `ctx.NormalizedThm(dep)`                   | `Thm`            | a dep's installable canonical CNF form. `Cite(entry)` computes this automatically — spell it only for cert-valued PARAMETERS (Calc kits' `Trans:`, algebra.Group fields) and handle content-matchers, never for leaf cites (the constitution's §"Citation forms") |
-| `ctx.AtTypes(dep, τ…)`                     | `*TypedThm`      | dep type-instantiated at `τ…` (type args positional over the NORMALIZED statement's type vars; witnesses through it read in the dep's STATED order — a PARTIAL tuple too, wherever the stated binders stand in the install's leading ∀-block (the executor moves them to its front); positionally only where Normalize renamed a stated binder or put it below a guard or an ∃ — §`ByInduction`'s "The predicate is the head of the principle's conclusion, and the tuple is read as the terminal grounds it" is where that convention is stated and why it is load-bearing) — replaces LemmaPreserve+TypeInst text pairs. **In a typed-surface family prefer the letter-keyed spellings** — a wrapper's `At`/`Cite` (instance inferred from typed witnesses), sole-letter `Inst[τ]()`, or multi-letter `Inst(TypeBinder.BindA[τ](), …)` (named bindings, order-free) — same install tail, byte-identical form, no positional convention authored; `ctx.AtTypes` remains for partial tuples and multi-variable non-entry Thms, `ctx.AtSoleType(dep, τ)` for a sole-variable Thm or raw row (machine-named included). These methods and `ctx.AtTypeVars` also accept a proved local section node, retaining its stated binder names and deferred certificate |
+| `ctx.AtTypes(dep, τ…)`                     | `*TypedThm`      | dep type-instantiated at `τ…` (type args positional over the type variables of the dep's install form, `proof.InstallForm` — its ∀-prefix in the normalizer's order — by first occurrence, which is neither the stated order nor that of the form `ctx.DepNormalized` serves: `∀g:A→B. ∀f:B→A. ∀y:B. g(f(y)) = y` takes B, then A; witnesses through it read in the dep's STATED order — a PARTIAL tuple too, wherever the stated binders stand in the install's leading ∀-block (the executor moves them to its front); positionally only where Normalize renamed a stated binder or put it below a guard or an ∃ — §`ByInduction`'s "The predicate is the head of the principle's conclusion, and the tuple is read as the terminal grounds it" is where that convention is stated and why it is load-bearing) — replaces LemmaPreserve+TypeInst text pairs. **In a typed-surface family prefer the letter-keyed spellings** — a wrapper's `At`/`Cite` (instance inferred from typed witnesses), sole-letter `Inst[τ]()`, or multi-letter `Inst(TypeBinder.BindA[τ](), …)` (named bindings, order-free) — same install tail, byte-identical form, no positional convention authored; `ctx.AtTypes` remains for partial tuples and multi-variable non-entry Thms, `ctx.AtSoleType(dep, τ)` for a sole-variable Thm or raw row (machine-named included). These methods and `ctx.AtTypeVars` also accept a proved local section node, retaining its stated binder names and deferred certificate |
 | `ctx.InductStep(v, cases...)`              | `Step`           | induction on `v`; first Case is the base, second the step (step's IH is a hyp) |
-| `ctx.AssertStep(claim, cases...)`          | `Step`           | assert `claim`; first Case proves it, second uses it as hyp |
+| `ctx.AssertStep(claim, cases...)`          | `Step`           | assert `claim`; first Case proves it, second uses it as hyp — emit's form; a landed proof file writes a Have (`TestLintNoRawTranscription`) |
 | `ctx.ByCaseStep(disj, cases...)`           | `Step`           | classical case split on `disj` / ¬`disj` |
 | `ctx.ExistentialConstDefStep(c, cases...)` | `Step`           | Hilbert-ε const introduction: `child(0)` = existence, `child(1)` = residual w/ defining property as hyp |
 | `ctx.AxiomDefStep(c)`                      | `Step`           | close a leaf that IS `c`'s defining equation |
@@ -9190,7 +9750,9 @@ categories below cover ~95 % of what a file calls.
 | `Instantiate(t Term)`                   | instantiate a top-level ∀-hyp at `t`; keeps hyp. |
 | `Specialize(hyps ...SpecializeHyp)`     | batch ∀-hyp grounding + clear. **Preferred over `Instantiate×k + ClearHyps`.** |
 | `SpecializeKeep(hyps ...)`              | same, but keeps the specialized hyp. |
-| `InstHyp(idx int, ws ...Term)`          | `SpecializeHyp` bundle constructor (used inside `Specialize`/`SpecializeKeep`). |
+| `InstHyp(idx int, ws ...TermLike)`      | `SpecializeHyp` bundle constructor (used inside `Specialize`/`SpecializeKeep`). |
+| `SpecializeResident(facts ...Fact)` / `SpecializeResidentKeep(…)` | `Specialize` / `SpecializeKeep` with each ∀-hypothesis named as a resident fact at its witnesses — `At(ResidentHyp(stmt), w…)`, or a handle's `h.At(w…)` — and not by its index: the facts are located on the leaf, then grounded in one recorded step. No guard is discharged (`GroundHyp` and a fact's `f.At(w…)` as a step discharge). The spelling `emit-section` gives a recorded `specialize`; a deduction grounds with `f.At(w…)`. A landed proof file does not call it (`TestLintNoRawTranscription`). |
+| `SplitHypConj()` / `MembershipRead()` / `RecordRead()` / `NumeralRead()` | the steps a guard discharge records beside its modus ponens, each a step of its own: the first conjunctive hypothesis replaced by its two conjuncts; every membership in a set-builder the leaf spells read as its condition at the point; every record projection of a packed value read as the part; every variable-free numeral term read as its value, a comparison as ⊤ or ⊥. Each panics on a leaf it changes nothing of. `emit-section` writes them only for a recorded discharge no grounding verb stands for (§`lemma`, "`emit-section` writes the discharge as the grounding verb's own"); a chapter's proof does not: `By` conditions and reads its leaf. |
 
 **Hyps are NEVER addressed by index** (the lint
 `TestLintNoPositionalHypIndices` fails any NEW integer hyp index). Hyp
@@ -9211,7 +9773,7 @@ via `HypHandle`:
 | `h.Rw()` / `h.RwRev()` / `h.Subst()` / `h.CongrArg(fn)` / `h.SplitDisj(LeftHolds(…), RightHolds(…))` | the index verbs, handle-addressed. `Rw` fires the hyp's equation as written (l → r), `RwRev` reversed — the same `Fwd` / `Rev` orientation vocabulary the simp rules use, spelled in the verb so no call site carries a bare bool. The equation may be a ground `⇔` (an equation at bool): `iff.Rw()` rewrites its left atom to its right everywhere; a ∀-quantified one is grounded first — `f.At(t).Rw()` grounds it on the spine and rewrites by the instance (§"A fact in hand") — or taken whole as a rule, `Simp(Fwd(f))`, which also reaches under a binder. |
 | `h.DismissLeft(label, body…)` / `h.DismissRight(…)` | linearized BINARY disjunctive-hyp split: discharge the named disjunct inline (must close — labeled panic), continue the enclosing chain with the other disjunct resident. |
 | `h.FromResident(content)`        | bind an ALREADY-RESIDENT hyp by α-content: ByCase/Split* branch hyps (content = discriminant / its negation), multi-hyp installs. |
-| `h.Ground(w…)` / `h.GroundKeep(w…)` / `Clear(h…)` / `CiteSpecializeKeepAs` | grounding and context bookkeeping — a deduction has no use for these (`f.At` grounds; `By` clears), so reaching for one means the body is not a `Derive` block. |
+| `h.Ground(w…)` / `h.GroundKeep(w…)` / `Clear(h…)` / `CiteSpecializeKeepAs` | grounding and context bookkeeping — a deduction has no use for these (`f.At` grounds; `By` clears), so reaching for one means the body is not a `Derive` block. `Clear` also takes `ResidentHyp(stmt)`, a hypothesis no handle names located by its statement. `Clear` is refused in a proof file (`TestLintNoRawTranscription`). |
 
 For an UNTRANSFORMED resident hyp, content addressing
 (`GroundHyp(dep, w…)` — entry/name targets resolve to the same
@@ -9242,13 +9804,13 @@ allowlist (shrink-only).
 
 | Action | Effect |
 |---|---|
-| `Trans(b Term)`                          | split `A = C` into `A = b` + `b = C`. |
+| `Trans(b TermLike)`                      | split `A = C` into `A = b` + `b = C`. |
 | `Congr()`                                | `f(a) = f(b)` → `a = b` (all args). |
 | `CongrArg(fn, hypIdx)` / `CongrFun(arg, hypIdx)` | congruence at arg / function position. |
 | `Funext()`                               | `f = g` → `∀x. f(x) = g(x)`, every function equation of the conclusion at once. It is function extensionality, the verb for functions and predicates, and not the one for an equation between sets: that becomes `∀x. S(x) ⇔ T(x)`, applications where the laws of sets and the plain `By` read `x ∈ S`, with each set-builder applied to the point, `{p \| φ}(x)`, which no verb reads as a membership (`Unpack`, `Conjuncts` and `SplitDisj` refuse it, naming it and the rewrite). An equation between sets is opened by `Simp(Fwd(set_basic.Extension))`, which leaves `∀x. x ∈ S ⇔ x ∈ T`, or by its two inclusions (`set_order.SubsetAntisym`). Where a Funext on sets stays, a branch's hypothesis of the applied form is opened by stating what it says, `Obtain…As(label, "∃…", BySets(fact))`. |
 | `Rewrite()` (= `RewriteAuto`)            | apply rewrite fixpoint over eqSimplify. |
 | `CondRewrite()`                          | conditional-rewrite dispatcher. |
-| `LeanRw(lemma)`                          | Lean-style single-shot rewrite. `lemma` is any `Prop` — a `MakePropText` you spell, or `ctx.Dep("<NAME>")`, which rewrites by a dependency's own statement without copying it. **Never the ∀-form of a PERMUTATIVE law** (commutativity, any rule whose result re-matches its own pattern): the rewrite oscillates until the divergence whistle trips and dies in a `Should not happen` assertion naming its site (session `lean_rw` → HTTP 500, same cause). Pin the instance — `term_specialize` in the session, a ground `MakePropText("m₀ + n₀ = n₀ + m₀")` in Go — and discharge the rule obligation with `Cite(dep)`. The step leaves its equation as its FIRST obligation, so it is normally `Expect(LeanRw(…), Case(<the equation>, Cite(dep)), Case(<the residue>, …))`. |
+| `LeanRw(lemma)`                          | Lean-style single-shot rewrite. `lemma` is any `Prop` — `ctx.Dep("<NAME>")`, which rewrites by a dependency's own statement without copying it, or a `Prop` the proof holds. **Never the ∀-form of a PERMUTATIVE law** (commutativity, any rule whose result re-matches its own pattern): the rewrite oscillates until the divergence whistle trips and dies in a `Should not happen` assertion naming its site (session `lean_rw` → HTTP 500, same cause). Pin the instance — `term_specialize` in the session; in Go, a Have of the instance cited to the law, `h := a.Have(label, "m + n = n + m", Cite(dep))`, then `h.Rw()` (`At(dep, w…).Rw()` and a grounded `Simp` rule are refused). Where `LeanRw` stands, the step leaves its equation as its FIRST obligation, so it is `Expect(LeanRw(…), Case(<the equation>, Cite(dep)), Case(<the residue>, …))`. |
 | `Simp(Fwd(r₁), Rev(r₂), …)` | The Go face of session `simp_with`: rewrite the goal's conclusion with an ORDERED rule set, jointly, to fixpoint; `Fwd`/`Rev` name the direction against the rule's STATEMENT as written; a polymorphic rule is adapted to the goal's type instances and to the instances the rewrite exposes, as the session adapts its rules (one copy per discovered instance, the copy's obligation a type instance of the rule) — a definition stated at the chapter's letter fires at the goal's type without a pin, and `.Inst[τ]()` pins an instance the adaptation does not reach. **Entry below: `Simp(Fwd(r₁), Rev(r₂), …)`.** |
 | `Rw(hypIdx, flip)`                       | rewrite using hyp `hypIdx` (left→right unless `flip`). The positional Step — the shared bottom under `h.Rw()` / `f.Rw()`, and the only spelling that still takes the bool. `TestLintNoPositionalHypIndices` bans it in a chapter body; emit renders it only when no `Have` owns the hyp. |
 | `Subst(hypIdx)`                          | substitute using an equational hyp. |
@@ -9289,7 +9851,7 @@ allowlist (shrink-only).
 |---|---|
 | `Chain(actions ...Action)`               | sequential composition (single-leaf progression). |
 | `Case(label, actions ...Action)`         | labeled branch of a Chain-form multi-leaf Step; multi-arg sequences internally, so a `Chain(...)` inside it composes nothing — flatten it. Inside a `Derive` the split verbs take their branches as statements instead (§"A split is two sentences"). |
-| `AssertStep(claim Prop, cases ...Case)`  | package-level twin of `ctx.AssertStep` — for a genuinely BINARY assert (residual immediately branches); sequences use `Derive`. |
+| `AssertStep(claim Prop, cases ...Case)`  | package-level twin of `ctx.AssertStep` — for a genuinely BINARY assert (residual immediately branches); sequences use `Derive`. Emit's form: a landed proof file writes a Have (`TestLintNoRawTranscription`). |
 | `Derive(func(a *Argument))`                   | the deduction block — verbs, contracts and the worked example in §"The math layer" above. |
 | `By(premises…)` / `ByArith(premises…)` / `ByChase(Depth(k), premises…)` | the deduction close: exactly these premises, everything else cleared, then refute / gated arith / the diagram chase at k pull-back rounds. `ByArith()` and `BySets()` are legal with no premise: the closer's own procedure is the content; `ByChase` reads its diagram from the premises and carries `Depth(k)` in its list. **`ByArith`, `ByChase`: entries below.** |
 | `By(Normalized, …)` / `By(DenotedAs(name, term), …)` / `By(HilbertDenoted, …)` | the same, with a normalization between the installs and the close (`Basic` / `Denote`+Basic / `HilbertDenote`+Basic). **Only when the close fails with NO cleared hyps** — that is a shape problem, not a missing premise; the panic says so. The denote shaping available to a proof file is `DenotedAs(name, term)` / `HilbertDenotedAs(name, term)` — the size-threshold form `Denoted(n)` is a search stage and is deliberately NOT on the bare-name surface (`library/authoring`'s comment on the shaping options says so), so writing `By(Denoted(n), …)` in a file is `undefined: Denoted`. A `By` also REFUSES two explicit denote shapings in one premise list — a By names at most one. |
@@ -9302,9 +9864,9 @@ allowlist (shrink-only).
 | `Suffices(claim, label, bridge ...Action)` | Have's mirror — "it suffices to prove claim": `bridge` closes goal-from-claim inline, the chain continues proving `claim`. |
 | `CalcEq(Leg(t, label, proof…), …, FinalLeg(label, proof…))` | flat equation chain L = t₁ = … = R; desugars to the identical right-nested Trans tree (pb-stable). A leg's proof may end on `t = t` or `⊤`: the leg closes either. |
 | `CalcRel{Rel, Trans}.Calc(from, Leg…)`   | relation chain (≤ …) as a fact producer inside `Derive`; the transitivity groundings are COMPUTED from the leg terms; the chained fact ends resident. **Entries below: `CalcOrder{…}.Calc`, `CalcLeibniz`, "Calc: two contracts".** |
-| `ByCaseStep(disj Term, cases ...Case)`   | package-level twin. |
+| `ByCaseStep(disj TermLike, cases ...Case)` | package-level twin. |
 | `ExistentialConstDefStep(c, cases ...)`  | package-level twin: a choice constant `c = εx. P(x)` read by its two obligations as cases, `⊢ ∃x. P(x)` and `P(c) ⊢ G`, `c` kept folded — the spelling for a goal that is not P(c) itself, or for two choices read in one proof (peano's ind_suc/ind_zero pair, `indSucSpec`, `proofs/nat_num/peano/peano.go`). Where the goal IS P(c), `a.Have("…", "∃x. P(x)", …)` then `Unfold(<c's definition>)` is the same move on every choice constant, with or without parameters (§"def_expand"). A spec mint is never this step: `family.DefineSpec` (a short SpecEntry) where `proof.AnalyzeSpecGoal` admits the constant (applied at plain goal binders or pair literals of them), a `Define` whose equation spells the choice at an ENCODING (`num_pair_fst(n) = εx. ∃y. n = num_pair(x, y)`, datatype_universe's num_pair_fst/num_pair_snd and num_tag_value). |
-| `Lemma(prop, cases ...Case)`             | inject `prop` via Cases (older shape; prefer `AssertStep`). |
+| `Lemma(prop, cases ...Case)`             | inject `prop` via Cases (older shape; prefer `a.Have`). |
 | `LemmaPreserve(prop)`                    | preservation-mode lemma (KI:471 payload). |
 
 ### Action entries
@@ -9418,7 +9980,10 @@ polynomial coefficient the deciders cannot search for
 (`ByArith(Scaled(a.Term("e"), h))` closes
 `a + b = c·d ⊢ (a + b)·e = c·d·e`; an equation with a variable on one
 side defines it and needs none). It composes with `At` (`Scaled(c,
-At(law, w…))` scales the grounded instance), not with `Where`.
+At(law, w…))` scales the grounded instance), not with `Where`; an
+instance behind a guard is scaled behind it, the guard discharged from
+the premises of the list, so it travels with the fact that states the
+guard: `Scaled(c, GroupPremises(xIn, law.At(x)))`.
 
 **`ByArith()` with no premise** states that the goal is a fact of
 arithmetic alone — an identity, a guard such as `n ≤ m + n`, an estimate
@@ -9503,13 +10068,13 @@ all.
 | Form | Kind | Use |
 | --- | --- | --- |
 | `a.Denote(name string, term TermLike) Fact` | `Argument` verb | The abbreviation. Denotes on the spine and RETURNS the equation `name = term` as a `Fact` for later premise lists. The term as `a.Term(text)`, a typed value or a core term. |
-| `DenoteTerm(name string, term Term) Step` | `Step` | The bare ministep, for a `Case` body / `Chain` that has no `Argument`. |
+| `DenoteTerm(name string, term TermLike) Step` | `Step` | The bare ministep, for a `Case` body / `Chain` that has no `Argument`. |
 | `a.Let(name string, term TermLike) Fact` | `Argument` verb | The DEFINITION — "let w := ⟨term⟩" (the term as `a.Term(text)` in a hand-written body, or a typed value, or a core term): the equation joins the hypotheses, every occurrence of the term — in the hypotheses and in the conclusion — becomes the name, and the goal KEEPS ITS FORM (it is not negated into the hypotheses); the term need not occur. A definition comes before the facts that spell its term, as in prose: a handle taken earlier on such a fact follows it through the Let, however many hypotheses the Let rewrote beside it (the step records each hypothesis's successor). Returns the defining equation. |
 | `a.LetAs[φ](name, text string) (*Expr[φ], Fact)` | `Argument` verb | Let with the text read at φ — a polymorphic constant the text leaves bare takes φ's instance, a text that cannot be read at φ is refused naming both types — returning the name as its typed handle beside the equation. Same step as `Let`; the handle is what `a.TermAs[φ](name)` would read after it. |
-| `LetTerm(name string, term Term) Step` | `Step` | Let's bare ministep, and what a session's `let` tactic records and emits as. |
+| `LetTerm(name string, term TermLike) Step` | `Step` | Let's bare ministep, and what a session's `let` tactic records and emits as. |
 | `DenotedAs(name string, term Term) ByShape` | `ByShape` value | Shapes a `By`'s context: denote, then `Basic()`, then the close. |
 | `DenoteRefuteAs(name string, term Term) Action` | `Action` | `Chain(DenoteTerm(name, term), Basic(), CnfRefute())` — the standard denote-close. |
-| `HilbertDenoteTerm(name string, term Term) Step` | `Step` | Same for an ε-term: `term` must be `εx.P(x)`; it is replaced by `name` and its defining existential joins the hyps. |
+| `HilbertDenoteTerm(name string, term TermLike) Step` | `Step` | Same for an ε-term: `term` must be `εx.P(x)`; it is replaced by `name` and its defining existential joins the hyps. |
 | `HilbertDenotedAs(name, term)` / `HilbertDenoteRefuteAs(name, term)` | `ByShape` / `Action` | ε twins of `DenotedAs` / `DenoteRefuteAs`. |
 
 `a.Denote` and `a.Let` are the members of the deduction vocabulary
@@ -9634,6 +10199,19 @@ Source: `prover/proof/hyp_handle.go`; exemplar:
 the `homogeneous` member in
 `proofs/real/tower/internal/eudoxus_slope/toolkit.go`.
 
+#### `Script.SimpWithAt(hyp Fact, rules []Prop, flips []bool) Action`
+
+`SimpWithFlipped` at one resident hypothesis: the rules rewrite `hyp` —
+a handle, or `ResidentHyp(stmt)` — and nothing else of the leaf, and
+each rule proposition is left as an obligation, a child beside the
+rewritten leaf. It is the tree a session's `simp_with` at a hypothesis
+records where its rules are propositions closed by their own recorded
+steps, and `emit-section` writes it for exactly that record: a
+simp-at whose rules are all named facts is `hyp.Simp(Fwd(…), Rev(…))`,
+which closes its rules' obligations itself. A rewrite that changes
+nothing panics. Written by hand, a rewrite at a hypothesis is
+`hyp.Simp(…)`.
+
 #### `SimpRule` / `Fwd(rule)` / `Rev(rule)` / `Script.SimpWithOriented(rules ...SimpRule) Step`
 
 Per-rule orientation for simp-rule sets — the call-site spelling of
@@ -9642,8 +10220,8 @@ to align booleans against the rule list positionally):
 
 ```go
 Expect(ctx.SimpWithOriented(
-    Rev(MakeFact(ctx.MakePropText("∀x y z:hreal. x * y + x * z = x * (y + z)"))), // fires r→l
-    Fwd(MakeFact(ctx.MakePropText("∀x y:hreal. x * y = y * x"))),
+    Rev(LeftDistrib), // ∀x y z. x * (y + z) = x * y + x * z, fired r→l
+    Fwd(MulSym),      // ∀x y. x * y = y * x
 ), …)
 ```
 
@@ -10521,13 +11099,31 @@ for a side condition: list it. The rule keeps the proof's types (never
 adapted). A grounded fact is no rule (`f.At(w…).Rw()` rewrites by the
 instance); `fact.Simp(Fwd(fact))` (a fact rewriting itself) and a
 resident rule under `SimpAll` (which rewrites every hypothesis) are
-refused. The session spelling is the `simp_with` rule `{hyp_index: i}`,
+refused. A resident rule is read three ways: as written; in the
+instance normal form, since the driver computes the goal's projections
+of packed records and a hypothesis that states one folded,
+`R.op(x, y) = t` at a defined record R, must also fire on the computed
+side the goal holds (as `fact.Rw()` reads its equation, §`rw`); and as
+the other rules of the set reduce it. The driver rewrites the goal by
+the whole set, innermost first, so the side a hypothesis states stands
+in the goal as the other rules leave it: beside `∀x. g(x) = h(x)` the
+hypothesis `f(g(a)) = n` never meets `f(g(a))`, which is `f(h(a))`
+before the hypothesis is tried, and beside functions.ComposeApply an
+induction hypothesis over `endomorphism_ring(G).mul` meets a goal in
+which the composite inside the computed projection is opened. The
+hypothesis is rewritten by the unconditional clauses of the other rules
+and the instance normal form, and the equations and facts of the result
+join the set; firing one uses the rules that reduced it, which are then
+among the step's rule children. A reduction the divergence whistle cuts
+is left out. The session spelling is the `simp_with` rule `{hyp_index: i}`,
 and `emit-section` renders it as the fact naming the hypothesis — a
 Have's handle where one names it, else `ResidentHyp(<statement>)`.
 
 A COND the rules introduce whose guard is resident (or whose negation is)
 collapses to its branch — the driver reads the context for it as it does for
-a side condition — in `Simp` and `simp_with` alike. A wrong marker is only
+a side condition — in `Simp` and `simp_with` alike, and so does a COND
+whose guard the rules themselves turned to `⊤` or `⊥`, as written or
+under a connective that the truth value decides. A wrong marker is only
 sometimes loud (`Simp: no rule fired`); with a MIRROR PAIR
 (`&0 < -x ⇔ x < &0` beside `-x < &0 ⇔ &0 < x`) the twin rule matches the
 pattern its partner should have, so the set fires and the step SUCCEEDS with
@@ -10625,6 +11221,20 @@ at replay; a recorded key the current engine cannot re-derive within
 the 5 s ceiling): such a family can only be GC'd WARM until the
 member's route changes, and the GC says so instead of writing bytes
 the corpus replay rejects one run later.
+
+**Several members in one run.** `XUGO_RECORD_FAMILY_CNF` takes a list,
+`<family>.<Name>,<family>.<Name>,…` (commas or whitespace). Every name
+is resolved before a member runs, and a name no entry registers stops
+the run with nothing recorded. The members are then recorded in the
+order given, the bundles warmed once, each member a subtest named by
+it: a member that fails stops neither the members after it nor their
+writes, and the run fails naming it. A member of the list is recorded
+and verified against what a run of its own would read at that moment —
+its family's blob as the disk has it, and the records of the members
+recorded before it as written — so the list leaves the member records
+that the same members recorded one process each, in the same order,
+leave. A step that re-records what a move or a restatement reached
+passes the whole list to one run.
 
 **A whistle refusal says where.** "the recorded route fires the
 divergence whistle N time(s) at replay:" is followed by one numbered
@@ -10776,7 +11386,7 @@ measurement with a date, not a contract: the recorder is believed.
 - **`Cite` decides close-vs-install from the goal state** — you do not predict whether a cite closes the leaf or installs a hyp. Two close tiers: stronger-fact (concl α-equal, hyps ⊆) and normalize-tier (the leaf IS the fact modulo Normalize — what the session's auto-match commits, so a session-closed leaf closes in Go too). If you MEANT "this must close right here" and it installs instead, the leaf was NOT the fact you cited — inside `CalcEq`/`Derive` the enclosing block's own panic is already loud and local; do NOT reach for legacy `CiteKnown` (lint-banned in hand-written chapter Go), diagnose the form gap in the session instead.
 - **`Cite` installs PRESERVING** — it never rewrites an existing hypothesis. An argument that needs the destructive whole-context simplify (a cited iff rewriting a resident hyp to become the goal) keeps legacy `UseLemma`, with a comment. Symptom of getting this wrong: strict-mode CNF cache MISS (the goal reaching a refute differs) or an unsolved leaf where the old chain closed.
 - **`Specialize(InstHyp(0, t1, …, tk))`** grounds k binders in one step. Fused with citation: `UseLemmaSpecialize(thm, t1, …, tk)`.
-- **`a.Hyp(text)` is located when Go evaluates it; `ResidentHyp(text)` when the `By` runs.** `a.Hyp` finds the hypothesis in the leaf as it stands at the call, and panics when it is not there — so inside ONE `a.Do(step, By(a.Hyp(h)))` it cannot name a hypothesis `step` creates: Go evaluates the whole argument list before the first Action runs. Split the `a.Do`, or name the hypothesis with `ResidentHyp(text)`, a premise located by content at the consuming leaf (it is what emit renders a session `by_hyps` premise as). A lexical fact — a closure parameter, the value a verb returned — is preferred wherever one exists.
+- **`a.Hyp(text)` is located when Go evaluates it; `ResidentHyp(text)` when the `By` runs.** `a.Hyp` finds the hypothesis in the leaf as it stands at the call, and panics when it is not there — so inside ONE `a.Do(step, By(a.Hyp(h)))` it cannot name a hypothesis `step` creates: Go evaluates the whole argument list before the first Action runs. Split the `a.Do`, so the `a.Hyp` is read after `step` has run. `ResidentHyp(text)`, a premise located by content at the consuming leaf, is what emit renders a session `by_hyps` premise as, and a landed proof file does not call it (`TestLintNoRawTranscription`). A lexical fact — a closure parameter, the value a verb returned — is preferred wherever one exists.
 - **`CnfRefute()` live is nondeterministic.** The family blob covers it: record the member once (recipes in the header of `library/integrity/gates/record_cnf_test.go`) and strict replay reads the certificate. Before recording a MISS, read its `(Checked: …)` line: a goal that closes under `Basic()` wants `Basic()` or `By(Normalized, …)`, and no key.
 - **`TrivialNormalized()` ≠ `CnfRefute()`.** The former is the normalize-to-⊤ short-circuit (no cache key); the latter is a refuter close. Pick the right primitive when translating from session `apply` responses — `auto_matched` with `matched_key:""` and no section is a `TrivialNormalized`.
 - **Nothing follows a close.** After a step that closes the last leaf (`UseLemma` on an identity goal, a terminating `CnfRefute`, an `Unfold` whose tidy finds an identity), a further action panics "no unsolved leaves", naming the step that closed the last leaf (an `Unfold` with its line and what its tidy found) and the leaf it closed.

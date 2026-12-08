@@ -5,6 +5,7 @@ package tor_ext
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/resolution"
@@ -288,8 +289,8 @@ var ExtMapLeftHom = extMapLeftHomThm{family.Add(registry.ProofEntry{
 					CanonicalHomComplex))
 			a.Show(
 				"a cochain map induces a homomorphism between the cohomology modules, which are the Ext modules",
-				Simp(Fwd(ExtModuleDef), Fwd(ExtMapLeftDef), Fwd(chain_complex.CohomologyModuleDef)),
-				By(chain_complex.CohomologyMapHom, complexes, cochain))
+				Simp(Fwd(ExtModuleDef), Fwd(ExtMapLeftDef), Fwd(cochain_complex.CohomologyModuleDef)),
+				By(cochain_complex.CohomologyMapHom, complexes, cochain))
 		}),
 })}
 
@@ -337,7 +338,7 @@ var ExtMapLeftIdentity = extMapLeftIdentityThm{family.Add(registry.ProofEntry{
 					"    canonical_hom_complex(R, M, N), "+
 					"    canonical_hom_complex(R, M, N), "+
 					"    λm:num. λx:(set(prod(num, prod(A, B))) → D). x)",
-				By(chain_complex.CochainMapIdentity.Read(complex)))
+				By(cochain_complex.CochainMapIdentity.Read(complex)))
 			agreement := a.Have(
 				"on the terms of the Hom complex the transpose of "+
 					"the canonical map at the identity is the identity",
@@ -421,10 +422,10 @@ var ExtMapLeftIdentity = extMapLeftIdentityThm{family.Add(registry.ProofEntry{
 							complex,
 							inCohomology,
 							identity,
-							chain_complex.CohomologyMapCongruence.At(R, hom, hom, identityMap, transposes, n, s))),
+							cochain_complex.CohomologyMapCongruence.At(R, hom, hom, identityMap, transposes, n, s))),
 					FinalLeg(
 						"the identity induces the identity on cohomology",
-						By(complex, inCohomology, chain_complex.CohomologyMapIdentity.At(R, hom, n, s))),
+						By(complex, inCohomology, cochain_complex.CohomologyMapIdentity.At(R, hom, n, s))),
 				))
 		}),
 })}
@@ -629,7 +630,7 @@ var ExtMapLeftCompose = extMapLeftComposeThm{family.Add(registry.ProofEntry{
 								"    n, "+
 								"    s)"),
 						"cochain maps that agree on the terms induce one map on cohomology",
-						By(complexes, cochainGF, agree, inCohomology, chain_complex.CohomologyMapCongruence)),
+						By(complexes, cochainGF, agree, inCohomology, cochain_complex.CohomologyMapCongruence)),
 					FinalLeg(
 						"a composite of cochain maps induces the composite of the induced maps",
 						By(
@@ -637,7 +638,7 @@ var ExtMapLeftCompose = extMapLeftComposeThm{family.Add(registry.ProofEntry{
 							cochainG,
 							cochainF,
 							inCohomology,
-							Where(chain_complex.CohomologyMapCompose, "g",
+							Where(cochain_complex.CohomologyMapCompose, "g",
 								a.TermAs[Fun2[Nat, Fun[Set[Prod[Nat, Prod[A, C]]], D], Fun[Set[Prod[Nat, Prod[A, B]]], D]]](
 									"λk:num. "+
 										"    hom_precompose(R, N, canonical_resolution_terms(R, M, k), canonical_map(R, M, L, f, k))")))),

@@ -3,7 +3,10 @@ package linear_independence
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -149,7 +152,7 @@ var FiniteBasisIndexed = finiteBasisIndexedThm{family.Add(registry.ProofEntry{
 // image once its combinations over the finite parts of X are tested: a
 // finite part V of the image lifts to a finite part T of X, on which e is
 // still one-to-one, so a vanishing combination of V reads over T with the
-// coefficients taken through e (ModuleSumImage), and the test clears them.
+// coefficients taken through e (finite_sum.ModuleSumImage), and the test clears them.
 var IndependentImageCriterion = independentImageCriterionThm{family.Add(registry.ProofEntry{
 	Name: "IndependentImageCriterion",
 	Key:  "prop_2e2ccb5b2a4cd0ad",
@@ -240,7 +243,8 @@ var IndependentImageCriterion = independentImageCriterionThm{family.Add(registry
 							terms,
 							onV[3],
 							functions.InjectiveOnSubset.At(e, T, X),
-							module.ModuleSumImage.Read(moduleOn).At(T, e, b.TermAs[Fun[B, B]]("λv:B. c(v) • v"))))
+							finite_sum.ModuleSumImage.Read(module.AddMonoidOn.Read(moduleOn)).At(
+								T, e, b.TermAs[Fun[B, B]]("λv:B. c(v) • v"))))
 					cleared := b.Have(
 						"the test on T clears the coefficients c(e(x))",
 						"∀x:C. x ∈ T ⇒ c(e(x)) = R.zero",
@@ -259,4 +263,75 @@ var IndependentImageCriterion = independentImageCriterionThm{family.Add(registry
 					vanishing,
 					ModuleIndependentDef))
 		}),
+})}
+
+// IndexedBasisTransport — an isomorphism of modules carries an indexed basis
+// to an indexed basis: f ∘ e is one-to-one below n, since e is and f is
+// one-to-one on M, where the vectors of e lie; and its values are the image
+// under f of the basis of M, a basis of the image of f, which is N.
+var IndexedBasisTransport = indexedBasisTransportThm{family.Add(registry.ProofEntry{
+	Name: "IndexedBasisTransport",
+	Key:  "prop_80a2bfba4732f39d",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). " +
+			"∀M:module_ops(A, B). " +
+			"∀N:module_ops(A, C). " +
+			"∀f:(B → C). " +
+			"∀n:num. " +
+			"∀e:(num → B).",
+		Hypotheses: []string{
+			"module_isomorphism(R, M, N, f)",
+			"indexed_module_basis(R, M, n, e)",
+		},
+		Conclusion: "indexed_module_basis(R, N, n, f ∘ e)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		M *Expr[ModuleOps[A, B]],
+		N *Expr[ModuleOps[A, C]],
+		f *Arrow[B, C],
+		n *Expr[Nat],
+		e *Arrow[Nat, B],
+		iso, basis Fact,
+	) {
+		parts := a.Conjuncts(
+			a.Unfolded(iso, module_homomorphism.ModuleIsomorphismDef),
+			"f is linear",
+			"f is one-to-one on M",
+			"f maps M onto N")
+		hom, injective, onto := parts[0], parts[1], parts[2]
+		vectors := a.TermAs[Set[B]]("{e(i) | i:num | i < n}")
+		transported := a.Have(
+			"f carries the vectors of e to a basis of its image, which is N",
+			"module_basis(R, N, image(f, {e(i) | i:num | i < n}))",
+			By(
+				onto,
+				injective,
+				basis,
+				hom,
+				IndexedBasisImage.At(R, M, n, e),
+				InjectiveImageBasis.At(R, M, N, f, vectors),
+				module_record.RestrictModuleCarrier.At(N)))
+		images := a.Have(
+			"that image is the set of values of f ∘ e below n",
+			"image(f, {e(i) | i:num | i < n}) = {f(e(i)) | i:num | i < n}",
+			BySets())
+		a.Show(
+			"f ∘ e is one-to-one below n, and its values form a basis of N",
+			Simp(Fwd(IndexedModuleBasisDef)),
+			SplitConj(
+				Case(
+					"f ∘ e is one-to-one below n: e is, and f is one-to-one on M, where the vectors of e lie",
+					By(
+						injective,
+						basis,
+						IndexedBasisImage.At(R, M, n, e),
+						functions.InjectiveOnCompose.At(
+							f, e, a.TermAs[Set[Nat]]("{i:num | i < n}"), a.TermAs[Set[B]]("M.carrier")),
+						At(IndexedBasisInCarrier, R, M, n, e))),
+				Case(
+					"its values are the image of the vectors of e, a basis of N",
+					Simp(Fwd(functions.ComposeApply)),
+					By(images, transported))))
+	}),
 })}

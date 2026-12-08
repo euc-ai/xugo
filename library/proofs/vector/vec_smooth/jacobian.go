@@ -1,10 +1,10 @@
-// jacobian.go — the Jacobian: the matrix of partial derivatives acts as
-// the derivative, the Jacobian of a composite is the product of the
-// Jacobians, and the square Jacobian, a matrix over ℝ's ring, has a
-// determinant that multiplies along composites. A diffeomorphism has an
-// inverse that is one, and its Jacobian determinant has no zero; a smooth
-// map whose Jacobian determinant is not zero at a point is a
-// diffeomorphism near it, the inverse function theorem.
+// jacobian.go — the Jacobian: the matrix of partial derivatives, an m × n
+// matrix, acts as the derivative, the Jacobian of a composite is the
+// product of the Jacobians, and the square Jacobian, a matrix over ℝ's
+// ring, has a determinant that multiplies along composites. A
+// diffeomorphism has an inverse that is one, and its Jacobian determinant
+// has no zero; a smooth map whose Jacobian determinant is not zero at a
+// point is a diffeomorphism near it, the inverse function theorem.
 
 package vec_smooth
 
@@ -17,9 +17,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/vector/determinant"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
-	"github.com/euc-ai/xugo/library/proofs/vector/inverse_function"
 	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
-	"github.com/euc-ai/xugo/library/proofs/vector/vec_derivative"
+	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -224,10 +223,41 @@ var JacobianMatrixOver = jacobianMatrixOverThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"its entries are reals, and an entry past n in either index lies outside the block",
 				Simp(
-					Fwd(determinant.MatrixOverEntries.Read(real_ring.CommRingOn)),
+					Fwd(matrix.MatrixOverEntries.Read(real_ring.CommRingOn)),
 					Fwd(JacobianMatrixDef),
 					Fwd(real_ring.RealRingDef)),
 				By(set_basic.InUniv, nat_order.NotLessThan))
+		}),
+})}
+
+// JacobianIsMatrix — the Jacobian matrix of a map of ℝⁿ into ℝᵐ is an
+// m × n matrix: by definition its rows past m are zero, and each row is an
+// n-vector, zero past column n.
+var JacobianIsMatrix = jacobianIsMatrixThm{family.Add(registry.ProofEntry{
+	Name: "JacobianIsMatrix",
+	Key:  "prop_dc63244242063212",
+	Build: family.Theorem(
+		"∀n m:num. ∀f:((num → real) → num → real). ∀x:(num → real). "+
+			"    matrix⟨m, n⟩(vec_jacobian_matrix⟨n, m⟩(f, x))",
+		func(a *Argument, n, m *Expr[Nat], f *VecFun[Real, DimN, DimM], x *Vec[Real, DimN]) {
+			a.Do(
+				Simp(Fwd(matrix.MatrixDef)),
+				SplitConj(
+					Case(
+						"the rows past m vanish",
+						Derive(func(b *Argument) {
+							b.FixAs[Nat]("i")
+							outside := b.Assume()
+							b.Do(
+								Funext(),
+								Simp(Fwd(JacobianMatrixDef), Fwd(vec_space.VecZeroDef)),
+								ByArith(outside))
+						})),
+					Case(
+						"each row is an n-vector",
+						Simp(Fwd(JacobianMatrixDef), Fwd(vec_space.VecDef)),
+						ByArith()),
+				))
 		}),
 })}
 
@@ -347,49 +377,4 @@ var DiffeomorphismInverse = diffeomorphismInverseThm{family.Add(registry.ProofEn
 			"    ∀y:(num → real). y ∈ V ⇒ f(g(y)) = y",
 	},
 		"the inverse g the definition supplies, with f for its own inverse"),
-})}
-
-// SmoothInverseFunction — the inverse function theorem: a smooth map is a
-// diffeomorphism near a point where its Jacobian determinant is not zero.
-var SmoothInverseFunction = smoothInverseFunctionThm{family.Add(registry.ProofEntry{
-	Name: "SmoothInverseFunction",
-	Key:  "prop_6502d9680c09cad6",
-	Deps: []registry.EntryLike{
-		inverse_function.InverseFunction,
-		JacobianDerivative,
-		vec_derivative.PartialFromDerivative,
-		determinant.DeterminantZeroIffDependent,
-		SmoothReciprocal,
-		ContinuouslyDifferentiableCompose,
-		DiffeomorphicMapDef,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀n:num. ∀U:set(num → real). ∀f:((num → real) → num → real). ∀a:(num → real).",
-		Hypotheses: []string{
-			"U ∈ euclidean_topology(n)",
-			"vec_smooth_map_on⟨n, n⟩(U, f)",
-			"a ∈ U",
-			"vec_jacobian_determinant⟨n⟩(f, a) ≠ &0",
-		},
-		Conclusion: "∃V W:set(num → real). " +
-			"    V ∈ euclidean_topology(n) ∧ " +
-			"    W ∈ euclidean_topology(n) ∧ " +
-			"    a ∈ V ∧ " +
-			"    V ⊆ U ∧ " +
-			"    vec_diffeomorphic_map⟨n⟩(V, W, f)",
-	},
-		"f's derivative near a is its Jacobian acting (JacobianDerivative), continuous in operator "+
-			"norm since the partial derivatives are continuous; the determinant is continuous too, so it "+
-			"has no zero on a ball B about a inside U, and there the derivative is invertible "+
-			"(determinant.DeterminantZeroIffDependent; the inverse by cofactors over the determinant). "+
-			"inverse_function.InverseFunction, applied to f altered outside B so as to carry ℝⁿ into ℝⁿ, "+
-			"gives a local inverse g with a derivative at f(a), hence continuous there: take W a ball "+
-			"about f(a) small enough that g carries it into B and into the theorem's σ-ball, and V = B ∩ "+
-			"f⁻¹(W); its uniqueness clause gives g(f(x)) = x on V. InverseFunction gives a derivative at "+
-			"f(a) only, so apply it again at each b = g(y), y ∈ W: its inverse there is continuous at y, "+
-			"so near y takes values in the first σ-ball and solves the same equations, and is g; so g "+
-			"has at y the inverse of f's derivative at b, and its partial derivatives there are the "+
-			"entries of the inverse Jacobian (vec_derivative.PartialFromDerivative), cofactors of f's "+
-			"Jacobian at g(y) divided by its determinant. So g of class Cᵏ on W makes them of class Cᵏ "+
-			"(ContinuouslyDifferentiableCompose, SmoothReciprocal), and g of class Cᵏ⁺¹; induction on k"),
 })}

@@ -49,6 +49,7 @@ An environment is legal on a support when it assigns a carrier element to every 
 | `EnvOKSubset` | An environment legal on a support is legal on every part of it. |
 | `EnvOKUpdate` | An environment legal on a support away from one name, updated at that name by a carrier element, is legal on the whole support. |
 | `EnvOKEmpty` | Every environment is legal on the empty support. |
+| `EnvOKUniverse` | An environment is legal on every name exactly when each of its values lies in the carrier. |
 
 ## Blocks of names and finite conjunctions
 
@@ -102,3 +103,4 @@ The contracts take the model class, its carriers, the interpretation, the atomic
 | `EliminationAlongClassEmbedding` | A quantifier-free equivalent of a well-formed formula over the second of two classes of models is one over the first, when every model of the first embeds atomically onto a model of the second. |
 | `ElementaryFromCommonEquivalent` | A quantifier-free equivalent common to two classes makes every atomic embedding between their models elementary. |
 | `SentenceTransferFromCommonEquivalent` | A quantifier-free equivalent common to two classes lifts agreement on closed quantifier-free formulas to all sentences. |
+| `QuantifierFreeFiniteOrCofinite` | When each valid atom is finite or cofinite along a set of assignments, so is every valid quantifier-free formula. |

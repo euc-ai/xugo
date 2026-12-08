@@ -51,11 +51,7 @@ var MonotoneConvergenceAE = monotoneConvergenceAEThm{family.Add(registry.ProofEn
 	}, func(a *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]], μ *Arrow[Set[A], ExtendedNonnegReal],
 		f *Arrow2[Nat, A, ExtendedNonnegReal], g *Arrow[A, ExtendedNonnegReal],
 		measure, measurable, rising, limit Fact) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		allSteps := a.Have(
 			"the countably many steps rise together almost everywhere",
 			"measure_ae(Ω, S, μ, λx:A. ∀n:num. f(n, x) ≤ f(n + 1, x))",
@@ -252,11 +248,7 @@ var DominatedConvergenceAE = dominatedConvergenceAEThm{family.Add(registry.Proof
 		g, h *Arrow[A, Real],
 		measure, measurable, gMeasurable, integrable, converges, dominated Fact,
 	) {
-		sigma := a.Conjuncts(
-			a.Unfolded(measure, measure_space.MeasureOn),
-			"the measurable sets form a sigma algebra",
-			"the empty set has measure zero",
-			"countable disjoint unions have the series of their measures")[0]
+		sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 		hMeasurable := a.Have(
 			"h is measurable",
 			"real_measurable(Ω, S, h)",

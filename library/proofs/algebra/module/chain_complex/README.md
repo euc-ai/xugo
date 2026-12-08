@@ -1,4 +1,4 @@
-# chain_complex — chain and cochain complexes, homology, the long exact sequences, cones and double complexes
+# chain_complex — chain complexes, homology, the long exact sequence, cones and double complexes
 
 A complex is a `complex_ops(A,B)` record P containing the shared
 operations, the degree carriers `P.terms(n)`, and the boundary `P.d(n)`.
@@ -132,52 +132,6 @@ homotopy equivalence cancels from either side of a homotopy.
 | `ChainIsomorphismQuasiIsomorphism` | a chain isomorphism is a quasi-isomorphism — card |
 | `ChainHomotopyEquivalenceQuasiIsomorphism` | both maps of a chain homotopy equivalence are quasi-isomorphisms |
 | `ChainHomotopyEquivalenceCancel` | a chain homotopy equivalence cancels from either side of a homotopy; a strict section of it is a homotopy inverse — card |
-
-## Cochain complexes and the long exact sequence
-
-Cochain complexes use the same `complex_ops(A,B)` records, with
-`Q.d(n)` going from degree n to n+1. Every cocycle is in the kernel
-of this coboundary. Coboundaries at degree zero are the zero submodule;
-at n+1 they are the image of `Q.d(n)`. Cohomology is their quotient,
-with operations in `cohomology_module(Q,n)`. The connecting map raises
-degree by one. Chain and cochain proofs share the quotient relation theorem and
-express their lift and pull-back constructions in the corresponding
-cycle laws.
-
-| member | statement |
-|---|---|
-| `CochainComplex` | `cochain_complex(R, Q)` — a structure, its subject `Q`; `CochainModules`, `CochainCoboundaryHom`, `CochainCoboundaryTwice` its axioms |
-| `CocyclesDef`, `CoboundariesDef`, `CohomologyDef`, `CohomologyModuleDef` | cocycles, coboundaries (`{0}` at degree 0), cohomology |
-| `CochainMapDef`, `CochainHomotopyDef`, `CohomologyMapDef` | cochain maps, cochain homotopies, the map on cohomology |
-| `CochainHomotopyEquivalenceDef` | `cochain_homotopy_equivalence(R, Q, Q', f, g)` ⇔ cochain maps both ways, both composites cochain homotopic to the identities |
-| `ShortExactCochainComplexes` | `short_exact_cochain_complexes(R, Q', Q, Q'', i, p)` — a structure with no subject, its laws under the letter, `∀S:short_exact_cochain_complexes(A, B, C, D)` |
-| `CoboundariesSucc` | `coboundaries(Q, n+1) = image(Q.d(n), Q.terms(n))` |
-| `CocyclesSubmodule` | cocycles form a submodule of `Q.terms(n)` |
-| `CoboundariesSubsetCocycles` | `coboundaries(Q, n) ⊆ cocycles(Q, n)` |
-| `InCohomology` | a class of `cohomology(Q, n)` is exactly the coset of a cocycle by the coboundaries |
-| `CocyclesKernel` | cocycles are the kernel of the coboundary map, for arbitrary complex records |
-| `CochainMapHom`, `CochainMapSquare` | the degreewise homomorphisms and commuting squares of a cochain map |
-| `CochainMapIdentity`, `CochainMapCompose` | the identity is a cochain map, and cochain maps compose |
-| `ShortExactCochainSubComplex`, `ShortExactCochainMiddleComplex`, `ShortExactCochainQuotientComplex` | the three cochain complexes of a short exact sequence |
-| `ShortExactCochainInclusionMap`, `ShortExactCochainProjectionMap`, `ShortExactCochainDegreewise` | its two cochain maps and degreewise short exactness |
-| `CocycleLiftPullback` | every quotient cocycle at `n` has a lift whose coboundary pulls back to a cocycle at `n+1` |
-| `CoconnectingHomDef` | the connecting map $H^n(Q'') \to H^{n+1}(Q')$ |
-| `CohomologyModuleOn` | cohomology is a module — card |
-| `CochainMapCocycles` | a cochain map carries cocycles to cocycles and coboundaries to coboundaries |
-| `CohomologyMapCoset` | the map on cohomology carries the class of `u` to the class of `f(n)(u)` |
-| `CohomologyMapHom` | the map on cohomology is a homomorphism — card |
-| `HomotopicSameCohomologyMap` | homotopic cochain maps agree on cohomology |
-| `CohomologyMapIdentity`, `CohomologyMapCompose` | the map on cohomology keeps identities and composites — card |
-| `CohomologyMapCongruence` | cochain maps that agree on the terms have the same map on cohomology — card |
-| `CochainHomotopyCongruence` | a cochain homotopy between two maps is one between any two maps that agree with them on the terms |
-| `CochainHomotopyEquivalenceIsomorphism` | a cochain homotopy equivalence is an isomorphism on cohomology |
-| `CoconnectingHomCoset` | the connecting map sends the class of a cocycle to the class of any pull-back of any lift |
-| `CoconnectingHom` | the connecting map is a homomorphism $H^n(Q'') \to H^{n+1}(Q')$ |
-| `CoLongExactStart` | the sequence starts one-to-one: `i*` on `H^0(Q')` |
-| `CoLongExactMiddle` | exactness at `H^n(Q)`: `image(i*) = kernel(p*)` |
-| `CoLongExactQuotient` | exactness at `H^n(Q'')`: `image(p*) = kernel(δ)` |
-| `CoLongExactSub` | exactness at $H^{n+1}(Q')$: `image(δ) = kernel(i*)` |
-| `CoconnectingNaturality` | a map of short exact sequences of cochain complexes commutes with the connecting maps — card |
 
 ## First-quadrant double complexes
 

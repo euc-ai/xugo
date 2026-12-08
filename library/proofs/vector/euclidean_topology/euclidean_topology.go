@@ -4,18 +4,21 @@
 // and two distinct n-vectors lie in disjoint open sets. Each is the metric
 // chapter's theorem read at the n-vectors and the distance; the balls and
 // the separation read the distance's axioms, through the instance
-// euclidean.EuclideanMetric. The radius reads in the norm spelling too,
-// and so a real function on ℝⁿ is continuous at an n-vector exactly when
-// it has the ε-δ property there. Three readings follow at the end: ℝⁿ is
-// open in itself, an open set holds only n-vectors, and a constant map
-// from ℝⁿ to the line is continuous.
+// euclidean.EuclideanMetric. The points of the space Sⁿ, the subspace of
+// ℝⁿ⁺¹ on the unit sphere, are the points of the sphere. The radius reads
+// in the norm spelling too, and so a real function on ℝⁿ is continuous at
+// an n-vector exactly when it has the ε-δ property there. Three readings
+// follow at the end: ℝⁿ is open in itself, an open set holds only
+// n-vectors, and a constant map from ℝⁿ to the line is continuous.
 
 package euclidean_topology
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
+	"github.com/euc-ai/xugo/library/proofs/sets/cardinal"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/countability"
 	"github.com/euc-ai/xugo/library/proofs/topology/metric_space"
@@ -54,24 +57,123 @@ var EuclideanSpace = euclideanSpaceThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// SphereSpace — the points of the space Sⁿ are the points of the unit
+// sphere: Sⁿ is the subspace of ℝⁿ⁺¹ on the sphere, and every point of the
+// sphere is a point of ℝⁿ⁺¹.
+var SphereSpace = sphereSpaceThm{family.Add(registry.ProofEntry{
+	Name: "SphereSpace",
+	Key:  "prop_6e3d02ac8ca71a41",
+	Build: family.Theorem("∀n:num. ⋃euclidean_sphere_topology(n) = euclidean_sphere(n)",
+		func(a *Argument, n *Expr[Nat]) {
+			a.Show(
+				"the points of a subspace are the points of the space in the subset, "+
+					"and every point of the sphere, an (n + 1)-vector, is a point of ℝⁿ⁺¹",
+				Unfold(EuclideanSphereTopologyDef),
+				BySets(
+					EuclideanSphereDef.At(n),
+					EuclideanSpace.At(a.TermAs[Nat]("n + 1")),
+					topological_space.SubtopologySpace.At(
+						a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n + 1)"),
+						a.TermAs[Set[Fun[Nat, Real]]]("euclidean_sphere(n)"))))
+		}),
+})}
+
 // EuclideanSecondCountable — every finite-dimensional Euclidean space
-// has a countable base, including the one-point space ℝ⁰.
+// has a countable base, including ℝ⁰. Its compact exhaustion is a
+// countable cover by Lindelöf subspaces, so the metric space is Lindelöf.
 var EuclideanSecondCountable = euclideanSecondCountableThm{family.Add(registry.ProofEntry{
 	Name: "EuclideanSecondCountable",
 	Key:  "prop_37d25f9341b1f93",
-	Deps: []registry.EntryLike{
-		BoxCompact,
-		countability.CompactImpLindelof,
-		countability.LindelofCountableCover,
-		metric_space.MetricLindelofIffSecondCountable,
-		euclidean.EuclideanMetric,
+	Build: family.Theorem(Statement{
+		Binders:    "∀n:num.",
+		Conclusion: "second_countable_space(euclidean_topology(n))",
+		Abbrev: Abbrev{
+			{Name: "vectors", Text: "{u:(num → real) | vec⟨n⟩(u)}"},
+			{Name: "space", Text: "⋃euclidean_topology(n)"},
+			{Name: "subspace", Text: "subtopology(euclidean_topology(n), s)"},
+		},
 	},
-	Build: family.Card("∀n:num. second_countable_space(euclidean_topology(n))",
-		"The boxes [-k,k]ⁿ for natural k cover ℝⁿ by the Archimedean property. Each is compact "+
-			"(BoxCompact), hence its subspace is Lindelöf (countability.CompactImpLindelof); "+
-			"countability.LindelofCountableCover makes ℝⁿ Lindelöf, and "+
-			"metric_space.MetricLindelofIffSecondCountable at euclidean.EuclideanMetric gives a "+
-			"countable base. The zero-dimensional box is the singleton zero vector."),
+		func(a *Argument, n *Expr[Nat]) {
+			vectors := a.TermAs[Set[Fun[Nat, Real]]]("«vectors»")
+			K, exhaustion := a.ObtainAs[Fun[Nat, Set[Fun[Nat, Real]]]](
+				"the open whole space has a compact exhaustion K",
+				"∃K:(num → set(num → real)). "+
+					"    (∀j:num. "+
+					"        compact_in(euclidean_topology(n), K(j)) ∧ "+
+					"        K(j) ⊆ «vectors» ∧ "+
+					"        K(j) ⊆ interior(euclidean_topology(n), K(j + 1))) ∧ "+
+					"    (∀x:(num → real). x ∈ «vectors» ⇒ ∃j:num. x ∈ K(j))",
+				By(EuclideanSpaceOpen.At(n), CompactExhaustion.At(n, vectors)))
+			parts := a.Conjuncts(
+				exhaustion,
+				"each K(j) is compact and lies in the space",
+				"every point of the space belongs to some K(j)")
+			compactPieces, exhausts := parts[0], parts[1]
+			covers := a.Have(
+				"the family of all K(j) covers the space",
+				"«space» ⊆ ⋃image(K, 𝕌⟨A:num⟩)",
+				Simp(Fwd(EuclideanSpace)),
+				BySets(exhausts))
+
+			T := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)")
+			lindelofPieces := a.Have(
+				"every member of the exhaustion is a Lindelöf subspace",
+				Statement{
+					Binders:    "∀s:set(num → real).",
+					Hypotheses: []string{"s ∈ image(K, 𝕌⟨A:num⟩)"},
+					Conclusion: "s ⊆ «space» ∧ lindelof_space(subtopology(euclidean_topology(n), s))",
+				},
+				Derive(func(b *Argument) {
+					s := b.FixAs[Set[Fun[Nat, Real]]]("s")
+					member := b.Assume()
+					j, indexed := b.ObtainAs[Nat](
+						"s is some K(j)",
+						"∃j:num. s = K(j)",
+						BySets(member))
+					compactS := b.Have(
+						"s is compact and lies in the space, as K(j) does",
+						"s ⊆ «space» ∧ compact_in(euclidean_topology(n), s)",
+						Simp(Fwd(EuclideanSpace)),
+						indexed.Rw(),
+						By(compactPieces.At(j)))
+					subspace := b.Have(
+						"the underlying set of the subspace is s because s lies in the space",
+						"⋃«subspace» = s",
+						Simp(Fwd(topological_space.SubtopologySpace)),
+						BySets(compactS))
+					b.Show(
+						"s is compact in its own subspace, so that subspace is Lindelöf",
+						By(
+							Normalized,
+							subspace,
+							compactS,
+							compact.CompactInOwnSubtopology.At(T, s),
+							countability.CompactImpLindelof.At(b.TermAs[Set[Set[Fun[Nat, Real]]]]("«subspace»"))))
+				}))
+
+			naturals := a.TermAs[Set[Nat]]("𝕌")
+			familyOfPieces := a.TermAs[Set[Set[Fun[Nat, Real]]]]("image(K, 𝕌⟨A:num⟩)")
+			lindelof := a.Have(
+				"the space is Lindelöf because the Lindelöf pieces are indexed by the naturals and cover it",
+				"lindelof_space(euclidean_topology(n))",
+				By(
+					covers,
+					lindelofPieces,
+					cardinal.NumCountable,
+					cardinal.CountableImage.At(K, naturals),
+					countability.LindelofCountableCover.At(T, familyOfPieces)))
+			metric := a.Have(
+				"the Euclidean distance is a metric on the n-vectors",
+				"metric_space(«vectors», vec_dist⟨n⟩)",
+				By(euclidean.EuclideanMetric.At(n)))
+			a.Show(
+				"the Euclidean metric topology is Lindelöf and therefore has a countable base",
+				Simp(Fwd(EuclideanTopologyDef)),
+				By(
+					metric_space.MetricLindelofIffSecondCountable.Read(metric),
+					lindelof,
+					EuclideanTopologyDef.At(n)))
+		}),
 })}
 
 // OpenIff — a set of n-vectors is open exactly when each of its points

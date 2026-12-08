@@ -132,6 +132,25 @@ many of them already do, and each is bounded.
 | `BallBounded` | `x ∈ M ⇒ metric_bounded(ball(x, r))` |
 | `CompactBounded` | `compact_in(metric_topology, k) ⇒ metric_bounded(k)` |
 
+## A point between two others (between.go)
+
+A point z lies at the fraction t of the way from a to b when a, b and z
+are points of M, 0 ≤ t ≤ 1, and z is t times the distance from a to b
+away from a and 1 − t times it away from b: `metric_between(M, d, a, b,
+t, z)`. Each condition is read on its own. The tensor chapters move an
+index along such a way between two sites (`vector/tensor/index_convexity`).
+
+| member | statement |
+|---|---|
+| `MetricBetweenDef` | `metric_between(M, d, a, b, t, z) ⇔ a ∈ M ∧ b ∈ M ∧ z ∈ M ∧ &0 ≤ t ∧ t ≤ &1 ∧ d(a, z) = t * d(a, b) ∧ d(z, b) = (&1 - t) * d(a, b)` |
+| `BetweenStartIn` | `metric_between(M, d, a, b, t, z) ⇒ a ∈ M` |
+| `BetweenEndIn` | `metric_between(M, d, a, b, t, z) ⇒ b ∈ M` |
+| `BetweenPointIn` | `metric_between(M, d, a, b, t, z) ⇒ z ∈ M` |
+| `BetweenFractionNonneg` | `metric_between(M, d, a, b, t, z) ⇒ &0 ≤ t` |
+| `BetweenFractionAtMostOne` | `metric_between(M, d, a, b, t, z) ⇒ t ≤ &1` |
+| `BetweenDistanceFromStart` | `metric_between(M, d, a, b, t, z) ⇒ d(a, z) = t * d(a, b)` |
+| `BetweenDistanceToEnd` | `metric_between(M, d, a, b, t, z) ⇒ d(z, b) = (&1 - t) * d(a, b)` |
+
 ## Countability (countability.go)
 
 The balls are a base of the metric topology, and so are the balls of

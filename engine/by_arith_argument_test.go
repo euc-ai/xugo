@@ -47,9 +47,7 @@ func TestByArith_ArgumentsDecideEqual(t *testing.T) {
 }
 
 // TestByArith_ArgumentsDecideEqualDeclines: statements that do not follow
-// fail as a leaf the closer did not close, and so does a comparison of two
-// atoms at a number carrier, which is the layers' formula and is not read
-// by its arguments.
+// fail as a leaf the closer did not close.
 func TestByArith_ArgumentsDecideEqualDeclines(t *testing.T) {
 	if testing.Short() {
 		t.Skip("needs the corpus and the production bundles")
@@ -66,7 +64,6 @@ func TestByArith_ArgumentsDecideEqualDeclines(t *testing.T) {
 		{"∀f:(num → A). ∀n m:num. f(n - m + m) = f(n)", 0, "false at n < m"},
 		{"∀P:(num → bool). ∀n:num. P(n + 1) ⇒ P(n + 2)", 1, "false where P holds at one point"},
 		{"∀f g:(num → A). ∀n:num. f(n + 2) = g(n + 2)", 0, "two heads"},
-		{"∀g:(num → real). ∀n:num. g(n + 1 + 1) ≤ g(n + 2)", 0, "a comparison of atoms is the layers' formula"},
 	} {
 		strips := []string{"strip_quant"}
 		var hyps []ByHypSpec

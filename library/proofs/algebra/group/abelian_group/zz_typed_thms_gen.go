@@ -86,6 +86,37 @@ func (th abelianGroupOnUniverseThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0
 	return th.Inst[Type0]().At(G)
 }
 
+type clearDenominatorsThm struct{ entry *registry.ProofEntry }
+
+func (th clearDenominatorsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th clearDenominatorsThm) DepName() string { return th.entry.Name }
+
+func (th clearDenominatorsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th clearDenominatorsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th clearDenominatorsThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], p, q, d, e, w, a, b, c Typed[Type0], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(G, p, q, d, e, w, a, b, c, n)
+}
+
+type clearDenominatorsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th clearDenominatorsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th clearDenominatorsThm) Read[S interface {
+	proof.StructurePhantom
+	AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) clearDenominatorsReading[Car0] {
+	return clearDenominatorsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th clearDenominatorsReading[Car0]) At[Type0 TypePhantom](p, q, d, e, w, a, b, c *Member[Type0, Car0], n Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(p, q, d, e, w, a, b, c, n), p, q, d, e, w, a, b, c)
+}
+
 type commThm struct{ entry *registry.ProofEntry }
 
 func (th commThm) Entry() *registry.ProofEntry { return th.entry }
@@ -304,4 +335,66 @@ func (th negAddOnThm) Read[S interface {
 
 func (th negAddOnReading[Car0]) At[Type0 TypePhantom](x, y *Member[Type0, Car0]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(x, y), x, y)
+}
+
+type subgroupAbelianThm struct{ entry *registry.ProofEntry }
+
+func (th subgroupAbelianThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subgroupAbelianThm) DepName() string { return th.entry.Name }
+
+func (th subgroupAbelianThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subgroupAbelianThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subgroupAbelianThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(G, h)
+}
+
+type subgroupAbelianReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th subgroupAbelianReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th subgroupAbelianThm) Read[S interface {
+	proof.StructurePhantom
+	AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) subgroupAbelianReading[Car0] {
+	return subgroupAbelianReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th subgroupAbelianReading[Car0]) At[Type0 TypePhantom](h Typed[Set[Type0]]) Fact {
+	return th.fact.At(h)
+}
+
+type subgroupNormalThm struct{ entry *registry.ProofEntry }
+
+func (th subgroupNormalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subgroupNormalThm) DepName() string { return th.entry.Name }
+
+func (th subgroupNormalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subgroupNormalThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subgroupNormalThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], N Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(G, N)
+}
+
+type subgroupNormalReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th subgroupNormalReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th subgroupNormalThm) Read[S interface {
+	proof.StructurePhantom
+	AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) subgroupNormalReading[Car0] {
+	return subgroupNormalReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th subgroupNormalReading[Car0]) At[Type0 TypePhantom](N Typed[Set[Type0]]) Fact {
+	return th.fact.At(N)
 }

@@ -18,7 +18,9 @@ import (
 // carrier, which reads as S₀'s multiplication in the session (S₀ is the
 // claim's only record) and as two structures beside env₀ in the emitted
 // member. The emitted claim spells the component where the short form
-// would not read back there, and the member replays.
+// would not read back there — S₀'s field, the rest of the claim in the
+// chapter's spelling, never the kernel's constant applied — and the
+// member replays.
 func TestEmitSection_AClaimReadsBackBesideTheMembersDeclarations(t *testing.T) {
 	if testing.Short() {
 		t.Skip("needs the corpus")
@@ -57,6 +59,8 @@ func TestEmitSection_AClaimReadsBackBesideTheMembersDeclarations(t *testing.T) {
 	assert.Contains(t, out.Go, `ctx.Var("env_0"`, "--- source: ---\n%s", out.Go)
 	assert.Contains(t, out.Go, "func(a *Argument, S *Expr[RingOps[A]], y *Expr[A], h Fact)", "--- source: ---\n%s", out.Go)
 	assert.NotContains(t, unspaced(out.Go), unspaced(`MakePropText("S₀.zero * y₀ = S₀.zero")`), "--- source: ---\n%s", out.Go)
+	assert.Contains(t, unspaced(out.Go), unspaced(`MakePropText("S₀.mul(S₀.zero, y₀) = S₀.zero")`), "--- source: ---\n%s", out.Go)
+	assert.NotContains(t, out.Go, "ring_mul(", "--- source: ---\n%s", out.Go)
 	replayEmittedInFamily(t, "algebra/field/field", "ZzDeclaredScope", out)
 }
 
@@ -101,8 +105,8 @@ func TestEmitSection_ABinderNameIsNoDeclarationAtTheScriptsDoor(t *testing.T) {
 // closure's boundary declares are in the Script's scope whether or not a
 // text spells them. The closure binds the rings R and S, their Skolems R₀
 // and S₀; the claim speaks of S₀ alone, and `*` would read as two
-// structures beside R₀ at replay. The emitted claim spells the component,
-// and the member replays.
+// structures beside R₀ at replay. The emitted claim spells the component
+// as S₀'s field, and the member replays.
 func TestEmitSection_AClaimReadsBackBesideItsClosuresSkolems(t *testing.T) {
 	if testing.Short() {
 		t.Skip("needs the corpus")
@@ -125,5 +129,7 @@ func TestEmitSection_AClaimReadsBackBesideItsClosuresSkolems(t *testing.T) {
 	assert.Contains(t, out.Go, "func(a *Argument, R, S *Expr[RingOps[A]], y *Expr[A], _, h2 Fact)", "--- source: ---\n%s", out.Go)
 	assert.Contains(t, out.Go, "AssertStep(ctx.MakePropText(", "--- source: ---\n%s", out.Go)
 	assert.NotContains(t, unspaced(out.Go), unspaced(`MakePropText("S₀.zero * y₀ = S₀.zero")`), "--- source: ---\n%s", out.Go)
+	assert.Contains(t, unspaced(out.Go), unspaced(`MakePropText("S₀.mul(S₀.zero, y₀) = S₀.zero")`), "--- source: ---\n%s", out.Go)
+	assert.NotContains(t, out.Go, "ring_mul(", "--- source: ---\n%s", out.Go)
 	replayEmittedInFamily(t, "algebra/field/field", "ZzClosureSkolems", out)
 }

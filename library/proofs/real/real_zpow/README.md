@@ -52,11 +52,11 @@ needs that says so itself.
 3. **The zero base.** `ZeroZpow` belongs to neither group. Like `OneZpow`
    it pins the base; unlike it, `&0`'s two branches do not agree, and the
    statement asks a second question of the exponent besides — whether it
-   vanishes. Two different questions about one exponent make the split the
-   full 2×2, so four cases there is the honest shape rather than a failure
-   to simplify: one is impossible, two compute, and the last says that a
-   negative exponent cannot rescue a zero base, the inverse of zero being
-   zero by convention.
+   vanishes. Two different questions about one exponent make the split
+   two-level: the statement's question first, where `ZpowZero` settles the
+   exponent `&0`, then away from `&0` the definition's sign, where a
+   nonnegative exponent computes and a negative one cannot rescue a zero
+   base, the inverse of zero being zero by convention.
 4. **The exponent's law.** `ZpowAdd` and `ZpowSub` close the chapter, and
    they are the only members that relate two exponents to one another
    rather than pinning one or sharing one. That is exactly where the sign

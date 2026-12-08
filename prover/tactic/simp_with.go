@@ -135,6 +135,11 @@ type simpUncond struct {
 	ruleIdx int
 	clause  Prop
 	rw      prop.Rewrite
+	// reducedBy is the rules whose clauses rewrote this one into the
+	// form it states, for a hypothesis read as the set's other rules
+	// reduce it (reducedReadings): firing it uses them too. nil for a
+	// clause read as its rule states it.
+	reducedBy []int
 	// Discharge-oracle view: the clause conclusion's ∀-strip, freshened.
 	// factBody is nil when the clause is an equation (equations rewrite;
 	// facts discharge — an equation used as a condition must reduce via
@@ -183,6 +188,9 @@ type simpMined struct {
 
 type simpPipeline struct {
 	goal Prop
+	// freshIdx numbers the binders the clauses' freshening mints, in
+	// the order the clauses are sorted.
+	freshIdx int
 	// read reads the record equations of the normal form the rewrite
 	// hands over (InstanceNormal).
 	read    LibraryRead
@@ -378,7 +386,7 @@ func SimpRefusal(goal Prop, rules []Prop, flips []bool, targets ...core.Term) st
 		return ""
 	}
 	var refused []string
-	for _, uc := range classifySimpRules(new(prop.PreCNFCache), goal, driverRules, nil).unconds {
+	for _, uc := range classifySimpRules(prop.DeepRewriteWhistledUnreported, new(prop.PreCNFCache), goal, driverRules, nil).unconds {
 		concl := uc.clause.Conclusion()
 		if slices.ContainsFunc(targets, func(target core.Term) bool { return prop.RewriteRefusedOn(concl, target) }) {
 			if text := ext.PrintTerm(concl); !slices.Contains(refused, text) {
@@ -705,11 +713,10 @@ func runSimpPipeline(preCNF *prop.PreCNFCache, goal Prop, rules []Prop, read Lib
 // refused the run: the divergence whistle ended a round's joint rewrite,
 // and nothing is committed. It is nil when the run ended any other way.
 func runSimpPipelineUnder(whistle _WhistleDriver, preCNF *prop.PreCNFCache, goal Prop, rules []Prop, read LibraryRead) (*simpResult, *skeleton.WhistleEvent) {
-	pl := classifySimpRules(preCNF, goal, rules, read)
+	pl := classifySimpRules(whistle, preCNF, goal, rules, read)
 	if pl == nil {
 		return nil, nil
 	}
-	pl.whistle = whistle
 
 	var bridge *prop.PropWrapper
 	cur := goal.Conclusion()
@@ -748,6 +755,20 @@ func runSimpPipelineUnder(whistle _WhistleDriver, preCNF *prop.PreCNFCache, goal
 			ruleProgress = true
 		}
 
+		// A COND whose guard the rules turned to a truth value — ⊥ by a
+		// negated fact given as a rule, ⊤ under a ¬ or a ∀, ⊥ beside a
+		// conjunct — collapses to its branch (prop.CondComputedGuard):
+		// the guard alone is computed, and every other truth value the
+		// rules produced stands as they left it. Like the decision
+		// below it is a consequence of the rewrite, never progress of
+		// the rule set, and the branch may expose the next redex.
+		if containsCond(cur) {
+			if u := prop.CondComputedGuard(cur); u != nil && !prop.Rhs(u).AlphaEquals(cur) {
+				extend(u)
+				progressed = true
+			}
+		}
+
 		// A COND whose guard the context decides collapses to its
 		// branch (simpPipeline.condDecide). The equality carries the
 		// deciding hyp, which the discharge below finds among the
@@ -783,6 +804,9 @@ func runSimpPipelineUnder(whistle _WhistleDriver, preCNF *prop.PreCNFCache, goal
 		if uc := pl.findUncondByConcl(h); uc != nil {
 			bridge = bridge.DeriveHypFrom(uc.clause)
 			usedSet[uc.ruleIdx] = true
+			for _, i := range uc.reducedBy {
+				usedSet[i] = true
+			}
 			continue
 		}
 		if m := pl.findMinedByEq(h); m != nil {
@@ -816,81 +840,109 @@ func runSimpPipelineUnder(whistle _WhistleDriver, preCNF *prop.PreCNFCache, goal
 // clause pack under one antecedent included (splitRuleClauses) — and
 // sorts each clause into the unconditional or conditional bucket.
 // Freshening is deterministic (indexed counter). Returns nil only on an
-// empty rule set.
-func classifySimpRules(preCNF *prop.PreCNFCache, goal Prop, rules []Prop, read LibraryRead) *simpPipeline {
-	pl := &simpPipeline{goal: goal, rules: rules, minedKey: map[core.PropKey]bool{}, preCNF: preCNF, read: read}
+// empty rule set. whistle builds the pipeline's whistled rewrites.
+func classifySimpRules(whistle _WhistleDriver, preCNF *prop.PreCNFCache, goal Prop, rules []Prop, read LibraryRead) *simpPipeline {
+	pl := &simpPipeline{goal: goal, rules: rules, minedKey: map[core.PropKey]bool{}, preCNF: preCNF, read: read, whistle: whistle}
 	if goal.NumHyps() > 0 {
 		pl.condDecide = prop.DeepRewriteWithEnv(goal.AnyHyp, prop.CondDecideByHyps(goal.AnyHyp))
 	}
-	freshIdx := 0
 	for ri, r := range rules {
 		// NOT r.AsProp(): at reconstruct time the pipeline re-runs with
 		// PROVED rules substituted in, and the clause split must preserve
 		// their Thm-backing (the leanRwTacticMultiClause lesson — a bare
 		// bridge from Thm inputs trips SubGoals.Reconstruct's assert).
-		for _, c := range splitRuleClauses(r) {
-			varList, body := ext.DecomposesFORALL(c.Conclusion())
-			outer := varList.Section(0, varList.Size())
-			m, isCond := matchConditionalMatrix(body)
-			vars := append(append([]core.VarTerm(nil), outer...), m.inner...)
-			if isCond && (!m.equation || (len(vars) > 0 && !conditionalLhsIsBareBinder(m.matrix, vars))) {
-				l, rr := m.matrix, core.Term(nil)
-				if m.equation {
-					l, rr, _ = MatchesEQ(m.matrix)
-				}
-				fresh := make([]core.VarTerm, len(vars))
-				substs := make([]core.TermSubst, len(vars))
-				for i, v := range vars {
-					fresh[i] = core.Var(core.TermName(string(v.Name())+"%simp"+itoa(freshIdx)), v.Type())
-					freshIdx++
-					substs[i] = core.MakeTermSubst(v, fresh[i])
-				}
-				fconds := make([]core.Term, len(m.conds))
-				for i, cd := range m.conds {
-					fconds[i] = cd.Substitute(substs...)
-				}
-				record := simpCond{
-					ruleIdx: ri, clause: c, horn: m.horn, segs: m.segs,
-					vars: vars, nOuter: len(outer),
-					freshVars: fresh,
-					lhs:       l.Substitute(substs...),
-					conds:     fconds,
-				}
-				if m.equation {
-					record.rhs = rr.Substitute(substs...)
-					pl.conds = append(pl.conds, record)
-				} else {
-					pl.closures = append(pl.closures, record)
-				}
-				continue
-			}
-			// rw is filled in the post-pass below: the ordered channel
-			// choice per clause (plain ordered vs AC-group ordered) needs
-			// the WHOLE unconditional clause set (prop.SimpSetACGates).
-			uc := simpUncond{ruleIdx: ri, clause: c}
-			if _, _, isEq := MatchesEQ(body); !isEq {
-				// Boolean fact — usable as a discharge oracle.
-				fresh := make([]core.VarTerm, len(outer))
-				substs := make([]core.TermSubst, len(outer))
-				for i, v := range outer {
-					fresh[i] = core.Var(core.TermName(string(v.Name())+"%simp"+itoa(freshIdx)), v.Type())
-					freshIdx++
-					substs[i] = core.MakeTermSubst(v, fresh[i])
-				}
-				uc.factVars = fresh
-				uc.factBody = body.Substitute(substs...)
-			}
-			pl.unconds = append(pl.unconds, uc)
+		for _, c := range ruleReadingClauses(goal, r, read) {
+			pl.addClause(ri, c)
 		}
 	}
-	// Ordered: a permutative clause (COMM/left-comm class) in a simp
-	// set is applied with ordered rewriting — the fixpoint driver would
-	// otherwise storm on it (the wedge met in a cardinality-of-a-union proof; LC variants slip
-	// even the fire whistle's instance classifier). An ASSOC-class
-	// rotation paired with a same-operator variants clause (an AC
-	// group) is ordered too — ungated it un-sorts what the variants
-	// fires sort, cycling around the AC class (the int_add_th storm);
-	// a lone rotation keeps its written direction (SimpSetACGates).
+	pl.buildUncondRewrites()
+	// A hypothesis given as a rule is read once more, as the other rules
+	// of the set reduce it; the rewrites are then built over the whole
+	// set again.
+	if pl.addReducedReadings() {
+		pl.buildUncondRewrites()
+	}
+	return pl
+}
+
+// addClause sorts one clause of rule ri into the unconditional or the
+// conditional bucket, its binders freshened from pl.freshIdx.
+func (pl *simpPipeline) addClause(ri int, c Prop) {
+	varList, body := ext.DecomposesFORALL(c.Conclusion())
+	outer := varList.Section(0, varList.Size())
+	m, isCond := matchConditionalMatrix(body)
+	vars := append(append([]core.VarTerm(nil), outer...), m.inner...)
+	if isCond && (!m.equation || (len(vars) > 0 && !conditionalLhsIsBareBinder(m.matrix, vars))) {
+		l, rr := m.matrix, core.Term(nil)
+		if m.equation {
+			l, rr, _ = MatchesEQ(m.matrix)
+		}
+		fresh := make([]core.VarTerm, len(vars))
+		substs := make([]core.TermSubst, len(vars))
+		for i, v := range vars {
+			fresh[i] = core.Var(core.TermName(string(v.Name())+"%simp"+itoa(pl.freshIdx)), v.Type())
+			pl.freshIdx++
+			substs[i] = core.MakeTermSubst(v, fresh[i])
+		}
+		fconds := make([]core.Term, len(m.conds))
+		for i, cd := range m.conds {
+			fconds[i] = cd.Substitute(substs...)
+		}
+		record := simpCond{
+			ruleIdx: ri, clause: c, horn: m.horn, segs: m.segs,
+			vars: vars, nOuter: len(outer),
+			freshVars: fresh,
+			lhs:       l.Substitute(substs...),
+			conds:     fconds,
+		}
+		if m.equation {
+			record.rhs = rr.Substitute(substs...)
+			pl.conds = append(pl.conds, record)
+		} else {
+			pl.closures = append(pl.closures, record)
+		}
+		return
+	}
+	// rw is filled by buildUncondRewrites: the ordered channel choice
+	// per clause (plain ordered vs AC-group ordered) needs the WHOLE
+	// unconditional clause set (prop.SimpSetACGates).
+	pl.unconds = append(pl.unconds, pl.uncondClause(ri, c))
+}
+
+// uncondClause is the unconditional clause c of rule ri: an equation
+// that rewrites, or a boolean fact that discharges, its binders
+// freshened from pl.freshIdx.
+func (pl *simpPipeline) uncondClause(ri int, c Prop) simpUncond {
+	varList, body := ext.DecomposesFORALL(c.Conclusion())
+	outer := varList.Section(0, varList.Size())
+	uc := simpUncond{ruleIdx: ri, clause: c}
+	if _, _, isEq := MatchesEQ(body); !isEq {
+		// Boolean fact — usable as a discharge oracle.
+		fresh := make([]core.VarTerm, len(outer))
+		substs := make([]core.TermSubst, len(outer))
+		for i, v := range outer {
+			fresh[i] = core.Var(core.TermName(string(v.Name())+"%simp"+itoa(pl.freshIdx)), v.Type())
+			pl.freshIdx++
+			substs[i] = core.MakeTermSubst(v, fresh[i])
+		}
+		uc.factVars = fresh
+		uc.factBody = body.Substitute(substs...)
+	}
+	return uc
+}
+
+// buildUncondRewrites builds every unconditional clause's rewrite and
+// the leaves of the condition-discharge rewriter over them.
+//
+// Ordered: a permutative clause (COMM/left-comm class) in a simp
+// set is applied with ordered rewriting — the fixpoint driver would
+// otherwise storm on it (the wedge met in a cardinality-of-a-union proof; LC variants slip
+// even the fire whistle's instance classifier). An ASSOC-class
+// rotation paired with a same-operator variants clause (an AC
+// group) is ordered too — ungated it un-sorts what the variants
+// fires sort, cycling around the AC class (the int_add_th storm);
+// a lone rotation keeps its written direction (SimpSetACGates).
+func (pl *simpPipeline) buildUncondRewrites() {
 	uncondConcls := make([]core.Term, len(pl.unconds))
 	for i := range pl.unconds {
 		uncondConcls[i] = pl.unconds[i].clause.Conclusion()
@@ -908,8 +960,141 @@ func classifySimpRules(preCNF *prop.PreCNFCache, goal Prop, rules []Prop, read L
 		pl.uncondRws = append(pl.uncondRws, pl.unconds[i].rw)
 	}
 	pl.uncondRws = append(pl.uncondRws, InstanceNormal(pl.read))
-	pl.whistle = prop.DeepRewriteWhistled
-	return pl
+}
+
+// addReducedReadings reads each rule that states a hypothesis of the
+// goal once more, as the other rules of the set reduce it, and reports
+// whether a clause was added.
+//
+// The driver rewrites the goal by the whole set to a fixpoint, so a
+// subterm a hypothesis states as its author wrote it stands in the goal
+// as the other rules leave it: `monoid_pow(E.mul, …)(x) = t` beside a
+// goal in which the record's projection is computed and
+// functions.ComposeApply has opened the composite inside it. The
+// hypothesis is rewritten the same way — by the unconditional clauses
+// of the other rules and the instance normal form, under the divergence
+// whistle — and the equations and facts of the result that the set does
+// not hold yet join it. Such a clause is the hypothesis's, and firing it
+// uses the rules that reduced it (simpUncond.reducedBy). A reading the
+// whistle cuts, one whose reduction no clause accounts for, a
+// conditional clause, and an equation the reduction made self-embedding
+// (prop.RewriteRefused) are left out: the hypothesis then fires as
+// written and in the instance normal form alone (ruleReadingClauses).
+func (pl *simpPipeline) addReducedReadings() bool {
+	type reading struct {
+		ruleIdx   int
+		clause    Prop
+		reducedBy []int
+	}
+	var readings []reading
+	for ri, r := range pl.rules {
+		if !pl.goal.AnyHyp(r.Conclusion().AlphaEquals) {
+			continue
+		}
+		var others []prop.Rewrite
+		for i := range pl.unconds {
+			if pl.unconds[i].ruleIdx != ri {
+				others = append(others, pl.unconds[i].rw)
+			}
+		}
+		if len(others) == 0 {
+			continue
+		}
+		others = append(others, InstanceNormal(pl.read))
+		w, cut := pl.whistle(pl.anyRewriteHyp, others...)(r.Conclusion())
+		if cut != nil || w == nil || prop.Rhs(w).AlphaEquals(r.Conclusion()) {
+			continue
+		}
+		reduced := w.EqMP(prop.WrapProp(r)) // the rule's hypotheses and the fired clauses ⊢ the reduced statement
+		var reducedBy []int
+		accounted := true
+		for _, h := range reduced.Hyps() {
+			// A hypothesis of the reduction is the clause of another
+			// rule that fired, or the rule's own hypothesis. The first
+			// is read first: another hypothesis given as a rule fires
+			// as a clause whose term the goal holds too.
+			if uc := pl.findUncondByConcl(h); uc != nil && uc.ruleIdx != ri {
+				reduced = reduced.DeriveHypFrom(uc.clause)
+				if !slices.Contains(reducedBy, uc.ruleIdx) {
+					reducedBy = append(reducedBy, uc.ruleIdx)
+				}
+				continue
+			}
+			if !r.HasHyp(h) {
+				accounted = false
+				break
+			}
+		}
+		if !accounted || len(reducedBy) == 0 {
+			continue
+		}
+		for _, c := range splitRuleClauses(reduced) {
+			_, body := ext.DecomposesFORALL(c.Conclusion())
+			if _, isCond := matchConditionalMatrix(body); isCond {
+				continue
+			}
+			if l, rr, isEq := MatchesEQ(body); isEq && l.AlphaEquals(rr) {
+				continue
+			}
+			// Two rules that feed each other reduce one another into
+			// rules whose right side holds their left: such a reading
+			// never fires, and the author wrote neither.
+			if prop.RewriteRefused(c.Conclusion()) {
+				continue
+			}
+			held := pl.findUncondByConcl(c.Conclusion()) != nil ||
+				slices.ContainsFunc(readings, func(o reading) bool { return o.clause.Conclusion().AlphaEquals(c.Conclusion()) })
+			if !held {
+				readings = append(readings, reading{ruleIdx: ri, clause: c, reducedBy: reducedBy})
+			}
+		}
+	}
+	for _, rd := range readings {
+		uc := pl.uncondClause(rd.ruleIdx, rd.clause)
+		uc.reducedBy = rd.reducedBy
+		pl.unconds = append(pl.unconds, uc)
+	}
+	return len(readings) > 0
+}
+
+// ruleReadingClauses is the clauses a rule fires as: its own
+// (splitRuleClauses), and, for a rule that states a hypothesis of goal
+// — a resident fact given as a rule — those of its reading in the
+// instance normal form (InstanceNormal) that its own do not hold. Which
+// rule is one is read off the goal and the rule's statement, so the
+// step's reconstruction, which runs the driver on the rules' proved
+// theorems, reads the same clauses. The driver computes
+// the goal's projections of packed records in every round, and a law
+// arrives with its own computed where it was instantiated; a hypothesis
+// arrives as its author stated it, so that
+// `monoid_pow(E.mul, …) = t` beside a goal an earlier step computed to
+// `monoid_pow(λf g. f ∘ g, …)` matched nothing. Read both ways it
+// rewrites the side it states and the side the goal holds. A computed
+// clause that became a reflexive equation states nothing and is left
+// out.
+func ruleReadingClauses(goal, r Prop, read LibraryRead) []Prop {
+	clauses := splitRuleClauses(r)
+	if !goal.AnyHyp(r.Conclusion().AlphaEquals) {
+		return clauses
+	}
+	computed := prop.WrapProp(r).RewriteConcl(InstanceNormal(read))
+	if computed.Conclusion().AlphaEquals(r.Conclusion()) {
+		return clauses
+	}
+	for _, c := range splitRuleClauses(computed) {
+		_, body := ext.DecomposesFORALL(c.Conclusion())
+		if m, _ := matchConditionalMatrix(body); m.equation {
+			if l, rr, isEq := MatchesEQ(m.matrix); isEq && l.AlphaEquals(rr) {
+				continue
+			}
+		} else if l, rr, isEq := MatchesEQ(body); isEq && l.AlphaEquals(rr) {
+			continue
+		}
+		if !slices.ContainsFunc(clauses, func(own Prop) bool { return own.Conclusion().AlphaEquals(c.Conclusion()) }) {
+			clauses = append(clauses, c)
+		}
+	}
+	return clauses
 }
 
 // splitRuleClauses is splitConjunctiveClauses for a simp rule: a Horn

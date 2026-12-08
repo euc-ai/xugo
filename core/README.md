@@ -256,7 +256,7 @@ This design guarantees that outside the core package, it is impossible to create
    - A zero-valued certificate, `core.ThmCert{}`, is a composite literal Go allows anywhere, unexported fields or not. It holds no statement, so it proves nothing: it reports `Proved() == false`, and every rule, and every read of its statement, panics on it. `core/kernel_trust_test.go` feeds it to every door.
    - The `unsafe` package would let a program write a node. No hand-written file of the module imports it; the generated protobuf code does (`*.pb.go`, four files), and the audit below greps for the import.
    - `reflect` cannot set a node through a handle: the handle's one field is unexported, so every value reached through it is read-only to `Value.Set`. It can still write one with no `unsafe` import, through `reflect.NewAt` over the address `Value.UnsafePointer` gives. No file of the module calls either, and the audit below greps for both.
-   - `reflect.Value.Clear` is the one write `reflect` makes through a read-only value: it zeroes the elements of a slice, or empties a map, without asking whether the value may be set. A kernel value reaches six slices and no map: a statement's hypotheses, a composite type's arguments, a constant's type instantiation, a derived promise's dependencies, a certificate's assumptions and, from the `Forcer` a builder is handed, a bounded force's record of what it settled from trust. The zero of each element type is no kernel value and a cleared slice keeps its length, so clearing drops no hypothesis, assumption or dependency: it leaves a node that the next rule or force to read it panics on, and a record that no longer reads beside a certificate that still says what it stands on. A cleared node proves nothing. `core/object_model_test.go` lists the six by type and clears each. No file of the module calls `Clear` on a `reflect.Value`, and the audit below greps for the call.
+   - `reflect.Value.Clear` is the one write `reflect` makes through a read-only value: it zeroes the elements of a slice, or empties a map, without asking whether the value may be set. A kernel value reaches six slices and no map: a statement's hypotheses, a composite type's arguments, a constant's type instantiation, a derived promise's roots, a certificate's assumptions and, from the `Forcer` a builder is handed, a bounded force's record of what it settled from trust. The zero of each element type is no kernel value and a cleared slice keeps its length, so clearing drops no hypothesis, assumption or root: it leaves a node that the next rule or force to read it panics on, and a record that no longer reads beside a certificate that still says what it stands on. A cleared node proves nothing. `core/object_model_test.go` lists the six by type and clears each. No file of the module calls `Clear` on a `reflect.Value`, and the audit below greps for the call.
    - `reflect.Value.Convert` makes any conversion Go allows, between types its caller cannot name as between those it can, and Go allows one between two struct types of the same underlying type. The certificate's handle shares its underlying type with no other type, the bare proposition's included, so no value converts to a certificate; `reflect.StructOf` does not build that underlying type either, refusing an embedded field of an unexported type. `core/object_model_test.go` tries every kind of kernel value against every other, by value, behind a pointer and by node.
    - A data race is outside what Go promises of a program's memory, and the kernel's guarantee with it.
    - The order in which packages initialize builds no theorem differently: a theorem built at any moment is built by a rule, and of two definitions under one name, or of the definitions of a cycle, the kernel refuses whichever comes last.
@@ -281,7 +281,7 @@ func Promise(p Prop, builder func(Forcer) ThmCert) ThmPromise
 
 // Force realizes a Thm to the ThmCert of its statement (or panics): the
 // kernel value itself for a ThmCert, and for a ThmPromise the certificate
-// its cell settles with, after running the builder / forcing the deps.
+// its cell settles with, after running the builder / forcing the roots.
 // Threaded through the primitive rules: EqMP/Deduct/TypeInst/
 // TypeDefExpand/… over a promise yield a *derived* promise (deriveProp), so a
 // whole derivation tree builds on statements and snaps to proved when its
@@ -313,7 +313,8 @@ unforced promise rather than forcing — laziness propagates through the build.
 Design choices that keep it in the kernel's spirit:
 
 + **Two cell flavors.** *builder-root* (`Promise`, carries a builder) and
-  *derived* (`deriveProp` inside the primitive rules, carries dependencies). No
+  *derived* (`deriveProp` inside the primitive rules, carries the roots it
+  stands on). No
   goroutine — realization is synchronous on the caller; the first caller to a
   builder-root runs it inline, concurrent callers wait on a channel.
 
@@ -336,9 +337,9 @@ Design choices that keep it in the kernel's spirit:
 
 + **A graph of active builder dependencies.** A nested force records an edge
   from the current builder's promise to a builder dependency in `_ForceDeps`.
-  Derived promises are transparent: forcing their immutable dependency DAG
-  retains the current builder as the owner. This lets concurrent realizations
-  of the same derived promise proceed independently.
+  Derived promises are transparent: forcing the roots a derived promise
+  stands on retains the current builder as the owner. This lets concurrent
+  realizations of the same derived promise proceed independently.
 
   Edges distinguish running a builder synchronously from waiting for its
   certificate. A synchronous edge lasts until the builder call ends, even if
@@ -351,10 +352,18 @@ Design choices that keep it in the kernel's spirit:
   Locks, `sync.Once`, and other waits outside the forcing API are outside this
   graph.
 
-+ **A derived cell holds its dependencies as they were.** The dependencies of
-  a derived promise are kernel values, each a handle copied into the cell when
-  the rule ran. What a holder later does with its own copy of a promise does
-  not reach the cell.
++ **A derived cell holds what it stands on and no theorem in between.** A
+  rule over an unproved premise makes a cell holding two sets: the root
+  promises under the whole derivation — a premise that is a root, and the
+  roots of a premise that is itself derived — and what the premises proved
+  when the rule ran assume. Neither set is written after it is made, and the
+  roots are the cells themselves, read from each premise's kernel value when
+  the rule ran: what a holder later does with its own copy of a promise does
+  not reach the cell. A theorem derived on the way is kept by whoever holds
+  it and not by what was derived from it, so a long derivation over unforced
+  theorems costs its last statement and its roots, not every step; a theorem
+  on the way that is still held settles when it is asked, once its roots are
+  proved.
 
 + **No errors — Assert/panic, like the rest of the kernel.** `Force` returns a
   `ThmCert` and *panics* on anything unexpected (a builder failure, an
@@ -368,9 +377,12 @@ Design choices that keep it in the kernel's spirit:
 The soundness gate is one check in `settle`: a root promise can only settle via
 a real `ThmCert` whose statement **α-equals** the promised statement (the
 builder's output is checked the same way), and a derived promise stamps a
-certificate over its statement only once every dependency is proved — and the
-statement was computed by a primitive rule from input *statements*, so it is
-byte-for-byte what the kernel would produce. Mismatch panics. **There is no
+certificate over its statement only once every root it stands on is proved —
+and the statement was computed by a primitive rule from input *statements*, so
+it is byte-for-byte what the kernel would produce. The roots are all it needs:
+a rule's certificate is its statement over what its premises assume, so a
+derivation's certificate is its last statement over what its roots and its
+proved premises assume, whatever theorems lay between. Mismatch panics. **There is no
 path that mints a `ThmCert` from a promise except behind this gate.**
 
 This preserves the *grep-based audit* that the unforgeable-`ThmCert` design
@@ -436,9 +448,9 @@ statements spell it — and the kernel's soundness rests on none of them.
 promise — a cell with a builder — whose statement satisfies `trusted` directly
 from that statement (a certificate stamped over it, bypassing the builder and
 the α-gate), so the returned cert holds *given the trusted statements as
-axioms*. A derived cell is never settled that way: it is derived from its
-dependencies whatever its statement, so a derivation whose result happens to
-be a trusted statement stands on what it was derived over. This is bounded / modular
+axioms*. A derived cell is never settled that way: it stands on its roots
+whatever its statement, so a derivation whose result happens to be a trusted
+statement stands on what it was derived over. This is bounded / modular
 verification — it trades a re-verification for a trust. The trust is not
 scoped to the call: a cell settled this way stays settled for the rest of the
 process, and a later `Force` of it returns the minted certificate without
@@ -464,7 +476,8 @@ with the door it came in by, and `ThmCert.Assumes()` lists them:
 
 A rule's certificate assumes what its premises assume — `deriveProp`, the one
 tail every rule ends in, takes the union — and a derived promise settles
-with what its dependencies turn out to assume. So the list is the whole of
+with what its roots turn out to assume and what the premises proved when its
+rules ran assumed. So the list is the whole of
 it, whichever force settled a cell and whenever, and a certificate that
 assumes nothing was derived by the rules from the definitions alone. The
 `#print axioms` of a certificate is this list. Two mints of α-equal

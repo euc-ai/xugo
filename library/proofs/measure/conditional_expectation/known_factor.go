@@ -553,7 +553,7 @@ var CondExpKnownFactor = condExpKnownFactorThm{family.Add(registry.ProofEntry{
 			absolute := a.Have(
 				"absolute value preserves integrability",
 				"real_integrable(Ω, S, μ, λx:A. |X(x)|)",
-				By(premises, measure_space.MeasureOn.At(Ω, S, μ), measure_integral.IntegrableAbs))
+				By(premises, measure_space.MeasureSigmaAlgebra.At(Ω, S, μ), measure_integral.IntegrableAbs))
 			a.Show(
 				"multiplication by C preserves integrability",
 				By(premises, absolute, measure_integral.IntegrableScale))
@@ -752,7 +752,7 @@ var CondExpKnownFactor = condExpKnownFactorThm{family.Add(registry.ProofEntry{
 						By(
 							data,
 							ambientFactor,
-							measure_space.MeasureOn.At(Ω, S, μ),
+							measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
 							measure_integral.RealIntegrableDef.At(Ω, S, μ, X),
 							measurable_function.RealMeasurableMul)),
 					Case(

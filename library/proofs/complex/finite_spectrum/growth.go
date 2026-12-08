@@ -10,8 +10,10 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
@@ -28,6 +30,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -119,7 +122,6 @@ var FiniteExponentialSumDifference = finiteExponentialSumDifferenceThm{family.Ad
 		n *Expr[Nat],
 		finite, member Fact,
 	) {
-		regular := module.RegularModuleOn.Read(complex_field.CommRingOn)
 		_, weightDef := arg.LetAs[Fun[A, Complex]]("w", "λi:A. c(i) * (a(i) - a(j))")
 		pointwise := arg.Have(
 			"the coefficient difference equals the shifted term minus its scalar multiple",
@@ -141,19 +143,19 @@ var FiniteExponentialSumDifference = finiteExponentialSumDifferenceThm{family.Ad
 				Leg(
 					arg.TermAs[Complex]("module_sum(complex_add, complex_of_real(&0), T, «shiftTerm»(n))"),
 					"sum the pointwise identity",
-					By(pointwise, module.ModuleSumCongruence)),
+					By(pointwise, finite_sum.ModuleSumCongruence)),
 				FinalLeg(
 					"distribute the sum over addition, negation, and scalar multiplication",
 					Simp(Fwd(complex_field.ComplexSubDef)),
 					BySets(
 						finite,
-						module.ModuleSumAdd.Read(regular).At(
+						finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)).At(
 							T,
 							arg.TermAs[Fun[A, Complex]]("λi:A. c(i) * a(i) ^ (n + 1)"),
 							arg.TermAs[Fun[A, Complex]]("λi:A. -(a(j) * (c(i) * a(i) ^ n))")),
-						module.ModuleSumNeg.Read(regular).At(
+						finite_sum.ModuleSumNeg.Read(comm_ring.AddGroupOn.Read(complex_field.CommRingOn)).At(
 							T, arg.TermAs[Fun[A, Complex]]("λi:A. a(j) * (c(i) * a(i) ^ n)")),
-						module.ModuleSumSmul.Read(regular).AsFact().At(
+						ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(complex_field.CommRingOn)).AsFact().At(
 							T, a.Apply(j), arg.TermAs[Fun[A, Complex]]("λi:A. c(i) * a(i) ^ n"))))))
 		vanishes := arg.Have(
 			"the selected coefficient becomes zero",
@@ -167,7 +169,8 @@ var FiniteExponentialSumDifference = finiteExponentialSumDifferenceThm{family.Ad
 				finite,
 				vanishes,
 				member,
-				module.ModuleSumDelete.Read(regular).At(T, j, arg.TermAs[Fun[A, Complex]]("λi:A. w(i) * a(i) ^ n")),
+				finite_sum.ModuleSumDelete.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)).At(
+					T, j, arg.TermAs[Fun[A, Complex]]("λi:A. w(i) * a(i) ^ n")),
 				comm_ring.MulLeftZero.Read(complex_field.CommRing),
 				comm_monoid.LeftIdentity.Read(comm_ring.AddMonoid.Read(complex_field.CommRing))))
 		arg.Show(
@@ -295,7 +298,6 @@ var BoundedFiniteExponentialSumGrowth = boundedFiniteExponentialSumGrowthThm{fam
 			k *Expr[A],
 			finite, coefficients, bounded, member, only Fact,
 		) {
-			regular := module.RegularModuleOn.Read(complex_field.CommRingOn)
 			single := arg.Have(
 				"the only possible summand is the distinguished exponential",
 				"∀n:num. «exponentialSum»(U, d, n) = d(k) * a(k) ^ n",
@@ -307,7 +309,8 @@ var BoundedFiniteExponentialSumGrowth = boundedFiniteExponentialSumGrowthThm{fam
 							finite,
 							member,
 							only,
-							module.ModuleSumSingle.Read(regular).At(U, k, r.TermAs[Fun[A, Complex]]("λi:A. d(i) * a(i) ^ n"))))
+							finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)).At(
+								U, k, r.TermAs[Fun[A, Complex]]("λi:A. d(i) * a(i) ^ n"))))
 				}))
 			arg.Show(
 				"the scalar bounded-power theorem applies",
@@ -662,7 +665,7 @@ var BoundedProgressionPowerSums = boundedProgressionPowerSumsThm{family.Add(regi
 								"module_sum(complex_add, complex_of_real(&0), E(z), λi:num. z * b(z) ^ n)",
 							summandDef.Rw(),
 							fibreDef.Rw(),
-							BySets(module.ModuleSumCongruence))
+							BySets(finite_sum.ModuleSumCongruence))
 						e.Show(
 							"sum the constant and combine its multiplicity with the initial factor",
 							coefficientDef.Rw(),
@@ -684,7 +687,7 @@ var BoundedProgressionPowerSums = boundedProgressionPowerSumsThm{family.Add(regi
 						Leg(
 							d.TermAs[Complex]("module_sum(complex_add, complex_of_real(&0), S, F)"),
 							"replace the powers by their split forms",
-							By(pointwise, module.ModuleSumCongruence)),
+							By(pointwise, finite_sum.ModuleSumCongruence)),
 						Leg(
 							d.TermAs[Complex](
 								"module_sum(complex_add, "+
@@ -694,10 +697,16 @@ var BoundedProgressionPowerSums = boundedProgressionPowerSumsThm{family.Add(regi
 							"partition the indices into fibres",
 							imageDef.Rw(),
 							fibreDef.Rw(),
-							By(finiteData, set_basic.InUniv, module.ModuleSumFibres.Read(regular).At(S, a, F))),
+							By(
+								finiteData,
+								set_basic.InUniv,
+								finite_set.FiniteImage.At(a, S),
+								set_order.SubsetRefl.At(d.TermAs[Set[Complex]]("image(a, S)")),
+								finite_sum.ModuleSumFibres.Read(comm_ring.AddMonoidOn.Read(complex_field.CommRingOn)).At(
+									S, d.TermAs[Set[Complex]]("image(a, S)"), a, F))),
 						FinalLeg(
 							"replace each fibre sum by its grouped exponential term",
-							By(fibreTerms, module.ModuleSumCongruence))))
+							By(fibreTerms, finite_sum.ModuleSumCongruence))))
 			}))
 		newBound := arg.Have(
 			"the grouped exponential sums inherit the eventual bound",
@@ -802,7 +811,6 @@ var ScaledProgressionModulusBound = scaledProgressionModulusBoundThm{family.Add(
 		k *Expr[Nat],
 		positiveR, positiveH, positiveC, nonzero, collisions, bounded, member Fact,
 	) {
-		regular := module.RegularModuleOn.Read(complex_field.CommRingOn)
 		p, scaleDef := arg.LetAs[Complex]("p", "complex_of_real(c ^ R)")
 		b, normalizedDef := arg.LetAs[Fun[Nat, Complex]]("b", "λi:num. a(i) ^ R / p")
 		positiveScale := arg.Have(
@@ -897,13 +905,13 @@ var ScaledProgressionModulusBound = scaledProgressionModulusBoundThm{family.Add(
 							d.TermAs[Complex](
 								"module_sum(complex_add, complex_of_real(&0), {i:num | i < s}, λi:num. p ^ m * b(i) ^ m)"),
 							"each term is p^m times the term of b",
-							By(scaled, module.ModuleSumCongruence)),
+							By(scaled, finite_sum.ModuleSumCongruence)),
 						FinalLeg(
 							"p^m comes out of the finite sum",
 							By(
 								num_segment.FiniteBelowStrict.At(s),
 								set_basic.InUniv,
-								module.ModuleSumSmul.Read(regular).AsFact().At(
+								ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(complex_field.CommRingOn)).AsFact().At(
 									d.TermAs[Set[Nat]]("{i:num | i < s}"),
 									d.TermAs[Complex]("p ^ m"),
 									d.TermAs[Fun[Nat, Complex]]("λi:num. b(i) ^ m"))))))
@@ -1005,7 +1013,7 @@ var ProductModulusAtBound = productModulusAtBoundThm{family.Add(registry.ProofEn
 					Case(
 						"the empty product is one",
 						Simp(Fwd(num_segment.BelowStrictClauses)),
-						Cite(module.ModuleSumEmpty)),
+						Cite(finite_sum.ModuleSumEmpty)),
 					Case(
 						"the next index contributes its factor",
 						Simp(Fwd(num_segment.BelowStrictClauses)),
@@ -1013,7 +1021,7 @@ var ProductModulusAtBound = productModulusAtBoundThm{family.Add(registry.ProofEn
 							set_basic.InUniv,
 							num_segment.FiniteBelowStrict.At(s),
 							nat_order.LessThanIrrefl.At(s),
-							module.ModuleSumInsertMonoid.Read(monoid).AsFact().At(below, s, a))),
+							finite_sum.ModuleSumInsert.Read(monoid).AsFact().At(below, s, a))),
 				))
 			})
 		squeeze := ctx.Lemma(Statement{

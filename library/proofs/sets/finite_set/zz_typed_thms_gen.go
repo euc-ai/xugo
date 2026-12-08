@@ -13,6 +13,61 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+// M and Z are the statement letters this family's statements bind
+// beyond the shared A–E: each the phantom of the HOL type variable of
+// its name, declared here for every proof file of the family.
+type (
+	M struct{}
+	Z struct{}
+)
+
+func (M) Reify() HolType { return MakeVarType("M") }
+func (Z) Reify() HolType { return MakeVarType("Z") }
+
+type cofiniteCoverFiniteSubcoverThm struct{ entry *registry.ProofEntry }
+
+func (th cofiniteCoverFiniteSubcoverThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cofiniteCoverFiniteSubcoverThm) DepName() string { return th.entry.Name }
+
+func (th cofiniteCoverFiniteSubcoverThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cofiniteCoverFiniteSubcoverThm) Inst(bindB, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA)
+}
+
+func (th cofiniteCoverFiniteSubcoverThm) At[Type0, Type1 TypePhantom](P Typed[Set[Type0]], K Typed[Set[Type1]], V Typed[Fun2[Type1, Type0, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(P, K, V)
+}
+
+type dichotomyOnCofiniteSubsetThm struct{ entry *registry.ProofEntry }
+
+func (th dichotomyOnCofiniteSubsetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dichotomyOnCofiniteSubsetThm) DepName() string { return th.entry.Name }
+
+func (th dichotomyOnCofiniteSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dichotomyOnCofiniteSubsetThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th dichotomyOnCofiniteSubsetThm) At[Type0 TypePhantom](S, T, p Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(S, T, p)
+}
+
+type dichotomyOnCofiniteSubsetReading struct{ fact Fact }
+
+func (th dichotomyOnCofiniteSubsetReading) AsFact() Fact { return th.fact }
+
+func (th dichotomyOnCofiniteSubsetThm) Read(instance any) dichotomyOnCofiniteSubsetReading {
+	return dichotomyOnCofiniteSubsetReading{fact: Read(th.entry, instance)}
+}
+
+func (th dichotomyOnCofiniteSubsetReading) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
+	return th.fact.At(S)
+}
+
 type existsFiniteSubsetImageThm struct{ entry *registry.ProofEntry }
 
 func (th existsFiniteSubsetImageThm) Entry() *registry.ProofEntry { return th.entry }
@@ -61,6 +116,62 @@ func (th finiteCasesThm) At[Type0 TypePhantom](a0 Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(a0)
 }
 
+type finiteConjunctionClosedThm struct{ entry *registry.ProofEntry }
+
+func (th finiteConjunctionClosedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteConjunctionClosedThm) DepName() string { return th.entry.Name }
+
+func (th finiteConjunctionClosedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteConjunctionClosedThm) Inst(bindC, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindC, bindB)
+}
+
+func (th finiteConjunctionClosedThm) At[Type0, Type1 TypePhantom](P Typed[Set[Set[Type0]]], I Typed[Set[Type1]], D Typed[Fun2[Type1, Type0, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindC[Type0](), TypeBinder.BindB[Type1]()).At(P, I, D)
+}
+
+type finiteConjunctionClosedReading struct{ fact Fact }
+
+func (th finiteConjunctionClosedReading) AsFact() Fact { return th.fact }
+
+func (th finiteConjunctionClosedThm) Read(instance any) finiteConjunctionClosedReading {
+	return finiteConjunctionClosedReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteConjunctionClosedReading) At[Type0, Type1 TypePhantom](P Typed[Set[Set[Type0]]], D Typed[Fun2[Type1, Type0, Bool]]) Fact {
+	return th.fact.At(P, D)
+}
+
+type finiteCoverByImagesThm struct{ entry *registry.ProofEntry }
+
+func (th finiteCoverByImagesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteCoverByImagesThm) DepName() string { return th.entry.Name }
+
+func (th finiteCoverByImagesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteCoverByImagesThm) Inst(bindM, bindZ, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindM, bindZ, bindA)
+}
+
+func (th finiteCoverByImagesThm) At[Type0, Type1, Type2 TypePhantom](S Typed[Set[Type0]], W Typed[Fun2[Type0, Type1, Bool]], a Typed[Fun2[Type0, Type1, Type2]], T Typed[Set[Type2]]) Fact {
+	return th.Inst(TypeBinder.BindM[Type0](), TypeBinder.BindZ[Type1](), TypeBinder.BindA[Type2]()).At(S, W, a, T)
+}
+
+type finiteCoverByImagesReading struct{ fact Fact }
+
+func (th finiteCoverByImagesReading) AsFact() Fact { return th.fact }
+
+func (th finiteCoverByImagesThm) Read(instance any) finiteCoverByImagesReading {
+	return finiteCoverByImagesReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteCoverByImagesReading) At[Type0, Type1, Type2 TypePhantom](W Typed[Fun2[Type0, Type1, Bool]], a Typed[Fun2[Type0, Type1, Type2]], T Typed[Set[Type2]]) Fact {
+	return th.fact.At(W, a, T)
+}
+
 type finiteDeleteThm struct{ entry *registry.ProofEntry }
 
 func (th finiteDeleteThm) Entry() *registry.ProofEntry { return th.entry }
@@ -103,6 +214,34 @@ func (th finiteDeleteImpThm) Read(instance any) finiteDeleteImpReading {
 
 func (th finiteDeleteImpReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
 	return th.fact.At(x)
+}
+
+type finiteDescendingStabilizesThm struct{ entry *registry.ProofEntry }
+
+func (th finiteDescendingStabilizesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteDescendingStabilizesThm) DepName() string { return th.entry.Name }
+
+func (th finiteDescendingStabilizesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteDescendingStabilizesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteDescendingStabilizesThm) At[Type0 TypePhantom](S Typed[Set[Type0]], P Typed[Fun2[Nat, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(S, P)
+}
+
+type finiteDescendingStabilizesReading struct{ fact Fact }
+
+func (th finiteDescendingStabilizesReading) AsFact() Fact { return th.fact }
+
+func (th finiteDescendingStabilizesThm) Read(instance any) finiteDescendingStabilizesReading {
+	return finiteDescendingStabilizesReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteDescendingStabilizesReading) At[Type0 TypePhantom](P Typed[Fun2[Nat, Type0, Bool]]) Fact {
+	return th.fact.At(P)
 }
 
 type finiteDiffThm struct{ entry *registry.ProofEntry }
@@ -183,6 +322,22 @@ func (th finiteImageThm) Read(instance any) finiteImageReading {
 
 func (th finiteImageReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]]) Fact {
 	return th.fact.At(f)
+}
+
+type finiteImageCombineThm struct{ entry *registry.ProofEntry }
+
+func (th finiteImageCombineThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteImageCombineThm) DepName() string { return th.entry.Name }
+
+func (th finiteImageCombineThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteImageCombineThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
+}
+
+func (th finiteImageCombineThm) At[Type0, Type1, Type2, Type3 TypePhantom](f Typed[Fun[Type0, Type1]], g Typed[Fun[Type0, Type2]], h Typed[Fun2[Type1, Type2, Type3]], s Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(f, g, h, s)
 }
 
 type finiteImageEqThm struct{ entry *registry.ProofEntry }
@@ -545,6 +700,122 @@ func (th finiteInterThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
+type finiteOrCofiniteAndThm struct{ entry *registry.ProofEntry }
+
+func (th finiteOrCofiniteAndThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteOrCofiniteAndThm) DepName() string { return th.entry.Name }
+
+func (th finiteOrCofiniteAndThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteOrCofiniteAndThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteOrCofiniteAndThm) At[Type0 TypePhantom](T, p, q Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, p, q)
+}
+
+type finiteOrCofiniteAndReading struct{ fact Fact }
+
+func (th finiteOrCofiniteAndReading) AsFact() Fact { return th.fact }
+
+func (th finiteOrCofiniteAndThm) Read(instance any) finiteOrCofiniteAndReading {
+	return finiteOrCofiniteAndReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteOrCofiniteAndReading) At[Type0 TypePhantom](q Typed[Set[Type0]]) Fact {
+	return th.fact.At(q)
+}
+
+type finiteOrCofiniteCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th finiteOrCofiniteCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteOrCofiniteCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th finiteOrCofiniteCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteOrCofiniteCongruenceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteOrCofiniteCongruenceThm) At[Type0 TypePhantom](T, p, q Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, p, q)
+}
+
+type finiteOrCofiniteInDefThm struct{ entry *registry.ProofEntry }
+
+func (th finiteOrCofiniteInDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteOrCofiniteInDefThm) DepName() string { return th.entry.Name }
+
+func (th finiteOrCofiniteInDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteOrCofiniteInDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th finiteOrCofiniteInDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteOrCofiniteInDefThm) At[Type0 TypePhantom](T, p Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, p)
+}
+
+type finiteOrCofiniteNotThm struct{ entry *registry.ProofEntry }
+
+func (th finiteOrCofiniteNotThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteOrCofiniteNotThm) DepName() string { return th.entry.Name }
+
+func (th finiteOrCofiniteNotThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteOrCofiniteNotThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteOrCofiniteNotThm) At[Type0 TypePhantom](T, p Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, p)
+}
+
+type finiteOrCofiniteNotReading struct{ fact Fact }
+
+func (th finiteOrCofiniteNotReading) AsFact() Fact { return th.fact }
+
+func (th finiteOrCofiniteNotThm) Read(instance any) finiteOrCofiniteNotReading {
+	return finiteOrCofiniteNotReading{fact: Read(th.entry, instance)}
+}
+
+type finiteOrCofiniteUnionThm struct{ entry *registry.ProofEntry }
+
+func (th finiteOrCofiniteUnionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteOrCofiniteUnionThm) DepName() string { return th.entry.Name }
+
+func (th finiteOrCofiniteUnionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteOrCofiniteUnionThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th finiteOrCofiniteUnionThm) At[Type0, Type1 TypePhantom](S Typed[Set[Type0]], I Typed[Set[Type1]], D Typed[Fun2[Type1, Type0, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(S, I, D)
+}
+
+type finiteOrCofiniteUnionReading struct{ fact Fact }
+
+func (th finiteOrCofiniteUnionReading) AsFact() Fact { return th.fact }
+
+func (th finiteOrCofiniteUnionThm) Read(instance any) finiteOrCofiniteUnionReading {
+	return finiteOrCofiniteUnionReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteOrCofiniteUnionReading) At[Type0, Type1 TypePhantom](S Typed[Set[Type0]], D Typed[Fun2[Type1, Type0, Bool]]) Fact {
+	return th.fact.At(S, D)
+}
+
 type finitePowersetThm struct{ entry *registry.ProofEntry }
 
 func (th finitePowersetThm) Entry() *registry.ProofEntry { return th.entry }
@@ -797,6 +1068,34 @@ func (th finiteSubsetImageImpReading) At[Type0, Type1 TypePhantom](f Typed[Fun[T
 	return th.fact.At(f, s)
 }
 
+type finiteSubsetIncreasingUnionThm struct{ entry *registry.ProofEntry }
+
+func (th finiteSubsetIncreasingUnionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteSubsetIncreasingUnionThm) DepName() string { return th.entry.Name }
+
+func (th finiteSubsetIncreasingUnionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteSubsetIncreasingUnionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteSubsetIncreasingUnionThm) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, Bool]], s Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(f, s)
+}
+
+type finiteSubsetIncreasingUnionReading struct{ fact Fact }
+
+func (th finiteSubsetIncreasingUnionReading) AsFact() Fact { return th.fact }
+
+func (th finiteSubsetIncreasingUnionThm) Read(instance any) finiteSubsetIncreasingUnionReading {
+	return finiteSubsetIncreasingUnionReading{fact: Read(th.entry, instance)}
+}
+
+func (th finiteSubsetIncreasingUnionReading) At[Type0 TypePhantom](f Typed[Fun2[Nat, Type0, Bool]]) Fact {
+	return th.fact.At(f)
+}
+
 type finiteSubsetUnionsThm struct{ entry *registry.ProofEntry }
 
 func (th finiteSubsetUnionsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1035,6 +1334,34 @@ func (th infiniteDiffFiniteThm) Read(instance any) infiniteDiffFiniteReading {
 
 func (th infiniteDiffFiniteReading) At[Type0 TypePhantom](t Typed[Set[Type0]]) Fact {
 	return th.fact.At(t)
+}
+
+type infiniteDisjointFibresThm struct{ entry *registry.ProofEntry }
+
+func (th infiniteDisjointFibresThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th infiniteDisjointFibresThm) DepName() string { return th.entry.Name }
+
+func (th infiniteDisjointFibresThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th infiniteDisjointFibresThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th infiniteDisjointFibresThm) At[Type0, Type1 TypePhantom](K Typed[Set[Type0]], P Typed[Set[Type1]], R Typed[Fun2[Type0, Type1, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, P, R)
+}
+
+type infiniteDisjointFibresReading struct{ fact Fact }
+
+func (th infiniteDisjointFibresReading) AsFact() Fact { return th.fact }
+
+func (th infiniteDisjointFibresThm) Read(instance any) infiniteDisjointFibresReading {
+	return infiniteDisjointFibresReading{fact: Read(th.entry, instance)}
+}
+
+func (th infiniteDisjointFibresReading) At[Type0, Type1 TypePhantom](P Typed[Set[Type1]], R Typed[Fun2[Type0, Type1, Bool]]) Fact {
+	return th.fact.At(P, R)
 }
 
 type infiniteImageThm struct{ entry *registry.ProofEntry }

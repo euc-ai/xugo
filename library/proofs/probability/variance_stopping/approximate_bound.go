@@ -561,7 +561,7 @@ func independentNoiseComparison(ctx *Script) *GoalStackNode {
 				By(
 					hyp[0],
 					probability_space.ProbabilityOnDef.At(Ω, S, μ),
-					measure_space.MeasureOn.At(Ω, S, μ),
+					measure_space.MeasureSigmaAlgebra.At(Ω, S, μ),
 					sigma_algebra.SigmaAlgebraOnDef.At(Ω, S)),
 			)
 			rightFactor := arg.Have(
@@ -570,7 +570,7 @@ func independentNoiseComparison(ctx *Script) *GoalStackNode {
 				By(
 					hyp[1],
 					probability_space.ProbabilityOnDef.At(V, T, ν),
-					measure_space.MeasureOn.At(V, T, ν),
+					measure_space.MeasureSigmaAlgebra.At(V, T, ν),
 					sigma_algebra.SigmaAlgebraOnDef.At(V, T)),
 			)
 			productStructure := arg.Have(
@@ -1972,10 +1972,9 @@ var stoppedRowCutoffData = stoppedRowCutoffDataThm{family.Add(registry.ProofEntr
 				"U ∪ N and its part outside U are events",
 				"U ∪ N ∈ S ∧ U ∪ N ∖ U ∈ S",
 				By(
-					measure,
+					measure_space.MeasureSigmaAlgebra.Read(measure),
 					event,
 					null,
-					measure_space.MeasureOn.At(Ω, S, μ),
 					sigma_algebra.SigmaFiniteOperations.At(Ω, S)))
 			extraBelow := a.Have(
 				"the part outside U lies in N",
@@ -2049,7 +2048,7 @@ var stoppedRowCutoffData = stoppedRowCutoffDataThm{family.Add(registry.ProofEntr
 				By(
 					probability,
 					probability_space.ProbabilityOnDef.At(Ω, S, μ),
-					measure_space.MeasureOn.At(Ω, S, μ)))
+					measure_space.MeasureSigmaAlgebra.At(Ω, S, μ)))
 			clockNonnegative := a.Have(
 				"the enlarged variance clock is nonnegative",
 				"&0 ≤ «clock»",

@@ -57,7 +57,7 @@ func TestApplyClose_MembershipInComprehensionIsThePredicate(t *testing.T) {
 			sec.Do(StripImp())
 		}
 		var claims []*GoalStackNode
-		closed, miss := applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies})
+		closed, miss := applyClose(sec, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
 		return closed, miss, sec
 	}
 
@@ -98,12 +98,12 @@ func TestGuardSuppliedByContext_MembershipInComprehension(t *testing.T) {
 	point := parse("P(a)")
 
 	byPredicate := core.MakeProp(parse("Q"), point)
-	require.True(t, guardSuppliedByContext(byPredicate, member, rungOpts{}), "the membership guard from the predicate at the point")
-	require.False(t, guardSuppliedByContext(byPredicate, parse("a ∈ {p:num | K(p)}"), rungOpts{}), "a different predicate")
+	require.True(t, guardSuppliedByContext(byPredicate, member, newRungOpts(t.Context(), 0)), "the membership guard from the predicate at the point")
+	require.False(t, guardSuppliedByContext(byPredicate, parse("a ∈ {p:num | K(p)}"), newRungOpts(t.Context(), 0)), "a different predicate")
 
 	byMembership := core.MakeProp(parse("Q"), member)
-	require.True(t, guardSuppliedByContext(byMembership, point, rungOpts{}), "the predicate guard from the membership")
-	require.False(t, guardSuppliedByContext(byMembership, parse("K(a)"), rungOpts{}), "a different predicate")
+	require.True(t, guardSuppliedByContext(byMembership, point, newRungOpts(t.Context(), 0)), "the predicate guard from the membership")
+	require.False(t, guardSuppliedByContext(byMembership, parse("K(a)"), newRungOpts(t.Context(), 0)), "a different predicate")
 }
 
 // A structure law cited bare beside its instance at a comprehension
@@ -198,7 +198,7 @@ func TestApplyClose_HeadMatchedAsSpelledThenRead(t *testing.T) {
 			sec.Do(StripImp())
 		}
 		var claims []*GoalStackNode
-		closed, miss := applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies})
+		closed, miss := applyClose(sec, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
 		return closed, miss, sec
 	}
 
@@ -229,7 +229,7 @@ func TestApplyClose_ConjunctiveConditionHeldAsOneMembership(t *testing.T) {
 	sec.Do(StripImp())
 	sec.Do(StripImp())
 	var claims []*GoalStackNode
-	closed, miss := applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies})
+	closed, miss := applyClose(sec, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
 	require.True(t, closed, "the conjunctive antecedent, held as one membership: %s", miss)
 	require.True(t, sec.Proved())
 
@@ -246,7 +246,7 @@ func TestApplyClose_ConjunctiveConditionHeldAsOneMembership(t *testing.T) {
 		{"P(a) ∧ K(a)", "a ∈ {p:num | P(p) ∧ K(p)}"},
 	} {
 		goal := prop.MakeProp(parse(c.concl), parse(c.resident))
-		require.True(t, residentByAssumption(goal, goal.Conclusion(), rungOpts{}), "%s ⊢ %s is accepted", c.resident, c.concl)
+		require.True(t, residentByAssumption(goal, goal.Conclusion(), newRungOpts(t.Context(), 0)), "%s ⊢ %s is accepted", c.resident, c.concl)
 		leaf := NewScript(makeStepTestEnv()).Section(goal)
 		proveResident(leaf, false)
 		require.True(t, leaf.Proved(), "%s ⊢ %s is discharged", c.resident, c.concl)

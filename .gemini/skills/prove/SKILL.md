@@ -6,7 +6,7 @@ description: |
   The working session for a chapter of mathematics in XuGo. One
   skill, two layers: you and the user decide what a chapter contains
   and how it is organized (dialogue); `xugo-prover` sub-agents prove
-  each statement in a session lineage and curate it into the chapter's
+  each statement in a session and curate it into the chapter's
   family package (pipeline). A statement is the author's: a
   definition made in session, a theorem the user states, or a card a
   chapter stated ahead of its proof. A reference the user supplies —
@@ -75,10 +75,39 @@ lineage is proving each. Any card, by anyone, at any
 time (Step 5, "Filling cards"). A chapter can be planned top-down by writing cards by
 hand; a chapter can be laid out from a source read as a textbook — a
 book, a paper, another prover's library — by restating its theorems
-as cards. A lineage still being worked resumes where it stopped. There is
+as cards. A lineage still being worked resumes where it stopped, or is
+read for what it left open (Step 4, "Fresh or resume"). There is
 no `PLAN.md`, no tier number, no "landed"/"closed" state, no sign-off:
 proofs are improved whenever someone reads them and sees better, and
 a change is verified by replay, the same as the first landing.
+
+**Where a proof is divided.** The session is where an argument is
+found; the proof file is where a large proof is divided and joined.
+Most proofs stay in one session, their lemmas its sections or promoted
+members. A session that grows is another matter: it is one tree, held
+in memory for the serve's life, and a resume re-issues every step
+before the first new one, again after each restart, and only as far as
+the engine still takes each step as it did. A landed member has none of
+these costs — it replays alone, a session cites it in one step, and it
+stays in the tree when the serve, the machine or the agent that proved
+it stops. The engine joins work inside a session as well (a proved
+section cited by its statement, a `cite-node`, and across the sessions
+of one serve the pool of closed derivations), and for the steps of one
+argument that is the tool; what it joins lives in a session or in a
+serve's memory. A join in Go is a statement cited at its witnesses, and
+the build and the record say at once whether it holds. So anything
+large is divided at statements and joined in Go: at scoping, where a
+composite becomes members before the first brief (Step 3, item 3);
+inside a dispatch, where a prover lands a part and opens a fresh
+session that cites it (the prover file, "A large proof is cut at
+statements and joined in Go"); and when a proof left unfinished is
+picked up (Step 4, "Fresh or resume"). A part landed on the way is work
+in progress, and its curation waits for the assembly: what each part is
+in the chapter, a member or a section of one, is known only once the
+target stands on them. A part must state closed to be cut at all, as a
+paper would state a lemma. Whether to cut is a judgment about the
+session: has it grown, or will it, to where losing it or resuming it
+would cost real work.
 
 # Mandatory rules
 
@@ -102,7 +131,9 @@ a change is verified by replay, the same as the first landing.
    different navigation, ≤5 minutes). A wall without a runnable
    repro is a rumor. New engine primitives land in
    `engine/xugo-engine.md` in the same commit as their
-   implementation — an undocumented primitive is invisible.
+   implementation — an undocumented primitive is invisible. An
+   engine change of your own is judged, measured and tested as
+   CONTRIBUTING's "Changing the engine" says.
 4. **You are a mathematician first.** Composite triage — how a
    theorem decomposes, which lemmas have independent value, what
    structure a chapter should carry — is your work BEFORE the first
@@ -121,32 +152,35 @@ a change is verified by replay, the same as the first landing.
    roundabout is first a question about the brief.
 6. **Rolling pool ≤ 5, non-blocking, one statement per agent.**
    Dispatch in the background, refill per completion, re-read the
-   chapter's state per completion, never barrier. Within one family,
-   dispatch sequentially unless the agents are worktree-isolated:
-   the family CNF blob is read-modify-write and proof files are
-   shared.
+   chapter's state per completion, never barrier. Agents in one
+   family run side by side too, each writing a proof file no other
+   live agent writes (Reference, "Parallelism").
 7. **Briefs carry structure, never numbers.** No budgets, no round
    counts, no prior-failure tallies (failure priming). A shape target
    is a technique. Nor a row count: a brief never tells an agent to
    keep a spelling because another records more keys or plans; it says
    what the reader should see, and the constitution's §"Premise
-   discipline" weighs the rows.
-8. **Replay by scope, never by reflex — and by the WHOLE corpus for
-   the elaborator.** A proof body reaches no other entry; a statement
-   change reaches its citers, one hop (`XUGO_REPLAY_SCOPE`). The
-   whole corpus (~38 CPU-min) runs for a framework edit, the
-   induction principle's statement, the statement of a member a serve
-   bundle binds (its consumers reach it through a capability, read no
-   entry for it, and the scope does not select them — read the bundle
-   literals in `library/serve` at scoping), or a policy-witness diff that
-   leaves the landing — and ALWAYS for a change to the elaborator,
-   the parser, or a registration gate, before it lands: those touch
-   chapters the change never mentions, and nothing else sees them.
-   Measured once: the pinned-constant gate widened, and the
-   elaborator suite, the key gate, the lint battery and every
-   targeted member replay stayed green; the full replay alone caught
-   `num_segment.HasSizeBelowStrict` and `num_segment.Card` (CNF MISS)
-   in a chapter nothing in the wave had opened.
+   discipline" weighs the rows. What a brief hands on as fact it has
+   checked, and it says which of its claims it has not: a route nobody
+   measured is named as unmeasured, a cause another agent named as
+   that agent's.
+8. **Replay by scope, never by reflex.** A proof body reaches no
+   other entry; a statement change reaches its citers, one hop
+   (`XUGO_REPLAY_SCOPE`), however many families, lanes and re-keys
+   the change holds, and a change to the library alone is checked by
+   the scope over the families it touched. The whole corpus runs
+   for a change to the kernel (`core/`) or to engine or framework
+   code in a way every member passes through — how a statement is
+   parsed, normalized or keyed, how replay or the recorder runs a
+   step — and for a statement whose consumers the scope does not
+   select: the induction principle's, a member's that a serve
+   bundle binds (its consumers reach it through a capability and
+   read no entry for it — read the bundle literals in
+   `library/serve` at scoping), or a policy-witness diff that leaves
+   the landing. It runs once, on the merged tree. An engine change
+   that only adds — a syntax, a rung, a gate — is checked by its
+   own suites and the scope over the members it reaches, and the log
+   says what the scope did not cover.
 9. **Knowledge accumulates by tag.** Friction routes to the
    knowledge files below; promote on the second occurrence; a wall
    needs a repro. Never tighten the verification contract because a
@@ -473,8 +507,8 @@ erpc() { curl -s http://127.0.0.1:$PORT/rpc -d "$1"; }
 # Equal digests: the serve cites exactly what the tree registers.
 # Unequal: a member landed (or moved key/name) since the serve was
 # built — start a SECOND serve from the fresh binary on its own port
-# file (never pkill a serve with live agents; the old one expires on its
-# own timeout). The cheap pre-check, before any build:
+# file (never pkill a serve with live agents; stop the old one by its PID
+# once its agents are done). The cheap pre-check, before any build:
 #   find library/proofs -name '*.go' -newer ./xugo | head             # any line = the binary predates a landing
 # A log ending `<signal> received, shutting down` means the process was
 # SIGNALLED — the inactivity timeout names itself and its duration —
@@ -482,7 +516,7 @@ erpc() { curl -s http://127.0.0.1:$PORT/rpc -d "$1"; }
 # and account for the signal, never read it as the timeout.
 
 # Smoke: ONE entry through the harness — every shared mechanism, not the corpus.
-XUGO_REPLAY_ONE=nat_arith.AddSym go test -count=1 -run TestReplayAll ./library/integrity/gates/
+XUGO_REPLAY_ONE=nat_arith.AddSym go test -count=1 -v -run TestReplayAll ./library/integrity/gates/
 ```
 
 Capability probe on a reused serve: `erpc '{"cmd":"session-lineage","session_id":"x"}'`
@@ -521,8 +555,8 @@ statements), sometimes one theorem, seeded by whatever followed
 converge before any dispatch.
 
 **Two products, and the user picks which — after the sizing.** The
-same homework ends either in briefs — each statement proved bottom-up
-and landed with its proof — or in CARDS: the scope landed first as
+same homework ends either in briefs — each statement proved and
+landed with its proof — or in CARDS: the scope landed first as
 members stated without proofs, their dependency order written into
 their Deps, the proofs filled in afterwards in parallel and in any
 order (Step 5 reads them off `query cards`). Which one is the user's
@@ -584,7 +618,14 @@ session's `define` door has a `typedef:` payload (prove the
 inhabitation as a goal first; a trivially inhabited shape needs none)
 whose sections emit as the chapter's `family.DefineType`, or a
 `data:` payload for a datatype. The brief carries the answer as its
-`Constants:` line; a sub-agent never invents one.
+`Constants:` line; a sub-agent never invents one. A member moved or
+promoted into another chapter asks the same question of its
+destination: each constant its statement spells is minted by the
+destination or by a family it imports (`xugo query family`), and a
+destination below a minting family is no home for the statement as
+written. A statement that parses at a family's door has not passed this
+check: the door reads the whole registry, the family graph only at the
+lints.
 
 **Two priors you carry in from elsewhere are wrong here, and nothing
 in the session will tell you.** Decide the chapter's FORM against
@@ -655,20 +696,29 @@ sessions, no Go yet):
    split, several intermediate claims, a staged construction, a
    nontrivial induction) is decomposed NOW — the phase lemmas become
    members (a shared bridge is landed before the members that need
-   it), each its own dispatch. The bar: can one agent close it comfortably in ~30
+   it), each its own dispatch, and the target's dispatch closes it
+   from them: the join is in Go ("Where a proof is divided", above). The bar: can one agent close it comfortably in ~30
    ministeps? If not, split before the first brief.
 4. **Order.** Which members cite which (the mathematics, or a
-   reference's named lemmas) → bottom-up construction order. Mirror pairs. Count
-   each lane's DEPTH: a lane whose leaves are already known is
-   dispatched bottom-up (each level lands proved); a card is for the
-   scope the user chose to lay as cards (below), or for a leaf
-   discovered mid-proof that is independent work of its own — too
-   large for the dispatch, or another family's — never for a step the
-   proof in hand can carry, which is promoted ("What records what",
-   above). Beside its pipeline a card costs trust — every member
-   citing it stands on an axiom until then — and a card found false is restated and whatever
+   reference's named lemmas) orders the theorems, not the work: a
+   member's consequences are proved against its statement while it
+   is proved itself, so the members of a lane are dispatched as the
+   pool has room, in any order. What lets a dispatch cite a member
+   that has not landed is a card: a statement several dispatches
+   stand on — a shared lemma, the parts an INCOMPLETE return left —
+   is laid as a card first, and its filler and its citers run at
+   once. What ties them is only a statement that changes while it is
+   proved: its citers are checked again against the new one. Mirror
+   pairs. A card is otherwise for the scope the user chose to lay as
+   cards (below), or for a leaf discovered mid-proof that is
+   independent work of its own — too large for the dispatch, or
+   another family's — never for a step the proof in hand can carry,
+   which is promoted ("What records what", above). Beside its
+   pipeline a card costs trust — every member citing it stands on an
+   axiom until then — and a card found false is restated and whatever
    was proved on it re-proved, which is why leaves first is the cheap
-   order to fill in (`query cards` lists it) though not a constraint.
+   order to fill in (`query cards` lists it): a preference, never a
+   reason for a dispatch to wait.
 5. **External frontier.** Dependencies outside the scope: already a
    family entry (a typed cite) / no entry yet (it lands as its own member first —
    there is no string channel) / evidence the boundary should move.
@@ -729,8 +779,13 @@ it happens:
    on is. The user decides; then land the definitions and scaffold the
    new families yourself.
 2. *Cards land, then the user reads them.* A card is a statement and a
-   note — the mathematician's work (rule 4), yours to write, not a
-   dispatch — and it is cheap to restate while nothing stands on it
+   note — the mathematician's work (rule 4). Writing them may be
+   dispatched, a family or a section of the skeleton to an agent; the
+   joins between them are yours: every step a note names is stated by
+   some member or card, a statement two writers both need is one card
+   with one text, and no step between two cards is left stated by
+   neither — read the whole skeleton as one graph before the user
+   does. A card is cheap to restate while nothing stands on it
    (its own key, no citer), so write them all, land them, and hand
    the user the `cards` page (`xugo query cards F`) and the READMEs
    to read, not a list in chat. Read every card
@@ -829,10 +884,9 @@ it happens:
    kernel standing behind its truth, the referee reads a statement's
    truth with nothing behind it; when the card is later filled, its
    proof takes the fresh-eye like any other. Measured once, on 269
-   cards over thirteen families: five referees in parallel, five to
-   nine minutes each, no false statement, three wrong notes and two
-   missing citations found, which the author's own cold read of the
-   same cards had not.
+   cards over thirteen families: five referees in parallel, no false
+   statement, three wrong notes and two missing citations found, which
+   the author's own cold read of the same cards had not.
 3. *The form.* `family.Add(registry.ProofEntry{Name, Key, Deps, Build:
    family.Card(statement, note)})`: the statement in the family's
    vocabulary exactly as `family.Theorem` will read it — in parts
@@ -876,7 +930,7 @@ it happens:
    `TestFamilyGraphAcyclic` refuses a card stated over a constant of a
    chapter that stands on the card's own chapter, naming it.
 5. *The fill is Step 5's "Filling cards"*: one card, one brief with
-   `Statement source: card <entry>`, one lineage, by anyone at any
+   `Statement source: card <entry>`, by anyone at any
    time; a session whose goal IS a card's statement is not closed by
    the card, and the landing keeps the card's name and key — filled in
    `cards.go`, it leaves that file for the proof file of its subject.
@@ -919,7 +973,14 @@ statement of the family names that type, and gen_family needs the
 package to compile: until then name it by its owner
 (`*Expr[complex_field.Complex]`). Once aliased it stays while a proof
 file of the family names it bare, so a statement moved out of the
-family takes no alias from the files it leaves.
+family takes no alias from the files it leaves. `go generate` links
+every chapter, so it waits for the whole tree to compile; a family
+whose citers cannot compile before its wrappers exist — definitions
+moved into it, a record type minted in it — is generated first, alone,
+by `go run ./library/cmd/gen_family_bootstrap -dir <domain>/<family>`,
+which needs only the family and what it imports to compile. A record
+type `DefineData` mints needs its phantom declared in the family's
+`vocab.go` under the handle's name, and no row anywhere else.
 `library/proofs/iterate/monoidal/` is
 the live template. The README is the chapter's mathematical story — what the
 theory is and why it is organized this way — with at most one line of
@@ -968,7 +1029,10 @@ author is the last to see it, since each next guess looks like the
 last one needed. So the choice is not left to the author, whose
 confidence is exactly what goes wrong: the orchestrator decides it
 before the dispatch, from the task, and the brief's `Mode:` line
-carries it. A prover never takes direct mode on its own.
+carries it. A prover never takes direct mode on its own; the one
+refactor it works by those steps unasked is the curation of parts of a
+large proof it landed itself (the prover file, "The brief's `Mode:`
+line").
 
 The rule cuts the other way too. Most refactors are ordinary
 programming — two members share a sub-argument, and it becomes a
@@ -1019,6 +1083,28 @@ at its boundary, and a brief that proves wrong costs one step, not the
 wave. A block moved whole is checked by the build and its record like
 any other move, so a brief's ban on scripted edits covers edits of a
 proof, not the move of one.
+
+**Fresh or resume — an unfinished lineage is read before it is
+resumed.** A proof left unfinished — a lane whose agent died, another
+prover's that stopped at its limit — is in the session store, and what
+was done is readable there with no serve and no replay:
+`$DATA_DIR/sessions/<id>/lineage.json` holds the moves, each section's
+statement in its `add_goal` event and the route in its `apply` events,
+the claims asserted on the way among them, and a `section_<k>.pb`
+beside it is the record of a section that was proved. The goal at an
+open leaf is not in the store; only a replayed session shows it.
+Resuming is right for a short lineage, and for an open leaf that leans
+on what only its section holds, a variable or a hypothesis no member
+can state. For a long lineage it is the wrong first move: every resume
+re-issues the whole transcript before the first new step, and stops
+where the engine no longer takes a step as it did ("Where a proof is
+divided"). So look first for what is left as a statement — a section
+never proved, a claim the route asserted and did not close. One that
+stands on its own is a brief like any other, `Session: fresh`, with the
+old route in its blueprint as data. The sections the lineage proved and
+nobody landed are a dispatch as well: a prover resumes it once, emits
+them and lands them as work in progress. The target is then closed from
+the members, and curated with them.
 
 ```
 Target: <the entry's name | the statement, natural form>
@@ -1087,10 +1173,11 @@ One preflight that costs one command:
   variables as one unknown, so "name the product with `DenotedAs`" is
   retired; what a brief may still need to say is that a product's SIGN
   comes only from its factors' resident signs (an inverse factor's from
-  its argument's), and that a symbolic divisor is cleared from a goal's
-  quotient but not out of a hypothesis, where the law is cited. A
-  positive FACTOR cancels out of a hypothesis on its strict sign, with
-  nothing cited. `real_pow(x, 2)` and
+  its argument's), and that a symbolic divisor is cleared from a
+  comparison — the goal or a premise, wherever the quotient stands in
+  it — only on the divisor's STRICT sign among the premises (out of an
+  equation, on its being nonzero). A positive FACTOR cancels out of a
+  hypothesis on its strict sign, with nothing cited. `real_pow(x, 2)` and
   `x * x` are ONE unknown to the closer (a power with a literal exponent
   is its monomial; measured on complex_abs.AbsSquare), so a brief
   never prescribes `PowTwo` for arithmetic. The manual's Playbook
@@ -1132,13 +1219,18 @@ old serve, build to a second path and start a second serve on its own
 port file — never `pkill` the pattern; the old serve expires on its own
 timeout. A landed name the serve does not know cannot be cited until
 it is rebuilt, and the brief's "Deps available" list must resolve on
-the serve it names.
+the serve it names. A serve of your own that no running agent uses any
+more is stopped at once, by its PID, not left to its timeout. A serve
+gives memory back only when it exits, so one that has carried a wave's
+sessions is not reused for the next dispatch: a fresh serve takes the
+new agents, and the old one is stopped once the agents on it are done.
 
 The preflight covers a dispatch, not the run after it. A prover that
 lands a member and needs it in a session builds the tree and starts a
 serve of its own, one at a time, opens a fresh session, and stops that
 serve by its PID (the prover file, §Connect, "Your own serve"). A wave's
-promotions are therefore no reason to leave the session, and the brief's
+promotions, and the parts of a large proof landed on the way, are
+therefore no reason to leave the session, and the brief's
 `Mode:` line holds through the run.
 
 Dispatch `xugo-prover` in the background, the brief its whole prompt
@@ -1186,14 +1278,26 @@ A `FAILED stage:session-unavailable` is a recovery request:
 health-check, restart, re-dispatch the same brief. A `FAILED
 stage:harness` reports a tool or access limitation: resolve the
 reported operation before re-dispatch, rather than restarting the
-serve. A `CURATED`
+serve. A `FAILED` from a prover that cut its proof may leave parts in
+the tree, which its verdict names: members that replay and are not yet
+curated. They stand, and the next brief starts from them. An
+`INCOMPLETE` is the same return with the route found: its landed parts
+stand and merge like any member, the target is as the brief found it,
+and its `Remaining:` line is the orchestrator's to decompose (Step 5,
+"Filling cards": the decomposition is the orchestrator's). Read each remaining
+statement cold, as a laid card is read, and read the wave's remaining
+lines together: two provers' remaining parts are often one lemma, or a
+lemma a third has landed. Then decide for each: part of the next brief
+for the same target, whose blueprint the landed parts and the
+remaining lines become (the usual case); a card you lay, because it is
+independent work; or a cite of what exists. A `CURATED`
 report whose `Promoted:` line is not empty minted and proved those
 members beside its own; the merge takes them with it. One whose
 `Cards:` line is not empty landed the member standing
 on cards it minted; the cards are the next dispatches. Each is read
 as a laid card is (Step 3, "Laying the scope as cards", item 2), its
 `Deps` included — the prover names them at the `defer`, and a
-deferred card is work too large for the session, so empty `Deps`
+deferred card is work of its own, so empty `Deps`
 there is a claim to test, not a default. Read them from the store,
 not from the reply:
 
@@ -1213,8 +1317,7 @@ states is no card and is not listed.
 **Filling cards.** A card is filled by anyone, at any time, in any
 order: one card is one brief (`Statement source: card <entry>`, the
 statement from `statement_typed`, or `add-goal {entry}` for a card
-written in parts), one `xugo-prover` dispatch, one
-lineage, and its landing keeps the entry — `family.Card(…)` becomes
+written in parts), one `xugo-prover` dispatch, and its landing keeps the entry — `family.Card(…)` becomes
 `family.Theorem(<the same statement>, body)` in the card's own entry,
 same name, same key. A card laid in a proof file is filled where it
 stands. A card in the family's `cards.go` is not: that file holds
@@ -1274,10 +1377,12 @@ each filler.
   same blob; the merge is `merge_cnf_blob` over the commit both
   started from, never a pick (Step 6, merging worktree landings).
   Inside one session the rule is any
-  wave's: same-family dispatches sequential or worktree-isolated (rule
-  5). A skeleton's cards cluster in a few families; use isolation
-  when the committed prerequisites above are available, otherwise
-  fill each family's cards sequentially in the shared tree.
+  wave's (Reference, "Parallelism"): a skeleton's cards cluster in a
+  few families and often in one file of each, so a fill wave starts by
+  moving each card into a proof file of its filler's own, and the
+  fillers of one family run side by side in the shared tree, or
+  worktree-isolated when the committed prerequisites above are
+  available.
 - *Batches.* A wave reviews and logs by batch, not by fill. A batch
   is to a fill wave what a packet is to a chapter session — the unit
   Step 6.5 reads, and here the unit of Step 7's entry as well — cut
@@ -1293,7 +1398,7 @@ each filler.
   conventions a family's first proved members set are still cheap to
   change. Cut the batches before dispatch and work the queue batch by
   batch, so that each closes: a batch closes when its landed cards
-  are all in. A card that FAILED or was restated leaves it for the
+  are all in. A card that FAILED, came back INCOMPLETE or was restated leaves it for the
   queue and is named in the entry with its verdict; a card a proof
   `defer`red joins it, since it will sit beside them. Per-fill
   details (key, sections, recorded keys, session, tags) wait in
@@ -1315,8 +1420,12 @@ each filler.
 - *Discovery.* A proof that needs a lemma proves it as a member beside
   its own, in the same dispatch — a promotion, cited by its siblings
   like any member. It `defer`s a card only for independent work of
-  its own, too large for the dispatch or another family's: a new card
-  lands beside the member, the stock grows, and `query cards` shows it. A card
+  its own — a theorem a paper would state apart, or another family's,
+  read off the mathematics and not off what is left of the run: a new
+  card lands beside the member, the stock grows, and `query cards`
+  shows it. A prover whose run ends with the route found returns
+  `INCOMPLETE` instead and lists what remains; which of it becomes a
+  card is decided here, with every report of the wave in hand. A card
   found false or ill-posed is restated — its citers replay one hop,
   and a proof in flight elsewhere that cites it does so by the entry
   var, so it is unaffected until it merges — or deleted, with what
@@ -1328,8 +1437,8 @@ each filler.
 cd "$(git rev-parse --show-toplevel)"
 N=<Name>; FAM=<path.Base of the family name>
 grep -rqE "Name:\s*\"$N\"" library/proofs/ --include='*.go' || echo "not registered"
-XUGO_REPLAY_ONE=$FAM.$N go test -count=1 -timeout=300s -run TestReplayAll ./library/integrity/gates/
-go test -count=1 -run TestLint ./library/integrity/gates/     # the whole lint battery, ~3 s — a label over the cap, a rendered role tag left on a label or a positional hyp sits in the tree until a sibling trips on it otherwise
+XUGO_REPLAY_ONE=$FAM.$N go test -count=1 -v -timeout=300s -run TestReplayAll ./library/integrity/gates/
+go test -count=1 -run TestLint ./library/integrity/gates/     # the whole lint battery — a label over the cap, a rendered role tag left on a label or a positional hyp sits in the tree until a sibling trips on it otherwise
 grep -rn TestThm library/proofs/ --include='*.go' | grep -v _test.go    # expect empty
 go build ./library/... && go vet ./library/... && go run ./library/cmd/xugo_fmt -l library/proofs/ && gofmt -l library/integrity/
 ```
@@ -1347,6 +1456,14 @@ the landing changed a statement or landed a row another family
 cites — the
 instrument adds the consumers across family boundaries and refuses a
 bad token.
+
+The lint battery above reads the whole corpus, and a landing is held
+to that. `XUGO_LINT_SCOPE=<family names, comma- or space-separated>`
+reads the named families and no other — their proof files, members,
+blobs and READMEs — and skips the gates of the module and the site,
+saying so: it is a prover's check of the families it wrote in, and one
+lane's check on a branch that carries files another lane has still to
+curate.
 
 **Evidence audit (every restructure verdict).** Pick one checkable
 engine claim the verdict makes and reproduce it in a fresh session
@@ -1370,9 +1487,9 @@ fixed point denies. While a prover still writes in a shared tree, the
 in-place wrap would touch the file it is editing, so regenerate the
 landed families alone until the wave settles: `go run
 ./library/cmd/gen_family -pkg <package>[,…]` — the flag takes a
-family's package name, the last element of its path (same-family dispatches
-are sequential, so a landed family is quiet), which costs about the
-same and gives the next refill typed deps.
+family's package name, the last element of its path, and only a family
+no prover still writes in, which costs about the same and gives the
+next refill typed deps.
 
 **GC the recorded families once per commit, never per landing.** A
 recording only adds rows and a merge only unions them, so a blob
@@ -1458,7 +1575,9 @@ Report per category (say "clean" where you find nothing):
 1. Reader gaps — unexplained Actions, magic tokens, names that do not
    match the comment's vocabulary, idiom departures without a why.
 2. Readability — dead fields, one-line mega-terms, shadowing, xugo_fmt.
-3. Doc-code drift — README claims contradicted by the code.
+3. Doc-code drift — a README or comment sentence about other text (a
+   count, a quantifier, a status, "cannot without") contradicted by
+   what it names.
 4. Structure — flat chains, premise piles, a nested argument that wants
    a statement of its own, duplicated statements that want a shared
    section, godoc surface, a hypothesis the proof never
@@ -1486,8 +1605,11 @@ tagged where a routing tag fits. End with one paragraph on the
 reconstruction test.
 ```
 
-Route tagged findings through Step 7; batch the mechanical fixes into
-one pass; bring judgment findings to the user at the next report. An
+A finding is judged apart from the remedy it proposes: the reviewer
+reads with no oracle, so a right finding can come with a remedy the
+rules forbid or the replay refutes. Route tagged findings through
+Step 7; batch the mechanical fixes into one pass; bring judgment
+findings to the user at the next report. An
 over-strong hypothesis is batched with the mechanical fixes and
 weakened in place without a ruling (the constitution's §"Inventory and
 names"), re-key and all, and moved where the wider statement's chapter
@@ -1565,7 +1687,9 @@ improve it.
 
 # Session end
 
-GC every family whose blob moved or that lost a member (Step 6, one
+First bring the tree to the tip of the branch it will land on: the GC
+and every check below measure the tree that lands. Then GC every
+family whose blob moved or that lost a member (Step 6, one
 pass each), then replay the scope of every family this session touched
 (`XUGO_REPLAY_SCOPE`). Use the recorded family set and check it
 against the diff from the session's starting HEAD, including staged
@@ -1647,18 +1771,31 @@ fields — and keep both sides' disjoint bodies.
 **Verdicts** (the first line of every sub-agent reply):
 `CURATED <Name>` (an entry landed and replays; its `Promoted:` line
 lists the members it minted and proved beside it, its `Cards:` line
-the cards it minted, each the next dispatch), `FAILED <Name>`
-(stage, output, cause, lineage id). Any other shape is a
+the cards it minted, each the next dispatch), `INCOMPLETE <Name>`
+(the route found and the run ended: the parts that landed, the
+remaining parts as closed statements with their proofs sketched, the
+session where the target closes from them; nothing lands on them and
+no card is minted), `FAILED <Name>` (stage, output, cause, lineage
+id). Any other shape is a
 `[subagent-feedback]`.
 
-**Parallelism.** Same-tree parallel agents on one family are
-forbidden: they write one package — its proof files, its generated
-wrappers, its README — and a save of one that does not compile stops
-the other. Their recordings alone do not collide: a recorder holds a
-lock on its family's blob from its read of it to its write, and a
-second one waits. Worktree-isolated agents on one family are fine,
-with the orchestrator recording each landed member into the blob
-sequentially afterwards. Cross-family parallelism is always fine; the
+**Parallelism.** Agents on one family run side by side in the shared
+tree, as agents on different families do. No two live agents write
+one file: before the dispatch, each statement an agent will prove is
+moved into a proof file of that agent's own — a pure move, built
+before anyone starts — and at aggregation the orchestrator moves the
+proofs to where the chapter's organization puts them, back into one
+file or kept apart where the files are the sections the mathematics
+wants. Nothing else in the package is theirs to write: `family.go`,
+the README and the generated wrappers are the orchestrator's (the
+prover file's constraint 1). Their recordings do not collide: a
+recorder holds a lock on its family's blob from its read of it to its
+write, and a second one waits. The tree is every agent's build — a
+save that does not compile, in any family, stops every replay in it —
+so every save compiles. Worktree-isolated agents are fine too, with
+the orchestrator recording the landed members into the blob
+afterwards, in one run (`XUGO_RECORD_FAMILY_CNF` takes a
+comma-separated list and records it in the order given). The
 one thing a lane does that reaches the others is to move, rename or
 delete an entry, which stops every reader of the dependency graph in
 the tree until the blobs carry the change, and the prover file's

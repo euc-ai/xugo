@@ -301,3 +301,58 @@ func TestByInduction_ThePredicateReadFromTheGoal(t *testing.T) {
 		assert.Contains(t, res.Diagnostics[0].Message, "fits neither reading")
 	})
 }
+
+// TestByInduction_ARenamedCaseIsEmittedAsAsserted: an induction step
+// asserted by hand under binder names other than the principle's — `∀j`
+// where nat_order.StrongInduction states `∀n` — is the obligation up to
+// those names, and its proof names what it fixes: the hypotheses it
+// closes the case with are read at j₀. ByInduction would assert the step
+// under the principle's names, where no hypothesis is about j₀, so the
+// member emits the assert as recorded, and the emitted member compiles
+// and replays.
+func TestByInduction_ARenamedCaseIsEmittedAsAsserted(t *testing.T) {
+	e, s, gid := byInductionSession(t,
+		"∀Q R:num → bool. (∀k:num. (∀m:num. m < k ⇒ Q(m)) ⇒ R(k)) ⇒ (∀k:num. R(k) ⇒ Q(k)) ⇒ ∀n:num. Q(n)")
+	opened := deferApply(t, e, s.ID, gid, TacticReq{Type: "intro"})
+	for range 2 {
+		require.Len(t, opened.Produced, 1)
+		opened = deferApply(t, e, s.ID, opened.Produced[0].GoalID, TacticReq{Type: "strip_imp"})
+	}
+	require.Len(t, opened.Produced, 1)
+	asserted := deferApply(t, e, s.ID, opened.Produced[0].GoalID, TacticReq{
+		Type: "assert", ClaimText: "∀j:num. (∀m:num. m < j ⇒ Q(m)) ⇒ Q(j)",
+	})
+	require.Len(t, asserted.Produced, 2)
+	var stepGoal string
+	for _, branch := range asserted.Produced {
+		if branch.Changes.HypsAdded == 0 {
+			stepGoal = branch.GoalID
+		}
+	}
+	require.NotEmpty(t, stepGoal)
+	fixed := deferApply(t, e, s.ID, stepGoal, TacticReq{Type: "strip_quant"})
+	require.Len(t, fixed.Produced, 1)
+	assumed := deferApply(t, e, s.ID, fixed.Produced[0].GoalID, TacticReq{Type: "strip_imp"})
+	require.Len(t, assumed.Produced, 1)
+	caseGoal := assumed.Produced[0].GoalID
+	state, err := e.InspectState(context.Background(), s.ID)
+	require.NoError(t, err)
+	for _, g := range state.Goals {
+		if g.ID == caseGoal {
+			require.Contains(t, ext.PrintTerm(g.Statement.Conclusion()), "(j₀)", "fixture: the case fixes j₀")
+			deferApply(t, e, s.ID, caseGoal, TacticReq{Type: "by", ByHyps: everyHyp(g)})
+		}
+	}
+	applyOnSoleGoal(t, e, s.ID, TacticReq{
+		Type: "by", ByHyps: everyHyp(soleGoal(t, e, s.ID)),
+		WithLemmas: []LemmaWithSpec{{Key: "nat_order.StrongInduction", TermSpecialize: map[string]string{"P": "Q"}}},
+	})
+	require.True(t, s.sections[0].root.Proved())
+
+	const pkg = "zzrenamedinductionstep"
+	out := emitInto(t, e, s, pkg, "ZzRenamedInductionStep")
+	assert.NotContains(t, out, "ByInduction(", "--- source: ---\n%s", out)
+	assert.Contains(t, out, "AssertStep(ctx.MakePropText(\"∀j:num. (∀m:num. m < j ⇒ ", "the step is asserted as recorded\n--- source: ---\n%s", out)
+	assert.Contains(t, out, "j₀", "and its proof names what it fixes\n--- source: ---\n%s", out)
+	replayEmitted(t, pkg, "ZzRenamedInductionStep", out)
+}

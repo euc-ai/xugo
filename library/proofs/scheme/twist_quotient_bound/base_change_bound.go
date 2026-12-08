@@ -21,6 +21,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
 	"github.com/euc-ai/xugo/library/proofs/scheme/galois_good_fibres"
 	"github.com/euc-ai/xugo/library/proofs/scheme/plane_model"
@@ -591,33 +592,30 @@ var countNearComparedCount = countNearComparedCountThm{family.Add(registry.Proof
 // exponents are read in q by (q^R)^m = q^(R·m).
 var CoarseBoundAtExtendedConstants = coarseBoundAtExtendedConstantsThm{family.Add(registry.ProofEntry{
 	Name: "CoarseBoundAtExtendedConstants",
-	Key:  "prop_da6557326f7dd8e6",
+	Key:  "prop_f74379af79b624e8",
 	Build: family.Theorem(Statement{
 		Abbrev: Abbrev{
-			{Name: "exact", Text: "{x:A | x ∈ L ∧ algebraic_over(M, k, x)}"},
-			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), R)"},
-			{Name: "tower", Text: "constant_composite(M, L, «constants»)"},
-			{Name: "composite", Text: "constant_composite(M, K, «constants»)"},
-			{Name: "line", Text: "field_adjoin(M, «constants», {u})"},
-			{Name: "chart", Text: "λB:set(A). constant_chart(field_ring(M), «constants», B)"},
-			{Name: "source", Text: "field_automorphisms(M, field_adjoin(M, «exact», {u}), L)"},
-			{Name: "target", Text: "field_automorphisms(M, «line», «tower»)"},
+			{Name: "exact", Text: "{x:A | x ∈ L ∧ algebraic_over(X.ambient, X.constants, x)}"},
+			{Name: "constants", Text: "finite_constants(field_ring(X.ambient), card(X.constants), R)"},
+			{Name: "tower", Text: "constant_composite(X.ambient, L, «constants»)"},
+			{Name: "composite", Text: "constant_composite(X.ambient, X.functions, «constants»)"},
+			{Name: "line", Text: "field_adjoin(X.ambient, «constants», {u})"},
+			{Name: "chart", Text: "λB:set(A). constant_chart(field_ring(X.ambient), «constants», B)"},
+			{Name: "source", Text: "field_automorphisms(X.ambient, field_adjoin(X.ambient, «exact», {u}), L)"},
+			{Name: "target", Text: "field_automorphisms(X.ambient, «line», «tower»)"},
 		},
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀L:set(A). ∀u:A. ∀r R:num.",
+		Binders: "∀X:geometric_curve_on(A). ∀L:set(A). ∀u:A. ∀r R:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁)",
-			"u ∈ K",
-			"¬algebraic_over(M, k, u)",
-			"finite_extension(M, field_adjoin(M, k, {u}), K)",
-			"∀x:A. x ∈ K ⇒ separable_over(M, field_adjoin(M, k, {u}), x)",
-			"subfield(M, L)",
-			"K ⊆ L",
-			"galois_over(M, field_adjoin(M, k, {u}), L)",
+			"u ∈ X.functions",
+			"¬algebraic_over(X.ambient, X.constants, u)",
+			"finite_extension(X.ambient, field_adjoin(X.ambient, X.constants, {u}), X.functions)",
+			"∀x:A. x ∈ X.functions ⇒ separable_over(X.ambient, field_adjoin(X.ambient, X.constants, {u}), x)",
+			"subfield(X.ambient, L)",
+			"X.functions ⊆ L",
+			"galois_over(X.ambient, field_adjoin(X.ambient, X.constants, {u}), L)",
 			"finite(«exact»)",
-			"regular_function_field(M, «exact», L)",
-			"card(«exact») = card(k) ^ r",
+			"regular_function_field(X.ambient, «exact», L)",
+			"card(«exact») = card(X.constants) ^ r",
 			"0 < R",
 			"r ∣ R",
 			"2 ∣ R",
@@ -626,33 +624,48 @@ var CoarseBoundAtExtendedConstants = coarseBoundAtExtendedConstantsThm{family.Ad
 			"    real_of_num(0) ≤ B ∧ " +
 			"    (∀m:num. " +
 			"        0 < m ∧ m₀ ≤ m ∧ 2 * card(«source») ∣ m - 1 ⇒ " +
-			"        real_abs(real_of_num(curve_extension_count(field_ring(M), k, A₀, A₁, A₀₁, R * m)) - " +
-			"            real_of_num(card(k) ^ (R * m) + 1)) ≤ " +
-			"        B * real_sqrt(real_of_num(card(k) ^ (R * m))))",
+			"        real_abs(real_of_num(curve_extension_count(field_ring(X.ambient), " +
+			"                    X.constants, " +
+			"                    X.chart0, " +
+			"                    X.chart1, " +
+			"                    X.overlap, " +
+			"                    R * m)) - " +
+			"            real_of_num(card(X.constants) ^ (R * m) + 1)) ≤ " +
+			"        B * real_sqrt(real_of_num(card(X.constants) ^ (R * m))))",
 	},
 		func(
 			a *Argument,
-			M field.FieldFact[on.M],
-			K, k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
+			x Fact,
 			L *Expr[Set[A]],
 			u *Expr[A],
 			r, R *Expr[Nat],
-			closed, subfieldK, curve, uInK, transcendental, finiteOverRational, separable, subfieldL, KInL, galois, finiteExact, regularL, exactSize, positiveR, rDividesR, twoDividesR Fact,
+			uInK, transcendental, finiteOverRational, separable, subfieldL, KInL, galois, finiteExact, regularL, exactSize, positiveR, rDividesR, twoDividesR Fact,
 		) {
-			fieldM := a.TermAs[FieldOps[A]]("M")
-			order := a.TermAs[Nat]("card(k)")
+			curveX := smooth_curve.ReadGeometricCurve(a, x)
+			M, K, k, A0, A1, A01, t :=
+				curveX.Ambient,
+				curveX.Functions,
+				curveX.Constants,
+				curveX.Chart0,
+				curveX.Chart1,
+				curveX.Overlap,
+				curveX.Coordinate
+			closed, subfieldK := curveX.Closed, curveX.Subfield
+			curve := curveX.Smooth
+			smooth := a.Unfolded(curve, smooth_curve.SmoothFiniteFieldCurveDef)
+			fieldM := a.TermAs[FieldOps[A]]("X.ambient")
+			order := a.TermAs[Nat]("card(X.constants)")
 			constants := a.TermAs[Set[A]]("«constants»")
 			tower := a.TermAs[Set[A]]("«tower»")
 			composite := a.TermAs[Set[A]]("«composite»")
 			regular := a.Have(
 				"K is regular over k in M",
-				"regular_function_field(M, k, K)",
-				By(subfieldK, curve, curve_point_count.SmoothCurveRegular.Read(M).At(K, k, A0, A1, A01, t)))
+				"regular_function_field(X.ambient, X.constants, X.functions)",
+				By(subfieldK, curve, curve_constant_extension.SmoothCurveRegular.Read(M).At(K, k, A0, A1, A01, t)))
 			finiteConstants := a.Have(
 				"the constants of a smooth curve are finite",
-				"finite(k)",
-				By(a.Unfolded(curve, smooth_curve.SmoothFiniteFieldCurveDef)))
+				"finite(X.constants)",
+				By(smooth))
 			data := a.Simplified(GroupPremises(
 				closed,
 				regular,
@@ -673,7 +686,7 @@ var CoarseBoundAtExtendedConstants = coarseBoundAtExtendedConstantsThm{family.Ad
 			H, subgroupH := a.ObtainAs[Set[Permutation[A]]](
 				"K·c is the fixed field of a subgroup H of the group of L·c over c(u)",
 				"∃H:set(permutation(A)). "+
-					"    subgroup(galois_group(M, «line», «tower»), H) ∧ «composite» = fixed_field(«tower», H)",
+					"    subgroup(galois_group(X.ambient, «line», «tower»), H) ∧ «composite» = fixed_field(«tower», H)",
 				By(data))
 			half, even := a.ObtainAs[Nat](
 				"R is even",
@@ -687,23 +700,29 @@ var CoarseBoundAtExtendedConstants = coarseBoundAtExtendedConstantsThm{family.Ad
 				"so c has a square number of points",
 				"∃s:num. card(«constants») = s * s",
 				Derive(func(b *Argument) {
-					b.Take(b.TermAs[Nat]("card(k) ^ d"))
+					b.Take(b.TermAs[Nat]("card(X.constants) ^ d"))
 					b.Show(
 						"q^R is q^d · q^d",
 						By(twice, data, nat_arith.PowAdd.At(order, half, half)))
 				}))
 			chart0, chart1, chart01 :=
-				a.TermAs[Set[A]]("«chart»(A₀)"), a.TermAs[Set[A]]("«chart»(A₁)"), a.TermAs[Set[A]]("«chart»(A₀₁)")
+				a.TermAs[Set[A]]("«chart»(X.chart0)"),
+				a.TermAs[Set[A]]("«chart»(X.chart1)"),
+				a.TermAs[Set[A]]("«chart»(X.overlap)")
 			P0, P1, P01, model := a.Obtain3As[Set[A], Set[A], Set[A]](
 				"K·c has a plane model over the line of u, bounded when m - 1 is a multiple of 2|G|",
 				"∃P₀ P₁ P₀₁:set(A). "+
-					"    curve_over_line(restrict_field(M, «composite»), «constants», u, P₀, P₁, P₀₁) ∧ "+
+					"    curve_over_line(restrict_field(X.ambient, «composite»), «constants», u, P₀, P₁, P₀₁) ∧ "+
 					"    (∃B:real. ∃m₁:num. "+
 					"        real_of_num(0) ≤ B ∧ "+
 					"        (∀m:num. "+
 					"            0 < m ∧ m₁ ≤ m ∧ 2 * card(«target») ∣ m - 1 ⇒ "+
-					"            real_abs(real_of_num( "+
-					"                    curve_extension_count(field_ring(M), «constants», P₀, P₁, P₀₁, m)) - "+
+					"            real_abs(real_of_num(curve_extension_count(field_ring(X.ambient), "+
+					"                        «constants», "+
+					"                        P₀, "+
+					"                        P₁, "+
+					"                        P₀₁, "+
+					"                        m)) - "+
 					"                real_of_num(card(«constants») ^ m + 1)) ≤ "+
 					"            B * real_sqrt(real_of_num(card(«constants») ^ m))))",
 				By(
@@ -725,38 +744,38 @@ var CoarseBoundAtExtendedConstants = coarseBoundAtExtendedConstantsThm{family.Ad
 			boundSign, boundAt := bounded[0], bounded[1]
 			extended := a.Have(
 				"the charts extended to c are a smooth curve with function field K·c",
-				"smooth_finite_curve(restrict_field(M, «composite»), "+
+				"smooth_finite_curve(restrict_field(X.ambient, «composite»), "+
 					"    «constants», "+
-					"    t, "+
-					"    «chart»(A₀), "+
-					"    «chart»(A₁), "+
-					"    «chart»(A₀₁))",
+					"    X.coordinate, "+
+					"    «chart»(X.chart0), "+
+					"    «chart»(X.chart1), "+
+					"    «chart»(X.overlap))",
 				By(
 					closed,
 					subfieldK,
 					curve,
 					positiveR,
-					curve_point_count.SmoothCurveConstantExtension.Read(M).At(K, k, A0, A1, A01, t, R)))
+					curve_constant_extension.SmoothCurveConstantExtension.Read(x).At(R)))
 			overLine := a.Have(
 				"so they are a curve over the line of t",
-				"curve_over_line(restrict_field(M, «composite»), "+
+				"curve_over_line(restrict_field(X.ambient, «composite»), "+
 					"    «constants», "+
-					"    t, "+
-					"    «chart»(A₀), "+
-					"    «chart»(A₁), "+
-					"    «chart»(A₀₁))",
+					"    X.coordinate, "+
+					"    «chart»(X.chart0), "+
+					"    «chart»(X.chart1), "+
+					"    «chart»(X.overlap))",
 				By(a.Unfolded(extended, smooth_curve.SmoothFiniteFieldCurveDef)))
 			gap, compared := a.ObtainAs[Nat](
 				"the extended curve and the plane model count alike up to a fixed C",
 				"∃C:num. ∀m:num. "+
 					"    0 < m ⇒ "+
-					"    dist((curve_extension_count(field_ring(M), "+
+					"    dist((curve_extension_count(field_ring(X.ambient), "+
 					"                «constants», "+
-					"                «chart»(A₀), "+
-					"                «chart»(A₁), "+
-					"                «chart»(A₀₁), "+
+					"                «chart»(X.chart0), "+
+					"                «chart»(X.chart1), "+
+					"                «chart»(X.overlap), "+
 					"                m), "+
-					"            curve_extension_count(field_ring(M), «constants», P₀, P₁, P₀₁, m))) ≤ "+
+					"            curve_extension_count(field_ring(X.ambient), «constants», P₀, P₁, P₀₁, m))) ≤ "+
 					"    C",
 				By(
 					closed,
@@ -771,11 +790,11 @@ var CoarseBoundAtExtendedConstants = coarseBoundAtExtendedConstantsThm{family.Ad
 				ByArith(boundSign))
 			kSubfield := a.Have(
 				"k is a subfield",
-				"subfield(M, k)",
+				"subfield(X.ambient, X.constants)",
 				By(regular, function_field.RegularFunctionFieldDef.At(fieldM, k, K)))
 			atLeastTwo := a.Have(
 				"k is a finite subfield, so it has at least two elements",
-				"2 ≤ card(k)",
+				"2 ≤ card(X.constants)",
 				By(kSubfield, finiteConstants, finite_field.FiniteSubfieldPrimePower.Read(M).At(k)))
 			pointwise := a.Have(
 				"at each admissible m the curve's count at R·m is near q^(R·m) + 1",
@@ -786,9 +805,14 @@ var CoarseBoundAtExtendedConstants = coarseBoundAtExtendedConstantsThm{family.Ad
 						"m₁ ≤ m",
 						"2 * card(«source») ∣ m - 1",
 					},
-					Conclusion: "real_abs(real_of_num(curve_extension_count(field_ring(M), k, A₀, A₁, A₀₁, R * m)) - " +
-						"    real_of_num(card(k) ^ (R * m) + 1)) ≤ " +
-						"(B + real_of_num(C)) * real_sqrt(real_of_num(card(k) ^ (R * m)))",
+					Conclusion: "real_abs(real_of_num(curve_extension_count(field_ring(X.ambient), " +
+						"            X.constants, " +
+						"            X.chart0, " +
+						"            X.chart1, " +
+						"            X.overlap, " +
+						"            R * m)) - " +
+						"    real_of_num(card(X.constants) ^ (R * m) + 1)) ≤ " +
+						"(B + real_of_num(C)) * real_sqrt(real_of_num(card(X.constants) ^ (R * m)))",
 				},
 				Derive(func(b *Argument) {
 					m := b.FixAs[Nat]("m")
@@ -799,38 +823,46 @@ var CoarseBoundAtExtendedConstants = coarseBoundAtExtendedConstantsThm{family.Ad
 						"2|G| divides m - 1")
 					positive, past, divides := atM[0], atM[1], atM[2]
 					exponent := b.TermAs[Nat]("R * m")
-					power := b.TermAs[Nat]("card(k) ^ (R * m)")
+					power := b.TermAs[Nat]("card(X.constants) ^ (R * m)")
 					admissible := b.Have(
 						"the groups have one order, so 2|G| divides m - 1 for the new group too",
 						"2 * card(«target») ∣ m - 1",
 						By(divides, data))
 					sameCount := b.Have(
 						"the extended curve counts at m what the curve counts at R·m",
-						"curve_extension_count(field_ring(M), «constants», «chart»(A₀), «chart»(A₁), «chart»(A₀₁), m) = "+
-							"curve_extension_count(field_ring(M), k, A₀, A₁, A₀₁, R * m)",
+						"curve_extension_count(field_ring(X.ambient), "+
+							"    «constants», "+
+							"    «chart»(X.chart0), "+
+							"    «chart»(X.chart1), "+
+							"    «chart»(X.overlap), "+
+							"    m) = "+
+							"curve_extension_count(field_ring(X.ambient), X.constants, X.chart0, X.chart1, X.overlap, R * m)",
 						By(
 							closed,
 							subfieldK,
 							curve,
 							positiveR,
 							positive,
-							curve_point_count.ExtensionCountBaseChange.Read(M).At(K, k, A0, A1, A01, t, R, m)))
+							curve_point_count.ExtensionCountBaseChange.Read(x).At(R, m)))
 					samePower := b.Have(
 						"(q^R)^m is q^(R·m)",
-						"card(«constants») ^ m = card(k) ^ (R * m)",
+						"card(«constants») ^ m = card(X.constants) ^ (R * m)",
 						By(data, nat_arith.PowPow.At(order, R, m)))
 					modelAtM := b.Have(
 						"the plane model's bound at m, in powers of q",
-						"real_abs(real_of_num(curve_extension_count(field_ring(M), «constants», P₀, P₁, P₀₁, m)) - "+
-							"    real_of_num(card(k) ^ (R * m) + 1)) ≤ "+
-							"B * real_sqrt(real_of_num(card(k) ^ (R * m)))",
+						"real_abs( "+
+							"    real_of_num(curve_extension_count(field_ring(X.ambient), «constants», P₀, P₁, P₀₁, m)) - "+
+							"    real_of_num(card(X.constants) ^ (R * m) + 1)) ≤ "+
+							"B * real_sqrt(real_of_num(card(X.constants) ^ (R * m)))",
 						By(boundAt.At(m), positive, past, admissible, samePower))
 					positivePower := b.Have(
 						"q^(R·m) is positive",
-						"0 < card(k) ^ (R * m)",
+						"0 < card(X.constants) ^ (R * m)",
 						ByArith(atLeastTwo, nat_order.PowPositive.At(order, exponent)))
-					curveCount := b.TermAs[Nat]("curve_extension_count(field_ring(M), k, A₀, A₁, A₀₁, R * m)")
-					modelCount := b.TermAs[Nat]("curve_extension_count(field_ring(M), «constants», P₀, P₁, P₀₁, m)")
+					curveCount := b.TermAs[Nat](
+						"curve_extension_count(field_ring(X.ambient), X.constants, X.chart0, X.chart1, X.overlap, R * m)")
+					modelCount := b.TermAs[Nat](
+						"curve_extension_count(field_ring(X.ambient), «constants», P₀, P₁, P₀₁, m)")
 					b.Show(
 						"the comparison adds C to the bound",
 						By(
@@ -886,21 +918,16 @@ var AdmissibleExponent = admissibleExponentThm{family.Add(registry.ProofEntry{
 // the threshold (AdmissibleExponent).
 var CoarseBoundAfterAdmissibleBaseChange = coarseBoundAfterAdmissibleBaseChangeThm{family.Add(registry.ProofEntry{
 	Name: "CoarseBoundAfterAdmissibleBaseChange",
-	Key:  "prop_687756f5c7884086",
+	Key:  "prop_6848bef7633de673",
 	Reading: "r and h₀ come before R, the bound B and the threshold n₀ after it: each positive " +
 		"multiple R of 2r has a bound of its own, and nothing is uniform in R. So R may be chosen " +
 		"once the reciprocal roots of the curve are known, as " +
 		"weil_curve.CurveReciprocalRootsUpperModulus chooses it, past every collision of their powers.",
 	Build: family.Theorem(Statement{
 		Abbrev: Abbrev{
-			{Name: "exact", Text: "λL:set(A). {x:A | x ∈ L ∧ algebraic_over(M, k, x)}"},
+			{Name: "exact", Text: "λL:set(A). {x:A | x ∈ L ∧ algebraic_over(X.ambient, X.constants, x)}"},
 		},
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A.",
-		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁)",
-		},
+		Binders: "∀X:geometric_curve_on(A).",
 		Conclusion: "∃r h₀:num. " +
 			"    0 < r ∧ " +
 			"    0 < h₀ ∧ " +
@@ -910,44 +937,54 @@ var CoarseBoundAfterAdmissibleBaseChange = coarseBoundAfterAdmissibleBaseChangeT
 			"            real_of_num(0) ≤ B ∧ " +
 			"            (∀n:num. " +
 			"                n₀ ≤ n ⇒ " +
-			"                real_abs(real_of_num(curve_extension_count(field_ring(M), " +
-			"                            k, " +
-			"                            A₀, " +
-			"                            A₁, " +
-			"                            A₀₁, " +
+			"                real_abs(real_of_num(curve_extension_count(field_ring(X.ambient), " +
+			"                            X.constants, " +
+			"                            X.chart0, " +
+			"                            X.chart1, " +
+			"                            X.overlap, " +
 			"                            R * (1 + h₀ * n))) - " +
-			"                    real_of_num(card(k) ^ (R * (1 + h₀ * n)) + 1)) ≤ " +
-			"                B * real_sqrt(real_of_num(card(k) ^ (R * (1 + h₀ * n))))))",
+			"                    real_of_num(card(X.constants) ^ (R * (1 + h₀ * n)) + 1)) ≤ " +
+			"                B * real_sqrt(real_of_num(card(X.constants) ^ (R * (1 + h₀ * n))))))",
 	},
 		func(
 			a *Argument,
-			M field.FieldFact[on.M],
-			K, k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
-			closed, inField, curve Fact,
+			x Fact,
 		) {
+			curveX := smooth_curve.ReadGeometricCurve(a, x)
+			M, K, k, A0, A1, A01, t :=
+				curveX.Ambient,
+				curveX.Functions,
+				curveX.Constants,
+				curveX.Chart0,
+				curveX.Chart1,
+				curveX.Overlap,
+				curveX.Coordinate
+			closed, inField := curveX.Closed, curveX.Subfield
+			curve := curveX.Smooth
+			smooth := a.Unfolded(curve, smooth_curve.SmoothFiniteFieldCurveDef)
 			two := a.TermAs[Nat]("2")
 			regularOverK := a.Have(
 				"K is regular over k in M",
-				"regular_function_field(M, k, K)",
-				By(inField, curve, curve_point_count.SmoothCurveRegular.Read(M).At(K, k, A0, A1, A01, t)))
+				"regular_function_field(X.ambient, X.constants, X.functions)",
+				By(inField, curve, curve_constant_extension.SmoothCurveRegular.Read(M).At(K, k, A0, A1, A01, t)))
 			finiteConstants := a.Have(
 				"the constants of a smooth curve are finite",
-				"finite(k)",
-				By(a.Unfolded(curve, smooth_curve.SmoothFiniteFieldCurveDef)))
+				"finite(X.constants)",
+				By(smooth))
 			u, L, r, data := a.Unpack3As[A, Set[A], Nat](
 				GroupPremises(closed, regularOverK, finiteConstants, ExactGaloisClosure.Read(M).At(K, k)),
 				"u",
 				"L",
 				"r")
-			h := a.TermAs[Nat]("2 * card(field_automorphisms(M, field_adjoin(M, «exact»(L), {u}), L))")
+			h := a.TermAs[Nat](
+				"2 * card(field_automorphisms(X.ambient, field_adjoin(X.ambient, «exact»(L), {u}), L))")
 			positiveOrder := a.Have(
 				"the geometric group has a positive order",
-				"0 < card(field_automorphisms(M, field_adjoin(M, «exact»(L), {u}), L))",
+				"0 < card(field_automorphisms(X.ambient, field_adjoin(X.ambient, «exact»(L), {u}), L))",
 				By(data))
 			positiveH := a.Have(
 				"so twice its order is positive",
-				"0 < 2 * card(field_automorphisms(M, field_adjoin(M, «exact»(L), {u}), L))",
+				"0 < 2 * card(field_automorphisms(X.ambient, field_adjoin(X.ambient, «exact»(L), {u}), L))",
 				ByArith(positiveOrder))
 			a.Take(r)
 			a.Take(h)
@@ -986,14 +1023,11 @@ var CoarseBoundAfterAdmissibleBaseChange = coarseBoundAfterAdmissibleBaseChangeT
 									nat_divides.DividesTrans.At(two, twiceR, R)))
 							bound, threshold, stated := b.Unpack2As[Real, Nat](
 								GroupPremises(
-									closed,
-									inField,
-									curve,
 									data,
 									positiveR,
 									rDividesR,
 									twoDividesR,
-									CoarseBoundAtExtendedConstants.Read(M).At(K, k, A0, A1, A01, t, L, u, r, R)),
+									CoarseBoundAtExtendedConstants.Read(x).AsFact().At(L, u, r, R)),
 								"B",
 								"m₀")
 							bounded := b.Conjuncts(
@@ -1014,11 +1048,13 @@ var CoarseBoundAfterAdmissibleBaseChange = coarseBoundAfterAdmissibleBaseChangeT
 										Derive(func(c *Argument) {
 											n := c.FixAs[Nat]("n")
 											past := c.Assume()
-											m := c.TermAs[Nat]("1 + 2 * card(field_automorphisms(M, field_adjoin(M, «exact»(L), {u}), L)) * n")
+											m := c.TermAs[Nat](
+												"1 + 2 * card(field_automorphisms(X.ambient, field_adjoin(X.ambient, «exact»(L), {u}), L)) * n")
 											exponent := AdmissibleExponent.At(h, n)
 											pastThreshold := c.Have(
 												"m passes the threshold with n",
-												"m₀ ≤ 1 + 2 * card(field_automorphisms(M, field_adjoin(M, «exact»(L), {u}), L)) * n",
+												"m₀ ≤ "+
+													"1 + 2 * card(field_automorphisms(X.ambient, field_adjoin(X.ambient, «exact»(L), {u}), L)) * n",
 												ByArith(past, positiveH, exponent))
 											c.Show(
 												"the bound at m is the claim",

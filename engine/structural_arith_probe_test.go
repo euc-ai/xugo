@@ -72,8 +72,10 @@ const wideRealState = "f_0:(real → real), x_0:real, g_0:(real → real), l_0:r
 // reaching a product: on this state, one more run of the model for every
 // decision that declines. A pass that re-runs a failing
 // decision over an enriched context multiplies this state's cost by the
-// pass: the clearing of a hypothesis's divisor does, twice over and more,
-// and is not in (the engine manual, "what still needs a premise"). The
+// pass, so the clearing of a divisor (omega real_clear.go) reads its
+// cleared rows with no proof first: on this state, where five hypotheses
+// divide by a divisor of stated sign, one small model at the root and one
+// at the split's leaf for every decision that declines. The
 // bound is thirty seconds: the stall it guards against was minutes, and a
 // continuous-integration runner several times slower than the machine a
 // change is written on must still pass under it.

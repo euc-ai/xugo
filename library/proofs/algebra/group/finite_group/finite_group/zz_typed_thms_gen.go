@@ -80,6 +80,37 @@ func (th lagrangeReading) At[Type0 TypePhantom](h, k Typed[Set[Type0]]) Fact {
 	return th.fact.At(h, k)
 }
 
+type lagrangeCosetFibresThm struct{ entry *registry.ProofEntry }
+
+func (th lagrangeCosetFibresThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th lagrangeCosetFibresThm) DepName() string { return th.entry.Name }
+
+func (th lagrangeCosetFibresThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th lagrangeCosetFibresThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th lagrangeCosetFibresThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], h, k Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, h, k, f)
+}
+
+type lagrangeCosetFibresReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th lagrangeCosetFibresReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th lagrangeCosetFibresThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) lagrangeCosetFibresReading[Car0] {
+	return lagrangeCosetFibresReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th lagrangeCosetFibresReading[Car0]) At[Type0, Type1 TypePhantom](h, k Typed[Set[Type0]], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.fact.At(h, k, f)
+}
+
 type lagrangeDividesThm struct{ entry *registry.ProofEntry }
 
 func (th lagrangeDividesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -394,6 +425,37 @@ func (th pSubgroupSubgroupReading) AsFact() Fact { return th.fact }
 
 func (th pSubgroupSubgroupThm) Read(instance any) pSubgroupSubgroupReading {
 	return pSubgroupSubgroupReading{fact: Read(th.entry, instance)}
+}
+
+type properSubgroupAtMostHalfThm struct{ entry *registry.ProofEntry }
+
+func (th properSubgroupAtMostHalfThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th properSubgroupAtMostHalfThm) DepName() string { return th.entry.Name }
+
+func (th properSubgroupAtMostHalfThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th properSubgroupAtMostHalfThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th properSubgroupAtMostHalfThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h, k Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(G, h, k)
+}
+
+type properSubgroupAtMostHalfReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th properSubgroupAtMostHalfReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th properSubgroupAtMostHalfThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) properSubgroupAtMostHalfReading[Car0] {
+	return properSubgroupAtMostHalfReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th properSubgroupAtMostHalfReading[Car0]) At[Type0 TypePhantom](h, k Typed[Set[Type0]]) Fact {
+	return th.fact.At(h, k)
 }
 
 type subgroupFiniteThm struct{ entry *registry.ProofEntry }

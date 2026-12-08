@@ -1,5 +1,6 @@
 // operator.go — the operator notation form: `u + v`, `u - v`, `c • u`,
-// `-u`, `a ⟶ l`, `f ⟶ l (at c)`.
+// `-u`, `a ⟶ l`, and the limit mixfix `f ⟶ l (at c)`,
+// `f ⟶ l (at c within s)`, `f ⟶ l (at +∞)`, `f ⟶ l (at -∞)`.
 //
 // A chapter declares an operator notation for a constant at its
 // definition (registry.DefEntry.Notation, spelled with the definition's
@@ -9,7 +10,7 @@
 // arrives here as ConstSyntax.Operator (syntax.go). The symbol is one
 // the grammar already parses — `+ - * /`, the order `≤ <`, the scalar
 // action's `•` and the limit relation `⟶` as an infix, `-` as a
-// prefix, `⟶` with its point clause as the one three-operand mixfix
+// prefix, `⟶` with a point clause as the limit mixfix
 // (`"x ≤ y"` for `extended_le(x, y)`) — so the parser reads
 // `u + v` into the astBinOp it reads `x + y` into, and the BUILD tells
 // the two apart by operand type, exactly as it tells num from real
@@ -17,14 +18,15 @@
 // serves the operand types the constant declaring the symbol at that
 // arity is instantiated from them (`vadd` at `num → A`). `•` and `⟶`
 // have no built-in domain at all, so for them the declaring constant
-// is asked first and alone (isDeclaredOnlyOperator); the clause form
-// is the same symbol at arity three, so a sequence's `⟶` and a
-// function's `⟶ (at)` are two constants, told apart by the clause
-// rather than by type. Its implicit prefix is completed here, at
-// build time, by the rule implicit.go applies on the AST: a component
-// is the name the scope binds, the field of that name of a record in
-// scope — of the one the operands' types admit, where several records
-// declare it — or the instance term the family binds it to, and
+// is asked first and alone (isDeclaredOnlyOperator); each clause form
+// has an operator identity of its own (LimitForm), so a sequence's `⟶`,
+// a function's `⟶ (at)` and a function's `⟶ (at +∞)` are three
+// constants, told apart by the clause rather than by type. Its implicit
+// prefix is completed here, at build time, by the rule implicit.go
+// applies on the AST: a component is the name the scope binds, the
+// field of that name of a record in scope — of the one the operands'
+// types admit, where several records declare it — or the instance term
+// the family binds it to, and
 // where nothing binds it the operator is refused with the message a
 // bare `vadd(u, v)` gets. So `u + v` under vector/euclidean is
 // `vadd(real_add, u, v)`, under a ring record `R:ring_ops(A)` it is
@@ -52,59 +54,198 @@ import (
 	"github.com/euc-ai/xugo/ext"
 )
 
-// operatorSymbols is the alphabet a constant may declare, by arity: the
-// symbols the grammar parses at that arity.
+// operatorSymbols is the infix and prefix alphabet a constant may
+// declare, by arity: the symbols the grammar parses at that arity. The
+// limit mixfix's forms are limitForms.
 var operatorSymbols = map[int][]string{
-	// At arity 3 the one form is the limit mixfix `f ⟶ l (at c)`: the
-	// relation with its trailing point clause (parser.go's ⟶ arm).
-	3: {"⟶"},
 	2: {"+", "-", "*", "/", "•", "⟶", "^", "≤", "<"},
 	1: {"-"},
 }
 
-// LimitPointClause is the clause word of the arity-3 form: `f ⟶ l (at c)`
-// reads the point after `at` the way `x ≡ y (mod m)` reads the modulus
-// after `mod`. The parser declines to fold a `(at …)` group into an
-// application, and the define door spells the pattern with it.
+// LimitPointClause is the clause word that opens the limit mixfix's
+// point clause: `f ⟶ l (at c)` reads the point after `at` the way
+// `x ≡ y (mod m)` reads the modulus after `mod`. The parser declines to
+// fold a `(at …)` group into an application.
 const LimitPointClause = "at"
+
+// LimitWithinClause is the clause word between a point and the set it
+// is approached within: `f ⟶ l (at c within s)`. It is a clause word
+// only after the point of an `(at …)` clause, at the clause's own level
+// (parser.go's clauseStop); everywhere else, a group nested in the point
+// included, `within` is an identifier.
+const LimitWithinClause = "within"
+
+// LimitForm is one form of the limit mixfix: the relation `⟶` between a
+// function and its limit, then a point clause.
+//
+//	f ⟶ l (at c)            the limit at the point c
+//	f ⟶ l (at c within s)   at c, the function read on the set s alone
+//	f ⟶ l (at +∞)           at plus infinity
+//	f ⟶ l (at -∞)           at minus infinity
+//
+// A constant declares a form as its Notation, and its Operator carries
+// the form's Symbol, the holes (Args) read in that order: the function,
+// the limit, then the clause's own.
+type LimitForm struct {
+	// Symbol and Arity are the operator identity a constant declares the
+	// form under and the build resolves it by: the registry keys a
+	// declaration by the two (SyntaxTable.OperatorConsts). The forms
+	// with a point hole carry `⟶` itself, told apart from each other and
+	// from the infix `a ⟶ l` by their arity. An infinity form spells two
+	// holes, as the infix does, so it carries a symbol of its own — the
+	// relation with its clause, which no infix parses: the bare `a ⟶ l`
+	// never reaches a constant declaring an infinity, nor an infinity a
+	// constant declaring the infix.
+	Symbol string
+	Arity  int
+	// Infinity is the clause's point where it is no hole, `+∞` or `-∞`;
+	// "" for a clause whose point is a hole.
+	Infinity string
+	// Within marks the clause that reads `within` and a set after its
+	// point.
+	Within bool
+}
+
+// limitForms are the limit mixfix's forms, in the order the manual
+// lists them.
+var limitForms = []LimitForm{
+	{Symbol: "⟶", Arity: 3},
+	{Symbol: "⟶", Arity: 4, Within: true},
+	{Symbol: "⟶ (at +∞)", Arity: 2, Infinity: "+∞"},
+	{Symbol: "⟶ (at -∞)", Arity: 2, Infinity: "-∞"},
+}
+
+// LimitForms is every form of the limit mixfix, in the order the
+// manual lists them.
+func LimitForms() []LimitForm { return slices.Clone(limitForms) }
+
+// limitFormOf is the limit form declared under symbol at arity; ok is
+// false for an infix or a prefix.
+func limitFormOf(symbol string, arity int) (LimitForm, bool) {
+	for _, f := range limitForms {
+		if f.Symbol == symbol && f.Arity == arity {
+			return f, true
+		}
+	}
+	return LimitForm{}, false
+}
+
+// limitFormAt is the form whose clause point is the infinity — "+∞" or
+// "-∞" — or, for "", a hole, followed by a set or not.
+func limitFormAt(infinity string, within bool) LimitForm {
+	for _, f := range limitForms {
+		if f.Infinity == infinity && f.Within == within {
+			return f
+		}
+	}
+	panic(fmt.Sprintf("no limit form at %q (within: %v)", infinity, within))
+}
+
+// Spell is the form's text over the function's and the limit's
+// spellings and the clause's holes', in reading order:
+// `f ⟶ l (at c within s)`.
+func (f LimitForm) Spell(fn, limit string, holes []string) string {
+	clause := LimitPointClause + " "
+	switch {
+	case f.Infinity != "":
+		clause += f.Infinity
+	case f.Within:
+		clause += holes[0] + " " + LimitWithinClause + " " + holes[1]
+	default:
+		clause += holes[0]
+	}
+	return fn + " ⟶ " + limit + " (" + clause + ")"
+}
+
+// Pattern is the form spelled over the binder names the manual writes
+// it with: `f ⟶ l (at c within s)`.
+func (f LimitForm) Pattern() string {
+	return f.Spell("f", "l", []string{"c", "s"}[:f.Arity-2])
+}
+
+// name is the operator a refusal names: the relation with its clause
+// words, `⟶ (at)`, `⟶ (at within)`, `⟶ (at +∞)`.
+func (f LimitForm) name() string {
+	clause := LimitPointClause
+	switch {
+	case f.Infinity != "":
+		clause += " " + f.Infinity
+	case f.Within:
+		clause += " " + LimitWithinClause
+	}
+	return "⟶ (" + clause + ")"
+}
+
+// ReadLimitClause reads the clause of a declared limit notation — the
+// text after `f ⟶ l`: `(at c)`, `(at c within s)`, `(at +∞)` or
+// `(at -∞)` — into its form and the names of its holes, in reading
+// order. ok is false for a text that is none of the forms.
+func ReadLimitClause(clause string) (form LimitForm, holes []string, ok bool) {
+	inner, open := strings.CutPrefix(strings.TrimSpace(clause), "(")
+	inner, closed := strings.CutSuffix(inner, ")")
+	if !open || !closed {
+		return LimitForm{}, nil, false
+	}
+	words := strings.Fields(inner)
+	if len(words) < 2 || words[0] != LimitPointClause {
+		return LimitForm{}, nil, false
+	}
+	infinity := words[1] == "+∞" || words[1] == "-∞"
+	switch {
+	case len(words) == 2 && infinity:
+		return limitFormAt(words[1], false), nil, true
+	case len(words) == 2:
+		return limitFormAt("", false), words[1:], true
+	case len(words) == 4 && words[2] == LimitWithinClause && !infinity:
+		return limitFormAt("", true), []string{words[1], words[3]}, true
+	}
+	return LimitForm{}, nil, false
+}
 
 // isDeclaredOnlyOperator reports whether symbol is served by a
 // chapter's declared constant alone — no built-in domain reads it, so
 // its operands are built as they are and need not share a type: the
 // scalar action `•` (a scalar beside a vector), the limit relation `⟶`
 // (a sequence beside its limit; a function beside its limit and the
-// point, in the clause form) and the power `^` (an element beside its
-// exponent). The build's astBinOp arm dispatches these straight to
-// buildDeclaredOperator, and buildTendsAt does the same for the clause
-// form — except that `^` is first offered to the built-in power domains
+// clause's holes, in the mixfix) and the power `^` (an element beside
+// its exponent). The build's astBinOp arm dispatches these straight to
+// buildDeclaredOperator, and buildTendsAt does the same for the mixfix
+// — except that `^` is first offered to the built-in power domains
 // (num, real, int: buildPower), and reaches the declaring constant only
 // for a base outside them.
 func isDeclaredOnlyOperator(symbol string) bool {
 	return symbol == "•" || symbol == "⟶" || symbol == "^"
 }
 
-// buildTendsAt lowers `f ⟶ l (at c)`: the three operands built as they
-// are, then the constant declaring `⟶` at arity 3 instantiated from
-// them. No built-in domain serves the form, so the only refusal is
-// "no constant in scope declares it".
+// buildTendsAt lowers the limit mixfix: the operands built as they are,
+// then the constant declaring the form — its Symbol at its Arity —
+// instantiated from them. No built-in domain serves a form, so the only
+// refusal is "no constant in scope declares it".
 func buildTendsAt(n *astTendsAt, env *typeEnv) (core.Term, error) {
-	operands := make([]core.Term, 3)
-	for i, nd := range []astNode{n.fn, n.limit, n.point} {
+	operands := make([]core.Term, len(n.operands))
+	for i, nd := range n.operands {
 		t, err := buildTerm(nd, env, false)
 		if err != nil {
 			return nil, err
 		}
 		operands[i] = t
 	}
-	if t, ok, err := buildDeclaredOperator(env, "⟶", operands); ok || err != nil {
+	if t, ok, err := buildDeclaredOperator(env, n.form.Symbol, operands); ok || err != nil {
 		return t, err
 	}
-	return nil, fmt.Errorf("operator ⟶ (%s) has no instance for operand types %s, %s and %s (no constant in scope declares it)",
-		LimitPointClause, ext.FormatType(operands[0].Type()), ext.FormatType(operands[1].Type()), ext.FormatType(operands[2].Type()))
+	types := make([]string, len(operands))
+	for i, o := range operands {
+		types[i] = ext.FormatType(o.Type())
+	}
+	last := len(types) - 1
+	return nil, fmt.Errorf("operator %s has no instance for operand types %s and %s (no constant in scope declares it)",
+		n.form.name(), strings.Join(types[:last], ", "), types[last])
 }
 
-// OperatorSymbolOK reports whether symbol is one a constant may declare
-// at arity — the define door's check on a declared notation.
+// OperatorSymbolOK reports whether symbol is an infix (arity 2) or a
+// prefix (arity 1) a constant may declare — the define door's check on a
+// declared notation and on a structure's component symbol. The limit
+// mixfix's forms are read by ReadLimitClause.
 func OperatorSymbolOK(symbol string, arity int) bool {
 	for _, s := range operatorSymbols[arity] {
 		if s == symbol {
@@ -414,7 +555,7 @@ func buildOperatorAt(env *typeEnv, name, symbol string, operands []core.Term) (c
 
 // foldOperators rewrites, bottom-up, every full application of a
 // constant with an operator notation into the operator: the infix
-// astBinOp, or the prefix astNeg.
+// astBinOp, the prefix astNeg, or the limit mixfix astTendsAt.
 func foldOperators(node astNode, table SyntaxTable, bound map[string]int, declared map[string]bool, changed *bool) astNode {
 	switch n := node.(type) {
 	case *astField:
@@ -454,12 +595,15 @@ func foldOperators(node astNode, table SyntaxTable, bound map[string]int, declar
 		o := syntax.Operator
 		*changed = true
 		var folded astNode
-		switch o.Arity() {
-		case 1:
+		if form, isLimit := limitFormOf(o.Symbol, o.Arity()); isLimit {
+			operands := make([]astNode, len(o.Args))
+			for i, pos := range o.Args {
+				operands[i] = n.args[pos]
+			}
+			folded = &astTendsAt{form: form, operands: operands, pos: n.pos}
+		} else if o.Arity() == 1 {
 			folded = &astNeg{operand: n.args[o.Args[0]], pos: n.pos}
-		case 3:
-			folded = &astTendsAt{fn: n.args[o.Args[0]], limit: n.args[o.Args[1]], point: n.args[o.Args[2]], pos: n.pos}
-		default:
+		} else {
 			folded = &astBinOp{op: o.Symbol, left: n.args[o.Args[0]], right: n.args[o.Args[1]], pos: n.pos}
 		}
 		if rest := n.args[o.Arity():]; len(rest) > 0 {
@@ -474,9 +618,9 @@ func foldOperators(node astNode, table SyntaxTable, bound map[string]int, declar
 		n.right = foldOperators(n.right, table, bound, declared, changed)
 		n.modulus = foldOperators(n.modulus, table, bound, declared, changed)
 	case *astTendsAt:
-		n.fn = foldOperators(n.fn, table, bound, declared, changed)
-		n.limit = foldOperators(n.limit, table, bound, declared, changed)
-		n.point = foldOperators(n.point, table, bound, declared, changed)
+		for i, o := range n.operands {
+			n.operands[i] = foldOperators(o, table, bound, declared, changed)
+		}
 	case *astNotNode:
 		n.body = foldOperators(n.body, table, bound, declared, changed)
 	case *astCoerce:

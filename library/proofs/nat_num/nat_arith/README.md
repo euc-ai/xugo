@@ -32,6 +32,18 @@ order relation. Truncated subtraction and natural distance belong to
   criterion. `PowTwoNonzero` and `PowTwoSuc` expose the nonvanishing
   and doubling laws used by binary arithmetic. `FactorialNonzero`
   follows from the recursion defining `Factorial`.
+- **Iterates of a map.** `FunctionIterate` defines `function_iterate(f, n, x)`,
+  f applied n times to x, by recursion on n, at a point: the zeroth iterate
+  returns x, and the next applies f to the value of the n-th.
+  `FunctionIterateZero` and `FunctionIterateSuc` are its two clauses, one
+  apiece. `FunctionIterateAdd`
+  and `FunctionIterateMul` are the laws of exponents for composition:
+  iterating n + m times is iterating m times and then n times, and iterating
+  the n-th iterate m times is iterating n · m times. Read at m = 1, the
+  first gives `FunctionIterateSucInner`: one more iteration may apply the
+  map first, to the point, and then the n-th iterate.
+  A fixed point of a map is fixed by every iterate of it
+  (`FunctionIterateFixedPoint`).
 - **Numerals.** `Bit0` and `Bit1` relate binary digits to doubling
   and successors. `OneIsSucZero`, `Two` and `Add1` connect numeral
   notation with Peano recursion. `NumeralSuc`, `NumeralAdd`,

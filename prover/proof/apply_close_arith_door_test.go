@@ -27,7 +27,7 @@ func TestApplyClose_ArithDoorThatOnlySimplifiesLeavesTheLeafToTheHeads(t *testin
 	sec.Do(StripImp())
 	sec.Do(StripImp())
 	var claims []*GoalStackNode
-	closed, miss := applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies, arith: true})
+	closed, miss := applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies, arith: true, ctx: t.Context(), discharge: context.Background()})
 	require.True(t, closed, "the head applies and the context closes its antecedent: %s", miss)
 	require.True(t, sec.Proved())
 }
@@ -40,9 +40,9 @@ func TestApplyClose_ArithDoorThatOnlySimplifiesLeavesTheLeafToTheHeads(t *testin
 // before it plans, and the door's decision, reached on the antecedent
 // alone, raises its utils.Cut inside the decision; either way the leaf
 // is left as it was, open and with no step committed. Under a context
-// that never ends, and with none, the rung closes the leaf. A door that
-// decided under no context closed it in each case, however long the
-// decision ran.
+// that never ends, and under context.Background(), which is never done,
+// the rung closes the leaf. A door that decided under no context closed
+// it in each case, however long the decision ran.
 func TestApplyClose_ArithDoorIsCutOffByTheDoorsContext(t *testing.T) {
 	leaf := func(text string, strips int) *GoalStackNode {
 		res := dsl.ParsePropTextInScope(text, lawScope())
@@ -55,7 +55,7 @@ func TestApplyClose_ArithDoorIsCutOffByTheDoorsContext(t *testing.T) {
 	}
 	const stmt = "n + 1 ≤ m ⇒ (n ≤ m ⇒ Q) ⇒ Q"
 	rung := func(ctx context.Context) rungOpts {
-		return rungOpts{depth: antecedentApplies, arith: true, ctx: ctx}
+		return rungOpts{depth: antecedentApplies, arith: true, ctx: ctx, discharge: context.Background()}
 	}
 	cutOf := func(run func()) (utils.Cut, bool) {
 		raised := func() (r any) {
@@ -86,7 +86,7 @@ func TestApplyClose_ArithDoorIsCutOffByTheDoorsContext(t *testing.T) {
 	require.False(t, ante.Proved())
 	require.Empty(t, ante.Children(), "a cut trial commits nothing on the leaf")
 
-	for name, ctx := range map[string]context.Context{"a context that never ends": t.Context(), "no context": nil} {
+	for name, ctx := range map[string]context.Context{"a context that never ends": t.Context(), "context.Background()": context.Background()} {
 		n := leaf(stmt, 2)
 		closed, miss := applyClose(n, &claims, nil, rung(ctx))
 		require.True(t, closed, "%s: the decider supplies the antecedent: %s", name, miss)

@@ -1064,20 +1064,11 @@ var FiniteTorsionFreeFree = finiteTorsionFreeFreeThm{family.Add(registry.ProofEn
 					commutes,
 					module_homomorphism.ModuleHomomorphismDef.At(R, M, M, scaling)))
 			torsion := arg.Unfolded(torsionFree, TorsionFreeDef)
-			kernel := arg.Have(
-				"M being torsion free and c not zero, scaling by c sends only M.zero to M.zero",
-				"group_kernel(M.zero, M.carrier, M.smul(c)) = {M.zero}",
-				BySets(
-					torsion.At(c),
-					cNonzero,
-					cIn,
-					group.OneIn.Read(module.AddGroupOn.Read(moduleOn)),
-					module.SmulZero.Read(moduleOn).At(cm),
-					At(group_homomorphism.InKernel, arg.TermAs[B]("M.zero"), carrier, scaling)))
 			oneToOne := arg.Have(
-				"so scaling by c is one-to-one on M",
+				"M being torsion free and c not zero, scaling by c "+
+					"sends only M.zero to M.zero, so it is one-to-one on M",
 				"injective_on(M.carrier, M.smul(c))",
-				By(linear, kernel, module_homomorphism.KernelTrivialIffInjective.At(R, M, M, scaling)))
+				By(module_homomorphism.ZeroKernelInjective.Read(linear), torsion.At(c), cNonzero, cIn))
 
 			// Its image c • M, inside the span of S.
 			scaledGenerators := arg.Have(
@@ -1177,6 +1168,51 @@ var FiniteBasisFinitelyGenerated = finiteBasisFinitelyGeneratedThm{family.Add(re
 				basis,
 				linear_independence.ModuleBasisDef.At(R, M, E),
 				linear_independence.IndependentInCarrier.At(R, M, E)))
+	}),
+})}
+
+// FinitelyGeneratedImage — the image of a finitely generated module under a
+// linear map onto N is finitely generated: the images of finitely many
+// generators lie in N, and they span the image of the span, which is N.
+var FinitelyGeneratedImage = finitelyGeneratedImageThm{family.Add(registry.ProofEntry{
+	Name: "FinitelyGeneratedImage",
+	Key:  "prop_bb7b6874620edd2c",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀M:module_ops(A, B). ∀N:module_ops(A, C). ∀h:(B → C).",
+		Hypotheses: []string{
+			"module_homomorphism(R, M, N, h)",
+			"module_finitely_generated(R, M)",
+			"image(h, M.carrier) = N.carrier",
+		},
+		Conclusion: "module_finitely_generated(R, N)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		M *Expr[ModuleOps[A, B]],
+		N *Expr[ModuleOps[A, C]],
+		h *Expr[Fun[B, C]],
+		given Fact,
+	) {
+		parts := a.Conjuncts(
+			given,
+			"h is linear",
+			"M is finitely generated",
+			"h maps M onto N")
+		generated := a.Simplified(parts[1], Fwd(FinitelyGeneratedDef))
+		E, generators := a.UnpackAs[Set[B]](generated, "E")
+		inImage := a.Have(
+			"the images of the generators lie in N",
+			"image(h, E) ⊆ N.carrier",
+			BySets(generators, parts[2]))
+		spans := a.Have(
+			"they span the image of the span of the generators, which is N",
+			"module_span(R, N, image(h, E)) = N.carrier",
+			By(Normalized, parts[0], parts[2], generators, linear_independence.HomSpan.At(R, M, N, h, E)))
+		a.Show(
+			"the finitely many images of the generators generate N",
+			Simp(Fwd(FinitelyGeneratedDef)),
+			Witness(a.TermAs[Set[C]]("image(h, E)")),
+			By(generators, inImage, spans, finite_set.FiniteImage.At(h, E)))
 	}),
 })}
 

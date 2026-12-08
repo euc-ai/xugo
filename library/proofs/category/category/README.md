@@ -94,6 +94,8 @@ clause it uses; the two categories are read the same way.
 | `FunctorCompose` | functors compose: each clause holds of the composite maps as F's clause followed by G's, at the image F places in the middle category |
 | `FunctorSetDef` | `functor_set(C, D)`: the functors from `C` to `D` normalized with `junk` off the objects and off the morphisms of `C` |
 | `FunctorSetFunctor` | a normalized functor is a functor |
+| `FaithfulFunctorDef` | `faithful_functor(C, D, F)` ⇔ two morphisms of `C` with one source and one target that `F` maps to one morphism are equal: `F` is one-to-one on each hom set; it does not ask `functor(C, D, F)` |
+| `FullFunctorDef` | `full_functor(C, D, F)` ⇔ every morphism of `D` from `F.obj(x)` to `F.obj(y)`, for objects `x`, `y` of `C`, is the image of a morphism of `C` from `x` to `y`; it does not ask `functor(C, D, F)` |
 | `NormalizedFunctorSet` | a functor normalized off the carriers of its source is a normalized functor |
 
 ## A category from its hom data
@@ -102,6 +104,7 @@ clause it uses; the two categories are read the same way.
 |---|---|
 | `CategoryFromHomDef` | `category_from_hom(O, H, e, c)`: objects `O`, morphisms the triples `mk_morphism(x, y, f)` with `x, y ∈ O` and `f ∈ H(x, y)`, source and target the frame, identity `mk_morphism(x, x, e(x))`, composite `mk_morphism(source f, target g, c(source f, target f, target g, map g, map f))` |
 | `CategoryFromHom` | the assembled record is a category when `e(x) ∈ H(x, x)`, `c` lands in `H(x, z)` on consecutive hom sets, the identity data are units and composition of data associates |
+| `CategoryFromHomOperations` | the source and target of a morphism are the ends of its frame, the identity at `x` is `mk_morphism(x, x, e(x))`, and the composite of `f` and `g` frames the composite datum `c(source f, target f, target g, map g, map f)` |
 | `CategoryFromHomHomIff` | a framed datum `mk_morphism(x, y, f)` lies in the hom set from `x` to `y` exactly when `x` and `y` are objects and `f ∈ H(x, y)` |
 | `CategoryFromHomIsomorphismIff` | a framed hom datum is an isomorphism exactly when its ends are objects, it belongs to their hom set, and it has two-sided inverse data |
 | `FunctorFromHomIff` | the functors out of a hom-data category are exactly the maps preserving objects, hom sets, identities and composition |
@@ -137,6 +140,32 @@ normalization is done again.
 | `IdentityFunctorSet` | the identity functor is a normalized functor: the identity maps, normalized |
 | `FunctorComposeSet` | the normalized composite of two functors is a normalized functor: the composite maps, normalized |
 | `IdentityFunctorFunctor`, `FunctorComposeFunctor` | the identity functor and the normalized composite of two functors are functors |
+
+## Natural transformations and isomorphisms of categories
+
+A natural transformation from `F` to `G`, two functors from `C` to `D`,
+is a map from the objects of `C` to the morphisms of `D`, the component
+at `x` running from `F.obj(x)` to `G.obj(x)`, with which the images of
+every morphism commute; a natural isomorphism is one whose components
+are isomorphisms. An isomorphism of categories is a functor bijective on
+objects and on morphisms. Each is a structure, read through its clauses.
+
+| member | statement |
+|---|---|
+| `NaturalTransformationDef` | `natural_transformation(C, D, F, G, η)` ⇔ `F` and `G` are functors from `C` to `D`, `η(x)` a morphism from `F.obj(x)` to `G.obj(x)`, and `G.map(f) ∘ η(source f) = η(target f) ∘ F.map(f)` — a structure |
+| `NaturalSourceFunctor`, `NaturalTargetFunctor`, `NaturalComponent`, `NaturalSquare` | its four clauses |
+| `NaturalIsomorphismDef` | `natural_isomorphism(C, D, F, G, η)` ⇔ a natural transformation whose every component is an isomorphism — a structure |
+| `NaturalIsomorphismTransformation`, `NaturalIsomorphismComponent` | its two clauses |
+| `NaturalIsomorphismInverse` | the inverse components of a natural isomorphism from `F` to `G` are a natural isomorphism from `G` to `F` |
+| `NaturalIsomorphismFromIdentity` | for a natural isomorphism `η` from the identity functor to `Ψ`: `η(W)` runs from `W` to `Ψ.obj(W)` and its inverse back, the two compose to the identities, and the squares of `η` and of the inverses commute (`identity_isomorphisms.go`) |
+| `NaturalIsomorphismFixedObject` | where such an `η` is the identity at an object `U`, `Ψ` fixes `U` and the inverse of `η(U)` is the identity |
+| `IsomorphismOfCategoriesDef` | `isomorphism_of_categories(C, D, F)` ⇔ `F` is a functor from `C` to `D`, one-to-one from the objects of `C` onto those of `D` and from the morphisms onto the morphisms — a structure |
+| `IsomorphismOfCategoriesFunctor`, `IsomorphismOfCategoriesObjects`, `IsomorphismOfCategoriesObjectsOnto`, `IsomorphismOfCategoriesMorphisms`, `IsomorphismOfCategoriesMorphismsOnto` | its five clauses |
+| `IsomorphismOfCategoriesInverse` | the inverse maps of an isomorphism of categories, `mk_functor(inverse_on(C.objects, F.obj), inverse_on(C.morphisms, F.map))`, are an isomorphism of categories back |
+| `IsomorphismOfCategoriesObjectPreimage`, `IsomorphismOfCategoriesMorphismPreimage` | an object, and a morphism, of the target has its chosen preimage, which `F` carries back to it — a morphism's with its ends |
+| `IsomorphismOfCategoriesCompose` | the composite of two isomorphisms of categories is one |
+| `FunctorReflectsSquare` | a functor one-to-one on objects and on morphisms reflects a commuting square |
+| `FunctorComposeImage` | on a family of morphisms the composite functor maps the family to the image of its image |
 
 The conventions every proof here follows are `library/proofs/README.md`;
 the rules are `library/chapter_constitution.md`.

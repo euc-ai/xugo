@@ -74,6 +74,7 @@ holds (`LeOfScaledLe`); a finite summand cancels from both sides
 | `LeInfinity` | `x ≤ extended_infinity` |
 | `EqInfinityIffAboveNaturals` | `y = extended_infinity ⇔ ∀n. &n < y` |
 | `OfRealLe` | `&0 ≤ s ⇒ (extended_of_real(r) ≤ extended_of_real(s) ⇔ r ≤ s)` |
+| `LeOfRealFinite` | `&0 ≤ C ∧ u ≤ extended_of_real(C) ⇒ u ≠ ∞ ∧ extended_to_real(u) ≤ C` |
 | `LtIffNotLe` | `x < y ⇔ ¬(y ≤ x)` |
 | `OfRealLt` | `extended_of_real(r) < extended_of_real(y) ⇔ r < y ∧ &0 < y` |
 | `OfRealMono` | `extended_of_real` is monotone |
@@ -102,6 +103,7 @@ holds (`LeOfScaledLe`); a finite summand cancels from both sides
 | `MulAssoc` | `x * y * z = x * (y * z)` |
 | `MulAddDistrib` | `x * (y + z) = x * y + x * z` |
 | `MulLeMono` | `x ≤ y ⇒ z * x ≤ z * y` |
+| `MulLeCancel` | `&0 < a ∧ extended_of_real(a) * x ≤ extended_of_real(a) * y ⇒ x ≤ y` |
 | `LeOfScaledLe` | `(∀c. &0 < c ∧ c < &1 ⇒ extended_of_real(c) * x ≤ y) ⇒ x ≤ y` |
 | `ExtendedSumDef` | `extended_sum = iterated_op(extended_add)` — Σ over ⟦0, ∞⟧, written `Σ_{i∈s} f(i)` |
 | `AddMonoid` | `comm_monoid(extended_add, &0)` |
@@ -148,6 +150,7 @@ holds (`LeOfScaledLe`); a finite summand cancels from both sides
 | `SeriesEventuallyZero` | `(∀n. N < n ⇒ a(n) = &0) ⇒ extended_series(a) = Σ_{i∈0 .. N} a(i)` |
 | `SeriesAddLe` | `(∀n. Σ_{i∈0 .. n} a(i) + y ≤ z) ⇒ extended_series(a) + y ≤ z` |
 | `SeriesMono` | `(∀n. a(n) ≤ b(n)) ⇒ extended_series(a) ≤ extended_series(b)` |
+| `SeriesTailInfZero` | `extended_series(a) ≠ ∞ ⇒ extended_inf(image(λN. extended_series(λk. a(N + k)), 𝕌)) = &0`: the tails of a finite series have infimum 0 |
 | `SeriesAdd` | `extended_series(λn. a(n) + b(n)) = extended_series(a) + extended_series(b)` |
 | `SeriesScale` | `&0 ≤ c ⇒ extended_series(λn. extended_of_real(c) * a(n)) = extended_of_real(c) * extended_series(a)` |
 | `SeriesZero` | `extended_series(λn. &0) = &0` |
@@ -155,6 +158,7 @@ holds (`LeOfScaledLe`); a finite summand cancels from both sides
 | `SeriesOfReal` | `(∀n. &0 ≤ a(n)) ∧ real_sums(a, s) ⇒ extended_series(λn. extended_of_real(a(n))) = extended_of_real(s)` |
 | `SeriesFinite` | `(∀n. &0 ≤ a(n)) ∧ extended_series(λn. extended_of_real(a(n))) ≠ extended_infinity ⇒ real_sums(a, extended_to_real(extended_series(λn. extended_of_real(a(n)))))` |
 | `SeriesGeometric` | `&0 ≤ e ⇒ extended_series(λn. extended_of_real(e / real_pow(&2, n + 1))) = extended_of_real(e)` |
+| `SeriesGeometricRatio` | `&0 ≤ q ∧ q < &1 ⇒ extended_series(λn. extended_of_real(q ^ n)) = extended_of_real(real_inv(&1 - q))` |
 | `SeriesSegmentSum` | `Σ_{m∈0 .. M} extended_series(λn. a(m, n)) = extended_series(λn. Σ_{m∈0 .. M} a(m, n))` |
 | `SeriesExchange` | `extended_series(λm. extended_series(λn. a(m, n))) = extended_series(λn. extended_series(λm. a(m, n)))` |
 
@@ -192,6 +196,7 @@ The lower limit is the supremum of tail infima. For a nonnegative real sequence,
 | `ExtendedLiminfDef` | The supremum of the infima of the tails |
 | `LowerLimitEventually` | A lower bound of the extended lower limit is approached from below up to any positive error |
 | `LimitLeLiminf` | The limit of a convergent real sequence lies below the extended lower limit of its embedding: `a ⟶ l ⇒ extended_of_real(l) ≤ extended_liminf(λn. extended_of_real(a(n)))` |
+| `LiminfLeEventualBound` | a sequence eventually at most B has lower limit at most B: `(∀n. N ≤ n ⇒ a(n) ≤ B) ⇒ extended_liminf(a) ≤ B` |
 
 Framework mechanics (family manifest, shared CNF cache, replay) are
 family.go's header and the constitution's.

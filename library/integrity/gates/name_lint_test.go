@@ -54,6 +54,11 @@ func declaredNameKeys(src []byte, file string) (map[string]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	return declaredNameKeysIn(af), nil
+}
+
+// declaredNameKeysIn is declaredNameKeys of a parsed file.
+func declaredNameKeysIn(af *ast.File) map[string]string {
 	out := map[string]string{}
 	ast.Inspect(af, func(n ast.Node) bool {
 		cl, ok := n.(*ast.CompositeLit)
@@ -90,7 +95,7 @@ func declaredNameKeys(src []byte, file string) (map[string]string, error) {
 		}
 		return true
 	})
-	return out, nil
+	return out
 }
 
 // gitShowAll returns the content of each repo-relative path at ref,
@@ -177,11 +182,36 @@ func gateBase(t *testing.T) (repo, base string) {
 	return repo, base
 }
 
-// chapterFilesAtBase is the content of each chapter proof file at base,
-// keyed by the file as chapterProofFiles lists it; a file the base
-// does not have is absent.
-func chapterFilesAtBase(t *testing.T, repo, base string, files []string) map[string][]byte {
+// chapterCopy is one chapter proof file as the tree or a commit holds
+// it: its bytes, and its syntax tree in fset. Where the bytes do not
+// parse the tree is nil and err says why.
+type chapterCopy struct {
+	src  []byte
+	fset *token.FileSet
+	af   *ast.File
+	err  error
+}
+
+// chapterTreeCopy is f as the tree holds it.
+func chapterTreeCopy(t *testing.T, f string) chapterCopy {
 	t.Helper()
+	return chapterCopy{src: chapterSource(t, f), fset: chapterFileSet(t), af: chapterAST(t, f)}
+}
+
+// chapterBaseCopies is chapterCopiesAtBase's answer for each base asked.
+var chapterBaseCopies = map[string]map[string]chapterCopy{}
+
+// chapterCopiesAtBase is each chapter proof file as base holds it, keyed
+// by the file as chapterProofFiles lists it; a file the base does not
+// have is absent. The files are read from git and parsed once for a
+// base, and a file whose bytes at base are the tree's is the tree's
+// copy, parsed once for both.
+func chapterCopiesAtBase(t *testing.T, repo, base string) map[string]chapterCopy {
+	t.Helper()
+	if copies, done := chapterBaseCopies[base]; done {
+		return copies
+	}
+	files := chapterProofFiles(t)
 	rels := make([]string, len(files))
 	for i, f := range files {
 		abs, err := filepath.Abs(f)
@@ -198,13 +228,25 @@ func chapterFilesAtBase(t *testing.T, repo, base string, files []string) map[str
 	if err != nil {
 		t.Fatalf("reading the chapter files at %s: %v", base, err)
 	}
-	byFile := make(map[string][]byte, len(atBase))
+	baseSet := token.NewFileSet()
+	copies := make(map[string]chapterCopy, len(atBase))
 	for i, f := range files {
-		if src, ok := atBase[rels[i]]; ok {
-			byFile[f] = src
+		src, ok := atBase[rels[i]]
+		if !ok {
+			continue
 		}
+		if bytes.Equal(src, chapterSource(t, f)) {
+			copies[f] = chapterTreeCopy(t, f)
+			continue
+		}
+		af, err := parser.ParseFile(baseSet, f, src, 0)
+		if err != nil {
+			af = nil
+		}
+		copies[f] = chapterCopy{src: src, fset: baseSet, af: af, err: err}
 	}
-	return byFile
+	chapterBaseCopies[base] = copies
+	return copies
 }
 
 func TestLintRepointedNames(t *testing.T) {
@@ -216,21 +258,20 @@ func TestLintRepointedNames(t *testing.T) {
 	}
 	var findings []finding
 	compared := 0
-	files := chapterProofFiles(t)
-	atBase := chapterFilesAtBase(t, repo, base, files)
-	for _, f := range files {
-		src, exists := atBase[f]
+	atBase := chapterCopiesAtBase(t, repo, base)
+	for _, f := range chapterProofFiles(t) {
+		held, exists := atBase[f]
 		if !exists {
 			continue // a file the base does not have declares nothing there
 		}
-		declared, err := declaredNameKeys(src, f)
-		if err != nil {
+		if held.af == nil {
 			// The base's copy of a file need not parse under the current
 			// toolchain's expectations; a file that does not parse
 			// declares nothing this gate can read.
-			t.Logf("%s at %s does not parse (%v) — skipped", chapterRel(f), base, err)
+			t.Logf("%s at %s does not parse (%v) — skipped", chapterRel(f), base, held.err)
 			continue
 		}
+		declared := declaredNameKeysIn(held.af)
 		fam := famByDir[path.Dir(filepath.ToSlash(f))]
 		if fam == nil {
 			continue

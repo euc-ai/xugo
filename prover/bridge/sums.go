@@ -12,7 +12,7 @@ import (
 // family.Member.
 const (
 	lemmaMapSum         = "ring_homomorphism.MapSum"
-	lemmaSumCongruence  = "module.ModuleSumCongruence"
+	lemmaSumCongruence  = "finite_sum.ModuleSumCongruence"
 	lemmaFiniteBelow    = "num_segment.FiniteBelowStrict"
 	lemmaSumOnVariables = "polynomial_formula.ParameterPolynomialsSumIn"
 )
@@ -21,7 +21,7 @@ const (
 // evaluation at a carrier-valued environment is a ring homomorphism
 // from the polynomials on 𝕌 (IntegerPolynomialEvalHom), which carries a
 // finite sum to the sum of the images (ring_homomorphism.MapSum); each
-// image is its summand's value below k (module.ModuleSumCongruence);
+// image is its summand's value below k (finite_sum.ModuleSumCongruence);
 // and the summands, polynomials on 𝕌 over a finite index set, sum to
 // one (polynomial_formula.ParameterPolynomialsSumIn). The sum's
 // addition and zero are spelled as the source spells them.

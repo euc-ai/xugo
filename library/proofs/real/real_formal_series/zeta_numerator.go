@@ -9,6 +9,7 @@ package real_formal_series
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
@@ -50,7 +51,6 @@ var EventuallyConstantDifference = eventuallyConstantDifferenceThm{family.Add(re
 	},
 		func(ctx *Script, headline string) *GoalStackNode {
 			ring := real_ring.CommRingOn
-			regular := module.RegularModuleOn.Read(ring)
 
 			sumBelow := ctx.Lemma("∀f:(num → real). "+
 				"    module_sum(real_add, &0, {i:num | i < 0}, f) = &0 ∧ "+
@@ -60,7 +60,9 @@ var EventuallyConstantDifference = eventuallyConstantDifferenceThm{family.Add(re
 				func(arg *Argument, f *Arrow[Nat, Real]) {
 					arg.Show(
 						"the finite sum starts at zero and adds its last term",
-						By(set_basic.InUniv.Inst[Real](), module.ModuleSumBelowClauses.Read(regular).At(f)))
+						By(
+							set_basic.InUniv.Inst[Real](),
+							finite_sum.ModuleSumBelowClauses.Read(comm_ring.AddMonoidOn.Read(ring)).At(f)))
 				})
 
 			telescope := ctx.Lemma("∀b:(num → real). ∀k:num. "+
@@ -135,7 +137,7 @@ var EventuallyConstantDifference = eventuallyConstantDifferenceThm{family.Add(re
 							arg.TermAs[Real](
 								"module_sum(real_add, &0, {j:num | j < suc(M)}, λj:num. f(j) + COND(1 ≤ j, -f(j - 1), &0))"),
 							"each coefficient is a first difference",
-							By(difference, module.ModuleSumCongruence)),
+							By(difference, finite_sum.ModuleSumCongruence)),
 						Leg(
 							arg.TermAs[Real]("f(M)"),
 							"the first differences telescope",

@@ -568,7 +568,7 @@ var FiniteSubringIntegral = finiteSubringIntegralThm{family.Add(registry.ProofEn
 					stable,
 					SInN,
 					comm_ring.SubringOne.At(ring, N),
-					ConstantSubringSubmodule.At(l, S, N),
+					fractional_ideal.SubringSubmodule.At(l, S, N),
 					StableModuleIntegral.Read(L).At(S, zm, N)))
 		}),
 })}
@@ -636,32 +636,5 @@ var IntegralTowerOverPrincipal = integralTowerOverPrincipalThm{family.Add(regist
 			a.Show(
 				"x lies in a subring finite over S",
 				By(L, subS, subBx, SInBx, tower[1], xInBx, FiniteSubringIntegral.At(l, S, Bx, x)))
-		}),
-})}
-
-// ConstantSubringSubmodule — a subring T of the field holding l is a submodule
-// over l: T is a submodule over itself, and the scalars of l are scalars of T.
-var ConstantSubringSubmodule = constantSubringSubmoduleThm{family.Add(registry.ProofEntry{
-	Name: "ConstantSubringSubmodule",
-	Key:  "prop_a9da51febd9ccdde",
-	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀l T:set(A).",
-		Hypotheses: []string{
-			"subring(field_ring(M), T)",
-			"l ⊆ T",
-		},
-		Conclusion: "submodule(restrict_ring(field_ring(M), l), regular_module(field_ring(M)), T)",
-	},
-		func(a *Argument, M field.FieldFact[on.M], l, T *Expr[Set[A]], subring, lInT Fact) {
-			overT := a.Have(
-				"T is a submodule of the field over itself",
-				"submodule(restrict_ring(field_ring(M), T), regular_module(field_ring(M)), T)",
-				By(subring, fractional_ideal.SubringSubmodule.Read(M).At(T)))
-			a.Show(
-				"and the scalars of l are scalars of T",
-				By(
-					lInT,
-					submodule.SubmoduleRestrictScalars.Read(overT).At(
-						a.TermAs[RingOps[A]]("restrict_ring(field_ring(M), l)"))))
 		}),
 })}

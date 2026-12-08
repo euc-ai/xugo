@@ -45,6 +45,7 @@ const (
 // The population is every .html file under site/, found by walking, and
 // README.md must be quoted by one of them: the front page is its copy.
 func TestLintSiteQuotesReadme(t *testing.T) {
+	wholeCorpusGate(t)
 	root := filepath.Join(moduleRoot, siteTree)
 	quoted := map[string]bool{}
 	err := filepath.WalkDir(root, func(file string, d fs.DirEntry, err error) error {
@@ -100,6 +101,7 @@ func TestLintSiteQuotesReadme(t *testing.T) {
 // itself is read strictly (an unknown field, an empty one, an anchor used
 // twice fail), and so are the marks (each pair once per page).
 func TestLintSiteLandmarksCurrent(t *testing.T) {
+	wholeCorpusGate(t)
 	site := filepath.Join(moduleRoot, siteTree)
 	stale, err := landmarks.Stale(site)
 	if err != nil {
@@ -120,6 +122,7 @@ func TestLintSiteLandmarksCurrent(t *testing.T) {
 // publish refuses the list. This test holds each row to the same rule
 // against the corpus as it stands.
 func TestLintSiteLandmarksNameMembers(t *testing.T) {
+	wholeCorpusGate(t)
 	list, err := landmarks.Load(filepath.Join(moduleRoot, siteTree))
 	if err != nil {
 		t.Fatal(err)

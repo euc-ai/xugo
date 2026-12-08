@@ -76,7 +76,13 @@ those, and a subset of a finite set is finite. So there is no case
 analysis of the empty intervals at all. The one-sided sets then read
 off the identifications above, and the movement closes by turning the
 reasoning around: a set of numbers is finite exactly when some interval
-holds it, proved by carrying a bound along each insertion.
+holds it, proved by carrying a bound along each insertion. A bound also
+leaves room outside a finite set of numbers: past it lie two numbers the
+set misses.
+
+| Member | Statement |
+|---|---|
+| `FiniteMissesTwo` | A finite set of numbers misses two: two distinct numbers lie outside it |
 
 **Counting.** `card(m .. n) = (n + 1) - m`, and the `has_size` forms.
 The heart of it is a single induction over the list_length of the interval
@@ -116,6 +122,8 @@ written with.
 | Member | Statement |
 |---|---|
 | `FiniteEnumeration` | A finite set is listed by the numbers below its size, each point once |
+| `FiniteNumberingFrom` | A finite set is numbered one-to-one by the card(s) numbers from any offset on. |
+| `RelabelIntoSegment` | A finite set E is numbered into the segment from n below n + card(E) so that a family of values on E with a property exists exactly when a tuple agreeing with a given one below n carries such a family on the segment. |
 
 The pigeonhole principle read the other way round belongs here too, at
 the one-sided set a counting argument over a family runs on: a map of the
@@ -124,7 +132,12 @@ them (`BelowStrictInjectiveOnto`). It is the general fact that a self-map
 of a finite set is onto exactly when it is one-to-one, read at
 `{x | x < k}`. A map of the numbers below n into themselves that climbs at every step
 fixes each of them (`IncreasingSelfMapIsIdentity`): the climb from 0
-puts f(i) at least i, the climb down from n − 1 at most i.
+puts f(i) at least i, the climb down from n − 1 at most i. The
+pigeonhole principle itself is read at the numbers up to a bound:
+
+| Member | Statement |
+|---|---|
+| `FiniteRangeRepeats` | A map of the numbers up to N into at most N values repeats a value |
 
 ## Finiteness before counting
 
@@ -139,6 +152,13 @@ Members are named for what they say, and the package prefix already
 reads `num_segment.`, so no member repeats `Numseg` —
 `num_segment.Membership`, not `num_segment.InNumseg`.
 
+## Addresses and pinned coordinates
+
+These number finitely many blocks of coordinates into one environment and pin some of them, for the chart formulas of the curve chapters; `AddressesAfterTwo` is `FiniteNumberingFrom` at offset two.
+
 | Member | Statement |
 |---|---|
-| `FiniteRangeRepeats` | A map of the numbers up to N into at most N values repeats a value |
+| `AddressesAfterTwo` | Every finite index set has distinct addresses in a finite initial segment with zero and one reserved for other coordinates. |
+| `FiniteTupleAddresses` | A finite family of finite coordinate blocks has disjoint addresses below the number of its cells. Compatible entries paste into a single everywhere carrier-valued tuple by filling unused addresses. |
+| `ExtendPinnedWitness` | Representing a test by extension of a finite coordinate tuple preserves a pin and a legality condition that depend only on the original coordinates. |
+| `ChartPinCoordinates` | A distinguished coordinate and an indexed family of chart functions are one finite set of pinned addresses. The same lookup works for every point evaluation. |

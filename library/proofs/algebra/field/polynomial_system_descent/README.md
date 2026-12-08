@@ -6,4 +6,5 @@ A system of r equations and s inequations in n variables has a solution over F e
 |---|---|
 | `PolynomialSystemDef` | A tuple satisfying a finite list of equations and a finite list of inequations. |
 | `SolutionDescent` | Finite polynomial systems with inequations descend along algebraically closed embeddings. |
+| `NonzeroSolutionDescent` | Forms over an algebraically closed field M with a common zero in a field over M that is 1 at some variable have a common zero in M with a nonzero coordinate. |
 | `FormIdealPrimeDescent` | Along an embedding of algebraically closed fields, the ideal finitely many forms generate is prime exactly when the ideal of their carried forms is. |

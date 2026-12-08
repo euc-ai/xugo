@@ -10,9 +10,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/valuation_order"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
@@ -102,8 +103,7 @@ var FrobeniusTensorRows = frobeniusTensorRowsThm{family.Add(registry.ProofEntry{
 		d *Arrow[Prod[A, A], A],
 		subfield, finiteK, square, finiteE, finiteF, EIn, FIn, coefficients Fact,
 	) {
-		ring := field.RingOn.Read(M)
-		regular := module.RegularModuleOn.Read(ring)
+		commutative := field.RingOn.Read(M)
 		ops := a.TermAs[RingOps[A]]("field_ring(M)")
 		power := a.TermAs[Fun[A, A]]("«sPower»")
 		add := a.TermAs[Op[A]]("M.add")
@@ -138,7 +138,7 @@ var FrobeniusTensorRows = frobeniusTensorRowsThm{family.Add(registry.ProofEntry{
 					By(
 						summands,
 						finiteF,
-						module.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(ring)).AsFact().At(
+						finite_sum.ModuleSumMonoidHomomorphism.Read(comm_ring.AddMonoidOn.Read(commutative)).AsFact().At(
 							add,
 							zero,
 							power,
@@ -217,7 +217,7 @@ var FrobeniusTensorRows = frobeniusTensorRowsThm{family.Add(registry.ProofEntry{
 								memberships.At(x, y),
 								twice,
 								ring_homomorphism.MapMul.Read(powerMap).AsFact().At(c.TermAs[A]("«sPower»(d((x, y)))"), y),
-								comm_ring.MulIn.Read(ring)))
+								comm_ring.MulIn.Read(commutative)))
 					}))
 				b.Show(
 					"take the power of the sum, then of each entry",
@@ -230,7 +230,7 @@ var FrobeniusTensorRows = frobeniusTensorRowsThm{family.Add(registry.ProofEntry{
 							"the power of each entry is the coefficient times the power of y",
 							By(
 								entries,
-								module.ModuleSumCongruence.At(
+								finite_sum.ModuleSumCongruence.At(
 									add,
 									zero,
 									F,
@@ -273,7 +273,7 @@ var FrobeniusTensorRows = frobeniusTensorRowsThm{family.Add(registry.ProofEntry{
 							ByArith(M, facts))
 						c.Show(
 							"the product lies in M, and x regroups into it",
-							By(facts, comm_ring.MulIn.Read(ring), regroup))
+							By(facts, comm_ring.MulIn.Read(commutative), regroup))
 					}))
 				xInM := b.Have(
 					"x lies in M",
@@ -293,13 +293,13 @@ var FrobeniusTensorRows = frobeniusTensorRowsThm{family.Add(registry.ProofEntry{
 								xInM,
 								regrouped,
 								finiteF,
-								module.ModuleSumSmul.Read(regular).AsFact().At(
+								ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(commutative)).AsFact().At(
 									F, x, b.TermAs[Fun[A, A]]("λy:A. d((x, y)) * «sPower»(y)")))),
 						FinalLeg(
 							"each multiple regroups",
 							By(
 								regrouped,
-								module.ModuleSumCongruence.At(
+								finite_sum.ModuleSumCongruence.At(
 									add,
 									zero,
 									F,
@@ -315,14 +315,14 @@ var FrobeniusTensorRows = frobeniusTensorRowsThm{family.Add(registry.ProofEntry{
 				both := b.Assume()
 				b.Show(
 					"M is closed under multiplication",
-					By(both, memberships.At(x, y), comm_ring.MulIn.Read(ring)))
+					By(both, memberships.At(x, y), comm_ring.MulIn.Read(commutative)))
 			}))
 		crossed := a.Simplified(
 			GroupPremises(
 				finiteE,
 				finiteF,
 				termsIn,
-				module.ModuleSumCross.Read(regular).AsFact().At(
+				finite_sum.ModuleSumCross.Read(comm_ring.AddMonoidOn.Read(commutative)).AsFact().At(
 					E, F, a.TermAs[Fun2[A, A, A]]("λx:A. λy:A. d((x, y)) * (x * «sPower»(y))"))),
 			Fwd(pairs.PairEta))
 		a.Show(
@@ -333,7 +333,7 @@ var FrobeniusTensorRows = frobeniusTensorRowsThm{family.Add(registry.ProofEntry{
 				finiteF,
 				termsIn,
 				rowTerm,
-				module.ModuleSumCongruence.At(
+				finite_sum.ModuleSumCongruence.At(
 					add,
 					zero,
 					E,
@@ -547,7 +547,7 @@ var FrobeniusTensorInjectivity = frobeniusTensorInjectivityThm{family.Add(regist
 							}))
 						e.Show(
 							"L is closed under finite sums",
-							By(finiteF, summands, module.ModuleSumInMonoid.Read(comm_ring.AddMonoidOn.Read(ring))))
+							By(finiteF, summands, finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring))))
 					}))
 				termsIn := arg.Have(
 					"each term lies in L",

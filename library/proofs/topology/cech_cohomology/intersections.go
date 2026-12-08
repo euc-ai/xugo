@@ -77,9 +77,8 @@ var IntersectionCechComplexDef = intersectionCechComplexDefThm{family.Define(reg
 	Equations: []string{
 		"∀R:ring_ops(A). ∀F:(set(num) → module_ops(A, C)). ∀r:(set(num) → set(num) → C → C). " +
 			"    intersection_cech_complex(R, F, r) = " +
-			"    pack_complex(λv:(prod(num, num → num) → C). " +
-			"        λw:(prod(num, num → num) → C). " +
-			"        λt:prod(num, num → num). " +
+			"    pack_complex( " +
+			"        λv:(prod(num, num → num) → C). λw:(prod(num, num → num) → C). λt:prod(num, num → num). " +
 			"            F(cech_support(t)).add(v(t), w(t)), " +
 			"        λt:prod(num, num → num). F(cech_support(t)).zero, " +
 			"        λw:(prod(num, num → num) → C). λt:prod(num, num → num). F(cech_support(t)).neg(w(t)), " +

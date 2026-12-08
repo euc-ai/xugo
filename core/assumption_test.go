@@ -180,6 +180,47 @@ func TestAPromiseSettlesWithWhatItsProofAssumes(t *testing.T) {
 	require.Equal(t, together(by(core.AxiomDoor, axiom), by(core.BoundaryDoor, leaf)), assumes(cert))
 }
 
+// A derived promise's certificate assumes what the same rules give over
+// the premises once they are proved: what its roots turn out to assume
+// and what the premises proved when the rules ran assumed, whichever
+// premises the derivation passed through and whichever force settled it.
+func TestADerivedPromiseAssumesWhatTheProvedDerivationDoes(t *testing.T) {
+	boolType := core.TypeBool()
+	v := func(name string) core.VarTerm { return core.Var(name, boolType) }
+	a, b, c, d, e := v("a"), v("b"), v("c"), v("d"), v("e")
+	ctx := context.Background()
+	never := func(core.Forcer) core.ThmCert { panic("no proof") }
+
+	// Four premises, one of each kind: a certificate over an axiom, a
+	// root settled from trust before the rules run, a root built when the
+	// derivation is forced, and a root that force settles from trust.
+	axiom := core.NewAxiom(core.Eq(a, b))
+	trustedFirst := core.MakeProp(core.Eq(b, c))
+	settledFirst := core.Promise(trustedFirst, never)
+	core.ForceWithBoundary(ctx, settledFirst, func(p core.Prop) bool { return p.AlphaEquals(trustedFirst) })
+	built := core.Promise(core.MakeProp(core.Eq(c, d)), func(core.Forcer) core.ThmCert { return core.TestThm(core.Eq(c, d)) })
+	trustedLast := core.MakeProp(core.Eq(d, e))
+	settledLast := core.Promise(trustedLast, never)
+	derive := func() core.Prop {
+		return core.EqSym(core.EqTrans(core.EqTrans(axiom, settledFirst), core.EqTrans(built, settledLast)))
+	}
+
+	lazy := derive()
+	require.True(t, core.IsPromised(lazy))
+	require.False(t, lazy.Proved())
+	cert, settled := core.ForceWithBoundary(ctx, core.AsThm(lazy), func(p core.Prop) bool { return p.AlphaEquals(trustedLast) })
+	require.Len(t, settled, 1)
+	require.Equal(t, together(
+		by(core.AxiomDoor, axiom),
+		by(core.BoundaryDoor, trustedFirst, trustedLast),
+		by(core.TestDoor, built),
+	), assumes(cert))
+
+	eager := derive()
+	require.False(t, core.IsPromised(eager), "every premise is proved: the rules certify")
+	require.Equal(t, assumes(cert), assumes(eager))
+}
+
 // A bounded force settles a root promise from trust and never a derived
 // one: a derivation whose result is a trusted statement is still
 // derived, and stands on what it was derived over.

@@ -37,7 +37,7 @@ import (
 // (TestLintClaimTextIsData) and is not read here. The census of the
 // claims read, by layout, is logged.
 func TestLintClaimPartsByWidth(t *testing.T) {
-	scopes := newClaimScopeCache(claimLintEnv())
+	scopes := claimScopes()
 	famByDir := claimFamilyByDir()
 	col := collectClaimSites(t)
 	layouts := map[string]int{}
@@ -53,7 +53,7 @@ func TestLintClaimPartsByWidth(t *testing.T) {
 			t.Errorf("%s:%d: %s %s", s.file, s.line, s.verb, refusal)
 		}
 	}
-	if layouts[claimLayoutString] == 0 || layouts[claimLayoutWide] == 0 {
+	if wholeCorpus(t) && (layouts[claimLayoutString] == 0 || layouts[claimLayoutWide] == 0) {
 		t.Fatalf("no claims read as strings or as parts past the width (%v) — the reader broke, the gate is vacuous", layouts)
 	}
 	names := make([]string, 0, len(layouts))

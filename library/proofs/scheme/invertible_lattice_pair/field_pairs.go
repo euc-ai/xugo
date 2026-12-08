@@ -1,8 +1,9 @@
 // field_pairs.go — lattice pairs inside a field: the field as their
 // container and the rings of the datum, scaling by a member of the field,
 // chartwise products, the invertible pairs and their inverses, the
-// sections of N · M⁻¹, and the maps from an invertible pair into any
-// lattice pair, each multiplication by a member of the field.
+// principal pairs of the units of the field, the sections of N · M⁻¹,
+// and the maps from an invertible pair into any lattice pair, each
+// multiplication by a member of the field.
 //
 // The statements stand in a field L holding the biaffine datum: the
 // overlap A₀₁ ⊆ L is a ring with the field's operations, A₀ and A₁ its
@@ -25,7 +26,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -37,6 +40,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/invertible_fractional_ideal"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/subring_localization"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
@@ -1248,6 +1253,57 @@ var ScaleMulAssoc = scaleMulAssocThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// PrincipalPairMul — multiplying a lattice pair M by the principal pair
+// u · (A₀, A₁) scales M by u: u comes out of the product (ScaleMulAssoc),
+// and the structure pair (A₀, A₁) is the product's unit (MulOne).
+var PrincipalPairMul = principalPairMulThm{family.Add(registry.ProofEntry{
+	Name: "PrincipalPairMul",
+	Key:  "prop_c2c04946d3bfeb7",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t u:A. ∀M:prod(set(A), set(A)).",
+		Hypotheses: []string{
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«wbRing»(A₀₁), A₀, A₁, t, L.inv(t))",
+			"u ∈ L.carrier",
+			"«wbPair»(M)",
+		},
+		Conclusion: "«wbMul»(lattice_pair_scale(u, (A₀, A₁)), M) = lattice_pair_scale(u, M)",
+	},
+		func(
+			a *Argument,
+			L field.FieldFact[on.L],
+			A0, A1, A01 *Expr[Set[A]],
+			t, u *Expr[A],
+			M *Expr[Prod[Set[A], Set[A]]],
+			inL, datum, uInL, pair Fact,
+		) {
+			structure := a.TermAs[Prod[Set[A], Set[A]]]("(A₀, A₁)")
+			charts := a.Have(
+				"the charts lie in the overlap, inside L",
+				"A₀ ⊆ L.carrier ∧ A₁ ⊆ L.carrier",
+				BySets(inL, datum, ChartRingsInField.Read(L).At(A0, A1, A01, t)))
+			a.Show(
+				"u comes out of the product, and the structure pair is its unit",
+				CalcEq(
+					Leg(
+						a.TermAs[Prod[Set[A], Set[A]]]("lattice_pair_scale(u, «wbMul»((A₀, A₁), M))"),
+						"u comes out of the left factor",
+						By(
+							inL,
+							datum,
+							uInL,
+							charts,
+							LatticePairChartsInField.Read(L).At(A0, A1, A01, M),
+							pair,
+							pairs.Fst,
+							pairs.Snd,
+							ScaleMulAssoc.Read(L).AsFact().At(A0, A1, A01, t, u, structure, M))),
+					FinalLeg(
+						"and the structure pair is the product's unit",
+						By(Normalized, inL, datum, pair, MulOne.Read(L).At(A0, A1, A01, t, M)))))
+		}),
+})}
+
 // ---------------------------------------------------------------------------
 // Invertible pairs
 // ---------------------------------------------------------------------------
@@ -1438,9 +1494,11 @@ var StructurePairInvertible = structurePairInvertibleThm{family.Add(registry.Pro
 				By(
 					fractional_ideal.FieldModuleOn.Read(L).At(A01),
 					overlapSubring,
-					fractional_ideal.SubringSubmodule.Read(L).At(A0),
+					fractional_ideal.SubringSubmodule.Read(L).At(A0, A0),
+					set_order.SubsetRefl.At(A0),
 					subring0,
-					fractional_ideal.SubringSubmodule.Read(L).At(A1),
+					fractional_ideal.SubringSubmodule.Read(L).At(A1, A1),
+					set_order.SubsetRefl.At(A1),
 					subring1,
 					span0,
 					span1,
@@ -1839,14 +1897,14 @@ var InvertibleLatticeInverse = invertibleLatticeInverseThm{family.Add(registry.P
 // M⁻¹ as its inverse, on the left because the product commutes.
 var InvertiblePairsGroup = invertiblePairsGroupThm{family.Add(registry.ProofEntry{
 	Name: "InvertiblePairsGroup",
-	Key:  "prop_57f6143eeb9dde64",
+	Key:  "prop_4fc26e110d15779d",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A.",
 		Hypotheses: []string{
 			"A₀₁ ⊆ L.carrier",
 			"biaffine(«wbRing»(A₀₁), A₀, A₁, t, L.inv(t))",
 		},
-		Conclusion: "abelian_group_on(mk_group(«wbMul», (A₀, A₁), «wbInverse», «invertibles»))",
+		Conclusion: "abelian_group_on(invertible_pair_group(field_ring(L), A₀, A₁, A₀₁))",
 		Abbrev: Abbrev{
 			{Name: "invertibles", Text: "{N:prod(set(A), set(A)) | «wbInvertible»(N)}"},
 		},
@@ -1863,6 +1921,7 @@ var InvertiblePairsGroup = invertiblePairsGroupThm{family.Add(registry.ProofEntr
 				By(inL, biaffine, InvertiblePairsCommMonoid.Read(L).At(A0, A1, A01, t)))
 			a.Show(
 				"the monoid's laws are the group's, and M⁻¹ is the inverse",
+				Unfold(InvertiblePairGroupDef),
 				Unfold(abelian_group.AbelianGroupOn),
 				Unfold(group.GroupOn),
 				SplitConjAll(
@@ -1964,6 +2023,225 @@ var InvertibleLatticeScale = invertibleLatticeScaleThm{family.Add(registry.Proof
 				Unfold(InvertibleLatticePairDef),
 				Simp(Fwd(LatticePairScaleDef), Fwd(pairs.Fst), Fwd(pairs.Snd)),
 				By(scaled0, scaled1, scaledPair, LatticePairScaleDef.At(arg.TermAs[Op[A]]("L.mul"), a, M)))
+		}),
+})}
+
+// CommonUnitsFixStructurePair — the units of the ring of the functions
+// regular on both charts are the nonzero members u of the field whose
+// principal pair is the structure pair. u · (A₀, A₁) = (A₀, A₁) says that
+// u maps each chart onto itself, which on a subring is being a unit of it
+// (comm_ring.MulOntoSubringIff); the inverses of u in the two charts are
+// both its inverse in the field, so one inverse lies in both.
+var CommonUnitsFixStructurePair = commonUnitsFixStructurePairThm{family.Add(registry.ProofEntry{
+	Name: "CommonUnitsFixStructurePair",
+	Key:  "prop_ed58df5784a51673",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀A₀ A₁:set(A). ∀u:A.",
+		Hypotheses: []string{
+			"subring(field_ring(L), A₀)",
+			"subring(field_ring(L), A₁)",
+		},
+		Conclusion: "ring_unit(restrict_ring(field_ring(L), A₀ ∩ A₁), u) ⇔ " +
+			"u ∈ L.carrier ∧ u ≠ L.zero ∧ lattice_pair_scale(L.mul, u, (A₀, A₁)) = (A₀, A₁)",
+	},
+		func(a *Argument, L field.FieldFact[on.L], A0, A1 *Expr[Set[A]], u *Expr[A], first, second Fact) {
+			ring := field.RingOn.Read(L)
+			scale := LatticePairScaleDef.At(
+				a.TermAs[Op[A]]("L.mul"), u, a.TermAs[Prod[Set[A], Set[A]]]("(A₀, A₁)"))
+			inField := a.Have(
+				"both charts lie in the field",
+				"A₀ ⊆ L.carrier ∧ A₁ ⊆ L.carrier",
+				By(comm_ring.SubringSubset.Read(first), comm_ring.SubringSubset.Read(second)))
+			a.Iff()
+			a.Forward(
+				"a common unit maps each chart onto itself, and so fixes the structure pair",
+				func(b *Argument, unit Fact) {
+					terms := b.Conjuncts(
+						b.Have(
+							"a common unit has an inverse in both charts",
+							"u ∈ A₀ ∩ A₁ ∧ (∃v:A. v ∈ A₀ ∩ A₁ ∧ L.mul(u, v) = L.one)",
+							By(unit, ring_ideal.RingUnitDef, module_record.RestrictRingDef)),
+						"u lies in both charts",
+						"and so does an inverse v")
+					v, inverse := b.UnpackAs[A](terms[1], "v")
+					members := b.Have(
+						"u and v lie in the field",
+						"u ∈ L.carrier ∧ v ∈ L.carrier",
+						BySets(terms[0], inverse, inField))
+					nonzero := b.Have(
+						"u is not zero, since u · v is one",
+						"u ≠ L.zero",
+						By(
+							Normalized,
+							members,
+							inverse,
+							field.MulEqZeroOn.Read(L).AsFact().At(u, v),
+							field.OneNotZeroOn.Read(L)))
+					firstUnit := b.Have(
+						"so u is a unit of A₀",
+						"u ∈ A₀ ∧ (∃v:A. v ∈ A₀ ∧ u * v = L.one)",
+						BySets(terms[0], inverse))
+					secondUnit := b.Have(
+						"and of A₁",
+						"u ∈ A₁ ∧ (∃v:A. v ∈ A₁ ∧ u * v = L.one)",
+						BySets(terms[0], inverse))
+					images := b.Have(
+						"so multiplication by u maps each chart onto itself",
+						"image(L.mul(u), A₀) = A₀ ∧ image(L.mul(u), A₁) = A₁",
+						By(
+							first,
+							second,
+							members,
+							firstUnit,
+							secondUnit,
+							comm_ring.MulOntoSubringIff.Read(ring).AsFact().At(A0, u),
+							comm_ring.MulOntoSubringIff.Read(ring).AsFact().At(A1, u)))
+					b.Show(
+						"the scaled structure pair is the structure pair",
+						By(nonzero, members, images, scale, pairs.Fst, pairs.Snd))
+				})
+			a.Backward(
+				"a scalar fixing the structure pair is a unit of each chart, with one inverse in both",
+				func(b *Argument, fixes Fact) {
+					parts := b.Conjuncts(
+						fixes,
+						"u lies in the field",
+						"u is not zero",
+						"u fixes the structure pair")
+					images := b.Have(
+						"multiplication by u maps each chart onto itself",
+						"image(L.mul(u), A₀) = A₀ ∧ image(L.mul(u), A₁) = A₁",
+						By(parts[2], scale, pairs.Fst, pairs.Snd))
+					firstUnit := b.Conjuncts(
+						b.Have(
+							"so u is a unit of A₀",
+							"u ∈ A₀ ∧ (∃v:A. v ∈ A₀ ∧ u * v = L.one)",
+							By(first, parts[0], images, comm_ring.MulOntoSubringIff.Read(ring).AsFact().At(A0, u))),
+						"u lies in A₀",
+						"with an inverse in A₀")
+					secondUnit := b.Conjuncts(
+						b.Have(
+							"and of A₁",
+							"u ∈ A₁ ∧ (∃v:A. v ∈ A₁ ∧ u * v = L.one)",
+							By(second, parts[0], images, comm_ring.MulOntoSubringIff.Read(ring).AsFact().At(A1, u))),
+						"u lies in A₁",
+						"with an inverse in A₁")
+					v0, inverse0 := b.UnpackAs[A](firstUnit[1], "v₀")
+					v1, inverse1 := b.UnpackAs[A](secondUnit[1], "v₁")
+					members := b.Have(
+						"the two inverses lie in the field",
+						"v₀ ∈ L.carrier ∧ v₁ ∈ L.carrier",
+						BySets(inverse0, inverse1, inField))
+					common := b.Have(
+						"both are the inverse of u in the field, so v₀ lies in both charts",
+						"v₀ ∈ A₀ ∩ A₁",
+						BySets(
+							inverse0,
+							inverse1,
+							parts[0],
+							members,
+							field.InvRightUniqueOn.Read(L).AsFact().At(u, v0),
+							field.InvRightUniqueOn.Read(L).AsFact().At(u, v1)))
+					b.Show(
+						"v₀ is an inverse of u among the functions regular on both charts",
+						Simp(Fwd(ring_ideal.RingUnitDef), Fwd(module_record.RestrictRingDef)),
+						BySets(firstUnit[0], secondUnit[0], inverse0, common))
+				})
+		}),
+})}
+
+// PrincipalPairHomomorphism — the principal pairs u · (A₀, A₁) of the units
+// u of L make a homomorphism into the group of invertible pairs: a nonzero
+// multiple of the invertible structure pair is invertible
+// (InvertibleLatticeScale), and the principal pair of x · y is the product
+// of those of x and y, multiplying by x · (A₀, A₁) scaling by x
+// (PrincipalPairMul).
+var PrincipalPairHomomorphism = principalPairHomomorphismThm{family.Add(registry.ProofEntry{
+	Name: "PrincipalPairHomomorphism",
+	Key:  "prop_d5ec4a3fdaaafce4",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀A₀ A₁ A₀₁:set(A). ∀t:A.",
+		Hypotheses: []string{
+			"A₀₁ ⊆ L.carrier",
+			"biaffine(«wbRing»(A₀₁), A₀, A₁, t, L.inv(t))",
+		},
+		Conclusion: "group_homomorphism(field_units(L), " +
+			"    invertible_pair_group(field_ring(L), A₀, A₁, A₀₁), " +
+			"    λu:A. lattice_pair_scale(u, (A₀, A₁)))",
+	},
+		func(a *Argument, L field.FieldFact[on.L], A0, A1, A01 *Expr[Set[A]], t *Expr[A], inL, datum Fact) {
+			units := a.Have(
+				"the nonzero members of L form an abelian group",
+				"abelian_group_on(field_units(L))",
+				By(field.FieldUnitsAbelianGroupOn.Read(L)))
+			invertiblePairs := a.Have(
+				"and so do the invertible pairs",
+				"abelian_group_on(invertible_pair_group(field_ring(L), A₀, A₁, A₀₁))",
+				By(inL, datum, InvertiblePairsGroup.Read(L).At(A0, A1, A01, t)))
+			structure := a.TermAs[Prod[Set[A], Set[A]]]("(A₀, A₁)")
+			structureIn := a.Have(
+				"the structure pair is invertible",
+				"«wbInvertible»((A₀, A₁))",
+				By(inL, datum, StructurePairInvertible.Read(L).At(A0, A1, A01, t)))
+			charts := a.Have(
+				"the charts lie in the overlap, inside L",
+				"A₀ ⊆ L.carrier ∧ A₁ ⊆ L.carrier",
+				BySets(inL, datum, ChartRingsInField.Read(L).At(A0, A1, A01, t)))
+			a.Show(
+				"the principal pairs of units are invertible and multiply as the units do",
+				Simp(Fwd(group_homomorphism.GroupHomomorphism), Fwd(InvertiblePairGroupDef)),
+				SplitConjAll(
+					Case(
+						"the units of L form a group",
+						By(abelian_group.GroupOn.Read(units))),
+					Case(
+						"the invertible pairs form a group",
+						By(
+							abelian_group.GroupOn.Read(invertiblePairs),
+							InvertiblePairGroupDef.At(a.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01))),
+					Case(
+						"a nonzero multiple of the structure pair is invertible",
+						Derive(func(b *Argument) {
+							x := b.FixAs[A]("x")
+							unit := b.Assume()
+							b.Show(
+								"scaling an invertible pair by a unit keeps it invertible",
+								BySets(
+									unit,
+									inL,
+									datum,
+									structureIn,
+									charts,
+									InvertibleLatticeScale.Read(L).AsFact().At(A0, A1, A01, t, x, structure),
+									pairs.Fst,
+									pairs.Snd))
+						})),
+					Case(
+						"the principal pair of a product is the product of the two principal pairs",
+						Derive(func(b *Argument) {
+							x, y := b.FixAs[A]("x"), b.FixAs[A]("y")
+							given := b.Assume()
+							inField := b.Have(
+								"both units lie in L and y is nonzero",
+								"x ∈ L.carrier ∧ y ∈ L.carrier ∧ y ≠ L.zero",
+								BySets(given))
+							principalY := b.TermAs[Prod[Set[A], Set[A]]]("lattice_pair_scale(y, (A₀, A₁))")
+							b.Show(
+								"multiplying the principal pair of y by that of x scales it by x",
+								By(
+									inField,
+									inL,
+									datum,
+									charts,
+									structureIn,
+									InvertibleLatticeScale.Read(L).AsFact().At(A0, A1, A01, t, y, structure),
+									InvertibleLatticePairDef.At(b.TermAs[RingOps[A]]("field_ring(L)"), A0, A1, A01, principalY),
+									PrincipalPairMul.Read(L).AsFact().At(A0, A1, A01, t, x, principalY),
+									pairs.Fst,
+									pairs.Snd,
+									ScaleScale.Read(L).AsFact().At(y, x, structure)))
+						})),
+				))
 		}),
 })}
 
@@ -2159,7 +2437,6 @@ var InvertibleHomIsScale = invertibleHomIsScaleThm{family.Add(registry.ProofEntr
 						"and g is A₀₁-linear on the ambient of M")
 					invertible, linear := parts[2], parts[3]
 					fieldRing := field.RingOn.Read(L)
-					regularModule := module.RegularModuleOn.Read(fieldRing)
 					overlapOps := arg.TermAs[RingOps[A]]("«wbRing»(A₀₁)")
 					vectors := arg.TermAs[module_record.ModuleOps[A, A]]("«wbField»")
 					first, inverse0Set := arg.TermAs[Set[A]]("fst(M)"), arg.TermAs[Set[A]]("«ambientInvertibleInverse»")
@@ -2299,7 +2576,10 @@ var InvertibleHomIsScale = invertibleHomIsScaleThm{family.Add(registry.ProofEntr
 						"a lies in L, a finite sum of members of L",
 						"a ∈ L.carrier",
 						defined.Rw(),
-						By(finiteBelow, summands, module.ModuleSumIn.Read(regularModule).At(below, summand)))
+						By(
+							finiteBelow,
+							summands,
+							finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(fieldRing)).At(below, summand)))
 
 					scaling := arg.Have(
 						"on the ambient g multiplies by a",
@@ -2385,7 +2665,8 @@ var InvertibleHomIsScale = invertibleHomIsScaleThm{family.Add(registry.ProofEntr
 								By(
 									finiteBelow,
 									summands,
-									module.ModuleSumSmul.Read(regularModule).At(below, b.MemberOf[on.L](v, vInL), summand)))
+									ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(fieldRing)).At(
+										below, b.MemberOf[on.L](v, vInL), summand)))
 							b.Show(
 								"so g(v) = a * v",
 								CalcEq(
@@ -2400,7 +2681,7 @@ var InvertibleHomIsScale = invertibleHomIsScaleThm{family.Add(registry.ProofEntr
 									Leg(
 										b.TermAs[A]("«partitionSum»(λi:num. v * (y(i) * g(x(i))))"),
 										"term by term",
-										By(termwise, module.ModuleSumCongruence)),
+										By(termwise, finite_sum.ModuleSumCongruence)),
 									Leg(
 										b.TermAs[A]("v * «partitionSum»(λi:num. y(i) * g(x(i)))"),
 										"v comes out of the sum",

@@ -12,6 +12,7 @@ package constant_splitting
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/constant_field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/constant_galois"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
@@ -20,8 +21,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/residue_points"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/principal_ideal_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
@@ -561,7 +562,9 @@ var ConstantResidueFinite = constantResidueFiniteThm{family.Add(registry.ProofEn
 					regular,
 					lSubfield,
 					kInL,
+					regularData,
 					finiteExtension,
+					algebraic_element.FiniteExtensionAlgebraicElements.Read(M).At(k, l),
 					subspaces,
 					mInS,
 					finiteResidues,
@@ -590,7 +593,7 @@ var ConstantResidueFinite = constantResidueFiniteThm{family.Add(registry.ProofEn
 					inside,
 					inChart,
 					constant_field_extension.ConstantChartSubmodule.Read(M).At(l, m),
-					principal_ideal_domain.ConstantSubringSubmodule.Read(M).At(l, chartS)))
+					fractional_ideal.SubringSubmodule.Read(M).At(l, chartS)))
 			idealModule := a.Have(
 				"and so is n, an ideal of a ring holding l",
 				"submodule(«scalars»(l), «ambient», n)",

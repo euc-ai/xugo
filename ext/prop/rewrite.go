@@ -165,6 +165,22 @@ var trivialCondRewrite = trivialCondRewriteImpl()
 var CondElimRewrite = condElimRewriteImpl()
 var CondSwapRewrite = condSwapRewriteImpl()
 
+// CondComputedGuard collapses every COND whose guard is a truth value,
+// or holds one and comes to one under the propositional rewrites
+// (BasicRewrite):
+//
+//	Cond(⊥, x, y) → y        Cond(¬⊥, x, y) → x
+//	Cond(⊥ ∧ d, x, y) → y    Cond(∀b. ⊤, x, y) → x
+//
+// The guard is computed and never respelled: a COND whose guard holds
+// no truth constant, and one whose guard the rewrites leave short of ⊤
+// or ⊥ (`Cond(⊥ ∨ d, x, y)`), stands as written. It is what a rewrite
+// that turned a condition to ⊤ or ⊥ leaves to be done: the simplifier's
+// rules rewrite a guard, and this reads the branch off it. The
+// equalities carry no hypothesis. Deep rewrite, entering only subterms
+// that hold a COND.
+var CondComputedGuard = condComputedGuardImpl()
+
 // CondDecideByHyps decides a COND whose guard the CONTEXT asserts:
 //
 //	Cond(c, x, y) → x    under the hypothesis c

@@ -32,7 +32,7 @@ var FiniteMeasureSigmaFinite = finiteMeasureSigmaFiniteThm{family.Add(registry.P
 		carrier := a.Have(
 			"the carrier is measurable",
 			"Ω ∈ S",
-			By(measure, MeasureOn.At(Ω, S, μ), sigma_algebra.SigmaAlgebraOnDef.At(Ω, S)))
+			By(MeasureSigmaAlgebra.Read(measure), sigma_algebra.SigmaAlgebraOnDef.At(Ω, S)))
 		cover := a.Have(
 			"the constant sequence at the carrier is a cover by measurable sets of finite mass",
 			"∃a:(num → set(A)). (∀n:num. a(n) ∈ S ∧ μ(a(n)) ≠ extended_infinity) ∧ ⋃image(a, 𝕌) = Ω",
@@ -87,7 +87,7 @@ var SigmaFiniteIncreasingCover = sigmaFiniteIncreasingCoverThm{family.Add(regist
 			events := a.Have(
 				"the union and the part of G outside F are both measurable",
 				"F ∪ G ∈ S ∧ G ∖ F ∈ S",
-				By(measure, inF, inG, MeasureOn.At(Ω, S, μ), sigma_algebra.SigmaFiniteOperations.At(Ω, S)))
+				By(MeasureSigmaAlgebra.Read(measure), inF, inG, sigma_algebra.SigmaFiniteOperations.At(Ω, S)))
 			subset := a.Have(
 				"the new part is contained in G",
 				"G ∖ F ⊆ G",

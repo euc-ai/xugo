@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"fmt"
 	"sort"
 
@@ -330,7 +331,12 @@ func makePeeledLemma(abs core.AbsTerm) core.Prop {
 // peeled at `witnesses` (in order) with only the final instance added,
 // and the source ∀-hyp consumed — the intermediate partials never
 // materialize on any goal, so emit renders one line and replay re-runs
-// the same driver (tactic.SpecializeTactic).
+// the same driver (tactic.SpecializeTactic). The instance's guards are
+// then discharged where the context supplies them by assumption
+// (proof.ApplyCiteDischarge), as the Go `Cite(dep, w…)` the step is
+// emitted as discharges them: with `m ≤ n` and `n ≤ p` resident,
+// `∀m n p. m ≤ n ∧ n ≤ p ⇒ m ≤ p` at the tuple stands as `m ≤ p`, and a
+// guard the context does not hold stays in the instance.
 //
 // `lemma` is the PRE-install form (with any pre-σ_type applied by
 // resolveTermSpecializeWitnesses). Outer-binder witnesses are in
@@ -342,6 +348,7 @@ func makePeeledLemma(abs core.AbsTerm) core.Prop {
 // lemma install, so we can identify the newly-added ∀-headed hyp
 // regardless of canonical reordering.
 func (e *Engine) applyLemmaTermSpecializeChain(
+	ctx context.Context,
 	clone *proof.GoalStackNode,
 	lemma core.Prop,
 	witnesses []termSpecWitness,
@@ -453,12 +460,13 @@ func (e *Engine) applyLemmaTermSpecializeChain(
 			ext.PrintTerm(currentForAllTerm))
 	}
 	if !proof.ApplySpecialize(residual,
-		[]proof.SpecializeHyp{proof.InstHyp(hypIdx, peel...)}, false) {
+		[]proof.SpecializeHyp{{HypIndex: hypIdx, Witnesses: peel}}, false) {
 		return fmt.Errorf(
 			"term_specialize: specialize of hyp_index=%d at %d witness(es) made no progress "+
 				"(the ground instance may already be in scope)",
 			hypIdx, len(peel))
 	}
+	proof.ApplyCiteDischarge(ctx, residual)
 	return nil
 }
 

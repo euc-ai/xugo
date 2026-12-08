@@ -1207,9 +1207,14 @@ var BelowStrict = belowStrictThm{family.Add(registry.ProofEntry{
 
 			// The surviving branch still carries the conditional, so choosing
 			// its arm is a step of its own.
-			interval := a.Ctx().MakePropText("{x:num | x < n₀} = 0 .. n₀ - 1")
-			a.Do(Suffices(interval, "and a failing guard sends the conditional to its interval arm",
-				By(ResidentHyp(interval), nonZero)))
+			a.Do(Suffices(
+				MakeProp(a.Term("{x:num | x < n} = 0 .. n - 1")),
+				"and a failing guard sends the conditional to its interval arm",
+				Given(func(b *Argument, interval Fact) {
+					b.Show(
+						"n ≠ 0, so the conditional is its interval arm",
+						By(interval, nonZero))
+				})))
 
 			top := a.Have(
 				"away from 0 the bound is a successor, and n - 1 is what it succeeds",
@@ -2262,6 +2267,244 @@ var FiniteEnumeration = finiteEnumerationThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// FiniteNumberingFrom — a finite set is numbered one-to-one by the card(s)
+// numbers from any offset o on: match it with the numbers below card(s)
+// and shift them by o.
+var FiniteNumberingFrom = finiteNumberingFromThm{family.Add(registry.ProofEntry{
+	Name: "FiniteNumberingFrom",
+	Key:  "prop_5c0d3072bd6125b0",
+	Build: family.Theorem(Statement{
+		Binders:    "∀s:set(A). ∀o:num.",
+		Hypotheses: []string{"finite(s)"},
+		Conclusion: "∃f:(A → num). injective_on(s, f) ∧ (∀x:A. x ∈ s ⇒ o ≤ f(x) ∧ f(x) < o + card(s))",
+	}, func(a *Argument, s *Expr[Set[A]], o *Expr[Nat], finite Fact) {
+		size := a.TermAs[Nat]("card(s)")
+		below := a.TermAs[Set[Nat]]("{i:num | i < card(s)}")
+		count := a.Have(
+			"the numbers below card(s) are as many as the points of s",
+			"finite({i:num | i < card(s)}) ∧ card({i:num | i < card(s)}) = card(s)",
+			By(HasSizeBelowStrict.At(size), cardinality.HasSizeDef.At(below, size)))
+		_, _, matching := a.Obtain2As[Fun[A, Nat], Fun[Nat, A]](
+			"match s with the numbers below card(s)",
+			"∃f:(A → num). ∃g:(num → A). "+
+				"    (∀x:A. x ∈ s ⇒ f(x) ∈ {i:num | i < card(s)} ∧ g(f(x)) = x) ∧ "+
+				"    (∀i:num. i ∈ {j:num | j < card(s)} ⇒ g(i) ∈ s ∧ f(g(i)) = i)",
+			By(finite, count, cardinality.CardEqMutualInverses.At(s, below)),
+			Named("f", "g"))
+		inverse := a.Conjuncts(
+			matching,
+			"f numbers s below card(s), and g reads the number back",
+			"g sends the numbers below card(s) into s, and f reads them back")
+		one := a.Have(
+			"the numbering shifted by o is one-to-one",
+			"injective_on(s, λx:A. o + f(x))",
+			Simp(Fwd(functions.InjectiveOnDef)),
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				y := b.FixAs[A]("y")
+				same := b.Assume()
+				equal := b.Have(
+					"cancel the offset",
+					"f(x) = f(y)",
+					ByArith(same))
+				b.Show(
+					"read both points back through g",
+					By(same, equal, inverse[0].At(x), inverse[0].At(y)))
+			}))
+		bounds := a.Have(
+			"the shifted numbers lie from o on, below o + card(s)",
+			"∀x:A. x ∈ s ⇒ o ≤ o + f(x) ∧ o + f(x) < o + card(s)",
+			Derive(func(b *Argument) {
+				x := b.FixAs[A]("x")
+				in := b.Assume()
+				number := b.Have(
+					"x is numbered below card(s)",
+					"f(x) < card(s)",
+					BySets(in, inverse[0].At(x)))
+				b.Show(
+					"shift its number by o",
+					ByArith(number))
+			}))
+		a.Take(a.TermAs[Fun[A, Nat]]("λx:A. o + f(x)"))
+		a.Show(
+			"the shifted numbering",
+			By(one, bounds))
+	}),
+})}
+
+// RelabelIntoSegment — finitely many unknowns indexed by a finite set E are
+// the coordinates n, …, n + |E| − 1 of an assignment: E is numbered into
+// that segment by ι, and a property of a family indexed by E that reads it on
+// E alone holds of some family with values in k exactly when it holds of the
+// family e ↦ ρ(ι(e)) for some ρ with values in k that agrees with η below n.
+// A family is written into the segment through the inverse of the
+// numbering, η filling every other place.
+var RelabelIntoSegment = relabelIntoSegmentThm{family.Add(registry.ProofEntry{
+	Name: "RelabelIntoSegment",
+	Key:  "prop_6375a5019acffc6b",
+	Build: family.Theorem(Statement{
+		Binders:    "∀E:set(B). ∀n:num.",
+		Hypotheses: []string{"finite(E)"},
+		Conclusion: "∃ι:(B → num). " +
+			"    (∀e:B. e ∈ E ⇒ n ≤ ι(e) ∧ ι(e) < n + card(E)) ∧ " +
+			"    (∀k:set(A). ∀η:(num → A). ∀P:((B → A) → bool). " +
+			"        (∀i:num. η(i) ∈ k) ∧ (∀a b:(B → A). (∀e:B. e ∈ E ⇒ a(e) = b(e)) ⇒ (P(a) ⇔ P(b))) ⇒ " +
+			"        ((∃a:(B → A). (∀e:B. e ∈ E ⇒ a(e) ∈ k) ∧ P(a)) ⇔ " +
+			"            ∃ρ:(num → A). (∀i:num. ρ(i) ∈ k) ∧ (∀i:num. i < n ⇒ ρ(i) = η(i)) ∧ P(λe:B. ρ(ι(e)))))",
+	}, func(a *Argument, E *Expr[Set[B]], n *Expr[Nat], finite Fact) {
+		size := a.TermAs[Nat]("card(E)")
+		below := a.TermAs[Set[Nat]]("{i:num | i < card(E)}")
+		count := a.Have(
+			"the numbers below card(E) are as many as the members of E",
+			"finite({i:num | i < card(E)}) ∧ card({i:num | i < card(E)}) = card(E)",
+			By(HasSizeBelowStrict.At(size), cardinality.HasSizeDef.At(below, size)))
+		_, _, matching := a.Obtain2As[Fun[B, Nat], Fun[Nat, B]](
+			"match E with the numbers below card(E)",
+			"∃f:(B → num). ∃g:(num → B). "+
+				"    (∀e:B. e ∈ E ⇒ f(e) ∈ {i:num | i < card(E)} ∧ g(f(e)) = e) ∧ "+
+				"    (∀i:num. i ∈ {j:num | j < card(E)} ⇒ g(i) ∈ E ∧ f(g(i)) = i)",
+			By(finite, count, cardinality.CardEqMutualInverses.At(E, below)),
+			Named("f", "g"))
+		inverse := a.Have(
+			"f numbers E below card(E), g reads a number back, and g sends the numbers below card(E) into E",
+			"(∀e:B. e ∈ E ⇒ f(e) < card(E) ∧ g(f(e)) = e) ∧ (∀i:num. i < card(E) ⇒ g(i) ∈ E)",
+			BySets(matching))
+		bounds := a.Have(
+			"shifted by n, the numbers lie from n on, below n + card(E)",
+			"∀e:B. e ∈ E ⇒ n ≤ n + f(e) ∧ n + f(e) < n + card(E)",
+			Derive(func(b *Argument) {
+				b.FixAs[B]("e")
+				in := b.Assume()
+				b.Show(
+					"shift the number of e by n",
+					ByArith(in, inverse))
+			}))
+		extend := a.Have(
+			"a family with values in k is written into the segment of η",
+			Statement{
+				Binders: "∀k:set(A). ∀η:(num → A). ∀c:(B → A).",
+				Hypotheses: []string{
+					"∀i:num. η(i) ∈ k",
+					"∀e:B. e ∈ E ⇒ c(e) ∈ k",
+				},
+				Conclusion: "∃ρ:(num → A). " +
+					"    (∀i:num. ρ(i) ∈ k) ∧ (∀i:num. i < n ⇒ ρ(i) = η(i)) ∧ (∀e:B. e ∈ E ⇒ ρ(n + f(e)) = c(e))",
+			},
+			Derive(func(b *Argument) {
+				b.FixAs[Set[A]]("k")
+				b.FixAs[Fun[Nat, A]]("η")
+				b.FixAs[Fun[B, A]]("c")
+				values := b.Assume()
+				b.Take(b.TermAs[Fun[Nat, A]]("λi:num. COND(n ≤ i ∧ i < n + card(E), c(g(i - n)), η(i))"))
+				inK := b.Have(
+					"every value lies in k",
+					"∀i:num. COND(n ≤ i ∧ i < n + card(E), c(g(i - n)), η(i)) ∈ k",
+					Derive(func(d *Argument) {
+						d.FixAs[Nat]("i")
+						d.Cases(d.TermAs[Bool]("n ≤ i ∧ i < n + card(E)"))
+						d.When(
+							"in the segment the value is c at the member g(i − n) of E",
+							func(x *Argument, inside Fact) {
+								offset := x.Have(
+									"i − n is below card(E)",
+									"i - n < card(E)",
+									ByArith(inside))
+								x.Show(
+									"g sends i − n into E, where c lies in k",
+									By(inside, offset, inverse, values))
+							})
+						d.Otherwise(
+							"elsewhere the value is η(i)",
+							func(x *Argument, outside Fact) {
+								x.Show(
+									"η lies in k",
+									By(outside, values))
+							})
+					}))
+				agree := b.Have(
+					"below n the assignment is η",
+					"∀i:num. i < n ⇒ COND(n ≤ i ∧ i < n + card(E), c(g(i - n)), η(i)) = η(i)",
+					Derive(func(d *Argument) {
+						d.FixAs[Nat]("i")
+						early := d.Assume()
+						d.Show(
+							"i is before the segment",
+							ByArith(early))
+					}))
+				onE := b.Have(
+					"at n + f(e) the assignment is c(e)",
+					"∀e:B. e ∈ E ⇒ COND(n ≤ n + f(e) ∧ n + f(e) < n + card(E), c(g(n + f(e) - n)), η(n + f(e))) = c(e)",
+					Derive(func(d *Argument) {
+						d.FixAs[B]("e")
+						in := d.Assume()
+						place := d.Have(
+							"n + f(e) lies in the segment, and g reads its offset back as e",
+							"n ≤ n + f(e) ∧ n + f(e) < n + card(E) ∧ n + f(e) - n = f(e) ∧ g(f(e)) = e",
+							ByArith(in, inverse))
+						d.Show(
+							"so the assignment there is c(e)",
+							By(place))
+					}))
+				b.Show(
+					"this assignment",
+					By(inK, agree, onE))
+			}))
+		relabel := a.Have(
+			"a property read on E holds of a family exactly when it holds of one read off the segment",
+			Statement{
+				Binders: "∀k:set(A). ∀η:(num → A). ∀P:((B → A) → bool).",
+				Hypotheses: []string{
+					"∀i:num. η(i) ∈ k",
+					"∀a b:(B → A). (∀e:B. e ∈ E ⇒ a(e) = b(e)) ⇒ (P(a) ⇔ P(b))",
+				},
+				Conclusion: "(∃a:(B → A). (∀e:B. e ∈ E ⇒ a(e) ∈ k) ∧ P(a)) ⇔ " +
+					"∃ρ:(num → A). (∀i:num. ρ(i) ∈ k) ∧ (∀i:num. i < n ⇒ ρ(i) = η(i)) ∧ P(λe:B. ρ(n + f(e)))",
+			},
+			Derive(func(b *Argument) {
+				k := b.FixAs[Set[A]]("k")
+				eta := b.FixAs[Fun[Nat, A]]("η")
+				b.FixAs[Fun[Fun[B, A], Bool]]("P")
+				given := b.Conjuncts(
+					b.Assume(),
+					"η takes values in k",
+					"P reads its argument on E alone")
+				b.Iff()
+				b.Forward(
+					"write a family of values in k into the segment",
+					func(c *Argument, witness Fact) {
+						values, holds := c.UnpackAs[Fun[B, A]](witness, "a")
+						parts := c.Conjuncts(
+							holds,
+							"the family takes values in k on E",
+							"P holds of it")
+						rho, written := c.ObtainAs[Fun[Nat, A]](
+							"write it into the segment of η",
+							"∃ρ:(num → A). "+
+								"    (∀i:num. ρ(i) ∈ k) ∧ (∀i:num. i < n ⇒ ρ(i) = η(i)) ∧ (∀e:B. e ∈ E ⇒ ρ(n + f(e)) = a(e))",
+							By(given[0], parts[0], extend.At(k, eta, values)),
+							Named("ρ"))
+						c.Take(rho)
+						c.Show(
+							"read off the segment, the family has the same values on E, so P holds of it",
+							By(written, parts[1], given[1].At(c.TermAs[Fun[B, A]]("λe:B. ρ(n + f(e))"), values)))
+					})
+				b.Backward(
+					"read the family off the segment",
+					func(c *Argument, assignment Fact) {
+						_, holds := c.UnpackAs[Fun[Nat, A]](assignment, "ρ")
+						c.Take(c.TermAs[Fun[B, A]]("λe:B. ρ(n + f(e))"))
+						c.Show(
+							"its values lie in k",
+							By(holds))
+					})
+			}))
+		a.Take(a.TermAs[Fun[B, Nat]]("λe:B. n + f(e)"))
+		a.Show(
+			"n + f numbers E into the segment",
+			By(bounds, relabel))
+	}),
+})}
+
 // FiniteRangeRepeats — a map of the numbers up to N into a set of at most N
 // elements repeats a value: otherwise its image has N + 1 elements.
 var FiniteRangeRepeats = finiteRangeRepeatsThm{family.Add(registry.ProofEntry{
@@ -2296,4 +2539,32 @@ var FiniteRangeRepeats = finiteRangeRepeatsThm{family.Add(registry.ProofEntry{
 				"but C has at most N elements",
 				ByArith(finiteC, bound, size, inside, cardinality.CardSubset.At(values, C), cardinality.HasSizeDef))
 		}),
+})}
+
+// FiniteMissesTwo — a finite set of numbers misses two: it lies in a
+// segment 0 .. N, and N + 1 and N + 2 lie beyond.
+var FiniteMissesTwo = finiteMissesTwoThm{family.Add(registry.ProofEntry{
+	Name: "FiniteMissesTwo",
+	Key:  "prop_492296b80fa7e976",
+	Build: family.Theorem(Statement{
+		Binders:    "∀I:set(num).",
+		Hypotheses: []string{"finite(I)"},
+		Conclusion: "∃m n:num. m ∉ I ∧ n ∉ I ∧ m ≠ n",
+	}, func(a *Argument, I *Expr[Set[Nat]], finite Fact) {
+		N, bounded := a.ObtainAs[Nat](
+			"a finite set of numbers lies in a segment 0 .. N",
+			"∃N:num. I ⊆ 0 .. N",
+			By(finite, FiniteIffBounded))
+		next := a.TermAs[Nat]("N + 1")
+		after := a.TermAs[Nat]("N + 2")
+		a.Take(next)
+		a.Take(after)
+		a.Show(
+			"N + 1 and N + 2 exceed N, so they lie outside the segment and outside I, and they differ",
+			ByArith(
+				bounded,
+				MembershipFromZero.At(next, N),
+				MembershipFromZero.At(after, N),
+				set_basic.SubsetDef.At(I, a.TermAs[Set[Nat]]("0 .. N"))))
+	}),
 })}

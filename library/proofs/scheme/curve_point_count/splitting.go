@@ -19,8 +19,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_away"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
+	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/biaffine_rational_point"
 	"github.com/euc-ai/xugo/library/proofs/scheme/closed_divisor"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -37,8 +39,12 @@ var OverlapIdealGenerated = overlapIdealGeneratedThm{family.Add(registry.ProofEn
 	Name: "OverlapIdealGenerated",
 	Key:  "prop_d659d1532faf2c75",
 	Build: family.Theorem(Statement{
-		Binders:    "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀J:set(A).",
-		Hypotheses: []string{"subfield(M, K)", "«ambientCurve»", "ring_ideal(«overlap», J)"},
+		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀J:set(A).",
+		Hypotheses: []string{
+			"subfield(M, K)",
+			"smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁)",
+			"ring_ideal(«overlap», J)",
+		},
 		Conclusion: "ideal_span(«overlap», A₀ ∩ J) = J",
 		Abbrev: Abbrev{
 			{Name: "overlap", Text: "restrict_ring(field_ring(M), A₀₁)"},
@@ -59,7 +65,8 @@ var OverlapIdealGenerated = overlapIdealGeneratedThm{family.Add(registry.ProofEn
 			part := a.TermAs[Set[A]]("A₀ ∩ J")
 			span := a.TermAs[Set[A]]("ideal_span(«overlap», A₀ ∩ J)")
 			datum := a.Conjuncts(
-				GroupPremises(inField, curve, CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)),
+				GroupPremises(
+					inField, curve, curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)),
 				"k is a subfield of M",
 				"it lies in the chart",
 				"the chart is a subring of M",
@@ -168,13 +175,13 @@ var ClosedPointLiesOver = closedPointLiesOverThm{family.Add(registry.ProofEntry{
 		Binders: "∀M:field_on(A). ∀K L k l A₀ A₁ A₀₁ B₀ B₁ B₀₁:set(A). ∀t:A. ∀P Q:prod(set(A), set(A)).",
 		Hypotheses: []string{
 			"subfield(M, K)",
-			"«ambientCurve»",
+			"smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁)",
 			"subfield(M, L)",
 			"smooth_finite_curve(restrict_field(M, L), l, t, B₀, B₁, B₀₁)",
 			"A₀ ⊆ B₀",
 			"A₁ ⊆ B₁",
 			"A₀₁ ⊆ B₀₁",
-			"«ambientPoint»(P)",
+			"curve_closed_point(restrict_ring(field_ring(M), K), A₀, A₁, A₀₁, P)",
 			"curve_closed_point(restrict_ring(field_ring(M), L), B₀, B₁, B₀₁, Q)",
 			"fst(P) ≠ A₀",
 			"fst(Q) ≠ B₀",
@@ -208,9 +215,13 @@ var ClosedPointLiesOver = closedPointLiesOverThm{family.Add(registry.ProofEntry{
 					curve,
 					point,
 					properP,
+					smooth_curve.SmoothCurveOverLine.Read(functionField).At(k, A0, A1, A01, t),
 					a.Simplified(
-						smooth_curve.ClosedPointChart.Read(functionField).At(k, A0, A1, A01, t, P),
-						InAmbient)))
+						algebraic_curve.CurveLatticeData.Read(functionField).At(k, A0, A1, A01, t),
+						curve_constant_extension.InAmbient),
+					a.Simplified(
+						smooth_curve.ClosedPointChart.Read(functionField).At(A0, A1, A01, t, P),
+						curve_constant_extension.InAmbient)))
 			chartQ := a.Have(
 				"snd(Q) is whole exactly when t lies in fst(Q)",
 				"(snd(Q) = B₁ ⇒ t ∈ fst(Q)) ∧ (snd(Q) ≠ B₁ ⇒ t ∉ fst(Q))",
@@ -218,13 +229,17 @@ var ClosedPointLiesOver = closedPointLiesOverThm{family.Add(registry.ProofEntry{
 					bigCurve,
 					bigPoint,
 					properQ,
+					smooth_curve.SmoothCurveOverLine.Read(bigFunctionField).At(l, B0, B1, B01, t),
 					a.Simplified(
-						smooth_curve.ClosedPointChart.Read(bigFunctionField).At(l, B0, B1, B01, t, Q),
-						InAmbient)))
+						algebraic_curve.CurveLatticeData.Read(bigFunctionField).At(l, B0, B1, B01, t),
+						curve_constant_extension.InAmbient),
+					a.Simplified(
+						smooth_curve.ClosedPointChart.Read(bigFunctionField).At(B0, B1, B01, t, Q),
+						curve_constant_extension.InAmbient)))
 			inChart := a.Have(
 				"t lies in the chart",
 				"t ∈ A₀",
-				By(inField, curve, CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
+				By(inField, curve, curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
 			a.Cases(a.Term("t ∈ fst(Q)"))
 			a.When(
 				"t lies in both, so both second components are whole",
@@ -264,9 +279,13 @@ var ClosedPointLiesOver = closedPointLiesOverThm{family.Add(registry.ProofEntry{
 							point,
 							properP,
 							proper[1],
+							smooth_curve.SmoothCurveOverLine.Read(functionField).At(k, A0, A1, A01, t),
 							b.Simplified(
-								smooth_curve.ClosedPointContraction.Read(functionField).At(k, A0, A1, A01, t, P),
-								InAmbient)))
+								algebraic_curve.CurveLatticeData.Read(functionField).At(k, A0, A1, A01, t),
+								curve_constant_extension.InAmbient),
+							b.Simplified(
+								smooth_curve.ClosedPointContraction.Read(functionField).At(A0, A1, A01, t, P),
+								curve_constant_extension.InAmbient)))
 					contractedQ := b.Have(
 						"snd(Q) is B₁ in the extension of fst(Q)",
 						"snd(Q) = B₁ ∩ «extended»",
@@ -275,9 +294,13 @@ var ClosedPointLiesOver = closedPointLiesOverThm{family.Add(registry.ProofEntry{
 							bigPoint,
 							properQ,
 							proper[0],
+							smooth_curve.SmoothCurveOverLine.Read(bigFunctionField).At(l, B0, B1, B01, t),
 							b.Simplified(
-								smooth_curve.ClosedPointContraction.Read(bigFunctionField).At(l, B0, B1, B01, t, Q),
-								InAmbient)))
+								algebraic_curve.CurveLatticeData.Read(bigFunctionField).At(l, B0, B1, B01, t),
+								curve_constant_extension.InAmbient),
+							b.Simplified(
+								smooth_curve.ClosedPointContraction.Read(bigFunctionField).At(B0, B1, B01, t, Q),
+								curve_constant_extension.InAmbient)))
 					maximal := b.Have(
 						"fst(Q) is a maximal ideal of B₀",
 						"maximal_ideal(restrict_ring(field_ring(M), B₀), fst(Q))",
@@ -295,9 +318,13 @@ var ClosedPointLiesOver = closedPointLiesOverThm{family.Add(registry.ProofEntry{
 							bigCurve,
 							maximal,
 							misses,
+							smooth_curve.SmoothCurveOverLine.Read(bigFunctionField).At(l, B0, B1, B01, t),
 							b.Simplified(
-								smooth_curve.ChartMaximalLocalizes.Read(bigFunctionField).At(l, B0, B1, B01, t, first),
-								InAmbient)))
+								algebraic_curve.CurveLatticeData.Read(bigFunctionField).At(l, B0, B1, B01, t),
+								curve_constant_extension.InAmbient),
+							b.Simplified(
+								smooth_curve.ChartMaximalLocalizes.Read(bigFunctionField).At(B0, B1, B01, t, first),
+								curve_constant_extension.InAmbient)))
 					rings := b.Have(
 						"the overlaps are subrings of M, and A₀ lies in the smaller",
 						"subring(field_ring(M), A₀₁) ∧ A₀ ⊆ A₀₁ ∧ subring(field_ring(M), B₀₁)",
@@ -306,8 +333,8 @@ var ClosedPointLiesOver = closedPointLiesOverThm{family.Add(registry.ProofEntry{
 							curve,
 							bigField,
 							bigCurve,
-							CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t),
-							CurveChartsInField.Read(M).At(L, l, B0, B1, B01, t)))
+							curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t),
+							curve_constant_extension.CurveChartsInField.Read(M).At(L, l, B0, B1, B01, t)))
 					contraction := b.Have(
 						"the extension of fst(Q) meets the smaller overlap in an ideal",
 						"ring_ideal(«overlap», A₀₁ ∩ «extended»)",
@@ -336,8 +363,8 @@ var ClosedPointLiesOver = closedPointLiesOverThm{family.Add(registry.ProofEntry{
 						By(
 							inField,
 							curve,
-							CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t),
-							CurveChartsInField.Read(M).At(K, k, A1, A0, A01, inverse)))
+							curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t),
+							curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A1, A0, A01, inverse)))
 					b.Show(
 						"so A₁ meets snd(Q) in snd(P)",
 						BySets(contractedQ, contractedP, generated, otherInOverlap, in1))
@@ -353,66 +380,75 @@ var ClosedPointLiesOver = closedPointLiesOverThm{family.Add(registry.ProofEntry{
 // lies over P.
 var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointSplittingAtChart",
-	Key:  "prop_220c015603ac23b",
+	Key:  "prop_694d265ba61980db",
 	Build: family.Theorem(Statement{
 		Abbrev: Abbrev{
-			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), r)"},
-			{Name: "composite", Text: "constant_composite(M, K, «constants»)"},
-			{Name: "chart", Text: "λX:set(A). constant_chart(field_ring(M), «constants», X)"},
-			{Name: "extRing", Text: "restrict_ring(field_ring(M), «composite»)"},
-			{Name: "extCurve", Text: "smooth_finite_curve(restrict_field(M, «composite»), " +
+			{Name: "constants", Text: "finite_constants(field_ring(X.ambient), card(X.constants), r)"},
+			{Name: "composite", Text: "constant_composite(X.ambient, X.functions, «constants»)"},
+			{Name: "chart", Text: "λC:set(A). constant_chart(field_ring(X.ambient), «constants», C)"},
+			{Name: "extRing", Text: "restrict_ring(field_ring(X.ambient), «composite»)"},
+			{Name: "extCurve", Text: "smooth_finite_curve(restrict_field(X.ambient, «composite»), " +
 				"    «constants», " +
-				"    t, " +
-				"    «chart»(A₀), " +
-				"    «chart»(A₁), " +
-				"    «chart»(A₀₁))"},
+				"    X.coordinate, " +
+				"    «chart»(X.chart0), " +
+				"    «chart»(X.chart1), " +
+				"    «chart»(X.overlap))"},
 			{Name: "extPoint", Text: "λQ:prod(set(A), set(A)). " +
-				"    curve_closed_point(«extRing», «chart»(A₀), «chart»(A₁), «chart»(A₀₁), Q)"},
+				"    curve_closed_point(«extRing», «chart»(X.chart0), «chart»(X.chart1), «chart»(X.overlap), Q)"},
 			{Name: "closedOver", Text: "{Q:prod(set(A), set(A)) | " +
-				"    «extPoint»(Q) ∧ (A₀ ∩ fst(Q), A₁ ∩ snd(Q)) = P}"},
-			{Name: "maximal", Text: "λn:set(A). maximal_ideal(restrict_ring(field_ring(M), «chart»(A₀)), n)"},
-			{Name: "ideals", Text: "{n:set(A) | «maximal»(n) ∧ n ∩ A₀ = fst(P)}"},
-			{Name: "residues", Text: "quotient_module(restrict_module(regular_module(field_ring(M)), A₀), " +
-				"    fst(P))"},
-			{Name: "degree", Text: "module_dim(restrict_ring(field_ring(M), k), «residues»)"},
+				"    «extPoint»(Q) ∧ (X.chart0 ∩ fst(Q), X.chart1 ∩ snd(Q)) = P}"},
+			{Name: "maximal", Text: "λn:set(A). " +
+				"    maximal_ideal(restrict_ring(field_ring(X.ambient), «chart»(X.chart0)), n)"},
+			{Name: "ideals", Text: "{n:set(A) | «maximal»(n) ∧ n ∩ X.chart0 = fst(P)}"},
+			{Name: "residues", Text: "quotient_module( " +
+				"    restrict_module(regular_module(field_ring(X.ambient)), X.chart0), fst(P))"},
+			{Name: "degree", Text: "module_dim(restrict_ring(field_ring(X.ambient), X.constants), «residues»)"},
 			{Name: "gcd", Text: "nat_gcd(«degree», r)"},
 			{Name: "index", Text: "λn:set(A). " +
-				"    module_dim(restrict_ring(field_ring(M), «constants»), " +
-				"        quotient_module(restrict_module(regular_module(field_ring(M)), «chart»(A₀)), n))"},
+				"    module_dim(restrict_ring(field_ring(X.ambient), «constants»), " +
+				"        quotient_module( " +
+				"            restrict_module(regular_module(field_ring(X.ambient)), «chart»(X.chart0)), n))"},
 			{Name: "first", Text: "λQ:prod(set(A), set(A)). fst(Q)"},
 		},
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀r:num. ∀P:prod(set(A), set(A)).",
+		Binders: "∀X:geometric_curve_on(A). ∀r:num. ∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«ambientCurve»",
 			"0 < r",
 			"«ambientPoint»(P)",
-			"fst(P) ≠ A₀",
+			"fst(P) ≠ X.chart0",
 		},
 		Conclusion: "has_size(«closedOver», «gcd») ∧ " +
 			"(∀Q:prod(set(A), set(A)). " +
-			"    Q ∈ «closedOver» ⇒ fst(Q) ≠ «chart»(A₀) ∧ «index»(fst(Q)) * «gcd» = «degree»)",
+			"    Q ∈ «closedOver» ⇒ fst(Q) ≠ «chart»(X.chart0) ∧ «index»(fst(Q)) * «gcd» = «degree»)",
 	},
 		func(
 			a *Argument,
-			M field.FieldFact[on.M],
-			K, k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
+			x Fact,
 			r *Expr[Nat],
 			P *Expr[Prod[Set[A], Set[A]]],
-			closed, inField, curve, positive, point, proper Fact,
+			positive, point, proper Fact,
 		) {
+			curveX := smooth_curve.ReadGeometricCurve(a, x)
+			M, K, k, A0, A1, A01, t :=
+				curveX.Ambient,
+				curveX.Functions,
+				curveX.Constants,
+				curveX.Chart0,
+				curveX.Chart1,
+				curveX.Overlap,
+				curveX.Coordinate
+			closed, inField := curveX.Closed, curveX.Subfield
+			curve := curveX.Smooth
+			smooth := a.Unfolded(curve, smooth_curve.SmoothFiniteFieldCurveDef)
 			functionField := a.Have(
 				"K is a field under M's operations",
-				"field_on(restrict_field(M, K))",
+				"field_on(restrict_field(X.ambient, X.functions))",
 				By(inField, field.SubfieldFieldOn.Read(M).At(K)))
-			ops := a.TermAs[FieldOps[A]]("M")
+			ops := a.TermAs[FieldOps[A]]("X.ambient")
 			constants := a.TermAs[Set[A]]("«constants»")
 			composite := a.TermAs[Set[A]]("«composite»")
-			chart0 := a.TermAs[Set[A]]("«chart»(A₀)")
-			chart1 := a.TermAs[Set[A]]("«chart»(A₁)")
-			chart01 := a.TermAs[Set[A]]("«chart»(A₀₁)")
+			chart0 := a.TermAs[Set[A]]("«chart»(X.chart0)")
+			chart1 := a.TermAs[Set[A]]("«chart»(X.chart1)")
+			chart01 := a.TermAs[Set[A]]("«chart»(X.overlap)")
 			ideal := a.TermAs[Set[A]]("fst(P)")
 			closedOver := a.TermAs[Set[Prod[Set[A], Set[A]]]]("«closedOver»")
 			ideals := a.TermAs[Set[Set[A]]]("«ideals»")
@@ -420,21 +456,20 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 			gcd := a.TermAs[Nat]("«gcd»")
 			regular := a.Have(
 				"the function field is regular over k in M",
-				"regular_function_field(M, k, K)",
-				By(inField, curve, SmoothCurveRegular.Read(M).At(K, k, A0, A1, A01, t)))
-			smooth := a.Unfolded(curve, smooth_curve.SmoothFiniteFieldCurveDef)
+				"regular_function_field(X.ambient, X.constants, X.functions)",
+				By(inField, curve, curve_constant_extension.SmoothCurveRegular.Read(M).At(K, k, A0, A1, A01, t)))
 			finiteK := a.Have(
 				"the constants of a smooth curve are finite",
-				"finite(k)",
+				"finite(X.constants)",
 				By(smooth))
 			data := a.Have(
 				"l is a finite subfield of M holding k, and the composite is a subfield",
-				"subfield(M, «constants») ∧ subfield(M, «composite»)",
+				"subfield(X.ambient, «constants») ∧ subfield(X.ambient, «composite»)",
 				By(closed, regular, finiteK, positive, constant_galois.ConstantCompositeData.Read(M).At(K, k, r)))
 			chartData := a.Have(
 				"the chart A₀ is a subring of M between k and K",
-				"subring(field_ring(M), A₀) ∧ A₀ ⊆ K ∧ k ⊆ A₀",
-				By(inField, smooth, CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
+				"subring(field_ring(X.ambient), X.chart0) ∧ X.chart0 ⊆ X.functions ∧ X.constants ⊆ X.chart0",
+				By(inField, smooth, algebraic_curve.CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
 			extended := a.Have(
 				"the extended datum is a smooth curve",
 				"«extCurve»",
@@ -443,10 +478,10 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 					inField,
 					curve,
 					positive,
-					SmoothCurveConstantExtension.Read(M).At(K, k, A0, A1, A01, t, r)))
+					curve_constant_extension.SmoothCurveConstantExtension.Read(x).At(r)))
 			maximal := a.Have(
 				"fst(P) is a maximal ideal of A₀",
-				"maximal_ideal(restrict_ring(field_ring(M), A₀), fst(P))",
+				"maximal_ideal(restrict_ring(field_ring(X.ambient), X.chart0), fst(P))",
 				By(
 					point,
 					proper,
@@ -455,23 +490,29 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 					module_record.RestrictRingTwice))
 			extendedField := a.Have(
 				"the composite is a field under M's operations",
-				"field_on(restrict_field(M, «composite»))",
+				"field_on(restrict_field(X.ambient, «composite»))",
 				By(data, field.SubfieldFieldOn.Read(M).At(composite)))
+			extendedDedekind := a.Simplified(
+				GroupPremises(
+					extended,
+					closed_divisor.SmoothCurveDedekind.Read(extendedField).At(constants, chart0, chart1, chart01, t)),
+				curve_constant_extension.InAmbient)
 			finiteResidues := a.Have(
-				"fst(P) has finite degree over k",
-				"finite_dimensional(restrict_ring(field_ring(M), k), «residues»)",
+				"fst(P) has finite degree over X.constants",
+				"finite_dimensional(restrict_ring(field_ring(X.ambient), X.constants), «residues»)",
 				By(
 					curve,
+					smooth_curve.SmoothCurveOverLine.Read(functionField).At(k, A0, A1, A01, t),
 					point,
 					proper,
 					a.Simplified(
 						smooth_curve.ClosedPointResidue.Read(functionField).At(k, A0, A1, A01, t, P),
-						InAmbient),
+						curve_constant_extension.InAmbient),
 					biaffine_rational_point.PointOnChartZero.At(A0, A1, P)))
 			split := a.Have(
 				"the maximal ideals of the extended chart over fst(P) number gcd(d, r)",
 				"has_size(«ideals», «gcd») ∧ "+
-					"(∀n:set(A). «maximal»(n) ∧ n ∩ A₀ = fst(P) ⇒ «index»(n) * «gcd» = «degree»)",
+					"(∀n:set(A). «maximal»(n) ∧ n ∩ X.chart0 = fst(P) ⇒ «index»(n) * «gcd» = «degree»)",
 				By(
 					closed,
 					regular,
@@ -483,16 +524,16 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 					constant_splitting.MaximalIdealSplitting.Read(M).At(K, k, A0, ideal, r)))
 			inCarrier := a.Have(
 				"the charts and the overlap lie in the carrier of M",
-				"A₀ ⊆ M.carrier ∧ A₁ ⊆ M.carrier ∧ A₀₁ ⊆ M.carrier",
+				"X.chart0 ⊆ X.ambient.carrier ∧ X.chart1 ⊆ X.ambient.carrier ∧ X.overlap ⊆ X.ambient.carrier",
 				By(
 					inField,
 					smooth,
-					CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t),
+					algebraic_curve.CurveOverLineChartsInField.Read(M).At(K, k, A0, A1, A01, t),
 					field.SubfieldSubset.At(ops, K),
 					set_order.SubsetTrans))
 			inclusions := a.Have(
 				"each lies in its extension",
-				"A₀ ⊆ «chart»(A₀) ∧ A₁ ⊆ «chart»(A₁) ∧ A₀₁ ⊆ «chart»(A₀₁)",
+				"X.chart0 ⊆ «chart»(X.chart0) ∧ X.chart1 ⊆ «chart»(X.chart1) ∧ X.overlap ⊆ «chart»(X.overlap)",
 				By(
 					data,
 					inCarrier,
@@ -504,16 +545,16 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 				Statement{
 					Binders:    "∀Q:prod(set(A), set(A)).",
 					Hypotheses: []string{"Q ∈ «closedOver»"},
-					Conclusion: "«extPoint»(Q) ∧ A₀ ∩ fst(Q) = fst(P) ∧ A₁ ∩ snd(Q) = snd(P)",
+					Conclusion: "«extPoint»(Q) ∧ X.chart0 ∩ fst(Q) = fst(P) ∧ X.chart1 ∩ snd(Q) = snd(P)",
 				},
 				Derive(func(b *Argument) {
 					b.FixAs[Prod[Set[A], Set[A]]]()
 					inOver := b.Assume()
-					onFirst := b.TermAs[Set[A]]("A₀ ∩ fst(Q)")
-					onSecond := b.TermAs[Set[A]]("A₁ ∩ snd(Q)")
+					onFirst := b.TermAs[Set[A]]("X.chart0 ∩ fst(Q)")
+					onSecond := b.TermAs[Set[A]]("X.chart1 ∩ snd(Q)")
 					contractions := b.Have(
 						"Q is a closed point whose pair of contractions is P",
-						"«extPoint»(Q) ∧ (A₀ ∩ fst(Q), A₁ ∩ snd(Q)) = P",
+						"«extPoint»(Q) ∧ (X.chart0 ∩ fst(Q), X.chart1 ∩ snd(Q)) = P",
 						BySets(inOver))
 					b.Show(
 						"the pair of contractions is P",
@@ -524,13 +565,13 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 				Statement{
 					Binders:    "∀Q:prod(set(A), set(A)).",
 					Hypotheses: []string{"Q ∈ «closedOver»"},
-					Conclusion: "fst(Q) ≠ «chart»(A₀) ∧ «maximal»(fst(Q)) ∧ fst(Q) ∩ A₀ = fst(P)",
+					Conclusion: "fst(Q) ≠ «chart»(X.chart0) ∧ «maximal»(fst(Q)) ∧ fst(Q) ∩ X.chart0 = fst(P)",
 				},
 				Derive(func(b *Argument) {
 					Q := b.FixAs[Prod[Set[A], Set[A]]]()
 					closedOver := b.Have(
 						"Q is a closed point over P",
-						"«extPoint»(Q) ∧ A₀ ∩ fst(Q) = fst(P) ∧ A₁ ∩ snd(Q) = snd(P)",
+						"«extPoint»(Q) ∧ X.chart0 ∩ fst(Q) = fst(P) ∧ X.chart1 ∩ snd(Q) = snd(P)",
 						By(components.At(Q), b.Assume()))
 					parts := b.Conjuncts(
 						closedOver,
@@ -539,7 +580,7 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 						"snd(Q) lies over snd(P)")
 					notWhole := b.Have(
 						"fst(Q) is not the whole extended chart, as fst(P) is not the whole chart",
-						"fst(Q) ≠ «chart»(A₀)",
+						"fst(Q) ≠ «chart»(X.chart0)",
 						BySets(inclusions, parts[1], proper))
 					maximalQ := b.Have(
 						"fst(Q) is a maximal ideal of the extended chart",
@@ -548,7 +589,7 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 							parts[0],
 							notWhole,
 							smooth_curve.ClosedPointMaximal.At(
-								b.TermAs[RingOps[A]]("restrict_ring(field_ring(M), «composite»)"),
+								b.TermAs[RingOps[A]]("restrict_ring(field_ring(X.ambient), «composite»)"),
 								chart0,
 								chart1,
 								chart01,
@@ -563,7 +604,7 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 				"a maximal ideal over fst(P) is the first component of a point over P",
 				Statement{
 					Binders:    "∀n:set(A).",
-					Hypotheses: []string{"«maximal»(n)", "n ∩ A₀ = fst(P)"},
+					Hypotheses: []string{"«maximal»(n)", "n ∩ X.chart0 = fst(P)"},
 					Conclusion: "∃Q:prod(set(A), set(A)). Q ∈ «closedOver» ∧ fst(Q) = n",
 				},
 				Derive(func(b *Argument) {
@@ -578,25 +619,26 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 						By(
 							extended,
 							nParts[0],
+							smooth_curve.SmoothCurveOverLine.Read(extendedField).At(constants, chart0, chart1, chart01, t),
 							b.Simplified(
-								smooth_curve.ChartMaximalClosedPoint.Read(extendedField).At(
+								smooth_curve.CurveMaximalClosedPoint.Read(extendedField).At(
 									constants, chart0, chart1, chart01, t, n),
-								InAmbient)))
+								curve_constant_extension.InAmbient)))
 					qParts := b.Conjuncts(
 						qData,
 						"Q is a closed point of the extended curve",
 						"its first component is n")
 					onFirst := b.Have(
 						"fst(Q) lies over fst(P)",
-						"A₀ ∩ fst(Q) = fst(P)",
+						"X.chart0 ∩ fst(Q) = fst(P)",
 						BySets(nParts[1], qParts[1]))
 					notWhole := b.Have(
 						"fst(Q) is not the whole extended chart",
-						"fst(Q) ≠ «chart»(A₀)",
+						"fst(Q) ≠ «chart»(X.chart0)",
 						BySets(inclusions, onFirst, proper))
 					onSecond := b.Have(
 						"so snd(Q) lies over snd(P)",
-						"A₁ ∩ snd(Q) = snd(P)",
+						"X.chart1 ∩ snd(Q) = snd(P)",
 						By(
 							inField,
 							curve,
@@ -612,7 +654,7 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 								K, composite, k, constants, A0, A1, A01, chart0, chart1, chart01, t, P, Q)))
 					pairOver := b.Have(
 						"the pair of its contractions is P",
-						"(A₀ ∩ fst(Q), A₁ ∩ snd(Q)) = P",
+						"(X.chart0 ∩ fst(Q), X.chart1 ∩ snd(Q)) = P",
 						By(Normalized, onFirst, onSecond, pairs.PairEta.At(P)))
 					inOver := b.Have(
 						"Q is a point over P",
@@ -633,21 +675,24 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 						"x is a point over P",
 						"y is a point over P",
 						"they have one first component")
+					below := b.Have(
+						"so the first component of x lies in that of y",
+						"fst(x) ⊆ fst(y)",
+						BySets(pair[2]))
 					b.Show(
 						"a closed point proper in a chart is determined by that chart",
 						By(
-							extended,
 							components.At(x),
 							components.At(y),
 							intoIdeals.At(y),
 							pair[0],
 							pair[1],
-							pair[2],
-							set_order.SubsetRefl.At(b.TermAs[Set[A]]("fst(y)")),
+							below,
+							extendedDedekind,
 							b.Simplified(
 								closed_divisor.ClosedPointChartBelow.Read(extendedField).At(
 									constants, chart0, chart1, chart01, t, x, y),
-								InAmbient)))
+								curve_constant_extension.InAmbient)))
 				}))
 			injective := a.Have(
 				"so the first component is one-to-one on the points over P",
@@ -662,7 +707,7 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 						"the first component of a point over P is maximal, over fst(P)",
 						BySets(b.Have(
 							"fst(Q) is maximal over fst(P)",
-							"fst(Q) ≠ «chart»(A₀) ∧ «maximal»(fst(Q)) ∧ fst(Q) ∩ A₀ = fst(P)",
+							"fst(Q) ≠ «chart»(X.chart0) ∧ «maximal»(fst(Q)) ∧ fst(Q) ∩ X.chart0 = fst(P)",
 							By(intoIdeals.At(Q), b.Assume()))))
 				}))
 			inIdeals := a.Have(
@@ -676,7 +721,7 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 					n := b.FixAs[Set[A]]()
 					parts := b.Have(
 						"n is maximal over fst(P)",
-						"«maximal»(n) ∧ n ∩ A₀ = fst(P)",
+						"«maximal»(n) ∧ n ∩ X.chart0 = fst(P)",
 						BySets(b.Assume()))
 					Q, qData := b.ObtainAs[Prod[Set[A], Set[A]]](
 						"it is the first component of a point Q over P",
@@ -703,7 +748,7 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 				Statement{
 					Binders:    "∀Q:prod(set(A), set(A)).",
 					Hypotheses: []string{"Q ∈ «closedOver»"},
-					Conclusion: "fst(Q) ≠ «chart»(A₀) ∧ «index»(fst(Q)) * «gcd» = «degree»",
+					Conclusion: "fst(Q) ≠ «chart»(X.chart0) ∧ «index»(fst(Q)) * «gcd» = «degree»",
 				},
 				Derive(func(b *Argument) {
 					Q := b.FixAs[Prod[Set[A], Set[A]]]()
@@ -725,106 +770,105 @@ var ClosedPointSplittingAtChart = closedPointSplittingAtChartThm{family.Add(regi
 // carried back by exchanging the two components of a point.
 var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntry{
 	Name: "ClosedPointSplitting",
-	Key:  "prop_62e22655e6121117",
+	Key:  "prop_c1e21013ee31102a",
 	Build: family.Theorem(Statement{
 		Abbrev: Abbrev{
-			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), r)"},
-			{Name: "composite", Text: "constant_composite(M, K, «constants»)"},
-			{Name: "chart", Text: "λX:set(A). constant_chart(field_ring(M), «constants», X)"},
-			{Name: "extRing", Text: "restrict_ring(field_ring(M), «composite»)"},
-			{Name: "extCurve", Text: "smooth_finite_curve(restrict_field(M, «composite»), " +
+			{Name: "constants", Text: "finite_constants(field_ring(X.ambient), card(X.constants), r)"},
+			{Name: "composite", Text: "constant_composite(X.ambient, X.functions, «constants»)"},
+			{Name: "chart", Text: "λC:set(A). constant_chart(field_ring(X.ambient), «constants», C)"},
+			{Name: "extRing", Text: "restrict_ring(field_ring(X.ambient), «composite»)"},
+			{Name: "extCurve", Text: "smooth_finite_curve(restrict_field(X.ambient, «composite»), " +
 				"    «constants», " +
-				"    t, " +
-				"    «chart»(A₀), " +
-				"    «chart»(A₁), " +
-				"    «chart»(A₀₁))"},
+				"    X.coordinate, " +
+				"    «chart»(X.chart0), " +
+				"    «chart»(X.chart1), " +
+				"    «chart»(X.overlap))"},
 			{Name: "extPoint", Text: "λQ:prod(set(A), set(A)). " +
-				"    curve_closed_point(«extRing», «chart»(A₀), «chart»(A₁), «chart»(A₀₁), Q)"},
+				"    curve_closed_point(«extRing», «chart»(X.chart0), «chart»(X.chart1), «chart»(X.overlap), Q)"},
 			{Name: "swappedPoint", Text: "λQ:prod(set(A), set(A)). " +
-				"    curve_closed_point(«extRing», «chart»(A₁), «chart»(A₀), «chart»(A₀₁), Q)"},
+				"    curve_closed_point(«extRing», «chart»(X.chart1), «chart»(X.chart0), «chart»(X.overlap), Q)"},
 			{Name: "extDegree", Text: "λQ:prod(set(A), set(A)). " +
-				"    curve_closed_degree(«extRing», «constants», «chart»(A₀), «chart»(A₁), Q)"},
+				"    curve_closed_degree(«extRing», «constants», «chart»(X.chart0), «chart»(X.chart1), Q)"},
 			{Name: "closedOver", Text: "{Q:prod(set(A), set(A)) | " +
-				"    «extPoint»(Q) ∧ (A₀ ∩ fst(Q), A₁ ∩ snd(Q)) = P}"},
+				"    «extPoint»(Q) ∧ (X.chart0 ∩ fst(Q), X.chart1 ∩ snd(Q)) = P}"},
 			{Name: "swappedOver", Text: "{Q:prod(set(A), set(A)) | " +
-				"    «swappedPoint»(Q) ∧ (A₁ ∩ fst(Q), A₀ ∩ snd(Q)) = (snd(P), fst(P))}"},
+				"    «swappedPoint»(Q) ∧ (X.chart1 ∩ fst(Q), X.chart0 ∩ snd(Q)) = (snd(P), fst(P))}"},
 			{Name: "gcd", Text: "nat_gcd(«ambientPointDegree»(P), r)"},
 			{Name: "local", Text: "λS:set(A). λI:set(A). " +
-				"    module_dim(restrict_ring(field_ring(M), k), " +
-				"        quotient_module(restrict_module(regular_module(field_ring(M)), S), I))"},
+				"    module_dim(restrict_ring(field_ring(X.ambient), X.constants), " +
+				"        quotient_module(restrict_module(regular_module(field_ring(X.ambient)), S), I))"},
 			{Name: "extLocal", Text: "λS:set(A). λI:set(A). " +
-				"    module_dim(restrict_ring(field_ring(M), «constants»), " +
-				"        quotient_module(restrict_module(regular_module(field_ring(M)), S), I))"},
+				"    module_dim(restrict_ring(field_ring(X.ambient), «constants»), " +
+				"        quotient_module(restrict_module(regular_module(field_ring(X.ambient)), S), I))"},
 			{Name: "swap", Text: "λQ:prod(set(A), set(A)). (snd(Q), fst(Q))"},
 		},
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀r:num. ∀P:prod(set(A), set(A)).",
+		Binders: "∀X:geometric_curve_on(A). ∀r:num. ∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«ambientCurve»",
 			"0 < r",
 			"«ambientPoint»(P)",
 		},
 		Conclusion: "card(«closedOver») = «gcd» ∧ " +
 			"(∀Q:prod(set(A), set(A)). " +
-			"    «extPoint»(Q) ∧ (A₀ ∩ fst(Q), A₁ ∩ snd(Q)) = P ⇒ " +
+			"    «extPoint»(Q) ∧ (X.chart0 ∩ fst(Q), X.chart1 ∩ snd(Q)) = P ⇒ " +
 			"    «extDegree»(Q) * «gcd» = «ambientPointDegree»(P))",
 	},
 		func(
 			a *Argument,
-			M field.FieldFact[on.M],
-			K, k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
+			x Fact,
 			r *Expr[Nat],
 			P *Expr[Prod[Set[A], Set[A]]],
-			closed, inField, curve, positive, point Fact,
+			positive, point Fact,
 		) {
-			ops := a.TermAs[FieldOps[A]]("M")
+			curveX := smooth_curve.ReadGeometricCurve(a, x)
+			M, K, k, A0, A1, A01, t :=
+				curveX.Ambient,
+				curveX.Functions,
+				curveX.Constants,
+				curveX.Chart0,
+				curveX.Chart1,
+				curveX.Overlap,
+				curveX.Coordinate
+			closed, inField, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
+			ops := a.TermAs[FieldOps[A]]("X.ambient")
 			constants := a.TermAs[Set[A]]("«constants»")
 			composite := a.TermAs[Set[A]]("«composite»")
-			chart0 := a.TermAs[Set[A]]("«chart»(A₀)")
-			chart1 := a.TermAs[Set[A]]("«chart»(A₁)")
-			chart01 := a.TermAs[Set[A]]("«chart»(A₀₁)")
+			chart0 := a.TermAs[Set[A]]("«chart»(X.chart0)")
+			chart1 := a.TermAs[Set[A]]("«chart»(X.chart1)")
+			chart01 := a.TermAs[Set[A]]("«chart»(X.overlap)")
 			closedOver := a.TermAs[Set[Prod[Set[A], Set[A]]]]("«closedOver»")
 			inDegree := a.Have(
 				"the degree of P is that of its proper component",
-				"«ambientPointDegree»(P) = «local»(point_chart(A₀, A₁, P), point_ideal(A₀, P))",
+				"«ambientPointDegree»(P) = «local»(point_chart(X.chart0, X.chart1, P), point_ideal(X.chart0, P))",
 				By(smooth_curve.ClosedPointDegreeInField.At(ops, K, k, A0, A1, P)))
-			a.Cases(a.Term("fst(P) = A₀"))
+			a.Cases(a.Term("fst(P) = X.chart0"))
 			a.Otherwise(
 				"P is proper in the chart A₀: this is the splitting at that chart",
 				func(b *Argument, proper Fact) {
 					degree := b.Have(
 						"the degree of P is the degree of fst(P) over k",
-						"«ambientPointDegree»(P) = «local»(A₀, fst(P))",
+						"«ambientPointDegree»(P) = «local»(X.chart0, fst(P))",
 						By(inDegree, proper, biaffine_rational_point.PointOnChartZero.At(A0, A1, P)))
 					splitting := b.Have(
 						"the splitting at the chart",
-						"has_size(«closedOver», nat_gcd(«local»(A₀, fst(P)), r)) ∧ "+
+						"has_size(«closedOver», nat_gcd(«local»(X.chart0, fst(P)), r)) ∧ "+
 							"(∀Q:prod(set(A), set(A)). "+
 							"    Q ∈ «closedOver» ⇒ "+
-							"    fst(Q) ≠ «chart»(A₀) ∧ "+
-							"    «extLocal»(«chart»(A₀), fst(Q)) * nat_gcd(«local»(A₀, fst(P)), r) = «local»(A₀, fst(P)))",
-						By(
-							closed,
-							inField,
-							curve,
-							positive,
-							point,
-							proper,
-							ClosedPointSplittingAtChart.Read(M).At(K, k, A0, A1, A01, t, r, P)))
+							"    fst(Q) ≠ «chart»(X.chart0) ∧ "+
+							"    «extLocal»(«chart»(X.chart0), fst(Q)) * nat_gcd(«local»(X.chart0, fst(P)), r) = "+
+							"    «local»(X.chart0, fst(P)))",
+						By(closed, inField, curve, positive, point, proper, ClosedPointSplittingAtChart.Read(x).At(r, P)))
 					count := b.Have(
 						"the count",
 						"card(«closedOver») = «gcd»",
 						By(
 							splitting,
 							degree,
-							cardinality.CardOfSized.At(closedOver, b.TermAs[Nat]("nat_gcd(«local»(A₀, fst(P)), r)"))))
+							cardinality.CardOfSized.At(closedOver, b.TermAs[Nat]("nat_gcd(«local»(X.chart0, fst(P)), r)"))))
 					each := b.Have(
 						"the degrees",
 						Statement{
 							Binders:    "∀Q:prod(set(A), set(A)).",
-							Hypotheses: []string{"«extPoint»(Q)", "(A₀ ∩ fst(Q), A₁ ∩ snd(Q)) = P"},
+							Hypotheses: []string{"«extPoint»(Q)", "(X.chart0 ∩ fst(Q), X.chart1 ∩ snd(Q)) = P"},
 							Conclusion: "«extDegree»(Q) * «gcd» = «ambientPointDegree»(P)",
 						},
 						Derive(func(c *Argument) {
@@ -836,12 +880,13 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 								BySets(onP))
 							parts := c.Have(
 								"Q is proper in the extended chart, of the degree found",
-								"fst(Q) ≠ «chart»(A₀) ∧ "+
-									"«extLocal»(«chart»(A₀), fst(Q)) * nat_gcd(«local»(A₀, fst(P)), r) = «local»(A₀, fst(P))",
+								"fst(Q) ≠ «chart»(X.chart0) ∧ "+
+									"«extLocal»(«chart»(X.chart0), fst(Q)) * nat_gcd(«local»(X.chart0, fst(P)), r) = "+
+									"«local»(X.chart0, fst(P))",
 								By(splitting, inOver))
 							degreeQ := c.Have(
 								"its degree reads at the chart over A₀",
-								"«extDegree»(Q) = «extLocal»(«chart»(A₀), fst(Q))",
+								"«extDegree»(Q) = «extLocal»(«chart»(X.chart0), fst(Q))",
 								By(
 									parts,
 									smooth_curve.ClosedPointDegreeInField.At(ops, composite, constants, chart0, chart1, Q),
@@ -860,26 +905,29 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 					swapped := b.TermAs[Prod[Set[A], Set[A]]]("(snd(P), fst(P))")
 					otherCurve := b.Have(
 						"the curve read from its other chart",
-						"smooth_finite_curve(restrict_field(M, K), k, M.inv(t), A₁, A₀, A₀₁)",
-						By(inField, curve, CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
-					functionField := b.Have(
-						"K is a field under M's operations",
-						"field_on(restrict_field(M, K))",
-						By(inField, field.SubfieldFieldOn.Read(M).At(K)))
+						"smooth_finite_curve(restrict_field(X.ambient, X.functions), "+
+							"    X.constants, "+
+							"    X.ambient.inv(X.coordinate), "+
+							"    X.chart1, "+
+							"    X.chart0, "+
+							"    X.overlap)",
+						By(inField, curve, curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
 					properOther := b.Have(
 						"snd(P) is proper in A₁",
-						"snd(P) ≠ A₁",
+						"snd(P) ≠ X.chart1",
 						By(
-							curve,
 							point,
 							atInfinity,
-							b.Simplified(
-								closed_divisor.ClosedPointProper.Read(functionField).At(k, A0, A1, A01, t, P),
-								InAmbient),
+							closed_divisor.ClosedPointProper.At(
+								b.TermAs[RingOps[A]]("«ambientRing»"), A0, A1, A01, P),
 							set_order.SubsetRefl))
 					swappedPoint := b.Have(
 						"the swapped pair is a closed point of the swapped datum",
-						"curve_closed_point(restrict_ring(field_ring(M), K), A₁, A₀, A₀₁, (snd(P), fst(P)))",
+						"curve_closed_point(restrict_ring(field_ring(X.ambient), X.functions), "+
+							"    X.chart1, "+
+							"    X.chart0, "+
+							"    X.overlap, "+
+							"    (snd(P), fst(P)))",
 						By(point, smooth_curve.ClosedPointSwap.At(b.TermAs[RingOps[A]]("«ambientRing»"), A0, A1, A01, P)))
 					onFirst := b.Have(
 						"its first component is snd(P)",
@@ -887,15 +935,16 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 						By(pairs.Fst.At(b.TermAs[Set[A]]("snd(P)"), b.TermAs[Set[A]]("fst(P)"))))
 					properFirst := b.Have(
 						"the first component of the swapped pair is proper in A₁",
-						"fst((snd(P), fst(P))) ≠ A₁",
+						"fst((snd(P), fst(P))) ≠ X.chart1",
 						By(Normalized, onFirst, properOther))
 					swappedSplitting := b.Have(
 						"the splitting at the chart A₁",
-						"has_size(«swappedOver», nat_gcd(«local»(A₁, snd(P)), r)) ∧ "+
+						"has_size(«swappedOver», nat_gcd(«local»(X.chart1, snd(P)), r)) ∧ "+
 							"(∀Q:prod(set(A), set(A)). "+
 							"    Q ∈ «swappedOver» ⇒ "+
-							"    fst(Q) ≠ «chart»(A₁) ∧ "+
-							"    «extLocal»(«chart»(A₁), fst(Q)) * nat_gcd(«local»(A₁, snd(P)), r) = «local»(A₁, snd(P)))",
+							"    fst(Q) ≠ «chart»(X.chart1) ∧ "+
+							"    «extLocal»(«chart»(X.chart1), fst(Q)) * nat_gcd(«local»(X.chart1, snd(P)), r) = "+
+							"    «local»(X.chart1, snd(P)))",
 						By(
 							closed,
 							inField,
@@ -904,7 +953,7 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 							swappedPoint,
 							onFirst,
 							properFirst,
-							ClosedPointSplittingAtChart.Read(M).At(K, k, A1, A0, A01, b.TermAs[A]("M.inv(t)"), r, swapped)))
+							ClosedPointSplittingAtChart.Read(Read(smooth_curve.GeometricCurveSwap, x)).At(r, swapped)))
 					splitting := b.Conjuncts(
 						swappedSplitting,
 						"the swapped points number gcd(d, r)",
@@ -917,7 +966,11 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 							c.Show(
 								"a pair is a closed point of one datum when its swap is one of the other",
 								By(smooth_curve.ClosedPointSwap.At(
-									c.TermAs[RingOps[A]]("restrict_ring(field_ring(M), «composite»)"), chart0, chart1, chart01, Q)))
+									c.TermAs[RingOps[A]]("restrict_ring(field_ring(X.ambient), «composite»)"),
+									chart0,
+									chart1,
+									chart01,
+									Q)))
 						}))
 					twice := b.Have(
 						"and it is an involution",
@@ -926,7 +979,8 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 					components := b.Have(
 						"a pair lies over P when its components do",
 						"∀Q:prod(set(A), set(A)). "+
-							"    (A₀ ∩ fst(Q), A₁ ∩ snd(Q)) = P ⇔ A₀ ∩ fst(Q) = fst(P) ∧ A₁ ∩ snd(Q) = snd(P)",
+							"    (X.chart0 ∩ fst(Q), X.chart1 ∩ snd(Q)) = P ⇔ "+
+							"    X.chart0 ∩ fst(Q) = fst(P) ∧ X.chart1 ∩ snd(Q) = snd(P)",
 						Derive(func(c *Argument) {
 							c.FixAs[Prod[Set[A], Set[A]]]()
 							c.Show(
@@ -934,8 +988,8 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 								By(
 									pairs.PairEta.At(P),
 									pairs.PairEq.At(
-										c.TermAs[Set[A]]("A₀ ∩ fst(Q)"),
-										c.TermAs[Set[A]]("A₁ ∩ snd(Q)"),
+										c.TermAs[Set[A]]("X.chart0 ∩ fst(Q)"),
+										c.TermAs[Set[A]]("X.chart1 ∩ snd(Q)"),
 										c.TermAs[Set[A]]("fst(P)"),
 										c.TermAs[Set[A]]("snd(P)"))))
 						}))
@@ -947,17 +1001,17 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 							inOver := c.Assume()
 							parts := c.Have(
 								"Q is a closed point whose pair of contractions is P",
-								"«extPoint»(Q) ∧ (A₀ ∩ fst(Q), A₁ ∩ snd(Q)) = P",
+								"«extPoint»(Q) ∧ (X.chart0 ∩ fst(Q), X.chart1 ∩ snd(Q)) = P",
 								BySets(inOver))
 							swappedParts := c.Have(
 								"its swap is a closed point of the swapped datum, its components over those of P",
-								"«swappedPoint»((snd(Q), fst(Q))) ∧ A₀ ∩ fst(Q) = fst(P) ∧ A₁ ∩ snd(Q) = snd(P)",
+								"«swappedPoint»((snd(Q), fst(Q))) ∧ X.chart0 ∩ fst(Q) = fst(P) ∧ X.chart1 ∩ snd(Q) = snd(P)",
 								By(swap.At(Q), components.At(Q), parts))
 							onFirst := c.TermAs[Set[A]]("snd(Q)")
 							onSecond := c.TermAs[Set[A]]("fst(Q)")
 							swappedPair := c.Have(
 								"its pair of contractions is the swapped pair",
-								"(A₁ ∩ fst((snd(Q), fst(Q))), A₀ ∩ snd((snd(Q), fst(Q)))) = (snd(P), fst(P))",
+								"(X.chart1 ∩ fst((snd(Q), fst(Q))), X.chart0 ∩ snd((snd(Q), fst(Q)))) = (snd(P), fst(P))",
 								By(Normalized, swappedParts, pairs.Fst.At(onFirst, onSecond), pairs.Snd.At(onFirst, onSecond)))
 							c.Show(
 								"so it lies over the swapped pair",
@@ -971,15 +1025,15 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 							inOver := c.Assume()
 							onFirst := c.TermAs[Set[A]]("snd(Q)")
 							onSecond := c.TermAs[Set[A]]("fst(Q)")
-							first := c.TermAs[Set[A]]("A₁ ∩ fst(Q)")
-							second := c.TermAs[Set[A]]("A₀ ∩ snd(Q)")
+							first := c.TermAs[Set[A]]("X.chart1 ∩ fst(Q)")
+							second := c.TermAs[Set[A]]("X.chart0 ∩ snd(Q)")
 							swappedParts := c.Have(
 								"Q is a closed point whose pair of contractions is the swapped pair",
-								"«swappedPoint»(Q) ∧ (A₁ ∩ fst(Q), A₀ ∩ snd(Q)) = (snd(P), fst(P))",
+								"«swappedPoint»(Q) ∧ (X.chart1 ∩ fst(Q), X.chart0 ∩ snd(Q)) = (snd(P), fst(P))",
 								BySets(inOver))
 							parts := c.Have(
 								"Q is a closed point of the swapped datum, its components over those of the swapped pair",
-								"«swappedPoint»(Q) ∧ A₁ ∩ fst(Q) = snd(P) ∧ A₀ ∩ snd(Q) = fst(P)",
+								"«swappedPoint»(Q) ∧ X.chart1 ∩ fst(Q) = snd(P) ∧ X.chart0 ∩ snd(Q) = fst(P)",
 								By(
 									swappedParts,
 									pairs.PairEq.At(first, second, c.TermAs[Set[A]]("snd(P)"), c.TermAs[Set[A]]("fst(P)"))))
@@ -990,7 +1044,7 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 								By(swap.At(swappedQ), twice.At(Q), parts))
 							swapPair := c.Have(
 								"the pair of contractions of the swap is P",
-								"(A₀ ∩ fst((snd(Q), fst(Q))), A₁ ∩ snd((snd(Q), fst(Q)))) = P",
+								"(X.chart0 ∩ fst((snd(Q), fst(Q))), X.chart1 ∩ snd((snd(Q), fst(Q)))) = P",
 								By(
 									components.At(swappedQ),
 									parts,
@@ -1002,10 +1056,10 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 						}))
 					swapMap := b.TermAs[Fun[Prod[Set[A], Set[A]], Prod[Set[A], Set[A]]]]("«swap»")
 					swappedSet := b.TermAs[Set[Prod[Set[A], Set[A]]]]("«swappedOver»")
-					size := b.TermAs[Nat]("nat_gcd(«local»(A₁, snd(P)), r)")
+					size := b.TermAs[Nat]("nat_gcd(«local»(X.chart1, snd(P)), r)")
 					carried := b.Have(
 						"so the points over P number as many",
-						"has_size(«closedOver», nat_gcd(«local»(A₁, snd(P)), r))",
+						"has_size(«closedOver», nat_gcd(«local»(X.chart1, snd(P)), r))",
 						By(
 							forward,
 							backward,
@@ -1014,7 +1068,7 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 							cardinality.MutualInversesHasSize.At(swappedSet, closedOver, swapMap, swapMap, size)))
 					degree := b.Have(
 						"the degree of P is the degree of snd(P) over k",
-						"«ambientPointDegree»(P) = «local»(A₁, snd(P))",
+						"«ambientPointDegree»(P) = «local»(X.chart1, snd(P))",
 						By(inDegree, atInfinity, biaffine_rational_point.PointOffChartZero.At(A0, A1, P)))
 					count := b.Have(
 						"the count",
@@ -1022,17 +1076,17 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 						By(carried, degree, cardinality.CardOfSized.At(closedOver, size)))
 					oneIn := b.Have(
 						"one lies in the chart A₀",
-						"M.one ∈ A₀",
+						"X.ambient.one ∈ X.chart0",
 						By(
 							inField,
 							curve,
-							CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t),
-							comm_ring.SubringOne.At(b.TermAs[RingOps[A]]("field_ring(M)"), A0)))
+							curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t),
+							comm_ring.SubringOne.At(b.TermAs[RingOps[A]]("field_ring(X.ambient)"), A0)))
 					each := b.Have(
 						"the degrees",
 						Statement{
 							Binders:    "∀Q:prod(set(A), set(A)).",
-							Hypotheses: []string{"«extPoint»(Q)", "(A₀ ∩ fst(Q), A₁ ∩ snd(Q)) = P"},
+							Hypotheses: []string{"«extPoint»(Q)", "(X.chart0 ∩ fst(Q), X.chart1 ∩ snd(Q)) = P"},
 							Conclusion: "«extDegree»(Q) * «gcd» = «ambientPointDegree»(P)",
 						},
 						Derive(func(c *Argument) {
@@ -1045,31 +1099,31 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 							swappedQ := c.TermAs[Prod[Set[A], Set[A]]]("(snd(Q), fst(Q))")
 							parts := c.Have(
 								"the swap of Q is proper in the extended chart of A₁, of the degree found",
-								"fst((snd(Q), fst(Q))) ≠ «chart»(A₁) ∧ "+
-									"«extLocal»(«chart»(A₁), fst((snd(Q), fst(Q)))) * nat_gcd(«local»(A₁, snd(P)), r) = "+
-									"«local»(A₁, snd(P))",
+								"fst((snd(Q), fst(Q))) ≠ «chart»(X.chart1) ∧ "+
+									"«extLocal»(«chart»(X.chart1), fst((snd(Q), fst(Q)))) * nat_gcd(«local»(X.chart1, snd(P)), r) = "+
+									"«local»(X.chart1, snd(P))",
 								By(splitting[1].At(swappedQ), forward.At(Q), inOver))
 							onContraction := c.Have(
 								"fst(Q) meets A₀ in fst(P), which is A₀",
-								"A₀ ∩ fst(Q) = fst(P) ∧ A₁ ∩ snd(Q) = snd(P)",
+								"X.chart0 ∩ fst(Q) = fst(P) ∧ X.chart1 ∩ snd(Q) = snd(P)",
 								By(components.At(Q), onP))
 							holdsOne := c.Have(
 								"so fst(Q) holds one",
-								"M.one ∈ fst(Q)",
+								"X.ambient.one ∈ fst(Q)",
 								BySets(onContraction, atInfinity, oneIn))
 							missesOne := c.Have(
 								"a proper first component would be a maximal ideal, missing one",
-								"fst(Q) ≠ «chart»(A₀) ⇒ M.one ∉ fst(Q)",
+								"fst(Q) ≠ «chart»(X.chart0) ⇒ X.ambient.one ∉ fst(Q)",
 								Derive(func(d *Argument) {
 									proper := d.Assume()
 									maximal := d.Have(
 										"fst(Q) is a maximal ideal of the extended chart",
-										"maximal_ideal(restrict_ring(field_ring(M), «chart»(A₀)), fst(Q))",
+										"maximal_ideal(restrict_ring(field_ring(X.ambient), «chart»(X.chart0)), fst(Q))",
 										By(
 											onP,
 											proper,
 											smooth_curve.ClosedPointMaximal.At(
-												d.TermAs[RingOps[A]]("restrict_ring(field_ring(M), «composite»)"),
+												d.TermAs[RingOps[A]]("restrict_ring(field_ring(X.ambient), «composite»)"),
 												chart0,
 												chart1,
 												chart01,
@@ -1081,16 +1135,16 @@ var ClosedPointSplitting = closedPointSplittingThm{family.Add(registry.ProofEntr
 										By(
 											maximal,
 											ring_ideal.MaximalIdealProper.At(
-												d.TermAs[RingOps[A]]("restrict_ring(field_ring(M), «chart»(A₀))"),
+												d.TermAs[RingOps[A]]("restrict_ring(field_ring(X.ambient), «chart»(X.chart0))"),
 												d.TermAs[Set[A]]("fst(Q)"))))
 								}))
 							whole := c.Have(
 								"so fst(Q) is the whole extended chart",
-								"fst(Q) = «chart»(A₀)",
+								"fst(Q) = «chart»(X.chart0)",
 								By(holdsOne, missesOne))
 							degreeQ1 := c.Have(
 								"its degree reads at the chart over A₁",
-								"«extDegree»(Q) = «extLocal»(«chart»(A₁), snd(Q))",
+								"«extDegree»(Q) = «extLocal»(«chart»(X.chart1), snd(Q))",
 								By(
 									whole,
 									smooth_curve.ClosedPointDegreeInField.At(ops, composite, constants, chart0, chart1, Q),

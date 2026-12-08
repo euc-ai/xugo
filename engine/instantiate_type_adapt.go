@@ -393,7 +393,7 @@ func (e *Engine) applyInstantiateTypeAdapted(
 		return fmt.Errorf("instantiate type-adapt: internal: installed hyp vanished from the residual leaf")
 	}
 	if !proof.ApplySpecialize(residual,
-		[]proof.SpecializeHyp{proof.InstHyp(newIdx, witnesses...)}, keep) {
+		[]proof.SpecializeHyp{{HypIndex: newIdx, Witnesses: witnesses}}, keep) {
 		return fmt.Errorf(
 			"instantiate type-adapt: specialize of the σ-instance at %d witness(es) made "+
 				"no progress (the ground instance may already be in scope)", len(witnesses))

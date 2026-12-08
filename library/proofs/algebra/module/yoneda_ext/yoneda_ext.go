@@ -20,6 +20,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
@@ -160,7 +161,7 @@ var ExtCocycleSyzygyMap = extCocycleSyzygyMapThm{family.Add(registry.ProofEntry{
 		tor_ext.HomComplexOf,
 		tor_ext.HomCoboundaryDef,
 		function_module.FunModuleDef,
-		chain_complex.CocyclesDef,
+		cochain_complex.CocyclesDef,
 		resolution.CanonicalBoundaryDef,
 		resolution.CanonicalSyzygyDef,
 		resolution.CanonicalResolutionTermsDef,
@@ -361,7 +362,7 @@ var ExtCoboundaryRestriction = extCoboundaryRestrictionThm{family.Add(registry.P
 		tor_ext.HomCoboundaryDef,
 		tor_ext.HomComplex,
 		function_module.FunModuleDef,
-		chain_complex.CoboundariesSucc,
+		cochain_complex.CoboundariesSucc,
 		resolution.CanonicalBoundaryDef,
 		resolution.CanonicalSyzygyDef,
 		resolution.CanonicalResolutionTermsDef,
@@ -441,7 +442,7 @@ var ExtClassRepresented = extClassRepresentedThm{family.Add(registry.ProofEntry{
 		tor_ext.ExtModuleDef,
 		tor_ext.CanonicalHomComplexDef,
 		tor_ext.HomComplexOf,
-		chain_complex.CohomologyModuleDef,
+		cochain_complex.CohomologyModuleDef,
 		chain_complex.ComplexModuleDef,
 		submodule.QuotientModuleDef,
 		module_record.RestrictModuleDef,
@@ -487,8 +488,8 @@ var SyzygyClassEqIffExtends = syzygyClassEqIffExtendsThm{family.Add(registry.Pro
 		ExtSyzygyCocycle,
 		group.LeftCosetEqOn,
 		group.SubgroupDef,
-		chain_complex.CochainComplex,
-		chain_complex.CoboundariesSucc,
+		cochain_complex.CochainComplex,
+		cochain_complex.CoboundariesSucc,
 		tor_ext.HomComplex,
 		resolution.CanonicalResolution,
 		resolution.ResolutionComplex,
@@ -631,9 +632,9 @@ var YonedaRealizeClass = yonedaRealizeClassThm{family.Add(registry.ProofEntry{
 		tor_ext.ExtModuleDef,
 		tor_ext.HomComplex,
 		resolution.CanonicalResolution,
-		chain_complex.CohomologyModuleDef,
-		chain_complex.CocyclesDef,
-		chain_complex.CoboundariesSucc,
+		cochain_complex.CohomologyModuleDef,
+		cochain_complex.CocyclesDef,
+		cochain_complex.CoboundariesSucc,
 		quotient_group.InLeftCosets,
 		group.InOwnLeftCosetOn,
 		group.LeftCosetEqOn,
@@ -693,7 +694,7 @@ var YonedaRealizeRoundTrip = yonedaRealizeRoundTripThm{family.Add(registry.Proof
 		module_extension.ModuleExtensionIsomorphismDef,
 		tor_ext.HomComplex,
 		resolution.CanonicalResolution,
-		chain_complex.CoboundariesSucc,
+		cochain_complex.CoboundariesSucc,
 		module_homomorphism.ModuleIsomorphismDef,
 		module_homomorphism.HomCompose,
 		functions.InjectiveOnCompose,

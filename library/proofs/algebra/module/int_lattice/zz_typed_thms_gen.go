@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package int_lattice — the integers as scalars, integer subgroups, triangular bases and finite index.
+// Package int_lattice — the integers as scalars, triangular bases and finite index, modules over the integers, and combinations of degree zero.
 package int_lattice
 
 import (
@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -25,6 +26,7 @@ import (
 // signature spells it. A proof file of this family names them bare.
 type (
 	FieldOps[X TypePhantom]     = field.FieldOps[X]
+	GroupOps[X TypePhantom]     = group.GroupOps[X]
 	ModuleOps[X, Y TypePhantom] = module_record.ModuleOps[X, Y]
 	RingOps[X TypePhantom]      = module_record.RingOps[X]
 )
@@ -83,6 +85,22 @@ func (th constantSumCardinalityMultipleThm) Read(instance any) constantSumCardin
 
 func (th constantSumCardinalityMultipleReading) At[Type0 TypePhantom](M Typed[ModuleOps[Int, Type0]], x Typed[Type0]) Fact {
 	return th.fact.At(M, x)
+}
+
+type degreeZeroSubmoduleThm struct{ entry *registry.ProofEntry }
+
+func (th degreeZeroSubmoduleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th degreeZeroSubmoduleThm) DepName() string { return th.entry.Name }
+
+func (th degreeZeroSubmoduleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th degreeZeroSubmoduleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th degreeZeroSubmoduleThm) At[Type0 TypePhantom](T, E Typed[Set[Type0]], b Typed[Type0], N Typed[Set[Fun[Type0, Int]]], l Typed[Nat], D Typed[Fun[Type0, Int]]) Fact {
+	return th.Inst[Type0]().At(T, E, b, N, l, D)
 }
 
 type finiteIndexPositiveThm struct{ entry *registry.ProofEntry }
@@ -196,6 +214,30 @@ func (th fullRankIffFiniteIndexReading) At[Type0 TypePhantom](M Typed[ModuleOps[
 	return th.fact.At(M, N)
 }
 
+type fullRankTriangularBasisThm struct{ entry *registry.ProofEntry }
+
+func (th fullRankTriangularBasisThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fullRankTriangularBasisThm) DepName() string { return th.entry.Name }
+
+func (th fullRankTriangularBasisThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fullRankTriangularBasisThm) At(n Typed[Nat], M, E Typed[Set[Fun[Nat, Int]]]) Fact {
+	return At(th.entry, n, M, E)
+}
+
+type fullRankTriangularBasisReading struct{ fact Fact }
+
+func (th fullRankTriangularBasisReading) AsFact() Fact { return th.fact }
+
+func (th fullRankTriangularBasisThm) Read(instance any) fullRankTriangularBasisReading {
+	return fullRankTriangularBasisReading{fact: Read(th.entry, instance)}
+}
+
+func (th fullRankTriangularBasisReading) At(n Typed[Nat], M Typed[Set[Fun[Nat, Int]]]) Fact {
+	return th.fact.At(n, M)
+}
+
 type indexAnnihilatesQuotientThm struct{ entry *registry.ProofEntry }
 
 func (th indexAnnihilatesQuotientThm) Entry() *registry.ProofEntry { return th.entry }
@@ -226,6 +268,54 @@ func (th indexedBasisIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th indexedBasisIsomorphismThm) At[Type0 TypePhantom](M Typed[ModuleOps[Int, Type0]], n Typed[Nat], e Typed[Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(M, n, e)
+}
+
+type intSmulSucThm struct{ entry *registry.ProofEntry }
+
+func (th intSmulSucThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intSmulSucThm) DepName() string { return th.entry.Name }
+
+func (th intSmulSucThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intSmulSucThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th intSmulSucThm) At[Type0 TypePhantom](M Typed[ModuleOps[Int, Type0]], x Typed[Type0], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, x, n)
+}
+
+type intSmulToPowerThm struct{ entry *registry.ProofEntry }
+
+func (th intSmulToPowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intSmulToPowerThm) DepName() string { return th.entry.Name }
+
+func (th intSmulToPowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intSmulToPowerThm) Inst(bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindC)
+}
+
+func (th intSmulToPowerThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Int, Type0]], G Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]], x Typed[Type0], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindC[Type1]()).At(M, G, f, x, n)
+}
+
+type intSubgroupSubmoduleThm struct{ entry *registry.ProofEntry }
+
+func (th intSubgroupSubmoduleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intSubgroupSubmoduleThm) DepName() string { return th.entry.Name }
+
+func (th intSubgroupSubmoduleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intSubgroupSubmoduleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th intSubgroupSubmoduleThm) At[Type0 TypePhantom](M Typed[ModuleOps[Int, Type0]], N Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, N)
 }
 
 type integerBasisRationalSpanThm struct{ entry *registry.ProofEntry }
@@ -287,6 +377,22 @@ func (th integerBasisSizeUniqueReading) At[Type0 TypePhantom](M Typed[ModuleOps[
 	return th.fact.At(M, F)
 }
 
+type integerHomomorphismsAgreeThm struct{ entry *registry.ProofEntry }
+
+func (th integerHomomorphismsAgreeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerHomomorphismsAgreeThm) DepName() string { return th.entry.Name }
+
+func (th integerHomomorphismsAgreeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerHomomorphismsAgreeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th integerHomomorphismsAgreeThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], d, e Typed[Fun[Type0, Int]], N Typed[Nat], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(G, d, e, N, x)
+}
+
 type integerLatticeDefThm struct{ entry *registry.ProofEntry }
 
 func (th integerLatticeDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -305,6 +411,34 @@ func (th integerLatticeDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th integerLatticeDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], M Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(R, M)
+}
+
+type integerLinearFromAdditiveThm struct{ entry *registry.ProofEntry }
+
+func (th integerLinearFromAdditiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerLinearFromAdditiveThm) DepName() string { return th.entry.Name }
+
+func (th integerLinearFromAdditiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerLinearFromAdditiveThm) Inst(bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindC)
+}
+
+func (th integerLinearFromAdditiveThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Int, Type0]], N Typed[ModuleOps[Int, Type1]], f Typed[Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindC[Type1]()).At(M, N, f)
+}
+
+type integerMatrixImageIndexThm struct{ entry *registry.ProofEntry }
+
+func (th integerMatrixImageIndexThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th integerMatrixImageIndexThm) DepName() string { return th.entry.Name }
+
+func (th integerMatrixImageIndexThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th integerMatrixImageIndexThm) At(n Typed[Nat], B Typed[Fun2[Nat, Nat, Int]]) Fact {
+	return At(th.entry, n, B)
 }
 
 type integerRationalImageModulesThm struct{ entry *registry.ProofEntry }
@@ -459,6 +593,22 @@ func (th linearCombinationCoordinateThm) At(n Typed[Nat], a Typed[Fun[Nat, Int]]
 	return At(th.entry, n, a, b, j)
 }
 
+type naturalScalarIteratedSumThm struct{ entry *registry.ProofEntry }
+
+func (th naturalScalarIteratedSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th naturalScalarIteratedSumThm) DepName() string { return th.entry.Name }
+
+func (th naturalScalarIteratedSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th naturalScalarIteratedSumThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th naturalScalarIteratedSumThm) At[Type0 TypePhantom](M Typed[ModuleOps[Int, Type0]], x Typed[Type0], m Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, x, m)
+}
+
 type nonzeroScalarInjectiveThm struct{ entry *registry.ProofEntry }
 
 func (th nonzeroScalarInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
@@ -485,6 +635,18 @@ func (th nonzeroScalarInjectiveThm) Read(instance any) nonzeroScalarInjectiveRea
 
 func (th nonzeroScalarInjectiveReading) At[Type0 TypePhantom](M Typed[ModuleOps[Int, Type0]], c Typed[Int]) Fact {
 	return th.fact.At(M, c)
+}
+
+type scaledLatticeMembershipThm struct{ entry *registry.ProofEntry }
+
+func (th scaledLatticeMembershipThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scaledLatticeMembershipThm) DepName() string { return th.entry.Name }
+
+func (th scaledLatticeMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scaledLatticeMembershipThm) At(n Typed[Nat], m Typed[Int], x Typed[Fun[Nat, Int]]) Fact {
+	return At(th.entry, n, m, x)
 }
 
 type submoduleFreeTriangularThm struct{ entry *registry.ProofEntry }
@@ -521,6 +683,50 @@ func (th triangularQuotientRepresentativesThm) AsFact() Fact { return proof.Name
 
 func (th triangularQuotientRepresentativesThm) At(n Typed[Nat], M Typed[Set[Fun[Nat, Int]]], b Typed[Fun2[Nat, Nat, Int]], X Typed[Set[Fun[Nat, Int]]]) Fact {
 	return At(th.entry, n, M, b, X)
+}
+
+type degreeZeroExpansionThm struct{ entry *registry.ProofEntry }
+
+func (th degreeZeroExpansionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th degreeZeroExpansionThm) DepName() string { return th.entry.Name }
+
+func (th degreeZeroExpansionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th degreeZeroExpansionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th degreeZeroExpansionThm) At[Type0 TypePhantom](T Typed[Set[Type0]], b Typed[Type0], D Typed[Fun[Type0, Int]]) Fact {
+	return th.Inst[Type0]().At(T, b, D)
+}
+
+type exceptionalDifferenceThm struct{ entry *registry.ProofEntry }
+
+func (th exceptionalDifferenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th exceptionalDifferenceThm) DepName() string { return th.entry.Name }
+
+func (th exceptionalDifferenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th exceptionalDifferenceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th exceptionalDifferenceThm) At[Type0 TypePhantom](T, E Typed[Set[Type0]], b Typed[Type0], N Typed[Set[Fun[Type0, Int]]], l Typed[Nat], p Typed[Type0], k Typed[Nat], W Typed[Fun[Type0, Int]]) Fact {
+	return th.Inst[Type0]().At(T, E, b, N, l, p, k, W)
+}
+
+type exceptionalDifferenceReading struct{ fact Fact }
+
+func (th exceptionalDifferenceReading) AsFact() Fact { return th.fact }
+
+func (th exceptionalDifferenceThm) Read(instance any) exceptionalDifferenceReading {
+	return exceptionalDifferenceReading{fact: Read(th.entry, instance)}
+}
+
+func (th exceptionalDifferenceReading) At[Type0 TypePhantom](T, E Typed[Set[Type0]], b Typed[Type0], l Typed[Nat], p Typed[Type0], k Typed[Nat]) Fact {
+	return th.fact.At(T, E, b, l, p, k)
 }
 
 type integerRemainderBoxDefThm struct{ entry *registry.ProofEntry }

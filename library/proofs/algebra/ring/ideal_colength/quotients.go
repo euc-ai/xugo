@@ -470,7 +470,8 @@ var InvertibleSimpleLayer = invertibleSimpleLayerThm{family.Add(registry.ProofEn
 				By(
 					fracColon,
 					subring,
-					fractional_ideal.SubringSubmodule.Read(L).At(S),
+					fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+					set_order.SubsetRefl.At(S),
 					submodule.SubmoduleInter.At(R, a.TermAs[module_record.ModuleOps[A, A]]("«layerField»"), colon, S)))
 			mData := a.Conjuncts(
 				a.Unfolded(invertible, fractional_ideal.InvertibleFractionalDef),
@@ -1326,7 +1327,8 @@ var InvertibleIdealResidueLine = invertibleIdealResidueLineThm{family.Add(regist
 					"module_on(«wfScalars», restrict_module(«wfField», S))",
 					By(
 						subring,
-						fractional_ideal.SubringSubmodule.Read(L).At(S),
+						fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+						set_order.SubsetRefl.At(S),
 						submodule.SubmoduleModuleOn.Read(ambient).At(S)))
 				denomS := a.Have(
 					"m is a submodule of S",
@@ -2908,7 +2910,7 @@ var RationalPowerColength = rationalPowerColengthThm{family.Add(registry.ProofEn
 			sFractional := a.Have(
 				"S is a fractional ideal of itself",
 				"«wfFractional»(S)",
-				By(subring, fractional_ideal.SubringSubmodule.Read(L).At(S)))
+				By(subring, fractional_ideal.SubringSubmodule.Read(L).At(S, S), set_order.SubsetRefl.At(S)))
 			absorbs := a.Have(
 				"p multiplies a fractional ideal X into itself, p · X ⊆ S · X = X",
 				"∀X:set(A). «wfFractional»(X) ⇒ «wfMul»(p, X) ⊆ X",
@@ -3350,9 +3352,8 @@ var NonzeroIdealQuotientFinite = nonzeroIdealQuotientFiniteThm{family.Add(regist
 					subring,
 					ideal,
 					constantsInS,
-					fractional_ideal.SubringSubmodule.Read(L).At(S),
+					fractional_ideal.SubringSubmodule.Read(L).At(k, S),
 					fractional_ideal.IntegralIdealFractional.Read(L).At(S, I),
-					submodule.SubmoduleRestrictScalars.At(scalars, vectors, S, overK),
 					submodule.SubmoduleRestrictScalars.At(scalars, vectors, I, overK)))
 			scaledSubspace := a.Have(
 				"f · S is a k-subspace too, a multiple of the k-subspace S",
@@ -3423,7 +3424,7 @@ var InvertibleMeetQuotientsFinite = invertibleMeetQuotientsFiniteThm{family.Add(
 			subringSubmodule := a.Have(
 				"S is a module over itself",
 				"«wfFractional»(S)",
-				By(subring, fractional_ideal.SubringSubmodule.Read(L).At(S)))
+				By(subring, fractional_ideal.SubringSubmodule.Read(L).At(S, S), set_order.SubsetRefl.At(S)))
 			carriers := a.Have(
 				"S and J lie in L",
 				"S ⊆ L.carrier ∧ J ⊆ L.carrier",

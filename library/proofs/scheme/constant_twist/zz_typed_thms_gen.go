@@ -27,6 +27,130 @@ type (
 	Permutation[X TypePhantom] = symmetric_group.Permutation[X]
 )
 
+type closedConstantFrobeniusExistsThm struct{ entry *registry.ProofEntry }
+
+func (th closedConstantFrobeniusExistsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedConstantFrobeniusExistsThm) DepName() string { return th.entry.Name }
+
+func (th closedConstantFrobeniusExistsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedConstantFrobeniusExistsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th closedConstantFrobeniusExistsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, L)
+}
+
+type closedConstantFrobeniusExistsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th closedConstantFrobeniusExistsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th closedConstantFrobeniusExistsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedConstantFrobeniusExistsReading[Car0] {
+	return closedConstantFrobeniusExistsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th closedConstantFrobeniusExistsReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]]) Fact {
+	return th.fact.At(k, L)
+}
+
+type closedConstantFrobeniusFixedFieldThm struct{ entry *registry.ProofEntry }
+
+func (th closedConstantFrobeniusFixedFieldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedConstantFrobeniusFixedFieldThm) DepName() string { return th.entry.Name }
+
+func (th closedConstantFrobeniusFixedFieldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedConstantFrobeniusFixedFieldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th closedConstantFrobeniusFixedFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], σ Typed[Permutation[Type0]], r Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, k, L, σ, r)
+}
+
+type closedConstantFrobeniusFixedFieldReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th closedConstantFrobeniusFixedFieldReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th closedConstantFrobeniusFixedFieldThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedConstantFrobeniusFixedFieldReading[Car0] {
+	return closedConstantFrobeniusFixedFieldReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th closedConstantFrobeniusFixedFieldReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], σ Typed[Permutation[Type0]], r Typed[Nat]) Fact {
+	return th.fact.At(k, L, σ, r)
+}
+
+type closedConstantFrobeniusRestrictsThm struct{ entry *registry.ProofEntry }
+
+func (th closedConstantFrobeniusRestrictsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedConstantFrobeniusRestrictsThm) DepName() string { return th.entry.Name }
+
+func (th closedConstantFrobeniusRestrictsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedConstantFrobeniusRestrictsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th closedConstantFrobeniusRestrictsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], σ Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, L, σ)
+}
+
+type closedConstantFrobeniusRestrictsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th closedConstantFrobeniusRestrictsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th closedConstantFrobeniusRestrictsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedConstantFrobeniusRestrictsReading[Car0] {
+	return closedConstantFrobeniusRestrictsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th closedConstantFrobeniusRestrictsReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], σ Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(k, L, σ)
+}
+
+type closedConstantFrobeniusUniqueThm struct{ entry *registry.ProofEntry }
+
+func (th closedConstantFrobeniusUniqueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedConstantFrobeniusUniqueThm) DepName() string { return th.entry.Name }
+
+func (th closedConstantFrobeniusUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedConstantFrobeniusUniqueThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th closedConstantFrobeniusUniqueThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], σ, τ Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, L, σ, τ)
+}
+
+type closedConstantFrobeniusUniqueReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th closedConstantFrobeniusUniqueReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th closedConstantFrobeniusUniqueThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedConstantFrobeniusUniqueReading[Car0] {
+	return closedConstantFrobeniusUniqueReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th closedConstantFrobeniusUniqueReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], σ, τ Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(k, L, σ, τ)
+}
+
 type constantAutomorphismExtendsThm struct{ entry *registry.ProofEntry }
 
 func (th constantAutomorphismExtendsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -87,6 +211,130 @@ func (th constantAutomorphismLiftExistsThm) Read[S interface {
 
 func (th constantAutomorphismLiftExistsReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], t Typed[Type0], e Typed[Nat], s Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(k, L, t, e, s)
+}
+
+type constantFrobeniusExistsThm struct{ entry *registry.ProofEntry }
+
+func (th constantFrobeniusExistsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantFrobeniusExistsThm) DepName() string { return th.entry.Name }
+
+func (th constantFrobeniusExistsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantFrobeniusExistsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantFrobeniusExistsThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], e Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(M, k, L, e)
+}
+
+type constantFrobeniusExistsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantFrobeniusExistsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantFrobeniusExistsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantFrobeniusExistsReading[Car0] {
+	return constantFrobeniusExistsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantFrobeniusExistsReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], e Typed[Nat]) Fact {
+	return th.fact.At(k, L, e)
+}
+
+type constantFrobeniusFixedFieldThm struct{ entry *registry.ProofEntry }
+
+func (th constantFrobeniusFixedFieldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantFrobeniusFixedFieldThm) DepName() string { return th.entry.Name }
+
+func (th constantFrobeniusFixedFieldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantFrobeniusFixedFieldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantFrobeniusFixedFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], e Typed[Nat], p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, L, e, p)
+}
+
+type constantFrobeniusFixedFieldReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantFrobeniusFixedFieldReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantFrobeniusFixedFieldThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantFrobeniusFixedFieldReading[Car0] {
+	return constantFrobeniusFixedFieldReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantFrobeniusFixedFieldReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], e Typed[Nat], p Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(k, L, e, p)
+}
+
+type constantFrobeniusGeneratorThm struct{ entry *registry.ProofEntry }
+
+func (th constantFrobeniusGeneratorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantFrobeniusGeneratorThm) DepName() string { return th.entry.Name }
+
+func (th constantFrobeniusGeneratorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantFrobeniusGeneratorThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantFrobeniusGeneratorThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], e Typed[Nat], p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, L, e, p)
+}
+
+type constantFrobeniusGeneratorReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantFrobeniusGeneratorReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantFrobeniusGeneratorThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantFrobeniusGeneratorReading[Car0] {
+	return constantFrobeniusGeneratorReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantFrobeniusGeneratorReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], e Typed[Nat], p Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(k, L, e, p)
+}
+
+type constantFrobeniusPowerFixedFieldThm struct{ entry *registry.ProofEntry }
+
+func (th constantFrobeniusPowerFixedFieldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th constantFrobeniusPowerFixedFieldThm) DepName() string { return th.entry.Name }
+
+func (th constantFrobeniusPowerFixedFieldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th constantFrobeniusPowerFixedFieldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th constantFrobeniusPowerFixedFieldThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], r, d Typed[Nat], p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, k, L, r, d, p)
+}
+
+type constantFrobeniusPowerFixedFieldReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th constantFrobeniusPowerFixedFieldReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th constantFrobeniusPowerFixedFieldThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) constantFrobeniusPowerFixedFieldReading[Car0] {
+	return constantFrobeniusPowerFixedFieldReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th constantFrobeniusPowerFixedFieldReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], r, d Typed[Nat], p Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(k, L, r, d, p)
 }
 
 type constantTwistActsThm struct{ entry *registry.ProofEntry }
@@ -203,8 +451,8 @@ func (th constantTwistOrderThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th constantTwistOrderThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], k, L Typed[Set[Type0]], e Typed[Nat], s, p Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(M, k, L, e, s, p)
+func (th constantTwistOrderThm) At[Type0 TypePhantom](M Typed[FieldOps[Type0]], B, k, L Typed[Set[Type0]], e Typed[Nat], s, p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(M, B, k, L, e, s, p)
 }
 
 type constantTwistOrderReading[Car0 on.Carrier] struct{ fact Fact }
@@ -218,8 +466,8 @@ func (th constantTwistOrderThm) Read[S interface {
 	return constantTwistOrderReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th constantTwistOrderReading[Car0]) At[Type0 TypePhantom](k, L Typed[Set[Type0]], e Typed[Nat], s, p Typed[Permutation[Type0]]) Fact {
-	return th.fact.At(k, L, e, s, p)
+func (th constantTwistOrderReading[Car0]) At[Type0 TypePhantom](B, k, L Typed[Set[Type0]], e Typed[Nat], s, p Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(B, k, L, e, s, p)
 }
 
 type cyclicConstantTwistDescentThm struct{ entry *registry.ProofEntry }

@@ -38,6 +38,22 @@ type (
 func (M) Reify() HolType { return MakeVarType("M") }
 func (N) Reify() HolType { return MakeVarType("N") }
 
+type normalizedMapsCategoryThm struct{ entry *registry.ProofEntry }
+
+func (th normalizedMapsCategoryThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th normalizedMapsCategoryThm) DepName() string { return th.entry.Name }
+
+func (th normalizedMapsCategoryThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th normalizedMapsCategoryThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th normalizedMapsCategoryThm) At[Type0, Type1 TypePhantom](O Typed[Set[Type0]], σ Typed[Fun2[Type0, Type1, Bool]], H Typed[Fun3[Type0, Type0, Fun[Type1, Type1], Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(O, σ, H)
+}
+
 type setCategoryThm struct{ entry *registry.ProofEntry }
 
 func (th setCategoryThm) Entry() *registry.ProofEntry { return th.entry }

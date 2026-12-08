@@ -57,37 +57,6 @@ func (th basicOpenAffineReading[Car0]) At[Type0 TypePhantom](f *Member[Type0, Ca
 	return WithMembers(th.fact.At(f), f)
 }
 
-type preimagePrimeThm struct{ entry *registry.ProofEntry }
-
-func (th preimagePrimeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th preimagePrimeThm) DepName() string { return th.entry.Name }
-
-func (th preimagePrimeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th preimagePrimeThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th preimagePrimeThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], φ Typed[Fun[Type0, Type1]], q Typed[Set[Type1]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, φ, q)
-}
-
-type preimagePrimeReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th preimagePrimeReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th preimagePrimeThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) preimagePrimeReading[Car0] {
-	return preimagePrimeReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th preimagePrimeReading[Car0]) At[Type0, Type1 TypePhantom](S Typed[RingOps[Type1]], φ Typed[Fun[Type0, Type1]], q Typed[Set[Type1]]) Fact {
-	return th.fact.At(S, φ, q)
-}
-
 type specComposeThm struct{ entry *registry.ProofEntry }
 
 func (th specComposeThm) Entry() *registry.ProofEntry { return th.entry }

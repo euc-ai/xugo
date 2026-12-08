@@ -81,9 +81,8 @@ func envScopeFindings(scope *dsl.ParseScope, vocab, scriptVars map[string]bool, 
 // TestLintClaimVarScope is B3. Ships as a census unless the corpus
 // measures clean — see the file header's gate rule.
 func TestLintClaimVarScope(t *testing.T) {
-	env := claimLintEnv()
-	scopes := newClaimScopeCache(env)
-	col := collectEnvSites(t, scopes)
+	scopes := claimScopes()
+	col := collectEnvSites(t)
 
 	// Instrument guard: a claim over an unknown free name, in a closed
 	// env binding something else, must produce a finding.
@@ -216,9 +215,8 @@ func envSortedKeys(m map[string]int) []string {
 // TestClaimSweepableCensus reports the sweep worklist: closed-env
 // claims carrying mint spellings whose base is unambiguously in scope.
 func TestClaimSweepableCensus(t *testing.T) {
-	env := claimLintEnv()
-	scopes := newClaimScopeCache(env)
-	col := collectEnvSites(t, scopes)
+	scopes := claimScopes()
+	col := collectEnvSites(t)
 	bodyMints := envBodyMints(col, scopes)
 
 	perFamily := map[string]int{}

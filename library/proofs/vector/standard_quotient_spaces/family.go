@@ -29,7 +29,13 @@ var familyCNF []byte
 
 // family is the family handle, bound to the real ring as the euclidean
 // chapters are, so that its statements spell `vec⟨n⟩(u)` and the norm with
-// the ring left implicit; an unanchored numeral `&k` is a real one.
+// the ring left implicit; an unanchored numeral `&k` is a real one. The
+// chapter's table names «circle»(t), the point (cos 2πt, sin 2πt) of the
+// plane, which the circle's, the torus's and the arcs' statements share.
 var family = registry.NewFamily("vector/standard_quotient_spaces", familyCNF).
 	WithInstance(comm_ring.CommRing, real_ring.CommRing).
-	WithCoerceDomain(RealDomain)
+	WithCoerceDomain(RealDomain).
+	WithAbbrev(Abbrev{
+		{Name: "circle", Text: "λt:real. λi:num. " +
+			"    COND(i = 0, cos(&2 * pi * t), COND(i = 1, sin(&2 * pi * t), &0))"},
+	})

@@ -1,31 +1,28 @@
+// affine.go — the normal law of mean m and variance v is the image of the
+// standard law under y ↦ m + √v·y, stated as a change of variable in the
+// expectation of a Borel function.
+
 package normal_distribution
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/measure/borel_function"
-	"github.com/euc-ai/xugo/library/proofs/measure/density_measure"
 	"github.com/euc-ai/xugo/library/proofs/measure/measurable_function"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_integral"
 	"github.com/euc-ai/xugo/library/proofs/measure/measure_space"
 	"github.com/euc-ai/xugo/library/proofs/probability/probability_space"
 	"github.com/euc-ai/xugo/library/proofs/probability/random_variable"
 	"github.com/euc-ai/xugo/library/proofs/real/extended_nonneg_real"
-	"github.com/euc-ai/xugo/library/proofs/real/lebesgue_riemann"
 	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
 	"github.com/euc-ai/xugo/library/proofs/real/real_continuous"
-	"github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
-	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_integral"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
-	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
-	"github.com/euc-ai/xugo/library/proofs/real/real_trigonometry"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -213,120 +210,6 @@ var NormalDistributionAffine = normalDistributionAffineThm{family.Add(registry.P
 						Simp(Fwd(NormalDensityDef), Fwd(exponent), Fwd(normalizer)),
 						ByArith(root))
 				})
-			continuousNonnegativeDensity := ctx.Lemma(Statement{
-				Binders: "∀m v:real.",
-				Hypotheses: []string{
-					"&0 < v",
-				},
-				Conclusion: "(∀x:real. &0 ≤ normal_density(m, v, x)) ∧ " +
-					"(∀J:set(real). real_continuous_on(J, normal_density(m, v)))",
-			},
-				func(a *Argument, m, v *Expr[Real], vPositive Fact) {
-					line := a.TermAs[Set[Real]]("𝕌")
-					density := a.TermAs[Fun[Real, Real]]("normal_density(m, v)")
-					a.Show(
-						"the density is nonnegative and continuous",
-						SplitConj(
-							Case(
-								"normal densities with positive variance are nonnegative",
-								Derive(func(b *Argument) {
-									x := b.FixAs[Real]("x")
-									b.Show(
-										"an exponential over a positive root",
-										ByArith(
-											vPositive,
-											real_trigonometry.PiBounds,
-											real_sqrt.SqrtPos.At(b.TermAs[Real]("&2 * π * v")),
-											real_exp_log.ExpPositive.At(b.TermAs[Real]("-((x - m) ^ 2 / (&2 * v))")),
-											NormalDensityDef.At(m, v, x)))
-								}),
-							),
-							Case(
-								"the normal density is continuous on each real set",
-								Derive(func(b *Argument) {
-									J := b.FixAs[Set[Real]]("J")
-									form := b.Have(
-										"the density is a scaled exponential of a quadratic",
-										"normal_density(m, v) = "+
-											"λx:real. &1 / real_sqrt(&2 * π * v) * exp(-(&1 / (&2 * v)) * ((x - m) * (x - m)))",
-										Funext(),
-										Simp(
-											Fwd(NormalDensityDef),
-											Fwd(real_pow.PowTwo),
-											Fwd(real_field.RealDivDef),
-											Fwd(real_construction.MulLeftId)),
-										Derive(func(c *Argument) {
-											c.FixAs[Real]("x")
-											quadratic := c.Have(
-												"normalize the quadratic exponent",
-												"-((x - m) * (x - m) * real_inv(&2 * v)) = -real_inv(&2 * v) * ((x - m) * (x - m))",
-												ByArith())
-											c.Show(
-												"substitute the exponent and commute the normalizing factor",
-												Simp(Fwd(quadratic)),
-												ByArith())
-										}))
-									b.Show(
-										"a scaled exponential of a quadratic is continuous on the line, hence on J",
-										By(
-											form,
-											real_exp_log.ExponentialQuadraticContinuous.At(
-												m, b.TermAs[Real]("-(&1 / (&2 * v))"), b.TermAs[Real]("&1 / real_sqrt(&2 * π * v)")),
-											set_order.SubsetUniv.At(J),
-											real_continuous.ContinuousOnSubset.At(density, line, J)))
-								}),
-							)))
-				})
-			normalIntervalMass := ctx.Lemma(Statement{
-				Binders: "∀m v l u:real.",
-				Hypotheses: []string{
-					"&0 < v",
-					"l ≤ u",
-				},
-				Conclusion: "normal_distribution(m, v, ⟦l, u⟧) = " +
-					"extended_of_real(real_integral(normal_density(m, v), l, u))",
-			},
-				func(a *Argument, m, v, l, u *Expr[Real], vPositive, ordered Fact) {
-					embeddedCut := a.Have(
-						"the embedding commutes with the cut to the window",
-						"(λx:real. extended_of_real(COND(x ∈ ⟦l, u⟧, normal_density(m, v, x), &0))) = "+
-							"λx:real. COND(x ∈ ⟦l, u⟧, extended_of_real(normal_density(m, v, x)), &0)",
-						Funext(),
-						Derive(func(b *Argument) {
-							b.FixAs[Real]("x")
-							b.Cases(b.TermAs[Bool]("x ∈ ⟦l, u⟧"))
-							b.When(
-								"inside the window both sides embed the density",
-								func(c *Argument, inside Fact) {
-									c.Show(
-										"both cuts keep the density",
-										Simp(Fwd(inside)),
-										Basic())
-								})
-							b.Otherwise(
-								"outside the window both sides vanish",
-								func(c *Argument, outside Fact) {
-									c.Show(
-										"both cuts are zero",
-										Simp(Fwd(outside)),
-										Basic())
-								})
-						}))
-					regular := a.Have(
-						"the density is nonnegative and continuous on the window",
-						"(∀x:real. &0 ≤ normal_density(m, v, x)) ∧ real_continuous_on(⟦l, u⟧, normal_density(m, v))",
-						By(vPositive, At(continuousNonnegativeDensity, m, v)))
-					a.Show(
-						"the Lebesgue integral of a continuous nonnegative function over a window is its Riemann integral",
-						Simp(Fwd(NormalDistributionDef), Fwd(density_measure.DensityMeasureDef)),
-						By(
-							embeddedCut,
-							regular,
-							vPositive,
-							ordered,
-							lebesgue_riemann.LebesgueNonnegIntegralOnInterval.At(
-								a.TermAs[Fun[Real, Real]]("normal_density(m, v)"), l, u)))
-				})
 			affineIntervalMass := ctx.Lemma(Statement{
 				Binders: "∀m v a b:real.",
 				Hypotheses: []string{
@@ -343,10 +226,6 @@ var NormalDistributionAffine = normalDistributionAffineThm{family.Add(registry.P
 						"the standard deviation is positive, so the image window is ordered",
 						"&0 < real_sqrt(v) ∧ m + real_sqrt(v) * a ≤ m + real_sqrt(v) * b",
 						ByArith(vPositive, ordered, real_sqrt.SqrtPos.At(v)))
-					continuous := arg.Have(
-						"the density is continuous on the image window",
-						"real_continuous_on(⟦m + real_sqrt(v) * a, m + real_sqrt(v) * b⟧, normal_density(m, v))",
-						By(vPositive, At(continuousNonnegativeDensity, m, v)))
 					densityImage := arg.Have(
 						"under x = m + √v·y the density, times √v, is the standard density",
 						"(λy:real. normal_density(m, v, m + real_sqrt(v) * y) * real_sqrt(v)) = normal_density(&0, &1)",
@@ -362,7 +241,8 @@ var NormalDistributionAffine = normalDistributionAffineThm{family.Add(registry.P
 						"real_integral(normal_density(m, v), m + real_sqrt(v) * a, m + real_sqrt(v) * b) = "+
 							"real_integral(normal_density(&0, &1), a, b)",
 						By(
-							continuous,
+							NormalDensityContinuous.At(
+								m, v, arg.TermAs[Set[Real]]("⟦m + real_sqrt(v) * a, m + real_sqrt(v) * b⟧")),
 							ordered,
 							imageWindow,
 							densityImage,
@@ -383,8 +263,8 @@ var NormalDistributionAffine = normalDistributionAffineThm{family.Add(registry.P
 							ordered,
 							imageWindow,
 							real_order_ring.ZeroLessThanOne,
-							At(normalIntervalMass, m, v, lower, upper),
-							At(normalIntervalMass, arg.TermAs[Real]("&0"), arg.TermAs[Real]("&1"), a, b)))
+							NormalDistributionIntervalMass.At(m, v, lower, upper),
+							NormalDistributionIntervalMass.At(arg.TermAs[Real]("&0"), arg.TermAs[Real]("&1"), a, b)))
 				})
 			lowerRayMass := ctx.Lemma(Statement{
 				Binders: "∀m v c:real.",

@@ -4,8 +4,8 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
@@ -153,7 +153,7 @@ var MultilinearReconstruction = multilinearReconstructionThm{family.Add(registry
 							Unfold(MultilinearEvalDef),
 							By(
 								change,
-								module.ModuleSumCongruence.At(
+								finite_sum.ModuleSumCongruence.At(
 									b.TermAs[Op[A]]("R.add"),
 									b.TermAs[A]("R.zero"),
 									b.TermAs[Set[Set[B]]]("{T:set(B) | T ⊆ S}"),
@@ -226,7 +226,7 @@ var MultilinearEvalInjective = multilinearEvalInjectiveThm{family.Add(registry.P
 				values,
 				finite_set.FinitePowerset.At(S),
 				set_order.SubsetRefl.At(S),
-				module.ModuleSumDeleteMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(
+				finite_sum.ModuleSumDelete.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 					a.TermAs[Set[Set[B]]]("{T:set(B) | T ⊆ S}"),
 					S,
 					c)))
@@ -264,7 +264,7 @@ var MultilinearEvalInjective = multilinearEvalInjectiveThm{family.Add(registry.P
 							"module_sum(R.add, R.zero, «proper»(X), c) = module_sum(R.add, R.zero, «proper»(X), d)",
 							By(
 								lesser,
-								module.ModuleSumCongruence.At(b.TermAs[Op[A]]("R.add"), b.TermAs[A]("R.zero"), proper, c, d)))
+								finite_sum.ModuleSumCongruence.At(b.TermAs[Op[A]]("R.add"), b.TermAs[A]("R.zero"), proper, c, d)))
 						first := b.Have(
 							"separate c(X) from the common contribution",
 							"multilinear_eval(R, c, X) = c(X) + module_sum(R.add, R.zero, «proper»(X), c)",
@@ -290,7 +290,7 @@ var MultilinearEvalInjective = multilinearEvalInjectiveThm{family.Add(registry.P
 							By(
 								finiteProper,
 								summands,
-								module.ModuleSumInMonoid.Read(comm_ring.AddMonoidOn.Read(ring)).At(proper, c)))
+								finite_sum.ModuleSumIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(proper, c)))
 						b.Show(
 							"cancel the common sum from the equal evaluations",
 							By(
@@ -410,7 +410,7 @@ var MultilinearRepresentation = multilinearRepresentationThm{family.Add(registry
 							By(within, inside, set_order.SubsetTrans))
 						d.Do(Unfold(MultilinearEvalDef), By(
 							onTerms,
-							module.ModuleSumCongruence.At(
+							finite_sum.ModuleSumCongruence.At(
 								d.TermAs[Op[A]]("R.add"),
 								d.TermAs[A]("R.zero"),
 								d.TermAs[Set[Set[B]]]("{W:set(B) | W ⊆ T}"),

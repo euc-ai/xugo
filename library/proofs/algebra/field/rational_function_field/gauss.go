@@ -402,10 +402,7 @@ var GaussMinimalPolynomial = gaussMinimalPolynomialThm{family.Add(registry.Proof
 		inclusion := a.Have(
 			"k includes into M as a ring map",
 			"ring_homomorphism(restrict_ring(field_ring(M), k), field_ring(M), λx:A. x)",
-			By(
-				kField,
-				field.SubfieldSubring.Read(M).At(k),
-				ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(M)).At(k)))
+			By(kField, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 		evaluation := a.Have(
 			"reading at t is a ring map from k[T] to M",
 			"ring_homomorphism(«P», field_ring(M), λp:(num → A). polynomial_eval(p, t))",
@@ -574,10 +571,7 @@ var RowsDerivativeNonzero = rowsDerivativeNonzeroThm{family.Add(registry.ProofEn
 		inclusion := a.Have(
 			"k includes into M as a ring map",
 			"ring_homomorphism(restrict_ring(field_ring(M), k), field_ring(M), λx:A. x)",
-			By(
-				kField,
-				field.SubfieldSubring.Read(M).At(k),
-				ring_homomorphism.SubringInclusionHom.Read(ring).At(k)))
+			By(kField, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 		// Reading at t is a ring map from k[T] to M.
 		evaluation := a.Simplified(
 			GroupPremises(

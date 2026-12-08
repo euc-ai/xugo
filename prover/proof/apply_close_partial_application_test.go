@@ -55,7 +55,7 @@ func TestApplyStatedHead_OperationBinderAtAPartialApplication(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			sec := NewScript(makeStepTestEnv()).Section(prop.MakeProp(concl, hyps...))
 			var claims []*GoalStackNode
-			ok, miss := applyStatedHead(sec, &claims, sec, hd, rungOpts{depth: antecedentApplies})
+			ok, miss := applyStatedHead(&claims, sec, hd, newRungOpts(t.Context(), antecedentApplies))
 			require.True(t, ok, "the operation binder at zz_vadd(add): %s", miss)
 			require.True(t, sec.Proved() || len(byWorkingLeaves(sec, claims)) == 0, "closed up to the head's claim")
 		})

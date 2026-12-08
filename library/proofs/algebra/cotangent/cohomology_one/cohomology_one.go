@@ -18,9 +18,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/cotangent_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/simplicial_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/standard_resolution"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -138,15 +140,15 @@ var CotangentLowCoboundaries = cotangentLowCoboundariesThm{family.Add(registry.P
 		standard_resolution.StandardNamesDef,
 		standard_resolution.StandardTermsDef,
 		simplicial_ring.AugmentationAtDef,
-		comm_ring.AlternatingSignDef,
-		chain_complex.CocyclesDef,
+		group.AlternatingSignDef,
+		cochain_complex.CocyclesDef,
 		function_module.FunModuleDef,
 		function_module.FunAddDef,
 		function_module.FunSmulDef,
 		function_module.FunZeroDef,
-		module.ModuleSumSupport,
-		module.ModuleSumInsert,
-		module.ModuleSumEmpty,
+		finite_sum.ModuleSumSupport,
+		finite_sum.ModuleSumInsert,
+		finite_sum.ModuleSumEmpty,
 		module.AddGroupOn,
 		module.SmulOne,
 		module.SmulNeg,
@@ -195,21 +197,21 @@ var CotangentLowCoboundaries = cotangentLowCoboundariesThm{family.Add(registry.P
 			{Name: "vertexOne", Text: "standard_face(R, S, f, 1, 1)"},
 		},
 	},
-		"unfold CotangentCochainDef in degrees 0 and 1: the coboundary at a name s of the next "+
-			"degree is the alternating sum (AlternatingSignDef) of the transposed Jacobians of the faces "+
-			"at var(s) (FreeAlgebraJacobianTransposeDef), their entries carried by the augmentation read "+
-			"in the lower degree, ε itself in degree 0 (StandardToBaseDef, AugmentationAtDef); off the "+
-			"names every term is N.zero. StandardLowFaceFormulas gives the faces: d_0 of var(u) is u, so "+
-			"the first transpose at u is Σ_t ε(∂_t u) • h(t) over the finitely many t with a nonzero "+
-			"term, which is D_h(u) (FreeAlgebraDerivationDef, the two index sets differing by zero "+
-			"terms, ModuleSumSupport, PartialSupportFinite); d_1 of var(u) is τ(u), the variable of the "+
-			"tag of ε(u), whose only nonzero derivative is one at that tag (PartialVar), carried to "+
-			"S.one (StandardEpsHom), giving h(tag ε(u)) = D_h(τ(u)) (FreeAlgebraDerivationFromValues). "+
-			"In degree 1, d_0 of var(w) is w, giving D_c(w), and d_1, d_2 of var(w) are the variables of "+
-			"d_0 w and d_1 w, giving c(d_0 w) and c(d_1 w) (PartialVar, StandardToBaseHom); the signs "+
-			"are +, −, + (SmulOne, SmulNeg). The last conjunct: a cocycle is a cochain the coboundary "+
-			"sends to the zero function (CocyclesDef, FunZeroDef), and with all values in N's carrier "+
-			"D_c(w) − c(d_0 w) + c(d_1 w) = N.zero is D_c(w) = c(d_0 w) − c(d_1 w) (AddGroupOn)"),
+		"unfold CotangentCochainDef in degrees 0 and 1: the coboundary at a name s of the next degree "+
+			"is the alternating sum (AlternatingSignDef) of the transposed Jacobians of the faces at "+
+			"var(s) (FreeAlgebraJacobianTransposeDef), their entries carried by the augmentation read in "+
+			"the lower degree, ε itself in degree 0 (StandardToBaseDef, AugmentationAtDef); off the names "+
+			"every term is N.zero. StandardLowFaceFormulas gives the faces: d_0 of var(u) is u, so the "+
+			"first transpose at u is Σ_t ε(∂_t u) • h(t) over the finitely many t with a nonzero term, "+
+			"which is D_h(u) (FreeAlgebraDerivationDef, the two index sets differing by zero terms, "+
+			"finite_sum.ModuleSumSupport, PartialSupportFinite); d_1 of var(u) is τ(u), the variable of "+
+			"the tag of ε(u), whose only nonzero derivative is one at that tag (PartialVar), carried to "+
+			"S.one (StandardEpsHom), giving h(tag ε(u)) = D_h(τ(u)) (FreeAlgebraDerivationFromValues). In "+
+			"degree 1, d_0 of var(w) is w, giving D_c(w), and d_1, d_2 of var(w) are the variables of d_0 "+
+			"w and d_1 w, giving c(d_0 w) and c(d_1 w) (PartialVar, StandardToBaseHom); the signs are +, "+
+			"−, + (SmulOne, SmulNeg). The last conjunct: a cocycle is a cochain the coboundary sends to "+
+			"the zero function (CocyclesDef, FunZeroDef), and with all values in N's carrier D_c(w) − "+
+			"c(d_0 w) + c(d_1 w) = N.zero is D_c(w) = c(d_0 w) − c(d_1 w) (AddGroupOn)"),
 })}
 
 // ---------------------------------------------------------------------------
@@ -365,7 +367,7 @@ var CocycleConormalLinearInverse = cocycleConormalLinearInverseThm{family.Add(re
 		ring_homomorphism.KernelIdeal,
 		ring_homomorphism.RingKernelDef,
 		ring_homomorphism.AdditiveHomomorphism,
-		chain_complex.CocyclesDef,
+		cochain_complex.CocyclesDef,
 		function_module.FunModuleDef,
 		function_module.FunAddDef,
 		function_module.FunNegDef,
@@ -442,7 +444,7 @@ var CotangentCoboundaryConormal = cotangentCoboundaryConormalThm{family.Add(regi
 		partial_derivative.FreeAlgebraDerivationRepresentation,
 		partial_derivative.DerivationRestrictionConormal,
 		partial_derivative.DerivationOn,
-		chain_complex.CoboundariesSucc,
+		cochain_complex.CoboundariesSucc,
 		cotangent_complex.CotangentCochainComplex,
 		standard_resolution.StandardRepresentativeLaws,
 		standard_resolution.StandardEpsHom,
@@ -531,7 +533,7 @@ var ConormalClassSurjective = conormalClassSurjectiveThm{family.Add(registry.Pro
 		CocycleToConormal,
 		CocycleConormalLinearInverse,
 		cotangent_complex.CotangentCohomologyDef,
-		chain_complex.CohomologyModuleDef,
+		cochain_complex.CohomologyModuleDef,
 		submodule.QuotientModuleDef,
 		module_record.RestrictModuleDef,
 		chain_complex.ComplexModuleDef,
@@ -589,9 +591,9 @@ var ConormalClassEqIffDerivation = conormalClassEqIffDerivationThm{family.Add(re
 		partial_derivative.ConormalHom,
 		group.LeftCosetEqOn,
 		group.SubgroupDef,
-		chain_complex.CochainComplex,
+		cochain_complex.CochainComplex,
 		cotangent_complex.CotangentCochainComplex,
-		chain_complex.CoboundariesSucc,
+		cochain_complex.CoboundariesSucc,
 		module.AddGroupOn,
 		module.AddComm,
 		function_module.FunAddDef,

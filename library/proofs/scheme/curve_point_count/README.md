@@ -1,6 +1,6 @@
 # curve_point_count — points of a smooth curve over the finite subfields of a closed field
 
-A smooth curve (scheme/smooth_curve) is stated over its own function field L. Counting its points over finite fields, comparing it with a birational model and extending its constants all read the curve inside a larger field M, algebraically closed where the counts are taken, with the function field a subfield K of M; `InAmbient` is that reading as one rule set. The rational point count over a finite subfield l is the number of evaluation points, read on the two charts with the overlap counted once, and over the subfield with q^m elements it is the sum of the degrees of the closed points whose degree divides m. Two curves over the line with one function field count alike up to a fixed bound. Extending the constants to the field with q^r elements gives a smooth curve of the same genus and the same cohomology dimensions, splits a closed point of degree d into gcd(d, r) points of degree d / gcd(d, r), and counts at degree m what the curve counts at degree r·m; the linear algebra, the normality and the splitting of maximal ideals under the extension are algebra/field/constant_field_extension, read here at the charts of the curve.
+A smooth curve (scheme/smooth_curve) is stated over its own function field L. Counting its points over finite fields, comparing it with a birational model and extending its constants all read the curve inside a larger field M, algebraically closed where the counts are taken, with the function field a subfield K of M; `InAmbient` of [curve_constant_extension](../curve_constant_extension/README.md) is that reading as one rule set. The rational point count over a finite subfield l is the number of evaluation points, read on the two charts with the overlap counted once, and over the subfield with q^m elements it is the sum of the degrees of the closed points whose degree divides m. Two curves over the line with one function field count alike up to a fixed bound. Extending the constants to the field with q^r elements gives a smooth curve of the same genus and the same cohomology dimensions (curve_constant_extension); here it splits a closed point of degree d into gcd(d, r) points of degree d / gcd(d, r), and counts at degree m what the curve counts at degree r·m; the linear algebra, the normality and the splitting of maximal ideals under the extension are algebra/field/constant_field_extension, read here at the charts of the curve.
 
 ## Definitions
 
@@ -9,16 +9,6 @@ A smooth curve (scheme/smooth_curve) is stated over its own function field L. Co
 | `CurveRationalPointCountDef` | This counts actual normalized evaluation maps on the two charts, with overlap counted once |
 | `CurveExtensionCountDef` | R.carrier is the algebraically closed extension host in point-count theorems, not the function field of the curve |
 | `CurveEvaluationPointsDef` | `curve_evaluation_points`: field_ops(A) → set(A) → set(A) → A → set(A) → set(A) → set(prod(bool, A → A)) |
-
-## A curve inside a larger field
-
-The chapter reads a curve over a subfield K of M at restrict_field(M, K), whose operations are M's and whose ring is M's ring restricted to K. `InAmbient` is that reading as one rule set; `CurveChartsInField` holds what is not an equality of terms for a smooth curve, and `CurveOverLineChartsInField` and `CurveOverLineFirstChart` hold it for any curve over the line.
-
-| Member | Statement |
-|---|---|
-| `CurveChartsInField` | The charts, overlap and swap of a smooth curve over a subfield K, read in M |
-| `CurveOverLineChartsInField` | The charts and overlap of a curve over the line in a subfield K, read in M, are subrings of M between k and K |
-| `CurveOverLineFirstChart` | The first chart of a curve over the line, read in M: it and the overlap are subrings lying in K, it holds k and t, a power of t carries the overlap into it, k[t] is a subring of M lying in it, it is free of finite rank over k[t], and K is its field of fractions |
 
 ## Evaluation points
 
@@ -43,28 +33,13 @@ The evaluation points fibre over the closed points of degree dividing m, with fi
 | `EvaluationPointLiesOver` | Every evaluation point lies over exactly one closed point of degree dividing m |
 | `ExtensionCountClosedPoints` | The point count over the field with q^m elements is the sum of the degrees of the closed points whose degree divides m |
 
-## The extended curve
+## Counting after the extension
 
-The charts of a constant extension, spanned over the field l of q^r constants, form a curve over the line. The extended chart holds k[t] and l and is finite over k[t], so an element integral over the extended chart has integral coordinates, by the trace argument of algebra/field/constant_galois, and lies in it: the extended charts are integrally closed in the composite, and the datum is a smooth curve over l. The points of the extended charts are those of the charts, so the extended curve counts at degree m what the curve counts at degree r·m.
+The charts spanned over the field l of q^r constants form a smooth curve over l (curve_constant_extension). The points of the extended charts are those of the charts, so the extended curve counts at degree m what the curve counts at degree r·m.
 
 | Member | Statement |
 |---|---|
-| `SmoothCurveRegular` | The function field of a smooth curve is regular over its constants read in any field holding it |
-| `ConstantChartLine` | A chart of a curve over the line, its function field regular over k, after a constant extension of finite degree |
-| `ConstantChartCurve` | The charts of a constant extension form a curve over the line |
-| `ConstantChartOverLine` | the chart of A₀ holds k[t] and l and is finite over k[t] |
-| `ConstantChartIntegrallyClosed` | The chart of A₀ is integrally closed in the composite K(l) |
-| `SmoothCurveConstantExtension` | Extending the constants to the field with q^r elements gives a smooth curve over it, with the charts spanned over l |
 | `ExtensionCountBaseChange` | The count of a curve over the field with q^r elements at degree m is its count over k at degree r·m |
-
-## Cohomology
-
-H⁰ and H¹ of an extended pair are the charts of H⁰ and H¹, so their dimensions do not change.
-
-| Member | Statement |
-|---|---|
-| `ConstantChartLatticeDimensions` | An invertible pair keeps the dimensions of H⁰ and H¹ over a constant extension |
-| `ConstantChartGenus` | A constant extension keeps the genus |
 
 ## Splitting
 

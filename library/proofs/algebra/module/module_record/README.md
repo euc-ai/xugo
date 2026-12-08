@@ -25,6 +25,7 @@ first projection homomorphisms, is `ProductModuleOn`
 | `RingOpsData`, `ModuleOpsData` | the two records: constructors, the projection equations and the derived principles |
 | `RestrictModuleDef` | `restrict_module(M, S)` keeps M's operations and replaces its carrier by S |
 | `ScalarRestrictionDef` | `scalar_restriction(f, M)` reads M over the scalars of f's domain, each scalar r acting as f(r); a ring S read over R along f is `scalar_restriction(f, regular_module(S))`, and a submodule of the result is `restrict_module(scalar_restriction(f, M), S)` |
+| `RestrictModuleFields` | `restrict_module(M, S)` has carrier `S` and keeps `M`'s zero, addition, negation and scaling |
 | `RestrictModuleCarrier` | `restrict_module(M, M.carrier) = M` |
 | `RestrictModuleTwice` | `restrict_module(restrict_module(M, S), T) = restrict_module(M, T)` |
 | `ProductModuleDef` | `product_module(M, N)`: the pairs of `set_cross(M.carrier, N.carrier)`, componentwise operations |
@@ -36,4 +37,5 @@ first projection homomorphisms, is `ProductModuleOn`
 | `ScalarRestrictionIdentity` | `scalar_restriction(λa. a, M) = M` |
 | `AdditiveGroupDef` | `additive_group(R)` is the additive group of the ring R: its addition, zero and negation on its carrier, a group record |
 | `ModuleAdditiveGroupDef` | `module_additive_group(M)` is the additive group of the module M: its addition, zero and negation on its carrier |
+| `ModuleAdditiveGroupFields` | `module_additive_group(M)` has carrier `M.carrier`, identity `M.zero`, product `M.add` and inverse `M.neg` |
 | `ModuleAdditiveGroupRestrict` | `module_additive_group(restrict_module(M, N)) = restrict_group(module_additive_group(M), N)` |

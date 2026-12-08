@@ -17,7 +17,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
+	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/biaffine_rational_point"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/registry"
@@ -34,11 +36,11 @@ var ClosedPointAtInfinity = closedPointAtInfinityThm{family.Add(registry.ProofEn
 		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀n:set(A).",
 		Hypotheses: []string{
 			"subfield(M, K)",
-			"«ambientCurve»",
+			"smooth_finite_curve(restrict_field(M, K), k, t, A₀, A₁, A₀₁)",
 			"maximal_ideal(restrict_ring(field_ring(M), A₁), n)",
 			"M.inv(t) ∈ n",
 		},
-		Conclusion: "«ambientPoint»((A₀, n))",
+		Conclusion: "curve_closed_point(restrict_ring(field_ring(M), K), A₀, A₁, A₀₁, (A₀, n))",
 	},
 		func(
 			a *Argument,
@@ -56,27 +58,33 @@ var ClosedPointAtInfinity = closedPointAtInfinityThm{family.Add(registry.ProofEn
 			otherCurve := a.Have(
 				"the curve read from its other chart",
 				"smooth_finite_curve(restrict_field(M, K), k, M.inv(t), A₁, A₀, A₀₁)",
-				By(inField, curve, CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
+				By(inField, curve, curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
 			otherChart := a.Have(
 				"the other chart is a subring of M",
 				"subfield(M, k) ∧ k ⊆ A₁ ∧ subring(field_ring(M), A₁)",
-				By(inField, otherCurve, CurveChartsInField.Read(M).At(K, k, A1, A0, A01, inverse)))
+				By(
+					inField,
+					otherCurve,
+					curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A1, A0, A01, inverse)))
 			Q, over := a.ObtainAs[Prod[Set[A], Set[A]]](
 				"from A₁ the ideal n is the first component of a closed point",
-				"∃Q:prod(set(A), set(A)). curve_closed_point(«ambientRing», A₁, A₀, A₀₁, Q) ∧ fst(Q) = n",
+				"∃Q:prod(set(A), set(A)). "+
+					"    curve_closed_point(restrict_ring(field_ring(M), K), A₁, A₀, A₀₁, Q) ∧ fst(Q) = n",
 				By(
 					otherCurve,
 					maximal,
+					smooth_curve.SmoothCurveOverLine.Read(functionField).At(k, A1, A0, A01, inverse),
 					a.Simplified(
-						smooth_curve.ChartMaximalClosedPoint.Read(functionField).At(k, A1, A0, A01, inverse, n),
-						InAmbient)))
+						smooth_curve.CurveMaximalClosedPoint.Read(functionField).At(k, A1, A0, A01, inverse, n),
+						curve_constant_extension.InAmbient)))
 			swapped := a.TermAs[Prod[Set[A], Set[A]]]("(snd(Q), n)")
 			point := a.Have(
 				"read from A₀ it has second component n",
-				"«ambientPoint»((snd(Q), n))",
+				"curve_closed_point(restrict_ring(field_ring(M), K), A₀, A₁, A₀₁, (snd(Q), n))",
 				By(
 					over,
-					smooth_curve.ClosedPointSwap.At(a.TermAs[RingOps[A]]("«ambientRing»"), A0, A1, A01, swapped),
+					smooth_curve.ClosedPointSwap.At(
+						a.TermAs[RingOps[A]]("restrict_ring(field_ring(M), K)"), A0, A1, A01, swapped),
 					pairs.Fst,
 					pairs.Snd,
 					pairs.PairEta.At(Q)))
@@ -95,9 +103,13 @@ var ClosedPointAtInfinity = closedPointAtInfinityThm{family.Add(registry.ProofEn
 					proper,
 					holdsInverse,
 					curve,
+					smooth_curve.SmoothCurveOverLine.Read(functionField).At(k, A0, A1, A01, t),
 					a.Simplified(
-						smooth_curve.ClosedPointContraction.Read(functionField).At(k, A0, A1, A01, t, swapped),
-						InAmbient),
+						algebraic_curve.CurveLatticeData.Read(functionField).At(k, A0, A1, A01, t),
+						curve_constant_extension.InAmbient),
+					a.Simplified(
+						smooth_curve.ClosedPointContraction.Read(functionField).At(A0, A1, A01, t, swapped),
+						curve_constant_extension.InAmbient),
 					pairs.Fst,
 					pairs.Snd))
 			a.Show(
@@ -112,13 +124,10 @@ var ClosedPointAtInfinity = closedPointAtInfinityThm{family.Add(registry.ProofEn
 // P; a point at infinity vanishes at the inverse of t because P holds it.
 var EvaluationFibreSize = evaluationFibreSizeThm{family.Add(registry.ProofEntry{
 	Name: "EvaluationFibreSize",
-	Key:  "prop_832280451afc1d3e",
+	Key:  "prop_59970a3fceb2bcf",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:num. ∀P:prod(set(A), set(A)).",
+		Binders: "∀X:geometric_curve_on(A). ∀m:num. ∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«ambientCurve»",
 			"0 < m",
 			"«ambientPoint»(P)",
 			"«ambientPointDegree»(P) ∣ m",
@@ -126,60 +135,89 @@ var EvaluationFibreSize = evaluationFibreSizeThm{family.Add(registry.ProofEntry{
 		Conclusion: "has_size({p:prod(bool, A → A) | p ∈ «evaluation» ∧ «scOver»(p, P)}, " +
 			"    «ambientPointDegree»(P))",
 		Abbrev: Abbrev{
-			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), m)"},
-			{Name: "evaluation", Text: "curve_evaluation_points(M, k, «constants», t, A₀, A₁)"},
+			{Name: "constants", Text: "finite_constants(field_ring(X.ambient), card(X.constants), m)"},
+			{Name: "evaluation", Text: "curve_evaluation_points(X.ambient, " +
+				"    X.constants, " +
+				"    «constants», " +
+				"    X.coordinate, " +
+				"    X.chart0, " +
+				"    X.chart1)"},
 			{Name: "pointsOf", Text: "λS:set(A). " +
-				"    algebra_points(restrict_ring(field_ring(M), S), " +
-				"        restrict_ring(field_ring(M), «constants»), " +
-				"        k, " +
+				"    algebra_points(restrict_ring(field_ring(X.ambient), S), " +
+				"        restrict_ring(field_ring(X.ambient), «constants»), " +
+				"        X.constants, " +
 				"        λx:A. x)"},
-			{Name: "scalars", Text: "restrict_ring(field_ring(M), k)"},
+			{Name: "scalars", Text: "restrict_ring(field_ring(X.ambient), X.constants)"},
 			{Name: "residues", Text: "quotient_module( " +
-				"    restrict_module(regular_module(field_ring(M)), point_chart(A₀, A₁, P)), point_ideal(A₀, P))"},
+				"    restrict_module(regular_module(field_ring(X.ambient)), point_chart(X.chart0, X.chart1, P)), " +
+				"    point_ideal(X.chart0, P))"},
 			{Name: "fibre", Text: "{φ:A → A | " +
-				"    φ ∈ «pointsOf»(point_chart(A₀, A₁, P)) ∧ " +
-				"    ring_kernel(M.zero, point_chart(A₀, A₁, P), φ) = point_ideal(A₀, P)}"},
+				"    φ ∈ «pointsOf»(point_chart(X.chart0, X.chart1, P)) ∧ " +
+				"    ring_kernel(X.ambient.zero, point_chart(X.chart0, X.chart1, P), φ) = " +
+				"    point_ideal(X.chart0, P)}"},
 		},
 	},
 		func(
 			a *Argument,
-			M field.FieldFact[on.M],
-			K, k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
+			x Fact,
 			m *Expr[Nat],
 			P *Expr[Prod[Set[A], Set[A]]],
-			closed, inField, curve, positive, point, divides Fact,
+			positive, point, divides Fact,
 		) {
+			curveX := smooth_curve.ReadGeometricCurve(a, x)
+			M, K, k, A0, A1, A01, t :=
+				curveX.Ambient,
+				curveX.Functions,
+				curveX.Constants,
+				curveX.Chart0,
+				curveX.Chart1,
+				curveX.Overlap,
+				curveX.Coordinate
+			closed, inField, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
 			functionField := a.Have(
 				"K is a field under M's operations",
-				"field_on(restrict_field(M, K))",
+				"field_on(restrict_field(X.ambient, X.functions))",
 				By(inField, field.SubfieldFieldOn.Read(M).At(K)))
-			record := a.TermAs[FieldOps[A]]("M")
-			inverse := a.TermAs[A]("M.inv(t)")
-			zero := a.TermAs[A]("M.zero")
+			record := a.TermAs[FieldOps[A]]("X.ambient")
+			inverse := a.TermAs[A]("X.ambient.inv(X.coordinate)")
+			zero := a.TermAs[A]("X.ambient.zero")
 			constants := a.TermAs[Set[A]]("«constants»")
-			properChart := a.TermAs[Set[A]]("point_chart(A₀, A₁, P)")
-			ideal := a.TermAs[Set[A]]("point_ideal(A₀, P)")
+			properChart := a.TermAs[Set[A]]("point_chart(X.chart0, X.chart1, P)")
+			ideal := a.TermAs[Set[A]]("point_ideal(X.chart0, P)")
 			otherCurve := a.Have(
 				"the curve read from its other chart",
-				"smooth_finite_curve(restrict_field(M, K), k, M.inv(t), A₁, A₀, A₀₁)",
-				By(inField, curve, CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
+				"smooth_finite_curve(restrict_field(X.ambient, X.functions), "+
+					"    X.constants, "+
+					"    X.ambient.inv(X.coordinate), "+
+					"    X.chart1, "+
+					"    X.chart0, "+
+					"    X.overlap)",
+				By(inField, curve, curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
 			firstChart := a.Have(
 				"A₀ is a subring of M holding k",
-				"subfield(M, k) ∧ k ⊆ A₀ ∧ subring(field_ring(M), A₀)",
-				By(inField, curve, CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
+				"subfield(X.ambient, X.constants) ∧ "+
+					"X.constants ⊆ X.chart0 ∧ "+
+					"subring(field_ring(X.ambient), X.chart0)",
+				By(inField, curve, curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
 			secondChart := a.Have(
 				"and so is A₁",
-				"subfield(M, k) ∧ k ⊆ A₁ ∧ subring(field_ring(M), A₁)",
-				By(inField, otherCurve, CurveChartsInField.Read(M).At(K, k, A1, A0, A01, inverse)))
+				"subfield(X.ambient, X.constants) ∧ "+
+					"X.constants ⊆ X.chart1 ∧ "+
+					"subring(field_ring(X.ambient), X.chart1)",
+				By(
+					inField,
+					otherCurve,
+					curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A1, A0, A01, inverse)))
 			inChart := a.Have(
 				"the chart P is proper in is either of them",
-				"subring(field_ring(M), point_chart(A₀, A₁, P)) ∧ k ⊆ point_chart(A₀, A₁, P)",
+				"subring(field_ring(X.ambient), point_chart(X.chart0, X.chart1, P)) ∧ "+
+					"X.constants ⊆ point_chart(X.chart0, X.chart1, P)",
 				Simp(Fwd(biaffine_rational_point.PointChartDef)),
 				By(firstChart, secondChart))
 			maximal := a.Have(
 				"the ideal of P is maximal in that chart",
-				"maximal_ideal(restrict_ring(field_ring(M), point_chart(A₀, A₁, P)), point_ideal(A₀, P))",
+				"maximal_ideal(restrict_ring(field_ring(X.ambient), point_chart(X.chart0, X.chart1, P)), "+
+					"    point_ideal(X.chart0, P))",
 				By(
 					point,
 					smooth_curve.ClosedPointMaximal.At(a.TermAs[RingOps[A]]("«ambientRing»"), A0, A1, A01, P),
@@ -189,10 +227,11 @@ var EvaluationFibreSize = evaluationFibreSizeThm{family.Add(registry.ProofEntry{
 				"finite_dimensional(«scalars», «residues»)",
 				By(
 					curve,
+					smooth_curve.SmoothCurveOverLine.Read(functionField).At(k, A0, A1, A01, t),
 					point,
 					a.Simplified(
 						smooth_curve.ClosedPointResidue.Read(functionField).At(k, A0, A1, A01, t, P),
-						InAmbient)))
+						curve_constant_extension.InAmbient)))
 			sized := a.Have(
 				"so the points of the chart with that kernel number the degree of P, the dimension of the residues",
 				"has_size(«fibre», «ambientPointDegree»(P))",
@@ -211,25 +250,29 @@ var EvaluationFibreSize = evaluationFibreSizeThm{family.Add(registry.ProofEntry{
 					residue_points.ConstantPointsWithKernel.Read(M).At(k, properChart, ideal, m)))
 			atInfinity := a.Have(
 				"a point in the second chart alone holds the inverse of t",
-				"fst(P) = A₀ ⇒ M.inv(t) ∈ snd(P)",
+				"fst(P) = X.chart0 ⇒ X.ambient.inv(X.coordinate) ∈ snd(P)",
 				By(
 					curve,
 					point,
+					smooth_curve.SmoothCurveOverLine.Read(functionField).At(k, A0, A1, A01, t),
 					a.Simplified(
-						smooth_curve.ClosedPointContraction.Read(functionField).At(k, A0, A1, A01, t, P),
-						InAmbient)))
+						algebraic_curve.CurveLatticeData.Read(functionField).At(k, A0, A1, A01, t),
+						curve_constant_extension.InAmbient),
+					a.Simplified(
+						smooth_curve.ClosedPointContraction.Read(functionField).At(A0, A1, A01, t, P),
+						curve_constant_extension.InAmbient)))
 			described := a.Have(
 				"an evaluation point over P has the tag of its chart and a value in that fibre, and conversely",
 				"∀p:prod(bool, A → A). "+
-					"    (p ∈ «evaluation» ∧ «scOver»(p, P)) ⇔ (fst(p) ⇔ fst(P) = A₀) ∧ snd(p) ∈ «fibre»",
+					"    (p ∈ «evaluation» ∧ «scOver»(p, P)) ⇔ (fst(p) ⇔ fst(P) = X.chart0) ∧ snd(p) ∈ «fibre»",
 				Derive(func(b *Argument) {
 					b.Do(Simp(Fwd(biaffine_rational_point.PointChartDef), Fwd(biaffine_rational_point.PointIdealDef)))
 					b.FixAs[Prod[Bool, Fun[A, A]]]("p")
 					member := b.Have(
 						"the evaluation points are the points of A₀ and the points of A₁ at the inverse of t",
 						"p ∈ «evaluation» ⇔ "+
-							"(¬fst(p) ∧ snd(p) ∈ «pointsOf»(A₀)) ∨ "+
-							"(fst(p) ∧ snd(p) ∈ «pointsOf»(A₁) ∧ snd(p, M.inv(t)) = M.zero)",
+							"(¬fst(p) ∧ snd(p) ∈ «pointsOf»(X.chart0)) ∨ "+
+							"(fst(p) ∧ snd(p) ∈ «pointsOf»(X.chart1) ∧ snd(p, X.ambient.inv(X.coordinate)) = X.ambient.zero)",
 						BySets(CurveEvaluationPointsDef.At(record, k, constants, A0, A1, t)))
 					b.Iff()
 					b.Forward(
@@ -244,13 +287,13 @@ var EvaluationFibreSize = evaluationFibreSizeThm{family.Add(registry.ProofEntry{
 						func(c *Argument, tagged Fact) {
 							vanishing := c.Have(
 								"when P lies at infinity the value of p vanishes at the inverse of t",
-								"fst(P) = A₀ ⇒ snd(p, M.inv(t)) = M.zero",
+								"fst(P) = X.chart0 ⇒ snd(p, X.ambient.inv(X.coordinate)) = X.ambient.zero",
 								Derive(func(d *Argument) {
 									whole := d.Assume()
 									value := d.TermAs[Fun[A, A]]("snd(p)")
 									kernel := d.Have(
 										"the chart being A₁, snd(P) is the kernel of the value",
-										"ring_kernel(M.zero, A₁, snd(p)) = snd(P)",
+										"ring_kernel(X.ambient.zero, X.chart1, snd(p)) = snd(P)",
 										By(Normalized, tagged, whole))
 									d.Show(
 										"and it holds the inverse of t",
@@ -264,7 +307,7 @@ var EvaluationFibreSize = evaluationFibreSizeThm{family.Add(registry.ProofEntry{
 			same := a.Have(
 				"the fibre over P is the tagged copy of the fibre of the chart",
 				"{p:prod(bool, A → A) | p ∈ «evaluation» ∧ «scOver»(p, P)} = "+
-					"{p:prod(bool, A → A) | (fst(p) ⇔ fst(P) = A₀) ∧ snd(p) ∈ «fibre»}",
+					"{p:prod(bool, A → A) | (fst(p) ⇔ fst(P) = X.chart0) ∧ snd(p) ∈ «fibre»}",
 				BySets(described))
 			a.Show(
 				"and the tagged copy has the same size",
@@ -272,7 +315,7 @@ var EvaluationFibreSize = evaluationFibreSizeThm{family.Add(registry.ProofEntry{
 					same,
 					sized,
 					cardinality.TaggedCopySize.At(
-						a.TermAs[Bool]("fst(P) = A₀"),
+						a.TermAs[Bool]("fst(P) = X.chart0"),
 						a.TermAs[Set[Fun[A, A]]]("«fibre»"),
 						a.TermAs[Nat]("«ambientPointDegree»(P)"))))
 		}),
@@ -285,70 +328,92 @@ var EvaluationFibreSize = evaluationFibreSizeThm{family.Add(registry.ProofEntry{
 // of a closed point proper in A₁ alone.
 var EvaluationPointLiesOver = evaluationPointLiesOverThm{family.Add(registry.ProofEntry{
 	Name: "EvaluationPointLiesOver",
-	Key:  "prop_fc65f5f27f686fd",
+	Key:  "prop_c82e89609d7c4501",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:num. ∀p:prod(bool, A → A).",
+		Binders: "∀X:geometric_curve_on(A). ∀m:num. ∀p:prod(bool, A → A).",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«ambientCurve»",
 			"0 < m",
 			"p ∈ «evaluation»",
 		},
 		Conclusion: "∃!P:prod(set(A), set(A)). P ∈ «closedPoints» ∧ «scOver»(p, P)",
 		Abbrev: Abbrev{
-			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), m)"},
-			{Name: "evaluation", Text: "curve_evaluation_points(M, k, «constants», t, A₀, A₁)"},
+			{Name: "constants", Text: "finite_constants(field_ring(X.ambient), card(X.constants), m)"},
+			{Name: "evaluation", Text: "curve_evaluation_points(X.ambient, " +
+				"    X.constants, " +
+				"    «constants», " +
+				"    X.coordinate, " +
+				"    X.chart0, " +
+				"    X.chart1)"},
 			{Name: "closedPoints", Text: "{P:prod(set(A), set(A)) | " +
 				"    «ambientPoint»(P) ∧ «ambientPointDegree»(P) ∣ m}"},
 			{Name: "pointsOf", Text: "λS:set(A). " +
-				"    algebra_points(restrict_ring(field_ring(M), S), " +
-				"        restrict_ring(field_ring(M), «constants»), " +
-				"        k, " +
+				"    algebra_points(restrict_ring(field_ring(X.ambient), S), " +
+				"        restrict_ring(field_ring(X.ambient), «constants»), " +
+				"        X.constants, " +
 				"        λx:A. x)"},
 			{Name: "residueDegree", Text: "λS:set(A). λI:set(A). " +
-				"    module_dim(restrict_ring(field_ring(M), k), " +
-				"        quotient_module(restrict_module(regular_module(field_ring(M)), S), I))"},
-			{Name: "kernel", Text: "λS:set(A). ring_kernel(M.zero, S, snd(p))"},
+				"    module_dim(restrict_ring(field_ring(X.ambient), X.constants), " +
+				"        quotient_module(restrict_module(regular_module(field_ring(X.ambient)), S), I))"},
+			{Name: "kernel", Text: "λS:set(A). ring_kernel(X.ambient.zero, S, snd(p))"},
 		},
 	},
 		func(
 			a *Argument,
-			M field.FieldFact[on.M],
-			K, k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
+			x Fact,
 			m *Expr[Nat],
 			p *Expr[Prod[Bool, Fun[A, A]]],
-			closed, inField, curve, positive, evaluated Fact,
+			positive, evaluated Fact,
 		) {
+			curveX := smooth_curve.ReadGeometricCurve(a, x)
+			M, K, k, A0, A1, A01, t :=
+				curveX.Ambient,
+				curveX.Functions,
+				curveX.Constants,
+				curveX.Chart0,
+				curveX.Chart1,
+				curveX.Overlap,
+				curveX.Coordinate
+			closed, inField, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
 			functionField := a.Have(
 				"K is a field under M's operations",
-				"field_on(restrict_field(M, K))",
+				"field_on(restrict_field(X.ambient, X.functions))",
 				By(inField, field.SubfieldFieldOn.Read(M).At(K)))
-			record := a.TermAs[FieldOps[A]]("M")
-			inverse := a.TermAs[A]("M.inv(t)")
-			zero := a.TermAs[A]("M.zero")
+			record := a.TermAs[FieldOps[A]]("X.ambient")
+			inverse := a.TermAs[A]("X.ambient.inv(X.coordinate)")
+			zero := a.TermAs[A]("X.ambient.zero")
 			constants := a.TermAs[Set[A]]("«constants»")
 			value := a.TermAs[Fun[A, A]]("snd(p)")
 			otherCurve := a.Have(
 				"the curve read from its other chart",
-				"smooth_finite_curve(restrict_field(M, K), k, M.inv(t), A₁, A₀, A₀₁)",
-				By(inField, curve, CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
+				"smooth_finite_curve(restrict_field(X.ambient, X.functions), "+
+					"    X.constants, "+
+					"    X.ambient.inv(X.coordinate), "+
+					"    X.chart1, "+
+					"    X.chart0, "+
+					"    X.overlap)",
+				By(inField, curve, curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
 			firstChart := a.Have(
 				"A₀ is a subring of M holding k",
-				"subfield(M, k) ∧ k ⊆ A₀ ∧ subring(field_ring(M), A₀)",
-				By(inField, curve, CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
+				"subfield(X.ambient, X.constants) ∧ "+
+					"X.constants ⊆ X.chart0 ∧ "+
+					"subring(field_ring(X.ambient), X.chart0)",
+				By(inField, curve, curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
 			secondChart := a.Have(
 				"and so is A₁",
-				"subfield(M, k) ∧ k ⊆ A₁ ∧ subring(field_ring(M), A₁)",
-				By(inField, otherCurve, CurveChartsInField.Read(M).At(K, k, A1, A0, A01, inverse)))
+				"subfield(X.ambient, X.constants) ∧ "+
+					"X.constants ⊆ X.chart1 ∧ "+
+					"subring(field_ring(X.ambient), X.chart1)",
+				By(
+					inField,
+					otherCurve,
+					curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A1, A0, A01, inverse)))
 			finiteK := a.Have(
 				"k is finite",
-				"finite(k)",
+				"finite(X.constants)",
 				By(curve, smooth_curve.SmoothFiniteFieldCurveDef))
 			constantsField := a.Have(
 				"the constants are a finite subfield of M",
-				"subfield(M, «constants») ∧ k ⊆ «constants» ∧ finite(«constants»)",
+				"subfield(X.ambient, «constants») ∧ X.constants ⊆ «constants» ∧ finite(«constants»)",
 				By(
 					closed,
 					positive,
@@ -360,21 +425,22 @@ var EvaluationPointLiesOver = evaluationPointLiesOverThm{family.Add(registry.Pro
 				"a point of a subring in the constants has a maximal kernel of degree dividing m",
 				Statement{
 					Binders:    "∀S:set(A). ∀φ:(A → A).",
-					Hypotheses: []string{"subring(field_ring(M), S)", "k ⊆ S", "φ ∈ «pointsOf»(S)"},
-					Conclusion: "maximal_ideal(restrict_ring(field_ring(M), S), ring_kernel(M.zero, S, φ)) ∧ " +
-						"«residueDegree»(S, ring_kernel(M.zero, S, φ)) ∣ m",
+					Hypotheses: []string{"subring(field_ring(X.ambient), S)", "X.constants ⊆ S", "φ ∈ «pointsOf»(S)"},
+					Conclusion: "maximal_ideal(restrict_ring(field_ring(X.ambient), S), " +
+						"    ring_kernel(X.ambient.zero, S, φ)) ∧ " +
+						"«residueDegree»(S, ring_kernel(X.ambient.zero, S, φ)) ∣ m",
 				},
 				Derive(func(b *Argument) {
 					S := b.FixAs[Set[A]]("S")
 					φ := b.FixAs[Fun[A, A]]("φ")
 					given := b.Assume()
-					ownKernel := b.TermAs[Set[A]]("ring_kernel(M.zero, S, φ)")
+					ownKernel := b.TermAs[Set[A]]("ring_kernel(X.ambient.zero, S, φ)")
 					residues := b.Have(
 						"the kernel is maximal with finite residues",
-						"maximal_ideal(restrict_ring(field_ring(M), S), ring_kernel(M.zero, S, φ)) ∧ "+
-							"finite_dimensional(restrict_ring(field_ring(M), k), "+
-							"    quotient_module(restrict_module(regular_module(field_ring(M)), S), "+
-							"        ring_kernel(M.zero, S, φ)))",
+						"maximal_ideal(restrict_ring(field_ring(X.ambient), S), ring_kernel(X.ambient.zero, S, φ)) ∧ "+
+							"finite_dimensional(restrict_ring(field_ring(X.ambient), X.constants), "+
+							"    quotient_module(restrict_module(regular_module(field_ring(X.ambient)), S), "+
+							"        ring_kernel(X.ambient.zero, S, φ)))",
 						By(
 							M,
 							given,
@@ -395,39 +461,39 @@ var EvaluationPointLiesOver = evaluationPointLiesOverThm{family.Add(registry.Pro
 				}))
 			member := a.Have(
 				"p is a point of A₀, or a point of A₁ vanishing at the inverse of t",
-				"(¬fst(p) ∧ snd(p) ∈ «pointsOf»(A₀)) ∨ "+
-					"(fst(p) ∧ snd(p) ∈ «pointsOf»(A₁) ∧ snd(p, M.inv(t)) = M.zero)",
+				"(¬fst(p) ∧ snd(p) ∈ «pointsOf»(X.chart0)) ∨ "+
+					"(fst(p) ∧ snd(p) ∈ «pointsOf»(X.chart1) ∧ snd(p, X.ambient.inv(X.coordinate)) = X.ambient.zero)",
 				BySets(evaluated, CurveEvaluationPointsDef.At(record, k, constants, A0, A1, t)))
 			a.Cases(a.Term("fst(p)"))
 			a.When(
 				"a point of A₁ lies over the closed point with first component A₀",
 				func(b *Argument, tagged Fact) {
-					kernel := b.TermAs[Set[A]]("«kernel»(A₁)")
-					Q := b.TermAs[Prod[Set[A], Set[A]]]("(A₀, «kernel»(A₁))")
+					kernel := b.TermAs[Set[A]]("«kernel»(X.chart1)")
+					Q := b.TermAs[Prod[Set[A], Set[A]]]("(X.chart0, «kernel»(X.chart1))")
 					inSecond := b.Conjuncts(
 						b.Have(
 							"its value is a point of A₁ vanishing at the inverse of t",
-							"snd(p) ∈ «pointsOf»(A₁) ∧ snd(p, M.inv(t)) = M.zero",
+							"snd(p) ∈ «pointsOf»(X.chart1) ∧ snd(p, X.ambient.inv(X.coordinate)) = X.ambient.zero",
 							By(member, tagged)),
 						"its value is a point of A₁",
 						"which vanishes at the inverse of t")
 					read := b.Have(
 						"its kernel is maximal of degree dividing m",
-						"maximal_ideal(restrict_ring(field_ring(M), A₁), «kernel»(A₁)) ∧ "+
-							"«residueDegree»(A₁, «kernel»(A₁)) ∣ m",
+						"maximal_ideal(restrict_ring(field_ring(X.ambient), X.chart1), «kernel»(X.chart1)) ∧ "+
+							"«residueDegree»(X.chart1, «kernel»(X.chart1)) ∣ m",
 						By(chartPoint.At(A1, value), inSecond[0], secondChart))
 					holdsInverse := b.Have(
 						"and it holds the inverse of t",
-						"M.inv(t) ∈ «kernel»(A₁)",
+						"X.ambient.inv(X.coordinate) ∈ «kernel»(X.chart1)",
 						BySets(
 							inSecond[1],
 							inField,
 							b.Unfolded(otherCurve, smooth_curve.SmoothFiniteFieldCurveDef),
-							CurveOverLineFirstChart.Read(M).At(K, k, A1, A0, A01, inverse),
+							algebraic_curve.CurveOverLineFirstChart.Read(M).At(K, k, A1, A0, A01, inverse),
 							ring_homomorphism.RingKernelDef.At(zero, A1, value)))
 					point := b.Have(
 						"so the pair is a closed point",
-						"«ambientPoint»((A₀, «kernel»(A₁)))",
+						"«ambientPoint»((X.chart0, «kernel»(X.chart1)))",
 						By(
 							inField,
 							curve,
@@ -436,11 +502,13 @@ var EvaluationPointLiesOver = evaluationPointLiesOverThm{family.Add(registry.Pro
 							ClosedPointAtInfinity.Read(M).At(K, k, A0, A1, A01, t, kernel)))
 					components := b.Have(
 						"with those components",
-						"fst((A₀, «kernel»(A₁))) = A₀ ∧ snd((A₀, «kernel»(A₁))) = «kernel»(A₁)",
+						"fst((X.chart0, «kernel»(X.chart1))) = X.chart0 ∧ "+
+							"snd((X.chart0, «kernel»(X.chart1))) = «kernel»(X.chart1)",
 						By(pairs.Fst, pairs.Snd))
 					degree := b.Have(
 						"and its degree is that of the kernel",
-						"«ambientPointDegree»((A₀, «kernel»(A₁))) = «residueDegree»(A₁, «kernel»(A₁))",
+						"«ambientPointDegree»((X.chart0, «kernel»(X.chart1))) = "+
+							"«residueDegree»(X.chart1, «kernel»(X.chart1))",
 						By(
 							components,
 							smooth_curve.ClosedPointDegreeInField.At(record, K, k, A0, A1, Q),
@@ -458,11 +526,11 @@ var EvaluationPointLiesOver = evaluationPointLiesOverThm{family.Add(registry.Pro
 								under := c.Assume()
 								whole := c.Have(
 									"the tag says its first component is A₀",
-									"fst(y) = A₀",
+									"fst(y) = X.chart0",
 									By(tagged, under))
 								second := c.Have(
 									"so its second is the kernel",
-									"snd(y) = «kernel»(A₁)",
+									"snd(y) = «kernel»(X.chart1)",
 									By(Normalized, whole, under, biaffine_rational_point.PointOffChartZero.At(A0, A1, y)))
 								c.Show(
 									"and a pair is its components",
@@ -472,31 +540,32 @@ var EvaluationPointLiesOver = evaluationPointLiesOverThm{family.Add(registry.Pro
 			a.Otherwise(
 				"a point of A₀ lies over the closed point with first component its kernel",
 				func(b *Argument, untagged Fact) {
-					kernel := b.TermAs[Set[A]]("«kernel»(A₀)")
+					kernel := b.TermAs[Set[A]]("«kernel»(X.chart0)")
 					read := b.Have(
 						"its value is a point of A₀, so its kernel is maximal of degree dividing m",
-						"maximal_ideal(restrict_ring(field_ring(M), A₀), «kernel»(A₀)) ∧ "+
-							"«residueDegree»(A₀, «kernel»(A₀)) ∣ m",
+						"maximal_ideal(restrict_ring(field_ring(X.ambient), X.chart0), «kernel»(X.chart0)) ∧ "+
+							"«residueDegree»(X.chart0, «kernel»(X.chart0)) ∣ m",
 						By(chartPoint.At(A0, value), member, untagged, firstChart))
 					proper := b.Have(
 						"so it is proper",
-						"«kernel»(A₀) ≠ A₀",
+						"«kernel»(X.chart0) ≠ X.chart0",
 						By(
 							firstChart,
 							read,
-							ring_ideal.MaximalIdealNotWhole.At(b.TermAs[RingOps[A]]("field_ring(M)"), A0, kernel)))
+							ring_ideal.MaximalIdealNotWhole.At(b.TermAs[RingOps[A]]("field_ring(X.ambient)"), A0, kernel)))
 					Q, atKernel := b.ObtainAs[Prod[Set[A], Set[A]]](
 						"it is the first component of exactly one closed point",
 						"∃Q:prod(set(A), set(A)). "+
 							"    «ambientPoint»(Q) ∧ "+
-							"    fst(Q) = «kernel»(A₀) ∧ "+
-							"    (∀P:prod(set(A), set(A)). «ambientPoint»(P) ∧ fst(P) = «kernel»(A₀) ⇒ P = Q)",
+							"    fst(Q) = «kernel»(X.chart0) ∧ "+
+							"    (∀P:prod(set(A), set(A)). «ambientPoint»(P) ∧ fst(P) = «kernel»(X.chart0) ⇒ P = Q)",
 						By(
 							curve,
 							read,
+							smooth_curve.SmoothCurveOverLine.Read(functionField).At(k, A0, A1, A01, t),
 							b.Simplified(
-								smooth_curve.ChartMaximalClosedPoint.Read(functionField).At(k, A0, A1, A01, t, kernel),
-								InAmbient)))
+								smooth_curve.CurveMaximalClosedPoint.Read(functionField).At(k, A0, A1, A01, t, kernel),
+								curve_constant_extension.InAmbient)))
 					parts := b.Conjuncts(
 						atKernel,
 						"Q is a closed point",
@@ -504,11 +573,11 @@ var EvaluationPointLiesOver = evaluationPointLiesOverThm{family.Add(registry.Pro
 						"no other closed point has it")
 					properQ := b.Have(
 						"Q is proper in A₀",
-						"fst(Q) ≠ A₀",
+						"fst(Q) ≠ X.chart0",
 						By(Normalized, parts[1], proper))
 					degree := b.Have(
 						"so its degree is that of the kernel",
-						"«ambientPointDegree»(Q) = «residueDegree»(A₀, «kernel»(A₀))",
+						"«ambientPointDegree»(Q) = «residueDegree»(X.chart0, «kernel»(X.chart0))",
 						By(
 							properQ,
 							parts[1],
@@ -516,7 +585,13 @@ var EvaluationPointLiesOver = evaluationPointLiesOverThm{family.Add(registry.Pro
 							biaffine_rational_point.PointOnChartZero.At(A0, A1, Q)))
 					lyingOver := b.Have(
 						"lying over a proper point is having no tag and that point's first component for kernel",
-						"∀P:prod(set(A), set(A)). fst(P) ≠ A₀ ⇒ («scOver»(p, P) ⇔ ¬fst(p) ∧ «kernel»(A₀) = fst(P))",
+						Statement{
+							Binders: "∀P:prod(set(A), set(A)).",
+							Hypotheses: []string{
+								"fst(P) ≠ X.chart0",
+							},
+							Conclusion: "«scOver»(p, P) ⇔ ¬fst(p) ∧ «kernel»(X.chart0) = fst(P)",
+						},
 						Derive(func(c *Argument) {
 							c.Do(Simp(Fwd(biaffine_rational_point.PointChartDef), Fwd(biaffine_rational_point.PointIdealDef)))
 							c.FixAs[Prod[Set[A], Set[A]]]("P")
@@ -537,7 +612,7 @@ var EvaluationPointLiesOver = evaluationPointLiesOverThm{family.Add(registry.Pro
 								under := c.Assume()
 								properY := c.Have(
 									"the tag says it is proper in A₀",
-									"fst(y) ≠ A₀",
+									"fst(y) ≠ X.chart0",
 									By(Normalized, untagged, under))
 								c.Show(
 									"so its first component is the kernel",
@@ -553,33 +628,48 @@ var EvaluationPointLiesOver = evaluationPointLiesOverThm{family.Add(registry.Pro
 // the fibres over those closed points, each as large as the degree.
 var ExtensionCountClosedPoints = extensionCountClosedPointsThm{family.Add(registry.ProofEntry{
 	Name: "ExtensionCountClosedPoints",
-	Key:  "prop_da9d5962ab63dd51",
+	Key:  "prop_2766c901d9d8b6bd",
 	Build: family.Theorem(Statement{
-		Binders: "∀M:field_on(A). ∀K k A₀ A₁ A₀₁:set(A). ∀t:A. ∀m:num.",
+		Binders: "∀X:geometric_curve_on(A). ∀m:num.",
 		Hypotheses: []string{
-			"algebraically_closed_field(M)",
-			"subfield(M, K)",
-			"«ambientCurve»",
 			"0 < m",
 		},
-		Conclusion: "curve_extension_count(field_ring(M), k, A₀, A₁, A₀₁, m) = " +
+		Conclusion: "curve_extension_count(field_ring(X.ambient), " +
+			"    X.constants, " +
+			"    X.chart0, " +
+			"    X.chart1, " +
+			"    X.overlap, " +
+			"    m) = " +
 			"nat_sum(«closedPoints», «ambientPointDegree»)",
 		Abbrev: Abbrev{
 			{Name: "closedPoints", Text: "{P:prod(set(A), set(A)) | " +
 				"    «ambientPoint»(P) ∧ «ambientPointDegree»(P) ∣ m}"},
-			{Name: "constants", Text: "finite_constants(field_ring(M), card(k), m)"},
-			{Name: "evaluation", Text: "curve_evaluation_points(M, k, «constants», t, A₀, A₁)"},
+			{Name: "constants", Text: "finite_constants(field_ring(X.ambient), card(X.constants), m)"},
+			{Name: "evaluation", Text: "curve_evaluation_points(X.ambient, " +
+				"    X.constants, " +
+				"    «constants», " +
+				"    X.coordinate, " +
+				"    X.chart0, " +
+				"    X.chart1)"},
 		},
 	},
 		func(
 			a *Argument,
-			M field.FieldFact[on.M],
-			K, k, A0, A1, A01 *Expr[Set[A]],
-			t *Expr[A],
+			x Fact,
 			m *Expr[Nat],
-			closed, inField, curve, positive Fact,
+			positive Fact,
 		) {
-			ring := a.TermAs[RingOps[A]]("field_ring(M)")
+			curveX := smooth_curve.ReadGeometricCurve(a, x)
+			M, K, k, A0, A1, A01, t :=
+				curveX.Ambient,
+				curveX.Functions,
+				curveX.Constants,
+				curveX.Chart0,
+				curveX.Chart1,
+				curveX.Overlap,
+				curveX.Coordinate
+			closed, inField, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
+			ring := a.TermAs[RingOps[A]]("field_ring(X.ambient)")
 			constants := a.TermAs[Set[A]]("«constants»")
 			evaluation := a.TermAs[Set[Prod[Bool, Fun[A, A]]]]("«evaluation»")
 			closedPoints := a.TermAs[Set[Prod[Set[A], Set[A]]]]("«closedPoints»")
@@ -587,15 +677,23 @@ var ExtensionCountClosedPoints = extensionCountClosedPointsThm{family.Add(regist
 			degree := a.TermAs[Fun[Prod[Set[A], Set[A]], Nat]]("«ambientPointDegree»")
 			firstChart := a.Have(
 				"k is a subfield of M, and A₀ a subring of M holding it",
-				"subfield(M, k) ∧ k ⊆ A₀ ∧ subring(field_ring(M), A₀)",
-				By(inField, curve, CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
+				"subfield(X.ambient, X.constants) ∧ "+
+					"X.constants ⊆ X.chart0 ∧ "+
+					"subring(field_ring(X.ambient), X.chart0)",
+				By(inField, curve, curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t)))
 			data := a.Have(
 				"the curve lies over the line and k is finite",
-				"curve_over_line(restrict_field(M, K), k, t, A₀, A₁, A₀₁) ∧ finite(k)",
+				"curve_over_line(restrict_field(X.ambient, X.functions), "+
+					"    X.constants, "+
+					"    X.coordinate, "+
+					"    X.chart0, "+
+					"    X.chart1, "+
+					"    X.overlap) ∧ "+
+					"finite(X.constants)",
 				By(curve, smooth_curve.SmoothFiniteFieldCurveDef))
 			constantsField := a.Have(
 				"the constants are a finite subfield of M holding k",
-				"subfield(M, «constants») ∧ k ⊆ «constants» ∧ finite(«constants»)",
+				"subfield(X.ambient, «constants») ∧ X.constants ⊆ «constants» ∧ finite(«constants»)",
 				By(
 					closed,
 					positive,
@@ -605,13 +703,19 @@ var ExtensionCountClosedPoints = extensionCountClosedPointsThm{family.Add(regist
 					cardinality.HasSizeDef))
 			count := a.Have(
 				"at positive m the count is the rational point count over the constants",
-				"curve_extension_count(field_ring(M), k, A₀, A₁, A₀₁, m) = "+
-					"curve_rational_point_count(field_ring(M), k, «constants», A₀, A₁, A₀₁)",
+				"curve_extension_count(field_ring(X.ambient), X.constants, X.chart0, X.chart1, X.overlap, m) = "+
+					"curve_rational_point_count(field_ring(X.ambient), "+
+					"    X.constants, "+
+					"    «constants», "+
+					"    X.chart0, "+
+					"    X.chart1, "+
+					"    X.overlap)",
 				ByArith(positive, CurveExtensionCountDef.At(ring, k, A0, A1, A01, m)))
 			evaluations := a.Have(
 				"which is the number of evaluation points",
 				"finite(«evaluation») ∧ "+
-					"card(«evaluation») = curve_extension_count(field_ring(M), k, A₀, A₁, A₀₁, m)",
+					"card(«evaluation») = "+
+					"curve_extension_count(field_ring(X.ambient), X.constants, X.chart0, X.chart1, X.overlap, m)",
 				By(
 					M,
 					inField,
@@ -630,12 +734,7 @@ var ExtensionCountClosedPoints = extensionCountClosedPointsThm{family.Add(regist
 					Conclusion: "∃!P:prod(set(A), set(A)). P ∈ «closedPoints» ∧ «scOver»(p, P)",
 				},
 				a.ForEach(func(p *Expr[Prod[Bool, Fun[A, A]]]) Action {
-					return By(
-						closed,
-						inField,
-						curve,
-						positive,
-						EvaluationPointLiesOver.Read(M).At(K, k, A0, A1, A01, t, m, p))
+					return By(closed, inField, curve, positive, EvaluationPointLiesOver.Read(x).At(m, p))
 				}))
 			sizes := a.Have(
 				"and over each of them lie as many evaluation points as its degree",
@@ -648,12 +747,7 @@ var ExtensionCountClosedPoints = extensionCountClosedPointsThm{family.Add(regist
 						"    «ambientPointDegree»(P))",
 				},
 				a.ForEach(func(P *Expr[Prod[Set[A], Set[A]]]) Action {
-					return By(
-						closed,
-						inField,
-						curve,
-						positive,
-						EvaluationFibreSize.Read(M).At(K, k, A0, A1, A01, t, m, P))
+					return By(closed, inField, curve, positive, EvaluationFibreSize.Read(x).At(m, P))
 				}))
 			a.Show(
 				"so the count is the sum of the degrees",

@@ -738,18 +738,6 @@ var FixedFieldEmbeddingExtends = fixedFieldEmbeddingExtendsThm{family.Add(regist
 				xF := b.MemberOf[on.F](x, b.Assume())
 				negative := comm_ring.NegIn.Read(sourceRing).At(xF)
 				inverse := field.InvIn.Read(F).At(xF)
-				keepsInverse := b.Have(
-					"ι carries F's inverse of x to G's inverse of ι(x)",
-					"ι(F.inv(x)) = G.inv(ι(x))",
-					By(
-						F,
-						G,
-						xF,
-						field.MapInv.At(f, g, ι, xF),
-						ring_homomorphism.MapIn.Read(hom),
-						ring_homomorphism.MapZero.Read(hom),
-						ring_homomorphism.MapOne.Read(hom),
-						ring_homomorphism.MapMul.Read(hom)))
 				b.Show(
 					"the negative and the inverse of x are fixed points carried to G's",
 					SplitConj(
@@ -763,8 +751,16 @@ var FixedFieldEmbeddingExtends = fixedFieldEmbeddingExtendsThm{family.Add(regist
 								fixed.At(negative),
 								ring_homomorphism.MapNeg.Read(hom).AsFact().At(xF))),
 						Case(
-							"ι carries F's inverse of x to G's",
-							By(Normalized, xF, inverse, fixed.At(xF), fixed.At(inverse), keepsInverse)),
+							"ι carries F's inverse of x to G's, as a homomorphism of fields",
+							By(
+								Normalized,
+								G,
+								hom,
+								xF,
+								inverse,
+								fixed.At(xF),
+								fixed.At(inverse),
+								ring_homomorphism.FieldHomomorphismMapInv.Read(F).At(g, ι, xF))),
 					))
 			}))
 		ringOperations := a.Have(
@@ -1391,7 +1387,7 @@ var ChainUnionFieldOn = chainUnionFieldOnThm{family.Add(registry.ProofEntry{
 		unionRing := a.Have(
 			"addition and multiplication form a commutative ring",
 			"comm_ring_on(field_ring(L))",
-			Simp(Fwd(comm_ring.CommRingOn)),
+			Simp(Fwd(comm_ring.CommRingOnMonoidIff)),
 			By(additiveGroup, multiplicativeMonoid, binaryLaws, ternaryLaws))
 		unionField := a.Have(
 			"the commutative ring has field inverses",

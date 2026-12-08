@@ -27,9 +27,11 @@ in `c`, an `n`-dimensional vector space over a field
 (`PolynomialsBelowDim`).
 
 The degree is the index of the last nonzero coefficient, zero for the
-zero polynomial (`polynomial_degree`); over an integral domain degrees
-add, a nonzero scalar keeps the degree, and the polynomials form an
-integral domain. The formal derivative (`polynomial_derivative`) is
+zero polynomial (`polynomial_degree`); over any commutative ring the
+degree of a product, a power or a finite product is at most what the
+degrees of its factors add up to; over an integral domain degrees add, a
+nonzero scalar keeps the degree, and the polynomials form an integral
+domain. The formal derivative (`polynomial_derivative`) is
 additive, obeys the product rule and the power rule, and keeps
 polynomials over a subring.
 
@@ -75,6 +77,7 @@ record by field name; a statement with no ring spells the zero.
 | `PolynomialMulComm`, `PolynomialMulAssoc`, `PolynomialOneMul`, `PolynomialMulDistrib`, `PolynomialMulSub` | the convolution product of sequences with every term in `c`, polynomials or not, is commutative and associative, distributes over `+` and `-`, and has `basis_vector(0)` as its identity |
 | `PolynomialMulLeftComm`, `PolynomialMulDistribLeft`, `PolynomialMulSubLeft` | so its first two factors interchange, `polynomial_mul(p, polynomial_mul(q, r)) = polynomial_mul(q, polynomial_mul(p, r))`, and it distributes over `+` and `-` in the left factor |
 | `PolynomialModuleOn` | `comm_ring_on(R) ⇒ module_on(R, mk_module(vec_add, vec_zero, vec_neg, vec_scalar_mul, {p \| polynomial_over(R.carrier, p)}))` |
+| `PolynomialSumCoefficient` | a coefficient of a finite sum of polynomials over `c` is the sum of their coefficients |
 | `CoefficientIn` | `polynomial_over(c, p) ⇒ p(i) ∈ c` |
 | `PolynomialOverMono` | `K ⊆ c ∧ polynomial_over(K, p) ⇒ polynomial_over(c, p)` |
 | `PolynomialOverMap` | mapping the coefficients of a polynomial over `c` along `f`, with `f(z) = w` and `f` sending `c` into `d`, gives a polynomial over `d`: `polynomial_over(z, c, p) ⇒ polynomial_over(w, d, λi. f(p(i)))` |
@@ -82,6 +85,7 @@ record by field name; a statement with no ring spells the zero.
 | `VecMap` | a map with `f(z) = w` keeps a vector's length: `vec⟨n⟩(z, p) ⇒ vec⟨n⟩(w, λi. f(p(i)))` |
 | `PolynomialMapNonzero` | a map injective on `c` keeps a polynomial over `c` nonzero: `polynomial_over(z, c, p) ∧ z ∈ c ∧ injective_on(c, f) ∧ f(z) = w ∧ p ≠ vec_zero(z) ⇒ (λi. f(p(i))) ≠ vec_zero(w)` |
 | `PolynomialFiniteSupport` | a sequence is a polynomial over k exactly when finitely many terms are nonzero, all in k |
+| `PolynomialRingCarrier` | the elements of `polynomial_ring(R)` are the sequences zero from some index on with every term in `R.carrier`: `p ∈ polynomial_ring(R).carrier ⇔ (∃n. ∀i. n ≤ i ⇒ p(i) = R.zero) ∧ (∀i. p(i) ∈ R.carrier)` |
 | `BasisVectorOver`, `VecZeroOver` | the powers of the variable and the zero polynomial are polynomials over `c` |
 | `BasisVectorMul` | the powers of the variable multiply by adding exponents |
 | `PolynomialPowZero` | the zeroth power is the one polynomial: `polynomial_pow(p, 0) = basis_vector(0)` |
@@ -115,7 +119,7 @@ record by field name; a statement with no ring spells the zero.
 | `DegreeVecZero` | `polynomial_degree(vec_zero) = 0` |
 | `DegreeBelow` | a nonzero sequence that vanishes from `n` on has degree below `n` |
 | `VecOfDegreeBelow` | a polynomial that is zero or of degree below `n` vanishes from `n` on |
-| `TruncateBelow` | truncating a polynomial below a positive `n` leaves a polynomial of degree below `n` |
+| `TruncateBelow` | truncating a sequence below a positive `n`, its coefficients below `n` in `c`, leaves a polynomial over `c` of degree below `n` |
 | `TruncationImage` | a map that keeps zero and kills the leading coefficient of `q` sends `q` and its truncation below its degree to the same sequence |
 | `DegreeExact` | a polynomial vanishing past `n` with `p(n) ≠ zero` has degree `n` |
 | `DegreeLeading` | a nonzero polynomial's coefficient at its degree is nonzero |
@@ -135,6 +139,8 @@ record by field name; a statement with no ring spells the zero.
 | `DegreeScalar` | over an integral domain a nonzero scalar keeps the degree |
 | `MonicMultiple` | over a field, `F.inv(p(polynomial_degree(p))) • p` is a monic polynomial over `c` of `p`'s degree, for nonzero `p` over `c` |
 | `DegreePow` | over an integral domain, `polynomial_degree(polynomial_pow(p, n)) = n * polynomial_degree(p)` |
+| `DegreePowLe` | over any commutative ring the degree of the n-th power is at most n times the degree |
+| `DegreeProductLe` | a finite product of polynomials has degree at most the sum of bounds on the degrees of its factors |
 
 ## The derivative
 
@@ -148,10 +154,11 @@ abbreviation table, times `p(suc(n))`.
 | `DerivativeVecZero` | the derivative of the zero polynomial is zero |
 | `DerivativeSub` | the derivative of a difference is the difference of the derivatives, for any two sequences with every term in `c` |
 | `DerivativeConstant` | the derivative of a constant `a • basis_vector(0)`, `a` in `c`, is zero |
+| `DerivativeBasisVector` | the derivative of xⁿ is n·xⁿ⁻¹: `polynomial_derivative(basis_vector(n))` is the numeral n times `basis_vector(n - 1)`, zero at n = 0 |
 | `DerivativeMul` | the product rule, for any two sequences with every term in `c` |
 | `DerivativeOver` | the derivative of a polynomial over a subring is over it |
 | `DerivativeOverCarrier` | the derivative of a polynomial over `c` is over `c` |
 | `DerivativeVec` | the derivative vanishes from the degree on, in every characteristic |
 | `DerivativeScalar` | a scalar comes out of the derivative of a sequence with every term in `c` |
 | `DerivativePow` | the derivative of `polynomial_pow(p, suc(n))` is `n + 1` times `polynomial_mul(polynomial_pow(p, n), polynomial_derivative(p))` |
-| `PowDerivativeZero` | over an integral domain, a power of zero derivative whose exponent is not zero in the ring has a base of zero derivative — card |
+| `PowDerivativeZero` | over an integral domain, a power of zero derivative whose exponent is not zero in the ring has a base of zero derivative |

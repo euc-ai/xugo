@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package separable_polynomial — splitting, separability and the Mason–Stothers theorem.
+// Package separable_polynomial — splitting and separability of polynomials.
 package separable_polynomial
 
 import (
@@ -59,37 +59,6 @@ func (th charZeroIrreducibleSeparableThm) Read[S interface {
 
 func (th charZeroIrreducibleSeparableReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
 	return th.fact.At(K, p)
-}
-
-type davenportCoprimeThm struct{ entry *registry.ProofEntry }
-
-func (th davenportCoprimeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th davenportCoprimeThm) DepName() string { return th.entry.Name }
-
-func (th davenportCoprimeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th davenportCoprimeThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th davenportCoprimeThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], f, g Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(F, f, g)
-}
-
-type davenportCoprimeReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th davenportCoprimeReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th davenportCoprimeThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) davenportCoprimeReading[Car0] {
-	return davenportCoprimeReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th davenportCoprimeReading[Car0]) At[Type0 TypePhantom](f, g Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(f, g)
 }
 
 type derivativeAtRootFactorsThm struct{ entry *registry.ProofEntry }
@@ -154,37 +123,6 @@ func (th distinctLinearProductReading[Car0]) At[Type0 TypePhantom](S Typed[Set[T
 	return th.fact.At(S)
 }
 
-type fermatPolynomialThm struct{ entry *registry.ProofEntry }
-
-func (th fermatPolynomialThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fermatPolynomialThm) DepName() string { return th.entry.Name }
-
-func (th fermatPolynomialThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fermatPolynomialThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th fermatPolynomialThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], x, y, z Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(F, n, x, y, z)
-}
-
-type fermatPolynomialReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th fermatPolynomialReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th fermatPolynomialThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) fermatPolynomialReading[Car0] {
-	return fermatPolynomialReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th fermatPolynomialReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], x, y, z Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(n, x, y, z)
-}
-
 type linearProductMonicThm struct{ entry *registry.ProofEntry }
 
 func (th linearProductMonicThm) Entry() *registry.ProofEntry { return th.entry }
@@ -216,37 +154,6 @@ func (th linearProductMonicReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type
 	return th.fact.At(S)
 }
 
-type masonStothersThm struct{ entry *registry.ProofEntry }
-
-func (th masonStothersThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th masonStothersThm) DepName() string { return th.entry.Name }
-
-func (th masonStothersThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th masonStothersThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th masonStothersThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p, q, d, e, f Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(F, p, q, d, e, f)
-}
-
-type masonStothersReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th masonStothersReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th masonStothersThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) masonStothersReading[Car0] {
-	return masonStothersReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th masonStothersReading[Car0]) At[Type0 TypePhantom](p, q, d, e, f Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(p, q, d, e, f)
-}
-
 type monicRootsProductThm struct{ entry *registry.ProofEntry }
 
 func (th monicRootsProductThm) Entry() *registry.ProofEntry { return th.entry }
@@ -276,6 +183,37 @@ func (th monicRootsProductThm) Read[S interface {
 
 func (th monicRootsProductReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]], S Typed[Set[Type0]]) Fact {
 	return th.fact.At(p, S)
+}
+
+type monicRootsSplitsThm struct{ entry *registry.ProofEntry }
+
+func (th monicRootsSplitsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th monicRootsSplitsThm) DepName() string { return th.entry.Name }
+
+func (th monicRootsSplitsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th monicRootsSplitsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th monicRootsSplitsThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(F, p)
+}
+
+type monicRootsSplitsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th monicRootsSplitsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th monicRootsSplitsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) monicRootsSplitsReading[Car0] {
+	return monicRootsSplitsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th monicRootsSplitsReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(p)
 }
 
 type polynomialSeparableDefThm struct{ entry *registry.ProofEntry }
@@ -318,24 +256,35 @@ func (th polynomialSplitsDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], 
 	return th.Inst[Type0]().At(R, p)
 }
 
-type polynomialWronskianDefThm struct{ entry *registry.ProofEntry }
+type powerMinusConstantSeparableThm struct{ entry *registry.ProofEntry }
 
-func (th polynomialWronskianDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th powerMinusConstantSeparableThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th polynomialWronskianDefThm) DepName() string { return th.entry.Name }
+func (th powerMinusConstantSeparableThm) DepName() string { return th.entry.Name }
 
-func (th polynomialWronskianDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th powerMinusConstantSeparableThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th polynomialWronskianDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th polynomialWronskianDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th powerMinusConstantSeparableThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th polynomialWronskianDefThm) At[Type0 TypePhantom](add Typed[Op[Type0]], zero Typed[Type0], mul Typed[Op[Type0]], one Typed[Type0], sub Typed[Op[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(add, zero, mul, one, sub, p, q)
+func (th powerMinusConstantSeparableThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], n Typed[Nat], c Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(F, n, c)
+}
+
+type powerMinusConstantSeparableReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th powerMinusConstantSeparableReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th powerMinusConstantSeparableThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) powerMinusConstantSeparableReading[Car0] {
+	return powerMinusConstantSeparableReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th powerMinusConstantSeparableReading[Car0]) At[Type0 TypePhantom](n Typed[Nat], c *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(n, c), c)
 }
 
 type powerMinusOneMonicThm struct{ entry *registry.ProofEntry }
@@ -742,34 +691,34 @@ func (th splitsDivisorReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, T
 	return th.fact.At(p, q)
 }
 
-type splitsMonoThm struct{ entry *registry.ProofEntry }
+type splitsExtensionThm struct{ entry *registry.ProofEntry }
 
-func (th splitsMonoThm) Entry() *registry.ProofEntry { return th.entry }
+func (th splitsExtensionThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th splitsMonoThm) DepName() string { return th.entry.Name }
+func (th splitsExtensionThm) DepName() string { return th.entry.Name }
 
-func (th splitsMonoThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th splitsExtensionThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th splitsMonoThm) Inst[Type0 TypePhantom]() Fact {
+func (th splitsExtensionThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th splitsMonoThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], K Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th splitsExtensionThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], K Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
 	return th.Inst[Type0]().At(F, K, p)
 }
 
-type splitsMonoReading[Car0 on.Carrier] struct{ fact Fact }
+type splitsExtensionReading[Car0 on.Carrier] struct{ fact Fact }
 
-func (th splitsMonoReading[Car0]) AsFact() Fact { return th.fact }
+func (th splitsExtensionReading[Car0]) AsFact() Fact { return th.fact }
 
-func (th splitsMonoThm) Read[S interface {
+func (th splitsExtensionThm) Read[S interface {
 	proof.StructurePhantom
 	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) splitsMonoReading[Car0] {
-	return splitsMonoReading[Car0]{fact: Read(th.entry, instance)}
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) splitsExtensionReading[Car0] {
+	return splitsExtensionReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th splitsMonoReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+func (th splitsExtensionReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
 	return th.fact.At(K, p)
 }
 
@@ -833,190 +782,4 @@ func (th splitsRootThm) Read[S interface {
 
 func (th splitsRootReading[Car0]) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
 	return th.fact.At(p)
-}
-
-type wronskianDivisorThm struct{ entry *registry.ProofEntry }
-
-func (th wronskianDivisorThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th wronskianDivisorThm) DepName() string { return th.entry.Name }
-
-func (th wronskianDivisorThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th wronskianDivisorThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th wronskianDivisorThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], d, p, q Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, d, p, q)
-}
-
-type wronskianDivisorReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th wronskianDivisorReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th wronskianDivisorThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) wronskianDivisorReading[Car0] {
-	return wronskianDivisorReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th wronskianDivisorReading[Car0]) At[Type0 TypePhantom](d, p, q Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(d, p, q)
-}
-
-type wronskianDivisorProductThm struct{ entry *registry.ProofEntry }
-
-func (th wronskianDivisorProductThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th wronskianDivisorProductThm) DepName() string { return th.entry.Name }
-
-func (th wronskianDivisorProductThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th wronskianDivisorProductThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th wronskianDivisorProductThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q, d, e, f Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, p, q, d, e, f)
-}
-
-type wronskianDivisorProductReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th wronskianDivisorProductReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th wronskianDivisorProductThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) wronskianDivisorProductReading[Car0] {
-	return wronskianDivisorProductReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th wronskianDivisorProductReading[Car0]) At[Type0 TypePhantom](p, q, d, e, f Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(p, q, d, e, f)
-}
-
-type wronskianNonzeroThm struct{ entry *registry.ProofEntry }
-
-func (th wronskianNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th wronskianNonzeroThm) DepName() string { return th.entry.Name }
-
-func (th wronskianNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th wronskianNonzeroThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th wronskianNonzeroThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(F, p, q)
-}
-
-type wronskianNonzeroReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th wronskianNonzeroReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th wronskianNonzeroThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) wronskianNonzeroReading[Car0] {
-	return wronskianNonzeroReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th wronskianNonzeroReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(p, q)
-}
-
-type wronskianOverThm struct{ entry *registry.ProofEntry }
-
-func (th wronskianOverThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th wronskianOverThm) DepName() string { return th.entry.Name }
-
-func (th wronskianOverThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th wronskianOverThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th wronskianOverThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, p, q)
-}
-
-type wronskianOverReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th wronskianOverReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th wronskianOverThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) wronskianOverReading[Car0] {
-	return wronskianOverReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th wronskianOverReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(p, q)
-}
-
-type wronskianSumThm struct{ entry *registry.ProofEntry }
-
-func (th wronskianSumThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th wronskianSumThm) DepName() string { return th.entry.Name }
-
-func (th wronskianSumThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th wronskianSumThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th wronskianSumThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, p, q)
-}
-
-type wronskianSumReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th wronskianSumReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th wronskianSumThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) wronskianSumReading[Car0] {
-	return wronskianSumReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th wronskianSumReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(p, q)
-}
-
-type wronskianVecThm struct{ entry *registry.ProofEntry }
-
-func (th wronskianVecThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th wronskianVecThm) DepName() string { return th.entry.Name }
-
-func (th wronskianVecThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th wronskianVecThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th wronskianVecThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], p, q Typed[Fun[Nat, Type0]]) Fact {
-	return th.Inst[Type0]().At(R, p, q)
-}
-
-type wronskianVecReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th wronskianVecReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th wronskianVecThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) wronskianVecReading[Car0] {
-	return wronskianVecReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th wronskianVecReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]]) Fact {
-	return th.fact.At(p, q)
 }

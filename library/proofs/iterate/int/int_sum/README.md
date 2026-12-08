@@ -9,5 +9,6 @@ embedded summands.
 | Member | Statement |
 |---|---|
 | `IntSumDef` | Integer summation is `iterated_op` at integer addition |
+| `IntDegreeDef` | `int_degree(f)`: the degree of an integer function, the sum of its values over its support |
 | `IntSumClauses` | The empty-set and insertion clauses |
 | `IntSumBridge` | For finite `s`, embedding its integer sum into ℝ equals summing its embedded values |

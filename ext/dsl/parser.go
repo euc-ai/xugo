@@ -20,6 +20,12 @@ type parser struct {
 	// which runs after the parse so one pass sees every type position
 	// (binders, the declaration prefix, ⟨⟩ ties, set-builder binders).
 	typeNames []*astTypeNamed
+	// clauseStop is the clause word that ends an application spine at
+	// the current level — the limit clause's `within` while the clause's
+	// point is read, "" elsewhere. parseExpr clears it for a nested
+	// expression, so a group inside the point reads `within` as an
+	// identifier.
+	clauseStop string
 }
 
 func (p *parser) warn(pos, length int, code, message, suggestion string) {
@@ -170,6 +176,8 @@ func tokenName(k tokenKind) string {
 		return "^"
 	case tokTendsTo:
 		return "⟶"
+	case tokInfinity:
+		return "a signed ∞"
 	case tokBigSum:
 		return "Σ"
 	case tokBigProd:
@@ -507,8 +515,15 @@ func (p *parser) parseTypeBinding() (typeAnnotBinding, *InputDiagnostic) {
 // Expression parsing (precedence climbing)
 // ---------------------------------------------------------------------------
 
+// parseExpr parses a whole expression. One nested in a clause's point —
+// a parenthesized group, an argument, a binder's body — is read at its
+// own level, where the enclosing clause's word is an identifier again.
 func (p *parser) parseExpr() (astNode, *InputDiagnostic) {
-	return p.parseIff()
+	stop := p.clauseStop
+	p.clauseStop = ""
+	n, err := p.parseIff()
+	p.clauseStop = stop
+	return n, err
 }
 
 func (p *parser) parseQuant() (astNode, *InputDiagnostic) {
@@ -740,11 +755,14 @@ func (p *parser) parseRelational() (astNode, *InputDiagnostic) {
 
 	// The limit relation `⟶` (a chapter's declared operator, operator.go)
 	// with its optional point clause: `a ⟶ l` is the two-operand infix,
-	// `f ⟶ l (at c)` the three-operand mixfix — the congruence
-	// production's shape, the clause word `at` in place of `mod`. The
-	// right operand's parseSegment leaves the clause for the same reason
-	// the modulus clause survives: parseSpine declines to fold a
-	// `(`-group headed by the clause word.
+	// `f ⟶ l (at c)`, `f ⟶ l (at c within s)`, `f ⟶ l (at +∞)` and
+	// `f ⟶ l (at -∞)` the mixfix — the congruence production's shape,
+	// the clause word `at` in place of `mod`. The right operand's
+	// parseSegment leaves the clause for the same reason the modulus
+	// clause survives: parseSpine declines to fold a `(`-group headed by
+	// the clause word. The point is read with `within` ending its spine
+	// (clauseStop), so `c within s` is the point and its set, never an
+	// application.
 	if p.peek().kind == tokTendsTo {
 		tok := p.advance()
 		right, err := p.parseSegment()
@@ -756,14 +774,34 @@ func (p *parser) parseRelational() (astNode, *InputDiagnostic) {
 		}
 		p.advance() // (
 		p.advance() // at
-		point, err := p.parseSegment()
-		if err != nil {
-			return nil, err
+		n := &astTendsAt{operands: []astNode{left, right}, pos: tok.pos}
+		if inf := p.peek(); inf.kind == tokInfinity {
+			p.advance()
+			n.form = limitFormAt(inf.text, false)
+		} else {
+			stop := p.clauseStop
+			p.clauseStop = LimitWithinClause
+			point, err := p.parseSegment()
+			p.clauseStop = stop
+			if err != nil {
+				return nil, err
+			}
+			n.operands = append(n.operands, point)
+			within := p.peek().kind == tokIdent && p.peek().text == LimitWithinClause
+			if within {
+				p.advance()
+				set, err := p.parseSegment()
+				if err != nil {
+					return nil, err
+				}
+				n.operands = append(n.operands, set)
+			}
+			n.form = limitFormAt("", within)
 		}
 		if _, rerr := p.expect(tokRParen); rerr != nil {
 			return nil, rerr
 		}
-		return &astTendsAt{fn: left, limit: right, point: point, pos: tok.pos}, nil
+		return n, nil
 	}
 
 	op, ok := relationalOp(p.peek().kind)
@@ -1207,6 +1245,11 @@ func (p *parser) parseSpine() (astNode, *InputDiagnostic) {
 			}
 			head = &astApp{fun: head, args: args, pos: next.pos}
 		case tokIdent, tokNumLit, tokTop, tokBot, tokLBrace, tokAbbrev:
+			// The clause word of an enclosing clause at this level —
+			// `within` after a limit's point — ends the spine.
+			if next.kind == tokIdent && p.clauseStop != "" && next.text == p.clauseStop {
+				return head, nil
+			}
 			// Juxtaposition: head and a fresh atom both get
 			// re-parsed as atoms; the comma separator is reserved
 			// for paren-arg lists, so `f x y` is `(f x) y`, not
@@ -1252,13 +1295,17 @@ func (p *parser) parseFields(receiver astNode) astNode {
 	return receiver
 }
 
-// parseLambda parses bare lambda binders. Three accepted shapes:
+// parseLambda parses bare lambda binders. Four accepted shapes:
 //
 //	λx:T. body         — typed single binder (canonical)
 //	λx. body           — untyped single binder; type inferred from
 //	                     enclosing expected codomain or body usage.
 //	                     If neither pins it, defaults to a fresh
 //	                     type variable in buildAbs.
+//	λx y:T. body       — a binder group, as ∀ and ∃ take one
+//	λx y. body           (parseQuant): nested single binders,
+//	                     `λx:T. λy:T. body`, the annotation typing
+//	                     every name of the group.
 //	λ(x:T1) (y:T2). body
 //	                  — paren-grouped multi-binder; desugars to
 //	                     chained `λx:T1. λy:T2. body`. Each group
@@ -1348,10 +1395,14 @@ func (p *parser) parseLambda() (astNode, *InputDiagnostic) {
 		return body, nil
 	}
 
-	// Single-binder form (typed or untyped).
+	// A binder or a group of binders, typed or untyped.
 	name, err := p.expect(tokIdent)
 	if err != nil {
 		return nil, err
+	}
+	names := []token{name}
+	for p.peek().kind == tokIdent {
+		names = append(names, p.advance())
 	}
 	var ty astType
 	if p.peek().kind == tokColon {
@@ -1368,12 +1419,21 @@ func (p *parser) parseLambda() (astNode, *InputDiagnostic) {
 	if err != nil {
 		return nil, err
 	}
-	return &astAbsNode{
-		varName: name.text,
-		varType: ty, // nil = untyped, resolved at build time
-		body:    body,
-		pos:     tok.pos,
-	}, nil
+	// Right-fold: λx y:T. body  →  λx:T. (λy:T. body). The outermost
+	// binder stands at the λ, the others at their names.
+	for i := len(names) - 1; i >= 0; i-- {
+		pos := names[i].pos
+		if i == 0 {
+			pos = tok.pos
+		}
+		body = &astAbsNode{
+			varName: names[i].text,
+			varType: ty, // nil = untyped, resolved at build time
+			body:    body,
+			pos:     pos,
+		}
+	}
+	return body, nil
 }
 
 func (p *parser) parseAtom() (astNode, *InputDiagnostic) {

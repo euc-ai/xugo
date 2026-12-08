@@ -83,19 +83,21 @@ var AddGroup = addGroupThm{family.Add(registry.ProofEntry{
 var CommRing = commRingThm{family.Add(registry.ProofEntry{
 	Name: "CommRing",
 	Key:  "prop_56f70d5221b563c8",
-	Build: family.Instance(comm_ring.CommRing, "comm_ring(real_ring)",
-		Case(
-			"the additive group",
-			Cite(AddGroup)),
-		Case(
-			"the multiplicative monoid",
-			Cite(MulMonoid)),
-		Case(
-			"multiplication distributes over addition",
-			Cite(real_construction.LeftDistrib)),
-		Case(
-			"subtraction is addition of the negation",
-			Cite(RealSubDef))),
+	Build: family.Theorem("comm_ring(real_ring)", func(a *Argument) {
+		a.Do(Simp(Fwd(comm_ring.CommRingMonoidIff)), SplitConjAll(
+			Case(
+				"the additive group",
+				Cite(AddGroup)),
+			Case(
+				"the multiplicative monoid",
+				Cite(MulMonoid)),
+			Case(
+				"multiplication distributes over addition",
+				Cite(real_construction.LeftDistrib)),
+			Case(
+				"subtraction is addition of the negation",
+				Cite(RealSubDef))))
+	}),
 })}
 
 // CommRingOn — ℝ is a commutative ring on its carrier, the whole type:

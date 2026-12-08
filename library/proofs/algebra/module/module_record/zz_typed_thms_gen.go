@@ -209,6 +209,22 @@ func (th moduleAdditiveGroupDefThm) At[Type0, Type1 TypePhantom](M Typed[ModuleO
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M)
 }
 
+type moduleAdditiveGroupFieldsThm struct{ entry *registry.ProofEntry }
+
+func (th moduleAdditiveGroupFieldsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th moduleAdditiveGroupFieldsThm) DepName() string { return th.entry.Name }
+
+func (th moduleAdditiveGroupFieldsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th moduleAdditiveGroupFieldsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th moduleAdditiveGroupFieldsThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M)
+}
+
 type moduleAdditiveGroupRestrictThm struct{ entry *registry.ProofEntry }
 
 func (th moduleAdditiveGroupRestrictThm) Entry() *registry.ProofEntry { return th.entry }
@@ -362,6 +378,22 @@ func (th restrictModuleDefThm) Inst(bindA, bindB TypeBinding) Fact {
 }
 
 func (th restrictModuleDefThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Type0, Type1]], S Typed[Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, S)
+}
+
+type restrictModuleFieldsThm struct{ entry *registry.ProofEntry }
+
+func (th restrictModuleFieldsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th restrictModuleFieldsThm) DepName() string { return th.entry.Name }
+
+func (th restrictModuleFieldsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th restrictModuleFieldsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th restrictModuleFieldsThm) At[Type0, Type1 TypePhantom](M Typed[ModuleOps[Type0, Type1]], S Typed[Set[Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, S)
 }
 

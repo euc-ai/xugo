@@ -220,19 +220,21 @@ type astCong struct {
 
 func (a *astCong) nodePos() int { return a.pos }
 
-// astTendsAt is the limit mixfix `f ⟶ l (at c)` — three operands,
-// non-associative, at relational precedence: the declared relation
-// `⟶` with a trailing point clause, the copy of the congruence
-// production's `(mod m)`. Where the clause is absent, `a ⟶ l` is the
-// two-operand astBinOp the declared-operator path reads; with it, the
-// build asks the constant declaring `⟶` at arity THREE (operator.go),
-// so a chapter's `real_limit_at`-shaped constant owns the clause form the
-// way the sequences chapter's owns the bare one.
+// astTendsAt is the limit mixfix — `f ⟶ l (at c)`, `f ⟶ l (at c within
+// s)`, `f ⟶ l (at +∞)`, `f ⟶ l (at -∞)` — non-associative, at
+// relational precedence: the declared relation `⟶` with a trailing
+// point clause, the copy of the congruence production's `(mod m)`.
+// Where the clause is absent, `a ⟶ l` is the two-operand astBinOp the
+// declared-operator path reads; with it, the build asks the constant
+// declaring the clause's form (operator.go's LimitForm), so a chapter's
+// `real_limit_at`-shaped constant owns the clause form the way the
+// sequences chapter's owns the bare one.
 type astTendsAt struct {
-	fn    astNode
-	limit astNode
-	point astNode
-	pos   int
+	form LimitForm
+	// operands are the form's holes in reading order: the function, the
+	// limit, then the clause's — its point, and the set after `within`.
+	operands []astNode
+	pos      int
 }
 
 func (a *astTendsAt) nodePos() int { return a.pos }

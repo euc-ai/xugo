@@ -62,150 +62,47 @@
     font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .toolbar {
-    flex: none;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 14px;
-    border-bottom: 1px solid var(--card-border);
-    font-size: 12px;
-  }
-  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .grain-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding-right: 6px;
-    margin-right: 2px;
-    border-right: 1px solid var(--card-border);
-  }
-  .pill-btn {
-    border: 1px solid var(--card-border);
-    background: var(--card);
-    color: var(--foreground);
-    border-radius: 4px;
-    padding: 3px 8px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: background-color 120ms ease, border-color 120ms ease;
-  }
-  .pill-btn:hover { border-color: var(--primary); }
-  .pill-btn.active {
-    background: var(--primary);
-    color: var(--primary-foreground);
-    border-color: var(--primary);
-    font-weight: 600;
-  }
-  .search-input {
-    width: 216px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    font-size: 12px;
-    background: var(--card);
-    color: var(--foreground);
-    border: 1px solid var(--card-border);
-    outline: none;
-  }
-  .search-input::placeholder { color: var(--muted-foreground); }
-  .size-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding-right: 8px;
-    margin-right: 2px;
-    border-right: 1px solid var(--card-border);
-    color: var(--muted-foreground);
-  }
-  .size-input {
-    width: 52px;
-    padding: 3px 4px 3px 8px;
-    border-radius: 4px;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    background: var(--card);
-    color: var(--foreground);
-    border: 1px solid var(--card-border);
-    outline: none;
-  }
-  .size-input:focus { border-color: var(--primary); }
-  .search-input:focus { border-color: var(--primary); }
-  .hidden { display: none !important; }
-  .readout {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 12px;
-    color: var(--muted-foreground);
-  }
   .main { flex: 1; min-height: 0; display: flex; }
-  .canvas-wrap { flex: 1; min-width: 0; overflow: auto; padding: 6px 8px 6px 14px; user-select: none; }
+  /* A drawing smaller than its pane sits in the middle of it; a larger
+     one runs past it and is scrolled or dragged. */
+  .canvas-wrap { flex: 1; min-width: 0; display: flex; overflow: auto; padding: 6px 8px 6px 14px; user-select: none; }
   .canvas-wrap.pannable { cursor: grab; }
   .canvas-wrap.panning { cursor: grabbing; }
-  .canvas-wrap svg { display: block; height: auto; }
+  .canvas-wrap svg { display: block; flex: none; height: auto; margin: auto; }
   .blk { cursor: pointer; transition: opacity 100ms ease; }
   .blk-rect { transition: fill 100ms ease, stroke 100ms ease, stroke-width 100ms ease; }
   .edge-path { fill: none; transition: opacity 100ms ease, stroke-width 100ms ease; pointer-events: none; }
-  .sidebar {
-    flex: none;
-    width: 320px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    overflow-y: auto;
-    padding: 12px 14px;
-    border-left: 1px solid var(--card-border);
-    font-size: 12.5px;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-  }
-  .side-body { display: flex; flex-direction: column; gap: 14px; }
-  .side-path { font-size: 11.5px; }
-  .side-name { font-size: 15px; font-weight: 600; line-height: 1.3; }
-  .side-head { font-weight: 600; }
-  .side-list { list-style: none; margin: 3px 0 0; padding: 0; font-size: 11.5px; line-height: 1.55; }
-  .side-list a, .side-path a, .side-name a { color: inherit; text-decoration: none; }
-  .side-list a:hover, .side-path a:hover, .side-name a:hover, .side-list a:hover .whole { color: var(--primary); text-decoration: underline; }
-  .whole { display: inline-block; max-width: 100%; }
-  .side-more summary { margin-top: 2px; font-size: 11.5px; color: var(--muted-foreground); cursor: pointer; }
-  .side-more summary:hover { color: var(--primary); }
-  a.pill-btn { text-decoration: none; }
-  .side-gloss code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
-  math { font-size: 1.1em; }
-  .stated { display: flex; flex-direction: column; gap: 8px; }
-  .stated-member { font-size: 11.5px; font-weight: 600; }
+  .note a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--muted-foreground); }
+  .note a:hover { color: var(--primary); text-decoration: underline; }
+  .stated { display: flex; flex-direction: column; gap: 12px; }
+  .stated-member { font-size: 14px; font-weight: 600; }
   .statement {
-    max-height: 320px;
-    overflow-y: auto;
-    padding: 7px 9px;
+    padding: 10px 12px;
     border: 1px solid var(--card-border);
     border-radius: 4px;
     background: var(--card);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11.5px;
-    line-height: 1.55;
+    font-size: 14px;
+    line-height: 1.65;
     white-space: pre-wrap;
     user-select: text;
   }
-  .abbreviations { margin: 4px 0 0; padding: 0 0 0 9px; list-style: none; font-size: 11px; line-height: 1.5; color: var(--muted-foreground); }
-  .minted { margin-top: 4px; font-size: 11.5px; }
+  /* A statement cut where its parts meet: the binders on the first
+     line, then a line a piece, indented under them, the conclusion a
+     little apart from the hypotheses. A piece too long for its line
+     wraps, its further lines indented again. */
+  .statement.parts { display: flex; flex-direction: column; gap: 2px; }
+  .statement.parts .binders { padding-left: 1.5em; text-indent: -1.5em; }
+  .statement.parts .part { padding-left: 3em; text-indent: -1.5em; }
+  .statement.parts .then { margin-top: 5px; }
+  .statement.parts .joint { color: var(--muted-foreground); }
+  .abbreviations { margin: 6px 0 0; padding: 0 0 0 12px; list-style: none; font-size: 13.5px; line-height: 1.6; color: var(--muted-foreground); }
+  .minted { margin-top: 4px; font-size: 14px; }
   .minted code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .reading { margin-top: 6px; padding-left: 9px; border-left: 2px solid var(--card-border); }
-  .side-sub { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding-left: 9px; }
+  .reading, .note { padding-left: 12px; border-left: 2px solid var(--card-border); }
+  .note { border-left-color: color-mix(in srgb, var(--warning) 55%, var(--card-border)); }
+  .side-sub { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding-left: 12px; }
   .side-sub .side-head { font-weight: 500; }
-  .side-foot {
-    margin-top: auto;
-    padding-top: 10px;
-    border-top: 1px solid var(--card-border);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    font-size: 11.5px;
-    color: var(--muted-foreground);
-  }
-  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
   .swatch {
     display: inline-block;
     width: 14px;
@@ -224,38 +121,13 @@
     background: color-mix(in srgb, var(--muted-foreground) 26%, var(--card));
     border-color: color-mix(in srgb, var(--muted-foreground) 55%, var(--card-border));
   }
-  .chip { display: inline-block; width: 11px; height: 8px; border-radius: 2px; }
-  .chip.focus { background: color-mix(in srgb, var(--focus) 28%, var(--card)); border: 1.5px solid var(--focus); }
-  .edge-key { display: inline-block; width: 14px; height: 0; border-top: 1px solid var(--muted-foreground); }
-  .edge-key.dashed { border-top-style: dashed; }
-  .edge-key.line { width: 18px; border-top: 1.5px dashed var(--muted-foreground); }
-  .line-chip { display: inline-block; width: 12px; height: 0; border-top: 2px solid var(--down); vertical-align: middle; }
-  .line-chip.up { border-top-color: var(--up); }
-  .grains { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; }
-  .grains .now { color: var(--foreground); font-weight: 600; }
-  .status-tag {
-    margin-right: 6px;
-    padding: 1px 6px;
-    border: 1px solid var(--card-border);
-    border-radius: 3px;
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .status-tag.on_cards, .status-tag.card { border-color: var(--warning); color: var(--warning); }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .muted { color: var(--muted-foreground); }
-  .plain { font-weight: 400; }
   /* A member's own page holds its sidebar as written (visualize.ownSide)
      for a reader that runs no script; a page whose script runs writes the
      sidebar itself, as on every member's page. */
   .scripted .prerendered { display: none; }
-  .prerendered { display: flex; flex-direction: column; gap: 14px; }
-  .prerendered h1 { margin: 0; font-size: 15px; }
-  .prerendered ul { margin: 3px 0 0; padding-left: 16px; }
-  @media (max-width: 860px) {
-    .main { flex-direction: column; }
-    .sidebar { width: auto; max-height: 42%; border-left: 0; border-top: 1px solid var(--card-border); }
-  }
+  .prerendered { display: flex; flex-direction: column; gap: 18px; }
+  .prerendered h1 { margin: 0; font-size: 19px; }
+  .prerendered ul { margin: 4px 0 0; padding-left: 16px; }
 </style>
 </head>
 <body>
@@ -264,56 +136,32 @@
     <a class="pill-btn" href="../" title="The site's front page, one directory above the corpus">XuGo</a>
     <a class="pill-btn" href="./" title="The family graph: the whole corpus">Corpus</a>
     <div id="grain-buttons" class="grain-group"></div>
-    <label class="size-group">Font size
-      <input id="font-size" class="size-input" type="number" step="1" />px
-    </label>
     <input id="search" class="search-input" type="text" placeholder="Find a theorem or a family" />
     <button id="btn-clear" class="pill-btn hidden" type="button">Clear focus</button>
+  </div>
+  <div class="legend">
+    <span class="legend-item"><span class="swatch proved def"></span>a definition</span>
+    <span class="legend-item"><span class="swatch proved"></span>proved</span>
+    <span class="legend-item"><span class="swatch"></span>proved on cards</span>
+    <span class="legend-item"><span class="swatch card"></span>a card</span>
+    <span class="legend-item" data-page="definition"><span class="swatch fold"></span>a family, for its units that use the definition</span>
+    <span class="legend-item"><span class="chip focus"></span>hovered or locked</span>
   </div>
   <div id="readout" class="readout"></div>
 </div>
 
 <div class="main">
-  <div id="wrap" class="canvas-wrap">
-    <svg id="svg-proof" role="img" aria-label="A proof drawn left to right: the results the target stands on, the target at the right edge"></svg>
+  <div class="canvas-pane">
+    <div id="wrap" class="canvas-wrap">
+      <svg id="svg-proof" role="img" aria-label="A proof drawn left to right: the results the target stands on, the target at the right edge"></svg>
+    </div>
   </div>
+
+  <div class="divider" role="separator" aria-orientation="vertical" aria-label="Resize the sidebar" tabindex="0"
+       title="Drag to resize the sidebar; double-click for its first width"></div>
 
   <aside id="sidebar" class="sidebar">
     <div id="side" class="side-body"><!--SIDE--></div>
-    <div class="side-foot">
-      <div class="legend">
-        <span class="legend-item"><span class="swatch proved def"></span>a definition</span>
-        <span class="legend-item"><span class="swatch proved"></span>proved</span>
-        <span class="legend-item"><span class="swatch"></span>own proof written, standing on cards</span>
-        <span class="legend-item"><span class="swatch card"></span>a card</span>
-        <span class="legend-item" data-page="proof"><span class="edge-key line"></span>under the line, the ground</span>
-        <span class="legend-item" data-page="definition"><span class="swatch fold"></span>a family, for its units that use the definition</span>
-      </div>
-      <div class="legend">
-        <span class="legend-item"><span class="edge-key"></span>cited directly</span>
-        <span class="legend-item"><span class="edge-key dashed"></span>through units not drawn</span>
-      </div>
-      <div class="legend">
-        <span class="legend-item"><span class="chip focus"></span>hovered or locked</span>
-        <span class="legend-item"><span class="line-chip"></span>stands on</span>
-        <span class="legend-item" data-page="proof"><span class="line-chip up"></span>stands on it</span>
-        <span class="legend-item" data-page="definition"><span class="line-chip up"></span>stands on it, or uses it</span>
-      </div>
-      <div data-page="grains">
-        A grain says how much of what the target stands on is drawn. Its own chapter's theorems always are, and so is every card it stands on, of whatever family; where the target is a card, so is everything it cites, the results its proof is to cite. Of every other family, the theorems cited from outside it that gather a part of their chapter under them:
-      </div>
-      <div id="grains" class="grains" data-page="grains"></div>
-      <div data-page="grains">
-        A family is ambient when that many more families stand on it than on the target's own: the ground the whole neighbourhood is built on. Of its theorems, those a node above cites directly are drawn under the dashed line, each with the edges of its direct citations, and so are its cards and what a target that is a card cites of it.
-      </div>
-      <div data-page="one">
-        Of what the target stands on, its own chapter's theorems are drawn, every card of whatever family, everything a target that is a card cites, and of every other family the theorems cited from outside it that gather a part of their chapter under them. Every grain draws this graph alike, so the page offers none. Under a dashed line, where there is one, is the ground: theorems of the families the whole neighbourhood is built on, each cited directly from above, those families' cards, and what a target that is a card cites of them.
-      </div>
-      <div data-page="definition">
-        Left of the definition is what it is built from: every unit it cites. Right of it is who uses it. The units of its own chapter are drawn one by one, by how each uses it: a definition whose statement names what this one mints; a theorem whose statement names it, a theorem about it; and a unit that names it nowhere and cites or unfolds it in its proof. Every other family is one node, the family with the most users first.
-      </div>
-      <div>Hover a node to read it here, a theorem with what it uses and what uses it in the whole corpus, and see its nearest neighbours in the drawing. Click one to lock the whole derivation through it: its nearest neighbours in full colour, the rest paler. Click the blank to clear the lock and the search. Drag to pan. A name here, or a node clicked twice, opens that member's page.</div>
-    </div>
   </aside>
 </div>
 
@@ -322,7 +170,7 @@
 (async function () {
   "use strict";
 
-  // The graph of the unit the page's address names (proof.html?m=<id>),
+  // The graph of the unit the page's address names (proof?m=<id>),
   // or of the unit a member's own page is written for (its sidebar as
   // written names it), as visualize.Proof lays it out, grain by grain:
   // the page reads it from the site's files and paints the grain its
@@ -337,7 +185,7 @@
   } catch (refused) {
     document.getElementById("side").innerHTML = named
       ? `<div><b>No page for ${named.replace(/[&<>"]/g, "")}.</b></div><div class="muted">A member's page is named by its id, &lt;family&gt;.&lt;Name&gt; (${String(refused.message).replace(/[&<>"]/g, "")}).</div>`
-      : `<div class="muted">The address names no member: proof.html?m=&lt;family&gt;.&lt;Name&gt;.</div>`;
+      : `<div class="muted">The address names no member: proof?m=&lt;family&gt;.&lt;Name&gt;.</div>`;
     return;
   }
 
@@ -360,16 +208,15 @@
   // the hovered or locked node, and the nodes an edge of it runs to.
   // Every other border is plain.
   const BOLD = 2.0;
-  const FONT = { least: 6, most: 24, first: 12 };
+  // The page opens at OPENING, the font size its address need not name.
+  const OPENING = 12;
   let grainKey = FIRST_GRAIN;
-  let fontPx = FONT.first;
+  let fontPx = SITE.within(new URLSearchParams(location.search).get("size")) ?? OPENING;
   // The page's address may name the grain and the font size it opens
   // at, and names them again whenever its reader changes either.
   {
-    const asked = new URLSearchParams(location.search);
-    if (CHOICE && GRAINS.has(asked.get("grain"))) grainKey = asked.get("grain");
-    const size = Math.round(Number(asked.get("size")));
-    if (asked.get("size") && Number.isFinite(size)) fontPx = Math.min(FONT.most, Math.max(FONT.least, size));
+    const asked = new URLSearchParams(location.search).get("grain");
+    if (CHOICE && GRAINS.has(asked)) grainKey = asked;
   }
   function nameInAddress() {
     const here = new URL(location.href);
@@ -379,7 +226,7 @@
       if (grainKey === FIRST_GRAIN) here.searchParams.delete("grain");
       else here.searchParams.set("grain", grainKey);
     }
-    if (fontPx === FONT.first) here.searchParams.delete("size");
+    if (fontPx === OPENING) here.searchParams.delete("size");
     else here.searchParams.set("size", fontPx);
     history.replaceState(null, "", here);
   }
@@ -408,24 +255,17 @@
   const sidebar = document.getElementById("sidebar");
   const side = document.getElementById("side");
   const grainButtons = document.getElementById("grain-buttons");
-  const grainsEl = document.getElementById("grains");
-  const sizeEl = document.getElementById("font-size");
   const btnClear = document.getElementById("btn-clear");
   const searchEl = document.getElementById("search");
 
   // A member's own page keeps the title it is written with.
   if (!OWN) document.title = `${DATA.name} — XuGo ${DEFINITION ? "definition" : "proof graph"}`;
   if (DEFINITION) svg.setAttribute("aria-label", "A definition drawn left to right: what it is built from, the definition, and who uses it");
-  // The legend says what the page in hand draws.
-  const PAGE = DEFINITION ? "definition" : (CHOICE ? "grains" : "one");
-  document.querySelectorAll("[data-page]").forEach(el => {
-    const of = el.dataset.page;
-    el.classList.toggle("hidden", of === "proof" ? DEFINITION !== null : of !== PAGE);
-  });
+  // The legend says what the page in hand draws: on a definition's page,
+  // the families using it.
+  document.querySelectorAll("[data-page]").forEach(el =>
+    el.classList.toggle("hidden", el.dataset.page !== (DEFINITION ? "definition" : "proof")));
   grainButtons.classList.toggle("hidden", !CHOICE);
-  sizeEl.min = FONT.least;
-  sizeEl.max = FONT.most;
-  sizeEl.value = fontPx;
 
   function plural(n, one, many) {
     return `${n} ${n === 1 ? one : many}`;
@@ -478,8 +318,7 @@
     return parts.length <= 2 ? fam : parts.slice(-2).join("/");
   }
 
-  // The grains' buttons, and their line each in the legend, where the
-  // page offers the grains.
+  // The grains' buttons, where the page offers the grains.
   (CHOICE ? DATA.grains : []).forEach(g => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -488,14 +327,6 @@
     btn.textContent = `${GRAIN_LABELS[g.key]} (${g.nodes.length})`;
     btn.addEventListener("click", () => switchGrain(g.key));
     grainButtons.appendChild(btn);
-
-    const name = document.createElement("span");
-    name.dataset.grain = g.key;
-    name.textContent = GRAIN_LABELS[g.key];
-    const rule = document.createElement("span");
-    rule.dataset.grain = g.key;
-    rule.textContent = `up to ${g.per_family} of a family, each gathering ${g.theorems} theorems or more; ambient past ${g.allowance} families more`;
-    grainsEl.append(name, rule);
   });
 
   function loadGrain(key, keepFocusUid) {
@@ -665,13 +496,51 @@
     return `<a href="${escHtml(SITE.familyPage(family))}">${nameHtml(family)}</a>`;
   }
 
+  // A statement as its box sets it: cut where its parts meet where it
+  // has them (visualize.ProofParts) — the binders on a line, then each
+  // hypothesis and each conjunct of the conclusion on its own, a line
+  // ending in the connective that joins it to the next, ∧ or the ⇒
+  // after the last hypothesis, as a chapter file writes a statement —
+  // or else as one text.
+  function statementHtml(st) {
+    const p = st.parts;
+    if (!p) return `<div class="statement">${escHtml(st.text)}</div>`;
+    const line = (cls, text, joint) =>
+      `<div class="${cls}">${escHtml(text)}${joint ? `<span class="joint"> ${joint}</span>` : ""}</div>`;
+    const hyps = p.hypotheses || [];
+    const rows = [
+      p.binders ? line("binders", p.binders, "") : "",
+      ...hyps.map((h, i) => line("part", h, i < hyps.length - 1 ? "∧" : "⇒")),
+      ...p.conclusion.map((c, i) => line(i === 0 && hyps.length ? "part then" : "part", c, i < p.conclusion.length - 1 ? "∧" : ""))
+    ];
+    return `<div class="statement parts">${rows.join("")}</div>`;
+  }
+
+  // A card's note, the route its proof is to take, as plain text: each
+  // member name it mentions that resolves (visualize.ProofStatement.
+  // NoteLinks) a link to that member's page, a longer name before a
+  // shorter one it holds.
+  function noteHtml(note, links) {
+    const names = Object.keys(links || {}).sort((a, b) => b.length - a.length);
+    if (!names.length) return escHtml(note);
+    const quoted = names.map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const at = new RegExp(`(?<![\\w.])(${quoted.join("|")})(?![\\w])`, "g");
+    let out = "", from = 0;
+    for (const m of note.matchAll(at)) {
+      out += escHtml(note.slice(from, m.index)) + linked(links[m[1]], nameHtml(m[1]));
+      from = m.index + m[1].length;
+    }
+    return out + escHtml(note.slice(from));
+  }
+
   // What a node states: its member's statement as the chapter states
   // it, and under it the names the statement spells as «Name» with what
   // each stands for; what a definition's statement mints — its
   // constants, each with the spelling its chapter declared for it, the
-  // type, named once for a node, and the shape of the definition; and
-  // the statement read in this encoding, where its author wrote that.
-  // A door call's members come one by one, each under its name.
+  // type, named once for a node, and the shape of the definition; the
+  // statement read in this encoding, where its author wrote that; and a
+  // card's route. A door call's members come one by one, each under its
+  // name.
   function statedHtml(n) {
     const typed = new Set();
     const parts = n.statements.map(st => {
@@ -687,9 +556,12 @@
         ? `<div class="minted"><span class="muted">Defines</span> ${mints.join(", ")}${st.shape ? ` <span class="muted">· ${escHtml(st.shape)}</span>` : ""}</div>`
         : "";
       const reading = st.reading
-        ? `<div class="reading"><div class="muted">Reading</div>${inlineHtml(st.reading)}</div>`
+        ? `<div class="reading"><div class="side-label">Reading</div>${inlineHtml(st.reading)}</div>`
         : "";
-      return `<div>${n.statements.length > 1 ? `<div class="stated-member mono">${nameHtml(st.member)}</div>` : ""}<div class="statement">${escHtml(st.text)}</div>${where.length ? `<ul class="abbreviations mono">${where.join("")}</ul>` : ""}${minted}${reading}</div>`;
+      const route = st.note
+        ? `<div class="note"><div class="side-label">Route</div>${noteHtml(st.note, st.note_links)}</div>`
+        : "";
+      return `<div class="stated">${n.statements.length > 1 ? `<div class="stated-member mono">${nameHtml(st.member)}</div>` : ""}<div>${statementHtml(st)}${where.length ? `<ul class="abbreviations mono">${where.join("")}</ul>` : ""}${minted}</div>${reading}${route}</div>`;
     });
     return `<div class="stated">${parts.join("")}</div>`;
   }
@@ -776,8 +648,17 @@
   // card has no proof: its plan is what its proof is to cite, and the
   // line says what the plan cites, by kind, and whether anything under
   // the card is a card too. A definition says so only where it stands on
-  // a card.
-  function statusHtml(n) {
+  // a card. The stratum's tag stands beside the node's name, and the
+  // line under what the node states.
+  function statusTag(n) {
+    switch (n.status) {
+      case "card": return `<span class="status-tag card">card</span>`;
+      case "postulate": return `<span class="status-tag">postulate</span>`;
+      case "on_cards": return `<span class="status-tag on_cards">on cards</span>`;
+    }
+    return n.definition ? "" : `<span class="status-tag">proved</span>`;
+  }
+  function statusLine(n) {
     const results = plural(n.theorems, "result", "results");
     const under = `${n.cards}/${n.theorems}`;
     switch (n.status) {
@@ -795,18 +676,18 @@
         const plan = n.cards === 0
           ? `${cites}${cited.length ? "; nothing under it is a card" : ""}: it waits only for its own proof.`
           : `${cites}; ${n.cards} of the ${results} under it ${n.cards === 1 ? "is a card" : "are cards"} (${under}).`;
-        return `<div><span class="status-tag card">card</span>stated, not yet proved. ${plan}</div>`;
+        return `<div>Stated, not yet proved. ${plan}</div>`;
       }
       case "postulate":
-        return `<div><span class="status-tag">postulate</span>assumed, not proved</div>`;
+        return `<div>Assumed, not proved.</div>`;
       case "on_cards":
-        return `<div><span class="status-tag on_cards">on cards</span>${under}: ${n.cards} of the ${results} it stands on ${n.cards === 1 ? "is a card" : "are cards"}</div>`;
+        return `<div>Proved on cards, ${under}: ${n.cards} of the ${results} it stands on ${n.cards === 1 ? "is a card" : "are cards"}.</div>`;
     }
     if (n.definition) return "";
     const stands = n.theorems
-      ? `stands on ${results} in all, ${n.theorems === 1 ? "proved" : "every one proved"}`
-      : (n.uses.length ? "stands on no other result, only on definitions or postulates" : "stands on nothing");
-    return `<div><span class="status-tag">proved</span>${stands}</div>`;
+      ? `Stands on ${results} in all, ${n.theorems === 1 ? "proved" : "every one proved"}.`
+      : (n.uses.length ? "Stands on no other result, only on definitions or postulates." : "Stands on nothing.");
+    return `<div>${stands}</div>`;
   }
 
   // The sidebar holds the hovered node, else the locked one, else the
@@ -845,22 +726,23 @@
       around = registryHtml(`<span class="line-chip"></span>`, "Uses", n.uses, n.family) +
         registryHtml(`<span class="line-chip up"></span>`, "Used by", n.usedBy, n.family);
     }
+    // The node's name and its stratum, then what its chapter says it is
+    // in words, then what it states, and then where it stands.
     side.innerHTML = `
       <div>
         <div class="side-path mono muted">${familyLinked(n.family)}</div>
-        <div class="side-name mono">${idx === targetIdx ? nameHtml(n.name) : linked(n.id, nameHtml(n.name))}</div>
+        <div class="side-name mono">${idx === targetIdx ? nameHtml(n.name) : linked(n.id, nameHtml(n.name))}${statusTag(n)}</div>
       </div>
-      ${statedHtml(n)}
       ${n.gloss ? `<div class="side-gloss">${inlineHtml(n.gloss)}</div>` : ""}
+      ${statedHtml(n)}
+      ${statusLine(n)}
       ${sizes}
-      ${statusHtml(n)}
       ${around}`;
   }
 
   function applyHighlight() {
     const P = palette();
     grainButtons.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.grain === grainKey));
-    grainsEl.querySelectorAll("span").forEach(s => s.classList.toggle("now", s.dataset.grain === grainKey));
     btnClear.classList.toggle("hidden", clickedIdx === null && query === "");
 
     // The nodes the search finds are marked and the rest dimmed. A
@@ -989,9 +871,8 @@
       edge.setAttribute("stroke-opacity", opacity);
     });
 
-    readout.textContent = found !== null
-      ? `${found.size} of ${plural(NODES.length, "node", "nodes")} match`
-      : `${DATA.name} · ${CHOICE ? `${GRAIN_LABELS[grainKey].toLowerCase()}: ` : ""}${plural(NODES.length, "node", "nodes")}, ${plural(EDGES.length, "edge", "edges")}`;
+    // The top bar counts what a search finds, and says nothing else.
+    readout.textContent = found !== null ? `${found.size} of ${plural(NODES.length, "node", "nodes")} match` : "";
     showSide();
   }
 
@@ -1030,7 +911,8 @@
     dragActive = false;
     wrap.classList.remove("panning");
   });
-  window.addEventListener("resize", updatePannable);
+  // The pane is resized with the window and with the sidebar's divider.
+  new ResizeObserver(updatePannable).observe(wrap);
 
   function render() {
     const P = palette();
@@ -1171,23 +1053,15 @@
     wrap.scrollTop += (box.top + fy * box.height) - (pane.top + pane.height * 0.5);
   }
 
-  // The font size asked is kept inside its range; a field left empty or
-  // holding no number goes back to the size in use.
-  function setFont() {
-    const asked = Math.round(Number(sizeEl.value));
-    const next = sizeEl.value.trim() !== "" && Number.isFinite(asked)
-      ? Math.min(FONT.most, Math.max(FONT.least, asked))
-      : fontPx;
-    sizeEl.value = next;
+  // setFont sets the drawing at a font size the zoom asks, and keeps a
+  // point where it is in the pane (anchor).
+  function setFont(next) {
     if (next === fontPx) return;
     const kept = anchor();
     fontPx = next;
     svg.style.width = `${GRAIN.width * fontPx / NAME_SIZE}px`;
     bring(kept);
     updatePannable();
-    nameInAddress();
-    sideKey = null;
-    showSide();
   }
 
   // A grain opens on its locked node, or on the target at the right edge.
@@ -1199,7 +1073,6 @@
     bring(middleOf(clickedIdx !== null ? clickedIdx : targetIdx));
   }
 
-  sizeEl.addEventListener("change", setFont);
   // Clearing the focus unlocks the node locked and empties the search:
   // the button does, and a click on the drawing's blank, a drag aside.
   function clearFocus() {
@@ -1222,6 +1095,7 @@
   }
   window.addEventListener("themechange", render);
   loadGrain(grainKey, null);
+  SITE.zoom(OPENING, fontPx, setFont, nameInAddress);
   render();
   bring(middleOf(targetIdx));
 })();

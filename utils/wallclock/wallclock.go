@@ -15,7 +15,8 @@
 //	wallclock.SkipOnSlowMachine(t)
 //
 // and is skipped where XUGO_SLOW_MACHINE=1, which CI sets for the
-// runner of its tests. Everywhere else it runs. The calls are the list
+// runners of the code's tests and of the corpus gates. Everywhere else
+// it runs. The calls are the list
 // of the class: `git grep SkipOnSlowMachine`.
 //
 // A test joins the class when it fails on a slow machine and passes

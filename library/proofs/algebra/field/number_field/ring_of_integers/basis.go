@@ -18,6 +18,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -475,7 +476,7 @@ var RingOfIntegersFractionField = ringOfIntegersFractionFieldThm{family.Add(regi
 			"L has characteristic zero",
 			"characteristic_zero(field_ring(L))",
 			By(numberField, number_field.NumberFieldDef))
-		sumsOfOneNonzero := a.Unfolded(characteristicZero, comm_ring.CharacteristicZeroDef)
+		sumsOfOneNonzero := a.Unfolded(characteristicZero, ring.CharacteristicZeroDef)
 		a.Show(
 			"L is the fraction field of its algebraic integers",
 			Simp(Fwd(field.FractionFieldCarrierDef)),
@@ -764,10 +765,9 @@ var TraceDualFull = traceDualFullThm{family.Add(registry.ProofEntry{
 
 // RingOfIntegersIntegerModule — the ring of integers of a number field is a
 // submodule of the field over the integer image, and so a module over the
-// integer image in its own right: as a subring it is a submodule over its own
-// scalars, which include the integer image, and restricting the scalars keeps
-// a submodule; the field is a module over its integer image, and the submodule
-// inherits that structure.
+// integer image in its own right: a subring holding the integer image, it is
+// a submodule over it; the field is a module over its integer image, and the
+// submodule inherits that structure.
 var RingOfIntegersIntegerModule = ringOfIntegersIntegerModuleThm{family.Add(registry.ProofEntry{
 	Name: "RingOfIntegersIntegerModule",
 	Key:  "prop_da116c8eb69c0d72",
@@ -781,23 +781,17 @@ var RingOfIntegersIntegerModule = ringOfIntegersIntegerModuleThm{family.Add(regi
 	}, func(a *Argument, L field.FieldFact[on.L], numberField Fact) {
 		fieldL := a.TermAs[FieldOps[A]]("L")
 		O := a.TermAs[Set[A]]("«O»")
-		integerScalars := a.TermAs[RingOps[A]]("«ℤ»")
 		subring := a.Have(
 			"the integers of L form a subring of L containing the integer image",
 			"subring(field_ring(L), «O») ∧ integer_image(field_ring(L)) ⊆ «O»",
 			By(numberField, integral_closure.IntegralClosureSubring.Read(L)))
-		selfModule := a.Have(
-			"as a subring, the integer ring is a submodule of L over its own scalars",
-			"submodule(«R», regular_module(field_ring(L)), «O»)",
-			By(subring, fractional_ideal.SubringSubmodule.Read(L).At(O)))
-		fewerScalars := a.Have(
-			"the integer scalars are among those scalars",
-			"«ℤ».carrier ⊆ «R».carrier",
-			BySets(subring))
 		integerSubmodule := a.Have(
-			"restricting the scalars to the integer image keeps a submodule",
+			"a subring holding the integer image, the integer ring is a submodule of L over it",
 			"submodule(«ℤ», regular_module(field_ring(L)), «O»)",
-			By(fewerScalars, submodule.SubmoduleRestrictScalars.Read(selfModule).At(integerScalars)))
+			By(
+				subring,
+				fractional_ideal.SubringSubmodule.Read(L).At(
+					a.TermAs[Set[A]]("integer_image(field_ring(L))"), O)))
 		scalars := a.Conjuncts(
 			GroupPremises(L, numberField, number_field.NumberFieldScalars.At(fieldL)),
 			"L has characteristic zero",

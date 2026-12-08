@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/euc-ai/xugo/ext/dsl"
 )
 
 // bareLawInstanceOutcome states stmt in a session bound to the
@@ -118,5 +120,69 @@ func TestBy_FailureNamesTheInstanceABareLawIsInstalledAt(t *testing.T) {
 		require.NoError(t, err)
 		require.False(t, res.Success)
 		require.NotContains(t, res.Diagnostics[0].Message, "installed at ONE type instance")
+	})
+}
+
+// laterPremiseOutcome states, in a session bound to the polynomial
+// encoding chapter, that the coefficients of the one of the polynomial
+// ring over a parameter algebra lie in that algebra — with an
+// unprovable conjunct P, so every By here fails and its notes are read
+// — strips it to its leaf, and applies `by` over its two hypotheses and
+// the premises given, in the order given. The leaf holds a membership at
+// A and one at (num → num) → A, and no polynomial_over: only
+// comm_ring.OneIn, read at the polynomial ring, brings polynomial_over,
+// at (num → num) → A.
+func laterPremiseOutcome(t *testing.T, lemmas []LemmaWithSpec) *StepResult {
+	t.Helper()
+	e, s := boundSession(t, "algebra/ring/polynomial/polynomial_encoding")
+	parsed := dsl.ParsePropTextAtDoor("∀R:ring_ops(A). ∀S:set(num). ∀P:bool. "+
+		"R.zero ∈ R.carrier ⇒ comm_ring_on(polynomial_ring(polynomial_algebra_ring(R, S))) ⇒ "+
+		"∀h:num. R.zero ∈ R.carrier ∧ "+
+		"polynomial_ring(polynomial_algebra_ring(R, S)).one(h) ∈ polynomial_algebra(R, S) ∧ P", s.StatementDoorScope())
+	require.Empty(t, parsed.Errors)
+	s.AddGoal(parsed.Prop)
+	for _, step := range []string{"strip_quant", "strip_imp", "strip_imp", "strip_quant"} {
+		applyOnSoleGoal(t, e, s.ID, TacticReq{Type: step})
+	}
+	res, err := e.ApplyStep(context.Background(), s.ID, &ApplyStepRequest{GoalID: soleGoal(t, e, s.ID).ID, Tactic: TacticReq{
+		Type:       "by",
+		ByHyps:     []ByHypSpec{hyp(0), hyp(1)},
+		WithLemmas: lemmas,
+	}})
+	require.NoError(t, err)
+	require.False(t, res.Success, "the leaf's conjunct P is unprovable")
+	require.NotEmpty(t, res.Diagnostics)
+	return res
+}
+
+// TestBy_FailureNamesTheInstanceALaterPremiseBrings: a bare law installs
+// at the instance the leaf offers when its turn in the premise list
+// comes. polynomial.PolynomialOverDef listed before the premise that
+// brings polynomial_over at (num → num) → A installs at its own letter,
+// and the closer's leaf holds polynomial_over at no type that install
+// gives it. The failed By names the instance the later premise offers
+// and says so; pinned there, or listed after that premise, the law
+// installs where the leaf holds it, and no such note is carried.
+func TestBy_FailureNamesTheInstanceALaterPremiseBrings(t *testing.T) {
+	if testing.Short() {
+		t.Skip("needs the corpus and the production bundles")
+	}
+	oneIn := LemmaWithSpec{Key: "comm_ring.OneIn", TermSpecialize: map[string]string{"R": "polynomial_ring(polynomial_algebra_ring(R₀, S₀))"}}
+	const note = "premise polynomial.PolynomialOverDef is a polymorphic law installed at ONE type instance"
+
+	res := laterPremiseOutcome(t, []LemmaWithSpec{{Key: "polynomial.PolynomialOverDef"}, oneIn})
+	msg := res.Diagnostics[0].Message
+	require.Contains(t, msg, note, "%s", msg)
+	require.Contains(t, msg, "came with a premise listed after it", "%s", msg)
+	found := regexp.MustCompile(`(?m)^\s+A := (.+?): reads polynomial_over`).FindStringSubmatch(msg)
+	require.NotNil(t, found, "the failure names no instance reading polynomial_over:\n%s", msg)
+
+	t.Run("pinned at the instance named", func(t *testing.T) {
+		res := laterPremiseOutcome(t, []LemmaWithSpec{{Key: "polynomial.PolynomialOverDef", TypeSpecialize: map[string]string{"A": found[1]}}, oneIn})
+		require.NotContains(t, res.Diagnostics[0].Message, note)
+	})
+	t.Run("listed after the premise that brings it", func(t *testing.T) {
+		res := laterPremiseOutcome(t, []LemmaWithSpec{oneIn, {Key: "polynomial.PolynomialOverDef"}})
+		require.NotContains(t, res.Diagnostics[0].Message, note)
 	})
 }

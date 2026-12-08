@@ -64,11 +64,11 @@ func TestStructurallyResident_ModuloEta(t *testing.T) {
 	// MakeProp takes the conclusion first; the context is the two facts.
 	goal := core.MakeProp(parse("Q"), etaLong, other)
 
-	require.True(t, structurallyResident(goal, etaLong, rungOpts{}), "α-resident")
-	require.True(t, structurallyResident(goal, etaShort, rungOpts{}), "resident up to η")
-	require.True(t, structurallyResident(goal, ext.WrapTerm(etaShort).And(ext.WrapTerm(other)).Core(), rungOpts{}),
+	require.True(t, structurallyResident(goal, etaLong, newRungOpts(t.Context(), 0)), "α-resident")
+	require.True(t, structurallyResident(goal, etaShort, newRungOpts(t.Context(), 0)), "resident up to η")
+	require.True(t, structurallyResident(goal, ext.WrapTerm(etaShort).And(ext.WrapTerm(other)).Core(), newRungOpts(t.Context(), 0)),
 		"a conjunction whose conjuncts are resident, one of them up to η")
-	require.False(t, structurallyResident(goal, parse("R(λi:num. i)"), rungOpts{}), "a different fact")
+	require.False(t, structurallyResident(goal, parse("R(λi:num. i)"), newRungOpts(t.Context(), 0)), "a different fact")
 }
 
 // A guard is supplied by the context as written or conjunct by conjunct,
@@ -93,15 +93,15 @@ func TestGuardSuppliedByContext_WholeConjunctionAndItsParts(t *testing.T) {
 	A, B, C, D := parse("A"), parse("B"), parse("C"), parse("D")
 
 	whole := core.MakeProp(parse("Q"), and(and(A, B), C))
-	require.True(t, guardSuppliedByContext(whole, and(and(A, B), C), rungOpts{}), "resident as written")
-	require.False(t, guardSuppliedByContext(whole, and(and(A, B), D), rungOpts{}), "a different conjunction")
+	require.True(t, guardSuppliedByContext(whole, and(and(A, B), C), newRungOpts(t.Context(), 0)), "resident as written")
+	require.False(t, guardSuppliedByContext(whole, and(and(A, B), D), newRungOpts(t.Context(), 0)), "a different conjunction")
 
 	parts := core.MakeProp(parse("Q"), A, B, C)
-	require.True(t, guardSuppliedByContext(parts, and(and(A, B), C), rungOpts{}), "resident conjunct by conjunct")
-	require.False(t, guardSuppliedByContext(parts, and(A, D), rungOpts{}), "one conjunct missing")
+	require.True(t, guardSuppliedByContext(parts, and(and(A, B), C), newRungOpts(t.Context(), 0)), "resident conjunct by conjunct")
+	require.False(t, guardSuppliedByContext(parts, and(A, D), newRungOpts(t.Context(), 0)), "one conjunct missing")
 
 	mixed := core.MakeProp(parse("Q"), and(A, B), C)
-	require.True(t, guardSuppliedByContext(mixed, and(and(A, B), C), rungOpts{}), "one side as written, the other a conjunct")
+	require.True(t, guardSuppliedByContext(mixed, and(and(A, B), C), newRungOpts(t.Context(), 0)), "one side as written, the other a conjunct")
 }
 
 // A witnessed cite that falls to its clause form says which guard the
@@ -125,17 +125,17 @@ func TestUnsuppliedStatedGuard_NamesTheMissingPart(t *testing.T) {
 	a, b := ext.Var("a", num).Core(), ext.Var("b", num).Core()
 
 	both := core.MakeProp(parse("R(a, b)"), parse("P(a) ∧ P(b)"))
-	require.True(t, statedGuardsSupplied(both, stated, []core.Term{a, b}, rungOpts{}))
-	require.Nil(t, unsuppliedStatedGuard(both, stated, []core.Term{a, b}, rungOpts{}))
+	require.True(t, statedGuardsSupplied(both, stated, []core.Term{a, b}, newRungOpts(t.Context(), 0)))
+	require.Nil(t, unsuppliedStatedGuard(both, stated, []core.Term{a, b}, newRungOpts(t.Context(), 0)))
 
 	one := core.MakeProp(parse("R(a, b)"), parse("P(a)"))
-	require.False(t, statedGuardsSupplied(one, stated, []core.Term{a, b}, rungOpts{}))
-	missing := unsuppliedStatedGuard(one, stated, []core.Term{a, b}, rungOpts{})
+	require.False(t, statedGuardsSupplied(one, stated, []core.Term{a, b}, newRungOpts(t.Context(), 0)))
+	missing := unsuppliedStatedGuard(one, stated, []core.Term{a, b}, newRungOpts(t.Context(), 0))
 	require.NotNil(t, missing)
 	require.True(t, missing.AlphaEquals(parse("P(b)")), "got %s", ext.PrintTerm(missing))
 
 	// A partial tuple declines the stated form for another reason.
-	require.Nil(t, unsuppliedStatedGuard(one, stated, []core.Term{a}, rungOpts{}))
+	require.Nil(t, unsuppliedStatedGuard(one, stated, []core.Term{a}, newRungOpts(t.Context(), 0)))
 }
 
 // When no candidate fires, the miss reported is the one the author can
@@ -166,7 +166,7 @@ func TestApplyStatedHead_ReportsThePinnedInstancesMiss(t *testing.T) {
 	require.NotNil(t, k)
 	hd := applyHead{stated: lemma, describe: "the law", named: []NamedWitness{{Binder: "h", Witness: k}}}
 	var claims []*GoalStackNode
-	ok, miss := applyStatedHead(root, &claims, leaf, hd, rungOpts{depth: antecedentApplies})
+	ok, miss := applyStatedHead(&claims, leaf, hd, newRungOpts(t.Context(), antecedentApplies))
 	require.False(t, ok)
 	require.NotContains(t, miss, "at the type instance the goal offered",
 		"the coin toss must not be what is reported: %s", miss)
@@ -191,7 +191,7 @@ func TestApplyStatedHead_ReadsAnIffAsItsHornClauses(t *testing.T) {
 		leaves := sec.UnsolvedLeaves()
 		require.Len(t, leaves, 1)
 		var claims []*GoalStackNode
-		ok, miss := applyStatedHead(sec, &claims, leaves[0], applyHead{stated: lemma, describe: "the cancellation law"}, rungOpts{depth: antecedentApplies})
+		ok, miss := applyStatedHead(&claims, leaves[0], applyHead{stated: lemma, describe: "the cancellation law"}, newRungOpts(t.Context(), antecedentApplies))
 		return ok, miss, sec.UnsolvedLeaves()
 	}
 	onlyTheClaim := func(open []*GoalStackNode) bool {
@@ -234,7 +234,7 @@ func TestApplyStatedHead_ReadsAnEquationGoalTheOtherWayRound(t *testing.T) {
 		leaves := sec.UnsolvedLeaves()
 		require.Len(t, leaves, 1)
 		var claims []*GoalStackNode
-		ok, miss := applyStatedHead(sec, &claims, leaves[0], applyHead{stated: lemma, describe: "the law"}, rungOpts{depth: antecedentApplies})
+		ok, miss := applyStatedHead(&claims, leaves[0], applyHead{stated: lemma, describe: "the law"}, newRungOpts(t.Context(), antecedentApplies))
 		return ok, miss, sec, lemma
 	}
 	onlyTheClaim := func(sec *GoalStackNode, lemma core.Prop) bool {
@@ -274,7 +274,7 @@ func TestApplyStatedHead_ReadsThroughAnIffSide(t *testing.T) {
 		leaves := sec.UnsolvedLeaves()
 		require.Len(t, leaves, 1)
 		var claims []*GoalStackNode
-		ok, miss := applyStatedHead(sec, &claims, leaves[0], head, rungOpts{depth: antecedentApplies})
+		ok, miss := applyStatedHead(&claims, leaves[0], head, newRungOpts(t.Context(), antecedentApplies))
 		return ok, miss, sec.UnsolvedLeaves()
 	}
 	onlyTheClaim := func(open []*GoalStackNode) bool {
@@ -328,7 +328,7 @@ func TestApplyStatedHead_ReadsThroughAConjunctOfAnIffSide(t *testing.T) {
 		leaves := sec.UnsolvedLeaves()
 		require.Len(t, leaves, 1)
 		var claims []*GoalStackNode
-		ok, miss := applyStatedHead(sec, &claims, leaves[0], applyHead{stated: lemma, describe: "the law"}, rungOpts{depth: antecedentApplies})
+		ok, miss := applyStatedHead(&claims, leaves[0], applyHead{stated: lemma, describe: "the law"}, newRungOpts(t.Context(), antecedentApplies))
 		return ok, miss, sec.UnsolvedLeaves()
 	}
 
@@ -359,7 +359,7 @@ func TestApplyStatedHead_ReadsThroughAConjunctOfAnIffSideAtALetter(t *testing.T)
 		leaves := sec.UnsolvedLeaves()
 		require.Len(t, leaves, 1)
 		var claims []*GoalStackNode
-		ok, miss := applyStatedHead(sec, &claims, leaves[0], applyHead{stated: lemma, describe: "the law"}, rungOpts{depth: antecedentApplies})
+		ok, miss := applyStatedHead(&claims, leaves[0], applyHead{stated: lemma, describe: "the law"}, newRungOpts(t.Context(), antecedentApplies))
 		require.True(t, ok, "%s: through the side's second conjunct at a point: %s", goalText, miss)
 	}
 }
@@ -380,7 +380,7 @@ func TestApplyStatedHead_ReadsThroughAnIffSideAtALetter(t *testing.T) {
 		leaves := sec.UnsolvedLeaves()
 		require.Len(t, leaves, 1)
 		var claims []*GoalStackNode
-		ok, miss := applyStatedHead(sec, &claims, leaves[0], applyHead{stated: lemma, describe: "the law"}, rungOpts{depth: antecedentApplies})
+		ok, miss := applyStatedHead(&claims, leaves[0], applyHead{stated: lemma, describe: "the law"}, newRungOpts(t.Context(), antecedentApplies))
 		require.True(t, ok, "%s: through the side at a point: %s", goalText, miss)
 	}
 }
@@ -397,7 +397,7 @@ func TestPlanApply_ReadsAGroundIff(t *testing.T) {
 	leaves := sec.UnsolvedLeaves()
 	require.Len(t, leaves, 1)
 	var claims []*GoalStackNode
-	closed, miss := applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies})
+	closed, miss := applyClose(sec, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
 	require.True(t, closed, "the resident ground ⇔, read through its side: %s", miss)
 	require.True(t, sec.Proved())
 }
@@ -440,24 +440,24 @@ func TestStructurallyResident_AntecedentIsALaw(t *testing.T) {
 	everywhere := core.MakeProp(parse("Q"), parse("∀N:num. P(N)"), parse("S"))
 
 	fromZero := parse("∀n:num. 0 ≤ n ⇒ P(n)")
-	require.True(t, structurallyResident(everywhere, fromZero, rungOpts{}), "every index supplies every index from 0 on")
-	require.False(t, residentByAssumption(everywhere, fromZero, rungOpts{}), "by assumption alone it is not in the context")
-	require.True(t, structurallyResident(everywhere, ext.WrapTerm(fromZero).And(ext.WrapTerm(parse("S"))).Core(), rungOpts{}),
+	require.True(t, structurallyResident(everywhere, fromZero, newRungOpts(t.Context(), 0)), "every index supplies every index from 0 on")
+	require.False(t, residentByAssumption(everywhere, fromZero, newRungOpts(t.Context(), 0)), "by assumption alone it is not in the context")
+	require.True(t, structurallyResident(everywhere, ext.WrapTerm(fromZero).And(ext.WrapTerm(parse("S"))).Core(), newRungOpts(t.Context(), 0)),
 		"a conjunction of a law and a resident fact")
-	require.True(t, guardSuppliedByContext(everywhere, fromZero, rungOpts{}), "the guard test reads the same way")
-	require.False(t, structurallyResident(everywhere, parse("∀n:num. 0 ≤ n ⇒ K(n)"), rungOpts{}), "a law about another predicate")
-	require.False(t, structurallyResident(everywhere, parse("P(0) ∧ K(0)"), rungOpts{}), "a part that is no law and not resident")
+	require.True(t, guardSuppliedByContext(everywhere, fromZero, newRungOpts(t.Context(), 0)), "the guard test reads the same way")
+	require.False(t, structurallyResident(everywhere, parse("∀n:num. 0 ≤ n ⇒ K(n)"), newRungOpts(t.Context(), 0)), "a law about another predicate")
+	require.False(t, structurallyResident(everywhere, parse("P(0) ∧ K(0)"), newRungOpts(t.Context(), 0)), "a part that is no law and not resident")
 
 	injective := core.MakeProp(parse("Q"), parse("∀x y:num. f(x) = f(y) ⇒ x = y"))
-	require.True(t, structurallyResident(injective, parse("∀x y:num. x ∈ s ∧ y ∈ s ∧ f(x) = f(y) ⇒ x = y"), rungOpts{}),
+	require.True(t, structurallyResident(injective, parse("∀x y:num. x ∈ s ∧ y ∈ s ∧ f(x) = f(y) ⇒ x = y"), newRungOpts(t.Context(), 0)),
 		"injective everywhere, so injective on s: the resident law applies with its antecedent among those assumed")
 
 	guarded := core.MakeProp(parse("Q"), parse("∀n:num. H(n) ⇒ P(n)"))
-	require.True(t, structurallyResident(guarded, parse("∀n:num. H(n) ∧ K(n) ⇒ P(n)"), rungOpts{}), "the law assumes more than the fact asks")
-	require.False(t, structurallyResident(guarded, parse("∀n:num. K(n) ⇒ P(n)"), rungOpts{}), "the fact's guard is not among those assumed")
+	require.True(t, structurallyResident(guarded, parse("∀n:num. H(n) ∧ K(n) ⇒ P(n)"), newRungOpts(t.Context(), 0)), "the law assumes more than the fact asks")
+	require.False(t, structurallyResident(guarded, parse("∀n:num. K(n) ⇒ P(n)"), newRungOpts(t.Context(), 0)), "the fact's guard is not among those assumed")
 
 	nested := core.MakeProp(parse("Q"), parse("∀n:num. (∀m:num. H(m) ⇒ K(m)) ⇒ P(n)"), parse("∀m:num. K(m)"))
-	require.False(t, structurallyResident(nested, fromZero, rungOpts{}), "two applies deep: the hypothesis's own antecedent wants one")
+	require.False(t, structurallyResident(nested, fromZero, newRungOpts(t.Context(), 0)), "two applies deep: the hypothesis's own antecedent wants one")
 }
 
 // An antecedent is closed as a goal is, one apply deep, whatever its
@@ -478,9 +478,9 @@ func TestStructurallyResident_OneApplyDeep(t *testing.T) {
 	}
 	supplied := func(ctx core.Prop, text, why string) {
 		t.Helper()
-		require.True(t, structurallyResident(ctx, parse(text), rungOpts{}), why)
-		require.True(t, guardSuppliedByContext(ctx, parse(text), rungOpts{}), "the guard test reads the same way: "+why)
-		require.False(t, residentByAssumption(ctx, parse(text), rungOpts{}), "by assumption alone it is not held: "+why)
+		require.True(t, structurallyResident(ctx, parse(text), newRungOpts(t.Context(), 0)), why)
+		require.True(t, guardSuppliedByContext(ctx, parse(text), newRungOpts(t.Context(), 0)), "the guard test reads the same way: "+why)
+		require.False(t, residentByAssumption(ctx, parse(text), newRungOpts(t.Context(), 0)), "by assumption alone it is not held: "+why)
 	}
 
 	supplied(context("∀N:num. P(N)"), "P(0)", "an instance of a resident fact")
@@ -490,13 +490,13 @@ func TestStructurallyResident_OneApplyDeep(t *testing.T) {
 	supplied(context("∀N:num. P(N)", "∀N:num. K(N)"), "∀n:num. 0 ≤ n ⇒ P(n) ∧ K(n)", "the same from the two facts apart")
 
 	conjunct := context("P(0) ∧ K(0)")
-	require.True(t, structurallyResident(conjunct, parse("K(0)"), rungOpts{}), "a conjunct of a resident conjunction")
-	require.True(t, guardSuppliedByContext(conjunct, parse("K(0)"), rungOpts{}), "the guard test reads it too")
-	require.True(t, residentByAssumption(conjunct, parse("K(0)"), rungOpts{}), "and so does the reading by assumption: one resident fact holds each of its clauses")
+	require.True(t, structurallyResident(conjunct, parse("K(0)"), newRungOpts(t.Context(), 0)), "a conjunct of a resident conjunction")
+	require.True(t, guardSuppliedByContext(conjunct, parse("K(0)"), newRungOpts(t.Context(), 0)), "the guard test reads it too")
+	require.True(t, residentByAssumption(conjunct, parse("K(0)"), newRungOpts(t.Context(), 0)), "and so does the reading by assumption: one resident fact holds each of its clauses")
 
 	far := context("∀n:num. H(n) ⇒ K(n)", "∀n:num. P(n) ⇒ H(n)", "P(0)")
-	require.False(t, structurallyResident(far, parse("K(0)"), rungOpts{}), "two applies away")
-	require.False(t, structurallyResident(context("∀N:num. P(N)"), parse("K(0)"), rungOpts{}), "nothing the context holds yields it")
+	require.False(t, structurallyResident(far, parse("K(0)"), newRungOpts(t.Context(), 0)), "two applies away")
+	require.False(t, structurallyResident(context("∀N:num. P(N)"), parse("K(0)"), newRungOpts(t.Context(), 0)), "nothing the context holds yields it")
 }
 
 // An instance taken at a λ-witness states the law's pieces as redexes;
@@ -510,12 +510,12 @@ func TestGuardSuppliedByContext_LawAtALambdaWitness(t *testing.T) {
 	require.True(t, zero.Type().Equals(num))
 
 	context := core.MakeProp(parse("Q"), parse("∀k:num. F(λk:num. f(k + 1), k)"))
-	require.True(t, statedGuardsSupplied(context, stated, []core.Term{shifted, zero}, rungOpts{}))
-	require.Nil(t, unsuppliedStatedGuard(context, stated, []core.Term{shifted, zero}, rungOpts{}))
+	require.True(t, statedGuardsSupplied(context, stated, []core.Term{shifted, zero}, newRungOpts(t.Context(), 0)))
+	require.Nil(t, unsuppliedStatedGuard(context, stated, []core.Term{shifted, zero}, newRungOpts(t.Context(), 0)))
 
 	without := core.MakeProp(parse("Q"), parse("S"))
-	require.False(t, statedGuardsSupplied(without, stated, []core.Term{shifted, zero}, rungOpts{}))
-	require.NotNil(t, unsuppliedStatedGuard(without, stated, []core.Term{shifted, zero}, rungOpts{}))
+	require.False(t, statedGuardsSupplied(without, stated, []core.Term{shifted, zero}, newRungOpts(t.Context(), 0)))
+	require.NotNil(t, unsuppliedStatedGuard(without, stated, []core.Term{shifted, zero}, newRungOpts(t.Context(), 0)))
 }
 
 // The rung commits what it validated: the law is asserted and proved
@@ -532,7 +532,7 @@ func TestApplyClose_AntecedentIsALaw(t *testing.T) {
 			sec.Do(StripImp())
 		}
 		var claims []*GoalStackNode
-		closed, miss := applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies})
+		closed, miss := applyClose(sec, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
 		return closed, miss, sec
 	}
 
@@ -592,7 +592,7 @@ func TestDischargeGuards_GuardIsALaw(t *testing.T) {
 	guard := lawTerm(t, "∀n:num. 0 ≤ n ⇒ P(n)")
 
 	sec, leaf, inst := grounded()
-	after, named := dischargeGuards(leaf, inst, true, rungOpts{}, nil)
+	after, named := dischargeGuards(leaf, inst, true, newRungOpts(t.Context(), 0), nil)
 	require.True(t, named.AlphaEquals(lawTerm(t, "K(0)")), "the fact now names %s", ext.PrintTerm(named))
 	require.True(t, after.Goal.AnyHyp(named.AlphaEquals), "and its consequent is in the context")
 	require.False(t, after.Goal.AnyHyp(guard.AlphaEquals), "the law stated for the guard is cleared")
@@ -602,7 +602,7 @@ func TestDischargeGuards_GuardIsALaw(t *testing.T) {
 	require.True(t, open[0] == after)
 
 	_, leaf, inst = grounded()
-	after, named = dischargeGuards(leaf, inst, false, rungOpts{}, nil)
+	after, named = dischargeGuards(leaf, inst, false, newRungOpts(t.Context(), 0), nil)
 	require.True(t, named.AlphaEquals(inst), "on the spine the fact keeps its guard: %s", ext.PrintTerm(named))
 	require.True(t, after == leaf)
 
@@ -631,7 +631,7 @@ func TestDischargeGuards_GuardIsALaw(t *testing.T) {
 		hyps := leaves[0].Goal.NumHyps()
 		inst := lawTerm(t, c.inst)
 		require.True(t, leaves[0].Goal.AnyHyp(inst.AlphaEquals), "%s: the instance is stated as written", c.goal)
-		after, named := dischargeGuards(leaves[0], inst, true, rungOpts{}, nil)
+		after, named := dischargeGuards(leaves[0], inst, true, newRungOpts(t.Context(), 0), nil)
 		require.True(t, named.AlphaEquals(lawTerm(t, "H(0)")), "%s: the fact now names %s", c.goal, ext.PrintTerm(named))
 		require.Equal(t, hyps, after.Goal.NumHyps(), "%s: the consequent for the instance, nothing stated left behind", c.goal)
 		require.False(t, after.Goal.AnyHyp(lawTerm(t, c.guard).AlphaEquals), "%s: the guard stated for the modus ponens is cleared", c.goal)
@@ -659,13 +659,13 @@ func TestDischargeGuards_GuardIsALaw(t *testing.T) {
 		}
 		leaf, inst := open()
 		hyps := leaf.Goal.NumHyps()
-		after, named := dischargeGuards(leaf, inst, true, rungOpts{}, nil)
+		after, named := dischargeGuards(leaf, inst, true, newRungOpts(t.Context(), 0), nil)
 		require.True(t, named.AlphaEquals(lawTerm(t, "K(0)")), "%s: the fact now names %s", goalText, ext.PrintTerm(named))
 		require.Equal(t, hyps, after.Goal.NumHyps(), "%s: the consequent for the instance, nothing stated left behind", goalText)
 		require.False(t, after.Goal.AnyHyp(lawTerm(t, "P(0)").AlphaEquals))
 
 		leaf, inst = open()
-		_, named = dischargeGuards(leaf, inst, false, rungOpts{}, nil)
+		_, named = dischargeGuards(leaf, inst, false, newRungOpts(t.Context(), 0), nil)
 		require.True(t, named.AlphaEquals(inst), "%s: on the spine the fact keeps its guard", goalText)
 	}
 }
@@ -688,7 +688,7 @@ func TestDischargeGuards_ConsequentAlreadyResident(t *testing.T) {
 		require.Len(t, leaves, 1)
 		inst := lawTerm(t, "P(f(0)) ⇒ K(f(0))")
 		require.True(t, leaves[0].Goal.AnyHyp(inst.AlphaEquals))
-		after, named := dischargeGuards(leaves[0], inst, open, rungOpts{}, nil)
+		after, named := dischargeGuards(leaves[0], inst, open, newRungOpts(t.Context(), 0), nil)
 		require.True(t, named.AlphaEquals(lawTerm(t, "K(f(0))")), "open=%v: the fact now names %s", open, ext.PrintTerm(named))
 		require.False(t, after.Goal.AnyHyp(inst.AlphaEquals), "open=%v: the implication is consumed", open)
 		require.Equal(t, 2, after.Goal.NumHyps(), "open=%v: the guard and the consequent, nothing stated left behind", open)
@@ -710,7 +710,7 @@ func TestDischargeGuards_GuardNegationResident(t *testing.T) {
 	leaves := sec.UnsolvedLeaves()
 	require.Len(t, leaves, 1)
 	inst := lawTerm(t, "P(f(0)) ⇒ K(f(0))")
-	after, named := dischargeGuards(leaves[0], inst, true, rungOpts{}, nil)
+	after, named := dischargeGuards(leaves[0], inst, true, newRungOpts(t.Context(), 0), nil)
 	require.True(t, named.AlphaEquals(lawTerm(t, "K(f(0))")), "the fact now names %s", ext.PrintTerm(named))
 	require.True(t, after.Proved(), "the one branch closed on the guard and its negation")
 	require.True(t, sec.Proved())
@@ -730,7 +730,7 @@ func TestApplyClose_HeadConcludesAConjunction(t *testing.T) {
 			sec.Do(StripImp())
 		}
 		var claims []*GoalStackNode
-		closed, miss := applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies})
+		closed, miss := applyClose(sec, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
 		return closed, miss, sec
 	}
 	for _, conjunct := range []string{"P(0)", "K(0)", "S"} {
@@ -751,7 +751,7 @@ func TestApplyClose_HeadConcludesAConjunction(t *testing.T) {
 	leaves := sec.UnsolvedLeaves()
 	require.Len(t, leaves, 1)
 	var claims []*GoalStackNode
-	ok, miss := applyStatedHead(sec, &claims, leaves[0], applyHead{stated: lemma, describe: "the law"}, rungOpts{depth: antecedentApplies})
+	ok, miss := applyStatedHead(&claims, leaves[0], applyHead{stated: lemma, describe: "the law"}, newRungOpts(t.Context(), antecedentApplies))
 	require.True(t, ok, "a named premise that concludes a conjunction: %s", miss)
 	for _, l := range sec.UnsolvedLeaves() {
 		require.True(t, l.Goal.NumHyps() == 0 && l.Goal.Conclusion().AlphaEquals(lemma.Conclusion()),
@@ -781,7 +781,7 @@ func TestApplyClose_ReflexiveAntecedent(t *testing.T) {
 			sec.Do(StripImp())
 		}
 		var claims []*GoalStackNode
-		closed, miss := applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies})
+		closed, miss := applyClose(sec, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
 		return closed, miss, sec
 	}
 	closed, miss, sec := closes("(∀g:(num → num). g(0) = g(0) ⇒ F(g, 1)) ⇒ F(f, 1)", 1)
@@ -813,7 +813,7 @@ func TestApplyClose_ReflexiveAntecedent(t *testing.T) {
 	require.True(t, ok)
 	sec = NewScript(makeStepTestEnv()).Section(prop.MakeProp(resident, head, resident))
 	var claims []*GoalStackNode
-	closed, miss = applyClose(sec, &claims, nil, rungOpts{depth: antecedentApplies})
+	closed, miss = applyClose(sec, &claims, nil, newRungOpts(t.Context(), antecedentApplies))
 	require.True(t, closed, "a resident goal behind an applicable head: %s", miss)
 	require.True(t, sec.Proved())
 }

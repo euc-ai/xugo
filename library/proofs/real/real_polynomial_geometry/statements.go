@@ -135,9 +135,8 @@ var PolynomialContinuous = polynomialContinuousThm{family.Add(registry.ProofEntr
 					"∀x:(num → real). polynomial_value(real_ring, polynomial_algebra_const(real_ring, c), x) = c",
 					b.ForEach(func(x *Expr[point]) Action {
 						return By(
-							evaluation,
-							polynomial_encoding.PolynomialValueDef,
-							polynomial_algebra_evaluation.PolynomialAlgebraEvalConst.At(ring, ring, identity, x, c),
+							real_ring.CommRingOn,
+							polynomial_encoding.PolynomialValueConst.At(ring, x, c),
 							set_basic.InUniv)
 					}))
 				flat := b.Have(
@@ -260,13 +259,11 @@ var PolynomialContinuous = polynomialContinuousThm{family.Add(registry.ProofEntr
 						"    x(j) * polynomial_value(real_ring, f, x)",
 					b.ForEach(func(x *Expr[point]) Action {
 						return By(
-							evaluation,
+							real_ring.CommRingOn,
 							variableIn,
 							parts[1],
-							polynomial_encoding.PolynomialValueDef,
-							polynomial_algebra_evaluation.PolynomialAlgebraEvalMul.At(
-								ring, ring, identity, x, S, variable, f),
-							polynomial_algebra_evaluation.PolynomialAlgebraEvalVar.At(ring, ring, identity, x, j),
+							polynomial_encoding.PolynomialValueMul.At(ring, x, S, variable, f),
+							polynomial_encoding.PolynomialValueVar.At(ring, x, j),
 							set_basic.InUniv)
 					}))
 				product := b.Have(

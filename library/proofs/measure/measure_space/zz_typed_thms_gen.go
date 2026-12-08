@@ -286,6 +286,37 @@ func (th almostEverywhereDefThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S T
 	return th.Inst[Type0]().At(Ω, S, μ, P)
 }
 
+type borelCantelliThm struct{ entry *registry.ProofEntry }
+
+func (th borelCantelliThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th borelCantelliThm) DepName() string { return th.entry.Name }
+
+func (th borelCantelliThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th borelCantelliThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th borelCantelliThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, a)
+}
+
+type borelCantelliReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th borelCantelliReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th borelCantelliThm) Read[S interface {
+	proof.StructurePhantom
+	MeasureStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) borelCantelliReading[Car0, Car1] {
+	return borelCantelliReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th borelCantelliReading[Car0, Car1]) At[Type0 TypePhantom](a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+	return th.fact.At(a)
+}
+
 type diracMeasureThm struct{ entry *registry.ProofEntry }
 
 func (th diracMeasureThm) Entry() *registry.ProofEntry { return th.entry }
@@ -739,6 +770,33 @@ func (th measureOnThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th measureOnThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
 	return th.Inst[Type0]().At(Ω, S, μ)
+}
+
+type measureSigmaAlgebraThm struct{ entry *registry.ProofEntry }
+
+func (th measureSigmaAlgebraThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th measureSigmaAlgebraThm) DepName() string { return th.entry.Name }
+
+func (th measureSigmaAlgebraThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th measureSigmaAlgebraThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th measureSigmaAlgebraThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ)
+}
+
+type measureSigmaAlgebraReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th measureSigmaAlgebraReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th measureSigmaAlgebraThm) Read[S interface {
+	proof.StructurePhantom
+	MeasureStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) measureSigmaAlgebraReading[Car0, Car1] {
+	return measureSigmaAlgebraReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
 type nullCountableUnionThm struct{ entry *registry.ProofEntry }

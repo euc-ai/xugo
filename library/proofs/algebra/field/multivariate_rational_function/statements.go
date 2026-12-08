@@ -5,7 +5,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_ordering"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/ordered_field"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"

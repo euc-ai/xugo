@@ -36,8 +36,6 @@ var TorusQuotient = torusQuotientThm{family.Add(registry.ProofEntry{
 			"            {q:prod(real, real) | integer(fst(q) - fst(p)) ∧ integer(snd(q) - snd(p))}), " +
 			"    product_topology(euclidean_sphere_topology(1), euclidean_sphere_topology(1)))",
 		Abbrev: Abbrev{
-			{Name: "circle", Text: "λt:real. λi:num. " +
-				"    COND(i = 0, cos(&2 * pi * t), COND(i = 1, sin(&2 * pi * t), &0))"},
 			{Name: "torus", Text: "λp:prod(real, real). («circle»(fst(p)), «circle»(snd(p)))"},
 		},
 	}, func(a *Argument) {

@@ -3,7 +3,8 @@
 // it, a monic factor of a monic polynomial over a subring S has its
 // coefficients integral over S (Kronecker), and the minimal polynomial of an
 // element integral over a ring has its coefficients in the ring when the ring
-// is integrally closed in the field of the coefficients.
+// is integrally closed in the field of the coefficients; so lying over holds
+// for a root integral over an integrally closed ring.
 
 package algebraic_closure
 
@@ -21,6 +22,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/subring_localization"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
@@ -139,8 +141,6 @@ var FieldEmbeddingReflectsIntegral = fieldEmbeddingReflectsIntegralThm{family.Ad
 		targetRecord := a.TermAs[FieldOps[B]]("G")
 		imageRecord := a.TermAs[FieldOps[B]]("«imageField»")
 		sourceRing := a.TermAs[module_record.RingOps[A]]("field_ring(F)")
-		targetRing := a.TermAs[module_record.RingOps[B]]("field_ring(G)")
-		imageRing := a.TermAs[module_record.RingOps[B]]("field_ring(«imageField»)")
 		sourceCarrier := a.TermAs[Set[A]]("F.carrier")
 		imageCarrier := a.TermAs[Set[B]]("image(ι, F.carrier)")
 		imageS := a.TermAs[Set[B]]("image(ι, S)")
@@ -159,27 +159,19 @@ var FieldEmbeddingReflectsIntegral = fieldEmbeddingReflectsIntegralThm{family.Ad
 			"so it is a field under the operations of G",
 			"field_on(«imageField»)",
 			By(imageSubfield, field.SubfieldFieldOn.Read(G).At(imageCarrier)))
-		toImage := a.Have(
-			"ι is a homomorphism of F into the image field",
-			"ring_homomorphism(field_ring(F), field_ring(«imageField»), ι)",
-			By(
-				hom,
-				imageSubfield,
-				field.SubfieldSubring.Read(G).At(imageCarrier),
-				set_image.FunInImage,
-				ring_homomorphism.RingHomCorestrict.At(sourceRing, targetRing, ι, imageCarrier),
-				field.RestrictFieldRing.At(targetRecord, imageCarrier)))
-		isomorphism := a.Have(
-			"one-to-one and onto, it is an isomorphism",
-			"ring_isomorphism(field_ring(F), field_ring(«imageField»), ι)",
-			By(toImage, injective, ring_homomorphism.RingIsomorphismDef.At(sourceRing, imageRing, ι)))
 		backHom := a.Have(
-			"so its inverse is a homomorphism of the image field into F",
+			"its inverse is a homomorphism of the image field into F",
 			"ring_homomorphism(field_ring(«imageField»), field_ring(F), inverse_on(F.carrier, ι))",
 			By(
-				isomorphism,
-				ring_homomorphism.IsomorphismInverse.At(sourceRing, imageRing, ι),
-				ring_homomorphism.RingIsomorphismDef.At(imageRing, sourceRing, back)))
+				Normalized,
+				F,
+				G,
+				hom,
+				field.CarrierSubfield.Read(F),
+				module_record.RestrictRingCarrier.At(sourceRing),
+				field.FieldRingDef.At(sourceRecord),
+				ring_homomorphism.FieldEmbeddingInverse.At(sourceRecord, targetRecord, sourceCarrier, ι),
+				field.RestrictFieldRing.At(targetRecord, imageCarrier)))
 
 		inImage := a.Have(
 			"the image field has G's operations, so ι(x) is integral over image(ι, S) there too",
@@ -613,5 +605,89 @@ var MinimalPolynomialOverClosed = minimalPolynomialOverClosedThm{family.Add(regi
 				inR,
 				polynomial.PolynomialOverDef.At(zero, R, p),
 				polynomial.PolynomialOverDef.At(zero, F, p)))
+	}),
+})}
+
+// IntegrallyClosedLyingOver — lying over for a root: a maximal ideal of a
+// ring S integrally closed in its field of fractions K lies under a maximal
+// ideal of S[x] when x is integral over S. A monic equation of x over S makes
+// x algebraic over K, its minimal polynomial over K has its coefficients in S
+// (MinimalPolynomialOverClosed), and every maximal ideal of S is then the
+// trace of one of S[x] (integral_element.PolynomialImageLyingOver).
+var IntegrallyClosedLyingOver = integrallyClosedLyingOverThm{family.Add(registry.ProofEntry{
+	Name: "IntegrallyClosedLyingOver",
+	Key:  "prop_b0845fb8ccfe36d0",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:field_on(A). ∀S:set(A). ∀x:A. ∀m:set(A).",
+		Hypotheses: []string{
+			"subring(field_ring(L), S)",
+			"integrally_closed_in(restrict_ring(field_ring(L), S), " +
+				"    subring_localization(field_ring(L), S, {L.zero}))",
+			"x ∈ L.carrier",
+			"integral_over(restrict_ring(field_ring(L), S), x)",
+			"maximal_ideal(restrict_ring(field_ring(L), S), m)",
+		},
+		Conclusion: "∃n:set(A). " +
+			"    maximal_ideal(restrict_ring(field_ring(L), polynomial_image(field_ring(L), S, x)), n) ∧ " +
+			"    S ∩ n = m",
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		S *Expr[Set[A]],
+		x *Member[A, on.L],
+		m *Expr[Set[A]],
+		subring, closed, integral, maximal Fact,
+	) {
+		fractions := a.TermAs[Set[A]]("field_adjoin(L, S, ∅)")
+		fractionField := a.Conjuncts(
+			a.Have(
+				"the fractions K of S form a subfield holding S, in which S is integrally closed",
+				"subfield(L, field_adjoin(L, S, ∅)) ∧ "+
+					"S ⊆ field_adjoin(L, S, ∅) ∧ "+
+					"integrally_closed_in(restrict_ring(field_ring(L), S), field_adjoin(L, S, ∅))",
+				By(
+					subring,
+					closed,
+					subring_localization.SubringLocalizationAtZero.Read(L).At(S),
+					integral_element.SubringFractionField.Read(L).At(S))),
+			"the fractions K of S form a subfield",
+			"holding S",
+			"in which S is integrally closed")
+		p, equation := a.UnpackAs[Fun[Nat, A]](a.Unfolded(integral, integral_element.IntegralOverDef), "p")
+		root := a.Conjuncts(
+			equation,
+			"p is a polynomial over S",
+			"it is monic",
+			"of positive degree",
+			"and vanishes at x")
+		algebraic := a.Have(
+			"x is a root of the monic polynomial p over S, so it is algebraic over K",
+			"algebraic_over(L, field_adjoin(L, S, ∅), x)",
+			Unfold(algebraic_element.AlgebraicOverDef),
+			Derive(func(b *Argument) {
+				b.Take(p)
+				b.Show(
+					"p lies over S inside K and, being monic, is not zero",
+					By(
+						root[0],
+						root[1],
+						root[3],
+						fractionField[1],
+						polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(L)).At(p),
+						polynomial.PolynomialOverMono.At(b.TermAs[A]("L.zero"), S, fractions, p)))
+			}))
+		a.Show(
+			"the minimal polynomial of x over K has its coefficients "+
+				"in S, so m lies under a maximal ideal of S[x]",
+			By(
+				subring,
+				fractionField[0],
+				fractionField[1],
+				fractionField[2],
+				integral,
+				algebraic,
+				maximal,
+				MinimalPolynomialOverClosed.Read(L).At(S, fractions, x),
+				integral_element.PolynomialImageLyingOver.Read(L).At(fractions, S, m, x)))
 	}),
 })}

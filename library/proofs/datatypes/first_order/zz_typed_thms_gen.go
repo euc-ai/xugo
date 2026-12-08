@@ -428,6 +428,22 @@ func (th envOKUnionThm) At[Type0 TypePhantom](X Typed[Set[Type0]], U, V Typed[Se
 	return th.Inst[Type0]().At(X, U, V, ρ)
 }
 
+type envOKUniverseThm struct{ entry *registry.ProofEntry }
+
+func (th envOKUniverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th envOKUniverseThm) DepName() string { return th.entry.Name }
+
+func (th envOKUniverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th envOKUniverseThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th envOKUniverseThm) At[Type0 TypePhantom](X Typed[Set[Type0]], ρ Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst[Type0]().At(X, ρ)
+}
+
 type envOKUpdateThm struct{ entry *registry.ProofEntry }
 
 func (th envOKUpdateThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1204,6 +1220,34 @@ func (th quantifierFreeEquivalentThm) Inst(bindD, bindB, bindA TypeBinding) Fact
 
 func (th quantifierFreeEquivalentThm) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Type0]], K Typed[Fun2[Type0, Type1, Bool]], e Typed[Fun3[Type0, Type2, Fun[Nat, Type1], Bool]], ok Typed[Set[Type2]], S Typed[Fun2[Type2, Nat, Bool]], φ, ψ Typed[Formula[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindD[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindA[Type2]()).At(T, K, e, ok, S, φ, ψ)
+}
+
+type quantifierFreeFiniteOrCofiniteThm struct{ entry *registry.ProofEntry }
+
+func (th quantifierFreeFiniteOrCofiniteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quantifierFreeFiniteOrCofiniteThm) DepName() string { return th.entry.Name }
+
+func (th quantifierFreeFiniteOrCofiniteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quantifierFreeFiniteOrCofiniteThm) Inst(bindC, bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindC, bindA, bindB)
+}
+
+func (th quantifierFreeFiniteOrCofiniteThm) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Type0]], ok Typed[Set[Type1]], X Typed[Set[Type2]], e Typed[Fun2[Type1, Fun[Nat, Type2], Bool]], ρ Typed[Fun2[Type0, Nat, Type2]], φ Typed[Formula[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindC[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindB[Type2]()).At(T, ok, X, e, ρ, φ)
+}
+
+type quantifierFreeFiniteOrCofiniteReading struct{ fact Fact }
+
+func (th quantifierFreeFiniteOrCofiniteReading) AsFact() Fact { return th.fact }
+
+func (th quantifierFreeFiniteOrCofiniteThm) Read(instance any) quantifierFreeFiniteOrCofiniteReading {
+	return quantifierFreeFiniteOrCofiniteReading{fact: Read(th.entry, instance)}
+}
+
+func (th quantifierFreeFiniteOrCofiniteReading) At[Type0, Type1, Type2 TypePhantom](T Typed[Set[Type0]], X Typed[Set[Type2]], e Typed[Fun2[Type1, Fun[Nat, Type2], Bool]], ρ Typed[Fun2[Type0, Nat, Type2]]) Fact {
+	return th.fact.At(T, X, e, ρ)
 }
 
 type sentenceTransferFromCommonEquivalentThm struct{ entry *registry.ProofEntry }

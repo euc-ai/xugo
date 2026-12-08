@@ -12,8 +12,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
@@ -21,7 +23,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_monus"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -29,7 +33,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
-	"github.com/euc-ai/xugo/prover/proof"
 )
 
 // ---------------------------------------------------------------------------
@@ -199,39 +202,215 @@ var SplitsRoot = splitsRootThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// SplitsMono — a nonzero polynomial over a subfield that splits over it
-// splits over the field.
-var SplitsMono = splitsMonoThm{family.Add(registry.ProofEntry{
-	Name: "SplitsMono",
-	Key:  "prop_97d7ad24e02f8b1d",
-	Reading: "p nonzero is load-bearing: the zero polynomial splits over an algebraically closed " +
-		"subfield, and over a larger field with an irreducible polynomial of degree two it does not.",
-	Deps: []registry.EntryLike{
-		PolynomialSplitsDef,
-		polynomial_division.IrreducibleFactorExists,
-		polynomial_division.IrreducibleDividesProduct,
-		polynomial_roots.FactorTheorem,
-		polynomial_division.DividesDegree,
-		polynomial.DegreeMul,
-		integral_domain.FieldIntegralDomain,
-		polynomial.PolynomialOverMono,
-		field.SubfieldFieldOn,
-		field.SubfieldSubset,
-	},
-	Build: family.Card(field.FieldOn.Statement(Statement{
+// SplitsExtension — a nonzero polynomial split over a subfield splits
+// over the ambient field and has all its ambient roots in the subfield, by
+// induction on the degree: a root in the subfield splits off a linear
+// factor, and an ambient root of the product is a root of one factor.
+var SplitsExtension = splitsExtensionThm{family.Add(registry.ProofEntry{
+	Name: "SplitsExtension",
+	Key:  "prop_e4ed36b07e9671e8",
+	Build: field.FieldOn.Law(Statement{
 		Binders: "∀K:set(A). ∀p:(num → A).",
 		Hypotheses: []string{
 			"subfield(F, K)",
 			"polynomial_over(K, p)",
-			"¬(p = vec_zero)",
+			"p ≠ vec_zero",
 			"polynomial_splits(restrict_ring(field_ring(F), K), p)",
 		},
-		Conclusion: "polynomial_splits(field_ring(F), p)",
+		Conclusion: "polynomial_splits(field_ring(F), p) ∧ polynomial_roots(F.carrier, p) ⊆ K",
+	}, func(
+		a *Argument,
+		F field.FieldFact[on.F],
+		K *Expr[Set[A]],
+		p *Arrow[Nat, A],
+		subfield, over, nonzero, splits Fact,
+	) {
+		zero := a.TermAs[A]("F.zero")
+		carrier := a.TermAs[Set[A]]("F.carrier")
+		ambientRing := a.TermAs[RingOps[A]]("field_ring(F)")
+		baseRing := a.TermAs[RingOps[A]]("restrict_ring(field_ring(F), K)")
+		base := a.Have(
+			"K is a field under the inherited operations",
+			"field_on(restrict_field(F, K))",
+			By(subfield, field.SubfieldFieldOn.Read(F).At(K)))
+		included := a.Have(
+			"K is contained in the ambient field",
+			"K ⊆ F.carrier",
+			By(field.SubfieldSubset.Read(subfield)))
+		ring := field.RingOn.Read(F)
+		baseOps := field.RingOn.Read(base)
+		domain := integral_domain.FieldIntegralDomain.Read(F)
+		low := a.Have(
+			"a nonzero polynomial of degree at most one splits over F",
+			"∀g:(num → A). g ≠ vec_zero ∧ polynomial_degree(g) ≤ 1 ⇒ polynomial_splits(field_ring(F), g)",
+			Derive(func(b *Argument) {
+				g := b.FixAs[Fun[Nat, A]]("g")
+				given := b.Assume()
+				b.Do(Simp(Fwd(PolynomialSplitsDef)))
+				h := b.FixAs[Fun[Nat, A]]("h")
+				divides := b.Assume()
+				irreducible := b.Have(
+					"the irreducible divisor is a polynomial of positive degree",
+					"polynomial_over(F.carrier, h) ∧ 0 < polynomial_degree(h)",
+					By(divides, polynomial_division.PolynomialIrreducibleDef.At(ambientRing, h)))
+				bound := b.Have(
+					"the divisor has degree at most that of g",
+					"polynomial_degree(h) ≤ polynomial_degree(g)",
+					By(given, divides, irreducible, polynomial_division.DividesDegree.Read(domain).At(h, g)))
+				b.Show(
+					"positive degree bounded by one is one",
+					ByArith(given, irreducible, bound))
+			}))
+		predicate := a.TermAs[Fun[Nat, Bool]](
+			"λn:num. ∀g:(num → A). " +
+				"    polynomial_over(K, g) ∧ " +
+				"    g ≠ vec_zero ∧ " +
+				"    polynomial_splits(restrict_ring(field_ring(F), K), g) ∧ " +
+				"    polynomial_degree(g) = n ⇒ " +
+				"    polynomial_splits(field_ring(F), g) ∧ polynomial_roots(F.carrier, g) ⊆ K")
+		a.Show(
+			"induct on the degree by removing a root in K",
+			ByInduction(At(nat_order.StrongInduction, predicate, a.TermAs[Nat]("polynomial_degree(p)")),
+				over, nonzero, splits,
+				Case(
+					"a nonzero constant has no roots, and a positive-degree split polynomial has a linear factor",
+					Derive(func(b *Argument) {
+						b.FixAs[Nat]("n")
+						induction := b.Assume()
+						g := b.FixAs[Fun[Nat, A]]("g")
+						given := b.Assume()
+						ambientOver := b.Have(
+							"g also has coefficients in F",
+							"polynomial_over(F.carrier, g)",
+							By(given, included, polynomial.PolynomialOverMono.At(zero, K, carrier, g)))
+						positive := b.Unless(
+							b.Term("polynomial_degree(g) = 0"),
+							"a nonzero constant has no roots",
+							Given(func(c *Argument, degreeZero Fact) {
+								atMostOne := c.Have(
+									"the degree is at most one",
+									"polynomial_degree(g) ≤ 1",
+									ByArith(degreeZero))
+								c.Show(
+									"the constant splits and has empty root set",
+									BySets(
+										given,
+										ambientOver,
+										degreeZero,
+										atMostOne,
+										low.At(g),
+										polynomial_roots.DegreeZeroNoRoots.Read(ring).At(g)))
+							}))
+						positiveDegree := b.Have(
+							"g has positive degree",
+							"0 < polynomial_degree(g)",
+							ByArith(positive))
+						rootExists := b.Have(
+							"the split polynomial has a root in K",
+							"∃x:A. x ∈ K ∧ polynomial_eval(g, x) = F.zero",
+							By(
+								given,
+								positiveDegree,
+								b.Simplified(
+									SplitsRoot.Read(base).At(g),
+									Rev(field.RestrictFieldRing),
+									Fwd(field.RestrictFieldDef))))
+						x, root := b.UnpackAs[A](rootExists, "x")
+						xIn := b.Have(
+							"the root also lies in F",
+							"x ∈ F.carrier",
+							BySets(root, included))
+						line := b.TermAs[Fun[Nat, A]]("«linear»(x)")
+						factorization := b.Have(
+							"removing x leaves a nonzero quotient of one lower degree, whose roots with x are those of g",
+							"∃q:(num → A). "+
+								"    polynomial_over(F.carrier, q) ∧ "+
+								"    q ≠ vec_zero ∧ "+
+								"    g = polynomial_mul(«linear»(x), q) ∧ "+
+								"    polynomial_degree(g) = suc(polynomial_degree(q)) ∧ "+
+								"    polynomial_roots(F.carrier, g) = insert(x, polynomial_roots(F.carrier, q))",
+							By(
+								given,
+								ambientOver,
+								xIn,
+								root,
+								polynomial_roots.RootFactorization.Read(domain).AsFact().At(g, x)))
+						q, factors := b.UnpackAs[Fun[Nat, A]](factorization, "q")
+						baseLine := b.Have(
+							"the linear factor is monic with coefficients in K",
+							"polynomial_over(K, «linear»(x)) ∧ polynomial_monic(«linear»(x))",
+							By(root, polynomial_roots.LinearFactor.Read(baseOps).AsFact().At(x)))
+						baseQuotient := b.Have(
+							"the quotient by the monic factor has coefficients in K",
+							"polynomial_over(K, q)",
+							By(
+								subfield,
+								given,
+								baseLine,
+								factors,
+								field.SubfieldSubring.Read(F).At(K),
+								polynomial_division.MonicQuotientOver.Read(ring).At(K, line, g, q)))
+						commutes := b.Have(
+							"the two factors commute under polynomial multiplication",
+							"polynomial_mul(«linear»(x), q) = polynomial_mul(q, «linear»(x))",
+							By(
+								baseLine,
+								baseQuotient,
+								polynomial.PolynomialOverDef.At(zero, K, line),
+								polynomial.PolynomialOverDef.At(zero, K, q),
+								polynomial.PolynomialMulComm.Read(baseOps).At(line, q)))
+						divides := b.Have(
+							"the quotient divides g over K",
+							"polynomial_divides(restrict_ring(field_ring(F), K), q, g)",
+							Simp(Fwd(polynomial_division.PolynomialDividesDef), Fwd(module_record.RestrictRingDef)),
+							Witness(line),
+							By(baseLine, factors, commutes))
+						baseSplit := b.Have(
+							"the quotient splits over K as a divisor of g",
+							"polynomial_splits(restrict_ring(field_ring(F), K), q)",
+							By(
+								given,
+								divides,
+								b.Simplified(baseOps, Rev(field.RestrictFieldRing)),
+								SplitsDivisor.At(baseRing, q, g)))
+						smaller := b.Have(
+							"the quotient has degree less than n",
+							"polynomial_degree(q) < n",
+							ByArith(given, factors))
+						quotient := b.Have(
+							"the quotient splits over F and its roots lie in K by induction",
+							"polynomial_splits(field_ring(F), q) ∧ polynomial_roots(F.carrier, q) ⊆ K",
+							By(
+								smaller,
+								baseQuotient,
+								factors,
+								baseSplit,
+								induction.At(b.TermAs[Nat]("polynomial_degree(q)"), q)))
+						linear := b.Have(
+							"the factor x − root has degree at most one and evaluates to the difference",
+							"polynomial_over(F.carrier, «linear»(x)) ∧ "+
+								"polynomial_degree(«linear»(x)) ≤ 1 ∧ "+
+								"(∀y:A. y ∈ F.carrier ⇒ polynomial_eval(«linear»(x), y) = y - x) ∧ "+
+								"polynomial_degree(«linear»(x)) = 1",
+							By(xIn, field.OneNotZeroOn.Read(F), polynomial_roots.LinearFactor.Read(ring).AsFact().At(x)))
+						lineNonzero := b.Have(
+							"the linear factor is nonzero",
+							"«linear»(x) ≠ vec_zero",
+							ByArith(linear, polynomial.DegreeVecZero.At(zero)))
+						ambientSplit := b.Have(
+							"g is a product of two polynomials splitting over F",
+							"polynomial_splits(field_ring(F), g)",
+							By(factors, low.At(line), linear, lineNonzero, quotient, SplitsMul.Read(F).At(line, q)))
+						roots := b.Have(
+							"every ambient root of g is x or a root of the quotient, so lies in K",
+							"polynomial_roots(F.carrier, g) ⊆ K",
+							BySets(factors, root, quotient))
+						b.Show(
+							"g splits over F with all roots in K",
+							By(ambientSplit, roots))
+					}))),
+		)
 	}),
-		"by induction on the degree, p is a constant times a product of factors x - a with a in "+
-			"K (IrreducibleFactorExists over K, each irreducible factor linear, FactorTheorem); an "+
-			"irreducible factor over c divides one of the linear factors "+
-			"(IrreducibleDividesProduct), so has degree at most F.one (DividesDegree) and exactly one"),
 })}
 
 // SplitsMul — over a field a product of polynomials that split splits: an
@@ -320,15 +499,6 @@ var SeparableDivisor = separableDivisorThm{family.Add(registry.ProofEntry{
 			dr, _ := a.LetAs[Fun[Nat, A]]("dr", "polynomial_derivative(r)")
 			U, UDef := a.LetAs[Fun[Nat, A]]("U", "polynomial_mul(u, r) + polynomial_mul(v, dr)")
 			V, VDef := a.LetAs[Fun[Nat, A]]("V", "polynomial_mul(v, r)")
-			atoms := a.Have(
-				"p, r, u, v and the two derivatives belong to the polynomial ring",
-				"p ∈ «polynomialRingCarrier» ∧ "+
-					"r ∈ «polynomialRingCarrier» ∧ "+
-					"u ∈ «polynomialRingCarrier» ∧ "+
-					"v ∈ «polynomialRingCarrier» ∧ "+
-					"dp ∈ «polynomialRingCarrier» ∧ "+
-					"dr ∈ «polynomialRingCarrier»",
-				By(pOver, bezout, factorization, pDerivative, rDerivative))
 			coefficients := a.Have(
 				"U and V are polynomials over the carrier",
 				"polynomial_over(R.carrier, U) ∧ polynomial_over(R.carrier, V)",
@@ -355,7 +525,7 @@ var SeparableDivisor = separableDivisorThm{family.Add(registry.ProofEntry{
 								"polynomial_mul(v, polynomial_mul(dp, r) + polynomial_mul(p, dr))"),
 						"distribute and regroup the new coefficients",
 						Simp(Fwd(UDef), Fwd(VDef)),
-						ByArith(polynomialRing, atoms)),
+						ByArith(polynomialRing, pOver, bezout, factorization, pDerivative, rDerivative)),
 					Leg(
 						a.TermAs[Fun[Nat, A]]("polynomial_mul(u, q) + polynomial_mul(v, polynomial_derivative(q))"),
 						"the factorization and product rule recover q and its derivative",
@@ -706,16 +876,12 @@ var SeparableIffDerivative = separableIffDerivativeThm{family.Add(registry.Proof
 					derivativeZero := b.SupposeNot()
 					u, _, bezout := b.Unpack2As[Fun[Nat, A], Fun[Nat, A]](
 						b.Unfolded(separable, PolynomialSeparableDef), "u", "v")
-					atoms := b.Have(
-						"p and its Bézout coefficients lie in the polynomial ring",
-						"p ∈ «fieldPolynomials» ∧ u ∈ «fieldPolynomials» ∧ v ∈ «fieldPolynomials»",
-						By(over, bezout))
 					dividesOne := b.Have(
 						"a zero derivative makes p divide the one polynomial",
 						"polynomial_divides(field_ring(F), p, basis_vector(0))",
 						Simp(Fwd(polynomial_division.PolynomialDividesDef)),
 						Witness(u),
-						ByArith(polynomial.PolynomialRingOn.Read(ring), atoms, bezout, derivativeZero))
+						ByArith(polynomial.PolynomialRingOn.Read(ring), over, bezout, derivativeZero))
 					oneNonzero := b.Have(
 						"the one polynomial has a nonzero constant coefficient",
 						"basis_vector(0) ≠ vec_zero",
@@ -732,24 +898,22 @@ var SeparableIffDerivative = separableIffDerivativeThm{family.Add(registry.Proof
 							over,
 							oneNonzero,
 							dividesOne,
-							polynomial_division.DividesDegree.Read(fieldOn).At(p, onePolynomial),
+							polynomial_division.DividesDegree.Read(integral_domain.FieldIntegralDomain.Read(fieldOn)).At(
+								p, onePolynomial),
 							polynomial.DegreeBasisVector.Read(ring).At(indexZero)))
 				})
 			a.Backward(
 				"a nonzero derivative is too small to have p as a divisor",
 				func(b *Argument, nonzero Fact) {
-					bounded := b.Have(
-						"the derivative vanishes from the degree of p on",
-						"vec⟨polynomial_degree(p)⟩(polynomial_derivative(p))",
-						By(over, polynomial.DerivativeVec.Read(ring).At(p)))
 					notDivides := b.Have(
-						"a nonzero derivative has degree strictly below p, so p cannot divide it",
+						"a polynomial dividing its derivative has zero derivative, so p cannot divide its own",
 						"¬polynomial_divides(field_ring(F), p, polynomial_derivative(p))",
-						ByArith(
-							polynomial.DegreeBelow.At(zero, proof.InhabitFrom(derivative, bounded)),
+						By(
 							over,
 							nonzero,
-							polynomial_division.DividesDegree.Read(fieldOn).At(p, derivative)))
+							polynomial_division.DividesDerivativeZero.Read(
+								integral_domain.FieldIntegralDomain.Read(fieldOn)).At(
+								p)))
 					b.Show(
 						"the Bézout identity for p and its derivative gives separability",
 						Simp(Fwd(PolynomialSeparableDef)),
@@ -797,9 +961,9 @@ var CharZeroIrreducibleSeparable = charZeroIrreducibleSeparableThm{family.Add(re
 				"p has positive degree",
 				"every factorization of p has a factor of degree zero")
 			over, positive := parts[0], parts[1]
-			ring := field.RingOn.Read(L)
+			fieldRing := field.RingOn.Read(L)
 			zero := a.TermAs[A]("L.zero")
-			one := a.MemberOf[on.L](a.TermAs[A]("L.one"), comm_ring.OneIn.Read(ring))
+			one := a.MemberOf[on.L](a.TermAs[A]("L.one"), comm_ring.OneIn.Read(fieldRing))
 			leading := a.Have(
 				"positive degree rules out the zero polynomial, so the leading coefficient of p is nonzero",
 				"p(polynomial_degree(p)) ≠ L.zero",
@@ -817,8 +981,8 @@ var CharZeroIrreducibleSeparable = charZeroIrreducibleSeparableThm{family.Add(re
 			multiple := a.Have(
 				"in characteristic zero the sum of suc(m) copies of one is nonzero",
 				"monoid_pow(L.add, L.zero, L.one, suc(m)) ≠ L.zero",
-				By(a.Unfolded(characteristic, comm_ring.CharacteristicZeroDef).At(n), positive, degree))
-			multipleIn := comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(one, n)
+				By(a.Unfolded(characteristic, ring.CharacteristicZeroDef).At(n), positive, degree))
+			multipleIn := comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(fieldRing)).At(one, n)
 			leadingInL := a.Have(
 				"the coefficients of p lie in K, which lies in L",
 				"p(suc(m)) ∈ L.carrier",
@@ -1457,7 +1621,7 @@ var DistinctLinearProduct = distinctLinearProductThm{family.Add(registry.ProofEn
 					SeparableNonzero.Read(field.RingOn.Read(F)).At(p),
 					divides,
 					irreducible,
-					polynomial_division.DividesDegree.Read(F).At(q, p)))
+					polynomial_division.DividesDegree.Read(integral_domain.FieldIntegralDomain.Read(F)).At(q, p)))
 			b.Show(
 				"every irreducible divisor has degree one",
 				ByArith(bound, lowDegree, irreducible))
@@ -1608,7 +1772,7 @@ var DistinctLinearProduct = distinctLinearProductThm{family.Add(registry.ProofEn
 				ByInduction(finite_set.FiniteInductFreshOn, F, elements, finite,
 					Case(
 						"the empty product is one",
-						Simp(Fwd(module.ModuleSumEmpty)),
+						Simp(Fwd(finite_sum.ModuleSumEmpty)),
 						By(polynomial_roots.LinearFactor.Read(ring), At(oneFacts, Ft), At(oneCoprime, Ft))),
 					Case(
 						"adjoining a new root multiplies by a coprime linear factor",
@@ -1682,7 +1846,7 @@ var DistinctLinearProduct = distinctLinearProductThm{family.Add(registry.ProofEn
 									rDef,
 									induction,
 									factor,
-									module.ModuleSumInsertMonoid.Read(
+									finite_sum.ModuleSumInsert.Read(
 										comm_ring.MulMonoidOn.Read(polynomial.PolynomialRingOn.Read(ring))).At(
 										t, x, c.TermAs[Fun[A, Fun[Nat, A]]]("λa:A. «line»(F, a)"))))
 							outside := c.Have(
@@ -1755,7 +1919,7 @@ var LinearProductMonic = linearProductMonicThm{family.Add(registry.ProofEntry{
 			ByInduction(finite_set.FiniteInductFreshOn, R, elements, finite,
 				Case(
 					"the empty product is one, monic of degree zero",
-					Simp(Fwd(module.ModuleSumEmpty)),
+					Simp(Fwd(finite_sum.ModuleSumEmpty)),
 					By(
 						nontrivial,
 						polynomial.DegreeBasisVector.Read(R).At(a.TermAs[Nat]("0")),
@@ -1791,11 +1955,11 @@ var LinearProductMonic = linearProductMonicThm{family.Add(registry.ProofEntry{
 								step[2],
 								xm,
 								polynomial_roots.LinearFactor.Read(R).At(xm),
-								module.ModuleSumInsertMonoid.Read(polynomials).At(t, x, factor)))
+								finite_sum.ModuleSumInsert.Read(polynomials).At(t, x, factor)))
 						productOver := c.Have(
 							"the product over t, of polynomials over R, is a polynomial over R",
 							"polynomial_over(R.carrier, «product»(t))",
-							By(step[3], factorsIn, module.ModuleSumInMonoid.Read(polynomials).At(t, factor)))
+							By(step[3], factorsIn, finite_sum.ModuleSumIn.Read(polynomials).At(t, factor)))
 						c.Show(
 							"the factor at x is monic of degree one, so the product "+
 								"over insert(x, t) is monic of degree card(t) + 1",
@@ -1889,6 +2053,39 @@ var MonicRootsProduct = monicRootsProductThm{family.Add(registry.ProofEntry{
 				productVanishes,
 				cardinality.HasSizeDef.At(S, a.TermAs[Nat]("polynomial_degree(p)")),
 				polynomial_roots.MonicVanishingUnique.Read(domain).At(S, p, product)))
+	}),
+})}
+
+// MonicRootsSplits — over a field, a monic polynomial with as many roots
+// as its degree splits: it is the product of x − a over its roots
+// (MonicRootsProduct), and that product splits (DistinctLinearProduct).
+var MonicRootsSplits = monicRootsSplitsThm{family.Add(registry.ProofEntry{
+	Name: "MonicRootsSplits",
+	Key:  "prop_d6e28ae50164b45f",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:field_on(A). ∀p:(num → A).",
+		Hypotheses: []string{
+			"polynomial_over(F.carrier, p)",
+			"polynomial_monic(p)",
+			"has_size(polynomial_roots(F.carrier, p), polynomial_degree(p))",
+		},
+		Conclusion: "polynomial_splits(field_ring(F), p)",
+	}, func(a *Argument, F field.FieldFact[on.F], p *Arrow[Nat, A], over, monic, size Fact) {
+		S := a.TermAs[Set[A]]("polynomial_roots(F.carrier, p)")
+		finiteIn := a.Have(
+			"the roots are finitely many points of F",
+			"finite(polynomial_roots(F.carrier, p)) ∧ polynomial_roots(F.carrier, p) ⊆ F.carrier",
+			BySets(size, cardinality.HasSizeDef, polynomial_roots.PolynomialRootsDef))
+		a.Show(
+			"p is the product of x − a over its roots, which splits",
+			By(
+				Normalized,
+				over,
+				monic,
+				size,
+				finiteIn,
+				MonicRootsProduct.Read(F).At(p, S),
+				DistinctLinearProduct.Read(F).At(S)))
 	}),
 })}
 
@@ -2005,38 +2202,44 @@ var PowerMinusOneSeparable = powerMinusOneSeparableThm{family.Add(registry.Proof
 			"∃m:num. n = suc(m)",
 			By(unitNonzero, peano.Cases.At(n), comm_monoid.MonoidPowDef))
 		c, cDef := a.LetAs[A]("c", "monoid_pow(F.add, F.zero, F.one, n)")
-		derivative := a.Have(
-			"the derivative of xⁿ − 1 is c·xᵐ",
-			"polynomial_derivative(«xⁿ−1») = c • basis_vector(m)",
-			Funext(),
-			Derive(func(b *Argument) {
-				b.FixAs[Nat]("k")
-				b.Do(Simp(
-					Fwd(polynomial.PolynomialDerivativeDef),
-					Fwd(vec_space.VecSubDef),
-					Fwd(vec_space.VecScalarMulDef),
-					Fwd(vec_space.BasisVectorDef)))
-				b.Cases(b.TermAs[Bool]("k = m"))
-				b.When(
-					"the coefficient at m is (m + 1)·1 on the left and c on the right",
-					func(d *Argument, top Fact) {
-						d.Show(
-							"(m + 1)·1 times one is c times one",
-							ByArith(F, cDef, successor, top))
-					})
-				b.Otherwise(
-					"every other coefficient vanishes on both sides",
-					func(d *Argument, other Fact) {
-						d.Show(
-							"(k + 1)·1 times zero is c times zero",
-							ByArith(F, cDef, successor, other))
-					})
-			}))
 		one := a.MemberOf[on.F](a.TermAs[A]("F.one"), comm_ring.OneIn.Read(ring))
 		cIn := a.Have(
 			"c, a sum of ones, lies in F",
 			"c ∈ F.carrier",
 			By(Normalized, cDef, comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(one, n)))
+		terms := a.Have(
+			"the coefficients of xⁿ and of 1 lie in F",
+			"∀i:num. basis_vector(n, i) ∈ F.carrier ∧ basis_vector(0, i) ∈ F.carrier",
+			By(
+				polynomial.BasisVectorOver.Read(ring).At(n),
+				polynomial.BasisVectorOver.Read(ring).At(a.TermAs[Nat]("0")),
+				polynomial.PolynomialOverDef))
+		constant := a.TermAs[Fun[Nat, A]]("basis_vector(0)")
+		derivative := a.Have(
+			"the derivative of xⁿ − 1 is c·xᵐ",
+			"polynomial_derivative(«xⁿ−1») = c • basis_vector(m)",
+			CalcEq(
+				Leg(
+					a.Term("c • basis_vector(m) - vec_zero"),
+					"the derivative of the difference: xⁿ gives n·xᵐ, the constant 1 nothing",
+					By(
+						cDef,
+						terms,
+						successor,
+						nat_monus.SucSubOne.At(m),
+						polynomial.DerivativeSub.Read(ring).At(a.TermAs[Fun[Nat, A]]("basis_vector(n)"), constant),
+						polynomial.DerivativeBasisVector.Read(ring).At(n),
+						polynomial.DerivativeConstant.Read(ring).At(one),
+						vec_space.SmulOneOn.Read(ring).At(constant))),
+				FinalLeg(
+					"less the zero polynomial",
+					By(
+						cIn,
+						polynomial.BasisVectorOver.Read(ring).At(m),
+						polynomial.PolynomialOverDef,
+						vec_space.VecScalarMulDef,
+						comm_ring.MulIn.Read(ring),
+						vec_space.SubZeroOn.Read(ring).At(a.TermAs[Fun[Nat, A]]("c • basis_vector(m)"))))))
 		cm := a.MemberOf[on.F](c, cIn)
 		inverse := field.InvIn.Read(F).At(cm)
 		v := a.TermAs[Fun[Nat, A]]("F.inv(c) • basis_vector(1)")
@@ -2093,10 +2296,6 @@ var PowerMinusOneSeparable = powerMinusOneSeparableThm{family.Add(registry.Proof
 							ByArith(F, cm, other, successor, comm_ring.MulRightZeroOn.Read(ring).At(inverse)))
 					})
 			}))
-		power := a.Have(
-			"xⁿ lies in the polynomial ring over F",
-			"basis_vector(n) ∈ «fieldPolynomials»",
-			By(polynomial.BasisVectorOver.Read(ring).At(n)))
 		identity := a.Have(
 			"−(xⁿ − 1) + c⁻¹x times the derivative is one",
 			"polynomial_mul(-basis_vector(0), «xⁿ−1») + "+
@@ -2104,13 +2303,176 @@ var PowerMinusOneSeparable = powerMinusOneSeparableThm{family.Add(registry.Proof
 				"basis_vector(0)",
 			derivative.Rw(),
 			product.Rw(),
-			ByArith(polynomial.PolynomialRingOn.Read(ring), power))
+			ByArith(polynomial.PolynomialRingOn.Read(ring), polynomial.BasisVectorOver.Read(ring).At(n)))
 		a.Show(
 			"−1 and c⁻¹x are Bézout coefficients for xⁿ − 1 and its derivative",
 			Simp(Fwd(PolynomialSeparableDef)),
 			Witness(a.TermAs[Fun[Nat, A]]("-basis_vector(0)")),
 			Witness(v),
 			By(witnesses, identity))
+	}),
+})}
+
+// PowerMinusConstantSeparable — xⁿ − c is separable over a field in which c
+// and n·1 are not zero: with n = m + 1 and d = n·1 the derivative of xⁿ − c
+// is d·xᵐ, and d⁻¹x · d·xᵐ = xⁿ as for xⁿ − 1, so −c⁻¹ and c⁻¹d⁻¹x are
+// Bézout coefficients: −c⁻¹(xⁿ − c) + c⁻¹d⁻¹x · d·xᵐ = c⁻¹c = 1, the
+// constants multiplying as their values do.
+var PowerMinusConstantSeparable = powerMinusConstantSeparableThm{family.Add(registry.ProofEntry{
+	Name: "PowerMinusConstantSeparable",
+	Key:  "prop_66181e1960075f25",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:field_on(A). ∀n:num. ∀c:A.",
+		Hypotheses: []string{
+			"c ∈ F.carrier",
+			"c ≠ F.zero",
+			"monoid_pow(F.add, F.zero, F.one, n) ≠ F.zero",
+		},
+		Conclusion: "polynomial_separable(field_ring(F), «xⁿ−c»)",
+		Abbrev: Abbrev{
+			{Name: "xⁿ−c", Text: "basis_vector(n) - c • basis_vector(0)"},
+		},
+	}, func(
+		a *Argument,
+		F field.FieldFact[on.F],
+		n *Expr[Nat],
+		c *Expr[A],
+		cIn, cNonzero, unitNonzero Fact,
+	) {
+		ring := field.RingOn.Read(F)
+		constants := polynomial.ConstantPolynomialHomomorphism.Read(ring)
+		m, successor := a.ObtainAs[Nat](
+			"n is a successor, the sum of no ones being zero",
+			"∃m:num. n = suc(m)",
+			By(unitNonzero, peano.Cases.At(n), comm_monoid.MonoidPowDef))
+		d, dDef := a.LetAs[A]("d", "monoid_pow(F.add, F.zero, F.one, n)")
+		derivative := a.Have(
+			"the derivative of xⁿ − c is d·xᵐ, the constant contributing nothing",
+			"polynomial_derivative(«xⁿ−c») = d • basis_vector(m)",
+			Funext(),
+			Derive(func(b *Argument) {
+				b.FixAs[Nat]("k")
+				b.Do(Simp(
+					Fwd(polynomial.PolynomialDerivativeDef),
+					Fwd(vec_space.VecSubDef),
+					Fwd(vec_space.VecScalarMulDef),
+					Fwd(vec_space.BasisVectorDef)))
+				b.Cases(b.TermAs[Bool]("k = m"))
+				b.When(
+					"the coefficient at m is (m + 1)·1 on the left and d on the right",
+					func(e *Argument, top Fact) {
+						e.Show(
+							"(m + 1)·1 times one is d times one",
+							ByArith(F, dDef, successor, top, cIn))
+					})
+				b.Otherwise(
+					"every other coefficient vanishes on both sides",
+					func(e *Argument, other Fact) {
+						e.Show(
+							"(k + 1)·1 times zero, less c times zero, is d times zero",
+							ByArith(F, dDef, successor, other, cIn))
+					})
+			}))
+		one := a.MemberOf[on.F](a.TermAs[A]("F.one"), comm_ring.OneIn.Read(ring))
+		dIn := a.Have(
+			"d, a sum of ones, lies in F",
+			"d ∈ F.carrier",
+			By(Normalized, dDef, comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(one, n)))
+		cm, dm := a.MemberOf[on.F](c, cIn), a.MemberOf[on.F](d, dIn)
+		cInverse, dInverse := field.InvIn.Read(F).At(cm), field.InvIn.Read(F).At(dm)
+		inverse := a.Have(
+			"c⁻¹ times c is one among the constant polynomials",
+			"polynomial_mul(F.inv(c) • basis_vector(0), c • basis_vector(0)) = basis_vector(0)",
+			By(
+				cNonzero,
+				cInverse,
+				field.MulLeftInverseOn.Read(F).At(cm),
+				ring_homomorphism.MapMul.Read(constants).AsFact().At(cInverse, cm),
+				ring_homomorphism.MapOne.Read(constants)))
+		x := a.TermAs[Fun[Nat, A]]("F.inv(d) • basis_vector(1)")
+		power := a.TermAs[Fun[Nat, A]]("basis_vector(m)")
+		over := a.Have(
+			"c⁻¹, c, d⁻¹x and d·xᵐ are polynomials over F",
+			"polynomial_over(F.carrier, F.inv(c) • basis_vector(0)) ∧ "+
+				"polynomial_over(F.carrier, c • basis_vector(0)) ∧ "+
+				"polynomial_over(F.carrier, F.inv(d) • basis_vector(1)) ∧ "+
+				"polynomial_over(F.carrier, d • basis_vector(m))",
+			By(
+				cInverse,
+				dInverse,
+				module.SmulIn.Read(polynomial.PolynomialModuleOn.Read(ring)),
+				polynomial.BasisVectorOver.Read(ring)))
+		coefficients := a.Have(
+			"the coefficients of d⁻¹x lie in F",
+			"∀i:num. F.inv(d) * basis_vector(1, i) ∈ F.carrier",
+			By(
+				dInverse,
+				comm_ring.MulIn.Read(ring),
+				polynomial.BasisVectorOver.Read(ring).At(a.TermAs[Nat]("1")),
+				polynomial.PolynomialOverDef))
+		scaled := a.Have(
+			"the scalar d comes out of the product",
+			"polynomial_mul(F.inv(d) • basis_vector(1), d • basis_vector(m)) = "+
+				"d • polynomial_mul(F.inv(d) • basis_vector(1), basis_vector(m))",
+			By(
+				over,
+				polynomial.PolynomialOverDef,
+				polynomial.BasisVectorOver.Read(ring).At(m),
+				polynomial.PolynomialMulScalar.Read(ring).At(dm, x, power)))
+		product := a.Have(
+			"d⁻¹x times d·xᵐ is xⁿ",
+			"polynomial_mul(F.inv(d) • basis_vector(1), d • basis_vector(m)) = basis_vector(n)",
+			scaled.Rw(),
+			Funext(),
+			Derive(func(b *Argument) {
+				b.FixAs[Nat]("j")
+				b.Do(
+					Simp(Fwd(vec_space.VecScalarMulDef)),
+					Simp(Fwd(polynomial.PolynomialMulBasisVector.Read(ring)), Fwd(coefficients)),
+					Simp(Fwd(vec_space.BasisVectorDef)))
+				b.Cases(b.TermAs[Bool]("j = n"))
+				b.When(
+					"at j = n = m + 1 the shift lands on the coefficient d⁻¹ of x",
+					func(e *Argument, top Fact) {
+						e.Show(
+							"d times d⁻¹ is one",
+							ByArith(F, dm, unitNonzero, successor, top))
+					})
+				b.Otherwise(
+					"at every other j the shift lands on a zero coefficient of x, or below m",
+					func(e *Argument, other Fact) {
+						e.Show(
+							"d times d⁻¹ times zero is zero",
+							ByArith(F, dm, other, successor, comm_ring.MulRightZeroOn.Read(ring).At(dInverse)))
+					})
+			}))
+		polynomials := polynomial.PolynomialRingOn.Read(ring)
+		identity := a.Have(
+			"−c⁻¹(xⁿ − c) + c⁻¹d⁻¹x times the derivative is c⁻¹c, which is one",
+			"polynomial_mul(-(F.inv(c) • basis_vector(0)), «xⁿ−c») + "+
+				"polynomial_mul(polynomial_mul(F.inv(c) • basis_vector(0), F.inv(d) • basis_vector(1)), "+
+				"    polynomial_derivative(«xⁿ−c»)) = "+
+				"basis_vector(0)",
+			derivative.Rw(),
+			ByArith(
+				polynomials,
+				over,
+				polynomial.BasisVectorOver.Read(ring).At(n),
+				inverse,
+				Scaled(a.TermAs[Fun[Nat, A]]("F.inv(c) • basis_vector(0)"), product)))
+		bezout := a.Have(
+			"−c⁻¹ and c⁻¹d⁻¹x are polynomials over F",
+			"polynomial_over(F.carrier, -(F.inv(c) • basis_vector(0))) ∧ "+
+				"polynomial_over(F.carrier, "+
+				"    polynomial_mul(F.inv(c) • basis_vector(0), F.inv(d) • basis_vector(1)))",
+			By(over, comm_ring.NegIn.Read(polynomials), comm_ring.MulIn.Read(polynomials)))
+		a.Show(
+			"−c⁻¹ and c⁻¹d⁻¹x are Bézout coefficients for xⁿ − c and its derivative",
+			Simp(Fwd(PolynomialSeparableDef)),
+			Witness(a.TermAs[Fun[Nat, A]]("-(F.inv(c) • basis_vector(0))")),
+			Witness(
+				a.TermAs[Fun[Nat, A]]("polynomial_mul(F.inv(c) • basis_vector(0), F.inv(d) • basis_vector(1))")),
+			By(bezout, identity))
 	}),
 })}
 

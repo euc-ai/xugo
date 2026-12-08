@@ -418,11 +418,7 @@ var DiscreteNonnegIntegral = discreteNonnegIntegralThm{family.Add(registry.Proof
 				"the discrete measure is a measure on the subsets of J",
 				"measure_on(J, «subsets», discrete_measure(J, w))",
 				By(measure_space.DiscreteMeasure.At(J, w)))
-			sigma := arg.Conjuncts(
-				arg.Unfolded(measure, measure_space.MeasureOn),
-				"the subsets of J form a sigma algebra",
-				"the empty set has measure zero",
-				"countable disjoint unions have the series of their measures")[0]
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			rays := arg.Have(
 				"every ray of f is a subset of J",
 				"∀r:real. {x:I | x ∈ J ∧ extended_of_real(r) < f(x)} ∈ «subsets»",

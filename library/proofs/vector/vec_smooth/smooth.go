@@ -1,9 +1,10 @@
 // smooth.go — smooth functions: the constants and the coordinates are
 // smooth, sums, products, reciprocals of a function without zeros, square
-// roots of a positive function and composites are smooth, and smoothness
-// passes to subsets, is decided near each point, and is kept by the
-// partial derivatives. A linear map is smooth with its own matrix for its
-// Jacobian.
+// roots of a positive function and composites are smooth, and smoothness,
+// of a function and of a map alike, passes to subsets, across agreement on
+// an open set, and is decided near each point; it is kept by the partial
+// derivatives, and a smooth map is of class C¹. A linear map is smooth
+// with its own matrix for its Jacobian.
 
 package vec_smooth
 
@@ -604,6 +605,54 @@ var SmoothSubset = smoothSubsetThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// VecSmoothMapSubset — a map smooth on U is smooth on every subset of U:
+// its values on V are values on U, and each coordinate passes to V
+// (SmoothSubset).
+var VecSmoothMapSubset = vecSmoothMapSubsetThm{family.Add(registry.ProofEntry{
+	Name: "VecSmoothMapSubset",
+	Key:  "prop_cc1effc927141d57",
+	Build: family.Theorem(Statement{
+		Binders: "∀n m:num. ∀U V:set(num → real). ∀f:((num → real) → num → real).",
+		Hypotheses: []string{
+			"V ⊆ U",
+			"vec_smooth_map_on⟨n, m⟩(U, f)",
+		},
+		Conclusion: "vec_smooth_map_on⟨n, m⟩(V, f)",
+	},
+		func(
+			a *Argument,
+			n, m *Expr[Nat],
+			U, V *Expr[Set[Fun[Nat, Real]]],
+			f *VecFun[Real, DimN, DimM],
+			inside, smooth Fact,
+		) {
+			mapDef := SmoothMapOnDef.At(U, f)
+			a.Show(
+				"the values and the smooth coordinates of f on U restrict to V",
+				Simp(Fwd(SmoothMapOnDef)),
+				SplitConj(
+					Case(
+						"f carries V into ℝᵐ, V lying in U",
+						BySets(inside, smooth, mapDef)),
+					Case(
+						"each coordinate of f is smooth on V",
+						Derive(func(b *Argument) {
+							b.FixAs[Nat]("i")
+							below := b.Assume()
+							coordinate := b.Have(
+								"the i-th coordinate is smooth on U",
+								"vec_smooth_on⟨n⟩(U, λx:(num → real). f(x, i))",
+								By(below, smooth, mapDef))
+							b.Show(
+								"so on its subset V",
+								By(
+									inside,
+									coordinate,
+									SmoothSubset.At(n, U, V, b.TermAs[Fun[Fun[Nat, Real], Real]]("λx:(num → real). f(x, i)"))))
+						}))))
+		}),
+})}
+
 // SmoothCongruence — a function that agrees on an open set with a smooth
 // one is smooth there: at every class, the class passes across the
 // agreement.
@@ -634,6 +683,40 @@ var SmoothCongruence = smoothCongruenceThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// VecSmoothMapCongruence — a map that agrees on an open set with a smooth
+// map is smooth there: it takes the same values on U, and each of its
+// coordinates agrees there with a smooth one (SmoothCongruence).
+var VecSmoothMapCongruence = vecSmoothMapCongruenceThm{family.Add(registry.ProofEntry{
+	Name: "VecSmoothMapCongruence",
+	Key:  "prop_4e353d502710240",
+	Build: family.Theorem(Statement{
+		Binders: "∀n m:num. ∀U:set(num → real). ∀f g:((num → real) → num → real).",
+		Hypotheses: []string{
+			"U ∈ euclidean_topology(n)",
+			"∀x:(num → real). x ∈ U ⇒ f(x) = g(x)",
+			"vec_smooth_map_on⟨n, m⟩(U, f)",
+		},
+		Conclusion: "vec_smooth_map_on⟨n, m⟩(U, g)",
+	},
+		func(
+			a *Argument,
+			n, m *Expr[Nat],
+			U *Expr[Set[Fun[Nat, Real]]],
+			f, g *VecFun[Real, DimN, DimM],
+			isOpen, agree, smooth Fact,
+		) {
+			a.Show(
+				"g takes f's values on U, and each of its coordinates agrees there with f's, which is smooth",
+				By(
+					isOpen,
+					agree,
+					smooth,
+					SmoothMapOnDef.At(U, f),
+					SmoothMapOnDef.At(U, g),
+					At(SmoothCongruence, n, U)))
+		}),
+})}
+
 // SmoothLocal — smoothness is decided near each point: g is of every
 // class on a set about each point of U, and a class is decided near each
 // point (ContinuouslyDifferentiableLocal).
@@ -661,6 +744,78 @@ var SmoothLocal = smoothLocalThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"g is of class k on the set about each point of U, so of class k on U",
 				By(local, SmoothOnDef, ContinuouslyDifferentiableLocal.At(n, U, k, g)))
+		}),
+})}
+
+// VecSmoothMapLocal — a map's smoothness is decided near each point: at
+// each point of U the map takes its value in ℝᵐ, read on the set about the
+// point, and each coordinate is smooth on U by SmoothLocal.
+var VecSmoothMapLocal = vecSmoothMapLocalThm{family.Add(registry.ProofEntry{
+	Name: "VecSmoothMapLocal",
+	Key:  "prop_a90026b6371e73c8",
+	Reading: "No openness is asked, of U or of the sets about its " +
+		"points, and those sets need not lie in U, as in SmoothLocal.",
+	Build: family.Theorem(Statement{
+		Binders: "∀n m:num. ∀U:set(num → real). ∀f:((num → real) → num → real).",
+		Hypotheses: []string{
+			"∀x:(num → real). x ∈ U ⇒ ∃V:set(num → real). x ∈ V ∧ vec_smooth_map_on⟨n, m⟩(V, f)",
+		},
+		Conclusion: "vec_smooth_map_on⟨n, m⟩(U, f)",
+	},
+		func(
+			a *Argument,
+			n, m *Expr[Nat],
+			U *Expr[Set[Fun[Nat, Real]]],
+			f *VecFun[Real, DimN, DimM],
+			near Fact,
+		) {
+			a.Show(
+				"the values and the smoothness of each coordinate are read near each point",
+				Simp(Fwd(SmoothMapOnDef)),
+				SplitConj(
+					Case(
+						"f carries each point of U into ℝᵐ",
+						Derive(func(b *Argument) {
+							x := b.FixAs[Fun[Nat, Real]]("x")
+							inU := b.Assume()
+							V, around := b.ObtainAs[Set[Fun[Nat, Real]]](
+								"a set about x on which f is smooth",
+								"∃V:set(num → real). x ∈ V ∧ vec_smooth_map_on⟨n, m⟩(V, f)",
+								By(near.At(x), inU))
+							b.Show(
+								"f, smooth on V, carries x into ℝᵐ",
+								By(around, SmoothMapOnDef.At(V, f)))
+						})),
+					Case(
+						"each coordinate of f is smooth on U",
+						Derive(func(b *Argument) {
+							b.FixAs[Nat]("i")
+							below := b.Assume()
+							coordinateNear := b.Have(
+								"the i-th coordinate is smooth on a set about each point of U",
+								Statement{
+									Binders:    "∀x:(num → real).",
+									Hypotheses: []string{"x ∈ U"},
+									Conclusion: "∃V:set(num → real). x ∈ V ∧ vec_smooth_on⟨n⟩(V, λz:(num → real). f(z, i))",
+								},
+								Derive(func(c *Argument) {
+									x := c.FixAs[Fun[Nat, Real]]("x")
+									inU := c.Assume()
+									V, around := c.ObtainAs[Set[Fun[Nat, Real]]](
+										"a set about x on which f is smooth",
+										"∃V:set(num → real). x ∈ V ∧ vec_smooth_map_on⟨n, m⟩(V, f)",
+										By(near.At(x), inU))
+									c.Take(V)
+									c.Show(
+										"the i-th coordinate of f is smooth on V",
+										By(around, below, SmoothMapOnDef.At(V, f)))
+								}))
+							b.Show(
+								"so it is smooth on U",
+								By(
+									coordinateNear,
+									SmoothLocal.At(n, U, b.TermAs[Fun[Fun[Nat, Real], Real]]("λz:(num → real). f(z, i)"))))
+						}))))
 		}),
 })}
 
@@ -707,6 +862,42 @@ var SmoothPartial = smoothPartialThm{family.Add(registry.ProofEntry{
 				"so ∂ⱼg is of every class, and class 1 of g already gives the values",
 				Simp(Fwd(SmoothOnDef)),
 				By(higher, higher.At(a.TermAs[Nat]("0"))))
+		}),
+})}
+
+// VecSmoothMapClassOne — a smooth map is of class C¹ as a map: each of its
+// coordinates, smooth, is of every class, so of class 1.
+var VecSmoothMapClassOne = vecSmoothMapClassOneThm{family.Add(registry.ProofEntry{
+	Name: "VecSmoothMapClassOne",
+	Key:  "prop_bc794c2390d02392",
+	Build: family.Theorem(Statement{
+		Binders: "∀n m:num. ∀U:set(num → real). ∀f:((num → real) → num → real).",
+		Hypotheses: []string{
+			"vec_smooth_map_on⟨n, m⟩(U, f)",
+		},
+		Conclusion: "vec_continuously_differentiable_map_on⟨n, m⟩(U, 1, f)",
+	},
+		func(
+			a *Argument,
+			n, m *Expr[Nat],
+			U *Expr[Set[Fun[Nat, Real]]],
+			f *VecFun[Real, DimN, DimM],
+			smooth Fact,
+		) {
+			parts := a.Conjuncts(
+				a.Unfolded(a.Unfolded(smooth, SmoothMapOnDef), SmoothOnDef),
+				"f carries U into ℝᵐ",
+				"each coordinate of f is of every class on U")
+			a.Show(
+				"so each coordinate is of class 1",
+				Unfold(ContinuouslyDifferentiableMapOnDef),
+				Derive(func(b *Argument) {
+					b.FixAs[Nat]("i")
+					below := b.Assume()
+					b.Show(
+						"the i-th coordinate, below m, is of every class",
+						By(below, parts[1]))
+				}))
 		}),
 })}
 

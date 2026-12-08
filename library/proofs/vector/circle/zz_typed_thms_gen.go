@@ -3,10 +3,11 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package circle — the fundamental group of the circle, the circle as no retract of the disc, and the Borsuk–Ulam theorem in the plane.
+// Package circle — the fundamental group of the circle, the circle as no retract of the disc, the Borsuk–Ulam theorem in the plane, and plane curves homeomorphic to the circle.
 package circle
 
 import (
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -78,6 +79,54 @@ func (th circleLoopsJoinThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th circleLoopsJoinThm) At(s Typed[Real], j, k Typed[Int]) Fact {
 	return At(th.entry, s, j, k)
+}
+
+type curveCompactTwoPointsThm struct{ entry *registry.ProofEntry }
+
+func (th curveCompactTwoPointsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th curveCompactTwoPointsThm) DepName() string { return th.entry.Name }
+
+func (th curveCompactTwoPointsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th curveCompactTwoPointsThm) At(c Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, c)
+}
+
+type curveProperClosedSubsetArcThm struct{ entry *registry.ProofEntry }
+
+func (th curveProperClosedSubsetArcThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th curveProperClosedSubsetArcThm) DepName() string { return th.entry.Name }
+
+func (th curveProperClosedSubsetArcThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th curveProperClosedSubsetArcThm) At(c, s Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, c, s)
+}
+
+type curveTwoArcsThm struct{ entry *registry.ProofEntry }
+
+func (th curveTwoArcsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th curveTwoArcsThm) DepName() string { return th.entry.Name }
+
+func (th curveTwoArcsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th curveTwoArcsThm) At(c Typed[Set[Fun[Nat, Real]]], a, b Typed[Fun[Nat, Real]]) Fact {
+	return At(th.entry, c, a, b)
+}
+
+type curveTwoArcsReading struct{ fact Fact }
+
+func (th curveTwoArcsReading) AsFact() Fact { return th.fact }
+
+func (th curveTwoArcsThm) Read(instance any) curveTwoArcsReading {
+	return curveTwoArcsReading{fact: Read(th.entry, instance)}
+}
+
+func (th curveTwoArcsReading) At(b *Member[Fun[Nat, Real], on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(b), b)
 }
 
 type noRetractionDiscThm struct{ entry *registry.ProofEntry }

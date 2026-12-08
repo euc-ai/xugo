@@ -307,6 +307,37 @@ func (th regularHomIsScalarMapReading[Car0]) At[Type0, Type1 TypePhantom](W Type
 	return th.fact.At(W, ψ, x)
 }
 
+type restrictLinearMapThm struct{ entry *registry.ProofEntry }
+
+func (th restrictLinearMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th restrictLinearMapThm) DepName() string { return th.entry.Name }
+
+func (th restrictLinearMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th restrictLinearMapThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
+}
+
+func (th restrictLinearMapThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], i Typed[Fun[Type0, Type1]], M Typed[ModuleOps[Type1, Type2]], N Typed[ModuleOps[Type1, Type3]], h Typed[Fun[Type2, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, S, i, M, N, h)
+}
+
+type restrictLinearMapReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th restrictLinearMapReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th restrictLinearMapThm) Read[S interface {
+	proof.StructurePhantom
+	ring_homomorphism.RingHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) restrictLinearMapReading[Car0, Car1] {
+	return restrictLinearMapReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th restrictLinearMapReading[Car0, Car1]) At[Type1, Type2, Type3 TypePhantom](M Typed[ModuleOps[Type1, Type2]], N Typed[ModuleOps[Type1, Type3]], h Typed[Fun[Type2, Type3]]) Fact {
+	return th.fact.At(M, N, h)
+}
+
 type restrictScalarsModuleOnThm struct{ entry *registry.ProofEntry }
 
 func (th restrictScalarsModuleOnThm) Entry() *registry.ProofEntry { return th.entry }
@@ -338,6 +369,37 @@ func (th restrictScalarsModuleOnReading[Car0, Car1]) At[Type1, Type2 TypePhantom
 	return th.fact.At(N)
 }
 
+type ringMapOverScalarsThm struct{ entry *registry.ProofEntry }
+
+func (th ringMapOverScalarsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ringMapOverScalarsThm) DepName() string { return th.entry.Name }
+
+func (th ringMapOverScalarsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ringMapOverScalarsThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th ringMapOverScalarsThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], T Typed[RingOps[Type2]], i Typed[Fun[Type0, Type1]], j Typed[Fun[Type0, Type2]], h Typed[Fun[Type1, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, S, T, i, j, h)
+}
+
+type ringMapOverScalarsReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th ringMapOverScalarsReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th ringMapOverScalarsThm) Read[S interface {
+	proof.StructurePhantom
+	ring_homomorphism.RingHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) ringMapOverScalarsReading[Car0, Car1] {
+	return ringMapOverScalarsReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th ringMapOverScalarsReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](T Typed[RingOps[Type2]], j Typed[Fun[Type0, Type2]], h Typed[Fun[Type1, Type2]]) Fact {
+	return th.fact.At(T, j, h)
+}
+
 type scalarMapIsRegularHomThm struct{ entry *registry.ProofEntry }
 
 func (th scalarMapIsRegularHomThm) Entry() *registry.ProofEntry { return th.entry }
@@ -367,6 +429,37 @@ func (th scalarMapIsRegularHomThm) Read[S interface {
 
 func (th scalarMapIsRegularHomReading[Car0]) At[Type0, Type1 TypePhantom](W Typed[ModuleOps[Type0, Type1]], v Typed[Type1]) Fact {
 	return th.fact.At(W, v)
+}
+
+type scalarRestrictedProductLinearThm struct{ entry *registry.ProofEntry }
+
+func (th scalarRestrictedProductLinearThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scalarRestrictedProductLinearThm) DepName() string { return th.entry.Name }
+
+func (th scalarRestrictedProductLinearThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scalarRestrictedProductLinearThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th scalarRestrictedProductLinearThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], i Typed[Fun[Type0, Type1]], a Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, i, a)
+}
+
+type scalarRestrictedProductLinearReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th scalarRestrictedProductLinearReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th scalarRestrictedProductLinearThm) Read[S interface {
+	proof.StructurePhantom
+	ring_homomorphism.RingHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) scalarRestrictedProductLinearReading[Car0, Car1] {
+	return scalarRestrictedProductLinearReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th scalarRestrictedProductLinearReading[Car0, Car1]) At[Type1 TypePhantom](a *Member[Type1, Car1]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(a), a)
 }
 
 type scalarRestrictionIndependentThm struct{ entry *registry.ProofEntry }

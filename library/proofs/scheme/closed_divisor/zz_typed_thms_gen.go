@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package closed_divisor — closed divisors on a smooth finite-field curve: their pairs and degrees, and the factorization of an invertible pair inside the charts into closed points.
+// Package closed_divisor — closed divisors on a curve over the line with Dedekind charts: their pairs and degrees, and the factorization of an invertible pair inside the charts into closed points.
 package closed_divisor
 
 import (
@@ -561,23 +561,16 @@ func (th closedPointInChartsThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedPointInChartsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
-	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, P)
+func (th closedPointInChartsThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(R, A_0, A_1, A_01, P)
 }
 
-type closedPointInChartsReading[Car0 on.Carrier] struct{ fact Fact }
+type closedPointInChartsReading struct{ fact Fact }
 
-func (th closedPointInChartsReading[Car0]) AsFact() Fact { return th.fact }
+func (th closedPointInChartsReading) AsFact() Fact { return th.fact }
 
-func (th closedPointInChartsThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedPointInChartsReading[Car0] {
-	return closedPointInChartsReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th closedPointInChartsReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
-	return th.fact.At(k, A_0, A_1, A_01, t, P)
+func (th closedPointInChartsThm) Read(instance any) closedPointInChartsReading {
+	return closedPointInChartsReading{fact: Read(th.entry, instance)}
 }
 
 type closedPointInvertibleThm struct{ entry *registry.ProofEntry }
@@ -654,23 +647,16 @@ func (th closedPointProperThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th closedPointProperThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
-	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, P)
+func (th closedPointProperThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(R, A_0, A_1, A_01, P)
 }
 
-type closedPointProperReading[Car0 on.Carrier] struct{ fact Fact }
+type closedPointProperReading struct{ fact Fact }
 
-func (th closedPointProperReading[Car0]) AsFact() Fact { return th.fact }
+func (th closedPointProperReading) AsFact() Fact { return th.fact }
 
-func (th closedPointProperThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) closedPointProperReading[Car0] {
-	return closedPointProperReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th closedPointProperReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
-	return th.fact.At(k, A_0, A_1, A_01, t, P)
+func (th closedPointProperThm) Read(instance any) closedPointProperReading {
+	return closedPointProperReading{fact: Read(th.entry, instance)}
 }
 
 type curveDivisorPairProductThm struct{ entry *registry.ProofEntry }
@@ -702,6 +688,22 @@ func (th curveDivisorPairProductThm) Read[S interface {
 
 func (th curveDivisorPairProductReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t)
+}
+
+type dedekindChartsSwapThm struct{ entry *registry.ProofEntry }
+
+func (th dedekindChartsSwapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th dedekindChartsSwapThm) DepName() string { return th.entry.Name }
+
+func (th dedekindChartsSwapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th dedekindChartsSwapThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th dedekindChartsSwapThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, A_0, A_1, A_01)
 }
 
 type effectiveDivisorLowerThm struct{ entry *registry.ProofEntry }
@@ -1136,4 +1138,35 @@ func (th properPairBelowPointThm) Read[S interface {
 
 func (th properPairBelowPointReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, I)
+}
+
+type smoothCurveDedekindThm struct{ entry *registry.ProofEntry }
+
+func (th smoothCurveDedekindThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th smoothCurveDedekindThm) DepName() string { return th.entry.Name }
+
+func (th smoothCurveDedekindThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th smoothCurveDedekindThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th smoothCurveDedekindThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t)
+}
+
+type smoothCurveDedekindReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th smoothCurveDedekindReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th smoothCurveDedekindThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) smoothCurveDedekindReading[Car0] {
+	return smoothCurveDedekindReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th smoothCurveDedekindReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+	return th.fact.At(k, A_0, A_1, A_01, t)
 }

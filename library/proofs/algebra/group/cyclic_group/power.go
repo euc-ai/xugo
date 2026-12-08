@@ -9,8 +9,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_congruence"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_gcd"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_multiplicity"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -308,6 +311,111 @@ var PrimeOrderPower = primeOrderPowerThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// PrimaryPowerRepresentative — modulo the l-th powers, for a prime l, an
+// element x of finite order has a representative of l-power order in its
+// own cyclic subgroup. Write the period n as l^v·b with l not dividing b,
+// and take c with b·c ≡ 1 (mod l): y = x^(b·c) is killed by l^v, since
+// (b·c)·l^v = n·c, and b·c = 1 + q·l makes y = x·(x^q)^l.
+var PrimaryPowerRepresentative = primaryPowerRepresentativeThm{family.Add(registry.ProofEntry{
+	Name: "PrimaryPowerRepresentative",
+	Key:  "prop_7d3afbd5353f4208",
+	Build: group.GroupOn.Law(Statement{
+		Abbrev:     Abbrev{{Name: "pow", Text: "λx:A. λi:num. monoid_pow(G.mul, G.one, x, i)"}},
+		Binders:    "∀x:A. ∀n l:num.",
+		Hypotheses: []string{"x ∈ G.carrier", "0 < n", "«pow»(x, n) = G.one", "nat_prime(l)"},
+		Conclusion: "∃y z:A. " +
+			"    y ∈ G.carrier ∧ z ∈ G.carrier ∧ (∃i:num. «pow»(y, l ^ i) = G.one) ∧ y = x * «pow»(z, l)",
+	}, func(a *Argument, grp group.GroupFact[on.G], x *Member[A, on.G], n, l *Expr[Nat], given Fact) {
+		parts := a.Conjuncts(
+			given,
+			"the exponent is positive",
+			"the power is one",
+			"the divisor is prime")
+		positive, killed, prime := parts[0], parts[1], parts[2]
+		one := a.TermAs[Nat]("1")
+		v := a.TermAs[Nat]("nat_multiplicity(l, n)")
+		powerL := a.TermAs[Nat]("l ^ nat_multiplicity(l, n)")
+		large := a.Have(
+			"the prime is at least two",
+			"2 ≤ l",
+			By(prime, nat_prime.PrimeAtLeastTwo.At(l)))
+		nonzero := a.Have(
+			"the exponent is nonzero",
+			"n ≠ 0",
+			ByArith(positive))
+		b, cofactor := a.ObtainAs[Nat](
+			"remove the full l-part of n",
+			"∃b:num. n = l ^ nat_multiplicity(l, n) * b ∧ ¬(l ∣ b)",
+			By(large, nonzero, nat_multiplicity.MultiplicityCofactor.At(l, n)))
+		coprime := a.Have(
+			"the remaining factor is coprime to l",
+			"nat_coprime(b, l)",
+			By(
+				Normalized,
+				prime,
+				cofactor,
+				nat_prime.PrimeCoprimeIffNotDivides.At(l),
+				nat_gcd.CoprimeSym.At(l, b)))
+		posL := a.Have(
+			"l is positive",
+			"0 < l",
+			ByArith(large))
+		c, inverse := a.ObtainAs[Nat](
+			"invert the cofactor modulo l",
+			"∃c:num. c < l ∧ b * c ≡ 1 (mod l)",
+			By(posL, coprime, nat_congruence.InverseExists.At(l, b)))
+		bc := a.TermAs[Nat]("b * c")
+		q := a.TermAs[Nat]("div(b * c, l)")
+		ql := a.TermAs[Nat]("div(b * c, l) * l")
+		rem := a.Have(
+			"the product has remainder one",
+			"rem(b * c, l) = 1",
+			ByArith(
+				a.Simplified(inverse, Fwd(nat_congruence.CongDef)),
+				large,
+				nat_div_mod.ModLessThan.At(one, l)))
+		split := a.Have(
+			"the exponent is one plus a multiple of l",
+			"b * c = 1 + div(b * c, l) * l",
+			ByArith(rem, posL, nat_div_mod.Division.At(bc, l)))
+		y := a.TermAs[A]("«pow»(x, b * c)")
+		z := a.TermAs[A]("«pow»(x, div(b * c, l))")
+		match := a.Have(
+			"multiplication by the l-part restores a multiple of n",
+			"(b * c) * l ^ nat_multiplicity(l, n) = n * c",
+			By(cofactor, nat_arith.MulAssoc, nat_arith.MulSym))
+		tors := a.Have(
+			"the l-part kills the chosen representative",
+			"«pow»(«pow»(x, b * c), l ^ nat_multiplicity(l, n)) = G.one",
+			By(
+				x,
+				killed,
+				match,
+				group.PowPow.Read(grp).At(x, bc, powerL),
+				group.PowPow.Read(grp).At(x, n, c),
+				group.OnePow.Read(grp).At(c)))
+		primary := a.Have(
+			"the valuation witnesses primary order",
+			"∃i:num. «pow»(«pow»(x, b * c), l ^ i) = G.one",
+			Witness(v),
+			By(tors))
+		diff := a.Have(
+			"the representative is x times a power",
+			"«pow»(x, b * c) = x * «pow»(«pow»(x, div(b * c, l)), l)",
+			By(
+				x,
+				split,
+				group.PowAdd.Read(grp).At(x, one, ql),
+				group.PowOne.Read(grp).At(x),
+				group.PowPow.Read(grp).At(x, q, l)))
+		a.Show(
+			"both powers of x belong to the carrier",
+			Witness(y),
+			Witness(z),
+			By(x, primary, diff, group.PowIn.Read(grp).At(x, bc), group.PowIn.Read(grp).At(x, q)))
+	}),
+})}
+
 // OrderAtMostGap — two equal powers xⁱ = xʲ at distinct exponents
 // make the gap between them a positive period, so the order of x is
 // positive and at most that gap: for m < n, writing n = m + suc(d),
@@ -416,6 +524,112 @@ var PowersBelowOrderInjective = powersBelowOrderInjectiveThm{family.Add(registry
 			a.Show(
 				"were i and j distinct, the gap between them would be a positive period below the order",
 				ByArith(parts[0], parts[1], parts[2], OrderAtMostGap.Read(grp).At(x, i, j)))
+		}),
+})}
+
+// IterateOnPowers — when x has a positive order at which the iterates of f
+// at y return to y, the n-th iterate of f at y depends on xⁿ alone: some F
+// sends each power xⁿ to fⁿ(y). By induction on n, xⁿ and fⁿ(y) are the
+// power and the iterate at one exponent below the order, the two wrapping
+// to the start together at the order; the powers below the order are
+// distinct (PowersBelowOrderInjective), so F reads that exponent back off
+// the power.
+var IterateOnPowers = iterateOnPowersThm{family.Add(registry.ProofEntry{
+	Name: "IterateOnPowers",
+	Key:  "prop_fc729285eda6309",
+	Build: group.GroupOn.Law(Statement{
+		Binders: "∀x:A. ∀f:(B → B). ∀y:B.",
+		Hypotheses: []string{
+			"x ∈ G.carrier",
+			"0 < group_element_order(G, x)",
+			"function_iterate(f, group_element_order(G, x), y) = y",
+		},
+		Conclusion: "∃F:(A → B). ∀n:num. F(monoid_pow(G.mul, G.one, x, n)) = function_iterate(f, n, y)",
+	},
+		func(
+			a *Argument,
+			grp group.GroupFact[on.G],
+			x *Expr[A],
+			f *Arrow[B, B],
+			y *Expr[B],
+			xIn, positive, period Fact,
+		) {
+			below := a.TermAs[Set[Nat]]("{k:num | k < group_element_order(G, x)}")
+			power := a.TermAs[Fun[Nat, A]]("λk:num. monoid_pow(G.mul, G.one, x, k)")
+			xm := a.MemberOf[on.G](x, xIn)
+			representative := a.Have(
+				"each power and its iterate are the power and the iterate at one exponent below the order",
+				"∀n:num. ∃r:num. "+
+					"    r < group_element_order(G, x) ∧ "+
+					"    monoid_pow(G.mul, G.one, x, n) = monoid_pow(G.mul, G.one, x, r) ∧ "+
+					"    function_iterate(f, n, y) = function_iterate(f, r, y)",
+				Derive(func(b *Argument) {
+					n := b.FixAs[Nat]("n")
+					b.Induct(n)
+					b.Base(
+						"zero is below the order",
+						Witness(b.TermAs[Nat]("0")),
+						By(positive))
+					b.Step(
+						"one more step advances the exponent, wrapping power and iterate together at the order",
+						func(c *Argument, previous Fact) {
+							_, earlier := c.UnpackAs[Nat](previous, "r")
+							next := c.Have(
+								"the next power and the next iterate agree",
+								"monoid_pow(G.mul, G.one, x, suc(n)) = monoid_pow(G.mul, G.one, x, suc(r)) ∧ "+
+									"function_iterate(f, suc(n), y) = function_iterate(f, suc(r), y)",
+								By(earlier, comm_monoid.MonoidPowDef, nat_arith.FunctionIterateSuc))
+							c.Cases(c.TermAs[Bool]("suc(r) < group_element_order(G, x)"))
+							c.When(
+								"the next exponent is still below the order",
+								func(d *Argument, stays Fact) {
+									d.Take(d.TermAs[Nat]("suc(r)"))
+									d.Show(
+										"it is the representative",
+										By(next, stays))
+								})
+							c.Otherwise(
+								"the next exponent is the order, where both return to the start",
+								func(d *Argument, reaches Fact) {
+									top := d.Have(
+										"suc(r) is the order",
+										"suc(r) = group_element_order(G, x)",
+										ByArith(earlier, reaches))
+									d.Take(d.TermAs[Nat]("0"))
+									d.Show(
+										"zero is the representative",
+										By(
+											Normalized,
+											next,
+											top,
+											positive,
+											period,
+											PowOrderIsOne,
+											comm_monoid.MonoidPowDef,
+											nat_arith.FunctionIterateZero))
+								})
+						})
+				}))
+			a.Take(a.TermAs[Fun[A, B]](
+				"λz:A. " +
+					"    function_iterate(f, " +
+					"        inverse_on({k:num | k < group_element_order(G, x)}, " +
+					"            λk:num. monoid_pow(G.mul, G.one, x, k), " +
+					"            z), " +
+					"        y)"))
+			n := a.FixAs[Nat]("n")
+			r, both := a.UnpackAs[Nat](representative.At(n), "r")
+			member := a.Have(
+				"the representative is an exponent below the order",
+				"r ∈ {k:num | k < group_element_order(G, x)}",
+				BySets(both))
+			a.Show(
+				"F reads the representative back off the power, and the iterate there is the n-th",
+				By(
+					both,
+					member,
+					PowersBelowOrderInjective.Read(grp).At(xm),
+					functions.InverseOnLeft.At(below, power, r)))
 		}),
 })}
 

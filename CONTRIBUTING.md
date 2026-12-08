@@ -16,7 +16,7 @@ go build ./... && go vet ./...
 git ls-files -s | awk '$1 != "100644"'   # prints nothing
 go test -count=1 -p 1 -timeout 30m -skip '^TestReplayAll$' ./library/integrity/... &&
   go test -count=1 -p 1 -timeout 30m $(go list ./... | grep -v /library/integrity/) &&
-  go test -count=1 -timeout 720m -run '^TestReplayAll$' ./library/integrity/gates/
+  go test -count=1 -v -timeout 720m -run '^TestReplayAll$' ./library/integrity/gates/
 ```
 
 The first and the last of the three test commands are the battery the
@@ -42,16 +42,28 @@ time ceiling, or that a read returns inside a latency bound. Their
 verdict depends on the machine: they pass on the one the ceilings were
 measured on and fail on a slower one, with no defect in the code. Such a
 test opens with `wallclock.SkipOnSlowMachine(t)` (`utils/wallclock`) and
-is skipped where `XUGO_SLOW_MACHINE=1`, which CI sets for the runner of
-its tests; `git grep SkipOnSlowMachine` lists them. A test joins them
-when it fails on a slow machine and passes there with its ceilings
-raised and nothing else changed.
+is skipped where `XUGO_SLOW_MACHINE=1`, which CI sets for the runners of
+the code's tests and of the corpus gates; `git grep SkipOnSlowMachine`
+lists them.
+
+A test red at its ceiling is first a question about the code — work
+done twice, a cost the change added — and the answer is to remove it,
+the ceiling and every check kept. What is left is a cost to weigh: a
+raised ceiling is a decision the change states and its review accepts,
+never a way to make a test pass, and a ceiling that stays in CI's run
+holds on CI's runner, which is several times slower than a development
+machine. A test joins the skipped ones only when, after that, it fails
+on a slow machine and passes there with its ceilings raised and
+nothing else changed.
 
 The engine's emitted-code tests queue the scratch members produced by the
-selected tests. After their assertions pass, `TestMain` compiles and replays
-them in one `go test` invocation, one isolated process per member, run
-serially. A compile or replay failure fails the package. Selecting one of
-these tests with `-run` still compiles and replays the member it emits.
+selected tests. After their assertions pass, `TestMain` compiles them, each
+in a scratch package of its own, and replays them in one process, each
+member under a frontier the other queued members have no part in. The
+registry holds one entry to a statement, so two queued members that state
+one statement are replayed by processes apart. A compile or replay failure
+fails the package. Selecting one of these tests with `-run` still compiles
+and replays the member it emits.
 
 The fourth line lists every tracked file that is not a plain one: a
 built binary, or a script added with its executable bit. Nothing the
@@ -65,7 +77,7 @@ files").
 While iterating, replay the member you touched:
 
 ```sh
-XUGO_REPLAY_ONE=<family>.<Name> go test ./library/integrity/gates/ -run '^TestReplayAll$' -count=1
+XUGO_REPLAY_ONE=<family>.<Name> go test -v ./library/integrity/gates/ -run '^TestReplayAll$' -count=1
 ```
 
 The constitution's §"Verification contract" says which edits need a
@@ -104,6 +116,11 @@ What a first contribution meets:
   ```sh
   XUGO_RECORD_FAMILY_CNF=<family>.<Name> go test -count=1 -v -run TestRecordFamilyCNF ./library/integrity/gates/
   ```
+
+  The variable takes several members, separated by commas. One process
+  records them in the order given, each as a run of its own would, and
+  a member whose record fails stops neither the ones after it nor
+  their writes.
 
   What the proof's text names is among what the record holds: the lint
   battery's `TestLintProofNamesRecordedDeps` refuses a member a step
@@ -150,7 +167,14 @@ fails on a stale file and names the command.
 | a `*.pb.go` | `protoc`, by the command in its `.proto`'s header |
 | `.agents/skills/prove/SKILL.md`, `.gemini/skills/prove/SKILL.md`: the /prove skill, for harnesses that look for a skill there | `mkdir -p .agents/skills/prove .gemini/skills/prove && cp .claude/skills/prove/SKILL.md .agents/skills/prove/SKILL.md && cp .claude/skills/prove/SKILL.md .gemini/skills/prove/SKILL.md`; the skill is edited under `.claude/` |
 
-`go generate ./library/...` runs the first five; `TestLintSiteLandmarksCurrent` holds the landmarks pages to their list. `TestCardDataCurrent`
+`go generate ./library/...` runs the first five; `TestLintSiteLandmarksCurrent` holds the landmarks pages to their list.
+The family generator links the whole corpus, so `go generate
+./library/proofs` runs only where every chapter compiles, and a chapter
+that cites a wrapper not generated yet does not.
+`go run ./library/cmd/gen_family_bootstrap -dir <domain>/<family>[,…]`
+regenerates the named families from a build that links them alone:
+what must compile is each family and what it imports, not what cites
+it. It writes the files `go generate` writes, by the same code. `TestCardDataCurrent`
 holds the card spellings to the current registry: membership, notation
 and typed-print changes require regeneration even when names and keys
 stay the same. The CLI and server read these texts without parsing or
@@ -189,6 +213,13 @@ An unexported type is spelled `_Name`, and a value handed to reflection
 is typed by a narrow named interface rather than `any`. Code written
 before the rule does not all follow it yet; new and touched code does.
 
+A `context.Context` is never nil (staticcheck's SA1012): a caller with
+none passes `context.Background()`, a test `t.Context()`, and a callee
+never tests one for nil. A function that tells two modes apart — a
+search with a deadline and one without, a reader that polls and one
+that does not — takes a named, typed parameter for the choice, never
+a nil context standing for one of them.
+
 ### Soundness by panic
 
 The project deviates from Go's error-handling idiom on purpose: a
@@ -204,7 +235,10 @@ no "landed" or "renamed from", no account of how an earlier version
 was built, and no pointer into a working log or a plan: git holds the
 history, and a comment that repeats it goes stale beside code that is
 checked. The constitution says this of a chapter's proof files; the
-kernel, the prover and the engine hold to the same rule.
+kernel, the prover and the engine hold to the same rule. Nor does a
+document or a comment quote a time measured on one machine: a cost is
+said by its mechanism, a count or a ratio, and a test's own bound is its
+contract.
 
 A package has one doc comment, and its first sentence says what the
 package is: "Package registry is the framework a chapter is written
@@ -227,6 +261,65 @@ written out where it stands, as a proposition used once is expanded in
 the proof and not named a lemma. A label a file's own header defines
 already says whose it is.
 
+### Changing the engine
+
+An engine change is judged by whether the algorithm is right and
+robust over time, not by whether today's recordings stay green.
+
+**A red member.** After an engine change a member fails its replay for
+one of three reasons, read from the failure's own text and checked
+with a dry record (`XUGO_RECORD_CNF_DRY_RUN`) of one member of each
+kind: its recording no longer matches — the change moved a leaf, and a
+recorded key or plan misses — and it is recorded again; the change is
+wrong, and the change is fixed; or its proof closed because the engine
+could not do what it now does, and that step is respelled. A correct
+change is never narrowed until the replay passes, nor are old
+recordings kept by a retry rung, a second key or a mapping layer: a
+re-record is paid once, a second path in every later reading of the
+engine. A rule that turns one member green is a warning, and a switch
+that serves only two conventions of the tree's own asks for the
+layer's redesign or one convention's removal. What counts as one
+statement is decided in one place, the normal form.
+
+**The cause first.** A cause someone names — a brief, a knowledge-file
+entry, another agent, your own first reading — is a hypothesis.
+Reproduce the observation on the current tree, trace the decision that
+failed, and run the control with the suspected cause taken out; only
+then is it written down as the cause. A refusal says where a mechanism
+stopped, not why. Where the engine contradicts the code as read, the
+smallest pair of cases that separates the readings settles it, not
+another reading. Before something is deleted as redundant, every
+reader of it is listed.
+
+**Measuring.** An instrument is first run where it must find nothing,
+and a new test is first seen red with the change taken out. A new
+mechanism is tried strictly: on its path it is the only route, and its
+failure is reported with the call and its answer, never caught by a
+fallback that would make the two outcomes look alike. The replay
+reads recorded rows and runs no search, so it cannot see a change to a
+search, a heuristic or the order of the ladder: such a change is sized
+with the recorder, a dry record over the members it can reach. A path
+that replaces another is first compared with it on the shapes the old
+one took, losses as well as gains, and a fix is confirmed on the
+spelling that first failed. The two arms of a comparison run on one
+tree at one time, the base through `go test -overlay`; times are
+compared as CPU time with the arms alternated, or as counts the
+machine's load does not move — on a shared machine a wall-clock time
+says only that a run finished. A sample is not scaled up to the
+corpus, and a number handed on says what it selected and what it left
+unmeasured.
+
+**Its tests.** A test meets the code in the state the corpus puts it
+in: a path that takes section certificates is tested on a promised
+section (`core.Promise`), and a symbol of a fixture's `By` premise is a
+constant, since a free one is closed by ∀ and the premise says more
+than the test means. The engine's tests share one process — installed
+bundles, scratch families — so a `-run` subset is no evidence about the
+package, and a new test installs what it reads and is run alone once.
+A test that needs a card takes one from the registry when it runs: a
+card a test names is filled one day. A known gap is pinned by a test
+that fails once the gap closes and says what to change then.
+
 ## Environment variables
 
 Every variable the code reads is named `XUGO_…` and is listed here;
@@ -242,16 +335,17 @@ Verifying and recording (all read by tests under
 
 | Variable | Effect |
 |---|---|
-| `XUGO_REPLAY_ONE` | `TestReplayAll` replays the one named member, `<family>.<Name>`, in a process of its own |
-| `XUGO_REPLAY_SCOPE` | `TestReplayAll` replays a subset: a comma-separated list of family names and member names, each with its direct consumers |
-| `XUGO_RECORD_FAMILY_CNF` | `TestRecordFamilyCNF` records the named member's refutations live and merges them into its family's `.cnf.pb` |
+| `XUGO_REPLAY_ONE` | `TestReplayAll` replays the members named, each alone: no consumer is added. One member, `<family>.<Name>`, is replayed in the test's own process; several — separated by commas or whitespace, a family's path, `<domain>/<family>`, standing for its every member, as `XUGO_REPLAY_SCOPE` reads them — through a process per family, as the whole replay runs. A name that names nothing is fatal, and the variable is refused beside `XUGO_REPLAY_SCOPE` |
+| `XUGO_REPLAY_SCOPE` | `TestReplayAll` replays a subset: a comma-separated list of family paths (`<domain>/<family>`) and member names (`<family>.<Name>`), each with its direct consumers |
+| `XUGO_LINT_SCOPE` | the lint battery (`-run TestLint`) judges the families named and no other: a comma-separated list of family paths, a member's name standing for its family, as `XUGO_REPLAY_SCOPE` reads them. A lint of the chapters reads those families' proof files, members, blobs and READMEs; a gate of the module, the site or the corpus's layout is skipped, and says so. The battery over the whole corpus is the landing's |
+| `XUGO_RECORD_FAMILY_CNF` | `TestRecordFamilyCNF` records the named member's refutations live and merges them into its family's `.cnf.pb`; a comma-separated list of members is recorded in the order given, by one process |
 | `XUGO_FAMILY_CNF_GC` | `TestRecordFamilyCNF` collects the named family's `.cnf.pb` to the rows its members' row records name, running no proof; a member the blob holds no record for is measured |
 | `XUGO_RECORD_CNF_DRY_RUN` | `=1`, beside either of the two above: the run lists the rows it would touch and writes nothing. Unset or `=0` the run writes; a value that is no boolean stops it |
 | `XUGO_GATE_BASE` | the git ref the gates that compare the tree against a commit read: the re-pointed-name report (`TestLintRepointedNames`) and the claim-text gate (`TestLintClaimTextIsData`, which refuses a claim text assembled from Go strings — a const, a local string, a helper or a builder spliced in — that the base does not have, and counts the ones it has); `HEAD` unset, and CI sets it to the base of the change |
 | `XUGO_PASTE_KEYS` | `TestEntryKeyIsOwnKey` writes each missing or moved `Key` of the entries named — a family as `<domain>/<family>`, a member as `<family>.<Name>`, as `XUGO_REPLAY_SCOPE` reads them — into its entry's source and reports what it wrote; the run passes once every named key is written, and only reports (never writes) another entry's missing or moved key, which the gate's run without the variable fails on |
 | `XUGO_RECORD_EMIT_CNF` | `=1`: the tests of `library/emit` re-record their own refutation fixture, `testdata/cnf_replay.gob` |
 | `XUGO_EMIT_REPLAY` | `=1`: the emit-section tests of `engine` that call `replayEmittedInFamily` land the member they emit in its family through a build overlay — the member file and the family's blob with the member recorded, the tree untouched — and replay it with `TestReplayAll`; unset, those tests check the rendering alone. Scratch-member replays queued by `replayEmitted` always run |
-| `XUGO_SLOW_MACHINE` | `=1`: the tests that open with `wallclock.SkipOnSlowMachine` are skipped (`utils/wallclock`): their verdict depends on the machine's speed. CI sets it for the runner of its tests |
+| `XUGO_SLOW_MACHINE` | `=1`: the tests that open with `wallclock.SkipOnSlowMachine` are skipped (`utils/wallclock`): their verdict depends on the machine's speed. CI sets it for the runners of the code's tests and of the corpus gates |
 
 Diagnostics. Each prints or writes something and changes no verdict,
 except the sweep, which edits proof files:
@@ -260,7 +354,7 @@ except the sweep, which edits proof files:
 |---|---|
 | `XUGO_DUMP_STEPS` | beside `XUGO_REPLAY_ONE`: prints the replayed member's proof tree, every node's step and goal |
 | `XUGO_RECURATE_PROBE` | `TestZZRecurateProbe` replays the one named member without recovering a panic, so a failing edit shows its full stack |
-| `XUGO_REPLAY_TRACE` | beside `XUGO_RECURATE_PROBE`: every step the replay runs is logged with its goal |
+| `XUGO_REPLAY_TRACE` | beside `XUGO_RECURATE_PROBE`: every `Apply` and `Do` on a section the replay runs is logged with its goal; a step a closer runs inside one is not |
 | `XUGO_WITNESS_PROBE_DEP` | `TestZZWitnessOrderProbe` prints the named member's statement, its installed form and a ground cite at distinguishable numerals: which stated slot fills which binder |
 | `XUGO_CENSUS_OUT` | `TestStrictResolutionCensus` writes its full findings, as TSV, to the named path |
 | `XUGO_ROUNDTRIP_OUT` | `TestStatementPrintRoundTrip` writes the statements that failed the round trip to the named path |
@@ -275,7 +369,7 @@ The engine itself:
 | Variable | Effect |
 |---|---|
 | `XUGO_TRACE_LOG` | the `xugo` command appends its operation traces to the named file; the `--trace-log` flag takes precedence |
-| `XUGO_UNIFY_BUDGET` | the unifier's work budget, in poll units, where the caller sets no deadline (`ext/unify`; `DefaultUnifyBudget` unset). It decides which unifications succeed, so a recorded proof is replayed under the budget it was recorded under |
+| `XUGO_UNIFY_BUDGET` | the unifier's work budget, in poll units, on every unification; a caller's deadline cuts beside it (`ext/unify`; `DefaultUnifyBudget` unset). It decides which unifications succeed, so a recorded proof is replayed under the budget it was recorded under |
 | `XUGO_UNIFY_WALLCLOCK` | `=1`: the unifier takes a wall-clock cap in place of that budget. Its result then depends on the machine's load; an experiment's switch, never a setting to record or replay under |
 
 Set by the tests for the processes they start, and never by hand:
@@ -283,11 +377,11 @@ Set by the tests for the processes they start, and never by hand:
 | Variable | Effect |
 |---|---|
 | `XUGO_REPLAY_FAMILY`, `XUGO_REPLAY_ENTRIES`, `XUGO_REPLAY_RESULTS` | `TestReplayAll` hands each family's child process its family, the entries to replay and the file to report into |
-| `XUGO_TEST_READ_LATENCY_CHILD` | marks the fresh child process of the engine's first-request latency test |
+| `XUGO_TEST_READ_LATENCY_CHILD` | marks the fresh child process of the corpus gates' read-latency test |
 | `XUGO_TEST_ENGINE_INIT_CHILD` | marks the fresh child process of the command's production-startup test |
 | `XUGO_TEST_ENGINE_FREE_LINE` | the command line the child process of the `xugo` command's engine-free test runs `main` on |
 | `XUGO_TEST_READ_INPUT_CHILD` | marks the child process of the `xugo` command's input-reading test |
-| `XUGO_TEST_READINGS_CHILD` | marks the child process of `library/serve`'s test that the readings view builds no proof |
+| `XUGO_TEST_READINGS_CHILD` | marks the child process of `library/serve`'s test that reading a law through a projection builds no proof |
 | `XUGO_TEST_FALLBACK_CHILD` | marks the child process of `library/serve`'s test that reading a record equation through the fallback builds no proof |
 | `XUGO_TEST_SIMP_RESIDUAL_CHILD` | marks the child process of `library/serve`'s test that Simp's residual reads the record equations as statements |
 

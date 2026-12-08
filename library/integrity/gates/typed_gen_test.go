@@ -47,3 +47,20 @@ func TestTypedGenCurrent(t *testing.T) {
 		}
 	}
 }
+
+// A TYPEDEF'S PHANTOM IS DECLARED WHERE THE GENERATOR READS IT. The
+// generator spells a typedef by its phantom: a datatype a chapter's
+// DefineData mints by the phantom of its handle's name in the minting
+// family's package, read from the registry, and any other typedef by
+// its row of typedgen's table. A wrapper naming a phantom that is not
+// there is a family that does not compile after its generation; this
+// names the type and what to declare before any wrapper does.
+func TestTypedefPhantomsDeclared(t *testing.T) {
+	wholeCorpusGate(t)
+	if len(registry.Datatypes()) == 0 {
+		t.Fatal("the registry holds no datatype — the corpus is not linked and the gate read nothing")
+	}
+	for _, finding := range typedgen.UndeclaredPhantoms(moduleRoot) {
+		t.Error(finding)
+	}
+}

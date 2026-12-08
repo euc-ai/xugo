@@ -49,7 +49,8 @@ a real one (`WithCoerceDomain(RealDomain)`).
 |---|---|
 | `EuclideanTopology` | `is_topology(euclidean_topology(n))` |
 | `EuclideanSpace` | `⋃euclidean_topology(n) = {u \| vec⟨n⟩(u)}` — the points of ℝⁿ are the n-vectors |
-| `EuclideanSecondCountable` | `second_countable_space(euclidean_topology(n))`, including n = 0 — card |
+| `SphereSpace` | `⋃euclidean_sphere_topology(n) = euclidean_sphere(n)` — the points of Sⁿ are the points of the sphere |
+| `EuclideanSecondCountable` | `second_countable_space(euclidean_topology(n))`, including n = 0 |
 | `OpenIff` | `u ∈ euclidean_topology(n) ⇔ (∀x. x ∈ u ⇒ vec⟨n⟩(x)) ∧ (∀x. x ∈ u ⇒ ∃r. &0 < r ∧ ∀y. vec⟨n⟩(y) ∧ dist⟨n⟩(x, y) < r ⇒ y ∈ u)` |
 | `OpenIffNorm` | `u ∈ euclidean_topology(n) ⇔ (∀x. x ∈ u ⇒ vec⟨n⟩(x)) ∧ (∀x. x ∈ u ⇒ ∃r. &0 < r ∧ ∀y. vec⟨n⟩(y) ∧ ‖y - x‖_n < r ⇒ y ∈ u)` |
 | `BallOpen` | `vec⟨n⟩(c) ⇒ {y \| vec⟨n⟩(y) ∧ dist⟨n⟩(c, y) < r} ∈ euclidean_topology(n)` |
@@ -59,7 +60,7 @@ a real one (`WithCoerceDomain(RealDomain)`).
 | `OpenSubsetSpace` | `u ∈ euclidean_topology(n) ⇒ u ⊆ {x \| vec⟨n⟩(x)}` — an open set holds only n-vectors |
 | `ConstantContinuous` | `continuous_map(euclidean_topology(n), real_topology, λx. c)` — a constant map to the line is continuous |
 
-The countable compact-box cover makes ℝⁿ Lindelöf, and the metric
+An exhaustion of ℝⁿ by countably many compact sets (`CompactExhaustion`) makes it Lindelöf, and the metric
 space theorem turns that into a countable base. Its open subspaces
 therefore admit countable subcovers, as used in local analytic
 arguments.
@@ -90,6 +91,7 @@ so it is closed; it holds the zero vector, so it is not empty.
 | `ContinuousIffCoordinates` | `is_topology(T) ⇒ (continuous_map(T, euclidean_topology(n), f) ⇔ (∀x. x ∈ ⋃T ⇒ vec⟨n⟩(f(x))) ∧ (∀i. i < n ⇒ continuous_map(T, real_topology, λx. f(x)(i))))` |
 | `ContinuousAtCoordinates` | `is_topology(T) ∧ s ∈ T ∧ x ∈ s ∧ (∀y. y ∈ s ⇒ vec⟨n⟩(f(y))) ∧ (∀i. i < n ⇒ continuous_map_at(T, real_topology, λy. f(y)(i), x)) ⇒ continuous_map_at(T, euclidean_topology(n), f, x)` |
 | `AppendCoordinateVec` | `vec⟨n⟩(a) ⇒ vec⟨n + 1⟩(«append»(a, t))` |
+| `AppendTruncation` | `vec⟨n + 1⟩(a) ∧ a(n) = t ⇒` the truncation of a to its first n coordinates is an n-vector, and `«append»` of it and t is a |
 | `AppendCoordinateContinuous` | `continuous_map(product_topology(euclidean_topology(n), real_topology), euclidean_topology(n + 1), λp. «append»(fst(p), snd(p)))` |
 | `AppendContinuous` | appending is continuous in each variable: x ↦ «append»(x, t) from ℝⁿ into ℝⁿ⁺¹ at each t, and t ↦ «append»(x, t) from the line into ℝⁿ⁺¹ at each n-vector x |
 | `CubeClosed` | `closed_in(euclidean_topology(n), unit_cube(n))` |
@@ -112,10 +114,34 @@ of the intersections with those images.
 
 | Member | Statement |
 |---|---|
-| `OpenBoxOpen` | Every coordinatewise open box is Euclidean open — card |
+| `OpenBoxOpen` | Every coordinatewise open box is Euclidean open |
 | `OpenBoxIntersection` | Intersections take maximum lower and minimum upper bounds — card |
 | `OpenBoxBasis` | Every point of an open set lies in a box contained in that set |
 | `CompactOpenBoxCover` | A compact set inside an open set has a finite subordinate box cover — card |
+
+## Finite grids (grid.go)
+
+| member | statement |
+|---|---|
+| `BoxGridCover` | the box `[-B, B]ⁿ` has a grid cover with `(p + 1)^n` centres and coordinate error at most `2B/p` |
+| `TubeGridCover` | finitely many open cubes of edge 8δ cover the slab of ℝⁿ⁺¹ that is the box of half-width r about c times the height interval of half-height 2δ about h, with total volume at most 8ⁿ⁺¹·2ⁿ·δ·(2r)ⁿ |
+
+## Paths and homeomorphisms (paths.go and homeomorphic_regions.go)
+
+The straight segment between two n-vectors is a path in ℝⁿ, so a ball is
+path-connected and every open subspace of ℝⁿ is locally path connected;
+its path components are therefore open, closed in the subspace, and
+path-connected in ℝⁿ. A homeomorphism of ℝⁿ has a homeomorphic inverse,
+which carries closures and frontiers to closures and frontiers, so a
+partition of the complement of f(c) into two open path-connected regions
+with frontier f(c) pulls back to such a partition of the complement of c.
+
+| member | statement |
+|---|---|
+| `SegmentPath` | the straight segment between two n-vectors is a path in ℝⁿ with those endpoints |
+| `OpenSubspaceLocallyPathConnected` | every open subspace of ℝⁿ is locally path connected |
+| `OpenSubspacePathComponent` | the path component of a point of an open set u of ℝⁿ, taken in the subspace on u, is open in ℝⁿ, closed in the subspace, path-connected, inside u, and holds the point |
+| `HomeomorphismTransfersRegions` | the inverse of a Euclidean homeomorphism pulls back a partition of the complement into open path-connected regions, including their frontiers. A compact container gives a norm bound for its pulled-back region |
 
 ## Sequences (sequences.go)
 
@@ -157,7 +183,7 @@ limit, and the limit is moved in no coordinate.
 | `AlmostFixedCell` | `0 < p ∧ (∀x. x ∈ unit_cube(n) ⇒ f(x) ∈ unit_cube(n)) ⇒` some point q of the cube has, for each i < n, two points r, s of the cube within &1 / &p of it above in every coordinate with `r(i) ≤ f(r)(i)` and `f(s)(i) ≤ s(i)` |
 | `BrouwerCube` | `(∀x. x ∈ unit_cube(n) ⇒ f(x) ∈ unit_cube(n)) ∧ continuous_map(subtopology(euclidean_topology(n), unit_cube(n)), euclidean_topology(n), f) ⇒ ∃x. x ∈ unit_cube(n) ∧ f(x) = x` |
 
-## Compact sets of ℝⁿ (compactness.go)
+## Compact sets of ℝⁿ (compactness.go and plane_orientation.go)
 
 A box ⟦a, b⟧ⁿ is compact, by induction on n and without sequences: in ℝ⁰
 every point is the zero vector, so the box is finite; the box of ℝⁿ⁺¹ is
@@ -180,7 +206,12 @@ the points of ℝⁿ⁺¹ of norm exactly 1, is closed inside $D^{n+1}$ and
 compact too. What $D^{n+1}$ holds besides Sⁿ is the open unit ball.
 An open set of ℝⁿ is the union of an increasing sequence of compact sets,
 each inside the interior of the next: the points of norm at most j whose
-ball of radius 1/(j + 1) stays in the set.
+ball of radius 1/(j + 1) stays in the set. Each coordinate, a continuous
+real function, takes a least and a greatest value on a nonempty compact
+set. A compact plane set with two distinct points has a pair at the
+greatest distance, and a similarity of the plane turns that pair into the
+set's only contacts with the two vertical sides of a rectangle, at one
+height.
 
 | member | statement |
 |---|---|
@@ -189,9 +220,11 @@ ball of radius 1/(j + 1) stays in the set.
 | `CubeSubsequence` | `(∀k. x(k) ∈ unit_cube(n)) ⇒ ∃σ l. (∀j. σ(j) < σ(j + 1)) ∧ l ∈ unit_cube(n) ∧ metric_converges_to({u \| vec⟨n⟩(u)}, vec_dist⟨n⟩, x ∘ σ, l)` |
 | `HeineBorel` | `closed_in(euclidean_topology(n), k) ∧ (∀x. x ∈ k ⇒ ‖x‖_n ≤ B) ⇒ compact_in(euclidean_topology(n), k)` |
 | `CompactIffClosedBounded` | `compact_in(euclidean_topology(n), k) ⇔ closed_in(euclidean_topology(n), k) ∧ ∃B. ∀x. x ∈ k ⇒ ‖x‖_n ≤ B` |
+| `CompactCoordinateExtremes` | `compact_in(euclidean_topology(n), k) ∧ k ≠ ∅ ⇒ ∃m M. m ∈ k ∧ M ∈ k ∧ (∀x. x ∈ k ⇒ m(i) ≤ x(i) ∧ x(i) ≤ M(i))` |
 | `CompactExhaustion` | `U ∈ euclidean_topology(n) ⇒ ∃K.` each K(j) compact, `K(j) ⊆ U ∧ K(j) ⊆ interior(euclidean_topology(n), K(j + 1))`, and every point of U in some K(j) |
 | `NormContinuous` | `continuous_map(euclidean_topology(n), real_topology, λx. ‖x‖_n)` |
 | `BallCompact` | `compact_in(euclidean_topology(n), euclidean_ball(n))` |
+| `CompactPlaneRectangleOrientation` | a compact plane set with two distinct points is carried by a plane similarity into a rectangle whose top and bottom lie strictly beyond its image, with a farthest pair of its points as the image's only contacts with the left and right sides, at the same height |
 | `SphereSubsetBall` | `euclidean_sphere(n) ⊆ euclidean_ball(n + 1)` |
 | `BallMinusSphere` | `euclidean_ball(n + 1) ∖ euclidean_sphere(n) = {u \| vec⟨n + 1⟩(u) ∧ ‖u‖_(n + 1) < &1}` |
 | `SphereCompact` | `compact_in(euclidean_topology(n + 1), euclidean_sphere(n))` |

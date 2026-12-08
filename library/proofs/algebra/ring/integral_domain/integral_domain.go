@@ -155,6 +155,53 @@ var MulCancelRight = mulCancelRightThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// PowEqZero — in a domain only zero has a vanishing power: the powers of
+// a nonzero member stay nonzero, the zeroth being one and each next one a
+// product of two nonzero members.
+var PowEqZero = powEqZeroThm{family.Add(registry.ProofEntry{
+	Name: "PowEqZero",
+	Key:  "prop_b19eb2356e7eb353",
+	Build: IntegralDomainOn.Law(Statement{
+		Binders: "∀x:A. ∀n:num.",
+		Hypotheses: []string{
+			"x ∈ R.carrier",
+			"monoid_pow(R.mul, R.one, x, n) = R.zero",
+		},
+		Conclusion: "x = R.zero",
+	},
+		func(
+			a *Argument,
+			domain IntegralDomainFact[on.R],
+			x *Member[A, on.R],
+			n *Expr[Nat],
+			vanishes Fact,
+		) {
+			multiplicative := comm_ring.MulMonoidOn.Read(Ring.Read(domain))
+			nonzero := a.SupposeNot()
+			powersNonzero := a.Have(
+				"the powers of the nonzero x are not zero",
+				"∀k:num. monoid_pow(R.mul, R.one, x, k) ≠ R.zero",
+				Derive(func(b *Argument) {
+					k := b.FixAs[Nat]("k")
+					b.Induct(k)
+					b.Base(
+						"the zeroth power is one, which is not zero",
+						By(Normalized, OneNotZero.Read(domain), comm_monoid.MonoidPowDef))
+					b.Step(
+						"the next power is x times the k-th, a product of two nonzero members",
+						func(c *Argument, previous Fact) {
+							power := comm_monoid.PowIn.Read(multiplicative).At(x, k)
+							c.Show(
+								"so it is not zero",
+								By(nonzero, previous, comm_monoid.MonoidPowDef, NoZeroDivisors.Read(domain).At(x, power)))
+						})
+				}))
+			a.Show(
+				"contradicting the vanishing n-th power",
+				By(vanishes, powersNonzero.At(n)))
+		}),
+})}
+
 // FieldIntegralDomain — a field on a set is an integral domain on it:
 // the domain's three conditions are the field's ring, one ≠ zero, and
 // the forward direction of field.MulEqZeroOn.

@@ -47,16 +47,22 @@ var RiemannRochClosedDivisors = riemannRochClosedDivisorsThm{family.Add(registry
 			D *Arrow[_IdealPair, Int],
 			curve, divisor Fact,
 		) {
-			X := a.TermAs[_IdealPair]("«scPair»(D)")
-			overLine := a.Have(
-				"the charts make a curve over the line of t",
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
 				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			curveCharts := a.Have(
+				"and its charts are Dedekind",
+				"«dedekindCharts»(A₀, A₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			X := a.TermAs[_IdealPair]("«scPair»(D)")
 			pair := a.Have(
 				"the pair of D is invertible, and its degree is the degree of D",
 				"«scInvertible»(«scPair»(D)) ∧ "+
 					"curve_degree(field_ring(L), k, A₀, A₁, A₀₁, «scPair»(D)) = «scDegree»(D)",
 				By(
+					curveLine,
+					curveCharts,
 					divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t),
 					curve,
 					divisor))
@@ -68,7 +74,7 @@ var RiemannRochClosedDivisors = riemannRochClosedDivisorsThm{family.Add(registry
 					"    «scPair»(λP:prod(set(A), set(A)). curve_canonical_divisor(L, k, t, A₀, A₁, A₀₁)(P) - D(P)))",
 				By(CanonicalDivisorModel.Read(L).At(k, A0, A1, A01, t), curve, divisor))
 			count := a.Simplified(
-				GroupPremises(pair, overLine, serre_duality.RiemannRoch.Read(L).At(k, A0, A1, A01, t, X)),
+				GroupPremises(pair, curveLine, serre_duality.RiemannRoch.Read(L).At(k, A0, A1, A01, t, X)),
 				Fwd(lattice_pair.LatticePairH0DimDef),
 				Fwd(module_record.RestrictRingTwice))
 			a.Show(
@@ -110,6 +116,14 @@ var SectionsByDivisorDegree = sectionsByDivisorDegreeThm{family.Add(registry.Pro
 			D *Arrow[_IdealPair, Int],
 			curve, divisor Fact,
 		) {
+			curveLine := a.Have(
+				"the smooth curve lies over its line",
+				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
+			curveCharts := a.Have(
+				"and its charts are Dedekind",
+				"«dedekindCharts»(A₀, A₁)",
+				By(curve, closed_divisor.SmoothCurveDedekind.Read(L).At(k, A0, A1, A01, t)))
 			vanishing := a.Have(
 				"a closed divisor of negative degree has no sections",
 				Statement{
@@ -131,6 +145,8 @@ var SectionsByDivisorDegree = sectionsByDivisorDegreeThm{family.Add(registry.Pro
 						"«scInvertible»(«scPair»(E)) ∧ "+
 							"curve_degree(field_ring(L), k, A₀, A₁, A₀₁, «scPair»(E)) = «scDegree»(E)",
 						By(
+							curveLine,
+							curveCharts,
 							divisor_lattice_correspondence.WeightedDivisorLatticeCorrespondence.Read(L).At(k, A0, A1, A01, t),
 							curve,
 							given[0]))
@@ -172,10 +188,9 @@ var SectionsByDivisorDegree = sectionsByDivisorDegreeThm{family.Add(registry.Pro
 								By(CanonicalDivisorModel.Read(L).At(k, A0, A1, A01, t), curve))
 							difference := b.Conjuncts(
 								GroupPremises(
-									curve,
 									canonical,
 									divisor,
-									closed_divisor.ClosedDivisorSub.Read(L).At(
+									curveLine, curveCharts, closed_divisor.ClosedDivisorSub.Read(L).At(
 										k, A0, A1, A01, t, b.TermAs[Fun[_IdealPair, Int]]("«canonical»"), D)),
 								"W − D is a closed divisor",
 								"its pair is the pair of W times the inverse of the pair of D",

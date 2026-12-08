@@ -569,14 +569,11 @@ func realMonomialSignConstraints(cs []LinConstraint) []LinConstraint {
 // sign is then a row of the model's refutation in its own name, never a
 // sign row's premise.
 func realMonomialSignRows(facts, over []LinConstraint) []LinConstraint {
-	atoms := realDomain.atomsOf(over)
-	// A power left one unknown for its sub/neg base gets its expansion
-	// (subneg.go powExpansionRow), whether or not a product is in the set.
-	extra := realSubneg.powExpansionRows(atoms)
-	monos := realSignAtoms(atoms)
+	monos := realSignAtoms(realDomain.atomsOf(over))
 	if len(monos) == 0 {
-		return extra
+		return nil
 	}
+	var extra []LinConstraint
 	signs := realCastFactorSigns(realFactorSigns(facts), monos)
 	folds := realFoldsUnder(signs)
 	for _, m := range monos {

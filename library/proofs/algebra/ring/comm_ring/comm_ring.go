@@ -18,8 +18,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
-	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -28,48 +29,28 @@ import (
 // The structures and their axioms
 // ---------------------------------------------------------------------------
 
-// CommRing — a commutative ring on the whole type, using the operations
-// held in R. Its carrier field does not restrict these axioms.
+// CommRing — a commutative ring on the whole type: a ring whose product
+// commutes, using the operations held in R. Its carrier field does not
+// restrict these axioms.
 var CommRing = commRingThm{family.DefineStructure(registry.DefEntry{
-	Name: "CommRing", Key: "prop_276edb7f107a56c6", Const: "comm_ring", Subject: "R",
+	Name: "CommRing", Key: "prop_8720e6ff3f7c7fda", Const: "comm_ring", Subject: "R",
 	Type: "ring_ops(A) → bool",
-	Equations: []string{"∀R:ring_ops(A). " +
-		"    comm_ring(R) ⇔ " +
-		"    abelian_group(additive_group(R)) ∧ " +
-		"    comm_monoid(R.mul, R.one) ∧ " +
-		"    (∀x y z:A. R.mul(x, R.add(y, z)) = R.add(R.mul(x, y), R.mul(x, z))) ∧ " +
-		"    (∀x y:A. R.sub(x, y) = R.add(x, R.neg(y)))"},
+	Equations: []string{
+		"∀R:ring_ops(A). comm_ring(R) ⇔ ring(R) ∧ (∀x y:A. R.mul(x, y) = R.mul(y, x))",
+	},
 })}
 
-// CommRingOn — a ring's additive group and multiplicative monoid,
-// distributivity, and subtraction as addition of the negation.
+// CommRingOn — a commutative ring on R.carrier: a ring on the carrier
+// whose product commutes there.
 var CommRingOn = commRingOnThm{family.DefineStructure(registry.DefEntry{
 	Name:  "CommRingOn",
-	Key:   "prop_d6dc515bf8a5092c",
+	Key:   "prop_c247aef125f9ae4c",
 	Const: "comm_ring_on", Subject: "R",
 	Type: "ring_ops(A) → bool",
 	Equations: []string{
 		"∀R:ring_ops(A). " +
 			"    comm_ring_on(R) ⇔ " +
-			"    abelian_group_on(additive_group(R)) ∧ " +
-			"    comm_monoid_on(R.carrier, R.mul, R.one) ∧ " +
-			"    (∀x y z:A. " +
-			"        x ∈ R.carrier ∧ y ∈ R.carrier ∧ z ∈ R.carrier ⇒ " +
-			"        R.mul(x, R.add(y, z)) = R.add(R.mul(x, y), R.mul(x, z))) ∧ " +
-			"    (∀x y:A. x ∈ R.carrier ∧ y ∈ R.carrier ⇒ R.sub(x, y) = R.add(x, R.neg(y)))",
-	},
-})}
-
-// CharacteristicZeroDef — no positive natural multiple of one vanishes.
-var CharacteristicZeroDef = characteristicZeroDefThm{family.Define(registry.DefEntry{
-	Name:  "CharacteristicZeroDef",
-	Key:   "prop_68709e14740ad5f0",
-	Deps:  []registry.EntryLike{},
-	Const: "characteristic_zero",
-	Type:  "ring_ops(A) → bool",
-	Equations: []string{
-		"∀R:ring_ops(A). " +
-			"    characteristic_zero(R) ⇔ (∀n:num. 0 < n ⇒ monoid_pow(R.add, R.zero, R.one, n) ≠ R.zero)",
+			"    ring_on(R) ∧ (∀x y:A. x ∈ R.carrier ∧ y ∈ R.carrier ⇒ R.mul(x, y) = R.mul(y, x))",
 	},
 })}
 
@@ -80,10 +61,186 @@ var CommRingOnUniverse = commRingOnUniverseThm{family.Add(registry.ProofEntry{
 	Build: family.Theorem("∀R:ring_ops(A). comm_ring(R) ⇔ comm_ring_on(restrict_ring(R, 𝕌))",
 		func(a *Argument, R *Expr[RingOps[A]]) {
 			a.Show(
-				"the two sub-structure conjuncts are their whole-type forms, and the two laws lose their guards",
+				"the ring is the ring on 𝕌, and commutativity loses its guards",
 				Unfold(CommRing),
 				Unfold(CommRingOn),
+				Simp(Fwd(ring.RingOnUniverse), Fwd(module_record.RestrictRingDef), Fwd(set_basic.InUniv)),
+				Basic())
+		}),
+})}
+
+// CommRingAtUniverse — the whole-type view of a law proved on the carrier.
+var CommRingAtUniverse = CommRing.AtUniverseRecord(
+	CommRingOn, CommRingOnUniverse, "restrict_ring(R, 𝕌)", set_basic.InUniv)
+
+// Ring — a commutative ring is a ring: the sub-structure at which the
+// ring chapter's laws apply.
+var Ring = ringThm{family.Add(registry.ProofEntry{
+	Name:  "Ring",
+	Key:   "prop_3e0a42c6027bbf44",
+	Build: CommRing.Axiom("ring(R)"),
+})}
+
+// RingOn — a commutative ring on c is a ring on c.
+var RingOn = ringOnThm{family.Add(registry.ProofEntry{
+	Name:  "RingOn",
+	Key:   "prop_8a5d8b0916cebd10",
+	Build: CommRingOn.Axiom("ring_on(R)"),
+})}
+
+// MulCommOn — the product commutes on the carrier.
+var MulCommOn = mulCommOnThm{family.Add(registry.ProofEntry{
+	Name: "MulCommOn",
+	Key:  "prop_514a2990e164c267",
+	Build: CommRingOn.Axiom(Statement{
+		Binders: "∀x y:A.",
+		Hypotheses: []string{
+			"x ∈ R.carrier",
+			"y ∈ R.carrier",
+		},
+		Conclusion: "x * y = y * x",
+	}),
+})}
+
+// MulComm — the product commutes on the whole type.
+var MulComm = mulCommThm{family.Add(registry.ProofEntry{
+	Name:  "MulComm",
+	Key:   "prop_a7b0752388afb75a",
+	Build: CommRing.Axiom("∀x y:A. x * y = y * x"),
+})}
+
+// CommRingOnMonoidIff — a commutative ring on c is an abelian group and a
+// commutative monoid on c joined by one distributive law, with the
+// difference the sum with the negation: commutativity gives the product's
+// right identity and its right distributive law from the left ones.
+var CommRingOnMonoidIff = commRingOnMonoidIffThm{family.Add(registry.ProofEntry{
+	Name: "CommRingOnMonoidIff",
+	Key:  "prop_d6dc515bf8a5092c",
+	Build: family.Theorem("∀R:ring_ops(A). "+
+		"    comm_ring_on(R) ⇔ "+
+		"    abelian_group_on(additive_group(R)) ∧ "+
+		"    comm_monoid_on(R.carrier, R.mul, R.one) ∧ "+
+		"    (∀x y z:A. "+
+		"        x ∈ R.carrier ∧ y ∈ R.carrier ∧ z ∈ R.carrier ⇒ "+
+		"        R.mul(x, R.add(y, z)) = R.add(R.mul(x, y), R.mul(x, z))) ∧ "+
+		"    (∀x y:A. x ∈ R.carrier ∧ y ∈ R.carrier ⇒ R.sub(x, y) = R.add(x, R.neg(y)))",
+		func(a *Argument, R *Expr[RingOps[A]]) {
+			a.Iff()
+			a.Backward(
+				"an abelian group and a commutative monoid joined by distributivity are a commutative ring",
+				func(b *Argument, parts Fact) {
+					facts := b.Conjuncts(
+						parts,
+						"the additive group",
+						"the multiplicative monoid",
+						"distributivity from the left",
+						"and the difference")
+					additive, monoid, distributes, difference := facts[0], facts[1], facts[2], facts[3]
+					commutes := Read(comm_monoid.CommOn, monoid)
+					rightDistributes := b.Have(
+						"the product distributes from the right",
+						Statement{
+							Binders: "∀x y z:A.",
+							Hypotheses: []string{
+								"x ∈ R.carrier",
+								"y ∈ R.carrier",
+								"z ∈ R.carrier",
+							},
+							Conclusion: "R.mul(R.add(x, y), z) = R.add(R.mul(x, z), R.mul(y, z))",
+						},
+						Derive(func(c *Argument) {
+							c.FixAs[A]("x")
+							c.FixAs[A]("y")
+							c.FixAs[A]("z")
+							members := c.Assume()
+							swing := c.Have(
+								"the product swings around",
+								"R.mul(R.add(x, y), z) = R.mul(z, R.add(x, y))",
+								By(commutes, members, Read(comm_monoid.OpIn, Read(abelian_group.MonoidOn, additive))))
+							left := c.Have(
+								"z · x is x · z",
+								"R.mul(z, x) = R.mul(x, z)",
+								By(commutes, members))
+							right := c.Have(
+								"and z · y is y · z",
+								"R.mul(z, y) = R.mul(y, z)",
+								By(commutes, members))
+							c.Show(
+								"swing the product around, distribute from the left, swing each summand back",
+								swing.Rw(),
+								Simp(Fwd(distributes)),
+								left.Rw(),
+								right.Rw(),
+								Basic())
+						}))
+					b.Do(Unfold(CommRingOn), Unfold(ring.RingOn), SplitConjAll(
+						Case(
+							"the additive group is the one given",
+							By(additive)),
+						Case(
+							"one lies in c, being the monoid's identity",
+							By(Read(comm_monoid.IdentityIn, monoid))),
+						Case(
+							"c is closed under the product, being the monoid's carrier",
+							By(Read(comm_monoid.OpIn, monoid))),
+						Case(
+							"the product associates, being the monoid's",
+							By(Read(comm_monoid.AssocOn, monoid))),
+						Case(
+							"one is a left identity, being the monoid's",
+							By(Read(comm_monoid.LeftIdentityOn, monoid))),
+						Case(
+							"one is a right identity: the product commutes",
+							By(Read(comm_monoid.RightIdentityOn, monoid))),
+						Case(
+							"the product distributes from the left, as given",
+							By(distributes)),
+						Case(
+							"and from the right, as shown",
+							By(rightDistributes)),
+						Case(
+							"the difference is the sum with the negation, as given",
+							By(difference)),
+						Case(
+							"the product commutes, being the monoid's",
+							By(commutes)),
+					))
+				})
+			a.Forward(
+				"a commutative ring has its additive group, its "+
+					"multiplicative monoid, distributivity and the difference",
+				func(b *Argument, commutative Fact) {
+					b.Show(
+						"each is a law of the commutative ring",
+						By(
+							Read(AddGroupOn, commutative),
+							Read(MulMonoidOn, commutative),
+							Read(LeftDistribOn, commutative),
+							Read(SubAddNegOn, commutative)))
+				})
+		}),
+})}
+
+// CommRingMonoidIff — a commutative ring on the whole type is an abelian
+// group and a commutative monoid joined by one distributive law, with the
+// difference the sum with the negation: CommRingOnMonoidIff on 𝕌, where
+// every guard holds and each structure on a set is its whole-type form.
+var CommRingMonoidIff = commRingMonoidIffThm{family.Add(registry.ProofEntry{
+	Name: "CommRingMonoidIff",
+	Key:  "prop_276edb7f107a56c6",
+	Build: family.Theorem("∀R:ring_ops(A). "+
+		"    comm_ring(R) ⇔ "+
+		"    abelian_group(additive_group(R)) ∧ "+
+		"    comm_monoid(R.mul, R.one) ∧ "+
+		"    (∀x y z:A. R.mul(x, R.add(y, z)) = R.add(R.mul(x, y), R.mul(x, z))) ∧ "+
+		"    (∀x y:A. R.sub(x, y) = R.add(x, R.neg(y)))",
+		func(a *Argument, R *Expr[RingOps[A]]) {
+			a.Show(
+				"the ring on 𝕌 in its monoid form: each structure on 𝕌 "+
+					"is its whole-type form, and the laws lose their guards",
 				Simp(
+					Fwd(CommRingOnUniverse),
+					Fwd(CommRingOnMonoidIff),
 					Fwd(module_record.AdditiveGroupDef),
 					Fwd(module_record.RestrictRingDef),
 					Fwd(abelian_group.AbelianGroupOnUniverse),
@@ -94,22 +251,29 @@ var CommRingOnUniverse = commRingOnUniverseThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// CommRingAtUniverse — the whole-type view of a law proved on the carrier.
-var CommRingAtUniverse = CommRing.AtUniverseRecord(
-	CommRingOn, CommRingOnUniverse, "restrict_ring(R, 𝕌)", set_basic.InUniv)
-
-// AddGroup — the additive structure is an abelian group.
+// AddGroup — the additive structure is an abelian group: the ring's.
 var AddGroup = addGroupThm{family.Add(registry.ProofEntry{
-	Name:  "AddGroup",
-	Key:   "prop_52fb09f39e581b56",
-	Build: CommRing.Axiom("abelian_group(additive_group(R))"),
+	Name: "AddGroup",
+	Key:  "prop_52fb09f39e581b56",
+	Build: CommRing.Law("abelian_group(additive_group(R))",
+		func(a *Argument, commutative Fact) {
+			a.Show(
+				"the ring's additive group",
+				By(Read(ring.AddGroup, Read(Ring, commutative))))
+		}),
 })}
 
-// AddGroupOn — the additive structure on c is an abelian group on c.
+// AddGroupOn — the additive structure on c is an abelian group on c: the
+// ring's.
 var AddGroupOn = addGroupOnThm{family.Add(registry.ProofEntry{
-	Name:  "AddGroupOn",
-	Key:   "prop_b0b34b5cc5653cb0",
-	Build: CommRingOn.Axiom("abelian_group_on(additive_group(R))"),
+	Name: "AddGroupOn",
+	Key:  "prop_b0b34b5cc5653cb0",
+	Build: CommRingOn.Law("abelian_group_on(additive_group(R))",
+		func(a *Argument, commutative CommRingFact[on.R]) {
+			a.Show(
+				"the ring's additive group",
+				By(ring.AddGroupOn.Read(RingOn.Read(commutative))))
+		}),
 })}
 
 // AddMonoid — the additive structure's operation and identity form a
@@ -140,19 +304,56 @@ var AddMonoidOn = addMonoidOnThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// MulMonoid — the multiplicative structure is a commutative monoid.
+// MulMonoid — the multiplicative structure is a commutative monoid: the
+// ring's product associates and has one on the left, and here it
+// commutes.
 var MulMonoid = mulMonoidThm{family.Add(registry.ProofEntry{
-	Name:  "MulMonoid",
-	Key:   "prop_f28face7cf44c9ac",
-	Build: CommRing.Axiom("comm_monoid(R.mul, R.one)"),
+	Name: "MulMonoid",
+	Key:  "prop_f28face7cf44c9ac",
+	Build: CommRing.Law("comm_monoid(R.mul, R.one)",
+		func(a *Argument, commutative Fact) {
+			underlying := Read(Ring, commutative)
+			a.Do(Unfold(comm_monoid.CommMonoid), SplitConjAll(
+				Case(
+					"the product commutes",
+					By(MulComm, commutative)),
+				Case(
+					"it associates, being a ring's",
+					By(Read(ring.MulAssoc, underlying))),
+				Case(
+					"one is its left identity, being the ring's",
+					By(Read(ring.OneMul, underlying))),
+			))
+		}),
 })}
 
 // MulMonoidOn — the multiplicative structure on c is a commutative
-// monoid on c.
+// monoid on c: the ring's one and closure, its associative product with
+// one on the left, and commutativity.
 var MulMonoidOn = mulMonoidOnThm{family.Add(registry.ProofEntry{
-	Name:  "MulMonoidOn",
-	Key:   "prop_7ce07cddc27cf98f",
-	Build: CommRingOn.Axiom("comm_monoid_on(R.carrier, R.mul, R.one)"),
+	Name: "MulMonoidOn",
+	Key:  "prop_7ce07cddc27cf98f",
+	Build: CommRingOn.Law("comm_monoid_on(R.carrier, R.mul, R.one)",
+		func(a *Argument, commutative CommRingFact[on.R]) {
+			underlying := RingOn.Read(commutative)
+			a.Do(Unfold(comm_monoid.CommMonoidOn), SplitConjAll(
+				Case(
+					"one lies in c, being the ring's",
+					By(ring.OneIn.Read(underlying))),
+				Case(
+					"c is closed under the product, being the ring's carrier",
+					By(ring.MulIn.Read(underlying))),
+				Case(
+					"the product commutes",
+					By(MulCommOn, commutative)),
+				Case(
+					"it associates, being a ring's",
+					By(ring.MulAssocOn.Read(underlying))),
+				Case(
+					"one is its left identity, being the ring's",
+					By(ring.OneMulOn.Read(underlying))),
+			))
+		}),
 })}
 
 // The ring's closure laws, read through its two sub-structures: what a
@@ -208,19 +409,19 @@ var NegIn = negInThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// OneIn — one lies in the carrier.
+// OneIn — one lies in the carrier: the ring's one.
 var OneIn = oneInThm{family.Add(registry.ProofEntry{
 	Name: "OneIn",
 	Key:  "prop_c137647e7e0be73",
 	Build: CommRingOn.Law("R.one ∈ R.carrier",
-		func(a *Argument, ring CommRingFact[on.R]) {
+		func(a *Argument, commutative CommRingFact[on.R]) {
 			a.Show(
-				"the multiplicative monoid's identity",
-				By(Read(comm_monoid.IdentityIn, Read(MulMonoidOn, ring))))
+				"the ring's one",
+				By(ring.OneIn.Read(RingOn.Read(commutative))))
 		}),
 })}
 
-// MulIn — the carrier is closed under the product.
+// MulIn — the carrier is closed under the product, being the ring's carrier.
 var MulIn = mulInThm{family.Add(registry.ProofEntry{
 	Name: "MulIn",
 	Key:  "prop_fa5fe4640b31b4da",
@@ -232,10 +433,10 @@ var MulIn = mulInThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "x * y ∈ R.carrier",
 	},
-		func(a *Argument, ring CommRingFact[on.R]) {
+		func(a *Argument, commutative CommRingFact[on.R]) {
 			a.Show(
-				"the multiplicative monoid's closure",
-				By(Read(comm_monoid.OpIn, Read(MulMonoidOn, ring))))
+				"the ring's closure under the product",
+				By(ring.MulIn.Read(RingOn.Read(commutative))))
 		}),
 })}
 
@@ -256,6 +457,57 @@ var SubIn = subInThm{family.Add(registry.ProofEntry{
 				"x - y is x + -y, a sum of members",
 				Simp(Fwd(SubAddNegOn.Read(ring))),
 				By(AddIn.Read(ring), NegIn.Read(ring), x, y))
+		}),
+})}
+
+// SubAddCancelOn — adding back what was subtracted returns the first member.
+var SubAddCancelOn = subAddCancelOnThm{family.Add(registry.ProofEntry{
+	Name: "SubAddCancelOn",
+	Key:  "prop_59b85ceb5e2c3f48",
+	Build: CommRingOn.Law(Statement{
+		Binders: "∀x y:A.",
+		Hypotheses: []string{
+			"x ∈ R.carrier",
+			"y ∈ R.carrier",
+		},
+		Conclusion: "x - y + y = x",
+	},
+		func(a *Argument, ring CommRingFact[on.R], x, y *Member[A, on.R]) {
+			a.Show(
+				"−y and y cancel",
+				ByArith(ring, x, y))
+		}),
+})}
+
+// SubEqZeroIffOn — a difference of two members is zero exactly when they are
+// equal.
+var SubEqZeroIffOn = subEqZeroIffOnThm{family.Add(registry.ProofEntry{
+	Name: "SubEqZeroIffOn",
+	Key:  "prop_cca1ad57a6a2f458",
+	Build: CommRingOn.Law(Statement{
+		Binders: "∀x y:A.",
+		Hypotheses: []string{
+			"x ∈ R.carrier",
+			"y ∈ R.carrier",
+		},
+		Conclusion: "x - y = R.zero ⇔ x = y",
+	},
+		func(a *Argument, ring CommRingFact[on.R], x, y *Member[A, on.R]) {
+			a.Iff()
+			a.Forward(
+				"adding y to both sides of x − y = 0 gives x = y",
+				func(b *Argument, zero Fact) {
+					b.Show(
+						"x is x − y + y",
+						ByArith(ring, x, y, zero))
+				})
+			a.Backward(
+				"the difference of a member with itself is zero",
+				func(b *Argument, equal Fact) {
+					b.Show(
+						"x − x is zero",
+						ByArith(ring, x, y, equal))
+				})
 		}),
 })}
 
@@ -291,8 +543,8 @@ var ClosedSubsetRingOn = closedSubsetRingOnThm{family.Add(registry.ProofEntry{
 			abelian := AddGroupOn.Read(ring)
 			additive := abelian_group.GroupOn.Read(abelian)
 			multiplicative := MulMonoidOn.Read(ring)
-			// Each axiom on T is had before comm_ring_on(T) is unfolded: the
-			// unfolding opens the ring on c as well.
+			// Each axiom on T is had before the group and monoid predicates
+			// are unfolded: the unfolding opens those on c as well.
 			addAssoc := a.Have(
 				"the sum associates on T",
 				"∀x y z:A. x ∈ T ∧ y ∈ T ∧ z ∈ T ⇒ x + (y + z) = x + y + z",
@@ -330,9 +582,9 @@ var ClosedSubsetRingOn = closedSubsetRingOnThm{family.Add(registry.ProofEntry{
 				"∀x y:A. x ∈ T ∧ y ∈ T ⇒ x - y = x + -y",
 				By(SubAddNegOn.Read(ring), inC))
 			a.Show(
-				"so T is a ring on its own set: unfolded, comm_ring_on(T) "+
-					"asks T's closure conditions and these nine axioms",
-				Unfold(CommRingOn),
+				"so T is a ring on its own set: in its monoid form, "+
+					"comm_ring_on(T) asks T's closure conditions and these nine axioms",
+				Simp(Fwd(CommRingOnMonoidIff)),
 				Unfold(abelian_group.AbelianGroupOn),
 				Unfold(group.GroupOn),
 				Unfold(comm_monoid.CommMonoidOn),
@@ -355,11 +607,11 @@ var ClosedSubsetRingOn = closedSubsetRingOnThm{family.Add(registry.ProofEntry{
 })}
 
 // LeftDistribOn — multiplication distributes over addition, from the
-// left; the right-handed law is commutativity's to give.
+// left: the ring's law.
 var LeftDistribOn = leftDistribOnThm{family.Add(registry.ProofEntry{
 	Name: "LeftDistribOn",
 	Key:  "prop_b3bac3732c7df305",
-	Build: CommRingOn.Axiom(Statement{
+	Build: CommRingOn.Law(Statement{
 		Binders: "∀x y z:A.",
 		Hypotheses: []string{
 			"x ∈ R.carrier",
@@ -367,7 +619,12 @@ var LeftDistribOn = leftDistribOnThm{family.Add(registry.ProofEntry{
 			"z ∈ R.carrier",
 		},
 		Conclusion: "x * (y + z) = x * y + x * z",
-	}),
+	},
+		func(a *Argument, commutative CommRingFact[on.R]) {
+			a.Show(
+				"the ring's distributive law",
+				By(ring.LeftDistribOn.Read(RingOn.Read(commutative))))
+		}),
 })}
 
 // LeftDistrib — LeftDistribOn on the whole type.
@@ -383,14 +640,19 @@ var LeftDistrib = leftDistribThm{family.Add(registry.ProofEntry{
 var SubAddNegOn = subAddNegOnThm{family.Add(registry.ProofEntry{
 	Name: "SubAddNegOn",
 	Key:  "prop_2e344404a7936063",
-	Build: CommRingOn.Axiom(Statement{
+	Build: CommRingOn.Law(Statement{
 		Binders: "∀x y:A.",
 		Hypotheses: []string{
 			"x ∈ R.carrier",
 			"y ∈ R.carrier",
 		},
 		Conclusion: "x - y = x + -y",
-	}),
+	},
+		func(a *Argument, commutative CommRingFact[on.R]) {
+			a.Show(
+				"the ring's subtraction law",
+				By(ring.SubAddNegOn.Read(RingOn.Read(commutative))))
+		}),
 })}
 
 // SubAddNeg — SubAddNegOn on the whole type.
@@ -408,9 +670,8 @@ var SubAddNeg = subAddNegThm{family.Add(registry.ProofEntry{
 // as facts, so that a term the argument forms — a sum, a product, a
 // negation — lies in c by their closure axioms, named where a law asks.
 
-// RightDistribOn — commutativity carries the left-handed law to the
-// right: the whole product swings around, the left-handed law fires
-// once, and each summand swings back.
+// RightDistribOn — multiplication distributes over addition from the right:
+// the ring's law.
 var RightDistribOn = rightDistribOnThm{family.Add(registry.ProofEntry{
 	Name: "RightDistribOn",
 	Key:  "prop_1c081c9b621627f5",
@@ -423,31 +684,10 @@ var RightDistribOn = rightDistribOnThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "(x + y) * z = x * z + y * z",
 	},
-		func(a *Argument, ring CommRingFact[on.R], x, y, z *Member[A, on.R]) {
-			addMonoid := a.Have(
-				"the additive monoid on c",
-				"comm_monoid_on(R.carrier, R.add, R.zero)",
-				By(AddMonoidOn, ring))
-			commute := Read(comm_monoid.CommOn, Read(MulMonoidOn, ring))
-			swing := a.Have(
-				"the product swings around",
-				"(x + y) * z = z * (x + y)",
-				By(commute, x, y, z, addMonoid, comm_monoid.OpIn))
-			left := a.Have(
-				"z * x is x * z",
-				"z * x = x * z",
-				By(commute, x, y, z))
-			right := a.Have(
-				"and z * y is y * z",
-				"z * y = y * z",
-				By(commute, x, y, z))
+		func(a *Argument, commutative CommRingFact[on.R]) {
 			a.Show(
-				"swing the product around, distribute on the left, swing each summand back",
-				swing.Rw(),
-				Simp(Fwd(LeftDistribOn)),
-				left.Rw(),
-				right.Rw(),
-				Basic())
+				"the ring's distributive law from the right",
+				By(ring.RightDistribOn.Read(RingOn.Read(commutative))))
 		}),
 })}
 
@@ -458,12 +698,7 @@ var RightDistrib = rightDistribThm{family.Add(registry.ProofEntry{
 	Build: CommRingAtUniverse.Law("∀x y z:A. (x + y) * z = x * z + y * z", RightDistribOn),
 })}
 
-// MulLeftZero — zero absorbs on the left. Distributivity links the two
-// operations: x under the sum zero + zero is mul(zero, x) added to
-// itself, and it is also mul(zero, x) alone, so mul(zero, x) is a
-// summand that can be added without moving anything — the additive
-// identity, which left-cancellation reads back out.
-// MulLeftZeroOn — zero absorbs multiplication from the left.
+// MulLeftZeroOn — zero absorbs multiplication from the left: the ring's law.
 var MulLeftZeroOn = mulLeftZeroOnThm{family.Add(registry.ProofEntry{
 	Name: "MulLeftZeroOn",
 	Key:  "prop_4fab5b63d84423f",
@@ -474,50 +709,10 @@ var MulLeftZeroOn = mulLeftZeroOnThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "R.zero * x = R.zero",
 	},
-		func(a *Argument, ring CommRingFact[on.R], x *Member[A, on.R]) {
-			abelian := a.Have(
-				"the additive structure on c is an abelian group on c",
-				"abelian_group_on(additive_group(R))",
-				By(AddGroupOn, ring))
-			addMonoid := a.Have(
-				"whose operation and identity form a commutative monoid on c, whose laws the chain rewrites by",
-				"comm_monoid_on(R.carrier, R.add, R.zero)",
-				By(AddMonoidOn, ring))
-			mulMonoid := a.Have(
-				"and the multiplicative monoid on c, whose closure keeps the products in c",
-				"comm_monoid_on(R.carrier, R.mul, R.one)",
-				By(MulMonoidOn, ring))
-			doubled := a.Have(
-				"adding R.zero * x to itself does the same as adding R.zero to it",
-				"R.zero * x + R.zero * x = R.zero * x + R.zero",
-				CalcEq(
-					Leg(
-						a.TermAs[A]("(R.zero + R.zero) * x"),
-						"distributivity backwards: the two copies are x under the sum zero + zero",
-						Simp(Rev(RightDistribOn), Fwd(comm_monoid.IdentityIn)),
-						Basic()),
-					Leg(
-						a.TermAs[A]("R.zero * x"),
-						"the inner sum collapses: zero + zero is zero",
-						Simp(Fwd(comm_monoid.LeftIdentityOn), Fwd(comm_monoid.IdentityIn)),
-						Basic()),
-					FinalLeg(
-						"and re-attaching a zero on the right changes nothing",
-						Simp(Fwd(comm_monoid.RightIdentityOn), Fwd(comm_monoid.OpIn), Fwd(comm_monoid.IdentityIn)),
-						Basic()),
-				))
-			product := a.TermAs[A]("R.zero * x")
+		func(a *Argument, commutative CommRingFact[on.R]) {
 			a.Show(
-				"cancel the common zero * x on the left: the two right-hand summands must agree",
-				By(
-					doubled,
-					Read(group.LeftCancelOn, Read(abelian_group.GroupOn, abelian)).At(
-						product, product, a.TermAs[A]("R.zero")),
-					x,
-					mulMonoid,
-					comm_monoid.OpIn,
-					addMonoid,
-					comm_monoid.IdentityIn))
+				"zero absorbs a product in any ring",
+				By(ring.MulLeftZeroOn.Read(RingOn.Read(commutative))))
 		}),
 })}
 
@@ -592,8 +787,8 @@ var MulLeftNeg = mulLeftNegThm{family.Add(registry.ProofEntry{
 	Build: CommRingAtUniverse.Law("∀x y:A. -x * y = -(x * y)", MulLeftNegOn),
 })}
 
-// MulRightZero — and on the right: commutativity mirrors the law.
-// MulRightZeroOn — zero absorbs multiplication from the right.
+// MulRightZeroOn — zero absorbs multiplication from the right: the ring's
+// law.
 var MulRightZeroOn = mulRightZeroOnThm{family.Add(registry.ProofEntry{
 	Name: "MulRightZeroOn",
 	Key:  "prop_2a10ae2e9ffc320b",
@@ -604,19 +799,10 @@ var MulRightZeroOn = mulRightZeroOnThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "x * R.zero = R.zero",
 	},
-		func(a *Argument, ring CommRingFact[on.R], x *Member[A, on.R]) {
-			addMonoid := a.Have(
-				"the additive monoid on c, whose identity lies in c",
-				"comm_monoid_on(R.carrier, R.add, R.zero)",
-				By(AddMonoidOn, ring))
-			swap := a.Have(
-				"the product commutes",
-				"x * R.zero = R.zero * x",
-				By(Read(comm_monoid.CommOn, Read(MulMonoidOn, ring)), x, addMonoid, comm_monoid.IdentityIn))
+		func(a *Argument, commutative CommRingFact[on.R]) {
 			a.Show(
-				"so zero absorbs on the left",
-				swap.Rw(),
-				By(MulLeftZeroOn, ring, x))
+				"zero absorbs a product in any ring",
+				By(ring.MulRightZeroOn.Read(RingOn.Read(commutative))))
 		}),
 })}
 
@@ -825,51 +1011,56 @@ var NegPowOdd = negPowOddThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// ZeroPowOn — a positive power of zero is zero: 0ⁿ⁺¹ = 0 · 0ⁿ, and zero
+// times a member of the carrier is zero.
+var ZeroPowOn = zeroPowOnThm{family.Add(registry.ProofEntry{
+	Name: "ZeroPowOn",
+	Key:  "prop_20359bb6a19f5ea",
+	Build: CommRingOn.Law(Statement{
+		Binders: "∀n:num.",
+		Hypotheses: []string{
+			"0 < n",
+		},
+		Conclusion: "monoid_pow(R.mul, R.one, R.zero, n) = R.zero",
+	},
+		func(a *Argument, ring CommRingFact[on.R], n *Expr[Nat], positive Fact) {
+			j, predecessor := a.ObtainAs[Nat](
+				"a positive exponent is a successor",
+				"∃j:num. n = suc(j)",
+				ByArith(positive, peano.Cases.At(n)))
+			zero := a.TermAs[A]("R.zero")
+			lower := a.TermAs[A]("monoid_pow(R.mul, R.one, R.zero, j)")
+			lowerIn := a.Have(
+				"the lower power of zero lies in the carrier",
+				"monoid_pow(R.mul, R.one, R.zero, j) ∈ R.carrier",
+				By(ZeroIn.Read(ring), comm_monoid.PowIn.Read(MulMonoidOn.Read(ring)).AsFact().At(zero, j)))
+			a.Show(
+				"the power is zero times the lower power, which is zero",
+				By(predecessor, lowerIn, comm_monoid.MonoidPowDef, MulLeftZeroOn.Read(ring).AsFact().At(lower)))
+		}),
+})}
+
 // ---------------------------------------------------------------------------
 // The alternating signs
 // ---------------------------------------------------------------------------
 //
-// The signs one, −one, one, … of the ring: they lie in the carrier,
-// follow the exponent law, square to one, and cancel in adjacent pairs.
+// The signs one, −one, one, … of the ring, group.AlternatingSignDef at
+// its one and negation: they lie in the carrier, follow the exponent law,
+// square to one, and cancel in adjacent pairs.
 
-// AlternatingSignDef — `alternating_sign(one, neg, i)`: (−1)^i in the
-// ring, one at 0 and negated at each step. Under the ring the text
-// writes `alternating_sign(i)`.
-var AlternatingSignDef = alternatingSignDefThm{family.Define(registry.DefEntry{
-	Name:     "AlternatingSignDef",
-	Key:      "prop_aa724367e7a9e55a",
-	Const:    "alternating_sign",
-	Type:     "A → (A → A) → num → A",
-	Implicit: []string{"one", "neg"},
-	Equations: []string{
-		"∀one:A. ∀neg:(A → A). alternating_sign(one, neg, 0) = one",
-		"∀one:A. ∀neg:(A → A). ∀i:num. " +
-			"    alternating_sign(one, neg, suc(i)) = neg(alternating_sign(one, neg, i))",
-	},
-})}
-
-// AlternatingSignIn — the signs lie in the ring's carrier: the sign at
-// 0 is the ring's one, and each later sign negates the one before, so
-// induction on i runs through the two closure laws of the ring on c.
+// AlternatingSignIn — the signs lie in the ring's carrier: they are the
+// ring's one negated again and again, which stays in the carrier of the
+// additive group (group.AlternatingSignIn).
 var AlternatingSignIn = alternatingSignInThm{family.Add(registry.ProofEntry{
 	Name: "AlternatingSignIn",
 	Key:  "prop_31caed4a7e0355ac",
 	Build: CommRingOn.Law("∀i:num. alternating_sign(i) ∈ R.carrier",
-		func(a *Argument, ring CommRingFact[on.R]) {
-			a.Induct("i")
-			a.Base(
-				"the sign at 0 is the ring's one, which lies in c",
-				Simp(Fwd(AlternatingSignDef)),
-				Cite(OneIn.Read(ring)))
-			a.Step(
-				"the sign at i + 1 negates the sign at i, and c is closed under negation",
-				func(b *Argument, signIn Fact) {
-					sign := b.MemberOf[on.R](b.TermAs[A]("alternating_sign(i)"), signIn)
-					b.Show(
-						"the negation of a member of c",
-						Simp(Fwd(AlternatingSignDef)),
-						By(NegIn.Read(ring).At(sign)))
-				})
+		func(a *Argument, ring CommRingFact[on.R], i *Expr[Nat]) {
+			a.Show(
+				"the ring's one negated i times stays in the additive group",
+				By(
+					OneIn.Read(ring),
+					group.AlternatingSignIn.Read(abelian_group.GroupOn.Read(AddGroupOn.Read(ring)))))
 		}),
 })}
 
@@ -891,7 +1082,7 @@ var AlternatingSignAdd = alternatingSignAddThm{family.Add(registry.ProofEntry{
 					p := b.FixAs[Nat]("p")
 					b.Show(
 						"the sign at p times one is the sign at p",
-						Simp(Fwd(AlternatingSignDef)),
+						Simp(Fwd(group.AlternatingSignDef)),
 						ByArith(ring, signIn.At(p)))
 				})
 			a.Step(
@@ -901,7 +1092,7 @@ var AlternatingSignAdd = alternatingSignAddThm{family.Add(registry.ProofEntry{
 					j := b.TermAs[Nat]("j")
 					b.Show(
 						"the negation of the product passes out of its right factor",
-						Simp(Fwd(nat_arith.AddSuc), Fwd(AlternatingSignDef)),
+						Simp(Fwd(nat_arith.AddSuc), Fwd(group.AlternatingSignDef)),
 						ByArith(ring, ih.At(p), signIn.At(p), signIn.At(j), signIn.At(b.TermAs[Nat]("p + j"))))
 				})
 		}),
@@ -918,14 +1109,14 @@ var AlternatingSignSquare = alternatingSignSquareThm{family.Add(registry.ProofEn
 			a.Induct("n")
 			a.Base(
 				"the sign at 0 is one, which squares to one",
-				Simp(Fwd(AlternatingSignDef)),
+				Simp(Fwd(group.AlternatingSignDef)),
 				ByArith(ring, OneIn.Read(ring)))
 			a.Step(
 				"the sign at n + 1 negates the sign at n, and (−x)(−x) is x·x",
 				func(b *Argument, ih Fact) {
 					b.Show(
 						"the square of the negation is the square",
-						Simp(Fwd(AlternatingSignDef)),
+						Simp(Fwd(group.AlternatingSignDef)),
 						ByArith(ring, ih, signIn.At(b.TermAs[Nat]("n"))))
 				})
 		}),
@@ -940,7 +1131,7 @@ var AlternatingSignSuc = alternatingSignSucThm{family.Add(registry.ProofEntry{
 		func(a *Argument, ring CommRingFact[on.R], n *Expr[Nat]) {
 			a.Show(
 				"a sign plus its negation is zero",
-				Simp(Rev(nat_arith.Add1), Fwd(AlternatingSignDef)),
+				Simp(Rev(nat_arith.Add1), Fwd(group.AlternatingSignDef)),
 				ByArith(ring, AlternatingSignIn.Read(ring).At(n)))
 		}),
 })}

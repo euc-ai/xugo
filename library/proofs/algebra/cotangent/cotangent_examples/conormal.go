@@ -17,6 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/cotangent_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/simplicial_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/standard_resolution"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
@@ -193,8 +194,8 @@ var StandardDifferentialBoundaryOne = standardDifferentialBoundaryOneThm{family.
 		free_algebra.FreeAlgebraMultVar,
 		free_algebra.FreeAlgebraMapVar,
 		free_module.DeltaAtDef,
-		module.ModuleSumInsert,
-		module.ModuleSumEmpty,
+		finite_sum.ModuleSumInsert,
+		finite_sum.ModuleSumEmpty,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). ∀S:ring_ops(B). ∀f:(A → B). ∀N:module_ops(B, D). ∀u:U. ∀m:D.",
@@ -254,8 +255,8 @@ var StandardDifferentialBoundaryTwo = standardDifferentialBoundaryTwoThm{family.
 		free_algebra.FreeAlgebraMultVar,
 		free_algebra.FreeAlgebraMapVar,
 		free_module.DeltaAtDef,
-		module.ModuleSumInsert,
-		module.ModuleSumEmpty,
+		finite_sum.ModuleSumInsert,
+		finite_sum.ModuleSumEmpty,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). ∀S:ring_ops(B). ∀f:(A → B). ∀N:module_ops(B, D). ∀v:U. ∀m:D.",
@@ -607,7 +608,7 @@ var ConormalRetraction = conormalRetractionThm{family.Add(registry.ProofEntry{
 		ring_ideal.IdealAdd,
 		ring_ideal.IdealMul,
 		module.ModuleSumIn,
-		module.ModuleSumInsert,
+		finite_sum.ModuleSumInsert,
 		function_module.FiniteSuppDef,
 	},
 	Build: family.Card(Statement{

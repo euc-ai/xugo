@@ -10,6 +10,7 @@ import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/registry"
@@ -25,6 +26,53 @@ import (
 type (
 	GroupOps[X TypePhantom] = group.GroupOps[X]
 )
+
+type cosetRelationQuotientThm struct{ entry *registry.ProofEntry }
+
+func (th cosetRelationQuotientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cosetRelationQuotientThm) DepName() string { return th.entry.Name }
+
+func (th cosetRelationQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cosetRelationQuotientThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cosetRelationQuotientThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], N Typed[Set[Type0]], R Typed[Fun2[Type0, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(G, N, R)
+}
+
+type cosetRelationQuotientReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th cosetRelationQuotientReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th cosetRelationQuotientThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) cosetRelationQuotientReading[Car0] {
+	return cosetRelationQuotientReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th cosetRelationQuotientReading[Car0]) At[Type0 TypePhantom](N Typed[Set[Type0]], R Typed[Fun2[Type0, Type0, Bool]]) Fact {
+	return th.fact.At(N, R)
+}
+
+type finiteEndomorphismKernelIndexThm struct{ entry *registry.ProofEntry }
+
+func (th finiteEndomorphismKernelIndexThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteEndomorphismKernelIndexThm) DepName() string { return th.entry.Name }
+
+func (th finiteEndomorphismKernelIndexThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteEndomorphismKernelIndexThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th finiteEndomorphismKernelIndexThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], f Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(G, f)
+}
 
 type finiteIffSubgroupAndCosetsThm struct{ entry *registry.ProofEntry }
 
@@ -55,6 +103,37 @@ func (th finiteIffSubgroupAndCosetsThm) Read[S interface {
 
 func (th finiteIffSubgroupAndCosetsReading[Car0]) At[Type0 TypePhantom](h Typed[Set[Type0]]) Fact {
 	return th.fact.At(h)
+}
+
+type finiteQuotientKernelInterchangeThm struct{ entry *registry.ProofEntry }
+
+func (th finiteQuotientKernelInterchangeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th finiteQuotientKernelInterchangeThm) DepName() string { return th.entry.Name }
+
+func (th finiteQuotientKernelInterchangeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th finiteQuotientKernelInterchangeThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th finiteQuotientKernelInterchangeThm) At[Type0, Type1, Type2 TypePhantom](G Typed[GroupOps[Type0]], H_1 Typed[GroupOps[Type1]], H_2 Typed[GroupOps[Type2]], p Typed[Fun[Type0, Type1]], q Typed[Fun[Type0, Type2]], f, g Typed[Fun[Type0, Type0]], f_ Typed[Fun[Type1, Type1]], g_ Typed[Fun[Type2, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(G, H_1, H_2, p, q, f, g, f_, g_)
+}
+
+type finiteQuotientKernelInterchangeReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th finiteQuotientKernelInterchangeReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th finiteQuotientKernelInterchangeThm) Read[S interface {
+	proof.StructurePhantom
+	group_homomorphism.GroupHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) finiteQuotientKernelInterchangeReading[Car0, Car1] {
+	return finiteQuotientKernelInterchangeReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th finiteQuotientKernelInterchangeReading[Car0, Car1]) At[Type0, Type1, Type2 TypePhantom](H_2 Typed[GroupOps[Type2]], q Typed[Fun[Type0, Type2]], f, g Typed[Fun[Type0, Type0]], f_ Typed[Fun[Type1, Type1]], g_ Typed[Fun[Type2, Type2]]) Fact {
+	return th.fact.At(H_2, q, f, g, f_, g_)
 }
 
 type firstIsomorphismThm struct{ entry *registry.ProofEntry }
@@ -144,6 +223,68 @@ func (th forallInLeftCosetsPairThm) Read[S interface {
 
 func (th forallInLeftCosetsPairReading[Car0]) At[Type0 TypePhantom](h Typed[Set[Type0]], P Typed[Fun2[Set[Type0], Set[Type0], Bool]]) Fact {
 	return th.fact.At(h, P)
+}
+
+type imageCosetWellDefinedThm struct{ entry *registry.ProofEntry }
+
+func (th imageCosetWellDefinedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th imageCosetWellDefinedThm) DepName() string { return th.entry.Name }
+
+func (th imageCosetWellDefinedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th imageCosetWellDefinedThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th imageCosetWellDefinedThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[Set[Type0]], M Typed[Set[Type1]], p, y Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H, f, N, M, p, y)
+}
+
+type imageCosetWellDefinedReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th imageCosetWellDefinedReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th imageCosetWellDefinedThm) Read[S interface {
+	proof.StructurePhantom
+	group_homomorphism.GroupHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) imageCosetWellDefinedReading[Car0, Car1] {
+	return imageCosetWellDefinedReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th imageCosetWellDefinedReading[Car0, Car1]) At[Type0, Type1 TypePhantom](N Typed[Set[Type0]], M Typed[Set[Type1]], p *Member[Type0, Car0], y Typed[Type0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(N, M, p, y), p)
+}
+
+type imageLeftCosetThm struct{ entry *registry.ProofEntry }
+
+func (th imageLeftCosetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th imageLeftCosetThm) DepName() string { return th.entry.Name }
+
+func (th imageLeftCosetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th imageLeftCosetThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th imageLeftCosetThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[Set[Type0]], u Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H, f, N, u)
+}
+
+type imageLeftCosetReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th imageLeftCosetReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th imageLeftCosetThm) Read[S interface {
+	proof.StructurePhantom
+	group_homomorphism.GroupHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) imageLeftCosetReading[Car0, Car1] {
+	return imageLeftCosetReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th imageLeftCosetReading[Car0, Car1]) At[Type0 TypePhantom](N Typed[Set[Type0]], u *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(N, u), u)
 }
 
 type imageLeftCosetMulThm struct{ entry *registry.ProofEntry }
@@ -376,6 +517,37 @@ func (th inducedMapCosetWithinReading[Car0, Car1]) At[Type0 TypePhantom](K Typed
 	return WithMembers(th.fact.At(K, x), x)
 }
 
+type inducedQuotientHomThm struct{ entry *registry.ProofEntry }
+
+func (th inducedQuotientHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th inducedQuotientHomThm) DepName() string { return th.entry.Name }
+
+func (th inducedQuotientHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th inducedQuotientHomThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th inducedQuotientHomThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], H Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]], N Typed[Set[Type0]], M Typed[Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, H, f, N, M)
+}
+
+type inducedQuotientHomReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th inducedQuotientHomReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th inducedQuotientHomThm) Read[S interface {
+	proof.StructurePhantom
+	group_homomorphism.GroupHomomorphismStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) inducedQuotientHomReading[Car0, Car1] {
+	return inducedQuotientHomReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th inducedQuotientHomReading[Car0, Car1]) At[Type0, Type1 TypePhantom](N Typed[Set[Type0]], M Typed[Set[Type1]]) Fact {
+	return th.fact.At(N, M)
+}
+
 type lagrangeIndexThm struct{ entry *registry.ProofEntry }
 
 func (th lagrangeIndexThm) Entry() *registry.ProofEntry { return th.entry }
@@ -405,6 +577,37 @@ func (th lagrangeIndexThm) Read[S interface {
 
 func (th lagrangeIndexReading[Car0]) At[Type0 TypePhantom](H Typed[Set[Type0]]) Fact {
 	return th.fact.At(H)
+}
+
+type leftCosetImageEqThm struct{ entry *registry.ProofEntry }
+
+func (th leftCosetImageEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th leftCosetImageEqThm) DepName() string { return th.entry.Name }
+
+func (th leftCosetImageEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th leftCosetImageEqThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th leftCosetImageEqThm) At[Type0, Type1 TypePhantom](G Typed[GroupOps[Type0]], f Typed[Fun[Type1, Type0]], S Typed[Set[Type1]], x, y Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(G, f, S, x, y)
+}
+
+type leftCosetImageEqReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th leftCosetImageEqReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th leftCosetImageEqThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) leftCosetImageEqReading[Car0] {
+	return leftCosetImageEqReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th leftCosetImageEqReading[Car0]) At[Type0, Type1 TypePhantom](f Typed[Fun[Type1, Type0]], S Typed[Set[Type1]], x, y *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(f, S, x, y), x, y)
 }
 
 type leftCosetInLeftCosetsThm struct{ entry *registry.ProofEntry }
@@ -666,6 +869,37 @@ func (th leftCosetsFiniteReading) At[Type0 TypePhantom](mul Typed[Op[Type0]], h 
 	return th.fact.At(mul, h)
 }
 
+type leftCosetsFixedByMapThm struct{ entry *registry.ProofEntry }
+
+func (th leftCosetsFixedByMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th leftCosetsFixedByMapThm) DepName() string { return th.entry.Name }
+
+func (th leftCosetsFixedByMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th leftCosetsFixedByMapThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th leftCosetsFixedByMapThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], N Typed[Set[Type0]], f Typed[Fun[Type0, Type0]], u Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(G, N, f, u)
+}
+
+type leftCosetsFixedByMapReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th leftCosetsFixedByMapReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th leftCosetsFixedByMapThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) leftCosetsFixedByMapReading[Car0] {
+	return leftCosetsFixedByMapReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th leftCosetsFixedByMapReading[Car0]) At[Type0 TypePhantom](N Typed[Set[Type0]], f Typed[Fun[Type0, Type0]], u *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(N, f, u), u)
+}
+
 type leftCosetsImageThm struct{ entry *registry.ProofEntry }
 
 func (th leftCosetsImageThm) Entry() *registry.ProofEntry { return th.entry }
@@ -726,6 +960,88 @@ func (th leftCosetsTransversalSizeThm) Read[S interface {
 
 func (th leftCosetsTransversalSizeReading[Car0]) At[Type0 TypePhantom](h, T Typed[Set[Type0]], k Typed[Nat]) Fact {
 	return th.fact.At(h, T, k)
+}
+
+type leftTransversalCoordinatesThm struct{ entry *registry.ProofEntry }
+
+func (th leftTransversalCoordinatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th leftTransversalCoordinatesThm) DepName() string { return th.entry.Name }
+
+func (th leftTransversalCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th leftTransversalCoordinatesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th leftTransversalCoordinatesThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h Typed[Set[Type0]], r Typed[Fun[Set[Type0], Type0]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(G, h, r, x)
+}
+
+type leftTransversalCoordinatesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th leftTransversalCoordinatesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th leftTransversalCoordinatesThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) leftTransversalCoordinatesReading[Car0] {
+	return leftTransversalCoordinatesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th leftTransversalCoordinatesReading[Car0]) At[Type0 TypePhantom](h Typed[Set[Type0]], r Typed[Fun[Set[Type0], Type0]], x *Member[Type0, Car0]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(h, r, x), x)
+}
+
+type leftTransversalDefThm struct{ entry *registry.ProofEntry }
+
+func (th leftTransversalDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th leftTransversalDefThm) DepName() string { return th.entry.Name }
+
+func (th leftTransversalDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th leftTransversalDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th leftTransversalDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th leftTransversalDefThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h Typed[Set[Type0]], r Typed[Fun[Set[Type0], Type0]]) Fact {
+	return th.Inst[Type0]().At(G, h, r)
+}
+
+type leftTransversalExistsThm struct{ entry *registry.ProofEntry }
+
+func (th leftTransversalExistsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th leftTransversalExistsThm) DepName() string { return th.entry.Name }
+
+func (th leftTransversalExistsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th leftTransversalExistsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th leftTransversalExistsThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], h Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(G, h)
+}
+
+type leftTransversalExistsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th leftTransversalExistsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th leftTransversalExistsThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) leftTransversalExistsReading[Car0] {
+	return leftTransversalExistsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th leftTransversalExistsReading[Car0]) At[Type0 TypePhantom](h Typed[Set[Type0]]) Fact {
+	return th.fact.At(h)
 }
 
 type preimageCardThm struct{ entry *registry.ProofEntry }
@@ -849,6 +1165,37 @@ func (th projectionKernelOnReading[Car0]) At[Type0 TypePhantom](N Typed[Set[Type
 	return th.fact.At(N)
 }
 
+type quotientAbelianGroupOnThm struct{ entry *registry.ProofEntry }
+
+func (th quotientAbelianGroupOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientAbelianGroupOnThm) DepName() string { return th.entry.Name }
+
+func (th quotientAbelianGroupOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientAbelianGroupOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th quotientAbelianGroupOnThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], N Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(G, N)
+}
+
+type quotientAbelianGroupOnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th quotientAbelianGroupOnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th quotientAbelianGroupOnThm) Read[S interface {
+	proof.StructurePhantom
+	abelian_group.AbelianGroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) quotientAbelianGroupOnReading[Car0] {
+	return quotientAbelianGroupOnReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th quotientAbelianGroupOnReading[Car0]) At[Type0 TypePhantom](N Typed[Set[Type0]]) Fact {
+	return th.fact.At(N)
+}
+
 type quotientGroupThm struct{ entry *registry.ProofEntry }
 
 func (th quotientGroupThm) Entry() *registry.ProofEntry { return th.entry }
@@ -925,6 +1272,37 @@ func (th quotientGroupOnThm) Read[S interface {
 }
 
 func (th quotientGroupOnReading[Car0]) At[Type0 TypePhantom](N Typed[Set[Type0]]) Fact {
+	return th.fact.At(N)
+}
+
+type quotientProjectionOnThm struct{ entry *registry.ProofEntry }
+
+func (th quotientProjectionOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientProjectionOnThm) DepName() string { return th.entry.Name }
+
+func (th quotientProjectionOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientProjectionOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th quotientProjectionOnThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], N Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(G, N)
+}
+
+type quotientProjectionOnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th quotientProjectionOnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th quotientProjectionOnThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) quotientProjectionOnReading[Car0] {
+	return quotientProjectionOnReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th quotientProjectionOnReading[Car0]) At[Type0 TypePhantom](N Typed[Set[Type0]]) Fact {
 	return th.fact.At(N)
 }
 

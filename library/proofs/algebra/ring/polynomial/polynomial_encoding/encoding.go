@@ -38,7 +38,7 @@ var DecodeEncode = decodeEncodeThm{family.Add(registry.ProofEntry{
 			supported Fact,
 		) {
 			slots := a.Conjuncts(
-				MonomialSlots.At(n, d),
+				monomialSlots.At(n, d),
 				"the listing is distinct",
 				"it lists the bounded monomials",
 				"the slot of a bounded monomial lies below the coefficient count",

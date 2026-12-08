@@ -7,8 +7,8 @@ package visualize
 //
 // Two pages draw what the files under data/ hold. index.html is the
 // family graph, and proof.html a unit's graph, the unit named by the
-// address (proof.html?m=<family>.<Name>). Neither holds a graph: a page
-// asks for its data and paints it.
+// address (proof?m=<family>.<Name>). Neither holds a graph: a page asks
+// for its data and paints it.
 //
 // What is said of a unit is held once, with its family, in
 // data/family/<family>.json: its statement, its gloss, its stratum, what
@@ -23,11 +23,15 @@ package visualize
 // A unit the site is told to give a page of its own (Site.Own) has one
 // besides, member/<family>/<Name>.html: proof.html written for that
 // unit, with what the script paints on opening written in it as well
-// (ownpage.go).
+// (ownpage.go). Every link the site writes to such a unit leads to that
+// page; proof.html naming it still draws it.
 //
-// The pages' links are relative, so the site reads the same under any
-// address it is published at; a search is the page's own, over the
-// families' files.
+// A page is read at its path without ".html" (pageAddress), proof for
+// proof.html and the directory for index.html, the address the site is
+// served at here (Site.ServeHTTP) and where it is published, and every
+// link the site writes to a page names that address. The pages' links
+// are relative, so the site reads the same under any address it is
+// published at; a search is the page's own, over the families' files.
 
 import (
 	"encoding/json"
@@ -325,26 +329,34 @@ func (fold *_Fold) citers() map[string][]string {
 
 // page is a page of the site: its template with the notice — the
 // command that serves or writes the site — and with what both pages
-// share (siteFragment), which reads the data and searches it. A
-// template missing a slot is a defect of the tree, not of input.
-func page(template, command string) []byte {
+// share (siteFragment), which reads the data and searches it, written
+// with the ids of the units given a page of their own (Own), so that a
+// link the script writes to one leads there. A template missing a slot
+// is a defect of the tree, not of input.
+func (s *Site) page(template string) []byte {
 	for _, slot := range []string{pageNoticeSlot, pageSharedSlot} {
 		if strings.Count(template, slot) != 1 {
 			panic(fmt.Sprintf("visualize: a page template holds %q %d times, not once", slot, strings.Count(template, slot)))
 		}
 	}
+	if strings.Count(siteFragment, siteOwnSlot) != 1 {
+		panic(fmt.Sprintf("visualize: what the pages share holds %q %d times, not once", siteOwnSlot, strings.Count(siteFragment, siteOwnSlot)))
+	}
 	// "--" may not stand inside an HTML comment.
-	notice := fmt.Sprintf("<!-- Written by `%s` from the proof registry (library/visualize). -->", strings.ReplaceAll(command, "--", "‐‐"))
+	notice := fmt.Sprintf("<!-- Written by `%s` from the proof registry (library/visualize). -->", strings.ReplaceAll(s.command, "--", "‐‐"))
+	own := make([]string, 0, len(s.own))
+	own = append(own, slices.Sorted(maps.Keys(s.own))...)
+	shared := strings.Replace(siteFragment, siteOwnSlot, string(encode(own)), 1)
 	filled := strings.Replace(template, pageNoticeSlot, notice, 1)
-	return []byte(strings.Replace(filled, pageSharedSlot, siteFragment, 1))
+	return []byte(strings.Replace(filled, pageSharedSlot, shared, 1))
 }
 
 // proofPage is a member's page (page) with its head's own lines and its
 // sidebar as written: proof.html's are its title alone and nothing, a
 // member's own page's are ownPage's. A template missing a slot is a
 // defect of the tree.
-func proofPage(command, head, side string) []byte {
-	filled := string(page(proofGraphTemplate, command))
+func (s *Site) proofPage(head, side string) []byte {
+	filled := string(s.page(proofGraphTemplate))
 	for _, slot := range [][2]string{{proofHeadSlot, head}, {proofSideSlot, side}} {
 		if strings.Count(filled, slot[0]) != 1 {
 			panic(fmt.Sprintf("visualize: the member's page holds %q %d times, not once", slot[0], strings.Count(filled, slot[0])))
@@ -389,9 +401,9 @@ func (s *Site) Paths() []string {
 func (s *Site) File(path string) ([]byte, error) {
 	switch {
 	case path == siteFamiliesPage:
-		return page(familyGraphTemplate, s.command), nil
+		return s.page(familyGraphTemplate), nil
 	case path == siteProofPage:
-		return proofPage(s.command, "<title>XuGo proof graph</title>", ""), nil
+		return s.proofPage("<title>XuGo proof graph</title>", ""), nil
 	case path == siteFamilies:
 		s.laidOut.Do(func() { s.families, s.familiesErr = s.layout() })
 		return s.families, s.familiesErr
@@ -543,17 +555,28 @@ func sitePage(g *ProofGraph) *SitePage {
 	return p
 }
 
+// pageAddress is the address a page is read at, relative to the site's
+// directory: its path without ".html".
+func pageAddress(path string) string {
+	return strings.TrimSuffix(path, ".html")
+}
+
 // ServeHTTP answers the site's files as they are asked for, "/" being
-// the family graph's page. An answer is never kept by the browser
-// asking: the next asking is of the corpus as it is then.
+// the family graph's page and a path whose last name has no extension
+// the page at that path with ".html" after it (pageAddress); a file is
+// answered at its own path as well. An answer is never kept by the
+// browser asking: the next asking is of the corpus as it is then.
 func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		http.Error(w, "the site is read with GET", http.StatusMethodNotAllowed)
 		return
 	}
 	path := strings.TrimPrefix(r.URL.Path, "/")
-	if path == "" {
+	switch {
+	case path == "":
 		path = siteFamiliesPage
+	case !strings.Contains(path[strings.LastIndex(path, "/")+1:], "."):
+		path += ".html"
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	body, err := s.File(path)

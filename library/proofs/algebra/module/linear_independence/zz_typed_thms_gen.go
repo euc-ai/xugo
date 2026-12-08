@@ -236,6 +236,34 @@ func (th basisWithinSpanningReading[Car0, Car1]) At[Type0, Type1 TypePhantom](in
 	return th.fact.At(inv, S)
 }
 
+type bilinearMapsAgreeOnGeneratorsThm struct{ entry *registry.ProofEntry }
+
+func (th bilinearMapsAgreeOnGeneratorsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th bilinearMapsAgreeOnGeneratorsThm) DepName() string { return th.entry.Name }
+
+func (th bilinearMapsAgreeOnGeneratorsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th bilinearMapsAgreeOnGeneratorsThm) Inst(bindA, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC, bindD)
+}
+
+func (th bilinearMapsAgreeOnGeneratorsThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], W Typed[ModuleOps[Type0, Type3]], E Typed[Set[Type1]], F Typed[Set[Type2]], h, g Typed[Fun2[Type1, Type2, Type3]], x Typed[Type1], y Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2](), TypeBinder.BindD[Type3]()).At(R, M, N, W, E, F, h, g, x, y)
+}
+
+type bilinearMapsAgreeOnGeneratorsReading struct{ fact Fact }
+
+func (th bilinearMapsAgreeOnGeneratorsReading) AsFact() Fact { return th.fact }
+
+func (th bilinearMapsAgreeOnGeneratorsThm) Read(instance any) bilinearMapsAgreeOnGeneratorsReading {
+	return bilinearMapsAgreeOnGeneratorsReading{fact: Read(th.entry, instance)}
+}
+
+func (th bilinearMapsAgreeOnGeneratorsReading) At[Type1, Type2, Type3 TypePhantom](E Typed[Set[Type1]], F Typed[Set[Type2]], g Typed[Fun2[Type1, Type2, Type3]], x *Member[Type1, on.Any], y *Member[Type2, on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(E, F, g, x, y), x, y)
+}
+
 type charactersIndependentThm struct{ entry *registry.ProofEntry }
 
 func (th charactersIndependentThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1108,6 +1136,34 @@ func (th indexedBasisInCarrierReading) At(i Typed[Nat]) Fact {
 	return th.fact.At(i)
 }
 
+type indexedBasisTransportThm struct{ entry *registry.ProofEntry }
+
+func (th indexedBasisTransportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedBasisTransportThm) DepName() string { return th.entry.Name }
+
+func (th indexedBasisTransportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedBasisTransportThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th indexedBasisTransportThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[ModuleOps[Type0, Type2]], f Typed[Fun[Type1, Type2]], n Typed[Nat], e Typed[Fun[Nat, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, M, N, f, n, e)
+}
+
+type indexedBasisTransportReading struct{ fact Fact }
+
+func (th indexedBasisTransportReading) AsFact() Fact { return th.fact }
+
+func (th indexedBasisTransportThm) Read(instance any) indexedBasisTransportReading {
+	return indexedBasisTransportReading{fact: Read(th.entry, instance)}
+}
+
+func (th indexedBasisTransportReading) At[Type1 TypePhantom](n Typed[Nat], e Typed[Fun[Nat, Type1]]) Fact {
+	return th.fact.At(n, e)
+}
+
 type indexedModuleBasisDefThm struct{ entry *registry.ProofEntry }
 
 func (th indexedModuleBasisDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1345,6 +1401,68 @@ func (th spanCombinationsThm) Read[S interface {
 
 func (th spanCombinationsReading[Car0, Car1]) At[Type1 TypePhantom](S Typed[Set[Type1]]) Fact {
 	return th.fact.At(S)
+}
+
+type spanFiniteScalarsThm struct{ entry *registry.ProofEntry }
+
+func (th spanFiniteScalarsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spanFiniteScalarsThm) DepName() string { return th.entry.Name }
+
+func (th spanFiniteScalarsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spanFiniteScalarsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th spanFiniteScalarsThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], S Typed[Set[Type1]], v Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, S, v)
+}
+
+type spanFiniteScalarsReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th spanFiniteScalarsReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th spanFiniteScalarsThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) spanFiniteScalarsReading[Car0, Car1] {
+	return spanFiniteScalarsReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th spanFiniteScalarsReading[Car0, Car1]) At[Type1 TypePhantom](S Typed[Set[Type1]], v Typed[Type1]) Fact {
+	return th.fact.At(S, v)
+}
+
+type spanFiniteScalarsJointlyThm struct{ entry *registry.ProofEntry }
+
+func (th spanFiniteScalarsJointlyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th spanFiniteScalarsJointlyThm) DepName() string { return th.entry.Name }
+
+func (th spanFiniteScalarsJointlyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th spanFiniteScalarsJointlyThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th spanFiniteScalarsJointlyThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], S, P Typed[Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, S, P)
+}
+
+type spanFiniteScalarsJointlyReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th spanFiniteScalarsJointlyReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th spanFiniteScalarsJointlyThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) spanFiniteScalarsJointlyReading[Car0, Car1] {
+	return spanFiniteScalarsJointlyReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th spanFiniteScalarsJointlyReading[Car0, Car1]) At[Type1 TypePhantom](S, P Typed[Set[Type1]]) Fact {
+	return th.fact.At(S, P)
 }
 
 type spanInsertKernelThm struct{ entry *registry.ProofEntry }

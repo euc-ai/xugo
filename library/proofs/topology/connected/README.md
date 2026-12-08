@@ -31,6 +31,9 @@ connected set and its closure is connected, since an open set meeting
 the closure meets the set; so the closure is. A connected set lies
 inside or outside any set both open and closed, and a space is
 connected exactly when its only such sets are the empty set and itself.
+A connected set holding a point of an open set and a point of the space
+outside its closure meets its frontier, since otherwise the open set and
+the space outside its closure would split it.
 
 | member | statement |
 |---|---|
@@ -42,6 +45,7 @@ connected exactly when its only such sets are the empty set and itself.
 | `ConnectedClosure` | `connected_in(s) ⇒ connected_in(closure(s))` |
 | `ConnectedClopen` | `connected_in(T, c) ∧ t ∈ T ∧ closed_in(T, t) ⇒ c ⊆ t ∨ c ∩ t = ∅` |
 | `ConnectedIffNoClopen` | `connected_in(T, ⋃T) ⇔ ∀t. t ∈ T ∧ closed_in(T, t) ⇒ t = ∅ ∨ t = ⋃T` |
+| `ConnectedCrossesFrontier` | `u ∈ T ∧ connected_in(k) ∧ x ∈ k ∧ x ∈ u ∧ y ∈ k ∧ y ∈ ⋃T ∖ closure(u) ⇒ k ∩ frontier(u) ≠ ∅` |
 
 ## Components
 

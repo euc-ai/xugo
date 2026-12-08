@@ -120,13 +120,14 @@ func TestRecordNormal_TableIsTheDoors(t *testing.T) {
 	}
 }
 
-// TestRecordNormal_ReadingsBuildNoProof: the readings view computes its
-// laws in the instance normal form from the record equations'
-// statements, so computing them builds no entry's proof. The child is
-// this test binary reading the laws of module.RegularModuleOn's
-// structure through it — the step every level of the view's walk takes
-// — in a fresh process, where no earlier test has computed a reading or
-// built an entry; it fails when the record step did not fire
+// TestRecordNormal_ReadingsBuildNoProof: a law read through a
+// projection is computed in the instance normal form from the record
+// equations' statements, so computing it builds no entry's proof. The
+// child is this test binary reading the laws of
+// module.RegularModuleOn's structure through it — the step every hop
+// of a chain takes — in a fresh process, where no earlier test has
+// computed a reading or built an entry; it fails when the record step
+// did not fire
 // (module.SmulOne read through module.RegularModuleOn states
 // `mk_module(…).carrier` and `mk_module(…).smul` without it) or when an
 // entry was built, naming the entries.
@@ -139,7 +140,7 @@ func TestRecordNormal_ReadingsBuildNoProof(t *testing.T) {
 			fmt.Fprintln(os.Stderr, "module.SmulOne is not read through module.RegularModuleOn at the ring's own fields")
 			os.Exit(1)
 		}
-		exitIfBuilt("computing the readings view")
+		exitIfBuilt("reading the laws through a projection")
 		os.Exit(0)
 	}
 	inFreshProcess(t, "TestRecordNormal_ReadingsBuildNoProof", "XUGO_TEST_READINGS_CHILD")

@@ -160,6 +160,33 @@ var AlgebraicElementsClosed = algebraicElementsClosedThm{family.Add(registry.Pro
 	}),
 })}
 
+// AlgebraicElementsAlgebraicallyClosed — the elements of an algebraically
+// closed field M algebraic over a subfield k form an algebraically closed
+// field under the operations of M: they are a subfield of M
+// (AlgebraicElementsSubfield), and a polynomial of positive degree over them
+// has a root among them (AlgebraicElementsClosed).
+var AlgebraicElementsAlgebraicallyClosed = algebraicElementsAlgebraicallyClosedThm{family.Add(registry.ProofEntry{
+	Name: "AlgebraicElementsAlgebraicallyClosed",
+	Key:  "prop_81401df10562524c",
+	Build: family.Theorem(Statement{
+		Binders:    "∀M:field_on(A). ∀k:set(A).",
+		Hypotheses: []string{"algebraically_closed_field(M)", "subfield(M, k)"},
+		Conclusion: "algebraically_closed_field_on(restrict_field(M, algebraic_elements(M, k)))",
+	}, func(a *Argument, M field.FieldFact[on.M], k *Expr[Set[A]], closed, subk Fact) {
+		a.Show(
+			"the algebraic elements form a subfield, hence a "+
+				"field, and hold a root of each polynomial over them",
+			By(
+				closed,
+				subk,
+				algebraic_element.AlgebraicElementsSubfield.Read(M).At(k),
+				field.SubfieldFieldOn.Read(M).At(a.TermAs[Set[A]]("algebraic_elements(M, k)")),
+				AlgebraicElementsClosed.Read(M).AsFact().At(k),
+				AlgebraicallyClosedFieldOn.At(
+					a.TermAs[FieldOps[A]]("restrict_field(M, algebraic_elements(M, k))"))))
+	}),
+})}
+
 // RootsDivideDegreePower — the Nullstellensatz in one variable: over an
 // algebraically closed field, a nonzero polynomial whose roots are all roots
 // of q divides q to the power of its degree. By induction on the degree, a
@@ -446,6 +473,133 @@ var RootAvoidance = rootAvoidanceThm{family.Add(registry.ProofEntry{
 					By(notDivides, RootsDivideDegreePower.Read(closed).At(p, q), pOver, qOver, nonzero, inclusion))
 			})
 	}),
+})}
+
+// NthRootInClosedField — in an algebraically closed field a nonzero member u
+// has an n-th root for every positive n, n a multiple of the
+// characteristic included: a root w of Xⁿ − u, a polynomial of positive
+// degree, has wⁿ = u, and w is not zero since u is not.
+var NthRootInClosedField = nthRootInClosedFieldThm{family.Add(registry.ProofEntry{
+	Name: "NthRootInClosedField",
+	Key:  "prop_4814ff65e76678b3",
+	Build: family.Theorem(Statement{
+		Binders: "∀F:field_on(A). ∀u:A. ∀n:num.",
+		Hypotheses: []string{
+			"algebraically_closed_field(F)",
+			"u ∈ F.carrier",
+			"u ≠ F.zero",
+			"0 < n",
+		},
+		Conclusion: "∃w:A. w ∈ F.carrier ∧ w ≠ F.zero ∧ monoid_pow(F.mul, F.one, w, n) = u",
+	},
+		func(
+			a *Argument,
+			F field.FieldFact[on.F],
+			u *Expr[A],
+			n *Expr[Nat],
+			closed, member, nonzero, positive Fact,
+		) {
+			ring := field.RingOn.Read(F)
+			zero := a.TermAs[A]("F.zero")
+			carrier := a.TermAs[Set[A]]("F.carrier")
+			monomial := a.TermAs[Fun[Nat, A]]("basis_vector(F.zero, F.one, n)")
+			constant := a.TermAs[Fun[Nat, A]]("vec_scalar_mul(F.mul, u, basis_vector(F.zero, F.one, 0))")
+			p, pDef := a.LetAs[Fun[Nat, A]](
+				"p",
+				"vec_sub(F.sub, "+
+					"    basis_vector(F.zero, F.one, n), "+
+					"    vec_scalar_mul(F.mul, u, basis_vector(F.zero, F.one, 0)))",
+			)
+			basis := a.Have(
+				"the two monomials are polynomials over F",
+				"polynomial_over(F.zero, F.carrier, basis_vector(F.zero, F.one, n)) ∧ "+
+					"polynomial_over(F.zero, F.carrier, basis_vector(F.zero, F.one, 0))",
+				By(polynomial.BasisVectorOver.Read(ring)))
+			scaled := a.Have(
+				"scalar multiplication gives the constant polynomial u",
+				"polynomial_over(F.zero, F.carrier, vec_scalar_mul(F.mul, u, basis_vector(F.zero, F.one, 0)))",
+				By(basis, member, module.SmulIn.Read(polynomial.PolynomialModuleOn.Read(ring))))
+			over := a.Have(
+				"their difference is the polynomial Xⁿ − u",
+				"polynomial_over(F.zero, F.carrier, p)",
+				By(
+					pDef,
+					basis,
+					scaled,
+					comm_ring.SubIn.Read(polynomial.PolynomialRingOn.Read(ring)),
+					polynomial.PolynomialRingDef))
+			nNonzero := a.Have(
+				"the leading exponent differs from zero",
+				"n ≠ 0",
+				ByArith(positive))
+			top := a.Have(
+				"at the positive exponent n the leading coefficient is one",
+				"p(n) = F.one",
+				Derive(func(b *Argument) {
+					coeff := b.Have(
+						"the n-th coefficient subtracts the contribution of the constant term",
+						"p(n) = F.sub(COND(n = n, F.one, F.zero), F.mul(u, COND(n = 0, F.one, F.zero)))",
+						pDef.Rw(),
+						Simp(Fwd(vec_space.VecSubDef), Fwd(vec_space.VecScalarMulDef), Fwd(vec_space.BasisVectorDef)),
+						Basic())
+					low := b.Have(
+						"the constant has no coefficient at n",
+						"COND(n = 0, F.one, F.zero) = F.zero",
+						By(nNonzero))
+					simple := b.Have(
+						"subtracting the zero coefficient keeps one",
+						"F.sub(F.one, F.mul(u, F.zero)) = F.one",
+						ByArith(F, member, comm_ring.OneIn.Read(ring)))
+					b.Show(
+						"substitute at the leading term",
+						By(coeff, low, simple))
+				}))
+			atLeastOne := a.Have(
+				"the nonzero coefficient is beyond the constant term",
+				"1 ≤ n",
+				ByArith(positive))
+			nonconstant := a.Have(
+				"p does not vanish from index one onward",
+				"¬vec⟨1⟩(F.zero, p)",
+				By(
+					atLeastOne,
+					top,
+					field.OneNotZeroOn.Read(F),
+					vec_space.VecDef.Inst[A]().At(zero, a.TermAs[Nat]("1"), p)))
+			degree := a.Have(
+				"p consequently has positive degree",
+				"0 < polynomial_degree(F.zero, p)",
+				ByArith(over, nonconstant, polynomial.DegreeZeroIff.At(zero, carrier, p)))
+			w, root := a.ObtainAs[A](
+				"algebraic closedness supplies a zero w of p",
+				"∃w:A. w ∈ F.carrier ∧ polynomial_eval(F.add, F.zero, F.mul, F.one, p, w) = F.zero",
+				By(closed, over, degree, AlgebraicallyClosedDef))
+			vanishes := a.Have(
+				"evaluation gives wⁿ − u = 0",
+				"F.sub(monoid_pow(F.mul, F.one, w, n), u) = F.zero",
+				By(
+					root,
+					pDef,
+					member,
+					basis,
+					scaled,
+					polynomial_evaluation.EvalSub.Read(ring).AsFact().At(monomial, constant, w),
+					polynomial_evaluation.EvalBasisVector.Read(ring).AsFact().At(n, w),
+					polynomial_evaluation.EvalConstant.Read(ring).AsFact().At(u, w)))
+			power := a.Have(
+				"the root has the required n-th power",
+				"monoid_pow(F.mul, F.one, w, n) = u",
+				ByArith(
+					F,
+					vanishes,
+					member,
+					root,
+					comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(ring)).AsFact().At(w, n)))
+			a.Show(
+				"the root is nonzero since its power is u, and a positive power of zero is zero",
+				Witness(w),
+				By(Normalized, root, power, nonzero, comm_ring.ZeroPowOn.Read(ring).At(n), positive))
+		}),
 })}
 
 // NonzeroValue — over an algebraically closed field a polynomial takes a

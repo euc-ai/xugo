@@ -104,7 +104,7 @@ var RegularFunctionFieldInAmbient = regularFunctionFieldInAmbientThm{family.Add(
 		perfect := a.Have(
 			"k stays perfect: restricting M to K and then to k is restricting M to k",
 			"perfect_field(restrict_field(M, k))",
-			Unfold(field.RestrictFieldDef))
+			By(Normalized, inRestriction[3], field.RestrictFieldTwice.At(ops, K, k)))
 		generated := a.Have(
 			"The finite set generating K in the restriction generates it in M",
 			"∃E:set(A). finite(E) ∧ E ⊆ K ∧ field_adjoin(M, k, E) = K",
@@ -238,7 +238,7 @@ var RegularFunctionFieldInRestriction = regularFunctionFieldInRestrictionThm{fam
 		perfect := a.Have(
 			"k stays perfect: restricting M to K and then to k is restricting M to k",
 			"perfect_field(restrict_field(restrict_field(M, K), k))",
-			Unfold(field.RestrictFieldDef))
+			By(Normalized, inAmbient, field.RestrictFieldTwice.At(ops, K, k)))
 		generated := a.Have(
 			"The finite set generating K in M generates it in the restriction",
 			"∃E:set(A). finite(E) ∧ E ⊆ K ∧ field_adjoin(restrict_field(M, K), k, E) = K",

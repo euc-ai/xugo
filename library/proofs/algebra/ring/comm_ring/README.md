@@ -1,11 +1,11 @@
 # comm_ring — a commutative ring with one
 
 A ring is one `R:ring_ops(A)` record holding `add`, `zero`, `neg`,
-`mul`, `one`, `sub` and `carrier`. The predicate `comm_ring_on(R)`
-states the ring axioms on `R.carrier`. The whole-type predicate
-`comm_ring(R)` states the original unguarded axioms on every element of
-A, using the same operation fields. Its meaning does not depend on
-`R.carrier`.
+`mul`, `one`, `sub` and `carrier`. The predicate `comm_ring_on(R)` says
+that R is a ring on `R.carrier` (`ring_on(R)`, the ring chapter) whose
+product commutes there. The whole-type predicate `comm_ring(R)` says the
+same of `ring(R)` on every element of A, using the same operation
+fields. Its meaning does not depend on `R.carrier`.
 
 The additive group is `additive_group(R)`. Multiplication and its
 identity give the commutative monoid. Under a record binder the fields
@@ -22,30 +22,35 @@ ring of its own through `restrict_ring(R, S)`; quotients and
 localizations supply their own records. Below, c denotes
 `R.carrier`.
 
-The predicate `characteristic_zero(R)` says that no positive natural
-multiple of `R.one` under addition is `R.zero`; it is stated directly in
-the ring operations.
+The characteristic of a ring, `characteristic_zero(R)` and
+`ring_prime_characteristic(R, p)`, reads only its addition, zero and one,
+and is defined in the ring chapter.
 
 ## The structures and their axioms
 
 Every law of the ring is proved once, for a commutative ring on a SET —
-`comm_ring_on(R)`, an abelian group on `R.carrier`
-under the addition, a commutative monoid on `R.carrier` under the multiplication,
-distributivity and the subtraction law for the members of `R.carrier` — and
-stated beside it for the whole type, where it reads unguarded: the
-whole-type ring is the ring on `𝕌`, and its law is the view of the
-set's. The three projections are axioms or laws of each form, and the
-closure laws say which terms a proof forms lie in `R.carrier`. The fold laws
+`comm_ring_on(R)`, a ring on `R.carrier` whose product commutes for the
+members of `R.carrier` — and stated beside it for the whole type, where
+it reads unguarded: the whole-type ring is the ring on `𝕌`, and its law
+is the view of the set's. The ring and commutativity are the axioms; the
+additive group, the commutative multiplicative monoid, distributivity
+and the subtraction law are laws read through the ring, and the closure
+laws say which terms a proof forms lie in `R.carrier`. In its monoid
+form a commutative ring is an abelian group and a commutative monoid
+joined by one distributive law: commutativity gives the other. The fold laws
 stay on the whole type, where the fold lives. A quotient ring and a
 localization are rings on sets and nothing else, and they read every
 law here at their classes.
 
 | member | statement |
 |---|---|
-| `CommRing` | `comm_ring(R)` ⇔ the additive group, the multiplicative monoid, `R.mul(x, R.add(y, z)) = R.add(R.mul(x, y), R.mul(x, z))` and `R.sub(x, y) = R.add(x, R.neg(y))` |
-| `CommRingOn` | `comm_ring_on(R)` ⇔ the abelian group on `R.carrier`, the multiplicative monoid on `R.carrier`, distributivity and the subtraction law for members of `R.carrier` |
+| `CommRing` | `comm_ring(R) ⇔ ring(R) ∧ (∀x y:A. R.mul(x, y) = R.mul(y, x))` |
+| `CommRingOn` | `comm_ring_on(R) ⇔ ring_on(R) ∧` the product commutes for members of `R.carrier` |
 | `CommRingOnUniverse` | `comm_ring(R) ⇔ comm_ring_on(restrict_ring(R, 𝕌))` |
-| `CharacteristicZeroDef` | `characteristic_zero(R)` ⇔ every positive natural additive power of `R.one` is nonzero |
+| `Ring`, `RingOn` | `ring(R)`, `ring_on(R)` |
+| `MulComm`, `MulCommOn` | `x * y = y * x`, on the whole type and for members of `R.carrier` |
+| `CommRingOnMonoidIff` | `comm_ring_on(R)` ⇔ the abelian group on `R.carrier`, the commutative monoid `comm_monoid_on(R.carrier, R.mul, R.one)`, `x * (y + z) = x * y + x * z` and `x - y = x + -y` for its members |
+| `CommRingMonoidIff` | `comm_ring(R)` ⇔ `abelian_group(additive_group(R))`, `comm_monoid(R.mul, R.one)`, distributivity and the subtraction law on all of A |
 | `AddGroup` | `abelian_group(additive_group(R))` |
 | `AddGroupOn` | `abelian_group_on(additive_group(R))` |
 | `AddMonoid` | `comm_monoid(R.add, R.zero)` |
@@ -61,6 +66,8 @@ law here at their classes.
 |---|---|---|
 | `LeftDistrib` | `LeftDistribOn` | `x * (y + z) = x * y + x * z` |
 | `SubAddNeg` | `SubAddNegOn` | `x - y = x + -y` |
+| — | `SubAddCancelOn` | `x - y + y = x` |
+| — | `SubEqZeroIffOn` | `x - y = R.zero ⇔ x = y` |
 
 ## Subrings
 
@@ -79,6 +86,9 @@ on `S` is an instance of the ring's on `R.carrier`.
 | `SubringRestrict` | `subring(R, S) ∧ S ⊆ T ⇒ subring(restrict_ring(R, T), S)` |
 | `SubringRingOn` | `subring(R, S) ⇔ S ⊆ R.carrier ∧ comm_ring_on(restrict_ring(R, S))` |
 | `CarrierSubring` | `subring(R, R.carrier)` |
+| `MulOntoSubringIff` | multiplication by u maps a subring S onto itself exactly when u is a unit of S |
+| `SubringOfRestrict` | `X ⊆ R.carrier ∧ subring(restrict_ring(R, X), P) ⇒ subring(R, P)` |
+| `ChainUnionSubring` | the union of a nonempty chain of subrings is a subring |
 
 ## What the two operations say to each other
 
@@ -103,20 +113,20 @@ and `(−x)·(−x) = x·x` — and an odd power keeps it.
 |---|---|
 | `NegPowEven` | `monoid_pow(R.mul, R.one, -x, 2 * n) = monoid_pow(R.mul, R.one, x, 2 * n)` |
 | `NegPowOdd` | `monoid_pow(R.mul, R.one, -x, 2 * n + 1) = -monoid_pow(R.mul, R.one, x, 2 * n + 1)` |
+| `ZeroPowOn` | a positive power of zero is zero |
 
 ## The alternating signs
 
-The alternating signs one, −one, one, … are `alternating_sign(i)`
-(`AlternatingSignDef`: one at 0, each sign the negation of the one
-before), written under the ring with its one and negation implicit; a
-double complex's total boundary carries them on its vertical part.
+The alternating signs one, −one, one, … are `alternating_sign(i)`, the
+ring's one negated i times (`group.AlternatingSignDef`), written under
+the ring with its one and negation implicit; a double complex's total
+boundary carries them on its vertical part.
 They lie in the carrier, follow the exponent law, square to one, and
 cancel in adjacent pairs.
 
 | member | statement |
 |---|---|
-| `AlternatingSignDef` | `alternating_sign(one, neg, i)`: one at 0, negated at each step |
-| `AlternatingSignIn` | every sign lies in `R.carrier` |
+| `AlternatingSignIn` | every sign lies in `R.carrier`: `group.AlternatingSignIn` at the additive group and `R.one` |
 | `AlternatingSignAdd` | `alternating_sign(p + j) = alternating_sign(p) * alternating_sign(j)` |
 | `AlternatingSignSquare` | `alternating_sign(n) * alternating_sign(n) = R.one` |
 | `AlternatingSignSuc` | `alternating_sign(n + 1) + alternating_sign(n) = R.zero` |
@@ -145,3 +155,20 @@ ring are the fold mechanism read at these laws.
 | `NeutralAdd` | `neutral_elem(R.add) = R.zero` |
 | `MonoidalMul` | `monoidal_op(R.mul)` |
 | `NeutralMul` | `neutral_elem(R.mul) = R.one` |
+
+## Finite sums in a ring
+
+A ring's finite sum is `module_sum(R.add, R.zero, s, F)`, the finite sum
+of its additive monoid (`finite_sum`, read at `AddMonoidOn`). A factor
+common to every term comes out of the sum in any ring
+(`ring.LeftDistribSumOn`), and so do the binomial theorem and the
+additivity of the p-th power in prime characteristic p for two members
+that commute (`ring.BinomialTheoremCommuting`, `ring.FrobeniusCommuting`);
+in a commutative ring any two members do.
+
+| member | statement |
+|---|---|
+| `NatSumNumeral` | `finite(s)` ⇒ the numeral of `nat_sum(s, m)` is `module_sum(R.add, R.zero, s, λi. monoid_pow(R.add, R.zero, R.one, m(i)))`: `finite_sum.PowNatSum` at the additive monoid |
+| `GeometricSum` | `w ∈ R.carrier` ⇒ `(w - R.one) * module_sum(R.add, R.zero, {a \| a < n}, λa. monoid_pow(R.mul, R.one, w, a)) = monoid_pow(R.mul, R.one, w, n) - R.one`: by induction on n, the range below suc(n) is the range below n with n laid in (`finite_sum.ModuleSumInsert`), and (w − 1)·wⁿ = wⁿ⁺¹ − wⁿ telescopes |
+| `BinomialTheoremRing` | `a, b ∈ R.carrier` ⇒ `(a + b)ⁿ` is the fold over `0 .. n` of the binomial terms $\binom{n}{j} a^j b^{n-j}$: a and b commute, so `ring.BinomialTheoremCommuting` expands the power, and its finite sum is the fold |
+| `FrobeniusAdditive` | `ring_prime_characteristic(R, p)`, `a, b ∈ R.carrier` ⇒ `(a + b)^p = a^p + b^p`: a and b commute, so `ring.FrobeniusCommuting` applies |

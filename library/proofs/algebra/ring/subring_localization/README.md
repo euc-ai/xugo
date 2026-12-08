@@ -52,4 +52,8 @@ subring of L, `subring(field_ring(L), S)`.
 | `LocalExtensionLaws` | extension to S_m takes S to S_m, is multiplicative on invertible ideals and keeps their inverses, takes m to the maximal ideal, a proper ideal inside S_m, and takes an ideal holding a member off m to S_m |
 | `LocalHoldsSignedPowers` | S_m holds every signed power of an invertible ideal inside S but not inside m |
 | `LocalPowerContraction` | for p maximal and invertible, the n-th power of the maximal ideal of S_p meets S in pⁿ |
-| `OrderAtChartPoint` | at the invertible ideal p of a k-rational point of S, L the field of fractions and every S/aS finite-dimensional, each nonzero f generates exactly one integer power of the maximal ideal of S_p, the powers decrease strictly, and an exponent so chosen is a valuation |
+| `OrderAtChartPoint` | at the invertible ideal p of a k-rational point of S, L the field of fractions and every S/aS finite-dimensional, each nonzero f generates exactly one integer power of the maximal ideal of S_p, the powers decrease strictly, each member of p off p² generates that maximal ideal and p has one, and an exponent so chosen is a valuation, at least 0 exactly on the localization |
+| `IntersectionOfMaximalLocalizations` | a subring of a field is the intersection of its localizations at its maximal ideals: an element of the field lies in the subring exactly when it lies in the localization at every maximal ideal |
+| `SubringLocalizationAtZero` | the localization of S at the zero ideal is the subfield S generates: subring_localization(F, S, {0}) = field_adjoin(F, S, ∅) |
+| `LocalizationImage` | a ring isomorphism carries the localization of S at q onto the localization of the image of S at the image of q |
+| `SubfieldLocalization` | inside a subfield holding a subring S, the localization of S at a prime is the same taken in the subfield or in the whole field, and lies in the subfield |

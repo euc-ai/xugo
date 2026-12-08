@@ -66,11 +66,12 @@ var (
 )
 
 // The operations: six by primitive recursion over the two
-// constructors, and four more: `list_distinct` and `list_sum`, the
+// constructors, and five more: `list_distinct` and `list_sum`, the
 // notions the listing
-// correspondence (sets/listing) reads a list through, and
+// correspondence (sets/listing) reads a list through,
 // `list_product` and the relation `list_permutation`, the two factorization
-// into primes (nat_num/nat_prime) is stated with. A
+// into primes (nat_num/nat_prime) is stated with, and `list_monoid_product`,
+// the product of a list in a monoid. A
 // definition that spells a sibling constant names the sibling's entry
 // in Deps: the dependency is real, and Go's init order is not
 // declaration order.
@@ -210,6 +211,24 @@ var ListProductDef = listProductDefThm{family.Define(registry.DefEntry{
 	Type:  "list(num) → num",
 	Equations: []string{
 		"∀l:list(num). list_product(l) = list_fold((*), l, 1)",
+	},
+	Deps: []registry.EntryLike{ListFoldDef},
+})}
+
+// ListMonoidProductDef — the product of a list in a monoid with operation op
+// and unit e: the fold at op with its arguments exchanged, started at e, so
+// that the product of cons(h, t) is the product of t times h, each entry
+// multiplying on the right. list_product's twin over any monoid; in a
+// commutative one the order is immaterial (CommMonoidFold and the members
+// after it).
+var ListMonoidProductDef = listMonoidProductDefThm{family.Define(registry.DefEntry{
+	Name:  "ListMonoidProductDef",
+	Key:   "prop_90aa388d530bc1d0",
+	Const: "list_monoid_product",
+	Type:  "(A → A → A) → A → list(A) → A",
+	Equations: []string{
+		"∀op:(A → A → A). ∀e:A. ∀l:list(A). " +
+			"    list_monoid_product(op, e, l) = list_fold(λy:A. λz:A. op(z, y), l, e)",
 	},
 	Deps: []registry.EntryLike{ListFoldDef},
 })}

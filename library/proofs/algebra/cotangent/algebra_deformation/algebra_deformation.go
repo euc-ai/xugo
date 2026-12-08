@@ -25,8 +25,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/square_zero_classification"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/standard_resolution"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/transitivity"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/flat_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -186,7 +188,7 @@ var SplitExtensionClassZero = splitExtensionClassZeroThm{family.Add(registry.Pro
 		cohomology_one.ConormalToCocycleDef,
 		standard_resolution.StandardEpsHom,
 		cotangent_complex.CotangentCohomologyDef,
-		chain_complex.CohomologyModuleDef,
+		cochain_complex.CohomologyModuleDef,
 		submodule.QuotientModuleDef,
 		functions.InverseOnLeft,
 		functions.InjectiveOnDef,
@@ -427,8 +429,8 @@ var PushoutClassIsCoefficientMap = pushoutClassIsCoefficientMapThm{family.Add(re
 		cohomology_one.ConormalClassDef,
 		cotangent_complex.CotangentCochainDef,
 		cotangent_complex.CotangentCochainComplex,
-		chain_complex.CohomologyMapDef,
-		chain_complex.CoboundariesDef,
+		cochain_complex.CohomologyMapDef,
+		cochain_complex.CoboundariesDef,
 		module_homomorphism.HomSum,
 		module_homomorphism.HomSmul,
 		module_homomorphism.HomZero,
@@ -489,15 +491,15 @@ var CohomologyCoefficientRestriction = cohomologyCoefficientRestrictionThm{famil
 		cotangent_complex.CotangentCoefficientRestriction,
 		cotangent_complex.CotangentCohomologyDef,
 		cotangent_complex.CotangentCochainDef,
-		chain_complex.CohomologyModuleDef,
-		chain_complex.CocyclesDef,
-		chain_complex.CoboundariesDef,
+		cochain_complex.CohomologyModuleDef,
+		cochain_complex.CocyclesDef,
+		cochain_complex.CoboundariesDef,
 		chain_complex.ComplexModuleDef,
 		submodule.QuotientModuleDef,
 		module_record.RestrictModuleDef,
 		function_module.FunModuleDef,
 		partial_derivative.FreeAlgebraJacobianTransposeDef,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 		ring_homomorphism.MapOne,
 		ring_homomorphism.AdditiveHomomorphism,
 	},
@@ -553,9 +555,9 @@ var SurjectiveBaseDerivationsZero = surjectiveBaseDerivationsZeroThm{family.Add(
 		standard_resolution.StandardEpsHom,
 		function_module.FunModuleDef,
 		cotangent_complex.CotangentCohomologyDef,
-		chain_complex.CohomologyModuleDef,
-		chain_complex.CocyclesDef,
-		chain_complex.CoboundariesDef,
+		cochain_complex.CohomologyModuleDef,
+		cochain_complex.CocyclesDef,
+		cochain_complex.CoboundariesDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +
@@ -601,7 +603,7 @@ var RestrictionMapInjective = restrictionMapInjectiveThm{family.Add(registry.Pro
 		SurjectiveBaseDerivationsZero,
 		transitivity.CotangentCohomologyTransitivity,
 		transitivity.CoTransitivityLeftMapDef,
-		chain_complex.CohomologyMapHom,
+		cochain_complex.CohomologyMapHom,
 		cotangent_complex.CotangentMapsDualAgreement,
 		module_homomorphism.KernelTrivialIffInjective,
 		module_homomorphism.ExactAtDef,
@@ -661,7 +663,7 @@ var RightMapIsPullback = rightMapIsPullbackThm{family.Add(registry.ProofEntry{
 		square_zero_extension.ExtractConormalDef,
 		cohomology_one.ConormalToCocycleDef,
 		cohomology_one.ConormalClassDef,
-		chain_complex.CohomologyMapDef,
+		cochain_complex.CohomologyMapDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +
@@ -780,7 +782,7 @@ var TowerExtensionTorsor = towerExtensionTorsorThm{family.Add(registry.ProofEntr
 		transitivity.CotangentCohomologyTransitivity,
 		transitivity.CoTransitivityRightMapDef,
 		transitivity.CoTransitivityLeftMapDef,
-		chain_complex.CohomologyMapHom,
+		cochain_complex.CohomologyMapHom,
 		cotangent_complex.CotangentMapsDualAgreement,
 		cotangent_complex.CotangentCohomologyModuleOn,
 		module.AddGroupOn,

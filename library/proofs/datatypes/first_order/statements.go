@@ -897,6 +897,20 @@ var EnvOKEmpty = envOKEmptyThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// EnvOKUniverse — an environment is legal on every name exactly when each of
+// its values lies in the carrier: legality on 𝕌 asks for a carrier value at
+// every name.
+var EnvOKUniverse = envOKUniverseThm{family.Add(registry.ProofEntry{
+	Name: "EnvOKUniverse",
+	Key:  "prop_614645ae6906dce7",
+	Build: family.Theorem("∀X:set(A). ∀ρ:(num → A). fo_env_ok(X, 𝕌, ρ) ⇔ ∀v:num. ρ(v) ∈ X",
+		func(a *Argument, X *Expr[Set[A]], ρ *Arrow[Nat, A]) {
+			a.Show(
+				"every name lies in the universal support",
+				BySets(EnvOKDef.At(X, a.TermAs[Set[Nat]]("𝕌"), ρ)))
+		}),
+})}
+
 // AllRangeDef — universally quantify a consecutive block of distinct names.
 var AllRangeDef = allRangeDefThm{family.Define(registry.DefEntry{
 	Name: "AllRangeDef", Const: "fo_all_range", Type: "num → num → fo_formula(A) → fo_formula(A)",

@@ -12,7 +12,7 @@ var MeasurableFunctionsDef = measurableFunctionsDefThm{family.Define(registry.De
 	Equations: []string{
 		"∀Ω:set(A). ∀S:set(set(A)). " +
 			"    measurable_functions(Ω, S) = " +
-			"    {f:(A → complex) | complex_measurable(Ω, S, f) ∧ (∀x:A. x ∉ Ω ⇒ f(x) = complex_of_real(&0))}",
+			"    {f:(A → complex) | complex_measurable(Ω, S, f) ∧ (∀x:A. x ∉ Ω ⇒ f(x) = &0)}",
 	},
 })}
 
@@ -38,8 +38,7 @@ var NullFunctionsDef = nullFunctionsDefThm{family.Define(registry.DefEntry{
 	Equations: []string{
 		"∀Ω:set(A). ∀S:set(set(A)). ∀μ:(set(A) → extended_nonneg_real). " +
 			"    null_functions(Ω, S, μ) = " +
-			"    {f:(A → complex) | " +
-			"        f ∈ measurable_functions(Ω, S) ∧ measure_ae(Ω, S, μ, λx:A. f(x) = complex_of_real(&0))}",
+			"    {f:(A → complex) | f ∈ measurable_functions(Ω, S) ∧ measure_ae(Ω, S, μ, λx:A. f(x) = &0)}",
 	},
 })}
 
@@ -76,7 +75,7 @@ var AEClassDef = aEClassDefThm{family.Define(registry.DefEntry{
 		"∀Ω:set(A). ∀S:set(set(A)). ∀μ:(set(A) → extended_nonneg_real). ∀f:(A → complex). " +
 			"    ae_class(Ω, S, μ, f) = " +
 			"    left_coset(measurable_function_module(Ω, S).add, " +
-			"        normalize_on(Ω, complex_of_real(&0), f), " +
+			"        normalize_on(Ω, &0, f), " +
 			"        null_functions(Ω, S, μ))",
 	},
 })}

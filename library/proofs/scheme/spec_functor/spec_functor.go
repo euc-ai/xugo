@@ -51,66 +51,6 @@ var SpecSectionMapDef = specSectionMapDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
-// PreimagePrime — the contraction of a prime ideal of S along a ring
-// homomorphism is a prime ideal of R. A prime ideal is an ideal, and the
-// preimage of an ideal is an ideal; φ sends the one of R to the one of S,
-// which q omits; and φ(x) * φ(y) = φ(x * y), so when x * y lies in the
-// contraction one of φ(x), φ(y) lies in q by its primality.
-var PreimagePrime = preimagePrimeThm{family.Add(registry.ProofEntry{
-	Name: "PreimagePrime",
-	Key:  "prop_9f4f16dc0af069f8",
-	Build: family.Theorem(Statement{
-		Binders: "∀R:comm_ring_on(A). ∀S:comm_ring_on(B). ∀φ:(A → B). ∀q:set(B).",
-		Hypotheses: []string{
-			"ring_homomorphism(R, S, φ)",
-			"prime_ideal(S, q)",
-		},
-		Conclusion: "prime_ideal(R, preimage_on(R.carrier, φ, q))",
-	},
-		func(a *Argument, R comm_ring.CommRingFact[on.R], S comm_ring.CommRingFact[on.S], φ *Arrow[A, B],
-			hom ring_homomorphism.RingHomomorphismFact[on.R, on.S], q *Expr[Set[B]], prime Fact) {
-			ideal := a.Have(
-				"q is an ideal of S",
-				"ring_ideal(S, q)",
-				By(ring_ideal.PrimeIdealIdeal.Read(prime)))
-			contracted := a.Have(
-				"so its contraction is an ideal of R",
-				"ring_ideal(R, preimage_on(R.carrier, φ, q))",
-				By(ring_homomorphism.PreimageIdeal.Read(hom).At(q), ideal))
-			proper := a.Have(
-				"φ sends the one of R to the one of S, which q omits",
-				"R.one ∉ preimage_on(R.carrier, φ, q)",
-				BySets(ring_homomorphism.MapOne.Read(hom), ring_ideal.PrimeIdealProper.Read(prime)))
-			primality := a.Have(
-				"φ(x) * φ(y) = φ(x * y) lies in q, so φ(x) or φ(y) does",
-				Statement{
-					Binders: "∀x y:A.",
-					Hypotheses: []string{
-						"x ∈ R.carrier",
-						"y ∈ R.carrier",
-						"x * y ∈ preimage_on(R.carrier, φ, q)",
-					},
-					Conclusion: "x ∈ preimage_on(R.carrier, φ, q) ∨ y ∈ preimage_on(R.carrier, φ, q)",
-				},
-				Derive(func(b *Argument) {
-					x := b.FixAs[A]("x")
-					y := b.FixAs[A]("y")
-					members := b.Assume()
-					b.Show(
-						"q is prime and holds the product of the images",
-						BySets(
-							members,
-							At(ring_homomorphism.MapMul.Read(hom), x, y),
-							At(ring_homomorphism.MapIn.Read(hom), x),
-							At(ring_homomorphism.MapIn.Read(hom), y),
-							At(ring_ideal.PrimeIdealPrime.Read(prime), φ.Apply(x), φ.Apply(y))))
-				}))
-			a.Show(
-				"these are the conditions defining a prime ideal of R",
-				By(contracted, proper, primality, ring_ideal.PrimeIdealDef))
-		}),
-})}
-
 // SpecMapContinuous — a prime of S contracts to a prime of R, so the point map carries Spec S
 // into Spec R. For a in R the contraction of q holds a exactly when q holds φ(a), so the primes
 // of S lying over D(a) are those missing φ(a). An open W of Spec R contains, around the
@@ -136,7 +76,7 @@ var SpecMapContinuous = specMapContinuousThm{family.Add(registry.ProofEntry{
 	},
 		func(arg *Argument, R comm_ring.CommRingFact[on.R], S comm_ring.CommRingFact[on.S], φ *Arrow[A, B],
 			hom ring_homomorphism.RingHomomorphismFact[on.R, on.S]) {
-			contracts := PreimagePrime.Read(R)
+			contracts := Read(ring_homomorphism.PreimagePrime, R)
 			targetRing := arg.TermAs[RingOps[B]]("S")
 			lands := arg.Have(
 				"the point map carries Spec S into Spec R",
@@ -249,7 +189,7 @@ var SpecSectionIn = specSectionInThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		SpecSectionMapDef,
 		SpecMapContinuous,
-		PreimagePrime,
+		ring_homomorphism.PreimagePrime,
 		ring_localization.FractionMapClass,
 		local_ring.PrimeComplementMultiplicative,
 		structure_sheaf.StructureSectionsDef,
@@ -338,7 +278,7 @@ var SpecStalkLocal = specStalkLocalThm{family.Add(registry.ProofEntry{
 	Name: "SpecStalkLocal",
 	Key:  "prop_87d9bf403d0e018a",
 	Deps: []registry.EntryLike{
-		PreimagePrime,
+		ring_homomorphism.PreimagePrime,
 		SpecMapContinuous,
 		SpecSectionHomomorphism,
 		SpecSectionRestrict,
@@ -419,7 +359,7 @@ var SpecCompose = specComposeThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		functions.PreimageOnDef,
 		SpecSectionMapDef,
-		PreimagePrime,
+		ring_homomorphism.PreimagePrime,
 		SpecSectionIn,
 		ring_localization.FractionMapCompose,
 	},

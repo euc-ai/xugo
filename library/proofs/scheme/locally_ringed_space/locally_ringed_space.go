@@ -772,7 +772,7 @@ var StalkRing = stalkRingThm{family.Add(registry.ProofEntry{
 				}
 				return representatives, sectionRing
 			}
-			a.Do(Unfold(StalkRingDef), Unfold(comm_ring.CommRingOn), Unfold(
+			a.Do(Unfold(StalkRingDef), Simp(Fwd(comm_ring.CommRingOnMonoidIff)), Unfold(
 				abelian_group.AbelianGroupOn), Unfold(
 				group.GroupOn), Unfold(comm_monoid.CommMonoidOn), SplitConjAll(
 				Case(

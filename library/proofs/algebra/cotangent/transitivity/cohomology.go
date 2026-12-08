@@ -16,7 +16,8 @@ package transitivity
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/cotangent_complex"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_complex_duality"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
@@ -184,7 +185,7 @@ var CotangentCohomologyTransitivity = cotangentCohomologyTransitivityThm{family.
 		TransitivityLeftChainSquare,
 		TransitivityRightChainSquare,
 		free_complex_duality.SplitZigzagDualLongExact,
-		chain_complex.CohomologyMapCongruence,
+		cochain_complex.CohomologyMapCongruence,
 		CoTransitivityLeftMapDef,
 		CoTransitivityRightMapDef,
 		CoTransitivityConnectingDef,
@@ -198,7 +199,7 @@ var CotangentCohomologyTransitivity = cotangentCohomologyTransitivityThm{family.
 		cotangent_complex.CotangentFunctorialMap,
 		cotangent_complex.CotangentBaseChangeMap,
 		cotangent_complex.CotangentCohomologyDef,
-		chain_complex.CohomologyModuleDef,
+		cochain_complex.CohomologyModuleDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +
@@ -276,9 +277,9 @@ var CotangentCohomologyTransitivityCoefficientNatural = cotangentCohomologyTrans
 		LeftTotalQuasiIsomorphism,
 		free_module.HomPrecomposeCoefficientNatural,
 		partial_derivative.JacobianTransposeAgreement,
-		chain_complex.CohomologyMapCompose,
-		chain_complex.CohomologyMapCongruence,
-		chain_complex.CoconnectingNaturality,
+		cochain_complex.CohomologyMapCompose,
+		cochain_complex.CohomologyMapCongruence,
+		cohomology_long_exact.CoconnectingNaturality,
 		free_complex_duality.FreeDualQuasiIsomorphism,
 		CoTransitivityLeftMapDef,
 		CoTransitivityRightMapDef,
@@ -291,7 +292,7 @@ var CotangentCohomologyTransitivityCoefficientNatural = cotangentCohomologyTrans
 		partial_derivative.FreeAlgebraJacobianTransposeDef,
 		module_homomorphism.HomSum,
 		module_homomorphism.HomSmul,
-		chain_complex.CohomologyMapDef,
+		cochain_complex.CohomologyMapDef,
 		functions.InverseOnLeft,
 	},
 	Build: family.Card(Statement{

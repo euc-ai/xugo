@@ -26,6 +26,18 @@ func (th fieldThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th fieldThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
+type fieldOnThm struct{ entry *registry.ProofEntry }
+
+func (th fieldOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th fieldOnThm) DepName() string { return th.entry.Name }
+
+func (th fieldOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th fieldOnThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th fieldOnThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
 type realDivDefThm struct{ entry *registry.ProofEntry }
 
 func (th realDivDefThm) Entry() *registry.ProofEntry { return th.entry }

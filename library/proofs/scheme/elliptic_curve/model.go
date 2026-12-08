@@ -309,11 +309,8 @@ var WeierstrassPartialsUnit = weierstrassPartialsUnitThm{family.Add(registry.Pro
 			"(∃α β:set(U). " +
 			"    α ∈ weierstrass_chart_one_ring(k, s, u, a, b).carrier ∧ " +
 			"    β ∈ weierstrass_chart_one_ring(k, s, u, a, b).carrier ∧ " +
-			"    weierstrass_chart_one_ring(k, s, u, a, b).add(weierstrass_chart_one_ring(k, " +
-			"            s, " +
-			"            u, " +
-			"            a, " +
-			"            b).mul(α, " +
+			"    weierstrass_chart_one_ring(k, s, u, a, b).add( " +
+			"        weierstrass_chart_one_ring(k, s, u, a, b).mul(α, " +
 			"            koszul_projection(universe_algebra_ring(k, {s, u}), " +
 			"                weierstrass_chart_one_relation(k, s, u, a, b), " +
 			"                free_algebra_partial(universe_embedding(k), " +

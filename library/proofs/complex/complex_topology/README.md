@@ -93,6 +93,8 @@ convergent sequence is Cauchy, read at the plane's metric).
 | `InvEstimate` | `&0 < ε ∧ l ≠ &0 ∧ \|l\| / &2 < \|u\| ∧ \|u − l\| < ε * \|l\| * \|l\| / &2 ⇒ \|complex_inv(u) − complex_inv(l)\| < ε` |
 | `LimitInv` | `a ⟶ l ∧ l ≠ &0 ⇒ (λn. complex_inv(a(n))) ⟶ complex_inv(l)` |
 | `CauchyIffConvergent` | `(∀ε > 0 ∃N ∀m n ≥ N. \|a(m) − a(n)\| < ε) ⇔ ∃l. a ⟶ l` |
+| `LimitIffDistanceToZero` | `a ⟶ l ⇔ (λn. \|a(n) − l\|) ⟶ &0` |
+| `GeometricStepsConverge` | `&0 ≤ q ∧ q < &1 ∧ (∀n ≥ N. \|a(n + 1) − a(n)\| ≤ qⁿ) ⇒ ∃l. a ⟶ l` |
 | `BolzanoWeierstrass` | `(∀n. \|a(n)\| ≤ B) ⇒ ∃σ l. (∀j. σ(j) < σ(j + 1)) ∧ a ∘ σ ⟶ l` |
 
 ## Limits at a point (limits.go)

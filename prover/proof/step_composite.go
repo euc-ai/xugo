@@ -500,7 +500,8 @@ func setTacRungClose(leaf Prop, scope *ProofScope) *tactic.SubGoals {
 	if scope != nil {
 		n.SetProofScope(scope)
 	}
-	if !closeGoal(n, rungOpts{depth: antecedentApplies + 1, scope: scope, plain: true}) || !n.Proved() {
+	rung := rungOpts{depth: antecedentApplies + 1, scope: scope, ctx: context.Background(), discharge: context.Background(), plain: true}
+	if !closeGoal(n, rung) || !n.Proved() {
 		return nil
 	}
 	return tactic.MakeEmptySubGoals(leaf, n.provedThm)
@@ -1057,6 +1058,35 @@ func (s *Script) SimpWithFlipped(rules []Prop, flips []bool) Step {
 	return _SimpWithStep{rules: rules, flips: flips}
 }
 
+// SimpWithAt is SimpWithFlipped at a resident hypothesis: the rules, each
+// a proposition fired in the orientation flips gives it (true reversed),
+// rewrite hyp — a handle, or `ResidentHyp(stmt)` — and no other part of
+// the leaf. Each rule proposition is left as an obligation, a child
+// beside the rewritten leaf, as the session's simp_with at a hypothesis
+// records it; a rule that is a named fact goes through `hyp.Simp(Fwd(…))`,
+// which closes its own obligations. A rewrite that changes nothing
+// panics.
+func (s *Script) SimpWithAt(hyp Fact, rules []Prop, flips []bool) Action {
+	return _SimpWithAtAction{hyp: hyp, rules: rules, flips: flips}
+}
+
+type _SimpWithAtAction struct {
+	hyp   Fact
+	rules []Prop
+	flips []bool
+}
+
+func (a _SimpWithAtAction) applyAction(_ *Script, root *GoalStackNode) {
+	leaf := root.unsolvedLeaf(0)
+	if leaf == nil {
+		panic("SimpWithAt: section has no unsolved leaves remaining" + closedLeafNote(root))
+	}
+	at := a.hyp.residentIndex("SimpWithAt", leaf)
+	if !ApplySimpWithFlippedAt(leaf, at, a.rules, a.flips) {
+		panic("SimpWithAt: no rule rewrote the hypothesis")
+	}
+}
+
 // SimpRule is one simp rule together with its firing orientation —
 // the per-rule spelling of SimpWithFlipped's parallel bool vector.
 // Build via Fwd (the equation fires as its statement writes it, left
@@ -1365,10 +1395,11 @@ func matchingRuleIndex(props []Prop, goal Prop) int {
 	return -1
 }
 
-// SimpAt is Simp at the hypothesis at index hyp of the current leaf —
-// the positional form emit falls back to when no Fact names the
-// hypothesis; a chapter addresses a hypothesis through its Fact
-// (`fact.Simp(rules…)`). The hypothesis is rewritten in its place, its
+// SimpAt is Simp at the hypothesis at index hyp of the current leaf,
+// the positional form. A proof addresses a hypothesis through its Fact,
+// `fact.Simp(rules…)` — a hypothesis no Go value names as
+// `ResidentHyp(stmt).Simp(rules…)`, the same step with the index read
+// off the statement. The hypothesis is rewritten in its place, its
 // side conditions discharged against the other hypotheses; no rule
 // firing is a panic, as for Simp.
 func SimpAt(hyp int, rules ...SimpRule) Action {
@@ -1620,10 +1651,7 @@ func adaptedSimpRulesOf(props []Prop, flips []bool, allowed []bool, hyp *int, ta
 // alone (SimpResidual). hyp is the hypothesis a SimpAt rewrites, nil for
 // the conclusion.
 func SimpInstancesAdapted(rules []core.Prop, flips []bool, theorems []bool, hyp *int, target core.Prop) (instances []core.Prop, sources []int) {
-	props := make([]Prop, len(rules))
-	for i, r := range rules {
-		props[i] = r
-	}
+	props := slices.Clone(rules)
 	adapted, _, from := adaptedSimpRulesOf(props, flips, theorems, hyp, target, func(Prop) bool { return true })
 	for i := len(props); i < len(adapted); i++ {
 		instances = append(instances, adapted[i].AsProp())
@@ -1695,17 +1723,6 @@ func typeInstanceText(rule, instance core.Prop) string {
 	}
 	sort.Strings(parts)
 	return strings.Join(parts, ", ")
-}
-
-// matchingRule returns the rule prop stating goal, or nil when goal is
-// the rewritten residual rather than a rule obligation.
-func matchingRule(props []Prop, goal Prop) Prop {
-	for _, p := range props {
-		if p.AsProp().AlphaEquals(goal) {
-			return p
-		}
-	}
-	return nil
 }
 
 func printProps(props []Prop) string {

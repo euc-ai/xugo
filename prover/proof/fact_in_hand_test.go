@@ -869,3 +869,22 @@ func TestFactInHand_GroupGroundsOnTheSpine(t *testing.T) {
 			})
 	})
 }
+
+// A fact that states a guard only once the numerals on both sides are
+// read is one the discharge needs, and the group keeps it: P(0 + 1)
+// supplies the guard P(1) of the instance at 1, which no listed fact
+// states as written.
+func TestFactInHand_GuardStatedAtItsNumeralsIsNeeded(t *testing.T) {
+	ctx := NewScript(makeStepTestEnv())
+	sec := provesInHand(t, func() *GoalStackNode {
+		return ctx.Theorem("∀P Q:num → bool. (∀n:num. P(n) ⇒ Q(n)) ⇒ P(0 + 1) ⇒ Q(1)",
+			func(a *Argument, P, Q *ext.Expr[natSet], holds, atOne Fact) {
+				q := a.Simplified(GroupPremises(atOne, holds.At(a.TermAs[ext.Nat]("1"))))
+				conclusion, _ := q.BoundContent()
+				_, _, guarded := ext.MatchesIMPLY(conclusion)
+				require.False(t, guarded, "the guard is discharged: %s", ext.PrintTerm(conclusion))
+				a.Show("Q at one", By(q))
+			})
+	})
+	require.True(t, sec != nil && sec.Proved())
+}

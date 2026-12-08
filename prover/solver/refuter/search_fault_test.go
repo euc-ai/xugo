@@ -11,15 +11,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// fakeProofNode is a _ProofNode of none of the types the builder handles
+// fakeProofRoot is a _ProofRoot of none of the types the builder handles
 // (*_DeduceStep, *_MergeStep, *_ProofCache), so initializeRoot panics on
-// it ("Unknown root node type"): a builder panic from a root the search
+// it ("Unknown proof root type"): a builder panic from a root the search
 // hands setProof, standing in for an Assert deeper in the builder.
-type fakeProofNode struct{}
+type fakeProofRoot struct{}
 
-func (fakeProofNode) Children() []_ProofNode       { return nil }
-func (fakeProofNode) replaceChild(int, _ProofNode) {}
-func (fakeProofNode) clone() _ProofNode            { return fakeProofNode{} }
+func (fakeProofRoot) proofRoot() {}
 
 // resolutionRefuter is a refuter over `P(a), ∀x. P(x) ⇒ Q(x) ⊢ Q(a)`: a
 // goal no contradiction among the initial clauses closes, so the search
@@ -47,7 +45,7 @@ func TestRefute_AStateWhoseBuilderPanickedSearchesNoFurther(t *testing.T) {
 		"the goal closes: a cancelled below is the fault's, not saturation's")
 
 	s := refuteStateFromCNF(r.CNF())
-	require.False(t, s.setProof(fakeProofNode{}), "a builder panic commits no proof")
+	require.False(t, s.setProof(fakeProofRoot{}), "a builder panic commits no proof")
 	require.False(t, s.isRefuted())
 	require.Equal(t, cancelled, s.refute(t.Context()),
 		"a search whose builder panicked is over, whatever it would have found")

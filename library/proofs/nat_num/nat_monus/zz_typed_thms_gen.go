@@ -241,6 +241,30 @@ func (th lessThanIffAtMostPredThm) At(m, j Typed[Nat]) Fact {
 	return At(th.entry, m, j)
 }
 
+type mulPowSubThm struct{ entry *registry.ProofEntry }
+
+func (th mulPowSubThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th mulPowSubThm) DepName() string { return th.entry.Name }
+
+func (th mulPowSubThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mulPowSubThm) At(m, i, j Typed[Nat]) Fact {
+	return At(th.entry, m, i, j)
+}
+
+type mulPowSubReading struct{ fact Fact }
+
+func (th mulPowSubReading) AsFact() Fact { return th.fact }
+
+func (th mulPowSubThm) Read(instance any) mulPowSubReading {
+	return mulPowSubReading{fact: Read(th.entry, instance)}
+}
+
+func (th mulPowSubReading) At(m Typed[Nat]) Fact {
+	return th.fact.At(m)
+}
+
 type mulPowSubOneThm struct{ entry *registry.ProofEntry }
 
 func (th mulPowSubOneThm) Entry() *registry.ProofEntry { return th.entry }

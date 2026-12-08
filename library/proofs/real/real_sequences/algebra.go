@@ -1,12 +1,14 @@
 // algebra.go — the algebra of limits (README, "The algebra of limits"):
 // the constant sequence, then the negative, the sum, the difference, the
-// product and the scalar multiple of sequences with limits, and last the
-// squeeze read on the distance.
+// product and the scalar multiple of sequences with limits, the squeeze
+// read on the distance, and last a quotient whose denominator tends to 0
+// through positive values, which passes every bound.
 //
 // The sum and the product stand on the index two limits share
 // (LimitCommonIndex); the difference and the scalar multiple are their
 // corollaries, through the negative and the constant, and the squeeze on
-// the distance is a corollary of the sum and the difference.
+// the distance is a corollary of the sum and the difference. The quotient
+// stands on the shared index as well, and its mirror on the negative.
 
 package real_sequences
 
@@ -355,4 +357,96 @@ var LimitSqueezeDistance = limitSqueezeDistanceThm{family.Add(registry.ProofEntr
 				"pinned between two sequences that tend to l, c tends to l",
 				By(pinned, lower, upper, LimitSqueeze))
 		}),
+})}
+
+// QuotientTendsToPosInfinity — a sequence tending to a positive limit l,
+// divided term by term by positive terms tending to 0, passes every bound
+// B. Take M = |B| + 1, which exceeds B and is at least 1, and
+// ε = l/(2M). Past some index x(n) is within ε of l and y(n) is below ε;
+// then x(n) > l − ε ≥ l/2 = Mε > M·y(n) ≥ B·y(n), so x(n)/y(n) ≥ B.
+var QuotientTendsToPosInfinity = quotientTendsToPosInfinityThm{family.Add(registry.ProofEntry{
+	Name: "QuotientTendsToPosInfinity",
+	Key:  "prop_aaa84f123ff331ae",
+	Build: family.Theorem(Statement{
+		Binders: "∀x y:(num → real). ∀l B:real.",
+		Hypotheses: []string{
+			"x ⟶ l",
+			"&0 < l",
+			"∀n:num. &0 < y(n)",
+			"y ⟶ &0",
+		},
+		Conclusion: "∃N:num. ∀n:num. N ≤ n ⇒ B ≤ x(n) / y(n)",
+	}, func(
+		a *Argument,
+		x, y *Arrow[Nat, Real],
+		l, B *Expr[Real],
+		toL, positiveLimit, positive, toZero Fact,
+	) {
+		_, mDef := a.LetAs[Real]("M", "|B| + &1")
+		eps, epsDef := a.LetAs[Real]("ε", "l / (&2 * M)")
+		bound := a.Have(
+			"M exceeds B and is at least 1",
+			"B < M ∧ &1 ≤ M",
+			ByArith(mDef))
+		radius := a.Have(
+			"ε is positive, and 2Mε = l",
+			"&0 < ε ∧ &2 * M * ε = l",
+			ByArith(epsDef, positiveLimit, bound))
+		N0, tail := a.ObtainAs[Nat](
+			"past some index N₀, x(n) is within ε of l and y(n) within ε of 0",
+			"∃N:num. ∀n:num. N ≤ n ⇒ |x(n) - l| < ε ∧ |y(n) - &0| < ε",
+			By(LimitCommonIndex.At(x, y, l, a.TermAs[Real]("&0"), eps), toL, toZero, radius))
+		a.Take(N0)
+		n := a.FixAs[Nat]()
+		past := a.Assume()
+		a.Show(
+			"x(n) > l − ε ≥ Mε > M·y(n) ≥ B·y(n), and y(n) > 0, so x(n)/y(n) ≥ B",
+			ByArith(tail.At(n), past, positive.At(n), bound, radius))
+	}),
+})}
+
+// QuotientTendsToNegInfinity — a sequence tending to a negative limit l,
+// divided term by term by positive terms tending to 0, falls below every
+// bound B: its negative tends to −l > 0, so by QuotientTendsToPosInfinity
+// −x(n)/y(n) eventually passes −B.
+var QuotientTendsToNegInfinity = quotientTendsToNegInfinityThm{family.Add(registry.ProofEntry{
+	Name: "QuotientTendsToNegInfinity",
+	Key:  "prop_925ee9524fde4634",
+	Build: family.Theorem(Statement{
+		Binders: "∀x y:(num → real). ∀l B:real.",
+		Hypotheses: []string{
+			"x ⟶ l",
+			"l < &0",
+			"∀n:num. &0 < y(n)",
+			"y ⟶ &0",
+		},
+		Conclusion: "∃N:num. ∀n:num. N ≤ n ⇒ x(n) / y(n) ≤ B",
+	}, func(
+		a *Argument,
+		x, y *Arrow[Nat, Real],
+		l, B *Expr[Real],
+		toL, negativeLimit, positive, toZero Fact,
+	) {
+		N0, tail := a.ObtainAs[Nat](
+			"−x tends to −l, which is positive, so past some index N₀ the quotient −x(n)/y(n) is at least −B",
+			"∃N:num. ∀n:num. N ≤ n ⇒ -B ≤ -x(n) / y(n)",
+			By(
+				LimitNeg.At(x, l),
+				real_order_ring.NegPositiveIffNegative.At(l),
+				QuotientTendsToPosInfinity.At(
+					a.TermAs[Fun[Nat, Real]]("λn:num. -x(n)"),
+					y,
+					a.TermAs[Real]("-l"),
+					a.TermAs[Real]("-B")),
+				toL,
+				negativeLimit,
+				positive,
+				toZero))
+		a.Take(N0)
+		n := a.FixAs[Nat]()
+		past := a.Assume()
+		a.Show(
+			"x(n)/y(n) is the negative of −x(n)/y(n), which is at least −B",
+			ByArith(tail.At(n), past))
+	}),
 })}

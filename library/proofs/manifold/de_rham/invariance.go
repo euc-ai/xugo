@@ -4,7 +4,7 @@ package de_rham
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -29,7 +29,7 @@ var HomotopyInvariance = homotopyInvarianceThm{family.Add(registry.ProofEntry{
 		PullbackCongruence,
 		smooth_manifold.SmoothMapCompose,
 		smooth_manifold.SmoothMapCongruence,
-		chain_complex.HomotopicSameCohomologyMap,
+		cochain_complex.HomotopicSameCohomologyMap,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n m:num. " +

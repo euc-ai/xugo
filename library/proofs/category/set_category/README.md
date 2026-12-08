@@ -25,6 +25,7 @@ is stated under a hypothesis that `M` has room for it.
 | member | statement |
 |---|---|
 | `SetCategoryDef` | `set_category`: `category_from_hom` at every subset of `M`, the normalized maps from `S` into `T`, the normalized identity and the normalized composite |
+| `NormalizedMapsCategory` | hom data of maps carrying the sets `σ(X)` of objects into one another, normalized off the source set and holding the normalized identities and composites, is a category |
 | `SetCategory` | `category(set_category)` |
 | `SetIsomorphismIff` | a morphism `mk_morphism(S, T, f)` is an isomorphism ⇔ `f` carries `S` into `T`, is normalized off `S`, is one-to-one on `S` and has image `T` |
 

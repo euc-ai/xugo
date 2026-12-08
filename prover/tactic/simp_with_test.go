@@ -592,6 +592,58 @@ func TestSimpWith_CondDecidedByResidentGuard(t *testing.T) {
 		"a rule set that fires nothing fails even when the context decides a COND in the goal")
 }
 
+// A COND whose guard the RULES turn to a truth value collapses to its
+// branch (prop.CondComputedGuard): a negated fact given as a rule reads
+// its atom ⊥, and the COND guarded by it — as written, under a ¬,
+// beside a conjunct, under a ∀ — is its branch, where it used to stand
+// as COND(⊥, …), COND(¬⊥, …), COND(⊥ ∧ d, …). The guard alone is
+// computed: one the truth value does not decide keeps the spelling the
+// rules left, and so does a truth value outside any COND.
+func TestSimpWith_CondGuardTheRulesDecideCollapses(t *testing.T) {
+	defer goleak.VerifyNone(t)
+	x, a, _, g, h, P, Q := simpVars()
+	b := ext.WrapTerm(Var("b", TypeA))
+	notQa := testProp(Not(Q.Apply(a)).Core())
+	cond := func(guard *ext.TermWrapper) core.Term {
+		return P.Apply(ext.Cond(guard, g.Apply(a), h.Apply(a))).Core()
+	}
+	residual := func(t *testing.T, conclusion core.Term, rule Prop) core.Term {
+		t.Helper()
+		s := SimpWithExpand(testProp(conclusion), []Prop{rule})
+		require.NotNil(t, s, "the rule fires on %s", ext.PrintTerm(conclusion))
+		require.Equal(t, 2, s.Size())
+		return s.ChildGoal(1).Conclusion()
+	}
+	onTrue, onFalse := P.Apply(g.Apply(a)).Core(), P.Apply(h.Apply(a)).Core()
+	for _, tc := range []struct {
+		name  string
+		guard *ext.TermWrapper
+		rule  Prop
+		want  core.Term
+	}{
+		{"the guard itself", Q.Apply(a), notQa, onFalse},
+		{"under a negation", Not(Q.Apply(a)), notQa, onTrue},
+		{"beside a conjunct", Q.Apply(a).And(Q.Apply(b)), notQa, onFalse},
+		{"a guard a positive fact turns to ⊤", Q.Apply(a), testProp(Q.Apply(a).Core()), onTrue},
+		{"under a quantifier", ForAll(x)(Q.Apply(x)), testProp(ForAll(x)(Q.Apply(x)).Core()), onTrue},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := residual(t, cond(tc.guard), tc.rule)
+			assert.True(t, got.AlphaEquals(tc.want), "got %s", ext.PrintTerm(got))
+		})
+	}
+	t.Run("a guard the truth value does not decide keeps its spelling", func(t *testing.T) {
+		got := residual(t, cond(Q.Apply(a).Or(Q.Apply(b))), notQa)
+		want := cond(ext.WrapTerm(F).Or(Q.Apply(b)))
+		assert.True(t, got.AlphaEquals(want), "got %s", ext.PrintTerm(got))
+	})
+	t.Run("a truth value outside a COND stands", func(t *testing.T) {
+		got := residual(t, Q.Apply(a).And(Q.Apply(b)).Or(P.Apply(a)).Core(), notQa)
+		want := ext.WrapTerm(F).And(Q.Apply(b)).Or(P.Apply(a)).Core()
+		assert.True(t, got.AlphaEquals(want), "got %s", ext.PrintTerm(got))
+	})
+}
+
 // The guard is compared to the hypothesis as a term: a guard mentioning
 // a variable BOUND above the COND, spelled like a free variable of a
 // hypothesis, is a different guard, and the capture-aware walk keeps

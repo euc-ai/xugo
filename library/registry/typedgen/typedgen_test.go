@@ -271,18 +271,18 @@ func TestTypedefsInScope(t *testing.T) {
 		t.Errorf("a statement over the reals adds nothing to %v, got %v", always, in)
 	}
 
-	// A chapter's typedef, read off a statement about to join: list is
-	// minted by datatypes/list, and a statement binding a list puts it
-	// in scope.
-	listType := ext.MakeType("list", core.MakeVarType("A"))
-	l := ext.Var("l", listType)
-	overLists := prop.MakeProp(ext.ForAll(l)(core.Eq(l.Core(), l.Core())).Core())
-	withList := map[string]bool{"list": true}
+	// A chapter's typedef, read off a statement about to join:
+	// permutation is minted by algebra/group/symmetric_group, and a
+	// statement binding a permutation puts it in scope.
+	permutationType := ext.MakeType("permutation", core.MakeVarType("A"))
+	p := ext.Var("p", permutationType)
+	overPermutations := prop.MakeProp(ext.ForAll(p)(core.Eq(p.Core(), p.Core())).Core())
+	withPermutation := map[string]bool{"permutation": true}
 	for k := range always {
-		withList[k] = true
+		withPermutation[k] = true
 	}
-	if in := TypedefsInScope(nil, overLists); !same(in, withList) {
-		t.Errorf("a statement binding a list adds list, got %v", in)
+	if in := TypedefsInScope(nil, overPermutations); !same(in, withPermutation) {
+		t.Errorf("a statement binding a permutation adds permutation, got %v", in)
 	}
 }
 
@@ -338,61 +338,45 @@ func TestAuthoringDeclaresTheFrameworkPhantoms(t *testing.T) {
 
 // A ROW OF typedefPhantoms NAMES A PHANTOM THAT EXISTS: its home
 // package is on disk and declares the type, with the row's number of
-// type parameters. The table is consulted only for a metatype some
-// statement names, so a row whose type has retired — and whose home
-// package may have gone with it — is read by nothing and fails
-// nothing; this is what reads it.
+// type parameters (UndeclaredPhantoms). The corpus gates read the
+// registered datatypes' the same way, with the chapters linked
+// (TestTypedefPhantomsDeclared).
 func TestTypedefPhantomsResolve(t *testing.T) {
 	// The module root, from this package's directory.
-	const moduleRoot, modulePath = "../../..", "github.com/euc-ai/xugo/"
+	const moduleRoot = "../../.."
 	if _, err := os.Stat(filepath.Join(moduleRoot, "go.mod")); err != nil {
 		t.Fatalf("moduleRoot %q is not the module's root: %v", moduleRoot, err)
 	}
 	if len(typedefPhantoms) == 0 {
 		t.Fatal("typedefPhantoms is empty")
 	}
-	fset := token.NewFileSet()
-	for metatype, ph := range typedefPhantoms {
-		rel, inModule := strings.CutPrefix(ph.home, modulePath)
-		if !inModule {
-			t.Errorf("%s: home %q is outside the module", metatype, ph.home)
-			continue
-		}
-		dir := filepath.Join(moduleRoot, filepath.FromSlash(rel))
-		files, err := os.ReadDir(dir)
-		if err != nil {
-			t.Errorf("%s: the row's home package %s is not on disk (%v) — the type's chapter has gone; delete the row", metatype, ph.home, err)
-			continue
-		}
-		arity := -1
-		for _, f := range files {
-			if f.IsDir() || !strings.HasSuffix(f.Name(), ".go") || strings.HasSuffix(f.Name(), "_test.go") {
-				continue
-			}
-			af, err := parser.ParseFile(fset, filepath.Join(dir, f.Name()), nil, parser.SkipObjectResolution)
-			if err != nil {
-				t.Fatalf("parse %s/%s: %v", dir, f.Name(), err)
-			}
-			ast.Inspect(af, func(n ast.Node) bool {
-				spec, ok := n.(*ast.TypeSpec)
-				if !ok || spec.Name.Name != ph.name {
-					return true
-				}
-				arity = 0
-				if spec.TypeParams != nil {
-					for _, field := range spec.TypeParams.List {
-						arity += len(field.Names)
-					}
-				}
-				return false
-			})
-		}
-		switch {
-		case arity < 0:
-			t.Errorf("%s: %s declares no type %s — the phantom was renamed or removed; fix or delete the row", metatype, ph.home, ph.name)
-		case arity != ph.arity:
-			t.Errorf("%s: %s.%s takes %d type parameters, the row says %d", metatype, ph.home, ph.name, arity, ph.arity)
-		}
+	for _, finding := range UndeclaredPhantoms(moduleRoot) {
+		t.Error(finding)
+	}
+}
+
+// A DATATYPE'S PHANTOM IS READ FROM THE REGISTRY: a type DefineData
+// minted has the phantom of its handle's name, at the datatype's number
+// of parameters, in the minting family's package, with no row; a row
+// stands before the registry's reading.
+func TestTypedefPhantomOf_ADatatypeTakesItsHandleName(t *testing.T) {
+	de, ok := registry.DatatypeEntriesFor("ring_ops")
+	if !ok {
+		t.Fatal("ring_ops is not a registered datatype — this package's tests link algebra/module/module_record")
+	}
+	if _, row := typedefPhantoms["ring_ops"]; row {
+		t.Fatal("ring_ops has a row of typedefPhantoms: the fixture no longer shows the registry's reading")
+	}
+	ph, ok := typedefPhantomOf("ring_ops")
+	want := typedefPhantom{name: de.Name(), arity: 1, home: chapterImportPath + "algebra/module/module_record"}
+	if !ok || ph != want {
+		t.Errorf("typedefPhantomOf(ring_ops) = %+v, %v; want %+v", ph, ok, want)
+	}
+	if all := phantoms(); all["ring_ops"] != want || all["real"] != typedefPhantoms["real"] {
+		t.Errorf("phantoms() holds ring_ops as %+v and real as %+v", all["ring_ops"], all["real"])
+	}
+	if _, ok := typedefPhantomOf("zz_no_such_typedef"); ok {
+		t.Error("typedefPhantomOf answers for a metatype with neither a row nor a datatype")
 	}
 }
 

@@ -18,7 +18,11 @@ package proof
 //
 // A guard that reads ⊤ at its numerals (`0 < 2`) is discharged with no
 // fact listed. A fact that states it is still a fact that states a
-// guard of the instance, and is not reported.
+// guard of the instance, and is not reported. Nor is a fact that states
+// a guard only once the numerals on both sides are read — `T(1)` in the
+// guard where the instance's witness spells `0 + 1`, and a fact
+// simplified by `0 + 1 = 1` to match: the discharge reads numerals, and
+// without the fact it stalls.
 
 import (
 	"fmt"
@@ -218,20 +222,33 @@ func (l *_ListedSuppliers) refuseSurplus() {
 
 // suppliesDischarged reports whether the kept facts alone supply every
 // guard the discharge met that the listed facts supply, each in the
-// goal and reading it was read in. The facts are read for what they
-// state (rungOpts.plain): a guard that reads ⊤ at its numerals asks for
-// no fact, so read with the numerals every listed fact would be one the
-// instance does not need, the `0 < 1` an author stated for that guard
-// among them. A piece no listed fact states — one only its numerals
-// supply — asks nothing of the kept ones. Each Prop takes a slice of
-// its own: MakeProp sorts and compacts the one it is handed.
+// goal it was read in and in two readings; a fact is needed where
+// dropping it loses a piece in either.
+//
+// The facts are read for what they state (rungOpts.plain): a guard that
+// reads ⊤ at its numerals asks for no fact, so read with the numerals
+// every listed fact would be one the instance does not need, the
+// `0 < 1` an author stated for that guard among them. A piece no listed
+// fact states plainly asks nothing of the kept ones in that reading.
+//
+// And they are read as the discharge read them (the guard's own
+// reading, numerals included): a piece that only the numerals on BOTH
+// sides make equal — the guard's `T(1)` against a fact simplified by
+// `0 + 1 = 1` from a law that spells `T(0 + 1)` — no listed fact states
+// plainly, yet the discharge stalls without the fact that states it at
+// its numerals.
+//
+// Each Prop takes a slice of its own: MakeProp sorts and compacts the
+// one it is handed.
 func (l *_ListedSuppliers) suppliesDischarged(kept []bool) bool {
 	for _, d := range l.discharged {
 		stated := d.reading
 		stated.plain = true
-		unstated := len(unsuppliedPieces(core.MakeProp(d.goal.Conclusion(), l.terms(nil)...), d.ante, true, stated))
-		if len(unsuppliedPieces(core.MakeProp(d.goal.Conclusion(), l.terms(kept)...), d.ante, true, stated)) > unstated {
-			return false
+		for _, reading := range []rungOpts{stated, d.reading} {
+			unstated := len(unsuppliedPieces(core.MakeProp(d.goal.Conclusion(), l.terms(nil)...), d.ante, true, reading))
+			if len(unsuppliedPieces(core.MakeProp(d.goal.Conclusion(), l.terms(kept)...), d.ante, true, reading)) > unstated {
+				return false
+			}
 		}
 	}
 	return true

@@ -13,6 +13,7 @@ package transitivity
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/cotangent_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/resolution_comparison"
@@ -23,7 +24,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/partial_derivative"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_homotopy"
@@ -184,7 +184,7 @@ var TriangleTotalsBased = triangleTotalsBasedThm{family.Add(registry.ProofEntry{
 		TriangleMiddleTotalDef,
 		TriangleRightTotalDef,
 		constantCotangentTotalDef,
-		comm_ring.AlternatingSignDef,
+		group.AlternatingSignDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). ∀S:ring_ops(B). ∀f:(A → B). ∀T:ring_ops(C). ∀g:(B → C).",

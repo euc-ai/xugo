@@ -148,7 +148,7 @@ type DefEntry struct {
 	// See ext/dsl/implicit.go.
 	Implicit []string
 	// Notation declares the constant's notation, spelled as the
-	// equations' own binders in one of three forms, the holes being
+	// equations' own binders in one of four forms, the holes being
 	// exactly the constant's explicit binders (its ∀-prefix minus
 	// Implicit), each once. A statement writes it, and every text the
 	// session serves back and every label emit writes spells it (the
@@ -171,6 +171,16 @@ type DefEntry struct {
 	//     `vadd(real_add, u, v)` and `x + y` at real stays `real_add`;
 	//     `•` and `⟶` have no built-in domain and are the declaring
 	//     constant's outright. See ext/dsl/operator.go.
+	//   - LIMIT MIXFIX — the infix `⟶` followed by a point clause:
+	//     `"f ⟶ l (at c)"` for `real_limit_at(f, c, l)`,
+	//     `"f ⟶ l (at c within s)"` for `real_limit_within(f, c, s, l)`,
+	//     `"f ⟶ l (at +∞)"` and `"f ⟶ l (at -∞)"` for the limits at
+	//     infinity. The holes are read in reading order — the function,
+	//     the limit, then the clause's — against the constant's own
+	//     argument order. Each clause form is its own operator
+	//     (dsl.LimitForm): a statement's clause is served only by the
+	//     constants declaring that clause, and the bare `a ⟶ l` only by
+	//     those declaring the infix. See ext/dsl/operator.go.
 	//   - PREFIX — `"-u"` for `vneg(neg, u)`: the symbol `-` before one
 	//     hole, resolved like the infix.
 	//
@@ -1119,8 +1129,9 @@ func funTypeParts(t core.HolType) (dom, cod core.HolType, ok bool) {
 
 // parseNotation reads a notation pattern over the constant's explicit
 // binders, in order — an outfix `<open> b₁, …, bₖ <close> [_ b]`, an
-// infix `b₁ σ b₂`, or a prefix `-b` — and returns the record for the
-// form it is, with the holes' argument positions.
+// infix `b₁ σ b₂`, the limit mixfix `b₁ ⟶ b₂ (at …)` (dsl.LimitForm), or
+// a prefix `-b` — and returns the record for the form it is, with the
+// holes' argument positions.
 func parseNotation(pattern string, explicit []string) (*dsl.Outfix, *dsl.Operator, error) {
 	runes := []rune(strings.TrimSpace(pattern))
 	if len(runes) == 0 {
@@ -1217,26 +1228,32 @@ func parseNotation(pattern string, explicit []string) (*dsl.Outfix, *dsl.Operato
 	}
 
 	// Infix: hole, symbol, hole — and the limit mixfix, the infix `⟶`
-	// followed by its point clause `(at c)`, at arity three.
+	// followed by a point clause: `(at c)`, `(at c within s)`, `(at +∞)`,
+	// `(at -∞)`, its holes the function, the limit and the clause's own.
+	var limitForms []string
+	for _, form := range dsl.LimitForms() {
+		limitForms = append(limitForms, form.Pattern())
+	}
 	fields := strings.Fields(string(runes))
-	if len(fields) == 5 && fields[3] == "("+dsl.LimitPointClause && strings.HasSuffix(fields[4], ")") &&
-		dsl.OperatorSymbolOK(fields[1], 3) {
-		fn, err := hole(fields[0])
-		if err != nil {
-			return nil, nil, err
+	if len(fields) > 3 && fields[1] == "⟶" {
+		clause := strings.Join(fields[3:], " ")
+		form, clauseHoles, ok := dsl.ReadLimitClause(clause)
+		if !ok {
+			return nil, nil, fmt.Errorf("%s is no point clause of the limit mixfix (%s)", clause, strings.Join(limitForms, ", "))
 		}
-		limit, err := hole(fields[2])
-		if err != nil {
-			return nil, nil, err
+		args := make([]int, 0, form.Arity)
+		for _, name := range append([]string{fields[0], fields[2]}, clauseHoles...) {
+			pos, err := hole(name)
+			if err != nil {
+				return nil, nil, err
+			}
+			args = append(args, pos)
 		}
-		point, err := hole(strings.TrimSuffix(fields[4], ")"))
-		if err != nil {
-			return nil, nil, err
-		}
-		return nil, &dsl.Operator{Symbol: fields[1], Args: []int{fn, limit, point}}, complete()
+		return nil, &dsl.Operator{Symbol: form.Symbol, Args: args}, complete()
 	}
 	if len(fields) != 3 || !dsl.OperatorSymbolOK(fields[1], 2) {
-		return nil, nil, fmt.Errorf("a notation is an outfix (‖u‖_n, ⟪u, v⟫_n, ⁅x⁆, ⟦a, b⟭), an infix over a symbol the DSL parses (u + v, u - v, c • u, a ⟶ l, x ^ n; + - * / • ⟶ ^), the limit mixfix (f ⟶ l (at c)), or a prefix (-u)")
+		return nil, nil, fmt.Errorf("a notation is an outfix (‖u‖_n, ⟪u, v⟫_n, ⁅x⁆, ⟦a, b⟭), an infix over a symbol the DSL parses (u + v, u - v, c • u, a ⟶ l, x ^ n; + - * / • ⟶ ^), the limit mixfix (%s), or a prefix (-u)",
+			strings.Join(limitForms, ", "))
 	}
 	left, err := hole(fields[0])
 	if err != nil {

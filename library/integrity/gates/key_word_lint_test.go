@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/euc-ai/xugo/core"
-	"github.com/euc-ai/xugo/library/registry"
 )
 
 // keyWords are the words a key is spelled with, one before each kind of
@@ -47,7 +46,7 @@ func TestLintNamesSpellNoKeyWord(t *testing.T) {
 			}
 		}
 	}
-	for _, e := range registry.All() {
+	for _, e := range lintEntries(t) {
 		names := namesOf(t, e.Statement().Prop)
 		for _, name := range names.variables {
 			hold(e.Name, "variable", name, keyWords)

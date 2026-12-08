@@ -30,6 +30,8 @@ arguments belong to the equivalence and finite-set chapters.
 | `LagrangeOn` | `subgroup(G, h) ∧ subgroup(G, k) ∧ h ⊆ k ∧ finite(k) ⇒ card(k) = card(h) * card(image(coset_map(G.mul, h), k))` |
 | `LagrangeDivides` | under `group(G)`, with the hypotheses of `Lagrange`, `card(h) ∣ card(k)` |
 | `LagrangeDividesOn` | `subgroup(G, h) ∧ finite(G.carrier) ⇒ card(h) ∣ card(G.carrier)` — a subgroup's size divides the size of a finite group on a set |
+| `LagrangeCosetFibres` | `subgroup(G, h) ∧ subgroup(G, k) ∧ h ⊆ k ∧ finite(k) ∧ (∀x y. x ∈ k ∧ y ∈ k ⇒ (f(x) = f(y) ⇔ G.inv(x) * y ∈ h)) ⇒ card(k) = card(h) * card(image(f, k))` — Lagrange's count through a map whose fibres on k are the cosets of h |
+| `ProperSubgroupAtMostHalf` | `subgroup(G, h) ∧ subgroup(G, k) ∧ h ⊆ k ∧ h ≠ k ∧ finite(k) ⇒ 2 * card(h) ≤ card(k)` — a proper subgroup of a finite subgroup has at most half its points |
 
 ## p-groups
 

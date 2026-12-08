@@ -57,10 +57,7 @@ var DensityMeasure = densityMeasureThm{family.Add(registry.ProofEntry{
 				"the cut to a disjoint union is the sum of the two cuts",
 				"∀x:A. x ∈ Ω ⇒ «cut»(E ∪ F, x) = «cut»(E, x) + «cut»(F, x)",
 				BySets(apart, extended_nonneg_real.AddZero, extended_nonneg_real.AddComm))
-			sigma := b.Have(
-				"the measurable sets form a sigma algebra",
-				"sigma_algebra_on(Ω, S)",
-				By(measure, measure_space.MeasureOn.At(Ω, S, μ)))
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			measurableCutE := b.Have(
 				"the cut to E is measurable",
 				"extended_measurable(Ω, S, «cut»(E))",
@@ -144,10 +141,7 @@ var DensityMeasure = densityMeasureThm{family.Add(registry.ProofEntry{
 			μ *Arrow[Set[A], ExtendedNonnegReal], ρ *Arrow[A, ExtendedNonnegReal],
 			a *Arrow[Nat, Set[A]], measure, measurable, events, increasing Fact) {
 			b.Do(Simp(Fwd(DensityMeasureDef)))
-			sigma := b.Have(
-				"the measurable sets form a sigma algebra",
-				"sigma_algebra_on(Ω, S)",
-				By(measure, measure_space.MeasureOn.At(Ω, S, μ)))
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			measurableCuts := b.Have(
 				"each cut is measurable",
 				"∀n:num. extended_measurable(Ω, S, «cuts»(n))",
@@ -171,10 +165,7 @@ var DensityMeasure = densityMeasureThm{family.Add(registry.ProofEntry{
 
 		return ctx.Theorem(headline, func(b *Argument, Ω *Expr[Set[A]], S *Expr[Set[Set[A]]],
 			μ *Arrow[Set[A], ExtendedNonnegReal], ρ *Arrow[A, ExtendedNonnegReal], measure, measurable Fact) {
-			sigma := b.Have(
-				"the density mass lives on the σ-algebra of the original measure",
-				"sigma_algebra_on(Ω, S)",
-				By(measure, measure_space.MeasureOn.At(Ω, S, μ)))
+			sigma := measure_space.MeasureSigmaAlgebra.Read(measure)
 			zero := b.Have(
 				"the empty cut integrates to zero",
 				"«ν»(∅) = &0",

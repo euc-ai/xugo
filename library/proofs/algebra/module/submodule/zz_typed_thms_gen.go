@@ -137,6 +137,68 @@ func (th moduleSpanDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]],
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, S)
 }
 
+type quotientAddCosetThm struct{ entry *registry.ProofEntry }
+
+func (th quotientAddCosetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientAddCosetThm) DepName() string { return th.entry.Name }
+
+func (th quotientAddCosetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientAddCosetThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th quotientAddCosetThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[Set[Type1]], u, v Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, N, u, v)
+}
+
+type quotientAddCosetReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th quotientAddCosetReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th quotientAddCosetThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) quotientAddCosetReading[Car0, Car1] {
+	return quotientAddCosetReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th quotientAddCosetReading[Car0, Car1]) At[Type1 TypePhantom](N Typed[Set[Type1]], u, v *Member[Type1, Car1]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(N, u, v), u, v)
+}
+
+type quotientCarrierCosetThm struct{ entry *registry.ProofEntry }
+
+func (th quotientCarrierCosetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientCarrierCosetThm) DepName() string { return th.entry.Name }
+
+func (th quotientCarrierCosetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientCarrierCosetThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th quotientCarrierCosetThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N, Q Typed[Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, N, Q)
+}
+
+type quotientCarrierCosetReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th quotientCarrierCosetReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th quotientCarrierCosetThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) quotientCarrierCosetReading[Car0, Car1] {
+	return quotientCarrierCosetReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th quotientCarrierCosetReading[Car0, Car1]) At[Type1 TypePhantom](N, Q Typed[Set[Type1]]) Fact {
+	return th.fact.At(N, Q)
+}
+
 type quotientModuleDefThm struct{ entry *registry.ProofEntry }
 
 func (th quotientModuleDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -185,6 +247,68 @@ func (th quotientModuleOnThm) Read[S interface {
 }
 
 func (th quotientModuleOnReading[Car0, Car1]) At[Type1 TypePhantom](N Typed[Set[Type1]]) Fact {
+	return th.fact.At(N)
+}
+
+type quotientNegCosetThm struct{ entry *registry.ProofEntry }
+
+func (th quotientNegCosetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientNegCosetThm) DepName() string { return th.entry.Name }
+
+func (th quotientNegCosetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientNegCosetThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th quotientNegCosetThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[Set[Type1]], u Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, N, u)
+}
+
+type quotientNegCosetReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th quotientNegCosetReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th quotientNegCosetThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) quotientNegCosetReading[Car0, Car1] {
+	return quotientNegCosetReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th quotientNegCosetReading[Car0, Car1]) At[Type1 TypePhantom](N Typed[Set[Type1]], u *Member[Type1, Car1]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(N, u), u)
+}
+
+type quotientProjectionAdditiveThm struct{ entry *registry.ProofEntry }
+
+func (th quotientProjectionAdditiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientProjectionAdditiveThm) DepName() string { return th.entry.Name }
+
+func (th quotientProjectionAdditiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientProjectionAdditiveThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th quotientProjectionAdditiveThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, N)
+}
+
+type quotientProjectionAdditiveReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th quotientProjectionAdditiveReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th quotientProjectionAdditiveThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) quotientProjectionAdditiveReading[Car0, Car1] {
+	return quotientProjectionAdditiveReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th quotientProjectionAdditiveReading[Car0, Car1]) At[Type1 TypePhantom](N Typed[Set[Type1]]) Fact {
 	return th.fact.At(N)
 }
 
@@ -237,6 +361,37 @@ func (th quotientSmulDefThm) Inst(bindB, bindA TypeBinding) Fact {
 
 func (th quotientSmulDefThm) At[Type0, Type1 TypePhantom](add Typed[Op[Type0]], smul Typed[Fun2[Type1, Type0, Type0]], N Typed[Set[Type0]], c Typed[Type1], s Typed[Set[Type0]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1]()).At(add, smul, N, c, s)
+}
+
+type quotientZeroCosetThm struct{ entry *registry.ProofEntry }
+
+func (th quotientZeroCosetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientZeroCosetThm) DepName() string { return th.entry.Name }
+
+func (th quotientZeroCosetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientZeroCosetThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th quotientZeroCosetThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[ModuleOps[Type0, Type1]], N Typed[Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, N)
+}
+
+type quotientZeroCosetReading[Car0, Car1 on.Carrier] struct{ fact Fact }
+
+func (th quotientZeroCosetReading[Car0, Car1]) AsFact() Fact { return th.fact }
+
+func (th quotientZeroCosetThm) Read[S interface {
+	proof.StructurePhantom
+	module.ModuleStructure | proof.AnyStructure
+}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) quotientZeroCosetReading[Car0, Car1] {
+	return quotientZeroCosetReading[Car0, Car1]{fact: Read(th.entry, instance)}
+}
+
+func (th quotientZeroCosetReading[Car0, Car1]) At[Type1 TypePhantom](N Typed[Set[Type1]]) Fact {
+	return th.fact.At(N)
 }
 
 type regularSpanIsIdealSpanThm struct{ entry *registry.ProofEntry }

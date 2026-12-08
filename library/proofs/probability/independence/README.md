@@ -23,7 +23,7 @@ Independence is stated by factorization of probabilities: of two events, of two 
 | `IndependentEventIntegral` | for E an event of G, G independent of H, and X measurable for H: event_integral(Ω, S, μ, E, X) = extended_to_real(μ(E)) * expectation(Ω, S, μ, X) |
 | `IndependentCondExp` | for G independent of H and X integrable and measurable for H: is_cond_exp(Ω, S, μ, G, X, λx:A. expectation(Ω, S, μ, X)) |
 | `IndependentFamilyCondExp` | for k outside K in an independent family of variables and a Borel h with h ∘ X(k) integrable: `is_cond_exp` of h ∘ X(k) given the join of the σ-algebras of the X(j), j ∈ K, is the constant expectation of h ∘ X(k) |
-| `IndependentProductExpectation` | real_integrable(Ω, S, μ, λx:A. X(x) * Y(x)) ∧ expectation(Ω, S, μ, λx:A. X(x) * Y(x)) = expectation(Ω, S, μ, X) * expectation(Ω, S, μ, Y) — card |
+| `IndependentProductExpectation` | the product of two independent integrable real variables is integrable, and its expectation is the product of their expectations — card |
 | `CoinBlocksProbability` | under the uniform law on the subsets of a finite set K of coins, events decided by disjoint blocks of coins have the product of their frequencies — card |
 | `CoinBlocksIndependent` | the σ-algebras of disjoint blocks of coins form an independent family — card |
 | `BinaryMixtureExtension` | a fair coin beside a probability space is a probability space, and the coin with the pulled-back independent family is independent — card |

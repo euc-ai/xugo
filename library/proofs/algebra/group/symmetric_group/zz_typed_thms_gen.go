@@ -50,6 +50,22 @@ func (th cardSymmetricGroupThm) Read(instance any) cardSymmetricGroupReading {
 	return cardSymmetricGroupReading{fact: Read(th.entry, instance)}
 }
 
+type cyclicWeightsOnPowersThm struct{ entry *registry.ProofEntry }
+
+func (th cyclicWeightsOnPowersThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cyclicWeightsOnPowersThm) DepName() string { return th.entry.Name }
+
+func (th cyclicWeightsOnPowersThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cyclicWeightsOnPowersThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th cyclicWeightsOnPowersThm) At[Type0, Type1 TypePhantom](p Typed[Permutation[Type0]], n Typed[Nat], f Typed[Fun[Type1, Type1]], y Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(p, n, f, y)
+}
+
 type finiteInjectionPermutationThm struct{ entry *registry.ProofEntry }
 
 func (th finiteInjectionPermutationThm) Entry() *registry.ProofEntry { return th.entry }
@@ -354,6 +370,38 @@ func (th permutationGroupDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
+type permutationGroupOnThm struct{ entry *registry.ProofEntry }
+
+func (th permutationGroupOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationGroupOnThm) DepName() string { return th.entry.Name }
+
+func (th permutationGroupOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationGroupOnThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th permutationGroupOnThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th permutationGroupOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+type permutationGroupPowerThm struct{ entry *registry.ProofEntry }
+
+func (th permutationGroupPowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationGroupPowerThm) DepName() string { return th.entry.Name }
+
+func (th permutationGroupPowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationGroupPowerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationGroupPowerThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(p)
+}
+
 type permutationIdentityDefThm struct{ entry *registry.ProofEntry }
 
 func (th permutationIdentityDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -380,6 +428,70 @@ func (th permutationIdentityEvenThm) AsFact() Fact { return proof.NamedFact(th) 
 
 func (th permutationIdentityEvenThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
+}
+
+type permutationImageComposeThm struct{ entry *registry.ProofEntry }
+
+func (th permutationImageComposeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationImageComposeThm) DepName() string { return th.entry.Name }
+
+func (th permutationImageComposeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationImageComposeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationImageComposeThm) At[Type0 TypePhantom](p, q Typed[Permutation[Type0]], S Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(p, q, S)
+}
+
+type permutationImageEqThm struct{ entry *registry.ProofEntry }
+
+func (th permutationImageEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationImageEqThm) DepName() string { return th.entry.Name }
+
+func (th permutationImageEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationImageEqThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationImageEqThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], X, Y Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(p, X, Y)
+}
+
+type permutationImageInverseThm struct{ entry *registry.ProofEntry }
+
+func (th permutationImageInverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationImageInverseThm) DepName() string { return th.entry.Name }
+
+func (th permutationImageInverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationImageInverseThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationImageInverseThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], X Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(p, X)
+}
+
+type permutationImageMemberThm struct{ entry *registry.ProofEntry }
+
+func (th permutationImageMemberThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationImageMemberThm) DepName() string { return th.entry.Name }
+
+func (th permutationImageMemberThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationImageMemberThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationImageMemberThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], S Typed[Set[Type0]], y Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(p, S, y)
 }
 
 type permutationInhabitedThm struct{ entry *registry.ProofEntry }
@@ -411,6 +523,22 @@ func (th permutationInverseDefThm) Inst[Type0 TypePhantom]() Fact {
 }
 
 func (th permutationInverseDefThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(p)
+}
+
+type permutationInverseInverseThm struct{ entry *registry.ProofEntry }
+
+func (th permutationInverseInverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationInverseInverseThm) DepName() string { return th.entry.Name }
+
+func (th permutationInverseInverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationInverseInverseThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationInverseInverseThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(p)
 }
 
@@ -530,6 +658,22 @@ func (th permutationParityProductThm) At(n Typed[Nat], p, q Typed[Permutation[Na
 	return At(th.entry, n, p, q)
 }
 
+type permutationPowDefThm struct{ entry *registry.ProofEntry }
+
+func (th permutationPowDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationPowDefThm) DepName() string { return th.entry.Name }
+
+func (th permutationPowDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationPowDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th permutationPowDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
 type permutationPowerAddThm struct{ entry *registry.ProofEntry }
 
 func (th permutationPowerAddThm) Entry() *registry.ProofEntry { return th.entry }
@@ -544,6 +688,50 @@ func (th permutationPowerAddThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th permutationPowerAddThm) At[Type0 TypePhantom](s Typed[Permutation[Type0]], i, j Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(s, i, j)
+}
+
+type permutationPowerAgreesThm struct{ entry *registry.ProofEntry }
+
+func (th permutationPowerAgreesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationPowerAgreesThm) DepName() string { return th.entry.Name }
+
+func (th permutationPowerAgreesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationPowerAgreesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationPowerAgreesThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], f Typed[Fun[Type0, Type0]], S Typed[Set[Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(p, f, S, n, x)
+}
+
+type permutationPowerAgreesReading struct{ fact Fact }
+
+func (th permutationPowerAgreesReading) AsFact() Fact { return th.fact }
+
+func (th permutationPowerAgreesThm) Read(instance any) permutationPowerAgreesReading {
+	return permutationPowerAgreesReading{fact: Read(th.entry, instance)}
+}
+
+func (th permutationPowerAgreesReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], f Typed[Fun[Type0, Type0]], n Typed[Nat]) Fact {
+	return th.fact.At(p, f, n)
+}
+
+type permutationPowerFixesThm struct{ entry *registry.ProofEntry }
+
+func (th permutationPowerFixesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationPowerFixesThm) DepName() string { return th.entry.Name }
+
+func (th permutationPowerFixesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationPowerFixesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationPowerFixesThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(p, n, x)
 }
 
 type permutationPowerInThm struct{ entry *registry.ProofEntry }
@@ -574,6 +762,102 @@ func (th permutationPowerInReading) At(n Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
+type permutationPowerMapThm struct{ entry *registry.ProofEntry }
+
+func (th permutationPowerMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationPowerMapThm) DepName() string { return th.entry.Name }
+
+func (th permutationPowerMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationPowerMapThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationPowerMapThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(p, n, x)
+}
+
+type permutationPowerMapsIntoThm struct{ entry *registry.ProofEntry }
+
+func (th permutationPowerMapsIntoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationPowerMapsIntoThm) DepName() string { return th.entry.Name }
+
+func (th permutationPowerMapsIntoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationPowerMapsIntoThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationPowerMapsIntoThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], S Typed[Set[Type0]], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(p, S, n)
+}
+
+type permutationPowerMapsOntoThm struct{ entry *registry.ProofEntry }
+
+func (th permutationPowerMapsOntoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationPowerMapsOntoThm) DepName() string { return th.entry.Name }
+
+func (th permutationPowerMapsOntoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationPowerMapsOntoThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationPowerMapsOntoThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], S Typed[Set[Type0]], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(p, S, n)
+}
+
+type permutationPowerMulThm struct{ entry *registry.ProofEntry }
+
+func (th permutationPowerMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationPowerMulThm) DepName() string { return th.entry.Name }
+
+func (th permutationPowerMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationPowerMulThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationPowerMulThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], m, n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(p, m, n)
+}
+
+type permutationPowerOfIdentityThm struct{ entry *registry.ProofEntry }
+
+func (th permutationPowerOfIdentityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationPowerOfIdentityThm) DepName() string { return th.entry.Name }
+
+func (th permutationPowerOfIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationPowerOfIdentityThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationPowerOfIdentityThm) At[Type0 TypePhantom](n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(n)
+}
+
+type permutationPowerOneThm struct{ entry *registry.ProofEntry }
+
+func (th permutationPowerOneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationPowerOneThm) DepName() string { return th.entry.Name }
+
+func (th permutationPowerOneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationPowerOneThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationPowerOneThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(p)
+}
+
 type permutationPowerRepeatThm struct{ entry *registry.ProofEntry }
 
 func (th permutationPowerRepeatThm) Entry() *registry.ProofEntry { return th.entry }
@@ -602,6 +886,70 @@ func (th permutationPowerRepeatReading) At[Type0 TypePhantom](s Typed[Permutatio
 	return th.fact.At(s)
 }
 
+type permutationPowersAgreeThm struct{ entry *registry.ProofEntry }
+
+func (th permutationPowersAgreeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationPowersAgreeThm) DepName() string { return th.entry.Name }
+
+func (th permutationPowersAgreeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationPowersAgreeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationPowersAgreeThm) At[Type0 TypePhantom](p, q Typed[Permutation[Type0]], S Typed[Set[Type0]], n Typed[Nat], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(p, q, S, n, x)
+}
+
+type permutationPowersAgreeReading struct{ fact Fact }
+
+func (th permutationPowersAgreeReading) AsFact() Fact { return th.fact }
+
+func (th permutationPowersAgreeThm) Read(instance any) permutationPowersAgreeReading {
+	return permutationPowersAgreeReading{fact: Read(th.entry, instance)}
+}
+
+func (th permutationPowersAgreeReading) At[Type0 TypePhantom](p, q Typed[Permutation[Type0]], n Typed[Nat]) Fact {
+	return th.fact.At(p, q, n)
+}
+
+type permutationRestrictDefThm struct{ entry *registry.ProofEntry }
+
+func (th permutationRestrictDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationRestrictDefThm) DepName() string { return th.entry.Name }
+
+func (th permutationRestrictDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationRestrictDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th permutationRestrictDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationRestrictDefThm) At[Type0 TypePhantom](E Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(E, p)
+}
+
+type permutationRestrictUniqueThm struct{ entry *registry.ProofEntry }
+
+func (th permutationRestrictUniqueThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th permutationRestrictUniqueThm) DepName() string { return th.entry.Name }
+
+func (th permutationRestrictUniqueThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th permutationRestrictUniqueThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th permutationRestrictUniqueThm) At[Type0 TypePhantom](E Typed[Set[Type0]], p, q Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(E, p, q)
+}
+
 type permutationRetractionThm struct{ entry *registry.ProofEntry }
 
 func (th permutationRetractionThm) Entry() *registry.ProofEntry { return th.entry }
@@ -616,6 +964,34 @@ func (th permutationRetractionThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th permutationRetractionThm) At[Type0 TypePhantom](a Typed[Permutation[Type0]]) Fact {
 	return th.Inst[Type0]().At(a)
+}
+
+type powersFillSubgroupThm struct{ entry *registry.ProofEntry }
+
+func (th powersFillSubgroupThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powersFillSubgroupThm) DepName() string { return th.entry.Name }
+
+func (th powersFillSubgroupThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powersFillSubgroupThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th powersFillSubgroupThm) At[Type0 TypePhantom](h Typed[Set[Permutation[Type0]]], p Typed[Permutation[Type0]], e Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(h, p, e)
+}
+
+type powersFillSubgroupReading struct{ fact Fact }
+
+func (th powersFillSubgroupReading) AsFact() Fact { return th.fact }
+
+func (th powersFillSubgroupThm) Read(instance any) powersFillSubgroupReading {
+	return powersFillSubgroupReading{fact: Read(th.entry, instance)}
+}
+
+func (th powersFillSubgroupReading) At[Type0 TypePhantom](p *Member[Permutation[Type0], on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(p), p)
 }
 
 type powersSubgroupThm struct{ entry *registry.ProofEntry }
@@ -788,6 +1164,22 @@ func (th symmetricGroupMapsIntoThm) Read(instance any) symmetricGroupMapsIntoRea
 
 func (th symmetricGroupMapsIntoReading) At[Type0 TypePhantom](q Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(q)
+}
+
+type symmetricGroupMapsOntoThm struct{ entry *registry.ProofEntry }
+
+func (th symmetricGroupMapsOntoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th symmetricGroupMapsOntoThm) DepName() string { return th.entry.Name }
+
+func (th symmetricGroupMapsOntoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th symmetricGroupMapsOntoThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th symmetricGroupMapsOntoThm) At[Type0 TypePhantom](t Typed[Set[Type0]], q Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(t, q)
 }
 
 type symmetricGroupMonoThm struct{ entry *registry.ProofEntry }

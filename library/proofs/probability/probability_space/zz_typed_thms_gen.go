@@ -233,6 +233,34 @@ func (th probabilityBoundsReading) At[Type0 TypePhantom](E *Member[Set[Type0], o
 	return WithMembers(th.fact.At(E), E)
 }
 
+type probabilityContinuousFromBelowThm struct{ entry *registry.ProofEntry }
+
+func (th probabilityContinuousFromBelowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th probabilityContinuousFromBelowThm) DepName() string { return th.entry.Name }
+
+func (th probabilityContinuousFromBelowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th probabilityContinuousFromBelowThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th probabilityContinuousFromBelowThm) At[Type0 TypePhantom](Ω Typed[Set[Type0]], S Typed[Set[Set[Type0]]], μ Typed[Fun[Set[Type0], ExtendedNonnegReal]], a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+	return th.Inst[Type0]().At(Ω, S, μ, a)
+}
+
+type probabilityContinuousFromBelowReading struct{ fact Fact }
+
+func (th probabilityContinuousFromBelowReading) AsFact() Fact { return th.fact }
+
+func (th probabilityContinuousFromBelowThm) Read(instance any) probabilityContinuousFromBelowReading {
+	return probabilityContinuousFromBelowReading{fact: Read(th.entry, instance)}
+}
+
+func (th probabilityContinuousFromBelowReading) At[Type0 TypePhantom](a Typed[Fun2[Nat, Type0, Bool]]) Fact {
+	return th.fact.At(a)
+}
+
 type probabilityEventFiniteThm struct{ entry *registry.ProofEntry }
 
 func (th probabilityEventFiniteThm) Entry() *registry.ProofEntry { return th.entry }

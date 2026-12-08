@@ -434,7 +434,7 @@ func identityInstance(source, install core.Prop) ([]core.TypeSubst, bool) {
 // stays a node, so the instance reads its stated binders.
 func (e *_Emitter) bySectionInstanceExpr(install core.Prop) (string, core.Prop, bool) {
 	for _, section := range e.citableSections() {
-		_, substitution, ok := atTypesInstance(section.goal, install)
+		_, substitution, ok := e.atTypesInstance(section.goal, install)
 		if !ok || !core.PropTypeInst(section.goal, substitution...).AlphaEquals(install) {
 			continue
 		}

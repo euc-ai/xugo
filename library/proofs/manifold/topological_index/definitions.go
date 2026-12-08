@@ -105,12 +105,8 @@ var tangentGermDef = tangentGermDefThm{family.Define(registry.DefEntry{
 			"    COND(i < N, " +
 			"        complex_of_real(f(fst(fst(z)), i) + re(snd(z)(i))) + " +
 			"        complex_i * " +
-			"        complex_of_real(manifold_euclidean_differential⟨n, N⟩(T, " +
-			"                𝒜, " +
-			"                f, " +
-			"                fst(fst(z)), " +
-			"                snd(fst(z)), " +
-			"                i) + " +
+			"        complex_of_real( " +
+			"            manifold_euclidean_differential⟨n, N⟩(T, 𝒜, f, fst(fst(z)), snd(fst(z)), i) + " +
 			"            im(snd(z)(i)) + " +
 			"            real_sum({j:num | j < N}, " +
 			"                λj:num. index_normal_derivative(n, N, T, 𝒜, f, fst(z), i, j) * re(snd(z)(j)))), " +

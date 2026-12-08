@@ -128,6 +128,11 @@ type typeEnv struct {
 	// components, resolved at build by the operands' type.
 	structureOps map[string][]structureOperator
 
+	// operationsByField keeps a record's operation the field
+	// foldStructFields writes it as, where the fold would go on to the
+	// field's symbol (ChapterSpellingByComponent).
+	operationsByField bool
+
 	errors []InputDiagnostic
 }
 
@@ -348,9 +353,9 @@ func collectAstTypes(node astNode, env *typeEnv) {
 		collectAstTypes(n.right, env)
 		collectAstTypes(n.modulus, env)
 	case *astTendsAt:
-		collectAstTypes(n.fn, env)
-		collectAstTypes(n.limit, env)
-		collectAstTypes(n.point, env)
+		for _, o := range n.operands {
+			collectAstTypes(o, env)
+		}
 	case *astNotNode:
 		collectAstTypes(n.body, env)
 	case *astTermLit:
@@ -866,9 +871,9 @@ func collectTypeGuesses(node astNode, env *typeEnv) {
 		collectTypeGuesses(n.right, env)
 		collectTypeGuesses(n.modulus, env)
 	case *astTendsAt:
-		collectTypeGuesses(n.fn, env)
-		collectTypeGuesses(n.limit, env)
-		collectTypeGuesses(n.point, env)
+		for _, o := range n.operands {
+			collectTypeGuesses(o, env)
+		}
 	case *astBinOp:
 		collectTypeGuesses(n.left, env)
 		collectTypeGuesses(n.right, env)
@@ -985,9 +990,9 @@ func collectScopeConstPolyLeak(node astNode, env *typeEnv) {
 		collectScopeConstPolyLeak(n.right, env)
 		collectScopeConstPolyLeak(n.modulus, env)
 	case *astTendsAt:
-		collectScopeConstPolyLeak(n.fn, env)
-		collectScopeConstPolyLeak(n.limit, env)
-		collectScopeConstPolyLeak(n.point, env)
+		for _, o := range n.operands {
+			collectScopeConstPolyLeak(o, env)
+		}
 	case *astNotNode:
 		collectScopeConstPolyLeak(n.body, env)
 	case *astTermLit:

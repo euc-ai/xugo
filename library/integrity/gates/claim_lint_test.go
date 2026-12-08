@@ -79,11 +79,11 @@
 package gates
 
 import (
+	"bytes"
 	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"os"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -151,12 +151,23 @@ type claimScopeCache struct {
 	vars   map[*registry.Family]map[string]bool // vocab-declared free vars
 }
 
-func newClaimScopeCache(env *proof.ProverEnv) *claimScopeCache {
-	return &claimScopeCache{
-		env:    env,
-		scopes: map[*registry.Family]*dsl.ParseScope{},
-		vars:   map[*registry.Family]map[string]bool{},
-	}
+var (
+	claimScopesOnce sync.Once
+	claimScopesVal  *claimScopeCache
+)
+
+// claimScopes is the one scope cache every claim lint reads, over
+// claimLintEnv: a family's scope is built for the first lint that asks
+// for it and read by every lint after.
+func claimScopes() *claimScopeCache {
+	claimScopesOnce.Do(func() {
+		claimScopesVal = &claimScopeCache{
+			env:    claimLintEnv(),
+			scopes: map[*registry.Family]*dsl.ParseScope{},
+			vars:   map[*registry.Family]map[string]bool{},
+		}
+	})
+	return claimScopesVal
 }
 
 func (c *claimScopeCache) scope(f *registry.Family) *dsl.ParseScope {
@@ -316,9 +327,9 @@ type claimSite struct {
 // argument on its last line, measured as xugofmt measures a line, from
 // its indentation.
 func claimLineWidth(src []byte, from, to int, text string) int {
-	lineStart := strings.LastIndexByte(string(src[:from]), '\n') + 1
+	lineStart := bytes.LastIndexByte(src[:from], '\n') + 1
 	lineEnd := len(src)
-	if next := strings.IndexByte(string(src[to:]), '\n'); next >= 0 {
+	if next := bytes.IndexByte(src[to:], '\n'); next >= 0 {
 		lineEnd = to + next
 	}
 	return xugofmt.ContentWidth(string(src[lineStart:from]) + strconv.Quote(text) + string(src[to:lineEnd]))
@@ -549,7 +560,7 @@ var member = family.Theorem(Statement{
 	if arith == nil {
 		t.Fatal("no family nat_num/nat_arith to read the texts in")
 	}
-	scope := newClaimScopeCache(claimLintEnv()).scope(arith)
+	scope := claimScopes().scope(arith)
 	fset := token.NewFileSet()
 	af, err := parser.ParseFile(fset, "member.go", src, 0)
 	if err != nil {
@@ -628,12 +639,29 @@ type claimCollection struct {
 	asts map[string]*ast.File
 }
 
+var (
+	claimSitesOnce sync.Once
+	claimSitesVal  *claimCollection
+)
+
+// collectClaimSites is the walk of the corpus's claim literals, made
+// for the first lint that asks and read by every lint after it; a lint
+// reads the collection and does not write it.
 func collectClaimSites(t *testing.T) *claimCollection {
+	t.Helper()
+	claimSitesOnce.Do(func() { claimSitesVal = walkClaimSites(t) })
+	if claimSitesVal == nil {
+		t.Fatalf("the walk of the claim literals failed in the test that made it")
+	}
+	return claimSitesVal
+}
+
+func walkClaimSites(t *testing.T) *claimCollection {
 	t.Helper()
 	famByDir := claimFamilyByDir()
 	col := &claimCollection{
 		skips: map[string]int{},
-		fset:  token.NewFileSet(),
+		fset:  chapterFileSet(t),
 		asts:  map[string]*ast.File{},
 	}
 	byDir := map[string][]string{}
@@ -656,20 +684,14 @@ func collectClaimSites(t *testing.T) *claimCollection {
 		parsed := make([]*ast.File, 0, len(files))
 		sources := map[string][]byte{}
 		for _, f := range files {
-			src, err := os.ReadFile(f)
-			if err != nil {
-				t.Fatalf("read %s: %v", f, err)
-			}
-			af, err := parser.ParseFile(col.fset, f, src, 0)
-			if err != nil {
-				t.Fatalf("parse %s: %v", f, err)
-			}
+			src := chapterSource(t, f)
+			af := chapterAST(t, f)
 			col.asts[f] = af
 			sources[f] = src
 			parsed = append(parsed, af)
 		}
 		collectStringConsts(parsed, consts)
-		packageSpans := packageAbbreviationSpans(parsed, consts, famByDir[dir].Abbrev())
+		packageSpans := familyAbbreviationSpans(dir, parsed, consts, famByDir[dir].Abbrev())
 		for _, f := range files {
 			af := col.asts[f]
 			src := sources[f]
@@ -799,8 +821,7 @@ var missingTypeVar = regexp.MustCompile(`variable "([^"]+)"`)
 // term-position literals (a.Term) are census-only — see the file
 // header.
 func TestLintClaimParse(t *testing.T) {
-	env := claimLintEnv()
-	scopes := newClaimScopeCache(env)
+	scopes := claimScopes()
 	famByDir := claimFamilyByDir()
 	col := collectClaimSites(t)
 	knownNames := buildClaimKnownNames(col, scopes, famByDir)
@@ -1032,8 +1053,7 @@ func (k *claimKnownNames) known(s claimSite, name string) bool {
 // for by any known-name source. Report-only (t.Logf), per the file
 // header — read with go test -v -run TestClaimAppliedHeadCensus.
 func TestClaimAppliedHeadCensus(t *testing.T) {
-	env := claimLintEnv()
-	scopes := newClaimScopeCache(env)
+	scopes := claimScopes()
 	famByDir := claimFamilyByDir()
 	col := collectClaimSites(t)
 	knownNames := buildClaimKnownNames(col, scopes, famByDir)
@@ -1090,7 +1110,7 @@ func safeStatement(e *registry.ProofEntry) (p core.Prop, panicked string) {
 // harness would otherwise reach only at replay.
 func TestLintClaimHeadline(t *testing.T) {
 	checked := 0
-	for _, e := range registry.All() {
+	for _, e := range lintEntries(t) {
 		if _, panicked := safeStatement(e); panicked != "" {
 			t.Errorf("%s: Statement panics: %s", e.Name, panicked)
 			continue
@@ -1163,14 +1183,14 @@ func TestLintClaimCiteWitnessArity(t *testing.T) {
 
 	// Pass 1: entry vars. `var X = family.Add(registry.ProofEntry{Name:
 	// "<bare>", …})` maps (dir, X) → the registered entry
-	// (<short>.<bare> — Family.Add's prefixing rule).
+	// (<short>.<bare> — Family.Add's prefixing rule). readFile reads one
+	// file of the family package at dir.
 	entryByDirVar := map[string]map[string]*registry.ProofEntry{}
 	pkgNameByDir := map[string]string{}
-	for f, af := range col.asts {
-		dir := path.Dir(filepath.ToSlash(f))
+	readFile := func(dir string, af *ast.File) {
 		fam := famByDir[dir]
 		if fam == nil {
-			continue
+			return
 		}
 		pkgNameByDir[dir] = af.Name.Name
 		short := path.Base(fam.Name)
@@ -1235,8 +1255,13 @@ func TestLintClaimCiteWitnessArity(t *testing.T) {
 			}
 		}
 	}
+	for f, af := range col.asts {
+		readFile(path.Dir(filepath.ToSlash(f)), af)
+	}
 
-	// Pass 2: use sites.
+	// Pass 2: use sites. A cite names an entry of the file's own package
+	// or of one it imports; an imported package a scope leaves out of
+	// the walk is read here, for the entries it declares.
 	arity := map[*registry.ProofEntry]depArity{}
 	resolved, skippedNilHeadline, censusPrenex := 0, 0, 0
 	files := make([]string, 0, len(col.asts))
@@ -1258,6 +1283,11 @@ func TestLintClaimCiteWitnessArity(t *testing.T) {
 				continue
 			}
 			rel := filepath.Join(corpusRoot, filepath.FromSlash(strings.TrimPrefix(p, chapterImportPrefix)))
+			if _, read := pkgNameByDir[rel]; !read && famByDir[rel] != nil {
+				for _, imported := range chapterContextPackage(t, rel) {
+					readFile(rel, imported)
+				}
+			}
 			local := path.Base(rel)
 			if name, ok := pkgNameByDir[rel]; ok {
 				local = name
@@ -1472,7 +1502,7 @@ func premiseShaped(text string) bool {
 // Census (t.Logf), not gated: the shape of every claim text, and the
 // split literals kept.
 func TestLintClaimTextIsData(t *testing.T) {
-	fset := token.NewFileSet()
+	fset := chapterFileSet(t)
 	byDir := map[string][]string{}
 	for _, f := range chapterProofFiles(t) {
 		dir := path.Dir(filepath.ToSlash(f))
@@ -1493,10 +1523,7 @@ func TestLintClaimTextIsData(t *testing.T) {
 		helpers := map[string]bool{}
 		asts := make([]*ast.File, 0, len(files))
 		for _, f := range files {
-			af, err := parser.ParseFile(fset, f, nil, 0)
-			if err != nil {
-				t.Fatalf("parse %s: %v", f, err)
-			}
+			af := chapterAST(t, f)
 			asts = append(asts, af)
 			collectStringHelpers(af, helpers)
 		}
@@ -1557,18 +1584,13 @@ func TestLintClaimTextIsData(t *testing.T) {
 			t.Fatalf("instrument guard: the reader found %d assembled texts in a snippet holding one", len(guard))
 		}
 		repo, base := gateBase(t)
-		var files []string
-		for _, dir := range dirs {
-			files = append(files, byDir[dir]...)
-		}
-		atBase := chapterFilesAtBase(t, repo, base, files)
-		head, _ := assembledSitesByDir(t, dirs, byDir, func(f string) ([]byte, bool) {
-			src, err := os.ReadFile(f)
-			return src, err == nil
+		atBase := chapterCopiesAtBase(t, repo, base)
+		head, _ := assembledSitesByDir(dirs, byDir, func(f string) (chapterCopy, bool) {
+			return chapterTreeCopy(t, f), true
 		})
-		atBaseSites, unparsable := assembledSitesByDir(t, dirs, byDir, func(f string) ([]byte, bool) {
-			src, ok := atBase[f]
-			return src, ok
+		atBaseSites, unparsable := assembledSitesByDir(dirs, byDir, func(f string) (chapterCopy, bool) {
+			held, ok := atBase[f]
+			return held, ok
 		})
 		held := map[string]int{}
 		for _, s := range atBaseSites {
@@ -1603,13 +1625,10 @@ func TestLintClaimTextIsData(t *testing.T) {
 // directory read from its files at the same source, and the consts of
 // the chapter packages a file imports read the same way; and the files
 // whose source does not parse, which contribute no site.
-func assembledSitesByDir(t *testing.T, dirs []string, byDir map[string][]string, read func(file string) ([]byte, bool)) ([]assembledSite, map[string]bool) {
-	t.Helper()
-	fset := token.NewFileSet()
+func assembledSitesByDir(dirs []string, byDir map[string][]string, read func(file string) (chapterCopy, bool)) ([]assembledSite, map[string]bool) {
 	type parsed struct {
 		file string
-		src  []byte
-		af   *ast.File
+		chapterCopy
 	}
 	unparsable := map[string]bool{}
 	parsedDirs := map[string][]parsed{}
@@ -1619,16 +1638,15 @@ func assembledSitesByDir(t *testing.T, dirs []string, byDir map[string][]string,
 		}
 		var files []parsed
 		for _, f := range byDir[dir] {
-			src, ok := read(f)
+			held, ok := read(f)
 			if !ok {
 				continue
 			}
-			af, err := parser.ParseFile(fset, f, src, 0)
-			if err != nil {
+			if held.af == nil {
 				unparsable[f] = true
 				continue
 			}
-			files = append(files, parsed{f, src, af})
+			files = append(files, parsed{f, held})
 		}
 		parsedDirs[dir] = files
 		return files
@@ -1663,7 +1681,7 @@ func assembledSitesByDir(t *testing.T, dirs []string, byDir map[string][]string,
 					imported[name] = constsOf(importDir)
 				}
 			}
-			sites = append(sites, assembledClaimTexts(fset, p.af, p.src, p.file, consts, helpers, imported)...)
+			sites = append(sites, assembledClaimTexts(p.fset, p.af, p.src, p.file, consts, helpers, imported)...)
 		}
 	}
 	return sites, unparsable

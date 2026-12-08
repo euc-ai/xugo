@@ -37,10 +37,13 @@ of the one type, so it states no map between two field types; the
 embedding of `FieldEmbeddingSeparable` is the one place
 two fields on different types meet, and it compares them through images. An intermediate field is normal over `K` exactly
 when its group is a normal subgroup; then each automorphism of `M`
-restricts to one of `E`, `permutation_restrict(E, p)` — the permutation
-that is `p` on `E` and the identity elsewhere — and the quotient of
-`galois_group(L, K, M)` by `field_automorphisms(L, E, M)` is isomorphic
-to `galois_group(L, K, E)`.
+restricts to one of `E`, `permutation_restrict(E, p)` — symmetric_group's
+restriction, the permutation that is `p` on `E` and the identity elsewhere —
+and the map restriction induces on the cosets of `field_automorphisms(L, E, M)`
+is an isomorphism of the quotient of `galois_group(L, K, M)` by it onto
+`galois_group(L, K, E)`. Restricting an automorphism, and restriction being a
+homomorphism with kernel `field_automorphisms(L, E, M)`, need only `E` finite
+over `K`; that restriction is onto uses `M` Galois over `K`.
 
 The field record is explicit: under a law over the field the text writes
 `normal_over(L, K, M)`, `separable_over(L, K, a)` and `galois_over(L, K, M)`.
@@ -64,6 +67,7 @@ The field record is explicit: under a law over the field the text writes
 | `ConjugatesCount` | in a normal extension, a separable `a` has `deg μ` conjugates in `M` |
 | `SeparableAnnihilator` | a root `x ∈ L.carrier` of a polynomial over `B` that is separable over `B` is separable over `B`: being separable, the polynomial is nonzero, and the minimal polynomial divides it |
 | `FieldEmbeddingSeparable` | a field embedding `ι`, `ring_homomorphism(field_ring(F), field_ring(G), ι)`, carries an `x` separable over a subfield `k` of `F` to `ι(x)` separable over `image(ι, k)` |
+| `SeparableOverRestrictField` | `separable_over(restrict_field(M, U), K, a) ⇔ separable_over(M, K, a)`: a restricted field reads separability as the field does |
 
 ## Galois extensions and their groups
 
@@ -76,7 +80,12 @@ tower law.
 On a Galois extension the sum of the conjugates is a `K`-linear form into
 `K` (`GaloisTraceLinear`): the sum is fixed by every automorphism
 (`field_automorphism.GaloisTraceFixed`), and `GaloisIffFixed` reads the
-fixed field as `K`.
+fixed field as `K`. The norm is the product of the conjugates
+(`GaloisNormProduct`): enumerate the `[L : K]` automorphisms `σ(j)` alongside
+an indexed `K`-basis `e(i)`; the matrix `P = (σ(j)(e(i)))` is nonsingular by
+Dedekind's lemma tested on the basis (`field_automorphism.DedekindOnBasis`),
+and with `T` the matrix of multiplication by `x` and `D` the diagonal of the
+`σ(j)(x)`, `Tᵀ·P = P·D`, so the norm `det T` is `det D`.
 
 A root field is Galois (`SeparableRootFieldGalois`): adjoining to a subfield
 `K` of `L` every root of finitely many separable polynomials over `K` that
@@ -97,8 +106,11 @@ automorphism; `GaloisIffCard` concludes.
 | `ConjugateAutomorphism` | in a finite normal extension, some automorphism fixing `K` sends `a` to any conjugate `b` in `M` |
 | `GaloisIffFixed` | a finite extension is Galois ⇔ `fixed_field(M, field_automorphisms(L, K, M)) = K` |
 | `GaloisTraceLinear` | on a Galois extension `C` of `K` inside `M` the group `field_automorphisms(M, K, C)` is finite and the sum of the conjugates, `b ↦ Σ_g g(b)`, is a `K`-linear form on `C` into `K` |
+| `GaloisNormProduct` | on a Galois extension `L` of `K` inside `M`, `field_norm(restrict_ring(field_ring(M), L), K, x)` is the product of the conjugates `σ(x)`, `σ ∈ field_automorphisms(M, K, L)`, and lies in `K` |
 | `GaloisIffCard` | a finite extension is Galois ⇔ `card(field_automorphisms(L, K, M)) = extension_degree(L, K, M)` |
-| `FixedFieldGalois` | `M` is Galois over the field a finite group of its automorphisms fixes |
+| `FixedFieldGalois` | `M` is Galois over the field a finite group of its automorphisms, over any base, fixes |
+| `NormalEmbeddingsSameImage` | two embeddings into `L` of an extension `M` of `K`, normal and separable over `K`, that agree on `K` have the same image: the value of one at `x` is a root of the image of the minimal polynomial of `x`, whose roots the other reaches |
+| `NormalEmbeddingsDifferByAutomorphism` | two such embeddings `e`, `f` differ by an automorphism: `e ∘ g = f` on `M` for some `g` in `galois_group(L, K, M)`; no finiteness is asked |
 | `SeparableRootFieldGalois` | `P` a finite set of polynomials over a subfield `K` of `L`, each separable over `K` and splitting in `L` ⇒ the field `K` generates with the roots in `L` of the members of `P` is Galois over `K` |
 
 ## The correspondence
@@ -114,9 +126,9 @@ automorphism; `GaloisIffCard` concludes.
 
 | member | statement |
 |---|---|
-| `permutationRestrictDef` | `permutation_restrict(E, p)` = a permutation moving no point outside `E` that agrees with `p` on `E`, chosen |
-| `RestrictionInto` | an automorphism fixing `K` carries a normal intermediate `E` into `E` — card |
-| `RestrictionAutomorphism` | `permutation_restrict(E, p) ∈ field_automorphisms(L, K, E)`, agreeing with `p` on `E` — card |
-| `RestrictionHomomorphism`, `RestrictionKernel`, `RestrictionOnto` | restriction is a homomorphism `galois_group(L, K, M) → galois_group(L, K, E)` with kernel `field_automorphisms(L, E, M)`, onto — card |
-| `NormalIffNormalSubgroup` | `E` is normal over `K` exactly when its fixing automorphisms are normal in those fixing `K` — card |
-| `QuotientGalois` | `E` is Galois over `K`, and `galois_group(L, K, M)` modulo `field_automorphisms(L, E, M)` is isomorphic to `galois_group(L, K, E)` |
+| `RestrictionInto` | an automorphism of `M` fixing `K` carries a normal intermediate `E`, finite over `K`, into `E` |
+| `RestrictionAutomorphism` | for `E` normal and finite over `K`, `permutation_restrict(E, p) ∈ field_automorphisms(L, K, E)`, agreeing with `p` on `E` |
+| `RestrictionHomomorphism`, `RestrictionKernel` | for `E` normal and finite over `K`, restriction is a homomorphism `galois_group(L, K, M) → galois_group(L, K, E)` with kernel `field_automorphisms(L, E, M)` |
+| `RestrictionOnto` | for `M` Galois over `K` and `E` normal, restriction maps `field_automorphisms(L, K, M)` onto `field_automorphisms(L, K, E)` |
+| `NormalIffNormalSubgroup` | `E` is normal over `K` exactly when its fixing automorphisms are normal in those fixing `K` |
+| `QuotientGalois` | `E` is Galois over `K`, and `induced_map(λp. permutation_restrict(E, p))` is a group isomorphism from `galois_group(L, K, M)` modulo `field_automorphisms(L, E, M)` onto `galois_group(L, K, E)` |

@@ -1,6 +1,7 @@
 package omega
 
 import (
+	"context"
 	"iter"
 	"slices"
 
@@ -261,7 +262,7 @@ func (c caseSplit) atReading(r *pinReading) (*prop.PropWrapper, bool) {
 // hypotheses make at the split's carrier; none at a carrier that has no
 // order.
 func (c caseSplit) pairedRules(hyps []Term) []varSubst {
-	policy := ArithPolicy{Nat: c.domain == natDomain, Int: c.domain == intDomain, Real: c.domain == realDomain}
+	policy := ArithPolicy{Nat: c.domain == natDomain, Int: c.domain == intDomain, Real: c.domain == realDomain, Stop: context.Background()}
 	if !policy.Nat && !policy.Int && !policy.Real {
 		return nil
 	}
@@ -287,7 +288,7 @@ func proveSplit(prove, leaf proveFn, hyps []Term, goal Term, done []Term) (*prop
 func natProveLeaf(hyps iter.Seq[Term], goal Term) (*prop.PropWrapper, bool) {
 	hs := slices.Collect(hyps)
 	anyHyp := func(pred func(prop.Term) bool) bool { return slices.ContainsFunc(hs, pred) }
-	if w := prop.DeepRewriteWithEnv(anyHyp, eqHypSubst(hs, isNat, ArithPolicy{Nat: true}))(goal); w != nil { // {pins} ⊢ goal = read
+	if w := prop.DeepRewriteWithEnv(anyHyp, eqHypSubst(hs, isNat, ArithPolicy{Nat: true, Stop: context.Background()}))(goal); w != nil { // {pins} ⊢ goal = read
 		read := prop.Rhs(w)
 		if l, r, ok := ext.MatchesEQ(read); ok && isNat(l) {
 			if proof, ok := RingProveFull(l, r); ok {
@@ -605,18 +606,22 @@ func NewArithCtxWithPolicy(hyps []Term, policy ArithPolicy, reader *LibraryReade
 	}
 }
 
-// LeafReading is a leaf read at the definitions its hypotheses hold
-// (variable_subst.go), for a caller that rewrites the leaf itself.
+// LeafReading is a leaf read whole, for a caller that rewrites the leaf
+// itself: at the definitions its hypotheses hold (LeafAtDefinitions,
+// variable_subst.go), or with the applications it spells at one spelling
+// (LeafAtomArguments, atom_arguments.go).
 type LeafReading struct {
-	// Hyps[j] is hypothesis j with every defined variable replaced; nil
-	// for a definition's own equation, which defines a variable the read
-	// leaf no longer names.
+	// Hyps[j] is hypothesis j as read; nil for one the read leaf drops, a
+	// definition's own equation, which defines a variable the read leaf
+	// no longer names.
 	Hyps []Term
-	// Bridges[j] is `{hyps[j], definitions} ⊢ Hyps[j]`, nil where
-	// hypothesis j names no defined variable or is a definition.
+	// Bridges[j] is `{hyps[j], …} ⊢ Hyps[j]`, its other hypotheses the
+	// ones the reading rests on: the definitions, or the hypotheses an
+	// argument equation was decided from. nil where hypothesis j reads as
+	// written or is dropped.
 	Bridges []*prop.PropWrapper
-	// Concl is `{definitions} ⊢ concl = concl′`, nil where the conclusion
-	// names no defined variable.
+	// Concl is `{…} ⊢ concl = concl′` on the same hypotheses, nil where
+	// the conclusion reads as written.
 	Concl *prop.PropWrapper
 }
 
@@ -644,7 +649,7 @@ func (c *ArithCtx) decideAsWritten(skip int, t Term) *prop.PropWrapper {
 		simplified = slices.Concat(simplified[:skip:skip], simplified[skip+1:])
 		bridges = slices.Concat(bridges[:skip:skip], bridges[skip+1:])
 	}
-	w := withCompoundEqSubst(hyps, arithDecideTargetWithHypsRawPolicy(simplified, t, c.policy, c.reader))(t)
+	w := withCompoundEqSubst(hyps, arithDecideTargetWithHypsRawPolicy(simplified, t, c.policyFor(skip), c.reader))(t)
 	if w == nil {
 		return nil
 	}
@@ -692,7 +697,7 @@ func (c *ArithCtx) decideAtDefinitions(skip int, t Term) *prop.PropWrapper {
 	if reading != nil {
 		target = prop.Rhs(reading)
 	}
-	w := withCompoundEqSubst(read, arithDecideTargetWithHypsRawPolicy(simplified, target, c.policy, c.reader))(target)
+	w := withCompoundEqSubst(read, arithDecideTargetWithHypsRawPolicy(simplified, target, c.policyFor(skip), c.reader))(target)
 	if w == nil {
 		return nil
 	}
@@ -701,6 +706,15 @@ func (c *ArithCtx) decideAtDefinitions(skip int, t Term) *prop.PropWrapper {
 		w = reading.EqTrans(w)
 	}
 	return w
+}
+
+// policyFor is the policy a decision is built with: the context's, and
+// for a hypothesis read under the others (skip ≥ 0) without the cast
+// read-back, which is the conclusion's (cast_goal.go).
+func (c *ArithCtx) policyFor(skip int) ArithPolicy {
+	p := c.policy
+	p.hypothesis = skip >= 0
+	return p
 }
 
 // decides reports whether w rewrites its target to ⊤ or to ⊥.
@@ -1022,7 +1036,14 @@ func composeArithLeavesWithPolicy(hyps []Term, policy ArithPolicy, reader *Libra
 		// The decide leaf's prover is the policy's: where the policy reads
 		// a modulus, every decision holds its sign, and what the carrier
 		// shows of its argument, for the moduli in sight (modulus.go).
-		leaves = append(leaves, realArithSimpStep, realMoveAcrossLeaf, realArithDecideLeafWith(hyps, policy.realProver(reader)))
+		realDecide := realArithDecideLeafWith(hyps, policy.realProver(reader))
+		leaves = append(leaves, realArithSimpStep, realMoveAcrossLeaf, realDecide)
+		// A num atom of the conclusion the num leaves leave undecided,
+		// beside facts about real_of_num, is decided at its image and read
+		// back (cast_goal.go).
+		if policy.Nat && !policy.hypothesis {
+			leaves = append(leaves, castGoalLeaf(hyps, realCast, realDecide))
+		}
 	}
 	// A modulus is rewritten by its laws toward the leaves (modulus.go):
 	// the same leaf the hypothesis pre-simp carries, so a target and the
@@ -1054,7 +1075,12 @@ func composeArithLeavesWithPolicy(hyps []Term, policy ArithPolicy, reader *Libra
 	if intLemmaBundle != nil && policy.Int {
 		// intMoveAcrossLeaf mirrors the dedicated int stack
 		// (intComposeArithLeavesWith) for the same reason as the real branch.
-		leaves = append(leaves, intArithSimpStep, intMoveAcrossLeaf, intArithDecideLeafNoSignSplit(hyps))
+		intDecide := intArithDecideLeafNoSignSplit(hyps)
+		leaves = append(leaves, intArithSimpStep, intMoveAcrossLeaf, intDecide)
+		// The read-back through int_of_num, as through real_of_num above.
+		if policy.Nat && !policy.hypothesis {
+			leaves = append(leaves, castGoalLeaf(hyps, intCast, intDecide))
+		}
 	}
 	// The structure ring (structure_ring.go): an equation at a carrier
 	// that is a comm_ring_on, comm_ring or field by a fact resident in

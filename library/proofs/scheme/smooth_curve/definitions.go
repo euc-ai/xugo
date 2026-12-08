@@ -67,3 +67,32 @@ var ClosedPointDegreeDef = closedPointDegreeDefThm{family.Define(registry.DefEnt
 			"            point_ideal(A₀, P)))",
 	},
 })}
+
+// ChartCharacterDef — `chart_character(L, k, A₀, h)`: h is a character of the
+// chart A₀ over the constants k, a ring map from A₀ to k fixing k.
+var ChartCharacterDef = chartCharacterDefThm{family.Define(registry.DefEntry{
+	Name:  "ChartCharacterDef",
+	Key:   "prop_5919af053be2ab4e",
+	Const: "chart_character",
+	Type:  "field_ops(A) → set(A) → set(A) → (A → A) → bool",
+	Equations: []string{
+		"∀L:field_ops(A). ∀k A₀:set(A). ∀h:(A → A). " +
+			"    chart_character(L, k, A₀, h) ⇔ " +
+			"    ring_homomorphism(«chart», restrict_ring(field_ring(L), k), h) ∧ (∀c:A. c ∈ k ⇒ h(c) = c)",
+	},
+})}
+
+// CharacterPointDef — `character_point(L, A₀, A₁, A₀₁, h)`: the point of a
+// character h of the chart A₀, its kernel with the meet of A₁ and the span of
+// the kernel in the overlap.
+var CharacterPointDef = characterPointDefThm{family.Define(registry.DefEntry{
+	Name:  "CharacterPointDef",
+	Key:   "prop_99770fe4483fa10c",
+	Const: "character_point",
+	Type:  "field_ops(A) → set(A) → set(A) → set(A) → (A → A) → prod(set(A), set(A))",
+	Equations: []string{
+		"∀L:field_ops(A). ∀A₀ A₁ A₀₁:set(A). ∀h:(A → A). " +
+			"    character_point(L, A₀, A₁, A₀₁, h) = " +
+			"    (ring_kernel(L.zero, A₀, h), A₁ ∩ ideal_span(«overlap», ring_kernel(L.zero, A₀, h)))",
+	},
+})}

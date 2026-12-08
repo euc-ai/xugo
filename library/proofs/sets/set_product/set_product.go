@@ -1,7 +1,7 @@
 // set_product.go — the product of two sets: membership read at a pair and at
-// a point, the product against the other set operations, and its
-// projections; and the diagonal of a set, membership read the same two
-// ways, and the diagonal lying in the square.
+// a point, the product against the other set operations, its projections
+// and the maps acting on its coordinates; and the diagonal of a set,
+// membership read the same two ways, and the diagonal lying in the square.
 
 package set_product
 
@@ -310,5 +310,173 @@ var CrossSwap = crossSwapThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"each side lies in the other, so the two are one set",
 				By(set_order.SubsetAntisym.At(product, image), below, above))
+		}),
+})}
+
+// ImageRelatedPairs — maps f and g carrying S and T onto themselves, and
+// preserving and reflecting a relation R between them, carry the pairs of
+// S × T related by R onto themselves, acting on each coordinate.
+var ImageRelatedPairs = imageRelatedPairsThm{family.Add(registry.ProofEntry{
+	Name: "ImageRelatedPairs",
+	Key:  "prop_66e6258f9012ad4",
+	Build: family.Theorem(
+		Statement{
+			Binders: "∀f:(A → A). ∀g:(B → B). ∀S:set(A). ∀T:set(B). ∀R:(A → B → bool).",
+			Hypotheses: []string{
+				"image(f, S) = S",
+				"image(g, T) = T",
+				"∀x:A. ∀y:B. x ∈ S ∧ y ∈ T ⇒ (R(f(x), g(y)) ⇔ R(x, y))",
+			},
+			Conclusion: "image(λP:prod(A, B). (f(fst(P)), g(snd(P))), " +
+				"    {P:prod(A, B) | fst(P) ∈ S ∧ snd(P) ∈ T ∧ R(fst(P), snd(P))}) = " +
+				"{P:prod(A, B) | fst(P) ∈ S ∧ snd(P) ∈ T ∧ R(fst(P), snd(P))}",
+		},
+		func(
+			a *Argument,
+			f *Arrow[A, A],
+			g *Arrow[B, B],
+			S *Expr[Set[A]],
+			T *Expr[Set[B]],
+			R *Arrow2[A, B, Bool],
+			ontoS, ontoT, related Fact,
+		) {
+			a.Do(Simp(Fwd(set_basic.Extension)))
+			P := a.FixAs[Prod[A, B]]("P")
+			a.Do(Simp(Fwd(set_basic.InImage)))
+			a.Iff()
+			a.Forward(
+				"an image of a related pair remains related",
+				func(b *Argument, member Fact) {
+					_, source := b.UnpackAs[Prod[A, B]](member, "Q")
+					coords := b.Have(
+						"read the relation and the two source memberships",
+						"R(fst(Q), snd(Q)) ∧ fst(Q) ∈ S ∧ snd(Q) ∈ T",
+						BySets(source))
+					s, t := b.TermAs[A]("fst(Q)"), b.TermAs[B]("snd(Q)")
+					image := b.Have(
+						"the image coordinates still satisfy the relation",
+						"f(fst(Q)) ∈ S ∧ g(snd(Q)) ∈ T ∧ R(f(fst(Q)), g(snd(Q)))",
+						By(
+							Normalized,
+							coords,
+							ontoS,
+							ontoT,
+							related.At(s, t),
+							set_image.FunInImage.At(f, S, s),
+							set_image.FunInImage.At(g, T, t)))
+					b.Show(
+						"the coordinates of P are those two images",
+						BySets(source, image, pairs.Fst, pairs.Snd))
+				})
+			a.Backward(
+				"lift a related pair through the two surjections",
+				func(b *Argument, member Fact) {
+					coords := b.Have(
+						"the target pair has related coordinates in the two carriers",
+						"R(fst(P), snd(P)) ∧ fst(P) ∈ S ∧ snd(P) ∈ T",
+						BySets(member))
+					s, first := b.ObtainAs[A](
+						"lift the first coordinate",
+						"∃s:A. s ∈ S ∧ f(s) = fst(P)",
+						By(coords, ontoS, set_basic.InImage.At(f, S, b.TermAs[A]("fst(P)"))))
+					t, second := b.ObtainAs[B](
+						"lift the second coordinate",
+						"∃t:B. t ∈ T ∧ g(t) = snd(P)",
+						By(coords, ontoT, set_basic.InImage.At(g, T, b.TermAs[B]("snd(P)"))))
+					reflected := b.Have(
+						"the relation is reflected to the chosen preimages",
+						"R(s, t)",
+						By(first, second, coords, related.At(s, t)))
+					b.Show(
+						"the pair of preimages is a source point mapping to P",
+						Witness(b.TermAs[Prod[A, B]]("(s, t)")),
+						Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
+						BySets(first, second, reflected, pairs.PairEta.At(P), pairs.Fst.At(s, t), pairs.Snd.At(s, t)))
+				})
+		}),
+})}
+
+// ImageCrossPairwise — the values m(x, h(y)) at the pairs (x, y) of s × t
+// are the values m(x, z) with x in s and z in the image of t under h. Each
+// side lies in the other: a pair of the product has its coordinates in s
+// and t, and m(x, z) with z = h(y), y ∈ t, is the value at (x, y).
+var ImageCrossPairwise = imageCrossPairwiseThm{family.Add(registry.ProofEntry{
+	Name: "ImageCrossPairwise",
+	Key:  "prop_dfe5b53709edf679",
+	Build: family.Theorem("∀m:(A → C → D). ∀h:(B → C). ∀s:set(A). ∀t:set(B). "+
+		"    image(λp:prod(A, B). m(fst(p), h(snd(p))), set_cross(s, t)) = "+
+		"    {m(x, z) | x:A, z:C | x ∈ s ∧ z ∈ image(h, t)}",
+		func(a *Argument, m *Arrow2[A, C, D], h *Arrow[B, C], s *Expr[Set[A]], t *Expr[Set[B]]) {
+			value := a.TermAs[Fun[Prod[A, B], D]]("λp:prod(A, B). m(fst(p), h(snd(p)))")
+			product := a.TermAs[Set[Prod[A, B]]]("set_cross(s, t)")
+			image := a.TermAs[Set[D]]("image(λp:prod(A, B). m(fst(p), h(snd(p))), set_cross(s, t))")
+			values := a.TermAs[Set[D]]("{m(x, z) | x:A, z:C | x ∈ s ∧ z ∈ image(h, t)}")
+			atPairs := a.Have(
+				"the value at a pair of the product is some m(x, z)",
+				Statement{
+					Binders: "∀p:prod(A, B).",
+					Hypotheses: []string{
+						"p ∈ set_cross(s, t)",
+					},
+					Conclusion: "m(fst(p), h(snd(p))) ∈ {m(x, z) | x:A, z:C | x ∈ s ∧ z ∈ image(h, t)}",
+				},
+				Derive(func(b *Argument) {
+					p := b.FixAs[Prod[A, B]]("p")
+					inside := b.Assume()
+					y := b.TermAs[B]("snd(p)")
+					second := b.Have(
+						"h carries the second coordinate into image(h, t)",
+						"h(snd(p)) ∈ image(h, t)",
+						By(inside, InCrossProjections.At(s, t, p), set_image.FunInImage.At(h, t, y)))
+					b.Show(
+						"its first coordinate lies in s",
+						BySets(inside, InCrossProjections.At(s, t, p), second))
+				}))
+			below := a.Have(
+				"the image lies among the m(x, z)",
+				"image(λp:prod(A, B). m(fst(p), h(snd(p))), set_cross(s, t)) ⊆ "+
+					"{m(x, z) | x:A, z:C | x ∈ s ∧ z ∈ image(h, t)}",
+				By(atPairs, set_image.ImageSubsetIff.At(value, product, values)))
+			atValues := a.Have(
+				"each m(x, z) is the value at a pair of the product",
+				Statement{
+					Binders: "∀w:D.",
+					Hypotheses: []string{
+						"w ∈ {m(x, z) | x:A, z:C | x ∈ s ∧ z ∈ image(h, t)}",
+					},
+					Conclusion: "w ∈ image(λp:prod(A, B). m(fst(p), h(snd(p))), set_cross(s, t))",
+				},
+				Derive(func(b *Argument) {
+					b.FixAs[D]("w")
+					member := b.Assume()
+					x, _, factors := b.Obtain2As[A, C](
+						"w is m(x, z) with x ∈ s and z ∈ image(h, t)",
+						"∃x:A. ∃z:C. x ∈ s ∧ z ∈ image(h, t) ∧ w = m(x, z)",
+						BySets(member))
+					y, preimage := b.ObtainAs[B](
+						"z is h(y) for some y ∈ t",
+						"∃y:B. y ∈ t ∧ z = h(y)",
+						BySets(factors))
+					pair := b.TermAs[Prod[A, B]]("(x, y)")
+					inProduct := b.Have(
+						"(x, y) lies in the product",
+						"(x, y) ∈ set_cross(s, t)",
+						By(factors, preimage, InCross.At(s, t, x, y)))
+					atPair := b.Have(
+						"the value at (x, y) is m(x, h(y))",
+						"(λp:prod(A, B). m(fst(p), h(snd(p))))((x, y)) = m(x, h(y))",
+						By(Normalized, pairs.Fst.At(x, y), pairs.Snd.At(x, y)))
+					b.Show(
+						"so w is the value at (x, y)",
+						By(factors, preimage, inProduct, atPair, set_image.FunInImage.At(value, product, pair)))
+				}))
+			above := a.Have(
+				"the m(x, z) lie in the image",
+				"{m(x, z) | x:A, z:C | x ∈ s ∧ z ∈ image(h, t)} ⊆ "+
+					"image(λp:prod(A, B). m(fst(p), h(snd(p))), set_cross(s, t))",
+				By(atValues, set_basic.SubsetDef.At(values, image)))
+			a.Show(
+				"each side lies in the other, so the two are one set",
+				By(below, above, set_order.SubsetAntisym.At(image, values)))
 		}),
 })}

@@ -1,5 +1,5 @@
-// definitions.go — splitting, separability and the Wronskian of
-// polynomials over a ring.
+// definitions.go — splitting and separability of polynomials over a
+// ring.
 
 package separable_polynomial
 
@@ -50,25 +50,5 @@ var PolynomialSeparableDef = polynomialSeparableDefThm{family.Define(registry.De
 			"                v, " +
 			"                polynomial_derivative(R.add, R.zero, R.mul, R.one, p))) = " +
 			"        basis_vector(R.zero, R.one, 0))",
-	},
-})}
-
-// PolynomialWronskianDef — `polynomial_wronskian(p, q)`: the Wronskian
-// p q' − p' q of two polynomials. It vanishes when p and q are
-// proportional, it is divisible by each common divisor of p and p', and
-// it vanishes from deg p + deg q on; the Mason–Stothers theorem is read
-// off these three.
-var PolynomialWronskianDef = polynomialWronskianDefThm{family.Define(registry.DefEntry{
-	Name:     "PolynomialWronskianDef",
-	Key:      "prop_c10b82d6c9c60f42",
-	Const:    "polynomial_wronskian",
-	Type:     "(A → A → A) → A → (A → A → A) → A → (A → A → A) → (num → A) → (num → A) → num → A",
-	Implicit: []string{"add", "zero", "mul", "one", "sub"},
-	Equations: []string{
-		"∀add:(A → A → A). ∀zero:A. ∀mul:(A → A → A). ∀one:A. ∀sub:(A → A → A). ∀p q:(num → A). " +
-			"    polynomial_wronskian(add, zero, mul, one, sub, p, q) = " +
-			"    vec_sub(sub, " +
-			"        polynomial_mul(add, zero, mul, p, polynomial_derivative(add, zero, mul, one, q)), " +
-			"        polynomial_mul(add, zero, mul, polynomial_derivative(add, zero, mul, one, p), q))",
 	},
 })}

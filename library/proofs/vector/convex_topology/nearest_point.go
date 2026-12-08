@@ -1,8 +1,9 @@
-// nearest_point.go — the topology of a convex set of ℝⁿ: an open box is
-// one; a nonempty one contracts along straight lines; a nonempty closed
-// set holds a point nearest to any vector, which in a convex set is
-// characterized by an obtuse angle and moves no farther than the vector
-// does; so a nonempty closed convex set is a retract of the whole space.
+// nearest_point.go — the topology of a convex set of ℝⁿ: an open box and
+// the closed unit ball are convex; a nonempty convex set contracts along
+// straight lines; a nonempty closed set holds a point nearest to any
+// vector, which in a convex set is characterized by an obtuse angle and
+// moves no farther than the vector does; so a nonempty closed convex set
+// is a retract of the whole space.
 
 package convex_topology
 
@@ -15,7 +16,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_product"
+	"github.com/euc-ai/xugo/library/proofs/topology/complete_metric"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/homotopy"
 	"github.com/euc-ai/xugo/library/proofs/topology/metric_space"
@@ -29,6 +32,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
+	"github.com/euc-ai/xugo/prover/proof"
 )
 
 // OpenBoxConvex — a coordinatewise open box of ℝⁿ is convex.
@@ -44,6 +48,63 @@ var OpenBoxConvex = openBoxConvexThm{family.Add(registry.ProofEntry{
 		"For two points of the box, each coordinate of a convex combination remains strictly between "+
 			"its two bounds: the nonnegative weights sum to one, so at least one is positive. Vector "+
 			"closure supplies the zero tail. An empty box satisfies the same convexity predicate vacuously."),
+})}
+
+// BallConvex — the closed unit ball is convex. A weighted average of two
+// points of the ball is an n-vector, and by the triangle inequality and the
+// homogeneity of the norm its norm is at most the sum of the weights, one.
+var BallConvex = ballConvexThm{family.Add(registry.ProofEntry{
+	Name:    "BallConvex",
+	Key:     "prop_161bd2d8c39709f2",
+	Reading: "Unconditional; at n = 0 the ball is {0}.",
+	Build: family.Theorem(Statement{
+		Binders:    "∀n:num.",
+		Conclusion: "convex(euclidean_ball(n))",
+	}, func(a *Argument, n *Expr[Nat]) {
+		a.Do(Unfold(convex.ConvexDef))
+		x := a.VecFixAs[Real, DimN]("x")
+		y := a.VecFixAs[Real, DimN]("y")
+		c := a.FixAs[Real]("c")
+		d := a.FixAs[Real]("d")
+		given := a.Conjuncts(
+			a.Assume(),
+			"x lies in the ball",
+			"y lies in the ball",
+			"c is nonnegative",
+			"d is nonnegative",
+			"the weights sum to one")
+		xBall := a.Conjuncts(
+			a.Unfolded(given[0], euclidean_topology.EuclideanBallDef),
+			"x is an n-vector",
+			"x has norm at most one")
+		yBall := a.Conjuncts(
+			a.Unfolded(given[1], euclidean_topology.EuclideanBallDef),
+			"y is an n-vector",
+			"y has norm at most one")
+		vector := a.Have(
+			"an average of n-vectors is an n-vector",
+			"vec⟨n⟩(c • x + d • y)",
+			By(
+				xBall[0],
+				yBall[0],
+				vec_space.VecSmul.Read(real_ring.CommRing),
+				vec_space.VecAdd.Read(real_ring.CommRing)))
+		bound := a.Have(
+			"the triangle inequality and homogeneity bound its norm by c + d = 1",
+			"‖c • x + d • y‖_n ≤ &1",
+			ByArith(
+				given[2],
+				given[3],
+				given[4],
+				xBall[1],
+				yBall[1],
+				euclidean.NormTriangle.At(a.VecAs[Real, DimN]("c • x"), a.VecAs[Real, DimN]("d • y")),
+				euclidean.NormSmul.At(c, x),
+				euclidean.NormSmul.At(d, y)))
+		a.Show(
+			"so the average lies in the ball",
+			BySets(vector, bound, euclidean_topology.EuclideanBallDef.At(n)))
+	}),
 })}
 
 // ConvexContractible — a nonempty convex set of ℝⁿ is contractible: for a
@@ -247,6 +308,96 @@ var ConvexContractible = convexContractibleThm{family.Add(registry.ProofEntry{
 		a.Show(
 			"so the subspace contracts to its point c",
 			By(Normalized, cIn, space, contraction))
+	}),
+})}
+
+// ConvexPathConnected — a convex set of ℝⁿ is path-connected: the segment
+// between two of its points is a path, and each point of the segment is a
+// convex combination of its ends.
+var ConvexPathConnected = convexPathConnectedThm{family.Add(registry.ProofEntry{
+	Name: "ConvexPathConnected",
+	Key:  "prop_5be531698568f3ad",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀k:set(num → real).",
+		Hypotheses: []string{
+			"convex(k)",
+			"k ⊆ {u:(num → real) | vec⟨n⟩(u)}",
+		},
+		Conclusion: "path_connected_in(euclidean_topology(n), k)",
+	}, func(a *Argument, n *Expr[Nat], k *Expr[Set[Fun[Nat, Real]]], convexK, inVectors Fact) {
+		inSpace := a.Have(
+			"k lies in ℝⁿ",
+			"k ⊆ ⋃euclidean_topology(n)",
+			BySets(inVectors, euclidean_topology.EuclideanSpace.At(n)))
+		joined := a.Have(
+			"the segment between two points of k joins them inside k",
+			Statement{
+				Binders: "∀x y:(num → real).",
+				Hypotheses: []string{
+					"x ∈ k",
+					"y ∈ k",
+				},
+				Conclusion: "∃g:(real → num → real). " +
+					"    path_in(euclidean_topology(n), g) ∧ image(g, ⟦&0, &1⟧) ⊆ k ∧ g(&0) = x ∧ g(&1) = y",
+			},
+			Derive(func(b *Argument) {
+				x := b.VecFixAs[Real, DimN]("x")
+				y := b.VecFixAs[Real, DimN]("y")
+				ends := b.Conjuncts(
+					b.Assume(),
+					"x lies in k",
+					"y lies in k")
+				xVec := b.Have(
+					"x is an n-vector",
+					"vec⟨n⟩(x)",
+					BySets(ends[0], inVectors))
+				yVec := b.Have(
+					"y is an n-vector",
+					"vec⟨n⟩(y)",
+					BySets(ends[1], inVectors))
+				inside := b.Have(
+					"each point of the segment lies in k",
+					"∀t:real. t ∈ ⟦&0, &1⟧ ⇒ x + t • (y - x) ∈ k",
+					Derive(func(c *Argument) {
+						t := c.FixAs[Real]("t")
+						between := c.Assume()
+						weights := c.Have(
+							"it is the convex combination of x and y with weights 1 − t and t",
+							"x + t • (y - x) = (&1 - t) • x + t • y",
+							Derive(func(d *Argument) {
+								d.Do(Funext())
+								d.FixAs[Nat]("i")
+								d.Show(
+									"coordinate by coordinate it is the same affine expression",
+									Simp(Fwd(vec_space.VecAddDef), Fwd(vec_space.VecScalarMulDef), Fwd(vec_space.VecSubDef)),
+									ByArith())
+							}))
+						c.Do(weights.Rw())
+						c.Show(
+							"k is convex and t lies between zero and one",
+							By(
+								convexK,
+								ends[0],
+								ends[1],
+								between,
+								real_topology.ClosedIntervalMembership.At(t, c.TermAs[Real]("&0"), c.TermAs[Real]("&1")),
+								convex.Segment.At(k)))
+					}))
+				b.Show(
+					"the segment is a path from x to y",
+					Witness(b.TermAs[Fun2[Real, Nat, Real]]("λt:real. x + t • (y - x)")),
+					By(
+						inside,
+						euclidean_topology.SegmentPath.At(proof.Inhabit(x, xVec), proof.Inhabit(y, yVec)),
+						set_image.ImageSubsetIff))
+			}))
+		a.Show(
+			"so k is path-connected",
+			By(
+				inSpace,
+				joined,
+				path_connected.PathConnectedInDef.At(
+					a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)"), k)))
 	}),
 })}
 
@@ -519,46 +670,80 @@ var NearestPointVariational = nearestPointVariationalThm{family.Add(registry.Pro
 })}
 
 // NearestPointNonexpansive — in a convex set, nearest points are no farther
-// apart than the vectors they are nearest to.
+// apart than the vectors they are nearest to. The angle at each nearest point
+// between its vector and the other nearest point is obtuse; adding the two
+// inequalities bounds ‖y − y'‖² by ⟪x − x', y − y'⟫, which Cauchy–Schwarz
+// bounds by ‖x − x'‖ ‖y − y'‖.
 var NearestPointNonexpansive = nearestPointNonexpansiveThm{family.Add(registry.ProofEntry{
 	Name: "NearestPointNonexpansive",
-	Key:  "prop_3a298c64ab2c7055",
+	Key:  "prop_f30541c8b259954a",
 	Reading: "Convexity is load-bearing, through NearestPointVariational. Without " +
 		"it: k = {−1, 1} in ℝ, x = −ε, x' = ε, y = −1, y' = 1 gives dist(y, y') = 2 > 2ε.",
-	Deps: []registry.EntryLike{NearestPointVariational, euclidean.CauchySchwarz, euclidean.NormPow2},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀n:num. ∀k:set(num → real). ∀x x' y y':(num → real).",
 		Hypotheses: []string{
 			"convex(k)",
-			"k ⊆ {u:(num → real) | vec⟨n⟩(u)}",
-			"vec⟨n⟩(x)",
-			"vec⟨n⟩(x')",
 			"y ∈ k",
 			"y' ∈ k",
 			"∀z:(num → real). z ∈ k ⇒ dist⟨n⟩(x, y) ≤ dist⟨n⟩(x, z)",
 			"∀z:(num → real). z ∈ k ⇒ dist⟨n⟩(x', y') ≤ dist⟨n⟩(x', z)",
 		},
 		Conclusion: "dist⟨n⟩(y, y') ≤ dist⟨n⟩(x, x')",
-	},
-		"NearestPointVariational at y with z = y' and at y' with z = y gives ⟪x − y, y' − y⟫ ≤ 0 and "+
-			"⟪x' − y', y − y'⟫ ≤ 0; adding, ‖y − y'‖² ≤ ⟪x − x', y − y'⟫ ≤ ‖x − x'‖ ‖y − y'‖ (CauchySchwarz)"),
+	}, func(
+		a *Argument,
+		n *Expr[Nat],
+		k *Expr[Set[Fun[Nat, Real]]],
+		x, xPrime, y, yPrime *Vec[Real, DimN],
+		convexK, yIn, yPrimeIn, yNearest, yPrimeNearest Fact,
+	) {
+		gap := a.VecAs[Real, DimN]("y - y'")
+		firstAngle := a.Have(
+			"y is nearest to x, so the angle at y between x and y' is obtuse",
+			"⟪x - y, y' - y⟫_n ≤ &0",
+			By(convexK, yIn, yPrimeIn, yNearest, NearestPointVariational.At(k, x, y)))
+		secondAngle := a.Have(
+			"y' is nearest to x', so the angle at y' between x' and y is obtuse",
+			"⟪x' - y', y - y'⟫_n ≤ &0",
+			By(convexK, yPrimeIn, yIn, yPrimeNearest, NearestPointVariational.At(k, xPrime, yPrime)))
+		subRight := dot.SubRight.Read(real_ring.CommRing)
+		subLeft := dot.SubLeft.Read(real_ring.CommRing)
+		squareBound := a.Have(
+			"adding the two angle inequalities bounds the squared distance of the nearest points",
+			"‖y - y'‖_n ^ 2 ≤ ⟪x - x', y - y'⟫_n",
+			ByArith(
+				firstAngle,
+				secondAngle,
+				subRight.At(a.VecAs[Real, DimN]("x - y"), yPrime, y),
+				subRight.At(a.VecAs[Real, DimN]("x - y"), y, yPrime),
+				subLeft.At(x, y, gap),
+				subLeft.At(xPrime, yPrime, gap),
+				subLeft.At(y, yPrime, gap),
+				subLeft.At(x, xPrime, gap),
+				euclidean.NormPow2.At(gap)))
+		shift := a.VecAs[Real, DimN]("x - x'")
+		a.Show(
+			"Cauchy–Schwarz bounds ⟪x − x', y − y'⟫ by ‖x − x'‖ ‖y − y'‖; cancel ‖y − y'‖",
+			ByArith(
+				squareBound,
+				euclidean.CauchySchwarz.At(shift, gap),
+				euclidean.NormNonneg.At(gap),
+				euclidean.NormNonneg.At(shift),
+				euclidean.VecDistDef.At(y, yPrime),
+				euclidean.VecDistDef.At(x, xPrime)))
+	}),
 })}
 
 // ClosedConvexRetract — a nonempty closed convex set of ℝⁿ is a retract of
-// ℝⁿ.
+// ℝⁿ. Choose for each n-vector a nearest point of the set: the choice moves
+// no two vectors farther apart, so it is Lipschitz and hence continuous, and
+// a point of the set is its own nearest point.
 var ClosedConvexRetract = closedConvexRetractThm{family.Add(registry.ProofEntry{
 	Name: "ClosedConvexRetract",
 	Key:  "prop_644016cbbb846a31",
 	Reading: "Convexity makes the nearest point unique and continuous — the " +
 		"circle is no retract of ℝ²; closedness is needed, a retract of a Hausdorff " +
 		"space being closed; k ≠ ∅ is needed, ℝⁿ being nonempty even at n = 0.",
-	Deps: []registry.EntryLike{
-		NearestPointExists,
-		NearestPointNonexpansive,
-		continuous.RetractOfDef,
-		euclidean_topology.OpenIff,
-	},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀n:num. ∀k:set(num → real).",
 		Hypotheses: []string{
 			"closed_in(euclidean_topology(n), k)",
@@ -566,8 +751,122 @@ var ClosedConvexRetract = closedConvexRetractThm{family.Add(registry.ProofEntry{
 			"k ≠ ∅",
 		},
 		Conclusion: "retract_of(euclidean_topology(n), k)",
-	},
-		"the retraction sends each n-vector to its nearest point in k (NearestPointExists), "+
-			"which is unique and moves no farther than its argument (NearestPointNonexpansive at "+
-			"x' = x and in general), so it is continuous; a point of k is its own nearest point"),
+	}, func(a *Argument, n *Expr[Nat], k *Expr[Set[Fun[Nat, Real]]], closed, convexK, nonempty Fact) {
+		type point = Fun[Nat, Real]
+		space := a.TermAs[Set[Set[point]]]("euclidean_topology(n)")
+		inVectors := a.Have(
+			"k consists of n-vectors",
+			"k ⊆ {u:(num → real) | vec⟨n⟩(u)}",
+			BySets(closed, topological_space.ClosedInDef.At(space, k), euclidean_topology.EuclideanSpace.At(n)))
+		nearest := a.Have(
+			"every n-vector has a nearest point in k",
+			Statement{
+				Binders: "∀x:(num → real).",
+				Hypotheses: []string{
+					"vec⟨n⟩(x)",
+				},
+				Conclusion: "∃y:(num → real). y ∈ k ∧ (∀z:(num → real). z ∈ k ⇒ dist⟨n⟩(x, y) ≤ dist⟨n⟩(x, z))",
+			},
+			By(closed, nonempty, NearestPointExists))
+		P, selection := a.ObtainAs[Fun[point, point]](
+			"choose one for each n-vector",
+			"∃P:((num → real) → num → real). ∀x:(num → real). "+
+				"    vec⟨n⟩(x) ⇒ P(x) ∈ k ∧ (∀z:(num → real). z ∈ k ⇒ dist⟨n⟩(x, P(x)) ≤ dist⟨n⟩(x, z))",
+			By(nearest))
+		nonexpansive := a.Have(
+			"the choice moves no two n-vectors farther apart",
+			"∀x y:(num → real). vec⟨n⟩(x) ∧ vec⟨n⟩(y) ⇒ dist⟨n⟩(P(x), P(y)) ≤ dist⟨n⟩(x, y)",
+			Derive(func(b *Argument) {
+				x := b.VecFixAs[Real, DimN]("x")
+				y := b.VecFixAs[Real, DimN]("y")
+				vectors := b.Assume()
+				b.Show(
+					"their chosen points are nearest to them in the convex set k",
+					By(
+						convexK,
+						vectors,
+						selection.At(x),
+						selection.At(y),
+						NearestPointNonexpansive.At(k, x, y, b.VecAs[Real, DimN]("P(x)"), b.VecAs[Real, DimN]("P(y)"))))
+			}))
+		lipschitz := a.Have(
+			"so the choice is Lipschitz on the n-vectors, with constant one",
+			"lipschitz_map({u:(num → real) | vec⟨n⟩(u)}, "+
+				"    vec_dist⟨n⟩, "+
+				"    {u:(num → real) | vec⟨n⟩(u)}, "+
+				"    vec_dist⟨n⟩, "+
+				"    P)",
+			complete_metric.LipschitzMap.Intro(
+				Case(
+					"its values are points of k, which are n-vectors",
+					BySets(selection, inVectors)),
+				Case(
+					"one bounds every stretch",
+					Derive(func(b *Argument) {
+						b.Take(b.TermAs[Real]("&1"))
+						x := b.VecFixAs[Real, DimN]("x")
+						y := b.VecFixAs[Real, DimN]("y")
+						vectors := b.Assume()
+						b.Show(
+							"the choice moves x and y no farther apart",
+							ByArith(vectors, nonexpansive.At(x, y)))
+					}))))
+		continuousP := a.Have(
+			"a Lipschitz map is uniformly continuous, hence continuous",
+			"continuous_map(euclidean_topology(n), euclidean_topology(n), P)",
+			Simp(Fwd(euclidean_topology.EuclideanTopologyDef)),
+			By(
+				euclidean.EuclideanMetric.At(n),
+				complete_metric.LipschitzImpUniformlyContinuous.Read(lipschitz),
+				complete_metric.UniformlyContinuousImpContinuous))
+		intoK := a.Have(
+			"its values lie in k, so it is continuous into k",
+			"continuous_map(euclidean_topology(n), subtopology(euclidean_topology(n), k), P)",
+			BySets(
+				continuousP,
+				selection,
+				euclidean_topology.EuclideanSpace.At(n),
+				continuous.IntoSubtopology.At(space, space, P, k)))
+		fixes := a.Have(
+			"a point of k is its own nearest point, so the choice fixes k",
+			"∀x:(num → real). x ∈ k ⇒ P(x) = x",
+			Derive(func(b *Argument) {
+				x := b.VecFixAs[Real, DimN]("x")
+				xIn := b.Assume()
+				xVec := b.Have(
+					"x is an n-vector",
+					"vec⟨n⟩(x)",
+					BySets(xIn, inVectors))
+				chosen := b.Conjuncts(
+					GroupPremises(xVec, selection.At(x)),
+					"P(x) lies in k",
+					"P(x) is nearest to x")
+				px := b.VecAs[Real, DimN]("P(x)")
+				pxVec := b.Have(
+					"so P(x) is an n-vector",
+					"vec⟨n⟩(P(x))",
+					BySets(chosen[0], inVectors))
+				b.Show(
+					"x is at distance zero from P(x), so the two are equal",
+					ByArith(
+						xIn,
+						chosen[1].At(x),
+						euclidean.DistEqZero.At(proof.Inhabit(x, xVec), proof.Inhabit(px, pxVec)),
+						euclidean.VecDistDef.At(x, x),
+						euclidean.NormSubRefl.At(n, x),
+						euclidean.VecDistDef.At(x, px),
+						euclidean.NormNonneg.At(b.VecAs[Real, DimN]("x - P(x)"))))
+			}))
+		a.Show(
+			"the choice retracts ℝⁿ onto k",
+			Unfold(continuous.RetractOfDef),
+			SplitConj(
+				Case(
+					"k lies in ℝⁿ",
+					By(closed, topological_space.ClosedInDef.At(space, k))),
+				Case(
+					"the choice is a retraction onto k",
+					Witness(P),
+					By(intoK, fixes))))
+	}),
 })}

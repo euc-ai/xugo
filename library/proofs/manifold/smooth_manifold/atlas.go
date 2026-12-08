@@ -1,17 +1,155 @@
-// Restriction, completion by compatible charts, and smaller covering
-// atlases all preserve the same smooth coordinate changes.
+// A chart is injective on its domain and carries the open sets inside its
+// domain to Euclidean open sets. Restriction, completion by compatible
+// charts, and smaller covering atlases all preserve the same smooth
+// coordinate changes.
 
 package smooth_manifold
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/countability"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
+	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
 	"github.com/euc-ai/xugo/library/registry"
 )
+
+// ChartOpenImage transports an open subset of a chart domain to Euclidean space.
+var ChartOpenImage = chartOpenImageThm{family.Add(registry.ProofEntry{
+	Name: "ChartOpenImage",
+	Key:  "prop_5e5ddb7a06820d2a",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real). ∀U:set(A).",
+		Hypotheses: []string{
+			"manifold_chart⟨n⟩(T, c)",
+			"U ∈ T",
+			"U ⊆ fst(c)",
+		},
+		Conclusion: "image(snd(c), U) ∈ euclidean_topology(n)",
+	},
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			c *Expr[Prod[Set[A], Fun2[A, Nat, Real]]],
+			U *Expr[Set[A]],
+			chart, openU, inDomain Fact,
+		) {
+			chartProperties := a.Unfolded(chart, ChartDef)
+			openInDomain := a.Have(
+				"U is open in the chart domain",
+				"U ∈ subtopology(T, fst(c))",
+				By(
+					openU,
+					inDomain,
+					chartProperties,
+					topological_space.OpenInOpenSubtopology.At(T, a.TermAs[Set[A]]("fst(c)"), U)),
+			)
+			domainTopology := a.TermAs[Set[Set[A]]]("subtopology(T, fst(c))")
+			imageTopology := a.TermAs[Set[Set[Fun[Nat, Real]]]](
+				"subtopology(euclidean_topology(n), image(snd(c), fst(c)))")
+			coordinates := a.TermAs[Fun2[A, Nat, Real]]("snd(c)")
+			openInImage := a.Have(
+				"The chart sends U to an open subset of its image",
+				"image(snd(c), U) ∈ subtopology(euclidean_topology(n), image(snd(c), fst(c)))",
+				By(
+					openInDomain,
+					chartProperties,
+					continuous.HomeomorphismIffOpenBijection.At(domainTopology, imageTopology, coordinates),
+					continuous.OpenMap.At(domainTopology, imageTopology, coordinates)),
+			)
+			a.Show(
+				"The chart image is Euclidean open",
+				By(
+					openInImage,
+					chartProperties,
+					euclidean_topology.EuclideanTopology.At(n),
+					topological_space.OpenInOpenSubtopology.At(
+						a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)"),
+						a.TermAs[Set[Fun[Nat, Real]]]("image(snd(c), fst(c))"),
+						a.TermAs[Set[Fun[Nat, Real]]]("image(snd(c), U)"))),
+			)
+		}),
+})}
+
+// ChartInjective gives injectivity of the coordinate map on the chart domain.
+var ChartInjective = chartInjectiveThm{family.Add(registry.ProofEntry{
+	Name: "ChartInjective",
+	Key:  "prop_e430f4ebbbb2f6da",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real).",
+		Hypotheses: []string{
+			"manifold_chart⟨n⟩(T, c)",
+		},
+		Conclusion: "injective_on(fst(c), snd(c))",
+	},
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			c *Expr[Prod[Set[A], Fun2[A, Nat, Real]]],
+			chart Fact,
+		) {
+			chartProperties := a.Unfolded(chart, ChartDef)
+			chartCarrier := a.Have(
+				"The chart subspace has the chart domain as its carrier",
+				"⋃subtopology(T, fst(c)) = fst(c)",
+				Simp(Fwd(topological_space.SubtopologySpace)),
+				BySets(chartProperties, set_order.MemberSubsetUnions.At(T, a.TermAs[Set[A]]("fst(c)"))),
+			)
+			a.Show(
+				"The chart homeomorphism is injective on its carrier",
+				By(
+					chartCarrier,
+					chartProperties,
+					continuous.HomeomorphismIffOpenBijection.At(
+						a.TermAs[Set[Set[A]]]("subtopology(T, fst(c))"),
+						a.TermAs[Set[Set[Fun[Nat, Real]]]]("subtopology(euclidean_topology(n), image(snd(c), fst(c)))"),
+						a.TermAs[Fun2[A, Nat, Real]]("snd(c)"))),
+			)
+		}),
+})}
+
+// ChartCoordinateVector — the coordinates of a point of a chart's domain
+// are a zero-padded n-vector: they lie in the chart image, which is
+// Euclidean open, and Euclidean open sets hold only such vectors.
+var ChartCoordinateVector = chartCoordinateVectorThm{family.Add(registry.ProofEntry{
+	Name: "ChartCoordinateVector",
+	Key:  "prop_20a58d045391464d",
+	Build: family.Theorem(Statement{
+		Binders:    "∀n:num. ∀T:set(set(A)). ∀c:prod(set(A), A → num → real). ∀z:A.",
+		Hypotheses: []string{"manifold_chart⟨n⟩(T, c)", "z ∈ fst(c)"},
+		Conclusion: "vec⟨n⟩(snd(c, z))",
+	},
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			c *Expr[Prod[Set[A], Fun2[A, Nat, Real]]],
+			z *Expr[A],
+			chart, inside Fact,
+		) {
+			chartImage := a.TermAs[Set[Fun[Nat, Real]]]("image(snd(c), fst(c))")
+			openImage := a.Have(
+				"The chart image is Euclidean open",
+				"image(snd(c), fst(c)) ∈ euclidean_topology(n)",
+				By(chart, ChartDef.At(n, T, c)))
+			imageMember := a.Have(
+				"The coordinates belong to the chart image",
+				"snd(c, z) ∈ image(snd(c), fst(c))",
+				By(
+					inside,
+					set_image.FunInImage.At(a.TermAs[Fun2[A, Nat, Real]]("snd(c)"), a.TermAs[Set[A]]("fst(c)"), z)))
+			a.Show(
+				"Every point of a Euclidean open set is a zero-padded vector",
+				By(openImage, imageMember, euclidean_topology.OpenIffNorm.At(n, chartImage)))
+		}),
+})}
 
 var ChartRestrict = chartRestrictThm{family.Add(registry.ProofEntry{
 	Name: "ChartRestrict",
@@ -32,11 +170,13 @@ var ChartRestrict = chartRestrictThm{family.Add(registry.ProofEntry{
 			"identifies the source and target topologies of the restriction."),
 })}
 
+// AtlasMemberCompatible — every chart of an atlas is compatible with the
+// atlas: the atlas condition supplies the chart and its transitions with
+// every member in both orders, which are the compatibility conditions.
 var AtlasMemberCompatible = atlasMemberCompatibleThm{family.Add(registry.ProofEntry{
 	Name: "AtlasMemberCompatible",
 	Key:  "prop_dd807c9224d7d1fc",
-	Deps: []registry.EntryLike{AtlasDef, CompatibleChartDef},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀n:num. " +
 			"∀T:set(set(A)). " +
 			"∀𝒜:set(prod(set(A), A → num → real)). " +
@@ -44,8 +184,18 @@ var AtlasMemberCompatible = atlasMemberCompatibleThm{family.Add(registry.ProofEn
 		Hypotheses: []string{"smooth_atlas⟨n⟩(T, 𝒜)", "c ∈ 𝒜"},
 		Conclusion: "compatible_chart⟨n⟩(T, 𝒜, c)",
 	},
-		"The atlas condition supplies the chart and each transition in both orders. "+
-			"These are exactly the compatibility conditions with every member of the atlas."),
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
+			c *Expr[Prod[Set[A], Fun2[A, Nat, Real]]],
+			atlas, member Fact,
+		) {
+			a.Show(
+				"The atlas supplies the chart and its transitions in both orders",
+				By(atlas, member, AtlasDef.At(n, T, 𝒜), CompatibleChartDef.At(n, T, 𝒜, c)))
+		}),
 })}
 
 var CompatibleTransition = compatibleTransitionThm{family.Add(registry.ProofEntry{
@@ -131,18 +281,74 @@ var AtlasSubcover = atlasSubcoverThm{family.Add(registry.ProofEntry{
 			"atlas. The reverse inclusion follows by restriction of the compatibility tests."),
 })}
 
+// CountableAtlasDomains — countably many atlas domains cover the
+// carrier of a manifold: the atlas domains are an open cover, and a
+// second countable space is Lindelöf.
+var CountableAtlasDomains = countableAtlasDomainsThm{family.Add(registry.ProofEntry{
+	Name: "CountableAtlasDomains",
+	Key:  "prop_ea30963f13b0a9ee",
+	Build: family.Theorem(Statement{
+		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
+		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
+		Conclusion: "∃D:set(set(A)). D ⊆ image(fst, 𝒜) ∧ countable(D) ∧ ⋃T ⊆ ⋃D",
+	},
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
+			manifold Fact,
+		) {
+			properties := a.Conjuncts(
+				a.Unfolded(manifold, ManifoldDef),
+				"The space carries a topology",
+				"The space is Hausdorff",
+				"The space is second countable",
+				"The space carries the given smooth atlas")
+			atlas := a.Unfolded(properties[3], AtlasDef)
+			coversSpace := a.Have(
+				"The atlas domains cover the space",
+				"⋃image(fst, 𝒜) = ⋃T",
+				By(atlas))
+			lindelof := a.Have(
+				"The second countable space is Lindelöf",
+				"lindelof_space(T)",
+				By(properties[2], countability.SecondCountableImpLindelof))
+			domainsOpen := a.Have(
+				"Every atlas domain is open",
+				"image(fst, 𝒜) ⊆ T",
+				Simp(Fwd(set_basic.SubsetDef)),
+				Derive(func(b *Argument) {
+					b.FixAs[Set[A]]("U")
+					domain := b.Assume()
+					c, chartDomain := b.ObtainAs[Prod[Set[A], Fun2[A, Nat, Real]]](
+						"The domain comes from an atlas chart",
+						"∃c:prod(set(A), A → num → real). U = fst(c) ∧ c ∈ 𝒜",
+						By(domain, set_basic.InImage),
+						Named("c"))
+					chart := b.Have(
+						"The atlas member is a chart",
+						"manifold_chart⟨n⟩(T, c)",
+						By(chartDomain, atlas))
+					b.Show(
+						"The chart domain is open",
+						By(Normalized, chartDomain, chart, ChartDef.At(n, T, c)))
+				}))
+			subcover := a.Unfolded(lindelof, countability.LindelofSpaceDef)
+			domains := a.TermAs[Set[Set[A]]]("image(fst, 𝒜)")
+			a.Show(
+				"A countable subfamily of the open cover by atlas domains covers the space",
+				By(subcover.At(domains), coversSpace, domainsOpen, set_order.SubsetRefl))
+		}),
+})}
+
 var CountableAtlas = countableAtlasThm{family.Add(registry.ProofEntry{
 	Name: "CountableAtlas",
 	Key:  "prop_eb6d8c3c85c0f3d",
 	Reading: "Countability is of the selected charts, not just of their domains. " +
 		"Choice selects one original chart above each domain in a countable subcover; " +
 		"duplicate domains cause no problem. The empty carrier admits the empty subatlas.",
-	Deps: []registry.EntryLike{
-		ManifoldDef,
-		AtlasSubcover,
-		countability.SecondCountableImpLindelof,
-		countability.LindelofSpaceDef,
-	},
+	Deps: []registry.EntryLike{ManifoldDef, CountableAtlasDomains, AtlasSubcover},
 	Build: family.Card(Statement{
 		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
 		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
@@ -152,7 +358,7 @@ var CountableAtlas = countableAtlasThm{family.Add(registry.ProofEntry{
 			"    smooth_atlas⟨n⟩(T, ℬ) ∧ " +
 			"    {c:prod(set(A), A → num → real) | compatible_chart⟨n⟩(T, ℬ, c)} = «compatible atlas»",
 	},
-		"Second countability gives Lindelofness, which selects countably many chart "+
-			"domains covering the carrier. Choose one original chart for each selected "+
-			"domain, then apply AtlasSubcover to retain precisely the same compatible charts."),
+		"CountableAtlasDomains selects countably many atlas domains covering "+
+			"the carrier. Choose one original chart for each selected domain, then "+
+			"apply AtlasSubcover to retain precisely the same compatible charts."),
 })}

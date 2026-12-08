@@ -213,16 +213,14 @@ func TestInstallRealBundleBindingStructural(t *testing.T) {
 		{"x≠&0⊢x·inv x=&1 [MulRightInverse]", eqT(rstar(x, rinv(x)), rlit(1)), []core.Term{notT(eqT(x, z))}},
 		{"x≠&0⊢x/x=&1 [DivRefl]", eqT(rdiv(x, x), rlit(1)), []core.Term{notT(eqT(x, z))}},
 		{"0<c,x·c≤y⊢x≤y/c [LessEqDivMulLeft]", rle(x, rdiv(y, c)), []core.Term{rlt(z, c), rle(rstar(x, c), y)}},
-		// ── All six negative-divisor field-clearing iffs (no entry states them;
-		// derived by instantiating at (z:=-z, y:=-y) + neg-algebra rewrites — see
-		// real_bundle_neg_div.go). Each one closes a goal under (c<&0) by
-		// reducing the divisor-side atom to the corresponding cleared form.
-		{"c<&0,y≤x·c⊢x≤y/c [LessEqDivMulLeftNeg]", rle(x, rdiv(y, c)), []core.Term{rlt(c, z), rle(y, rstar(x, c))}},
-		{"c<&0,y<x·c⊢x<y/c [LessThanDivMulLeftNeg]", rlt(x, rdiv(y, c)), []core.Term{rlt(c, z), rlt(y, rstar(x, c))}},
-		{"c<&0,y=x·c⊢x=y/c [EqDivMulLeftNeg]", eqT(x, rdiv(y, c)), []core.Term{rlt(c, z), eqT(y, rstar(x, c))}},
-		{"c<&0,x·c≤y⊢y/c≤x [LessEqDivMulRightNeg]", rle(rdiv(y, c), x), []core.Term{rlt(c, z), rle(rstar(x, c), y)}},
-		{"c<&0,x·c<y⊢y/c<x [LessThanDivMulRightNeg]", rlt(rdiv(y, c), x), []core.Term{rlt(c, z), rlt(rstar(x, c), y)}},
-		{"c<&0,y=x·c⊢y/c=x [EqDivMulRightNeg]", eqT(rdiv(y, c), x), []core.Term{rlt(c, z), eqT(y, rstar(x, c))}},
+		// ── A negative divisor cleared, the ordering turned: the product of
+		// the comparison with the divisor's sign and the unit facts. ──
+		{"c<&0,y≤x·c⊢x≤y/c [negative divisor, ≤]", rle(x, rdiv(y, c)), []core.Term{rlt(c, z), rle(y, rstar(x, c))}},
+		{"c<&0,y<x·c⊢x<y/c [negative divisor, <]", rlt(x, rdiv(y, c)), []core.Term{rlt(c, z), rlt(y, rstar(x, c))}},
+		{"c<&0,y=x·c⊢x=y/c [negative divisor, =]", eqT(x, rdiv(y, c)), []core.Term{rlt(c, z), eqT(y, rstar(x, c))}},
+		{"c<&0,x·c≤y⊢y/c≤x [negative divisor, quotient on the left, ≤]", rle(rdiv(y, c), x), []core.Term{rlt(c, z), rle(rstar(x, c), y)}},
+		{"c<&0,x·c<y⊢y/c<x [negative divisor, quotient on the left, <]", rlt(rdiv(y, c), x), []core.Term{rlt(c, z), rlt(rstar(x, c), y)}},
+		{"c<&0,y=x·c⊢y/c=x [negative divisor, quotient on the left, =]", eqT(rdiv(y, c), x), []core.Term{rlt(c, z), eqT(y, rstar(x, c))}},
 		// ── No-hyp square (SquareNonneg) / real_pow sign (PowTwoNonneg/PowNonneg/PowPos). ──
 		{"&0≤x·x [SquareNonneg]", rle(z, rstar(x, x)), nil},
 		{"&0≤x^2 [PowTwoNonneg]", rle(z, rpow(x, omega.Numeral(2))), nil},

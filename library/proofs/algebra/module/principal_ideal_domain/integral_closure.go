@@ -159,7 +159,8 @@ var PrincipalIdealDomainIntegrallyClosed = principalIdealDomainIntegrallyClosedT
 						powersInK,
 						subfield,
 						subring,
-						fractional_ideal.SubringSubmodule.Read(L).At(S),
+						fractional_ideal.SubringSubmodule.Read(L).At(S, S),
+						set_order.SubsetRefl.At(S),
 						field.SubfieldSubset,
 						set_order.SubsetTrans,
 						linear_independence.HomSpanInSubmodule))

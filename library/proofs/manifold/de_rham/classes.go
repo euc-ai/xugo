@@ -5,7 +5,7 @@ package de_rham
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/manifold/differential_form"
@@ -22,7 +22,7 @@ var Complex = complexThm{family.Add(registry.ProofEntry{
 		differential_form.FormModule,
 		differential_form.ExteriorDerivativeLinear,
 		differential_form.ExteriorDerivativeSquareZero,
-		chain_complex.CochainComplex,
+		cochain_complex.CochainComplex,
 	},
 	Build: family.Card(Statement{
 		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
@@ -37,7 +37,7 @@ var Complex = complexThm{family.Add(registry.ProofEntry{
 var CohomologyModule = cohomologyModuleThm{family.Add(registry.ProofEntry{
 	Name: "CohomologyModule",
 	Key:  "prop_f1a68a2cea1cfede",
-	Deps: []registry.EntryLike{Complex, CohomologyModuleDef, chain_complex.CohomologyModuleOn},
+	Deps: []registry.EntryLike{Complex, CohomologyModuleDef, cochain_complex.CohomologyModuleOn},
 	Build: family.Card(Statement{
 		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀k:num.",
 		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
@@ -70,7 +70,7 @@ var CocycleClosedForm = cocycleClosedFormThm{family.Add(registry.ProofEntry{
 		) {
 			a.Show(
 				"the cocycle set of the packed complex, read at ω",
-				Simp(Fwd(ComplexDef), Fwd(chain_complex.CocyclesDef)),
+				Simp(Fwd(ComplexDef), Fwd(cochain_complex.CocyclesDef)),
 				SetTacMembership())
 		}),
 })}
@@ -84,9 +84,9 @@ var ClassMember = classMemberThm{family.Add(registry.ProofEntry{
 		Complex,
 		CohomologyModuleDef,
 		ClassDef,
-		chain_complex.CocyclesDef,
-		chain_complex.InCohomology,
-		chain_complex.CohomologyModuleDef,
+		cochain_complex.CocyclesDef,
+		cochain_complex.InCohomology,
+		cochain_complex.CohomologyModuleDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n:num. " +
@@ -111,9 +111,9 @@ var ClassRepresentative = classRepresentativeThm{family.Add(registry.ProofEntry{
 		Complex,
 		CohomologyModuleDef,
 		ClassDef,
-		chain_complex.InCohomology,
-		chain_complex.CocyclesDef,
-		chain_complex.CohomologyModuleDef,
+		cochain_complex.InCohomology,
+		cochain_complex.CocyclesDef,
+		cochain_complex.CohomologyModuleDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n:num. " +
@@ -143,10 +143,10 @@ var ClassAdd = classAddThm{family.Add(registry.ProofEntry{
 		Complex,
 		ClassDef,
 		CohomologyModuleDef,
-		chain_complex.CocyclesSubmodule,
-		chain_complex.CoboundariesSubsetCocycles,
-		chain_complex.CoboundariesDef,
-		chain_complex.CochainCoboundaryHom,
+		cochain_complex.CocyclesSubmodule,
+		cochain_complex.CoboundariesSubsetCocycles,
+		cochain_complex.CoboundariesDef,
+		cochain_complex.CochainCoboundaryHom,
 		module_homomorphism.ImageSubmodule,
 		submodule.SubmoduleRestrict,
 		submodule.ZeroSubmodule,
@@ -184,10 +184,10 @@ var ClassScale = classScaleThm{family.Add(registry.ProofEntry{
 		Complex,
 		ClassDef,
 		CohomologyModuleDef,
-		chain_complex.CocyclesSubmodule,
-		chain_complex.CoboundariesSubsetCocycles,
-		chain_complex.CoboundariesDef,
-		chain_complex.CochainCoboundaryHom,
+		cochain_complex.CocyclesSubmodule,
+		cochain_complex.CoboundariesSubsetCocycles,
+		cochain_complex.CoboundariesDef,
+		cochain_complex.CochainCoboundaryHom,
 		module_homomorphism.ImageSubmodule,
 		submodule.SubmoduleRestrict,
 		submodule.ZeroSubmodule,
@@ -222,11 +222,11 @@ var ClassEqualSucc = classEqualSuccThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		Complex,
 		ClassDef,
-		chain_complex.CoboundariesSucc,
-		chain_complex.CocyclesSubmodule,
-		chain_complex.CoboundariesSubsetCocycles,
-		chain_complex.CoboundariesDef,
-		chain_complex.CochainCoboundaryHom,
+		cochain_complex.CoboundariesSucc,
+		cochain_complex.CocyclesSubmodule,
+		cochain_complex.CoboundariesSubsetCocycles,
+		cochain_complex.CoboundariesDef,
+		cochain_complex.CochainCoboundaryHom,
 		module_homomorphism.ImageSubmodule,
 		submodule.SubmoduleRestrict,
 		submodule.ZeroSubmodule,
@@ -377,8 +377,8 @@ var ClassEqualZero = classEqualZeroThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		Complex,
 		ClassDef,
-		chain_complex.CoboundariesDef,
-		chain_complex.CocyclesSubmodule,
+		cochain_complex.CoboundariesDef,
+		cochain_complex.CocyclesSubmodule,
 		submodule.SubmoduleCosetEq,
 	},
 	Build: family.Card(Statement{
@@ -410,7 +410,7 @@ var CohomologyAboveDimension = cohomologyAboveDimensionThm{family.Add(registry.P
 		CohomologyModuleDef,
 		ClassRepresentative,
 		differential_form.FormAboveDimension,
-		chain_complex.CohomologyModuleDef,
+		cochain_complex.CohomologyModuleDef,
 		submodule.QuotientModuleDef,
 	},
 	Build: family.Card(Statement{

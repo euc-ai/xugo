@@ -48,6 +48,7 @@ package tactic
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
@@ -540,4 +541,263 @@ func bindersApartFrom(pred core.AbsTerm, point core.Term) core.AbsTerm {
 // goal in its membership normal form; nil where the goal spells none.
 func MembershipReadTactic(goal Prop) *SubGoals {
 	return rewritePropWith(goal, MembershipBridge)
+}
+
+// MembershipReadBesideTactic is MembershipReadTactic for a closer that
+// unfolds no definition and meets a set only as a term: the refuter. A
+// membership `x ∈ {p | φ}` is the one statement such a closer has that
+// ties x to the set-builder, and where the set-builder also stands in
+// the leaf as a term — a side of an equation, an argument — the
+// membership is what that occurrence is used through: `m ∈ B` beside
+// `B = T` gives `m ∈ T` by congruence, and the condition φ[m/p] gives
+// nothing of T. So a row of the refutation that IS such a membership or
+// its negation — a hypothesis, or the conclusion negated — stays beside
+// its reading, stated at the point and the set as the read leaf spells
+// them (their own memberships read), so that it names the occurrence it
+// is tied to: the hypothesis is kept so and its reading joins it; the
+// conclusion is read and its negation, so stated, joins the hypotheses.
+// The same on both sides, a hypothesis being a row as the negated
+// conclusion is. A membership inside a compound row — a disjunction, an
+// implication, a law — is read in place with the row: kept, every
+// instance a grounding makes of a law would stand twice, and a case
+// analysis over them twice as wide. Every other row is read as
+// MembershipReadTactic reads it, and a leaf with no such row is that
+// tactic's child.
+//
+// The set-builder is one a membership is read through as written, not a
+// constant declared to read its membership, and stands in the leaf once
+// every membership is read (standingSetBuilders). One child; nil where
+// the leaf holds every row the reading would give it.
+func MembershipReadBesideTactic(goal Prop) *SubGoals {
+	changed := func(t core.Term) *prop.PropWrapper {
+		b := MembershipBridge(t)
+		if b == nil || b.NumHyps() != 0 || prop.Rhs(b).AlphaEquals(t) {
+			return nil
+		}
+		return b
+	}
+	concl := goal.Conclusion()
+	conclBridge := changed(concl)
+	newConcl := concl
+	if conclBridge != nil {
+		newConcl = prop.Rhs(conclBridge)
+	}
+	numHyps := goal.NumHyps()
+	hypBridges := make([]*prop.PropWrapper, numHyps)
+	anyChanged := conclBridge != nil
+	read := []core.Term{newConcl}
+	for i := range numHyps {
+		h := goal.Hyp(i)
+		if hypBridges[i] = changed(h); hypBridges[i] != nil {
+			anyChanged = true
+			h = prop.Rhs(hypBridges[i])
+		}
+		read = append(read, h)
+	}
+	if !anyChanged {
+		return nil
+	}
+	standing := standingSetBuilders(read)
+	var conclTie *membershipTie
+	if conclBridge != nil {
+		conclTie = tiedMembership(concl, standing)
+	}
+	ties := make([]*membershipTie, numHyps)
+	anyTie := conclTie != nil
+	for i := range numHyps {
+		if hypBridges[i] != nil {
+			ties[i] = tiedMembership(goal.Hyp(i), standing)
+			anyTie = anyTie || ties[i] != nil
+		}
+	}
+	if !anyTie {
+		return MembershipReadTactic(goal)
+	}
+
+	// A row the leaf already holds is not added: a hypothesis, or the
+	// negation of the conclusion the child has — of `¬u` that is u.
+	negNewConcl := ext.Not(newConcl).Core()
+	var denied core.Term
+	if u := ext.MatchesNOT(newConcl); u != nil {
+		denied = u.Core()
+	}
+	isRow := func(t core.Term) bool {
+		return t.AlphaEquals(negNewConcl) || (denied != nil && t.AlphaEquals(denied)) || goal.AnyHyp(t.AlphaEquals)
+	}
+	fired := conclBridge != nil
+	images := make([]core.Term, numHyps)
+	var added []core.Term
+	add := func(row core.Term) {
+		if !isRow(row) && !slices.ContainsFunc(added, row.AlphaEquals) {
+			added = append(added, row)
+		}
+	}
+	for i := range numHyps {
+		images[i] = goal.Hyp(i)
+		switch {
+		case hypBridges[i] == nil:
+		case ties[i] != nil:
+			if ties[i].restated != nil {
+				images[i] = ties[i].row
+				fired = true
+			}
+			add(prop.Rhs(hypBridges[i]))
+		default:
+			images[i] = prop.Rhs(hypBridges[i])
+			fired = true
+		}
+	}
+	// The conclusion's row is its negation: of `m ∈ B` the negated
+	// membership, of `m ∉ B` the membership.
+	var goalRow core.Term
+	if conclTie != nil {
+		goalRow = conclTie.atomRow
+		if !conclTie.negated {
+			goalRow = ext.Not(conclTie.atomRow).Core()
+		}
+		add(goalRow)
+	}
+	if !fired && len(added) == 0 {
+		return nil
+	}
+	child := MakeProp(newConcl, append(slices.Clone(images), added...)...)
+
+	reconstruct := func(thms ...Prop) Prop {
+		result := prop.WrapProp(thms[0])
+		closedFalse := thms[0].Conclusion().Equals(F)
+		if conclBridge != nil && !closedFalse {
+			result = conclBridge.EqSym().EqMP(result)
+		}
+		if conclTie != nil && result.HasHyp(goalRow) {
+			atom := conclTie.atom
+			if !conclTie.negated {
+				// `Γ, ¬A ⊢ A` or `Γ, ¬A ⊢ ⊥`, once the row is stated at
+				// the goal's own atom: either way `Γ ⊢ ¬¬A`, which is A.
+				if conclTie.atomBridge != nil {
+					result = conclTie.atomBridge.LeftApply(ext.NOT.Core()).LeftAssume().DeriveTrans(result)
+				}
+				if !closedFalse {
+					result = result.NegConcl()
+				}
+				result = prop.DoubleNeg(atom).EqMP(result.NegHyp(ext.Not(atom).Core()))
+			} else {
+				// `Γ, A ⊢ ¬A` or `Γ, A ⊢ ⊥`: either way `Γ ⊢ ¬A`.
+				if conclTie.atomBridge != nil {
+					result = conclTie.atomBridge.LeftAssume().DeriveTrans(result)
+				}
+				if !closedFalse {
+					result = result.DeriveTrans(prop.Contradict(atom))
+				}
+				result = result.NegHyp(atom)
+			}
+		}
+		for i := range numHyps {
+			if hypBridges[i] == nil {
+				continue
+			}
+			if tie := ties[i]; tie != nil && tie.restated != nil && result.HasHyp(tie.row) {
+				result = tie.restated.LeftAssume().DeriveTrans(result)
+			}
+			la := hypBridges[i].LeftAssume()
+			if result.HasHyp(la.Conclusion()) {
+				result = la.DeriveTrans(result)
+			}
+		}
+		return result
+	}
+	return MakeTrackedSubGoals(goal, reconstruct, [][]int{hypSuccessorsOf(child, images)}, child)
+}
+
+// membershipTie is a row that is a membership in a standing set-builder,
+// or the negation of one: atom the membership as the row spells it,
+// atomRow the membership at the point and the set with their own
+// memberships read, atomBridge the kernel's `⊢ atom = atomRow` (nil
+// where the two are one term), and row and restated the same for the
+// row whole, negation included.
+type membershipTie struct {
+	negated    bool
+	atom       core.Term
+	atomRow    core.Term
+	atomBridge *prop.PropWrapper
+	row        core.Term
+	restated   *prop.PropWrapper
+}
+
+// tiedMembership reads t as a membership a set-builder of standing is
+// used through (membershipTie), nil where t is none: no membership or
+// negated membership at its top, one in a constant declared to read its
+// membership, or one whose set-builder the read leaf does not hold.
+func tiedMembership(t core.Term, standing []core.Term) *membershipTie {
+	if len(standing) == 0 {
+		return nil
+	}
+	tie := &membershipTie{atom: t}
+	if inner := ext.MatchesNOT(t); inner != nil {
+		tie.negated, tie.atom = true, inner.Core()
+	}
+	m, ok := matchComprehensionMembership(tie.atom)
+	if !ok || m.opened || !slices.ContainsFunc(standing, membershipNormalTerm(m.set).AlphaEquals) {
+		return nil
+	}
+	// `⊢ member(x)(S) = member(x')(S')` by congruence from the two
+	// arguments' own readings.
+	member := core.Term(m.member)
+	point, set := m.point, m.set
+	var bridge *prop.PropWrapper
+	if b := MembershipBridge(point); b != nil && !prop.Rhs(b).AlphaEquals(point) {
+		point = prop.Rhs(b)
+		bridge = b.LeftApply(member).RightApply(set)
+	}
+	if b := MembershipBridge(set); b != nil && !prop.Rhs(b).AlphaEquals(set) {
+		step := b.LeftApply(core.Apply(member, point))
+		set = prop.Rhs(b)
+		if bridge == nil {
+			bridge = step
+		} else {
+			bridge = bridge.EqTrans(step)
+		}
+	}
+	tie.atomRow, tie.atomBridge = core.Apply(core.Apply(member, point), set), bridge
+	tie.row, tie.restated = tie.atomRow, bridge
+	if tie.negated {
+		tie.row = ext.Not(tie.atomRow).Core()
+		if bridge != nil {
+			tie.restated = bridge.LeftApply(ext.NOT.Core())
+		}
+	}
+	return tie
+}
+
+// membershipNormalTerm is t β-collapsed with every membership it spells
+// read: the form two spellings of one set-builder are compared in.
+func membershipNormalTerm(t core.Term) core.Term {
+	return MembershipNormal(ext.BetaCollapse(context.Background(), t))
+}
+
+// standingSetBuilders lists the set-builders the terms hold that name no
+// variable bound around them. In terms whose memberships are read, each
+// is one the leaf holds as a term: no membership is left to be its only
+// use.
+func standingSetBuilders(terms []core.Term) []core.Term {
+	var standing []core.Term
+	for _, t := range terms {
+		walkBound(membershipNormalTerm(t), nil, func(s core.Term, bound []core.TermName) {
+			if _, ok := matchSetBuilder(s); !ok || namesBound(s, bound) {
+				return
+			}
+			if !slices.ContainsFunc(standing, s.AlphaEquals) {
+				standing = append(standing, s)
+			}
+		})
+	}
+	return standing
+}
+
+// namesBound reports whether t names one of the variables bound around
+// it.
+func namesBound(t core.Term, bound []core.TermName) bool {
+	if len(bound) == 0 {
+		return false
+	}
+	return slices.ContainsFunc(t.Frees(nil), func(v core.VarTerm) bool { return slices.Contains(bound, v.Name()) })
 }

@@ -11,13 +11,26 @@ Let L be a regular function field over a finite field k, Galois over k(t), and s
 | `ConstantTwistAutomorphismDef` | `constant_twist_automorphism`: field_ops(A) → set(A) → set(A) → permutation(A) → permutation(A) |
 | `ConstantTwistFieldDef` | `constant_twist_field`: field_ops(A) → set(A) → set(A) → permutation(A) → set(A) |
 
+## The Frobenius of a constant extension
+
+| Member | Statement |
+|---|---|
+| `ConstantFrobeniusExists` | The composite of L with the field of card(k)^e constants has an automorphism over L raising each of those constants to its card(k)-th power |
+| `ConstantFrobeniusGenerator` | Such a Frobenius has order exactly e, and its powers are the Galois group of the composite over L |
+| `ConstantFrobeniusFixedField` | Such a Frobenius fixes exactly L |
+| `ConstantFrobeniusPowerFixedField` | The r-th power of a Frobenius of the level r·d fixes exactly the level r |
+| `ClosedConstantFrobeniusExists` | The composite of L with the algebraic closure of k has an automorphism over L raising every closed constant to its card(k)-th power |
+| `ClosedConstantFrobeniusUnique` | There is at most one such automorphism |
+| `ClosedConstantFrobeniusRestricts` | It maps the closed constants onto themselves, and on each level it is a Frobenius of that level |
+| `ClosedConstantFrobeniusFixedField` | The field its r-th power fixes, r > 0, is the composite of L with the field of card(k)^r constants |
+
 ## Descent to the twist field
 
 | Member | Statement |
 |---|---|
 | `ConstantAutomorphismExtends` | An automorphism of the constants extends to the composite over L |
 | `ConstantAutomorphismLiftExists` | An automorphism of L over k(t) extends to the composite fixing the constants |
-| `ConstantTwistOrder` | An automorphism acting as s on L and as the q-power on the constants has order e |
+| `ConstantTwistOrder` | An automorphism over any base acting as s on L and as the q-power on the constants has order e |
 | `ConstantTwistActs` | The twist acts as s on L and as the q-power on the constants, and fixes its fixed field |
 | `ConstantTwistFieldData` | The twisted field lies over k(t) inside the composite with index e |
 | `TwistedFieldConstants` | The elements of the twisted field algebraic over k are k |

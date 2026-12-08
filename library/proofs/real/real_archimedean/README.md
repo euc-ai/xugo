@@ -53,6 +53,12 @@ real exceeds some `1/(n + 1)`: it exceeds some `1/m` with `m ≠ 0`, and
 `1/(m + 1)` is smaller still. The successor form needs no side
 condition, which is how sequences and level sets read it.
 
+**6. The property as a bound (`NonposOfBoundedMultiples`).** A real whose
+multiples by the positive naturals all stay at or below one bound C is at
+most 0: were it positive, `Archimedean` carries some N·x past C, and
+(N + 1)·x is larger still. It is the discrete twin of
+`real_order_field.NonposOfSmallMultiples`.
+
 ## What is not here
 
 **The Archimedean property for POWERS** rather than for multiples — that

@@ -2,8 +2,8 @@
 // least such bound; truncation below the degree, and the image of a
 // polynomial under a map killing its leading coefficient; the polynomials
 // of degree zero are the constants; how the degree behaves under
-// products and scaling, and the polynomials over a domain forming a
-// domain; and the monic polynomials, which are nonzero over a domain,
+// products, powers, finite products and scaling, and the polynomials over a
+// domain forming a domain; and the monic polynomials, which are nonzero over a domain,
 // multiply to a monic polynomial of the summed degree over any commutative
 // ring, and are reached by scaling a nonzero polynomial over a field.
 
@@ -14,12 +14,15 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
+	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
+	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
@@ -269,18 +272,18 @@ var VecOfDegreeBelow = vecOfDegreeBelowThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
-// TruncateBelow — cutting a polynomial off below a positive n leaves a
-// polynomial of degree below n: the truncation vanishes from n on, its
-// coefficients are p's or the zero, and a sequence vanishing from n on is
-// either the zero sequence, of degree zero, or nonzero and of degree below
-// n (DegreeBelow).
+// TruncateBelow — cutting a sequence off below a positive n, its coefficients
+// below n in c, leaves a polynomial over c of degree below n: the truncation
+// vanishes from n on, its coefficients are p's below n or the zero, and a
+// sequence vanishing from n on is either the zero sequence, of degree zero,
+// or nonzero and of degree below n (DegreeBelow).
 var TruncateBelow = truncateBelowThm{family.Add(registry.ProofEntry{
 	Name: "TruncateBelow",
-	Key:  "prop_34ab2ab183481bd8",
+	Key:  "prop_f72c20283b9af51a",
 	Build: family.Theorem(Statement{
 		Binders: "∀zero:A. ∀c:set(A). ∀p:(num → A). ∀n:num.",
 		Hypotheses: []string{
-			"polynomial_over(zero, c, p)",
+			"∀i:num. i < n ⇒ p(i) ∈ c",
 			"zero ∈ c",
 			"0 < n",
 		},
@@ -292,7 +295,7 @@ var TruncateBelow = truncateBelowThm{family.Add(registry.ProofEntry{
 		c *Expr[Set[A]],
 		p *Arrow[Nat, A],
 		n *Expr[Nat],
-		over, zeroIn, positive Fact,
+		belowInC, zeroIn, positive Fact,
 	) {
 		vanishes := a.Have(
 			"the truncation vanishes from n on",
@@ -300,9 +303,10 @@ var TruncateBelow = truncateBelowThm{family.Add(registry.ProofEntry{
 			Unfold(vec_space.VecDef),
 			By(nat_order.NotLessThan))
 		truncated := a.Have(
-			"its coefficients are those of p below n and the zero from n on, so it is a polynomial over c",
+			"its coefficients are those of p below n, in c, and "+
+				"the zero from n on, so it is a polynomial over c",
 			"polynomial_over(zero, c, λi:num. COND(i < n, p(i), zero))",
-			By(zeroIn, over, vanishes, PolynomialOverDef))
+			By(zeroIn, belowInC, vanishes, PolynomialOverDef))
 		degree := a.Have(
 			"its degree is below n",
 			"polynomial_degree(zero, λi:num. COND(i < n, p(i), zero)) < n",
@@ -739,7 +743,7 @@ var DegreeBasisVector = degreeBasisVectorThm{family.Add(registry.ProofEntry{
 // degrees, the coefficient at m + n is the sum of p(i) * q(m + n - i) over
 // i ≤ m + n, and every term but the one at m has a factor zero: p(i) past
 // m, and q(m + n - i) below m, where m + n - i is past n. The sum is its
-// term at m (ModuleSumSingle), p(m) * q(n).
+// term at m (ModuleSumAtOneIndex), p(m) * q(n).
 var LeadingCoefficientMul = leadingCoefficientMulThm{family.Add(registry.ProofEntry{
 	Name: "LeadingCoefficientMul",
 	Key:  "prop_63bdec630df3b492",
@@ -753,7 +757,6 @@ var LeadingCoefficientMul = leadingCoefficientMulThm{family.Add(registry.ProofEn
 			"p(polynomial_degree(p)) * q(polynomial_degree(q))",
 	},
 		func(a *Argument, ring comm_ring.CommRingFact[on.R], p, q *Arrow[Nat, A], over Fact) {
-			regular := module.RegularModuleOn.Read(ring)
 			zero, c := a.TermAs[A]("R.zero"), a.TermAs[Set[A]]("R.carrier")
 			mDegree := a.Let("m", a.Term("polynomial_degree(p)"))
 			nDegree := a.Let("n", a.Term("polynomial_degree(q)"))
@@ -829,7 +832,7 @@ var LeadingCoefficientMul = leadingCoefficientMulThm{family.Add(registry.ProofEn
 							vanish,
 							mAmong,
 							num_segment.FiniteBelow.At(a.TermAs[Nat]("m + n")),
-							module.ModuleSumSingle.Read(regular).At(indices, m, term))),
+							finite_sum.ModuleSumAtOneIndex.Read(comm_ring.AddMonoidOn.Read(ring)).At(indices, m, term))),
 					FinalLeg(
 						"taking m from m + n leaves n",
 						By(Normalized, leavesN)),
@@ -911,7 +914,7 @@ var PolynomialMulVec = polynomialMulVecThm{family.Add(registry.ProofEntry{
 				"so the coefficient at k is a finite sum of zeros, the ring a module over itself",
 				By(
 					terms,
-					module.ModuleSumZero.Read(module.RegularModuleOn.Read(ring)).At(
+					finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(ring)).At(
 						a.TermAs[Set[Nat]]("{i:num | i ≤ k}"), a.TermAs[Fun[Nat, A]]("λi:num. p(i) * q(k - i)")),
 					num_segment.FiniteBelow.At(k)))
 		}),
@@ -1432,32 +1435,6 @@ var DegreePow = degreePowThm{family.Add(registry.ProofEntry{
 		) {
 			ring := integral_domain.Ring.Read(domain)
 			polynomials := PolynomialDomain.Read(domain)
-			nonzeroPowers := a.Have(
-				"the powers of a nonzero p are not zero",
-				"∀m:num. p ≠ vec_zero ⇒ polynomial_pow(p, m) ≠ vec_zero",
-				Derive(func(b *Argument) {
-					m := b.FixAs[Nat]("m")
-					pNonzero := b.Assume()
-					b.Induct(m)
-					b.Base(
-						"the zeroth power is the one polynomial, which is not zero in the domain of polynomials",
-						By(integral_domain.OneNotZero.Read(polynomials), PolynomialPowZero.Read(ring).At(p)))
-					b.Step(
-						"a vanishing product of polynomials over the domain has a "+
-							"vanishing factor, and neither p nor its m-th power is zero",
-						func(c *Argument, previous Fact) {
-							c.Show(
-								"so the next power, their product, is not zero",
-								By(
-									pNonzero,
-									previous,
-									over,
-									PolynomialPowSuc.Read(ring).At(m, p),
-									PolynomialPowOver.Read(ring).At(m, p),
-									integral_domain.NoZeroDivisors.Read(polynomials).AsFact().At(
-										p, c.TermAs[Fun[Nat, A]]("polynomial_pow(p, m)"))))
-						})
-				}))
 			a.Induct(n)
 			a.Base(
 				"the zeroth power is the one polynomial, of degree 0 as one is not zero",
@@ -1493,11 +1470,15 @@ var DegreePow = degreePowThm{family.Add(registry.ProofEntry{
 					b.Otherwise(
 						"a nonzero p has a nonzero n-th power, so the degrees of the two factors add",
 						func(c *Argument, pNonzero Fact) {
+							powerNonzero := c.Have(
+								"a power of the nonzero p is not zero, the polynomials forming a domain",
+								"polynomial_pow(p, n) ≠ vec_zero",
+								By(pNonzero, over, PolynomialPowDef, integral_domain.PowEqZero.Read(polynomials).AsFact().At(p, n)))
 							c.Show(
 								"to the degree of p plus n times it",
 								ByArith(
 									pNonzero,
-									nonzeroPowers.At(n),
+									powerNonzero,
 									previous,
 									over,
 									product,
@@ -1505,5 +1486,141 @@ var DegreePow = degreePowThm{family.Add(registry.ProofEntry{
 									DegreeMul.Read(domain).AsFact().At(p, power)))
 						})
 				})
+		}),
+})}
+
+// DegreePowLe — over any commutative ring the degree of a power is at most
+// the exponent times the degree. By induction on the exponent: the zeroth
+// power is the one polynomial, which vanishes past 0, and each further power
+// multiplies by p, adding at most its degree (DegreeMulLe).
+var DegreePowLe = degreePowLeThm{family.Add(registry.ProofEntry{
+	Name: "DegreePowLe",
+	Key:  "prop_ed89390bdf73ae32",
+	Reading: "Over a domain the bound is the degree itself (DegreePow). " +
+		"Over ℤ/4, (2t)² = 4t² is the zero polynomial, of degree 0, below 2.",
+	Build: comm_ring.CommRingOn.Law(Statement{
+		Binders: "∀n:num. ∀p:(num → A).",
+		Hypotheses: []string{
+			"polynomial_over(R.carrier, p)",
+		},
+		Conclusion: "polynomial_degree(polynomial_pow(p, n)) ≤ n * polynomial_degree(p)",
+	},
+		func(a *Argument, ring comm_ring.CommRingFact[on.R], n *Expr[Nat], p *Arrow[Nat, A], over Fact) {
+			zero, one := a.TermAs[A]("R.zero"), a.TermAs[A]("R.one")
+			a.Induct(n)
+			a.Base(
+				"the zeroth power is the one polynomial, which vanishes past 0",
+				func(b *Argument) {
+					origin := b.TermAs[Nat]("0")
+					vanishes := b.Have(
+						"the one polynomial vanishes past 0",
+						"vec⟨suc(0)⟩(basis_vector(0))",
+						By(vec_space.VecBasisVector.At(zero, one, b.TermAs[Nat]("suc(0)"), origin)))
+					b.Show(
+						"so the zeroth power has degree 0",
+						ByArith(
+							vanishes,
+							PolynomialPowZero.Read(ring).At(p),
+							DegreeLeast.At(zero, b.TermAs[Fun[Nat, A]]("basis_vector(0)"), origin)))
+				})
+			a.Step(
+				"the next power multiplies the last one by p, adding at most the degree of p",
+				func(b *Argument, previous Fact) {
+					power := b.TermAs[Fun[Nat, A]]("polynomial_pow(p, n)")
+					b.Show(
+						"by the degree of a product",
+						ByArith(
+							previous,
+							over,
+							PolynomialPowSuc.Read(ring).At(n, p),
+							PolynomialPowOver.Read(ring).At(n, p),
+							DegreeMulLe.Read(ring).AsFact().At(p, power)))
+				})
+		}),
+})}
+
+// DegreeProductLe — the product of finitely many polynomials has degree at
+// most the sum of bounds on the degrees of its factors. By induction on the
+// index set: the empty product is the one polynomial, which vanishes past 0,
+// and one more factor F(i) multiplies the product, adding at most w(i) to its
+// degree (DegreeMulLe).
+var DegreeProductLe = degreeProductLeThm{family.Add(registry.ProofEntry{
+	Name: "DegreeProductLe",
+	Key:  "prop_72d84ee8753055b3",
+	Build: comm_ring.CommRingOn.Law(Statement{
+		Binders: "∀E:set(B). ∀F:(B → num → A). ∀w:(B → num).",
+		Hypotheses: []string{
+			"finite(E)",
+			"∀i:B. i ∈ E ⇒ polynomial_over(R.carrier, F(i)) ∧ polynomial_degree(F(i)) ≤ w(i)",
+		},
+		Conclusion: "polynomial_degree( " +
+			"    module_sum(polynomial_ring(R).mul, polynomial_ring(R).one, E, F)) ≤ " +
+			"sum(E, w)",
+	},
+		func(
+			a *Argument,
+			ring comm_ring.CommRingFact[on.R],
+			E *Expr[Set[B]],
+			F *Arrow[B, Fun[Nat, A]],
+			w *Arrow[B, Nat],
+			finite, bounds Fact,
+		) {
+			zero, one := a.TermAs[A]("R.zero"), a.TermAs[A]("R.one")
+			record := a.TermAs[RingOps[A]]("R")
+			products := comm_ring.MulMonoidOn.Read(PolynomialRingOn.Read(ring))
+			a.Show(
+				"by induction over the finite index set",
+				ByInduction(finite_set.FiniteInductFreshOn, finite, bounds,
+					Case(
+						"the empty product is the one polynomial, which vanishes past 0",
+						Derive(func(b *Argument) {
+							origin := b.TermAs[Nat]("0")
+							vanishes := b.Have(
+								"the one polynomial vanishes past 0",
+								"vec⟨suc(0)⟩(basis_vector(0))",
+								By(vec_space.VecBasisVector.At(zero, one, b.TermAs[Nat]("suc(0)"), origin)))
+							b.Show(
+								"so the empty product has degree 0, the empty sum",
+								By(
+									vanishes,
+									PolynomialRingDef.At(record),
+									finite_sum.ModuleSumEmpty,
+									nat_sum.Clauses,
+									DegreeLeast.At(zero, b.TermAs[Fun[Nat, A]]("basis_vector(0)"), origin)))
+						})),
+					Case(
+						"one more factor F(i) adds at most w(i) to the degree",
+						Derive(func(b *Argument) {
+							i := b.FixAs[B]("i")
+							t := b.FixAs[Set[B]]("t")
+							step := b.Assume()
+							product := b.TermAs[Fun[Nat, A]]("module_sum(polynomial_ring(R).mul, polynomial_ring(R).one, t, F)")
+							factors := b.Have(
+								"the factors are members of the ring of polynomials",
+								"F(i) ∈ polynomial_ring(R).carrier ∧ (∀j:B. j ∈ t ⇒ F(j) ∈ polynomial_ring(R).carrier)",
+								By(step, PolynomialRingDef.At(record)))
+							productIn := b.Have(
+								"so is their product over t",
+								"polynomial_over(R.carrier, module_sum(polynomial_ring(R).mul, polynomial_ring(R).one, t, F))",
+								By(step, factors, PolynomialRingDef.At(record), finite_sum.ModuleSumIn.Read(products).At(t, F)))
+							inserted := b.Have(
+								"the product over insert(i, t) is F(i) times the product over t",
+								"module_sum(polynomial_ring(R).mul, polynomial_ring(R).one, insert(i, t), F) = "+
+									"polynomial_mul(F(i), module_sum(polynomial_ring(R).mul, polynomial_ring(R).one, t, F))",
+								By(
+									step,
+									factors,
+									PolynomialRingDef.At(record),
+									finite_sum.ModuleSumInsert.Read(products).At(t, i, F)))
+							b.Show(
+								"its degree is at most w(i) plus the sum over t",
+								ByArith(
+									step,
+									inserted,
+									productIn,
+									nat_sum.Clauses,
+									DegreeMulLe.Read(ring).AsFact().At(F.Apply(i), product)))
+						})),
+				))
 		}),
 })}

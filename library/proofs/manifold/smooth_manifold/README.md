@@ -36,9 +36,10 @@ be smooth on
 
     image(snd(c), {x | x ∈ fst(c) and f(x) ∈ fst(d)}).
 
-Continuity makes this domain open. A source chart need not map into
-one target chart, and the criterion remains valid when either
-dimension is zero. The same tests may use all compatible charts.
+Continuity makes this domain open, and in any two compatible charts
+the coordinate map is smooth on it (`CoordinateMapSmooth`). A source
+chart need not map into one target chart, and the criterion remains
+valid when either dimension is zero. The same tests may use all compatible charts.
 Smoothness composes, restricts to open submanifolds, is local on the
 source, and depends only on the map's values on the source carrier.
 No smoothness across a chart boundary is asserted.
@@ -72,16 +73,20 @@ product theorems. Zero-dimensional and empty factors are included.
 | `OpenAtlasDef` | `open_submanifold_atlas⟨n⟩(T, 𝒜, U)` |
 | `ProductAtlasDef` | `smooth_product_atlas⟨n, m⟩(𝒜, ℬ)` |
 
-## Atlas and manifold cards
+## Atlases and manifolds
 
 | Member | Statement |
 |---|---|
 | `ChartRestrict` | Restrict a chart to an open subset of its domain — card |
-| `AtlasMemberCompatible` | Every original chart is compatible — card |
+| `ChartInjective` | A chart is injective on its domain |
+| `ChartOpenImage` | A chart carries the open subsets of its domain to open subsets of ℝⁿ |
+| `ChartCoordinateVector` | The coordinates of a point of a chart's domain are a zero-padded n-vector |
+| `AtlasMemberCompatible` | Every original chart is compatible |
 | `CompatibleTransition` | Compatible charts have diffeomorphic overlap images — card |
 | `CompatibleAtlas` | All compatible charts form a smooth atlas — card |
 | `CompatibleAtlasInvariant` | Atlas completion preserves compatibility — card |
 | `AtlasSubcover` | A covering subatlas has the same compatible charts — card |
+| `CountableAtlasDomains` | Countably many atlas domains cover the carrier of a manifold |
 | `CountableAtlas` | A manifold admits a countable original subatlas with the same compatibility — card |
 | `EuclideanManifold` | An open subset of R^n with its identity chart is a manifold — card |
 | `EmptyManifold` | The empty space with the empty atlas is a manifold in every dimension — card |
@@ -90,12 +95,15 @@ product theorems. Zero-dimensional and empty factors are included.
 | `ProductManifold` | The product charts give the sum-dimensional product manifold — card |
 | `ProductCompatibleChart` | Any two compatible factor charts give a compatible product chart — card |
 
-## Smooth map cards
+## Smooth maps
 
 | Member | Statement |
 |---|---|
-| `SmoothMapCompatibleCharts` | Test smoothness in all compatible charts — card |
-| `SmoothMapIdentity` | The identity map is smooth — card |
+| `CoordinateMapAtChartPoint` | A coordinate map sends the c-coordinates of a point z of c's domain to the d-coordinates of f(z) |
+| `CoordinateMapSmooth` | In compatible charts the coordinate domain is open and the coordinate map is smooth on it |
+| `SmoothMapCompatibleCharts` | Test smoothness in all compatible charts |
+| `SmoothMapIdentity` | The identity map is smooth |
+| `TransitionDerivativeInverse` | At a point of two compatible charts c and d, the Jacobian action of the change from d to c undoes that of the change from c to d on the n-vectors; read at (d, c) it is the right inverse |
 | `SmoothMapCompose` | Smooth maps compose — card |
 | `SmoothMapConstant` | A constant map to a point of the target carrier is smooth — card |
 | `SmoothMapCongruence` | Carrier agreement preserves smoothness — card |

@@ -103,13 +103,14 @@
 //
 //	go test ./library/integrity/gates/ -run 'TestReplayAll/<family>/<NAME>$'
 //	# family-scoped: -run 'TestReplayAll/<family>/'
-//	# or via the child entry-point directly (registry name):
+//	# or by registered name, in this process:
 //	XUGO_REPLAY_ONE=<name> go test ./library/integrity/gates/ -run TestReplayAll
+//	# several entries, each alone, through the family children:
+//	XUGO_REPLAY_ONE='<name>,<name>,…' go test ./library/integrity/gates/ -run TestReplayAll
 //
 // Narrow to what a LANDING can have affected — its families/entries plus
 // every entry that cites them (see envReplayScope for why one hop
-// is the whole coupling, and for the four changes that still need the
-// whole corpus):
+// is the whole coupling, and for the changes it does not cover):
 //
 //	XUGO_REPLAY_SCOPE='nat_num/nat_arith,sets/set_order' \
 //	 go test -count=1 ./library/integrity/gates/ -run TestReplayAll
@@ -149,8 +150,13 @@ import (
 	"github.com/euc-ai/xugo/utils"
 )
 
-// envReplayOne names the child-mode entry to replay — in a process of
-// its own, the door every author's one-member verify uses.
+// envReplayOne names the entries to replay, each alone: no consumer is
+// added. One entry name replays that entry in this process — the door
+// every author's one-member verify uses, and the one envDumpSteps reads.
+// Several names, commas or whitespace between them (a family's name
+// standing for its every member, as envReplayScope reads them), go
+// through the parent's family children like any selection. A name that
+// resolves to nothing is fatal.
 const envReplayOne = "XUGO_REPLAY_ONE"
 
 // envReplayFamily names the child-mode family to replay: its entries in
@@ -201,7 +207,7 @@ const envDumpSteps = "XUGO_DUMP_STEPS"
 // own statements are their own declarations and do not move when a dep's
 // does — so the coupling does not propagate a second hop.
 //
-// The three changes this does NOT cover, which need the whole corpus:
+// The three changes this does NOT cover:
 // framework edits (this harness, registry, family.go, prover/core/corpus);
 // a change to the statement of an entry a serve bundle binds — the rows
 // of serve.InstallIntBundle's omega.IntBridges, and of the nat, real and
@@ -243,6 +249,23 @@ func replayScopeFromEnv(t *testing.T) map[string]bool {
 	t.Logf("%s=%q → %d of %d entries (%d selected + %d direct consumers)",
 		envReplayScope, spec, len(selected), len(all), len(seeds), consumers)
 	return selected
+}
+
+// replaySelection is the set of entry names the parent replays: where
+// one (envReplayOne's value) is set, the entries it names, each alone;
+// otherwise envReplayScope's selection, nil meaning the whole corpus.
+// The two variables are never read together.
+func replaySelection(t *testing.T, one string) map[string]bool {
+	if one == "" {
+		return replayScopeFromEnv(t)
+	}
+	if os.Getenv(envReplayScope) != "" {
+		t.Fatalf("%s and %s are both set: the one replays the entries it names alone, the other adds their consumers",
+			envReplayOne, envReplayScope)
+	}
+	named := scopeEntries(t, envReplayOne, one)
+	t.Logf("%s=%q → %d of %d entries, without their consumers", envReplayOne, one, len(named), len(registry.All()))
+	return named
 }
 
 // scopeEntries resolves a scope — family names and registered entry
@@ -296,9 +319,18 @@ func TestReplayAll(t *testing.T) {
 		t.Skip("no proofs yet")
 	}
 
-	// Child mode, one entry: a single entry's replay, picked by env var —
-	// an author's one-member verify.
-	if name := os.Getenv(envReplayOne); name != "" {
+	// Child mode, one family: its entries in registration order, one
+	// process. Read first: a family child inherits its parent's
+	// environment, envReplayOne included.
+	if name := os.Getenv(envReplayFamily); name != "" {
+		replayFamilyByName(t, name)
+		return
+	}
+
+	// One entry named: its replay in this process — an author's
+	// one-member verify. Several names go to the parent below.
+	one := strings.TrimSpace(os.Getenv(envReplayOne))
+	if entry, single := registry.ByName(one); single {
 		// Whistle-free invariant — same contract as TestReplayAll: no
 		// stored proof may ever meet a divergence-whistle backstop. The
 		// check is deferred, so the cuts are reported when the replay
@@ -310,14 +342,7 @@ func TestReplayAll(t *testing.T) {
 				t.Errorf("replay must be whistle-free; the divergence whistle fired %d time(s):%s", n, cuts)
 			}
 		}()
-		replayOneByName(t, name)
-		return
-	}
-
-	// Child mode, one family: its entries in registration order, one
-	// process.
-	if name := os.Getenv(envReplayFamily); name != "" {
-		replayFamilyByName(t, name)
+		replayOneEntry(t, entry)
 		return
 	}
 
@@ -328,7 +353,7 @@ func TestReplayAll(t *testing.T) {
 	if err != nil {
 		t.Fatalf("os.Executable: %v", err)
 	}
-	scope := replayScopeFromEnv(t)
+	scope := replaySelection(t, one)
 	type familyJob struct {
 		fam   *registry.Family
 		batch []*registry.ProofEntry
@@ -791,18 +816,13 @@ func warmBundles(t *testing.T, trusted func(core.Prop) bool) {
 	t.Logf("bundle warm-up: %s", report)
 }
 
-// replayOneByName is the one-entry child's entry: look up `name` in
-// the proof registry, build the corpus-wide trust set, and run
-// replayOne.
-func replayOneByName(t *testing.T, name string) {
+// replayOneEntry is the one-entry replay's entry: build the corpus-wide
+// trust set and run replayOne on entry.
+func replayOneEntry(t *testing.T, entry *registry.ProofEntry) {
 	installBundles()
 
-	entry, found := registry.ByName(name)
-	if !found {
-		t.Fatalf("XUGO_REPLAY_ONE=%q: not in proof registry", name)
-	}
 	if entry.ServedAsAxiom() {
-		t.Skipf("%s is stated without a proof (a card, or the postulate), served as its axiom; nothing to replay", name)
+		t.Skipf("%s is stated without a proof (a card, or the postulate), served as its axiom; nothing to replay", entry.Name)
 	}
 	frontier := corpusFrontier()
 	warmBundles(t, frontier)

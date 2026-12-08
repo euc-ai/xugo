@@ -808,7 +808,7 @@ func (a _StripQuantNAction) applyAction(s *Script, root *GoalStackNode) {
 // k instances of the TOP binder — k SEPARATE 1-witness InstHyp
 // entries, not a sequential peel — is UseLemmaInstances below.
 func UseLemmaSpecialize(target any, witnesses ...TermLike) Action {
-	return Chain(UseLemma(target), Specialize(InstHyp(0, ext.CoreTerms(witnesses)...)))
+	return Chain(UseLemma(target), Specialize(InstHyp(0, witnesses...)))
 }
 
 // UseLemmaInstances cites a ONE-binder lemma and takes k ground
@@ -827,7 +827,7 @@ func UseLemmaSpecialize(target any, witnesses ...TermLike) Action {
 func UseLemmaInstances(target any, witnesses ...TermLike) Action {
 	hyps := make([]SpecializeHyp, len(witnesses))
 	for i, w := range witnesses {
-		hyps[i] = InstHyp(0, ext.CoreOf(w))
+		hyps[i] = InstHyp(0, w)
 	}
 	return Chain(UseLemma(target), Specialize(hyps...))
 }

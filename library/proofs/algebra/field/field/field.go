@@ -16,8 +16,10 @@ package field
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -222,4 +224,38 @@ var DivIn = divInThm{family.Add(registry.ProofEntry{
 				Simp(Fwd(Read(DivMulInvOn, field))),
 				By(Read(comm_ring.MulIn, Read(RingOn, field)), Read(InvIn, field), x, y))
 		}),
+})}
+
+// PrimeToCharacteristicFactors — in a field, if l·n is not zero as a multiple
+// of one, neither are n and l: (l·n)·1 is l·(n·1) and n·(l·1), and a multiple
+// of zero is zero.
+var PrimeToCharacteristicFactors = primeToCharacteristicFactorsThm{family.Add(registry.ProofEntry{
+	Name: "PrimeToCharacteristicFactors",
+	Key:  "prop_b6c70e8dcb7a874b",
+	Build: family.Theorem(Statement{
+		Binders:    "∀M:field_on(A). ∀n l:num.",
+		Hypotheses: []string{"monoid_pow(M.add, M.zero, M.one, l * n) ≠ M.zero"},
+		Conclusion: "monoid_pow(M.add, M.zero, M.one, n) ≠ M.zero ∧ " +
+			"monoid_pow(M.add, M.zero, M.one, l) ≠ M.zero",
+	}, func(a *Argument, M FieldFact[on.M], n, l *Expr[Nat], prime Fact) {
+		ring := RingOn.Read(M)
+		monoid := a.Conjuncts(
+			a.Have(
+				"the sum of M is a commutative monoid with one in it",
+				"comm_monoid_on(M.carrier, M.add, M.zero) ∧ M.one ∈ M.carrier",
+				By(comm_ring.AddMonoidOn.Read(ring), comm_ring.OneIn.Read(ring))),
+			"the sum is a commutative monoid",
+			"one lies in M")
+		one := a.Term("M.one")
+		a.Show(
+			"(l·n)·1 is l·(n·1) and n·(l·1), and a multiple of zero is zero",
+			By(
+				prime,
+				monoid[1],
+				At(Read(comm_monoid.PowPowOn, monoid[0]), one, n, l),
+				At(Read(comm_monoid.PowPowOn, monoid[0]), one, l, n),
+				At(Read(comm_monoid.IdentityPowOn, monoid[0]), l),
+				At(Read(comm_monoid.IdentityPowOn, monoid[0]), n),
+				nat_arith.MulSym.At(n, l)))
+	}),
 })}

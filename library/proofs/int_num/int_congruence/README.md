@@ -24,8 +24,9 @@ side of the relation. The compatibility laws say the relation survives
 those it follows that a remainder may be taken EARLY: before an
 operation rather than after,
 which is what makes modular arithmetic computable. The power law is
-that last reading iterated, and is the one member whose proof passes
-through no congruence at all. The closing group then names the
+that last reading iterated, and its proof passes through no congruence
+at all; neither do the proofs of the readings that reduce a single
+operand. The closing group then names the
 representative: one exists in `⟦0, |n|⟭` at any nonzero modulus, and at
 a POSITIVE modulus it is the only one there — which is what makes "the
 residue" a thing you can name.
@@ -42,9 +43,7 @@ applies at ℤ's additive group and `MultiplesNormal`; this chapter states
 nothing more of it. The residue class of `x` IS the coset `x + nℤ`
 (`ResidueClassIsCoset`): a point lies in the class exactly when its
 difference from `x` is a multiple of `n`, and in the coset exactly when
-`-x` plus it is one, the two multiples being each other's negation. The
-three members live in `residue_classes.go`, beside the chapter's one
-other file.
+`-x` plus it is one, the two multiples being each other's negation.
 
 | member | statement |
 |---|---|
@@ -77,8 +76,8 @@ only contact with divisibility theory.
 
 ## Members
 
-Seven parts of `int_congruence.go`, and an eighth in `residue_classes.go`
-(the section above).
+The congruence laws, part by part; the residue classes are the section
+above.
 
 **Congruence is an equivalence.**
 
@@ -97,6 +96,7 @@ them.
 
 | | |
 |---|---|
+| `IntCongDef` | `int_cong`: int → int → int → bool |
 | `CongruentIffMultiple` | `∀x y n. x ≡ y (mod n) ⇔ ∃d. x - y = n·d` |
 | `CongruentIffSameRem` | `∀x y n. x ≡ y (mod n) ⇔ int_rem(x,n) = int_rem(y,n)` |
 
@@ -136,6 +136,7 @@ argument from its remainder, so either side may be reduced first.
 | `SubCongruent` | the same for `-` |
 | `MulCongruent` | the same for `·` |
 | `ProductCongruent` | `∀n f g s. finite(s) ∧ (∀x ∈ s. f(x) ≡ g(x) (mod n)) ⇒ Π_{x∈s} f(x) ≡ Π_{x∈s} g(x) (mod n)` |
+| `ModularInverseUnique` | `∀x u v n. x·u ≡ &1 (mod n) ∧ x·v ≡ &1 (mod n) ⇒ u ≡ v (mod n)` |
 
 They differ in length for a reason worth knowing. Regrouping a
 difference of SUMS reaches the wanted multiple without naming either
@@ -144,6 +145,9 @@ and a difference of PRODUCTS both have to be assembled, so
 `SubCongruent` and `MulCongruent` name both of theirs.
 The product law iterates: a relation ℤ's multiplication respects is
 inherited by the fold (`monoidal.Related`), which is `ProductCongruent`.
+And an inverse modulo n is unique modulo n: multiplied by v, the first
+inverse congruence leaves v, multiplied by u the second leaves u, and the
+two triple products are one product.
 
 **A remainder may be taken early.**
 
@@ -153,14 +157,21 @@ inherited by the fold (`monoidal.Related`), which is `ProductCongruent`.
 | `RemOfProduct` | the same for `·` |
 | `RemOfDifference` | the same for `-` |
 | `RemOfPower` | `∀k:num. ∀x n. int_rem(x^k, n) = int_rem(int_rem(x,n)^k, n)` |
+| `RemOfNegation` | `∀x n. int_rem(-x, n) = int_rem(-int_rem(x,n), n)` |
+| `RemOfSumReducedSummand` | `∀x y n. int_rem(int_rem(x,n) + y, n) = int_rem(x+y, n)`, and the same with `y` reduced |
+| `RemOfProductReducedFactor` | the same for `·`: one factor reduced, the other not |
 
 Each operand may be replaced by its remainder BEFORE the operation
 rather than after, so no intermediate ever grows past the modulus. The
 first three run the same two steps: each operand's congruence to its own
 remainder (`RemCongruent`), fed to the corresponding compatibility law,
-read back as an equation through `CongruentIffSameRem`. The power law is
-the product law applied once per factor, and is the only member whose
-proof states no congruence at all.
+read back as an equation through `CongruentIffSameRem`. The rest read
+those equations and state no congruence at all. The power law is the
+product law applied once per factor. Negation, with one operand, is the
+difference from zero, which is its own remainder. The last two reduce
+one operand and leave the other: the two-operand law reduces both on
+either side, and the operand reduced already is unchanged by a second
+reduction.
 
 **The residue.**
 

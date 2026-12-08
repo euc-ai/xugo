@@ -1,5 +1,6 @@
 // conjugate_automorphism.go — an embedding of a simple extension sending
-// a to a conjugate extends across a finite basis of a normal extension;
+// a to a conjugate extends across finitely many generators of a normal
+// extension;
 // the proof reduces to the field M itself because the embeddings must land
 // in M, where normality splits. Finite dimension makes the resulting
 // embedding onto, and its permutation represents the automorphism.
@@ -13,10 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_automorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/separable_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
@@ -256,57 +254,6 @@ var ConjugateAutomorphism = conjugateAutomorphismThm{family.Add(registry.ProofEn
 						}))))
 		})
 
-		basisGenerates := ctx.Lemma(Statement{
-			Binders: "∀L:field_on(A). ∀K D S:set(A).",
-			Hypotheses: []string{
-				"subfield(L, K)",
-				"subfield(L, D)",
-				"K ⊆ D",
-				"module_basis(restrict_ring(field_ring(L), K), " +
-					"    restrict_module(regular_module(field_ring(L)), L.carrier), " +
-					"    S)",
-				"S ⊆ D",
-			},
-			Conclusion: "D = L.carrier",
-		}, func(
-			arg *Argument,
-			L field.FieldFact[on.L],
-			K, D, S *Expr[Set[A]],
-			kField, dField, nested, basis, generators Fact,
-		) {
-			R, rDef := arg.LetAs[comm_ring.RingOps[A]]("R", "restrict_ring(field_ring(L), K)")
-			V, vDef := arg.LetAs[module_record.ModuleOps[A, A]](
-				"V", "restrict_module(regular_module(field_ring(L)), L.carrier)")
-			sameCarrier := arg.Have(
-				"the restriction keeps the ambient carrier",
-				"V.carrier = L.carrier",
-				Simp(Fwd(vDef), Fwd(module_record.RestrictModuleDef)),
-				Basic())
-			closed := arg.Have(
-				"D is a K-submodule of the ambient field",
-				"submodule(R, V, D)",
-				By(
-					Normalized,
-					rDef,
-					vDef,
-					kField,
-					dField,
-					nested,
-					field.SubfieldSubset.Read(dField),
-					field_extension.SubfieldSubmodule.Read(L).At(K, D, arg.TermAs[Set[A]]("L.carrier"))))
-			span := arg.Have(
-				"the basis spans the ambient carrier",
-				"module_span(R, V, S) = L.carrier",
-				By(Normalized, basis, sameCarrier, linear_independence.ModuleBasisDef.At(R, V, S)))
-			spanInside := arg.Have(
-				"leastness puts the span inside D",
-				"module_span(R, V, S) ⊆ D",
-				By(closed, generators, submodule.SpanLeast.At(R, V, S, D)))
-			arg.Show(
-				"D contains the ambient carrier and is contained in it",
-				BySets(span, spanInside, field.SubfieldSubset.Read(dField)))
-		})
-
 		extendEmbedding := ctx.Lemma(Statement{
 			Binders: "∀L:field_on(A). ∀K E:set(A). ∀f:(A → A).",
 			Hypotheses: []string{
@@ -329,40 +276,28 @@ var ConjugateAutomorphism = conjugateAutomorphismThm{family.Add(registry.ProofEn
 			kField, eField, nested, finite, normal, hom, fixesK Fact,
 		) {
 			l, carrier := arg.TermAs[FieldOps[A]]("L"), arg.TermAs[Set[A]]("L.carrier")
-			R := arg.TermAs[comm_ring.RingOps[A]]("restrict_ring(field_ring(L), K)")
-			V := arg.TermAs[module_record.ModuleOps[A, A]](
-				"restrict_module(regular_module(field_ring(L)), L.carrier)")
 			carrierField := arg.Have(
 				"the ambient carrier is a subfield containing K",
 				"subfield(L, L.carrier) ∧ K ⊆ L.carrier",
 				By(field.CarrierSubfield.Read(L), field.SubfieldSubset.Read(kField)))
-			S, finiteBasis := arg.ObtainAs[Set[A]](
-				"L has a finite basis S over K",
-				"∃S:set(A). "+
-					"    finite(S) ∧ "+
-					"    module_basis(restrict_ring(field_ring(L), K), "+
-					"        restrict_module(regular_module(field_ring(L)), L.carrier), "+
-					"        S)",
-				By(finite, field_extension.FiniteExtensionDef, module_dimension.FiniteDimensionalDef))
-			inside := arg.Have(
-				"basis vectors lie in L",
-				"S ⊆ L.carrier",
+			S, generators := arg.ObtainAs[Set[A]](
+				"finitely many elements S generate L over K",
+				"∃S:set(A). finite(S) ∧ S ⊆ L.carrier ∧ field_adjoin(L, K, S) = L.carrier",
 				By(
-					finiteBasis,
-					linear_independence.ModuleBasisDef.At(R, V, S),
-					linear_independence.IndependentInCarrier.At(R, V, S),
-					module_record.RestrictModuleDef.At(
-						arg.TermAs[module_record.ModuleOps[A, A]]("regular_module(field_ring(L))"), carrier)))
+					kField,
+					carrierField,
+					finite,
+					algebraic_element.FiniteExtensionFinitelyGenerated.Read(L).At(K, carrier)))
 			algebraic := arg.Have(
-				"every basis vector is algebraic over K",
+				"every generator is algebraic over K",
 				"∀x:A. x ∈ S ⇒ algebraic_over(L, K, x)",
 				Derive(func(a *Argument) {
 					x := a.FixAs[A]("x")
 					member := a.Assume()
 					inL := a.Have(
-						"the vector belongs to the ambient field",
+						"the generator belongs to the ambient field",
 						"x ∈ L.carrier",
-						By(member, inside, set_basic.SubsetDef.At(S, carrier)))
+						By(member, generators, set_basic.SubsetDef.At(S, carrier)))
 					xm := a.MemberOf[on.L](x, inL)
 					a.Show(
 						"finite extensions have algebraic elements",
@@ -374,7 +309,7 @@ var ConjugateAutomorphism = conjugateAutomorphismThm{family.Add(registry.ProofEn
 							algebraic_element.FiniteExtensionAlgebraic.Read(L).At(K, carrier, xm)))
 				}))
 			D, g, extension := arg.Obtain2As[Set[A], Fun[A, A]](
-				"extend f to an embedding g of a subfield D containing E and the basis",
+				"extend f to an embedding g of a subfield D containing E and the generators",
 				"∃D:set(A). ∃g:(A → A). "+
 					"    subfield(L, D) ∧ "+
 					"    E ⊆ D ∧ "+
@@ -388,22 +323,22 @@ var ConjugateAutomorphism = conjugateAutomorphismThm{family.Add(registry.ProofEn
 					nested,
 					hom,
 					fixesK,
-					finiteBasis,
-					inside,
+					generators,
 					algebraic,
 					normal,
 					At(extendAcrossGenerators, l, K, E, S, f)))
 			whole := arg.Have(
-				"a subfield containing the basis is the whole field",
+				"a subfield containing K and the generators contains the field they generate, all of L",
 				"D = L.carrier",
-				By(
+				BySets(
 					L,
 					kField,
 					nested,
 					extension,
-					finiteBasis,
+					generators,
 					set_order.SubsetTrans.At(K, E, D),
-					At(basisGenerates, l, K, D, S)))
+					field.SubfieldSubset.At(l, D),
+					algebraic_element.AdjoinLeast.Read(L).At(K, S, D)))
 			arg.Take(g)
 			arg.Show(
 				"the resulting embedding is defined on all of L",
@@ -447,10 +382,7 @@ var ConjugateAutomorphism = conjugateAutomorphismThm{family.Add(registry.ProofEn
 			inclusion := arg.Have(
 				"the inclusion of K is a ring homomorphism",
 				"ring_homomorphism(restrict_ring(field_ring(L), K), field_ring(L), λx:A. x)",
-				By(
-					kField,
-					field.SubfieldSubring.Read(L).At(K),
-					ring_homomorphism.SubringInclusionHom.Read(field.RingOn.Read(L)).At(K)))
+				By(kField, ring_homomorphism.SubfieldInclusionHom.Read(L).At(K)))
 			algebraic := arg.Have(
 				"a is algebraic over K",
 				"algebraic_over(L, K, a)",

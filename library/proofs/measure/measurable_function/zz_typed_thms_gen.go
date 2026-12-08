@@ -693,6 +693,34 @@ func (th realMeasurableLimitReading) At[Type0 TypePhantom](f Typed[Fun2[Nat, Typ
 	return th.fact.At(f, g)
 }
 
+type realMeasurableLimitOffNullThm struct{ entry *registry.ProofEntry }
+
+func (th realMeasurableLimitOffNullThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realMeasurableLimitOffNullThm) DepName() string { return th.entry.Name }
+
+func (th realMeasurableLimitOffNullThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realMeasurableLimitOffNullThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th realMeasurableLimitOffNullThm) At[Type0 TypePhantom](Ω, N Typed[Set[Type0]], G Typed[Set[Set[Type0]]], f Typed[Fun2[Nat, Type0, Real]], l Typed[Fun[Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(Ω, N, G, f, l)
+}
+
+type realMeasurableLimitOffNullReading struct{ fact Fact }
+
+func (th realMeasurableLimitOffNullReading) AsFact() Fact { return th.fact }
+
+func (th realMeasurableLimitOffNullThm) Read(instance any) realMeasurableLimitOffNullReading {
+	return realMeasurableLimitOffNullReading{fact: Read(th.entry, instance)}
+}
+
+func (th realMeasurableLimitOffNullReading) At[Type0 TypePhantom](N *Member[Set[Type0], on.Any], f Typed[Fun2[Nat, Type0, Real]], l Typed[Fun[Type0, Real]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(N, f, l), N)
+}
+
 type realMeasurableMaxThm struct{ entry *registry.ProofEntry }
 
 func (th realMeasurableMaxThm) Entry() *registry.ProofEntry { return th.entry }

@@ -25,6 +25,34 @@ type (
 	GroupOps[X TypePhantom] = group.GroupOps[X]
 )
 
+type abelianPrimaryPartSylowThm struct{ entry *registry.ProofEntry }
+
+func (th abelianPrimaryPartSylowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th abelianPrimaryPartSylowThm) DepName() string { return th.entry.Name }
+
+func (th abelianPrimaryPartSylowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th abelianPrimaryPartSylowThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th abelianPrimaryPartSylowThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], p Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(G, p)
+}
+
+type abelianPrimaryPartSylowReading struct{ fact Fact }
+
+func (th abelianPrimaryPartSylowReading) AsFact() Fact { return th.fact }
+
+func (th abelianPrimaryPartSylowThm) Read(instance any) abelianPrimaryPartSylowReading {
+	return abelianPrimaryPartSylowReading{fact: Read(th.entry, instance)}
+}
+
+func (th abelianPrimaryPartSylowReading) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+	return th.fact.At(G)
+}
+
 type conjugateIsSylowThm struct{ entry *registry.ProofEntry }
 
 func (th conjugateIsSylowThm) Entry() *registry.ProofEntry { return th.entry }
@@ -84,6 +112,37 @@ func (th pGroupIndexPrimeThm) Read[S interface {
 }
 
 func (th pGroupIndexPrimeReading[Car0]) At(p Typed[Nat]) Fact {
+	return th.fact.At(p)
+}
+
+type pGroupNormalPrimeQuotientThm struct{ entry *registry.ProofEntry }
+
+func (th pGroupNormalPrimeQuotientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pGroupNormalPrimeQuotientThm) DepName() string { return th.entry.Name }
+
+func (th pGroupNormalPrimeQuotientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pGroupNormalPrimeQuotientThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pGroupNormalPrimeQuotientThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], p Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(G, p)
+}
+
+type pGroupNormalPrimeQuotientReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th pGroupNormalPrimeQuotientReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th pGroupNormalPrimeQuotientThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) pGroupNormalPrimeQuotientReading[Car0] {
+	return pGroupNormalPrimeQuotientReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th pGroupNormalPrimeQuotientReading[Car0]) At(p Typed[Nat]) Fact {
 	return th.fact.At(p)
 }
 
@@ -180,6 +239,37 @@ func (th pSubgroupInConjugateReading[Car0]) At[Type0 TypePhantom](p Typed[Nat], 
 	return th.fact.At(p, P, Q)
 }
 
+type pSubgroupInNormalSylowThm struct{ entry *registry.ProofEntry }
+
+func (th pSubgroupInNormalSylowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pSubgroupInNormalSylowThm) DepName() string { return th.entry.Name }
+
+func (th pSubgroupInNormalSylowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pSubgroupInNormalSylowThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pSubgroupInNormalSylowThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], p Typed[Nat], P, Q Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(G, p, P, Q)
+}
+
+type pSubgroupInNormalSylowReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th pSubgroupInNormalSylowReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th pSubgroupInNormalSylowThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) pSubgroupInNormalSylowReading[Car0] {
+	return pSubgroupInNormalSylowReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th pSubgroupInNormalSylowReading[Car0]) At[Type0 TypePhantom](p Typed[Nat], P, Q Typed[Set[Type0]]) Fact {
+	return th.fact.At(p, P, Q)
+}
+
 type primePowerOrderSubgroupThm struct{ entry *registry.ProofEntry }
 
 func (th primePowerOrderSubgroupThm) Entry() *registry.ProofEntry { return th.entry }
@@ -209,6 +299,37 @@ func (th primePowerOrderSubgroupThm) Read[S interface {
 
 func (th primePowerOrderSubgroupReading[Car0]) At(p, n Typed[Nat]) Fact {
 	return th.fact.At(p, n)
+}
+
+type primePowerTorsionLowerBoundThm struct{ entry *registry.ProofEntry }
+
+func (th primePowerTorsionLowerBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th primePowerTorsionLowerBoundThm) DepName() string { return th.entry.Name }
+
+func (th primePowerTorsionLowerBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th primePowerTorsionLowerBoundThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th primePowerTorsionLowerBoundThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]], p, e, k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(G, p, e, k)
+}
+
+type primePowerTorsionLowerBoundReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th primePowerTorsionLowerBoundReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th primePowerTorsionLowerBoundThm) Read[S interface {
+	proof.StructurePhantom
+	group.GroupStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) primePowerTorsionLowerBoundReading[Car0] {
+	return primePowerTorsionLowerBoundReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th primePowerTorsionLowerBoundReading[Car0]) At(p, e, k Typed[Nat]) Fact {
+	return th.fact.At(p, e, k)
 }
 
 type sylowConjugacyThm struct{ entry *registry.ProofEntry }

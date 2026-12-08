@@ -1,4 +1,4 @@
-# circle — the fundamental group of the circle, the circle as no retract of the disc, and the Borsuk–Ulam theorem in the plane
+# circle — the fundamental group of the circle, the circle as no retract of the disc, the Borsuk–Ulam theorem in the plane, and plane curves homeomorphic to the circle
 
 The circle map «circle»(t) = (cos 2πt, sin 2πt) of standard_quotient_spaces
 is a covering of the unit circle S¹ by the line: the circle less one
@@ -12,7 +12,7 @@ standard loops adds their integers: the integers, under addition, are
 the fundamental group of the circle, k going to the class of the loop
 that winds k times.
 
-π₁(S¹) ≅ ℤ is the whole of what follows. The closed disc is convex,
+π₁(S¹) ≅ ℤ gives the no-retraction theorem. The closed disc is convex,
 hence simply connected, and a retraction of it onto its boundary circle
 would factor the identity of π₁(S¹) through the trivial group: the circle
 is not a retract of the disc, which is Brouwer's theorem in the plane
@@ -45,5 +45,24 @@ closed disc; the circle as a space is `euclidean_sphere_topology(1)`.
 | `OddMapNotNullHomotopic` | `continuous_map(euclidean_sphere_topology(1), euclidean_sphere_topology(1), g) ∧ (∀x. x ∈ euclidean_sphere(1) ⇒ g(-x) = -g(x)) ⇒ ¬∃c. homotopic_rel(euclidean_sphere_topology(1), euclidean_sphere_topology(1), ∅, g, λx. c)` — card |
 | `BorsukUlamPlane` | `continuous_map(euclidean_sphere_topology(2), euclidean_topology(2), f) ⇒ ∃x. x ∈ euclidean_sphere(2) ∧ f(-x) = f(x)` — card |
 
-Framework mechanics (family manifest, shared CNF cache, replay) are
-family.go's header and the constitution's.
+## Plane curves (plane_curves.go)
+
+A plane curve homeomorphic to the circle is read through the
+homeomorphism f, which maps the circle one-to-one onto the curve and is
+continuous into the plane. So the curve is compact, being the image of
+the compact circle, and f keeps the points «circle»(0) and «circle»(1/2)
+apart. Two distinct points a and b of the curve come from two points of
+the circle, which split it into two arcs
+(`standard_quotient_spaces.CircleTwoArcs`). f restricts to homeomorphisms
+of those arcs onto arcs of the curve meeting at a and b, and carries each
+arc without its ends onto a path-connected set. An arc is compact and
+path-connected (`path_connected.ArcCompactPathConnected`). A proper
+closed subset of the curve lies in one of its arcs, the circle's case
+(`standard_quotient_spaces.CircleProperClosedSubsetArc`) carried by the
+homeomorphism.
+
+| member | statement |
+|---|---|
+| `CurveCompactTwoPoints` | `c ⊆ {x \| vec⟨2⟩(x)} ∧ homeomorphic(euclidean_sphere_topology(1), subtopology(euclidean_topology(2), c)) ⇒ compact_in(euclidean_topology(2), c) ∧ (∃a e. a ∈ c ∧ e ∈ c ∧ a ≠ e)` |
+| `CurveTwoArcs` | `c ⊆ {x \| vec⟨2⟩(x)} ∧ homeomorphic(euclidean_sphere_topology(1), subtopology(euclidean_topology(2), c)) ∧ a ∈ c ∧ b ∈ c ∧ a ≠ b ⇒ ∃j k. j ∪ k = c ∧ j ∩ k = {a, b} ∧ homeomorphic(subtopology(real_topology, ⟦0, 1⟧), subtopology(euclidean_topology(2), j)) ∧ homeomorphic(subtopology(real_topology, ⟦0, 1⟧), subtopology(euclidean_topology(2), k)) ∧ path_connected_in(euclidean_topology(2), j ∖ {a, b}) ∧ path_connected_in(euclidean_topology(2), k ∖ {a, b})` |
+| `CurveProperClosedSubsetArc` | every proper relatively closed subset of a plane curve homeomorphic to the circle lies in a closed arc of that curve |

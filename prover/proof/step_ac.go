@@ -128,7 +128,7 @@ func (step _ACRegroupStep) apply(p Prop) *SubGoals {
 				for i, v := range vars {
 					witnesses[i] = v
 				}
-				if !res.runStep(Specialize(InstHyp(idx, witnesses...))) {
+				if !res.runStep(Specialize(SpecializeHyp{HypIndex: idx, Witnesses: witnesses})) {
 					panic("ac_regroup: grounding the installed ∀-closure back at its own variables failed")
 				}
 			}

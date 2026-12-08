@@ -178,7 +178,12 @@ func freeVarsWithin(small, big Term, elem func(Term) bool) bool {
 // compoundEqSubstRewrite is the deep rewrite by the hypothesis set's
 // compound rules; nil when the set has none.
 func compoundEqSubstRewrite(hyps []Term) prop.Rewrite {
-	subs := compoundEqSubsts(hyps)
+	return compoundSubstRewrite(hyps, compoundEqSubsts(hyps))
+}
+
+// compoundSubstRewrite is the deep rewrite by subs, rules whose equations
+// carry hypotheses among hyps; nil when there is none.
+func compoundSubstRewrite(hyps []Term, subs []compoundSubst) prop.Rewrite {
 	if len(subs) == 0 {
 		return nil
 	}
@@ -195,9 +200,11 @@ func compoundEqSubstRewrite(hyps []Term) prop.Rewrite {
 	// The deep rewrite fires at each position once and goes on into what it
 	// produced, but does not re-match the node it just produced against the
 	// rules — so a chain (`f(x) + f(x) → g(x)`, then `g(x) → &2`) needs the
-	// pass run again on its own result. Every round strictly shrinks the
-	// term, so the rounds end on their own; the cap is a fuse against a rule
-	// set no measure was meant for, never the termination argument.
+	// pass run again on its own result. Every rule takes a term to one
+	// earlier in the order its set was oriented by — the hypotheses' rules
+	// to a smaller one — so the rounds end on their own; the cap is a fuse
+	// against a rule set no measure was meant for, never the termination
+	// argument.
 	return func(t Term) *prop.PropWrapper {
 		var acc *prop.PropWrapper
 		for round := 0; round < congruenceRounds; round++ {

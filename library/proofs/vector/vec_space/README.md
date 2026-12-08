@@ -102,6 +102,7 @@ lies. The scaling twins also ask the scalars to lie in `R.carrier`, and at
 | `AddLeftZeroOn` | `(∀i. u(i) ∈ R.carrier) ⇒ vec_zero + u = u` |
 | `AddLeftNegOn` | `(∀i. u(i) ∈ R.carrier) ⇒ -u + u = vec_zero` |
 | `SubAddNegOn` | `(∀i. u(i) ∈ R.carrier) ∧ (∀i. v(i) ∈ R.carrier) ⇒ u - v = u + -v` — the ring's subtraction axiom on `R.carrier`, read at every index |
+| `SubZeroOn` | `(∀i. u(i) ∈ R.carrier) ⇒ u - vec_zero = u` |
 | `SmulAddLeftOn` | `a ∈ R.carrier ∧ (∀i. u(i) ∈ R.carrier) ∧ (∀i. v(i) ∈ R.carrier) ⇒ a • (u + v) = a • u + a • v` |
 | `SmulAddRightOn` | `a ∈ R.carrier ∧ b ∈ R.carrier ∧ (∀i. u(i) ∈ R.carrier) ⇒ (a + b) • u = a • u + b • u` |
 | `SmulMulOn` | `a ∈ R.carrier ∧ b ∈ R.carrier ∧ (∀i. u(i) ∈ R.carrier) ⇒ (a * b) • u = a • (b • u)` |

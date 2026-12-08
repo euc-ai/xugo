@@ -15,6 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/residue_points"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
@@ -26,6 +27,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/partial_derivative"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -127,7 +129,6 @@ var PairDependentModuloRelations = pairDependentModuloRelationsThm{family.Add(re
 		indices := arg.TermAs[Set[Nat]]("{i:num | i ≤ n}")
 		inv := arg.TermAs[Fun[A, A]]("M.inv")
 		zero := arg.TermAs[A]("M.zero")
-		regular := module.RegularModuleOn.Read(ringM)
 		residueField := arg.Conjuncts(
 			arg.Have(
 				"L with M's operations is a field on its own carrier, and a ring",
@@ -184,13 +185,13 @@ var PairDependentModuloRelations = pairDependentModuloRelationsThm{family.Add(re
 					By(
 						terms,
 						num_segment.FiniteBelow.At(n),
-						module.ModuleSumCongruence.At(
+						finite_sum.ModuleSumCongruence.At(
 							blk.TermAs[Op[A]]("M.add"),
 							zero,
 							indices,
 							blk.TermAs[Fun[Nat, A]]("λi:num. (f(i) + g(i)) * e(i)"),
 							blk.TermAs[Fun[Nat, A]]("λi:num. f(i) * e(i) + g(i) * e(i)")),
-						module.ModuleSumAdd.Read(regular).At(
+						finite_sum.ModuleSumAdd.Read(comm_ring.AddMonoidOn.Read(ringM)).At(
 							indices,
 							blk.TermAs[Fun[Nat, A]]("λi:num. f(i) * e(i)"),
 							blk.TermAs[Fun[Nat, A]]("λi:num. g(i) * e(i)"))))
@@ -227,13 +228,14 @@ var PairDependentModuloRelations = pairDependentModuloRelationsThm{family.Add(re
 					By(
 						terms,
 						num_segment.FiniteBelow.At(n),
-						module.ModuleSumCongruence.At(
+						finite_sum.ModuleSumCongruence.At(
 							blk.TermAs[Op[A]]("M.add"),
 							zero,
 							indices,
 							blk.TermAs[Fun[Nat, A]]("λi:num. x * (f(i) * e(i))"),
 							blk.TermAs[Fun[Nat, A]]("λi:num. (x * f(i)) * e(i)")),
-						module.ModuleSumSmul.Read(regular).At(indices, xm, blk.TermAs[Fun[Nat, A]]("λi:num. f(i) * e(i)"))))
+						ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(ringM)).At(
+							indices, xm, blk.TermAs[Fun[Nat, A]]("λi:num. f(i) * e(i)"))))
 			}))
 		residueVector := arg.Have(
 			"a vector vanishing past n with its coordinates in L lies in L^{n+1}",
@@ -312,7 +314,8 @@ var PairDependentModuloRelations = pairDependentModuloRelationsThm{family.Add(re
 						kernelE,
 						num_segment.FiniteBelow.At(n),
 						comm_ring.MulLeftZeroOn.Read(ringM),
-						module.ModuleSumZero.Read(regular).At(indices, arg.TermAs[Fun[Nat, A]]("λi:num. M.zero * e(i)")))),
+						finite_sum.ModuleSumIdentity.Read(comm_ring.AddMonoidOn.Read(ringM)).At(
+							indices, arg.TermAs[Fun[Nat, A]]("λi:num. M.zero * e(i)")))),
 				ideal,
 				subringS,
 				function_module.FunZeroDef,
@@ -792,7 +795,7 @@ var PairDependentModuloRelations = pairDependentModuloRelationsThm{family.Add(re
 					arg.TermAs[A](
 						"module_sum(M.add, M.zero, {i:num | i ≤ n}, λi:num. (c(i) + (a * p(i) + b * q(i) - c(i))) * e(i))"),
 					"which is the sum of c + κ, term by term",
-					By(pointwise, module.ModuleSumCongruence)),
+					By(pointwise, finite_sum.ModuleSumCongruence)),
 				FinalLeg(
 					"and that splits into the sums of c and κ",
 					By(additive.At(c, kappa), inM))))
@@ -1142,10 +1145,7 @@ var JacobianCotangentBound = jacobianCotangentBoundThm{family.Add(registry.Proof
 		inclusion := a.Have(
 			"k includes into M as a ring map",
 			"ring_homomorphism(restrict_ring(field_ring(M), k), field_ring(M), λa:A. a)",
-			By(
-				subK,
-				field.SubfieldSubring.Read(M).At(k),
-				ring_homomorphism.SubringInclusionHom.Read(ringM).At(k)))
+			By(subK, ring_homomorphism.SubfieldInclusionHom.Read(M).At(k)))
 		evaluation := a.Have(
 			"evaluation at t is a ring map out of the polynomials",
 			"ring_homomorphism(polynomial_algebra_ring(restrict_ring(field_ring(M), k), {i:num | i ≤ n}), "+
@@ -1427,7 +1427,7 @@ var JacobianCotangentBound = jacobianCotangentBoundThm{family.Add(registry.Proof
 						b.Have(
 							"f^Q unfolds twice",
 							"monoid_pow(M.mul, M.one, f, Q) = f * (f * monoid_pow(M.mul, M.one, f, d))",
-							By(Normalized, size, comm_monoid.MonoidPowDef)),
+							By(size, comm_monoid.MonoidPowDef)),
 						b.Have(
 							"and regroups",
 							"f * (f * monoid_pow(M.mul, M.one, f, d)) = monoid_pow(M.mul, M.one, f, d) * (f * f)",

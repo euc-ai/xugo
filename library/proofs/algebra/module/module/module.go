@@ -521,3 +521,45 @@ var NegOneSmul = negOneSmulThm{family.Add(registry.ProofEntry{
 				))
 		}),
 })}
+
+// AlternatingSignSmul — the product of the signs at j and at i scales a
+// vector x to x negated j + i times. By induction on n, the sign at n
+// scales x to x negated n times: one leaves x, and a negated sign scales
+// to the negation (NegSmul). The signs at j and at i multiply to the sign
+// at j + i (comm_ring.AlternatingSignAdd).
+var AlternatingSignSmul = alternatingSignSmulThm{family.Add(registry.ProofEntry{
+	Name: "AlternatingSignSmul",
+	Key:  "prop_4c2245900c06b7e8",
+	Build: ModuleOn.Law(Statement{
+		Binders: "∀j i:num. ∀x:B.",
+		Hypotheses: []string{
+			"x ∈ M.carrier",
+		},
+		Conclusion: "alternating_sign(j) * alternating_sign(i) • x = alternating_sign(x, M.neg, j + i)",
+	},
+		func(a *Argument, module ModuleFact[on.R, on.M], j, i *Expr[Nat], x *Member[B, on.M]) {
+			ring := RingOn.Read(module)
+			signIn := comm_ring.AlternatingSignIn.Read(ring)
+			each := a.Have(
+				"the sign at n scales x to x negated n times",
+				"∀n:num. alternating_sign(n) • x = alternating_sign(x, M.neg, n)",
+				Derive(func(b *Argument) {
+					b.Induct("n")
+					b.Base(
+						"the sign at 0 is one, which leaves x",
+						Simp(Fwd(group.AlternatingSignDef)),
+						By(SmulOne.Read(module).At(x)))
+					b.Step(
+						"a negated sign scales x to the negation",
+						func(c *Argument, ih Fact) {
+							c.Show(
+								"the negated sign passes out as the negation",
+								Simp(Fwd(group.AlternatingSignDef)),
+								By(ih, signIn.At(c.TermAs[Nat]("n")), x, NegSmul.Read(module)))
+						})
+				}))
+			a.Show(
+				"the signs at j and at i multiply to the sign at j + i",
+				By(each.At(a.TermAs[Nat]("j + i")), comm_ring.AlternatingSignAdd.Read(ring).At(j, i)))
+		}),
+})}

@@ -30,6 +30,7 @@ realization of automorphisms, the count — serve it and nothing else.
 | `ConstantCompositeGalois` | The composite K(l) of a regular function field with the field of q^r constants is Galois over K |
 | `ConstantTraceForm` | K(l) is Galois over K, and the sum of the conjugates is K-linear there and a k-linear form on l |
 | `ConstantTraceDual` | A k-basis E of l has a dual family d in l for which T(d(e) * x) is the K-coordinate of x at e |
+| `ConstantStableSubspace` | A subspace stable under conjugation in a finite extension of constants is spanned by its intersection with the base function field. |
 
 ## The geometric Galois group
 

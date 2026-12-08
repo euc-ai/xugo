@@ -13,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
+	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
@@ -544,7 +545,11 @@ var OrbitStabilizer = orbitStabilizerThm{family.Add(registry.ProofEntry{
 				"so the orbit, the image of the group under g ↦ act(g, x), is as large as the set of cosets",
 				"card(group_orbit(G, act, x)) = card(image(«coset», G.carrier))",
 				Simp(Fwd(GroupOrbitDef)),
-				By(cardinality.CardImageSameFibres, finite, fibres))
+				By(
+					cardinality.CardImageSameFibres,
+					finite,
+					fibres,
+					finite_set.FiniteImage.At(a.TermAs[Fun[A, Set[A]]]("«coset»"), a.TermAs[Set[A]]("G.carrier"))))
 			a.Show(
 				"so the group is the orbit's size times the stabilizer's order",
 				By(lagrange, sameCount, nat_arith.MulSym))

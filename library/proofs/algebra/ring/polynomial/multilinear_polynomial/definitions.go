@@ -1,7 +1,7 @@
 package multilinear_polynomial
 
 import (
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_parity"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/registry"

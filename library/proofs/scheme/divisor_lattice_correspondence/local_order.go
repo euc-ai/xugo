@@ -15,13 +15,13 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/signed_ideal_power"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/signed_power"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/subring_localization"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
@@ -89,11 +89,12 @@ var PointComponent = pointComponentThm{family.Add(registry.ProofEntry{
 // only when equal, and a maximal ideal is the first component of one point.
 var ChartPointsSeparate = chartPointsSeparateThm{family.Add(registry.ProofEntry{
 	Name: "ChartPointsSeparate",
-	Key:  "prop_8d03a0b02dc1a061",
+	Key:  "prop_68800120da47c16a",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P Q:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scPoint»(P)",
 			"«scPoint»(Q)",
 			"fst(P) ≠ A₀",
@@ -107,7 +108,7 @@ var ChartPointsSeparate = chartPointsSeparateThm{family.Add(registry.ProofEntry{
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			P, Q *Expr[_IdealPair],
-			curve, pointP, pointQ, proper, distinct Fact,
+			line, charts, pointP, pointQ, proper, distinct Fact,
 		) {
 			ops := a.TermAs[RingOps[A]]("restrict_ring(field_ring(L), A₀)")
 			first, second := a.TermAs[Set[A]]("fst(P)"), a.TermAs[Set[A]]("fst(Q)")
@@ -121,19 +122,26 @@ var ChartPointsSeparate = chartPointsSeparateThm{family.Add(registry.ProofEntry{
 				"so it is an ideal missing one",
 				"ring_ideal(restrict_ring(field_ring(L), A₀), fst(P)) ∧ L.one ∉ fst(P)",
 				By(maximalP, ring_ideal.MaximalIdealDef.At(ops, first)))
-			unique := a.Have(
-				"fst(P) is the first component of one closed point",
-				"∃!R:prod(set(A), set(A)). «scPoint»(R) ∧ fst(R) = fst(P)",
-				By(curve, maximalP, smooth_curve.ChartMaximalClosedPoint.Read(L).At(k, A0, A1, A01, t, first)))
 			differ := a.Have(
-				"so Q, another closed point, has another first component",
+				"Q, another closed point, has another first component",
 				"fst(Q) ≠ fst(P)",
 				Derive(func(b *Argument) {
 					same := b.SupposeNot()
-					_, center := b.UnpackAs[_IdealPair](unique, "c")
+					below := b.Have(
+						"so fst(Q) lies under fst(P)",
+						"fst(Q) ⊆ fst(P)",
+						By(same, set_order.SubsetRefl.At(first)))
 					b.Show(
-						"both would be its center",
-						By(Normalized, center.At(P), center.At(Q), pointP, pointQ, same, distinct))
+						"a closed point under P in chart 0, where P is proper, is P",
+						By(
+							line,
+							charts,
+							pointQ,
+							pointP,
+							proper,
+							below,
+							distinct,
+							closed_divisor.ClosedPointChartBelow.Read(L).At(k, A0, A1, A01, t, Q, P)))
 				}))
 			a.Cases(a.Term("fst(Q) = A₀"))
 			a.When(
@@ -144,8 +152,8 @@ var ChartPointsSeparate = chartPointsSeparateThm{family.Add(registry.ProofEntry{
 						"L.one ∈ fst(Q)",
 						whole.Rw(),
 						By(
-							curve,
-							smooth_curve.ChartSubring.Read(L).At(k, A0, A1, A01, t),
+							line,
+							algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t),
 							comm_ring.SubringOne.At(b.TermAs[RingOps[A]]("field_ring(L)"), A0)))
 					b.Show(
 						"take one",
@@ -209,11 +217,12 @@ var ChartPointsSeparate = chartPointsSeparateThm{family.Add(registry.ProofEntry{
 // chart 0 this is ChartPointsSeparate read from the other chart.
 var PointsSeparate = pointsSeparateThm{family.Add(registry.ProofEntry{
 	Name: "PointsSeparate",
-	Key:  "prop_6f8e6395e37e3cd6",
+	Key:  "prop_48b956b86ef4bef6",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P Q:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scPoint»(P)",
 			"«scPoint»(Q)",
 			"Q ≠ P",
@@ -227,17 +236,14 @@ var PointsSeparate = pointsSeparateThm{family.Add(registry.ProofEntry{
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			P, Q *Expr[_IdealPair],
-			curve, pointP, pointQ, distinct Fact,
+			line, charts, pointP, pointQ, distinct Fact,
 		) {
 			a.Do(Simp(Fwd(biaffine_rational_point.PointChartDef), Fwd(biaffine_rational_point.PointIdealDef)))
 			a.Cases(a.Term("fst(P) = A₀"))
 			a.When(
 				"off chart 0 the two points are told apart on chart 1",
 				func(b *Argument, whole Fact) {
-					swappedCurve := b.Have(
-						"the curve read from its other chart",
-						"smooth_finite_curve(L, k, L.inv(t), A₁, A₀, A₀₁)",
-						By(curve, smooth_curve.SmoothCurveSwap.Read(L).At(k, A0, A1, A01, t)))
+					swappedLine, swappedCharts := otherChart(b, L, k, A0, A1, A01, t, line, charts)
 					pairP, pairQ := b.TermAs[_IdealPair]("(snd(P), fst(P))"), b.TermAs[_IdealPair]("(snd(Q), fst(Q))")
 					ring := b.TermAs[RingOps[A]]("field_ring(L)")
 					swappedP := b.Have(
@@ -263,13 +269,14 @@ var PointsSeparate = pointsSeparateThm{family.Add(registry.ProofEntry{
 								By(same, pairs.PairEq))
 							c.Show(
 								"so would the points",
-								By(Normalized, parts, distinct, pairs.PairEta.At(P), pairs.PairEta.At(Q)))
+								By(parts, distinct, pairs.PairEta.At(P), pairs.PairEta.At(Q)))
 						}))
 					separated := b.Have(
 						"so Q's second component lies in chart 1 and holds a function off snd(P)",
 						"snd(Q) ⊆ A₁ ∧ (∃u:A. u ∈ snd(Q) ∧ u ∉ snd(P))",
 						By(
-							swappedCurve,
+							swappedLine,
+							swappedCharts,
 							swappedP,
 							swappedQ,
 							properP,
@@ -288,7 +295,8 @@ var PointsSeparate = pointsSeparateThm{family.Add(registry.ProofEntry{
 						"Q's first component lies in chart 0 and holds a function off fst(P)",
 						"fst(Q) ⊆ A₀ ∧ (∃u:A. u ∈ fst(Q) ∧ u ∉ fst(P))",
 						By(
-							curve,
+							line,
+							charts,
 							pointP,
 							pointQ,
 							proper,
@@ -308,11 +316,12 @@ var PointsSeparate = pointsSeparateThm{family.Add(registry.ProofEntry{
 // other closed point to the local ring itself.
 var LocalExtension = localExtensionThm{family.Add(registry.ProofEntry{
 	Name: "LocalExtension",
-	Key:  "prop_7445b8ef2f0ba77b",
+	Key:  "prop_9df5ed142db11a3e",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scPoint»(P)",
 		},
 		Conclusion: "subring(field_ring(L), «local») ∧ " +
@@ -346,17 +355,14 @@ var LocalExtension = localExtensionThm{family.Add(registry.ProofEntry{
 			k, A0, A1, A01 *Expr[Set[A]],
 			t *Expr[A],
 			P *Expr[_IdealPair],
-			curve, point Fact,
+			line, charts, point Fact,
 		) {
 			ring := a.TermAs[RingOps[A]]("field_ring(L)")
 			chart, ideal := a.TermAs[Set[A]]("point_chart(A₀, A₁, P)"), a.TermAs[Set[A]]("point_ideal(A₀, P)")
-			charts := a.Have(
+			subrings := a.Have(
 				"the charts are subrings of L",
 				"subring(field_ring(L), A₀) ∧ subring(field_ring(L), A₁)",
-				By(
-					curve,
-					smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t),
-					algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
+				By(line, algebraic_curve.CurveOverItsLine.Read(L).At(k, A0, A1, A01, t)))
 			subringChart := a.Have(
 				"so P's chart is one",
 				"subring(field_ring(L), point_chart(A₀, A₁, P))",
@@ -368,14 +374,14 @@ var LocalExtension = localExtensionThm{family.Add(registry.ProofEntry{
 						func(c *Argument, whole Fact) {
 							c.Show(
 								"a chart of the curve",
-								By(whole, charts))
+								By(whole, subrings))
 						})
 					b.Otherwise(
 						"chart 0",
 						func(c *Argument, proper Fact) {
 							c.Show(
 								"a chart of the curve",
-								By(proper, charts))
+								By(proper, subrings))
 						})
 				}))
 			ringOn := a.Have(
@@ -483,7 +489,8 @@ var LocalExtension = localExtensionThm{family.Add(registry.ProofEntry{
 						"Q is a closed point",
 						"it is not P")
 					separated := b.Conjuncts(
-						GroupPremises(curve, point, parts[0], parts[1], PointsSeparate.Read(L).At(k, A0, A1, A01, t, P, Q)),
+						GroupPremises(
+							line, charts, point, parts[0], parts[1], PointsSeparate.Read(L).At(k, A0, A1, A01, t, P, Q)),
 						"its component lies in the chart",
 						"and holds a function off P")
 					u, witness := b.UnpackAs[A](separated[1], "u")
@@ -525,11 +532,12 @@ var LocalExtension = localExtensionThm{family.Add(registry.ProofEntry{
 // ideal at a closed point: it is invertible and proper in the local ring.
 var LocalPowerInjective = localPowerInjectiveThm{family.Add(registry.ProofEntry{
 	Name: "LocalPowerInjective",
-	Key:  "prop_2c20057cfff0f8df",
+	Key:  "prop_a42f39e490642ffd",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀P:prod(set(A), set(A)). ∀m n:int.",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scPoint»(P)",
 			"signed_ideal_power(field_ring(L), «local», «maximal», m) = " +
 				"signed_ideal_power(field_ring(L), «local», «maximal», n)",
@@ -547,10 +555,10 @@ var LocalPowerInjective = localPowerInjectiveThm{family.Add(registry.ProofEntry{
 			t *Expr[A],
 			P *Expr[_IdealPair],
 			m, n *Expr[Int],
-			curve, point, equal Fact,
+			line, charts, point, equal Fact,
 		) {
 			local := a.Conjuncts(
-				GroupPremises(curve, point, LocalExtension.Read(L).At(k, A0, A1, A01, t, P)),
+				GroupPremises(line, charts, point, LocalExtension.Read(L).At(k, A0, A1, A01, t, P)),
 				"the local ring is a subring",
 				"the structure pair extends to it",
 				"extension is multiplicative on invertible pairs",
@@ -565,7 +573,8 @@ var LocalPowerInjective = localPowerInjectiveThm{family.Add(registry.ProofEntry{
 				"invertible_fractional(field_ring(L), «local», «maximal»)",
 				local[4].RwRev(),
 				By(
-					curve,
+					line,
+					charts,
 					point,
 					closed_divisor.ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, P),
 					local[3].At(P)))
@@ -577,7 +586,7 @@ var LocalPowerInjective = localPowerInjectiveThm{family.Add(registry.ProofEntry{
 					local[5],
 					local[6],
 					equal,
-					signed_ideal_power.SignedPowerInjective.Read(L).At(
+					signed_power.SignedPowerInjective.Read(L).At(
 						a.TermAs[Set[A]]("«local»"), a.TermAs[Set[A]]("«maximal»"), m, n)))
 		}),
 })}
@@ -689,7 +698,7 @@ var SignedPowerMap = signedPowerMapThm{family.Add(registry.ProofEntry{
 // the factor at P is the signed power.
 var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 	Name: "LocalDivisorPower",
-	Key:  "prop_8b4194b095e785cf",
+	Key:  "prop_a02ffcfb782570b1",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). " +
 			"∀k A₀ A₁ A₀₁:set(A). " +
@@ -697,7 +706,8 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 			"∀E:(prod(set(A), set(A)) → int). " +
 			"∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scDivisor»(E)",
 			"«scPoint»(P)",
 		},
@@ -724,18 +734,17 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 			t *Expr[A],
 			E *Arrow[_IdealPair, Int],
 			P *Expr[_IdealPair],
-			curve, divisor, point Fact,
+			line, charts, divisor, point Fact,
 		) {
-			local := a.TermAs[Set[A]]("«local»")
 			products := a.Conjuncts(
-				GroupPremises(curve, closed_divisor.ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, charts, closed_divisor.ClosedDivisorPairProduct.Read(L).At(k, A0, A1, A01, t)),
 				"the invertible pairs are a commutative monoid",
 				"inverses are unique",
 				"the integer powers at a closed point",
 				"a closed divisor's pair is the product of its powers")
-			monoid, powers, pairOf := products[0], products[2], products[3]
+			pairOf := products[3]
 			extension := a.Conjuncts(
-				GroupPremises(curve, point, LocalExtension.Read(L).At(k, A0, A1, A01, t, P)),
+				GroupPremises(line, charts, point, LocalExtension.Read(L).At(k, A0, A1, A01, t, P)),
 				"the local ring is a subring",
 				"the structure pair extends to it",
 				"extension is multiplicative on invertible pairs",
@@ -745,23 +754,35 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 				"and misses one",
 				"other closed points extend to the local ring",
 				"the chart lies in L")
+			openDivisor := a.Conjuncts(
+				a.Unfolded(divisor, closed_divisor.ClosedDivisorDef),
+				"the support of E is finite",
+				"its pairs are closed points")
+			finite, closed := openDivisor[0], openDivisor[1]
+			pointInv := a.Have(
+				"each point in the support predicate is invertible",
+				"∀Q:prod(set(A),set(A)). «scPoint»(Q) ⇒ «scInvertible»(Q)",
+				Derive(func(b *Argument) {
+					Q := b.FixAs[_IdealPair]("Q")
+					h := b.Assume()
+					b.Show(
+						"use invertibility of point ideals",
+						By(line, charts, h, closed_divisor.ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, Q)))
+				}))
+			pairFacts := a.Conjuncts(
+				GroupPremises(divisor, pairOf.At(E)),
+				"the pair is invertible",
+				"the pair is the product of its powers")
+			local := a.TermAs[Set[A]]("«local»")
+			monoid, powers := products[0], products[2]
 			subringLocal, structure, multiplicative, invertibles, atPoint, others :=
 				extension[0], extension[1], extension[2], extension[3], extension[4], extension[7]
 			target := a.Have(
 				"the fractional ideals of the local ring are a commutative monoid",
 				"comm_monoid_on(«ideals», «product», «local»)",
 				By(subringLocal, fractional_ideal.FractionalIdealsCommMonoid.Read(L).At(local)))
-			openDivisor := a.Conjuncts(
-				a.Unfolded(divisor, closed_divisor.ClosedDivisorDef),
-				"the support of E is finite",
-				"its pairs are closed points")
-			finite, closed := openDivisor[0], openDivisor[1]
-			overLine := a.Have(
-				"the curve lies over the line of t",
-				"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
-				By(curve, smooth_curve.SmoothCurveOverLine.Read(L).At(k, A0, A1, A01, t)))
 			data := a.Conjuncts(
-				GroupPremises(overLine, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)),
+				GroupPremises(line, algebraic_curve.CurveLatticeData.Read(L).At(k, A0, A1, A01, t)),
 				"the overlap lies in L",
 				"the charts and their overlap are a biaffine datum",
 				"k is a subfield",
@@ -842,18 +863,18 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 				"fractional_inverse(field_ring(L), «local», «local») = «local»",
 				By(subringLocal, fractional_ideal.SubringInvertible.Read(L).At(local)))
 			units := a.Have(
-				"every power of another closed point extends to the local ring",
+				"every power of another point extends to the local ring",
 				"∀Q:prod(set(A), set(A)). ∀n:int. «scPoint»(Q) ∧ Q ≠ P ⇒ «extended»(«scPower»(Q, n)) = «local»",
 				Derive(func(b *Argument) {
 					Q, n := b.FixAs[_IdealPair]("Q"), b.FixAs[Int]("n")
 					parts := b.Conjuncts(
 						b.Assume(),
-						"Q is a closed point",
+						"Q is a point",
 						"it is not P")
 					invertible := b.Have(
 						"Q is invertible",
 						"«scInvertible»(Q)",
-						By(curve, parts[0], closed_divisor.ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, Q)))
+						By(parts[0], pointInv.At(Q)))
 					unit := b.Have(
 						"Q extends to the local ring",
 						"«extended»(Q) = «local»",
@@ -877,7 +898,7 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 			pointInvertible := a.Have(
 				"P is invertible",
 				"«scInvertible»(P)",
-				By(curve, point, closed_divisor.ClosedPointInvertible.Read(L).At(k, A0, A1, A01, t, P)))
+				By(point, pointInv.At(P)))
 			pointPowers := a.Have(
 				"the power of P at n extends to the signed power at −n",
 				"∀n:int. «extended»(«scPower»(P, n)) = signed_ideal_power(field_ring(L), «local», «maximal», -n)",
@@ -896,7 +917,7 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 					b.Do(
 						value.Rw(),
 						atPoint.Rw(),
-						Simp(Fwd(signed_ideal_power.SignedIdealPowerDef)))
+						Simp(Fwd(signed_power.SignedIdealPowerDef)))
 					b.Cases(b.TermAs[Bool]("&0 < n"))
 					b.When(
 						"at a positive n both sides are the power of the inverse",
@@ -940,7 +961,7 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 						})
 				}))
 			closedPowers := a.Have(
-				"a power of a closed point is an invertible pair, extending to a fractional ideal",
+				"a power of a point is an invertible pair, extending to a fractional ideal",
 				Statement{
 					Binders:    "∀Q:prod(set(A), set(A)). ∀n:int.",
 					Hypotheses: []string{"«scPoint»(Q)"},
@@ -953,7 +974,7 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 					inMonoid := b.Have(
 						"the power is invertible",
 						"«scPower»(Q, n) ∈ «scInvertibles»",
-						By(closedQ, powers.At(Q)))
+						By(closedQ, pointInv.At(Q), powers.At(Q)))
 					power := b.TermAs[_IdealPair]("«scPower»(Q, n)")
 					extendedInvertible := b.Have(
 						"so its extension is invertible",
@@ -968,7 +989,7 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 						By(inMonoid, opened[0]))
 				}))
 			onSupport := a.Have(
-				"the support consists of closed points",
+				"the support consists of points",
 				"∀Q:prod(set(A), set(A)). Q ∈ «support» ⇒ «scPoint»(Q)",
 				a.ForEach(func(Q *Expr[_IdealPair]) Action { return BySets(closed.At(Q)) }))
 			termsIn := a.Have(
@@ -978,7 +999,7 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 					Q := b.FixAs[_IdealPair]("Q")
 					inSupport := b.Assume()
 					b.Show(
-						"a power of a closed point",
+						"a power of a point",
 						By(inSupport, onSupport.At(Q), closedPowers.At(Q, E.Apply(Q))))
 				}))
 			factorsIn := a.Have(
@@ -988,7 +1009,7 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 					Q := b.FixAs[_IdealPair]("Q")
 					inSupport := b.Assume()
 					b.Show(
-						"extensions of powers of a closed point",
+						"extensions of powers of a point",
 						By(inSupport, onSupport.At(Q), closedPowers.At(Q, E.Apply(Q))))
 				}))
 			offP := a.Have(
@@ -1005,13 +1026,9 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 						"Q ≠ P",
 						BySets(parts[0], parts[1]))
 					b.Show(
-						"a power of another closed point extends to the local ring",
+						"a power of another point extends to the local ring",
 						By(parts[0], notP, onSupport.At(Q), units.At(Q, E.Apply(Q))))
 				}))
-			pairFacts := a.Conjuncts(
-				GroupPremises(divisor, pairOf.At(E)),
-				"the pair is invertible",
-				"the pair is the product of the powers")
 			support := a.TermAs[Set[_IdealPair]]("«support»")
 			near := a.TermAs[Set[_IdealPair]]("«support» ∩ {P}")
 			factor := a.TermAs[Fun[_IdealPair, Set[A]]]("«factor»")
@@ -1024,7 +1041,7 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 					carried,
 					finite,
 					termsIn,
-					module.ModuleSumMonoidHomomorphism.Read(monoid).At(
+					finite_sum.ModuleSumMonoidHomomorphism.Read(monoid).At(
 						product,
 						local,
 						extended,
@@ -1043,7 +1060,7 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 					part,
 					factorsIn,
 					offP,
-					module.ModuleSumSupportMonoid.Read(target).At(support, near, factor)))
+					finite_sum.ModuleSumSupport.Read(target).At(support, near, factor)))
 			single := a.Have(
 				"that part lies in {P}",
 				"«support» ∩ {P} ⊆ {P}",
@@ -1064,7 +1081,7 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 					atZero := b.Have(
 						"and the power of P at 0 is the structure pair",
 						"«scPower»(P, int_of_num(0)) = (A₀, A₁)",
-						By(point, powers.At(P)))
+						By(point, pointInvertible, powers.At(P)))
 					b.Show(
 						"which extends to the local ring",
 						zero.Rw(),
@@ -1074,7 +1091,7 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 			one := a.Have(
 				"so the product over that part is the factor at P",
 				"module_sum(«product», «local», «support» ∩ {P}, «factor») = «factor»(P)",
-				By(single, factorAtP, offSupport, module.ModuleSumSingleMonoid.Read(target).At(near, P, factor)))
+				By(single, factorAtP, offSupport, finite_sum.ModuleSumSingle.Read(target).At(near, P, factor)))
 			a.Show(
 				"the pair extends to the factor at P, a signed power",
 				CalcEq(
@@ -1103,7 +1120,7 @@ var LocalDivisorPower = localDivisorPowerThm{family.Add(registry.ProofEntry{
 // extends to f times the local ring, and LocalDivisorPower reads that at −D.
 var ClosedDivisorLocalPower = closedDivisorLocalPowerThm{family.Add(registry.ProofEntry{
 	Name: "ClosedDivisorLocalPower",
-	Key:  "prop_31f14128f0d3253b",
+	Key:  "prop_407d6396f8bd46de",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). " +
 			"∀k A₀ A₁ A₀₁:set(A). " +
@@ -1111,7 +1128,8 @@ var ClosedDivisorLocalPower = closedDivisorLocalPowerThm{family.Add(registry.Pro
 			"∀D:(prod(set(A), set(A)) → int). " +
 			"∀P:prod(set(A), set(A)).",
 		Hypotheses: []string{
-			"«scCurve»",
+			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
+			"«dedekindCharts»(A₀, A₁)",
 			"«scDivisor»(D)",
 			"«scPoint»(P)",
 			"f ∈ L.carrier",
@@ -1138,11 +1156,11 @@ var ClosedDivisorLocalPower = closedDivisorLocalPowerThm{family.Add(registry.Pro
 			t, f *Expr[A],
 			D *Arrow[_IdealPair, Int],
 			P *Expr[_IdealPair],
-			curve, divisor, point, fInL, nonzero, principal Fact,
+			line, charts, divisor, point, fInL, nonzero, principal Fact,
 		) {
 			local := a.TermAs[Set[A]]("«local»")
 			extension := a.Conjuncts(
-				GroupPremises(curve, point, LocalExtension.Read(L).At(k, A0, A1, A01, t, P)),
+				GroupPremises(line, charts, point, LocalExtension.Read(L).At(k, A0, A1, A01, t, P)),
 				"the local ring is a subring",
 				"the structure pair extends to it",
 				"extension is multiplicative on invertible pairs",
@@ -1155,7 +1173,8 @@ var ClosedDivisorLocalPower = closedDivisorLocalPowerThm{family.Add(registry.Pro
 			subringLocal, structure, invertibles, chartInL :=
 				extension[0], extension[1], extension[3], extension[8]
 			negation := a.Conjuncts(
-				GroupPremises(curve, divisor, closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, D)),
+				GroupPremises(
+					line, charts, divisor, closed_divisor.ClosedDivisorNegate.Read(L).At(k, A0, A1, A01, t, D)),
 				"−D is a closed divisor",
 				"the pair of D is invertible",
 				"the pair of −D is its inverse",
@@ -1168,7 +1187,7 @@ var ClosedDivisorLocalPower = closedDivisorLocalPowerThm{family.Add(registry.Pro
 			atNegative := a.Simplified(
 				GroupPremises(
 					negation[0],
-					curve,
+					line, charts,
 					point,
 					LocalDivisorPower.Read(L).At(k, A0, A1, A01, t, a.TermAs[Fun[_IdealPair, Int]]("«negative»"), P)),
 				Fwd(opposite))
@@ -1279,7 +1298,7 @@ var ClosedDivisorLocalPower = closedDivisorLocalPowerThm{family.Add(registry.Pro
 						Basic()),
 					FinalLeg(
 						"and it extends to the signed power at D(P)",
-						By(curve, divisor, negative, point, atNegative))))
+						By(line, charts, divisor, negative, point, atNegative))))
 		}),
 })}
 
@@ -1581,7 +1600,7 @@ var GeneratorOrderOne = generatorOrderOneThm{family.Add(registry.ProofEntry{
 				"so the first signed power is the ideal itself",
 				"signed_ideal_power(field_ring(L), O, ideal_span(restrict_ring(field_ring(L), O), fst(P)), &1) = "+
 					"ideal_span(restrict_ring(field_ring(L), O), fst(P))",
-				Simp(Fwd(signed_ideal_power.SignedIdealPowerDef), Fwd(int_embed.OfNumRetract)),
+				Simp(Fwd(signed_power.SignedIdealPowerDef), Fwd(int_embed.OfNumRetract)),
 				By(
 					L,
 					powerOne,
@@ -1632,6 +1651,39 @@ var GeneratorOrderOne = generatorOrderOneThm{family.Add(registry.ProofEntry{
 					chosen,
 					equal,
 					firstPower,
-					signed_ideal_power.SignedPowerInjective.Read(L).At(O, maximal, order, a.TermAs[Int]("&1"))))
+					signed_power.SignedPowerInjective.Read(L).At(O, maximal, order, a.TermAs[Int]("&1"))))
 		}),
 })}
+
+// otherChart reads the curve from its other chart: it lies over the line of
+// L.inv(t), chart 1 first, and its charts in that order meet the same
+// conditions (closed_divisor.DedekindChartsSwap).
+func otherChart(
+	a *Argument,
+	L field.FieldFact[on.L],
+	k, A0, A1, A01 *Expr[Set[A]],
+	t *Expr[A],
+	line, charts Fact,
+) (Fact, Fact) {
+	swappedLine := a.Have(
+		"the curve read from its other chart lies over the line of L.inv(t)",
+		"curve_over_line(L, k, L.inv(t), A₁, A₀, A₀₁)",
+		By(line, algebraic_curve.CurveSwap.Read(L).At(k, A0, A1, A01, t)))
+	swappedCharts := a.Have(
+		"and its charts, read in that order, meet the same conditions",
+		"«dedekindCharts»(A₁, A₀)",
+		By(charts, closed_divisor.DedekindChartsSwap.At(a.TermAs[FieldOps[A]]("L"), A0, A1, A01)))
+	return swappedLine, swappedCharts
+}
+
+// dedekindParts reads the conditions on the two charts apart, in the order
+// the chapter's table states them.
+func dedekindParts(a *Argument, charts Fact) []Fact {
+	return a.Conjuncts(
+		charts,
+		"a nonzero ideal of chart 0 is invertible",
+		"a nonzero ideal of chart 1 is invertible",
+		"a maximal ideal of chart 0 is nonzero and the first component of a closed point",
+		"a maximal ideal of chart 1 is nonzero and the second component of a closed point",
+		"a closed point on both charts is cut from the ideal either component generates")
+}

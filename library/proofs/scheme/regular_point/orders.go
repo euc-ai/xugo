@@ -33,33 +33,29 @@ var RegularPointOrderAndFiltration = regularPointOrderAndFiltrationThm{family.Ad
 			"curve_over_line(L, k, t, A₀, A₁, A₀₁)",
 			"biaffine_regular_point(field_ring(L), k, A₀, A₁, A₀₁, P)",
 		},
-		Conclusion: "valuation_order(field_ring(L), «order») ∧ " +
+		Conclusion: "valuation_order(field_ring(L), «rpOrder») ∧ " +
 			"(∀f:A. " +
 			"    f ∈ L.carrier ∧ f ≠ L.zero ⇒ " +
 			"    ∃!n:int. " +
 			"        image(L.mul(f), «local») = signed_ideal_power(field_ring(L), «local», «maximal», n)) ∧ " +
-			"(∀f:A. f ∈ «local» ⇒ «evaluation»(f) ∈ k ∧ f - «evaluation»(f) ∈ «maximal») ∧ " +
+			"(∀f:A. f ∈ «local» ⇒ «rpEvaluation»(P, f) ∈ k ∧ f - «rpEvaluation»(P, f) ∈ «maximal») ∧ " +
 			"ring_homomorphism(restrict_ring(field_ring(L), «local»), " +
 			"    restrict_ring(field_ring(L), k), " +
-			"    «evaluation») ∧ " +
-			"(∀a:A. a ∈ k ⇒ «evaluation»(a) = a) ∧ " +
-			"{a:A | a ∈ «local» ∧ «evaluation»(a) = L.zero} = «maximal» ∧ " +
+			"    «rpEvaluation»(P)) ∧ " +
+			"(∀a:A. a ∈ k ⇒ «rpEvaluation»(P, a) = a) ∧ " +
+			"{a:A | a ∈ «local» ∧ «rpEvaluation»(P, a) = L.zero} = «maximal» ∧ " +
 			"(∀n:num. " +
-			"    module_dim(restrict_ring(field_ring(L), k), «poles»(n + 1)) ≤ " +
-			"    module_dim(restrict_ring(field_ring(L), k), «poles»(n)) + 1) ∧ " +
-			"(∀f:A. ∀n:num. f ∈ «poles»(n).carrier ∧ f ≠ L.zero ⇒ -n ≤ «order»(f)) ∧ " +
+			"    module_dim(restrict_ring(field_ring(L), k), «rpPoles»(n + 1)) ≤ " +
+			"    module_dim(restrict_ring(field_ring(L), k), «rpPoles»(n)) + 1) ∧ " +
+			"(∀f:A. ∀n:num. f ∈ «rpPoles»(n).carrier ∧ f ≠ L.zero ⇒ -n ≤ «rpOrder»(f)) ∧ " +
 			"(∀f:A. ∀m n:num. " +
-			"    f ∈ «poles»(m).carrier ∧ n ≤ m ⇒ (f ∈ «poles»(n).carrier ⇔ f = L.zero ∨ -n ≤ «order»(f))) ∧ " +
+			"    f ∈ «rpPoles»(m).carrier ∧ n ≤ m ⇒ " +
+			"    (f ∈ «rpPoles»(n).carrier ⇔ f = L.zero ∨ -n ≤ «rpOrder»(f))) ∧ " +
 			"(∀f:A. ∀n:num. ∀Q:prod(set(A), set(A)). " +
-			"    f ∈ «poles»(n).carrier ∧ biaffine_regular_point(field_ring(L), k, A₀, A₁, A₀₁, Q) ∧ Q ≠ P ⇒ " +
+			"    f ∈ «rpPoles»(n).carrier ∧ " +
+			"    biaffine_regular_point(field_ring(L), k, A₀, A₁, A₀₁, Q) ∧ " +
+			"    Q ≠ P ⇒ " +
 			"    f ∈ point_local_ring(field_ring(L), A₀, A₁, Q))",
-		Abbrev: Abbrev{
-			{Name: "local", Text: "point_local_ring(field_ring(L), A₀, A₁, P)"},
-			{Name: "maximal", Text: "ideal_span(restrict_ring(field_ring(L), «local»), point_ideal(A₀, P))"},
-			{Name: "order", Text: "regular_point_order(field_ring(L), A₀, A₁, P)"},
-			{Name: "evaluation", Text: "regular_point_evaluation(field_ring(L), k, A₀, A₁, P)"},
-			{Name: "poles", Text: "λn:num. single_point_pole_space(field_ring(L), A₀, A₁, P, n)"},
-		},
 	},
 		func(
 			a *Argument,
@@ -69,6 +65,7 @@ var RegularPointOrderAndFiltration = regularPointOrderAndFiltrationThm{family.Ad
 			P *Expr[Prod[Set[A], Set[A]]],
 			curve, point Fact,
 		) {
+			chartData := a.Simplified(GroupPremises(curve, Read(CurveChartData, L).At(k, A0, A1, A01, t)))
 			rational := a.Conjuncts(
 				a.Unfolded(point, lattice_pair_twist.BiaffineRegularPointDef),
 				"P is a rational point of the overlap",
@@ -77,10 +74,11 @@ var RegularPointOrderAndFiltration = regularPointOrderAndFiltrationThm{family.Ad
 				"the order at P, the evaluation at P and the pole filtration at P",
 				By(
 					curve,
+					chartData,
 					point,
 					rational,
-					OrderAtRegularPoint.Read(L).At(k, A0, A1, A01, t, P),
-					EvaluationAtRationalPoint.Read(L).At(k, A0, A1, A01, t, P),
+					OrderAtRegularPoint.Read(L).AsFact().At(k, A0, A1, A01, P),
+					EvaluationAtRationalPoint.Read(L).At(k, A0, A1, A01, P),
 					PoleFiltrationAtRegularPoint.Read(L).At(k, A0, A1, A01, t, P)))
 		}),
 })}

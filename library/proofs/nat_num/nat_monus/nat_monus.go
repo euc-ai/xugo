@@ -270,17 +270,16 @@ var AddSubLeftCancel = addSubLeftCancelThm{family.Add(registry.ProofEntry{
 		func(a *Argument, m, n Term) {
 			// nat_arith.AddSym is consumed as a rewrite of the goal, not as a
 			// premise. Commutativity is permutative — its ∀-form re-matches its
-			// own result — so the rule is pinned at its instance and the ∀-law
-			// discharges it.
+			// own result — so its instance at m and n is stated, the ∀-law
+			// proving it, and the goal is rewritten by that instance.
+			turned := a.Have(
+				"the sum turned around",
+				"m + n = n + m",
+				Cite(nat_arith.AddSym))
 			a.Show(
 				"turn m₀ + n₀ around under the subtraction; the residue is AddSubCancel read at the right summand",
-				Expect(LeanRw(a.Ctx().MakePropText("m₀ + n₀ = n₀ + m₀")),
-					Case(
-						"the rule is nat_arith.AddSym, closed at the cite",
-						Cite(nat_arith.AddSym)),
-					Case(
-						"↦ n₀ + m₀ - m₀ = n₀ — AddSubCancel's instance, closed at the cite",
-						Cite(AddSubCancel))))
+				turned.Rw(),
+				Cite(AddSubCancel))
 		}),
 })}
 
@@ -571,6 +570,27 @@ var MulPowSubOne = mulPowSubOneThm{family.Add(registry.ProofEntry{
 		a.Show(
 			"m^suc(k − 1) is m·m^(k − 1)",
 			By(predecessor, nat_arith.NatPow))
+	}),
+})}
+
+// MulPowSub — a power at a larger exponent is the power at the smaller one
+// times the power at their difference: the exponents add back to the larger
+// one (nat_arith.PowAdd).
+var MulPowSub = mulPowSubThm{family.Add(registry.ProofEntry{
+	Name: "MulPowSub",
+	Key:  "prop_79f678e5914e502a",
+	Build: family.Theorem(Statement{
+		Binders:    "∀m i j:num.",
+		Hypotheses: []string{"i ≤ j"},
+		Conclusion: "m ^ i * m ^ (j - i) = m ^ j",
+	}, func(a *Argument, m, i, j *Expr[Nat], order Fact) {
+		split := a.Have(
+			"the gap adds back to the larger exponent",
+			"i + (j - i) = j",
+			ByArith(order))
+		a.Show(
+			"a power at a sum of exponents is the product of the powers",
+			By(split, nat_arith.PowAdd.At(m, i, a.TermAs[Nat]("j - i"))))
 	}),
 })}
 

@@ -6,9 +6,9 @@ package real_formal_series
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/formal_series"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -23,7 +23,7 @@ var RealCharacteristicZero = realCharacteristicZeroThm{family.Add(registry.Proof
 		func(arg *Argument) {
 			arg.Show(
 				"the sum of n ones is the numeral n",
-				Unfold(comm_ring.CharacteristicZeroDef),
+				Unfold(ring.CharacteristicZeroDef),
 				Simp(Fwd(real_ring.AddPowOne)),
 				ByArith())
 		}),
@@ -41,22 +41,9 @@ var RealFormalExpOfCounts = realFormalExpOfCountsThm{family.Add(registry.ProofEn
 		Hypotheses: []string{"series_recurrence(real_ring, a, m)"},
 		Conclusion: "a = formal_exp_zero(real_ring, λn:num. COND(n = 0, &0, m(n) / &n))",
 	}, func(arg *Argument, a, m *Arrow[Nat, Real], recurrence Fact) {
-		realField := arg.Have(
-			"ℝ is a field on the whole of ℝ",
-			"field_on(restrict_field(real_field_ops, 𝕌))",
-			By(real_field.Field, field.FieldOnUniverse))
-		realRing := arg.Have(
-			"its ring is the ring of reals",
-			"field_ring(restrict_field(real_field_ops, 𝕌)) = real_ring",
-			Simp(
-				Fwd(field.FieldRingDef),
-				Fwd(field.RestrictFieldDef),
-				Fwd(real_field.RealFieldOpsDef),
-				Fwd(real_ring.RealRingDef)),
-			Refl())
 		atReals := arg.Simplified(
-			formal_series.FormalExpOfCounts.Read(realField).At(a, m),
-			Fwd(realRing),
+			formal_series.FormalExpOfCounts.Read(real_field.FieldOn).At(a, m),
+			Fwd(real_field.RealFieldRing),
 			Fwd(real_ring.AddPowOne))
 		arg.Show(
 			"over ℝ the recurrence gives the exponential, the index reading as the numeral",

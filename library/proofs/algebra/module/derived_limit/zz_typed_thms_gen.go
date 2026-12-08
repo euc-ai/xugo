@@ -146,6 +146,30 @@ func (th finiteSupportInShiftImageReading) At[Type1 TypePhantom](s Typed[Fun[Nat
 	return th.fact.At(s)
 }
 
+type inverseLimitAdditiveGroupThm struct{ entry *registry.ProofEntry }
+
+func (th inverseLimitAdditiveGroupThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th inverseLimitAdditiveGroupThm) DepName() string { return th.entry.Name }
+
+func (th inverseLimitAdditiveGroupThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th inverseLimitAdditiveGroupThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th inverseLimitAdditiveGroupThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, f)
+}
+
+type inverseLimitAdditiveGroupReading struct{ fact Fact }
+
+func (th inverseLimitAdditiveGroupReading) AsFact() Fact { return th.fact }
+
+func (th inverseLimitAdditiveGroupThm) Read(instance any) inverseLimitAdditiveGroupReading {
+	return inverseLimitAdditiveGroupReading{fact: Read(th.entry, instance)}
+}
+
 type inverseLimitCocyclesThm struct{ entry *registry.ProofEntry }
 
 func (th inverseLimitCocyclesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -188,6 +212,38 @@ func (th inverseLimitDefThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th inverseLimitDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, f)
+}
+
+type inverseLimitMapIntoThm struct{ entry *registry.ProofEntry }
+
+func (th inverseLimitMapIntoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th inverseLimitMapIntoThm) DepName() string { return th.entry.Name }
+
+func (th inverseLimitMapIntoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th inverseLimitMapIntoThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th inverseLimitMapIntoThm) At[Type0, Type1, Type2 TypePhantom](X Typed[Fun[Nat, ModuleOps[Type0, Type1]]], Y Typed[Fun[Nat, ModuleOps[Type0, Type2]]], f Typed[Fun2[Nat, Type1, Type1]], g Typed[Fun2[Nat, Type2, Type2]], ν Typed[Fun2[Nat, Type1, Type2]], s Typed[Fun[Nat, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(X, Y, f, g, ν, s)
+}
+
+type inverseLimitMembershipThm struct{ entry *registry.ProofEntry }
+
+func (th inverseLimitMembershipThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th inverseLimitMembershipThm) DepName() string { return th.entry.Name }
+
+func (th inverseLimitMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th inverseLimitMembershipThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th inverseLimitMembershipThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], f Typed[Fun2[Nat, Type1, Type1]], s Typed[Fun[Nat, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, f, s)
 }
 
 type polishDerivedLimitZeroOrContinuumThm struct{ entry *registry.ProofEntry }
@@ -302,6 +358,38 @@ func (th polishTowerTopologiesDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[N
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, T, n)
 }
 
+type sequenceModuleAdditiveGroupThm struct{ entry *registry.ProofEntry }
+
+func (th sequenceModuleAdditiveGroupThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sequenceModuleAdditiveGroupThm) DepName() string { return th.entry.Name }
+
+func (th sequenceModuleAdditiveGroupThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sequenceModuleAdditiveGroupThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th sequenceModuleAdditiveGroupThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M)
+}
+
+type sequenceModuleCoordinatesThm struct{ entry *registry.ProofEntry }
+
+func (th sequenceModuleCoordinatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sequenceModuleCoordinatesThm) DepName() string { return th.entry.Name }
+
+func (th sequenceModuleCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sequenceModuleCoordinatesThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th sequenceModuleCoordinatesThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], k Typed[Nat], s, t Typed[Fun[Nat, Type1]], c Typed[Type0]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, k, s, t, c)
+}
+
 type sequenceModuleDefThm struct{ entry *registry.ProofEntry }
 
 func (th sequenceModuleDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -320,6 +408,22 @@ func (th sequenceModuleDefThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th sequenceModuleDefThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M)
+}
+
+type sequenceModuleMembershipThm struct{ entry *registry.ProofEntry }
+
+func (th sequenceModuleMembershipThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sequenceModuleMembershipThm) DepName() string { return th.entry.Name }
+
+func (th sequenceModuleMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sequenceModuleMembershipThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th sequenceModuleMembershipThm) At[Type0, Type1 TypePhantom](M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], s Typed[Fun[Nat, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(M, s)
 }
 
 type towerComplexCochainThm struct{ entry *registry.ProofEntry }

@@ -120,11 +120,7 @@ var ChartBasisSpansFunctionField = chartBasisSpansFunctionFieldThm{family.Add(re
 		chartSubmodule := arg.Have(
 			"the chart is a k[t]-submodule of L",
 			"submodule(«wcRing»(«wcPolynomials»), «wcField», A₀)",
-			By(
-				curve,
-				fractional_ideal.SubringSubmodule.Read(L).At(A0),
-				submodule.SubmoduleRestrictScalars.At(
-					arg.TermAs[RingOps[A]]("«wcRing»(A₀)"), vectors, A0, chartScalars)))
+			By(curve, fractional_ideal.SubringSubmodule.Read(L).At(arg.TermAs[Set[A]]("«wcPolynomials»"), A0)))
 		chartSpan := arg.Have(
 			"the chart span is unchanged in the ambient module",
 			"module_span(«wcRing»(«wcPolynomials»), «wcField», E) = A₀",
@@ -469,7 +465,6 @@ var PrincipalColengthFinite = principalColengthFiniteThm{family.Add(registry.Pro
 				chart := p.TermAs[module_record.ModuleOps[A, A]]("«wcVectors»(C)")
 				polynomialRing := p.TermAs[RingOps[A]]("«wcRing»(P)")
 				rationalRing := p.TermAs[RingOps[A]]("«wcRing»(rationalFunctions)")
-				chartRing := p.TermAs[RingOps[A]]("«wcRing»(C)")
 				data := p.Have(
 					"the curve supplies its polynomial scalar ring and a finite chart basis",
 					"subfield(L, k) ∧ "+
@@ -518,10 +513,7 @@ var PrincipalColengthFinite = principalColengthFiniteThm{family.Add(registry.Pro
 				chartOverP := p.Have(
 					"C is a P-submodule of L",
 					"submodule(«wcRing»(P), «wcField», C)",
-					By(
-						data,
-						fractional_ideal.SubringSubmodule.Read(L).At(C),
-						submodule.SubmoduleRestrictScalars.At(chartRing, vectors, C, polynomialRing)))
+					By(data, fractional_ideal.SubringSubmodule.Read(L).At(P, C)))
 				basisSpans := p.Have(
 					"the chart basis spans the function field over k(s)",
 					"module_span(«wcRing»(rationalFunctions), «wcField», E) = L.carrier",

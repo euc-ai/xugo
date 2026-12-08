@@ -1,6 +1,6 @@
 # milnor_sequence — towers of cochain complexes: the product and limit complexes, the Milnor sequence and its Borel lifts
 
-A tower of cochain complexes on one host type has a product complex, the sequences with pointwise operations and differential, and a limit complex, the compatible sequences, a subcomplex. id − shift is a cochain map of the product to itself whose kernel is the limit; for a tower of degreewise surjections it is onto, and the limit, the product and id − shift form a short exact sequence of complexes, so chain_complex's long exact sequence applies to it.
+A tower of cochain complexes on one host type has a product complex, the sequences with pointwise operations and differential, and a limit complex, the compatible sequences, a subcomplex. id − shift is a cochain map of the product to itself whose kernel is the limit; for a tower of degreewise surjections it is onto, and the limit, the product and id − shift form a short exact sequence of complexes, so cohomology_long_exact's long exact sequence applies to it.
 
 The cohomology of the product is the product of the cohomologies, a class of the product being the sequence of its coordinate classes, and under that identification id − shift on cohomology is id − shift on the tower of cohomology modules. Milnor's sequence is then two readings of the long exact sequence: the image of H^n of the limit in the product of the H^n is the inverse limit of the cohomology tower, and the connecting map kills a product class exactly when its class sequence is in the image of id − shift, so lim¹ of the cohomology tower injects into $H^{n+1}$ of the limit with image the kernel of the inclusion. The lim and lim¹ terms are [derived_limit](../derived_limit/README.md)'s, on the host type of classes.
 
@@ -14,7 +14,7 @@ flowchart TD
   P --> C[ProductCohomologyClasses, ProductShiftCohomology]
   S --> M[MilnorLimitImage, MilnorDerivedLimitKernel]
   C --> M
-  L[chain_complex long exact sequence] --> M
+  L[cohomology_long_exact long exact sequence] --> M
   P --> K[CountableComplexTowerPolishModel]
   K --> D[MilnorConnectingDefinable]
   S --> D

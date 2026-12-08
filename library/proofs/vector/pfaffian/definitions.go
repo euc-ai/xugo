@@ -1,8 +1,8 @@
 package pfaffian
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_parity"
 	"github.com/euc-ai/xugo/library/registry"

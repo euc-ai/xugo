@@ -1043,6 +1043,17 @@ constants close. Do not place a family solely because its subject matter
 resembles that domain. Dependency evidence and definitions
 override intuition.
 
+ℤ is built on ℝ (`int_num/int_construction` reads the real tower), so a
+chapter that imports ℤ stands on all of ℝ. A count or a finite sum is
+stated in ℕ; a fact about ℤ goes in a chapter already above ℤ; a general
+result, one whose statement does not mention ℤ, is proved without it
+where it can be, so its chapter does not import ℤ.
+
+Where a theorem lives is decided by its mathematics, not by which
+chapters cite it today. A move the import graph blocks shows a
+dependency in the wrong place, and that dependency moves to where its
+own mathematics puts it.
+
 A directory is a family or a topic, never both. A family's directory
 holds its own package and nothing nested. A topic is a mathematical
 subject that several chapters make up. They share the topic's
@@ -1236,6 +1247,11 @@ Nor does a technical intermediate estimate become a member because two
 proofs need it: it is a section in each, and a name is for a statement a
 reader would look up.
 
+One argument is proved once. A theorem is not carried both as a general
+proof and as that proof specialized by hand: the special case is read off
+the general member, and a second proof of it earns its place only by being
+a different argument.
+
 A statement asks no more than its proof reads. A hypothesis the proof
 never reads, or reads only for a weaker one — a positive degree read
 only as `p ≠ vec_zero`, a commutative ring whose ring structure no step
@@ -1349,6 +1365,15 @@ A `|` inside a table cell, in a code span too, is written `\|`: GitHub
 splits a row at every other pipe and drops what passes the header's
 cells (`TestLintReadmeTables`).
 
+A theorem's description — its doc comment, or where the chapter file
+leaves it uncommented its row in the README's members table — is what
+the corpus's pages set beside its statement, and it says in words what
+the theorem states. The statement is on the page already: a description
+that is its formula again, a constant of the corpus written applied with
+no words around it, quoted or not, says nothing more
+(`TestLintTheoremDescriptions`). A row may give the statement where the
+member has a doc comment of its own.
+
 Put provenance in registry metadata.
 
 A name handed to a different theorem is a merge-time hazard, not a
@@ -1375,8 +1400,20 @@ agreed in dialogue become the first dispatch's brief and then the code; a
 landing is verified by its scope's replay and the lints; consolidation,
 review and improvement happen whenever a reader sees better.
 
-Within one family, writes to the shared CNF cache are serialized. Parallel
-work belongs across independent families.
+A family is a piece of mathematics with an interface — what a reader looks
+up or another family cites — and it is the unit of parallel work and of
+every scoped check; a large one hides its structure from the import graph
+and from its reader. As far as it can be, none passes 10,000 hand-written
+lines. One that nears it is first read for what makes it long: a term
+spelled out where an abbreviation would name it, a preamble every proof
+repeats, boilerplate the authoring surface could carry. What is left is
+split where the mathematics has an interface, a stage no one outside reads
+staying with its family, and the families of one construction share a
+topic directory.
+
+Within one family, writes to the shared CNF cache are serialized: the
+recorder holds a lock on the blob. Work on one family still runs side by
+side, each agent in a proof file of its own (the skill's "Parallelism").
 
 ## Verification contract
 
@@ -1404,20 +1441,22 @@ Run the smallest scope that covers the edit while iterating, then run the full
 gates required by the family checkpoint. The baseline commands are:
 
 ```sh
-XUGO_REPLAY_ONE=<family>.<Name> go test ./library/integrity/gates/ -run '^TestReplayAll$' -count=1
+XUGO_REPLAY_ONE=<family>.<Name> go test -v ./library/integrity/gates/ -run '^TestReplayAll$' -count=1
 go build ./library/... && go vet ./library/... && go run ./library/cmd/xugo_fmt -l library/proofs/
 go test ./library/integrity/... -count=1 -skip '^TestReplayAll$' &&   # the whole battery: lints, identity, DAG,
-  go test ./library/integrity/gates/ -count=1 -run '^TestReplayAll$'  # then the replay, once they pass
+  go test -v ./library/integrity/gates/ -count=1 -timeout 720m -run '^TestReplayAll$'  # then the replay, once they pass
 ```
 
 Use `XUGO_REPLAY_SCOPE` for a family or entry plus its direct
 consumers. A proof-body-only change normally needs the changed entry's replay;
 a statement, dependency, registry, vocabulary, induction, or framework change
 has a wider blast radius and must be tested accordingly. A renamed CONSTANT
-reaches outside the library: tests under `engine/` state goals in the
-chapters' vocabulary as text, which no build compiles and the battery above
-does not run, so a rename also greps the old name across `engine/`,
-`prover/` and `library/serve/` and runs `go test ./engine/...`. A renamed
+— and likewise a restated member or a changed verb spelling — reaches
+outside the library: tests under `engine/` state goals in the chapters'
+vocabulary as text, which no build compiles and the battery above does
+not run, so a rename also greps the old name, and a restatement the old
+text, across `engine/`, `prover/` and `library/serve/` and runs
+`go test ./engine/...`. A renamed
 ENTRY — or one moved to another family — is recorded by its registered
 name in every family blob whose members read it, so the rename is carried
 into the blobs once the source carries it:
@@ -1428,6 +1467,23 @@ same way, and every reader of the graph — the recorder of any family, the
 DAG gate, the index — panics on the stale name until
 `go run ./library/cmd/rekey_cnf_blob -drop-entries <old>` takes it out;
 each citer's replay then holds its row to what its proof reads.
+
+A sweep — a rename, a respelling, an idiom replaced by the constant that
+names it — is checked only in part by the gates. An identifier is renamed
+as a Go object, never as a token, and a sweep that introduces a constant
+leaves its own definition alone. A changed statement turns the key gate
+red, and pasting its key accepts it: each changed statement is read before
+its key is pasted. An idiom replaced by a named constant is equivalent only
+under its side conditions, and on the hypothesis side a weaker form makes
+the theorem claim more. A proved member then fails its replay; a card
+becomes a false axiom that nothing replays. So the side conditions are
+written down before the sweep, and every changed card is read against
+them.
+
+A cite of a card passes every gate, since a card is served as its axiom:
+a change that cites one where an argument stood moves every member above
+it from proved to on cards. So a landing compares the touched families'
+counts (`xugo query family`) at its base and at its tip.
 
 Do not introduce dependency-count or reference-depth rules as correctness
 checks. The library may legally choose a different basis. Replay and the
@@ -1480,7 +1536,14 @@ are in force before the first goal, and a `simp` fire emits as a typed
 cite of the entry.
 
 `emit-section` is a machine interface, not a chapter-code generator. Never
-accept its output as finished merely because it compiles.
+accept its output as finished merely because it compiles, or because it
+replays. Where the session took a step on a hypothesis no Go value
+names, the output transcribes the step as it went: the hypothesis
+restated as text (`ResidentHyp(ctx.MakePropText(…))`), an asserted
+branch (`AssertStep`), a hypothesis cleared or grounded in place
+(`Clear`, `GroundHyp`, `SpecializeResident`). No landed proof file calls
+these (`TestLintNoRawTranscription`): each claim is the text of a Have,
+and each premise is a handle.
 
 ### Cards: a member stated without a proof
 
@@ -1612,9 +1675,12 @@ These rules apply to all new or modified proof files:
 - Do not weaken replay, identity checks, lints, or the dependency declaration
   to make a proof land.
 
-When a rule must be escaped, keep the escape local, explain the actual reason,
-and add it to a narrow census or allowlist with an exit condition when the
-class can recur.
+A rule is escaped only where its reason does not reach — a case it was never
+meant to cover — and never to land work that breaks it now and is fixed later.
+The escape is local and says that reason; where the gate keeps an exception
+list, it is a row carrying the reason. A list that is empty stays empty: the
+work that would take its first row is done in the change, or the rule itself
+is put to the user.
 
 ## Growth mode: de novo proving
 

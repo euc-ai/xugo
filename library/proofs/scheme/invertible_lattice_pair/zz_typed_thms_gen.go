@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -23,8 +24,9 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	FieldOps[X TypePhantom] = field.FieldOps[X]
-	RingOps[X TypePhantom]  = module_record.RingOps[X]
+	FieldOps[X TypePhantom]    = field.FieldOps[X]
+	Permutation[X TypePhantom] = symmetric_group.Permutation[X]
+	RingOps[X TypePhantom]     = module_record.RingOps[X]
 )
 
 type ambientInvertibleThm struct{ entry *registry.ProofEntry }
@@ -120,6 +122,50 @@ func (th ambientOfScaleReading[Car0]) At[Type0 TypePhantom](A_01 Typed[Set[Type0
 	return WithMembers(th.fact.At(A_01, a, M), a)
 }
 
+type chartAutomorphismDefThm struct{ entry *registry.ProofEntry }
+
+func (th chartAutomorphismDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartAutomorphismDefThm) DepName() string { return th.entry.Name }
+
+func (th chartAutomorphismDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartAutomorphismDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th chartAutomorphismDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartAutomorphismDefThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], f Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(L, A_0, A_1, A_01, f)
+}
+
+type chartAutomorphismPartsThm struct{ entry *registry.ProofEntry }
+
+func (th chartAutomorphismPartsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartAutomorphismPartsThm) DepName() string { return th.entry.Name }
+
+func (th chartAutomorphismPartsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartAutomorphismPartsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartAutomorphismPartsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], f Typed[Fun[Type0, Type0]]) Fact {
+	return th.Inst[Type0]().At(L, A_0, A_1, A_01, f)
+}
+
+type chartAutomorphismPartsReading struct{ fact Fact }
+
+func (th chartAutomorphismPartsReading) AsFact() Fact { return th.fact }
+
+func (th chartAutomorphismPartsThm) Read(instance any) chartAutomorphismPartsReading {
+	return chartAutomorphismPartsReading{fact: Read(th.entry, instance)}
+}
+
 type chartRingsInFieldThm struct{ entry *registry.ProofEntry }
 
 func (th chartRingsInFieldThm) Entry() *registry.ProofEntry { return th.entry }
@@ -149,6 +195,37 @@ func (th chartRingsInFieldThm) Read[S interface {
 
 func (th chartRingsInFieldReading[Car0]) At[Type0 TypePhantom](A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
 	return th.fact.At(A_0, A_1, A_01, t)
+}
+
+type commonUnitsFixStructurePairThm struct{ entry *registry.ProofEntry }
+
+func (th commonUnitsFixStructurePairThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th commonUnitsFixStructurePairThm) DepName() string { return th.entry.Name }
+
+func (th commonUnitsFixStructurePairThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th commonUnitsFixStructurePairThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th commonUnitsFixStructurePairThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], A_0, A_1 Typed[Set[Type0]], u Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, A_0, A_1, u)
+}
+
+type commonUnitsFixStructurePairReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th commonUnitsFixStructurePairReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th commonUnitsFixStructurePairThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) commonUnitsFixStructurePairReading[Car0] {
+	return commonUnitsFixStructurePairReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th commonUnitsFixStructurePairReading[Car0]) At[Type0 TypePhantom](A_0, A_1 Typed[Set[Type0]], u Typed[Type0]) Fact {
+	return th.fact.At(A_0, A_1, u)
 }
 
 type h0MulInverseThm struct{ entry *registry.ProofEntry }
@@ -419,6 +496,57 @@ func (th invertibleLatticeScaleReading[Car0]) At[Type0 TypePhantom](A_0, A_1, A_
 	return WithMembers(th.fact.At(A_0, A_1, A_01, t, a, M), a)
 }
 
+type invertiblePairGroupDefThm struct{ entry *registry.ProofEntry }
+
+func (th invertiblePairGroupDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th invertiblePairGroupDefThm) DepName() string { return th.entry.Name }
+
+func (th invertiblePairGroupDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th invertiblePairGroupDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th invertiblePairGroupDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th invertiblePairGroupDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(R, A_0, A_1, A_01)
+}
+
+type invertiblePairImageThm struct{ entry *registry.ProofEntry }
+
+func (th invertiblePairImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th invertiblePairImageThm) DepName() string { return th.entry.Name }
+
+func (th invertiblePairImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th invertiblePairImageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th invertiblePairImageThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], f Typed[Fun[Type0, Type0]], A_0, A_1, A_01 Typed[Set[Type0]], N Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(L, f, A_0, A_1, A_01, N)
+}
+
+type invertiblePairImageReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th invertiblePairImageReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th invertiblePairImageThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) invertiblePairImageReading[Car0] {
+	return invertiblePairImageReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th invertiblePairImageReading[Car0]) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], A_0, A_1, A_01 Typed[Set[Type0]], N Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.fact.At(f, A_0, A_1, A_01, N)
+}
+
 type invertiblePairSwapThm struct{ entry *registry.ProofEntry }
 
 func (th invertiblePairSwapThm) Entry() *registry.ProofEntry { return th.entry }
@@ -512,6 +640,37 @@ func (th invertiblePairsGroupReading[Car0]) At[Type0 TypePhantom](A_0, A_1, A_01
 	return th.fact.At(A_0, A_1, A_01, t)
 }
 
+type invertiblePairsImageThm struct{ entry *registry.ProofEntry }
+
+func (th invertiblePairsImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th invertiblePairsImageThm) DepName() string { return th.entry.Name }
+
+func (th invertiblePairsImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th invertiblePairsImageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th invertiblePairsImageThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], f Typed[Fun[Type0, Type0]], A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(L, f, A_0, A_1, A_01)
+}
+
+type invertiblePairsImageReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th invertiblePairsImageReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th invertiblePairsImageThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) invertiblePairsImageReading[Car0] {
+	return invertiblePairsImageReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th invertiblePairsImageReading[Car0]) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], A_0, A_1, A_01 Typed[Set[Type0]]) Fact {
+	return th.fact.At(f, A_0, A_1, A_01)
+}
+
 type latticePairChartsInFieldThm struct{ entry *registry.ProofEntry }
 
 func (th latticePairChartsInFieldThm) Entry() *registry.ProofEntry { return th.entry }
@@ -541,6 +700,191 @@ func (th latticePairChartsInFieldThm) Read[S interface {
 
 func (th latticePairChartsInFieldReading[Car0]) At[Type0 TypePhantom](A_0, A_1, A_01 Typed[Set[Type0]], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
 	return th.fact.At(A_0, A_1, A_01, M)
+}
+
+type latticePairImageComponentsThm struct{ entry *registry.ProofEntry }
+
+func (th latticePairImageComponentsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticePairImageComponentsThm) DepName() string { return th.entry.Name }
+
+func (th latticePairImageComponentsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticePairImageComponentsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th latticePairImageComponentsThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], N Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, N)
+}
+
+type latticePairImageDefThm struct{ entry *registry.ProofEntry }
+
+func (th latticePairImageDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticePairImageDefThm) DepName() string { return th.entry.Name }
+
+func (th latticePairImageDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticePairImageDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th latticePairImageDefThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th latticePairImageDefThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], N Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, N)
+}
+
+type latticePairImageInjectiveThm struct{ entry *registry.ProofEntry }
+
+func (th latticePairImageInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticePairImageInjectiveThm) DepName() string { return th.entry.Name }
+
+func (th latticePairImageInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticePairImageInjectiveThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th latticePairImageInjectiveThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], s Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, s)
+}
+
+type latticePairImageInjectiveReading struct{ fact Fact }
+
+func (th latticePairImageInjectiveReading) AsFact() Fact { return th.fact }
+
+func (th latticePairImageInjectiveThm) Read(instance any) latticePairImageInjectiveReading {
+	return latticePairImageInjectiveReading{fact: Read(th.entry, instance)}
+}
+
+type latticePairImageInverseThm struct{ entry *registry.ProofEntry }
+
+func (th latticePairImageInverseThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticePairImageInverseThm) DepName() string { return th.entry.Name }
+
+func (th latticePairImageInverseThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticePairImageInverseThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th latticePairImageInverseThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(p, P)
+}
+
+type latticePairImageMemberThm struct{ entry *registry.ProofEntry }
+
+func (th latticePairImageMemberThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticePairImageMemberThm) DepName() string { return th.entry.Name }
+
+func (th latticePairImageMemberThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticePairImageMemberThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th latticePairImageMemberThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], X Typed[Set[Prod[Set[Type0], Set[Type0]]]], Q Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(p, X, Q)
+}
+
+type latticePairImageMulThm struct{ entry *registry.ProofEntry }
+
+func (th latticePairImageMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticePairImageMulThm) DepName() string { return th.entry.Name }
+
+func (th latticePairImageMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticePairImageMulThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th latticePairImageMulThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], f Typed[Fun[Type0, Type0]], A_0, A_1 Typed[Set[Type0]], M, N Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(L, f, A_0, A_1, M, N)
+}
+
+type latticePairImageMulReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th latticePairImageMulReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th latticePairImageMulThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) latticePairImageMulReading[Car0] {
+	return latticePairImageMulReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th latticePairImageMulReading[Car0]) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], A_0, A_1 Typed[Set[Type0]], M, N Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.fact.At(f, A_0, A_1, M, N)
+}
+
+type latticePairImagePowThm struct{ entry *registry.ProofEntry }
+
+func (th latticePairImagePowThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticePairImagePowThm) DepName() string { return th.entry.Name }
+
+func (th latticePairImagePowThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticePairImagePowThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th latticePairImagePowThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], f Typed[Fun[Type0, Type0]], A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I Typed[Prod[Set[Type0], Set[Type0]]], l Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(L, f, A_0, A_1, A_01, t, I, l)
+}
+
+type latticePairImagePowReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th latticePairImagePowReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th latticePairImagePowThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) latticePairImagePowReading[Car0] {
+	return latticePairImagePowReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th latticePairImagePowReading[Car0]) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], I Typed[Prod[Set[Type0], Set[Type0]]], l Typed[Nat]) Fact {
+	return th.fact.At(f, A_0, A_1, A_01, t, I, l)
+}
+
+type latticePairImageScaleThm struct{ entry *registry.ProofEntry }
+
+func (th latticePairImageScaleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th latticePairImageScaleThm) DepName() string { return th.entry.Name }
+
+func (th latticePairImageScaleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th latticePairImageScaleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th latticePairImageScaleThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], f Typed[Fun[Type0, Type0]], a Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(L, f, a, M)
+}
+
+type latticePairImageScaleReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th latticePairImageScaleReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th latticePairImageScaleThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) latticePairImageScaleReading[Car0] {
+	return latticePairImageScaleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th latticePairImageScaleReading[Car0]) At[Type0 TypePhantom](f Typed[Fun[Type0, Type0]], a *Member[Type0, Car0], M Typed[Prod[Set[Type0], Set[Type0]]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(f, a, M), a)
 }
 
 type latticePairInverseDefThm struct{ entry *registry.ProofEntry }
@@ -727,6 +1071,115 @@ func (th mulOneReading[Car0]) At[Type0 TypePhantom](A_0, A_1, A_01 Typed[Set[Typ
 	return th.fact.At(A_0, A_1, A_01, t, M)
 }
 
+type overlapImageThm struct{ entry *registry.ProofEntry }
+
+func (th overlapImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th overlapImageThm) DepName() string { return th.entry.Name }
+
+func (th overlapImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th overlapImageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th overlapImageThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(F, t, A_0, A_1, A_01, p)
+}
+
+type overlapImageReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th overlapImageReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th overlapImageThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) overlapImageReading[Car0] {
+	return overlapImageReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th overlapImageReading[Car0]) At[Type0 TypePhantom](t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(t, A_0, A_1, A_01, p)
+}
+
+type pointChartImageThm struct{ entry *registry.ProofEntry }
+
+func (th pointChartImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pointChartImageThm) DepName() string { return th.entry.Name }
+
+func (th pointChartImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pointChartImageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pointChartImageThm) At[Type0 TypePhantom](p Typed[Permutation[Type0]], B_0, B_1 Typed[Set[Type0]], P Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(p, B_0, B_1, P)
+}
+
+type principalPairHomomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th principalPairHomomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th principalPairHomomorphismThm) DepName() string { return th.entry.Name }
+
+func (th principalPairHomomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th principalPairHomomorphismThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th principalPairHomomorphismThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(L, A_0, A_1, A_01, t)
+}
+
+type principalPairHomomorphismReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th principalPairHomomorphismReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th principalPairHomomorphismThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) principalPairHomomorphismReading[Car0] {
+	return principalPairHomomorphismReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th principalPairHomomorphismReading[Car0]) At[Type0 TypePhantom](A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
+	return th.fact.At(A_0, A_1, A_01, t)
+}
+
+type principalPairMulThm struct{ entry *registry.ProofEntry }
+
+func (th principalPairMulThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th principalPairMulThm) DepName() string { return th.entry.Name }
+
+func (th principalPairMulThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th principalPairMulThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th principalPairMulThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], t, u Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(L, A_0, A_1, A_01, t, u, M)
+}
+
+type principalPairMulReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th principalPairMulReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th principalPairMulThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) principalPairMulReading[Car0] {
+	return principalPairMulReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th principalPairMulReading[Car0]) At[Type0 TypePhantom](A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], u *Member[Type0, Car0], M Typed[Prod[Set[Type0], Set[Type0]]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(A_0, A_1, A_01, t, u, M), u)
+}
+
 type scaleCancelThm struct{ entry *registry.ProofEntry }
 
 func (th scaleCancelThm) Entry() *registry.ProofEntry { return th.entry }
@@ -756,6 +1209,37 @@ func (th scaleCancelThm) Read[S interface {
 
 func (th scaleCancelReading[Car0]) At[Type0 TypePhantom](a *Member[Type0, Car0], M Typed[Prod[Set[Type0], Set[Type0]]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(a, M), a)
+}
+
+type scaleFixedInChartsThm struct{ entry *registry.ProofEntry }
+
+func (th scaleFixedInChartsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scaleFixedInChartsThm) DepName() string { return th.entry.Name }
+
+func (th scaleFixedInChartsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scaleFixedInChartsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th scaleFixedInChartsThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], A_0, A_1, A_01 Typed[Set[Type0]], t, a Typed[Type0], M Typed[Prod[Set[Type0], Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(L, A_0, A_1, A_01, t, a, M)
+}
+
+type scaleFixedInChartsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th scaleFixedInChartsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th scaleFixedInChartsThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) scaleFixedInChartsReading[Car0] {
+	return scaleFixedInChartsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th scaleFixedInChartsReading[Car0]) At[Type0 TypePhantom](A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], a *Member[Type0, Car0], M Typed[Prod[Set[Type0], Set[Type0]]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(A_0, A_1, A_01, t, a, M), a)
 }
 
 type scaleIsLatticeThm struct{ entry *registry.ProofEntry }
@@ -944,6 +1428,37 @@ func (th scaleScaleReading[Car0]) At[Type0 TypePhantom](a, b *Member[Type0, Car0
 	return WithMembers(th.fact.At(a, b, M), a, b)
 }
 
+type scaledImagePowerThm struct{ entry *registry.ProofEntry }
+
+func (th scaledImagePowerThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th scaledImagePowerThm) DepName() string { return th.entry.Name }
+
+func (th scaledImagePowerThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th scaledImagePowerThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th scaledImagePowerThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], K, G Typed[Set[Type0]], p Typed[Permutation[Type0]], a Typed[Type0], N Typed[Prod[Set[Type0], Set[Type0]]], j Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(L, K, G, p, a, N, j)
+}
+
+type scaledImagePowerReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th scaledImagePowerReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th scaledImagePowerThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) scaledImagePowerReading[Car0] {
+	return scaledImagePowerReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th scaledImagePowerReading[Car0]) At[Type0 TypePhantom](K, G Typed[Set[Type0]], p Typed[Permutation[Type0]], a Typed[Type0], N Typed[Prod[Set[Type0], Set[Type0]]], j Typed[Nat]) Fact {
+	return th.fact.At(K, G, p, a, N, j)
+}
+
 type sectionInclusionThm struct{ entry *registry.ProofEntry }
 
 func (th sectionInclusionThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1035,4 +1550,35 @@ func (th structurePairInvertibleThm) Read[S interface {
 
 func (th structurePairInvertibleReading[Car0]) At[Type0 TypePhantom](A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0]) Fact {
 	return th.fact.At(A_0, A_1, A_01, t)
+}
+
+type overlapInImageThm struct{ entry *registry.ProofEntry }
+
+func (th overlapInImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th overlapInImageThm) DepName() string { return th.entry.Name }
+
+func (th overlapInImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th overlapInImageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th overlapInImageThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(F, t, A_0, A_1, A_01, p)
+}
+
+type overlapInImageReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th overlapInImageReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th overlapInImageThm) Read[S interface {
+	proof.StructurePhantom
+	field.FieldStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) overlapInImageReading[Car0] {
+	return overlapInImageReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th overlapInImageReading[Car0]) At[Type0 TypePhantom](t Typed[Type0], A_0, A_1, A_01 Typed[Set[Type0]], p Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(t, A_0, A_1, A_01, p)
 }

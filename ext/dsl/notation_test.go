@@ -141,17 +141,20 @@ func operatorTestScope(t *testing.T) *ParseScope {
 		return ty
 	}
 	for name, ty := range map[string]string{
-		"vec_sub":           "(A → A → A) → (A → A) → (num → A) → (num → A) → num → A",
-		"vec_scalar_mul":    "(A → A → A) → A → (num → A) → num → A",
-		"vec_neg":           "(A → A) → (num → A) → num → A",
-		"real_sum":          "(A → bool) → (A → real) → real",
-		"nat_sum":           "(A → bool) → (A → num) → num",
-		"real_product":      "(A → bool) → (A → real) → real",
-		"iterated_op":       "(B → B → B) → (A → bool) → (A → B) → B",
-		"real_mul":          "real → real → real",
-		"real_neg":          "real → real",
-		"real_converges_to": "(num → real) → real → bool",
-		"real_limit_at":     "(real → real) → real → real → bool",
+		"vec_sub":                    "(A → A → A) → (A → A) → (num → A) → (num → A) → num → A",
+		"vec_scalar_mul":             "(A → A → A) → A → (num → A) → num → A",
+		"vec_neg":                    "(A → A) → (num → A) → num → A",
+		"real_sum":                   "(A → bool) → (A → real) → real",
+		"nat_sum":                    "(A → bool) → (A → num) → num",
+		"real_product":               "(A → bool) → (A → real) → real",
+		"iterated_op":                "(B → B → B) → (A → bool) → (A → B) → B",
+		"real_mul":                   "real → real → real",
+		"real_neg":                   "real → real",
+		"real_converges_to":          "(num → real) → real → bool",
+		"real_limit_at":              "(real → real) → real → real → bool",
+		"real_limit_within":          "(real → real) → real → (real → bool) → real → bool",
+		"real_limit_at_pos_infinity": "(real → real) → real → bool",
+		"real_limit_at_neg_infinity": "(real → real) → real → bool",
 	} {
 		scope.ConstMetas[name] = core.MakeConstMeta(name, typ(ty))
 	}
@@ -165,6 +168,13 @@ func operatorTestScope(t *testing.T) *ParseScope {
 	// (function, limit, point) against a constant whose arguments go
 	// (function, point, limit).
 	syntax["real_limit_at"] = &ConstSyntax{Operator: &Operator{Symbol: "⟶", Args: []int{0, 2, 1}}}
+	// The clause forms beside it: within a set at arity four (function,
+	// limit, point, set against the constant's function, point, set,
+	// limit), and each infinity under its own symbol at arity two — the
+	// arity of the bare `a ⟶ l`, which they never serve.
+	syntax["real_limit_within"] = &ConstSyntax{Operator: &Operator{Symbol: limitFormAt("", true).Symbol, Args: []int{0, 3, 1, 2}}}
+	syntax["real_limit_at_pos_infinity"] = &ConstSyntax{Operator: &Operator{Symbol: limitFormAt("+∞", false).Symbol, Args: []int{0, 1}}}
+	syntax["real_limit_at_neg_infinity"] = &ConstSyntax{Operator: &Operator{Symbol: limitFormAt("-∞", false).Symbol, Args: []int{0, 1}}}
 	syntax["real_sum"] = &ConstSyntax{BigOp: &BigOp{Symbol: "Σ", Carrier: RealType}}
 	syntax["nat_sum"] = &ConstSyntax{BigOp: &BigOp{Symbol: "Σ", Carrier: NumType}}
 	syntax["real_product"] = &ConstSyntax{BigOp: &BigOp{Symbol: "Π", Carrier: RealType}}
@@ -172,6 +182,7 @@ func operatorTestScope(t *testing.T) *ParseScope {
 	scope.Vars["s"] = typ("num → bool")
 	scope.Vars["F"] = typ("num → (num → real)")
 	scope.Vars["g"] = typ("real → real")
+	scope.Vars["t"] = typ("real → bool")
 	scope.ImplicitBindings = map[string]core.Term{}
 	for _, comp := range []struct{ name, term string }{{"add", "real_add"}, {"mul", "real_mul"}, {"neg", "real_neg"}} {
 		res := ParseTermTextInScope(comp.term, nil, scope, nil)
@@ -230,6 +241,105 @@ func TestOperators_Parse(t *testing.T) {
 	if !res.Term.Equals(plain.Term) {
 		t.Fatalf("term operator differs")
 	}
+}
+
+// The limit mixfix's other clause forms (operator.go's LimitForm):
+// `(at c within s)` is the constant declaring `⟶` at arity four, and
+// `(at +∞)`, `(at -∞)` the constants declaring their own symbols, each
+// form read only by the constants that declare it.
+func TestLimitClauses_Parse(t *testing.T) {
+	scope := operatorTestScope(t)
+	same := func(sc *ParseScope, sugar, plain string) {
+		t.Helper()
+		a, b := parseImplicit(t, sc, sugar), parseImplicit(t, sc, plain)
+		if a.AlphaKey() != b.AlphaKey() {
+			t.Fatalf("%q ≠ %q:\n  %s\n  %s", sugar, plain, prop.PrintProp(a), prop.PrintProp(b))
+		}
+	}
+	// Within a set: the holes in reading order against the constant's
+	// (function, point, set, limit), the point and the set each read at
+	// the segment level.
+	same(scope, "g ⟶ c + c (at c within t)", "real_limit_within(g, c, t, real_add(c, c))")
+	same(scope, "g ⟶ c (at c + c within t ∪ t)", "real_limit_within(g, real_add(c, c), t ∪ t, c)")
+	same(scope, "g ⟶ c (at c within {x:real | c < x}) ∧ g ⟶ c (at c)",
+		"real_limit_within(g, c, {x:real | c < x}, c) ∧ real_limit_at(g, c, c)")
+	// `within` ends the point's application spine: `g c within t` is the
+	// point g(c) within t, never an application to `within`.
+	same(scope, "g ⟶ c (at g c within t)", "real_limit_within(g, g(c), t, c)")
+	same(scope, "g ⟶ g(c) (at g(c) within t)", "real_limit_within(g, g(c), t, g(c))")
+	// The infinities: each its own constant, `−` (U+2212) read as `-`.
+	same(scope, "g ⟶ c (at +∞)", "real_limit_at_pos_infinity(g, c)")
+	same(scope, "g ⟶ c + c (at -∞) ∧ g ⟶ c (at +∞)", "real_limit_at_neg_infinity(g, real_add(c, c)) ∧ real_limit_at_pos_infinity(g, c)")
+	same(scope, "g ⟶ c (at −∞)", "real_limit_at_neg_infinity(g, c)")
+	// The bare relation at a sequence is still the sequence's constant,
+	// with the infinity forms' constants in scope.
+	same(scope, "u ⟶ c ∧ g ⟶ c (at +∞)", "real_converges_to(u, c) ∧ real_limit_at_pos_infinity(g, c)")
+	// `within` is no reserved word: an identifier everywhere but after a
+	// clause's point at the clause's own level — a group nested in the
+	// point included.
+	named := *scope
+	named.Vars = map[string]core.HolType{"within": RealType}
+	for name, ty := range scope.Vars {
+		named.Vars[name] = ty
+	}
+	same(&named, "g ⟶ within (at within within t)", "real_limit_within(g, within, t, within)")
+	same(&named, "g ⟶ c (at (g within) within t)", "real_limit_within(g, g(within), t, c)")
+	same(&named, "g ⟶ c (at g(within))", "real_limit_at(g, g(within), c)")
+	same(&named, "g within = c ∧ (∀within:real. g(within) = within)", "g(within) = c ∧ (∀x:real. g(x) = x)")
+	// After the point at the clause's level `within` is the clause word,
+	// so `(at g within)` is a clause missing its set.
+	if res := ParsePropTextInScope("g ⟶ c (at g within)", &named); len(res.Errors) == 0 {
+		t.Fatalf("(at g within): expected a refusal, parsed %s", prop.PrintProp(res.Prop))
+	}
+	// The term path.
+	res := ParseTermTextInScope("g ⟶ c (at c within t)", nil, scope, nil)
+	if len(res.Errors) > 0 {
+		t.Fatalf("term: %s", res.Errors[0].Message)
+	}
+	plain := ParseTermTextInScope("real_limit_within(g, c, t, c)", nil, scope, nil)
+	if !res.Term.Equals(plain.Term) {
+		t.Fatalf("term limit within differs")
+	}
+}
+
+func TestLimitClauses_Refusals(t *testing.T) {
+	scope := operatorTestScope(t)
+	expectErr := func(sc *ParseScope, text, want string) {
+		t.Helper()
+		res := ParsePropTextInScope(text, sc)
+		if len(res.Errors) == 0 {
+			t.Fatalf("%q: expected a refusal, parsed %s", text, prop.PrintProp(res.Prop))
+		}
+		if !strings.Contains(res.Errors[0].Message, want) {
+			t.Fatalf("%q: error %q does not mention %q", text, res.Errors[0].Message, want)
+		}
+	}
+	// The bare relation never reaches an infinity form's constant, nor an
+	// infinity form the bare relation's, whatever the operand types.
+	expectErr(scope, "g ⟶ c", "operator ⟶ has no instance for operand types (real → real) and real")
+	expectErr(scope, "u ⟶ c (at +∞)", "operator ⟶ (at +∞) has no instance for operand types (num → real) and real")
+	expectErr(scope, "u ⟶ c (at -∞)", "operator ⟶ (at -∞) has no instance for operand types (num → real) and real")
+	expectErr(scope, "u ⟶ c (at c within t)", "operator ⟶ (at within) has no instance for operand types (num → real), real, real and (real → bool)")
+	onlyInfinity := *scope
+	onlyInfinity.Syntax = testSyntax{
+		"real_limit_at_pos_infinity": scope.Syntax.ConstSyntax("real_limit_at_pos_infinity"),
+		"real_limit_at_neg_infinity": scope.Syntax.ConstSyntax("real_limit_at_neg_infinity"),
+	}
+	expectErr(&onlyInfinity, "u ⟶ c", "operator ⟶ has no instance for operand types (num → real) and real")
+	expectErr(&onlyInfinity, "g ⟶ c", "operator ⟶ has no instance for operand types (real → real) and real")
+	expectErr(&onlyInfinity, "g ⟶ c (at c within t)", "no constant in scope declares it")
+	// A form no constant in scope declares is refused outright.
+	noClause := *scope
+	noClause.Syntax = testSyntax{"real_converges_to": scope.Syntax.ConstSyntax("real_converges_to")}
+	expectErr(&noClause, "g ⟶ c (at +∞)", "operator ⟶ (at +∞) has no instance for operand types (real → real) and real (no constant in scope declares it)")
+	expectErr(&noClause, "g ⟶ c (at -∞)", "no constant in scope declares it")
+	expectErr(&noClause, "g ⟶ c (at c within t)", "no constant in scope declares it")
+	// The clause's grammar: an infinity is signed, `within` takes a set,
+	// and an infinity is no term outside the clause.
+	expectErr(scope, "g ⟶ c (at ∞)", "an infinity is written +∞ or -∞")
+	expectErr(scope, "g ⟶ c (at c within)", "")
+	expectErr(scope, "g ⟶ c (at +∞ within t)", "")
+	expectErr(scope, "c = +∞", "")
 }
 
 func TestBigOp_Parse(t *testing.T) {
@@ -357,6 +467,43 @@ func TestOperators_ChapterSpelling(t *testing.T) {
 	formatted, err = FormatStmtText("∀g:(real → real). g ⟶ g(c)+c (at c+c) ∧ u ⟶ c")
 	if err != nil || !strings.Contains(formatted, "g ⟶ g(c) + c (at c + c) ∧ u ⟶ c") {
 		t.Fatalf("FormatStmtText: %q (%v)", formatted, err)
+	}
+}
+
+// The chapter spelling folds each limit form's constant back into its
+// clause, the holes in reading order, and the print parses back to the
+// statement; the sequence's constant beside them stays the bare `⟶`.
+func TestLimitClauses_ChapterSpelling(t *testing.T) {
+	scope := operatorTestScope(t)
+	decls := "u:(num → real), c:real, g:(real → real), t:(real → bool) ⊢ "
+	raw := decls + "real_limit_within(g, c + c, t, g(c)) ∧ real_limit_at_pos_infinity(g, c) ∧ ¬real_limit_at_neg_infinity(g, c + c) ∧ " +
+		"real_converges_to(u, c) ∧ real_limit_at(g, c, c) ∧ real_limit_within(g, c, {x:real | c < x}, c)"
+	out, err := ChapterSpelling(raw, scope.Syntax, scope.ImplicitBindings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, frag := range []string{
+		"g ⟶ g(c) (at c + c within t)",
+		"g ⟶ c (at +∞)",
+		"¬(g ⟶ c + c (at -∞))",
+		"u ⟶ c",
+		"g ⟶ c (at c)",
+		"g ⟶ c (at c within {x:real | c < x})",
+	} {
+		if !strings.Contains(out, frag) {
+			t.Errorf("chapter spelling lacks %q: %s", frag, out)
+		}
+	}
+	a := parseImplicit(t, scope, out)
+	b := parseImplicit(t, scope, raw)
+	if a.AlphaKey() != b.AlphaKey() {
+		t.Fatalf("chapter spelling parses to a different statement: %s", out)
+	}
+	// A partial application keeps the call form: the predicate
+	// real_limit_within(g, c, t) is no limit statement.
+	kept, err := ChapterSpelling(decls+"real_limit_within(g, c, t) = real_limit_within(g, c, t)", scope.Syntax, scope.ImplicitBindings)
+	if err != nil || strings.Contains(kept, "⟶") {
+		t.Fatalf("a partial application must keep the call form: %q (%v)", kept, err)
 	}
 }
 
