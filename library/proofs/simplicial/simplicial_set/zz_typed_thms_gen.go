@@ -1569,6 +1569,22 @@ func (th restrictSimplicialSetDefThm) At[Type0 TypePhantom](X Typed[SimplicialOp
 	return th.Inst[Type0]().At(X, Y)
 }
 
+type restrictSimplicialSetWholeThm struct{ entry *registry.ProofEntry }
+
+func (th restrictSimplicialSetWholeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th restrictSimplicialSetWholeThm) DepName() string { return th.entry.Name }
+
+func (th restrictSimplicialSetWholeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th restrictSimplicialSetWholeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th restrictSimplicialSetWholeThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(X)
+}
+
 type simplexBoundaryConeDefThm struct{ entry *registry.ProofEntry }
 
 func (th simplexBoundaryConeDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -2237,6 +2253,122 @@ func (th simplicialSimplicesDefThm) At[Type0 TypePhantom](a Typed[Fun2[Nat, Type
 	return th.Inst[Type0]().At(a, b, c)
 }
 
+type simplicialSubsetClosedThm struct{ entry *registry.ProofEntry }
+
+func (th simplicialSubsetClosedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th simplicialSubsetClosedThm) DepName() string { return th.entry.Name }
+
+func (th simplicialSubsetClosedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th simplicialSubsetClosedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th simplicialSubsetClosedThm) At[Type0 TypePhantom](X, Y Typed[SimplicialOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(X, Y)
+}
+
+type simplicialSubsetClosedReading struct{ fact Fact }
+
+func (th simplicialSubsetClosedReading) AsFact() Fact { return th.fact }
+
+func (th simplicialSubsetClosedThm) Read(instance any) simplicialSubsetClosedReading {
+	return simplicialSubsetClosedReading{fact: Read(th.entry, instance)}
+}
+
+type simplicialSubsetDefThm struct{ *registry.Structure }
+
+func (th simplicialSubsetDefThm) Entry() *registry.ProofEntry { return th.ProofEntry }
+
+func (th simplicialSubsetDefThm) DepName() string { return th.ProofEntry.Name }
+
+func (th simplicialSubsetDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th simplicialSubsetDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.ProofEntry)
+}
+
+func (th simplicialSubsetDefThm) At[Type0 TypePhantom](X, Y Typed[SimplicialOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(X, Y)
+}
+
+type simplicialSubsetFacesDegeneraciesThm struct{ entry *registry.ProofEntry }
+
+func (th simplicialSubsetFacesDegeneraciesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th simplicialSubsetFacesDegeneraciesThm) DepName() string { return th.entry.Name }
+
+func (th simplicialSubsetFacesDegeneraciesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th simplicialSubsetFacesDegeneraciesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th simplicialSubsetFacesDegeneraciesThm) At[Type0 TypePhantom](X, Y Typed[SimplicialOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(X, Y)
+}
+
+type simplicialSubsetFacesDegeneraciesReading struct{ fact Fact }
+
+func (th simplicialSubsetFacesDegeneraciesReading) AsFact() Fact { return th.fact }
+
+func (th simplicialSubsetFacesDegeneraciesThm) Read(instance any) simplicialSubsetFacesDegeneraciesReading {
+	return simplicialSubsetFacesDegeneraciesReading{fact: Read(th.entry, instance)}
+}
+
+type simplicialSubsetRestrictionThm struct{ entry *registry.ProofEntry }
+
+func (th simplicialSubsetRestrictionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th simplicialSubsetRestrictionThm) DepName() string { return th.entry.Name }
+
+func (th simplicialSubsetRestrictionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th simplicialSubsetRestrictionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th simplicialSubsetRestrictionThm) At[Type0 TypePhantom](X, Y Typed[SimplicialOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(X, Y)
+}
+
+type simplicialSubsetRestrictionReading struct{ fact Fact }
+
+func (th simplicialSubsetRestrictionReading) AsFact() Fact { return th.fact }
+
+func (th simplicialSubsetRestrictionThm) Read(instance any) simplicialSubsetRestrictionReading {
+	return simplicialSubsetRestrictionReading{fact: Read(th.entry, instance)}
+}
+
+type simplicialSubsetSimplicialThm struct{ entry *registry.ProofEntry }
+
+func (th simplicialSubsetSimplicialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th simplicialSubsetSimplicialThm) DepName() string { return th.entry.Name }
+
+func (th simplicialSubsetSimplicialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th simplicialSubsetSimplicialThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th simplicialSubsetSimplicialThm) At[Type0 TypePhantom](X, Y Typed[SimplicialOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(X, Y)
+}
+
+type simplicialSubsetSimplicialReading struct{ fact Fact }
+
+func (th simplicialSubsetSimplicialReading) AsFact() Fact { return th.fact }
+
+func (th simplicialSubsetSimplicialThm) Read(instance any) simplicialSubsetSimplicialReading {
+	return simplicialSubsetSimplicialReading{fact: Read(th.entry, instance)}
+}
+
+func (th simplicialSubsetSimplicialReading) At[Type0 TypePhantom](Y Typed[SimplicialOps[Type0]]) Fact {
+	return th.fact.At(Y)
+}
+
 type spineEndsThm struct{ entry *registry.ProofEntry }
 
 func (th spineEndsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -2409,6 +2541,34 @@ func (th subSimplicialSetDefThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Typ
 	return th.Inst[Type0]().At(X, Y)
 }
 
+type subSimplicialSetInThm struct{ entry *registry.ProofEntry }
+
+func (th subSimplicialSetInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subSimplicialSetInThm) DepName() string { return th.entry.Name }
+
+func (th subSimplicialSetInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subSimplicialSetInThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subSimplicialSetInThm) At[Type0 TypePhantom](X Typed[SimplicialOps[Type0]], Y Typed[Fun2[Nat, Type0, Bool]], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, Y, n)
+}
+
+type subSimplicialSetInReading struct{ fact Fact }
+
+func (th subSimplicialSetInReading) AsFact() Fact { return th.fact }
+
+func (th subSimplicialSetInThm) Read(instance any) subSimplicialSetInReading {
+	return subSimplicialSetInReading{fact: Read(th.entry, instance)}
+}
+
+func (th subSimplicialSetInReading) At(n Typed[Nat]) Fact {
+	return th.fact.At(n)
+}
+
 type subSimplicialSetInterThm struct{ entry *registry.ProofEntry }
 
 func (th subSimplicialSetInterThm) Entry() *registry.ProofEntry { return th.entry }
@@ -2459,6 +2619,34 @@ func (th subSimplicialSetReflReading) AsFact() Fact { return th.fact }
 
 func (th subSimplicialSetReflThm) Read(instance any) subSimplicialSetReflReading {
 	return subSimplicialSetReflReading{fact: Read(th.entry, instance)}
+}
+
+type subSimplicialSetTransThm struct{ entry *registry.ProofEntry }
+
+func (th subSimplicialSetTransThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subSimplicialSetTransThm) DepName() string { return th.entry.Name }
+
+func (th subSimplicialSetTransThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subSimplicialSetTransThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subSimplicialSetTransThm) At[Type0 TypePhantom](X, Y, Z Typed[SimplicialOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(X, Y, Z)
+}
+
+type subSimplicialSetTransReading struct{ fact Fact }
+
+func (th subSimplicialSetTransReading) AsFact() Fact { return th.fact }
+
+func (th subSimplicialSetTransThm) Read(instance any) subSimplicialSetTransReading {
+	return subSimplicialSetTransReading{fact: Read(th.entry, instance)}
+}
+
+func (th subSimplicialSetTransReading) At[Type0 TypePhantom](Z Typed[SimplicialOps[Type0]]) Fact {
+	return th.fact.At(Z)
 }
 
 type twoSimplexFaceEndsThm struct{ entry *registry.ProofEntry }

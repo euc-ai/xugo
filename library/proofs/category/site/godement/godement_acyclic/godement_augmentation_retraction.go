@@ -128,18 +128,14 @@ var godementAugmentationRetraction = godementAugmentationRetractionThm{family.Ad
 		G, r :=
 			b.TermAs[Fun[A, ModuleOps[B, germFamily]]]("«germFamilies»"),
 			b.TermAs[Fun2[M, germFamily, germFamily]]("«germRestriction»")
-		category := b.Have(
-			"the coverage gives a category",
-			"category(C)",
-			By(h[0], site.CoverageDef.At(C, J)))
+		category := site.CoverageCategory.Read(h[0])
 		presheaf := b.Have(
 			"the families of original germs form a module presheaf",
 			"module_site_presheaf(R,C,«germFamilies»,«germRestriction»)",
 			By(
-				h[0],
+				category,
 				h[1],
 				h[2],
-				site.CoverageDef.At(C, J),
 				At(godement_germ_families.GodementFamiliesPresheaf, R, C, J, X, P, a, F, res)))
 		counit := b.Have(
 			"evaluation is natural and splits the section germ map",

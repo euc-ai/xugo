@@ -17,7 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
@@ -125,7 +125,7 @@ var SignedPowerLaws = signedPowerLawsThm{family.Add(registry.ProofEntry{
 					exponent := b.Have(
 						"and its negative is d again",
 						"num_of_int(- -int_of_num(d)) = d",
-						Simp(Fwd(int_real_lift.NegNeg), Fwd(int_embed.OfNumRetract)),
+						Simp(Fwd(int_ring.NegNeg), Fwd(int_embed.OfNumRetract)),
 						Refl())
 					b.Show(
 						"so the power takes its second branch",

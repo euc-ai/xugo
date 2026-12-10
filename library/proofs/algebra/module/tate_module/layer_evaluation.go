@@ -31,7 +31,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
@@ -242,7 +242,7 @@ func tateEvaluationKernel(ctx *Script, expansion, residueEvaluation *GoalStackNo
 				residues,
 				int_div_rem.DividesIffRemZero.At(m, m),
 				int_divides.DividesOwnMultiple.At(m, s.TermAs[Int]("int_of_num(1)")),
-				int_real_lift.MulLeftIdentity.At(m)))
+				int_ring.MulLeftIdentity.At(m)))
 		vanishes := s.Have(
 			"multiples of the modulus vanish at this level",
 			"∀b:(num→int). R.mul(h,b,k)=&0",
@@ -251,7 +251,7 @@ func tateEvaluationKernel(ctx *Script, expansion, residueEvaluation *GoalStackNo
 				scalar,
 				rDef,
 				At(adic_integers.AdicIntegerCoordinates, l, k, h),
-				int_real_lift.MulLeftZero,
+				int_ring.MulLeftZero,
 				int_div_rem.ZeroRem))
 		finite := s.Have(
 			"the index segment is finite",
@@ -374,7 +374,7 @@ func tateEvaluationKernel(ctx *Script, expansion, residueEvaluation *GoalStackNo
 			By(
 				latticeDef,
 				free_module.FreeModuleOn.At(s.TermAs[module_record.RingOps[Int]]("int_ring"), J),
-				int_real_lift.CommRingOn))
+				int_ring.CommRingOn))
 		closed := s.Have(
 			"multiplication by the modulus preserves the lattice",
 			"∀x:(num→int). x∈V.carrier ⇒ V.smul(int_of_num(l^k),x)∈V.carrier",
@@ -385,7 +385,7 @@ func tateEvaluationKernel(ctx *Script, expansion, residueEvaluation *GoalStackNo
 					s.TermAs[module_record.RingOps[Int]]("int_ring"),
 					V,
 					s.TermAs[Int]("int_of_num(l^k)")),
-				int_real_lift.IntegerRingCarrierUniversal))
+				int_ring.IntegerRingCarrierUniversal))
 		divides := s.Have(
 			"divisibility of a vector is equivalent to vanishing of each remainder",
 			Statement{
@@ -511,7 +511,7 @@ func tateEvaluationCommutes(
 				latticeDef,
 				fDef,
 				matrix.MatrixColumnMapLinear.At(s.TermAs[module_record.RingOps[Int]]("int_ring"), n, B),
-				int_real_lift.CommRingOn))
+				int_ring.CommRingOn))
 		entries := s.Have(
 			"the basis vectors and their evaluations belong to the respective modules",
 			"∀i:num. i∈J ⇒ e(i)∈T.carrier ∧ e(i,k)∈U.carrier",
@@ -582,7 +582,7 @@ func tateEvaluationCommutes(
 								dDef,
 								fDef,
 								jDef,
-								int_real_lift.CommRingOn,
+								int_ring.CommRingOn,
 								matrix.MatrixColumnMapOnDelta.At(s.TermAs[module_record.RingOps[Int]]("int_ring"), n, B, j)))
 					}))
 				deltaMember := s.Have(
@@ -595,7 +595,7 @@ func tateEvaluationCommutes(
 							"the generator is a lattice vector",
 							By(
 								member,
-								int_real_lift.CommRingOn,
+								int_ring.CommRingOn,
 								free_module.DeltaAtIn.At(s.TermAs[module_record.RingOps[Int]]("int_ring"), J, j)))
 					}))
 				latticeMember := s.Have(
@@ -1032,7 +1032,7 @@ func tateResidueEvaluation(ctx *Script, evalSum *GoalStackNode) *GoalStackNode {
 				torsion,
 				free_module.FreeLiftOver.At(
 					s.TermAs[module_record.RingOps[Int]]("int_ring"), U, J, s.TermAs[Fun[Nat, A]]("λi:num. e(i,k)"), x),
-				int_real_lift.IntegerRingCarrierUniversal))
+				int_ring.IntegerRingCarrierUniversal))
 		congruent := s.Have(
 			"congruent coefficients give equal sums",
 			"module_sum(U.add,U.zero,J,λi:num. U.smul(x(i),e(i,k)))=module_sum( "+
@@ -1292,7 +1292,7 @@ func integerVectorMembership(ctx *Script) *GoalStackNode {
 			"an integer vector is supported below the rank precisely when its tail vanishes",
 			BySets(
 				matrix.CoordinateVectorMember.At(s.TermAs[module_record.RingOps[Int]]("int_ring"), n, w),
-				int_real_lift.IntRingDef))
+				int_ring.IntRingDef))
 	})
 }
 
@@ -1354,7 +1354,7 @@ func nonsingularAdicMatrixLift(ctx *Script) *GoalStackNode {
 			"matrix_over(int_ring,n,P)",
 			BySets(
 				outside,
-				int_real_lift.CommRingOn,
+				int_ring.CommRingOn,
 				matrix.MatrixOverEntries.At(s.TermAs[module_record.RingOps[Int]]("int_ring"), n, P)))
 		B, lift := s.ObtainAs[Fun2[Nat, Nat, Int]](
 			"the residue matrix has a congruent nonsingular lift",
@@ -1427,7 +1427,7 @@ var AdicDeterminantResidue = adicDeterminantResidueThm{family.Add(registry.Proof
 		integers := s.Have(
 			"the integer ring is commutative",
 			"comm_ring_on(int_ring)",
-			By(int_real_lift.CommRingOn))
+			By(int_ring.CommRingOn))
 		coefficient := s.Have(
 			"the embedded modulus belongs to the target ring",
 			"c∈R.carrier",
@@ -1449,7 +1449,7 @@ var AdicDeterminantResidue = adicDeterminantResidueThm{family.Add(registry.Proof
 		outside := s.Have(
 			"the integer matrix vanishes outside its square",
 			"∀i j:num. n≤i ∨ n≤j ⇒ B(i,j)=0",
-			By(h, integers, matrix.MatrixOverEntries.At(Z, n, B), int_real_lift.IntRingDef))
+			By(h, integers, matrix.MatrixOverEntries.At(Z, n, B), int_ring.IntRingDef))
 		zero := s.Have(
 			"the integer map takes zero to zero",
 			"integer_map(R,0)=R.zero",

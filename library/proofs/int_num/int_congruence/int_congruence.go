@@ -19,7 +19,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_product"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_congruence"
@@ -177,9 +177,9 @@ var CongruentIffSameRem = congruentIffSameRemThm{family.Add(registry.ProofEntry{
 						"so x is y plus that multiple, and dividing it by n leaves y's own remainder",
 						By(
 							gap,
-							At(int_real_lift.EqSubRightAdd, x, y, v.Mul.Apply(n, d)), // x - y = n * d ⇔ x = n * d + y
-							At(int_real_lift.MulSym, n, d),                           // n * d = d * n
-							At(int_div_rem.RemMulAdd, d, n, y)))                      // int_rem(d * n + y, n) = int_rem(y, n)
+							At(int_ring.EqSubRightAdd, x, y, v.Mul.Apply(n, d)), // x - y = n * d ⇔ x = n * d + y
+							At(int_ring.MulSym, n, d),                           // n * d = d * n
+							At(int_div_rem.RemMulAdd, d, n, y)))                 // int_rem(d * n + y, n) = int_rem(y, n)
 				})
 			a.Backward(
 				"equal remainders leave only the quotients to differ, and n times that difference is the multiple",
@@ -200,12 +200,12 @@ var CongruentIffSameRem = congruentIffSameRemThm{family.Add(registry.ProofEntry{
 							At(int_div_rem.DivisionIdentity, y, n), // int_div(y, n) * n + int_rem(y, n) = y
 							// regroup the difference so that the two remainders meet:
 							// (multX + int_rem(x, n)) - (multY + int_rem(y, n)) = multGap + (int_rem(x, n) - int_rem(y, n))
-							At(int_real_lift.SubAddPairwise, multX, remX, multY, remY),
-							At(int_real_lift.SubRefl, remY),                    // int_rem(y, n) - int_rem(y, n) = &0
-							At(int_real_lift.AddRightIdentity, multGap),        // multGap + &0 = multGap
-							At(int_real_lift.SubRightDistrib, quotX, quotY, n), // quotGap * n = multGap
+							At(int_ring.SubAddPairwise, multX, remX, multY, remY),
+							At(int_ring.SubRefl, remY),                    // int_rem(y, n) - int_rem(y, n) = &0
+							At(int_ring.AddRightIdentity, multGap),        // multGap + &0 = multGap
+							At(int_ring.SubRightDistrib, quotX, quotY, n), // quotGap * n = multGap
 							// and quotGap * n = n * quotGap, the claim's right side
-							At(int_real_lift.MulSym, quotGap, n)))
+							At(int_ring.MulSym, quotGap, n)))
 
 					b.Show(
 						"a difference that is n times something is a congruence mod n",
@@ -551,7 +551,7 @@ var RemOfNegation = remOfNegationThm{family.Add(registry.ProofEntry{
 		func(a *Argument, x, n *Expr[Int]) {
 			a.Show(
 				"negation subtracts from zero, and zero is its own remainder",
-				By(RemOfDifference.At(a.TermAs[Int]("0"), x, n), int_div_rem.ZeroRem, int_real_lift.SubLeftZero))
+				By(RemOfDifference.At(a.TermAs[Int]("0"), x, n), int_div_rem.ZeroRem, int_ring.SubLeftZero))
 		}),
 })}
 
@@ -662,10 +662,10 @@ var AddCongruent = addCongruentThm{family.Add(registry.ProofEntry{
 					At(CongruentIffMultiple, op.Add.Apply(x, u), op.Add.Apply(y, v), n),
 					// (x + u) - (y + v) = (x - y) + (u - v), which is where
 					// the two given multiples meet
-					At(int_real_lift.SubAddPairwise, x, u, y, v),
+					At(int_ring.SubAddPairwise, x, u, y, v),
 					// and n comes out of their sum. Cited bare: its instance
 					// is at the two multiples, which this proof never names.
-					int_real_lift.LeftDistrib))
+					int_ring.LeftDistrib))
 		}),
 })}
 
@@ -723,18 +723,18 @@ var SubCongruent = subCongruentThm{family.Add(registry.ProofEntry{
 					gapXY,
 					gapUV,
 					// x - y = n·e₀ ⇔ x = n·e₀ + y, and the same for u
-					At(int_real_lift.EqSubRightAdd, x, y, multXY),
-					At(int_real_lift.EqSubRightAdd, u, v, multUV),
+					At(int_ring.EqSubRightAdd, x, y, multXY),
+					At(int_ring.EqSubRightAdd, u, v, multUV),
 					// and on what is to be shown: (x - u) - (y - v) = n·(e₀ - f₀)
 					// ⇔ x - u = n·(e₀ - f₀) + (y - v)
-					At(int_real_lift.EqSubRightAdd, diffXU, diffYV, multWanted),
+					At(int_ring.EqSubRightAdd, diffXU, diffYV, multWanted),
 					// (n·e₀ + y) - (n·f₀ + v) = (n·e₀ - n·f₀) + (y - v): the two
 					// multiples meet, and what is left beside them is exactly the
 					// pair standing on the other side
-					At(int_real_lift.SubAddPairwise, multXY, y, multUV, v),
+					At(int_ring.SubAddPairwise, multXY, y, multUV, v),
 					// n·(e₀ - f₀) = n·e₀ - n·f₀, which is that difference of
 					// multiples with n outside it
-					At(int_real_lift.SubLeftDistrib, n, e, f),
+					At(int_ring.SubLeftDistrib, n, e, f),
 					// and a difference that is n times something is a congruence
 					At(CongruentIffMultiple, diffXU, diffYV, n)))
 		}),
@@ -788,10 +788,10 @@ var MulCongruent = mulCongruentThm{family.Add(registry.ProofEntry{
 					// ↦ the claim's left side becomes (x - y)·u, where the
 					// given multiple can be substituted. Bare: the cite
 					// rewrites the goal rather than joining the premises.
-					int_real_lift.SubRightDistrib,
+					int_ring.SubRightDistrib,
 					// n·(e₀·u) = (n·e₀)·u — the substituted multiple, with n
 					// moved to the outside
-					At(int_real_lift.MulAssoc, n, e, u)))
+					At(int_ring.MulAssoc, n, e, u)))
 
 			moveU := a.Have(
 				"now hold y and move u down to v: it changes by y·(u - v), so by n·(f·y)",
@@ -799,11 +799,11 @@ var MulCongruent = mulCongruentThm{family.Add(registry.ProofEntry{
 				By(
 					gapUV,
 					// ↦ the claim's left side becomes y·(u - v)
-					int_real_lift.SubLeftDistrib,
+					int_ring.SubLeftDistrib,
 					// this time the multiple lands on the inside — y·(n·f₀) =
 					// (n·f₀)·y — and only then does n reach the outside
-					At(int_real_lift.MulSym, y, op.Mul.Apply(n, f)),
-					At(int_real_lift.MulAssoc, n, f, y)))
+					At(int_ring.MulSym, y, op.Mul.Apply(n, f)),
+					At(int_ring.MulAssoc, n, f, y)))
 
 			a.Show(
 				"the two moves are consecutive, so together they carry x·u to y·v by a single multiple of n",
@@ -811,9 +811,9 @@ var MulCongruent = mulCongruentThm{family.Add(registry.ProofEntry{
 					moveX,
 					moveU,
 					// (x·u - y·u) + (y·u - y·v) = x·u - y·v: the telescope
-					At(int_real_lift.SubTriangle, xu, yu, yv),
+					At(int_ring.SubTriangle, xu, yu, yv),
 					// n·(e₀·u + f₀·y) = n·(e₀·u) + n·(f₀·y): the multiple wanted
-					At(int_real_lift.LeftDistrib, n, op.Mul.Apply(e, u), op.Mul.Apply(f, y)),
+					At(int_ring.LeftDistrib, n, op.Mul.Apply(e, u), op.Mul.Apply(f, y)),
 					// and a difference that is n times something is a congruence
 					At(CongruentIffMultiple, xu, yv, n)))
 		}),
@@ -839,7 +839,7 @@ var ProductCongruent = productCongruentThm{family.Add(registry.ProofEntry{
 			By(
 				finite,
 				agree,
-				int_real_lift.MonoidalMul,
+				int_ring.MonoidalMul,
 				MulCongruent,
 				CongruentIffSameRem,
 				Where(monoidal.Related, "R", a.Term("λu:int. λv:int. u ≡ v (mod n)"))))
@@ -871,7 +871,7 @@ var ModularInverseUnique = modularInverseUniqueThm{family.Add(registry.ProofEntr
 				CongruentIffSameRem.At(a.TermAs[Int]("x * u"), one, n),
 				RemOfProductReducedFactor.At(a.TermAs[Int]("x * u"), v, n),
 				RemOfProductReducedFactor.At(one, v, n),
-				int_real_lift.MulLeftIdentity.At(v)))
+				int_ring.MulLeftIdentity.At(v)))
 		rightProduct := a.Have(
 			"multiplying the second inverse equation by u gives u",
 			"rem(x * v * u, n) = rem(u, n)",
@@ -881,7 +881,7 @@ var ModularInverseUnique = modularInverseUniqueThm{family.Add(registry.ProofEntr
 				CongruentIffSameRem.At(a.TermAs[Int]("x * v"), one, n),
 				RemOfProductReducedFactor.At(a.TermAs[Int]("x * v"), u, n),
 				RemOfProductReducedFactor.At(one, u, n),
-				int_real_lift.MulLeftIdentity.At(u)))
+				int_ring.MulLeftIdentity.At(u)))
 		swap := a.Have(
 			"the two triple products agree",
 			"x * u * v = x * v * u",
@@ -1051,7 +1051,7 @@ var EqOfSmallDifference = eqOfSmallDifferenceThm{family.Add(registry.ProofEntry{
 				func(b *Argument, vanishes Fact) {
 					b.Show(
 						"nothing separates them",
-						By(vanishes, int_real_lift.SubEqZero))
+						By(vanishes, int_ring.SubEqZero))
 				})
 			a.Otherwise(
 				"a nonzero gap would have to be at least as big as n, and it is smaller",
@@ -1066,11 +1066,11 @@ var EqOfSmallDifference = eqOfSmallDifferenceThm{family.Add(registry.ProofEntry{
 							// once what it divides is not &0
 							At(int_divides.DivisorBoundedByDividend, n, gap),
 							// int_abs(n) ≤ int_abs(x - y) < n
-							At(int_real_lift.LessEqLessThanTrans, absN, absGap, n),
+							At(int_ring.LessEqLessThanTrans, absN, absGap, n),
 							// which no integer admits, its size never being
 							// smaller than itself
-							At(int_real_lift.AbsDominates, n),
-							At(int_real_lift.NotLessThan, absN, n)))
+							At(int_ring.AbsDominates, n),
+							At(int_ring.NotLessThan, absN, n)))
 				})
 		}),
 })}
@@ -1114,7 +1114,7 @@ var EqOfCongruentSigns = eqOfCongruentSignsThm{family.Add(registry.ProofEntry{
 				vLow,
 				vHigh,
 				congruent,
-				int_real_lift.AbsBetween.At(v, u, modulus),
+				int_ring.AbsBetween.At(v, u, modulus),
 				EqOfSmallDifference.At(u, v, modulus)))
 	}),
 })}

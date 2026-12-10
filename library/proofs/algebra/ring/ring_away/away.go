@@ -30,7 +30,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
@@ -2978,7 +2977,7 @@ var AwayPrincipalIdealDomain = awayPrincipalIdealDomainThm{family.Add(registry.P
 			domain := arg.Have(
 				"a subring of the field L, it is an integral domain",
 				"integral_domain_on(restrict_ring(field_ring(L), «away»))",
-				By(subringAway, integral_domain.SubringOfFieldDomain.Read(L).At(away)))
+				By(subringAway, field.SubringOfFieldDomain.Read(L).At(away)))
 			clauses := arg.Conjuncts(
 				arg.Unfolded(principal, principal_ideal_domain.PrincipalIdealDomainDef),
 				"S is an integral domain",

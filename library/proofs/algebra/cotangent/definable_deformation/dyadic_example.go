@@ -4,7 +4,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/cotangent/definable_andre_quillen"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/dyadic_integers"
-	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/registry"
 )
 

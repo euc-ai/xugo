@@ -30,7 +30,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_away"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -599,7 +599,7 @@ var LineChartCoefficients = lineChartCoefficientsThm{family.Add(registry.ProofEn
 			negatedBack := arg.Have(
 				"m ↦ num_of_int(−m) undoes m ↦ −m",
 				"∀m:num. num_of_int(--&m) = m",
-				By(Normalized, int_real_lift.NegNeg, int_embed.OfNumRetract))
+				By(Normalized, int_ring.NegNeg, int_embed.OfNumRetract))
 			up := arg.TermAs[Fun[Nat, Int]]("λm:num. &m")
 			down := arg.TermAs[Fun[Nat, Int]]("λm:num. -&m")
 			chartZero := arg.Have(
@@ -1379,7 +1379,7 @@ var LineGlobalSections = lineGlobalSectionsThm{family.Add(registry.ProofEntry{
 						"fun_support(L.zero, λi:int. laurent_polynomial_coefficient(k, t, z, i)) ⊆ {int_of_num(0)}",
 						Simp(Fwd(set_basic.SubsetDef)),
 						b.ForEach(func(i *Expr[Int]) Action {
-							return BySets(parts[1].At(i), parts[2].At(i), int_real_lift.LessThanTrichotomy.At(i, zeroExponent))
+							return BySets(parts[1].At(i), parts[2].At(i), int_ring.LessThanTrichotomy.At(i, zeroExponent))
 						}))
 					inK := b.Have(
 						"its coefficients lie in k",

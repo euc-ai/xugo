@@ -20,7 +20,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_site"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -102,7 +102,7 @@ var FieldUnitsStalk = fieldUnitsStalkThm{family.Add(registry.ProofEntry{
 				"    field_etale_site(M, K), "+
 				"    «units», "+
 				"    λg:morphism_triple(set(A), A → A). g.map)",
-			By(M, closed, base, site.ModuleSiteSheafDef, At(FieldUnitsSheaf, ambient, K)))
+			By(M, closed, base, site.ModuleSheafPresheaf, At(FieldUnitsSheaf, ambient, K)))
 		point := a.Have(
 			"the embeddings into M are a point of the site",
 			"site_point(field_etale_site(M, K), "+
@@ -184,8 +184,6 @@ var FieldUnitsStalk = fieldUnitsStalkThm{family.Add(registry.ProofEntry{
 						legs[6],
 						legs[7],
 						legs[8],
-						field_etale_site.FieldEtaleEndpoints.At(ambient, K, g),
-						field_etale_site.FieldEtaleEndpoints.At(ambient, K, h),
 						pushValue.At(g, z, s),
 						pushValue.At(h, z, t)))
 			}))
@@ -205,12 +203,7 @@ var FieldUnitsStalk = fieldUnitsStalkThm{family.Add(registry.ProofEntry{
 				x := b.FixAs[Fun[A, A]]("x")
 				b.FixAs[A]("s")
 				given := b.Assume()
-				copresheaf := b.Conjuncts(
-					b.Unfolded(field_etale_site.FieldEtaleCopresheaf.Read(M).At(K), site_points.SiteCopresheafDef),
-					"the site is a category",
-					"pushing keeps lifts",
-					"the identity fixes each lift",
-					"pushing along a composite pushes twice")
+				copresheaf := site_points.FilteringFunctor.Read(filtering)
 				span := b.Have(
 					"the identity of U is a pointed common refinement of (U, x) with itself",
 					"site_point_span(field_etale_site(M, K), "+
@@ -225,9 +218,9 @@ var FieldUnitsStalk = fieldUnitsStalkThm{family.Add(registry.ProofEntry{
 						"    x)",
 					By(
 						given,
-						copresheaf[2].At(U, x),
+						site_points.CopresheafIdentity.Read(copresheaf).AsFact().At(U, x),
 						site_points.SitePointSpanDef,
-						category.IdentityMorphism.Read(copresheaf[0]).AsFact().At(U)))
+						category.IdentityMorphism.Read(site_points.CopresheafCategory.Read(copresheaf)).AsFact().At(U)))
 				b.Show(
 					"the sections agree along the identity",
 					By(given, span, site_points.InSiteGerm))
@@ -482,7 +475,7 @@ var FieldUnitsStalk = fieldUnitsStalkThm{family.Add(registry.ProofEntry{
 				c := b.FixAs[Int]("c")
 				γ := b.FixAs[Set[unitsGerm]]("γ")
 				inStalk := b.Assume()
-				integer := int_real_lift.IntegerRingCarrierUniversal.At(c)
+				integer := int_ring.IntegerRingCarrierUniversal.At(c)
 				U, x, s, germOf := b.Unpack3As[Set[A], Fun[A, A], A](
 					GroupPremises(inStalk, represented.At(γ)),
 					"U",

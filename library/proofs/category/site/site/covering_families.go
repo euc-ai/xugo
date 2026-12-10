@@ -31,13 +31,7 @@ var CoveringFamilyArrows = coveringFamilyArrowsThm{family.Add(registry.ProofEntr
 			S *Expr[Set[M]],
 			coverage, object, covering Fact,
 		) {
-			arrows := a.Conjuncts(
-				a.Unfolded(coverage, CoverageDef),
-				"C is a category",
-				"the members of a covering family are arrows into its object",
-				"an identity covers",
-				"covering families pull back",
-				"covering families compose")[1]
+			arrows := CoverageArrows.Read(coverage).AsFact()
 			a.Show(
 				"read the arrows clause of the coverage at U and S",
 				Simp(Fwd(set_basic.SubsetDef)),

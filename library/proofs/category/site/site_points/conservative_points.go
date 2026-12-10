@@ -204,13 +204,9 @@ var StalksDetectZero = stalksDetectZeroThm{family.Add(registry.ProofEntry{
 		presheaf, carrierSheaf := conditions[0], conditions[1]
 		sectionModules := site.ModulePresheafModule.Read(presheaf).AsFact()
 		linearRestrictions := site.ModulePresheafLinear.Read(presheaf).AsFact()
-		sections := b.Conjuncts(
-			b.Unfolded(site.ModulePresheafSets.Read(presheaf).AsFact(), site.SitePresheafDef),
-			"the category",
-			"restriction of sections",
-			"identity restrictions",
-			"composite restrictions")
-		cat, twoSteps := sections[0], sections[3]
+		sections := site.ModulePresheafSets.Read(presheaf).AsFact()
+		cat := site.PresheafCategory.Read(sections).AsFact()
+		twoSteps := site.PresheafCompose.Read(sections).AsFact()
 		points := ConservativePointsArePoints.Read(conservative).AsFact()
 		zeroArrows := b.TermAs[Set[M]]("«zero restrictions»")
 		zeros := b.Have(
@@ -296,11 +292,10 @@ var StalksDetectZero = stalksDetectZeroThm{family.Add(registry.ProofEntry{
 					"the zero restriction is a morphism into U, an arrow of the good family",
 					BySets(zero, SitePointArrowMorphism.Read(arrow), SitePointArrowTarget.Read(arrow)))
 			}))
-		_, cover := b.ObtainAs[Set[M]](
+		T, cover := b.ObtainAs[Set[M]](
 			"conservativity gives a covering family of zero restrictions",
 			"∃T:set(M). T ∈ J(U) ∧ T ⊆ «zero restrictions»",
 			By(conservative, object, stable, lifts, ConservativePointCover.At(C, J, X, P, a, U, zeroArrows)))
-		carriers := b.TermAs[Fun2[A, D, Bool]]("λW:A. F(W).carrier")
 		local := b.Have(
 			"the sections over U form a module",
 			"module_on(R, F(U))",
@@ -318,13 +313,12 @@ var StalksDetectZero = stalksDetectZeroThm{family.Add(registry.ProofEntry{
 		b.Show(
 			"separatedness gives equality of the sections",
 			By(
-				carrierSheaf,
 				object,
 				section,
 				cover,
 				equal,
 				group.OneIn.Read(module.AddGroupOn.Read(local)),
-				site.SiteSheafDef.At(C, J, carriers, res)))
+				site.SheafSeparated.Read(carrierSheaf).AsFact().At(U, T, s, b.TermAs[D]("F(U).zero"))))
 	}),
 })}
 
@@ -392,10 +386,7 @@ var sectionMapInjectiveFromStalks = sectionMapInjectiveFromStalksThm{family.Add(
 		sheafMap, injectiveStalks, object := facts[4], facts[5], facts[6]
 		eachPoint := ConservativePointsArePoints.Read(conservative).AsFact()
 		components := site.SheafMapLinear.Read(sheafMap).AsFact()
-		source := b.Have(
-			"the source sheaf is a presheaf of modules",
-			"module_site_presheaf(R, C, F, res)",
-			By(sourceSheaf, site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		source := site.ModuleSheafPresheaf.Read(sourceSheaf)
 		hom := b.Have(
 			"the map on sections at U is linear",
 			"module_homomorphism(R, F(U), G(U), φ(U))",
@@ -551,13 +542,9 @@ var SectionLocallyInImage = sectionLocallyInImageThm{family.Add(registry.ProofEn
 		object, section, germsLift := assumptions[4], assumptions[5], assumptions[6]
 		eachPoint := ConservativePointsArePoints.Read(conservative).AsFact()
 		natural := site.SheafMapNatural.Read(transfer).AsFact()
-		sourceSections := c.Conjuncts(
-			c.Unfolded(site.ModulePresheafSets.Read(sourceModules).AsFact(), site.SitePresheafDef),
-			"C is a category",
-			"restriction carries source sections to sections",
-			"restriction along an identity changes nothing",
-			"restriction along a composite is restriction in two steps")
-		cat, carry := sourceSections[0], sourceSections[1]
+		sourceSections := site.ModulePresheafSets.Read(sourceModules).AsFact()
+		cat := site.PresheafCategory.Read(sourceSections).AsFact()
+		carry := site.PresheafRestricts.Read(sourceSections).AsFact()
 		targetLaws := site.ReadPresheaf(c, site.ModulePresheafSets.Read(targetModules).AsFact())
 
 		stable := c.Have(
@@ -728,14 +715,8 @@ var stalksSurjectiveIffLocal = stalksSurjectiveIffLocalThm{family.Add(registry.P
 			"the target presheaf",
 			"the presheaf map")
 		coverage, conservative, targetModules := facts[0], facts[1], facts[3]
-		covers := b.Conjuncts(
-			b.Unfolded(coverage, site.CoverageDef),
-			"the category",
-			"covering arrows",
-			"identities cover",
-			"pullback of coverings",
-			"composite coverings")
-		cat, arrowsInto := covers[0], covers[1]
+		cat := site.CoverageCategory.Read(coverage).AsFact()
+		arrowsInto := site.CoverageArrows.Read(coverage).AsFact()
 		eachPoint := ConservativePointsArePoints.Read(conservative).AsFact()
 		targetCarriers := site.ModulePresheafSets.Read(targetModules).AsFact()
 		b.Iff()
@@ -980,19 +961,9 @@ var middleExactOnObjects = middleExactOnObjectsThm{family.Add(registry.ProofEntr
 		lastSheaf, firstMap, secondMap := facts[4], facts[5], facts[6]
 		injectiveSections, exactStalks, object := facts[7], facts[8], facts[9]
 		eachPoint := ConservativePointsArePoints.Read(conservative).AsFact()
-		first := b.Conjuncts(
-			b.Unfolded(firstSheaf, site.ModuleSiteSheafDef),
-			"the first presheaf",
-			"the first carrier sheaf")
-		middle := b.Conjuncts(
-			b.Unfolded(middleSheaf, site.ModuleSiteSheafDef),
-			"the middle presheaf",
-			"the middle carrier sheaf")
-		last := b.Conjuncts(
-			b.Unfolded(lastSheaf, site.ModuleSiteSheafDef),
-			"the last presheaf",
-			"the last carrier sheaf")
-		firstPresheaf, middlePresheaf, lastPresheaf := first[0], middle[0], last[0]
+		firstPresheaf := site.ModuleSheafPresheaf.Read(firstSheaf)
+		middlePresheaf := site.ModuleSheafPresheaf.Read(middleSheaf)
+		lastPresheaf := site.ModuleSheafPresheaf.Read(lastSheaf)
 		iLinear := site.SheafMapLinear.Read(firstMap).AsFact()
 		pLinear := site.SheafMapLinear.Read(secondMap).AsFact()
 		iU := b.Have(

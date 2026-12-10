@@ -95,8 +95,10 @@ func betaNormalProp(goal Prop) Prop {
 // ReadExactKey and WriteExactKey are the exact-key table (cnf_exact_keys):
 // exact is the AlphaKey of a refute prop as the CNF conversion builds
 // it, and the row is the key its certificate is stored under in the
-// certificate table. tryCNFRefute writes the row with the certificate
-// and asks it before it computes a certificate's key; ReadExactKey
+// certificate table. tryCNFRefute writes the row with a certificate it
+// stores and with a certificate it reaches by the key, so one
+// certificate has a row for each spelling of the leaf that read it, and
+// asks the table before it computes a certificate's key; ReadExactKey
 // answers "" where the table holds no row, and a row whose certificate
 // is gone is a miss to the reader, which then computes the key.
 type CNFStore interface {

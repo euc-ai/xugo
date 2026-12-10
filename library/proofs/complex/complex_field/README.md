@@ -115,6 +115,7 @@ line of proof written for ℂ.
 | `OfRealSub` | `complex_of_real(x - y) = complex_of_real(x) - complex_of_real(y)` |
 | `OfRealMul` | `complex_of_real(x * y) = complex_of_real(x) * complex_of_real(y)` |
 | `OfRealRingHomomorphism` | `ring_homomorphism(real_ring, complex_ring, complex_of_real)` |
+| `OfIntRingHomomorphism` | `ring_homomorphism(int_ring, complex_ring, λz:int. complex_of_real(real_of_int(z)))`: ℤ embeds in ℂ through ℝ as a ring |
 | `OfRealInv` | `complex_of_real(real_inv(x)) = complex_inv(complex_of_real(x))` |
 | `OfRealDiv` | `complex_of_real(x / y) = complex_of_real(x) / complex_of_real(y)` |
 | `OfRealPow` | `complex_of_real(real_pow(x, n)) = monoid_pow(complex_mul, complex_of_real(&1), complex_of_real(x), n)` |

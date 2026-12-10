@@ -1,9 +1,5 @@
 // family.go — the numerator_companion family manifest: the registry
-// handle every member registers into, and the family's ONE shared recorded
-// CNF cache.
-//
-//	XUGO_RECORD_FAMILY_CNF=numerator_companion.<Name> go test -run TestRecordFamilyCNF ./library/integrity/gates/
-//	XUGO_FAMILY_CNF_GC=scheme/numerator_companion go test -run TestRecordFamilyCNF ./library/integrity/gates/
+// handle every member registers into.
 
 package numerator_companion
 
@@ -23,8 +19,8 @@ var familyCNF []byte
 // `numerator_companion.<Member>`. A statement binds the curve once,
 // ∀X:geometric_curve_on(A), as in curve_zeta, whose names for the curve,
 // its genus, its counts, its class group and its constant extensions the
-// table repeats over X's parts. «integerQ» is the number of constants read as an integer,
-// where curve_zeta's «q» is the real. An entry named «extended…» is its
+// table repeats over X's parts. «integerQ» is the number of constants read as an
+// integer, the term curve_zeta calls «q». An entry named «extended…» is its
 // namesake for the curve with its constants extended to degree r.
 var family = registry.NewFamily("scheme/numerator_companion", familyCNF).WithAbbrev(Abbrev{
 	{Name: "functionRing", Text: "restrict_ring(field_ring(X.ambient), X.functions)"},
@@ -46,12 +42,6 @@ var family = registry.NewFamily("scheme/numerator_companion", familyCNF).WithAbb
 		"    X.chart0, " +
 		"    X.chart1, " +
 		"    X.overlap)"},
-	{Name: "integerNumerator", Text: "curve_integer_numerator(«functionRing», " +
-		"    X.constants, " +
-		"    X.chart0, " +
-		"    X.chart1, " +
-		"    X.overlap)"},
-	// The companion matrix of the numerator, an integer matrix of size twice the genus.
 	{Name: "companion", Text: "curve_numerator_matrix(«functionRing», " +
 		"    X.constants, " +
 		"    X.chart0, " +
@@ -90,8 +80,8 @@ var family = registry.NewFamily("scheme/numerator_companion", familyCNF).WithAbb
 		"        «constantChart»(r, X.chart0), " +
 		"        «constantChart»(r, X.chart1), " +
 		"        «constantChart»(r, X.overlap))"},
-	{Name: "extendedIntegerNumerator", Text: "λr:num. " +
-		"    curve_integer_numerator(«extendedFunctionRing»(r), " +
+	{Name: "extendedNumerator", Text: "λr:num. " +
+		"    curve_zeta_numerator(«extendedFunctionRing»(r), " +
 		"        «constants»(r), " +
 		"        «constantChart»(r, X.chart0), " +
 		"        «constantChart»(r, X.chart1), " +

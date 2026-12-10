@@ -654,7 +654,7 @@ var FrobeniusSurjectivePerfect = frobeniusSurjectivePerfectThm{family.Add(regist
 	},
 		func(a *Argument, F field.FieldFact[on.F], p *Expr[Nat], characteristic, roots Fact) {
 			fieldRing := field.RingOn.Read(F)
-			domain := integral_domain.FieldIntegralDomain.Read(F)
+			domain := field.FieldIntegralDomain.Read(F)
 			prime := a.Unfolded(characteristic, ring.PrimeCharacteristicDef)
 			two := a.Have(
 				"a prime is at least two",
@@ -767,7 +767,7 @@ var PrimeRootDegree = primeRootDegreeThm{family.Add(registry.ProofEntry{
 			Conclusion: "h = polynomial_pow(«linear»(t), polynomial_degree(h))",
 		}, func(a *Argument, L field.FieldFact[on.L], t *Member[A, on.L]) {
 			fieldRing := field.RingOn.Read(L)
-			domain := integral_domain.FieldIntegralDomain.Read(L)
+			domain := field.FieldIntegralDomain.Read(L)
 			polynomials := polynomial.PolynomialDomain.Read(domain)
 			zero, one, carrier := a.TermAs[A]("L.zero"), a.TermAs[A]("L.one"), a.TermAs[Set[A]]("L.carrier")
 			coefficientRing := a.TermAs[module_record.RingOps[A]]("field_ring(L)")
@@ -1079,7 +1079,7 @@ var PrimeRootDegree = primeRootDegreeThm{family.Add(registry.ProofEntry{
 			characteristic, setPSubfield, tIn, tOutside, powerIn Fact,
 		) {
 			fieldRing := field.RingOn.Read(L)
-			domain := integral_domain.FieldIntegralDomain.Read(L)
+			domain := field.FieldIntegralDomain.Read(L)
 			multiplicative := comm_ring.MulMonoidOn.Read(fieldRing)
 			fieldValue := a.TermAs[FieldOps[A]]("L")
 			zero, one, carrier := a.TermAs[A]("L.zero"), a.TermAs[A]("L.one"), a.TermAs[Set[A]]("L.carrier")
@@ -1748,7 +1748,7 @@ var powerMinusConstantDivisor = powerMinusConstantDivisorThm{family.Add(registry
 		characteristic, aIn, qOver, qDerivative, divides Fact,
 	) {
 		fieldRing := field.RingOn.Read(F)
-		domain := integral_domain.FieldIntegralDomain.Read(F)
+		domain := field.FieldIntegralDomain.Read(F)
 		polynomials := polynomial.PolynomialRingOn.Read(fieldRing)
 		zero, one, carrier :=
 			arg.TermAs[A]("F.zero"), arg.TermAs[A]("F.one"), arg.TermAs[Set[A]]("F.carrier")

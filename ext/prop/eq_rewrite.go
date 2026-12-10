@@ -620,8 +620,8 @@ func wrapVarPermutations(vars []VarTerm, permute bool) [][]VarTerm {
 	return out
 }
 
-// unifyEqRewriteImpl is the shared core of unifyEqRewrite and
-// UnifyEqRewriteWithPrune. A non-empty pruneConstName short-circuits
+// unifyEqRewriteImpl is the shared core of unifyEqRewrite and its pruned
+// callers. A non-empty pruneConstName short-circuits
 // recursion on subterms not mentioning that Const (def_expand's channel
 // — pruning merely elides walks into subtrees that CANNOT contain a
 // match, so an empty name is behaviorally identical to the plain form).
@@ -944,32 +944,6 @@ const (
 	orderedVariants
 	orderedACGroup
 )
-
-// UnifyEqRewrite is the exported form of unifyEqRewrite, for callers outside
-// `prop` that hold a PROVEN equality theorem (hyp-free) and want a unification-
-// based (β-matching) deep rewrite from it — without ContextEqRewrite's
-// lemma-as-hypothesis seam. The caller is responsible for shaping the proof into
-// a bare `⊢ l = r` (or `⊢ λvars. l = λvars. r`) equality: strip the ∀-quantifiers
-// (ConclForAllInst), orient as desired (EqSym for the reversed direction), and
-// re-abstract the now-free vars (Abs) so unification can instantiate them.
-// Because the input theorem carries no hypotheses, every rewrite it produces is
-// hyp-free too. Used by omega.IntOfRealThm (omega/int_lemmas.go).
-func UnifyEqRewrite(eq Prop) Rewrite { return unifyEqRewrite(eq) }
-
-// UnifyEqRewriteWithPrune is unifyEqRewrite that short-circuits recursion
-// on subterms not mentioning any Const named `pruneConstName`.
-// Semantically identical to unifyEqRewrite when the LHS is a Const-headed
-// term whose head name equals `pruneConstName` — pruning merely elides
-// the walk into subtrees that CANNOT contain a match. Use this only when
-// the extra const-name walk is cheaper than attempting unification
-// below that subtree.
-//
-// Empty `pruneConstName` disables pruning — behaves as unifyEqRewrite.
-// Both forms share unifyEqRewriteImpl; the prune check is the only
-// behavioral difference between them.
-func UnifyEqRewriteWithPrune(eq Prop, pruneConstName TermName) Rewrite {
-	return unifyEqRewriteImpl(context.Background(), eq, pruneConstName, orderedOff, false)
-}
 
 // ContextEqRewrite converts a term (typically a hypothesis or known fact) into
 // a conditional equality and uses it to build a rewrite.

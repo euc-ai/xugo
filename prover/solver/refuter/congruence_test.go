@@ -52,7 +52,7 @@ func TestProveGroundCongruence(t *testing.T) {
 		cache := &clause.CNFNormalizeCache{PreCNF: &clause.PreCNFCache{}}
 		replay := CreateRefuterFromPreNormalized(t.Context(), storedGoal, cache)
 		require.NotNil(t, replay)
-		thm := replay.ReconstructStoredProof(t.Context(), proto, cache, metas.Load)
+		thm := replay.ReconstructStoredProof(t.Context(), proto, metas.Load)
 		assert.False(t, thm.IsZero(), "the recorded congruence refutation must reconstruct")
 	}
 }
@@ -86,7 +86,7 @@ func TestProveGroundCongruenceChain(t *testing.T) {
 		cache := &clause.CNFNormalizeCache{PreCNF: &clause.PreCNFCache{}}
 		replay := CreateRefuterFromPreNormalized(t.Context(), storedGoal, cache)
 		require.NotNil(t, replay)
-		thm := replay.ReconstructStoredProof(t.Context(), proto, cache, metas.Load)
+		thm := replay.ReconstructStoredProof(t.Context(), proto, metas.Load)
 		assert.False(t, thm.IsZero(), "the recorded chain refutation must reconstruct")
 	}
 }
@@ -120,7 +120,7 @@ func TestReconstructStoredProof_CertificateNotOfTheStoredGoal(t *testing.T) {
 	cache := &clause.CNFNormalizeCache{PreCNF: &clause.PreCNFCache{}}
 	replay := CreateRefuterFromPreNormalized(t.Context(), storedGoal, cache)
 	require.NotNil(t, replay)
-	require.False(t, replay.reconstructStoredProof(t.Context(), proto, cache, metas.Load).IsZero(),
+	require.False(t, replay.reconstructStoredProof(t.Context(), proto, metas.Load).IsZero(),
 		"the proof as recorded must reconstruct")
 
 	require.Len(t, proto.Goal.Hyps, 2)
@@ -133,7 +133,7 @@ func TestReconstructStoredProof_CertificateNotOfTheStoredGoal(t *testing.T) {
 			Root: proto.Root,
 		}
 		assert.NotPanics(t, func() {
-			thm := replay.reconstructStoredProof(t.Context(), stale, cache, metas.Load)
+			thm := replay.reconstructStoredProof(t.Context(), stale, metas.Load)
 			assert.True(t, thm.IsZero(), "a certificate using the hypothesis taken out (%d) proves nothing of the stored goal", drop)
 		})
 	}
@@ -141,7 +141,7 @@ func TestReconstructStoredProof_CertificateNotOfTheStoredGoal(t *testing.T) {
 
 // recordedProof is a refutation as the recorder stores it, the refuter
 // its stored goal is replayed against, and what the replay reads.
-func recordedProof(t *testing.T) (*CNFRefuteProofProto, *_Refuter, *clause.CNFNormalizeCache, ext.LoadConstMeta) {
+func recordedProof(t *testing.T) (*CNFRefuteProofProto, *_Refuter, ext.LoadConstMeta) {
 	t.Helper()
 	x := Var("x", TypeA)
 	z := Var("z", TypeA)
@@ -163,9 +163,9 @@ func recordedProof(t *testing.T) (*CNFRefuteProofProto, *_Refuter, *clause.CNFNo
 	cache := &clause.CNFNormalizeCache{PreCNF: &clause.PreCNFCache{}}
 	replay := CreateRefuterFromPreNormalized(t.Context(), storedGoal, cache)
 	require.NotNil(t, replay)
-	require.False(t, replay.ReconstructStoredProof(t.Context(), proto, cache, metas.Load).IsZero(),
+	require.False(t, replay.ReconstructStoredProof(t.Context(), proto, metas.Load).IsZero(),
 		"the proof as recorded must reconstruct")
-	return proto, replay, cache, metas.Load
+	return proto, replay, metas.Load
 }
 
 // TestReconstructStoredProof_AStaleRecipeIsNoTheorem: a recipe that no
@@ -175,22 +175,22 @@ func recordedProof(t *testing.T) (*CNFRefuteProofProto, *_Refuter, *clause.CNFNo
 // are not the ones its replay leaves.
 func TestReconstructStoredProof_AStaleRecipeIsNoTheorem(t *testing.T) {
 	defer goleak.VerifyNone(t)
-	proto, replay, cache, load := recordedProof(t)
+	proto, replay, load := recordedProof(t)
 
 	noStep := &CNFRefuteProofProto{Pool: proto.Pool, Goal: proto.Goal, Root: &RefuteStepProto{Hyps: proto.Root.Hyps}}
-	require.PanicsWithValue(t, "Wrong node type.", func() { replay.reconstructStoredProof(t.Context(), noStep, cache, load) })
-	require.True(t, replay.ReconstructStoredProof(t.Context(), noStep, cache, load).IsZero())
+	require.PanicsWithValue(t, "Wrong node type.", func() { replay.reconstructStoredProof(t.Context(), noStep, load) })
+	require.True(t, replay.ReconstructStoredProof(t.Context(), noStep, load).IsZero())
 
 	require.NotEmpty(t, proto.Root.Hyps, "the fixture's root records its hypotheses")
 	otherShape := &CNFRefuteProofProto{Pool: proto.Pool, Goal: proto.Goal,
 		Root: &RefuteStepProto{Hyps: proto.Root.Hyps[1:], Replay: proto.Root.Replay, Step: proto.Root.Step}}
 	breach := func() (r any) {
 		defer func() { r = recover() }()
-		replay.reconstructStoredProof(t.Context(), otherShape, cache, load)
+		replay.reconstructStoredProof(t.Context(), otherShape, load)
 		return nil
 	}()
 	require.True(t, utils.IsAssertionFailure(breach), "the recorded shape is checked by assertion: %v", breach)
-	require.True(t, replay.ReconstructStoredProof(t.Context(), otherShape, cache, load).IsZero())
+	require.True(t, replay.ReconstructStoredProof(t.Context(), otherShape, load).IsZero())
 }
 
 // TestReconstructStoredProof_ARuntimeErrorIsRaisedAgain: an error of the
@@ -199,39 +199,27 @@ func TestReconstructStoredProof_AStaleRecipeIsNoTheorem(t *testing.T) {
 // dereferences.
 func TestReconstructStoredProof_ARuntimeErrorIsRaisedAgain(t *testing.T) {
 	defer goleak.VerifyNone(t)
-	_, replay, cache, load := recordedProof(t)
+	_, replay, load := recordedProof(t)
 
 	raised := func() (r any) {
 		defer func() { r = recover() }()
-		replay.ReconstructStoredProof(t.Context(), nil, cache, load)
+		replay.ReconstructStoredProof(t.Context(), nil, load)
 		return nil
 	}()
 	require.NotNil(t, raised, "the nil dereference is raised")
 	require.True(t, utils.IsFault(raised) && !utils.IsAssertionFailure(raised), "a runtime error: %v", raised)
 }
 
-// TestReconstructStoredProof_ACertificateOfTheRefutersOwnClausesIsReadUnnormalized:
-// the refuter built from the proof's own goal has the clauses the
-// certificate refutes, so the reading weakens the certificate to them
-// and normalizes nothing: the normalization cache it is handed stays
-// empty.
-func TestReconstructStoredProof_ACertificateOfTheRefutersOwnClausesIsReadUnnormalized(t *testing.T) {
+// TestReconstructStoredProof_ACertificateUnderOtherNamesProvesTheOtherSpelling:
+// the same leaf spelled with other free variables has other clauses, the
+// recorded ones under a renaming, and the same key. Its refuter reads the
+// certificate, whether or not the key was looked up first, and the
+// reading proves that spelling's goal. That a renaming is bridged with no
+// step of the normalization run is prop's
+// TestBridgeNormalize_MeetsUnderARenaming.
+func TestReconstructStoredProof_ACertificateUnderOtherNamesProvesTheOtherSpelling(t *testing.T) {
 	defer goleak.VerifyNone(t)
-	proto, replay, _, load := recordedProof(t)
-
-	fresh := &clause.CNFNormalizeCache{PreCNF: &clause.PreCNFCache{}}
-	require.False(t, replay.ReconstructStoredProof(t.Context(), proto, fresh, load).IsZero())
-	require.Zero(t, fresh.PreCNF.PropCacheSize(), "no refute prop is normalized for a certificate of the refuter's own clauses")
-}
-
-// TestReconstructStoredProof_ACertificateUnderOtherNamesGoesThroughTheKeyForm:
-// the same leaf spelled with other free variables has other clauses and
-// the same key. Its refuter reads the certificate through the normal
-// form the key is computed from, whether or not the key was looked up
-// first, and the form the lookup computed is the one the reading uses.
-func TestReconstructStoredProof_ACertificateUnderOtherNamesGoesThroughTheKeyForm(t *testing.T) {
-	defer goleak.VerifyNone(t)
-	proto, recorded, _, load := recordedProof(t)
+	proto, recorded, load := recordedProof(t)
 
 	u := Var("u", TypeA)
 	w := Var("w", TypeA)
@@ -247,12 +235,14 @@ func TestReconstructStoredProof_ACertificateUnderOtherNamesGoesThroughTheKeyForm
 		require.NotNil(t, replay)
 		require.False(t, prop.IsStronger(recorded.CNF().RefuteProp(), replay.CNF().RefuteProp()),
 			"the fixture's two spellings have different clauses")
+		_, variant := prop.IsTermVariantOf(recorded.CNF().RefuteProp(), replay.CNF().RefuteProp())
+		require.True(t, variant, "which differ by the names of their free variables")
 		if lookupFirst {
 			key := replay.KeyForm(t.Context(), cache)
 			require.Equal(t, recorded.KeyForm(t.Context(), cache).AlphaKey(), key.AlphaKey(),
 				"and one key")
 		}
-		thm := replay.ReconstructStoredProof(t.Context(), proto, cache, load)
+		thm := replay.ReconstructStoredProof(t.Context(), proto, load)
 		require.False(t, thm.IsZero(), "lookup first %v: the certificate reconstructs for the other spelling", lookupFirst)
 		require.True(t, prop.IsStronger(thm, renamed), "and proves that spelling's goal")
 	}

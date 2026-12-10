@@ -9,7 +9,6 @@ package integral_domain
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/registry"
@@ -23,8 +22,7 @@ import (
 // family reads it from there, so the Go type is ONE type wherever a
 // signature spells it. A proof file of this family names them bare.
 type (
-	FieldOps[X TypePhantom] = field.FieldOps[X]
-	RingOps[X TypePhantom]  = module_record.RingOps[X]
+	RingOps[X TypePhantom] = module_record.RingOps[X]
 )
 
 // IntegralDomainStructure is the structure phantom of integral_domain_on: its predicate and the
@@ -39,29 +37,6 @@ func (IntegralDomainStructure) Carriers() []int { return []int{0} }
 // IntegralDomainFact is a fact of integral_domain_on on the carrier Car, a phantom of package on
 // naming the carrier's binder: what a law of it is read at, typed.
 type IntegralDomainFact[Car on.Carrier] = proof.StructureFact[IntegralDomainStructure, Car]
-
-type fieldIntegralDomainThm struct{ entry *registry.ProofEntry }
-
-func (th fieldIntegralDomainThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th fieldIntegralDomainThm) DepName() string { return th.entry.Name }
-
-func (th fieldIntegralDomainThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th fieldIntegralDomainThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th fieldIntegralDomainThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]]) Fact {
-	return th.Inst[Type0]().At(F)
-}
-
-func (th fieldIntegralDomainThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) IntegralDomainFact[Car0] {
-	return proof.ReadAs(IntegralDomainFact[Car0]{}, th.entry, th.entry.Statement().Prop, instance)
-}
 
 type finiteDomainIsFieldThm struct{ entry *registry.ProofEntry }
 
@@ -312,36 +287,5 @@ func (th subringOfDomainIsDomainThm) Read[S interface {
 }
 
 func (th subringOfDomainIsDomainReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
-	return th.fact.At(S)
-}
-
-type subringOfFieldDomainThm struct{ entry *registry.ProofEntry }
-
-func (th subringOfFieldDomainThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th subringOfFieldDomainThm) DepName() string { return th.entry.Name }
-
-func (th subringOfFieldDomainThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th subringOfFieldDomainThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th subringOfFieldDomainThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], S Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(L, S)
-}
-
-type subringOfFieldDomainReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th subringOfFieldDomainReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th subringOfFieldDomainThm) Read[S interface {
-	proof.StructurePhantom
-	field.FieldStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) subringOfFieldDomainReading[Car0] {
-	return subringOfFieldDomainReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th subringOfFieldDomainReading[Car0]) At[Type0 TypePhantom](S Typed[Set[Type0]]) Fact {
 	return th.fact.At(S)
 }

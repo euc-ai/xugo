@@ -371,6 +371,22 @@ func (th inDisjointThm) At[Type0 TypePhantom](s, t Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(s, t)
 }
 
+type indexedUnionsCongruenceThm struct{ entry *registry.ProofEntry }
+
+func (th indexedUnionsCongruenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th indexedUnionsCongruenceThm) DepName() string { return th.entry.Name }
+
+func (th indexedUnionsCongruenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th indexedUnionsCongruenceThm) Inst(bindI, bindA TypeBinding) Fact {
+	return Inst(th.entry, bindI, bindA)
+}
+
+func (th indexedUnionsCongruenceThm) At[Type0, Type1 TypePhantom](F, G Typed[Fun2[Type0, Type1, Bool]], P Typed[Set[Type0]]) Fact {
+	return th.Inst(TypeBinder.BindI[Type0](), TypeBinder.BindA[Type1]()).At(F, G, P)
+}
+
 type insertAbsorbThm struct{ entry *registry.ProofEntry }
 
 func (th insertAbsorbThm) Entry() *registry.ProofEntry { return th.entry }

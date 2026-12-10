@@ -45,14 +45,9 @@ var PointValuationRing = pointValuationRingThm{family.Add(registry.ProofEntry{
 			"    subring(field_ring(F), V) ∧ " +
 			"    (∀x:A. x ∈ F.carrier ∧ x ≠ F.zero ⇒ x ∈ V ∨ F.inv(x) ∈ V) ∧ " +
 			"    B ⊆ V ∧ " +
-			"    p = B ∩ «nonUnits»(V) ∧ " +
+			"    p = B ∩ «nonUnits»(F, V) ∧ " +
 			"    (q ≠ C ⇒ C ⊆ V) ∧ " +
-			"    (C ⊆ V ⇒ q = C ∩ «nonUnits»(V))",
-		Abbrev: Abbrev{
-			// The non-units of a subring V of the field.
-			{Name: "nonUnits", Text: "λV:set(A). " +
-				"    {x:A | x ∈ V ∧ ¬ring_unit(restrict_ring(field_ring(F), V), x)}"},
-		},
+			"    (C ⊆ V ⇒ q = C ∩ «nonUnits»(F, V))",
 	}, func(
 		a *Argument,
 		F field.FieldFact[on.F],
@@ -121,11 +116,11 @@ var PointValuationRing = pointValuationRingThm{family.Add(registry.ProofEntry{
 			"that holds B",
 			"of a nonzero member of the field or its inverse one lies in V",
 			"and no member of p is a unit of V")
-		nonUnits := a.TermAs[Set[A]]("«nonUnits»(V)")
+		nonUnits := a.TermAs[Set[A]]("«nonUnits»(F, V)")
 		nonUnitIdeal := a.Conjuncts(
 			a.Unfolded(a.Have(
 				"the non-units of V are a prime ideal of V",
-				"prime_ideal(restrict_ring(field_ring(F), V), «nonUnits»(V))",
+				"prime_ideal(restrict_ring(field_ring(F), V), «nonUnits»(F, V))",
 				By(
 					place[0],
 					place[2],
@@ -135,11 +130,11 @@ var PointValuationRing = pointValuationRingThm{family.Add(registry.ProofEntry{
 			"holding a factor of each product they hold")
 		pInside := a.Have(
 			"p lies among the non-units of V in B",
-			"p ⊆ B ∩ «nonUnits»(V)",
+			"p ⊆ B ∩ «nonUnits»(F, V)",
 			BySets(ideal[0], place[1], place[3], ring_ideal.IdealSubset.At(ringB, p)))
 		centredB := a.Have(
 			"the non-units of V in B are an ideal of B without one, holding p, so they are p",
-			"p = B ∩ «nonUnits»(V)",
+			"p = B ∩ «nonUnits»(F, V)",
 			BySets(
 				maximal,
 				pInside,
@@ -148,7 +143,7 @@ var PointValuationRing = pointValuationRingThm{family.Add(registry.ProofEntry{
 				place[1],
 				nonUnitIdeal[0],
 				ring_ideal.IdealContraction.At(fieldRing, B, V, nonUnits),
-				ring_ideal.MaximalIdealMaximal.At(ringB, p, a.TermAs[Set[A]]("B ∩ «nonUnits»(V)"))))
+				ring_ideal.MaximalIdealMaximal.At(ringB, p, a.TermAs[Set[A]]("B ∩ «nonUnits»(F, V)"))))
 		sIn := a.Have(
 			"s lies in V",
 			"s ∈ V",
@@ -222,7 +217,7 @@ var PointValuationRing = pointValuationRingThm{family.Add(registry.ProofEntry{
 		centredC := a.Have(
 			"when V holds C its non-units in C are q: those in D hold the "+
 				"span of p, which is that of q, so q, maximal, lies among them",
-			"C ⊆ V ⇒ q = C ∩ «nonUnits»(V)",
+			"C ⊆ V ⇒ q = C ∩ «nonUnits»(F, V)",
 			Derive(func(b *Argument) {
 				cIn := b.Assume()
 				dIn := b.Have(
@@ -236,20 +231,20 @@ var PointValuationRing = pointValuationRingThm{family.Add(registry.ProofEntry{
 						holdsD))
 				contracted := b.Have(
 					"the non-units of V in D are an ideal of D",
-					"ring_ideal(«ringD», D ∩ «nonUnits»(V))",
+					"ring_ideal(«ringD», D ∩ «nonUnits»(F, V))",
 					By(inD, dIn, nonUnitIdeal[0], ring_ideal.IdealContraction.At(fieldRing, D, V, nonUnits)))
 				pInD := b.Have(
 					"they hold p, the non-units of V in B",
-					"p ⊆ D ∩ «nonUnits»(V)",
+					"p ⊆ D ∩ «nonUnits»(F, V)",
 					BySets(centredB, inD))
 				spanIn := b.Have(
 					"so they hold the span of p, which is that of q",
-					"ideal_span(«ringD», q) ⊆ D ∩ «nonUnits»(V)",
+					"ideal_span(«ringD», q) ⊆ D ∩ «nonUnits»(F, V)",
 					By(
 						spans,
 						contracted,
 						pInD,
-						ring_ideal.SpanLeast.At(ringD, p, b.TermAs[Set[A]]("D ∩ «nonUnits»(V)"))))
+						ring_ideal.SpanLeast.At(ringD, p, b.TermAs[Set[A]]("D ∩ «nonUnits»(F, V)"))))
 				qMaximal := b.Have(
 					"so q is not C, which holds one, and q is maximal",
 					"maximal_ideal(restrict_ring(field_ring(F), C), q)",
@@ -262,7 +257,7 @@ var PointValuationRing = pointValuationRingThm{family.Add(registry.ProofEntry{
 						ring_ideal.SpanContains.At(ringD, q)))
 				qIn := b.Have(
 					"q lies among the non-units of V in C",
-					"q ⊆ C ∩ «nonUnits»(V)",
+					"q ⊆ C ∩ «nonUnits»(F, V)",
 					BySets(
 						spanIn,
 						ring_ideal.SpanContains.At(ringD, q),
@@ -279,7 +274,7 @@ var PointValuationRing = pointValuationRingThm{family.Add(registry.ProofEntry{
 						cIn,
 						nonUnitIdeal[0],
 						ring_ideal.IdealContraction.At(fieldRing, C, V, nonUnits),
-						ring_ideal.MaximalIdealMaximal.At(ringC, q, b.TermAs[Set[A]]("C ∩ «nonUnits»(V)"))))
+						ring_ideal.MaximalIdealMaximal.At(ringC, q, b.TermAs[Set[A]]("C ∩ «nonUnits»(F, V)"))))
 			}))
 		a.Take(V)
 		a.Show(
@@ -300,7 +295,7 @@ var ChartCentre = chartCentreThm{family.Add(registry.ProofEntry{
 			"subring(field_ring(F), B)",
 			"ring_homomorphism(restrict_ring(field_ring(F), C), field_ring(F), y)",
 			"∀x:A. x ∈ B ⇒ σ(x) ∈ C ∧ y(σ(x)) = x",
-			"B ⊆ V ⇒ p = B ∩ «nonUnits»",
+			"B ⊆ V ⇒ p = B ∩ «nonUnits»(F, V)",
 			"p ≠ B ⇒ image(y, C) ⊆ V",
 			"p ≠ {F.zero}",
 		},
@@ -308,10 +303,8 @@ var ChartCentre = chartCentreThm{family.Add(registry.ProofEntry{
 			"(image(y, C) ⊆ V ⇒ " +
 			"    prime_ideal(restrict_ring(field_ring(F), C), «centre»(C)) ∧ «centre»(C) ≠ {F.zero})",
 		Abbrev: Abbrev{
-			// The non-units of V.
-			{Name: "nonUnits", Text: "{x:A | x ∈ V ∧ ¬ring_unit(restrict_ring(field_ring(F), V), x)}"},
 			// The centre of y on a ring S: the members sent to non-units of V when y carries S into V, else S.
-			{Name: "centre", Text: "λS:set(A). {c:A | c ∈ S ∧ (image(y, S) ⊆ V ⇒ y(c) ∈ «nonUnits»)}"},
+			{Name: "centre", Text: "λS:set(A). {c:A | c ∈ S ∧ (image(y, S) ⊆ V ⇒ y(c) ∈ «nonUnits»(F, V))}"},
 		},
 	}, func(
 		a *Argument,
@@ -330,11 +323,11 @@ var ChartCentre = chartCentreThm{family.Add(registry.ProofEntry{
 					BySets(undoes, carried))
 				pIs := b.Have(
 					"so p is the non-units of V in B",
-					"p = B ∩ «nonUnits»",
+					"p = B ∩ «nonUnits»(F, V)",
 					By(centred, bIn))
 				preimage := b.Have(
 					"the centre on C is the preimage of the non-units of V",
-					"«centre»(C) = preimage_on(C, y, «nonUnits»)",
+					"«centre»(C) = preimage_on(C, y, «nonUnits»(F, V))",
 					BySets(carried))
 				prime := b.Have(
 					"which is a prime ideal of C",
@@ -347,10 +340,10 @@ var ChartCentre = chartCentreThm{family.Add(registry.ProofEntry{
 						hom,
 						carried))
 				ringV := b.TermAs[RingOps[A]]("restrict_ring(field_ring(F), V)")
-				nonUnits := b.TermAs[Set[A]]("«nonUnits»")
+				nonUnits := b.TermAs[Set[A]]("«nonUnits»(F, V)")
 				zeroNonUnit := b.Have(
 					"zero is a non-unit of V, the non-units being an ideal",
-					"F.zero ∈ «nonUnits»",
+					"F.zero ∈ «nonUnits»(F, V)",
 					By(
 						Read(valuation_ring.ValuationNonUnitsPrime, F).At(V),
 						sub,
@@ -405,10 +398,8 @@ var overlapCentre = overlapCentreThm{family.Add(registry.ProofEntry{
 		Conclusion: "(image(y, C) ⊆ V ∧ u ∈ V ⇒ image(y, D) ⊆ V) ∧ " +
 			"ideal_span(«ringD», «centre»(C)) = «centre»(D)",
 		Abbrev: Abbrev{
-			// The non-units of V.
-			{Name: "nonUnits", Text: "{x:A | x ∈ V ∧ ¬ring_unit(restrict_ring(field_ring(F), V), x)}"},
 			// The centre of y on a ring S: the members sent to non-units of V when y carries S into V, else S.
-			{Name: "centre", Text: "λS:set(A). {c:A | c ∈ S ∧ (image(y, S) ⊆ V ⇒ y(c) ∈ «nonUnits»)}"},
+			{Name: "centre", Text: "λS:set(A). {c:A | c ∈ S ∧ (image(y, S) ⊆ V ⇒ y(c) ∈ «nonUnits»(F, V))}"},
 		},
 	}, func(
 		a *Argument,
@@ -518,7 +509,7 @@ var overlapCentre = overlapCentreThm{family.Add(registry.ProofEntry{
 					func(b *Argument, carried Fact) {
 						centreD := b.Have(
 							"the centre on D is the preimage of the non-units of V",
-							"«centre»(D) = preimage_on(D, y, «nonUnits»)",
+							"«centre»(D) = preimage_on(D, y, «nonUnits»(F, V))",
 							BySets(carried))
 						prime := b.Have(
 							"which is a prime ideal of D",
@@ -639,22 +630,21 @@ var LiftCentrePoint = liftCentrePointThm{family.Add(registry.ProofEntry{
 			"U ∈ «etaleSite».objects",
 			"P ∈ etale_chart_points(«separableField», U)",
 			"V ∈ «places»",
-			"(fst(P) ≠ fst(U) ⇒ fst(U) ⊆ V) ∧ (fst(U) ⊆ V ⇒ fst(P) = fst(U) ∩ «nonUnits»)",
-			"(snd(P) ≠ fst(snd(U)) ⇒ fst(snd(U)) ⊆ V) ∧ (fst(snd(U)) ⊆ V ⇒ snd(P) = fst(snd(U)) ∩ «nonUnits»)",
+			"(fst(P) ≠ fst(U) ⇒ fst(U) ⊆ V) ∧ (fst(U) ⊆ V ⇒ fst(P) = fst(U) ∩ «nonUnits»(«separableField», V))",
+			"(snd(P) ≠ fst(snd(U)) ⇒ fst(snd(U)) ⊆ V) ∧ " +
+				"(fst(snd(U)) ⊆ V ⇒ snd(P) = fst(snd(U)) ∩ «nonUnits»(«separableField», V))",
 			"f ∈ «etaleSite».morphisms ∧ f.target = U ∧ y ∈ «placeLifts»(V, f.source) ∧ y ∘ f.map = «embed»",
 		},
 		Conclusion: "∃Q:prod(set(A), set(A)). " +
 			"    Q ∈ etale_chart_points(«separableField», f.source) ∧ etale_point_image(f, Q) = P",
 		Abbrev: Abbrev{
-			// The non-units of V.
-			{Name: "nonUnits", Text: "{x:A | " +
-				"    x ∈ V ∧ ¬ring_unit(restrict_ring(field_ring(«separableField»), V), x)}"},
 			// The inclusion of the function field of U in the ambient field, zero off it.
 			{Name: "embed", Text: "normalize_on(etale_chart_field(«separableField», U), " +
 				"    «separableField».zero, " +
 				"    λa:A. a)"},
 			// The centre of y on a ring S: the members sent to non-units of V when y carries S into V, else S.
-			{Name: "centre", Text: "λS:set(A). {c:A | c ∈ S ∧ (image(y, S) ⊆ V ⇒ y(c) ∈ «nonUnits»)}"},
+			{Name: "centre", Text: "λS:set(A). " +
+				"    {c:A | c ∈ S ∧ (image(y, S) ⊆ V ⇒ y(c) ∈ «nonUnits»(«separableField», V))}"},
 		},
 	}, func(
 		a *Argument,
@@ -666,19 +656,10 @@ var LiftCentrePoint = liftCentrePointThm{family.Add(registry.ProofEntry{
 		y *Arrow[A, A],
 		isObject, isPoint, isPlace, firstChart, secondChart, lifted Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
-		F := a.TermAs[FieldOps[A]]("«separableField»")
-		fieldRing := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		line := geometric_curve.ReadGeometricOverLine(a, x)
+		F, fieldRing, t := etale.Separable, etale.Ring, etale.Coordinate
+		chart0, chart1 := etale.Chart0, etale.Chart1
 		source := a.TermAs[etaleChart]("f.source")
 		fMap := a.TermAs[Fun[A, A]]("f.map")
 		inverse := a.TermAs[A]("X.ambient.inv(X.coordinate)")
@@ -766,10 +747,7 @@ var LiftCentrePoint = liftCentrePointThm{family.Add(registry.ProofEntry{
 			"t lies in the base's first chart and its inverse in the second",
 			"X.coordinate ∈ «geometricChart0» ∧ X.ambient.inv(X.coordinate) ∈ «geometricChart1»",
 			By(
-				curveX.Closed,
-				curveX.Subfield,
-				curveX.Smooth,
-				geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t),
+				line.Biaffine,
 				At(
 					lattice_pair.BiaffineDef.Inst[A](),
 					a.TermAs[RingOps[A]]("restrict_ring(«geometricRing», «geometricOverlap»)"),
@@ -958,14 +936,15 @@ var LiftCentrePoint = liftCentrePointThm{family.Add(registry.ProofEntry{
 			"the centre on the second chart ring spans the centre on the overlap ring")
 		oneOut := a.Have(
 			"one is a unit of V, and y sends one to one",
-			"«separableField».one ∉ «nonUnits» ∧ y(«separableField».one) = «separableField».one",
+			"«separableField».one ∉ «nonUnits»(«separableField», V) ∧ "+
+				"y(«separableField».one) = «separableField».one",
 			By(
 				place[0],
 				place[1],
 				Read(valuation_ring.ValuationNonUnitsPrime, ringsU[0]).At(V),
 				ring_ideal.PrimeIdealProper.At(
 					a.TermAs[RingOps[A]]("restrict_ring(field_ring(«separableField»), V)"),
-					a.TermAs[Set[A]]("«nonUnits»")),
+					a.TermAs[Set[A]]("«nonUnits»(«separableField», V)")),
 				ring_homomorphism.MapOne.Read(lift[1])))
 		closedFirst := a.Have(
 			"the centre on the first chart ring is that ring or a maximal ideal of it",

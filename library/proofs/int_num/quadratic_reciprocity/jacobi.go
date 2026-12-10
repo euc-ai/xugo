@@ -19,7 +19,7 @@ package quadratic_reciprocity
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/int_num/quadratic_residue"
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_product"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
@@ -142,7 +142,7 @@ var JacobiPrime = jacobiPrimeThm{family.Add(registry.ProofEntry{
 					arg.TermAs[Int]("legendre_symbol(a, p) ^ nat_multiplicity(p, p)"),
 					"a product over one point is its one factor",
 					Unfold(int_product.IntProductDef),
-					By(monoidal.Sing, int_real_lift.MonoidalMul)),
+					By(monoidal.Sing, int_ring.MonoidalMul)),
 				FinalLeg(
 					"and p occurs in itself once",
 					ByArith(prime, nat_multiplicity.MultiplicitySelf.At(p), nat_prime.PrimeAtLeastTwo.At(p)))))
@@ -207,13 +207,13 @@ var JacobiMulRight = jacobiMulRightThm{family.Add(registry.ProofEntry{
 						"legendre_symbol(a, p) ^ nat_multiplicity(p, n)"),
 					"each factor splits",
 					Unfold(int_product.IntProductDef),
-					By(exponents, monoidal.Congruence, int_real_lift.MonoidalMul)),
+					By(exponents, monoidal.Congruence, int_ring.MonoidalMul)),
 				Leg(
 					arg.TermAs[Int]("(Π_{p∈«primeDivisors»(m * n)} legendre_symbol(a, p) ^ nat_multiplicity(p, m)) * "+
 						"(Π_{p∈«primeDivisors»(m * n)} legendre_symbol(a, p) ^ nat_multiplicity(p, n))"),
 					"a product over a finite set of products is the product of the two products",
 					Unfold(int_product.IntProductDef),
-					By(finite, monoidal.Pointwise, int_real_lift.MonoidalMul)),
+					By(finite, monoidal.Pointwise, int_ring.MonoidalMul)),
 				FinalLeg(
 					"which are (a/m) and (a/n), each taken over the primes of m·n, which hold the primes of m and of n",
 					By(divisors, JacobiOverPrimes.At(a, m, primeDivisors), JacobiOverPrimes.At(a, n, primeDivisors)))))
@@ -278,13 +278,13 @@ var JacobiMulLeft = jacobiMulLeftThm{family.Add(registry.ProofEntry{
 						"legendre_symbol(b, p) ^ nat_multiplicity(p, n)"),
 					"each factor splits",
 					Unfold(int_product.IntProductDef),
-					By(factors, monoidal.Congruence, int_real_lift.MonoidalMul)),
+					By(factors, monoidal.Congruence, int_ring.MonoidalMul)),
 				Leg(
 					arg.TermAs[Int]("(Π_{p∈«primeDivisors»(n)} legendre_symbol(a, p) ^ nat_multiplicity(p, n)) * "+
 						"(Π_{p∈«primeDivisors»(n)} legendre_symbol(b, p) ^ nat_multiplicity(p, n))"),
 					"a product over a finite set of products is the product of the two products",
 					Unfold(int_product.IntProductDef),
-					By(finite, monoidal.Pointwise, int_real_lift.MonoidalMul)),
+					By(finite, monoidal.Pointwise, int_ring.MonoidalMul)),
 				FinalLeg(
 					"which are (a/n) and (b/n) by definition",
 					By(JacobiSymbolDef.At(a, n), JacobiSymbolDef.At(b, n)))))

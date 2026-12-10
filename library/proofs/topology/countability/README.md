@@ -58,6 +58,18 @@ Trace an ambient open cover on each subspace and collect the chosen
 countable subcovers. In particular, a countable union of compact
 subspaces is Lindelöf.
 
+## Locally compact spaces
+
+A locally compact space with a countable base is the union of a
+sequence of compact sets, each inside the interior of the next: the
+countably many open sets with compact neighbourhoods that cover it are
+taken in, a finite batch at a time, around the compact set already
+built. No separation axiom is read.
+
+| member | statement |
+|---|---|
+| `LocallyCompactExhaustion` | a locally compact space with a countable base is the union of a sequence of compact sets, each inside the interior of the next — card |
+
 That a continuous image of a Lindelöf space is Lindelöf is
 `continuous.ImageLindelof`; that for the topology of a distance the
 countable base, the countable dense set and the countable subcovers are

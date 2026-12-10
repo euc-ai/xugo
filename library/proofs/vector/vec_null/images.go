@@ -14,6 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinal"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/topology/complete_metric"
 	"github.com/euc-ai/xugo/library/proofs/topology/countability"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -86,7 +87,10 @@ var LocallyLipschitzPreservesNull = locallyLipschitzPreservesNullThm{family.Add(
 				carrier := a.Have(
 					"U is the carrier of its subspace topology",
 					"⋃subtopology(euclidean_topology(n), U) = U",
-					BySets(openU, topological_space.SubtopologySpace.At(T, U)))
+					By(
+						openU,
+						set_order.MemberSubsetUnions.At(T, U),
+						topological_space.SubtopologySpaceOfSubset.At(T, U)))
 				lindelof := a.Have(
 					"the second-countable subspace U is Lindelöf",
 					"lindelof_space(subtopology(euclidean_topology(n), U))",

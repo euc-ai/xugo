@@ -8,7 +8,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -345,7 +345,7 @@ var DistinctOrdersSumNonzero = distinctOrdersSumNonzeroThm{family.Add(registry.P
 									i, witness := c.ObtainAs[B](
 										"Some point of s lies strictly below x",
 										"∃i:B. i ∈ s ∧ u(i) < u(x)",
-										By(notBelow, int_real_lift.NotLessEq))
+										By(notBelow, int_ring.NotLessEq))
 									m, least := c.ObtainAs[B](
 										"That point makes s nonempty, so s has a least point",
 										"∃m:B. m ∈ s ∧ (∀i:B. i ∈ s ⇒ u(m) ≤ u(i))",

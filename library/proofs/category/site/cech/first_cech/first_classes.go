@@ -1006,10 +1006,7 @@ var FirstCechClassBoundary = firstCechClassBoundaryThm{family.Add(registry.Proof
 			"the first cocycle")
 		coverage, moduleSheaf, baseObject, coveringFamily, firstCocycle :=
 			hypotheses[0], hypotheses[1], hypotheses[2], hypotheses[3], hypotheses[4]
-		presheaf := b.Have(
-			"the sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(moduleSheaf, site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		presheaf := site.ModuleSheafPresheaf.Read(moduleSheaf)
 		siteCategory := b.Have(
 			"the site is a category",
 			"category(C)",
@@ -2924,13 +2921,7 @@ var FirstCechModuleOn = firstCechModuleOnThm{family.Add(registry.ProofEntry{
 				"classes negate as their cocycles do",
 				"classes scale as their cocycles do")
 		}
-		identities := a.Conjuncts(
-			a.Unfolded(coverage, site.CoverageDef),
-			"C is a category",
-			"covering families consist of arrows into their object",
-			"an identity covers",
-			"covering families pull back",
-			"covering families compose")[2]
+		identities := site.CoverageIdentity.Read(coverage).AsFact()
 		some := a.Have(
 			"U has a covering family",
 			"∃W:set(M). W ∈ J(U)",

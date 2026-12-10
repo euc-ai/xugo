@@ -89,10 +89,7 @@ var SheafCohomologyZero = sheafCohomologyZeroThm{family.Add(registry.ProofEntry{
 			"the coefficient sheaf",
 			"the object")
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
-		presheaf := b.Have(
-			"the coefficient sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(given, site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		presheaf := site.ModuleSheafPresheaf.Read(h[2])
 		b.Show(
 			"the augmentation is an isomorphism onto zero cocycles and commutes with coefficient maps",
 			SplitConj(
@@ -188,10 +185,7 @@ var godementUnitGluing = godementUnitGluingThm{family.Add(registry.ProofEntry{
 			"the class",
 			"every germ of the class lifts")
 		eachPoint := site_points.ConservativePointsArePoints.Read(facts[1]).AsFact()
-		source := b.Have(
-			"the source is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(given, site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		source := site.ModuleSheafPresheaf.Read(facts[2])
 		target := b.Have(
 			"degree zero is a module sheaf",
 			"module_site_sheaf(R,C,J,«zeroTerms»,«zeroRestriction»)",
@@ -200,10 +194,7 @@ var godementUnitGluing = godementUnitGluingThm{family.Add(registry.ProofEntry{
 				eachPoint,
 				source,
 				godement_terms.GodementLevelsSheaves.At(R, C, J, X, P, a, F, res, b.TermAs[Nat]("0"))))
-		targetPresheaf := b.Have(
-			"degree zero is a module presheaf",
-			"module_site_presheaf(R,C,«zeroTerms»,«zeroRestriction»)",
-			By(target, site.ModuleSiteSheafDef.At(R, C, J, G, restrictions)))
+		targetPresheaf := site.ModuleSheafPresheaf.Read(target)
 		morphism := b.Have(
 			"the unit is a sheaf map",
 			"site_sheaf_map(R,C,F,res,«zeroTerms»,«zeroRestriction»,«units»)",
@@ -295,10 +286,7 @@ var GodementZeroAugmentation = godementZeroAugmentationThm{family.Add(registry.P
 			"the coefficient sheaf",
 			"the object")
 		eachPoint := site_points.ConservativePointsArePoints.Read(facts[1]).AsFact()
-		presheaf := b.Have(
-			"the sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(given, site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		presheaf := site.ModuleSheafPresheaf.Read(facts[2])
 		complex := b.Have(
 			"the Godement terms form a cochain complex",
 			"cochain_complex(R,«termComplex»)",
@@ -611,18 +599,13 @@ var GodementZeroAugmentationMap = godementZeroAugmentationMapThm{family.Add(regi
 			By(
 				given,
 				At(godement_terms.GodementLevels, R, C, J, X, P, a, K, r),
-				site.ModuleSiteSheafDef.At(R, C, J,
+				site.ModuleSheafPresheaf.At(R, C, J,
 					b.TermAs[Fun[A, ModuleOps[B, targetTreeClass]]]("godement_module(R,C,X,P,a,K,r,0)"),
 					b.TermAs[Fun2[M, targetTreeClass, targetTreeClass]]("godement_restriction(R,C,X,P,a,K,r,0)"))))
 		targetOn := b.Have(
 			"degree zero of the image over U is a module",
 			"module_on(R,«imageLevel»(0))",
-			By(
-				given,
-				targetPresheaf,
-				site.ModuleSitePresheafDef.At(R, C,
-					b.TermAs[Fun[A, ModuleOps[B, targetTreeClass]]]("godement_module(R,C,X,P,a,K,r,0)"),
-					b.TermAs[Fun2[M, targetTreeClass, targetTreeClass]]("godement_restriction(R,C,X,P,a,K,r,0)"))))
+			By(given, site.ModulePresheafModule.Read(targetPresheaf).AsFact().At(U)))
 		valid := b.Have(
 			"the canonical unit tree is valid",
 			"«unitTree»(s)∈«zeroTrees»",
@@ -754,10 +737,7 @@ var GodementZeroClassKernel = godementZeroClassKernelThm{family.Add(registry.Pro
 			"the class")
 		eachPoint := site_points.ConservativePointsArePoints.Read(hyps[1]).AsFact()
 		zero := b.Ctx().Nat(0)
-		presheaf := b.Have(
-			"the coefficient sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(given, site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		presheaf := site.ModuleSheafPresheaf.Read(hyps[2])
 		b.Iff()
 		b.Forward(
 			"a closed class is the unit of a section",
@@ -1135,8 +1115,8 @@ var godementZeroCofaceKernel = godementZeroCofaceKernelThm{family.Add(registry.P
 			By(
 				given,
 				levels.At(one),
-				site.ModuleSiteSheafDef.At(R, C, J, termOne, restrictionOne),
-				site.ModuleSitePresheafDef.At(R, C, termOne, restrictionOne)))
+				site.ModuleSheafPresheaf.At(R, C, J, termOne, restrictionOne),
+				site.ModulePresheafModule.At(R, C, termOne, restrictionOne, U)))
 		inDiff := b.Have(
 			"the class differential lies in the degree-one module",
 			"«differentialZero»∈«termOne».carrier",
@@ -1232,13 +1212,7 @@ var godementZeroCofaceKernel = godementZeroCofaceKernelThm{family.Add(registry.P
 			"the lower degree is a module sheaf",
 			"module_site_sheaf(R,C,J,«lowerModule»,«lowerRes»)",
 			By(levels.At(zero)))
-		lowPresheaf := b.Have(
-			"the lower degree is a module presheaf",
-			"module_site_presheaf(R,C,«lowerModule»,«lowerRes»)",
-			By(
-				lower,
-				site.ModuleSiteSheafDef.At(R, C, J, b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«lowerModule»"),
-					b.TermAs[Fun2[M, treeClass, treeClass]]("«lowerRes»"))))
+		lowPresheaf := site.ModuleSheafPresheaf.Read(lower)
 		readIso := b.Have(
 			"the first degree class identifies with its subtree germ family",
 			"module_isomorphism(R,«termOne»,«subtreeGermModule»(U),«successorRead»)",
@@ -1375,10 +1349,7 @@ var godementZeroGermDescent = godementZeroGermDescentThm{family.Add(registry.Pro
 		G := b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«zeroTerms»")
 		restrictions := b.TermAs[Fun2[M, treeClass, treeClass]]("«zeroRestriction»")
 		unit := b.TermAs[Fun2[A, D, treeClass]]("«units»")
-		source := b.Have(
-			"the source is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(h[2], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		source := site.ModuleSheafPresheaf.Read(h[2])
 		target := b.Have(
 			"the degree-zero term is a module sheaf",
 			"module_site_sheaf(R,C,J,«zeroTerms»,«zeroRestriction»)",
@@ -1387,10 +1358,7 @@ var godementZeroGermDescent = godementZeroGermDescentThm{family.Add(registry.Pro
 				eachPoint,
 				source,
 				godement_terms.GodementLevelsSheaves.At(R, C, J, X, P, a, F, res, b.TermAs[Nat]("0"))))
-		presheaf := b.Have(
-			"the degree-zero term is a module presheaf",
-			"module_site_presheaf(R,C,«zeroTerms»,«zeroRestriction»)",
-			By(target, site.ModuleSiteSheafDef.At(R, C, J, G, restrictions)))
+		presheaf := site.ModuleSheafPresheaf.Read(target)
 		morphism := b.Have(
 			"the unit is a sheaf map",
 			"site_sheaf_map(R,C,F,res,«zeroTerms»,«zeroRestriction»,«units»)",
@@ -1572,7 +1540,7 @@ var godementZeroSuccessorReadValues = godementZeroSuccessorReadValuesThm{family.
 			"module_site_presheaf(R,C,«lowerModule»,«lowerRes»)",
 			By(
 				levelLaws,
-				site.ModuleSiteSheafDef.At(R, C, J, b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«lowerModule»"),
+				site.ModuleSheafPresheaf.At(R, C, J, b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«lowerModule»"),
 					b.TermAs[Fun2[M, treeClass, treeClass]]("«lowerRes»"))))
 		reading := b.Have(
 			"the successor readout on a class reads its representative tree",

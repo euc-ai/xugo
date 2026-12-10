@@ -769,13 +769,13 @@ var GodementIdentityPush = godementIdentityPushThm{family.Add(registry.ProofEntr
 									"the identity of the prefix object fixes its lift",
 									"a(fst(snd(c,m)),C.identity(o(godement_chain_prefix(c,m))),snd(snd(c,m)))=snd(snd(c,m))",
 									By(
-										point,
 										inPath,
 										later,
 										hyp[2].At(m),
 										parts[1].At(m),
-										site_points.SiteCopresheafDef.At(C, f.TermAs[Fun[A, Set[Z]]]("P(fst(snd(c,m)))"),
-											f.TermAs[Fun2[M, Z, Z]]("a(fst(snd(c,m)))"))))
+										site_points.CopresheafIdentity.Read(point).AsFact().At(
+											f.TermAs[A]("o(godement_chain_prefix(c,m))"),
+											f.TermAs[Z]("snd(snd(c,m))"))))
 								f.Show(
 									"reassemble the unchanged index and lift",
 									Simp(Fwd(GodementChainPushDef), Fwd(pairs.Snd)),

@@ -918,6 +918,7 @@ var StalkCommonRepresentatives = stalkCommonRepresentativesThm{family.Add(regist
 				"res(p, res(g, t)) ∈ F(C.source(p)).carrier ∧ "+
 				"res(q, v) ∈ F(C.source(p)).carrier",
 			By(
+				Normalized,
 				prepared,
 				midSections,
 				sl,

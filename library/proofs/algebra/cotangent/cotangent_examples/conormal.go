@@ -31,7 +31,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/proofs/relations/equivalence"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -1083,8 +1083,8 @@ var FpOverZLowDegrees = fpOverZLowDegreesThm{family.Add(registry.ProofEntry{
 		PrincipalConormalModule,
 		KoszulQuotientIdealQuotient,
 		nat_prime.PrimeDef,
-		int_real_lift.CommRing,
-		int_real_lift.MulEqZero,
+		int_ring.CommRing,
+		int_ring.MulEqZero,
 		ring_ideal.SpanIdeal,
 		module_homomorphism.ModuleIsomorphicDef,
 		module_homomorphism.IsomorphismInverse,

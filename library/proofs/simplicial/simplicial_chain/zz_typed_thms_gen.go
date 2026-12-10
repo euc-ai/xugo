@@ -121,6 +121,37 @@ func (th boundaryHomReading[Car0]) At[Type1 TypePhantom](X Typed[SimplicialOps[T
 	return th.fact.At(X, n)
 }
 
+type boundaryLinearThm struct{ entry *registry.ProofEntry }
+
+func (th boundaryLinearThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th boundaryLinearThm) DepName() string { return th.entry.Name }
+
+func (th boundaryLinearThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th boundaryLinearThm) Inst(bindA, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindD)
+}
+
+func (th boundaryLinearThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], d Typed[Fun3[Nat, Nat, Type1, Type1]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(R, d, n)
+}
+
+type boundaryLinearReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th boundaryLinearReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th boundaryLinearThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) boundaryLinearReading[Car0] {
+	return boundaryLinearReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th boundaryLinearReading[Car0]) At[Type1 TypePhantom](d Typed[Fun3[Nat, Nat, Type1, Type1]], n Typed[Nat]) Fact {
+	return th.fact.At(d, n)
+}
+
 type boundaryTwiceThm struct{ entry *registry.ProofEntry }
 
 func (th boundaryTwiceThm) Entry() *registry.ProofEntry { return th.entry }
@@ -327,6 +358,37 @@ func (th faceSumInReading[Car0]) At[Type1 TypePhantom](X Typed[SimplicialOps[Typ
 	return th.fact.At(X, n, x)
 }
 
+type faceSumWithinThm struct{ entry *registry.ProofEntry }
+
+func (th faceSumWithinThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th faceSumWithinThm) DepName() string { return th.entry.Name }
+
+func (th faceSumWithinThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th faceSumWithinThm) Inst(bindA, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindD)
+}
+
+func (th faceSumWithinThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], d Typed[Fun3[Nat, Nat, Type1, Type1]], P Typed[Set[Type1]], n Typed[Nat], x Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(R, d, P, n, x)
+}
+
+type faceSumWithinReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th faceSumWithinReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th faceSumWithinThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) faceSumWithinReading[Car0] {
+	return faceSumWithinReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th faceSumWithinReading[Car0]) At[Type1 TypePhantom](d Typed[Fun3[Nat, Nat, Type1, Type1]], P Typed[Set[Type1]], n Typed[Nat], x Typed[Type1]) Fact {
+	return th.fact.At(d, P, n, x)
+}
+
 type simplicialBoundaryDefThm struct{ entry *registry.ProofEntry }
 
 func (th simplicialBoundaryDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -345,6 +407,26 @@ func (th simplicialBoundaryDefThm) Inst(bindA, bindD TypeBinding) Fact {
 
 func (th simplicialBoundaryDefThm) At[Type0, Type1 TypePhantom](add Typed[Op[Type0]], zero, one Typed[Type0], neg Typed[Fun[Type0, Type0]], mul Typed[Op[Type0]], d Typed[Fun3[Nat, Nat, Type1, Type1]], n Typed[Nat], f Typed[Fun[Type1, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(add, zero, one, neg, mul, d, n, f)
+}
+
+type simplicialChainComplexDefThm struct{ entry *registry.ProofEntry }
+
+func (th simplicialChainComplexDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th simplicialChainComplexDefThm) DepName() string { return th.entry.Name }
+
+func (th simplicialChainComplexDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th simplicialChainComplexDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th simplicialChainComplexDefThm) Inst(bindA, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindD)
+}
+
+func (th simplicialChainComplexDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], X Typed[SimplicialOps[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(R, X)
 }
 
 type simplicialChainMapDefThm struct{ entry *registry.ProofEntry }

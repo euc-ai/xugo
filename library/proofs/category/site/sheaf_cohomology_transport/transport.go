@@ -231,14 +231,8 @@ func sheafCohomologyTransportProof(
 		"the point transport",
 		"the source object")
 	eachPoint := b.Simplified(site_points.ConservativePointsArePoints.Read(h[1]))
-	cover := b.Conjuncts(
-		b.Unfolded(h[0], cech_complex.DecomposableCoverageDef),
-		"the coverage",
-		"the overlap decompositions")[0]
-	pre := b.Have(
-		"the source module sheaf is a presheaf",
-		"module_site_presheaf(R,C,F,res)",
-		By(h[2], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+	cover := cech_complex.DecomposableCoverageCoverage.Read(h[0])
+	pre := site.ModuleSheafPresheaf.Read(h[2])
 	decomp2 := b.Have(
 		"the target coverage admits overlap decompositions",
 		"decomposable_coverage(C',J')",
@@ -246,10 +240,7 @@ func sheafCohomologyTransportProof(
 			h[0],
 			site_isomorphism.SiteTransportSites.Read(h[3]),
 			At(cech_transport.TransportTargetDecomposableCoverage, C, J, C2, J2, Θ)))
-	cover2 := b.Conjuncts(
-		b.Unfolded(decomp2, cech_complex.DecomposableCoverageDef),
-		"the target coverage",
-		"the target overlap decompositions")[0]
+	cover2 := cech_complex.DecomposableCoverageCoverage.Read(decomp2)
 	points2 := b.Have(
 		"the transported point family is conservative",
 		"conservative_points(C', J', X', P', a')",
@@ -268,10 +259,7 @@ func sheafCohomologyTransportProof(
 			h[2],
 			h[3],
 			At(site_isomorphism.TransportTargetSheaf, R, C, J, F, res, C2, J2, F2, r2, Θ, θ)))
-	pre2 := b.Have(
-		"the target module sheaf is a presheaf",
-		"module_site_presheaf(R,C',F',res')",
-		By(sheaf2, site.ModuleSiteSheafDef.At(R, C2, J2, F2, r2)))
+	pre2 := site.ModuleSheafPresheaf.Read(sheaf2)
 	siteDataSites := site_isomorphism.SiteTransportSites.Read(h[3])
 	siteDataIso := site_isomorphism.IsomorphismOfSitesCategories.Read(siteDataSites)
 	siteDataFunctor := category.IsomorphismOfCategoriesFunctor.Read(siteDataIso)

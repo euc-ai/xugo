@@ -59,8 +59,6 @@ var vocab = registry.NewVocabSpec(intvocab.Table()).
 	Term("int_le").
 	Term("int_lt").
 	Term("int_neg").
-	Term("int_div").
-	Term("int_rem").
 	Term("int_sub").
 	Term("int_max").
 	Term("int_min").

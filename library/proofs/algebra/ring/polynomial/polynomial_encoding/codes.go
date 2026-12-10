@@ -18,7 +18,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_formula"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/first_order"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -34,7 +34,7 @@ func integerPolynomialsInSlots(a *Argument) Fact {
 		"the integer polynomials in the variables of «U» form a commutative ring",
 		"comm_ring_on(polynomial_algebra_ring(int_ring, «U»))",
 		By(
-			int_real_lift.CommRingOn,
+			int_ring.CommRingOn,
 			polynomial_algebra.PolynomialAlgebraCommRingOn.At(
 				a.TermAs[RingOps[Int]]("int_ring"), a.TermAs[Set[Nat]]("«U»"))))
 }
@@ -65,7 +65,7 @@ var codeTermsInSlots = codeTermsInSlotsThm{family.Add(registry.ProofEntry{
 			coordinates := a.Have(
 				"the coordinate slots lie in «U», so the coordinate variables are polynomials in the slots",
 				"∀i:num. i < n ⇒ polynomial_algebra_var(int_ring, x + i) ∈ polynomial_algebra(int_ring, «U»)",
-				ByArith(polynomial_algebra.PolynomialAlgebraVarIn, int_real_lift.CommRingOn, set_basic.InUnion))
+				ByArith(polynomial_algebra.PolynomialAlgebraVarIn, int_ring.CommRingOn, set_basic.InUnion))
 			slots := a.Have(
 				"a bounded monomial's slot lies below the coefficient count, "+
 					"so its coefficient variable is a polynomial in the slots",
@@ -79,7 +79,7 @@ var codeTermsInSlots = codeTermsInSlotsThm{family.Add(registry.ProofEntry{
 				},
 				ByArith(
 					polynomial_algebra.PolynomialAlgebraVarIn,
-					int_real_lift.CommRingOn,
+					int_ring.CommRingOn,
 					monomialSlots.At(n, d),
 					set_basic.InUnion))
 			powers := a.Have(
@@ -547,18 +547,18 @@ var UnivariateCodeSupport = univariateCodeSupportThm{family.Add(registry.ProofEn
 			ring := a.Have(
 				"the integer polynomials in the variables of «slots» form a commutative ring",
 				"comm_ring_on(polynomial_algebra_ring(int_ring, «slots»))",
-				By(int_real_lift.CommRingOn, polynomial_algebra.PolynomialAlgebraCommRingOn.At(intRing, slotsOf)))
+				By(int_ring.CommRingOn, polynomial_algebra.PolynomialAlgebraCommRingOn.At(intRing, slotsOf)))
 			coefficients := a.Have(
 				"the coefficient slots lie in the block, so the coefficient variables are polynomials in the slots",
 				"∀i:num. i < n ⇒ polynomial_algebra_var(int_ring, c + i) ∈ polynomial_algebra(int_ring, «slots»)",
-				ByArith(polynomial_algebra.PolynomialAlgebraVarIn, int_real_lift.CommRingOn, set_basic.InUnion))
+				ByArith(polynomial_algebra.PolynomialAlgebraVarIn, int_ring.CommRingOn, set_basic.InUnion))
 			powers := a.Have(
 				"the coordinate slot x lies in «slots», so its variable is "+
 					"a polynomial in the slots, and so are the variable's powers",
 				"∀i:num. «coordinatePower»(i) ∈ polynomial_algebra(int_ring, «slots»)",
 				By(
 					polynomial_algebra.PolynomialAlgebraVarIn.At(intRing, slotsOf, x),
-					int_real_lift.CommRingOn,
+					int_ring.CommRingOn,
 					set_basic.InUnion,
 					set_basic.InSing,
 					comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(ring))))
@@ -685,13 +685,13 @@ var UnivariateCodeEvaluation = univariateCodeEvaluationThm{family.Add(registry.P
 			coefficients := a.Have(
 				"the coefficient slots lie in «slots», so the coefficient variables are polynomials in the slots",
 				"∀i:num. i < n ⇒ polynomial_algebra_var(int_ring, c + i) ∈ polynomial_algebra(int_ring, «slots»)",
-				ByArith(polynomial_algebra.PolynomialAlgebraVarIn, int_real_lift.CommRingOn, set_basic.InUnion))
+				ByArith(polynomial_algebra.PolynomialAlgebraVarIn, int_ring.CommRingOn, set_basic.InUnion))
 			variable := a.Have(
 				"so is the variable of the coordinate slot x",
 				"polynomial_algebra_var(int_ring, x) ∈ polynomial_algebra(int_ring, «slots»)",
 				By(
 					polynomial_algebra.PolynomialAlgebraVarIn.At(intRing, slotsOf, x),
-					int_real_lift.CommRingOn,
+					int_ring.CommRingOn,
 					set_basic.InUnion,
 					set_basic.InSing))
 			powers := a.Have(

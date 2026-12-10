@@ -1,7 +1,7 @@
 // frobenius_site.go — an automorphism of the separable closure that extends
-// the geometric Frobenius acts on the étale site of the geometric curve: it
-// maps the two charts onto themselves, and it commutes with the maps of
-// functions of the morphisms.
+// the geometric Frobenius maps the two charts of the geometric curve onto
+// themselves, and an automorphism that does so commutes with the maps of
+// functions of the morphisms of the étale site.
 
 package curve_etale_sheaves
 
@@ -9,14 +9,12 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_automorphism"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/separable_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_automorphism"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
@@ -25,8 +23,8 @@ import (
 
 // FrobeniusExtensionKeepsCharts — an automorphism of the separable closure
 // that agrees with the geometric Frobenius on the geometric function field
-// maps each chart of the geometric curve onto itself: the charts lie in that
-// field, where it is the Frobenius, which maps each chart onto itself
+// keeps the two charts of the geometric curve: the charts lie in that field,
+// where it is the Frobenius, which maps each chart onto itself
 // (GeometricFrobenius).
 var FrobeniusExtensionKeepsCharts = frobeniusExtensionKeepsChartsThm{family.Add(registry.ProofEntry{
 	Name: "FrobeniusExtensionKeepsCharts",
@@ -36,27 +34,19 @@ var FrobeniusExtensionKeepsCharts = frobeniusExtensionKeepsChartsThm{family.Add(
 		Hypotheses: []string{
 			"«frobeniusExtends»(p)",
 		},
-		Conclusion: "image(permutation_map(p), «geometricChart0») = «geometricChart0» ∧ " +
-			"image(permutation_map(p), «geometricChart1») = «geometricChart1»",
+		Conclusion: "«chartAutomorphism»(p)",
 	}, func(
 		a *Argument,
 		x Fact,
 		p *Expr[symmetric_group.Permutation[A]],
 		extends Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
-		sub := curveX.Subfield
-		curve := curveX.Smooth
-		geometric := a.TermAs[Set[A]]("«geometricField»")
-		chart0, chart1 := a.TermAs[Set[A]]("«geometricChart0»"), a.TermAs[Set[A]]("«geometricChart1»")
+		given := a.Conjuncts(
+			extends,
+			"p is an automorphism of the separable closure",
+			"which is the Frobenius on the geometric function field")
+		line := geometric_curve.ReadGeometricOverLine(a, x)
+		chart0, chart1 := line.Chart0, line.Chart1
 		lift, frobenius :=
 			a.TermAs[Fun[A, A]]("permutation_map(p)"),
 			a.TermAs[Fun[A, A]]("permutation_map(geometric_frobenius(X.ambient, X.functions, X.constants))")
@@ -64,16 +54,15 @@ var FrobeniusExtensionKeepsCharts = frobeniusExtensionKeepsChartsThm{family.Add(
 			"the charts lie in the geometric function field",
 			"«geometricChart0» ⊆ «geometricField» ∧ «geometricChart1» ⊆ «geometricField»",
 			By(
-				sub,
-				curve,
-				geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t),
-				algebraic_curve.CurveOverLineChartsInField.Read(M).At(
-					geometric,
-					a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)"),
+				line.Subfield,
+				line.OverLine,
+				algebraic_curve.CurveOverLineChartsInField.Read(line.Curve.Ambient).At(
+					line.Geometric,
+					line.ClosedConstants,
 					chart0,
 					chart1,
-					a.TermAs[Set[A]]("«geometricOverlap»"),
-					t)))
+					line.Overlap,
+					line.Coordinate)))
 		agrees := a.Have(
 			"on them the automorphism is the Frobenius",
 			"(∀x:A. "+
@@ -84,10 +73,11 @@ var FrobeniusExtensionKeepsCharts = frobeniusExtensionKeepsChartsThm{family.Add(
 				"    x ∈ «geometricChart1» ⇒ "+
 				"    permutation_map(p, x) = "+
 				"    permutation_map(geometric_frobenius(X.ambient, X.functions, X.constants), x))",
-			BySets(extends, inField))
+			BySets(given[1], inField))
 		a.Show(
 			"so its images of the charts are the Frobenius's, the charts themselves",
 			By(
+				given[0],
 				agrees,
 				geometric_curve.GeometricFrobenius.Read(x),
 				set_image.ImageCongruence.At(lift, frobenius, chart0),
@@ -95,73 +85,23 @@ var FrobeniusExtensionKeepsCharts = frobeniusExtensionKeepsChartsThm{family.Add(
 	}),
 })}
 
-// FrobeniusExtensionOnSite — the automorphism of the étale site that an
-// extension of the Frobenius induces fixes the curve and transports the
-// geometric points, a place to its image and a lift to its conjugate: the
-// extension maps the charts onto themselves (FrobeniusExtensionKeepsCharts),
-// and an automorphism of the separable closure that does so acts on the site
-// (ChartAutomorphismActs) and on its points (ChartAutomorphismPointsTransport).
-var FrobeniusExtensionOnSite = frobeniusExtensionOnSiteThm{family.Add(registry.ProofEntry{
-	Name: "FrobeniusExtensionOnSite",
-	Key:  "prop_7ec5210c1eee551",
-	Build: family.Theorem(Statement{
-		Binders: "∀X:geometric_curve_on(A). ∀p:permutation(A).",
-		Hypotheses: []string{
-			"«frobeniusExtends»(p)",
-		},
-		Conclusion: "«transport»(p).obj(«geometricBase») = «geometricBase» ∧ " +
-			"site_points_transport(«etaleSite», " +
-			"    «places», " +
-			"    «placeLifts», " +
-			"    «liftImage», " +
-			"    «places», " +
-			"    «placeLifts», " +
-			"    «liftImage», " +
-			"    «transport»(p), " +
-			"    λV:set(A). image(permutation_map(p), V), " +
-			"    λV:set(A). λW:prod(set(A), prod(set(A), set(A))). λι:(A → A). " +
-			"        permutation_map(p) ∘ ι ∘ permutation_map(permutation_inverse(p)))",
-	}, func(
-		a *Argument,
-		x Fact,
-		p *Expr[symmetric_group.Permutation[A]],
-		extends Fact,
-	) {
-		automorphism := a.Conjuncts(
-			extends,
-			"p is an automorphism of the separable closure",
-			"which is the Frobenius on the geometric function field")[0]
-		keeps := a.Have(
-			"p maps the two charts onto themselves",
-			"image(permutation_map(p), «geometricChart0») = «geometricChart0» ∧ "+
-				"image(permutation_map(p), «geometricChart1») = «geometricChart1»",
-			By(extends, FrobeniusExtensionKeepsCharts.Read(x).At(p)))
-		a.Show(
-			"so the automorphism of the site it induces fixes the curve and transports the points",
-			By(
-				automorphism,
-				keeps,
-				curve_etale_automorphism.ChartAutomorphismActs.Read(x).At(p),
-				curve_etale_automorphism.ChartAutomorphismPointsTransport.Read(x).At(p)))
-	}),
-})}
-
-// FrobeniusPullbackNatural — the automorphism induced on the étale site by an
-// extension of the geometric Frobenius carries the map of functions of each
-// morphism to the map of functions of its image: on the function field of the
-// target both send a function to the image under p of its image under the
-// morphism, and off it both vanish, p fixing zero and carrying that function
-// field onto the function field of the image (ChartAutomorphismActs).
-var FrobeniusPullbackNatural = frobeniusPullbackNaturalThm{family.Add(registry.ProofEntry{
-	Name: "FrobeniusPullbackNatural",
-	Key:  "prop_161952874a1f8d4a",
+// ChartAutomorphismPullbackNatural — the automorphism induced on the étale
+// site by an automorphism of the separable closure that keeps the two charts
+// carries the map of functions of each morphism to the map of functions of its
+// image: on the function field of the target both send a function to the
+// image under p of its image under the morphism, and off it both vanish, p
+// fixing zero and carrying that function field onto the function field of the
+// image (ChartAutomorphismActs).
+var ChartAutomorphismPullbackNatural = chartAutomorphismPullbackNaturalThm{family.Add(registry.ProofEntry{
+	Name: "ChartAutomorphismPullbackNatural",
+	Key:  "prop_8b94e6b6519c0aa0",
 	Build: family.Theorem(Statement{
 		Binders: "∀X:geometric_curve_on(A). " +
 			"∀p:permutation(A). " +
 			"∀f:morphism_triple(prod(set(A), prod(set(A), set(A))), A → A). " +
 			"∀s:A.",
 		Hypotheses: []string{
-			"«frobeniusExtends»(p)",
+			"«chartAutomorphism»(p)",
 			"f ∈ «etaleSite».morphisms",
 		},
 		Conclusion: "permutation_map(p, f.map(s)) = " +
@@ -170,50 +110,24 @@ var FrobeniusPullbackNatural = frobeniusPullbackNaturalThm{family.Add(registry.P
 		a *Argument,
 		curveFact Fact,
 		p *Expr[symmetric_group.Permutation[A]],
-		extends Fact,
+		chart Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
-		closed := curveX.Closed
-		sub := curveX.Subfield
-		curve := curveX.Smooth
-		geometric := a.TermAs[Set[A]]("«geometricField»")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
 		automorphism := a.Conjuncts(
-			extends,
+			chart,
 			"p is an automorphism of the separable closure",
-			"which is the Frobenius on the geometric function field")[0]
-		keeps := a.Have(
-			"it maps the two charts onto themselves",
-			"image(permutation_map(p), «geometricChart0») = «geometricChart0» ∧ "+
-				"image(permutation_map(p), «geometricChart1») = «geometricChart1»",
-			By(extends, FrobeniusExtensionKeepsCharts.Read(curveFact).At(p)))
-		acts := GroupPremises(
-			automorphism, keeps, curve_etale_automorphism.ChartAutomorphismActs.Read(curveFact).At(p))
-		separable := a.Have(
-			"the separable closure of the geometric function field is a subfield",
-			"subfield(X.ambient, separable_closure(X.ambient, «geometricField»))",
-			By(
-				closed,
-				sub,
-				curve,
-				geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t),
-				separable_closure.SeparableClosureSubfield.Read(M).At(geometric)))
+			"which maps the first chart onto itself",
+			"and the second")[0]
+		acts := GroupPremises(chart, curve_etale_automorphism.ChartAutomorphismActs.Read(curveFact).At(p))
 		zero := a.Have(
 			"the automorphism fixes zero",
 			"permutation_map(p, X.ambient.zero) = X.ambient.zero",
 			By(
-				separable,
+				etale.ClosureSubfield,
 				automorphism,
-				field_automorphism.AutomorphismFixesUnits.Read(M).At(
+				field_automorphism.AutomorphismFixesUnits.Read(etale.Curve.Ambient).At(
 					a.TermAs[Set[A]]("∅"),
-					a.TermAs[Set[A]]("separable_closure(X.ambient, «geometricField»)"),
+					etale.Closure,
 					p)))
 		a.Show(
 			"on and off the target's function field the two maps agree",

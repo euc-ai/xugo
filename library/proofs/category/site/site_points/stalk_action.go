@@ -413,7 +413,7 @@ var SiteStalkActionModule = siteStalkActionModuleThm{family.Add(registry.ProofEn
 		cat := b.Have(
 			"the base is a category",
 			"category(C)",
-			By(FilteringFunctor.Read(filtering).AsFact(), SiteCopresheafDef))
+			By(CopresheafCategory.Read(FilteringFunctor.Read(filtering))))
 		fibres := b.TermAs[Fun2[A, D, Bool]]("λU:A. F(U).carrier")
 		stalk := b.Conjuncts(
 			b.Have(

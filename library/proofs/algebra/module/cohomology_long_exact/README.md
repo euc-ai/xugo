@@ -25,6 +25,10 @@ the corresponding cycle laws.
 | `DimensionShiftMultiple` | dimension shifting for a multiple: across a map of short exact sequences with a middle term acyclic in degree n + 1, a bound k·z lifting in degree n gives k·c a coboundary in degree n + 1 for a cocycle c of the subcomplex whose image is a coboundary |
 | `CoconnectingRepresentative` | a quotient cocycle lifts to a cochain whose coboundary pulls back to a cocycle lying in the connecting class |
 | `CohomologyTowerIdentity` | an endomorphism of a tower of short exact sequences 0 → Z(k) → G(k) → Z(k + 1) → 0 with 0 → F → G(0) → Z(1) → 0 at its foot, whose middles have no cohomology in positive degrees, and which is the identity on the classes of degree zero of F and of every Z(k), is the identity on the classes of F in every degree |
+| `CoconnectingTowerDef` | `coconnecting_tower(F, Z, G, i, p, ι, m, r)`: the m + 1 connecting maps down a tower 0 → Z(k) → G(k) → Z(k + 1) → 0 (k ≥ 1) with foot 0 → F → G(0) → Z(1) → 0, from $H^r(Z(m+1))$ to $H^{r+m+1}(F)$ |
+| `CoconnectingTowerPositiveIsomorphism` | when the middles have no cohomology in positive degrees, the tower out of a positive degree r is an isomorphism from $H^r(Z(n+1))$ onto $H^{n+r+1}(F)$ |
+| `CoconnectingTowerIsomorphism` | when the middles have no cohomology in positive degrees, the tower from $H^0(Z(n+1))$ to $H^{n+1}(F)$ is a homomorphism onto whose kernel is the image of $H^0(G(n))$ under the projection |
+| `CoconnectingTowerNaturality` | a map of two such towers commutes with the connecting maps down them, with no hypothesis on the middles — card |
 | `CoconnectingZero` | the connecting map keeps the zero class |
 | `CoconnectingInjective`, `CoconnectingOnto` | the connecting map out of degree n is one-to-one when the middle complex has no cohomology in degree n, and onto when it has none in degree n + 1 |
 | `CoconnectingIsomorphism` | with neither, the connecting map is an isomorphism of the cohomology modules |

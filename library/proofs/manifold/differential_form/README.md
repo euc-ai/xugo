@@ -68,7 +68,7 @@ normalization keep those values out of all asserted form laws.
 | `RestrictDef` | `manifold_form_restrict⟨n⟩(T, 𝒜, U, ω)` |
 | `PullbackDef` | `manifold_form_pullback⟨n, m⟩(T, 𝒜, S, ℬ, k, f, ω)` |
 
-## Carriers, extension and restriction
+## Carriers and extension
 
 | Member | Statement |
 |---|---|
@@ -78,8 +78,6 @@ normalization keep those values out of all asserted form laws.
 | `FormAboveDimension` | A form of degree greater than n is the zero family — card |
 | `FormExt` | Agreement on the original atlas determines the entire family — card |
 | `FormAtlasExtension` | Compatible original-atlas components extend uniquely — card |
-| `FormRestrict` | Restriction gives a form on the open submanifold — card |
-| `RestrictionCompose` | Restrictions compose on nested open subsets — card |
 
 ## Wedge and exterior derivative
 
@@ -108,11 +106,15 @@ normalization keep those values out of all asserted form laws.
 | `PullbackLinear` | Pullback is a homomorphism of degree modules — card |
 | `PullbackIdentity` | Identity pullback fixes every form — card |
 | `PullbackCompose` | f* g* = (g ∘ f)* — card |
+| `PullbackFunctionForm` | Pulling back a function's 0-form along a map carrying the source's points into a space with a smooth atlas gives the 0-form of the composite: f*s = s ∘ f in degree 0 |
 | `PullbackWedge` | Pullback preserves wedge — card |
 | `PullbackExteriorDerivative` | Pullback commutes with exterior derivative — card |
 | `PullbackOpenInclusion` | Open inclusion pullback equals restriction — card |
 | `RestrictionWedge` | Restriction preserves wedge — card |
 | `RestrictionExteriorDerivative` | Restriction commutes with exterior derivative — card |
+| `FormRestrict` | Restriction gives a form on the open submanifold — card |
+| `RestrictionCompose` | Restrictions compose on nested open subsets — card |
+| `RestrictionWhole` | Restricting a form to the whole space keeps it |
 | `RestrictionZero` | Restriction of the zero family is the zero family |
 | `RestrictionPullback` | Restricting a pullback to an open subset is the pullback from that subset |
 
@@ -164,6 +166,7 @@ empty, the form is zero and an empty sum gives the same family.
 | `FunctionFormDef` | `manifold_function_form⟨n⟩(T, 𝒜, f)` |
 | `WeightDef` | `manifold_form_weight⟨n⟩(T, 𝒜, f, ω)` |
 | `ExtendZeroDef` | `manifold_form_extend_zero⟨n⟩(T, 𝒜, U, ω)` |
+| `FunctionFormInChart` | A compatible chart reads a function's 0-form at the coordinates of a point of its domain as the function's value there |
 | `FunctionForm` | A smooth scalar function gives a zero-form — card |
 | `FormZeroDegree` | Every zero-form comes from a unique normalized smooth scalar function — card |
 | `WeightAsWedge` | Weighting is wedge multiplication by the corresponding zero-form — card |

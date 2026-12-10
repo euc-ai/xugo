@@ -23,6 +23,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_site"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -34,8 +35,10 @@ import (
 // (MultiplicativeGaloisCohomologyVanishes). The stalk of the units is that
 // Galois module (FieldUnitsStalk), so it has none either
 // (GaloisCohomologyIsomorphism), and neither has the sheaf over E
-// (FieldSiteCohomology). The Čech cohomology of a covering family is then the
-// cohomology of the sheaf (LerayAcyclicCover), which vanishes.
+// (FieldSiteCohomology). The overlaps of a covering family decompose into
+// components over objects (the coverage is decomposable), so its Čech
+// cohomology is the cohomology of the sheaf (LerayAcyclicCover), which
+// vanishes.
 var FieldUnitsAcyclic = fieldUnitsAcyclicThm{family.Add(registry.ProofEntry{
 	Name: "FieldUnitsAcyclic",
 	Key:  "prop_5b052cc962787c71",
@@ -114,13 +117,7 @@ var FieldUnitsAcyclic = fieldUnitsAcyclicThm{family.Add(registry.ProofEntry{
 				"    «units», "+
 				"    λg:morphism_triple(set(A), A → A). g.map)",
 			By(M, closed, base, At(FieldUnitsSheaf, ambient, K)))
-		presheaf := a.Have(
-			"in particular a presheaf",
-			"module_site_presheaf(int_ring, "+
-				"    field_etale_site(M, K), "+
-				"    «units», "+
-				"    λg:morphism_triple(set(A), A → A). g.map)",
-			By(sheaf, site.ModuleSiteSheafDef))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf).AsFact()
 		siteParts := a.Conjuncts(
 			GroupPremises(closed, base, field_etale_site.FieldEtaleSite.Read(M).At(K)),
 			"the coverage decomposes its overlaps",
@@ -139,10 +136,7 @@ var FieldUnitsAcyclic = fieldUnitsAcyclicThm{family.Add(registry.ProofEntry{
 				"    λi:num. field_etale_lifts(M, K), "+
 				"    λi:num. field_etale_push)",
 			By(siteParts[2], nonempty, field_etale_site.FieldEtaleConservative.Read(M).At(K, points)))
-		covers := a.Have(
-			"the covering families are a coverage",
-			"coverage(field_etale_site(M, K), field_etale_coverage(M, K))",
-			By(siteParts[0], cech_complex.DecomposableCoverageDef.At(etale, coverage)))
+		covers := cech_complex.DecomposableCoverageCoverage.Read(siteParts[0])
 		pointed := a.Have(
 			"each copy is a point",
 			Statement{
@@ -346,21 +340,37 @@ var FieldUnitsAcyclic = fieldUnitsAcyclicThm{family.Add(registry.ProofEntry{
 				cechQ := b.TermAs[chain_complex.ComplexOps[Int, Fun[fieldEtaleOverlap, A]]]("«cech»(S)")
 				godementQ := b.TermAs[chain_complex.ComplexOps[Int, Fun[Nat, Set[godementTree]]]]("«godement»(U)")
 				overlaps := b.Have(
-					"over every overlap of S the Godement complex is exact in positive degrees",
-					Statement{
-						Binders: "∀q m:num. " +
-							"∀t:prod(num, num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))).",
-						Hypotheses: []string{
-							"t ∈ overlap_tuples(field_etale_site(M, K), S, q)",
-							"0 < m",
-						},
-						Conclusion: "cocycles(«godement»(overlap_source(field_etale_site(M, K), t)), m) = " +
-							"coboundaries(«godement»(overlap_source(field_etale_site(M, K), t)), m)",
-					},
-					By(
-						field_etale_site.FieldEtaleCategory.Read(M).At(K),
-						godementExact,
-						cech_complex.OverlapSourceObject))
+					"in each degree the overlaps of S decompose into components "+
+						"over which the Godement complex is exact in positive degrees",
+					"∀q:num. "+
+						"∃N:set(prod(num, num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A)))). "+
+						"    overlap_decomposition(field_etale_site(M, K), S, q, N) ∧ "+
+						"    (∀t:prod(num, num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))). "+
+						"    ∀m:num. "+
+						"        t ∈ N ∧ 0 < m ⇒ "+
+						"        cocycles(«godement»(overlap_source(field_etale_site(M, K), t)), m) = "+
+						"        coboundaries(«godement»(overlap_source(field_etale_site(M, K), t)), m))",
+					Derive(func(c *Argument) {
+						c.FixAs[Nat]("q")
+						N, decomposition := c.ObtainAs[Set[fieldEtaleOverlap]](
+							"the overlaps of S of degree q decompose into components, the coverage being decomposable",
+							"∃N:set(prod(num, num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A)))). "+
+								"    overlap_decomposition(field_etale_site(M, K), S, q, N)",
+							By(siteParts[0], given[0], given[1], cech_complex.DecomposableCoverageDef.At(etale, coverage)))
+						within := c.Conjuncts(
+							c.Unfolded(decomposition, cech_complex.OverlapDecompositionDef),
+							"the components are overlap tuples of degree q",
+							"and every overlap tuple factors through exactly one of them")[0]
+						c.Take(N)
+						c.Show(
+							"each component, an overlap tuple, lies over an object, where the Godement complex is exact",
+							By(
+								decomposition,
+								c.Unfolded(within, set_basic.SubsetDef),
+								field_etale_site.FieldEtaleCategory.Read(M).At(K),
+								godementExact,
+								cech_complex.OverlapSourceObject))
+					}))
 				leray := b.Have(
 					"so the Čech cohomology of S is the cohomology of the sheaf over U",
 					"module_isomorphic(int_ring, cohomology_module(«cech»(S), n), cohomology_module(«godement»(U), n))",
@@ -373,6 +383,7 @@ var FieldUnitsAcyclic = fieldUnitsAcyclicThm{family.Add(registry.ProofEntry{
 						overlaps,
 						sheaf_cohomology.SheafCohomologyDef.At(
 							intRing, etale, points, lifts, pushes, units, restriction, U, n),
+						module_homomorphism.IsomorphicOfIsomorphism,
 						At(
 							sheaf_cech_comparison.LerayAcyclicCover,
 							intRing,

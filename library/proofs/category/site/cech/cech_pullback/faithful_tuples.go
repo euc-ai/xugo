@@ -7,6 +7,7 @@ package cech_pullback
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/carrier"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
@@ -298,6 +299,7 @@ var liftedLegs = liftedLegsThm{family.Add(registry.ProofEntry{
 		choice := arg.Have(
 			"a and a' are morphisms into U over the members of the tuple",
 			"∀j:num. j ≤ 1 ⇒ COND(j = 0, a, a') ∈ «into U» ∧ Θ.map(COND(j = 0, a, a')) = fst(snd(«legs», j))",
+			Simp(Fwd(pairs.Snd), Fwd(carrier.PrependEntries), Fwd(carrier.TupleSingleDef)),
 			Derive(func(b *Argument) {
 				b.FixAs[Nat]("j")
 				bound := b.Assume()
@@ -317,8 +319,8 @@ var liftedLegs = liftedLegsThm{family.Add(registry.ProofEntry{
 							By(
 								second,
 								c.Have(
-									"the index is one",
-									"j = 1",
+									"a nonzero index at most one reads the first place of the tail",
+									"j - 1 = 0",
 									ByArith(bound, second)),
 								members,
 								pairs.Fst,
@@ -364,7 +366,8 @@ var liftedLegs = liftedLegsThm{family.Add(registry.ProofEntry{
 		imageEntries := arg.Have(
 			"the image of d has the entries of the tuple",
 			"snd(overlap_image(Θ, d), 0) = (Θ.map(a), h) ∧ snd(overlap_image(Θ, d), 1) = (Θ.map(a'), h')",
-			By(oneNotZero, parts[1], pairs.Snd))
+			Simp(Fwd(parts[1]), Fwd(pairs.Snd), Fwd(carrier.PrependEntries), Fwd(carrier.TupleSingleDef)),
+			ByArith())
 		images := arg.Have(
 			"Θ sends the legs of d to h and h'",
 			"Θ.map(snd(snd(d, 0))) = h ∧ Θ.map(snd(snd(d, 1))) = h'",
@@ -521,10 +524,19 @@ var OverlapDecompositionImage = overlapDecompositionImageThm{family.Add(registry
 					BySets(inK, inKPrime, inTuples)),
 				"c is a tuple of S",
 				"c' is a tuple of S")
-			imageOfC := GroupPremises(
-				functorial, morphisms, tuples[0], cech_complex.FunctorOverlapTuples.At(C, D, Θ, S, p, c))
-			imageOfCPrime := GroupPremises(
-				functorial, morphisms, tuples[1], cech_complex.FunctorOverlapTuples.At(C, D, Θ, S, p, cPrime))
+			imagesOf := arg.Have(
+				"the image of a tuple of S is a tuple of the image family over the image of its object",
+				Statement{
+					Binders: "∀t:prod(num, num → prod(M, M)).",
+					Hypotheses: []string{
+						"t ∈ overlap_tuples(C, S, p)",
+					},
+					Conclusion: "overlap_image(Θ, t) ∈ overlap_tuples(D, image(Θ.map, S), p) ∧ " +
+						"overlap_source(D, overlap_image(Θ, t)) = Θ.obj(overlap_source(C, t))",
+				},
+				By(functorial, morphisms, At(cech_complex.FunctorOverlapTuples, C, D, Θ, S, p)))
+			imageOfC := GroupPremises(tuples[0], imagesOf.At(c))
+			imageOfCPrime := GroupPremises(tuples[1], imagesOf.At(cPrime))
 			composites := arg.Have(
 				"the composite of the first entry of a tuple of S is a morphism into U from the tuple's object",
 				Statement{
@@ -581,8 +593,7 @@ var OverlapDecompositionImage = overlapDecompositionImageThm{family.Add(registry
 					imageD := b.TermAs[imageTuple]("overlap_image(Θ, d)")
 					imageMember := b.TermAs[N]("fst(snd(overlap_image(Θ, d), 0))")
 					imageLeg := b.TermAs[N]("snd(snd(overlap_image(Θ, d), 0))")
-					imageOfD := GroupPremises(
-						functorial, morphisms, tuple, cech_complex.FunctorOverlapTuples.At(C, D, Θ, S, p, d))
+					imageOfD := GroupPremises(tuple, imagesOf.At(d))
 					first := b.Have(
 						"the first entry of d is a member of S and a leg into its source",
 						"fst(snd(d, 0)) ∈ S ∧ "+
@@ -793,12 +804,7 @@ var OverlapDecompositionImage = overlapDecompositionImageThm{family.Add(registry
 					Conclusion: "overlap_image(Θ, t) ∈ overlap_tuples(D, image(Θ.map, S), p) ∧ " +
 						"overlap_source(D, overlap_image(Θ, t)) = Θ.obj(overlap_source(C, t))",
 				},
-				Derive(func(b *Argument) {
-					t := b.FixAs[overlapTuple]("t")
-					b.Show(
-						"a functor carries tuples to tuples",
-						By(b.Assume(), functorial, morphisms, cech_complex.FunctorOverlapTuples.At(C, D, Θ, S, p, t)))
-				}))
+				By(functorial, morphisms, At(cech_complex.FunctorOverlapTuples, C, D, Θ, S, p)))
 			withinTuples := arg.Have(
 				"so the images of the tuples of K are tuples of the image family",
 				"image(overlap_image(Θ), K) ⊆ overlap_tuples(D, image(Θ.map, S), p)",

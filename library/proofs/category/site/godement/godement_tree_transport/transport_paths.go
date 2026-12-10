@@ -1141,12 +1141,7 @@ var godementPushedPathValid = godementPushedPathValidThm{family.Add(registry.Pro
 							"the point index",
 							"the lift at the morphism source")
 						point := d.Simplified(GroupPremises(entries[0], h[1].At(i)))
-						law := d.Conjuncts(
-							d.Unfolded(point, site_points.SiteCopresheafDef),
-							"the category",
-							"lift membership",
-							"identity compatibility",
-							"composition compatibility")[1]
+						law := site_points.CopresheafPushes.Read(point).AsFact()
 						pushed := d.Have(
 							"the pushed lift belongs to the refinement target",
 							"a(fst(snd(p,j)),g(godement_chain_prefix(p,j)),snd(snd(p,j)))∈P(fst(snd(p,j)),t( "+
@@ -1265,12 +1260,7 @@ var godementPullSourcePath = godementPullSourcePathThm{family.Add(registry.Proof
 							"site_point(C,J,P(fst(snd(c,0))),a(fst(snd(c,0))))",
 							By(start, h[0].At(i)))
 						cop := site_points.FilteringFunctor.Read(site_points.SitePointFiltering.Read(point)).AsFact()
-						push := d.Conjuncts(
-							d.Unfolded(cop, site_points.SiteCopresheafDef),
-							"the category",
-							"pushforward membership",
-							"identity pushforward",
-							"composition pushforward")[1]
+						push := site_points.CopresheafPushes.Read(cop).AsFact()
 						pushed := d.Have(
 							"the pushed lift lies over the target of the arrow",
 							"a(fst(snd(c,0)),f,snd(snd(c,0)))∈P(fst(snd(c,0)),C.target(f))",

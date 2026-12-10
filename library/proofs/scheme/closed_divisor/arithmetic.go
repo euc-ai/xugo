@@ -17,7 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/signed_power"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_degree"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
@@ -872,7 +872,7 @@ var ClosedDivisorAdd = closedDivisorAddThm{family.Add(registry.ProofEntry{
 				"the integers are a commutative monoid under addition",
 				"comm_monoid_on(𝕌, int_add, 0)",
 				By(
-					int_real_lift.AddMonoid,
+					int_ring.AddMonoid,
 					comm_monoid.CommMonoidOnUniverse.At(a.TermAs[Fun2[Int, Int, Int]]("int_add"), a.TermAs[Int]("0"))))
 			degreeLaws := a.Have(
 				"each point reads an integer additively by multiplying with its degree",
@@ -890,7 +890,7 @@ var ClosedDivisorAdd = closedDivisorAddThm{family.Add(registry.ProofEntry{
 					b.Assume()
 					b.Show(
 						"integers multiply and distribute",
-						By(Normalized, set_basic.InUniv, int_real_lift.MulLeftZero, int_real_lift.RightDistrib))
+						By(Normalized, set_basic.InUniv, int_ring.MulLeftZero, int_ring.RightDistrib))
 				}))
 			degree := a.Have(
 				"the degree of D + E is the sum of the two degrees",
@@ -1196,7 +1196,7 @@ var ClosedDivisorPoint = closedDivisorPointThm{family.Add(registry.ProofEntry{
 				"the integers are a commutative monoid under addition",
 				"comm_monoid_on(𝕌, int_add, 0)",
 				By(
-					int_real_lift.AddMonoid,
+					int_ring.AddMonoid,
 					comm_monoid.CommMonoidOnUniverse.At(a.TermAs[Fun2[Int, Int, Int]]("int_add"), a.TermAs[Int]("0"))))
 			offDegree := a.Have(
 				"with P off the support the multiple is zero, and its term at P vanishes",
@@ -1213,7 +1213,7 @@ var ClosedDivisorPoint = closedDivisorPointThm{family.Add(registry.ProofEntry{
 					b.Show(
 						"zero times the degree of P vanishes",
 						vanishes.Rw(),
-						By(int_real_lift.MulLeftZero))
+						By(int_ring.MulLeftZero))
 				}))
 			termIsInteger := a.Have(
 				"the term at P is an integer",

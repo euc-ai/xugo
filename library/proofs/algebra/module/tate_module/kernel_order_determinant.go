@@ -22,7 +22,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/adic_integers"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -562,7 +562,7 @@ func tateLayerPresentation(
 				fDef,
 				vDef,
 				jDef,
-				matrix.MatrixColumnMapLinear.Read(int_real_lift.CommRingOn).At(n, B),
+				matrix.MatrixColumnMapLinear.Read(int_ring.CommRingOn).At(n, B),
 				At(module_homomorphism.HomIn, integers, V, V, F)))
 		stable := s.Have(
 			"the endomorphism preserves the layer because it commutes with evaluation",
@@ -673,7 +673,7 @@ var IntegerMatrixQuotientTorsion = integerMatrixQuotientTorsionThm{family.Add(re
 					h[1],
 					h[2],
 					matrix.MatrixColumnMapLinear.At(a.TermAs[module_record.RingOps[Int]]("int_ring"), n, B),
-					int_real_lift.CommRingOn))
+					int_ring.CommRingOn))
 			index := a.Have(
 				"the column lattice has index equal to the absolute determinant",
 				"finite(left_cosets(V.add, V.carrier, image(f, V.carrier))) ∧ "+

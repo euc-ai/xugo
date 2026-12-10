@@ -30,13 +30,10 @@ var FieldArrowGenericLift = fieldArrowGenericLiftThm{family.Add(registry.ProofEn
 		},
 		Conclusion: "«lift»(g, V) ∈ «placeLifts»(«separableField».carrier, V)",
 	}, func(a *Argument, x Fact, V *Expr[etaleChart], g *Expr[fieldArrow], object, arrow, target Fact) {
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		F, G, closure, t := etale.Separable, etale.Geometric, etale.Closure, etale.Coordinate
+		chart0, chart1 := etale.Chart0, etale.Chart1
 		ambient := a.TermAs[FieldOps[A]]("X.ambient")
-		F := a.TermAs[FieldOps[A]]("«separableField»")
-		G := a.TermAs[Set[A]]("«geometricField»")
-		closure := a.TermAs[Set[A]]("separable_closure(X.ambient, «geometricField»)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-		t := a.TermAs[A]("X.coordinate")
 		source := a.TermAs[Set[A]]("g.source")
 		functionRing := a.TermAs[RingOps[A]]("«functionRing»(V)")
 		separableRing := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
@@ -61,7 +58,7 @@ var FieldArrowGenericLift = fieldArrowGenericLiftThm{family.Add(registry.ProofEn
 				"function field of V, the map is a ring homomorphism",
 			"ring_homomorphism(«functionRing»(V), field_ring(«separableField»), «lift»(g, V))",
 			By(
-				curve_etale_objects.SeparableFieldOn.Read(x),
+				etale.Field,
 				target,
 				separable,
 				embedding,
@@ -79,7 +76,7 @@ var FieldArrowGenericLift = fieldArrowGenericLiftThm{family.Add(registry.ProofEn
 				"«geometricChart0» ∪ «geometricChart1» ⊆ etale_chart_field(«separableField», V)",
 			BySets(
 				CurveEtaleSite.Read(x),
-				curve_etale_objects.SeparableFieldOn.Read(x),
+				etale.Field,
 				object,
 				curve_etale_objects.EtaleCategoryObjectIff,
 				curve_etale_objects.EtaleChartPairRings.At(

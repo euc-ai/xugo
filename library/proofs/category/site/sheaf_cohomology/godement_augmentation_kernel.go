@@ -39,21 +39,15 @@ var GodementAugmentationKernelIsomorphism = godementAugmentationKernelIsomorphis
 			"module_site_sheaf(R, C, J, F, res)",
 			"U ∈ C.objects",
 		},
-		Conclusion: "module_isomorphism(R, F(U), «Kzero», «unit»)",
+		Conclusion: "module_isomorphism(R, F(U), «godementCycleSheaf»(0, U), «unit»)",
 		Abbrev: Abbrev{
 			{Name: "Q", Text: "λU:A. godement_complex(R, C, X, P, a, F, res, U)"},
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«godementTerm»(n + 1, U).zero, " +
-				"        «godementTerm»(n, U).carrier, " +
-				"        «godementDifferential»(n, U))"},
-			{Name: "cycleSheaf", Text: "λn:num. λU:A. restrict_module(«godementTerm»(n, U), «cycles»(n, U))"},
 			{Name: "pad", Text: "λU:A. " +
 				"λn:num. " +
 				"λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
 				"λm:num. " +
 				"    COND(m = n, s, «godementTerm»(m, U).zero)"},
 			{Name: "Qat", Text: "«Q»(U)"},
-			{Name: "Kzero", Text: "«cycleSheaf»(0, U)"},
 			{Name: "Zzero", Text: "restrict_module(complex_module(«Qat», 0), cocycles(«Qat», 0))"},
 			{Name: "eval", Text: "λγ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). γ(0)"},
 			{Name: "unit", Text: "godement_unit(R, C, X, P, a, F, res, U)"},
@@ -78,9 +72,9 @@ var GodementAugmentationKernelIsomorphism = godementAugmentationKernelIsomorphis
 		P0 := b.TermAs[ModuleOps[B, Class]]("«godementTerm»(0,U)")
 		C0 := b.TermAs[ModuleOps[B, Cochain]]("complex_module(«Qat»,0)")
 		Z0 := b.TermAs[ModuleOps[B, Cochain]]("«Zzero»")
-		K0 := b.TermAs[ModuleOps[B, Class]]("«Kzero»")
+		K0 := b.TermAs[ModuleOps[B, Class]]("«godementCycleSheaf»(0, U)")
 		Zs := b.TermAs[Set[Cochain]]("cocycles(«Qat»,0)")
-		Ks := b.TermAs[Set[Class]]("«cycles»(0,U)")
+		Ks := b.TermAs[Set[Class]]("«godementCycles»(0,U)")
 		ev := b.TermAs[Fun[Cochain, Class]]("«eval»")
 		aug := b.TermAs[Fun[D, Cochain]]("«aug»")
 		zero := b.TermAs[Nat]("0")
@@ -89,10 +83,7 @@ var GodementAugmentationKernelIsomorphism = godementAugmentationKernelIsomorphis
 			"the degree after zero is one",
 			"0+1=1",
 			ByArith())
-		presheaf := b.Have(
-			"the sheaf of coefficients is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(b.Unfolded(sheaf, site.ModuleSiteSheafDef)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf)
 		complex := b.Have(
 			"Godement sections form a cochain complex on U",
 			"cochain_complex(R,«Qat»)",
@@ -117,8 +108,8 @@ var GodementAugmentationKernelIsomorphism = godementAugmentationKernelIsomorphis
 						presheaf,
 						obj,
 						At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, m),
-						site.ModuleSiteSheafDef.At(R, C, J, level, r),
-						site.ModuleSitePresheafDef.At(R, C, level, r)))
+						site.ModuleSheafPresheaf.At(R, C, J, level, r),
+						site.ModulePresheafModule.At(R, C, level, r, U)))
 			}))
 		linear := b.Have(
 			"the term differential is linear on the section module",
@@ -130,7 +121,7 @@ var GodementAugmentationKernelIsomorphism = godementAugmentationKernelIsomorphis
 			By(At(cochain_complex.CocyclesSubmodule.Read(complex), zero)))
 		Ksub := b.Have(
 			"the kernel of the term differential is a submodule",
-			"submodule(R,«godementTerm»(0,U),«cycles»(0,U))",
+			"submodule(R,«godementTerm»(0,U),«godementCycles»(0,U))",
 			By(module_homomorphism.KernelSubmodule.Read(linear)))
 		fullIso := b.Have(
 			"the degree zero cochain is its degree zero coordinate",
@@ -146,7 +137,7 @@ var GodementAugmentationKernelIsomorphism = godementAugmentationKernelIsomorphis
 			"evaluation is onto")[0]
 		toKernel := b.Have(
 			"every zero cocycle has its active coordinate in the term kernel",
-			"image(«eval»,cocycles(«Qat»,0))⊆«cycles»(0,U)",
+			"image(«eval»,cocycles(«Qat»,0))⊆«godementCycles»(0,U)",
 			Simp(Fwd(set_basic.SubsetDef)),
 			Derive(func(c *Argument) {
 				c.FixAs[Class]("s")
@@ -211,7 +202,7 @@ var GodementAugmentationKernelIsomorphism = godementAugmentationKernelIsomorphis
 			}))
 		onto := b.Have(
 			"each element of the term kernel pads to a zero cocycle",
-			"«cycles»(0,U)⊆image(«eval»,cocycles(«Qat»,0))",
+			"«godementCycles»(0,U)⊆image(«eval»,cocycles(«Qat»,0))",
 			Simp(Fwd(set_basic.SubsetDef)),
 			Derive(func(c *Argument) {
 				s := c.FixAs[Class]("s")
@@ -231,11 +222,11 @@ var GodementAugmentationKernelIsomorphism = godementAugmentationKernelIsomorphis
 			}))
 		image := b.Have(
 			"the cocycle image equals the term differential kernel",
-			"image(«eval»,cocycles(«Qat»,0))=«cycles»(0,U)",
+			"image(«eval»,cocycles(«Qat»,0))=«godementCycles»(0,U)",
 			By(toKernel, onto, set_order.SubsetAntisym))
 		restricted := b.Have(
 			"evaluation identifies zero cocycles with the term kernel",
-			"module_isomorphism(R,«Zzero»,«Kzero»,«eval»)",
+			"module_isomorphism(R,«Zzero»,«godementCycleSheaf»(0, U),«eval»)",
 			By(
 				fullIso,
 				Zsub,
@@ -251,7 +242,7 @@ var GodementAugmentationKernelIsomorphism = godementAugmentationKernelIsomorphis
 			By(cover, points, sheaf, obj, At(SheafCohomologyZero, R, C, J, X, P, a, F, res, U)))
 		comp := b.Have(
 			"evaluation of the augmentation is an isomorphism",
-			"module_isomorphism(R,F(U),«Kzero»,«eval» ∘ «aug»)",
+			"module_isomorphism(R,F(U),«godementCycleSheaf»(0, U),«eval» ∘ «aug»)",
 			By(first, restricted, At(module_homomorphism.IsomorphismCompose, R, F.Apply(U), Z0, K0, aug, ev)))
 		agree := b.Have(
 			"the composite is the degree-zero Godement unit",

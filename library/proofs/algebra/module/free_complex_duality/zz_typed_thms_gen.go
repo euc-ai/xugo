@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package free_complex_duality — based chain complexes, their duals with coefficients in a module, and the long exact sequence of a split zigzag.
+// Package free_complex_duality — based chain complexes, their duals with coefficients in a module, the long exact sequence of a split zigzag, and the universal coefficient theorem over a field.
 package free_complex_duality
 
 import (
@@ -82,6 +82,37 @@ func (th basedAcyclicContractibleThm) Read[S interface {
 	BasedChainComplexStructure | proof.AnyStructure
 }, Car0 on.Carrier](instance proof.Instance[S, Car0]) basedAcyclicContractibleReading[Car0] {
 	return basedAcyclicContractibleReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+type basedBoundaryInCoordinatesHomThm struct{ entry *registry.ProofEntry }
+
+func (th basedBoundaryInCoordinatesHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th basedBoundaryInCoordinatesHomThm) DepName() string { return th.entry.Name }
+
+func (th basedBoundaryInCoordinatesHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th basedBoundaryInCoordinatesHomThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI)
+}
+
+func (th basedBoundaryInCoordinatesHomThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(R, P, S, e, r, n)
+}
+
+type basedBoundaryInCoordinatesHomReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th basedBoundaryInCoordinatesHomReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th basedBoundaryInCoordinatesHomThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) basedBoundaryInCoordinatesHomReading[Car0] {
+	return basedBoundaryInCoordinatesHomReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th basedBoundaryInCoordinatesHomReading[Car0]) At(n Typed[Nat]) Fact {
+	return th.fact.At(n)
 }
 
 type basedChainComplexThm struct{ *registry.Structure }
@@ -185,6 +216,37 @@ func (th basedCoordinatesHomReading[Car0]) At(n Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
+type basedCoordinatesInThm struct{ entry *registry.ProofEntry }
+
+func (th basedCoordinatesInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th basedCoordinatesInThm) DepName() string { return th.entry.Name }
+
+func (th basedCoordinatesInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th basedCoordinatesInThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI)
+}
+
+func (th basedCoordinatesInThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], n Typed[Nat], x Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(R, P, S, e, r, n, x)
+}
+
+type basedCoordinatesInReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th basedCoordinatesInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th basedCoordinatesInThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) basedCoordinatesInReading[Car0] {
+	return basedCoordinatesInReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th basedCoordinatesInReading[Car0]) At[Type1 TypePhantom](n Typed[Nat], x Typed[Type1]) Fact {
+	return th.fact.At(n, x)
+}
+
 type basedExpandCoordinatesThm struct{ entry *registry.ProofEntry }
 
 func (th basedExpandCoordinatesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -245,6 +307,99 @@ func (th basedExpandHomThm) Read[S interface {
 
 func (th basedExpandHomReading[Car0]) At(n Typed[Nat]) Fact {
 	return th.fact.At(n)
+}
+
+type basedExpandInThm struct{ entry *registry.ProofEntry }
+
+func (th basedExpandInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th basedExpandInThm) DepName() string { return th.entry.Name }
+
+func (th basedExpandInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th basedExpandInThm) Inst(bindA, bindB, bindI TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI)
+}
+
+func (th basedExpandInThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], n Typed[Nat], v Typed[Fun[Type2, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2]()).At(R, P, S, e, r, n, v)
+}
+
+type basedExpandInReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th basedExpandInReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th basedExpandInThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) basedExpandInReading[Car0] {
+	return basedExpandInReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th basedExpandInReading[Car0]) At[Type0, Type2 TypePhantom](n Typed[Nat], v Typed[Fun[Type2, Type0]]) Fact {
+	return th.fact.At(n, v)
+}
+
+type basedMapExpandCoordinatesThm struct{ entry *registry.ProofEntry }
+
+func (th basedMapExpandCoordinatesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th basedMapExpandCoordinatesThm) DepName() string { return th.entry.Name }
+
+func (th basedMapExpandCoordinatesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th basedMapExpandCoordinatesThm) Inst(bindA, bindB, bindI, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI, bindD, bindE)
+}
+
+func (th basedMapExpandCoordinatesThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], Q Typed[ComplexOps[Type0, Type3]], S_ Typed[Fun2[Nat, Type4, Bool]], e_ Typed[Fun2[Nat, Fun[Type4, Type0], Type3]], r_ Typed[Fun3[Nat, Type3, Type4, Type0]], m, n Typed[Nat], g Typed[Fun[Type1, Type3]], v Typed[Fun[Type2, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, P, S, e, r, Q, S_, e_, r_, m, n, g, v)
+}
+
+type basedMapExpandCoordinatesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th basedMapExpandCoordinatesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th basedMapExpandCoordinatesThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) basedMapExpandCoordinatesReading[Car0] {
+	return basedMapExpandCoordinatesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th basedMapExpandCoordinatesReading[Car0]) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](Q Typed[ComplexOps[Type0, Type3]], S_ Typed[Fun2[Nat, Type4, Bool]], e_ Typed[Fun2[Nat, Fun[Type4, Type0], Type3]], r_ Typed[Fun3[Nat, Type3, Type4, Type0]], m, n Typed[Nat], g Typed[Fun[Type1, Type3]], v Typed[Fun[Type2, Type0]]) Fact {
+	return th.fact.At(Q, S_, e_, r_, m, n, g, v)
+}
+
+type basedMapInCoordinatesHomThm struct{ entry *registry.ProofEntry }
+
+func (th basedMapInCoordinatesHomThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th basedMapInCoordinatesHomThm) DepName() string { return th.entry.Name }
+
+func (th basedMapInCoordinatesHomThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th basedMapInCoordinatesHomThm) Inst(bindA, bindB, bindI, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI, bindD, bindE)
+}
+
+func (th basedMapInCoordinatesHomThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], Q Typed[ComplexOps[Type0, Type3]], S_ Typed[Fun2[Nat, Type4, Bool]], e_ Typed[Fun2[Nat, Fun[Type4, Type0], Type3]], r_ Typed[Fun3[Nat, Type3, Type4, Type0]], m, n Typed[Nat], g Typed[Fun[Type1, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, P, S, e, r, Q, S_, e_, r_, m, n, g)
+}
+
+type basedMapInCoordinatesHomReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th basedMapInCoordinatesHomReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th basedMapInCoordinatesHomThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) basedMapInCoordinatesHomReading[Car0] {
+	return basedMapInCoordinatesHomReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th basedMapInCoordinatesHomReading[Car0]) At[Type0, Type1, Type3, Type4 TypePhantom](Q Typed[ComplexOps[Type0, Type3]], S_ Typed[Fun2[Nat, Type4, Bool]], e_ Typed[Fun2[Nat, Fun[Type4, Type0], Type3]], r_ Typed[Fun3[Nat, Type3, Type4, Type0]], m, n Typed[Nat], g Typed[Fun[Type1, Type3]]) Fact {
+	return th.fact.At(Q, S_, e_, r_, m, n, g)
 }
 
 type basedQuasiIsomorphismHomotopyEquivalenceThm struct{ entry *registry.ProofEntry }
@@ -416,6 +571,68 @@ func (th freeComplexBasedThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindI[Type1]()).At(R, S, d)
 }
 
+type freeDualCoboundariesKillCyclesThm struct{ entry *registry.ProofEntry }
+
+func (th freeDualCoboundariesKillCyclesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeDualCoboundariesKillCyclesThm) DepName() string { return th.entry.Name }
+
+func (th freeDualCoboundariesKillCyclesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeDualCoboundariesKillCyclesThm) Inst(bindA, bindB, bindI, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI, bindC)
+}
+
+func (th freeDualCoboundariesKillCyclesThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], c Typed[Fun[Type2, Type3]], z Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindC[Type3]()).At(R, P, S, e, r, N, k, c, z)
+}
+
+type freeDualCoboundariesKillCyclesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th freeDualCoboundariesKillCyclesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th freeDualCoboundariesKillCyclesThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) freeDualCoboundariesKillCyclesReading[Car0] {
+	return freeDualCoboundariesKillCyclesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th freeDualCoboundariesKillCyclesReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], c Typed[Fun[Type2, Type3]], z Typed[Type1]) Fact {
+	return th.fact.At(N, k, c, z)
+}
+
+type freeDualCoboundaryPairingThm struct{ entry *registry.ProofEntry }
+
+func (th freeDualCoboundaryPairingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeDualCoboundaryPairingThm) DepName() string { return th.entry.Name }
+
+func (th freeDualCoboundaryPairingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeDualCoboundaryPairingThm) Inst(bindA, bindB, bindI, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI, bindC)
+}
+
+func (th freeDualCoboundaryPairingThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], c Typed[Fun[Type2, Type3]], y Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindC[Type3]()).At(R, P, S, e, r, N, k, c, y)
+}
+
+type freeDualCoboundaryPairingReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th freeDualCoboundaryPairingReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th freeDualCoboundaryPairingThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) freeDualCoboundaryPairingReading[Car0] {
+	return freeDualCoboundaryPairingReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th freeDualCoboundaryPairingReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], c Typed[Fun[Type2, Type3]], y Typed[Type1]) Fact {
+	return th.fact.At(N, k, c, y)
+}
+
 type freeDualCochainComplexThm struct{ entry *registry.ProofEntry }
 
 func (th freeDualCochainComplexThm) Entry() *registry.ProofEntry { return th.entry }
@@ -478,6 +695,68 @@ func (th freeDualCochainMapReading[Car0]) At[Type0, Type1, Type3, Type4, Type5 T
 	return th.fact.At(N, Q, S_, e_, r_, f)
 }
 
+type freeDualCocycleDescendsThm struct{ entry *registry.ProofEntry }
+
+func (th freeDualCocycleDescendsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeDualCocycleDescendsThm) DepName() string { return th.entry.Name }
+
+func (th freeDualCocycleDescendsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeDualCocycleDescendsThm) Inst(bindA, bindB, bindI, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI, bindC)
+}
+
+func (th freeDualCocycleDescendsThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], c Typed[Fun[Type2, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindC[Type3]()).At(R, P, S, e, r, N, k, c)
+}
+
+type freeDualCocycleDescendsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th freeDualCocycleDescendsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th freeDualCocycleDescendsThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) freeDualCocycleDescendsReading[Car0] {
+	return freeDualCocycleDescendsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th freeDualCocycleDescendsReading[Car0]) At[Type0, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], c Typed[Fun[Type2, Type3]]) Fact {
+	return th.fact.At(N, k, c)
+}
+
+type freeDualCocyclesKillBoundariesThm struct{ entry *registry.ProofEntry }
+
+func (th freeDualCocyclesKillBoundariesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeDualCocyclesKillBoundariesThm) DepName() string { return th.entry.Name }
+
+func (th freeDualCocyclesKillBoundariesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeDualCocyclesKillBoundariesThm) Inst(bindA, bindB, bindI, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI, bindC)
+}
+
+func (th freeDualCocyclesKillBoundariesThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], c Typed[Fun[Type2, Type3]], b Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindC[Type3]()).At(R, P, S, e, r, N, k, c, b)
+}
+
+type freeDualCocyclesKillBoundariesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th freeDualCocyclesKillBoundariesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th freeDualCocyclesKillBoundariesThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) freeDualCocyclesKillBoundariesReading[Car0] {
+	return freeDualCocyclesKillBoundariesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th freeDualCocyclesKillBoundariesReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], c Typed[Fun[Type2, Type3]], b Typed[Type1]) Fact {
+	return th.fact.At(N, k, c, b)
+}
+
 type freeDualCoefficientShortExactThm struct{ entry *registry.ProofEntry }
 
 func (th freeDualCoefficientShortExactThm) Entry() *registry.ProofEntry { return th.entry }
@@ -527,6 +806,73 @@ func (th freeDualComplexDefThm) Inst(bindA, bindC, bindB, bindI TypeBinding) Fac
 
 func (th freeDualComplexDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], N Typed[ModuleOps[Type0, Type1]], P Typed[ComplexOps[Type0, Type2]], S Typed[Fun2[Nat, Type3, Bool]], e Typed[Fun2[Nat, Fun[Type3, Type0], Type2]], r Typed[Fun3[Nat, Type2, Type3, Type0]]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindI[Type3]()).At(R, N, P, S, e, r)
+}
+
+type freeDualComplexModuleThm struct{ entry *registry.ProofEntry }
+
+func (th freeDualComplexModuleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeDualComplexModuleThm) DepName() string { return th.entry.Name }
+
+func (th freeDualComplexModuleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeDualComplexModuleThm) Inst(bindA, bindC, bindB, bindI TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindB, bindI)
+}
+
+func (th freeDualComplexModuleThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], N Typed[ModuleOps[Type0, Type1]], P Typed[ComplexOps[Type0, Type2]], S Typed[Fun2[Nat, Type3, Bool]], e Typed[Fun2[Nat, Fun[Type3, Type0], Type2]], r Typed[Fun3[Nat, Type2, Type3, Type0]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindI[Type3]()).At(R, N, P, S, e, r, n)
+}
+
+type freeDualEvaluationDefThm struct{ entry *registry.ProofEntry }
+
+func (th freeDualEvaluationDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeDualEvaluationDefThm) DepName() string { return th.entry.Name }
+
+func (th freeDualEvaluationDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeDualEvaluationDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th freeDualEvaluationDefThm) Inst(bindA, bindC, bindB, bindI TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindB, bindI)
+}
+
+func (th freeDualEvaluationDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], N Typed[ModuleOps[Type0, Type1]], P Typed[ComplexOps[Type0, Type2]], r Typed[Fun3[Nat, Type2, Type3, Type0]], k Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindI[Type3]()).At(R, N, P, r, k)
+}
+
+type freeDualEvaluationOfClassesThm struct{ entry *registry.ProofEntry }
+
+func (th freeDualEvaluationOfClassesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeDualEvaluationOfClassesThm) DepName() string { return th.entry.Name }
+
+func (th freeDualEvaluationOfClassesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeDualEvaluationOfClassesThm) Inst(bindA, bindB, bindI, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI, bindC)
+}
+
+func (th freeDualEvaluationOfClassesThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], c Typed[Fun[Type2, Type3]], z Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindC[Type3]()).At(R, P, S, e, r, N, k, c, z)
+}
+
+type freeDualEvaluationOfClassesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th freeDualEvaluationOfClassesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th freeDualEvaluationOfClassesThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) freeDualEvaluationOfClassesReading[Car0] {
+	return freeDualEvaluationOfClassesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th freeDualEvaluationOfClassesReading[Car0]) At[Type0, Type1, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], c Typed[Fun[Type2, Type3]], z Typed[Type1]) Fact {
+	return th.fact.At(N, k, c, z)
 }
 
 type freeDualHomotopyThm struct{ entry *registry.ProofEntry }
@@ -589,6 +935,37 @@ func (th freeDualHomotopyEquivalenceThm) Read[S interface {
 
 func (th freeDualHomotopyEquivalenceReading[Car0]) At[Type0, Type1, Type3, Type4, Type5 TypePhantom](N Typed[ModuleOps[Type0, Type3]], Q Typed[ComplexOps[Type0, Type4]], S_ Typed[Fun2[Nat, Type5, Bool]], e_ Typed[Fun2[Nat, Fun[Type5, Type0], Type4]], r_ Typed[Fun3[Nat, Type4, Type5, Type0]], f Typed[Fun2[Nat, Type1, Type4]], g Typed[Fun2[Nat, Type4, Type1]]) Fact {
 	return th.fact.At(N, Q, S_, e_, r_, f, g)
+}
+
+type freeDualKillingCyclesIsCoboundaryThm struct{ entry *registry.ProofEntry }
+
+func (th freeDualKillingCyclesIsCoboundaryThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeDualKillingCyclesIsCoboundaryThm) DepName() string { return th.entry.Name }
+
+func (th freeDualKillingCyclesIsCoboundaryThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeDualKillingCyclesIsCoboundaryThm) Inst(bindA, bindB, bindI, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI, bindC)
+}
+
+func (th freeDualKillingCyclesIsCoboundaryThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], N Typed[ModuleOps[Type0, Type3]], inv Typed[Fun[Type0, Type0]], k Typed[Nat], c Typed[Fun[Type2, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindC[Type3]()).At(R, P, S, e, r, N, inv, k, c)
+}
+
+type freeDualKillingCyclesIsCoboundaryReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th freeDualKillingCyclesIsCoboundaryReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th freeDualKillingCyclesIsCoboundaryThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) freeDualKillingCyclesIsCoboundaryReading[Car0] {
+	return freeDualKillingCyclesIsCoboundaryReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th freeDualKillingCyclesIsCoboundaryReading[Car0]) At[Type0, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type3]], inv Typed[Fun[Type0, Type0]], k Typed[Nat], c Typed[Fun[Type2, Type3]]) Fact {
+	return th.fact.At(N, inv, k, c)
 }
 
 type freeDualMapComposeThm struct{ entry *registry.ProofEntry }
@@ -673,6 +1050,99 @@ func (th freeDualMapIdentityReading[Car0]) At[Type0, Type2, Type3 TypePhantom](N
 	return th.fact.At(N, m, w)
 }
 
+type freeDualPairingBilinearThm struct{ entry *registry.ProofEntry }
+
+func (th freeDualPairingBilinearThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeDualPairingBilinearThm) DepName() string { return th.entry.Name }
+
+func (th freeDualPairingBilinearThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeDualPairingBilinearThm) Inst(bindA, bindB, bindI, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI, bindC)
+}
+
+func (th freeDualPairingBilinearThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], N Typed[ModuleOps[Type0, Type3]], k Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindC[Type3]()).At(R, P, S, e, r, N, k)
+}
+
+type freeDualPairingBilinearReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th freeDualPairingBilinearReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th freeDualPairingBilinearThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) freeDualPairingBilinearReading[Car0] {
+	return freeDualPairingBilinearReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th freeDualPairingBilinearReading[Car0]) At[Type0, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type3]], k Typed[Nat]) Fact {
+	return th.fact.At(N, k)
+}
+
+type freeDualPairingDeterminesThm struct{ entry *registry.ProofEntry }
+
+func (th freeDualPairingDeterminesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeDualPairingDeterminesThm) DepName() string { return th.entry.Name }
+
+func (th freeDualPairingDeterminesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeDualPairingDeterminesThm) Inst(bindA, bindB, bindI, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI, bindC)
+}
+
+func (th freeDualPairingDeterminesThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], c, d Typed[Fun[Type2, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindC[Type3]()).At(R, P, S, e, r, N, k, c, d)
+}
+
+type freeDualPairingDeterminesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th freeDualPairingDeterminesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th freeDualPairingDeterminesThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) freeDualPairingDeterminesReading[Car0] {
+	return freeDualPairingDeterminesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th freeDualPairingDeterminesReading[Car0]) At[Type0, Type2, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], c, d Typed[Fun[Type2, Type3]]) Fact {
+	return th.fact.At(N, k, c, d)
+}
+
+type freeDualPairingRepresentsThm struct{ entry *registry.ProofEntry }
+
+func (th freeDualPairingRepresentsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeDualPairingRepresentsThm) DepName() string { return th.entry.Name }
+
+func (th freeDualPairingRepresentsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeDualPairingRepresentsThm) Inst(bindA, bindB, bindI, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI, bindC)
+}
+
+func (th freeDualPairingRepresentsThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], f Typed[Fun[Type1, Type3]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindC[Type3]()).At(R, P, S, e, r, N, k, f)
+}
+
+type freeDualPairingRepresentsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th freeDualPairingRepresentsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th freeDualPairingRepresentsThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) freeDualPairingRepresentsReading[Car0] {
+	return freeDualPairingRepresentsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th freeDualPairingRepresentsReading[Car0]) At[Type0, Type1, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type3]], k Typed[Nat], f Typed[Fun[Type1, Type3]]) Fact {
+	return th.fact.At(N, k, f)
+}
+
 type freeDualQuasiIsomorphismThm struct{ entry *registry.ProofEntry }
 
 func (th freeDualQuasiIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
@@ -733,6 +1203,37 @@ func (th freeDualSplitShortExactThm) Read[S interface {
 
 func (th freeDualSplitShortExactReading[Car0, Car1]) At[Type0, Type2, Type3, Type4, Type5, Type6, Type7 TypePhantom](P_ Typed[ComplexOps[Type0, Type2]], P Typed[ComplexOps[Type0, Type3]], P__ Typed[ComplexOps[Type0, Type4]], S_1 Typed[Fun2[Nat, Type5, Bool]], e_1 Typed[Fun2[Nat, Fun[Type5, Type0], Type2]], r_1 Typed[Fun3[Nat, Type2, Type5, Type0]], S_2 Typed[Fun2[Nat, Type6, Bool]], e_2 Typed[Fun2[Nat, Fun[Type6, Type0], Type3]], r_2 Typed[Fun3[Nat, Type3, Type6, Type0]], S_3 Typed[Fun2[Nat, Type7, Bool]], e_3 Typed[Fun2[Nat, Fun[Type7, Type0], Type4]], r_3 Typed[Fun3[Nat, Type4, Type7, Type0]], i Typed[Fun2[Nat, Type2, Type3]], p Typed[Fun2[Nat, Type3, Type4]], τ Typed[Fun2[Nat, Type4, Type3]], σ Typed[Fun2[Nat, Type3, Type2]]) Fact {
 	return th.fact.At(P_, P, P__, S_1, e_1, r_1, S_2, e_2, r_2, S_3, e_3, r_3, i, p, τ, σ)
+}
+
+type freeDualUniversalCoefficientThm struct{ entry *registry.ProofEntry }
+
+func (th freeDualUniversalCoefficientThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th freeDualUniversalCoefficientThm) DepName() string { return th.entry.Name }
+
+func (th freeDualUniversalCoefficientThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th freeDualUniversalCoefficientThm) Inst(bindA, bindB, bindI, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindI, bindC)
+}
+
+func (th freeDualUniversalCoefficientThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], S Typed[Fun2[Nat, Type2, Bool]], e Typed[Fun2[Nat, Fun[Type2, Type0], Type1]], r Typed[Fun3[Nat, Type1, Type2, Type0]], N Typed[ModuleOps[Type0, Type3]], inv Typed[Fun[Type0, Type0]], k Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindI[Type2](), TypeBinder.BindC[Type3]()).At(R, P, S, e, r, N, inv, k)
+}
+
+type freeDualUniversalCoefficientReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th freeDualUniversalCoefficientReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th freeDualUniversalCoefficientThm) Read[S interface {
+	proof.StructurePhantom
+	BasedChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) freeDualUniversalCoefficientReading[Car0] {
+	return freeDualUniversalCoefficientReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th freeDualUniversalCoefficientReading[Car0]) At[Type0, Type3 TypePhantom](N Typed[ModuleOps[Type0, Type3]], inv Typed[Fun[Type0, Type0]], k Typed[Nat]) Fact {
+	return th.fact.At(N, inv, k)
 }
 
 type splitZigzagDualLongExactThm struct{ entry *registry.ProofEntry }

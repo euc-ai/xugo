@@ -52,8 +52,8 @@ and an entry cited across a family boundary is chapter API.
 
 Three names are exported against those rules —
 `LessEqLessThanTrans`, `LessThanLessEqTrans` and `ZeroLessEqOne`.
-Export tracks USE, not role: ℤ inherits all three across the embedding
-(`int_num/int_real_lift`), and a chapter another chapter builds on
+Export tracks USE, not role: each is cited from another family
+(`real_sup_inf` among them), and a chapter another chapter builds on
 publishes what it is built on.
 
 | member | |

@@ -69,3 +69,47 @@ var PartitionOfUnityDef = partitionOfUnityDefThm{family.Define(registry.DefEntry
 			"    (∃V:set(A). V ∈ T ∧ K ⊆ V ∧ (∀x:A. x ∈ V ⇒ Σ_{i<N} ψ(i, x) = &1))",
 	},
 })}
+
+// LocallyFinitePartitionDef — `manifold_locally_finite_partition⟨n⟩(T, 𝒜, C, φ)`:
+// smooth nonnegative weights indexed by the members of the open cover C, each
+// supported in its member, with locally finitely many supports meeting any
+// neighbourhood, summing to one at every point.
+var LocallyFinitePartitionDef = locallyFinitePartitionDefThm{family.Define(registry.DefEntry{
+	Name:  "LocallyFinitePartitionDef",
+	Key:   "prop_295c0ea61916a58a",
+	Const: "manifold_locally_finite_partition",
+	Type: "num → " +
+		"set(set(A)) → " +
+		"set(prod(set(A), A → num → real)) → " +
+		"set(set(A)) → " +
+		"(set(A) → A → real) → " +
+		"bool",
+	Dim:  "n",
+	Deps: []registry.EntryLike{SmoothFunctionDef},
+	Equations: []string{
+		"∀n:num. " +
+			"∀T:set(set(A)). " +
+			"∀𝒜:set(prod(set(A), A → num → real)). " +
+			"∀C:set(set(A)). " +
+			"∀φ:(set(A) → A → real). " +
+			"    manifold_locally_finite_partition⟨n⟩(T, 𝒜, C, φ) ⇔ " +
+			"    smooth_manifold⟨n⟩(T, 𝒜) ∧ " +
+			"    C ⊆ T ∧ " +
+			"    (∀U:set(A). " +
+			"        U ∈ C ⇒ " +
+			"        smooth_manifold_function⟨n⟩(T, 𝒜, φ(U)) ∧ " +
+			"        (∀x:A. &0 ≤ φ(U, x)) ∧ " +
+			"        function_support(T, &0, φ(U)) ⊆ U) ∧ " +
+			"    (∀x:A. " +
+			"        x ∈ ⋃T ⇒ " +
+			"        (∃O:set(A). " +
+			"            O ∈ T ∧ " +
+			"            x ∈ O ∧ " +
+			"            finite({U:set(A) | U ∈ C ∧ ¬(function_support(T, &0, φ(U)) ∩ O = ∅)}))) ∧ " +
+			"    (∀x:A. x ∈ ⋃T ⇒ Σ_{U∈{U:set(A) | U ∈ C ∧ ¬(φ(U, x) = &0)}} φ(U, x) = &1)",
+	},
+	Reading: "The supports are closed in the manifold, not asked to be compact; each lies " +
+		"in its own member, so the members cover the space, every point lying in the support of " +
+		"a weight that is not zero there. Only the members' weights are read. The sum at a " +
+		"point is finite by local finiteness. On the empty manifold every family is a partition.",
+})}

@@ -318,31 +318,12 @@ var GodementDegreeRows = godementDegreeRowsThm{family.Add(registry.ProofEntry{
 			"coverage",
 			"each index is a point",
 			"short exact sheaf row")
-		original := b.Conjuncts(
-			b.Unfolded(h[2], site.SiteShortExactDef),
-			"left sheaf",
-			"middle sheaf",
-			"right sheaf",
-			"inclusion of sheaves",
-			"projection of sheaves",
-			"left exact sections",
-			"locally onto quotient")
-		leftPre := b.Have(
-			"the left sheaf is a presheaf",
-			"module_site_presheaf(R,C,F',res')",
-			By(original[0], site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime)))
-		middlePre := b.Have(
-			"the middle sheaf is a presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(original[1], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
-		rightPre := b.Have(
-			"the right sheaf is a presheaf",
-			"module_site_presheaf(R,C,F'',res'')",
-			By(original[2], site.ModuleSiteSheafDef.At(R, C, J, FDouble, resDouble)))
-		siteCategory := b.Have(
-			"the coverage has its category",
-			"category(C)",
-			By(h[0], site.CoverageDef.At(C, J)))
+		leftPre := site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(h[2]))
+		middlePre := site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(h[2]))
+		rightPre := site.ModuleSheafPresheaf.Read(site.ShortExactQuotientSheaf.Read(h[2]))
+		sheafInclusion := site.ShortExactInclusion.Read(h[2])
+		sheafProjection := site.ShortExactProjection.Read(h[2])
+		siteCategory := site.CoverageCategory.Read(h[0])
 		points := h[1]
 		sheaves := b.Have(
 			"in every degree the three terms are sheaves",
@@ -360,8 +341,8 @@ var GodementDegreeRows = godementDegreeRowsThm{family.Add(registry.ProofEntry{
 						leftPre,
 						middlePre,
 						rightPre,
-						original[3],
-						original[4],
+						sheafInclusion,
+						sheafProjection,
 						At(
 							godement_coefficients.GodementCoefficientResolution,
 							R,
@@ -410,8 +391,8 @@ var GodementDegreeRows = godementDegreeRowsThm{family.Add(registry.ProofEntry{
 						leftPre,
 						middlePre,
 						rightPre,
-						original[3],
-						original[4],
+						sheafInclusion,
+						sheafProjection,
 						At(
 							godement_coefficients.GodementCoefficientResolution,
 							R,
@@ -464,8 +445,8 @@ var GodementDegreeRows = godementDegreeRowsThm{family.Add(registry.ProofEntry{
 						leftPre,
 						middlePre,
 						rightPre,
-						original[3],
-						original[4],
+						sheafInclusion,
+						sheafProjection,
 						At(
 							godement_coefficients.GodementCoefficientResolution,
 							R,
@@ -626,7 +607,7 @@ var GodementDegreeRows = godementDegreeRowsThm{family.Add(registry.ProofEntry{
 										points,
 										leftPre,
 										middlePre,
-										original[3],
+										sheafInclusion,
 										inclusion,
 										At(
 											godement_coefficients.GodementMappedRepresentatives,
@@ -654,7 +635,7 @@ var GodementDegreeRows = godementDegreeRowsThm{family.Add(registry.ProofEntry{
 										points,
 										leftPre,
 										middlePre,
-										original[3],
+										sheafInclusion,
 										module_homomorphism.HomIn.Read(inclusion).AsFact().At(s),
 										module_homomorphism.HomTarget.Read(inclusion),
 										At(
@@ -712,7 +693,7 @@ var GodementDegreeRows = godementDegreeRowsThm{family.Add(registry.ProofEntry{
 										points,
 										middlePre,
 										rightPre,
-										original[4],
+										sheafProjection,
 										projection,
 										At(
 											godement_coefficients.GodementMappedRepresentatives,
@@ -740,7 +721,7 @@ var GodementDegreeRows = godementDegreeRowsThm{family.Add(registry.ProofEntry{
 										points,
 										middlePre,
 										rightPre,
-										original[4],
+										sheafProjection,
 										module_homomorphism.HomIn.Read(projection).AsFact().At(s),
 										module_homomorphism.HomTarget.Read(projection),
 										At(
@@ -825,27 +806,15 @@ var GodementDegreeRows = godementDegreeRowsThm{family.Add(registry.ProofEntry{
 					c.Term("«godementRestriction»(n)"),
 					c.Term("«rightRestrictions»(n)")
 				prevI, prevP := c.Term("«inclDegree»(n)"), c.Term("«projDegree»(n)")
-				prevParts := c.Conjuncts(
-					c.Unfolded(prev, site.SiteShortExactDef),
-					"preceding left sheaf",
-					"preceding middle sheaf",
-					"preceding right sheaf",
-					"preceding inclusion",
-					"preceding projection",
-					"preceding left exactness",
-					"preceding local surjectivity")
 				prevPre := c.Have(
 					"the preceding terms are presheaves of modules",
 					"module_site_presheaf(R,C,«leftLevel»(n),«leftRestrictions»(n)) ∧ "+
 						"module_site_presheaf(R,C,«middleLevel»(n),«godementRestriction»(n)) ∧ "+
 						"module_site_presheaf(R,C,«rightLevel»(n),«rightRestrictions»(n))",
 					By(
-						prevParts[0],
-						prevParts[1],
-						prevParts[2],
-						At(site.ModuleSiteSheafDef, R, C, J, prevL, prevLR),
-						At(site.ModuleSiteSheafDef, R, C, J, prevM, prevMR),
-						At(site.ModuleSiteSheafDef, R, C, J, prevN, prevNR)))
+						site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(prev)),
+						site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(prev)),
+						site.ModuleSheafPresheaf.Read(site.ShortExactQuotientSheaf.Read(prev))))
 				next := c.TermAs[Nat]("n+1")
 				objectwise := c.Have(
 					"the successor degree is short exact over every object",
@@ -966,9 +935,9 @@ var GodementDegreeRows = godementDegreeRowsThm{family.Add(registry.ProofEntry{
 										points,
 										leftPre,
 										middlePre,
-										original[3],
+										sheafInclusion,
 										prevPre,
-										prevParts[3],
+										site.ShortExactInclusion.Read(prev),
 										linear.At(next, W),
 										sourceIn,
 										targetIn,
@@ -1032,9 +1001,9 @@ var GodementDegreeRows = godementDegreeRowsThm{family.Add(registry.ProofEntry{
 										points,
 										middlePre,
 										rightPre,
-										original[4],
+										sheafProjection,
 										prevPre,
-										prevParts[4],
+										site.ShortExactProjection.Read(prev),
 										linear.At(next, W),
 										sourceIn,
 										targetIn,
@@ -1392,27 +1361,17 @@ var SheafCohomologyLongExact = sheafCohomologyLongExactThm{family.Add(registry.P
 			"each index is a point",
 			"the short exact sheaf sequence",
 			"the object")
-		seq := b.Conjuncts(
-			b.Unfolded(hs[2], site.SiteShortExactDef),
-			"the left sheaf",
-			"the middle sheaf",
-			"the right sheaf",
-			"the inclusion",
-			"the projection",
-			"left exactness",
-			"local surjectivity")
 		pre := b.Have(
 			"all three sheaves are presheaves of modules",
 			"module_site_presheaf(R,C,F',res') ∧ "+
 				"module_site_presheaf(R,C,F,res) ∧ "+
 				"module_site_presheaf(R,C,F'',res'')",
 			By(
-				seq[0],
-				seq[1],
-				seq[2],
-				site.ModuleSiteSheafDef.At(R, C, J, L, lr),
-				site.ModuleSiteSheafDef.At(R, C, J, F, res),
-				site.ModuleSiteSheafDef.At(R, C, J, N, nr)))
+				site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(hs[2])),
+				site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(hs[2])),
+				site.ModuleSheafPresheaf.Read(site.ShortExactQuotientSheaf.Read(hs[2]))))
+		inclusion := site.ShortExactInclusion.Read(hs[2])
+		projection := site.ShortExactProjection.Read(hs[2])
 		Ql := b.Term("«leftComplex»(U)")
 		Qm := b.Term("«middleComplex»(U)")
 		Qr := b.Term("«rightComplex»(U)")
@@ -1431,8 +1390,8 @@ var SheafCohomologyLongExact = sheafCohomologyLongExactThm{family.Add(registry.P
 				hs[1],
 				hs[3],
 				pre,
-				seq[3],
-				seq[4],
+				inclusion,
+				projection,
 				At(godement_coefficients.GodementCoefficientResolution, R, C, X, P, a, L, lr, F, res, i, J, zero),
 				At(godement_coefficients.GodementCoefficientResolution, R, C, X, P, a, F, res, N, nr, p, J, zero)))
 		cc := b.Conjuncts(
@@ -1511,7 +1470,7 @@ var SheafCohomologyLongExact = sheafCohomologyLongExactThm{family.Add(registry.P
 								hs[1],
 								hs[3],
 								pre,
-								seq[3],
+								inclusion,
 								At(godement_coefficients.GodementCoefficientResolution, R, C, X, P, a, L, lr, F, res, i, J, n)))
 						rightSquare := d.Have(
 							"the projection commutes with active-degree evaluation",
@@ -1527,7 +1486,7 @@ var SheafCohomologyLongExact = sheafCohomologyLongExactThm{family.Add(registry.P
 								hs[1],
 								hs[3],
 								pre,
-								seq[4],
+								projection,
 								At(godement_coefficients.GodementCoefficientResolution, R, C, X, P, a, F, res, N, nr, p, J, n)))
 						d.Show(
 							"transport exactness of the active classes to the supported cochains",

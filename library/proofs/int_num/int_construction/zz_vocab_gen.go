@@ -14,27 +14,11 @@ import (
 
 // consOps is the chapter vocabulary's build surface.
 type consOps struct {
-	IntOfNum  *ext.TermWrapper // int_of_num
-	IntNeg    *ext.TermWrapper // int_neg
-	IntSgn    *ext.TermWrapper // int_sgn
-	IntAbs    *ext.TermWrapper // int_abs
-	IntMax    *ext.TermWrapper // int_max
-	IntMin    *ext.TermWrapper // int_min
-	IntMul    *ext.TermWrapper // int_mul
-	IntAdd    *ext.TermWrapper // int_add
-	IntSub    *ext.TermWrapper // int_sub
-	IntOfReal *ext.TermWrapper // int_of_real
-	RealSgn   *ext.TermWrapper // real_sgn
-	RealMax   *ext.TermWrapper // real_max
-	RealMin   *ext.TermWrapper // real_min
-	RealOfInt *ext.TermWrapper // real_of_int
-	Integer   *ext.TermWrapper // integer
-	RealOfNum *ext.TermWrapper // real_of_num
-	RealNeg   *ext.TermWrapper // real_neg
-	RealAbs   *ext.TermWrapper // real_abs
-	RealMul   *ext.TermWrapper // real_mul
-	RealAdd   *ext.TermWrapper // real_add
-	RealSub   *ext.TermWrapper // real_sub
+	IntOfNum *ext.TermWrapper // int_of_num
+	IntNeg   *ext.TermWrapper // int_neg
+	IntAdd   *ext.TermWrapper // int_add
+	IntMul   *ext.TermWrapper // int_mul
+	IntLe    *ext.TermWrapper // int_le
 }
 
 // ops builds the chapter's handles for a member body. Handle routes
@@ -42,26 +26,10 @@ type consOps struct {
 // after the family's Install is free.
 func ops(ctx *proof.Script) *consOps {
 	return &consOps{
-		IntOfNum:  vocab.Handle(ctx, "IntOfNum"),
-		IntNeg:    vocab.Handle(ctx, "IntNeg"),
-		IntSgn:    vocab.Handle(ctx, "IntSgn"),
-		IntAbs:    vocab.Handle(ctx, "IntAbs"),
-		IntMax:    vocab.Handle(ctx, "IntMax"),
-		IntMin:    vocab.Handle(ctx, "IntMin"),
-		IntMul:    vocab.Handle(ctx, "IntMul"),
-		IntAdd:    vocab.Handle(ctx, "IntAdd"),
-		IntSub:    vocab.Handle(ctx, "IntSub"),
-		IntOfReal: vocab.Handle(ctx, "IntOfReal"),
-		RealSgn:   vocab.Handle(ctx, "RealSgn"),
-		RealMax:   vocab.Handle(ctx, "RealMax"),
-		RealMin:   vocab.Handle(ctx, "RealMin"),
-		RealOfInt: vocab.Handle(ctx, "RealOfInt"),
-		Integer:   vocab.Handle(ctx, "Integer"),
-		RealOfNum: vocab.Handle(ctx, "RealOfNum"),
-		RealNeg:   vocab.Handle(ctx, "RealNeg"),
-		RealAbs:   vocab.Handle(ctx, "RealAbs"),
-		RealMul:   vocab.Handle(ctx, "RealMul"),
-		RealAdd:   vocab.Handle(ctx, "RealAdd"),
-		RealSub:   vocab.Handle(ctx, "RealSub"),
+		IntOfNum: vocab.Handle(ctx, "IntOfNum"),
+		IntNeg:   vocab.Handle(ctx, "IntNeg"),
+		IntAdd:   vocab.Handle(ctx, "IntAdd"),
+		IntMul:   vocab.Handle(ctx, "IntMul"),
+		IntLe:    vocab.Handle(ctx, "IntLe"),
 	}
 }

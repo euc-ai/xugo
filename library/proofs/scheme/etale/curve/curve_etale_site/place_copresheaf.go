@@ -6,27 +6,12 @@ package curve_etale_site
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-// siteCategory reads the category laws of the étale site of the geometric
-// curve off CurveEtaleSite: a decomposable coverage is a coverage, and a
-// coverage is on a category.
-func siteCategory(a *Argument, x Fact) Fact {
-	coverage := a.Have(
-		"the étale site of the geometric curve is a coverage",
-		"coverage(«etaleSite», «etaleCovers»)",
-		By(CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
-	return a.Have(
-		"a coverage lives on a category",
-		"category(«etaleSite»)",
-		By(coverage, site.CoverageDef))
-}
 
 // PlaceLiftsCopresheaf — the lifts of a set V to the objects of the étale site, pushed along a morphism by composing with its map of functions, are a covariant functor to sets: a pushed lift is a lift, the identity of an object is the inclusion of its function field, on which a lift is unchanged, and composition of maps is associative.
 var PlaceLiftsCopresheaf = placeLiftsCopresheafThm{family.Add(registry.ProofEntry{
@@ -41,7 +26,7 @@ var PlaceLiftsCopresheaf = placeLiftsCopresheafThm{family.Add(registry.ProofEntr
 			V *Expr[Set[A]],
 
 		) {
-			cat := siteCategory(a, x)
+			cat := site.CoverageCategory.Read(EtaleSiteCoverage.Read(x)).AsFact()
 			a.Show(
 				"the four clauses of a covariant functor to sets",
 				Unfold(site_points.SiteCopresheafDef),

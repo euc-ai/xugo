@@ -16,7 +16,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -74,23 +73,8 @@ var SectionwiseShortExact = sectionwiseShortExactThm{family.Add(registry.ProofEn
 			"i is a map of sheaves",
 			"p is a map of sheaves",
 			"the rows over the objects are short exact")
-		categoryOn := b.Have(
-			"the site has its category",
-			"category(C)",
-			By(hs[0], CoverageDef.At(C, J)))
-		sections := b.Have(
-			"the sections of F'' form a presheaf",
-			"site_presheaf(C, λW:A. F''(W).carrier, res'')",
-			By(
-				hs[3],
-				ModuleSiteSheafDef.At(R, C, J, FDouble, resDouble),
-				ModuleSitePresheafDef.At(R, C, FDouble, resDouble)))
-		presheaf := b.Conjuncts(
-			b.Unfolded(sections, SitePresheafDef),
-			"the category",
-			"restriction keeps sections",
-			"identity restrictions",
-			"composite restrictions")
+		categoryOn := CoverageCategory.Read(hs[0]).AsFact()
+		sections := ReadPresheaf(b, ModulePresheafSets.Read(ModuleSheafPresheaf.Read(hs[3])).AsFact())
 		row := func(c *Argument, W *Expr[A]) Fact {
 			return module_homomorphism.ShortExactModules.At(R, FPrime.Apply(W), F.Apply(W), FDouble.Apply(W),
 				c.TermAs[Fun[D, E]]("i(W)"), c.TermAs[Fun[E, H]]("p(W)"))
@@ -114,7 +98,7 @@ var SectionwiseShortExact = sectionwiseShortExactThm{family.Add(registry.ProofEn
 				cover := c.Have(
 					"the identity of W is a covering family",
 					"{C.identity(W)} ∈ J(W)",
-					By(given[0], hs[0], CoverageDef.At(C, J)))
+					By(given[0], CoverageIdentity.Read(hs[0]).AsFact().At(W)))
 				onto := c.Have(
 					"p is onto over W",
 					"image(p(W), F(W).carrier) = F''(W).carrier",
@@ -122,10 +106,7 @@ var SectionwiseShortExact = sectionwiseShortExactThm{family.Add(registry.ProofEn
 				u, lift := c.ObtainAs[E](
 					"so s = p(W, u) for a section u over W",
 					"∃u:E. u ∈ F(W).carrier ∧ p(W, u) = s",
-					BySets(
-						given[1],
-						onto,
-						set_basic.InImage.At(c.TermAs[Fun[E, H]]("p(W)"), c.TermAs[Set[E]]("F(W).carrier"), s)))
+					BySets(given[1], onto))
 				lifts := c.Have(
 					"u lifts s over the one member of the identity cover",
 					"∀f:M. f ∈ {C.identity(W)} ⇒ (∃u:E. u ∈ F(C.source(f)).carrier ∧ p(C.source(f), u) = res''(f, s))",
@@ -142,7 +123,7 @@ var SectionwiseShortExact = sectionwiseShortExactThm{family.Add(registry.ProofEn
 						fixed := d.Have(
 							"restriction along the identity fixes s",
 							"res''(C.identity(W), s) = s",
-							By(given[0], given[1], presheaf[2].At(W, s)))
+							By(given[0], given[1], sections.Fix.At(W, s)))
 						d.Take(u)
 						d.Show(
 							"so p(W, u) = s is the restriction of s",
@@ -351,12 +332,9 @@ var SiteShortExactReplaceKernel = siteShortExactReplaceKernelThm{family.Add(regi
 			"the projection is onto locally")
 		replacement := SheafIsomorphismMap.Read(iso)
 		components := SheafIsomorphismComponent.Read(iso).AsFact()
-		sheaf := b.Conjuncts(
-			b.Unfolded(source, ModuleSiteSheafDef),
-			"the sections of S are a presheaf of modules",
-			"their carriers are a sheaf")
 		ends := category.MorphismEnds.Read(
-			ReadPresheaf(b, ModulePresheafSets.Read(sheaf[0]).AsFact()).Category).AsFact()
+			ReadPresheaf(
+				b, ModulePresheafSets.Read(ModuleSheafPresheaf.Read(source)).AsFact()).Category).AsFact()
 		linear := b.Have(
 			"the new inclusion is linear over each object",
 			"∀U:A. U ∈ C.objects ⇒ module_homomorphism(R, S(U), G(U), «include»(U))",
@@ -620,14 +598,8 @@ var SheafOfSubmodules = sheafOfSubmodulesThm{family.Add(registry.ProofEntry{
 				"restriction keeps the submodules",
 				"membership is decided on a covering family")
 			coverage, sheaf, submodules, stable, local := facts[0], facts[1], facts[2], facts[3], facts[4]
-			covers := a.Conjuncts(
-				a.Unfolded(coverage, CoverageDef),
-				"the category",
-				"covering arrows",
-				"identities",
-				"pullbacks",
-				"composite coverings")
-			cat, arrowsInto := covers[0], covers[1]
+			cat := CoverageCategory.Read(coverage).AsFact()
+			arrowsInto := CoverageArrows.Read(coverage).AsFact()
 			ends := category.MorphismEnds.Read(cat).AsFact()
 			parts := a.Conjuncts(
 				a.Unfolded(sheaf, ModuleSiteSheafDef),
@@ -646,12 +618,8 @@ var SheafOfSubmodules = sheafOfSubmodulesThm{family.Add(registry.ProofEntry{
 				"separatedness",
 				"gluing")
 			separated, gluing := laws[1], laws[2]
-			restricts := a.Conjuncts(
-				a.Unfolded(laws[0], SitePresheafDef),
-				"the category",
-				"restrictions keep sections",
-				"the identity restricts trivially",
-				"restrictions compose")
+			fixes := PresheafIdentity.Read(laws[0]).AsFact()
+			twoSteps := PresheafCompose.Read(laws[0]).AsFact()
 			subset := a.Have(
 				"a member over an object is a section of the sheaf",
 				"∀U:A. U ∈ C.objects ⇒ T(U) ⊆ F(U).carrier",
@@ -659,8 +627,7 @@ var SheafOfSubmodules = sheafOfSubmodulesThm{family.Add(registry.ProofEntry{
 			subPresheaf := a.Have(
 				"the members are a presheaf of sets under the same restrictions",
 				"site_presheaf(C, T, res)",
-				Unfold(SitePresheafDef),
-				BySets(cat, stable, restricts[2], restricts[3], subset, ends))
+				SitePresheafDef.Intro(BySets(cat, stable, fixes, twoSteps, subset, ends)))
 			subModules := a.Have(
 				"the submodules are a presheaf of modules",
 				"module_site_presheaf(R, C, λU:A. restrict_module(F(U), T(U)), res)",
@@ -777,29 +744,14 @@ var ScalarTorsionSheaf = scalarTorsionSheafThm{family.Add(registry.ProofEntry{
 				"the sheaf",
 				"the scalar")
 			coverage, sheaf, scalar := facts[0], facts[1], facts[2]
-			arrowsInto := a.Conjuncts(
-				a.Unfolded(coverage, CoverageDef),
-				"the category",
-				"covering arrows",
-				"identities",
-				"pullbacks",
-				"composite coverings")[1]
+			arrowsInto := CoverageArrows.Read(coverage).AsFact()
 			parts := a.Conjuncts(
 				a.Unfolded(sheaf, ModuleSiteSheafDef),
 				"the presheaf of modules",
 				"the sheaf of carriers")
-			presheaf := a.Conjuncts(
-				a.Unfolded(parts[0], ModuleSitePresheafDef),
-				"the ring of scalars",
-				"the presheaf of carriers",
-				"a module over every object",
-				"linear restrictions")
-			modules, linear := presheaf[2], presheaf[3]
-			separated := a.Conjuncts(
-				a.Unfolded(parts[1], SiteSheafDef),
-				"a presheaf",
-				"separatedness",
-				"gluing")[1]
+			modules := ModulePresheafModule.Read(parts[0]).AsFact()
+			linear := ModulePresheafLinear.Read(parts[0]).AsFact()
+			separated := SheafSeparated.Read(parts[1]).AsFact()
 			kernel := a.Have(
 				"over every object the annihilated sections are a submodule",
 				"∀U:A. U ∈ C.objects ⇒ submodule(R, F(U), «torsion»(U))",

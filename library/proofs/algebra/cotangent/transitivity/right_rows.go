@@ -28,6 +28,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/partial_derivative"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/free_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_chain"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_homotopy"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_module"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
@@ -755,7 +756,8 @@ var RightRowAcyclic = rightRowAcyclicThm{family.Add(registry.ProofEntry{
 		triangleRightHorizontalDef,
 		TriangleRightEpsDef,
 		simplicial_module.HomotopyEquivalenceChainHomotopyEquivalence,
-		simplicial_module.SimplicialChainsFreeComplex,
+		simplicial_chain.ChainComplex,
+		simplicial_chain.SimplicialChainComplexDef,
 		simplicial_module.ConstantSimplicialChainsHomology,
 		simplicial_homotopy.SimplicialHomotopyEquivalenceDef,
 		tor_ext.TensorChainMap,

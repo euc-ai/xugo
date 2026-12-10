@@ -1545,7 +1545,7 @@ var NonzeroPrimeMonicIrreducible = nonzeroPrimeMonicIrreducibleThm{family.Add(re
 							overL,
 							hOverL,
 							polynomial_division.PolynomialDividesDef.At(b.TermAs[RingOps[A]]("field_ring(L)"), p, u),
-							polynomial_division.DividesDegree.Read(integral_domain.FieldIntegralDomain.Read(L)).At(p, u)))
+							polynomial_division.DividesDegree.Read(field.FieldIntegralDomain.Read(L)).At(p, u)))
 				}))
 			factorizations := arg.Have(
 				"a factorization p = q r over k has a factor of degree zero",
@@ -1594,7 +1594,7 @@ var NonzeroPrimeMonicIrreducible = nonzeroPrimeMonicIrreducibleThm{family.Add(re
 							rNonzero,
 							factorization,
 							factorsOverL,
-							polynomial.DegreeMul.Read(integral_domain.FieldIntegralDomain.Read(L)).At(q, r)))
+							polynomial.DegreeMul.Read(field.FieldIntegralDomain.Read(L)).At(q, r)))
 					product := b.Have(
 						"q(t)·r(t) = p(t) lies in P",
 						"polynomial_eval(q, t) * polynomial_eval(r, t) ∈ P",

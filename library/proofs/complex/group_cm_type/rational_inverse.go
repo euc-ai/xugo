@@ -8,6 +8,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/cyclotomic"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
@@ -18,12 +19,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/complex/group_character"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_gcd"
 	"github.com/euc-ai/xugo/library/proofs/real/rational"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -58,8 +59,8 @@ var complexRationalImage = complexRationalImageThm{family.Add(registry.ProofEntr
 				"∀k:int. integer_map(complex_ring, k) = &(real_of_int(k))",
 				By(
 					integerMap[5].At(a.TermAs[Fun[Int, Complex]]("λk:int. &(real_of_int(k))")),
-					int_construction.AddBridge,
-					int_construction.OfNumBridge.At(a.TermAs[Nat]("1")),
+					real_int.AddBridge,
+					real_int.OfNumBridge.At(a.TermAs[Nat]("1")),
 					complex_field.OfRealAdd,
 					set_order.SubsetUniv))
 			fractions := a.Have(
@@ -71,17 +72,17 @@ var complexRationalImage = complexRationalImageThm{family.Add(registry.ProofEntr
 					m, d, fraction := b.Obtain2As[Int, Nat](
 						"write r as an integer m over a positive natural d",
 						"∃m:int. ∃d:num. 0 < d ∧ r = real_of_int(m) / &d",
-						By(isRational, characteristic_zero.RationalIntegerFraction.At(r)))
+						By(isRational, rational_image.RationalIntegerFraction.At(r)))
 					b.Show(
 						"m/d goes to the image of m over the image of d, the reals m and d",
 						By(
 							fraction,
 							complex_field.ComplexFieldRing,
 							complex_field.ComplexCharacteristicZero,
-							characteristic_zero.RationalMapFraction.Read(complex_field.FieldOn).At(m, d),
+							rational_image.RationalMapFraction.Read(complex_field.FieldOn).At(m, d),
 							integers.At(m),
 							integers.At(b.TermAs[Int]("int_of_num(d)")),
-							int_construction.OfNumBridge.At(d),
+							real_int.OfNumBridge.At(d),
 							complex_field.OfRealDiv.At(b.TermAs[Real]("real_of_int(m)"), b.TermAs[Real]("&d")),
 							complex_field.ComplexDivDef))
 				}))
@@ -89,7 +90,7 @@ var complexRationalImage = complexRationalImageThm{family.Add(registry.ProofEntr
 				"so the image of the rationals is the set of rational reals",
 				By(
 					fractions,
-					characteristic_zero.RationalImageDef.At(fieldOps),
+					rational_image.RationalImageDef.At(fieldOps),
 					set_basic.InImage.At(
 						a.TermAs[Fun[Real, Complex]]("rational_map(complex_field_ops)"),
 						a.TermAs[Set[Real]]("{r:real | rational(r)}"),
@@ -598,7 +599,7 @@ var rationalKernelInverse = rationalKernelInverseThm{family.Add(registry.ProofEn
 			"subfield(complex_field_ops, rational_image(complex_field_ops))",
 			By(
 				complex_field.ComplexFieldCharacteristicZero,
-				characteristic_zero.RationalEmbedding.Read(complex_field.FieldOn)))
+				rational_image.RationalEmbedding.Read(complex_field.FieldOn)))
 		algebraic := arg.Have(
 			"χ(g), a character value, is algebraic over ℚ",
 			"algebraic_over(complex_field_ops, rational_image(complex_field_ops), χ(g))",

@@ -18,7 +18,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/registry"
@@ -158,7 +158,7 @@ var FrobeniusFixesIntegers = frobeniusFixesIntegersThm{family.Add(registry.Proof
 			n, signs := arg.ObtainAs[Nat](
 				"z is a natural number n or its negative",
 				"∃n:num. z = n ∨ z = -n",
-				By(int_embed.Image.At(z)))
+				By(int_construction.Image.At(z)))
 			one := arg.MemberOf[on.R](arg.TermAs[A]("R.one"), comm_ring.OneIn.Read(ring))
 			numeral := comm_monoid.PowIn.Read(comm_ring.AddMonoidOn.Read(ring)).At(one, n)
 			fixed := arg.Have(

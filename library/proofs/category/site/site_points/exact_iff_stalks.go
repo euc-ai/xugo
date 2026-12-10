@@ -99,19 +99,9 @@ var ExactIffStalks = exactIffStalksThm{family.Add(registry.ProofEntry{
 		coverage, conservative, firstSheaf, middleSheaf := facts[0], facts[1], facts[2], facts[3]
 		lastSheaf, firstMap, secondMap := facts[4], facts[5], facts[6]
 		eachPoint := ConservativePointsArePoints.Read(conservative).AsFact()
-		first := b.Conjuncts(
-			b.Unfolded(firstSheaf, site.ModuleSiteSheafDef),
-			"the first presheaf",
-			"the first carrier sheaf")
-		middle := b.Conjuncts(
-			b.Unfolded(middleSheaf, site.ModuleSiteSheafDef),
-			"the middle presheaf",
-			"the middle carrier sheaf")
-		last := b.Conjuncts(
-			b.Unfolded(lastSheaf, site.ModuleSiteSheafDef),
-			"the last presheaf",
-			"the last carrier sheaf")
-		firstPresheaf, middlePresheaf, lastPresheaf := first[0], middle[0], last[0]
+		firstPresheaf := site.ModuleSheafPresheaf.Read(firstSheaf)
+		middlePresheaf := site.ModuleSheafPresheaf.Read(middleSheaf)
+		lastPresheaf := site.ModuleSheafPresheaf.Read(lastSheaf)
 		onto := b.Have(
 			"surjectivity is local",
 			"«local surjectivity» ⇔ «surjective stalks»",
@@ -126,16 +116,8 @@ var ExactIffStalks = exactIffStalksThm{family.Add(registry.ProofEntry{
 		b.Forward(
 			"short exactness passes to stalks",
 			func(c *Argument, exact Fact) {
-				laws := c.Conjuncts(
-					c.Unfolded(exact, site.SiteShortExactDef),
-					"the first sheaf",
-					"the middle sheaf",
-					"the last sheaf",
-					"the first map",
-					"the second map",
-					"objectwise left exactness",
-					"local surjectivity")
-				leftExact, locallyOnto := laws[5], laws[6]
+				leftExact := site.ShortExactAtObjects.Read(exact).AsFact()
+				locallyOnto := site.ShortExactLocallyOnto.Read(exact).AsFact()
 				injective := c.Have(
 					"the first map is objectwise injective",
 					"«injective sections»",

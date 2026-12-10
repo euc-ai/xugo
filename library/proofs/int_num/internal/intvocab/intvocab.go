@@ -5,7 +5,7 @@
 // The text-DSL's default scope supplies ℕ (`+ * nat_div nat_mod ≤ <` and the
 // numerals) but nothing of ℤ, so every int chapter must declare what
 // its statements name — and before this table three families spelled
-// the same types independently: int_embed's ops closure, int_real_lift's
+// the same types independently: int_embed's ops closure, int_ring's
 // declareVocab, and int_div's in-proof preamble each typed `int_add`
 // for themselves. The type of an ℤ constant is a fact about the
 // DOMAIN; this is its one spelling.

@@ -18,7 +18,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_isomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/quotient_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/separable_polynomial"
@@ -336,7 +335,7 @@ var RestrictionInto = restrictionIntoThm{family.Add(registry.ProofEntry{
 					tower,
 					algebraic,
 					minimalData,
-					polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(L)).At(m),
+					polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(L)).At(m),
 					polynomial.PolynomialOverMono.At(a.TermAs[A]("L.zero"), K, E, m),
 					NormalIffMinimalPolynomial.Read(L).At(K, E)))
 			imageRoot := a.Have(

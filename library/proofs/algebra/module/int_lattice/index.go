@@ -17,7 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/binomial"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -57,7 +57,7 @@ var ScaledLatticeMembership = scaledLatticeMembershipThm{family.Add(registry.Pro
 					"an integer vector lies in ℤⁿ precisely when its tail vanishes",
 					BySets(
 						matrix.CoordinateVectorMember.At(t.TermAs[RingOps[Int]]("int_ring"), n, w),
-						int_real_lift.IntRingDef))
+						int_ring.IntRingDef))
 			}))
 		scalar := s.Have(
 			"integer scalar multiplication is pointwise",
@@ -68,7 +68,7 @@ var ScaledLatticeMembership = scaledLatticeMembershipThm{family.Add(registry.Pro
 				free_module.FreeModuleRecordDef,
 				module_record.ModSmulDef,
 				function_module.FunSmulDef,
-				int_real_lift.IntRingDef))
+				int_ring.IntRingDef))
 		quotient := s.Have(
 			"the quotient vector has zero tail",
 			"y ∈ V.carrier",
@@ -76,7 +76,7 @@ var ScaledLatticeMembership = scaledLatticeMembershipThm{family.Add(registry.Pro
 		multiples := s.Have(
 			"every scalar multiple has zero coordinate remainders",
 			"∀w:(num → int). ∀j:num. rem(V.smul(m, w, j), m) = &0",
-			By(scalar, int_div_rem.RemMulAddClauses, int_div_rem.ZeroRem.At(m), int_real_lift.AddRightIdentity))
+			By(scalar, int_div_rem.RemMulAddClauses, int_div_rem.ZeroRem.At(m), int_ring.AddRightIdentity))
 		forward := s.Have(
 			"the scalar image has divisible coordinates",
 			"x ∈ image(λw:(num → int). V.smul(m, w), V.carrier) ⇒ ∀i:num. i < n ⇒ rem(x(i), m) = &0",
@@ -99,8 +99,8 @@ var ScaledLatticeMembership = scaledLatticeMembershipThm{family.Add(registry.Pro
 						scalar,
 						remainder,
 						int_div_rem.DivisionIdentity.At(s.TermAs[Int]("x(row)"), m),
-						int_real_lift.MulSym.At(m, s.TermAs[Int]("div(x(row), m)")),
-						int_real_lift.AddRightIdentity))
+						int_ring.MulSym.At(m, s.TermAs[Int]("div(x(row), m)")),
+						int_ring.AddRightIdentity))
 			}))
 		s.Show(
 			"the scalar image consists of the vectors with divisible entries",
@@ -275,7 +275,7 @@ var IndexAnnihilatesQuotient = indexAnnihilatesQuotientThm{family.Add(registry.P
 				assumptions,
 				submodule.SubmoduleSubgroup.At(R, M, N),
 				submodule.SubmoduleSubset.At(R, M, N),
-				int_real_lift.IntegerRingCarrierUniversal.At(
+				int_ring.IntegerRingCarrierUniversal.At(
 					a.TermAs[Int]("card(left_cosets(M.add, M.carrier, N))"))))
 		pointwise := a.Have(
 			"each index multiple lies in the submodule",
@@ -403,7 +403,7 @@ var IntegerBasisSizeUnique = integerBasisSizeUniqueThm{family.Add(registry.Proof
 			a.Show(
 				"the integer ring has its native operations and universal carrier",
 				Simp(
-					Fwd(int_real_lift.IntRingDef),
+					Fwd(int_ring.IntRingDef),
 					Fwd(module_record.RingAddDef),
 					Fwd(module_record.RingZeroDef),
 					Fwd(module_record.RingOneDef),
@@ -433,7 +433,7 @@ var IntegerBasisSizeUnique = integerBasisSizeUniqueThm{family.Add(registry.Proof
 					characteristic_zero.IntegerRingRegularModule,
 					At(integerModuleCarrier, one),
 					integerOps,
-					int_real_lift.MulRightIdentity,
+					int_ring.MulRightIdentity,
 					ConstantSumCardinalityMultiple.At(
 						a.TermAs[ModuleOps[Int, Int]]("regular_module(int_ring)"), one, s)))
 		})
@@ -579,7 +579,7 @@ var IntegerBasisSizeUnique = integerBasisSizeUniqueThm{family.Add(registry.Proof
 									"λe:B. "+
 										"    module_basis_coordinates(int_ring, M, E, f, e) * "+
 										"    module_basis_coordinates(int_ring, M, F, e, f)")),
-							int_real_lift.MulSym))
+							int_ring.MulSym))
 				}))
 			coerced := a.Have(
 				"the two cardinalities have equal integer images",
@@ -631,7 +631,7 @@ var IndexedBasisIsomorphism = indexedBasisIsomorphismThm{family.Add(registry.Pro
 			a.Show(
 				"the integer ring has its native operations and universal carrier",
 				Simp(
-					Fwd(int_real_lift.IntRingDef),
+					Fwd(int_ring.IntRingDef),
 					Fwd(module_record.RingAddDef),
 					Fwd(module_record.RingZeroDef),
 					Fwd(module_record.RingOneDef),
@@ -700,7 +700,7 @@ var IndexedBasisIsomorphism = indexedBasisIsomorphismThm{family.Add(registry.Pro
 						By(
 							inRange,
 							indices,
-							int_real_lift.IntegerRingCarrierUniversal,
+							int_ring.IntegerRingCarrierUniversal,
 							At(module.SmulIn.Read(parts[0]), b.TermAs[Int]("a(inverse_on(«I», e, e(i)))"), e.Apply(i))))
 				}))
 			middle := arg.TermAs[B](
@@ -1019,10 +1019,10 @@ var NonzeroScalarInjective = nonzeroScalarInjectiveThm{family.Add(registry.Proof
 					By(
 						sameMultiple,
 						assumptions,
-						int_real_lift.IntegerRingCarrierUniversal,
+						int_ring.IntegerRingCarrierUniversal,
 						module_dimension.BasisCoordinatesSmul.At(R, M, E, c, x),
 						module_dimension.BasisCoordinatesSmul.At(R, M, E, c, y),
-						int_real_lift.MulLeftCancel.At(
+						int_ring.MulLeftCancel.At(
 							c,
 							b.TermAs[Int]("module_basis_coordinates(int_ring, M, E, x, e)"),
 							b.TermAs[Int]("module_basis_coordinates(int_ring, M, E, y, e)"))))
@@ -1074,17 +1074,17 @@ var FullRankIffFiniteIndex = fullRankIffFiniteIndexThm{family.Add(registry.Proof
 						By(
 							Normalized,
 							inModule,
-							int_real_lift.IntegerRingCarrierUniversal,
+							int_ring.IntegerRingCarrierUniversal,
 							At(module.SmulMul.Read(moduleFact), c, d, u),
 							At(module.SmulMul.Read(moduleFact), d, c, u),
-							int_real_lift.MulSym.At(c, d)))
+							int_ring.MulSym.At(c, d)))
 				}))
 			a.Show(
 				"scalar multiplication preserves addition and the scalar action",
 				By(
 					commute,
 					moduleFact,
-					int_real_lift.IntegerRingCarrierUniversal,
+					int_ring.IntegerRingCarrierUniversal,
 					module_homomorphism.ModuleHomomorphismDef.At(
 						a.TermAs[RingOps[Int]]("int_ring"), M, M, a.TermAs[Fun[B, B]]("M.smul(c)")),
 					At(module.SmulIn.Read(moduleFact), c),
@@ -1413,7 +1413,7 @@ var BoundedIndexSubmodulesFinite = boundedIndexSubmodulesFiniteThm{family.Add(re
 				"finite({c:int | &0 ≤ c ∧ c < k})",
 				BySets(
 					int_embed.IntIntervalSize.At(a.TermAs[Int]("0"), k),
-					int_real_lift.LessEqOfLessThan,
+					int_ring.LessEqOfLessThan,
 					finite_set.FiniteSubset.At(interval, a.TermAs[Set[Int]]("{c:int | &0 ≤ c ∧ c ≤ k}"))))
 			a.Show(
 				"finitely many basis positions and residues give finitely many coefficient functions",
@@ -1491,7 +1491,7 @@ var BoundedIndexSubmodulesFinite = boundedIndexSubmodulesFiniteThm{family.Add(re
 					"(∀e:B. e ∈ E ⇒ M.smul(div(a(e), k), e) ∈ M.carrier) ∧ "+
 					"(∀e:B. "+
 					"    e ∈ E ⇒ M.smul(rem(a(e), k), e) ∈ M.carrier ∧ M.smul(k, M.smul(div(a(e), k), e)) ∈ M.carrier)",
-				BySets(summands, conditions, int_real_lift.IntegerRingCarrierUniversal.At(k)))
+				BySets(summands, conditions, int_ring.IntegerRingCarrierUniversal.At(k)))
 			b.Show(
 				"distribute the sum and pull out the common scalar",
 				By(
@@ -1576,7 +1576,7 @@ var BoundedIndexSubmodulesFinite = boundedIndexSubmodulesFiniteThm{family.Add(re
 											conditions,
 											int_div_rem.DivisionAlgorithm.At(
 												c.TermAs[Int]("module_basis_coordinates(int_ring, M, E, v, e)"), k),
-											int_real_lift.AbsFixedIffNonneg.At(k)))
+											int_ring.AbsFixedIffNonneg.At(k)))
 								}))
 							inCoefficients := b.Have(
 								"the truncated remainder coefficients belong to the finite function space",

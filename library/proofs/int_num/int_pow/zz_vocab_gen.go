@@ -14,12 +14,9 @@ import (
 
 // powOps is the chapter vocabulary's build surface.
 type powOps struct {
-	IntOfNum  *ext.TermWrapper // int_of_num
-	IntMul    *ext.TermWrapper // int_mul
-	IntPow    *ext.TermWrapper // int_pow
-	RealOfInt *ext.TermWrapper // real_of_int
-	RealPow   *ext.TermWrapper // real_pow
-	Integer   *ext.TermWrapper // integer
+	IntOfNum *ext.TermWrapper // int_of_num
+	IntMul   *ext.TermWrapper // int_mul
+	IntPow   *ext.TermWrapper // int_pow
 }
 
 // ops builds the chapter's handles for a member body. Handle routes
@@ -27,11 +24,8 @@ type powOps struct {
 // after the family's Install is free.
 func ops(ctx *proof.Script) *powOps {
 	return &powOps{
-		IntOfNum:  vocab.Handle(ctx, "IntOfNum"),
-		IntMul:    vocab.Handle(ctx, "IntMul"),
-		IntPow:    vocab.Handle(ctx, "IntPow"),
-		RealOfInt: vocab.Handle(ctx, "RealOfInt"),
-		RealPow:   vocab.Handle(ctx, "RealPow"),
-		Integer:   vocab.Handle(ctx, "Integer"),
+		IntOfNum: vocab.Handle(ctx, "IntOfNum"),
+		IntMul:   vocab.Handle(ctx, "IntMul"),
+		IntPow:   vocab.Handle(ctx, "IntPow"),
 	}
 }

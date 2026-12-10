@@ -24,7 +24,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ideal_factorization"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
@@ -1880,7 +1879,7 @@ var DedekindPairInfinitelyManyPoints = dedekindPairInfinitelyManyPointsThm{famil
 			domain := a.Have(
 				"k is an integral domain",
 				"integral_domain_on(restrict_ring(field_ring(L), k))",
-				By(kParts[0], integral_domain.SubringOfFieldDomain.Read(L).At(k)))
+				By(kParts[0], field.SubringOfFieldDomain.Read(L).At(k)))
 			roots := a.Have(
 				"p has finitely many roots in k",
 				"finite(polynomial_roots(L.add, L.zero, L.mul, L.one, k, p))",

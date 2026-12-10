@@ -278,30 +278,6 @@ func (th coframeTwoFormExpansionReading) At(ω Typed[Fun2[Fun[Nat, Real], Fun2[N
 	return th.fact.At(ω)
 }
 
-type compactMetricExistsThm struct{ entry *registry.ProofEntry }
-
-func (th compactMetricExistsThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th compactMetricExistsThm) DepName() string { return th.entry.Name }
-
-func (th compactMetricExistsThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th compactMetricExistsThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th compactMetricExistsThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜)
-}
-
-type compactMetricExistsReading struct{ fact Fact }
-
-func (th compactMetricExistsReading) AsFact() Fact { return th.fact }
-
-func (th compactMetricExistsThm) Read(instance any) compactMetricExistsReading {
-	return compactMetricExistsReading{fact: Read(th.entry, instance)}
-}
-
 type connectionChartChangeThm struct{ entry *registry.ProofEntry }
 
 func (th connectionChartChangeThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1252,6 +1228,30 @@ func (th positiveFrameRestrictThm) Read(instance any) positiveFrameRestrictReadi
 
 func (th positiveFrameRestrictReading) At[Type0 TypePhantom](V *Member[Set[Type0], on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(V), V)
+}
+
+type riemannianMetricExistsThm struct{ entry *registry.ProofEntry }
+
+func (th riemannianMetricExistsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th riemannianMetricExistsThm) DepName() string { return th.entry.Name }
+
+func (th riemannianMetricExistsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th riemannianMetricExistsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th riemannianMetricExistsThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜)
+}
+
+type riemannianMetricExistsReading struct{ fact Fact }
+
+func (th riemannianMetricExistsReading) AsFact() Fact { return th.fact }
+
+func (th riemannianMetricExistsThm) Read(instance any) riemannianMetricExistsReading {
+	return riemannianMetricExistsReading{fact: Read(th.entry, instance)}
 }
 
 type structureCoefficientsSmoothThm struct{ entry *registry.ProofEntry }

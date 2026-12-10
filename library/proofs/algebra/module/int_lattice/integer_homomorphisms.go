@@ -9,8 +9,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -113,7 +114,7 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 				b.Base(
 					"the identity realizes the zero multiples",
 					Witness(b.TermAs[A]("G.one")),
-					By(one, int_real_lift.MulRightZero))
+					By(one, int_ring.MulRightZero))
 				b.Step(
 					"multiply a representative by s",
 					func(j *Argument, ih Fact) {
@@ -121,7 +122,7 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 						j.Show(
 							"the two degrees increase by those of s",
 							Witness(j.TermAs[A]("G.mul(v,s)")),
-							Simp(Fwd(int_embed.OfNumSuc), Fwd(int_real_lift.LeftDistrib), Fwd(int_real_lift.MulRightIdentity)),
+							Simp(Fwd(int_embed.OfNumSuc), Fwd(int_ring.LeftDistrib), Fwd(int_ring.MulRightIdentity)),
 							By(Normalized, hv, hs, add.At(v, s)))
 					})
 			}))
@@ -134,7 +135,7 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 				n, sign := b.ObtainAs[Nat](
 					"write the integer with a sign",
 					"∃n:num. z=int_of_num(n) ∨ z= -int_of_num(n)",
-					By(int_embed.Image.At(z)),
+					By(int_construction.Image.At(z)),
 					Named("n"))
 				v, hv := b.ObtainAs[A](
 					"take the power of s at its magnitude",
@@ -154,7 +155,7 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 						j.Show(
 							"the inverse multiplies both degrees by z",
 							Witness(j.TermAs[A]("G.inv(v)")),
-							By(Normalized, h, hv, neg.At(v), int_real_lift.MulRightNeg))
+							By(Normalized, h, hv, neg.At(v), int_ring.MulRightNeg))
 					}))))
 			}))
 		positivePoint := a.Assuming(
@@ -201,7 +202,7 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 				b.Show(
 					"the first degree of that point is such an integer",
 					qDef.Rw(),
-					By(hs, int_real_lift.LessEqOfLessThan.At(b.TermAs[Int]("int_of_num(0)"), b.TermAs[Int]("d(s)"))))
+					By(hs, int_ring.LessEqOfLessThan.At(b.TermAs[Int]("int_of_num(0)"), b.TermAs[Int]("d(s)"))))
 			}))
 		n, least := a.ObtainAs[Int](
 			"take the least positive first degree",
@@ -268,8 +269,8 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 						hx,
 						attain,
 						add.At(anchor, x),
-						int_real_lift.LessEqSelfAddRight.At(b.TermAs[Int]("d(anchor)"), b.TermAs[Int]("d(x)")),
-						int_real_lift.LessEqTrans.At(
+						int_ring.LessEqSelfAddRight.At(b.TermAs[Int]("d(anchor)"), b.TermAs[Int]("d(x)")),
+						int_ring.LessEqTrans.At(
 							b.TermAs[Int]("int_of_num(N)"), b.TermAs[Int]("d(anchor)"), b.TermAs[Int]("d(anchor)+d(x)"))))
 				hit := b.Have(
 					"so its value of e is one of those values",
@@ -287,7 +288,7 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 						attain,
 						hx,
 						add.At(anchor, x),
-						int_real_lift.LessEqSelfAddRight.At(m, b.TermAs[Int]("e(x)"))))
+						int_ring.LessEqSelfAddRight.At(m, b.TermAs[Int]("e(x)"))))
 			}))
 		order := a.Have(
 			"on a first-degree fibre the quotient has nonnegative second degree",
@@ -300,7 +301,7 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 				delta := b.Have(
 					"the quotient has first degree zero",
 					"G.mul(u,G.inv(v)) ∈ G.carrier ∧ d(G.mul(u,G.inv(v)))=0",
-					By(Normalized, hx, neg.At(v), add.At(u, iv), int_real_lift.AddLeftInverse, int_real_lift.AddSym))
+					By(Normalized, hx, neg.At(v), add.At(u, iv), int_ring.AddLeftInverse, int_ring.AddSym))
 				b.Show(
 					"its nonnegative second degree compares the values",
 					By(
@@ -309,9 +310,9 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 						hx,
 						neg.At(v),
 						add.At(u, iv),
-						int_real_lift.LessEqRefl,
-						int_real_lift.SubNonneg.At(b.TermAs[Int]("e(u)"), b.TermAs[Int]("e(v)")),
-						int_real_lift.SubAddNeg))
+						int_ring.LessEqRefl,
+						int_ring.SubNonneg.At(b.TermAs[Int]("e(u)"), b.TermAs[Int]("e(v)")),
+						int_ring.SubAddNeg))
 			}))
 		fibre := a.Have(
 			"equal first degrees have equal second degrees",
@@ -325,7 +326,7 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 						hxy,
 						order.At(x, y),
 						order.At(y, x),
-						int_real_lift.LessEqAntisym.At(b.TermAs[Int]("e(x)"), b.TermAs[Int]("e(y)"))))
+						int_ring.LessEqAntisym.At(b.TermAs[Int]("e(x)"), b.TermAs[Int]("e(y)"))))
 			}))
 		cross := a.Have(
 			"the two degrees are proportional",
@@ -350,7 +351,7 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 						hp,
 						hq,
 						fibre.At(p, q),
-						int_real_lift.MulSym.At(b.TermAs[Int]("d(u)"), b.TermAs[Int]("d(w)"))))
+						int_ring.MulSym.At(b.TermAs[Int]("d(u)"), b.TermAs[Int]("d(w)"))))
 			}))
 		w, hw := a.ObtainAs[A](
 			"n is also a second degree",
@@ -373,7 +374,7 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 				Normalized,
 				unit,
 				positive.At(s),
-				int_real_lift.LessEqOfLessThan.At(a.TermAs[Int]("int_of_num(0)"), n)))
+				int_ring.LessEqOfLessThan.At(a.TermAs[Int]("int_of_num(0)"), n)))
 		product := a.Have(
 			"their product is n squared, which is positive",
 			"int_of_num(0) < e(s) * d(w)",
@@ -385,9 +386,9 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 			By(
 				product,
 				sNonneg,
-				int_real_lift.LessEqSplit.At(zero, a.TermAs[Int]("e(s)")),
-				int_real_lift.MulLeftZero.At(a.TermAs[Int]("d(w)")),
-				int_real_lift.LessThanIrrefl.At(zero)))
+				int_ring.LessEqSplit.At(zero, a.TermAs[Int]("e(s)")),
+				int_ring.MulLeftZero.At(a.TermAs[Int]("d(w)")),
+				int_ring.LessThanIrrefl.At(zero)))
 		wPositive := a.Have(
 			"so is the first degree of w",
 			"int_of_num(0) < d(w)",
@@ -403,7 +404,7 @@ var IntegerHomomorphismsAgree = integerHomomorphismsAgreeThm{family.Add(registry
 				hw,
 				wPositive,
 				qDef,
-				int_real_lift.LessEqOfLessThan.At(a.TermAs[Int]("int_of_num(0)"), a.TermAs[Int]("d(w)")),
+				int_ring.LessEqOfLessThan.At(a.TermAs[Int]("int_of_num(0)"), a.TermAs[Int]("d(w)")),
 				lst[2].At(a.TermAs[Int]("d(w)"))))
 		sValue := a.Have(
 			"so the second degree of s is n",

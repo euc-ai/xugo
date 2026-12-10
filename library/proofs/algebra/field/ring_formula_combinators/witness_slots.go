@@ -10,7 +10,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_formula"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/first_order"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -56,7 +56,7 @@ var polynomialWitnessSlots = polynomialWitnessSlotsThm{family.Add(registry.Proof
 					b.Show(
 						"a slot is one of the variables over the integers",
 						BySets(
-							int_real_lift.CommRingOn,
+							int_ring.CommRingOn,
 							polynomial_algebra.PolynomialAlgebraVarIn.At(integers, univ, b.TermAs[Nat]("s+a(j)"))))
 				}))
 			values := arg.Have(

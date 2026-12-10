@@ -408,12 +408,12 @@ var OrientedCurveBarrier = orientedCurveBarrierThm{family.Add(registry.ProofEntr
 					unitSpace := a.Have(
 						"The underlying set of the unit interval topology is the unit interval",
 						"big_union(«I») = ⟦&0, &1⟧",
-						BySets(
-							At(
-								topological_space.SubtopologySpace.Inst[Real](),
+						By(
+							topological_space.SubtopologySpaceOfSubset.At(
 								a.TermAs[Set[Set[Real]]]("real_topology"),
 								a.TermAs[Set[Real]]("⟦&0, &1⟧")),
-							real_topology.RealSpace),
+							real_topology.RealSpace,
+							set_order.SubsetUniv),
 					)
 					exitTimesSet := a.Have(
 						"The times outside K, written as a set of times",

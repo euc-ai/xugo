@@ -188,7 +188,7 @@ func sameSymbolMultiset(a, b core.Term, leavesOnly bool) bool {
 // simplifier literature's variants check (Isabelle's permutative-rule
 // eligibility): given the two sides of a
 // rewrite rule's equality (typically λ-abstractions over the rule's
-// ∀-vars, as shaped by contextAbsEq or UnifyEqRewrite's callers), it
+// ∀-vars, as shaped by contextAbsEq or unifyEqRewrite's callers), it
 // reports whether the RHS is the LHS under a BIJECTIVE renaming of the
 // λ-peeled pattern variables.
 //

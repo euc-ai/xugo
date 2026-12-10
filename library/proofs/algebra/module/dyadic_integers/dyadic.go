@@ -7,7 +7,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/derived_limit"
 	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
 	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/compact"
 	"github.com/euc-ai/xugo/library/registry"

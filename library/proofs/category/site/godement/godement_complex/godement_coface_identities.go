@@ -640,10 +640,7 @@ var godementFirstCofacePull = godementFirstCofacePullThm{family.Add(registry.Pro
 		lowerRes := b.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(n)")
 		carriers := b.TermAs[Fun[A, Set[treeClass]]]("λW:A. «godementTerm»(n, W).carrier")
 		lowerClass := b.TermAs[treeClass]("«godementClass»(n, C.target(f),τ)")
-		cat := b.Have(
-			"coverage supplies a category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		ends := b.Have(
 			"the ends of the given morphism are objects",
 			"C.source(f)∈C.objects ∧ C.target(f)∈C.objects",

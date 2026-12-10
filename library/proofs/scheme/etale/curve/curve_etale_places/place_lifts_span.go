@@ -10,7 +10,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -59,11 +58,8 @@ var PlaceLiftsSpan = placeLiftsSpanThm{family.Add(registry.ProofEntry{
 		x, y *Arrow[A, A],
 		lifts Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		t := curveX.Coordinate
-		F := a.TermAs[FieldOps[A]]("«separableField»")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		F, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 		span := a.TermAs[etaleChart]("«span»")
 		toU := a.TermAs[etaleArrow]("mk_morphism(«span», U, x)")
 		toW := a.TermAs[etaleArrow]("mk_morphism(«span», W, y)")
@@ -73,10 +69,6 @@ var PlaceLiftsSpan = placeLiftsSpanThm{family.Add(registry.ProofEntry{
 			"W is an object",
 			"x is a lift of O to U",
 			"y is a lift of O to W")
-		ambient := a.Have(
-			"the ambient field is a field",
-			"field_on(«separableField»)",
-			By(curve_etale_objects.SeparableFieldOn.Read(curveFact)))
 		generic := a.Have(
 			"both are lifts of the generic point",
 			"x ∈ «placeLifts»(«separableField».carrier, U) ∧ y ∈ «placeLifts»(«separableField».carrier, W)",
@@ -85,8 +77,8 @@ var PlaceLiftsSpan = placeLiftsSpanThm{family.Add(registry.ProofEntry{
 				given[1],
 				given[2],
 				given[3],
-				curve_etale_objects.PlaceLiftGeneric.Read(ambient).At(t, chart0, chart1, O, U, x),
-				curve_etale_objects.PlaceLiftGeneric.Read(ambient).At(t, chart0, chart1, O, W, y)))
+				curve_etale_objects.PlaceLiftGeneric.Read(etale.Field).At(t, chart0, chart1, O, U, x),
+				curve_etale_objects.PlaceLiftGeneric.Read(etale.Field).At(t, chart0, chart1, O, W, y)))
 		either := a.Have(
 			"each member of the family of two is U with x or W with y",
 			"∀j:num. «pairObjects»(j) = U ∧ «pairLifts»(j) = x ∨ «pairObjects»(j) = W ∧ «pairLifts»(j) = y",

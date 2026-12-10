@@ -133,7 +133,87 @@ var CommonKernelIsomorphism = commonKernelIsomorphismThm{family.Add(registry.Pro
 	}),
 })}
 
-// IsomorphismRestricts — an isomorphism of modules restricts to an
+// CommonKernelPreimageIsomorphism — for two module homomorphisms onto, from
+// one module and with one kernel, the second after a choice of preimage
+// under the first is an isomorphism of their targets, and the choice does
+// not matter: the second takes the chosen preimage of the image of a point
+// to its own image of the point. Both are read off the isomorphism the
+// common kernel induces (CommonKernelIsomorphism), which takes the image of
+// any point under the first to its image under the second.
+var CommonKernelPreimageIsomorphism = commonKernelPreimageIsomorphismThm{family.Add(registry.ProofEntry{
+	Name: "CommonKernelPreimageIsomorphism",
+	Key:  "prop_d1c44ae78ef6c523",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). " +
+			"∀X:module_ops(A, B). " +
+			"∀Y:module_ops(A, C). " +
+			"∀Z:module_ops(A, D). " +
+			"∀f:(B → C). " +
+			"∀g:(B → D).",
+		Hypotheses: []string{
+			"module_homomorphism(R, X, Y, f)",
+			"module_homomorphism(R, X, Z, g)",
+			"image(f, X.carrier) = Y.carrier",
+			"image(g, X.carrier) = Z.carrier",
+			"group_kernel(Y.zero, X.carrier, f) = group_kernel(Z.zero, X.carrier, g)",
+		},
+		Conclusion: "module_isomorphism(R, Y, Z, g ∘ inverse_on(X.carrier, f)) ∧ " +
+			"(∀x:B. x ∈ X.carrier ⇒ g(inverse_on(X.carrier, f, f(x))) = g(x))",
+	}, func(
+		a *Argument,
+		R *Expr[module_record.RingOps[A]],
+		X *Expr[module_record.ModuleOps[A, B]],
+		Y *Expr[module_record.ModuleOps[A, C]],
+		Z *Expr[module_record.ModuleOps[A, D]],
+		f *Arrow[B, C],
+		g *Arrow[B, D],
+		fLinear, gLinear, fOnto, gOnto, kernels Fact,
+	) {
+		psi, induced := a.UnpackAs[Fun[C, D]](
+			GroupPremises(
+				fLinear, gLinear, fOnto, gOnto, kernels, CommonKernelIsomorphism.At(R, X, Y, Z, f, g)),
+			"ψ")
+		parts := a.Conjuncts(
+			induced,
+			"ψ is an isomorphism",
+			"ψ ∘ f is g on X")
+		agree := a.Have(
+			"on Y, g of the chosen preimage under f is ψ",
+			"∀y:C. y ∈ Y.carrier ⇒ g(inverse_on(X.carrier, f, y)) = ψ(y)",
+			Derive(func(b *Argument) {
+				y := b.FixAs[C]("y")
+				inY := b.Assume()
+				b.Show(
+					"the preimage lies in X and f takes it to y",
+					By(
+						inY,
+						fOnto,
+						parts[1].At(b.TermAs[B]("inverse_on(X.carrier, f, y)")),
+						functions.InverseOnIn.At(b.TermAs[Set[B]]("X.carrier"), f, y),
+						functions.InverseOnRight.At(b.TermAs[Set[B]]("X.carrier"), f, y)))
+			}))
+		a.Show(
+			"so the map is ψ on Y, and the image of a point has no other value",
+			SplitConj(
+				Case(
+					"the map agrees with the isomorphism ψ on Y",
+					By(
+						agree,
+						parts[0],
+						functions.ComposeApply,
+						IsomorphismCongruence.At(
+							R,
+							Y,
+							Z,
+							psi,
+							a.TermAs[Fun[C, D]]("g ∘ inverse_on(X.carrier, f)")))),
+				Case(
+					"at f(x) it is ψ(f(x)), which is g(x)",
+					By(Normalized, agree, parts[1], HomIn.Read(fLinear)))))
+	}),
+})}
+
+// IsomorphismRestricts —an isomorphism of modules restricts to an
 // isomorphism between submodules it carries onto each other: on the smaller
 // sets it is still additive, linear and one-to-one.
 var IsomorphismRestricts = isomorphismRestrictsThm{family.Add(registry.ProofEntry{

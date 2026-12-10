@@ -2,8 +2,9 @@
 // curve, in its Čech form, is the Tate module of the classes of degree
 // zero, compatibly with the Frobenius, and is free of rank twice the genus;
 // with what its proof reads of the Čech levels: that n kills the first
-// cohomology of the n-th roots of unity, that the Frobenius commutes there
-// with the l-th power, and that the levels l^j form a tower.
+// cohomology of the n-th roots of unity, that an automorphism keeping the two
+// geometric charts commutes there with the l-th power, and that the levels l^j
+// form a tower.
 
 package curve_etale_first_cohomology
 
@@ -18,18 +19,18 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/adic_integers"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_transport"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/first_cech"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_isomorphism"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_tate_module"
+	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_automorphism"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_sheaves"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
 	"github.com/euc-ai/xugo/library/proofs/scheme/kummer_pair"
@@ -126,14 +127,15 @@ var RootsOfUnityCechTorsion = rootsOfUnityCechTorsionThm{family.Add(registry.Pro
 	}),
 })}
 
-// RootsOfUnityTransportPower — an extension p of the Frobenius commutes, on the first cohomology of the
-// roots of unity at the geometric curve, with the map the l-th power induces from the l·n-th to the n-th
-// roots of unity. Over every object p is linear on the l·n-th roots of unity, and the integer l acts on
-// them by the l-th power, so p commutes with the l-th power section by section; the transport of first
-// Čech cohomology is natural in such a map of sheaves, and it fixes the curve.
+// RootsOfUnityTransportPower — an automorphism p of the separable closure that keeps the two geometric
+// charts commutes, on the first cohomology of the roots of unity at the geometric curve, with the map the
+// l-th power induces from the l·n-th to the n-th roots of unity. Over every object p is linear on the
+// l·n-th roots of unity, and the integer l acts on them by the l-th power, so p commutes with the l-th
+// power section by section; the transport of first Čech cohomology is natural in such a map of sheaves,
+// and it fixes the curve (ChartAutomorphismActs).
 var RootsOfUnityTransportPower = rootsOfUnityTransportPowerThm{family.Add(registry.ProofEntry{
 	Name: "RootsOfUnityTransportPower",
-	Key:  "prop_e90340702728f823",
+	Key:  "prop_5a92afe768b53904",
 	Build: family.Theorem(Statement{
 		Binders: "∀X:geometric_curve_on(A). " +
 			"∀n l:num. " +
@@ -145,7 +147,7 @@ var RootsOfUnityTransportPower = rootsOfUnityTransportPowerThm{family.Add(regist
 			"                    morphism_triple(prod(set(A), prod(set(A), set(A))), A → A))) → " +
 			"            A)).",
 		Hypotheses: []string{
-			"«frobeniusExtends»(p)",
+			"«chartAutomorphism»(p)",
 			"γ ∈ «firstCohomology»(etale_roots_of_unity(«separableField», l * n), «geometricBase»).carrier",
 		},
 		Conclusion: "«transportOnFirst»(p, " +
@@ -167,14 +169,14 @@ var RootsOfUnityTransportPower = rootsOfUnityTransportPowerThm{family.Add(regist
 		x Fact,
 		n, l *Expr[Nat],
 		p *Expr[Permutation[A]],
-		extends Fact,
+		chart Fact,
 		γ *Expr[firstClass],
 		class Fact,
 	) {
 		fixes := a.Have(
 			"the automorphism of the site p induces fixes the curve",
 			"curve_etale_automorphism(«separableField», p).obj(«geometricBase») = «geometricBase»",
-			By(extends, curve_etale_sheaves.FrobeniusExtensionOnSite.Read(x).At(p)))
+			By(chart, curve_etale_automorphism.ChartAutomorphismActs.Read(x).At(p)))
 		upper := a.TermAs[Nat]("l * n")
 		transport := a.Have(
 			"p transports the l·n-th roots of unity to themselves",
@@ -189,7 +191,7 @@ var RootsOfUnityTransportPower = rootsOfUnityTransportPowerThm{family.Add(regist
 				"    «pullback», "+
 				"    curve_etale_automorphism(«separableField», p), "+
 				"    λU:prod(set(A), prod(set(A), set(A))). permutation_map(p))",
-			By(extends, curve_etale_sheaves.FrobeniusRootsOfUnityTransport.Read(x).At(p, upper)))
+			By(chart, curve_etale_sheaves.ChartAutomorphismRootsOfUnityTransport.Read(x).At(p, upper)))
 		power := a.Have(
 			"the integer l acts on an l·n-th root of unity by its l-th power",
 			"∀U:prod(set(A), prod(set(A), set(A))). ∀u:A. "+
@@ -246,7 +248,7 @@ var RootsOfUnityTransportPower = rootsOfUnityTransportPowerThm{family.Add(regist
 						given[1],
 						power.At(W, u),
 						power.At(image, b.TermAs[A]("permutation_map(p, u)")),
-						int_real_lift.IntegerRingCarrierUniversal,
+						int_ring.IntegerRingCarrierUniversal,
 						module_homomorphism.HomSmul.Read(linear[0]).AsFact().At(b.Term("int_of_num(l)"), u)))
 			}))
 		sites := a.Have(
@@ -281,14 +283,14 @@ var RootsOfUnityTransportPower = rootsOfUnityTransportPowerThm{family.Add(regist
 				"    curve_etale_automorphism(«separableField», p), "+
 				"    λU:prod(set(A), prod(set(A), set(A))). permutation_map(p))",
 			By(
-				extends,
+				chart,
+				curve_etale_site.EtaleSiteCoverage.Read(x),
 				curve_etale_site.CurveEtaleSite.Read(x),
-				cech_complex.DecomposableCoverageDef,
 				curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(upper),
 				curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(n),
-				site.ModuleSiteSheafDef,
+				site.ModuleSheafPresheaf,
 				RootsOfUnityPowerSheafMap.Read(x).At(n, l),
-				curve_etale_sheaves.FrobeniusRootsOfUnityTransport.Read(x).At(p, n)))
+				curve_etale_sheaves.ChartAutomorphismRootsOfUnityTransport.Read(x).At(p, n)))
 		natural := a.Conjuncts(
 			GroupPremises(
 				sites,
@@ -353,7 +355,7 @@ var RootsOfUnityCechTower = rootsOfUnityCechTowerThm{family.Add(registry.ProofEn
 		cover := a.Have(
 			"the étale site is a coverage holding the curve",
 			"coverage(«etaleSite», «etaleCovers») ∧ «geometricBase» ∈ «etaleSite».objects",
-			By(curve_etale_site.CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
+			By(curve_etale_site.EtaleSiteCoverage.Read(x), curve_etale_site.CurveEtaleSite.Read(x)))
 		sheafMaps := a.Have(
 			"the l-th power maps the l^(j+1)-th roots of unity to the l^j-th",
 			"∀j:num. "+
@@ -383,7 +385,7 @@ var RootsOfUnityCechTower = rootsOfUnityCechTowerThm{family.Add(registry.ProofEn
 					By(
 						cover,
 						curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(b.TermAs[Nat]("l ^ k")),
-						site.ModuleSiteSheafDef,
+						site.ModuleSheafPresheaf,
 						At(
 							first_cech.FirstCechModuleOn,
 							b.Term("int_ring"),
@@ -405,7 +407,7 @@ var RootsOfUnityCechTower = rootsOfUnityCechTowerThm{family.Add(registry.ProofEn
 						sheafMaps.At(k),
 						curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(b.TermAs[Nat]("l ^ (k + 1)")),
 						curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(b.TermAs[Nat]("l ^ k")),
-						site.ModuleSiteSheafDef,
+						site.ModuleSheafPresheaf,
 						At(
 							first_cech.FirstCohomologyMapLinear,
 							b.Term("int_ring"),
@@ -464,8 +466,8 @@ var CurveAdicFirstCohomology = curveAdicFirstCohomologyThm{family.Add(registry.P
 			"                            morphism_triple(prod(set(A), prod(set(A), set(A))), A → A))) → " +
 			"                    A))). " +
 			"        «frobeniusExtends»(p) ∧ s ∈ «adicFirst»(l).carrier ⇒ " +
-			"        «frobeniusOnAdicFirst»(p, l, s) ∈ «adicFirst»(l).carrier ∧ " +
-			"        ψ(«frobeniusOnAdicFirst»(p, l, s)) = «frobeniusOnTate»(ψ(s)))) ∧ " +
+			"        «transportOnAdicFirst»(p, l, s) ∈ «adicFirst»(l).carrier ∧ " +
+			"        ψ(«transportOnAdicFirst»(p, l, s)) = «frobeniusOnTate»(ψ(s)))) ∧ " +
 			"(∃e:(num → " +
 			"        num → " +
 			"        set(prod(set(morphism_triple(prod(set(A), prod(set(A), set(A))), A → A)), " +
@@ -648,8 +650,8 @@ var CurveAdicFirstCohomology = curveAdicFirstCohomologyThm{family.Add(registry.P
 					"«frobeniusExtends»(p)",
 					"s ∈ «adicFirst»(l).carrier",
 				},
-				Conclusion: "«frobeniusOnAdicFirst»(p, l, s) ∈ «adicFirst»(l).carrier ∧ " +
-					"Ψ(«frobeniusOnAdicFirst»(p, l, s)) = «frobeniusOnTate»(Ψ(s))",
+				Conclusion: "«transportOnAdicFirst»(p, l, s) ∈ «adicFirst»(l).carrier ∧ " +
+					"Ψ(«transportOnAdicFirst»(p, l, s)) = «frobeniusOnTate»(Ψ(s))",
 			},
 			Derive(func(b *Argument) {
 				p := b.FixAs[Permutation[A]]("p")
@@ -659,6 +661,8 @@ var CurveAdicFirstCohomology = curveAdicFirstCohomologyThm{family.Add(registry.P
 					"p is an automorphism of the separable closure",
 					"p is the Frobenius on the geometric field",
 					"s is a compatible sequence of classes")
+				chart := b.Simplified(
+					GroupPremises(given[0], given[1], curve_etale_sheaves.FrobeniusExtensionKeepsCharts.Read(x).At(p)))
 				cechLevel := b.TermAs[Fun[Nat, ModuleOps[Int, firstClass]]]("«cechLevel»(l)")
 				cechStep := b.TermAs[Fun2[Nat, firstClass, firstClass]]("«cechStep»(l)")
 				coordinates := b.Conjuncts(
@@ -674,8 +678,8 @@ var CurveAdicFirstCohomology = curveAdicFirstCohomologyThm{family.Add(registry.P
 				transported := b.Have(
 					"level by level p keeps the classes, and ψ carries it to the Frobenius on the Kummer classes",
 					"∀j:num. "+
-						"    «frobeniusOnAdicFirst»(p, l, s, j) ∈ «cechLevel»(l, j).carrier ∧ "+
-						"    ψ(l ^ j, «frobeniusOnAdicFirst»(p, l, s, j)) = «frobeniusOnKummer»(ψ(l ^ j, s(j)))",
+						"    «transportOnAdicFirst»(p, l, s, j) ∈ «cechLevel»(l, j).carrier ∧ "+
+						"    ψ(l ^ j, «transportOnAdicFirst»(p, l, s, j)) = «frobeniusOnKummer»(ψ(l ^ j, s(j)))",
 					Derive(func(c *Argument) {
 						j := c.FixAs[Nat]("j")
 						n := c.TermAs[Nat]("l ^ j")
@@ -689,6 +693,7 @@ var CurveAdicFirstCohomology = curveAdicFirstCohomologyThm{family.Add(registry.P
 							By(
 								given[0],
 								given[1],
+								chart,
 								powers.At(j),
 								coordinates[0].At(j),
 								RootsOfUnityTransportInclusion.Read(x).At(n, p, coordinate),
@@ -697,7 +702,7 @@ var CurveAdicFirstCohomology = curveAdicFirstCohomologyThm{family.Add(registry.P
 				compatible := b.Have(
 					"and the images are compatible, since p commutes with the l-th power maps",
 					"∀j:num. "+
-						"    «frobeniusOnAdicFirst»(p, l, s, j) = «cechStep»(l, j, «frobeniusOnAdicFirst»(p, l, s, j + 1))",
+						"    «transportOnAdicFirst»(p, l, s, j) = «cechStep»(l, j, «transportOnAdicFirst»(p, l, s, j + 1))",
 					Derive(func(c *Argument) {
 						j := c.FixAs[Nat]("j")
 						next := c.TermAs[Nat]("j + 1")
@@ -706,8 +711,7 @@ var CurveAdicFirstCohomology = curveAdicFirstCohomologyThm{family.Add(registry.P
 							By(
 								nat_arith.NatPow,
 								nat_arith.Add1,
-								given[0],
-								given[1],
+								chart,
 								coordinates[0].At(next),
 								coordinates[1].At(j),
 								RootsOfUnityTransportPower.Read(x).At(
@@ -715,7 +719,7 @@ var CurveAdicFirstCohomology = curveAdicFirstCohomologyThm{family.Add(registry.P
 					}))
 				inLimit := b.Have(
 					"so the Frobenius image of s lies in the limit",
-					"«frobeniusOnAdicFirst»(p, l, s) ∈ «adicFirst»(l).carrier",
+					"«transportOnAdicFirst»(p, l, s) ∈ «adicFirst»(l).carrier",
 					By(
 						transported,
 						compatible,
@@ -723,10 +727,10 @@ var CurveAdicFirstCohomology = curveAdicFirstCohomologyThm{family.Add(registry.P
 						derived_limit.InverseLimitMembership.At(
 							cechLevel,
 							cechStep,
-							b.TermAs[Fun[Nat, firstClass]]("«frobeniusOnAdicFirst»(p, l, s)"))))
+							b.TermAs[Fun[Nat, firstClass]]("«transportOnAdicFirst»(p, l, s)"))))
 				coordinatewise := b.Have(
 					"coordinate by coordinate, ψ of the Frobenius image is the Frobenius on the Kummer classes",
-					"(λj:num. ψ(l ^ j, «frobeniusOnAdicFirst»(p, l, s, j))) = "+
+					"(λj:num. ψ(l ^ j, «transportOnAdicFirst»(p, l, s, j))) = "+
 						"tate_module_map(«frobeniusOnKummer», λj:num. ψ(l ^ j, s(j)))",
 					Funext(),
 					By(transported, tate_module.TateModuleMapDef))

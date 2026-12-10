@@ -589,6 +589,18 @@ func (th kuhnLabellingThm) At(n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Re
 	return At(th.entry, n, f)
 }
 
+type linearContinuousThm struct{ entry *registry.ProofEntry }
+
+func (th linearContinuousThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th linearContinuousThm) DepName() string { return th.entry.Name }
+
+func (th linearContinuousThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th linearContinuousThm) At(m, n Typed[Nat], f Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+	return At(th.entry, m, n, f)
+}
+
 type normContinuousThm struct{ entry *registry.ProofEntry }
 
 func (th normContinuousThm) Entry() *registry.ProofEntry { return th.entry }

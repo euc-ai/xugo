@@ -47,6 +47,7 @@ all linear; the laws ask for nonzero polynomials where it matters.
 | `SplitsRoot` | over a field, a polynomial of positive degree that splits has a root in `c` |
 | `SplitsMul` | over a field, a product of two polynomials that split splits |
 | `SplitsExtension` | a nonzero polynomial that splits over a subfield still splits in the ambient field, with all roots in the subfield |
+| `SplitsIsomorphism` | a ring isomorphism `f` carries a polynomial over `R` that splits over `R` to one that splits over `S`: `polynomial_splits(S, λi. f(p(i)))` |
 | `SeparableDivisor` | a divisor of a separable polynomial is separable |
 | `SeparableMul` | over a commutative ring, a product of coprime separable polynomials is separable |
 | `DistinctLinearProduct` | over a field, the product of the linear factors `x - a` over a finite `S` is over the field, separable and split, has root set exactly `S`, and is coprime to `x - a` at each point of the field off `S` |

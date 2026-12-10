@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -84,6 +85,34 @@ func (th cechIndicesCountableThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th cechIndicesCountableThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
+}
+
+type cechPrismHomotopyThm struct{ entry *registry.ProofEntry }
+
+func (th cechPrismHomotopyThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechPrismHomotopyThm) DepName() string { return th.entry.Name }
+
+func (th cechPrismHomotopyThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechPrismHomotopyThm) Inst(bindB, bindA, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindC)
+}
+
+func (th cechPrismHomotopyThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[Set[Set[Type1]]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun3[Set[Type1], Set[Type1], Type2, Type2]], U, V Typed[Fun2[Nat, Type1, Bool]], r, s Typed[Fun[Nat, Nat]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindC[Type2]()).At(R, T, F, res, U, V, r, s)
+}
+
+type cechPrismHomotopyReading struct{ fact Fact }
+
+func (th cechPrismHomotopyReading) AsFact() Fact { return th.fact }
+
+func (th cechPrismHomotopyThm) Read(instance any) cechPrismHomotopyReading {
+	return cechPrismHomotopyReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechPrismHomotopyReading) At[Type1 TypePhantom](U, V Typed[Fun2[Nat, Type1, Bool]], r, s Typed[Fun[Nat, Nat]]) Fact {
+	return th.fact.At(U, V, r, s)
 }
 
 type cechRefinementContinuousThm struct{ entry *registry.ProofEntry }
@@ -462,6 +491,62 @@ func (th polishCechRefinementHomotopyReading) At[Type1 TypePhantom](W Typed[Fun2
 	return th.fact.At(W, r, s)
 }
 
+type cechCochainsSubmoduleThm struct{ entry *registry.ProofEntry }
+
+func (th cechCochainsSubmoduleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechCochainsSubmoduleThm) DepName() string { return th.entry.Name }
+
+func (th cechCochainsSubmoduleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechCochainsSubmoduleThm) Inst(bindB, bindA, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindC)
+}
+
+func (th cechCochainsSubmoduleThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[Set[Set[Type1]]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun3[Set[Type1], Set[Type1], Type2, Type2]], U Typed[Fun2[Nat, Type1, Bool]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindC[Type2]()).At(R, T, F, res, U, n)
+}
+
+type cechCochainsSubmoduleReading struct{ fact Fact }
+
+func (th cechCochainsSubmoduleReading) AsFact() Fact { return th.fact }
+
+func (th cechCochainsSubmoduleThm) Read(instance any) cechCochainsSubmoduleReading {
+	return cechCochainsSubmoduleReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechCochainsSubmoduleReading) At[Type1 TypePhantom](U Typed[Fun2[Nat, Type1, Bool]], n Typed[Nat]) Fact {
+	return th.fact.At(U, n)
+}
+
+type cechCofaceLinearThm struct{ entry *registry.ProofEntry }
+
+func (th cechCofaceLinearThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechCofaceLinearThm) DepName() string { return th.entry.Name }
+
+func (th cechCofaceLinearThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechCofaceLinearThm) Inst(bindB, bindA, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindC)
+}
+
+func (th cechCofaceLinearThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[Set[Set[Type1]]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun3[Set[Type1], Set[Type1], Type2, Type2]], U Typed[Fun2[Nat, Type1, Bool]], n, i Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindC[Type2]()).At(R, T, F, res, U, n, i)
+}
+
+type cechCofaceLinearReading struct{ fact Fact }
+
+func (th cechCofaceLinearReading) AsFact() Fact { return th.fact }
+
+func (th cechCofaceLinearThm) Read(instance any) cechCofaceLinearReading {
+	return cechCofaceLinearReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechCofaceLinearReading) At[Type1 TypePhantom](U Typed[Fun2[Nat, Type1, Bool]], n, i Typed[Nat]) Fact {
+	return th.fact.At(U, n, i)
+}
+
 type cechDatumDefThm struct{ entry *registry.ProofEntry }
 
 func (th cechDatumDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -482,6 +567,22 @@ func (th cechDatumDefThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Ty
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindC[Type2]()).At(R, T, F, res, U)
 }
 
+type cechDegreeModuleThm struct{ entry *registry.ProofEntry }
+
+func (th cechDegreeModuleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechDegreeModuleThm) DepName() string { return th.entry.Name }
+
+func (th cechDegreeModuleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechDegreeModuleThm) Inst(bindB, bindA, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindC)
+}
+
+func (th cechDegreeModuleThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun3[Set[Type1], Set[Type1], Type2, Type2]], U Typed[Fun2[Nat, Type1, Bool]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindC[Type2]()).At(R, F, res, U, n)
+}
+
 type cechDeleteDefThm struct{ entry *registry.ProofEntry }
 
 func (th cechDeleteDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -496,6 +597,50 @@ func (th cechDeleteDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th cechDeleteDefThm) At(t Typed[Prod[Nat, Fun[Nat, Nat]]], i Typed[Nat]) Fact {
 	return At(th.entry, t, i)
+}
+
+type cechDeleteFaceThm struct{ entry *registry.ProofEntry }
+
+func (th cechDeleteFaceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechDeleteFaceThm) DepName() string { return th.entry.Name }
+
+func (th cechDeleteFaceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechDeleteFaceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cechDeleteFaceThm) At[Type0 TypePhantom](X Typed[Fun2[Nat, Type0, Bool]], n, i Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+	return th.Inst[Type0]().At(X, n, i, t)
+}
+
+type cechDifferentialCofacesThm struct{ entry *registry.ProofEntry }
+
+func (th cechDifferentialCofacesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechDifferentialCofacesThm) DepName() string { return th.entry.Name }
+
+func (th cechDifferentialCofacesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechDifferentialCofacesThm) Inst(bindB, bindA, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindC)
+}
+
+func (th cechDifferentialCofacesThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[Set[Set[Type1]]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun3[Set[Type1], Set[Type1], Type2, Type2]], U Typed[Fun2[Nat, Type1, Bool]], n Typed[Nat], w Typed[Fun[Prod[Nat, Fun[Nat, Nat]], Type2]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindC[Type2]()).At(R, T, F, res, U, n, w)
+}
+
+type cechDifferentialCofacesReading struct{ fact Fact }
+
+func (th cechDifferentialCofacesReading) AsFact() Fact { return th.fact }
+
+func (th cechDifferentialCofacesThm) Read(instance any) cechDifferentialCofacesReading {
+	return cechDifferentialCofacesReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechDifferentialCofacesReading) At[Type1, Type2 TypePhantom](U Typed[Fun2[Nat, Type1, Bool]], n Typed[Nat], w Typed[Fun[Prod[Nat, Fun[Nat, Nat]], Type2]]) Fact {
+	return th.fact.At(U, n, w)
 }
 
 type cechDifferentialDefThm struct{ entry *registry.ProofEntry }
@@ -554,6 +699,217 @@ func (th cechMeetDefThm) At[Type0 TypePhantom](U Typed[Fun2[Nat, Type0, Bool]], 
 	return th.Inst[Type0]().At(U, t)
 }
 
+type cechMeetMemberThm struct{ entry *registry.ProofEntry }
+
+func (th cechMeetMemberThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechMeetMemberThm) DepName() string { return th.entry.Name }
+
+func (th cechMeetMemberThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechMeetMemberThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cechMeetMemberThm) At[Type0 TypePhantom](U Typed[Fun2[Nat, Type0, Bool]], t Typed[Prod[Nat, Fun[Nat, Nat]]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(U, t, x)
+}
+
+type cechMeetMonoThm struct{ entry *registry.ProofEntry }
+
+func (th cechMeetMonoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechMeetMonoThm) DepName() string { return th.entry.Name }
+
+func (th cechMeetMonoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechMeetMonoThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cechMeetMonoThm) At[Type0 TypePhantom](U, V Typed[Fun2[Nat, Type0, Bool]], s, t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+	return th.Inst[Type0]().At(U, V, s, t)
+}
+
+type cechMeetOpenThm struct{ entry *registry.ProofEntry }
+
+func (th cechMeetOpenThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechMeetOpenThm) DepName() string { return th.entry.Name }
+
+func (th cechMeetOpenThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechMeetOpenThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cechMeetOpenThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Fun2[Nat, Type0, Bool]], t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+	return th.Inst[Type0]().At(T, U, t)
+}
+
+type cechMeetOpenReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th cechMeetOpenReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th cechMeetOpenThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) cechMeetOpenReading[Car0] {
+	return cechMeetOpenReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th cechMeetOpenReading[Car0]) At[Type0 TypePhantom](U Typed[Fun2[Nat, Type0, Bool]], t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+	return th.fact.At(U, t)
+}
+
+type cechPrismAdjacentFacesThm struct{ entry *registry.ProofEntry }
+
+func (th cechPrismAdjacentFacesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechPrismAdjacentFacesThm) DepName() string { return th.entry.Name }
+
+func (th cechPrismAdjacentFacesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechPrismAdjacentFacesThm) At(r, s Typed[Fun[Nat, Nat]], n, i Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+	return At(th.entry, r, s, n, i, t)
+}
+
+type cechPrismAdjacentFacesReading struct{ fact Fact }
+
+func (th cechPrismAdjacentFacesReading) AsFact() Fact { return th.fact }
+
+func (th cechPrismAdjacentFacesThm) Read(instance any) cechPrismAdjacentFacesReading {
+	return cechPrismAdjacentFacesReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechPrismAdjacentFacesReading) At(r, s Typed[Fun[Nat, Nat]], t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+	return th.fact.At(r, s, t)
+}
+
+type cechPrismEndFacesThm struct{ entry *registry.ProofEntry }
+
+func (th cechPrismEndFacesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechPrismEndFacesThm) DepName() string { return th.entry.Name }
+
+func (th cechPrismEndFacesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechPrismEndFacesThm) At(r, s Typed[Fun[Nat, Nat]], n Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+	return At(th.entry, r, s, n, t)
+}
+
+type cechPrismFaceThm struct{ entry *registry.ProofEntry }
+
+func (th cechPrismFaceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechPrismFaceThm) DepName() string { return th.entry.Name }
+
+func (th cechPrismFaceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechPrismFaceThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cechPrismFaceThm) At[Type0 TypePhantom](U, V Typed[Fun2[Nat, Type0, Bool]], r, s Typed[Fun[Nat, Nat]], n, i Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+	return th.Inst[Type0]().At(U, V, r, s, n, i, t)
+}
+
+type cechPrismFaceReading struct{ fact Fact }
+
+func (th cechPrismFaceReading) AsFact() Fact { return th.fact }
+
+func (th cechPrismFaceThm) Read(instance any) cechPrismFaceReading {
+	return cechPrismFaceReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechPrismFaceReading) At[Type0 TypePhantom](U, V Typed[Fun2[Nat, Type0, Bool]], r, s Typed[Fun[Nat, Nat]], t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+	return th.fact.At(U, V, r, s, t)
+}
+
+type cechPrismOuterFacesThm struct{ entry *registry.ProofEntry }
+
+func (th cechPrismOuterFacesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechPrismOuterFacesThm) DepName() string { return th.entry.Name }
+
+func (th cechPrismOuterFacesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechPrismOuterFacesThm) At(r, s Typed[Fun[Nat, Nat]], n, i, j Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+	return At(th.entry, r, s, n, i, j, t)
+}
+
+type cechPrismTupleDefThm struct{ entry *registry.ProofEntry }
+
+func (th cechPrismTupleDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechPrismTupleDefThm) DepName() string { return th.entry.Name }
+
+func (th cechPrismTupleDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechPrismTupleDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th cechPrismTupleDefThm) At(r, s Typed[Fun[Nat, Nat]], i Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+	return At(th.entry, r, s, i, t)
+}
+
+type cechReadingComposeThm struct{ entry *registry.ProofEntry }
+
+func (th cechReadingComposeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechReadingComposeThm) DepName() string { return th.entry.Name }
+
+func (th cechReadingComposeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechReadingComposeThm) Inst(bindB, bindA, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindC)
+}
+
+func (th cechReadingComposeThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[Set[Set[Type1]]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun3[Set[Type1], Set[Type1], Type2, Type2]], U, W, V Typed[Fun2[Nat, Type1, Bool]], φ, ψ, χ Typed[Fun[Prod[Nat, Fun[Nat, Nat]], Prod[Nat, Fun[Nat, Nat]]]], k, m, n Typed[Nat], w Typed[Fun[Prod[Nat, Fun[Nat, Nat]], Type2]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindC[Type2]()).At(R, T, F, res, U, W, V, φ, ψ, χ, k, m, n, w)
+}
+
+type cechReadingComposeReading struct{ fact Fact }
+
+func (th cechReadingComposeReading) AsFact() Fact { return th.fact }
+
+func (th cechReadingComposeThm) Read(instance any) cechReadingComposeReading {
+	return cechReadingComposeReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechReadingComposeReading) At[Type1, Type2 TypePhantom](U, W, V Typed[Fun2[Nat, Type1, Bool]], φ, ψ, χ Typed[Fun[Prod[Nat, Fun[Nat, Nat]], Prod[Nat, Fun[Nat, Nat]]]], k, m, n Typed[Nat], w Typed[Fun[Prod[Nat, Fun[Nat, Nat]], Type2]]) Fact {
+	return th.fact.At(U, W, V, φ, ψ, χ, k, m, n, w)
+}
+
+type cechReadingLinearThm struct{ entry *registry.ProofEntry }
+
+func (th cechReadingLinearThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechReadingLinearThm) DepName() string { return th.entry.Name }
+
+func (th cechReadingLinearThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechReadingLinearThm) Inst(bindB, bindA, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindC)
+}
+
+func (th cechReadingLinearThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], T Typed[Set[Set[Type1]]], F Typed[Fun[Set[Type1], ModuleOps[Type0, Type2]]], res Typed[Fun3[Set[Type1], Set[Type1], Type2, Type2]], U, V Typed[Fun2[Nat, Type1, Bool]], φ Typed[Fun[Prod[Nat, Fun[Nat, Nat]], Prod[Nat, Fun[Nat, Nat]]]], m, n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindC[Type2]()).At(R, T, F, res, U, V, φ, m, n)
+}
+
+type cechReadingLinearReading struct{ fact Fact }
+
+func (th cechReadingLinearReading) AsFact() Fact { return th.fact }
+
+func (th cechReadingLinearThm) Read(instance any) cechReadingLinearReading {
+	return cechReadingLinearReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechReadingLinearReading) At[Type1 TypePhantom](U, V Typed[Fun2[Nat, Type1, Bool]], φ Typed[Fun[Prod[Nat, Fun[Nat, Nat]], Prod[Nat, Fun[Nat, Nat]]]], m, n Typed[Nat]) Fact {
+	return th.fact.At(U, V, φ, m, n)
+}
+
 type cechRefineTupleDefThm struct{ entry *registry.ProofEntry }
 
 func (th cechRefineTupleDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -568,6 +924,18 @@ func (th cechRefineTupleDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th cechRefineTupleDefThm) At(r Typed[Fun[Nat, Nat]], t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
 	return At(th.entry, r, t)
+}
+
+type cechRefineTupleIndicesThm struct{ entry *registry.ProofEntry }
+
+func (th cechRefineTupleIndicesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechRefineTupleIndicesThm) DepName() string { return th.entry.Name }
+
+func (th cechRefineTupleIndicesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechRefineTupleIndicesThm) At(r Typed[Fun[Nat, Nat]], n Typed[Nat], t Typed[Prod[Nat, Fun[Nat, Nat]]]) Fact {
+	return At(th.entry, r, n, t)
 }
 
 type cechRefinementMapDefThm struct{ entry *registry.ProofEntry }

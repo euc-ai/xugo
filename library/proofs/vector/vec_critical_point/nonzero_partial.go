@@ -652,12 +652,12 @@ var NonzeroPartialCriticalImageLocalNull = nonzeroPartialCriticalImageLocalNullT
 					points := a.Have(
 						"the points of R are those of U, U being open in ℝⁿ",
 						"⋃R = U",
-						BySets(
+						By(
 							Normalized,
 							subspace,
 							open,
-							topological_space.SubtopologySpace.At(ambient, U),
-							set_order.MemberSubsetUnions.At(ambient, U)))
+							set_order.MemberSubsetUnions.At(ambient, U),
+							topological_space.SubtopologySpaceOfSubset.At(ambient, U)))
 					atEachPointR := a.Have(
 						"F is continuous at each point of R",
 						"∀x:(num → real). x ∈ ⋃R ⇒ continuous_map_at(R, euclidean_topology(m), F, x)",

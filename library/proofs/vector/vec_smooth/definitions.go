@@ -204,3 +204,30 @@ var CompactlySupportedInDef = compactlySupportedInDefThm{family.Define(registry.
 	Reading: "Values of g away from the n-vectors are not read. With U the whole of ℝⁿ it says " +
 		"g has compact support; the zero function has it in every U, the empty set being compact.",
 })}
+
+// SmoothlyContractibleDef — `vec_smoothly_contractible⟨n⟩(O)`: a smooth map
+// on an open neighbourhood of O × [0, 1] in ℝⁿ⁺¹ into O that is the identity
+// at time 1 and constant at time 0.
+var SmoothlyContractibleDef = smoothlyContractibleDefThm{family.Define(registry.DefEntry{
+	Name:  "SmoothlyContractibleDef",
+	Key:   "prop_ccb346cc90cb73ba",
+	Const: "vec_smoothly_contractible",
+	Type:  "num → ((num → real) → bool) → bool",
+	Dim:   "n",
+	Equations: []string{
+		"∀n:num. ∀O:set(num → real). " +
+			"    vec_smoothly_contractible⟨n⟩(O) ⇔ " +
+			"    ∃N:set(num → real). ∃h:((num → real) → (num → real)). ∃p:(num → real). " +
+			"        N ∈ euclidean_topology(n + 1) ∧ " +
+			"        (∀x:(num → real). ∀t:real. " +
+			"            x ∈ O ∧ &0 ≤ t ∧ t ≤ &1 ⇒ (λi:num. COND(i = n, t, x(i))) ∈ N) ∧ " +
+			"        vec_smooth_map_on⟨n + 1, n⟩(N, h) ∧ " +
+			"        (∀z:(num → real). z ∈ N ⇒ h(z) ∈ O) ∧ " +
+			"        (∀x:(num → real). " +
+			"            x ∈ O ⇒ h(λi:num. COND(i = n, &1, x(i))) = x ∧ h(λi:num. COND(i = n, &0, x(i))) = p)",
+	},
+	Reading: "Time is the coordinate appended at index n, as the homotopy operator on " +
+		"forms reads it, and N stands in for an open time interval around [0, 1] at every point. " +
+		"Nothing asks O to be open or nonempty: the empty set is contractible, a convex open set " +
+		"is (along segments to one of its points), and a set that is not connected is not.",
+})}

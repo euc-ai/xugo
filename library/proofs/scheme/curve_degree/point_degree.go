@@ -12,7 +12,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair_twist"
@@ -151,7 +151,7 @@ var PairPowerDegree = pairPowerDegreeThm{family.Add(registry.ProofEntry{
 							invertible_lattice_pair.InvertibleLatticeProduct.Read(L).At(A0, A1, A01, t, P, power),
 							DegreeAdditive.Read(L).At(k, A0, A1, A01, t, P, power),
 							int_embed.OfNumSuc.At(b.TermAs[Nat]("n")),
-							int_real_lift.RightDistrib.At(b.TermAs[Int]("n"), b.TermAs[Int]("&1"), degree)))
+							int_ring.RightDistrib.At(b.TermAs[Int]("n"), b.TermAs[Int]("&1"), degree)))
 				})
 		}),
 })}

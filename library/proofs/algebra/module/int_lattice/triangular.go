@@ -19,7 +19,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_product"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -208,7 +208,7 @@ var SubmoduleFreeTriangular = submoduleFreeTriangularThm{family.Add(registry.Pro
 						"    v = fun_add(int_ring.add, u, fun_smul(int_ring.mul, a, fun_neg(λz:int. -z, b)))",
 				},
 				Simp(
-					Fwd(int_real_lift.IntRingDef),
+					Fwd(int_ring.IntRingDef),
 					Fwd(module_record.RingAddDef),
 					Fwd(module_record.RingMulDef),
 					Fwd(function_module.FunAddDef),
@@ -224,7 +224,7 @@ var SubmoduleFreeTriangular = submoduleFreeTriangularThm{family.Add(registry.Pro
 							vIn,
 							d.Simplified(
 								parts[3],
-								Fwd(int_real_lift.IntRingDef),
+								Fwd(int_ring.IntRingDef),
 								Fwd(module_record.RingAddDef),
 								Fwd(module_record.RingMulDef)).At(v)),
 						Named("u", "scalar"))
@@ -300,17 +300,14 @@ var SubmoduleFreeTriangular = submoduleFreeTriangularThm{family.Add(registry.Pro
 				"c has positive last coordinate")
 			a.Show(
 				"no nonzero multiple of c belongs to the old span",
-				Simp(
-					Fwd(int_real_lift.IntRingDef),
-					Fwd(module_record.RingCarrierDef),
-					Fwd(module_record.RingZeroDef)),
+				Simp(Fwd(int_ring.IntRingDef), Fwd(module_record.RingCarrierDef), Fwd(module_record.RingZeroDef)),
 				Derive(func(b *Argument) {
 					scalar := b.FixAs[Int]("scalar")
 					inSpan := b.Assume()
 					zero := b.Have(
 						"a multiple in K has last coordinate zero",
 						"V.smul(scalar, c, n) = 0",
-						parts[1].Simp(Fwd(int_real_lift.IntRingDef)),
+						parts[1].Simp(Fwd(int_ring.IntRingDef)),
 						By(Normalized, parts[2].At(b.TermAs[Fun[Nat, Int]]("V.smul(scalar,c)")), parts[1], inSpan))
 					productZero := b.Simplified(
 						zero,
@@ -320,7 +317,7 @@ var SubmoduleFreeTriangular = submoduleFreeTriangularThm{family.Add(registry.Pro
 						Fwd(function_module.FunSmulDef))
 					b.Show(
 						"a positive last coordinate cancels the scalar",
-						ByArith(productZero, parts[3], int_real_lift.MulEqZero.At(scalar, b.TermAs[Int]("c(n)"))))
+						ByArith(productZero, parts[3], int_ring.MulEqZero.At(scalar, b.TermAs[Int]("c(n)"))))
 				}))
 		})
 		appendImage := ctx.Lemma("∀r:num. ∀e:(num → num → int). ∀c:(num → int). "+
@@ -366,8 +363,7 @@ var SubmoduleFreeTriangular = submoduleFreeTriangularThm{family.Add(registry.Pro
 					onV := b.Have(
 						"the ambient free module is a module",
 						"module_on(int_ring, free_module_record(int_ring, {i:num | i < 0}))",
-						By(free_module.FreeModuleOn.Read(int_real_lift.CommRingOn).At(
-							b.TermAs[Set[Nat]]("{i:num | i < 0}"))))
+						By(free_module.FreeModuleOn.Read(int_ring.CommRingOn).At(b.TermAs[Set[Nat]]("{i:num | i < 0}"))))
 					allZero := b.Have(
 						"every vector in M is zero",
 						"∀v:(num → int). v ∈ M ⇒ v = λj:num. int_of_num(0)",
@@ -510,7 +506,7 @@ var SubmoduleFreeTriangular = submoduleFreeTriangularThm{family.Add(registry.Pro
 									"        v ∈ M ⇒ "+
 									"        ∃u:(num → int). ∃a:int. "+
 									"            u ∈ M ∧ u(n) = 0 ∧ v = fun_add(int_ring.add, u, fun_smul(int_ring.mul, a, w)))",
-								Simp(Fwd(int_real_lift.IntRingDef), Fwd(module_record.RingAddDef), Fwd(module_record.RingMulDef)),
+								Simp(Fwd(int_ring.IntRingDef), Fwd(module_record.RingAddDef), Fwd(module_record.RingMulDef)),
 								By(dNonzero, alternatives[3]),
 								Named("w"))
 							liftData := f.Conjuncts(
@@ -529,7 +525,7 @@ var SubmoduleFreeTriangular = submoduleFreeTriangularThm{family.Add(registry.Pro
 											"    free_module_record(int_ring, {i:num | i < suc(n)}), "+
 											"    regular_module(int_ring), "+
 											"    λv:(num → int). v(n))",
-										By(free_module.CoordinateProjectionLinear.Read(int_real_lift.CommRingOn).At(
+										By(free_module.CoordinateProjectionLinear.Read(int_ring.CommRingOn).At(
 											g.TermAs[Set[Nat]]("{i:num | i < suc(n)}"), n)))
 									asKernel := g.Have(
 										"K is the intersection with the coordinate kernel",
@@ -631,7 +627,7 @@ var SubmoduleFreeTriangular = submoduleFreeTriangularThm{family.Add(registry.Pro
 								"V is the ambient free module",
 								"module_on(int_ring,V)",
 								vDef.Rw(),
-								By(free_module.FreeModuleOn.Read(int_real_lift.CommRingOn).At(
+								By(free_module.FreeModuleOn.Read(int_ring.CommRingOn).At(
 									f.TermAs[Set[Nat]]("{i:num | i < suc(n)}"))))
 							oldBasis := f.Have(
 								"the old vectors form a basis of K with the ambient operations",
@@ -700,7 +696,7 @@ var SubmoduleFreeTriangular = submoduleFreeTriangularThm{family.Add(registry.Pro
 									At(submodule.SpanInsert.Read(onV), F, c)))
 							nativeSplit := f.Simplified(
 								newData[2],
-								Fwd(int_real_lift.IntRingDef),
+								Fwd(int_ring.IntRingDef),
 								Fwd(module_record.RingAddDef),
 								Fwd(module_record.RingMulDef))
 							covers := f.Have(
@@ -727,7 +723,7 @@ var SubmoduleFreeTriangular = submoduleFreeTriangularThm{family.Add(registry.Pro
 									scalarIn := g.Have(
 										"the coefficient is an integer scalar",
 										"scalar ∈ ring_carrier(int_ring)",
-										Cite(int_real_lift.IntegerRingCarrierUniversal))
+										Cite(int_ring.IntegerRingCarrierUniversal))
 									carriers := g.Have(
 										"both summands lie in V",
 										"u ∈ V.carrier ∧ V.smul(scalar,c) ∈ V.carrier",
@@ -923,7 +919,7 @@ var FullRankTriangularBasis = fullRankTriangularBasisThm{family.Add(registry.Pro
 		rows := a.TermAs[Set[Fun[Nat, Int]]]("{b(i):num → int | i:num | i < r}")
 		rowBasis := a.Simplified(
 			GroupPremises(indexed, linear_independence.IndexedBasisImage.At(R, T, r, b)))
-		onV := a.Simplified(GroupPremises(int_real_lift.CommRingOn, free_module.FreeModuleOn.At(R, I)))
+		onV := a.Simplified(GroupPremises(int_ring.CommRingOn, free_module.FreeModuleOn.At(R, I)))
 		onT := a.Have(
 			"the restricted lattice is an integer module",
 			"module_on(int_ring, T)",
@@ -983,7 +979,7 @@ var LinearCombinationCoordinate = linearCombinationCoordinateThm{family.Add(regi
 			members := arg.Have(
 				"every summand coordinate is an integer",
 				"∀i z:num. i < n ⇒ fun_smul(int_mul, a(i), b(i), z) ∈ regular_module(int_ring).carrier",
-				By(int_real_lift.IntegerRingCarrierUniversal, module_record.RegularModuleDef))
+				By(int_ring.IntegerRingCarrierUniversal, module_record.RegularModuleDef))
 			applied := arg.Have(
 				"evaluation passes through the finite sum",
 				"module_sum(fun_add(regular_module(int_ring).add), "+
@@ -1005,7 +1001,7 @@ var LinearCombinationCoordinate = linearCombinationCoordinateThm{family.Add(regi
 				"use native integer multiplication at each coordinate",
 				SimpAll(
 					Fwd(module_record.RegularModuleDef),
-					Fwd(int_real_lift.IntRingDef),
+					Fwd(int_ring.IntRingDef),
 					Fwd(module_record.ModAddDef),
 					Fwd(module_record.ModZeroDef),
 					Fwd(function_module.FunSmulDef)),
@@ -1042,7 +1038,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 			a.Show(
 				"submodules are closed under native integer vector operations",
 				Simp(
-					Fwd(int_real_lift.IntRingDef),
+					Fwd(int_ring.IntRingDef),
 					Fwd(submodule.SubmoduleDef),
 					Fwd(free_module.FreeModuleRecordDef),
 					Fwd(module_record.ModuleAdditiveGroupDef),
@@ -1050,7 +1046,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 					Fwd(function_module.FunNegDef),
 					Fwd(function_module.FunSmulDef)),
 				Unfold(group.SubgroupDef),
-				Simp(Fwd(int_real_lift.SubAddNeg), Fwd(function_module.FunZeroDef), Fwd(set_basic.InUniv)),
+				Simp(Fwd(int_ring.SubAddNeg), Fwd(function_module.FunZeroDef), Fwd(set_basic.InUniv)),
 				StripQuant(),
 				StripImp(),
 				Given(func(b *Argument, closed Fact) {
@@ -1066,7 +1062,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 			a.Show(
 				"the ambient carrier is a submodule",
 				By(
-					free_module.FreeModuleOn.Read(int_real_lift.CommRingOn).At(a.TermAs[Set[Nat]]("{i:num | i < n}")),
+					free_module.FreeModuleOn.Read(int_ring.CommRingOn).At(a.TermAs[Set[Nat]]("{i:num | i < n}")),
 					submodule.CarrierSubmodule))
 		})
 		difference := ctx.Lemma(Statement{
@@ -1122,7 +1118,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 								SplitConj(
 									Case(
 										"its difference from itself is the lattice zero",
-										Simp(Fwd(int_real_lift.SubRefl)),
+										Simp(Fwd(int_ring.SubRefl)),
 										By(vIn, given, At(closure, n, M))),
 									Case(
 										"the coordinate range is empty",
@@ -1210,7 +1206,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 									qDef,
 									pivot,
 									int_div_rem.DivisionAlgorithm.At(c.TermAs[Int]("w(k)"), c.TermAs[Int]("b(k, k)")),
-									int_real_lift.AbsFixedIffNonneg.At(c.TermAs[Int]("b(k, k)"))))
+									int_ring.AbsFixedIffNonneg.At(c.TermAs[Int]("b(k, k)"))))
 							current := c.Have(
 								"the current coordinate is now reduced",
 								"0 ≤ u(k) ∧ u(k) < b(k, k)",
@@ -1304,7 +1300,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 				"module_on(int_ring, «V»)",
 				By(
 					parts[0],
-					free_module.FreeModuleOn.Read(int_real_lift.CommRingOn).At(I),
+					free_module.FreeModuleOn.Read(int_ring.CommRingOn).At(I),
 					submodule.SubmoduleModuleOn.At(R, a.TermAs[ModuleOps[Int, Fun[Nat, Int]]]("«ℤⁿ»"), M)))
 			image := a.Have(
 				"the image has its indexed set description",
@@ -1328,7 +1324,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 			summands := a.Have(
 				"each expansion summand lies in the restricted module",
 				"∀i:num. i < n ⇒ «V».smul(«C»(b(i)), b(i)) ∈ «V».carrier",
-				By(onV, rows, int_real_lift.IntegerRingCarrierUniversal, module.SmulIn.Read(onV)))
+				By(onV, rows, int_ring.IntegerRingCarrierUniversal, module.SmulIn.Read(onV)))
 			reindex := a.Have(
 				"index the expansion by row numbers",
 				"module_sum(«V».add, «V».zero, «E», λe:(num → int). «V».smul(«C»(e), e)) = "+
@@ -1353,7 +1349,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 			abs := arg.Have(
 				"a positive diagonal is its absolute value",
 				"|d| = d",
-				ByArith(given, int_real_lift.AbsFixedIffNonneg.At(d)))
+				ByArith(given, int_ring.AbsFixedIffNonneg.At(d)))
 			divisions := arg.Have(
 				"x has two bounded division decompositions",
 				"x = a * d + y ∧ 0 ≤ y ∧ y < |d| ∧ x = 0 * d + x ∧ 0 ≤ x ∧ x < |d|",
@@ -1491,7 +1487,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 			terms := arg.Have(
 				"every summand is zero",
 				"∀i:num. i < n ⇒ a(i) * f(i) = 0",
-				By(zero, int_real_lift.MulLeftZero))
+				By(zero, int_ring.MulLeftZero))
 			arg.Show(
 				"the finite sum vanishes",
 				BySets(
@@ -1540,10 +1536,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 					data[3],
 					At(expand, n, M, b, arg.TermAs[Fun[Nat, Int]]("λj:num. u(j) - v(j)"))),
 				Named("a"))
-			expansion = arg.Simplified(
-				expansion,
-				Fwd(int_real_lift.IntRingDef),
-				Fwd(LinearCombinationCoordinate))
+			expansion = arg.Simplified(expansion, Fwd(int_ring.IntRingDef), Fwd(LinearCombinationCoordinate))
 			coordinates := arg.Have(
 				"the scalar coordinate sums expand the difference",
 				"∀j:num. module_sum(int_add, 0, {i:num | i < n}, λi:num. a(i) * b(i, j)) = u(j) - v(j)",
@@ -1583,8 +1576,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 			onFn := a.Have(
 				"the ambient vectors form a module",
 				"module_on(int_ring, «ℤⁿ»)",
-				By(free_module.FreeModuleOn.Read(int_real_lift.CommRingOn).At(
-					a.TermAs[Set[Nat]]("{i:num | i < n}"))))
+				By(free_module.FreeModuleOn.Read(int_ring.CommRingOn).At(a.TermAs[Set[Nat]]("{i:num | i < n}"))))
 			additive := module.AddGroupOn.Read(onFn)
 			xm, vm :=
 				proof.MemberOf(a.TermAs[Fun[Nat, Int]]("x"), data[1]),
@@ -1602,7 +1594,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 				coset,
 				Fwd(module_record.ModuleAdditiveGroupDef),
 				Fwd(free_module.FreeModuleRecordDef),
-				Fwd(int_real_lift.IntRingDef),
+				Fwd(int_ring.IntRingDef),
 				Fwd(function_module.FunAddDef),
 				Fwd(function_module.FunNegDef))
 			order := a.Have(
@@ -1615,7 +1607,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 				Simp(
 					Fwd(module_record.ModuleAdditiveGroupDef),
 					Fwd(free_module.FreeModuleRecordDef),
-					Fwd(int_real_lift.IntRingDef),
+					Fwd(int_ring.IntRingDef),
 					Fwd(function_module.FunAddDef),
 					Fwd(function_module.FunNegDef)),
 				order.Rw(),
@@ -1654,8 +1646,7 @@ var TriangularQuotientRepresentatives = triangularQuotientRepresentativesThm{fam
 			onFn := a.Have(
 				"the ambient vectors form a module",
 				"module_on(int_ring, «ℤⁿ»)",
-				By(free_module.FreeModuleOn.Read(int_real_lift.CommRingOn).At(
-					a.TermAs[Set[Nat]]("{i:num | i < n}"))))
+				By(free_module.FreeModuleOn.Read(int_ring.CommRingOn).At(a.TermAs[Set[Nat]]("{i:num | i < n}"))))
 			additive := module.AddGroupOn.Read(onFn)
 			x, presentation := a.ObtainAs[Fun[Nat, Int]](
 				"choose a vector presenting the coset",
@@ -2055,8 +2046,7 @@ var TriangularIndexProduct = triangularIndexProductThm{family.Add(registry.Proof
 			onFn := a.Have(
 				"the ambient vectors form a module",
 				"module_on(int_ring, «ℤⁿ»)",
-				By(free_module.FreeModuleOn.Read(int_real_lift.CommRingOn).At(
-					a.TermAs[Set[Nat]]("{i:num | i < n}"))))
+				By(free_module.FreeModuleOn.Read(int_ring.CommRingOn).At(a.TermAs[Set[Nat]]("{i:num | i < n}"))))
 			additive := module.AddGroupOn.Read(onFn)
 			boxInside := a.Have(
 				"every remainder has ambient support",

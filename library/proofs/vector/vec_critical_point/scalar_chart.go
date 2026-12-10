@@ -2,7 +2,7 @@ package vec_critical_point
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -191,7 +191,7 @@ var ScalarSubmersionChart = scalarSubmersionChartThm{family.Add(registry.ProofEn
 						rightInverse,
 						matrix.MatrixProductAgrees.Read(real_ring.CommRingOn).At(size, J, Q),
 						determinant.RightInverseDeterminantNonzero.Read(
-							integral_domain.FieldIntegralDomain.Read(real_field.FieldOn)).At(size, J, Q),
+							field.FieldIntegralDomain.Read(real_field.FieldOn)).At(size, J, Q),
 						real_field.RealFieldRing))
 				// The inverse function theorem: H carries an open V ∋ a inside U
 				// diffeomorphically onto an open W.

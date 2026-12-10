@@ -2,12 +2,10 @@ package boolean_degree
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/multilinear_polynomial"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -23,14 +21,9 @@ var RealOfIntegerFold = realOfIntegerFoldThm{family.Add(registry.ProofEntry{
 			"sum(T, λx:A. real_of_int(g(x)))",
 	},
 		func(a *Argument, T *Expr[Set[A]], g *Arrow[A, Int], finite Fact) {
-			fold := a.Have(
-				"integer addition gives the integer sum",
-				"module_sum(int_add, int_of_num(0), T, g) = int_sum(T, g)",
-				Unfold(int_sum.IntSumDef),
-				By(finite, finite_sum.ModuleSumIteratedOp.Read(int_real_lift.AddMonoid).At(T, g)))
 			a.Show(
-				"the embedding preserves the sum",
-				By(Normalized, finite, fold, int_sum.IntSumBridge.At(T, g)))
+				"the fold at integer addition is the integer sum, and the embedding preserves the sum",
+				By(Normalized, finite, int_sum.IntModuleSum.At(g, T), real_int.IntSumBridge.At(T, g)))
 		}),
 })}
 
@@ -54,14 +47,14 @@ var SignedBooleanCast = signedBooleanCastThm{family.Add(registry.ProofEntry{
 				func(c *Argument, positive Fact) {
 					c.Show(
 						"embed the numeral",
-						By(value, positive, int_construction.OfNumBridge))
+						By(value, positive, real_int.OfNumBridge))
 				})
 			b.Otherwise(
 				"the negative sign negates the numeral",
 				func(c *Argument, negative Fact) {
 					c.Show(
 						"embedding commutes with negation",
-						ByArith(value, negative, int_construction.OfNumBridge, int_construction.NegBridge))
+						ByArith(value, negative, real_int.OfNumBridge, real_int.NegBridge))
 				})
 		}
 		a.Cases(p)

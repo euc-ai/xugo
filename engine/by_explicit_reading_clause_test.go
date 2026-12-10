@@ -31,7 +31,7 @@ func TestBy_ExactReadingCarriesGoClauseForm(t *testing.T) {
 		"iterated_op(int_add, insert(a, {y}), g) = g(a) + iterated_op(int_add, {y}, g)")
 	s, err := e.getSession(sid)
 	require.NoError(t, err)
-	law, at := "monoidal.OneTurn", &ReadAtSpec{Key: "int_real_lift.MonoidalAdd"}
+	law, at := "monoidal.OneTurn", &ReadAtSpec{Key: "int_ring.MonoidalAdd"}
 	premise := LemmaWithSpec{Key: law, ReadAt: at, TermSpecialize: map[string]string{"s": "{y}", "x": "a", "f": "g"}}
 
 	s.mu.Lock()
@@ -76,11 +76,11 @@ func TestEmitSection_ExactReadingRecordsItsClause(t *testing.T) {
 	}
 	e := byArithEngine(t)
 	guards := 0
-	src := emitReading(t, e, "int_num/int_real_lift",
+	src := emitReading(t, e, "int_num/int_ring",
 		"∀a y:A. ∀g:A → int. finite({y}) ∧ a ∉ {y} ⇒ iterated_op(int_add, insert(a, {y}), g) = g(a) + iterated_op(int_add, {y}, g)",
 		[]string{"strip_quant", "strip_imp"},
 		TacticReq{Type: "by", ByHyps: []ByHypSpec{{HypIndex: &guards}}, WithLemmas: []LemmaWithSpec{{
-			Key: "monoidal.OneTurn", ReadAt: &ReadAtSpec{Key: "int_real_lift.MonoidalAdd"},
+			Key: "monoidal.OneTurn", ReadAt: &ReadAtSpec{Key: "int_ring.MonoidalAdd"},
 			TermSpecialize: map[string]string{"s": "{y₀}", "x": "a₀", "f": "g₀"},
 		}}})
 	assert.Contains(t, src, "At(monoidal.OneTurn.Read(MonoidalAdd), ", "the family's own instance, unqualified\n--- source: ---\n%s", src)

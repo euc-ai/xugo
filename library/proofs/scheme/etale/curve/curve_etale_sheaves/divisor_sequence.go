@@ -22,10 +22,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/pointed_presheaf"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_basis"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
@@ -77,11 +76,8 @@ var UnitsInclusionSheafMap = unitsInclusionSheafMapThm{family.Add(registry.Proof
 			"    «pullback», " +
 			"    λU:prod(set(A), prod(set(A), set(A))). λu:A. u)",
 	}, func(a *Argument, x Fact) {
-		units := a.Conjuncts(
-			a.Unfolded(UnitsSheaf.Read(x), site.ModuleSiteSheafDef),
-			"the units are a presheaf of modules",
-			"whose carriers are a sheaf of sets")[0]
-		modules := site.ModulePresheafModule.Read(units).AsFact()
+		modules := site.ModulePresheafModule.Read(
+			site.ModuleSheafPresheaf.Read(UnitsSheaf.Read(x))).AsFact()
 		rational := site.ModulePresheafModule.Read(RationalUnitsPresheaf.Read(x)).AsFact()
 		linear := a.Have(
 			"over each object the inclusion of the units in the nonzero functions is linear",
@@ -241,7 +237,7 @@ var DivisorSheafMap = divisorSheafMapThm{family.Add(registry.ProofEntry{
 								Fwd(module_record.RestrictModuleDef),
 								Fwd(function_module.IndexedProductModuleDef),
 								Fwd(module_record.RegularModuleDef),
-								Fwd(int_real_lift.IntRingDef)),
+								Fwd(int_ring.IntRingDef)),
 							Funext(),
 							c.ForEach(func(P *Expr[Prod[Set[A], Set[A]]]) Action {
 								return By(
@@ -348,7 +344,7 @@ var DivisorSheafMap = divisorSheafMapThm{family.Add(registry.ProofEntry{
 							EtaleDivisorMapDef,
 							pointed_presheaf.CopresheafPullbackDef,
 							module_record.RegularModuleDef,
-							int_real_lift.IntRingDef)
+							int_ring.IntRingDef)
 					}))
 			}))
 		a.Show(
@@ -375,8 +371,8 @@ var UnitsOrderZero = unitsOrderZeroThm{family.Add(registry.ProofEntry{
 		Conclusion: "ring_unit(restrict_ring(field_ring(«separableField»), fst(U) ∩ fst(snd(U))), g) ⇔ " +
 			"(∀P:prod(set(A), set(A)). P ∈ etale_chart_points(«separableField», U) ⇒ «orderAt»(U, P, g) = &0)",
 	}, func(a *Argument, x Fact, U *Expr[siteObject], g *Expr[A], object, function, nonzero Fact) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		ambient := a.TermAs[FieldOps[A]]("«separableField»")
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		ambient := etale.Separable
 		fieldU := a.TermAs[Set[A]]("etale_chart_field(«separableField», U)")
 		regular := a.TermAs[Set[A]]("fst(U) ∩ fst(snd(U))")
 		inverseG := a.TermAs[A]("«separableField».inv(g)")
@@ -401,12 +397,7 @@ var UnitsOrderZero = unitsOrderZeroThm{family.Add(registry.ProofEntry{
 				above[0],
 				above[1],
 				above[2],
-				curve_etale_objects.ChartRegularRing.At(
-					ambient,
-					curveX.Coordinate,
-					a.TermAs[Set[A]]("«geometricChart0»"),
-					a.TermAs[Set[A]]("«geometricChart1»"),
-					U),
+				curve_etale_objects.ChartRegularRing.At(ambient, etale.Coordinate, etale.Chart0, etale.Chart1, U),
 				field.SubfieldSubset.At(ambient, fieldU)))
 		inAmbient := a.Have(
 			"g lies in the ambient field",
@@ -757,7 +748,7 @@ var DivisorLocallyPrincipal = divisorLocallyPrincipalThm{family.Add(registry.Pro
 					pointed_presheaf.CopresheafPullbackDef,
 					curve_etale_objects.EtaleCategoryOperations,
 					module_record.RegularModuleDef,
-					int_real_lift.IntRingDef)
+					int_ring.IntRingDef)
 			}))
 		a.Take(f)
 		a.Show(
@@ -848,7 +839,7 @@ var DivisorSequenceExact = divisorSequenceExactThm{family.Add(registry.ProofEntr
 								Fwd(module_record.RestrictModuleDef),
 								Fwd(function_module.IndexedProductModuleDef),
 								Fwd(module_record.RegularModuleDef),
-								Fwd(int_real_lift.IntRingDef)),
+								Fwd(int_ring.IntRingDef)),
 							By(EtaleDivisorMapDef))
 						c.Show(
 							"both say that g has order zero at every closed point",

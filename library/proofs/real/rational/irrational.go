@@ -7,9 +7,9 @@ package rational
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
@@ -87,11 +87,11 @@ var PrimeNotRationalSquare = primeNotRationalSquareThm{family.Add(registry.Proof
 					a, absM := arg.ObtainAs[Nat](
 						"m is an integer, so its absolute value is a natural a",
 						"∃a:num. |m| = &a",
-						Unfold(int_construction.IntegerDef))
+						Unfold(real_int.IntegerDef))
 					b, absN := arg.ObtainAs[Nat](
 						"and that of n is a natural b",
 						"∃b:num. |n| = &b",
-						Unfold(int_construction.IntegerDef))
+						Unfold(real_int.IntegerDef))
 
 					embedded := arg.Have(
 						"the two squares are the naturals a·a and b·b seen in ℝ, and the embedding is multiplicative",

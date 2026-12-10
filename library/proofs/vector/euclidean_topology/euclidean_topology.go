@@ -65,16 +65,18 @@ var SphereSpace = sphereSpaceThm{family.Add(registry.ProofEntry{
 	Key:  "prop_6e3d02ac8ca71a41",
 	Build: family.Theorem("∀n:num. ⋃euclidean_sphere_topology(n) = euclidean_sphere(n)",
 		func(a *Argument, n *Expr[Nat]) {
+			vectors := a.Have(
+				"every point of the sphere is an (n + 1)-vector, a point of ℝⁿ⁺¹",
+				"euclidean_sphere(n) ⊆ ⋃euclidean_topology(n + 1)",
+				BySets(EuclideanSphereDef.At(n), EuclideanSpace.At(a.TermAs[Nat]("n + 1"))))
 			a.Show(
-				"the points of a subspace are the points of the space in the subset, "+
-					"and every point of the sphere, an (n + 1)-vector, is a point of ℝⁿ⁺¹",
+				"so Sⁿ, the subspace of ℝⁿ⁺¹ on the sphere, has the sphere for its points",
 				Unfold(EuclideanSphereTopologyDef),
-				BySets(
-					EuclideanSphereDef.At(n),
-					EuclideanSpace.At(a.TermAs[Nat]("n + 1")),
-					topological_space.SubtopologySpace.At(
+				By(
+					topological_space.SubtopologySpaceOfSubset.At(
 						a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n + 1)"),
-						a.TermAs[Set[Fun[Nat, Real]]]("euclidean_sphere(n)"))))
+						a.TermAs[Set[Fun[Nat, Real]]]("euclidean_sphere(n)")),
+					vectors))
 		}),
 })}
 
@@ -136,16 +138,12 @@ var EuclideanSecondCountable = euclideanSecondCountableThm{family.Add(registry.P
 						Simp(Fwd(EuclideanSpace)),
 						indexed.Rw(),
 						By(compactPieces.At(j)))
-					subspace := b.Have(
-						"the underlying set of the subspace is s because s lies in the space",
-						"⋃«subspace» = s",
-						Simp(Fwd(topological_space.SubtopologySpace)),
-						BySets(compactS))
 					b.Show(
-						"s is compact in its own subspace, so that subspace is Lindelöf",
+						"s is compact in its own subspace, whose points are s "+
+							"as s lies in the space, so that subspace is Lindelöf",
 						By(
 							Normalized,
-							subspace,
+							topological_space.SubtopologySpaceOfSubset.At(T, s),
 							compactS,
 							compact.CompactInOwnSubtopology.At(T, s),
 							countability.CompactImpLindelof.At(b.TermAs[Set[Set[Fun[Nat, Real]]]]("«subspace»"))))

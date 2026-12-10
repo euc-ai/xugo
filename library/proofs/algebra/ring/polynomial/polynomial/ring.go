@@ -2,11 +2,11 @@
 // polynomial over c lies in c, a polynomial over a subset of c is one over
 // c, a map sending the zero to a zero carries its coefficients to a
 // polynomial of the same length, which a map injective
-// on c keeps nonzero, the elements of the polynomial ring are the sequences
+// on c keeps nonzero and of the same degree, the elements of the polynomial ring are the sequences
 // vanishing from some index on with every coefficient in the carrier, and
 // the powers of the variable and the zero polynomial are polynomials over c;
-// under the pointwise sum and the convolution product, which keeps sequences
-// in c, has as constant coefficient
+// under the pointwise sum and the convolution product, which makes the
+// sequences in c a commutative monoid, has as constant coefficient
 // the product of the constant coefficients and goes to the convolution of the
 // images under a ring homomorphism, the polynomials form a ring, and a module
 // over the ring, a coefficient of a finite sum being the sum of the
@@ -17,7 +17,8 @@
 // polynomials below a degree have the first powers as a basis, a scalar
 // and a power pass through the product, the product distributes over a
 // difference, and multiplying by a constant polynomial is scaling; and the
-// binomial 1 - c xᵈ multiplies by taking differences at the shift d.
+// binomial 1 - c xᵈ multiplies by taking differences at the shift d and,
+// for d positive, is a polynomial with constant coefficient one.
 
 package polynomial
 
@@ -41,6 +42,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -265,6 +267,81 @@ var PolynomialMapNonzero = polynomialMapNonzeroThm{family.Add(registry.ProofEntr
 			a.Show(
 				"which p is not",
 				By(Normalized, sourceZero, nonzero))
+		}),
+})}
+
+// PolynomialMapDegree — a map injective on c that sends the zero z to w
+// keeps the degree of a polynomial over c: the mapped polynomial vanishes
+// past every index p vanishes past, and injectivity on c, which holds z and
+// every coefficient of p, carries each index the mapped polynomial vanishes
+// past back to p.
+var PolynomialMapDegree = polynomialMapDegreeThm{family.Add(registry.ProofEntry{
+	Name: "PolynomialMapDegree",
+	Key:  "prop_81a67cbdf314b283",
+	Build: family.Theorem(Statement{
+		Binders: "∀f:(A → B). ∀z:A. ∀w:B. ∀c:set(A). ∀p:(num → A).",
+		Hypotheses: []string{
+			"polynomial_over(z, c, p)",
+			"z ∈ c",
+			"injective_on(c, f)",
+			"f(z) = w",
+		},
+		Conclusion: "polynomial_degree(w, λi:num. f(p(i))) = polynomial_degree(z, p)",
+	},
+		func(
+			a *Argument,
+			f *Arrow[A, B],
+			z *Expr[A],
+			w *Expr[B],
+			c *Expr[Set[A]],
+			p *Arrow[Nat, A],
+			over, zeroIn, injective, zero Fact,
+		) {
+			mapped := a.TermAs[Fun[Nat, B]]("λi:num. f(p(i))")
+			image := a.TermAs[Set[B]]("image(f, c)")
+			atMost := a.Have(
+				"the mapped polynomial vanishes past the degree of p",
+				"polynomial_degree(w, λi:num. f(p(i))) ≤ polynomial_degree(z, p)",
+				By(
+					zero,
+					over,
+					DegreeVec.At(z, c, p),
+					At(VecMap, f, z, w, a.TermAs[Nat]("suc(polynomial_degree(z, p))"), p),
+					DegreeLeast.At(w, mapped, a.TermAs[Nat]("polynomial_degree(z, p)"))))
+			reflected := a.Have(
+				"injectivity carries each index the mapped polynomial vanishes past back to p",
+				"∀n:num. vec⟨n⟩(w, λi:num. f(p(i))) ⇒ vec⟨n⟩(z, p)",
+				Derive(func(b *Argument) {
+					n := b.FixAs[Nat]("n")
+					bound := b.Assume()
+					b.Show(
+						"past n, f(p(i)) = w = f(z) with p(i) and z in c, so p(i) = z",
+						By(
+							zero,
+							injective,
+							zeroIn,
+							over,
+							bound,
+							vec_space.VecDef.At(w, b.VecAt[B](n, "λi:num. f(p(i))")),
+							vec_space.VecDef.At(z, b.VecAt[A](n, "p")),
+							functions.InjectiveOnDef.At(c, f),
+							CoefficientIn))
+				}))
+			mappedOver := a.Have(
+				"the mapped coefficients form a polynomial over the image of c",
+				"polynomial_over(w, image(f, c), λi:num. f(p(i)))",
+				By(zero, over, PolynomialOverMap.At(f, z, w, c, image, p), set_image.FunInImage))
+			atLeast := a.Have(
+				"p vanishes past the degree of the mapped polynomial",
+				"polynomial_degree(z, p) ≤ polynomial_degree(w, λi:num. f(p(i)))",
+				By(
+					reflected.At(a.TermAs[Nat]("suc(polynomial_degree(w, λi:num. f(p(i))))")),
+					mappedOver,
+					DegreeVec.At(w, image, mapped),
+					DegreeLeast.At(z, p, a.TermAs[Nat]("polynomial_degree(w, λi:num. f(p(i)))"))))
+			a.Show(
+				"the two degrees bound each other",
+				ByArith(atMost, atLeast))
 		}),
 })}
 
@@ -1050,6 +1127,39 @@ var ConvolutionRingMap = convolutionRingMapThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// SeriesMulMonoidOn — the sequences with every term in the carrier c of a ring,
+// polynomials or not, form a commutative monoid under convolution, with the one
+// polynomial basis_vector(0) as identity: the one polynomial is a sequence over c
+// (BasisVectorOver), and the product's closure, commutativity, associativity and
+// identity are SeriesMulIn, PolynomialMulComm, PolynomialMulAssoc and
+// PolynomialOneMul.
+var SeriesMulMonoidOn = seriesMulMonoidOnThm{family.Add(registry.ProofEntry{
+	Name: "SeriesMulMonoidOn",
+	Key:  "prop_7d9a84daef22743a",
+	Build: comm_ring.CommRingOn.Law(
+		"comm_monoid_on({f:(num → A) | ∀n:num. f(n) ∈ R.carrier}, polynomial_mul, basis_vector(0))",
+		func(a *Argument, ring comm_ring.CommRingFact[on.R]) {
+			a.Show(
+				"the sequences over c satisfy the conditions of a commutative monoid under convolution",
+				comm_monoid.CommMonoidOn.Intro(
+					Case(
+						"the one polynomial is a sequence over c",
+						By(BasisVectorOver.Read(ring).At(a.TermAs[Nat]("0")), PolynomialOverDef)),
+					Case(
+						"convolution keeps the terms in c",
+						By(SeriesMulIn.Read(ring))),
+					Case(
+						"convolution commutes",
+						By(PolynomialMulComm.Read(ring))),
+					Case(
+						"convolution associates",
+						By(PolynomialMulAssoc.Read(ring))),
+					Case(
+						"and the one polynomial is a convolution identity",
+						By(PolynomialOneMul.Read(ring)))))
+		}),
+})}
+
 // PolynomialRingOn — the polynomials over a ring on c form a ring on
 // their set: sums and negations pointwise, the product by convolution,
 // the one polynomial basis_vector(0). The additive group is the vectors'
@@ -1760,6 +1870,47 @@ var BinomialConvolution = binomialConvolutionThm{family.Add(registry.ProofEntry{
 						ByArith(ring, c, coefficients.At(n), shifts, below))
 				})
 		}),
+})}
+
+// BinomialOver — the binomial 1 - c xᵈ, c in the ring and d positive, is a
+// polynomial over the ring's carrier whose constant coefficient is one. It
+// is the difference of x⁰ and c times xᵈ, both polynomials over the carrier
+// (BasisVectorOver), in the ring and the module of polynomials; at 0 the
+// power x⁰ is one and xᵈ, its one at d > 0, is zero.
+var BinomialOver = binomialOverThm{family.Add(registry.ProofEntry{
+	Name: "BinomialOver",
+	Key:  "prop_fa64a79570332c64",
+	Build: comm_ring.CommRingOn.Law(Statement{
+		Binders: "∀c:A. ∀d:num.",
+		Hypotheses: []string{
+			"c ∈ R.carrier",
+			"0 < d",
+		},
+		Conclusion: "polynomial_over(R.carrier, basis_vector(0) - c • basis_vector(d)) ∧ " +
+			"(basis_vector(0) - c • basis_vector(d))(0) = R.one",
+	}, func(
+		arg *Argument,
+		ring comm_ring.CommRingFact[on.R],
+		c *Member[A, on.R],
+		d *Expr[Nat],
+		positive Fact,
+	) {
+		arg.Show(
+			"the binomial is a polynomial over the ring starting with one",
+			SplitConj(
+				Case(
+					"x⁰ and c times xᵈ are polynomials over the ring, and so is their difference",
+					By(
+						c,
+						module.SmulIn.Read(PolynomialModuleOn.Read(ring)),
+						comm_ring.SubIn.Read(PolynomialRingOn.Read(ring)),
+						BasisVectorOver.Read(ring).At(arg.TermAs[Nat]("0")),
+						BasisVectorOver.Read(ring).At(d))),
+				Case(
+					"at 0, x⁰ is one and xᵈ, d being positive, is zero",
+					Simp(Fwd(vec_space.VecSubDef), Fwd(vec_space.VecScalarMulDef), Fwd(vec_space.BasisVectorDef)),
+					ByArith(ring, c, positive))))
+	}),
 })}
 
 // PolynomialExpansion — an n-vector is the sum of its coefficients

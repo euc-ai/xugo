@@ -21,9 +21,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_log"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_power_series"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/real/real_continuous"
 	"github.com/euc-ai/xugo/library/proofs/real/real_derivative"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_integral"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
@@ -526,7 +526,7 @@ var CircleCharacterIntegral = circleCharacterIntegralThm{family.Add(registry.Pro
 									"at the real 0·t gives cos 0 + i·sin 0, which is 1",
 								ByArith(
 									trivial,
-									int_construction.OfNumBridge.At(c.TermAs[Nat]("0")),
+									real_int.OfNumBridge.At(c.TermAs[Nat]("0")),
 									complex_exp.EulerOfReal.At(c.TermAs[Real]("real_of_int(m) * t")),
 									real_trigonometry.CosZero,
 									real_trigonometry.SinZero))
@@ -544,8 +544,8 @@ var CircleCharacterIntegral = circleCharacterIntegralThm{family.Add(registry.Pro
 						"complex_i * &real_of_int(m) ≠ &0",
 						ByArith(
 							nonzero,
-							int_construction.RepresentativeInjective.At(m, b.TermAs[Int]("&0")),
-							int_construction.OfNumBridge.At(b.TermAs[Nat]("0")),
+							real_int.RepresentativeInjective.At(m, b.TermAs[Int]("&0")),
+							real_int.OfNumBridge.At(b.TermAs[Nat]("0")),
 							complex_field.INonzero))
 					identity, unit := b.TermAs[Fun[Real, Real]]("λx:real. x"), b.TermAs[Real]("&1")
 					line := b.Have(
@@ -630,7 +630,7 @@ var CircleCharacterIntegral = circleCharacterIntegralThm{family.Add(registry.Pro
 						"cos(real_of_int(m) * (&2 * pi)) = cos(real_of_int(m) * &0) ∧ "+
 							"sin(real_of_int(m) * (&2 * pi)) = sin(real_of_int(m) * &0)",
 						ByArith(
-							int_construction.RepresentativeIsInteger.At(m),
+							real_int.RepresentativeIsInteger.At(m),
 							real_trigonometry.CosPeriodicInteger.At(zero, mReal),
 							real_trigonometry.SinPeriodicInteger.At(zero, mReal)))
 					ends := b.Have(

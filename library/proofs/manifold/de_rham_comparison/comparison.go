@@ -2,41 +2,72 @@ package de_rham_comparison
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham"
 	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham_cover"
-	"github.com/euc-ai/xugo/library/proofs/manifold/manifold_embedding"
+	"github.com/euc-ai/xugo/library/proofs/manifold/de_rham_sheaf"
+	"github.com/euc-ai/xugo/library/proofs/manifold/singular_sheaf"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_singular"
 	"github.com/euc-ai/xugo/library/proofs/manifold/thom_form"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/singular_cohomology"
-	"github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
+	"github.com/euc-ai/xugo/library/proofs/simplicial/singular_set"
+	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
+// RestrictionCochain — restricting a singular cochain to the smooth singular
+// simplices is a cochain map: the smooth singular simplices are a simplicial
+// subset of the singular ones (SmoothSingularSet), and restriction to a
+// simplicial subset is a cochain map (RestrictionCochainMap).
 var RestrictionCochain = restrictionCochainThm{family.Add(registry.ProofEntry{
 	Name: "RestrictionCochain",
-	Key:  "prop_8e8d402a667223e6",
-	Deps: []registry.EntryLike{smooth_singular.SmoothSingularSet, singular_cohomology.RestrictionDef},
-	Build: family.Card(
+	Key:  "prop_b439b5e6a0e7173f",
+	Reading: "No manifold hypothesis: where (T, 𝒜) is no manifold there are no smooth " +
+		"simplices, and restriction to the empty simplicial subset is the zero cochain map.",
+	Build: family.Theorem(
 		Statement{
-			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
-			Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
+			Binders: "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
 			Conclusion: "cochain_map(real_ring, " +
 				"    singular_cochain_complex(T), " +
 				"    singular_cochain_complex_of(smooth_singular_set⟨n⟩(T, 𝒜)), " +
 				"    singular_cochain_restriction(smooth_singular_set⟨n⟩(T, 𝒜)))",
 		},
-		"The inclusion of smooth simplices commutes with faces, and restriction is its dual cochain map."),
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
+		) {
+			a.Show(
+				"the smooth singular simplices are a simplicial subset of the "+
+					"singular ones, and restriction to a simplicial subset is a cochain map",
+				By(
+					Normalized,
+					smooth_singular.SmoothSingularSet.At(n, T, 𝒜),
+					singular_cohomology.ComplexDef,
+					singular_cohomology.RestrictionCochainMap.At(
+						a.TermAs[simplicial_set.SimplicialOps[Fun[Fun[Nat, Real], A]]]("singular_set(T)"),
+						a.TermAs[simplicial_set.SimplicialOps[Fun[Fun[Nat, Real], A]]]("smooth_singular_set⟨n⟩(T, 𝒜)"))))
+		}),
 })}
 
+// ComparisonHomomorphisms — integration of forms over the smooth singular
+// simplices, and restriction of singular cochains to them, induce linear maps
+// on cohomology: the de Rham forms, the singular cochains and the smooth
+// singular cochains are cochain complexes, the two maps are cochain maps into
+// the last, and a cochain map induces a homomorphism of the cohomology
+// modules.
 var ComparisonHomomorphisms = comparisonHomomorphismsThm{family.Add(registry.ProofEntry{
 	Name: "ComparisonHomomorphisms",
 	Key:  "prop_a70a7693fc349c86",
-	Deps: []registry.EntryLike{smooth_singular.IntegrationCochain, RestrictionCochain},
-	Build: family.Card(
+	Build: family.Theorem(
 		Statement{
 			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀k:num.",
 			Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
@@ -49,7 +80,77 @@ var ComparisonHomomorphisms = comparisonHomomorphismsThm{family.Add(registry.Pro
 				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), " +
 				"    singular_cohomology_restriction(smooth_singular_set⟨n⟩(T, 𝒜), k))",
 		},
-		"The integration and restriction cochain maps induce linear maps on cohomology."),
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
+			k *Expr[Nat],
+			manifold Fact,
+		) {
+			singularSet := a.Have(
+				"the singular simplices of T form a simplicial set",
+				"simplicial_set(singular_set(T))",
+				By(singular_set.SingularSimplicialSet))
+			forms := a.Have(
+				"the de Rham forms of the manifold are a cochain complex",
+				"cochain_complex(real_ring, de_rham_complex⟨n⟩(T, 𝒜))",
+				By(manifold, de_rham.Complex))
+			smooth := a.Have(
+				"so are the cochains on the smooth singular simplices, a simplicial set",
+				"cochain_complex(real_ring, singular_cochain_complex_of(smooth_singular_set⟨n⟩(T, 𝒜)))",
+				By(smooth_singular.SmoothSingularSimplicial.At(n, T, 𝒜), singular_cohomology.CochainComplex))
+			singular := a.Have(
+				"and the singular cochains of T, on the simplicial set of its singular simplices",
+				"cochain_complex(real_ring, singular_cochain_complex(T))",
+				By(
+					singularSet,
+					singular_cohomology.CochainComplex.At(
+						a.TermAs[simplicial_set.SimplicialOps[Fun[Fun[Nat, Real], A]]]("singular_set(T)")),
+					singular_cohomology.ComplexDef))
+			type Form = Fun3[Prod[Set[A], Fun2[A, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]
+			type Cochain = Fun[Fun[Fun[Nat, Real], A], Real]
+			smoothCochains := a.TermAs[chain_complex.ComplexOps[Real, Cochain]](
+				"singular_cochain_complex_of(smooth_singular_set⟨n⟩(T, 𝒜))")
+			integration := a.Have(
+				"integration, a cochain map into the smooth singular "+
+					"cochains, induces a homomorphism on cohomology",
+				"module_homomorphism(real_ring, "+
+					"    de_rham_cohomology_module⟨n⟩(T, 𝒜, k), "+
+					"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), "+
+					"    de_rham_integration_class⟨n⟩(T, 𝒜, k))",
+				Simp(
+					Fwd(de_rham.CohomologyModuleDef),
+					Fwd(smooth_singular.CohomologyModuleDef),
+					Fwd(smooth_singular.IntegrationClassDef)),
+				By(
+					smooth,
+					manifold,
+					cochain_complex.CohomologyMapHom.Read(forms).At(
+						smoothCochains,
+						a.TermAs[Fun2[Nat, Form, Cochain]]("de_rham_integration_cochain⟨n⟩(T, 𝒜)"),
+						k),
+					smooth_singular.IntegrationCochain))
+			restriction := a.Have(
+				"and so does restriction of the singular cochains "+
+					"to the smooth simplices, another such cochain map",
+				"module_homomorphism(real_ring, "+
+					"    cohomology_module(singular_cochain_complex(T), k), "+
+					"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), "+
+					"    singular_cohomology_restriction(smooth_singular_set⟨n⟩(T, 𝒜), k))",
+				Simp(Fwd(smooth_singular.CohomologyModuleDef), Fwd(singular_cohomology.CohomologyRestrictionDef)),
+				By(
+					smooth,
+					cochain_complex.CohomologyMapHom.Read(singular).At(
+						smoothCochains,
+						a.TermAs[Fun2[Nat, Cochain, Cochain]](
+							"singular_cochain_restriction(smooth_singular_set⟨n⟩(T, 𝒜))"),
+						k),
+					RestrictionCochain))
+			a.Show(
+				"so both comparison maps are homomorphisms of the cohomology modules",
+				By(integration, restriction))
+		}),
 })}
 
 var RestrictionNaturality = restrictionNaturalityThm{family.Add(registry.ProofEntry{
@@ -109,93 +210,22 @@ var IntegrationClassNaturality = integrationClassNaturalityThm{family.Add(regist
 		"The naturality identity for integration cochains descends to genuine quotient classes."),
 })}
 
-var IntegrationConnecting = integrationConnectingThm{family.Add(registry.ProofEntry{
-	Name: "IntegrationConnecting",
-	Key:  "prop_63ae5a6e210d3738",
-	Deps: []registry.EntryLike{
-		cohomology_long_exact.CoconnectingNaturality,
-		smooth_singular.IntegrationNaturality,
-		smooth_singular.MayerVietoris,
-		smooth_singular.OpenSubmanifoldSingularSet,
-		de_rham_cover.MayerVietoris,
-	},
-	Build: family.Card(
-		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
-				"∀U V:set(A). " +
-				"∀k:num. " +
-				"∀s:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
-			Hypotheses: []string{
-				"«cover exact»",
-				"smooth_manifold⟨n⟩(T, 𝒜)",
-				"U ∈ T",
-				"V ∈ T",
-				"U ∪ V = ⋃T",
-				"s ∈ " +
-					"de_rham_cohomology_module⟨n⟩(subtopology(T, U ∩ V), " +
-					"    open_submanifold_atlas⟨n⟩(T, 𝒜, U ∩ V), " +
-					"    k).carrier",
-			},
-			Conclusion: "de_rham_integration_class⟨n⟩(T, 𝒜, k + 1)( " +
-				"    de_rham_connecting⟨n⟩(T, 𝒜, U, V, k, s)) = " +
-				"singular_cohomology_connecting(smooth_singular_set⟨n⟩(T, 𝒜), U, V, k)( " +
-				"    de_rham_integration_class⟨n⟩(subtopology(T, U ∩ V), " +
-				"        open_submanifold_atlas⟨n⟩(T, 𝒜, U ∩ V), " +
-				"        k)(s))",
-		},
-		"Use the supplied short exact de Rham cover sequence and restrict integration "+
-			"to the smooth small-cochain cover sequence. Integration commutes with "+
-			"restriction and the U-minus-V difference, so CoconnectingNaturality gives "+
-			"the connecting square; invert the small restriction afterwards."),
-})}
-
-var RestrictionConnecting = restrictionConnectingThm{family.Add(registry.ProofEntry{
-	Name: "RestrictionConnecting",
-	Key:  "prop_3ce1f25493931ace",
-	Deps: []registry.EntryLike{
-		RestrictionNaturality,
-		singular_cohomology.MayerVietoris,
-		singular_cohomology.SubspaceSingularSet,
-		smooth_singular.MayerVietoris,
-		smooth_singular.OpenSubmanifoldSingularSet,
-	},
-	Build: family.Card(
-		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
-				"∀U V:set(A). " +
-				"∀k:num. " +
-				"∀s:set(((num → real) → A) → real).",
-			Hypotheses: []string{
-				"smooth_manifold⟨n⟩(T, 𝒜)",
-				"U ∈ T",
-				"V ∈ T",
-				"U ∪ V = ⋃T",
-				"s ∈ cohomology_module(singular_cochain_complex(subtopology(T, U ∩ V)), k).carrier",
-			},
-			Conclusion: "singular_cohomology_restriction(smooth_singular_set⟨n⟩(T, 𝒜), k + 1)( " +
-				"    singular_cohomology_connecting(singular_set(T), U, V, k)(s)) = " +
-				"singular_cohomology_connecting(smooth_singular_set⟨n⟩(T, 𝒜), U, V, k)( " +
-				"    singular_cohomology_restriction( " +
-				"        smooth_singular_set⟨n⟩(subtopology(T, U ∩ V), open_submanifold_atlas⟨n⟩(T, 𝒜, U ∩ V)), " +
-				"        k)(s))",
-		},
-		"Inclusion of smooth small simplices gives a map of the continuous "+
-			"and smooth short-exact cover sequences. Connecting naturality and "+
-			"the two small-cochain isomorphisms identify the transported maps."),
-})}
-
-var EmptyComparison = emptyComparisonThm{family.Add(registry.ProofEntry{
-	Name: "EmptyComparison",
-	Key:  "prop_70eefd1f7bacac3",
-	Deps: []registry.EntryLike{ComparisonHomomorphisms},
-	Build: family.Card(
+// DeRhamComparisonIsomorphisms — on a smooth manifold, the integration class I
+// is an isomorphism of the de Rham cohomology onto the smooth singular
+// cohomology, and the restriction r to the smooth simplices is one of the
+// continuous singular cohomology onto it. On the whole space, where the open
+// submanifold has the manifold's points, smooth simplices, integration and de
+// Rham cohomology, the comparison b_∞ of the smooth singular cohomology with
+// the sheaf cohomology of the locally constant functions takes I(c) to α(c)
+// and r(s) to β(s), α and β the de Rham and the continuous comparisons; all
+// three are isomorphisms, so I and r are isomorphisms through them.
+var DeRhamComparisonIsomorphisms = deRhamComparisonIsomorphismsThm{family.Add(registry.ProofEntry{
+	Name: "DeRhamComparisonIsomorphisms",
+	Key:  "prop_373d04f86c223be5",
+	Build: family.Theorem(
 		Statement{
 			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀k:num.",
-			Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)", "⋃T = ∅"},
+			Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
 			Conclusion: "module_isomorphism(real_ring, " +
 				"    de_rham_cohomology_module⟨n⟩(T, 𝒜, k), " +
 				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), " +
@@ -205,266 +235,255 @@ var EmptyComparison = emptyComparisonThm{family.Add(registry.ProofEntry{
 				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), " +
 				"    singular_cohomology_restriction(smooth_singular_set⟨n⟩(T, 𝒜), k))",
 		},
-		"All three complexes have the zero module in every degree. The "+
-			"normalized maps between them therefore induce the unique isomorphisms."),
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
+			k *Expr[Nat],
+			manifold Fact,
+		) {
+			type form = Fun3[Prod[Set[A], Fun2[A, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]
+			type cochain = Fun[Fun[Fun[Nat, Real], A], Real]
+			type sheafClass = Set[Fun[Nat, Set[Fun[Prod[Nat, Fun[Nat, Prod[A, Bool]]], Prod[Set[A], Prod[Bool, Fun[A, Real]]]]]]]
+			whole := a.TermAs[Set[A]]("⋃T")
+			unionOpen := a.Have(
+				"the whole space is open",
+				"⋃T ∈ T",
+				By(manifold, smooth_manifold.ManifoldDef, topological_space.SpaceOpen.At(T)))
+			same := a.Conjuncts(
+				GroupPremises(manifold, smooth_singular.WholeOpenSubmanifold.At(n, T, 𝒜)),
+				"the open submanifold on ⋃T has the manifold's smooth singular set",
+				"and in each degree integrates each form and each de Rham class as the manifold does")
+			integrations := a.Conjuncts(
+				same[1].At(k),
+				"so in degree k it integrates each form of the manifold as the manifold does",
+				"and takes each de Rham class to the manifold's integration class")
+			deRham := a.Have(
+				"and it has the manifold's de Rham cohomology, its de Rham "+
+					"complex, the de Rham sheaf over ⋃T, being the manifold's own",
+				"«deRham»(⋃T, k) = de_rham_cohomology_module⟨n⟩(T, 𝒜, k)",
+				By(
+					manifold,
+					de_rham_sheaf.DifferentialFormSheafComplex.At(n, T, 𝒜),
+					de_rham_sheaf.DeRhamSheafDef,
+					de_rham.CohomologyModuleDef))
+
+			αIso := a.Have(
+				"the de Rham comparison α is an isomorphism of the de Rham cohomology onto the sheaf cohomology",
+				"module_isomorphism(real_ring, "+
+					"    de_rham_cohomology_module⟨n⟩(T, 𝒜, k), "+
+					"    «sheafCohomology»(⋃T, k), "+
+					"    «α»(⋃T, k))",
+				By(manifold, unionOpen, deRham, de_rham_sheaf.DeRhamSheafTheorem.At(n, T, 𝒜, whole, k)))
+			continuousSet := a.TermAs[simplicial_set.SimplicialOps[Fun[Fun[Nat, Real], A]]]("singular_set(T)")
+			βIso := a.Have(
+				"the continuous comparison β is one of the continuous "+
+					"singular cohomology, the space being its own subspace on ⋃T",
+				"module_isomorphism(real_ring, "+
+					"    cohomology_module(singular_cochain_complex(T), k), "+
+					"    «sheafCohomology»(⋃T, k), "+
+					"    «β»(⋃T, k))",
+				By(
+					manifold,
+					unionOpen,
+					topological_space.SubtopologySelf.At(T),
+					singular_cohomology.SubspaceComplex.At(T, whole),
+					singular_sheaf.SingularSheafComparison.At(n, T, 𝒜, continuousSet, whole, k)))
+			smoothSet := a.TermAs[simplicial_set.SimplicialOps[Fun[Fun[Nat, Real], A]]](
+				"smooth_singular_set⟨n⟩(T, 𝒜)")
+			bInfinityIso := a.Have(
+				"and b_∞ is one of the smooth singular cohomology, restricting "+
+					"the smooth simplices, singular ones all, to ⋃T keeping them all",
+				"module_isomorphism(real_ring, "+
+					"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), "+
+					"    «sheafCohomology»(⋃T, k), "+
+					"    «b_∞»(⋃T, k))",
+				By(
+					manifold,
+					unionOpen,
+					smooth_singular.SmoothSimplexSingular,
+					singular_cohomology.RestrictedSetWhole.At(T, smoothSet),
+					smooth_singular.CohomologyModuleDef,
+					singular_sheaf.SingularSheafComparison.At(n, T, 𝒜, smoothSet, whole, k)))
+
+			triangle := a.Conjuncts(
+				GroupPremises(manifold, unionOpen, SheafIntegrationTriangle.At(n, T, 𝒜, whole, k)),
+				"b_∞ takes the open submanifold's integration class of a de Rham class c to α(c)",
+				"and the open submanifold's restriction of a continuous class s to β(s)")
+			homomorphisms := a.Conjuncts(
+				GroupPremises(manifold, ComparisonHomomorphisms.At(n, T, 𝒜, k)),
+				"I is a homomorphism, so carries de Rham classes into the smooth classes",
+				"and so is r, carrying continuous classes into them")
+			integrationTriangle := a.Have(
+				"I carries a de Rham class c into the smooth classes, where b_∞ reads I(c) as α reads c",
+				Statement{
+					Binders:    "∀c:set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+					Hypotheses: []string{"c ∈ de_rham_cohomology_module⟨n⟩(T, 𝒜, k).carrier"},
+					Conclusion: "de_rham_integration_class⟨n⟩(T, 𝒜, k, c) ∈ " +
+						"smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k).carrier ∧ " +
+						"singular_sheaf_comparison(T, " +
+						"    smooth_singular_set⟨n⟩(T, 𝒜), " +
+						"    ⋃T, " +
+						"    k, " +
+						"    de_rham_integration_class⟨n⟩(T, 𝒜, k, c)) = " +
+						"«α»(⋃T, k, c)",
+				},
+				Derive(func(b *Argument) {
+					c := b.FixAs[Set[form]]("c")
+					class := b.Assume()
+					onSubmanifold := b.Have(
+						"c is a de Rham class of the open submanifold on ⋃T",
+						"c ∈ «deRham»(⋃T, k).carrier",
+						By(Normalized, deRham, class))
+					b.Show(
+						"the triangle at c, its integration class the manifold's",
+						By(
+							class,
+							onSubmanifold,
+							triangle[0].At(c),
+							integrations[1].At(c),
+							module_homomorphism.HomIn.Read(homomorphisms[0])))
+				}))
+			restrictionTriangle := a.Have(
+				"r carries a continuous class s into the smooth classes, where b_∞ reads r(s) as β reads s",
+				Statement{
+					Binders:    "∀s:set(((num → real) → A) → real).",
+					Hypotheses: []string{"s ∈ cohomology_module(singular_cochain_complex(T), k).carrier"},
+					Conclusion: "singular_cohomology_restriction(smooth_singular_set⟨n⟩(T, 𝒜), k, s) ∈ " +
+						"smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k).carrier ∧ " +
+						"singular_sheaf_comparison(T, " +
+						"    smooth_singular_set⟨n⟩(T, 𝒜), " +
+						"    ⋃T, " +
+						"    k, " +
+						"    singular_cohomology_restriction(smooth_singular_set⟨n⟩(T, 𝒜), k, s)) = " +
+						"«β»(⋃T, k, s)",
+				},
+				Derive(func(b *Argument) {
+					s := b.FixAs[Set[cochain]]("s")
+					class := b.Assume()
+					b.Show(
+						"the triangle at s, the open submanifold's smooth simplices the manifold's",
+						By(
+							class,
+							topological_space.SubtopologySelf.At(T),
+							same[0],
+							triangle[1].At(s),
+							module_homomorphism.HomIn.Read(homomorphisms[1])))
+				}))
+
+			realRing := a.TermAs[module_record.RingOps[Real]]("real_ring")
+			deRhamClasses := a.TermAs[module_record.ModuleOps[Real, Set[form]]](
+				"de_rham_cohomology_module⟨n⟩(T, 𝒜, k)")
+			continuousClasses := a.TermAs[module_record.ModuleOps[Real, Set[cochain]]](
+				"cohomology_module(singular_cochain_complex(T), k)")
+			smoothClasses := a.TermAs[module_record.ModuleOps[Real, Set[cochain]]](
+				"smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k)")
+			sheafClasses := a.TermAs[module_record.ModuleOps[Real, sheafClass]]("«sheafCohomology»(⋃T, k)")
+			α := a.TermAs[Fun[Set[form], sheafClass]]("«α»(⋃T, k)")
+			β := a.TermAs[Fun[Set[cochain], sheafClass]]("«β»(⋃T, k)")
+			bInfinity := a.TermAs[Fun[Set[cochain], sheafClass]](
+				"«b_∞»(⋃T, k)")
+			I := a.TermAs[Fun[Set[form], Set[cochain]]]("de_rham_integration_class⟨n⟩(T, 𝒜, k)")
+			r := a.TermAs[Fun[Set[cochain], Set[cochain]]](
+				"singular_cohomology_restriction(smooth_singular_set⟨n⟩(T, 𝒜), k)")
+			IIso := a.Have(
+				"so I is an isomorphism, b_∞ carrying it to α",
+				"module_isomorphism(real_ring, "+
+					"    de_rham_cohomology_module⟨n⟩(T, 𝒜, k), "+
+					"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), "+
+					"    de_rham_integration_class⟨n⟩(T, 𝒜, k))",
+				By(
+					αIso,
+					bInfinityIso,
+					integrationTriangle,
+					module_homomorphism.IsomorphismTriangle.At(
+						realRing, deRhamClasses, smoothClasses, sheafClasses, α, bInfinity, I)))
+			rIso := a.Have(
+				"and r is an isomorphism, b_∞ carrying it to β",
+				"module_isomorphism(real_ring, "+
+					"    cohomology_module(singular_cochain_complex(T), k), "+
+					"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), "+
+					"    singular_cohomology_restriction(smooth_singular_set⟨n⟩(T, 𝒜), k))",
+				By(
+					βIso,
+					bInfinityIso,
+					restrictionTriangle,
+					module_homomorphism.IsomorphismTriangle.At(
+						realRing, continuousClasses, smoothClasses, sheafClasses, β, bInfinity, r)))
+			a.Show(
+				"both I and r are isomorphisms",
+				By(IIso, rIso))
+		}),
+	Reading: "No compactness, connectedness or finiteness is " +
+		"asked. The empty manifold is included, every module being zero.",
 })}
 
-var ConvexComparison = convexComparisonThm{family.Add(registry.ProofEntry{
-	Name: "ConvexComparison",
-	Key:  "prop_831d0ab21b7c40f5",
-	Deps: []registry.EntryLike{
-		smooth_manifold.ConvexOpenContraction,
-		EmptyComparison,
-		smooth_singular.HomotopyInvariance,
-		smooth_singular.SimplexIntegralExtension,
-		de_rham.HomotopyInvariance,
-	},
-	Build: family.Card(
-		Statement{
-			Binders:    "∀n k:num. ∀U:set(num → real).",
-			Hypotheses: []string{"U ∈ euclidean_topology(n)", "convex(U)"},
-			Conclusion: "module_isomorphism(real_ring, " +
-				"    de_rham_cohomology_module⟨n⟩(subtopology(euclidean_topology(n), U), euclidean_atlas(U), k), " +
-				"    smooth_singular_cohomology_module⟨n⟩(subtopology(euclidean_topology(n), U), " +
-				"        euclidean_atlas(U), " +
-				"        k), " +
-				"    de_rham_integration_class⟨n⟩(subtopology(euclidean_topology(n), U), " +
-				"        euclidean_atlas(U), " +
-				"        k)) ∧ " +
-				"module_isomorphism(real_ring, " +
-				"    cohomology_module(singular_cochain_complex(subtopology(euclidean_topology(n), U)), k), " +
-				"    smooth_singular_cohomology_module⟨n⟩(subtopology(euclidean_topology(n), U), " +
-				"        euclidean_atlas(U), " +
-				"        k), " +
-				"    singular_cohomology_restriction( " +
-				"        smooth_singular_set⟨n⟩(subtopology(euclidean_topology(n), U), euclidean_atlas(U)), k))",
-		},
-		"For a nonempty convex open, straight-line contraction reduces all three "+
-			"theories to a point, where degree-zero integration sends constants to the same "+
-			"vertex values. Positive degrees vanish; the empty open uses EmptyComparison."),
-})}
-
-var MayerVietorisComparison = mayerVietorisComparisonThm{family.Add(registry.ProofEntry{
-	Name: "MayerVietorisComparison",
-	Key:  "prop_821f9b6a79d497d7",
-	Deps: []registry.EntryLike{
-		de_rham_cover.MayerVietorisMaps,
-		de_rham_cover.MayerVietorisExact,
-		de_rham_cover.MayerVietorisStart,
-		singular_cohomology.MayerVietoris,
-		singular_cohomology.MayerVietorisInitial,
-		smooth_singular.MayerVietoris,
-		smooth_singular.MayerVietorisInitial,
-		singular_cohomology.SubspaceSingularSet,
-		smooth_singular.OpenSubmanifoldSingularSet,
-		IntegrationConnecting,
-		RestrictionConnecting,
-		ComparisonHomomorphisms,
-		module_homomorphism.FiveLemma,
-	},
-	Build: family.Card(
-		Statement{
-			Binders: "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀U V:set(A). ∀k:num.",
-			Hypotheses: []string{
-				"«cover exact»",
-				"smooth_manifold⟨n⟩(T, 𝒜)",
-				"U ∈ T",
-				"V ∈ T",
-				"U ∪ V = ⋃T",
-				"∀j:num. " +
-					"    module_isomorphism(real_ring, " +
-					"        de_rham_cohomology_module⟨n⟩(subtopology(T, U), open_submanifold_atlas⟨n⟩(T, 𝒜, U), j), " +
-					"        smooth_singular_cohomology_module⟨n⟩(subtopology(T, U), " +
-					"            open_submanifold_atlas⟨n⟩(T, 𝒜, U), " +
-					"            j), " +
-					"        de_rham_integration_class⟨n⟩(subtopology(T, U), " +
-					"            open_submanifold_atlas⟨n⟩(T, 𝒜, U), " +
-					"            j)) ∧ " +
-					"    module_isomorphism(real_ring, " +
-					"        cohomology_module(singular_cochain_complex(subtopology(T, U)), j), " +
-					"        smooth_singular_cohomology_module⟨n⟩(subtopology(T, U), " +
-					"            open_submanifold_atlas⟨n⟩(T, 𝒜, U), " +
-					"            j), " +
-					"        singular_cohomology_restriction( " +
-					"            smooth_singular_set⟨n⟩(subtopology(T, U), open_submanifold_atlas⟨n⟩(T, 𝒜, U)), j))",
-				"∀j:num. " +
-					"    module_isomorphism(real_ring, " +
-					"        de_rham_cohomology_module⟨n⟩(subtopology(T, V), open_submanifold_atlas⟨n⟩(T, 𝒜, V), j), " +
-					"        smooth_singular_cohomology_module⟨n⟩(subtopology(T, V), " +
-					"            open_submanifold_atlas⟨n⟩(T, 𝒜, V), " +
-					"            j), " +
-					"        de_rham_integration_class⟨n⟩(subtopology(T, V), " +
-					"            open_submanifold_atlas⟨n⟩(T, 𝒜, V), " +
-					"            j)) ∧ " +
-					"    module_isomorphism(real_ring, " +
-					"        cohomology_module(singular_cochain_complex(subtopology(T, V)), j), " +
-					"        smooth_singular_cohomology_module⟨n⟩(subtopology(T, V), " +
-					"            open_submanifold_atlas⟨n⟩(T, 𝒜, V), " +
-					"            j), " +
-					"        singular_cohomology_restriction( " +
-					"            smooth_singular_set⟨n⟩(subtopology(T, V), open_submanifold_atlas⟨n⟩(T, 𝒜, V)), j))",
-				"∀j:num. " +
-					"    module_isomorphism(real_ring, " +
-					"        de_rham_cohomology_module⟨n⟩(subtopology(T, U ∩ V), " +
-					"            open_submanifold_atlas⟨n⟩(T, 𝒜, U ∩ V), " +
-					"            j), " +
-					"        smooth_singular_cohomology_module⟨n⟩(subtopology(T, U ∩ V), " +
-					"            open_submanifold_atlas⟨n⟩(T, 𝒜, U ∩ V), " +
-					"            j), " +
-					"        de_rham_integration_class⟨n⟩(subtopology(T, U ∩ V), " +
-					"            open_submanifold_atlas⟨n⟩(T, 𝒜, U ∩ V), " +
-					"            j)) ∧ " +
-					"    module_isomorphism(real_ring, " +
-					"        cohomology_module(singular_cochain_complex(subtopology(T, U ∩ V)), j), " +
-					"        smooth_singular_cohomology_module⟨n⟩(subtopology(T, U ∩ V), " +
-					"            open_submanifold_atlas⟨n⟩(T, 𝒜, U ∩ V), " +
-					"            j), " +
-					"        singular_cohomology_restriction(smooth_singular_set⟨n⟩(subtopology(T, U ∩ V), " +
-					"                open_submanifold_atlas⟨n⟩(T, 𝒜, U ∩ V)), " +
-					"            j))",
-			},
-			Conclusion: "module_isomorphism(real_ring, " +
-				"    de_rham_cohomology_module⟨n⟩(T, 𝒜, k), " +
-				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), " +
-				"    de_rham_integration_class⟨n⟩(T, 𝒜, k)) ∧ " +
-				"module_isomorphism(real_ring, " +
-				"    cohomology_module(singular_cochain_complex(T), k), " +
-				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), " +
-				"    singular_cohomology_restriction(smooth_singular_set⟨n⟩(T, 𝒜), k))",
-		},
-		"The supplied short exact de Rham sequence gives its exact cohomology ladder "+
-			"through MayerVietorisMaps, MayerVietorisExact and MayerVietorisStart. Compare it "+
-			"to the two singular ladders using the connecting squares and the heterogeneous "+
-			"FiveLemma; degree zero uses the initial injections and the same kernel argument."),
-})}
-
-var FiniteBoxUnionComparison = finiteBoxUnionComparisonThm{family.Add(registry.ProofEntry{
-	Name: "FiniteBoxUnionComparison",
-	Key:  "prop_9ebe991ad5f08ea7",
-	Deps: []registry.EntryLike{
-		vec_smooth.SmoothPartitionOfUnityOpen,
-		de_rham_cover.MayerVietoris, ConvexComparison, MayerVietorisComparison, EmptyComparison},
-	Build: family.Card(
-		Statement{
-			Binders: "∀n k:num. ∀𝒰:set(set(num → real)).",
-			Hypotheses: []string{
-				"finite(𝒰)",
-				"∀U:set(num → real). U ∈ 𝒰 ⇒ ∃a b:(num → real). U = euclidean_open_box⟨n⟩(a, b)",
-			},
-			Conclusion: "module_isomorphism(real_ring, " +
-				"    de_rham_cohomology_module⟨n⟩(subtopology(euclidean_topology(n), ⋃𝒰), " +
-				"        euclidean_atlas(⋃𝒰), " +
-				"        k), " +
-				"    smooth_singular_cohomology_module⟨n⟩(subtopology(euclidean_topology(n), ⋃𝒰), " +
-				"        euclidean_atlas(⋃𝒰), " +
-				"        k), " +
-				"    de_rham_integration_class⟨n⟩(subtopology(euclidean_topology(n), ⋃𝒰), " +
-				"        euclidean_atlas(⋃𝒰), " +
-				"        k)) ∧ " +
-				"module_isomorphism(real_ring, " +
-				"    cohomology_module(singular_cochain_complex(subtopology(euclidean_topology(n), ⋃𝒰)), k), " +
-				"    smooth_singular_cohomology_module⟨n⟩(subtopology(euclidean_topology(n), ⋃𝒰), " +
-				"        euclidean_atlas(⋃𝒰), " +
-				"        k), " +
-				"    singular_cohomology_restriction( " +
-				"        smooth_singular_set⟨n⟩(subtopology(euclidean_topology(n), ⋃𝒰), euclidean_atlas(⋃𝒰)), k))",
-		},
-		"Induct on the finite family of boxes; intersecting the new box with the old union "+
-			"produces a smaller finite family of boxes. At each Euclidean union choose two "+
-			"subordinate smooth weights by SmoothPartitionOfUnityOpen, normalize them outside the "+
-			"union, and apply de_rham_cover.MayerVietoris. Identify the canonical and restricted "+
-			"Euclidean atlases, then use ConvexComparison and the guarded MayerVietorisComparison."),
-})}
-
-var RetractComparison = retractComparisonThm{family.Add(registry.ProofEntry{
-	Name: "RetractComparison",
-	Key:  "prop_2dbd36533f86378e",
-	Deps: []registry.EntryLike{IntegrationClassNaturality, RestrictionNaturality},
-	Build: family.Card(
-		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
-				"∀m:num. " +
-				"∀S:set(set(B)). " +
-				"∀ℬ:set(prod(set(B), B → num → real)). " +
-				"∀i:(A → B). " +
-				"∀r:(B → A). " +
-				"∀k:num.",
-			Hypotheses: []string{
-				"smooth_manifold⟨n⟩(T, 𝒜)",
-				"smooth_manifold⟨m⟩(S, ℬ)",
-				"smooth_manifold_map⟨n, m⟩(T, 𝒜, S, ℬ, i)",
-				"smooth_manifold_map⟨m, n⟩(S, ℬ, T, 𝒜, r)",
-				"∀x:A. x ∈ ⋃T ⇒ r(i(x)) = x",
-				"module_isomorphism(real_ring, " +
-					"    de_rham_cohomology_module⟨m⟩(S, ℬ, k), " +
-					"    smooth_singular_cohomology_module⟨m⟩(S, ℬ, k), " +
-					"    de_rham_integration_class⟨m⟩(S, ℬ, k)) ∧ " +
-					"module_isomorphism(real_ring, " +
-					"    cohomology_module(singular_cochain_complex(S), k), " +
-					"    smooth_singular_cohomology_module⟨m⟩(S, ℬ, k), " +
-					"    singular_cohomology_restriction(smooth_singular_set⟨m⟩(S, ℬ), k))",
-			},
-			Conclusion: "module_isomorphism(real_ring, " +
-				"    de_rham_cohomology_module⟨n⟩(T, 𝒜, k), " +
-				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), " +
-				"    de_rham_integration_class⟨n⟩(T, 𝒜, k)) ∧ " +
-				"module_isomorphism(real_ring, " +
-				"    cohomology_module(singular_cochain_complex(T), k), " +
-				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), " +
-				"    singular_cohomology_restriction(smooth_singular_set⟨n⟩(T, 𝒜), k))",
-		},
-		"For either natural comparison η, an inverse on the retract is i* ∘ η_S^(-1) ∘ r*. "+
-			"Naturality and r∘i=id verify both inverse equations on the cohomology carriers."),
-})}
-
-var CompactComparison = compactComparisonThm{family.Add(registry.ProofEntry{
-	Name: "CompactComparison",
-	Key:  "prop_6f10747dc9761ad3",
-	Deps: []registry.EntryLike{
-		manifold_embedding.CompactEuclideanRetract,
-		FiniteBoxUnionComparison,
-		RetractComparison,
-	},
-	Build: family.Card(
-		Statement{
-			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀k:num.",
-			Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)", "compact_in(T, ⋃T)"},
-			Conclusion: "module_isomorphism(real_ring, " +
-				"    de_rham_cohomology_module⟨n⟩(T, 𝒜, k), " +
-				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), " +
-				"    de_rham_integration_class⟨n⟩(T, 𝒜, k)) ∧ " +
-				"module_isomorphism(real_ring, " +
-				"    cohomology_module(singular_cochain_complex(T), k), " +
-				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), " +
-				"    singular_cohomology_restriction(smooth_singular_set⟨n⟩(T, 𝒜), k))",
-		},
-		"Choose the smooth retraction of a finite union of open Euclidean boxes onto the compact "+
-			"manifold. FiniteBoxUnionComparison and RetractComparison give both arrows as isomorphisms."),
-})}
-
+// DeRhamTheorem — on every smooth manifold, compact or not, the comparison map
+// is an isomorphism of real vector spaces from de Rham cohomology onto real
+// singular cohomology: integration I and restriction r are both isomorphisms
+// onto the smooth singular cohomology, so r's inverse on the continuous classes
+// is an isomorphism back, and the comparison, which is that inverse after I
+// class by class, is a composite of isomorphisms.
 var DeRhamTheorem = deRhamTheoremThm{family.Add(registry.ProofEntry{
 	Name: "DeRhamTheorem",
-	Key:  "prop_b59a66e944ce471f",
-	Deps: []registry.EntryLike{CompactComparison, ComparisonDef},
-	Build: family.Card(
+	Key:  "prop_7b736f9f36a68eb3",
+	Build: family.Theorem(
 		Statement{
 			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀k:num.",
-			Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)", "compact_in(T, ⋃T)"},
+			Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
 			Conclusion: "module_isomorphism(real_ring, " +
 				"    de_rham_cohomology_module⟨n⟩(T, 𝒜, k), " +
 				"    cohomology_module(singular_cochain_complex(T), k), " +
 				"    de_rham_comparison⟨n⟩(T, 𝒜, k))",
+			Abbrev: Abbrev{
+				{Name: "r⁻¹", Text: "inverse_on(cohomology_module(singular_cochain_complex(T), k).carrier, " +
+					"    singular_cohomology_restriction(smooth_singular_set⟨n⟩(T, 𝒜), k))"},
+			},
 		},
-		"Compose the integration isomorphism with the inverse of continuous-to-smooth "+
-			"restriction. This gives the natural real singular comparison map."),
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
+			k *Expr[Nat],
+			manifold Fact,
+		) {
+			isomorphisms := a.Conjuncts(
+				GroupPremises(manifold, DeRhamComparisonIsomorphisms.At(n, T, 𝒜, k)),
+				"the integration class I is an isomorphism onto the smooth singular cohomology",
+				"and so is the restriction r from the continuous classes")
+			inverse := a.Have(
+				"so r's inverse on the continuous classes is an isomorphism back",
+				"module_isomorphism(real_ring, "+
+					"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), "+
+					"    cohomology_module(singular_cochain_complex(T), k), "+
+					"    «r⁻¹»)",
+				By(isomorphisms[1], module_homomorphism.IsomorphismInverse))
+			composite := a.Have(
+				"and r⁻¹ after I is an isomorphism from de Rham cohomology",
+				"module_isomorphism(real_ring, "+
+					"    de_rham_cohomology_module⟨n⟩(T, 𝒜, k), "+
+					"    cohomology_module(singular_cochain_complex(T), k), "+
+					"    «r⁻¹» ∘ de_rham_integration_class⟨n⟩(T, 𝒜, k))",
+				By(isomorphisms[0], inverse, module_homomorphism.IsomorphismCompose))
+			a.Show(
+				"and the comparison is r⁻¹ after I at every class",
+				Unfold(ComparisonDef),
+				By(composite, functions.ComposeApply))
+		}),
+	Reading: "r is a bijection onto the smooth singular classes, " +
+		"so inverse_on is its two-sided inverse on the carriers.",
 })}
 
 var ComparisonNaturality = comparisonNaturalityThm{family.Add(registry.ProofEntry{
 	Name: "ComparisonNaturality",
-	Key:  "prop_db84d72424b9877d",
-	Deps: []registry.EntryLike{CompactComparison, IntegrationClassNaturality, RestrictionNaturality},
+	Key:  "prop_2349e67e8909c187",
+	Deps: []registry.EntryLike{
+		DeRhamComparisonIsomorphisms,
+		IntegrationClassNaturality,
+		RestrictionNaturality,
+	},
 	Build: family.Card(
 		Statement{
 			Binders: "∀n:num. " +
@@ -478,15 +497,18 @@ var ComparisonNaturality = comparisonNaturalityThm{family.Add(registry.ProofEntr
 				"∀s:set(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
 			Hypotheses: []string{
 				"smooth_manifold_map⟨n, m⟩(T, 𝒜, S, ℬ, f)",
-				"compact_in(T, ⋃T)",
-				"compact_in(S, ⋃S)",
 				"s ∈ de_rham_cohomology_module⟨m⟩(S, ℬ, k).carrier",
 			},
 			Conclusion: "de_rham_comparison⟨n⟩(T, 𝒜, k)(de_rham_pullback⟨n, m⟩(T, 𝒜, S, ℬ, k, f)(s)) = " +
 				"singular_cohomology_pullback(T, f, k, de_rham_comparison⟨m⟩(S, ℬ, k)(s))",
 		},
-		"The integration and restriction squares commute, and both restrictions are bijective on their "+
-			"cohomology carriers. Invert those vertical arrows to obtain naturality of the final comparison."),
+		"The integration and restriction squares commute (IntegrationClassNaturality, "+
+			"RestrictionNaturality), and restriction is bijective on the cohomology carriers of both "+
+			"manifolds (DeRhamComparisonIsomorphisms). Invert it in the restriction square to obtain "+
+			"naturality of the comparison, for any smooth map between any two smooth manifolds."),
+	Reading: "Both pullbacks are contravariant, from S to T. Injectivity of the restriction on T's " +
+		"carrier is what identifies inverse_on's choice with the pullback of the comparison on S: both " +
+		"restrict to the smooth pullback of the integral, which is the integral of the pulled-back form.",
 })}
 
 var SingularHomologyFinite = singularHomologyFiniteThm{family.Add(registry.ProofEntry{

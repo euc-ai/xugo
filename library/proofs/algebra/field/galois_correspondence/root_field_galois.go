@@ -13,7 +13,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/algebra_points"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
@@ -535,7 +534,7 @@ var SeparableRootFieldGalois = separableRootFieldGaloisThm{family.Add(registry.P
 							At(separableFamily, p),
 							At(nonzeroPolynomials, p),
 							polynomial.PolynomialOverMono.At(a.TermAs[A]("L.zero"), K, a.TermAs[Set[A]]("L.carrier"), p),
-							polynomial_roots.RootBound.Read(integral_domain.FieldIntegralDomain.Read(L)).At(p)))
+							polynomial_roots.RootBound.Read(field.FieldIntegralDomain.Read(L)).At(p)))
 					}))
 				finiteRootFamily := a.Have(
 					"the family of root sets is finite",

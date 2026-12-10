@@ -23,7 +23,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	_ "github.com/euc-ai/xugo/library/proofs/relations/equivalence"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -107,7 +107,7 @@ var AtomStability = atomStabilityThm{family.Add(registry.ProofEntry{
 				int_divides.DivisorBoundedByDividend.At(a.TermAs[Int]("p"), c),
 				int_embed.OfNumAbs.At(p),
 				int_embed.NumOfIntSection.At(a.TermAs[Int]("|«c»|")),
-				int_real_lift.AbsNonneg.At(c),
+				int_ring.AbsNonneg.At(c),
 				int_embed.OfNumLt.At(bound, p)))
 		a.Show(
 			"both atoms say the constant coefficient is zero",

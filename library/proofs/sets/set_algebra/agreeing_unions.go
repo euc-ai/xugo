@@ -1,5 +1,6 @@
 // A union over a nonempty family of sets that agree recovers their common
-// value, and the same pointwise for a family of functions.
+// value, and the same pointwise for a family of functions; and two
+// families that agree on the indices a union ranges over have one union.
 
 package set_algebra
 
@@ -102,5 +103,24 @@ var UnionsOfAgreeingFamilies = unionsOfAgreeingFamiliesThm{family.Add(registry.P
 					"s agrees with z off Q",
 					By(offQ, outside.At(i)))
 			})
+	}),
+})}
+
+// IndexedUnionsCongruence — a union over the indices j with P(j) reads its
+// family at those indices only: two families that agree there have one
+// union.
+var IndexedUnionsCongruence = indexedUnionsCongruenceThm{family.Add(registry.ProofEntry{
+	Name: "IndexedUnionsCongruence",
+	Key:  "prop_d557771769ee9b26",
+	Build: family.Theorem(Statement{
+		Binders: "∀F G:(I → set(A)). ∀P:(I → bool).",
+		Hypotheses: []string{
+			"∀j:I. P(j) ⇒ F(j) = G(j)",
+		},
+		Conclusion: "⋃{F(j):set(A) | j:I | P(j)} = ⋃{G(j):set(A) | j:I | P(j)}",
+	}, func(a *Argument, F, G *Arrow[I, Set[A]], P *Arrow[I, Bool], agree Fact) {
+		a.Show(
+			"a point of a set F(j) with P(j) is a point of G(j), and back",
+			BySets(agree))
 	}),
 })}

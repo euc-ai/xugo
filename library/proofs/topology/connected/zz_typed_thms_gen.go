@@ -659,6 +659,26 @@ func (th locallyConnectedSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type
 	return th.Inst[Type0]().At(T)
 }
 
+type locallyConstantOnDefThm struct{ entry *registry.ProofEntry }
+
+func (th locallyConstantOnDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th locallyConstantOnDefThm) DepName() string { return th.entry.Name }
+
+func (th locallyConstantOnDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th locallyConstantOnDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th locallyConstantOnDefThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th locallyConstantOnDefThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]], s Typed[Fun[Type0, Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, U, s)
+}
+
 type singletonConnectedThm struct{ entry *registry.ProofEntry }
 
 func (th singletonConnectedThm) Entry() *registry.ProofEntry { return th.entry }

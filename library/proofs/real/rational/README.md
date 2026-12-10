@@ -2,8 +2,9 @@
 
 A real is rational when it is a quotient of two integers. That one
 sentence is the chapter's definition, and it is a predicate on reals,
-not a type: the corpus builds ℝ from ℕ and carves ℤ out of it by
-`integer`, and ℚ is carved out the same way by `rational`. A rational
+not a type: the corpus builds ℝ from ℕ, the reals that are integers are
+those satisfying `integer` (`real/real_int`), and ℚ is carved out the
+same way by `rational`. A rational
 is a real with a property; its arithmetic is ℝ's; a theorem about
 rationals is a theorem about reals with `rational` among its
 hypotheses. Nothing here has a numerator or a denominator of its own.
@@ -86,7 +87,7 @@ Irrationality (irrational.go):
 ## Mechanics
 
 - **Statements** are text, every name resolved through its mint:
-  `rational` here, `integer` in `int_num/int_construction`, `real_sqrt` in
+  `rational` here, `integer` in `real/real_int`, `real_sqrt` in
   `real/real_sqrt`, `nat_prime` in `nat_num/nat_prime`. The chapter has
   no vocabulary rows of its own.
 - **Cites** are typed references to entry vars, all of them.

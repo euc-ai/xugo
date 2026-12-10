@@ -27,7 +27,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
@@ -463,7 +463,7 @@ func primePowerVanishes(ctx *Script) *GoalStackNode {
 			By(
 				vanishes,
 				At(adic_integers.AdicIntegerCoordinates, l, k, p, dval),
-				At(int_real_lift.MulLeftZero, arg.TermAs[Int]("d(x,k)")),
+				At(int_ring.MulLeftZero, arg.TermAs[Int]("d(x,k)")),
 				At(int_div_rem.ZeroRem, arg.TermAs[Int]("int_pow(int_of_num(l),k)"))))
 
 	})

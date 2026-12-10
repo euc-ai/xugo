@@ -27,7 +27,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_monus"
@@ -357,7 +357,7 @@ var IntRoundTripInRange = intRoundTripInRangeThm{family.Add(registry.ProofEntry{
 					span,
 					// int_abs(reading - m) < wholeRange
 					// ⇔ m - wholeRange < reading ∧ reading < m + wholeRange ∧ &0 < wholeRange
-					At(int_real_lift.AbsBetween, m, reading, wholeRange)))
+					At(int_ring.AbsBetween, m, reading, wholeRange)))
 
 			a.Show(
 				"and a congruence over a gap smaller than its modulus is an equality",
@@ -570,9 +570,9 @@ var WordOfIntNeg = wordOfIntNegThm{family.Add(registry.ProofEntry{
 					// (&W + &A) - &A ≡ &0 - x, congruents less congruents
 					At(int_congruence.SubCongruent, sumInt, zeroInt, embA, x, modulus),
 					// (&W + &A) - &A = &W ⇔ &W + &A = &W + &A — the left side computed
-					At(int_real_lift.EqSubRightAdd, sumInt, embA, embW),
+					At(int_ring.EqSubRightAdd, sumInt, embA, embW),
 					// &0 - x = -x
-					At(int_real_lift.SubLeftZero, x),
+					At(int_ring.SubLeftZero, x),
 					// and the congruence flipped through its remainder
 					// reading, once in each direction
 					At(int_congruence.CongruentIffSameRem, negX, embW, modulus),
@@ -611,10 +611,10 @@ var WordOfIntDiff = wordOfIntDiffThm{family.Add(registry.ProofEntry{
 					WordOfIntNeg,
 					WordOfIntSum,
 					// x - int_neg(-y) = x + -y
-					At(int_real_lift.SubRightNeg, x, negY),
+					At(int_ring.SubRightNeg, x, negY),
 					// bare, the rewrite int_neg(int_neg(y)) ↦ y that reads
 					// the instance above as x - y = x + -y
-					int_real_lift.NegNeg))
+					int_ring.NegNeg))
 		}),
 })}
 

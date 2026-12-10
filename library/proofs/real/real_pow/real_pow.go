@@ -13,6 +13,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_monus"
@@ -360,6 +361,25 @@ var OfNumPow = ofNumPowThm{family.Add(registry.ProofEntry{
 					))
 				},
 			)
+		}),
+})}
+
+// ---------------------------------------------------------------------------
+// NegOnePowAlternatingSign — the powers of −1 are the alternating signs
+// ---------------------------------------------------------------------------
+
+// NegOnePowAlternatingSign — the n-th power of −1 is the n-th alternating
+// sign of ℝ, 1 negated n times: the ring law that the powers of the
+// negative of one are the alternating signs, read at ℝ, whose power is the
+// monoid power of its product (MonoidPow).
+var NegOnePowAlternatingSign = negOnePowAlternatingSignThm{family.Add(registry.ProofEntry{
+	Name: "NegOnePowAlternatingSign",
+	Key:  "prop_5c96778999b771f9",
+	Build: family.Theorem("∀n:num. real_pow(-&1, n) = alternating_sign(&1, real_neg, n)",
+		func(a *Argument, n *Expr[Nat]) {
+			a.Show(
+				"read as the monoid power of ℝ's product, it is the ring law at ℝ",
+				By(MonoidPow, comm_ring.NegOnePowAlternatingSign.Read(real_ring.CommRingOn)))
 		}),
 })}
 

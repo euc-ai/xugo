@@ -1862,7 +1862,7 @@ func (b _ByAction) applyAction(s *Script, root *GoalStackNode) {
 			!TryMatchKnownThm(&s.Env.ThmCache, child) {
 			panic(fmt.Sprintf("By: no certificate covers the premise obligation\n  %s\n  premises: %s%s",
 				prop.PrintProp(child.Goal), strings.Join(described, ", "),
-				witnessedInstanceNote(premises, described)))
+				witnessedInstanceNote(premises)))
 		}
 	}
 	Assert(anchor.Proved())
@@ -1873,9 +1873,12 @@ func (b _ByAction) applyAction(s *Script, root *GoalStackNode) {
 // instance its obligation stands at — and the spelling that cites the
 // entry there outright: the explicit instance's certificate is the
 // obligation's own statement, which no type matching has to recover.
-func witnessedInstanceNote(premises []byPremise, described []string) string {
+// premises is the executor's list — a reading's hypothesis inserted as a
+// premise, the readings moved first — so each premise is named by its
+// own description, not by its position in the author's list.
+func witnessedInstanceNote(premises []byPremise) string {
 	var b strings.Builder
-	for i, pr := range premises {
+	for _, pr := range premises {
 		if len(pr.witnesses) == 0 || pr.exact || pr.resident || pr.install == nil {
 			continue
 		}
@@ -1902,7 +1905,7 @@ func witnessedInstanceNote(premises []byPremise, described []string) string {
 		}
 		fmt.Fprintf(&b, "\n  premise %s is cited at the instance %s (the types of its tuple); "+
 			"an obligation at that instance is covered by citing the entry there: .Inst[%s]()",
-			described[i], strings.Join(letters, ", "), strings.Join(types, ", "))
+			pr.description(), strings.Join(letters, ", "), strings.Join(types, ", "))
 	}
 	return b.String()
 }

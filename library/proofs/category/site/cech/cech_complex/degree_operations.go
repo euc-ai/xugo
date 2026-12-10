@@ -6,7 +6,6 @@ package cech_complex
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
@@ -61,7 +60,7 @@ var CechDegreeOperations = cechDegreeOperationsThm{family.Add(registry.ProofEntr
 			Case(
 				"the active coordinate operations are the local section operations",
 				Derive(func(c *Argument) {
-					c.FixAs[overlapTuple]("t")
+					t := c.FixAs[overlapTuple]("t")
 					valid := c.Assume()
 					records := c.Have(
 						"the degree reads the ambient record operations",
@@ -71,7 +70,7 @@ var CechDegreeOperations = cechDegreeOperationsThm{family.Add(registry.ProofEntr
 					isDegree := c.Have(
 						"the tuple records the given degree",
 						"fst(t) = n",
-						BySets(valid, OverlapTuplesDef.At(C, S, n)))
+						By(valid, InOverlapTuples.At(C, S, n, t)))
 					active := c.Have(
 						"the tuple is an ambient index",
 						"t ∈ «all»",
@@ -153,7 +152,7 @@ var CechCocycleTerms = cechCocycleTermsThm{family.Add(registry.ProofEntry{
 			"α ∈ site_cech_complex(R, C, F, res, S).terms(n)",
 			BySets(given, At(cochain_complex.CocyclesDef, b.Term("site_cech_complex(R, C, F, res, S)"), n)))
 		b.Show(
-			"read the term of the Čech complex as the presheaf cochains",
-			By(b.Simplified(terms, Fwd(SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef))))
+			"the terms of the Čech complex are the presheaf cochains",
+			By(terms, SiteCechComplexTerms.At(R, C, F, res, S)))
 	}),
 })}

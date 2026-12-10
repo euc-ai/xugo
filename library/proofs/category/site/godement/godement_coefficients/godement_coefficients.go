@@ -89,10 +89,7 @@ var GodementCoefficientTree = godementCoefficientTreeThm{family.Add(registry.Pro
 			Funext(),
 			Simp(Fwd(pairs.Fst)),
 			Basic())
-		linear := b.Have(
-			"the coefficient map is linear over each object",
-			"∀W:A. W∈C.objects ⇒ module_homomorphism(R,F(W),G(W),φ(W))",
-			By(coefficients, site.SiteSheafMapDef.At(R, C, F, res, G, resPrime, φ)))
+		linear := site.SheafMapLinear.Read(coefficients).AsFact()
 		validity := b.Have(
 			"the mapped tree obeys the validity condition on each path",
 			Statement{
@@ -335,8 +332,8 @@ var godementCoefficientNaturality = godementCoefficientNaturalityThm{family.Add(
 		targetRes := b.TermAs[Fun2[M, targetTreeClass, targetTreeClass]]("«targetRestrictions»")
 		coefficient := b.TermAs[Fun2[A, treeClass, targetTreeClass]]("«coefficientOnTerm»")
 		cat := hs[0]
-		sourceDef := site.ModuleSitePresheafDef.At(R, C, source, sourceRes)
-		targetDef := site.ModuleSitePresheafDef.At(R, C, target, targetRes)
+		sourceModules := site.ModulePresheafModule.Read(hs[5]).AsFact()
+		targetModules := site.ModulePresheafModule.Read(hs[6]).AsFact()
 		squares := b.Have(
 			"the coefficient maps commute with restriction",
 			Statement{
@@ -364,11 +361,11 @@ var godementCoefficientNaturality = godementCoefficientNaturalityThm{family.Add(
 				sourceOn := c.Have(
 					"the source term over the source object is a module",
 					"module_on(R,«sourceTerms»(C.source(f)))",
-					By(ends, hs[5], sourceDef))
+					By(ends, sourceModules.At(U)))
 				targetOn := c.Have(
 					"both target terms are modules",
 					"module_on(R,«targetTerms»(C.source(f))) ∧ module_on(R,«targetTerms»(C.target(f)))",
-					By(ends, hs[6], targetDef))
+					By(ends, targetModules.At(U), targetModules.At(V)))
 				τ, rep := c.ObtainAs[germTree](
 					"choose a tree representing the original section",
 					"∃τ:(prod(num,num→prod(I,Z))→prod(A,prod(Z,D))). "+
@@ -390,13 +387,7 @@ var godementCoefficientNaturality = godementCoefficientNaturalityThm{family.Add(
 				pullTree := c.Have(
 					"the pulled tree is valid over the source",
 					"godement_tree_pull(a,f,τ)∈godement_trees(C,X,P,F,n,C.source(f))",
-					By(
-						rep,
-						hs[0],
-						hs[1],
-						given[0],
-						site.CoverageCategory.At(C, J),
-						At(godement_trees.GodementPullTrees, C, J, X, P, a, F, n, f, τ)))
+					By(rep, hs[0], hs[1], given[0], At(godement_trees.GodementPullTrees, C, J, X, P, a, F, n, f, τ)))
 				mapTree := c.Have(
 					"applying the coefficient map gives a valid tree over the target",
 					"«treeImage»(τ)∈godement_trees(C,X,P,G,n,C.target(f))",
@@ -405,12 +396,12 @@ var godementCoefficientNaturality = godementCoefficientNaturalityThm{family.Add(
 					"restriction in the source term is linear",
 					"module_homomorphism( "+
 						"    R,«sourceTerms»(C.target(f)),«sourceTerms»(C.source(f)),«godementRestriction»(n, f))",
-					By(given[0], hs[5], sourceDef))
+					By(given[0], site.ModulePresheafLinear.Read(hs[5]).AsFact().At(f)))
 				dstRestrictionLinear := c.Have(
 					"restriction in the target term is linear",
 					"module_homomorphism( "+
 						"    R,«targetTerms»(C.target(f)),«targetTerms»(C.source(f)),«targetRestrictions»(f))",
-					By(given[0], hs[6], targetDef))
+					By(given[0], site.ModulePresheafLinear.Read(hs[6]).AsFact().At(f)))
 				mapAtSource := c.Have(
 					"the coefficient map at the source object is linear",
 					"module_homomorphism( "+
@@ -448,7 +439,6 @@ var godementCoefficientNaturality = godementCoefficientNaturalityThm{family.Add(
 						rep,
 						sourceOn,
 						pullIn,
-						site.CoverageCategory.At(C, J),
 						At(godement_trees.GodementRestrictionClass, R, C, J, X, P, a, F, res, n, f, σ, τ)))
 				second := c.Have(
 					"map by applying the coefficient morphism to the original tree",
@@ -490,7 +480,6 @@ var godementCoefficientNaturality = godementCoefficientNaturalityThm{family.Add(
 						mapTree,
 						targetOn,
 						pullMapIn,
-						site.CoverageCategory.At(C, J),
 						At(godement_trees.GodementRestrictionClass, R, C, J, X, P, a, G, resPrime, n, f, mapValue, mapped)))
 				right := c.Have(
 					"read the pushed lift first and then map its sections",
@@ -593,10 +582,6 @@ var GodementCoefficientResolution = godementCoefficientResolutionThm{family.Add(
 			"the source presheaf",
 			"the target presheaf",
 			"the coefficient morphism")
-		sourceTerms := b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«sourceTerms»")
-		targetTerms := b.TermAs[Fun[A, ModuleOps[B, targetTreeClass]]]("«targetTerms»")
-		sourceRestrictions := b.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(n)")
-		targetRestrictions := b.TermAs[Fun2[M, targetTreeClass, targetTreeClass]]("«targetRestrictions»")
 		sourceSheaf := b.Have(
 			"the source degree is a sheaf",
 			"module_site_sheaf(R,C,J,«sourceTerms»,«godementRestriction»(n))",
@@ -605,14 +590,8 @@ var GodementCoefficientResolution = godementCoefficientResolutionThm{family.Add(
 			"the target degree is a sheaf",
 			"module_site_sheaf(R,C,J,«targetTerms»,«targetRestrictions»)",
 			By(hs[0], hs[1], hs[3], At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, G, resPrime, n)))
-		sourcePresheaf := b.Have(
-			"the source degree is a presheaf",
-			"module_site_presheaf(R,C,«sourceTerms»,«godementRestriction»(n))",
-			By(sourceSheaf, site.ModuleSiteSheafDef.At(R, C, J, sourceTerms, sourceRestrictions)))
-		targetPresheaf := b.Have(
-			"the target degree is a presheaf",
-			"module_site_presheaf(R,C,«targetTerms»,«targetRestrictions»)",
-			By(targetSheaf, site.ModuleSiteSheafDef.At(R, C, J, targetTerms, targetRestrictions)))
+		sourcePresheaf := site.ModuleSheafPresheaf.Read(sourceSheaf)
+		targetPresheaf := site.ModuleSheafPresheaf.Read(targetSheaf)
 		cochains := b.Have(
 			"over each object the resolutions are complexes and the map is a cochain map",
 			Statement{
@@ -662,10 +641,8 @@ var GodementCoefficientResolution = godementCoefficientResolutionThm{family.Add(
 					By(
 						in,
 						cochains.At(W),
-						sourcePresheaf,
-						targetPresheaf,
-						site.ModuleSitePresheafDef.At(R, C, sourceTerms, sourceRestrictions),
-						site.ModuleSitePresheafDef.At(R, C, targetTerms, targetRestrictions),
+						site.ModulePresheafModule.Read(sourcePresheaf).AsFact().At(W),
+						site.ModulePresheafModule.Read(targetPresheaf).AsFact().At(W),
 						At(godementCoefficientDegree, R, C, X, P, a, F, res, G, resPrime, φ, n, W)))
 			}))
 		linear := b.Have(
@@ -678,10 +655,7 @@ var GodementCoefficientResolution = godementCoefficientResolutionThm{family.Add(
 				Conclusion: "module_homomorphism(R, «sourceTerms»(W), «targetTerms»(W), «coefficientOnTerm»(W))",
 			},
 			By(degree))
-		siteCategory := b.Have(
-			"the coverage has its category",
-			"category(C)",
-			By(hs[0], site.CoverageCategory.At(C, J)))
+		siteCategory := site.CoverageCategory.Read(hs[0])
 		points := hs[1]
 		maps := b.Have(
 			"the term maps commute with restriction",
@@ -1218,10 +1192,7 @@ var godementCoefficientBase = godementCoefficientBaseThm{family.Add(registry.Pro
 		U *Expr[A],
 		coverage, points, sourcePresheaf, targetPresheaf, coefficients, object Fact,
 	) {
-		category := b.Have(
-			"the site has its category",
-			"category(C)",
-			By(coverage, site.CoverageCategory.At(C, J)))
+		category := site.CoverageCategory.Read(coverage)
 		source := b.Have(
 			"the source leaf identification is a module isomorphism",
 			"module_isomorphism(R,«godementTerm»(0,U),«sourceFamilies»(U),«sourceLeafCoordinates»(U))",
@@ -1251,14 +1222,10 @@ var godementCoefficientBase = godementCoefficientBaseThm{family.Add(registry.Pro
 				targetPresheaf,
 				coefficients,
 				At(godement_germ_families.GodementFamiliesMap, R, C, J, X, P, a, F, res, G, rp, φ)))
-		laws := b.Conjuncts(
-			b.Unfolded(product, site.SiteSheafMapDef),
-			"the product stalk map is linear over each object",
-			"the product stalk map is natural")
 		linear := b.Have(
 			"the product stalk map is linear at the object",
 			"module_homomorphism(R,«sourceFamilies»(U),«targetFamilies»(U),«leafProductMap»)",
-			By(object, laws[0].At(U)))
+			By(object, site.SheafMapLinear.Read(product).AsFact().At(U)))
 		values := b.Have(
 			"mapping a leaf class agrees with mapping its family of germs",
 			Statement{
@@ -1868,15 +1835,11 @@ var godementCoefficientSuccessor = godementCoefficientSuccessorThm{family.Add(re
 				h[7],
 				h[8],
 				At(godement_germ_families.GodementFamiliesMap, R, C, J, X, P, a, Ls, rs, Lt, rt, prev)))
-		laws := b.Conjuncts(
-			b.Unfolded(product, site.SiteSheafMapDef),
-			"product stalk maps are linear",
-			"product stalk maps commute with restriction")
 		linear := b.Have(
 			"the product stalk map is linear over the object",
 			"module_homomorphism( "+
 				"    R,«sourcePreviousFamilies»(U),«targetPreviousFamilies»(U),«subtreeProductMap»)",
-			By(h[5], laws[0].At(U)))
+			By(h[5], site.SheafMapLinear.Read(product).AsFact().At(U)))
 		values := b.Have(
 			"the value of a mapped successor representative is the product of the preceding stalk maps",
 			Statement{
@@ -2020,21 +1983,7 @@ var godementCoefficientTerms = godementCoefficientTermsThm{family.Add(registry.P
 					By(h[0], h[1], h[3], At(godement_terms.GodementLevels, R, C, J, X, P, a, G, rp, k)))
 				c.Show(
 					"each sheaf is a presheaf",
-					By(
-						left,
-						right,
-						site.ModuleSiteSheafDef.At(
-							R,
-							C,
-							J,
-							c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(k)"),
-							c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(k)")),
-						site.ModuleSiteSheafDef.At(
-							R,
-							C,
-							J,
-							c.TermAs[Fun[A, ModuleOps[B, targetTreeClass]]]("«targetTerm»(k)"),
-							c.TermAs[Fun2[M, targetTreeClass, targetTreeClass]]("«targetRestrictionAt»(k)"))))
+					By(site.ModuleSheafPresheaf.Read(left), site.ModuleSheafPresheaf.Read(right)))
 			}))
 		natural := b.Have(
 			"in each degree, term maps that satisfy the term laws commute with restriction",
@@ -2054,12 +2003,11 @@ var godementCoefficientTerms = godementCoefficientTermsThm{family.Add(registry.P
 				c.Show(
 					"the linear term maps commute with restriction",
 					By(
-						h[0],
 						h[1],
 						h[2],
 						h[3],
 						h[4],
-						site.CoverageCategory.At(C, J),
+						site.CoverageCategory.Read(h[0]),
 						presheaves.At(k),
 						hom,
 						At(godementCoefficientNaturality, R, C, X, P, a, F, res, G, rp, φ, J, k)))
@@ -2825,10 +2773,7 @@ var GodementCycleCoefficientSheafMap = godementCycleCoefficientSheafMapThm{famil
 			b.Unfolded(degreeOne[4], site.SiteSheafMapDef),
 			"linearity over each object",
 			"naturality on each restriction arrow")
-		term2 := b.Conjuncts(
-			b.Unfolded(degreeTwo[4], site.SiteSheafMapDef),
-			"linearity over each object",
-			"naturality on each restriction arrow")
+		term2Linear := site.SheafMapLinear.Read(degreeTwo[4]).AsFact()
 		suc := b.Have(
 			"the successor of one is two",
 			"1+1=2",
@@ -2908,7 +2853,7 @@ var GodementCycleCoefficientSheafMap = godementCycleCoefficientSheafMapThm{famil
 						lin2 := c.Have(
 							"the degree-two term map is linear",
 							"module_homomorphism(R,«godementTerm»(2,W),«targetTerm»(2,W),«termMap»(2,W))",
-							By(obj, term2[0].At(W)))
+							By(obj, term2Linear.At(W)))
 						into := c.Have(
 							"the degree-one term map sends cycles to cycles",
 							Statement{

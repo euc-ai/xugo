@@ -14,7 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_degree"
@@ -43,37 +43,30 @@ var GeometricBaseUnits = geometricBaseUnitsThm{family.Add(registry.ProofEntry{
 			a *Argument,
 			x Fact,
 		) {
-			curveX := smooth_curve.ReadGeometricCurve(a, x)
+			line := geometric_curve.ReadGeometricOverLine(a, x)
 			M, K, k, A0, A1, A01, t :=
-				curveX.Ambient,
-				curveX.Functions,
-				curveX.Constants,
-				curveX.Chart0,
-				curveX.Chart1,
-				curveX.Overlap,
-				curveX.Coordinate
-			sub := curveX.Subfield
-			curve := curveX.Smooth
-			constants := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
+				line.Curve.Ambient,
+				line.Curve.Functions,
+				line.Curve.Constants,
+				line.Curve.Chart0,
+				line.Curve.Chart1,
+				line.Curve.Overlap,
+				line.Coordinate
 			meet := a.Have(
 				"the two charts meet in the closed constants",
 				"«geometricChart0» ∩ «geometricChart1» = algebraic_elements(X.ambient, X.constants)",
-				By(
-					sub,
-					curve,
-					geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t),
-					algebraic_curve.CurveOverLineDef))
+				By(line.OverLine, algebraic_curve.CurveOverLineDef))
 			constantField := a.Have(
 				"the closed constants form a field",
 				"field_on(restrict_field(X.ambient, algebraic_elements(X.ambient, X.constants)))",
 				By(
-					sub,
-					curve,
+					line.Curve.Subfield,
+					line.Curve.Smooth,
 					curve_constant_extension.CurveChartsInField.Read(M).At(K, k, A0, A1, A01, t),
 					smooth_curve.SmoothFiniteFieldCurveDef.At(
 						a.TermAs[FieldOps[A]]("restrict_field(X.ambient, X.functions)"), k, A0, A1, A01, t),
 					algebraic_element.AlgebraicElementsSubfield.Read(M).At(k),
-					field.SubfieldFieldOn.Read(M).At(constants)))
+					field.SubfieldFieldOn.Read(M).At(line.ClosedConstants)))
 			ring := a.Have(
 				"their ring in the ambient field is the ring of that field",
 				"restrict_ring(field_ring(«separableField»), algebraic_elements(X.ambient, X.constants)) = "+
@@ -218,7 +211,7 @@ var GeometricBaseDivisors = geometricBaseDivisorsThm{family.Add(registry.ProofEn
 				inside := b.Simplified(given, unfold...)
 				b.Show(
 					"the module adds the coefficients at the closed points and puts zero elsewhere",
-					Simp(append(unfold, Fwd(int_real_lift.IntRingDef))...),
+					Simp(append(unfold, Fwd(int_ring.IntRingDef))...),
 					Derive(func(c *Argument) {
 						c.FixAs[Prod[Set[A], Set[A]]]("Q")
 						c.Cases(c.Term("«geometricClosedPoint»(Q)"))

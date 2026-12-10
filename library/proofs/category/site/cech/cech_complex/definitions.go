@@ -12,6 +12,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	_ "github.com/euc-ai/xugo/library/proofs/cartesian/carrier"
 	_ "github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	_ "github.com/euc-ai/xugo/library/proofs/category/category"
 	_ "github.com/euc-ai/xugo/library/proofs/category/site/site"
@@ -84,16 +85,16 @@ var OverlapPullDef = overlapPullDefThm{family.Define(registry.DefEntry{
 // OverlapDeleteDef — A tuple with one entry deleted.
 var OverlapDeleteDef = overlapDeleteDefThm{family.Define(registry.DefEntry{
 	Name:  "OverlapDeleteDef",
-	Key:   "prop_5e2ebc32683a1e47",
+	Key:   "prop_b8479b8378e80a5e",
 	Const: "overlap_delete",
 	Type:  "prod(num, num → prod(M, M)) → num → prod(num, num → prod(M, M))",
 	Equations: []string{
 		"∀t:prod(num, num → prod(M, M)). ∀i:num. " +
-			"    overlap_delete(t, i) = " +
-			"    (fst(t) - 1, λj:num. COND(j < fst(t), snd(t, COND(j < i, j, j + 1)), junk))",
+			"    overlap_delete(t, i) = (fst(t) - 1, tuple_take(fst(t), tuple_delete(i, snd(t))))",
 	},
-	Reading: "Read at a tuple of positive degree and i at most the degree: the " +
-		"result is a tuple of one degree less over the same object. It reads no category.",
+	Reading: "The entries are carrier's deletion of the i-th entry, cut to the fst(t) " +
+		"entries of one degree less. Read at a tuple of positive degree and i at most the degree: " +
+		"the result is a tuple of one degree less over the same object. It reads no category.",
 })}
 
 // OverlapDecompositionDef — A set of components of the common refinements of degree p: every tuple factors through exactly one, by exactly one morphism.
@@ -150,6 +151,13 @@ var DecomposableCoverageDef = decomposableCoverageDefThm{family.Define(registry.
 		"are not part of the structure: the Čech complex is built from all tuples " +
 		"and reads no choice of components. Their compatibility with deleting a " +
 		"member is automatic, a face of a component being a tuple of one degree less.",
+})}
+
+// DecomposableCoverageCoverage — a decomposable coverage is a coverage.
+var DecomposableCoverageCoverage = decomposableCoverageCoverageThm{family.Add(registry.ProofEntry{
+	Name:  "DecomposableCoverageCoverage",
+	Key:   "prop_f45e9cd2413088e8",
+	Build: DecomposableCoverageDef.Entry().Conjunct("coverage(C, J)"),
 })}
 
 // SiteCechTermsDef — The Čech cochains of degree p: a section over the object of every tuple, compatible with composing the tuple with a morphism.

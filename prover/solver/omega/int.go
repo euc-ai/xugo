@@ -1830,9 +1830,8 @@ func intPowUnfoldLeaf(t Term) *prop.PropWrapper {
 func ExpandIntPowRewrite() prop.Rewrite { return prop.DeepRewrite(intPowUnfoldLeaf) }
 
 // ── Square / pow-sign / abs ordering / n-ary triangle / square↔abs ────────────
-// Handlers lifted from ℝ (lift via IntOfRealThm; native int proof
-// unnecessary). Each is a near-mechanical mirror of the realProve* /
-// real*Simp handler in real_ops.go.
+// Each is a near-mechanical mirror of the realProve* / real*Simp handler in
+// real_ops.go.
 
 // intPowLawSimp folds one int_pow law at t's head, or nil otherwise. Currently
 // only SquareOfAbs: `int_abs(x) pow 2 → x pow 2` (strictly shrinks —
@@ -1892,7 +1891,7 @@ func intAbsLessEqIffPowTwoLessEqSimp(t Term) *prop.PropWrapper {
 }
 
 // intProveSquareNonneg closes `⊢ &0 ≤ x·x` with NO sign hypothesis
-// (SquareNonneg, lifted from ℝ). The single-lemma alternative to
+// (SquareNonneg). The single-lemma alternative to
 // the Image sign split (which closes the same goal via a ±&n case split + of_num
 // collapse); placed BEFORE intImageSplit in intProveDecAtom so a square-nonneg
 // goal preempts the case-split cost. intProveMonotone (needing factor-sign
@@ -1920,7 +1919,7 @@ func intProveSquareNonneg(goal Term) (*prop.PropWrapper, bool) {
 //	&0 < int_pow x n  from  &0 < x   (PowPos).
 //
 // ok=false when the goal is not such a shape or the base sign does not
-// discharge. Lifted from ℝ's PowNonneg / PowTwoNonneg / PowPos.
+// discharge. The twin of ℝ's PowNonneg / PowTwoNonneg / PowPos.
 func intProvePowSign(hyps []Term, goal Term) (*prop.PropWrapper, bool) {
 	if l, r, ok := intDomain.matchLe(goal); ok && isIntZero(l) {
 		if x, n, ok := MatchesIntPow(r); ok {

@@ -22,7 +22,7 @@ var DiagonalFormExists = diagonalFormExistsThm{family.Add(registry.ProofEntry{
 	Name: "DiagonalFormExists",
 	Key:  "prop_ea4ef58565a30489",
 	Deps: []registry.EntryLike{
-		riemannian.CompactMetricExists,
+		riemannian.RiemannianMetricExists,
 		manifold_embedding.CompactTubularRetraction,
 		ThomCompactSupport,
 		ThomFiberIntegral,

@@ -206,7 +206,7 @@ var CompactConvexFixedPoint = compactConvexFixedPointThm{family.Add(registry.Pro
 				kPoints := a.Have(
 					"the points of the subspace on k are those of k",
 					"⋃«K» = k",
-					BySets(inSpace, topological_space.SubtopologySpace.At(space, k)))
+					By(topological_space.SubtopologySpaceOfSubset.At(space, k), inSpace))
 
 				cubeFixed := a.Have(
 					"the cube has the fixed point property, by Brouwer's theorem for the cube",
@@ -219,14 +219,12 @@ var CompactConvexFixedPoint = compactConvexFixedPointThm{family.Add(registry.Pro
 							"the cube lies in ℝⁿ",
 							"unit_cube(n) ⊆ ⋃euclidean_topology(n)",
 							BySets(euclidean_topology.UnitCubeDef.At(n), euclidean_topology.EuclideanSpace.At(n)))
-						cubePoints := b.Have(
-							"so the points of the subspace on the cube are those of the cube",
-							"⋃«Q» = unit_cube(n)",
-							BySets(cubeInSpace, topological_space.SubtopologySpace.At(space, cube)))
 						b.Show(
-							"f is a continuous map of the cube into ℝⁿ with values in the cube, so it fixes a point",
+							"f is a continuous map of the cube, the points of its "+
+								"subspace, into ℝⁿ with values in the cube, so it fixes a point",
 							By(
-								cubePoints,
+								topological_space.SubtopologySpaceOfSubset.At(space, cube),
+								cubeInSpace,
 								selfMap,
 								continuous.IntoSubtopology.At(cubeSpace, space, f, cube),
 								euclidean_topology.BrouwerCube.At(n, f)))

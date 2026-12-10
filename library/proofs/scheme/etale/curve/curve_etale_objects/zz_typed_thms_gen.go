@@ -354,6 +354,10 @@ type divisorPointsCopresheafReading struct{ fact Fact }
 
 func (th divisorPointsCopresheafReading) AsFact() Fact { return th.fact }
 
+func (th divisorPointsCopresheafReading) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th divisorPointsCopresheafReading) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
 func (th divisorPointsCopresheafThm) Read(instance any) divisorPointsCopresheafReading {
 	return divisorPointsCopresheafReading{fact: Read(th.entry, instance)}
 }

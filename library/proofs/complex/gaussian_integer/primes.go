@@ -12,10 +12,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -37,7 +37,7 @@ var ConjMember = conjMemberThm{family.Add(registry.ProofEntry{
 				MemberIffIntegerParts.At(z),
 				MemberIffIntegerParts.At(a.TermAs[Complex]("conj(z)")),
 				complex_field.PartsConj.At(z),
-				int_construction.IntegerClosedUnderNeg))
+				real_int.IntegerClosedUnderNeg))
 	}),
 })}
 
@@ -89,7 +89,7 @@ var MultipleWithUnitImaginaryPart = multipleWithUnitImaginaryPartThm{family.Add(
 		k, absolute := a.ObtainAs[Nat](
 			"im(w) is an integer, so its absolute value is a natural k",
 			"∃k:num. |im(w)| = &k",
-			By(member, MemberIffIntegerParts.At(w), int_construction.IntegerDef.At(a.TermAs[Real]("im(w)"))))
+			By(member, MemberIffIntegerParts.At(w), real_int.IntegerDef.At(a.TermAs[Real]("im(w)"))))
 		// real_of_num spelled out: no operand of this claim fixes the codomain of `&`.
 		notUnit := a.Have(
 			"p k is not 1, since in ℕ a product is one only when both factors are",
@@ -146,11 +146,11 @@ var PrimeDividingSquarePlusOne = primeDividingSquarePlusOneThm{family.Add(regist
 		piIn := arg.MemberOf[on.Any](pi, arg.Have(
 			"p is a Gaussian integer",
 			"complex_of_real(&p) ∈ gaussian_integers",
-			By(MemberIffIntegerParts.At(pi), complex_field.PartsOfReal, int_construction.IntegerOfNum)))
+			By(MemberIffIntegerParts.At(pi), complex_field.PartsOfReal, real_int.IntegerOfNum)))
 		muIn := arg.MemberOf[on.Any](mu, arg.Have(
 			"m + i is a Gaussian integer",
 			"«m + i» ∈ gaussian_integers",
-			By(MemberIffIntegerParts.At(mu), int_construction.IntegerOfNum)))
+			By(MemberIffIntegerParts.At(mu), real_int.IntegerOfNum)))
 		inside := arg.Have(
 			"so the two lie in ℤ[i]",
 			"{complex_of_real(&p), «m + i»} ⊆ gaussian_integers",
@@ -260,8 +260,8 @@ var PrimeDividingSquarePlusOne = primeDividingSquarePlusOneThm{family.Add(regist
 											By(
 												MemberIffIntegerParts,
 												complex_field.PartsOfReal,
-												int_construction.IntegerOfNum,
-												int_construction.IntegerClosedUnderNeg))
+												real_int.IntegerOfNum,
+												real_int.IntegerClosedUnderNeg))
 										wIn := c.Have(
 											"w is a Gaussian integer",
 											"w ∈ gaussian_integers",
@@ -356,10 +356,10 @@ var PrimeDividingSquarePlusOne = primeDividingSquarePlusOneThm{family.Add(regist
 							"integer(re(α)) ∧ integer(im(α))",
 							By(generator[0], MemberIffIntegerParts.At(alpha)))
 						r, rSquare := b.UnpackAs[Nat](
-							GroupPremises(integral, int_construction.IntegerSquareNatural.At(b.TermAs[Real]("re(α)"))),
+							GroupPremises(integral, real_int.IntegerSquareNatural.At(b.TermAs[Real]("re(α)"))),
 							"r")
 						s, sSquare := b.UnpackAs[Nat](
-							GroupPremises(integral, int_construction.IntegerSquareNatural.At(b.TermAs[Real]("im(α)"))),
+							GroupPremises(integral, real_int.IntegerSquareNatural.At(b.TermAs[Real]("im(α)"))),
 							"s")
 						sum := b.Have(
 							"read in ℝ, p = N(α) = r r + s s",

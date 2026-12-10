@@ -7,10 +7,9 @@
 // equivalence, and the chains on a constant simplicial set have their
 // homology in degree 0.
 //
-// The chains over the ring R are `free_complex(R, X.simplices,
-// simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d))`, the free
-// complex of the resolution chapter on the simplices; a map F of
-// simplices acts on them by its pushforward `free_pushforward(R, F(n))`.
+// The chains over the ring R are `simplicial_chain_complex(R, X)`, the
+// free complex on the simplices; a map F of simplices acts on them by its
+// pushforward `free_pushforward(R, F(n))`.
 
 package simplicial_module
 
@@ -126,29 +125,6 @@ var SimplicialHomologyFaceComplex = simplicialHomologyFaceComplexThm{family.Add(
 			"and homology read the boundary on the terms only (CyclesDef, BoundariesDef, HomologyDef)"),
 })}
 
-// SimplicialChainsFreeComplex — the chains on a simplicial set over a
-// commutative ring are a chain complex in the free complex's spelling.
-var SimplicialChainsFreeComplex = simplicialChainsFreeComplexThm{family.Add(registry.ProofEntry{
-	Name: "SimplicialChainsFreeComplex",
-	Key:  "prop_6a6a9718e030f7df",
-	Deps: []registry.EntryLike{
-		simplicial_chain.ChainComplex,
-		simplicial_chain.SimplicialChainsDef,
-		resolution.FreeComplexOf,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀X:simplicial_ops(D).",
-		Hypotheses: []string{
-			"comm_ring_on(R)",
-			"simplicial_set(X)",
-		},
-		Conclusion: "chain_complex(R, free_complex(R, X.simplices, simplicial_boundary))",
-	},
-		"simplicial_chain's ChainComplex at the ring mk_ring of R's parts, which is R (the "+
-			"record's extensionality); the free complex's terms λn. finite_supp(R.zero, R.carrier, "+
-			"X(n)) are simplicial_chains(R.zero, X, R.carrier) (SimplicialChainsDef, FreeComplexOf)"),
-})}
-
 // ---------------------------------------------------------------------------
 // Homotopy invariance of the chains
 // ---------------------------------------------------------------------------
@@ -158,7 +134,7 @@ var SimplicialChainsFreeComplex = simplicialChainsFreeComplexThm{family.Add(regi
 // between the pushforwards of F and G.
 var SimplicialHomotopyChainHomotopy = simplicialHomotopyChainHomotopyThm{family.Add(registry.ProofEntry{
 	Name: "SimplicialHomotopyChainHomotopy",
-	Key:  "prop_342b97bcb5316220",
+	Key:  "prop_e77ade215bcf38a1",
 	Deps: []registry.EntryLike{
 		FreeChainsSimplicialModule,
 		SimplicialModuleHomotopyChainHomotopy,
@@ -168,6 +144,7 @@ var SimplicialHomotopyChainHomotopy = simplicialHomotopyChainHomotopyThm{family.
 		simplicial_homotopy.SimplicialHomotopy,
 		free_module.FreePushforwardHom,
 		free_module.FreePushforwardCompose,
+		simplicial_chain.SimplicialChainComplexDef,
 		resolution.FreeComplexOf,
 		chain_complex.ChainHomotopyDef,
 	},
@@ -182,8 +159,8 @@ var SimplicialHomotopyChainHomotopy = simplicialHomotopyChainHomotopyThm{family.
 			"simplicial_homotopy(X, Y, F, G, H)",
 		},
 		Conclusion: "chain_homotopy(R, " +
-			"    free_complex(R, X.simplices, simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d)), " +
-			"    free_complex(R, Y.simplices, simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, Y.d)), " +
+			"    simplicial_chain_complex(R, X), " +
+			"    simplicial_chain_complex(R, Y), " +
 			"    λn:num. free_pushforward(R, F(n)), " +
 			"    λn:num. free_pushforward(R, G(n)), " +
 			"    λn:num. λu:(D → A). " +
@@ -203,7 +180,7 @@ var SimplicialHomotopyChainHomotopy = simplicialHomotopyChainHomotopyThm{family.
 // chain homotopic pushforwards.
 var SimplicialMapsHomotopicChainHomotopic = simplicialMapsHomotopicChainHomotopicThm{family.Add(registry.ProofEntry{
 	Name: "SimplicialMapsHomotopicChainHomotopic",
-	Key:  "prop_6cf345575253a5ce",
+	Key:  "prop_51220a73f8df145f",
 	Deps: []registry.EntryLike{
 		simplicial_homotopy.SimplicialMapsHomotopicDef,
 		SimplicialHomotopyChainHomotopy,
@@ -218,12 +195,8 @@ var SimplicialMapsHomotopicChainHomotopic = simplicialMapsHomotopicChainHomotopi
 		},
 		Conclusion: "∃h:(num → (D → A) → E → A). " +
 			"    chain_homotopy(R, " +
-			"        free_complex(R, " +
-			"            X.simplices, " +
-			"            simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d)), " +
-			"        free_complex(R, " +
-			"            Y.simplices, " +
-			"            simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, Y.d)), " +
+			"        simplicial_chain_complex(R, X), " +
+			"        simplicial_chain_complex(R, Y), " +
 			"        λn:num. free_pushforward(R, F(n)), " +
 			"        λn:num. free_pushforward(R, G(n)), " +
 			"        h)",
@@ -239,7 +212,7 @@ var SimplicialMapsHomotopicChainHomotopic = simplicialMapsHomotopicChainHomotopi
 // inverse.
 var HomotopyEquivalenceChainHomotopyEquivalence = homotopyEquivalenceChainHomotopyEquivalenceThm{family.Add(registry.ProofEntry{
 	Name: "HomotopyEquivalenceChainHomotopyEquivalence",
-	Key:  "prop_65b96361c33cfccd",
+	Key:  "prop_c141fd6937c89d8d",
 	Deps: []registry.EntryLike{
 		chain_complex.ChainHomotopyEquivalenceDef,
 		simplicial_homotopy.SimplicialHomotopyEquivalenceDef,
@@ -249,7 +222,7 @@ var HomotopyEquivalenceChainHomotopyEquivalence = homotopyEquivalenceChainHomoto
 		free_module.FreePushforwardDef,
 		free_module.FreePushforwardCompose,
 		free_module.FreePushforwardIdentity,
-		SimplicialChainsFreeComplex,
+		simplicial_chain.ChainComplex,
 		chain_complex.ChainHomotopyDef,
 	},
 	Build: family.Card(Statement{
@@ -260,12 +233,8 @@ var HomotopyEquivalenceChainHomotopyEquivalence = homotopyEquivalenceChainHomoto
 		},
 		Conclusion: "∃G:(num → E → D). " +
 			"    chain_homotopy_equivalence(R, " +
-			"        free_complex(R, " +
-			"            X.simplices, " +
-			"            simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d)), " +
-			"        free_complex(R, " +
-			"            Y.simplices, " +
-			"            simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, Y.d)), " +
+			"        simplicial_chain_complex(R, X), " +
+			"        simplicial_chain_complex(R, Y), " +
 			"        λn:num. free_pushforward(R, F(n)), " +
 			"        λn:num. free_pushforward(R, G(n)))",
 	},
@@ -283,7 +252,7 @@ var HomotopyEquivalenceChainHomotopyEquivalence = homotopyEquivalenceChainHomoto
 // every positive degree.
 var ConstantSimplicialChainsHomology = constantSimplicialChainsHomologyThm{family.Add(registry.ProofEntry{
 	Name: "ConstantSimplicialChainsHomology",
-	Key:  "prop_b4f366cbccc9fea9",
+	Key:  "prop_779e9a4f12e4ce9d",
 	Reading: "Every face being the identity, the boundary out of degree m ≥ 1 " +
 		"is the identity on the chains for m even and zero for m odd. The cycles in " +
 		"degree 0 are all the chains on S, so the first conjunct says H_0 is the " +
@@ -293,7 +262,9 @@ var ConstantSimplicialChainsHomology = constantSimplicialChainsHomologyThm{famil
 		simplicial_chain.FaceSumDef,
 		group.AlternatingSignDef,
 		simplicial_chain.BoundaryDelta,
+		simplicial_set.ConstantSimplicialSetDef,
 		simplicial_set.ConstantSimplicialSet,
+		simplicial_chain.SimplicialChainComplexDef,
 		resolution.FreeComplexOf,
 		chain_complex.CyclesDef,
 		chain_complex.BoundariesDef,
@@ -304,20 +275,11 @@ var ConstantSimplicialChainsHomology = constantSimplicialChainsHomologyThm{famil
 		Hypotheses: []string{
 			"comm_ring_on(R)",
 		},
-		Conclusion: "boundaries(free_complex(R, " +
-			"        λn:num. S, " +
-			"        simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, λn:num. λi:num. λx:D. x)), " +
-			"    0) = " +
-			"{fun_zero} ∧ " +
-			"(∀n:num. " +
-			"    cycles(free_complex(R, " +
-			"            λn:num. S, " +
-			"            simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, λn:num. λi:num. λx:D. x)), " +
-			"        n + 1) = " +
-			"    boundaries(free_complex(R, " +
-			"            λn:num. S, " +
-			"            simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, λn:num. λi:num. λx:D. x)), " +
-			"        n + 1))",
+		Conclusion: "boundaries(«constant chains», 0) = {fun_zero} ∧ " +
+			"(∀n:num. cycles(«constant chains», n + 1) = boundaries(«constant chains», n + 1))",
+		Abbrev: Abbrev{
+			{Name: "constant chains", Text: "simplicial_chain_complex(R, constant_simplicial_set(S))"},
+		},
 	},
 		"every face is the identity, so the boundary of the generator at x out of dimension m is (Σ_{i "+
 			"≤ m} (−1)^i) δ(x): δ(x) for m even, zero for m odd (AlternatingSignDef, BoundaryDelta); by "+

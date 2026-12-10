@@ -18,7 +18,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/algebra_points"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
@@ -332,7 +331,7 @@ var PointKernelMaximal = pointKernelMaximalThm{family.Add(registry.ProofEntry{
 			"prime_ideal(«source», ring_kernel(M.zero, S, φ))",
 			By(
 				intoM,
-				ring_homomorphism.KernelIntoDomainPrime.Read(integral_domain.FieldIntegralDomain.Read(M)).At(
+				ring_homomorphism.KernelIntoDomainPrime.Read(field.FieldIntegralDomain.Read(M)).At(
 					source, φ)))
 		maximal := a.Have(
 			"a prime of finite index is maximal",
@@ -440,7 +439,7 @@ var PointResidueField = pointResidueFieldThm{family.Add(registry.ProofEntry{
 			"prime_ideal(«source», ring_kernel(M.zero, S, φ))",
 			By(
 				point,
-				ring_homomorphism.KernelIntoDomainPrime.Read(integral_domain.FieldIntegralDomain.Read(M)).At(
+				ring_homomorphism.KernelIntoDomainPrime.Read(field.FieldIntegralDomain.Read(M)).At(
 					source, φ)))
 		classesFinite := a.Have(
 			"the classes are finitely many",

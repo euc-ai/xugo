@@ -382,7 +382,7 @@ var MinimalPolynomialRegular = minimalPolynomialRegularThm{family.Add(registry.P
 		polynomial.PolynomialMonicDef,
 		field.SubfieldFieldOn,
 		field.OneNotZeroOn,
-		integral_domain.FieldIntegralDomain,
+		field.FieldIntegralDomain,
 		polynomial.PolynomialDomain,
 		integral_domain.NoZeroDivisors,
 	},

@@ -3,7 +3,8 @@
 // decompose: degree by degree the maps of cochains are injective and exact in
 // the middle because a cochain is read at the components, and onto because
 // values at the components lift where the projection is onto and extend by
-// naturality.
+// naturality. A short exact sequence of sheaves is left exact on sections, so
+// it gives one as soon as its projection is onto at the components.
 
 package cech_complex
 
@@ -86,10 +87,7 @@ var cechExactDegreeOnComponents = cechExactDegreeOnComponentsThm{family.Add(regi
 		N *Expr[Set[overlapTuple]],
 		first, middlePresheaf, inclusionMap, projectionMap, objectwise, inMorphisms, decomposition, onComponents Fact,
 	) {
-		cat := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(first), site.SitePresheafDef))
+		cat := site.PresheafCategory.Read(site.ModulePresheafSets.Read(first)).AsFact()
 		components := b.Conjuncts(
 			b.Unfolded(decomposition, OverlapDecompositionDef),
 			"the components are tuples of degree n",
@@ -609,6 +607,85 @@ var CechPresheafShortExactOnComponents = cechPresheafShortExactOnComponentsThm{f
 	}),
 })}
 
+// CechSheafShortExactOnComponents — a short exact sequence of sheaves of
+// modules whose projection is onto at the components of a decomposition of
+// the tuples of each degree of a family of morphisms S gives a short exact
+// sequence of Čech complexes on S: the sheaves' sections are left exact over
+// every object, which is all CechPresheafShortExactOnComponents asks besides
+// the components.
+var CechSheafShortExactOnComponents = cechSheafShortExactOnComponentsThm{family.Add(registry.ProofEntry{
+	Name: "CechSheafShortExactOnComponents",
+	Key:  "prop_7a5046fa0b14a196",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀J:(A → set(set(M))). " +
+			"∀F':(A → module_ops(B, D)). " +
+			"∀res':(M → D → D). " +
+			"∀F:(A → module_ops(B, E)). " +
+			"∀res:(M → E → E). " +
+			"∀F'':(A → module_ops(B, H)). " +
+			"∀res'':(M → H → H). " +
+			"∀i:(A → D → E). " +
+			"∀p:(A → E → H). " +
+			"∀S:set(M).",
+		Hypotheses: []string{
+			"site_short_exact(R, C, J, F', res', F, res, F'', res'', i, p)",
+			"S ⊆ C.morphisms",
+			"∀n:num. ∃N:set(prod(num, num → prod(M, M))). " +
+				"    overlap_decomposition(C, S, n, N) ∧ " +
+				"    (∀t:prod(num, num → prod(M, M)). " +
+				"        t ∈ N ⇒ " +
+				"        image(p(overlap_source(C, t)), F(overlap_source(C, t)).carrier) = " +
+				"        F''(overlap_source(C, t)).carrier)",
+		},
+		Conclusion: "short_exact_cochain_complexes(R, " +
+			"    site_cech_complex(R, C, F', res', S), " +
+			"    site_cech_complex(R, C, F, res, S), " +
+			"    site_cech_complex(R, C, F'', res'', S), " +
+			"    λn:num. site_cech_map(C, F, S, i), " +
+			"    λn:num. site_cech_map(C, F'', S, p))",
+	}, func(
+		b *Argument,
+		R *Expr[RingOps[B]],
+		C *Expr[CategoryOps[A, M]],
+		J *Arrow2[A, Set[M], Bool],
+		FPrime *Arrow[A, ModuleOps[B, D]],
+		resPrime *Arrow2[M, D, D],
+		F *Arrow[A, ModuleOps[B, E]],
+		res *Arrow2[M, E, E],
+		FDoublePrime *Arrow[A, ModuleOps[B, H]],
+		resDoublePrime *Arrow2[M, H, H],
+		i *Arrow2[A, D, E],
+		p *Arrow2[A, E, H],
+		S *Expr[Set[M]],
+		short, arrows, onto Fact,
+	) {
+		parts := b.Conjuncts(
+			b.Unfolded(short, site.SiteShortExactDef),
+			"first sheaf",
+			"middle sheaf",
+			"last sheaf",
+			"inclusion",
+			"projection",
+			"sectionwise left exactness",
+			"local surjectivity")
+		b.Show(
+			"only the component sections must lift for the Čech row",
+			By(
+				site.ModuleSheafPresheaf.Read(parts[0]),
+				site.ModuleSheafPresheaf.Read(parts[1]),
+				site.ModuleSheafPresheaf.Read(parts[2]),
+				parts[3],
+				parts[4],
+				parts[5],
+				arrows,
+				onto,
+				CechPresheafShortExactOnComponents.At(
+					R, C, FPrime, resPrime, F, res, FDoublePrime, resDoublePrime, i, p, S)))
+	}),
+})}
+
 // CechPresheafShortExact — a sequence of presheaves of modules that is
 // short exact over every object gives a short exact sequence of Čech
 // complexes on a family of arrows whose tuples have decompositions in every
@@ -659,10 +736,7 @@ var CechPresheafShortExact = cechPresheafShortExactThm{family.Add(registry.Proof
 		S *Expr[Set[M]],
 		first, middle, last, inclusion, projection, objectwise, inMorphisms, decompositions Fact,
 	) {
-		category := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(first), site.SitePresheafDef))
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(first)).AsFact()
 		exactness := b.Have(
 			"over every object the sequence of sections is short exact",
 			Statement{

@@ -1,27 +1,313 @@
+// Smooth singular simplices and the smooth singular set. A smooth simplex is
+// a singular simplex that extends smoothly to an open neighbourhood of its
+// standard simplex, so the smooth simplices of each degree lie among the
+// singular ones (SmoothSimplexSingular); read through a linear map carrying
+// one standard simplex into another, and normalized off the source simplex, a
+// smooth simplex stays smooth (SmoothPrecompose). The faces and degeneracies
+// of the singular set are such readings, through the cofaces and the
+// codegeneracies, so the smooth simplices with them are a simplicial subset of
+// the singular set (SmoothSingularSet) and a simplicial set
+// (SmoothSingularSimplicial); a reading through an affine simplex is another
+// (SmoothThroughAffineSimplex). On an open submanifold the smooth singular set
+// is the manifold's restricted to it (OpenSubmanifoldSingularSet), and a
+// smooth map induces a simplicial map of smooth singular sets
+// (SmoothSingularMap).
+
 package smooth_singular
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/manifold/differential_form"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
-	"github.com/euc-ai/xugo/library/proofs/simplicial/singular_cohomology"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/simplicial/affine_subdivision"
+	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
+	"github.com/euc-ai/xugo/library/proofs/simplicial/singular_homology"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/singular_set"
+	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
+	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_simplex"
+	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_topology"
+	"github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
+// A point of ℝᵏ⁺¹, a map of such points, a singular simplex, an extension
+// of one (its open domain and its map), and an atlas.
+type (
+	point         = Fun[Nat, Real]
+	pointMap      = Fun2[point, Nat, Real]
+	simplexMap    = Fun[point, A]
+	extensionPair = Prod[Set[point], simplexMap]
+	atlas         = Set[Prod[Set[A], Fun2[A, Nat, Real]]]
+)
+
+// SmoothSimplexSingular — a smooth singular simplex is a singular simplex:
+// the smooth simplices of each degree are the singular ones that extend
+// smoothly.
+var SmoothSimplexSingular = smoothSimplexSingularThm{family.Add(registry.ProofEntry{
+	Name: "SmoothSimplexSingular",
+	Key:  "prop_ece118114af80395",
+	Build: family.Theorem("∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀k:num. "+
+		"    smooth_singular_set⟨n⟩(T, 𝒜).simplices(k) ⊆ singular_simplices(T, k)",
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			𝒜 *Expr[atlas],
+			k *Expr[Nat],
+		) {
+			a.Show(
+				"the smooth simplices of degree k are the singular ones that extend smoothly",
+				Simp(Fwd(SingularSetDef), Fwd(simplicesDef)),
+				BySets())
+		}),
+})}
+
+// SmoothPrecompose — a smooth p-simplex read through a linear map of ℝᵐ⁺¹
+// to ℝᵖ⁺¹ that carries Δᵐ into Δᵖ, normalized off Δᵐ, is a smooth
+// m-simplex. It is a singular m-simplex by SingularPrecompose; and where σ
+// extends to a smooth map on an open U ⊇ Δᵖ, the preimage V of U under the
+// map is open and holds Δᵐ, the map is smooth from V into U, being linear,
+// and the extension after it is a smooth map on V agreeing on Δᵐ with σ
+// read through the map.
+var SmoothPrecompose = smoothPrecomposeThm{family.Add(registry.ProofEntry{
+	Name: "SmoothPrecompose",
+	Key:  "prop_7ad5b230b3799725",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. " +
+			"∀T:set(set(A)). " +
+			"∀𝒜:set(prod(set(A), A → num → real)). " +
+			"∀m p:num. " +
+			"∀g:((num → real) → num → real). " +
+			"∀σ:((num → real) → A).",
+		Hypotheses: []string{
+			"vec_linear(g)",
+			"continuous_map(euclidean_topology(m + 1), euclidean_topology(p + 1), g)",
+			"∀t:(num → real). t ∈ euclidean_simplex(m) ⇒ g(t) ∈ euclidean_simplex(p)",
+			"σ ∈ smooth_singular_simplices⟨n⟩(T, 𝒜, p)",
+		},
+		Conclusion: "normalize_on(euclidean_simplex(m), junk, σ ∘ g) ∈ " +
+			"smooth_singular_simplices⟨n⟩(T, 𝒜, m)",
+	}, func(
+		a *Argument,
+		n *Expr[Nat],
+		T *Expr[Set[Set[A]]],
+		𝒜 *Expr[atlas],
+		m, p *Expr[Nat],
+		g *Arrow[point, point],
+		σ *Arrow[point, A],
+		linear, continuity, carries, smooth Fact,
+	) {
+		given := a.Conjuncts(
+			a.Simplified(smooth, Fwd(simplicesDef)),
+			"σ is a singular p-simplex",
+			"and extends smoothly")
+		singular := a.Have(
+			"σ read through g, normalized off Δᵐ, is a singular m-simplex",
+			"normalize_on(euclidean_simplex(m), junk, σ ∘ g) ∈ singular_simplices(T, m)",
+			By(continuity, carries, given[0], singular_set.SingularPrecompose.At(T, m, p, g, σ)))
+		_, extends := a.UnpackAs[extensionPair](given[1], "e")
+		extension := a.Conjuncts(
+			a.Unfolded(extends, simplexExtensionDef),
+			"the extension's domain U is open in ℝᵖ⁺¹",
+			"U holds Δᵖ",
+			"the extension is smooth on U",
+			"and it agrees with σ on Δᵖ")
+		U := a.TermAs[Set[point]]("fst(e)")
+		_, VDef := a.LetAs[Set[point]]("V", "preimage_on(⋃euclidean_topology(m + 1), g, fst(e))")
+		open := a.Have(
+			"the preimage V of U under g is open in ℝᵐ⁺¹, g being continuous",
+			"V ∈ euclidean_topology(m + 1)",
+			By(Normalized, VDef, extension[0], continuous.PreimageOpen.Read(continuity).AsFact().At(U)))
+		landing := a.Have(
+			"g carries ℝᵐ⁺¹ into ℝᵖ⁺¹",
+			"∀u:(num → real). vec⟨m + 1⟩(u) ⇒ vec⟨p + 1⟩(g(u))",
+			BySets(continuous.MapsInto.Read(continuity), euclidean_topology.EuclideanSpace))
+		inside := a.Have(
+			"and V into U",
+			"image(g, V) ⊆ fst(e)",
+			BySets(VDef))
+		smoothOnV := a.Have(
+			"so g, linear, is smooth on V",
+			"vec_smooth_map_on⟨m + 1, p + 1⟩(V, g)",
+			By(open, linear, landing, euclidean_topology.OpenSubsetSpace, vec_smooth.LinearSmoothMap))
+		into := a.Have(
+			"and smooth from V into U",
+			"smooth_manifold_map⟨m + 1, p + 1⟩(subtopology(euclidean_topology(m + 1), V), "+
+				"    euclidean_atlas(V), "+
+				"    subtopology(euclidean_topology(p + 1), fst(e)), "+
+				"    euclidean_atlas(fst(e)), "+
+				"    g)",
+			By(open, extension[0], inside, smoothOnV, smooth_manifold.SmoothMapEuclidean))
+		composite := a.Have(
+			"and the extension after g is smooth on V",
+			"smooth_manifold_map⟨m + 1, n⟩(subtopology(euclidean_topology(m + 1), V), "+
+				"    euclidean_atlas(V), "+
+				"    T, "+
+				"    𝒜, "+
+				"    snd(e) ∘ g)",
+			By(into, extension[2], smooth_manifold.SmoothMapCompose))
+		contains := a.Have(
+			"V holds Δᵐ, which g carries into Δᵖ ⊆ U",
+			"euclidean_simplex(m) ⊆ V",
+			BySets(
+				VDef,
+				carries,
+				extension[1],
+				euclidean_topology.EuclideanSpace.At(a.TermAs[Nat]("m + 1")),
+				euclidean_simplex.EuclideanSimplexDef.At(m)))
+		agree := a.Have(
+			"on Δᵐ the extension after g agrees with σ read through g",
+			Statement{
+				Binders:    "∀y:(num → real).",
+				Hypotheses: []string{"y ∈ euclidean_simplex(m)"},
+				Conclusion: "(snd(e) ∘ g)(y) = normalize_on(euclidean_simplex(m), junk, σ ∘ g, y)",
+			},
+			By(Normalized, carries, extension[3], functions.NormalizeOnIn, functions.ComposeApply))
+		extended := a.Have(
+			"so (V, snd(e) ∘ g) extends σ read through g smoothly",
+			"smooth_simplex_extension⟨n⟩(T, "+
+				"    𝒜, "+
+				"    m, "+
+				"    normalize_on(euclidean_simplex(m), junk, σ ∘ g), "+
+				"    (V, snd(e) ∘ g))",
+			Simp(Fwd(simplexExtensionDef), Fwd(pairs.Fst), Fwd(pairs.Snd)),
+			By(open, contains, composite, agree))
+		a.Show(
+			"a singular m-simplex with a smooth extension is a smooth m-simplex",
+			Simp(Fwd(simplicesDef)),
+			BySets(singular, extended))
+	}),
+})}
+
+// SmoothSingularSet — the smooth singular set is a simplicial subset of the
+// singular set: the smooth simplices with the faces and degeneracies of the
+// singular ones. A smooth simplex is a singular simplex
+// (SmoothSimplexSingular). A face and a degeneracy of a simplex are the
+// simplex read through the coface and the codegeneracy, linear maps carrying
+// one standard simplex Δᵐ continuously into another, and normalized off the
+// source simplex Δᵐ, so a smooth simplex stays smooth (SmoothPrecompose); and
+// smooth_singular_set takes the singular set's faces and degeneracies, which
+// is the restriction to the smooth simplices.
 var SmoothSingularSet = smoothSingularSetThm{family.Add(registry.ProofEntry{
 	Name: "SmoothSingularSet",
-	Key:  "prop_148ffb6e457a8aee",
-	Deps: []registry.EntryLike{SingularSetDef, simplicesDef},
-	Build: family.Card(
+	Key:  "prop_8f8ed39391313973",
+	Reading: "No manifold hypothesis: where (T, 𝒜) is no manifold, no " +
+		"map into it is a smooth manifold map, so there are no smooth " +
+		"simplices and the smooth singular set is the empty simplicial subset.",
+	Build: family.Theorem(
 		Statement{
 			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
-			Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
-			Conclusion: "simplicial_set(smooth_singular_set⟨n⟩(T, 𝒜)) ∧ " +
-				"simplicial_map(smooth_singular_set⟨n⟩(T, 𝒜), singular_set(T), (λk:num. λσ:((num → real) → A). σ))",
+			Conclusion: "simplicial_subset(singular_set(T), smooth_singular_set⟨n⟩(T, 𝒜))",
 		},
-		"Affine face and degeneracy maps carry simplices to simplices and extend smoothly on "+
-			"neighbourhoods. Compose the local extension and then normalize on the new simplex."),
+		func(a *Argument, n *Expr[Nat], T *Expr[Set[Set[A]]], 𝒜 *Expr[atlas]) {
+			precompose := At(SmoothPrecompose, n, T, 𝒜)
+			sub := a.Have(
+				"the smooth simplices are closed under the faces and the degeneracies of the singular set",
+				"sub_simplicial_set(singular_set(T), smooth_singular_simplices⟨n⟩(T, 𝒜))",
+				Simp(Fwd(simplicial_set.SubSimplicialSetDef)),
+				SplitConjAll(
+					Case(
+						"each is a singular simplex",
+						By(SmoothSimplexSingular)),
+					Case(
+						"a face of a smooth (k + 1)-simplex, normalized off Δ⁽ᵏ⁺¹⁾⁻¹ = Δᵏ, is "+
+							"smooth: δⁱ is linear and continuous, Δᵏ into Δᵏ⁺¹ ⊆ ℝ⁽ᵏ⁺¹⁾⁺¹ = ℝᵏ⁺²",
+						ByArith(
+							precompose,
+							euclidean_simplex.CofaceLinear,
+							euclidean_simplex.CofaceContinuous,
+							euclidean_simplex.CofaceSimplex)),
+					Case(
+						"a degeneracy of a smooth k-simplex is smooth: the i-th codegeneracy, "+
+							"i ≤ k, is linear and continuous, Δᵏ⁺¹ ⊆ ℝ⁽ᵏ⁺¹⁾⁺¹ = ℝᵏ⁺² into Δᵏ",
+						ByArith(
+							precompose,
+							euclidean_simplex.CodegeneracyLinear,
+							euclidean_simplex.CodegeneracyContinuous,
+							euclidean_simplex.CodegeneracySimplex)),
+				))
+			restricted := a.Have(
+				"with the faces and degeneracies of the singular set, the smooth "+
+					"singular set is the singular set restricted to the smooth simplices",
+				"smooth_singular_set⟨n⟩(T, 𝒜) = "+
+					"restrict_simplicial_set(singular_set(T), smooth_singular_simplices⟨n⟩(T, 𝒜))",
+				Simp(Fwd(SingularSetDef), Fwd(simplicial_set.RestrictSimplicialSetDef)),
+				Refl())
+			a.Show(
+				"its simplices are the smooth simplices, closed under the faces "+
+					"and degeneracies of the singular set, which it takes as its own",
+				Simp(Fwd(simplicial_set.SimplicialSubsetDef)),
+				By(sub, restricted, SingularSetDef))
+		}),
+})}
+
+// SmoothSingularSimplicial — the smooth singular set is a simplicial set: a
+// simplicial subset of the singular set, which is one.
+var SmoothSingularSimplicial = smoothSingularSimplicialThm{family.Add(registry.ProofEntry{
+	Name: "SmoothSingularSimplicial",
+	Key:  "prop_e9c30633f069cd65",
+	Build: family.Theorem(
+		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). "+
+			"    simplicial_set(smooth_singular_set⟨n⟩(T, 𝒜))",
+		func(a *Argument, n *Expr[Nat], T *Expr[Set[Set[A]]], 𝒜 *Expr[atlas]) {
+			a.Show(
+				"a simplicial subset of the singular set, a simplicial set, is one",
+				By(
+					SmoothSingularSet.At(n, T, 𝒜),
+					singular_set.SingularSimplicialSet.At(T),
+					simplicial_set.SimplicialSubsetSimplicial))
+		}),
+})}
+
+// SmoothThroughAffineSimplex — a smooth k-simplex read through an affine
+// m-simplex of Δᵏ is a smooth m-simplex: the affine map of the vertices is
+// linear, continuous from ℝᵐ⁺¹ to ℝᵏ⁺¹ and carries Δᵐ into Δᵏ, so σ after it,
+// normalized off Δᵐ, is smooth (SmoothPrecompose).
+var SmoothThroughAffineSimplex = smoothThroughAffineSimplexThm{family.Add(registry.ProofEntry{
+	Name: "SmoothThroughAffineSimplex",
+	Key:  "prop_de77ea1159ff7170",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. " +
+			"∀T:set(set(A)). " +
+			"∀𝒜:set(prod(set(A), A → num → real)). " +
+			"∀k m:num. " +
+			"∀σ:((num → real) → A). " +
+			"∀w:(num → num → real).",
+		Hypotheses: []string{
+			"σ ∈ smooth_singular_simplices⟨n⟩(T, 𝒜, k)",
+			"w ∈ affine_simplices(euclidean_simplex(k), m)",
+		},
+		Conclusion: "singular_affine_simplex(σ, m, w) ∈ smooth_singular_simplices⟨n⟩(T, 𝒜, m)",
+	}, func(
+		a *Argument,
+		n *Expr[Nat],
+		T *Expr[Set[Set[A]]],
+		𝒜 *Expr[atlas],
+		k, m *Expr[Nat],
+		σ *Arrow[point, A],
+		w *Arrow[Nat, point],
+		smooth, simplex Fact,
+	) {
+		vertices := a.Have(
+			"the vertices of w up to m, points of Δᵏ, are (k + 1)-vectors",
+			"∀j:num. j ≤ m ⇒ vec⟨k + 1⟩(w(j))",
+			BySets(
+				a.Unfolded(simplex, affine_subdivision.AffineSimplicesDef),
+				euclidean_simplex.EuclideanSimplexDef))
+		a.Show(
+			"σ read through w is σ after the affine map of w, "+
+				"which is linear, continuous and carries Δᵐ into Δᵏ",
+			Simp(Fwd(singular_homology.SingularAffineSimplexDef)),
+			By(
+				smooth,
+				simplex,
+				vertices,
+				affine_subdivision.AffineMapLinear.At(m, w),
+				affine_subdivision.AffineMapContinuous.At(k, m, w),
+				At(affine_subdivision.AffineMapSimplex, k, m, w),
+				SmoothPrecompose.At(n, T, 𝒜, m, k, a.TermAs[pointMap]("affine_map(m, w)"), σ)))
+	}),
 })}
 
 var OpenSubmanifoldSingularSet = openSubmanifoldSingularSetThm{family.Add(registry.ProofEntry{
@@ -31,7 +317,7 @@ var OpenSubmanifoldSingularSet = openSubmanifoldSingularSetThm{family.Add(regist
 		SingularSetDef,
 		simplicesDef,
 		simplexExtensionDef,
-		singular_cohomology.RestrictedSetDef,
+		singular_set.RestrictedSetDef,
 		singular_set.SubspaceSingularSimplices,
 		smooth_manifold.SmoothOpenInclusion,
 		smooth_manifold.SmoothMapCompose,
@@ -69,223 +355,4 @@ var SmoothSingularMap = smoothSingularMapThm{family.Add(registry.ProofEntry{
 		},
 		"Compose a simplex extension with the smooth map. Normalization changes only values "+
 			"outside the simplex, and postcomposition commutes with its faces and degeneracies."),
-})}
-
-var SimplexIntegralExtension = simplexIntegralExtensionThm{family.Add(registry.ProofEntry{
-	Name: "SimplexIntegralExtension",
-	Key:  "prop_676525f64eabac45",
-	Deps: []registry.EntryLike{simplexIntegralDef},
-	Build: family.Card(
-		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
-				"∀k:num. " +
-				"∀σ:((num → real) → A). " +
-				"∀e:prod(set(num → real), (num → real) → A). " +
-				"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
-			Hypotheses: []string{
-				"smooth_manifold⟨n⟩(T, 𝒜)",
-				"σ ∈ smooth_singular_simplices⟨n⟩(T, 𝒜, k)",
-				"smooth_simplex_extension⟨n⟩(T, 𝒜, k, σ, e)",
-				"manifold_form_on⟨n⟩(T, 𝒜, k, ω)",
-			},
-			Conclusion: "smooth_simplex_integral⟨n⟩(T, 𝒜, k, ω, σ) = " +
-				"vec_integral⟨k⟩(λx:(num → real). " +
-				"        COND(vec⟨k⟩(x) ∧ simplex_affine_coordinates(k, x) ∈ euclidean_simplex(k), " +
-				"            manifold_form_pullback⟨k + 1, n⟩(subtopology(euclidean_topology(k + 1), fst(e)), " +
-				"                euclidean_atlas(fst(e)), " +
-				"                T, " +
-				"                𝒜, " +
-				"                k, " +
-				"                snd(e), " +
-				"                ω)((fst(e), λy:(num → real). y), " +
-				"                simplex_affine_coordinates(k, x), " +
-				"                (λi:num. λj:num. COND(j < k, COND(i = 0, -&1, COND(i = j + 1, &1, &0)), &0))), " +
-				"            &0))",
-		},
-		"Two smooth extensions agree on the affine simplex interior, hence their tangential derivatives "+
-			"agree there. Continuity extends the pullback equality to the faces; degree zero is evaluation."),
-})}
-
-var SimplexStokes = simplexStokesThm{family.Add(registry.ProofEntry{
-	Name: "SimplexStokes",
-	Key:  "prop_26377f0abd4af77b",
-	Deps: []registry.EntryLike{
-		SimplexIntegralExtension,
-		differential_form.PullbackExteriorDerivative,
-	},
-	Reading: "This is Stokes for Euclidean simplices, not the no-boundary manifold Stokes theorem. " +
-		"The simplex is closed and has corners, but its extension is smooth on an open neighbourhood.",
-	Build: family.Card(
-		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
-				"∀k:num. " +
-				"∀σ:((num → real) → A). " +
-				"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
-			Hypotheses: []string{
-				"smooth_manifold⟨n⟩(T, 𝒜)",
-				"σ ∈ smooth_singular_simplices⟨n⟩(T, 𝒜, k + 1)",
-				"manifold_form_on⟨n⟩(T, 𝒜, k, ω)",
-			},
-			Conclusion: "smooth_simplex_integral⟨n⟩(T, " +
-				"    𝒜, " +
-				"    k + 1, " +
-				"    manifold_exterior_derivative⟨n⟩(T, 𝒜, k, ω), " +
-				"    σ) = " +
-				"real_sum({i:num | i ≤ k + 1}, " +
-				"    λi:num. " +
-				"        (-&1)^i * " +
-				"        smooth_simplex_integral⟨n⟩(T, 𝒜, k, ω, smooth_singular_set⟨n⟩(T, 𝒜).d(k + 1, i, σ)))",
-		},
-		"Pull back to an extension neighbourhood and use coordinate fundamental "+
-			"theorems on the reduced affine simplex. The induced boundary orientation "+
-			"is the alternating coface sign, including the edge endpoint case."),
-})}
-
-var IntegrationCochain = integrationCochainThm{family.Add(registry.ProofEntry{
-	Name: "IntegrationCochain",
-	Key:  "prop_51cc2e45a2e832fb",
-	Deps: []registry.EntryLike{SimplexStokes, singular_cohomology.CochainComplex},
-	Build: family.Card(
-		Statement{
-			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
-			Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
-			Conclusion: "cochain_map(real_ring, " +
-				"    de_rham_complex⟨n⟩(T, 𝒜), " +
-				"    singular_cochain_complex_of(smooth_singular_set⟨n⟩(T, 𝒜)), " +
-				"    de_rham_integration_cochain⟨n⟩(T, 𝒜))",
-		},
-		"Linearity of integration gives degreewise linearity and simplex Stokes is exactly "+
-			"the coboundary identity. The cochain is normalized to zero on nonsmooth simplices."),
-})}
-
-var IntegrationNaturality = integrationNaturalityThm{family.Add(registry.ProofEntry{
-	Name: "IntegrationNaturality",
-	Key:  "prop_33259f4702a2fc88",
-	Deps: []registry.EntryLike{
-		SimplexIntegralExtension,
-		SmoothSingularMap,
-		differential_form.PullbackCompose,
-	},
-	Build: family.Card(
-		Statement{
-			Binders: "∀n:num. " +
-				"∀T:set(set(A)). " +
-				"∀𝒜:set(prod(set(A), A → num → real)). " +
-				"∀m:num. " +
-				"∀S:set(set(B)). " +
-				"∀ℬ:set(prod(set(B), B → num → real)). " +
-				"∀f:(A → B). " +
-				"∀k:num. " +
-				"∀ω:(prod(set(B), B → num → real) → (num → real) → (num → num → real) → real).",
-			Hypotheses: []string{"smooth_manifold_map⟨n, m⟩(T, 𝒜, S, ℬ, f)", "manifold_form_on⟨m⟩(S, ℬ, k, ω)"},
-			Conclusion: "de_rham_integration_cochain⟨n⟩(T, " +
-				"    𝒜, " +
-				"    k, " +
-				"    manifold_form_pullback⟨n, m⟩(T, 𝒜, S, ℬ, k, f, ω)) = " +
-				"singular_cochain_pullback_of(smooth_singular_set⟨n⟩(T, 𝒜), " +
-				"    f, " +
-				"    k, " +
-				"    de_rham_integration_cochain⟨m⟩(S, ℬ, k, ω))",
-		},
-		"Use the composed smooth simplex extension and functoriality of differential "+
-			"- form pullback. Both sides vanish on simplices outside the source carrier."),
-})}
-
-var SmallChainsQuasiIsomorphism = smallChainsQuasiIsomorphismThm{family.Add(registry.ProofEntry{
-	Name: "SmallChainsQuasiIsomorphism",
-	Key:  "prop_a4ea91b5cdaa26f1",
-	Deps: []registry.EntryLike{SmoothSingularSet, ChainComplexDef},
-	Build: family.Card(
-		Statement{
-			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀𝒰:set(set(A)).",
-			Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)", "𝒰 ⊆ T", "⋃T ⊆ ⋃𝒰"},
-			Conclusion: "quasi_isomorphism(real_ring, " +
-				"    free_complex(real_ring, " +
-				"        singular_small_set(smooth_singular_set⟨n⟩(T, 𝒜), 𝒰).simplices, " +
-				"        simplicial_boundary(real_ring.add, " +
-				"            real_ring.zero, " +
-				"            real_ring.one, " +
-				"            real_ring.neg, " +
-				"            real_ring.mul, " +
-				"            singular_small_set(smooth_singular_set⟨n⟩(T, 𝒜), 𝒰).d)), " +
-				"    smooth_singular_complex⟨n⟩(T, 𝒜), " +
-				"    (λk:num. λz:(((num → real) → A) → real). z))",
-		},
-		"Barycentric subdivision and its prism homotopy precompose only with affine "+
-			"maps, preserving smooth extensions. Compactness of each simplex supplies "+
-			"the subdivision depth making its image subordinate to the open cover."),
-})}
-
-var SmallCochainsQuasiIsomorphism = smallCochainsQuasiIsomorphismThm{family.Add(registry.ProofEntry{
-	Name: "SmallCochainsQuasiIsomorphism",
-	Key:  "prop_c90fefaf97f814",
-	Deps: []registry.EntryLike{SmallChainsQuasiIsomorphism, singular_cohomology.UniversalCoefficient},
-	Build: family.Card(
-		Statement{
-			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀𝒰:set(set(A)). ∀k:num.",
-			Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)", "𝒰 ⊆ T", "⋃T ⊆ ⋃𝒰"},
-			Conclusion: "module_isomorphism(real_ring, " +
-				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k), " +
-				"    cohomology_module( " +
-				"        singular_cochain_complex_of(singular_small_set(smooth_singular_set⟨n⟩(T, 𝒜), 𝒰)), k), " +
-				"    singular_cohomology_restriction(singular_small_set(smooth_singular_set⟨n⟩(T, 𝒜), 𝒰), k))",
-		},
-		"Dualize the small-chain homology equivalence over the reals using "+
-			"evaluation on homology. No finite-dimensionality hypothesis is used."),
-})}
-
-var MayerVietoris = mayerVietorisThm{family.Add(registry.ProofEntry{
-	Name: "MayerVietoris",
-	Key:  "prop_f197f0568eee1475",
-	Deps: []registry.EntryLike{SmallCochainsQuasiIsomorphism, singular_cohomology.CoverLongExact},
-	Build: family.Card(
-		Statement{
-			Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀U V:set(A). ∀k:num.",
-			Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)", "U ∈ T", "V ∈ T", "U ∪ V = ⋃T"},
-			Conclusion: "module_homomorphism(real_ring, " +
-				"    cohomology_module(singular_cochain_complex_of( " +
-				"            singular_restricted_set(smooth_singular_set⟨n⟩(T, 𝒜), U ∩ V)), " +
-				"        k), " +
-				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k + 1), " +
-				"    singular_cohomology_connecting(smooth_singular_set⟨n⟩(T, 𝒜), U, V, k)) ∧ " +
-				"exact_at(cohomology_module(singular_cochain_complex_of( " +
-				"            singular_restricted_set(smooth_singular_set⟨n⟩(T, 𝒜), U ∩ V)), " +
-				"        k).zero, " +
-				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k).carrier, " +
-				"    cohomology_module(singular_cover_complex(smooth_singular_set⟨n⟩(T, 𝒜), U, V), k).carrier, " +
-				"    cohomology_map(singular_cover_complex(smooth_singular_set⟨n⟩(T, 𝒜), U, V), " +
-				"        singular_cover_restriction(smooth_singular_set⟨n⟩(T, 𝒜), U, V), " +
-				"        k), " +
-				"    cohomology_map(singular_cochain_complex_of( " +
-				"            singular_restricted_set(smooth_singular_set⟨n⟩(T, 𝒜), U ∩ V)), " +
-				"        singular_cover_difference(smooth_singular_set⟨n⟩(T, 𝒜), U, V), " +
-				"        k)) ∧ " +
-				"exact_at(smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k + 1).zero, " +
-				"    cohomology_module(singular_cover_complex(smooth_singular_set⟨n⟩(T, 𝒜), U, V), k).carrier, " +
-				"    cohomology_module(singular_cochain_complex_of( " +
-				"            singular_restricted_set(smooth_singular_set⟨n⟩(T, 𝒜), U ∩ V)), " +
-				"        k).carrier, " +
-				"    cohomology_map(singular_cochain_complex_of( " +
-				"            singular_restricted_set(smooth_singular_set⟨n⟩(T, 𝒜), U ∩ V)), " +
-				"        singular_cover_difference(smooth_singular_set⟨n⟩(T, 𝒜), U, V), " +
-				"        k), " +
-				"    singular_cohomology_connecting(smooth_singular_set⟨n⟩(T, 𝒜), U, V, k)) ∧ " +
-				"exact_at( " +
-				"    cohomology_module(singular_cover_complex(smooth_singular_set⟨n⟩(T, 𝒜), U, V), k + 1).zero, " +
-				"    cohomology_module(singular_cochain_complex_of( " +
-				"            singular_restricted_set(smooth_singular_set⟨n⟩(T, 𝒜), U ∩ V)), " +
-				"        k).carrier, " +
-				"    smooth_singular_cohomology_module⟨n⟩(T, 𝒜, k + 1).carrier, " +
-				"    singular_cohomology_connecting(smooth_singular_set⟨n⟩(T, 𝒜), U, V, k), " +
-				"    cohomology_map(singular_cover_complex(smooth_singular_set⟨n⟩(T, 𝒜), U, V), " +
-				"        singular_cover_restriction(smooth_singular_set⟨n⟩(T, 𝒜), U, V), " +
-				"        k + 1))",
-		},
-		"Smooth extensions restrict to target open sets after shrinking their source "+
-			"neighbourhood around the simplex. Small cochains give the comparison, and "+
-			"CoverLongExact provides all three recurring exactness positions."),
 })}

@@ -10,7 +10,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
-	_ "github.com/euc-ai/xugo/library/proofs/real/real_formal_series"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/weighted_divisors"
 	"github.com/euc-ai/xugo/library/registry"

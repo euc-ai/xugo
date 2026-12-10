@@ -303,14 +303,8 @@ var GodementFirstCechIsomorphism = godementFirstCechIsomorphismThm{family.Add(re
 			"the conservative points",
 			"the sheaf",
 			"the object")
-		coverage := b.Conjuncts(
-			b.Unfolded(h[0], cech_complex.DecomposableCoverageDef),
-			"the coverage",
-			"the overlap decompositions")[0]
-		pre := b.Have(
-			"the sheaf is a presheaf of modules",
-			"module_site_presheaf(R,C,F,res)",
-			By(h[2], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		coverage := cech_complex.DecomposableCoverageCoverage.Read(h[0])
+		pre := site.ModuleSheafPresheaf.Read(h[2])
 		points := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
 		zero, one := b.Ctx().Nat(0), b.Ctx().Nat(1)
 		successors := b.Have(
@@ -460,8 +454,8 @@ var GodementFirstCechIsomorphism = godementFirstCechIsomorphismThm{family.Add(re
 				s, S, lift, cocycle :=
 					c.FixAs[treeClass]("s"),
 					c.FixAs[Set[M]]("S"),
-					c.FixAs[Fun[augmentationCechTuple, treeClass]]("b"),
-					c.FixAs[Fun[augmentationCechTuple, D]]("c")
+					c.FixAs[Fun[overlapTuple, treeClass]]("b"),
+					c.FixAs[Fun[overlapTuple, D]]("c")
 				parts := c.Conjuncts(
 					c.Assume(),
 					"the cycle",
@@ -646,18 +640,9 @@ var firstCechComparisonNaturality = firstCechComparisonNaturalityThm{family.Add(
 			"the object",
 			"the class")
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
-		coverage := b.Conjuncts(
-			b.Unfolded(h[0], cech_complex.DecomposableCoverageDef),
-			"the coverage",
-			"the overlap decompositions")[0]
-		preF := b.Have(
-			"the source module sheaf is a presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(h[2], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
-		preG := b.Have(
-			"the target module sheaf is a presheaf",
-			"module_site_presheaf(R,C,G,res')",
-			By(h[3], site.ModuleSiteSheafDef.At(R, C, J, G, r)))
+		coverage := cech_complex.DecomposableCoverageCoverage.Read(h[0])
+		preF := site.ModuleSheafPresheaf.Read(h[2])
+		preG := site.ModuleSheafPresheaf.Read(h[3])
 		one := b.Ctx().Nat(1)
 		first := b.Have(
 			"the first successor is one",
@@ -766,14 +751,10 @@ var firstCechComparisonNaturality = firstCechComparisonNaturalityThm{family.Add(
 			GroupPremises(h[5], coefficient[3].At(U)),
 			"linearity of the active map",
 			"the coefficient map read on the active class")[1]
-		linear := b.Conjuncts(
-			b.Unfolded(morphism[3], site.SiteSheafMapDef),
-			"linearity of the cycle map",
-			"naturality of the cycle map")[0]
 		cycleMap := b.Have(
 			"the cycle coefficient map is linear at the object",
 			"module_homomorphism(R,«ZF»(U),«ZG»(U),«termMap»(1,U))",
-			By(h[5], linear.At(U)))
+			By(h[5], site.SheafMapLinear.Read(morphism[3]).AsFact().At(U)))
 		linearD := b.Have(
 			"the source differential is linear at degree one",
 			"module_homomorphism(R,«godementTerm»(1,U),«godementTerm»(2,U),«godementDifferential»(1,U))",
@@ -970,10 +951,7 @@ var firstCechComparisonConnecting = firstCechComparisonConnectingThm{family.Add(
 			"the short exact sequence",
 			"the object",
 			"the quotient section")
-		coverage := b.Conjuncts(
-			b.Unfolded(h[0], cech_complex.DecomposableCoverageDef),
-			"the coverage",
-			"overlap decompositions")[0]
+		coverage := cech_complex.DecomposableCoverageCoverage.Read(h[0])
 		global := b.Simplified(GroupPremises(
 			coverage,
 			h[1],
@@ -1010,13 +988,13 @@ var firstCechComparisonConnecting = firstCechComparisonConnectingThm{family.Add(
 				p,
 				U,
 				x)))
-		S, c, localRep := b.Unpack2As[Set[M], Fun[augmentationCechTuple, D]](local, "S", "c")
+		S, c, localRep := b.Unpack2As[Set[M], Fun[overlapTuple, D]](local, "S", "c")
 		parts := b.Conjuncts(
 			localRep,
 			"the covering family",
 			"the ordinary Čech cocycle",
 			"the ordinary local lift exists")
-		beta, witness := b.UnpackAs[Fun[augmentationCechTuple, E]](parts[2], "b")
+		beta, witness := b.UnpackAs[Fun[overlapTuple, E]](parts[2], "b")
 		data := b.Conjuncts(
 			witness,
 			"the local lift is a degree-zero cochain",
@@ -1035,7 +1013,7 @@ var firstCechComparisonConnecting = firstCechComparisonConnectingThm{family.Add(
 			"its class of degree one is a section of the first Godement term",
 			"w(1)∈«leftLevel»(1,U).carrier",
 			By(wTerm, At(godement_complex.GodementCochainCoordinates, R, C, X, P, a, Fp, resp, U, one, w)))
-		v, primitive := b.ObtainAs[Fun[augmentationCechTuple, treeClass]](
+		v, primitive := b.ObtainAs[Fun[overlapTuple, treeClass]](
 			"the two lifts differ on the cover by the image of a 0-cochain v of the kernel's germs",
 			"∃v:(prod(num,num→prod(M,M))→set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D))))). "+
 				"    v∈«germF».terms(0) ∧ "+
@@ -1101,22 +1079,13 @@ var firstCechComparisonConnecting = firstCechComparisonConnectingThm{family.Add(
 				prim[1],
 				prim[2],
 				At(godementChosenWitnessCoordinates, R, C, J, X, P, a, Fp, resp, S, w, v, c)))
-		original := b.Conjuncts(
-			b.Unfolded(h[2], site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion map",
-			"the projection map",
-			"objectwise exactness",
-			"local surjectivity")
 		left := b.Have(
 			"the Godement comparison is represented by the covering cocycle",
 			"«comparison»(«connecting»)=«class»(S,c)",
 			By(
 				h[0],
 				h[1],
-				original[0],
+				site.ShortExactSubSheaf.Read(h[2]),
 				h[3],
 				lift[4],
 				lift[5],
@@ -1363,7 +1332,7 @@ var cechComparisonFromConnecting = cechComparisonFromConnectingThm{family.Add(re
 								succs[0],
 								cochain_complex.CohomologyClassCarrier.At(Q, one),
 								Read(cochain_complex.CohomologyClassRepresentative, h[2]).At(one, kappa)))
-						S, b0, c0, w := d.Obtain3As[Set[M], Fun[augmentationCechTuple, treeClass], Fun[augmentationCechTuple, D]](
+						S, b0, c0, w := d.Obtain3As[Set[M], Fun[overlapTuple, treeClass], Fun[overlapTuple, D]](
 							"choose a signed comparison witness for the representative",
 							"∃S:set(M). "+
 								"∃b:(prod(num,num→prod(M,M))→set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D))))). "+
@@ -1421,13 +1390,13 @@ var cechComparisonFromConnecting = cechComparisonFromConnectingThm{family.Add(re
 						Conclusion: "«rawClass»(S, c) = induced_map(«signed», κ)",
 					},
 					Derive(func(d *Argument) {
-						S, cc := d.FixAs[Set[M]]("S"), d.FixAs[Fun[augmentationCechTuple, D]]("c")
+						S, cc := d.FixAs[Set[M]]("S"), d.FixAs[Fun[overlapTuple, D]]("c")
 						valid := d.Conjuncts(
 							d.Assume(),
 							"the comparison cover",
 							"the coefficient cocycle",
 							"the comparison has a primitive witness")
-						beta, lift, conditions := d.Unpack2As[cochainTreeFamily, Fun[augmentationCechTuple, treeClass]](
+						beta, lift, conditions := d.Unpack2As[cochainTreeFamily, Fun[overlapTuple, treeClass]](
 							valid[2], "β", "b")
 						data := d.Conjuncts(
 							conditions,
@@ -1466,7 +1435,7 @@ var cechComparisonFromConnecting = cechComparisonFromConnectingThm{family.Add(re
 							BySets(
 								valid[1],
 								cochain_complex.CocyclesDef.At(
-									d.TermAs[chain_complex.ComplexOps[B, Fun[augmentationCechTuple, D]]]("«coefficientCech»(S)"),
+									d.TermAs[chain_complex.ComplexOps[B, Fun[overlapTuple, D]]]("«coefficientCech»(S)"),
 									one)))
 						negativeLift := d.Have(
 							"the negative primitive is a connecting witness for the negative active class",
@@ -1491,7 +1460,7 @@ var cechComparisonFromConnecting = cechComparisonFromConnectingThm{family.Add(re
 								valid[1],
 								negativeLift,
 								h[8].At(d.TermAs[treeClass]("«negativeActive»(β)"), S,
-									d.TermAs[Fun[augmentationCechTuple, treeClass]]("«germCech»(S).neg(b)"), cc)))
+									d.TermAs[Fun[overlapTuple, treeClass]]("«germCech»(S).neg(b)"), cc)))
 						d.Show(
 							"both the connecting and quotient readings give the candidate class",
 							By(cocycle[1], value))
@@ -1544,7 +1513,7 @@ var cechComparisonFromConnecting = cechComparisonFromConnectingThm{family.Add(re
 	}),
 })}
 
-type comparisonCechPair = Prod[Set[M], Fun[augmentationCechTuple, D]]
+type comparisonCechPair = Prod[Set[M], Fun[overlapTuple, D]]
 
 type comparisonCechClass = Set[comparisonCechPair]
 
@@ -1627,7 +1596,7 @@ var cechComparisonUnion = cechComparisonUnionThm{family.Add(registry.ProofEntry{
 			"the family has a member",
 			"∃δ:set(prod(set(M),prod(num,num→prod(M,M))→D)). δ∈«candidateClasses»",
 			Derive(func(d *Argument) {
-				S, c, chosen := d.Unpack2As[Set[M], Fun[augmentationCechTuple, D]](h[0], "S", "c")
+				S, c, chosen := d.Unpack2As[Set[M], Fun[overlapTuple, D]](h[0], "S", "c")
 				class := d.TermAs[comparisonCechClass]("«rawClass»(S,c)")
 				witness := d.Have(
 					"the given witness supplies its class",
@@ -1650,7 +1619,7 @@ var cechComparisonUnion = cechComparisonUnionThm{family.Add(registry.ProofEntry{
 			Derive(func(d *Argument) {
 				delta := d.FixAs[comparisonCechClass]("δ")
 				in := d.Assume()
-				otherCover, v, rep := d.Obtain2As[Set[M], Fun[augmentationCechTuple, D]](
+				otherCover, v, rep := d.Obtain2As[Set[M], Fun[overlapTuple, D]](
 					"read the cover and cocycle of the member",
 					"∃S:set(M). ∃c:(prod(num, num → prod(M, M)) → D). «witness»(S, c) ∧ δ = «rawClass»(S, c)",
 					By(in, read.At(delta)))
@@ -1699,9 +1668,9 @@ var godementConnectingQuotient = godementConnectingQuotientThm{family.Add(regist
 				"    «godementTerm»(n + 1, U), " +
 				"    «godementTerm»(n + 1 + 1, U), " +
 				"    «godementDifferential»(n + 1, U))",
-			"module_homomorphism(R, «Z», T, δ)",
-			"image(δ, «Z».carrier) = T.carrier",
-			"group_kernel(T.zero, «Z».carrier, δ) = " +
+			"module_homomorphism(R, «godementCycleSheaf»(n + 1, U), T, δ)",
+			"image(δ, «godementCycleSheaf»(n + 1, U).carrier) = T.carrier",
+			"group_kernel(T.zero, «godementCycleSheaf»(n + 1, U).carrier, δ) = " +
 				"image(«godementDifferential»(n, U), «godementTerm»(n, U).carrier)",
 		},
 		Conclusion: "module_isomorphism(R, «classes», T, induced_map(«signed»)) ∧ " +
@@ -1713,16 +1682,12 @@ var godementConnectingQuotient = godementConnectingQuotientThm{family.Add(regist
 			{Name: "cycles", Text: "cocycles(«Q», n + 1)"},
 			{Name: "boundaries", Text: "coboundaries(«Q», n + 1)"},
 			{Name: "cochainCycles", Text: "restrict_module(complex_module(«Q», n + 1), «cycles»)"},
-			{Name: "cycleSections", Text: "group_kernel(«godementTerm»(n + 1 + 1, U).zero, " +
-				"    «godementTerm»(n + 1, U).carrier, " +
-				"    «godementDifferential»(n + 1, U))"},
-			{Name: "Z", Text: "restrict_module(«godementTerm»(n + 1, U), «cycleSections»)"},
 			{Name: "value", Text: "λβ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). " +
 				"    β(n + 1)"},
 			{Name: "positive", Text: "λβ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). " +
 				"    δ(β(n + 1))"},
 			{Name: "signed", Text: "λβ:(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D)))). " +
-				"    δ(«Z».neg(β(n + 1)))"},
+				"    δ(«godementCycleSheaf»(n + 1, U).neg(β(n + 1)))"},
 			{Name: "classes", Text: "cohomology_module(«Q», n + 1)"},
 		},
 	}, func(
@@ -1750,15 +1715,15 @@ var godementConnectingQuotient = godementConnectingQuotientThm{family.Add(regist
 		Q := b.TermAs[chain_complex.ComplexOps[B, cochainTreeFamily]]("«Q»")
 		next := b.TermAs[Nat]("n+1")
 		Cyc := b.TermAs[ModuleOps[B, cochainTreeFamily]]("«cochainCycles»")
-		Z := b.TermAs[ModuleOps[B, treeClass]]("«Z»")
-		Zc := b.TermAs[Set[treeClass]]("«Z».carrier")
+		Z := b.TermAs[ModuleOps[B, treeClass]]("«godementCycleSheaf»(n + 1, U)")
+		Zc := b.TermAs[Set[treeClass]]("«godementCycleSheaf»(n + 1, U).carrier")
 		ev := b.TermAs[Fun[cochainTreeFamily, treeClass]]("«value»")
 		pos := b.TermAs[Fun[cochainTreeFamily, E]]("«positive»")
 		signed := b.TermAs[Fun[cochainTreeFamily, E]]("«signed»")
 		cycles := b.Have(
 			"evaluation on the active class is linear and onto the cycle sections",
-			"module_homomorphism(R,«cochainCycles»,«Z»,«value») ∧ "+
-				"image(«value»,«cochainCycles».carrier)=«Z».carrier",
+			"module_homomorphism(R,«cochainCycles»,«godementCycleSheaf»(n + 1, U),«value») ∧ "+
+				"image(«value»,«cochainCycles».carrier)=«godementCycleSheaf»(n + 1, U).carrier",
 			By(h[0], h[1], At(godement_complex.GodementCycleSectionMap, R, C, X, P, a, F, res, next, U)))
 		evaluation := b.Conjuncts(
 			cycles,
@@ -1784,7 +1749,7 @@ var godementConnectingQuotient = godementConnectingQuotientThm{family.Add(regist
 				Hypotheses: []string{
 					"β ∈ «cochainCycles».carrier",
 				},
-				Conclusion: "β(n + 1) ∈ «Z».carrier",
+				Conclusion: "β(n + 1) ∈ «godementCycleSheaf»(n + 1, U).carrier",
 			},
 			By(module_homomorphism.HomIn.Read(evaluation[0])))
 		sign := b.Have(
@@ -1849,7 +1814,8 @@ var godementConnectingQuotient = godementConnectingQuotientThm{family.Add(regist
 									By(in, group.InvIn.Read(add).AsFact().At(y)))
 								z, zData := e.ObtainAs[treeClass](
 									"choose a cycle section mapping to the negative target",
-									"∃z:set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D)))). z∈«Z».carrier ∧ δ(z)=T.neg(y)",
+									"∃z:set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D)))). "+
+										"    z∈«godementCycleSheaf»(n + 1, U).carrier ∧ δ(z)=T.neg(y)",
 									By(negIn, h[3], set_basic.InImage.At(δ, Zc, negative)))
 								beta, betaData := e.ObtainAs[cochainTreeFamily](
 									"choose a cocycle evaluating to that section",
@@ -1933,7 +1899,7 @@ var godementConnectingQuotient = godementConnectingQuotientThm{family.Add(regist
 				active := c.TermAs[treeClass]("β(n+1)")
 				cycleIn := c.Have(
 					"the active value is a cycle section",
-					"β(n+1)∈«Z».carrier",
+					"β(n+1)∈«godementCycleSheaf»(n + 1, U).carrier",
 					By(in, imageValues.At(beta)))
 				kernel := c.Have(
 					"the connecting value is zero exactly on the image of the preceding differential",
@@ -2160,15 +2126,7 @@ var godementConnectingData = godementConnectingDataThm{family.Add(registry.Proof
 			"the object",
 			"the quotient section")
 		eachPoint := b.Simplified(site_points.ConservativePointsArePoints.Read(h[1]))
-		seq := b.Conjuncts(
-			b.Unfolded(h[2], site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion map",
-			"the projection map",
-			"objectwise injectivity and exactness",
-			"local surjectivity")
+		quotientSheaf := site.ShortExactQuotientSheaf.Read(h[2])
 		zero, one := b.Ctx().Nat(0), b.Ctx().Nat(1)
 		MC := b.TermAs[chain_complex.ComplexOps[B, targetCochainTreeFamily]]("«middleComplex»(U)")
 		FC := b.TermAs[chain_complex.ComplexOps[B, cochainTreeFamily]]("«leftComplex»(U)")
@@ -2184,7 +2142,7 @@ var godementConnectingData = godementConnectingDataThm{family.Add(registry.Proof
 			By(
 				h[0],
 				h[1],
-				seq[2],
+				quotientSheaf,
 				h[3],
 				At(sheaf_cohomology.GodementZeroAugmentation, R, C, J, X, P, a, Fpp, respp, U)))
 		hom := b.Have(
@@ -2274,12 +2232,9 @@ var godementConnectingData = godementConnectingDataThm{family.Add(registry.Proof
 					"module_site_presheaf(R,C,F,res) ∧ "+
 					"module_site_presheaf(R,C,F'',res'')",
 				By(
-					seq[0],
-					seq[1],
-					seq[2],
-					site.ModuleSiteSheafDef.At(R, C, J, Fp, resp),
-					site.ModuleSiteSheafDef.At(R, C, J, F, res),
-					site.ModuleSiteSheafDef.At(R, C, J, Fpp, respp))),
+					site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(h[2])),
+					site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(h[2])),
+					site.ModuleSheafPresheaf.Read(quotientSheaf))),
 			"the kernel presheaf",
 			"the middle presheaf",
 			"the quotient presheaf")
@@ -2289,7 +2244,7 @@ var godementConnectingData = godementConnectingDataThm{family.Add(registry.Proof
 				eachPoint,
 				pre[1],
 				pre[2],
-				seq[4],
+				site.ShortExactProjection.Read(h[2]),
 				At(
 					godement_coefficients.GodementCoefficientResolution,
 					R,
@@ -2315,7 +2270,7 @@ var godementConnectingData = godementConnectingDataThm{family.Add(registry.Proof
 				eachPoint,
 				pre[0],
 				pre[1],
-				seq[3],
+				site.ShortExactInclusion.Read(h[2]),
 				At(
 					godement_coefficients.GodementCoefficientResolution, R, C, X, P, a, Fp, resp, F, res, i, J, one)),
 			"the kernel term sheaf",
@@ -2429,8 +2384,8 @@ var godementChosenWitnessCoordinates = godementChosenWitnessCoordinatesThm{famil
 		_ *Arrow2[M, D, D],
 		S *Expr[Set[M]],
 		_ *Expr[cochainTreeFamily],
-		_ *Arrow[augmentationCechTuple, treeClass],
-		_ *Arrow[augmentationCechTuple, D],
+		_ *Arrow[overlapTuple, treeClass],
+		_ *Arrow[overlapTuple, D],
 		given Fact,
 	) {
 		h := b.Conjuncts(
@@ -2446,7 +2401,7 @@ var godementChosenWitnessCoordinates = godementChosenWitnessCoordinatesThm{famil
 			Case(
 				"its Godement differential is the restricted cycle at each tuple",
 				Derive(func(c *Argument) {
-					c.FixAs[augmentationCechTuple]("t")
+					c.FixAs[overlapTuple]("t")
 					in := c.Assume()
 					degree := c.Have(
 						"the tuple has degree zero",
@@ -2468,7 +2423,7 @@ var godementChosenWitnessCoordinates = godementChosenWitnessCoordinatesThm{famil
 			Case(
 				"its negative Čech differential is the unit of the coefficient cocycle",
 				Derive(func(c *Argument) {
-					t := c.FixAs[augmentationCechTuple]("t")
+					t := c.FixAs[overlapTuple]("t")
 					in := c.Assume()
 					degree := c.Have(
 						"the tuple has degree one",
@@ -2608,8 +2563,8 @@ var godementChosenWitnessValue = godementChosenWitnessValueThm{family.Add(regist
 		κ *Expr[Set[cochainTreeFamily]],
 		S *Expr[Set[M]],
 		β *Expr[cochainTreeFamily],
-		b *Arrow[augmentationCechTuple, treeClass],
-		c *Arrow[augmentationCechTuple, D],
+		b *Arrow[overlapTuple, treeClass],
+		c *Arrow[overlapTuple, D],
 		given Fact,
 	) {
 		h := arg.Conjuncts(
@@ -2627,10 +2582,7 @@ var godementChosenWitnessValue = godementChosenWitnessValueThm{family.Add(regist
 			"the pointwise primitive equation",
 			"the pointwise sign equation")
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
-		coverage := arg.Conjuncts(
-			arg.Unfolded(h[0], cech_complex.DecomposableCoverageDef),
-			"the coverage",
-			"the overlap decompositions")[0]
+		coverage := cech_complex.DecomposableCoverageCoverage.Read(h[0])
 		one := arg.Ctx().Nat(1)
 		suc1 := arg.Have(
 			"the second successor is two",
@@ -2642,10 +2594,7 @@ var godementChosenWitnessValue = godementChosenWitnessValueThm{family.Add(regist
 				"    R,C,J,F,res,«godementTerm»(0),«godementRestriction»(0),«cycleModule»,«godementRestriction»(1),«unitAt»,«godementDifferential»( "+
 				"        0))",
 			By(coverage, h[1], h[2], At(GodementFirstComparisonRow, R, C, J, X, P, a, F, res)))
-		pre := arg.Have(
-			"the sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(h[2], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		pre := site.ModuleSheafPresheaf.Read(h[2])
 		complex := arg.Have(
 			"the Godement sections form a cochain complex",
 			"cochain_complex(R,«Q»)",
@@ -2697,7 +2646,7 @@ var godementChosenWitnessValue = godementChosenWitnessValueThm{family.Add(regist
 			BySets(
 				h[8],
 				cochain_complex.CocyclesDef.At(
-					arg.TermAs[chain_complex.ComplexOps[B, Fun[augmentationCechTuple, D]]]("«coefficientCech»(S)"),
+					arg.TermAs[chain_complex.ComplexOps[B, Fun[overlapTuple, D]]]("«coefficientCech»(S)"),
 					one)))
 		L, rL, Z, rZ :=
 			arg.Term("«godementTerm»(0)"),
@@ -2827,7 +2776,7 @@ var cechSignedLift = cechSignedLiftThm{family.Add(registry.ProofEntry{
 		U *Expr[A],
 		S *Expr[Set[M]],
 		s *Expr[H],
-		b, _ *Arrow[augmentationCechTuple, E],
+		b, _ *Arrow[overlapTuple, E],
 		given Fact,
 	) {
 		h := arg.Conjuncts(
@@ -2842,21 +2791,9 @@ var cechSignedLift = cechSignedLiftThm{family.Add(registry.ProofEntry{
 			"the primitive cochain",
 			"the projection equation",
 			"the signed unit equation")
-		Gpre := arg.Have(
-			"the middle sheaf is a module presheaf",
-			"module_site_presheaf(R,C,G,r)",
-			By(h[1], site.ModuleSiteSheafDef.At(R, C, J, G, r)))
-		Lpre := arg.Have(
-			"the quotient sheaf is a module presheaf",
-			"module_site_presheaf(R,C,L,v)",
-			By(h[2], site.ModuleSiteSheafDef.At(R, C, J, L, v)))
-		cover := arg.Conjuncts(
-			arg.Unfolded(h[0], site.CoverageDef),
-			"the category",
-			"the arrows of a cover",
-			"the identity covers",
-			"pullback of covers",
-			"composition of covers")
+		Gpre := site.ModuleSheafPresheaf.Read(h[1])
+		Lpre := site.ModuleSheafPresheaf.Read(h[2])
+		coveringArrows := site.CoverageArrows.Read(h[0]).AsFact()
 		arrows := arg.Have(
 			"the covering family consists of morphisms",
 			"S⊆C.morphisms",
@@ -2865,18 +2802,18 @@ var cechSignedLift = cechSignedLiftThm{family.Add(registry.ProofEntry{
 				f := c.FixAs[M]("f")
 				c.Show(
 					"read the morphism clause for members of a cover",
-					By(h[4], h[5], c.Assume(), cover[1].At(U, S, f)))
+					By(h[4], h[5], c.Assume(), coveringArrows.At(U, S, f)))
 			}))
 		zero, one := arg.Ctx().Nat(0), arg.Ctx().Nat(1)
-		Q := arg.TermAs[chain_complex.ComplexOps[B, Fun[augmentationCechTuple, E]]]("«middle»")
-		T := arg.TermAs[chain_complex.ComplexOps[B, Fun[augmentationCechTuple, H]]]("«quotient»")
+		Q := arg.TermAs[chain_complex.ComplexOps[B, Fun[overlapTuple, E]]]("«middle»")
+		T := arg.TermAs[chain_complex.ComplexOps[B, Fun[overlapTuple, H]]]("«quotient»")
 		Q0, Q1 :=
-			arg.TermAs[ModuleOps[B, Fun[augmentationCechTuple, E]]]("complex_module(«middle»,0)"),
-			arg.TermAs[ModuleOps[B, Fun[augmentationCechTuple, E]]]("complex_module(«middle»,1)")
-		T0 := arg.TermAs[ModuleOps[B, Fun[augmentationCechTuple, H]]]("complex_module(«quotient»,0)")
-		projection := arg.TermAs[Fun[Fun[augmentationCechTuple, E], Fun[augmentationCechTuple, H]]](
+			arg.TermAs[ModuleOps[B, Fun[overlapTuple, E]]]("complex_module(«middle»,0)"),
+			arg.TermAs[ModuleOps[B, Fun[overlapTuple, E]]]("complex_module(«middle»,1)")
+		T0 := arg.TermAs[ModuleOps[B, Fun[overlapTuple, H]]]("complex_module(«quotient»,0)")
+		projection := arg.TermAs[Fun[Fun[overlapTuple, E], Fun[overlapTuple, H]]](
 			"«toQuotient»")
-		d := arg.TermAs[Fun[Fun[augmentationCechTuple, E], Fun[augmentationCechTuple, E]]]("«middle».d(0)")
+		d := arg.TermAs[Fun[Fun[overlapTuple, E], Fun[overlapTuple, E]]]("«middle».d(0)")
 		complex := arg.Have(
 			"the middle Čech cochains form a complex",
 			"cochain_complex(R,«middle»)",
@@ -2926,8 +2863,8 @@ var cechSignedLift = cechSignedLiftThm{family.Add(registry.ProofEntry{
 				module_homomorphism.ModuleIsomorphismDef.At(
 					R,
 					L.Apply(U),
-					arg.TermAs[ModuleOps[B, Fun[augmentationCechTuple, H]]]("«augModule»"),
-					arg.TermAs[Fun[H, Fun[augmentationCechTuple, H]]]("«augment»"))))
+					arg.TermAs[ModuleOps[B, Fun[overlapTuple, H]]]("«augModule»"),
+					arg.TermAs[Fun[H, Fun[overlapTuple, H]]]("«augment»"))))
 		augNeg := arg.Have(
 			"augmentation commutes with the negative of the quotient section",
 			"«augment»(L(U).neg(s))=«quotient».neg(«augment»(s))",
@@ -2937,8 +2874,8 @@ var cechSignedLift = cechSignedLiftThm{family.Add(registry.ProofEntry{
 				module_homomorphism.HomNeg.At(
 					R,
 					L.Apply(U),
-					arg.TermAs[ModuleOps[B, Fun[augmentationCechTuple, H]]]("«augModule»"),
-					arg.TermAs[Fun[H, Fun[augmentationCechTuple, H]]]("«augment»"),
+					arg.TermAs[ModuleOps[B, Fun[overlapTuple, H]]]("«augModule»"),
+					arg.TermAs[Fun[H, Fun[overlapTuple, H]]]("«augment»"),
 					s),
 				module_record.RestrictModuleFields,
 				chain_complex.ComplexModuleDef.At(T, zero),
@@ -3045,8 +2982,8 @@ var cechSignedLiftCoordinates = cechSignedLiftCoordinatesThm{family.Add(registry
 		U *Expr[A],
 		S *Expr[Set[M]],
 		s *Expr[H],
-		b *Arrow[augmentationCechTuple, E],
-		c *Arrow[augmentationCechTuple, D],
+		b *Arrow[overlapTuple, E],
+		c *Arrow[overlapTuple, D],
 		given Fact,
 	) {
 		h := arg.Conjuncts(
@@ -3060,34 +2997,14 @@ var cechSignedLiftCoordinates = cechSignedLiftCoordinatesThm{family.Add(registry
 			"the coefficient cochain",
 			"the pointwise lift equation",
 			"the pointwise signed boundary equation")
-		exact := arg.Conjuncts(
-			arg.Unfolded(h[1], site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion",
-			"the projection",
-			"injectivity and the kernel",
-			"local surjectivity")
-		Fpre := arg.Have(
-			"the kernel sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(exact[0], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
-		Gpre := arg.Have(
-			"the middle sheaf is a module presheaf",
-			"module_site_presheaf(R,C,G,r)",
-			By(exact[1], site.ModuleSiteSheafDef.At(R, C, J, G, r)))
-		Lpre := arg.Have(
-			"the quotient sheaf is a module presheaf",
-			"module_site_presheaf(R,C,L,v)",
-			By(exact[2], site.ModuleSiteSheafDef.At(R, C, J, L, v)))
-		cover := arg.Conjuncts(
-			arg.Unfolded(h[0], site.CoverageDef),
-			"the category",
-			"the arrows of a cover",
-			"the identity covers",
-			"pullback of covers",
-			"composition of covers")
+		middleSheaf := site.ShortExactSheaf.Read(h[1])
+		quotientSheaf := site.ShortExactQuotientSheaf.Read(h[1])
+		sheafInclusion := site.ShortExactInclusion.Read(h[1])
+		sheafProjection := site.ShortExactProjection.Read(h[1])
+		Fpre := site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(h[1]))
+		Gpre := site.ModuleSheafPresheaf.Read(middleSheaf)
+		Lpre := site.ModuleSheafPresheaf.Read(quotientSheaf)
+		coveringArrows := site.CoverageArrows.Read(h[0]).AsFact()
 		arrows := arg.Have(
 			"the covering family consists of morphisms",
 			"S⊆C.morphisms",
@@ -3096,22 +3013,22 @@ var cechSignedLiftCoordinates = cechSignedLiftCoordinatesThm{family.Add(registry
 				f := c.FixAs[M]("f")
 				c.Show(
 					"read the morphism clause for members of a cover",
-					By(h[2], h[3], c.Assume(), cover[1].At(U, S, f)))
+					By(h[2], h[3], c.Assume(), coveringArrows.At(U, S, f)))
 			}))
 		zero, one := arg.Ctx().Nat(0), arg.Ctx().Nat(1)
-		Q := arg.TermAs[chain_complex.ComplexOps[B, Fun[augmentationCechTuple, E]]]("«middle»")
-		T := arg.TermAs[chain_complex.ComplexOps[B, Fun[augmentationCechTuple, H]]]("«quotient»")
-		P := arg.TermAs[chain_complex.ComplexOps[B, Fun[augmentationCechTuple, D]]]("«kernel»")
-		augModule := arg.TermAs[ModuleOps[B, Fun[augmentationCechTuple, H]]]("«augModule»")
-		db := arg.TermAs[Fun[augmentationCechTuple, E]]("«middle».d(0,b)")
+		Q := arg.TermAs[chain_complex.ComplexOps[B, Fun[overlapTuple, E]]]("«middle»")
+		T := arg.TermAs[chain_complex.ComplexOps[B, Fun[overlapTuple, H]]]("«quotient»")
+		P := arg.TermAs[chain_complex.ComplexOps[B, Fun[overlapTuple, D]]]("«kernel»")
+		augModule := arg.TermAs[ModuleOps[B, Fun[overlapTuple, H]]]("«augModule»")
+		db := arg.TermAs[Fun[overlapTuple, E]]("«middle».d(0,b)")
 		pMap := arg.Have(
 			"the projection induces a cochain map",
 			"cochain_map(R,«middle»,«quotient»,λn:num. «toQuotient»)",
-			By(Gpre, Lpre, arrows, exact[4], cech_complex.CechCochainMap.At(R, C, G, r, L, v, S, p)))
+			By(Gpre, Lpre, arrows, sheafProjection, cech_complex.CechCochainMap.At(R, C, G, r, L, v, S, p)))
 		iMap := arg.Have(
 			"the inclusion induces a cochain map",
 			"cochain_map(R,«kernel»,«middle»,λn:num. «toMiddle»)",
-			By(Fpre, Gpre, arrows, exact[3], cech_complex.CechCochainMap.At(R, C, F, res, G, r, S, i)))
+			By(Fpre, Gpre, arrows, sheafInclusion, cech_complex.CechCochainMap.At(R, C, F, res, G, r, S, i)))
 		pHom := arg.Have(
 			"the projection is linear at degree zero",
 			"module_homomorphism(R,complex_module(«middle»,0),complex_module(«quotient»,0),«toQuotient»)",
@@ -3161,12 +3078,12 @@ var cechSignedLiftCoordinates = cechSignedLiftCoordinatesThm{family.Add(registry
 			"module_homomorphism(R,L(U),«augModule»,«augment»)",
 			By(
 				h[0],
-				exact[2],
+				quotientSheaf,
 				h[2],
 				h[3],
 				cech_complex.CechZero.At(R, C, J, L, v, U, S),
 				module_homomorphism.ModuleIsomorphismDef.At(R, L.Apply(U), augModule,
-					arg.TermAs[Fun[H, Fun[augmentationCechTuple, H]]]("«augment»"))))
+					arg.TermAs[Fun[H, Fun[overlapTuple, H]]]("«augment»"))))
 		aImage := arg.Have(
 			"the augmented section is a degree-zero quotient cochain",
 			"«augment»(s)∈«quotient».terms(0)",
@@ -3178,7 +3095,7 @@ var cechSignedLiftCoordinates = cechSignedLiftCoordinatesThm{family.Add(registry
 			"projection and augmentation agree on the degree-zero overlap tuples",
 			"∀t:prod(num,num→prod(M,M)). t∈overlap_tuples(C,S,0) ⇒ «toQuotient»(b,t)=«augment»(s,t)",
 			Derive(func(c *Argument) {
-				t := c.FixAs[augmentationCechTuple]("t")
+				t := c.FixAs[overlapTuple]("t")
 				in := c.Assume()
 				length := c.Have(
 					"the tuple has degree zero",
@@ -3203,7 +3120,7 @@ var cechSignedLiftCoordinates = cechSignedLiftCoordinatesThm{family.Add(registry
 				Conclusion: "«toMiddle»(c, t) = «middle».neg(«middle».d(0, b), t)",
 			},
 			Derive(func(c *Argument) {
-				t := c.FixAs[augmentationCechTuple]("t")
+				t := c.FixAs[overlapTuple]("t")
 				in := c.Assume()
 				length := c.Have(
 					"the tuple has degree one",
@@ -3236,8 +3153,7 @@ var cechSignedLiftCoordinates = cechSignedLiftCoordinatesThm{family.Add(registry
 				pImage,
 				aImage,
 				liftValues,
-				cech_complex.SiteCechComplexDef,
-				chain_complex.ComplexTermsDef,
+				cech_complex.SiteCechComplexTerms.At(R, C, L, v, S),
 				At(
 					cech_complex.CechCochainExtensionality,
 					C,
@@ -3245,8 +3161,8 @@ var cechSignedLiftCoordinates = cechSignedLiftCoordinatesThm{family.Add(registry
 					v,
 					S,
 					zero,
-					arg.TermAs[Fun[augmentationCechTuple, H]]("«toQuotient»(b)"),
-					arg.TermAs[Fun[augmentationCechTuple, H]]("«augment»(s)"))))
+					arg.TermAs[Fun[overlapTuple, H]]("«toQuotient»(b)"),
+					arg.TermAs[Fun[overlapTuple, H]]("«augment»(s)"))))
 		unitEq := arg.Have(
 			"the degree-one cochains agree everywhere",
 			"«toMiddle»(c)=«middle».neg(«middle».d(0,b))",
@@ -3254,8 +3170,7 @@ var cechSignedLiftCoordinates = cechSignedLiftCoordinatesThm{family.Add(registry
 				iImage,
 				negDiff,
 				unitValues,
-				cech_complex.SiteCechComplexDef,
-				chain_complex.ComplexTermsDef,
+				cech_complex.SiteCechComplexTerms.At(R, C, G, r, S),
 				At(
 					cech_complex.CechCochainExtensionality,
 					C,
@@ -3263,8 +3178,8 @@ var cechSignedLiftCoordinates = cechSignedLiftCoordinatesThm{family.Add(registry
 					r,
 					S,
 					one,
-					arg.TermAs[Fun[augmentationCechTuple, E]]("«toMiddle»(c)"),
-					arg.TermAs[Fun[augmentationCechTuple, E]]("«middle».neg(«middle».d(0,b))"))))
+					arg.TermAs[Fun[overlapTuple, E]]("«toMiddle»(c)"),
+					arg.TermAs[Fun[overlapTuple, E]]("«middle».neg(«middle».d(0,b))"))))
 		arg.Show(
 			"negate the primitive to recover the usual connecting sign",
 			By(
@@ -3276,9 +3191,9 @@ var cechSignedLiftCoordinates = cechSignedLiftCoordinatesThm{family.Add(registry
 				h[5],
 				liftEq,
 				unitEq,
-				exact[1],
-				exact[2],
-				exact[4],
+				middleSheaf,
+				quotientSheaf,
+				sheafProjection,
 				At(
 					cechSignedLift,
 					R,
@@ -3293,10 +3208,8 @@ var cechSignedLiftCoordinates = cechSignedLiftCoordinatesThm{family.Add(registry
 					S,
 					s,
 					b,
-					arg.TermAs[Fun[augmentationCechTuple, E]]("«toMiddle»(c)"))))
+					arg.TermAs[Fun[overlapTuple, E]]("«toMiddle»(c)"))))
 	}),
 })}
 
-type augmentationCechTuple = Prod[Nat, Fun[Nat, Prod[M, M]]]
-
-type sourceGermCech = Fun[augmentationCechTuple, treeClass]
+type sourceGermCech = Fun[overlapTuple, treeClass]

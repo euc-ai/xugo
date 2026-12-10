@@ -34,7 +34,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_localization"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
@@ -377,7 +377,7 @@ var ChartZeroCoefficientsVanish = chartZeroCoefficientsVanishThm{family.Add(regi
 				"field_on(restrict_field(L, k))",
 				By(subK, field.SubfieldFieldOn.Read(L).At(k)))
 			ringK := field.RingOn.Read(fieldK)
-			domainK := integral_domain.FieldIntegralDomain.Read(fieldK)
+			domainK := field.FieldIntegralDomain.Read(fieldK)
 			polynomialsK := polynomial.PolynomialRingOn.Read(ringK)
 
 			// p and q are the values at x of polynomials P and Q over k.
@@ -2826,8 +2826,8 @@ var GenusOne = genusOneThm{family.Add(registry.ProofEntry{
 				"int_sum({L.one, y}, «genusOneSummand») = &1",
 				Simp(
 					Fwd(int_sum.IntSumDef),
-					Fwd(monoidal.OneTurn.Read(int_real_lift.MonoidalAdd)),
-					Fwd(monoidal.Sing.Read(int_real_lift.MonoidalAdd)),
+					Fwd(monoidal.OneTurn.Read(int_ring.MonoidalAdd)),
+					Fwd(monoidal.Sing.Read(int_ring.MonoidalAdd)),
 					Fwd(finite_set.FiniteSing),
 					Fwd(oneOutside)),
 				ByArith(twist))

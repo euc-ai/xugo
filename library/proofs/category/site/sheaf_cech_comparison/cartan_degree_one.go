@@ -66,10 +66,7 @@ var cechAcyclicFirstExact = cechAcyclicFirstExactThm{family.Add(registry.ProofEn
 			"the coefficient sheaf",
 			"Čech acyclicity",
 			"U is an object")
-		cover := b.Have(
-			"there is a coverage",
-			"coverage(C,J)",
-			By(h[0], cech_complex.DecomposableCoverageDef.At(C, J)))
+		cover := cech_complex.DecomposableCoverageCoverage.Read(h[0])
 		V := b.TermAs[ModuleOps[B, Set[cochainTreeFamily]]]("«H»")
 		W := b.TermAs[ModuleOps[B, acyclicCechClass]]("«first»")
 		iso := b.Have(
@@ -134,7 +131,7 @@ var cechAcyclicFirstExact = cechAcyclicFirstExactThm{family.Add(registry.ProofEn
 			By(
 				cover,
 				site_points.ConservativePointsArePoints.Read(h[1]),
-				b.Unfolded(h[2], site.ModuleSiteSheafDef),
+				site.ModuleSheafPresheaf.Read(h[2]),
 				h[4],
 				At(godement_complex.GodementComplexes, R, C, J, X, P, a, F, res, U)))
 		b.Show(

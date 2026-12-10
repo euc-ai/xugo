@@ -468,10 +468,7 @@ var GodementCoefficientIsomorphism = godementCoefficientIsomorphismThm{family.Ad
 			"the original target presheaf",
 			"the natural coefficient map",
 			"the sectionwise isomorphisms")
-		cat := b.Have(
-			"the site has an underlying category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		zero := b.TermAs[Nat]("0")
 		b.Induct(n)
 		b.Base(
@@ -648,8 +645,8 @@ var GodementCoefficientIsomorphism = godementCoefficientIsomorphismThm{family.Ad
 									h[3],
 									h[4],
 									At(GodementCoefficientResolution, R, C, X, P, a, F, res, G, resPrime, φ, J, k),
-									site.ModuleSiteSheafDef.At(R, C, J, Sprev, Sres),
-									site.ModuleSiteSheafDef.At(R, C, J, Tprev, Tres))),
+									site.ModuleSheafPresheaf.At(R, C, J, Sprev, Sres),
+									site.ModuleSheafPresheaf.At(R, C, J, Tprev, Tres))),
 							"the previous source presheaf",
 							"the previous target presheaf",
 							"the previous sheaf map")
@@ -883,10 +880,10 @@ var GodementCochainIsomorphism = godementCochainIsomorphismThm{family.Add(regist
 				h[4],
 				h[6],
 				bundle,
-				site.ModuleSiteSheafDef.At(R, C, J, sources, sRes),
-				site.ModuleSitePresheafDef.At(R, C, sources, sRes),
-				site.ModuleSiteSheafDef.At(R, C, J, targets, tRes),
-				site.ModuleSitePresheafDef.At(R, C, targets, tRes)))
+				site.ModuleSheafPresheaf.At(R, C, J, sources, sRes),
+				site.ModulePresheafModule.At(R, C, sources, sRes, U),
+				site.ModuleSheafPresheaf.At(R, C, J, targets, tRes),
+				site.ModulePresheafModule.At(R, C, targets, tRes, U)))
 		sIso := b.Have(
 			"the source cochains identify with their active classes",
 			"module_isomorphism( "+

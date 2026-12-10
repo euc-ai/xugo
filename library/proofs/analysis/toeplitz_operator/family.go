@@ -9,7 +9,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/path_integral"
 	_ "github.com/euc-ai/xugo/library/proofs/complex/residue"
-	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_continuous"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
 	"github.com/euc-ai/xugo/library/registry"

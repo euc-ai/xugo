@@ -14,10 +14,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_first_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_sheaves"
@@ -58,7 +57,7 @@ var RootsOfUnityMultipleIn = rootsOfUnityMultipleInThm{family.Add(registry.Proof
 				curve_etale_sheaves.RootsOfUnityTorsion.At(F, l, U),
 				At(module.SmulMul, a.Term("int_ring"), unitsU, a.Term("int_of_num(n)"), a.Term("int_of_num(l)"), u),
 				At(module.SmulZero, a.Term("int_ring"), unitsU, a.Term("int_of_num(n)")),
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				int_embed.OfNumMul.At(n, l),
 				nat_arith.MulSym.At(n, l),
 				int_embed.EmbedNonneg.At(l),
@@ -103,7 +102,7 @@ var RootsOfUnityRootIn = rootsOfUnityRootInThm{family.Add(registry.ProofEntry{
 				power,
 				curve_etale_sheaves.RootsOfUnityTorsion.At(F, n, U),
 				At(module.SmulMul, a.Term("int_ring"), unitsU, a.Term("int_of_num(n)"), a.Term("int_of_num(l)"), u),
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				int_embed.OfNumMul.At(n, l),
 				nat_arith.MulSym.At(n, l),
 				int_embed.EmbedNonneg.At(l),
@@ -169,7 +168,7 @@ var RootsOfUnitySequenceExact = rootsOfUnitySequenceExactThm{family.Add(registry
 					curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(l),
 					curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(ln),
 					curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(n),
-					site.ModuleSiteSheafDef)),
+					site.ModuleSheafPresheaf)),
 			"the units",
 			"the l-th roots of unity",
 			"the l·n-th roots of unity",
@@ -198,7 +197,11 @@ var RootsOfUnitySequenceExact = rootsOfUnitySequenceExactThm{family.Add(registry
 					"module_on(int_ring, etale_units(«separableField», U)) ∧ "+
 						"module_on(int_ring, etale_roots_of_unity(«separableField», l, U)) ∧ "+
 						"module_on(int_ring, etale_roots_of_unity(«separableField», l * n, U))",
-					By(object, presheaves[0], presheaves[1], presheaves[2], site.ModuleSitePresheafDef))
+					By(
+						object,
+						site.ModulePresheafModule.Read(presheaves[0]).AsFact().At(U),
+						site.ModulePresheafModule.Read(presheaves[1]).AsFact().At(U),
+						site.ModulePresheafModule.Read(presheaves[2]).AsFact().At(U)))
 				into := b.Have(
 					"every l-th root of unity over U is an l·n-th root of unity",
 					Statement{
@@ -237,25 +240,22 @@ var RootsOfUnitySequenceExact = rootsOfUnitySequenceExactThm{family.Add(registry
 				"    «pullback», "+
 				"    λU:prod(set(A), prod(set(A), set(A))). λu:A. u)",
 			By(local, site.SiteSheafMapDef))
-		coverage := a.Have(
-			"the étale site of the curve is a coverage",
-			"coverage(«etaleSite», «etaleCovers»)",
-			By(curve_etale_site.CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
-		siteCategory := a.Have(
-			"its underlying category",
-			"category(«etaleSite»)",
-			By(coverage, site.CoverageCategory))
-		kummer := a.Conjuncts(
-			a.Unfolded(
-				GroupPremises(prime, curve_etale_sheaves.KummerSequenceExact.Read(x).At(l)),
-				site.SiteShortExactDef),
-			"the l-th roots of unity are a sheaf",
-			"the units are a sheaf",
-			"the units are a sheaf",
-			"the inclusion is a map of sheaves",
-			"the l-th power is a map of sheaves",
-			"over each object the inclusion is one-to-one with image the kernel of the l-th power",
-			"every unit is locally an l-th power")
+		coverage := curve_etale_site.EtaleSiteCoverage.Read(x)
+		siteCategory := site.CoverageCategory.Read(coverage)
+		kummer := a.Have(
+			"the Kummer sequence at l is exact",
+			"site_short_exact(int_ring, "+
+				"    «etaleSite», "+
+				"    «etaleCovers», "+
+				"    etale_roots_of_unity(«separableField», l), "+
+				"    «pullback», "+
+				"    etale_units(«separableField»), "+
+				"    «pullback», "+
+				"    etale_units(«separableField»), "+
+				"    «pullback», "+
+				"    λU:prod(set(A), prod(set(A), set(A))). λu:A. u, "+
+				"    «powerMap»(l))",
+			By(prime, curve_etale_sheaves.KummerSequenceExact.Read(x).At(l)))
 		onto := a.Have(
 			"every n-th root of unity is locally the l-th power of an l·n-th root of unity",
 			Statement{
@@ -292,7 +292,7 @@ var RootsOfUnitySequenceExact = rootsOfUnitySequenceExactThm{family.Add(registry
 					By(
 						object,
 						root,
-						kummer[6],
+						site.ShortExactLocallyOnto.Read(kummer),
 						curve_etale_sheaves.EtaleRootsOfUnityDef,
 						module_record.RestrictModuleDef))
 				lifts := b.Conjuncts(
@@ -327,7 +327,7 @@ var RootsOfUnitySequenceExact = rootsOfUnitySequenceExactThm{family.Add(registry
 								restricted := c.Have(
 									"the restriction of s along f is an n-th root of unity of the source",
 									"f.map(s) ∈ etale_roots_of_unity(«separableField», n, «etaleSite».source(f)).carrier",
-									By(root, arrow, site.ModulePresheafSets.Read(presheaves[3]), site.SitePresheafDef))
+									By(root, arrow, site.PresheafRestricts.Read(site.ModulePresheafSets.Read(presheaves[3]))))
 								u, lift := c.ObtainAs[A](
 									"an l-th root u of it among the units of the source",
 									"∃u:A. "+

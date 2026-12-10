@@ -1136,6 +1136,32 @@ var AlternatingSignSuc = alternatingSignSucThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// NegOnePowAlternatingSign — the powers of the negative of one are the
+// alternating signs: by induction on n, both are one at 0, and one step
+// further multiplies the power by −one, which negates it, and negates the
+// sign.
+var NegOnePowAlternatingSign = negOnePowAlternatingSignThm{family.Add(registry.ProofEntry{
+	Name: "NegOnePowAlternatingSign",
+	Key:  "prop_f3f173b9006412c5",
+	Build: CommRingOn.Law("∀n:num. monoid_pow(R.mul, R.one, -R.one, n) = alternating_sign(n)",
+		func(a *Argument, ring CommRingFact[on.R], n *Expr[Nat]) {
+			signIn := AlternatingSignIn.Read(ring)
+			a.Induct(n)
+			a.Base(
+				"both are one at 0",
+				Simp(Fwd(comm_monoid.MonoidPowDef), Fwd(group.AlternatingSignDef)),
+				Basic())
+			a.Step(
+				"one step further multiplies the power by −one and negates the sign",
+				func(b *Argument, ih Fact) {
+					b.Show(
+						"−one times a sign is its negation",
+						Simp(Fwd(comm_monoid.MonoidPowDef), Fwd(group.AlternatingSignDef)),
+						ByArith(ring, ih, signIn.At(b.TermAs[Nat]("n"))))
+				})
+		}),
+})}
+
 // ---------------------------------------------------------------------------
 // The ring's numerals, and the two fold laws a ring carries
 // ---------------------------------------------------------------------------

@@ -11,7 +11,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
@@ -233,7 +232,7 @@ var IntegralPrimitiveElement = integralPrimitiveElementThm{family.Add(registry.P
 			pOver, pMonic, qOver, qMonic, divides, sameDegree Fact,
 		) {
 			ring := field.RingOn.Read(F)
-			domain := integral_domain.FieldIntegralDomain.Read(F)
+			domain := field.FieldIntegralDomain.Read(F)
 			r, quotient := a.UnpackAs[Fun[Nat, A]](
 				a.Unfolded(divides, polynomial_division.PolynomialDividesDef), "r")
 			nonzero := a.Have(
@@ -482,7 +481,7 @@ var IntegralPrimitiveElement = integralPrimitiveElementThm{family.Add(registry.P
 					SInB,
 					qShape,
 					polynomial.PolynomialOverMono.At(zero, S, B, q),
-					polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(L)).At(q)))
+					polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(L)).At(q)))
 			zAlgebraic := arg.Have(
 				"q witnesses that z is algebraic over B",
 				"algebraic_over(L, B, z)",

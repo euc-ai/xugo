@@ -11,11 +11,11 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// sheafCochainKernelShortExact — a sequence of sheaves of modules with d ∘ d =
+// SheafComplexKernelShortExact — a sequence of sheaves of modules with d ∘ d =
 // 0 whose cycles are locally boundaries gives, in each degree, the short exact
 // sequence of the cycle sheaf, the term and the next cycle sheaf.
-var sheafCochainKernelShortExact = sheafCochainKernelShortExactThm{family.Add(registry.ProofEntry{
-	Name: "sheafCochainKernelShortExact", Key: "prop_e1523dbc9c4270eb",
+var SheafComplexKernelShortExact = sheafComplexKernelShortExactThm{family.Add(registry.ProofEntry{
+	Name: "SheafComplexKernelShortExact", Key: "prop_e1523dbc9c4270eb",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A, M). " +
@@ -119,7 +119,7 @@ var sheafCochainKernelShortExact = sheafCochainKernelShortExactThm{family.Add(re
 							"the two differentials are linear on U",
 							"module_homomorphism(R, F(n, U), F(n + 1, U), d(n, U)) ∧ "+
 								"module_homomorphism(R, F(n + 1, U), F((n + 1) + 1, U), d(n + 1, U))",
-							By(obj, maps0[0].At(U), maps.At(succ), site.SiteSheafMapDef.At(R, C, F1, res1, F2, res2, d1)))
+							By(obj, maps0[0].At(U), maps.At(succ), site.SheafMapLinear.At(R, C, F1, res1, F2, res2, d1, U)))
 						linear := b.Conjuncts(
 							mapsHere,
 							"first differential is linear",

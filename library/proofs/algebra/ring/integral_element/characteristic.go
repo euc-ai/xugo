@@ -17,7 +17,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
@@ -975,7 +974,7 @@ var EigenvalueIntegral = eigenvalueIntegralThm{family.Add(registry.ProofEntry{
 				jBelow,
 				nonzero,
 				kernel,
-				determinant.DeterminantDependentColumns.Read(integral_domain.FieldIntegralDomain.Read(L)).At(
+				determinant.DeterminantDependentColumns.Read(field.FieldIntegralDomain.Read(L)).At(
 					n, shifted, e, j)))
 		parts := a.Conjuncts(
 			characteristic,

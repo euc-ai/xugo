@@ -1,19 +1,69 @@
-// Normalized functions correspond to zero-forms and act by scalar weights.
+// A function's 0-form reads the function in every compatible chart; normalized
+// functions correspond to zero-forms and act by scalar weights.
 
 package differential_form
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_form"
 	"github.com/euc-ai/xugo/library/registry"
 )
+
+// FunctionFormInChart — read through a compatible chart c at the coordinates
+// of a point x of its domain, the 0-form of a function s is s(x), whatever
+// the vectors: the chart is one-to-one on its domain, so it cancels against
+// its inverse at x.
+var FunctionFormInChart = functionFormInChartThm{family.Add(registry.ProofEntry{
+	Name: "FunctionFormInChart",
+	Key:  "prop_37d25c7653849f13",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. " +
+			"∀T:set(set(A)). " +
+			"∀𝒜:set(prod(set(A), A → num → real)). " +
+			"∀s:(A → real). " +
+			"∀c:prod(set(A), A → num → real). " +
+			"∀x:A. " +
+			"∀P:(num → num → real).",
+		Hypotheses: []string{"compatible_chart⟨n⟩(T, 𝒜, c)", "x ∈ fst(c)"},
+		Conclusion: "manifold_function_form⟨n⟩(T, 𝒜, s, c, snd(c, x), P) = s(x)",
+	}, func(
+		a *Argument,
+		n *Expr[Nat],
+		T *Expr[Set[Set[A]]],
+		𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
+		s *Arrow[A, Real],
+		c *Expr[Prod[Set[A], Fun2[A, Nat, Real]]],
+		x *Expr[A],
+		P *Expr[Fun2[Nat, Nat, Real]],
+		compatible, inDomain Fact,
+	) {
+		injective := a.Have(
+			"the chart c is one-to-one on its domain",
+			"injective_on(fst(c), snd(c))",
+			By(compatible, smooth_manifold.CompatibleChartDef, smooth_manifold.ChartInjective))
+		domain := a.TermAs[Set[A]]("fst(c)")
+		chart := a.TermAs[Fun2[A, Nat, Real]]("snd(c)")
+		a.Show(
+			"the coordinates of x lie in the chart image, and the chart cancels against its inverse at x",
+			Simp(Fwd(FunctionFormDef)),
+			By(
+				compatible,
+				inDomain,
+				injective,
+				set_image.FunInImage.At(chart, domain, x),
+				functions.InverseOnLeft.At(domain, chart, x)))
+	}),
+})}
 
 var FunctionForm = functionFormThm{family.Add(registry.ProofEntry{
 	Name: "FunctionForm",
 	Key:  "prop_31ba35c8ff118d99",
 	Deps: []registry.EntryLike{
 		FunctionFormDef,
+		FunctionFormInChart,
 		FormOnDef,
 		smooth_manifold.SmoothFunctionDef,
 		vec_form.FormZeroDegree,
@@ -24,9 +74,9 @@ var FunctionForm = functionFormThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{"smooth_manifold_function⟨n⟩(T, 𝒜, f)"},
 		Conclusion: "manifold_form_on⟨n⟩(T, 𝒜, 0, manifold_function_form⟨n⟩(T, 𝒜, f))",
 	},
-		"In each compatible chart the scalar coordinate function is smooth and matrix-independent, "+
-			"so FormZeroDegree makes it a zero-form. On overlaps the inverse-chart identities give "+
-			"exactly the same base value; degree-zero pullback has no vector columns."),
+		"In each compatible chart the scalar coordinate function is smooth and matrix-independent, so "+
+			"FormZeroDegree makes it a zero-form. On overlaps the inverse-chart identities give exactly "+
+			"the same base value (FunctionFormInChart); degree-zero pullback has no vector columns."),
 })}
 
 var FormZeroDegree = formZeroDegreeThm{family.Add(registry.ProofEntry{
@@ -38,6 +88,7 @@ var FormZeroDegree = formZeroDegreeThm{family.Add(registry.ProofEntry{
 		"empty-domain components, and the unique scalar is the everywhere-zero function.",
 	Deps: []registry.EntryLike{
 		FunctionFormDef,
+		FunctionFormInChart,
 		FormOnDef,
 		smooth_manifold.SmoothFunctionDef,
 		smooth_manifold.AtlasDef,
@@ -56,10 +107,11 @@ var FormZeroDegree = formZeroDegreeThm{family.Add(registry.ProofEntry{
 			"    (∀g:(A → real). " +
 			"        smooth_manifold_function⟨n⟩(T, 𝒜, g) ∧ ω = manifold_function_form⟨n⟩(T, 𝒜, g) ⇒ g = f)",
 	},
-		"At each carrier point read the matrix-independent zero-form value in any active chart "+
-			"and put zero off the carrier. The overlap equation makes the value independent of the "+
-			"chart, and the chart coefficients give scalar smoothness. The atlas cover determines "+
-			"every carrier value, while scalar normalization gives uniqueness outside it."),
+		"At each carrier point read the matrix-independent zero-form value in any active chart and "+
+			"put zero off the carrier. The overlap equation makes the value independent of the chart, "+
+			"and the chart coefficients give scalar smoothness. The 0-form of the function reads that "+
+			"value in every compatible chart (FunctionFormInChart), so it is ω. The atlas cover "+
+			"determines every carrier value, while scalar normalization gives uniqueness outside it."),
 })}
 
 var WeightAsWedge = weightAsWedgeThm{family.Add(registry.ProofEntry{
@@ -70,6 +122,7 @@ var WeightAsWedge = weightAsWedgeThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		WeightDef,
 		FunctionFormDef,
+		FunctionFormInChart,
 		WedgeDef,
 		vec_form.WedgeDef,
 		vec_form.FormZeroDegree,
@@ -87,9 +140,9 @@ var WeightAsWedge = weightAsWedgeThm{family.Add(registry.ProofEntry{
 		Conclusion: "manifold_form_weight⟨n⟩(T, 𝒜, f, ω) = " +
 			"manifold_form_wedge⟨n⟩(T, 𝒜, 0, k, manifold_function_form⟨n⟩(T, 𝒜, f), ω)",
 	},
-		"For degrees zero and k the shuffle sum has one split, with the empty first block. "+
-			"Its zero-form factor is the base scalar value, so the wedge equals pointwise "+
-			"weighting; both definitions have the same inactive-chart and exterior normalization."),
+		"For degrees zero and k the shuffle sum has one split, with the empty first block. Its "+
+			"zero-form factor is the base scalar value (FunctionFormInChart), so the wedge equals "+
+			"pointwise weighting; both definitions have the same inactive-chart and exterior normalization."),
 })}
 
 var WeightForm = weightFormThm{family.Add(registry.ProofEntry{

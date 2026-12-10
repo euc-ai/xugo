@@ -86,7 +86,7 @@ var FieldEtaleSitePointOn = fieldEtaleSitePointOnThm{family.Add(registry.ProofEn
 						pushed := b.Have(
 							"the identity preserves the given lift",
 							"field_etale_push(field_etale_site(M, K).identity(field_etale_site(M, K).source(f)), y) = y",
-							By(given, object, b.Unfolded(copre, site_points.SiteCopresheafDef)))
+							By(given, object, site_points.CopresheafIdentity.Read(copre)))
 						pointedIdentity := b.Have(
 							"the identity is an arrow of the point from the lift y to itself",
 							"site_point_arrow(field_etale_site(M, K), "+

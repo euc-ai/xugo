@@ -16,6 +16,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/carrier"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
@@ -50,6 +51,8 @@ var OverlapRefineDelete = overlapRefineDeleteThm{family.Add(registry.ProofEntry{
 			Simp(
 				Fwd(OverlapRefineDef),
 				Fwd(cech_complex.OverlapDeleteDef),
+				Fwd(carrier.TupleTakeDef),
+				Fwd(carrier.TupleDeleteDef),
 				Fwd(pairs.Fst),
 				Fwd(pairs.Snd),
 				Fwd(pairs.PairEq)),
@@ -366,10 +369,7 @@ var cechTupleMapLinear = cechTupleMapLinearThm{family.Add(registry.ProofEntry{
 		φ *Arrow[overlapTuple, overlapTuple],
 		presheaf, inMorphisms, inMorphismsPrime, tuples, pullbacks Fact,
 	) {
-		category := a.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef))
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
 		cochains := a.Have(
 			"a cochain of degree m on S, read at φ, is a cochain of degree n on S'",
 			Statement{
@@ -699,10 +699,7 @@ var CechRefinementLinear = cechRefinementLinearThm{family.Add(registry.ProofEntr
 			"the refinement")
 		modulePresheaf, sConsistsArrows, sConsistsArrows2, refinement :=
 			hypotheses[0], hypotheses[1], hypotheses[2], hypotheses[3]
-		category := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(modulePresheaf), site.SitePresheafDef))
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(modulePresheaf)).AsFact()
 		read := b.Have(
 			"reading a cochain of degree n at the refined tuples is linear",
 			"module_homomorphism(R, «from», «to», «read at the refined tuples»)",
@@ -846,15 +843,7 @@ var CechRefinementCochainMap = cechRefinementCochainMapThm{family.Add(registry.P
 			"the refinement")
 		modulePresheaf, sConsistsArrows, sConsistsArrows2, refinement :=
 			hypotheses[0], hypotheses[1], hypotheses[2], hypotheses[3]
-		category := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(modulePresheaf), site.SitePresheafDef))
-		terms := b.Have(
-			"the terms of the Čech complex are the cochains",
-			"«cechRefined».terms = site_cech_terms(C, F, res, S)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
-			Basic())
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(modulePresheaf)).AsFact()
 		commute := b.Have(
 			"refining commutes with each coface",
 			Statement{
@@ -874,7 +863,7 @@ var CechRefinementCochainMap = cechRefinementCochainMapThm{family.Add(registry.P
 				cochain := c.Have(
 					"u is a cochain of degree n on S",
 					"u ∈ site_cech_terms(C, F, res, S, n)",
-					By(ranges, terms))
+					By(ranges, cech_complex.SiteCechComplexTerms.At(R, C, F, res, S)))
 				coface := c.TermAs[Fun[overlapTuple, D]]("«coface»(n, i, u)")
 				face := c.Have(
 					"its coface is a cochain of degree n + 1",
@@ -1022,16 +1011,9 @@ var CechRefinementDifferential = cechRefinementDifferentialThm{family.Add(regist
 			"the square of the cochain map at α",
 			By(
 				given,
-				b.Have(
-					"the two complexes have the cochains as terms and the face sums as differentials",
-					"site_cech_complex(R, C, F, res, S).terms = site_cech_terms(C, F, res, S) ∧ "+
-						"site_cech_complex(R, C, F, res, S).d = site_cech_differential(R, C, F, S) ∧ "+
-						"site_cech_complex(R, C, F, res, S').d = site_cech_differential(R, C, F, S')",
-					Simp(
-						Fwd(cech_complex.SiteCechComplexDef),
-						Fwd(chain_complex.ComplexTermsDef),
-						Fwd(chain_complex.ComplexDifferentialDef)),
-					Basic()),
+				cech_complex.SiteCechComplexTerms.At(R, C, F, res, S),
+				cech_complex.SiteCechComplexDifferential.At(R, C, F, res, S),
+				cech_complex.SiteCechComplexDifferential.At(R, C, F, res, SPrime),
 				cochain_complex.CochainMapSquare.At(R,
 					b.TermAs[chain_complex.ComplexOps[B, Fun[overlapTuple, D]]]("site_cech_complex(R, C, F, res, S)"),
 					b.TermAs[chain_complex.ComplexOps[B, Fun[overlapTuple, D]]]("site_cech_complex(R, C, F, res, S')"),

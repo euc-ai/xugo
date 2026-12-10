@@ -12,7 +12,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -99,7 +98,7 @@ var AlgebraicExtensionBound = algebraicExtensionBoundThm{family.Add(registry.Pro
 					"the finite root set is countable and admits a cover",
 					By(
 						guard,
-						polynomial_roots.RootBound.Read(integral_domain.FieldIntegralDomain.Read(L)).At(p),
+						polynomial_roots.RootBound.Read(field.FieldIntegralDomain.Read(L)).At(p),
 						cardinal.FiniteCountable.At(roots),
 						cardinal.CountableCover.At(roots)))
 			}))

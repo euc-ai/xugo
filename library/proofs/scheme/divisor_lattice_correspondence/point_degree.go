@@ -21,7 +21,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/biaffine_rational_point"
 	"github.com/euc-ai/xugo/library/proofs/scheme/closed_divisor"
@@ -605,7 +605,7 @@ var ClosedPointPowerDegree = closedPointPowerDegreeThm{family.Add(registry.Proof
 									adds.At(natural, one, c.TermAs[Int]("suc(d)")),
 									atOne,
 									ih,
-									int_real_lift.RightDistrib.At(natural, one, c.TermAs[Int]("«scPointDegree»(P)"))))
+									int_ring.RightDistrib.At(natural, one, c.TermAs[Int]("«scPointDegree»(P)"))))
 						})
 				}))
 			a.Cases(a.TermAs[Bool]("&0 ≤ n"))

@@ -199,7 +199,7 @@ var godementSplitAugmentationAcyclic = godementSplitAugmentationAcyclicThm{famil
 				lower := c.Have(
 					"over U the contraction v is linear",
 					"module_homomorphism(R, «godementTerm»(n + 1, U), «godementTerm»(n, U), v(U))",
-					By(in, c.Unfolded(vMap, site.SiteSheafMapDef)))
+					By(in, site.SheafMapLinear.Read(vMap).AsFact().At(U)))
 				faces := c.Have(
 					"over U the cofaces out of degree n + 1 carry sections to sections",
 					Statement{
@@ -234,7 +234,7 @@ var godementSplitAugmentationAcyclic = godementSplitAugmentationAcyclicThm{famil
 								"    «godementTerm»(n + 1, U), "+
 								"    «godementTerm»(n + 1 + 1, U), "+
 								"    «classCoface»(n + 1, i, U))",
-							By(in, d.Unfolded(natural, site.SiteSheafMapDef)))
+							By(in, site.SheafMapLinear.Read(natural).AsFact().At(U)))
 						d.Show(
 							"a linear map carries sections to sections",
 							By(bound, module_homomorphism.HomIn.Read(component).AsFact().At(y)))
@@ -287,7 +287,7 @@ var godementSplitAugmentationAcyclic = godementSplitAugmentationAcyclicThm{famil
 								faces,
 								sums,
 								module_homomorphism.HomIn.Read(lower),
-								d.Unfolded(wMap, site.SiteSheafMapDef),
+								site.SheafMapLinear.Read(wMap).AsFact().At(U),
 								commutes,
 								splitsLast,
 								cycle,

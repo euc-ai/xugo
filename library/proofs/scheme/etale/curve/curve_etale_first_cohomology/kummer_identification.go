@@ -15,11 +15,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/kummer_pair"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
@@ -82,17 +81,7 @@ var KummerIdentification = kummerIdentificationThm{family.Add(registry.ProofEntr
 		Φ *Arrow[firstClass, pairClassClass],
 		prime, iso Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
-		sub := curveX.Subfield
-		curve := curveX.Smooth
+		line := geometric_curve.ReadGeometricOverLine(a, x)
 		rootsFirst := a.TermAs[ModuleOps[Int, firstClass]](
 			"«firstCohomology»(etale_roots_of_unity(«separableField», n), «geometricBase»)")
 		unitsFirst := a.TermAs[ModuleOps[Int, firstClass]]("«unitsFirst»")
@@ -151,7 +140,7 @@ var KummerIdentification = kummerIdentificationThm{family.Add(registry.ProofEntr
 			By(
 				iso,
 				power,
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				At(
 					module_homomorphism.IsomorphismScalarKernel,
 					a.Term("int_ring"),
@@ -187,23 +176,12 @@ var KummerIdentification = kummerIdentificationThm{family.Add(registry.ProofEntr
 			"n is positive, its multiple of one being nonzero",
 			"0 < n",
 			By(prime, comm_monoid.MonoidPowDef, nat_order.PosIffNonzero))
-		geo := a.Conjuncts(
-			GroupPremises(sub, curve, geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t)),
-			"the geometric field is a subfield of M",
-			"the geometric function field is a field",
-			"over it the geometric curve lies over its line",
-			"the overlap lies in the geometric field",
-			"the overlap is biaffine")
-		fieldG := geo[1]
+		fieldG, overlapIn, biaffine := line.Field, line.OverlapIn, line.Biaffine
 		ringG := a.Have(
 			"the ring of the geometric function field is the geometric ring",
 			"field_ring(«geometricFunctionField») = «geometricRing»",
-			By(field.RestrictFieldRing.At(
-				a.TermAs[FieldOps[A]]("X.ambient"), a.TermAs[Set[A]]("«geometricField»"))))
-		chart0, chart1, overlap :=
-			a.TermAs[Set[A]]("«geometricChart0»"),
-			a.TermAs[Set[A]]("«geometricChart1»"),
-			a.TermAs[Set[A]]("«geometricOverlap»")
+			By(field.RestrictFieldRing.At(a.TermAs[FieldOps[A]]("X.ambient"), line.Geometric)))
+		chart0, chart1, overlap, t := line.Chart0, line.Chart1, line.Overlap, line.Coordinate
 		kummer := a.Have(
 			"first components carry the Kummer classes of level n one-to-one "+
 				"onto the n-torsion of the Picard group, both abelian groups",
@@ -216,8 +194,8 @@ var KummerIdentification = kummerIdentificationThm{family.Add(registry.ProofEntr
 				Case(
 					"the Kummer classes of level n are an abelian group",
 					By(
-						geo[3],
-						geo[4],
+						overlapIn,
+						biaffine,
 						ringG,
 						kummer_pair.KummerClassGroup.Read(fieldG).At(chart0, chart1, overlap, t, n))),
 				Case(
@@ -226,8 +204,8 @@ var KummerIdentification = kummerIdentificationThm{family.Add(registry.ProofEntr
 				Case(
 					"first components are a homomorphism to them",
 					By(
-						geo[3],
-						geo[4],
+						overlapIn,
+						biaffine,
 						ringG,
 						kummer_pair.KummerPicSequence.Read(fieldG).At(chart0, chart1, overlap, t, n))),
 				Case(
@@ -237,8 +215,8 @@ var KummerIdentification = kummerIdentificationThm{family.Add(registry.ProofEntr
 				Case(
 					"with the n-torsion of the Picard group as image",
 					By(
-						geo[3],
-						geo[4],
+						overlapIn,
+						biaffine,
 						ringG,
 						kummer_pair.KummerPicSequence.Read(fieldG).At(chart0, chart1, overlap, t, n)))))
 		firstComponents := a.Have(

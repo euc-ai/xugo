@@ -181,6 +181,114 @@ var ShortExactIsomorphism = shortExactIsomorphismThm{family.Add(registry.ProofEn
 	}),
 })}
 
+// CokernelAlongIsomorphisms — a homomorphism onto K whose kernel is the image
+// of q presents K as the cokernel of q, and isomorphisms α and β that carry d
+// to q carry the presentation back: T after α is a homomorphism onto K whose
+// kernel is the image of d. The row Y → X → K is exact at X because α, β and
+// the identity of K carry it onto the exact row Y' → X' → K
+// (ExactAtIsomorphism), and T after α is onto as α is onto X'.
+var CokernelAlongIsomorphisms = cokernelAlongIsomorphismsThm{family.Add(registry.ProofEntry{
+	Name: "CokernelAlongIsomorphisms",
+	Key:  "prop_c2a6162514501f43",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). " +
+			"∀X:module_ops(A, B). " +
+			"∀X':module_ops(A, C). " +
+			"∀Y:module_ops(A, D). " +
+			"∀Y':module_ops(A, E). " +
+			"∀K:module_ops(A, F). " +
+			"∀α:(B → C). " +
+			"∀β:(D → E). " +
+			"∀d:(D → B). " +
+			"∀q:(E → C). " +
+			"∀T:(C → F).",
+		Hypotheses: []string{
+			"module_isomorphism(R, X, X', α)",
+			"module_isomorphism(R, Y, Y', β)",
+			"module_homomorphism(R, Y, X, d)",
+			"module_homomorphism(R, Y', X', q)",
+			"∀y:D. y ∈ Y.carrier ⇒ α(d(y)) = q(β(y))",
+			"module_homomorphism(R, X', K, T)",
+			"image(T, X'.carrier) = K.carrier",
+			"group_kernel(K.zero, X'.carrier, T) = image(q, Y'.carrier)",
+		},
+		Conclusion: "module_homomorphism(R, X, K, T ∘ α) ∧ " +
+			"image(T ∘ α, X.carrier) = K.carrier ∧ " +
+			"group_kernel(K.zero, X.carrier, T ∘ α) = image(d, Y.carrier)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		X *Expr[ModuleOps[A, B]],
+		X_ *Expr[ModuleOps[A, C]],
+		Y *Expr[ModuleOps[A, D]],
+		Y_ *Expr[ModuleOps[A, E]],
+		K *Expr[ModuleOps[A, F]],
+		α *Arrow[B, C],
+		β *Arrow[D, E],
+		d *Arrow[D, B],
+		q *Arrow[E, C],
+		T *Arrow[C, F],
+		αIso, βIso, dLinear, qLinear, square, tLinear, tOnto, tKernel Fact,
+	) {
+		αParts := a.Conjuncts(
+			a.Unfolded(αIso, ModuleIsomorphismDef),
+			"α is linear",
+			"one-to-one",
+			"and onto X'")
+		linear := a.Have(
+			"T after α is linear, a composite of homomorphisms",
+			"module_homomorphism(R, X, K, T ∘ α)",
+			By(αParts[0], tLinear, HomCompose.At(R, X, X_, K, α, T)))
+		right := a.Have(
+			"the identity of K commutes with T after α",
+			"∀x:B. x ∈ X.carrier ⇒ identity_map((T ∘ α)(x)) = T(α(x))",
+			By(functions.IdentityApply, functions.ComposeApply))
+		below := a.Have(
+			"the row Y' → X' → K is exact at X', the kernel of T being the image of q",
+			"exact_at(K.zero, Y'.carrier, X'.carrier, q, T)",
+			By(tKernel, ExactAtDef))
+		above := a.Have(
+			"so the row Y → X → K is exact at X, carried onto that row by β, α and the identity of K",
+			"exact_at(K.zero, Y.carrier, X.carrier, d, T ∘ α)",
+			By(
+				dLinear,
+				linear,
+				qLinear,
+				tLinear,
+				βIso,
+				αIso,
+				HomTarget.Read(tLinear),
+				IsomorphismIdentity.At(R, K),
+				square,
+				right,
+				below,
+				ExactAtIsomorphism.At(
+					R,
+					Y,
+					X,
+					K,
+					Y_,
+					X_,
+					K,
+					d,
+					a.TermAs[Fun[B, F]]("T ∘ α"),
+					q,
+					T,
+					β,
+					α,
+					a.TermAs[Fun[F, F]]("identity_map"))))
+		a.Show(
+			"so its kernel is the image of d, and it is onto: α is onto X', T onto K",
+			By(
+				linear,
+				above,
+				ExactAtDef,
+				αParts[2],
+				tOnto,
+				set_image.ImageCompose.At(T, α, a.TermAs[Set[B]]("X.carrier"))))
+	}),
+})}
+
 // TransportedModuleIsomorphism — a map onto a module that is injective on a
 // module record's carrier and carries its zero, sums, negatives and scalar
 // multiples to those of the module is an isomorphism: the module laws come

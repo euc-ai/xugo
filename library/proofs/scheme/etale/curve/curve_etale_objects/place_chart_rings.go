@@ -76,15 +76,8 @@ var PlaceChartRings = placeChartRingsThm{family.Add(registry.ProofEntry{
 		U *Expr[etaleChart],
 		isObject Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		t := curveX.Coordinate
-		F := a.TermAs[FieldOps[A]]("«separableField»")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-		siteField := a.Have(
-			"the ambient field is a field",
-			"field_on(«separableField»)",
-			By(SeparableFieldOn.Read(curveFact)))
+		base := ReadEtaleBase(a, curveFact)
+		F, t, chart0, chart1 := base.Separable, base.Coordinate, base.Chart0, base.Chart1
 		pair := a.Have(
 			"an object is a chart pair over the base",
 			"etale_chart_pair(«separableField», X.coordinate, «geometricChart0», «geometricChart1», U)",
@@ -109,10 +102,15 @@ var PlaceChartRings = placeChartRingsThm{family.Add(registry.ProofEntry{
 			"subfield(«separableField», etale_chart_field(«separableField», U))",
 			By(
 				pair,
-				EtaleChartPairRings.Read(siteField).At(t, chart0, chart1, U),
-				ChartFieldSubfield.Read(siteField).At(U)))
+				EtaleChartPairRings.Read(base.Field).At(t, chart0, chart1, U),
+				ChartFieldSubfield.Read(base.Field).At(U)))
 		a.Show(
 			"the rings of the chart pair, read at the curve",
-			By(siteField, pair, EtaleChartPairRings.Read(siteField).At(t, chart0, chart1, U), units, fieldOfU))
+			By(
+				base.Field,
+				pair,
+				EtaleChartPairRings.Read(base.Field).At(t, chart0, chart1, U),
+				units,
+				fieldOfU))
 	}),
 })}

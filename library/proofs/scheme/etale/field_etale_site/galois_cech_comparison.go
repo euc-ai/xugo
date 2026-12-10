@@ -21,7 +21,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/group_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
@@ -37,7 +36,9 @@ type galoisGroupCochain = Fun[galoisTuple, D]
 
 // galoisComparisonLinear — in each degree the comparison map from the Čech
 // cochains of the cover of L by L' to the cochains of Gal(L'/L) with values in
-// the sections over L' is linear.
+// the sections over L' is linear: at a group tuple it is the evaluation at the
+// tuple's component, linear into the sections over L', and off the group
+// tuples it is zero.
 var galoisComparisonLinear = galoisComparisonLinearThm{family.Add(registry.ProofEntry{
 	Name: "galoisComparisonLinear", Key: "prop_8b1fcc0a774f5807",
 	Build: family.Theorem(Statement{
@@ -59,11 +60,7 @@ var galoisComparisonLinear = galoisComparisonLinearThm{family.Add(registry.Proof
 			{Name: "cover", Text: "{«iota»}"},
 			{Name: "automorphism", Text: "λσ:permutation(A). field_etale_morphism(L', L', permutation_map(σ))"},
 			{Name: "galoisAction", Text: "λσ:permutation(A). res(«automorphism»(σ))"},
-			{Name: "W", Text: "λt:prod(num, " +
-				"        num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))). " +
-				"    overlap_source(field_etale_site(M, K), t)"},
 			{Name: "tuple", Text: "λu:(num → permutation(A)). galois_overlap_tuple(L, L', n, u)"},
-			{Name: "tuples", Text: "overlap_tuples(field_etale_site(M, K), «cover», n)"},
 			{Name: "cech", Text: "site_cech_complex(R, field_etale_site(M, K), F, res, «cover»)"},
 			{Name: "groupCochains", Text: "group_cochain_complex(R, " +
 				"    galois_group(M, L, L'), " +
@@ -72,7 +69,6 @@ var galoisComparisonLinear = galoisComparisonLinearThm{family.Add(registry.Proof
 			{Name: "degree", Text: "complex_module(«cech», n)"},
 			{Name: "gdegree", Text: "complex_module(«groupCochains», n)"},
 			{Name: "gTuples", Text: "group_tuples(galois_group(M, L, L'), n)"},
-			{Name: "terms", Text: "site_cech_terms(field_etale_site(M, K), F, res, «cover», n)"},
 			{Name: "comparison", Text: "galois_cech_comparison(M, L, L', F(L').zero)"},
 			{Name: "read", Text: "«comparison»(n)"},
 		},
@@ -89,19 +85,10 @@ var galoisComparisonLinear = galoisComparisonLinearThm{family.Add(registry.Proof
 		M := a.TermAs[FieldOps[A]]("M")
 		C := a.TermAs[category.CategoryOps[Set[A], fieldEtaleArrow]]("field_etale_site(M, K)")
 		cover := a.TermAs[Set[fieldEtaleArrow]]("«cover»")
-		tuples := a.TermAs[Set[galoisTuple]]("«gTuples»")
 		inc := a.Have(
 			"the singleton cover contains a site arrow",
 			"«cover» ⊆ field_etale_site(M, K).morphisms",
 			BySets(ambient, lo, eo, le, At(FieldEtaleInclusionArrow, M, K, L, LPrime)))
-		cechModule := a.Have(
-			"the source degree is a module",
-			"module_on(R, «degree»)",
-			By(presheaf, inc, At(cech_complex.CechDegreeModuleOn, R, C, F, res, cover, n)))
-		sectionModule := a.Have(
-			"sections over L' form a module",
-			"module_on(R, F(L'))",
-			By(eo, a.Unfolded(presheaf, site.ModuleSitePresheafDef)))
 		groupRecord := a.Have(
 			"the target degree is the module of functions on group tuples",
 			"«gdegree» = function_module(F(L'), «gTuples»)",
@@ -110,217 +97,64 @@ var galoisComparisonLinear = galoisComparisonLinearThm{family.Add(registry.Proof
 				Fwd(chain_complex.ComplexModuleDef),
 				Fwd(function_module.FunctionModuleDef)),
 			Refl())
-		groupModule := a.Have(
-			"the target degree is a module",
-			"module_on(R, «gdegree»)",
-			By(groupRecord, function_module.FunModuleOn.Read(sectionModule).AsFact().At(tuples)))
-		cechOps := a.Conjuncts(
-			a.Have(
-				"the degree carrier and its operations on components",
-				"«degree».carrier = «terms» ∧ "+
-					"(∀t:prod(num, num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))). "+
-					"    t ∈ «tuples» ⇒ "+
-					"    (∀α β:(prod(num, "+
-					"                num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))) → "+
-					"            D). "+
-					"        «degree».add(α, β)(t) = F(«W»(t)).add(α(t), β(t))) ∧ "+
-					"    (∀r:B. "+
-					"    ∀α:(prod(num, num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))) → "+
-					"            D). "+
-					"        «degree».smul(r, α)(t) = F(«W»(t)).smul(r, α(t))))",
-				By(At(cech_complex.CechDegreeOperations, R, C, F, res, cover, n))),
-			"the source carrier",
-			"the source operations")
-		component := a.Have(
-			"an active group tuple names an overlap tuple over L'",
-			"∀u:(num → permutation(A)). u ∈ «gTuples» ⇒ «tuple»(u) ∈ «tuples» ∧ «W»(«tuple»(u)) = L'",
+		evaluations := a.Have(
+			"at a group tuple, evaluation at its component is linear into the sections over L'",
+			Statement{
+				Binders:    "∀u:(num → permutation(A)).",
+				Hypotheses: []string{"u ∈ «gTuples»"},
+				Conclusion: "module_homomorphism(R, " +
+					"    «degree», " +
+					"    F(L'), " +
+					"    λα:(prod(num, num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))) → " +
+					"            D). " +
+					"        α(«tuple»(u)))",
+			},
 			Derive(func(b *Argument) {
-				u := b.FixAs[Fun[Nat, Permutation[A]]]("u")
+				u := b.FixAs[galoisTuple]("u")
 				b.Show(
-					"a Galois component is an overlap with source L'",
+					"the component is an overlap tuple over L', where evaluation is linear",
 					By(
 						ambient,
 						lo,
 						eo,
 						le,
 						b.Assume(),
+						presheaf,
+						inc,
 						At(galoisOverlapComponentTuple, M, K, L, LPrime, n, u),
-						At(galoisOverlapComponentSource, M, K, L, LPrime, n, u)))
+						At(galoisOverlapComponentSource, M, K, L, LPrime, n, u),
+						cech_complex.CechEvaluationLinear.At(R, C, F, res, cover, n,
+							b.TermAs[fieldEtaleOverlap]("«tuple»(u)"))))
 			}))
 		a.Show(
-			"evaluation on the Galois components is linear",
-			Simp(Fwd(module_homomorphism.ModuleHomomorphismDef)),
-			SplitConjAll(
-				Case(
-					"the Čech degree is a module",
-					By(cechModule)),
-				Case(
-					"the group degree is a module",
-					By(groupModule)),
-				Case(
-					"evaluation belongs to the group degree",
-					Derive(func(b *Argument) {
-						α := b.FixAs[galoisCechCochain]("α")
-						in := b.Assume()
-						sectionValues := b.Have(
-							"the cochain takes section values at overlap tuples",
-							Statement{
-								Binders: "∀t:prod(num, " +
-									"        num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))).",
-								Hypotheses: []string{
-									"t ∈ «tuples»",
-								},
-								Conclusion: "α(t) ∈ F(«W»(t)).carrier",
-							},
-							By(in, cechOps[0], At(cech_complex.InSiteCechTerms, C, F, res, cover, n, α)))
-						z := group.OneIn.Read(module.AddGroupOn.Read(sectionModule))
-						normalized := b.Have(
-							"retain values on Galois tuples and prescribe zero elsewhere",
-							"(∀u:(num → permutation(A)). «read»(α, u) ∈ F(L').carrier) ∧ "+
-								"(∀u:(num → permutation(A)). u ∉ «gTuples» ⇒ «read»(α, u) = F(L').zero)",
-							SplitConjAll(
-								Case(
-									"each comparison value is a section over L'",
-									Derive(func(c *Argument) {
-										u := c.FixAs[Fun[Nat, Permutation[A]]]("u")
-										t := c.TermAs[fieldEtaleOverlap]("«tuple»(u)")
-										c.Cases(c.Term("u ∈ «gTuples»"))
-										c.When(
-											"this group tuple is active",
-											func(d *Argument, active Fact) {
-												d.Show(
-													"evaluate at the component",
-													Simp(Fwd(GaloisCechComparisonDef)),
-													By(active, component.At(u), sectionValues.At(t)))
-											})
-										c.Otherwise(
-											"this group tuple is outside the support",
-											func(d *Argument, off Fact) {
-												d.Show(
-													"read the section zero",
-													Simp(Fwd(GaloisCechComparisonDef)),
-													By(off, z))
-											})
-									})),
-								Case(
-									"the comparison is zero off the tuples",
-									Derive(func(c *Argument) {
-										c.FixAs[Fun[Nat, Permutation[A]]]("u")
-										c.Show(
-											"the conditional vanishes off the tuples",
-											Simp(Fwd(GaloisCechComparisonDef)),
-											By(c.Assume()))
-									}))))
-						b.Show(
-							"the normalized comparison function lies in the target carrier",
-							Simp(Fwd(function_module.FunModuleDef)),
-							Simp(
-								Fwd(set_basic.SetMemberDef.Inst[galoisGroupCochain]()),
-								Fwd(set_basic.SetComprehensionDef.Inst[galoisGroupCochain]()),
-								Fwd(set_basic.ComprehensionSpecDef.Inst[galoisGroupCochain]())),
-							Derive(func(c *Argument) {
-								c.Take(c.TermAs[galoisGroupCochain]("«read»(α)"))
-								c.Show(
-									"the comparison is its own representative in the normalized carrier",
-									By(normalized))
-							}))
-					})),
-				Case(
-					"evaluation preserves addition",
-					Derive(func(b *Argument) {
-						b.FixAs[galoisCechCochain]("α")
-						b.FixAs[galoisCechCochain]("β")
-						b.Assume()
-						b.Do(Funext(), Derive(func(c *Argument) {
-							u := c.FixAs[Fun[Nat, Permutation[A]]]("u")
-							t := c.TermAs[fieldEtaleOverlap]("«tuple»(u)")
-							c.Cases(c.Term("u ∈ «gTuples»"))
-							c.When(
-								"this group tuple is active",
-								func(d *Argument, active Fact) {
-									read := d.Have(
-										"the source sum reads the section sum at L'",
-										"«degree».add(α, β)(«tuple»(u)) = F(L').add(α(«tuple»(u)), β(«tuple»(u)))",
-										By(active, component.At(u), cechOps[1].At(t)))
-									d.Show(
-										"the target sum uses the same section addition",
-										Simp(
-											Fwd(function_module.FunctionModuleDef),
-											Fwd(module_record.ModAddDef),
-											Fwd(function_module.FunAddDef),
-											Fwd(GaloisCechComparisonDef)),
-										By(active, read))
-								})
-							c.Otherwise(
-								"this group tuple is outside the support",
-								func(d *Argument, off Fact) {
-									zero := d.Have(
-										"the two zero sections add to zero",
-										"F(L').add(F(L').zero, F(L').zero) = F(L').zero",
-										By(
-											group.OneIn.Read(module.AddGroupOn.Read(sectionModule)),
-											group.LeftIdentityOn.Read(module.AddGroupOn.Read(sectionModule))))
-									d.Show(
-										"both comparison values vanish",
-										Simp(
-											Fwd(function_module.FunctionModuleDef),
-											Fwd(module_record.ModAddDef),
-											Fwd(function_module.FunAddDef),
-											Fwd(GaloisCechComparisonDef)),
-										By(off, zero))
-								})
-						}))
-					})),
-				Case(
-					"evaluation preserves scaling",
-					Derive(func(b *Argument) {
-						r := b.FixAs[B]("r")
-						b.FixAs[galoisCechCochain]("α")
-						scalar := b.Assume()
-						b.Do(Funext(), Derive(func(c *Argument) {
-							u := c.FixAs[Fun[Nat, Permutation[A]]]("u")
-							t := c.TermAs[fieldEtaleOverlap]("«tuple»(u)")
-							c.Cases(c.Term("u ∈ «gTuples»"))
-							c.When(
-								"this group tuple is active",
-								func(d *Argument, active Fact) {
-									read := d.Have(
-										"the source multiple reads the section multiple at L'",
-										"«degree».smul(r, α)(«tuple»(u)) = F(L').smul(r, α(«tuple»(u)))",
-										By(active, component.At(u), cechOps[1].At(t)))
-									d.Show(
-										"the target multiple uses the same section scaling",
-										Simp(
-											Fwd(function_module.FunctionModuleDef),
-											Fwd(module_record.ModSmulDef),
-											Fwd(function_module.FunSmulDef),
-											Fwd(GaloisCechComparisonDef)),
-										By(active, read))
-								})
-							c.Otherwise(
-								"this group tuple is outside the support",
-								func(d *Argument, off Fact) {
-									zero := d.Have(
-										"scaling the zero section yields zero",
-										"F(L').smul(r, F(L').zero) = F(L').zero",
-										By(scalar, module.SmulZero.Read(sectionModule).AsFact().At(r)))
-									d.Show(
-										"both comparison values vanish",
-										Simp(
-											Fwd(function_module.FunctionModuleDef),
-											Fwd(module_record.ModSmulDef),
-											Fwd(function_module.FunSmulDef),
-											Fwd(GaloisCechComparisonDef)),
-										By(off, zero))
-								})
-						}))
-					}))))
+			"by its definition the comparison evaluates at the components and is zero off the group tuples",
+			Simp(Fwd(GaloisCechComparisonDef)),
+			By(
+				groupRecord,
+				presheaf,
+				inc,
+				cech_complex.CechDegreeModuleOn.At(R, C, F, res, cover, n),
+				eo,
+				site.ModulePresheafModule.Read(presheaf).AsFact().At(LPrime),
+				evaluations,
+				function_module.PaddedFamilyHom.At(R,
+					a.TermAs[ModuleOps[B, galoisCechCochain]]("«degree»"),
+					F.Apply(LPrime),
+					a.TermAs[Set[galoisTuple]]("«gTuples»"),
+					a.TermAs[Fun2[galoisTuple, galoisCechCochain, D]](
+						"λu:(num → permutation(A)). "+
+							"λα:(prod(num, num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))) → D). "+
+							"    α(«tuple»(u))"))))
 	}),
 })}
 
 // galoisComparisonIsomorphism — for L' Galois over L the comparison map is in
 // each degree an isomorphism from the Čech cochains of the cover of L by L'
-// onto the cochains of Gal(L'/L) with values in the sections over L'.
+// onto the cochains of Gal(L'/L) with values in the sections over L': it is
+// the restriction to the Galois components, an isomorphism onto the product
+// of the sections over them because they decompose the overlaps, followed by
+// the reading of that product along the group tuples, which name the
+// components one to one, each with the sections over L'.
 var galoisComparisonIsomorphism = galoisComparisonIsomorphismThm{family.Add(registry.ProofEntry{
 	Name: "galoisComparisonIsomorphism", Key: "prop_b278369179ee074e",
 	Build: family.Theorem(Statement{
@@ -343,9 +177,6 @@ var galoisComparisonIsomorphism = galoisComparisonIsomorphismThm{family.Add(regi
 			{Name: "cover", Text: "{«iota»}"},
 			{Name: "automorphism", Text: "λσ:permutation(A). field_etale_morphism(L', L', permutation_map(σ))"},
 			{Name: "galoisAction", Text: "λσ:permutation(A). res(«automorphism»(σ))"},
-			{Name: "W", Text: "λt:prod(num, " +
-				"        num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))). " +
-				"    overlap_source(field_etale_site(M, K), t)"},
 			{Name: "tuple", Text: "λu:(num → permutation(A)). galois_overlap_tuple(L, L', n, u)"},
 			{Name: "components", Text: "λn:num. " +
 				"    {galois_overlap_tuple(L, L', n, u):prod(num, " +
@@ -360,13 +191,21 @@ var galoisComparisonIsomorphism = galoisComparisonIsomorphismThm{family.Add(regi
 			{Name: "degree", Text: "complex_module(«cech», n)"},
 			{Name: "gdegree", Text: "complex_module(«groupCochains», n)"},
 			{Name: "gTuples", Text: "group_tuples(galois_group(M, L, L'), n)"},
-			{Name: "terms", Text: "site_cech_terms(field_etale_site(M, K), F, res, «cover», n)"},
 			{Name: "comparison", Text: "galois_cech_comparison(M, L, L', F(L').zero)"},
 			{Name: "read", Text: "«comparison»(n)"},
-			{Name: "param", Text: "inverse_on(«gTuples», «tuple»)"},
-			{Name: "values", Text: "λt:prod(num, " +
+			{Name: "factor", Text: "λt:prod(num, " +
 				"        num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))). " +
-				"    β(«param»(t))"},
+				"    F(overlap_source(field_etale_site(M, K), t))"},
+			{Name: "evaluate", Text: "λα:(prod(num, " +
+				"            num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))) → " +
+				"        D). " +
+				"λt:prod(num, num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))). " +
+				"    COND(t ∈ «components»(n), α(t), «factor»(t).zero)"},
+			{Name: "reindex", Text: "λβ:(prod(num, " +
+				"            num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))) → " +
+				"        D). " +
+				"λu:(num → permutation(A)). " +
+				"    COND(u ∈ «gTuples», β(«tuple»(u)), F(L').zero)"},
 		},
 	}, func(
 		a *Argument,
@@ -382,38 +221,32 @@ var galoisComparisonIsomorphism = galoisComparisonIsomorphismThm{family.Add(regi
 		C := a.TermAs[category.CategoryOps[Set[A], fieldEtaleArrow]]("field_etale_site(M, K)")
 		cover := a.TermAs[Set[fieldEtaleArrow]]("«cover»")
 		parts := a.TermAs[Set[fieldEtaleOverlap]]("«components»(n)")
-		tuples := a.TermAs[Set[galoisTuple]]("«gTuples»")
-		toPart := a.TermAs[Fun[galoisTuple, fieldEtaleOverlap]]("«tuple»")
-		linear := a.Have(
-			"component evaluation is a module homomorphism",
-			"module_homomorphism(R, «degree», «gdegree», «read»)",
-			By(ambient, lo, eo, le, presheaf, At(galoisComparisonLinear, M, K, L, LPrime, R, F, res, n)))
+		product := a.TermAs[ModuleOps[B, galoisCechCochain]](
+			"indexed_product_module(«components»(n), «factor»)")
+		evaluate := a.TermAs[Fun[galoisCechCochain, galoisCechCochain]]("«evaluate»")
+		reindex := a.TermAs[Fun[galoisCechCochain, galoisGroupCochain]]("«reindex»")
+		inc := a.Have(
+			"the cover consists of site morphisms",
+			"«cover» ⊆ field_etale_site(M, K).morphisms",
+			BySets(ambient, lo, eo, le, At(FieldEtaleInclusionArrow, M, K, L, LPrime)))
 		decomp := a.Have(
 			"the Galois components give an overlap decomposition",
 			"overlap_decomposition(field_etale_site(M, K), «cover», n, «components»(n))",
 			By(ambient, lo, eo, le, galois, At(galoisCoverOverlapDecomposition, M, K, L, LPrime, n)))
-		cechCarrier := a.Have(
-			"the source carrier consists of natural Čech cochains",
-			"«degree».carrier = «terms»",
-			By(At(cech_complex.CechDegreeOperations, R, C, F, res, cover, n)))
-		groupCarrier := a.Have(
-			"the target carrier consists of normalized cochains with section values",
-			"«gdegree».carrier = fun_module(F(L').zero, F(L').carrier, «gTuples»)",
-			Simp(
-				Fwd(group_cohomology.GroupCochainComplexDef),
-				Fwd(chain_complex.ComplexModuleDef),
-				Fwd(function_module.FunctionModuleDef),
-				Fwd(module_record.ModCarrierDef)),
-			Refl())
-		em := a.Have(
-			"every component has source L'",
+		restriction := a.Have(
+			"restriction to the components identifies the source "+
+				"degree with the product of the sections over them",
+			"module_isomorphism(R, «degree», indexed_product_module(«components»(n), «factor»), «evaluate»)",
+			By(presheaf, inc, decomp, cech_complex.SiteCechComplex.At(R, C, F, res, cover)))
+		factors := a.Have(
+			"the sections over each component are the sections over L'",
 			Statement{
 				Binders: "∀t:prod(num, " +
 					"        num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))).",
 				Hypotheses: []string{
 					"t ∈ «components»(n)",
 				},
-				Conclusion: "«W»(t) = L'",
+				Conclusion: "«factor»(t) = F(L')",
 			},
 			Derive(func(b *Argument) {
 				b.FixAs[fieldEtaleOverlap]("t")
@@ -426,186 +259,66 @@ var galoisComparisonIsomorphism = galoisComparisonIsomorphismThm{family.Add(regi
 					"the selected component is over L'",
 					By(Normalized, pre, At(galoisOverlapComponentSource, M, K, L, LPrime, n, u)))
 			}))
-		carrierPresheaf := a.Have(
-			"the section carriers form a presheaf",
-			"site_presheaf(field_etale_site(M, K), λU:set(A). F(U).carrier, res)",
-			By(a.Unfolded(presheaf, site.ModuleSitePresheafDef)))
-		inc := a.Have(
-			"the cover consists of site morphisms",
-			"«cover» ⊆ field_etale_site(M, K).morphisms",
-			BySets(ambient, lo, eo, le, At(FieldEtaleInclusionArrow, M, K, L, LPrime)))
-		paramInj := a.Have(
+		oneToOne := a.Have(
 			"a Galois component has one group tuple parameter",
 			"injective_on(«gTuples», «tuple»)",
 			By(ambient, lo, eo, le, At(galoisOverlapComponentInjective, M, K, L, LPrime, n)))
+		named := a.Have(
+			"the components are the images of the group tuples",
+			"image(«tuple», «gTuples») = «components»(n)",
+			BySets())
+		reindexing := a.Have(
+			"read along the group tuples, the product of the sections "+
+				"over the components is the module of functions on the tuples",
+			"module_isomorphism(R, "+
+				"    indexed_product_module(«components»(n), «factor»), "+
+				"    function_module(F(L'), «gTuples»), "+
+				"    «reindex»)",
+			By(
+				eo,
+				site.ModulePresheafModule.Read(presheaf).AsFact().At(LPrime),
+				factors,
+				oneToOne,
+				named,
+				function_module.IndexedProductReindexing.At(R,
+					parts,
+					a.TermAs[Fun[fieldEtaleOverlap, ModuleOps[B, D]]]("«factor»"),
+					F.Apply(LPrime),
+					a.TermAs[Set[galoisTuple]]("«gTuples»"),
+					a.TermAs[Fun[galoisTuple, fieldEtaleOverlap]]("«tuple»"))))
+		composite := a.Have(
+			"the comparison is the restriction followed by the reading along the group tuples",
+			"«read» = «reindex» ∘ «evaluate»",
+			Funext(),
+			Derive(func(b *Argument) {
+				b.FixAs[galoisCechCochain]("α")
+				b.FixAs[galoisTuple]("u")
+				b.Show(
+					"the component of a group tuple is one of the components",
+					Simp(Fwd(GaloisCechComparisonDef), Fwd(functions.ComposeApply)),
+					BySets())
+			}))
+		groupRecord := a.Have(
+			"the target degree is the module of functions on group tuples",
+			"«gdegree» = function_module(F(L'), «gTuples»)",
+			Simp(
+				Fwd(group_cohomology.GroupCochainComplexDef),
+				Fwd(chain_complex.ComplexModuleDef),
+				Fwd(function_module.FunctionModuleDef)),
+			Refl())
 		a.Show(
-			"the linear map is bijective on its carriers",
-			Simp(Fwd(module_homomorphism.ModuleIsomorphismDef)),
-			SplitConjAll(
-				Case(
-					"evaluation is a module homomorphism",
-					By(linear)),
-				Case(
-					"agreement on components gives equal source cochains",
-					Simp(Fwd(functions.InjectiveOnDef)),
-					Derive(func(b *Argument) {
-						α := b.FixAs[galoisCechCochain]("α")
-						α2 := b.FixAs[galoisCechCochain]("α2")
-						given := b.Conjuncts(
-							b.Assume(),
-							"the first source member",
-							"the second source member",
-							"the comparisons agree")
-						agree := b.Have(
-							"both source cochains agree on every component",
-							Statement{
-								Binders: "∀t:prod(num, " +
-									"        num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))).",
-								Hypotheses: []string{
-									"t ∈ «components»(n)",
-								},
-								Conclusion: "α(t) = α2(t)",
-							},
-							Derive(func(c *Argument) {
-								c.FixAs[fieldEtaleOverlap]("t")
-								member := c.Assume()
-								u, pre := c.ObtainAs[galoisTuple](
-									"write the component as a group tuple",
-									"∃u:(num → permutation(A)). u ∈ «gTuples» ∧ t = «tuple»(u)",
-									BySets(member))
-								at := c.Have(
-									"the two comparison values agree at the chosen tuple",
-									"«read»(α, u) = «read»(α2, u)",
-									given[2].CongrArg(c.Term("λb:((num → permutation(A)) → D). b(u)")),
-									Basic())
-								c.Show(
-									"read the component values inside the support",
-									By(
-										pre,
-										at,
-										GaloisCechComparisonDef.At(M, L, LPrime, c.TermAs[D]("F(L').zero"), n, α, u),
-										GaloisCechComparisonDef.At(M, L, LPrime, c.TermAs[D]("F(L').zero"), n, α2, u)))
-							}))
-						b.Show(
-							"the natural family is determined by its components",
-							By(
-								given[0],
-								given[1],
-								cechCarrier,
-								decomp,
-								agree,
-								At(cech_complex.CechComponentsDetermine, C, F, res, cover, n, parts, α, α2)))
-					})),
-				Case(
-					"every group cochain extends along the decomposition",
-					Simp(Fwd(set_basic.Extension)),
-					Derive(func(b *Argument) {
-						b.FixAs[galoisGroupCochain]("β")
-						b.Iff()
-						b.Forward(
-							"the image consists of group cochains",
-							func(c *Argument, in Fact) {
-								mapping := c.Unfolded(linear, module_homomorphism.ModuleHomomorphismDef)
-								c.Show(
-									"evaluation has values in the target carrier",
-									BySets(in, mapping))
-							})
-						b.Backward(
-							"a group cochain has a Čech preimage",
-							func(c *Argument, member Fact) {
-								val := c.Conjuncts(
-									c.Have(
-										"read the section values and normalization of the group cochain",
-										"(∀u:(num → permutation(A)). β(u) ∈ F(L').carrier) ∧ "+
-											"(∀u:(num → permutation(A)). u ∉ «gTuples» ⇒ β(u) = F(L').zero)",
-										BySets(member, groupCarrier, function_module.FunModuleDef)),
-									"section values",
-									"off-support zeros")
-								sections := c.Have(
-									"the prescribed component values are sections over each component",
-									Statement{
-										Binders: "∀t:prod(num, " +
-											"        num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))).",
-										Hypotheses: []string{
-											"t ∈ «components»(n)",
-										},
-										Conclusion: "«values»(t) ∈ F(«W»(t)).carrier",
-									},
-									Derive(func(d *Argument) {
-										t := d.FixAs[fieldEtaleOverlap]("t")
-										in := d.Assume()
-										d.Show(
-											"use the value of the group cochain at the component parameter",
-											By(in, em.At(t), val[0].At(d.TermAs[galoisTuple]("«param»(t)"))))
-									}))
-								α, lift := c.ObtainAs[galoisCechCochain](
-									"extend the values on components to a natural cochain",
-									"∃α:(prod(num, num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))) → D). "+
-										"    α ∈ «terms» ∧ "+
-										"    (∀t:prod(num, num → prod(morphism_triple(set(A), A → A), morphism_triple(set(A), A → A))). "+
-										"        t ∈ «components»(n) ⇒ α(t) = «values»(t))",
-									By(
-										carrierPresheaf,
-										inc,
-										decomp,
-										sections,
-										At(
-											cech_complex.CechExtendComponentValues,
-											C,
-											F,
-											res,
-											cover,
-											n,
-											parts,
-											c.TermAs[Fun[fieldEtaleOverlap, D]]("«values»"))))
-								liftFacts := c.Conjuncts(
-									lift,
-									"the extended cochain",
-									"the values on components")
-								eq := c.Have(
-									"the extended Čech cochain compares to the original group cochain",
-									"«read»(α) = β",
-									Funext(),
-									Derive(func(d *Argument) {
-										u := d.FixAs[galoisTuple]("u")
-										t := d.TermAs[fieldEtaleOverlap]("«tuple»(u)")
-										d.Cases(d.Term("u ∈ «gTuples»"))
-										d.When(
-											"the group tuple is active",
-											func(e *Argument, in Fact) {
-												arg := e.Have(
-													"the component parameter is the original group tuple",
-													"«param»(«tuple»(u)) = u",
-													By(in, paramInj, functions.InverseOnLeft.At(tuples, toPart, u)))
-												p := e.Have(
-													"the component belongs to the component family",
-													"«tuple»(u) ∈ «components»(n)",
-													BySets(in))
-												e.Show(
-													"read the section assigned to this component",
-													Simp(Fwd(GaloisCechComparisonDef)),
-													By(in, p, arg, liftFacts[1].At(t)))
-											})
-										d.Otherwise(
-											"the group tuple is outside the support",
-											func(e *Argument, off Fact) {
-												e.Show(
-													"both cochains are zero",
-													Simp(Fwd(GaloisCechComparisonDef)),
-													By(off, val[1].At(u)))
-											})
-									}))
-								c.Show(
-									"the extension witnesses image membership",
-									Simp(Fwd(set_basic.InImage)),
-									Derive(func(d *Argument) {
-										d.Take(α)
-										d.Show(
-											"the extension lies in the source carrier and has the required image",
-											By(lift, cechCarrier, eq))
-									}))
-							})
-					}))))
+			"a composite of isomorphisms is an isomorphism",
+			By(
+				groupRecord,
+				composite,
+				restriction,
+				reindexing,
+				module_homomorphism.IsomorphismCompose.At(R,
+					a.TermAs[ModuleOps[B, galoisCechCochain]]("«degree»"),
+					product,
+					a.TermAs[ModuleOps[B, galoisGroupCochain]]("function_module(F(L'), «gTuples»)"),
+					evaluate,
+					reindex)))
 	}),
 })}
 
@@ -692,7 +405,7 @@ var galoisComparisonActiveDifferential = galoisComparisonActiveDifferentialThm{f
 		mod := a.Have(
 			"sections over L' form an R-module",
 			"module_on(R, F(L'))",
-			By(eo, a.Unfolded(presheaf, site.ModuleSitePresheafDef)))
+			By(eo, site.ModulePresheafModule.Read(presheaf).AsFact().At(LPrime)))
 		part := a.Conjuncts(
 			a.Have(
 				"the component is a Čech overlap tuple of degree n + 1 over L'",

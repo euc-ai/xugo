@@ -131,7 +131,7 @@ var AmbientIndexHomomorphism = ambientIndexHomomorphismThm{family.Add(registry.P
 		analytic_index.AnalyticIndexHomomorphism,
 		torus_manifold.ClosedTorus,
 		torus_manifold.EuclideanOpenEmbedding,
-		riemannian.CompactMetricExists,
+		riemannian.RiemannianMetricExists,
 	},
 	Build: family.Card(
 		"∀n:num. "+
@@ -157,7 +157,7 @@ var BottEmbeddingIndex = bottEmbeddingIndexThm{family.Add(registry.ProofEntry{
 		bott_operator.OrthogonalDomain,
 		bott_operator.OrthogonalOperatorCommutes,
 		bott_operator.GroundFrameIndependent,
-		riemannian.CompactMetricExists,
+		riemannian.RiemannianMetricExists,
 		sobolev_section.LocalizationExists,
 	},
 	Build: family.Card(Statement{
@@ -206,7 +206,7 @@ var PointAnalyticIndex = pointAnalyticIndexThm{family.Add(registry.ProofEntry{
 		TangentIndexMetricIndependent,
 		analytic_index.AnalyticIndexOnOperators,
 		manifold_embedding.PointEmbedding,
-		riemannian.CompactMetricExists,
+		riemannian.RiemannianMetricExists,
 		sobolev_section.LocalizationExists,
 	},
 	Build: family.Card(
@@ -264,7 +264,7 @@ var AtiyahSingerIndex = atiyahSingerIndexThm{family.Add(registry.ProofEntry{
 		topological_index.EmbeddingIndexDefined,
 		topological_index.TangentTubeExists,
 		manifold_embedding.CompactSmoothEmbedding,
-		riemannian.CompactMetricExists,
+		riemannian.RiemannianMetricExists,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀n:num. " +

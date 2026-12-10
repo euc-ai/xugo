@@ -95,11 +95,11 @@ var LocalNullImage = localNullImageThm{family.Add(registry.ProofEntry{
 				"S lies in the Euclidean space",
 				"every point has a neighbourhood with null image")
 			inside, local := given[0], given[1]
+			T := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)")
 			space := a.Have(
 				"S is the carrier of its subspace topology",
 				"⋃«subspace» = S",
-				Simp(Fwd(topological_space.SubtopologySpace)),
-				BySets(inside))
+				By(topological_space.SubtopologySpaceOfSubset.At(T, S), inside))
 			covers := a.Have(
 				"the relatively open sets with null image cover S",
 				"S ⊆ ⋃«nullOpens»",
@@ -124,7 +124,6 @@ var LocalNullImage = localNullImageThm{family.Add(registry.ProofEntry{
 				"the cover consists of relatively open sets",
 				"«nullOpens» ⊆ «subspace»",
 				BySets())
-			T := a.TermAs[Set[Set[Fun[Nat, Real]]]]("euclidean_topology(n)")
 			subspace := a.TermAs[Set[Set[Fun[Nat, Real]]]]("«subspace»")
 			lindelof := a.Have(
 				"S is Lindelöf because it is a subspace of a second-countable space",

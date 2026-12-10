@@ -11,7 +11,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -43,11 +42,8 @@ var etaleOverlapGeneratedDetermined = etaleOverlapGeneratedDeterminedThm{family.
 		c, d *Expr[etaleOverlap],
 		cTuple, dTuple, cGenerated, dGenerated, agree Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		t := curveX.Coordinate
-		site := a.TermAs[FieldOps[A]]("«separableField»")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		site, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 		C := a.TermAs[category.CategoryOps[etaleChart, etaleArrow]]("«etaleSite»")
 		shape := a.Have(
 			"both tuples have degree p, and their entries past p are junk",
@@ -99,6 +95,7 @@ var etaleOverlapGeneratedDetermined = etaleOverlapGeneratedDeterminedThm{family.
 						r.Show(
 							"one junk entry has one leg",
 							By(
+								Normalized,
 								shape,
 								r.Have(
 									"j lies past p",
@@ -149,6 +146,7 @@ var etaleOverlapGeneratedDetermined = etaleOverlapGeneratedDeterminedThm{family.
 						r.Show(
 							"both are junk",
 							By(
+								Normalized,
 								shape,
 								r.Have(
 									"j lies past p",

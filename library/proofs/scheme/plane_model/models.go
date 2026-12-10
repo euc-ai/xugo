@@ -17,7 +17,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/separating_parameter"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/separable_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
@@ -401,7 +400,7 @@ var AbsoluteEquationGenericModel = absoluteEquationGenericModelThm{family.Add(re
 				root,
 				fMonic,
 				polynomial.PolynomialOverMono.At(zero, polynomials, rational, f),
-				polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(M)),
+				polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(M)),
 				algebraic_element.AlgebraicOverDef.At(ops, rational, z)))
 		top := a.Have(
 			"K is a subfield holding k(t) and z",

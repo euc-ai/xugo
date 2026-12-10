@@ -13,7 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_congruence"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_monus"
@@ -134,9 +134,9 @@ var IntMinValue = intMinValueThm{family.Add(registry.ProofEntry{
 					// modulus ≡ int_of_num(0) ⇔ ∃d. modulus - int_of_num(0) = modulus * d
 					At(int_congruence.CongruentIffMultiple, modulus, intZero, modulus),
 					// modulus - int_of_num(0) = modulus
-					int_real_lift.SubRightZero,
+					int_ring.SubRightZero,
 					// modulus * int_of_num(1) = modulus — the copy exhibited
-					At(int_real_lift.MulRightIdentity, modulus)))
+					At(int_ring.MulRightIdentity, modulus)))
 			neutralize := a.Have(
 				"one range up from INT_MIN is the half range: the doubling "+
 					"splits the range, the group laws cancel the inverse half",
@@ -144,11 +144,11 @@ var IntMinValue = intMinValueThm{family.Add(registry.ProofEntry{
 				By(
 					doubling,
 					// -h + (h + h) = (-h + h) + h
-					At(int_real_lift.AddAssoc, negHalf, half, half),
+					At(int_ring.AddAssoc, negHalf, half, half),
 					// -h + h = int_of_num(0)
-					At(int_real_lift.AddLeftInverse, half),
+					At(int_ring.AddLeftInverse, half),
 					// int_of_num(0) + h = h
-					At(int_real_lift.AddLeftIdentity, half),
+					At(int_ring.AddLeftIdentity, half),
 					// bare: &(nat_pow(2, n - 1)) and int_pow(&2, n - 1) identified
 					int_pow.OfNumPow))
 			cong := a.Have(
@@ -163,7 +163,7 @@ var IntMinValue = intMinValueThm{family.Add(registry.ProofEntry{
 					// -h ≡ -h, read as its (reflexive) equality of remainders
 					At(int_congruence.CongruentIffSameRem, negHalf, negHalf, modulus),
 					// -h + int_of_num(0) = -h
-					At(int_real_lift.AddRightIdentity, negHalf),
+					At(int_ring.AddRightIdentity, negHalf),
 					// the stepped congruence and the claim, each as an
 					// equality of remainders — the two resident equations
 					// chain them into one another
@@ -405,14 +405,14 @@ var IntOfWordIntMin = intOfWordIntMinThm{family.Add(registry.ProofEntry{
 					posNat,
 					At(int_embed.OfNumLt, zeroNat, halfNat),
 					At(int_pow.OfNumPow, two, topPlace),
-					At(int_real_lift.LessEqOfLessThan, intZero, half),
-					At(int_real_lift.LessEqNeg2, half, intZero),
-					int_real_lift.NegZero,
-					At(int_real_lift.LessEqLessThanTrans, floor, intZero, half)))
+					At(int_ring.LessEqOfLessThan, intZero, half),
+					At(int_ring.LessEqNeg2, half, intZero),
+					int_ring.NegZero,
+					At(int_ring.LessEqLessThanTrans, floor, intZero, half)))
 			a.Show(
 				"the floor meets its own bound by reflexivity, so "+
 					"it lies in the window, where the round trip is exact",
-				By(widthPos, ceiling, At(int_real_lift.LessEqRefl, floor), At(IntRoundTripInRange, n, floor)))
+				By(widthPos, ceiling, At(int_ring.LessEqRefl, floor), At(IntRoundTripInRange, n, floor)))
 		}),
 })}
 
@@ -473,7 +473,7 @@ var IntOfWordIntMax = intOfWordIntMaxThm{family.Add(registry.ProofEntry{
 							nat_div_mod.ModOne,
 							nat_arith.OneIsSucZero,
 							nat_order.ZeroLessThanSuc,
-							int_real_lift.SubRefl))
+							int_ring.SubRefl))
 				}))
 
 			widthPos := a.Have(
@@ -492,19 +492,19 @@ var IntOfWordIntMax = intOfWordIntMaxThm{family.Add(registry.ProofEntry{
 				By(
 					posInt,
 					At(int_embed.Discrete, intZero, half),
-					At(int_real_lift.AddLeftIdentity, intOne),
-					At(int_real_lift.SubNonneg, half, intOne),
-					At(int_real_lift.LessEqNeg2, half, intZero),
-					int_real_lift.NegZero,
-					At(int_real_lift.LessEqOfLessThan, intZero, half),
-					At(int_real_lift.LessEqTrans, floor, intZero, limit)))
+					At(int_ring.AddLeftIdentity, intOne),
+					At(int_ring.SubNonneg, half, intOne),
+					At(int_ring.LessEqNeg2, half, intZero),
+					int_ring.NegZero,
+					At(int_ring.LessEqOfLessThan, intZero, half),
+					At(int_ring.LessEqTrans, floor, intZero, limit)))
 			ceiling := a.Have(
 				"and stepping one back steps down, so the limit sits strictly under the ceiling",
 				"int_pow(2, n - 1) - 1 < int_pow(2, n - 1)",
 				By(
-					At(int_real_lift.LessThanSubAddRight, half, intOne, half),
-					At(int_real_lift.LessThanSelfAddRight, half, intOne),
-					int_real_lift.ZeroLessThanOne))
+					At(int_ring.LessThanSubAddRight, half, intOne, half),
+					At(int_ring.LessThanSelfAddRight, half, intOne),
+					int_ring.ZeroLessThanOne))
 			a.Show(
 				"so the limit lies in the window, where the round trip is exact",
 				By(widthPos, floorBound, ceiling, At(IntRoundTripInRange, n, limit)))
@@ -553,7 +553,7 @@ var IntOfWordBetweenLimits = intOfWordBetweenLimitsThm{family.Add(registry.Proof
 					z.Show(
 						"every residue at modulus one is zero, below one, "+
 							"so all three readings are 0 — and 0 ≤ 0 twice over",
-						By(nat_div_mod.ModOne, nat_arith.OneIsSucZero, nat_order.ZeroLessThanSuc, int_real_lift.LessEqRefl))
+						By(nat_div_mod.ModOne, nat_arith.OneIsSucZero, nat_order.ZeroLessThanSuc, int_ring.LessEqRefl))
 				})
 			a.Otherwise(
 				"1 ≤ n: the limits' readings rewrite to the window's "+
@@ -575,7 +575,7 @@ var IntOfWordBetweenLimits = intOfWordBetweenLimitsThm{family.Add(registry.Proof
 								IntOfWordIntMax,
 								At(IntOfWordBound, n, w),
 								At(int_embed.Discrete, reading, half),
-								At(int_real_lift.LessEqSubAddLeft, reading, half, intOne))),
+								At(int_ring.LessEqSubAddLeft, reading, half, intOne))),
 						Case(
 							"over the lower limit: under the width guard the lower limit reads as "+
 								"the floor itself, which IntOfWordBound puts at or under every reading",
@@ -662,7 +662,7 @@ var IntOfWordOne = intOfWordOneThm{family.Add(registry.ProofEntry{
 							At(nat_order.LessThanSucIffLessEq, one, one),
 							nat_order.LessEqRefl,
 							At(nat_order.LessEqOfLessThan, one, two),
-							At(int_real_lift.NegSub, intTwo, intOne)))
+							At(int_ring.NegSub, intTwo, intOne)))
 					z.Show(
 						"the guard 1 < 1 fails, so the reading is the corrected branch",
 						By(corrected, nat_order.LessThanIrrefl))
@@ -837,13 +837,13 @@ var IntOfWordEqMinusOne = intOfWordEqMinusOneThm{family.Add(registry.ProofEntry{
 					"— ℤ's group laws restore the range after the detour",
 				"(int_pow(2, n) - 1) - int_pow(2, n) = -1",
 				By(
-					At(int_real_lift.EqSubRightAdd, rangeLessOne, modulus, negIntOne),
-					At(int_real_lift.EqSubRightAdd, modulus, intOne, negOnePlusRange),
-					At(int_real_lift.AddSym, negOnePlusRange, intOne),
-					At(int_real_lift.AddSym, negIntOne, modulus),
-					At(int_real_lift.AddAssoc, intOne, negIntOne, modulus),
-					At(int_real_lift.AddRightInverse, intOne),
-					int_real_lift.AddLeftIdentity))
+					At(int_ring.EqSubRightAdd, rangeLessOne, modulus, negIntOne),
+					At(int_ring.EqSubRightAdd, modulus, intOne, negOnePlusRange),
+					At(int_ring.AddSym, negOnePlusRange, intOne),
+					At(int_ring.AddSym, negIntOne, modulus),
+					At(int_ring.AddAssoc, intOne, negIntOne, modulus),
+					At(int_ring.AddRightInverse, intOne),
+					int_ring.AddLeftIdentity))
 			// The reading opens on the top value's residue, and the three
 			// equations rewrite the corrected branch — the residue into
 			// the top value, its image into the ℤ difference, and the

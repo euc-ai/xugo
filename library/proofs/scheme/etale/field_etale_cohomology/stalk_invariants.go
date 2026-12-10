@@ -88,10 +88,7 @@ var fieldEtaleStalkGermInjective = fieldEtaleStalkGermInjectiveThm{family.Add(re
 			"the sheaf is a module presheaf",
 			"module_site_presheaf(R, field_etale_site(M, K), F, res)",
 			By(sheafParts))
-		carrier := a.Have(
-			"the section carriers form a presheaf",
-			"site_presheaf(field_etale_site(M, K), λW:set(A). F(W).carrier, res)",
-			By(a.Unfolded(presheaf, site.ModuleSitePresheafDef)))
+		carrier := site.ModulePresheafSets.Read(presheaf).AsFact()
 		descent := a.Have(
 			"the sheaf satisfies singleton Galois descent",
 			"«descent»",
@@ -154,7 +151,6 @@ var fieldEtaleStalkGermInjective = fieldEtaleStalkGermInjectiveThm{family.Add(re
 					"the two arrows are equal since their pushed lifts agree",
 					"g = h",
 					By(
-						Normalized,
 						ends[0],
 						ends[1],
 						ends[2],
@@ -181,7 +177,7 @@ var fieldEtaleStalkGermInjective = fieldEtaleStalkGermInjectiveThm{family.Add(re
 				b.Show(
 					"separatedness identifies the original sections",
 					inj.Simp(Fwd(functions.InjectiveOnDef)),
-					By(Normalized, input[0], input[1], spanParts[1], eq, inj))
+					By(input[0], input[1], spanParts[1], eq, inj))
 			}))
 	}),
 })}
@@ -246,16 +242,8 @@ var fieldEtaleStalkGaloisRepresentative = fieldEtaleStalkGaloisRepresentativeThm
 				"    field_etale_lifts(M, K), "+
 				"    field_etale_push)",
 			By(ambient, closed, base, At(field_etale_site.FieldEtaleSitePointOn, M, K)))
-		carrier := a.Have(
-			"the section carriers form a presheaf",
-			"site_presheaf(field_etale_site(M, K), λW:set(A). F(W).carrier, res)",
-			By(a.Unfolded(presheaf, site.ModuleSitePresheafDef)))
-		laws := a.Conjuncts(
-			a.Unfolded(carrier, site.SitePresheafDef),
-			"category",
-			"restriction preserves carriers",
-			"identity restriction",
-			"composite restriction")
+		carrier := site.ModulePresheafSets.Read(presheaf).AsFact()
+		restricts := site.PresheafRestricts.Read(carrier).AsFact()
 		U, x, s, rep := a.Obtain3As[Set[A], Fun[A, A], D](
 			"choose a representative of the germ",
 			"∃U:set(A). ∃x:(A → A). ∃s:D. "+
@@ -305,7 +293,7 @@ var fieldEtaleStalkGaloisRepresentative = fieldEtaleStalkGaloisRepresentativeThm
 		target := a.Have(
 			"restricting the representative gives a section over W",
 			"res(field_etale_morphism(W, U, x), s) ∈ F(W).carrier",
-			By(ar, rep, At(field_etale_site.FieldEtaleEndpoints, M, K, arrow), laws[1].At(arrow, s)))
+			By(ar, rep, At(field_etale_site.FieldEtaleEndpoints, M, K, arrow), restricts.At(arrow, s)))
 		eq := a.Have(
 			"restriction along the arrow preserves the germ",
 			"γ = «germ»(W, «inclusion of»(W), res(field_etale_morphism(W, U, x), s))",
@@ -527,10 +515,7 @@ var fieldEtaleGermAutomorphismRestriction = fieldEtaleGermAutomorphismRestrictio
 				"    field_etale_lifts(M, K), "+
 				"    field_etale_push)",
 			By(ambient, closed, base, At(field_etale_site.FieldEtaleSitePointOn, M, K)))
-		carrier := a.Have(
-			"the section carriers form a presheaf",
-			"site_presheaf(field_etale_site(M, K), λV:set(A). F(V).carrier, res)",
-			By(a.Unfolded(presheaf, site.ModuleSitePresheafDef)))
+		carrier := site.ModulePresheafSets.Read(presheaf).AsFact()
 		lift := a.Have(
 			"the inclusion of W is a lawful lift",
 			"«inclusion of»(W) ∈ field_etale_lifts(M, K, W)",
@@ -604,7 +589,6 @@ var fieldEtaleGermAutomorphismRestriction = fieldEtaleGermAutomorphismRestrictio
 		a.Show(
 			"the restricted section on the inclusion represents the transported germ",
 			By(
-				Normalized,
 				site_points.SitePointFiltering.Read(point),
 				carrier,
 				arrow,
@@ -687,16 +671,8 @@ var fieldEtaleStalkInvariantSections = fieldEtaleStalkInvariantSectionsThm{famil
 			"the sheaf is a module presheaf",
 			"module_site_presheaf(R, field_etale_site(M, K), F, res)",
 			By(sheafParts))
-		carrier := a.Have(
-			"the section carriers form a presheaf",
-			"site_presheaf(field_etale_site(M, K), λV:set(A). F(V).carrier, res)",
-			By(a.Unfolded(presheaf, site.ModuleSitePresheafDef)))
-		laws := a.Conjuncts(
-			a.Unfolded(carrier, site.SitePresheafDef),
-			"category",
-			"restrictions preserve carriers",
-			"identity restriction",
-			"composite restriction")
+		carrier := site.ModulePresheafSets.Read(presheaf).AsFact()
+		restricts := site.PresheafRestricts.Read(carrier).AsFact()
 		ll := a.Have(
 			"the inclusion of L is a lawful lift",
 			"«inclusion of»(L) ∈ field_etale_lifts(M, K, L)",
@@ -731,11 +707,7 @@ var fieldEtaleStalkInvariantSections = fieldEtaleStalkInvariantSectionsThm{famil
 								qE := d.Have(
 									"q is also an automorphism over E",
 									"q ∈ «abs».carrier",
-									BySets(
-										qL,
-										el,
-										field_automorphism.AutomorphismsAntitone.Read(ambient).At(E, L, S),
-										field_automorphism.GaloisGroupCarrier.At(M, E, S)))
+									BySets(qL, el, field_automorphism.AutomorphismsAntitone.Read(ambient).At(E, L, S)))
 								fixed := d.Have(
 									"q fixes each point of L",
 									"∀x:A. x ∈ L ⇒ permutation_map(q, x) = x",
@@ -748,6 +720,7 @@ var fieldEtaleStalkInvariantSections = fieldEtaleStalkInvariantSectionsThm{famil
 								d.Show(
 									"the unchanged lift gives the same germ",
 									By(
+										Normalized,
 										ambient,
 										closed,
 										base,
@@ -848,11 +821,12 @@ var fieldEtaleStalkInvariantSections = fieldEtaleStalkInvariantSectionsThm{famil
 										repParts[3],
 										pm,
 										At(field_etale_site.GaloisCoverAutomorphismArrow, M, K, L, W, p),
-										laws[1].At(ar, t)))
+										restricts.At(ar, t)))
 								equal := d.Have(
 									"the restricted section defines the same germ",
 									"«germ»(W, «inclusion of»(W), res(«auto»(p), t)) = «germ»(W, «inclusion of»(W), t)",
 									By(
+										Normalized,
 										ambient,
 										closed,
 										base,
@@ -928,7 +902,6 @@ var fieldEtaleStalkInvariantSections = fieldEtaleStalkInvariantSectionsThm{famil
 							"the descended section over L represents the original germ",
 							"γ = «germ»(L, «inclusion of»(L), s)",
 							By(
-								Normalized,
 								site_points.SitePointFiltering.Read(point),
 								carrier,
 								inclusion,
@@ -1015,10 +988,7 @@ var fieldEtaleStalkInvariantModule = fieldEtaleStalkInvariantModuleThm{family.Ad
 				"    field_etale_lifts(M, K), "+
 				"    field_etale_push)",
 			By(ambient, closed, base, At(field_etale_site.FieldEtaleSitePointOn, M, K)))
-		presheaf := a.Have(
-			"the sheaf is a module presheaf",
-			"module_site_presheaf(R, field_etale_site(M, K), F, res)",
-			By(a.Unfolded(sheaf, site.ModuleSiteSheafDef)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf).AsFact()
 		lift := a.Have(
 			"the inclusion of L is a lawful lift",
 			"«inclusion of»(L) ∈ field_etale_lifts(M, K, L)",
@@ -1137,11 +1107,7 @@ var fieldEtaleStalkDiscrete = fieldEtaleStalkDiscreteThm{family.Add(registry.Pro
 		closed, base, sheaf, eo Fact,
 	) {
 		M := a.TermAs[FieldOps[A]]("M")
-		S := a.TermAs[Set[A]]("separable_closure(M, E)")
-		presheaf := a.Have(
-			"the sheaf is a presheaf of modules",
-			"module_site_presheaf(R, field_etale_site(M, K), F, res)",
-			By(a.Unfolded(sheaf, site.ModuleSiteSheafDef)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf).AsFact()
 		a.Show(
 			"each germ is fixed above a finite Galois extension of E",
 			Simp(Fwd(galois_cohomology.GaloisDiscreteDef)),
@@ -1198,9 +1164,7 @@ var fieldEtaleStalkDiscrete = fieldEtaleStalkDiscreteThm{family.Add(registry.Pro
 						},
 						Conclusion: "site_stalk_action(field_etale_lift_action, p, γ) = γ",
 					},
-					BySets(
-						b.Unfolded(fixed, group_module.GroupInvariantsDef),
-						field_automorphism.GaloisGroupCarrier.At(M, L, S)))
+					BySets(b.Unfolded(fixed, group_module.GroupInvariantsDef)))
 				level := b.Have(
 					"L is a subfield",
 					"subfield(M, L)",

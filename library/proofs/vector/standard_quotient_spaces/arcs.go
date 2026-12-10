@@ -7,8 +7,8 @@ package standard_quotient_spaces
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/real/real_continuous"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
@@ -115,8 +115,10 @@ var CircleIntervalArc = circleIntervalArcThm{family.Add(registry.ProofEntry{
 				unitPoints := a.Have(
 					"the points of ⟦0, 1⟧ as a subspace of the line are ⟦0, 1⟧",
 					"⋃subtopology(real_topology, ⟦&0, &1⟧) = ⟦&0, &1⟧",
-					Simp(Fwd(topological_space.SubtopologySpace), Fwd(real_topology.RealSpace)),
-					BySets())
+					By(
+						topological_space.SubtopologySpaceOfSubset.At(line, unit),
+						real_topology.RealSpace,
+						set_order.SubsetUniv))
 				compactUnit := a.Have(
 					"⟦0, 1⟧ is compact, as a subspace of the line as well",
 					"compact_in(subtopology(real_topology, ⟦&0, &1⟧), ⟦&0, &1⟧)",
@@ -292,7 +294,7 @@ var CircleTwoArcs = circleTwoArcsThm{family.Add(registry.ProofEntry{
 					periodic := a.Have(
 						"f(s + 1) is f(s), s + 1 and s being an integer apart",
 						"f(s + &1) = f(s)",
-						ByArith(fibres.At(turnEnd, s), int_construction.IntegerOfNum.At(a.TermAs[Nat]("1"))))
+						ByArith(fibres.At(turnEnd, s), real_int.IntegerOfNum.At(a.TermAs[Nat]("1"))))
 					onFirst := a.Have(
 						"f(s) and f(t) lie on the first arc",
 						"f(s) ∈ image(f, ⟦s, t⟧) ∧ f(t) ∈ image(f, ⟦s, t⟧)",
@@ -344,7 +346,7 @@ var CircleTwoArcs = circleTwoArcsThm{family.Add(registry.ProofEntry{
 									atT := c.Have(
 										"p = t: q − p is an integer in ⟦0, 1⟧ other than 1, so 0, and p ≤ t ≤ q",
 										"p = t",
-										ByArith(notWhole, turns, atP, atQ, int_construction.IntegerAbsLessOne.At(c.TermAs[Real]("q - p"))))
+										ByArith(notWhole, turns, atP, atQ, real_int.IntegerAbsLessOne.At(c.TermAs[Real]("q - p"))))
 									c.Show(
 										"x is f(p), which is f(t)",
 										By(Normalized, atT, atP))

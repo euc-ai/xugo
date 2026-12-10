@@ -174,10 +174,7 @@ var godementGoodArrowCoboundary = godementGoodArrowCoboundaryThm{family.Add(regi
 			"its target",
 			"the class over its source",
 			"its differential")
-		cat := b.Have(
-			"the site has an underlying category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		entries := b.Conjuncts(
 			GroupPremises(h[3], At(godementCocycleEntries, R, C, X, P, a, F, res, n, U, σ)),
 			"the class of the cocycle",
@@ -193,25 +190,20 @@ var godementGoodArrowCoboundary = godementGoodArrowCoboundaryThm{family.Add(regi
 			},
 			Derive(func(c *Argument) {
 				m := c.FixAs[Nat]("m")
-				c.FixAs[M]("g")
+				g := c.FixAs[M]("g")
 				morphism := c.Assume()
 				sheaf := c.Have(
 					"the degree is a sheaf of modules",
 					"module_site_sheaf(R, C, J, «godementTerm»(m), «godementRestriction»(m))",
 					By(h[0], h[1], h[2], At(godement_terms.GodementLevels, R, C, J, X, P, a, F, res, m)))
-				modules := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(m)")
-				r := c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(m)")
-				presheaf := c.Have(
-					"the sheaf is a module presheaf",
-					"module_site_presheaf(R, C, «godementTerm»(m), «godementRestriction»(m))",
-					By(sheaf, site.ModuleSiteSheafDef.At(R, C, J, modules, r)))
+				presheaf := site.ModuleSheafPresheaf.Read(sheaf)
 				linear := c.Have(
 					"the restriction is linear",
 					"module_homomorphism(R, "+
 						"    «godementTerm»(m, C.target(g)), "+
 						"    «godementTerm»(m, C.source(g)), "+
 						"    «godementRestriction»(m, g))",
-					By(morphism, presheaf, site.ModuleSitePresheafDef.At(R, C, modules, r)))
+					By(morphism, site.ModulePresheafLinear.Read(presheaf).AsFact().At(g)))
 				c.Show(
 					"a linear restriction preserves zero",
 					By(module_homomorphism.HomZero.Read(linear)))
@@ -457,10 +449,7 @@ var GodementExactOnCover = godementExactOnCoverThm{family.Add(registry.ProofEntr
 		coverage, conservative, presheaf, object, cocycle Fact,
 	) {
 		eachPoint := site_points.ConservativePointsArePoints.Read(conservative).AsFact()
-		cat := b.Have(
-			"the site has an underlying category",
-			"category(C)",
-			By(coverage, site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(coverage)
 		next := b.TermAs[Nat]("n+1")
 		class := b.TermAs[treeClass]("σ(n+1)")
 		good := b.TermAs[Set[M]]("«goodArrows»")
@@ -515,26 +504,16 @@ var GodementExactOnCover = godementExactOnCoverThm{family.Add(registry.ProofEntr
 				presheaf,
 				levels.At(n),
 				levels.At(next),
-				site.ModuleSiteSheafDef.At(R, C, J, lo, s),
-				site.ModuleSiteSheafDef.At(R, C, J, hi, r),
-				site.ModuleSitePresheafDef.At(R, C, lo, s),
-				site.ModuleSitePresheafDef.At(R, C, hi, r)))
+				site.ModuleSheafPresheaf.At(R, C, J, lo, s),
+				site.ModuleSheafPresheaf.At(R, C, J, hi, r),
+				site.ModulePresheafSets.At(R, C, lo, s),
+				site.ModulePresheafSets.At(R, C, hi, r)))
 		carrierPresheaves := b.Conjuncts(
 			carriers,
 			"the lower section presheaf",
 			"the upper section presheaf")
-		lowerLaws := b.Conjuncts(
-			b.Unfolded(carrierPresheaves[0], site.SitePresheafDef),
-			"the lower category",
-			"lower restriction preserves sections",
-			"lower identity restrictions",
-			"lower composite restrictions")
-		upperLaws := b.Conjuncts(
-			b.Unfolded(carrierPresheaves[1], site.SitePresheafDef),
-			"the upper category",
-			"upper restriction preserves sections",
-			"upper identity restrictions",
-			"upper composite restrictions")
+		lowerRestricts := site.PresheafRestricts.Read(carrierPresheaves[0]).AsFact()
+		upperCompose := site.PresheafCompose.Read(carrierPresheaves[1]).AsFact()
 		naturality := b.Have(
 			"each restriction commutes with the lower differential",
 			Statement{
@@ -551,7 +530,7 @@ var GodementExactOnCover = godementExactOnCoverThm{family.Add(registry.ProofEntr
 				eachPoint,
 				presheaf,
 				At(godementDifferentialIsSheafMap, R, C, J, X, P, a, F, res, n),
-				site.SiteSheafMapDef.At(
+				At(site.SheafMapNatural,
 					R, C, lo, s, hi, r, b.TermAs[Fun2[A, treeClass, treeClass]]("«godementDifferential»(n)"))))
 		refines := b.Have(
 			"a further restriction of a good arrow is good",
@@ -595,12 +574,12 @@ var GodementExactOnCover = godementExactOnCoverThm{family.Add(registry.ProofEntr
 				newIn := c.Have(
 					"the restricted preimage is a section over the refined neighbourhood",
 					"«godementRestriction»(n,k,w)∈«godementTerm»(n,C.source(k)).carrier",
-					By(arrow, inDomain, lowerLaws[1].At(k, w)))
+					By(arrow, inDomain, lowerRestricts.At(k, w)))
 				compose := c.Have(
 					"restricting the original cocycle in two steps is the composite restriction",
 					"«godementRestriction»(n+1,C.compose(f,k),σ(n+1))=«godementRestriction»( "+
 						"    n+1,k,«godementRestriction»(n+1,f,σ(n+1)))",
-					By(in, entries[0], upperLaws[3].At(k, f, class)))
+					By(in, entries[0], upperCompose.At(k, f, class)))
 				commutes := c.Have(
 					"the differential of the restricted preimage is the restriction of its differential",
 					"«godementDifferential»(n,C.source(k),«godementRestriction»(n,k,w))=«godementRestriction»( "+
@@ -829,7 +808,7 @@ var godementCocycleGerm = godementCocycleGermThm{family.Add(registry.ProofEntry{
 				points,
 				presheaf,
 				godement_terms.GodementLevels.At(R, C, J, X, P, a, F, res, next),
-				site.ModuleSiteSheafDef.At(R, C, J, nextTerm, nextRes)))
+				site.ModuleSheafPresheaf.At(R, C, J, nextTerm, nextRes)))
 		germAt := b.Have(
 			"taking germs of degree n + 1 at the point of q is linear",
 			Statement{
@@ -1055,7 +1034,7 @@ var godementCocycleGerm = godementCocycleGermThm{family.Add(registry.ProofEntry{
 				linear := c.Have(
 					"its component over U is linear",
 					"module_homomorphism(R,«godementTerm»(n+1,U),«godementTerm»(n+1+1,U),«classCoface»(n+1,j,U))",
-					By(object, c.Unfolded(natural, site.SiteSheafMapDef)))
+					By(object, site.SheafMapLinear.Read(natural).AsFact().At(U)))
 				c.Show(
 					"so it carries the cocycle into degree n + 2",
 					By(gIn, module_homomorphism.HomIn.Read(linear).AsFact().At(gamma)))
@@ -1076,7 +1055,7 @@ var godementCocycleGerm = godementCocycleGermThm{family.Add(registry.ProofEntry{
 				linear := c.Have(
 					"its component over W is linear",
 					"module_homomorphism(R,«godementTerm»(n,«W»),«godementTerm»(n+1,«W»),«classCoface»(n,j,«W»))",
-					By(local, c.Unfolded(natural, site.SiteSheafMapDef)))
+					By(local, site.SheafMapLinear.Read(natural)))
 				c.Show(
 					"so it carries the subtree class into degree n + 1",
 					By(lIn, module_homomorphism.HomIn.Read(linear).AsFact().At(lower)))
@@ -1377,8 +1356,8 @@ var godementGermLocalBoundary = godementGermLocalBoundaryThm{family.Add(registry
 				h[2],
 				levels.At(n),
 				levels.At(next),
-				site.ModuleSiteSheafDef.At(R, C, J, lower, s),
-				site.ModuleSiteSheafDef.At(R, C, J, upper, t)))
+				site.ModuleSheafPresheaf.At(R, C, J, lower, s),
+				site.ModuleSheafPresheaf.At(R, C, J, upper, t)))
 		linear := b.Have(
 			"the differential is linear over the neighbourhood of the proposed preimage",
 			"module_homomorphism(R,«godementTerm»(n,V),«godementTerm»(n+1,V),«godementDifferential»(n,V))",
@@ -1430,7 +1409,7 @@ var godementGermLocalBoundary = godementGermLocalBoundaryThm{family.Add(registry
 			"restricting the proposed preimage is linear in the lower degree",
 			"module_homomorphism( "+
 				"    R,«godementTerm»(n,C.target(g)),«godementTerm»(n,C.source(g)),«godementRestriction»(n,g))",
-			By(spanData, sheaves, site.ModuleSitePresheafDef.At(R, C, lower, s)))
+			By(spanData, sheaves, site.ModulePresheafLinear.At(R, C, lower, s, g)))
 		inDomain := b.Have(
 			"the proposed preimage belongs to the target module of this restriction",
 			"δ∈«godementTerm»(n,C.target(g)).carrier",
@@ -1445,10 +1424,7 @@ var godementGermLocalBoundary = godementGermLocalBoundaryThm{family.Add(registry
 				"    R,C,«godementTerm»(n),«godementRestriction»(n),«godementTerm»(n+1),«godementRestriction»(n+1),«godementDifferential»( "+
 				"        n))",
 			By(h[0], h[1], h[2], At(godementDifferentialIsSheafMap, R, C, J, X, P, a, F, res, n)))
-		dNaturality := b.Conjuncts(
-			b.Unfolded(dMap, site.SiteSheafMapDef),
-			"the component differentials are linear",
-			"the component differentials commute with restriction")[1]
+		dNaturality := site.SheafMapNatural.Read(dMap).AsFact()
 		recovered := b.Have(
 			"the restricted proposed preimage has the required boundary",
 			"«godementDifferential»(n,C.source(f),«godementRestriction»(n,g,δ))=«godementRestriction»(n+1,f,γ)",

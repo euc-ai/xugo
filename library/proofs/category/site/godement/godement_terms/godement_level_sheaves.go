@@ -113,10 +113,7 @@ var GodementLevels = godementLevelsThm{family.Add(registry.ProofEntry{
 					"the lower combination law")
 				lower := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«levelAt»(n)")
 				lowerRes := c.TermAs[Fun2[M, treeClass, treeClass]]("«restrictAt»(n)")
-				presheaf := c.Have(
-					"the lower degree is a module presheaf",
-					"module_site_presheaf(R,C,«levelAt»(n),«restrictAt»(n))",
-					By(low[0], site.ModuleSiteSheafDef.At(R, C, J, lower, lowerRes)))
+				presheaf := site.ModuleSheafPresheaf.Read(low[0])
 				familySheaf := c.Have(
 					"the families of germs of the lower degree are a sheaf",
 					"module_site_sheaf(R,C,J,«subtreeGermModule»,«subtreeRestriction»)",
@@ -301,10 +298,7 @@ var GodementZeroSheaf = godementZeroSheafThm{family.Add(registry.ProofEntry{
 			"families of germs are a sheaf",
 			"module_site_sheaf(R,C,J,«germFamilies»,«germRestriction»)",
 			By(h[0], h[1], h[2], godement_germ_families.GodementFamiliesSheaf.At(R, C, J, X, P, a, F, res)))
-		cat := b.Have(
-			"the coverage has an underlying category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		ident := At(GodementZeroIdentification, R, C, J, X, P, a, F, res)
 		iso := b.Have(
 			"taking germs of leaves identifies sections over every object",
@@ -454,13 +448,7 @@ var GodementSuccessorSheafIdentification = godementSuccessorSheafIdentificationT
 			"the lower sheaf",
 			"its restriction law",
 			"its combination law")
-		presheaf := b.Have(
-			"the lower degree is a module presheaf",
-			"module_site_presheaf(R,C,«levelAt»(n),«restrictAt»(n))",
-			By(
-				lower[0],
-				site.ModuleSiteSheafDef.At(R, C, J, b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«levelAt»(n)"),
-					b.TermAs[Fun2[M, treeClass, treeClass]]("«restrictAt»(n)"))))
+		presheaf := site.ModuleSheafPresheaf.Read(lower[0])
 		exact := At(GodementSuccessorIdentification, R, C, J, X, P, a, F, res, n)
 		iso := b.Have(
 			"at each object the comparison is an isomorphism",

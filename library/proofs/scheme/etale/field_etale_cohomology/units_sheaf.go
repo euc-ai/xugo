@@ -15,7 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_site"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
@@ -92,7 +92,7 @@ var FieldUnitsSheaf = fieldUnitsSheafThm{family.Add(registry.ProofEntry{
 			SplitConjAll(
 				Case(
 					"the integers are a commutative ring",
-					By(int_real_lift.CommRingOn)),
+					By(int_ring.CommRingOn)),
 				Case(
 					"the nonzero elements are a presheaf of sets",
 					Unfold(site.SitePresheafDef),

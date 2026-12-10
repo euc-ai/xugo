@@ -130,12 +130,9 @@ var CechLiftConnectingCocycle = cechLiftConnectingCocycleThm{family.Add(registry
 					"module_site_presheaf(R, C, F, res) ∧ "+
 					"module_site_presheaf(R, C, F'', res'')",
 				By(
-					kernelSheaf,
-					middleSheaf,
-					quotientSheaf,
-					site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime),
-					site.ModuleSiteSheafDef.At(R, C, J, F, res),
-					site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime))),
+					site.ModuleSheafPresheaf.Read(kernelSheaf),
+					site.ModuleSheafPresheaf.Read(middleSheaf),
+					site.ModuleSheafPresheaf.Read(quotientSheaf))),
 			"the kernel presheaf",
 			"the middle presheaf",
 			"the quotient presheaf")
@@ -183,7 +180,7 @@ var CechLiftConnectingCocycle = cechLiftConnectingCocycleThm{family.Add(registry
 		support := a.Have(
 			"the lift is a cochain of the middle complex",
 			"b ∈ «middle complex».terms(0)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 			By(h[5]))
 		augKills := a.Have(
 			"the quotient differential kills the restrictions of the section",
@@ -200,7 +197,7 @@ var CechLiftConnectingCocycle = cechLiftConnectingCocycleThm{family.Add(registry
 		dbIn := a.Have(
 			"the coboundary is a cochain of degree one",
 			"«middle complex».d(0, b) ∈ site_cech_terms(C, F, res, S, 1)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexDifferentialDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexDifferential)),
 			By(arrows, pre[1], h[5], succ, cech_complex.CechDifferentialCochain.At(R, C, F, res, S, zero, b)))
 		c, from := a.ObtainAs[KCo](
 			"lift the coboundary through the inclusion",
@@ -231,7 +228,7 @@ var CechLiftConnectingCocycle = cechLiftConnectingCocycleThm{family.Add(registry
 		term1 := a.Have(
 			"the preimage is a cochain of the kernel complex",
 			"c ∈ «kernel complex».terms(1)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 			By(from))
 		tuplewise := a.Have(
 			"over the source of a tuple of degree two the inclusion is injective",
@@ -254,7 +251,7 @@ var CechLiftConnectingCocycle = cechLiftConnectingCocycleThm{family.Add(registry
 		injective := a.Have(
 			"the inclusion in degree two is injective",
 			"injective_on(«kernel complex».terms(2), site_cech_map(C, F, S, i))",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 			By(tuplewise, cech_complex.CechDegreeMapInjective.At(C, FPrime, resPrime, F, S, i, two)))
 		kernel := a.Have(
 			"the inclusion has no kernel in degree two",
@@ -389,24 +386,9 @@ var CechEqualProjectionsDifference = cechEqualProjectionsDifferenceThm{family.Ad
 			"the first cochain",
 			"the second cochain",
 			"the two have one image")
-		laws := a.Conjuncts(
-			a.Unfolded(h[0], site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion map",
-			"the quotient map",
-			"objectwise injectivity and exactness",
-			"local surjectivity")
-		middleSheaf, quotientSheaf, quotientMap := laws[1], laws[2], laws[4]
-		preF := a.Have(
-			"the middle sheaf is a presheaf of modules",
-			"module_site_presheaf(R, C, F, res)",
-			By(middleSheaf, site.ModuleSiteSheafDef.At(R, C, J, F, res)))
-		preQ := a.Have(
-			"the quotient sheaf is a presheaf of modules",
-			"module_site_presheaf(R, C, F'', res'')",
-			By(quotientSheaf, site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime)))
+		quotientMap := site.ShortExactProjection.Read(h[0]).AsFact()
+		preF := site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(h[0]))
+		preQ := site.ModuleSheafPresheaf.Read(site.ShortExactQuotientSheaf.Read(h[0]))
 		cochainMap := a.Have(
 			"the quotient map acts on Čech cochains",
 			"cochain_map(R, «middle complex», «quotient complex», λk:num. site_cech_map(C, F'', S, p))",
@@ -435,8 +417,7 @@ var CechEqualProjectionsDifference = cechEqualProjectionsDifferenceThm{family.Ad
 				Fwd(module_record.ModAddDef),
 				Fwd(module_record.ModNegDef),
 				Fwd(module_record.ModZeroDef),
-				Fwd(cech_complex.SiteCechComplexDef),
-				Fwd(chain_complex.ComplexTermsDef)),
+				Fwd(cech_complex.SiteCechComplexTerms)),
 			Basic())
 		Mn := a.TermAs[ModuleOps[B, MCo]]("complex_module(«middle complex», n)")
 		Qn := a.TermAs[ModuleOps[B, QCo]]("complex_module(«quotient complex», n)")

@@ -108,7 +108,7 @@ var FractionVariableTranscendental = fractionVariableTranscendentalThm{family.Ad
 			domain := a.Have(
 				"the polynomials over F form an integral domain",
 				"integral_domain_on(P)",
-				By(Normalized, polynomial.PolynomialDomain.Read(integral_domain.FieldIntegralDomain.Read(F)), pDef))
+				By(Normalized, polynomial.PolynomialDomain.Read(field.FieldIntegralDomain.Read(F)), pDef))
 			fractionMap := a.Have(
 				"the fraction map j is a ring homomorphism",
 				"ring_homomorphism(P, field_ring(Q), j)",
@@ -314,7 +314,7 @@ var FunctionFieldClosure = functionFieldClosureThm{family.Add(registry.ProofEntr
 					domain := b.Have(
 						"the polynomials over K form an integral domain",
 						"integral_domain_on(P)",
-						By(Normalized, integral_domain.FieldIntegralDomain.Read(K), pDef, polynomial.PolynomialDomain))
+						By(Normalized, field.FieldIntegralDomain.Read(K), pDef, polynomial.PolynomialDomain))
 					fractions := b.Have(
 						"the fractions Q of P form a field",
 						"field_on(Q)",

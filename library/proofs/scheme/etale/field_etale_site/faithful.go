@@ -141,12 +141,12 @@ var fieldEtaleArrowEpimorphism = fieldEtaleArrowEpimorphismThm{family.Add(regist
 		fArrow, gArrow, hArrow, sameSource, sameTarget, compatible, equal Fact,
 	) {
 		M := a.TermAs[FieldOps[A]]("M")
-		laws := a.Conjuncts(
-			a.Unfolded(FieldEtaleCopresheaf.Read(ambient).At(K), site_points.SiteCopresheafDef),
-			"category",
-			"push membership",
-			"identity push",
-			"composite push")
+		lifts := a.Have(
+			"the lifts are a copresheaf on the field site",
+			"site_copresheaf(field_etale_site(M, K), field_etale_lifts(M, K), field_etale_push)",
+			By(FieldEtaleCopresheaf.Read(ambient).At(K)))
+		pushIn := site_points.CopresheafPushes.Read(lifts).AsFact()
+		pushComposite := site_points.CopresheafCompose.Read(lifts).AsFact()
 		W := a.TermAs[Set[A]]("h.source")
 		z := a.TermAs[Fun[A, A]]("«inclusion of»(h.source)")
 		y := a.TermAs[Fun[A, A]]("field_etale_push(h, «inclusion of»(h.source))")
@@ -157,7 +157,7 @@ var fieldEtaleArrowEpimorphism = fieldEtaleArrowEpimorphismThm{family.Add(regist
 		pushed := a.Have(
 			"h carries the inclusion to a lift on the common source of f and g",
 			"field_etale_push(h, «inclusion of»(h.source)) ∈ field_etale_lifts(M, K, f.source)",
-			By(hArrow, lift, compatible, At(FieldEtaleEndpoints, M, K, h), laws[1].At(h, z)))
+			By(hArrow, lift, compatible, At(FieldEtaleEndpoints, M, K, h), pushIn.At(h, z)))
 		agree := a.Have(
 			"f and g agree at the lift obtained from h",
 			"field_etale_push(f, field_etale_push(h, «inclusion of»(h.source))) = "+
@@ -173,8 +173,8 @@ var fieldEtaleArrowEpimorphism = fieldEtaleArrowEpimorphismThm{family.Add(regist
 				At(FieldEtaleEndpoints, M, K, h),
 				At(FieldEtaleEndpoints, M, K, f),
 				At(FieldEtaleEndpoints, M, K, g),
-				laws[3].At(h, f, z),
-				laws[3].At(h, g, z)))
+				pushComposite.At(h, f, z),
+				pushComposite.At(h, g, z)))
 		a.Show(
 			"faithfulness of the lift cancels the common incoming arrow",
 			By(

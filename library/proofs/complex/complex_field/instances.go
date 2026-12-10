@@ -6,8 +6,8 @@
 // definitions are cited, and the left inverse is an argument. Then the
 // structures that read that field: ℂ is an integral domain of characteristic
 // zero, the field's ring is ℂ's ring, so the field has characteristic zero
-// too, and the embedding of ℝ is a ring homomorphism. Last, Π read as the
-// module chapter's fold at ℂ's multiplication.
+// too, and the embedding of ℝ is a ring homomorphism, and so the embedding of
+// ℤ through ℝ. Last, Π read as the module chapter's fold at ℂ's multiplication.
 
 package complex_field
 
@@ -24,6 +24,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -282,6 +283,29 @@ var OfRealRingHomomorphism = ofRealRingHomomorphismThm{family.Add(registry.Proof
 		Case(
 			"and the product",
 			By(OfRealMul))),
+})}
+
+// OfIntRingHomomorphism — the embedding of ℤ in ℂ through ℝ is a ring
+// homomorphism: it is the embedding of ℤ in ℝ followed by that of ℝ in ℂ, and a
+// composite of ring homomorphisms is one.
+var OfIntRingHomomorphism = ofIntRingHomomorphismThm{family.Add(registry.ProofEntry{
+	Name: "OfIntRingHomomorphism",
+	Key:  "prop_89c3b4dc9e637702",
+	Build: family.Theorem(
+		"ring_homomorphism(int_ring, complex_ring, λz:int. complex_of_real(real_of_int(z)))",
+		func(a *Argument) {
+			a.Show(
+				"the embeddings of ℤ in ℝ and of ℝ in ℂ are ring homomorphisms, and so is their composite",
+				By(
+					real_int.RealOfIntRingHom,
+					OfRealRingHomomorphism,
+					ring_homomorphism.RingHomCompose.At(
+						a.TermAs[module_record.RingOps[Int]]("int_ring"),
+						a.TermAs[module_record.RingOps[Real]]("real_ring"),
+						a.TermAs[module_record.RingOps[Complex]]("complex_ring"),
+						a.TermAs[Fun[Int, Real]]("real_of_int"),
+						a.TermAs[Fun[Real, Complex]]("complex_of_real"))))
+		}),
 })}
 
 // ComplexProductModuleSum — a finite product in ℂ's multiplicative monoid is the

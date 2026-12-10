@@ -14,7 +14,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -482,7 +481,7 @@ var ValuationRootNearResidue = valuationRootNearResidueThm{family.Add(registry.P
 		domainV := a.Have(
 			"and a domain, lying in a field",
 			"integral_domain_on(restrict_ring(field_ring(F), V))",
-			By(given[1], integral_domain.SubringOfFieldDomain.Read(F)))
+			By(given[1], field.SubringOfFieldDomain.Read(F)))
 		closedField := a.Unfolded(given[0], algebraic_closure.AlgebraicallyClosedDef)
 		closedV := a.Unfolded(
 			GroupPremises(given[1], given[2], At(Read(ValuationRingIntegrallyClosed, F), V)),

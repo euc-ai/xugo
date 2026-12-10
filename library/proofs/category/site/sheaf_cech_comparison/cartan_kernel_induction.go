@@ -34,21 +34,15 @@ var cartanKernelProjectionOnto = cartanKernelProjectionOntoThm{family.Add(regist
 		},
 		Conclusion: "«global»(n) ∧ «kernelAcyclic»(n + 1)",
 		Abbrev: Abbrev{
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«godementTerm»(n + 1, U).zero, " +
-				"        «godementTerm»(n, U).carrier, " +
-				"        «godementDifferential»(n, U))"},
-			{Name: "cycleSheaf", Text: "λn:num. λU:A. restrict_module(«godementTerm»(n, U), «cycles»(n, U))"},
-			{Name: "include", Text: "λV:A. λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). s"},
 			{Name: "row", Text: "λk:num. " +
 				"    site_short_exact(R, " +
 				"        C, " +
 				"        J, " +
-				"        «cycleSheaf»(k), " +
+				"        «godementCycleSheaf»(k), " +
 				"        «godementRestriction»(k), " +
 				"        «godementTerm»(k), " +
 				"        «godementRestriction»(k), " +
-				"        «cycleSheaf»(k + 1), " +
+				"        «godementCycleSheaf»(k + 1), " +
 				"        «godementRestriction»(k + 1), " +
 				"        «include», " +
 				"        «godementDifferential»(k))"},
@@ -60,7 +54,7 @@ var cartanKernelProjectionOnto = cartanKernelProjectionOntoThm{family.Add(regist
 				"    res, " +
 				"    «godementTerm»(0), " +
 				"    «godementRestriction»(0), " +
-				"    «cycleSheaf»(1), " +
+				"    «godementCycleSheaf»(1), " +
 				"    «godementRestriction»(1), " +
 				"    «unit», " +
 				"    «godementDifferential»(0))"},
@@ -68,11 +62,11 @@ var cartanKernelProjectionOnto = cartanKernelProjectionOntoThm{family.Add(regist
 			{Name: "sheaf", Text: "λk:num. " +
 				"    sheaf_acyclic(R, C, X, P, a, «godementTerm»(k), «godementRestriction»(k))"},
 			{Name: "kernelAcyclic", Text: "λk:num. " +
-				"    cech_acyclic(R, C, J, «cycleSheaf»(k), «godementRestriction»(k))"},
+				"    cech_acyclic(R, C, J, «godementCycleSheaf»(k), «godementRestriction»(k))"},
 			{Name: "global", Text: "λk:num. ∀U:A. " +
 				"    U ∈ C.objects ⇒ " +
 				"    image(«godementDifferential»(k, U), «godementTerm»(k, U).carrier) = " +
-				"    «cycleSheaf»(k + 1, U).carrier"},
+				"    «godementCycleSheaf»(k + 1, U).carrier"},
 		},
 	}, func(
 		b *Argument,
@@ -94,14 +88,8 @@ var cartanKernelProjectionOnto = cartanKernelProjectionOntoThm{family.Add(regist
 			"the original sheaf",
 			"the original sheaf is Čech acyclic")
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
-		cover := b.Have(
-			"the site has coverage",
-			"coverage(C,J)",
-			By(h[0], cech_complex.DecomposableCoverageDef.At(C, J)))
-		presheaf := b.Have(
-			"the original sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(b.Unfolded(h[2], site.ModuleSiteSheafDef)))
+		cover := cech_complex.DecomposableCoverageCoverage.Read(h[0])
+		presheaf := site.ModuleSheafPresheaf.Read(h[2])
 		rows := b.Have(
 			"every kernel inclusion and successor projection form a short exact row",
 			"∀k:num. «row»(k)",
@@ -141,7 +129,7 @@ var cartanKernelProjectionOnto = cartanKernelProjectionOntoThm{family.Add(regist
 			func(c *Argument) {
 				G := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(0)")
 				r0 := c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(0)")
-				H := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«cycleSheaf»(1)")
+				H := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementCycleSheaf»(1)")
 				r1 := c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(1)")
 				i := c.TermAs[Fun2[A, D, treeClass]]("«unit»")
 				p := c.TermAs[Fun2[A, treeClass, treeClass]]("«godementDifferential»(0)")
@@ -173,10 +161,10 @@ var cartanKernelProjectionOnto = cartanKernelProjectionOntoThm{family.Add(regist
 			"surjectivity and acyclicity propagate along the next row",
 			func(c *Argument, ind Fact) {
 				k := c.TermAs[Nat]("n+1")
-				F := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«cycleSheaf»(n+1)")
+				F := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementCycleSheaf»(n+1)")
 				G := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(n+1)")
 				r := c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(n+1)")
-				H := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«cycleSheaf»((n+1)+1)")
+				H := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementCycleSheaf»((n+1)+1)")
 				rnext := c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»((n+1)+1)")
 				i := c.TermAs[Fun2[A, treeClass, treeClass]]("«include»")
 				p := c.TermAs[Fun2[A, treeClass, treeClass]]("«godementDifferential»(n+1)")

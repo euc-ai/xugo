@@ -73,6 +73,7 @@ record by field name; a statement with no ring spells the zero.
 |---|---|
 | `PolynomialRingOn` | `comm_ring_on(R) ⇒ comm_ring_on(polynomial_ring(R))` |
 | `SeriesMulIn` | the convolution of two sequences with every term in `c` has every term in `c` |
+| `SeriesMulMonoidOn` | the sequences with every term in `c`, polynomials or not, form a commutative monoid under convolution with `basis_vector(0)` as identity |
 | `PolynomialMulOver` | the product of polynomials over `c` is a polynomial over `c` |
 | `PolynomialMulComm`, `PolynomialMulAssoc`, `PolynomialOneMul`, `PolynomialMulDistrib`, `PolynomialMulSub` | the convolution product of sequences with every term in `c`, polynomials or not, is commutative and associative, distributes over `+` and `-`, and has `basis_vector(0)` as its identity |
 | `PolynomialMulLeftComm`, `PolynomialMulDistribLeft`, `PolynomialMulSubLeft` | so its first two factors interchange, `polynomial_mul(p, polynomial_mul(q, r)) = polynomial_mul(q, polynomial_mul(p, r))`, and it distributes over `+` and `-` in the left factor |
@@ -84,6 +85,7 @@ record by field name; a statement with no ring spells the zero.
 | `PolynomialPullBack` | A polynomial over the image of a set under a map one-to-one on it is the image of a polynomial over the set. |
 | `VecMap` | a map with `f(z) = w` keeps a vector's length: `vec⟨n⟩(z, p) ⇒ vec⟨n⟩(w, λi. f(p(i)))` |
 | `PolynomialMapNonzero` | a map injective on `c` keeps a polynomial over `c` nonzero: `polynomial_over(z, c, p) ∧ z ∈ c ∧ injective_on(c, f) ∧ f(z) = w ∧ p ≠ vec_zero(z) ⇒ (λi. f(p(i))) ≠ vec_zero(w)` |
+| `PolynomialMapDegree` | a map injective on `c` keeps the degree of a polynomial over `c`: `polynomial_over(z, c, p) ∧ z ∈ c ∧ injective_on(c, f) ∧ f(z) = w ⇒ polynomial_degree(w, λi. f(p(i))) = polynomial_degree(z, p)` |
 | `PolynomialFiniteSupport` | a sequence is a polynomial over k exactly when finitely many terms are nonzero, all in k |
 | `PolynomialRingCarrier` | the elements of `polynomial_ring(R)` are the sequences zero from some index on with every term in `R.carrier`: `p ∈ polynomial_ring(R).carrier ⇔ (∃n. ∀i. n ≤ i ⇒ p(i) = R.zero) ∧ (∀i. p(i) ∈ R.carrier)` |
 | `BasisVectorOver`, `VecZeroOver` | the powers of the variable and the zero polynomial are polynomials over `c` |
@@ -96,6 +98,7 @@ record by field name; a statement with no ring spells the zero.
 | `ConvolutionRingMap` | a ring homomorphism carries the convolution of two sequences with every term in its source's carrier to the convolution of their images |
 | `PolynomialMulBasisVector` | multiplying a sequence with every term in `c` by `basis_vector(s)` shifts its terms up by `s`: `polynomial_mul(p, basis_vector(s), j) = COND(s ≤ j, p(j - s), R.zero)` |
 | `BinomialConvolution` | multiplying a sequence f with every term in `c` by the binomial `basis_vector(0) - c • basis_vector(d)` gives at n the term `f(n) - c * f(n - d)`, the subtracted term present from n = d on |
+| `BinomialOver` | for a scalar c in the carrier and d positive, the binomial `basis_vector(0) - c • basis_vector(d)` is a polynomial over the carrier with constant coefficient one |
 | `PolynomialExpansion` | an `n`-vector over `c` is the sum of `p(i) • basis_vector(i)` over the indices below `n` |
 | `PolynomialsBelowDim` | over a field, the polynomials of degree below `n` have dimension `n` — card |
 | `PolynomialMulScalar` | a scalar `a` in `c` comes out of a convolution product of sequences with every term in `c`: `polynomial_mul(p, a • q) = a • polynomial_mul(p, q)` |

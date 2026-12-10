@@ -1618,37 +1618,6 @@ func (th simplicialChainsFaceComplexReading[Car0]) At[Type0, Type1 TypePhantom](
 	return th.fact.At(X, n, u)
 }
 
-type simplicialChainsFreeComplexThm struct{ entry *registry.ProofEntry }
-
-func (th simplicialChainsFreeComplexThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th simplicialChainsFreeComplexThm) DepName() string { return th.entry.Name }
-
-func (th simplicialChainsFreeComplexThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th simplicialChainsFreeComplexThm) Inst(bindA, bindD TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindD)
-}
-
-func (th simplicialChainsFreeComplexThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], X Typed[SimplicialOps[Type1]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindD[Type1]()).At(R, X)
-}
-
-type simplicialChainsFreeComplexReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th simplicialChainsFreeComplexReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th simplicialChainsFreeComplexThm) Read[S interface {
-	proof.StructurePhantom
-	comm_ring.CommRingStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) simplicialChainsFreeComplexReading[Car0] {
-	return simplicialChainsFreeComplexReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th simplicialChainsFreeComplexReading[Car0]) At[Type1 TypePhantom](X Typed[SimplicialOps[Type1]]) Fact {
-	return th.fact.At(X)
-}
-
 type simplicialHomologyFaceComplexThm struct{ entry *registry.ProofEntry }
 
 func (th simplicialHomologyFaceComplexThm) Entry() *registry.ProofEntry { return th.entry }

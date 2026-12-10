@@ -54,26 +54,6 @@ func (th classNumberGrowthReading) At(l Typed[Nat]) Fact {
 	return th.fact.At(l)
 }
 
-type curveIntegerNumeratorDefThm struct{ entry *registry.ProofEntry }
-
-func (th curveIntegerNumeratorDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th curveIntegerNumeratorDefThm) DepName() string { return th.entry.Name }
-
-func (th curveIntegerNumeratorDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th curveIntegerNumeratorDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th curveIntegerNumeratorDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th curveIntegerNumeratorDefThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], n Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(R, k, A_0, A_1, A_01, n)
-}
-
 type curveNumeratorMatrixDefThm struct{ entry *registry.ProofEntry }
 
 func (th curveNumeratorMatrixDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -144,52 +124,4 @@ func (th numeratorCompanionTracesReading) AsFact() Fact { return th.fact }
 
 func (th numeratorCompanionTracesThm) Read(instance any) numeratorCompanionTracesReading {
 	return numeratorCompanionTracesReading{fact: Read(th.entry, instance)}
-}
-
-type numeratorIntegerCoefficientsThm struct{ entry *registry.ProofEntry }
-
-func (th numeratorIntegerCoefficientsThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th numeratorIntegerCoefficientsThm) DepName() string { return th.entry.Name }
-
-func (th numeratorIntegerCoefficientsThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th numeratorIntegerCoefficientsThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th numeratorIntegerCoefficientsThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
-	return th.Inst[Type0]().At(X)
-}
-
-type numeratorIntegerCoefficientsReading struct{ fact Fact }
-
-func (th numeratorIntegerCoefficientsReading) AsFact() Fact { return th.fact }
-
-func (th numeratorIntegerCoefficientsThm) Read(instance any) numeratorIntegerCoefficientsReading {
-	return numeratorIntegerCoefficientsReading{fact: Read(th.entry, instance)}
-}
-
-type integerNumeratorAtOneThm struct{ entry *registry.ProofEntry }
-
-func (th integerNumeratorAtOneThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th integerNumeratorAtOneThm) DepName() string { return th.entry.Name }
-
-func (th integerNumeratorAtOneThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th integerNumeratorAtOneThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th integerNumeratorAtOneThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
-	return th.Inst[Type0]().At(X)
-}
-
-type integerNumeratorAtOneReading struct{ fact Fact }
-
-func (th integerNumeratorAtOneReading) AsFact() Fact { return th.fact }
-
-func (th integerNumeratorAtOneThm) Read(instance any) integerNumeratorAtOneReading {
-	return integerNumeratorAtOneReading{fact: Read(th.entry, instance)}
 }

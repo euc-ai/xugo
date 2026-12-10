@@ -17,7 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/int_num/internal/intvocab"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
@@ -111,7 +111,7 @@ var DivLessIff = divLessIffThm{family.Add(registry.ProofEntry{
 			// The headline says a * c while both scaling laws are stated on
 			// the RIGHT factor. One commutation reconciles them, and both
 			// arms need it.
-			commuted := At(int_real_lift.MulSym, a, c) // a * c = c * a
+			commuted := At(int_ring.MulSym, a, c) // a * c = c * a
 
 			// The window, one end at a time. Both ends are the division
 			// identity read against one half of the remainder bound.
@@ -122,11 +122,11 @@ var DivLessIff = divLessIffThm{family.Add(registry.ProofEntry{
 				By(
 					Normalized,
 					positive,
-					At(DivisionIdentity, b, a), // int_div(b, a) * a + int_rem(b, a) = b
-					At(RemNonneg, b, a),        // a ≠ &0 ⇒ &0 ≤ int_rem(b, a)
-					At(int_real_lift.NotEqualOfLessThan, zero, a), // &0 < a ⇒ &0 ≠ a
+					At(DivisionIdentity, b, a),               // int_div(b, a) * a + int_rem(b, a) = b
+					At(RemNonneg, b, a),                      // a ≠ &0 ⇒ &0 ≤ int_rem(b, a)
+					At(int_ring.NotEqualOfLessThan, zero, a), // &0 < a ⇒ &0 ≠ a
 					// int_div(b, a) * a ≤ int_div(b, a) * a + int_rem(b, a) ⇔ &0 ≤ int_rem(b, a)
-					At(int_real_lift.LessEqSelfAddRight, carried, rest)))
+					At(int_ring.LessEqSelfAddRight, carried, rest)))
 
 			overshoots := arg.Have(
 				"but one further step of a does overshoot it, since the remainder falls short of the divisor",
@@ -137,7 +137,7 @@ var DivLessIff = divLessIffThm{family.Add(registry.ProofEntry{
 					At(DivisionIdentity, b, a), // int_div(b, a) * a + int_rem(b, a) = b
 					At(RemBelowDivisor, b, a),  // &0 < a ⇒ int_rem(b, a) < a
 					// int_div(b, a) * a + int_rem(b, a) < int_div(b, a) * a + a ⇔ int_rem(b, a) < a
-					At(int_real_lift.LessThanAddLeft, carried, rest, a)))
+					At(int_ring.LessThanAddLeft, carried, rest, a)))
 
 			arg.Iff()
 			arg.Forward(
@@ -158,11 +158,11 @@ var DivLessIff = divLessIffThm{family.Add(registry.ProofEntry{
 							step,
 							positive,
 							// int_div(b, a) + &1 ≤ c and &0 ≤ a give (int_div(b, a) + &1) * a ≤ c * a
-							At(int_real_lift.LessEqMulRight, next, c, a),
-							At(int_real_lift.LessEqOfLessThan, zero, a), // &0 < a ⇒ &0 ≤ a
+							At(int_ring.LessEqMulRight, next, c, a),
+							At(int_ring.LessEqOfLessThan, zero, a), // &0 < a ⇒ &0 ≤ a
 							// (int_div(b, a) + &1) * a = int_div(b, a) * a + &1 * a
-							At(int_real_lift.RightDistrib, quot, one, a),
-							int_real_lift.MulLeftIdentity))
+							At(int_ring.RightDistrib, quot, one, a),
+							int_ring.MulLeftIdentity))
 
 					scale.Show(
 						"b is under that far end, which is under c * a",
@@ -172,7 +172,7 @@ var DivLessIff = divLessIffThm{family.Add(registry.ProofEntry{
 							overshoots,
 							commuted,
 							// b < int_div(b, a) * a + a ≤ c * a gives b < c * a
-							At(int_real_lift.LessThanLessEqTrans, b, beyond, scaled)))
+							At(int_ring.LessThanLessEqTrans, b, beyond, scaled)))
 				})
 			arg.Backward(
 				"the near end already reaches b, so it too stays under "+
@@ -187,9 +187,9 @@ var DivLessIff = divLessIffThm{family.Add(registry.ProofEntry{
 							reaches,
 							commuted,
 							// int_div(b, a) * a ≤ b and b < c * a give int_div(b, a) * a < c * a
-							At(int_real_lift.LessEqLessThanTrans, carried, b, scaled),
+							At(int_ring.LessEqLessThanTrans, carried, b, scaled),
 							// &0 < a ⇒ (int_div(b, a) * a < c * a ⇔ int_div(b, a) < c)
-							At(int_real_lift.LessThanMulRightEq, quot, c, a)))
+							At(int_ring.LessThanMulRightEq, quot, c, a)))
 				})
 		}),
 })}
@@ -223,7 +223,7 @@ var DivLessEqIff = divLessEqIffThm{family.Add(registry.ProofEntry{
 				By(
 					positive,
 					// int_div(b, a) ≤ c ⇔ int_div(b, a) + &1 ≤ c + &1
-					At(int_real_lift.LessEqAddRight, quot, c, one),
+					At(int_ring.LessEqAddRight, quot, c, one),
 					// int_div(b, a) + &1 ≤ c + &1 ⇔ int_div(b, a) < c + &1
 					At(int_embed.Discrete, quot, next),
 					// &0 < a ⇒ (int_div(b, a) < c + &1 ⇔ b < a * (c + &1))
@@ -263,9 +263,9 @@ var LessEqDivIff = lessEqDivIffThm{family.Add(registry.ProofEntry{
 					// &0 < a ⇒ (int_div(b, a) < c ⇔ b < a * c)
 					At(DivLessIff, a, b, c),
 					// c ≤ int_div(b, a) ⇔ ¬(int_div(b, a) < c)
-					At(int_real_lift.NotLessThan, quot, c),
+					At(int_ring.NotLessThan, quot, c),
 					// a * c ≤ b ⇔ ¬(b < a * c)
-					At(int_real_lift.NotLessThan, b, multiple)))
+					At(int_ring.NotLessThan, b, multiple)))
 		}),
 })}
 
@@ -303,9 +303,9 @@ var LessDivIff = lessDivIffThm{family.Add(registry.ProofEntry{
 					// &0 < a ⇒ (int_div(b, a) ≤ c ⇔ b < a * (c + &1))
 					At(DivLessEqIff, a, b, c),
 					// c < int_div(b, a) ⇔ ¬(int_div(b, a) ≤ c)
-					At(int_real_lift.NotLessEq, quot, c),
+					At(int_ring.NotLessEq, quot, c),
 					// a * (c + &1) ≤ b ⇔ ¬(b < a * (c + &1))
-					At(int_real_lift.NotLessThan, b, multiple)))
+					At(int_ring.NotLessThan, b, multiple)))
 		}),
 })}
 
@@ -426,14 +426,14 @@ var DivNoLarger = divNoLargerThm{family.Add(registry.ProofEntry{
 						By(
 							positive,
 							At(int_embed.Discrete, zero, n), // &0 < n ⇔ &0 + &1 ≤ n
-							int_real_lift.AddLeftIdentity))
+							int_ring.AddLeftIdentity))
 
 					within := a.Have(
 						"and m lies between the two ends of its own size, whichever sign it has",
 						MakeProp(v.Le.Apply(negAbsM, m).And(v.Le.Apply(m, absM))),
 						By(
-							At(int_real_lift.AbsBounds, m, absM), // |m| ≤ |m| ⇔ -|m| ≤ m ∧ m ≤ |m|
-							int_real_lift.LessEqRefl))
+							At(int_ring.AbsBounds, m, absM), // |m| ≤ |m| ⇔ -|m| ≤ m ∧ m ≤ |m|
+							int_ring.LessEqRefl))
 
 					// The one scaling fact this proof runs on, and it is spent
 					// at both ends of the window: a factor of &1 or more only
@@ -445,8 +445,8 @@ var DivNoLarger = divNoLargerThm{family.Add(registry.ProofEntry{
 							By(
 								unit,
 								nonneg,
-								At(int_real_lift.LessEqMulRight, one, n, t), // &1 ≤ n ∧ &0 ≤ t ⇒ &1 * t ≤ n * t
-								int_real_lift.MulLeftIdentity))
+								At(int_ring.LessEqMulRight, one, n, t), // &1 ≤ n ∧ &0 ≤ t ⇒ &1 * t ≤ n * t
+								int_ring.MulLeftIdentity))
 					}
 
 					// The upper end: m stops short of |m| + &1, and scaling put
@@ -455,9 +455,9 @@ var DivNoLarger = divNoLargerThm{family.Add(registry.ProofEntry{
 						"|m| + &1 is nonnegative, both of its parts being so",
 						MakeProp(v.Le.Apply(zero, room)),
 						By(
-							At(int_real_lift.AbsNonneg, m),          // &0 ≤ |m|
-							int_real_lift.ZeroLessEqOne,             // &0 ≤ &1
-							At(int_real_lift.AddNonneg, absM, one))) // &0 ≤ |m| ∧ &0 ≤ &1 ⇒ &0 ≤ |m| + &1
+							At(int_ring.AbsNonneg, m),          // &0 ≤ |m|
+							int_ring.ZeroLessEqOne,             // &0 ≤ &1
+							At(int_ring.AddNonneg, absM, one))) // &0 ≤ |m| ∧ &0 ≤ &1 ⇒ &0 ≤ |m| + &1
 
 					roomCarried := carriedOut("scaling carries |m| + &1 out to n·(|m| + &1)", room, roomNonneg)
 
@@ -466,10 +466,10 @@ var DivNoLarger = divNoLargerThm{family.Add(registry.ProofEntry{
 						MakeProp(v.Lt.Apply(m, room)),
 						By(
 							within,
-							At(int_real_lift.LessThanSelfAddRight, absM, one), // |m| < |m| + &1 ⇔ &0 < &1
-							int_real_lift.ZeroLessThanOne,                     // &0 < &1
+							At(int_ring.LessThanSelfAddRight, absM, one), // |m| < |m| + &1 ⇔ &0 < &1
+							int_ring.ZeroLessThanOne,                     // &0 < &1
 							// m ≤ |m| and |m| < |m| + &1 give m < |m| + &1
-							At(int_real_lift.LessEqLessThanTrans, m, absM, room)))
+							At(int_ring.LessEqLessThanTrans, m, absM, room)))
 
 					under := a.Have(
 						"and so falls short of the scaled bound as well",
@@ -478,7 +478,7 @@ var DivNoLarger = divNoLargerThm{family.Add(registry.ProofEntry{
 							short,
 							roomCarried,
 							// |m| + &1 ≤ n·(|m| + &1) and m < |m| + &1 give m < n·(|m| + &1)
-							At(int_real_lift.LessThanLessEqTrans, m, room, v.Mul.Apply(n, room))))
+							At(int_ring.LessThanLessEqTrans, m, room, v.Mul.Apply(n, room))))
 
 					upper := a.Have(
 						"which is precisely the adjunction's condition for the quotient to stop at |m|",
@@ -493,7 +493,7 @@ var DivNoLarger = divNoLargerThm{family.Add(registry.ProofEntry{
 					// out and then negating carries -|m| in, and m was already
 					// above -|m|.
 					sizeCarried := carriedOut(
-						"scaling carries |m| itself out to n·|m|", absM, At(int_real_lift.AbsNonneg, m))
+						"scaling carries |m| itself out to n·|m|", absM, At(int_ring.AbsNonneg, m))
 
 					// The sign is pulled out of the product first, as a
 					// rewrite: what is asked about is n·(-|m|), what the
@@ -502,7 +502,7 @@ var DivNoLarger = divNoLargerThm{family.Add(registry.ProofEntry{
 					pullSign := a.Have(
 						"a sign inside the product is a sign outside it",
 						MakeProp(v.Mul.Apply(n, negAbsM).Eq(v.Neg.Apply(scaledSize))),
-						Cite(int_real_lift.MulRightNeg)) // bare: the claim above IS the row at (n, |m|)
+						Cite(int_ring.MulRightNeg)) // bare: the claim above IS the row at (n, |m|)
 
 					above := a.Have(
 						"and n·(-|m|), which is that same -(n·|m|), sits at or below -|m| — which m in turn is above",
@@ -511,9 +511,9 @@ var DivNoLarger = divNoLargerThm{family.Add(registry.ProofEntry{
 						By(
 							sizeCarried,
 							within,
-							At(int_real_lift.LessEqNeg2, scaledSize, absM), // -(n·|m|) ≤ -|m| ⇔ |m| ≤ n·|m|
+							At(int_ring.LessEqNeg2, scaledSize, absM), // -(n·|m|) ≤ -|m| ⇔ |m| ≤ n·|m|
 							// -(n·|m|) ≤ -|m| and -|m| ≤ m give -(n·|m|) ≤ m
-							At(int_real_lift.LessEqTrans, v.Neg.Apply(scaledSize), negAbsM, m)))
+							At(int_ring.LessEqTrans, v.Neg.Apply(scaledSize), negAbsM, m)))
 
 					lower := a.Have(
 						"which is the adjunction's condition for the quotient to stop at -|m| going the other way",
@@ -531,7 +531,7 @@ var DivNoLarger = divNoLargerThm{family.Add(registry.ProofEntry{
 							lower,
 							upper,
 							// |int_div(m, n)| ≤ |m| ⇔ -|m| ≤ int_div(m, n) ∧ int_div(m, n) ≤ |m|
-							At(int_real_lift.AbsBounds, quot, absM)))
+							At(int_ring.AbsBounds, quot, absM)))
 				})
 
 			return ctx.Theorem(headline, func(a *Argument, m Term, n *TermWrapper) {
@@ -546,9 +546,9 @@ var DivNoLarger = divNoLargerThm{family.Add(registry.ProofEntry{
 							"|&0| is &0, which every absolute value is at or above",
 							By(
 								isZero,
-								At(DivByZero, m),        // int_div(m, &0) = &0
-								int_real_lift.AbsOfZero, // |&0| = &0
-								int_real_lift.AbsNonneg))
+								At(DivByZero, m),   // int_div(m, &0) = &0
+								int_ring.AbsOfZero, // |&0| = &0
+								int_ring.AbsNonneg))
 					}))
 
 				a.Cases(v.Lt.Apply(zero, n))
@@ -566,7 +566,7 @@ var DivNoLarger = divNoLargerThm{family.Add(registry.ProofEntry{
 						flipped := g.Have(
 							"-n is the positive divisor this branch really has, n being neither &0 nor above it",
 							MakeProp(v.Lt.Apply(zero, negDivisor)),
-							By(nonZero, notPositive, At(int_real_lift.LessThanNegTotal, n))) // n = &0 ∨ &0 < n ∨ &0 < -n
+							By(nonZero, notPositive, At(int_ring.LessThanNegTotal, n))) // n = &0 ∨ &0 < n ∨ &0 < -n
 
 						bounded := g.Have(
 							"and by it the dividend is not made any bigger",
@@ -580,7 +580,7 @@ var DivNoLarger = divNoLargerThm{family.Add(registry.ProofEntry{
 						sizeBlind := g.Have(
 							"a size does not see a sign",
 							MakeProp(v.Abs.Apply(v.Neg.Apply(quot)).Eq(v.Abs.Apply(quot))),
-							Cite(int_real_lift.AbsEven)) // bare: the claim IS the row at int_div(m, n)
+							Cite(int_ring.AbsEven)) // bare: the claim IS the row at int_div(m, n)
 
 						signOnly := g.Have(
 							"and the divisor's sign reaches the quotient as nothing more than a sign",
@@ -679,8 +679,8 @@ var DivRightNeg = divRightNegThm{family.Add(registry.ProofEntry{
 						"the convention at this branch's divisor, on both sides at once",
 						By(
 							isZero,
-							At(DivByZero, m),       // int_div(m, &0) = &0
-							int_real_lift.NegZero)) // -&0 = &0
+							At(DivByZero, m),  // int_div(m, &0) = &0
+							int_ring.NegZero)) // -&0 = &0
 				}))
 
 			a.Show(
@@ -692,8 +692,8 @@ var DivRightNeg = divRightNegThm{family.Add(registry.ProofEntry{
 					At(DivUnique, m, negDivisor, v.Neg.Apply(quot), rest),
 					// n ≠ &0 ⇒ int_div(m, n) * n + int_rem(m, n) = m ∧ &0 ≤ int_rem(m, n) ∧ int_rem(m, n) < |n|
 					At(DivisionAlgorithm, m, n),
-					At(int_real_lift.MulNegNeg, quot, n), // -int_div(m, n) * -n = int_div(m, n) * n
-					int_real_lift.AbsEven))
+					At(int_ring.MulNegNeg, quot, n), // -int_div(m, n) * -n = int_div(m, n) * n
+					int_ring.AbsEven))
 		}),
 })}
 
@@ -731,7 +731,7 @@ var RemRightNeg = remRightNegThm{family.Add(registry.ProofEntry{
 				Leg(
 					signsCancelled,
 					"so both sign changes now sit inside one product, where they cancel",
-					Cite(int_real_lift.MulNegNeg)), // ↦ contracts -int_div(m, n) * -n to int_div(m, n) * n
+					Cite(int_ring.MulNegNeg)), // ↦ contracts -int_div(m, n) * -n to int_div(m, n) * n
 				FinalLeg(
 					"leaving precisely what n itself takes out of m",
 					Cite(remDiv)), // closes the leg: it IS remDiv at (m, n), read backwards
@@ -757,9 +757,9 @@ func negatedMultiple(a *Argument, m, n Term, isExact Fact) Fact {
 			isExact,
 			At(DivisionIdentity, m, n), // int_div(m, n) * n + int_rem(m, n) = m
 			// int_div(m, n) * n + &0 = int_div(m, n) * n
-			At(int_real_lift.AddRightIdentity, v.Mul.Apply(quot, n)),
+			At(int_ring.AddRightIdentity, v.Mul.Apply(quot, n)),
 			// -int_div(m, n) * n = -(int_div(m, n) * n)
-			At(int_real_lift.MulLeftNeg, quot, n)))
+			At(int_ring.MulLeftNeg, quot, n)))
 }
 
 // correctedPair — the inexact case, shared. It returns the two premises
@@ -792,7 +792,7 @@ func correctedPair(a *Argument, m, n Term, nonZero, notExact Fact) (Fact, Fact) 
 			notExact,
 			At(RemNonneg, m, n), // n ≠ &0 ⇒ &0 ≤ int_rem(m, n)
 			// &0 < int_rem(m, n) ⇔ &0 ≤ int_rem(m, n) ∧ &0 ≠ int_rem(m, n)
-			At(int_real_lift.LessThanSplit, zero, rest)))
+			At(int_ring.LessThanSplit, zero, rest)))
 
 	// The extra step costs the quotient int_sgn(n)·n, and that product IS
 	// |n| — which is precisely what the reflected remainder hands back, so
@@ -804,13 +804,13 @@ func correctedPair(a *Argument, m, n Term, nonZero, notExact Fact) (Fact, Fact) 
 		By(
 			Normalized,
 			// (-int_div(m, n) - int_sgn(n)) * n = (-int_div(m, n)) * n - int_sgn(n) * n
-			At(int_real_lift.SubRightDistrib, v.Neg.Apply(quot), v.Sgn.Apply(n), n),
-			At(int_real_lift.MulLeftNeg, quot, n), // -int_div(m, n) * n = -(int_div(m, n) * n)
-			At(int_real_lift.SgnMulSelfIsAbs, n),  // int_sgn(n) * n = int_abs(n)
+			At(int_ring.SubRightDistrib, v.Neg.Apply(quot), v.Sgn.Apply(n), n),
+			At(int_ring.MulLeftNeg, quot, n), // -int_div(m, n) * n = -(int_div(m, n) * n)
+			At(int_ring.SgnMulSelfIsAbs, n),  // int_sgn(n) * n = int_abs(n)
 			// (-(int_div(m, n)·n) - |n|) + (|n| - int_rem(m, n)) = -(int_div(m, n)·n) - int_rem(m, n)
-			At(int_real_lift.SubTriangle, v.Neg.Apply(carried), absN, rest),
+			At(int_ring.SubTriangle, v.Neg.Apply(carried), absN, rest),
 			// -(int_div(m, n)·n + int_rem(m, n)) = -(int_div(m, n)·n) - int_rem(m, n)
-			At(int_real_lift.SubLeftNeg, carried, rest),
+			At(int_ring.SubLeftNeg, carried, rest),
 			At(DivisionIdentity, m, n))) // int_div(m, n) * n + int_rem(m, n) = m
 
 	// Reflecting about |n| exchanges the two ends of the interval, so the
@@ -824,12 +824,12 @@ func correctedPair(a *Argument, m, n Term, nonZero, notExact Fact) (Fact, Fact) 
 			// n ≠ &0 ⇒ … ∧ &0 ≤ int_rem(m, n) ∧ int_rem(m, n) < |n| — the upper half is what is wanted
 			At(DivisionAlgorithm, m, n),
 			// &0 ≤ |n| - int_rem(m, n) ⇔ int_rem(m, n) ≤ |n|
-			At(int_real_lift.SubNonneg, absN, rest),
+			At(int_ring.SubNonneg, absN, rest),
 			// int_rem(m, n) < |n| ⇒ int_rem(m, n) ≤ |n|
-			At(int_real_lift.LessEqOfLessThan, rest, absN),
+			At(int_ring.LessEqOfLessThan, rest, absN),
 			// |n| - int_rem(m, n) < |n| ⇔ |n| < |n| + int_rem(m, n)
-			At(int_real_lift.LessThanSubAddRight, absN, rest, absN),
-			int_real_lift.LessThanSelfAddRight))
+			At(int_ring.LessThanSubAddRight, absN, rest, absN),
+			int_ring.LessThanSelfAddRight))
 
 	return decomposes, admissible
 }
@@ -866,11 +866,11 @@ var RemLeftNeg = remLeftNegThm{family.Add(registry.ProofEntry{
 						By(
 							Normalized,
 							isZero,
-							At(RemByZero, negM),                 // int_rem(-m, &0) = -m
-							At(RemByZero, m),                    // int_rem(m, &0) = m
-							At(int_real_lift.AbsVanishes, zero), // |&0| = &0 ⇔ &0 = &0
-							At(int_real_lift.SubLeftZero, m),    // &0 - m = -m
-							int_real_lift.NegZero))              // -&0 = &0
+							At(RemByZero, negM),            // int_rem(-m, &0) = -m
+							At(RemByZero, m),               // int_rem(m, &0) = m
+							At(int_ring.AbsVanishes, zero), // |&0| = &0 ⇔ &0 = &0
+							At(int_ring.SubLeftZero, m),    // &0 - m = -m
+							int_ring.NegZero))              // -&0 = &0
 				}))
 
 			a.Cases(rest.Eq(zero))
@@ -932,11 +932,11 @@ var DivLeftNeg = divLeftNegThm{family.Add(registry.ProofEntry{
 						"-&0 is &0, and -&0 - int_sgn(&0) is &0 - &0, which is &0 again",
 						By(
 							isZero,
-							At(DivByZero, negM),     // int_div(-m, &0) = &0
-							At(DivByZero, m),        // int_div(m, &0) = &0
-							int_real_lift.NegZero,   // -&0 = &0
-							int_real_lift.SgnOfZero, // int_sgn(&0) = &0
-							int_real_lift.SubRefl))
+							At(DivByZero, negM), // int_div(-m, &0) = &0
+							At(DivByZero, m),    // int_div(m, &0) = &0
+							int_ring.NegZero,    // -&0 = &0
+							int_ring.SgnOfZero,  // int_sgn(&0) = &0
+							int_ring.SubRefl))
 				}))
 
 			a.Cases(rest.Eq(zero))
@@ -1011,7 +1011,7 @@ var RemBothNeg = remBothNegThm{family.Add(registry.ProofEntry{
 // The exact arm loses a double negation. The corrected arm is a
 // difference, so the minus has to be folded through the subtraction
 // before it can be cancelled the same way — one row, and the reason
-// this member cites `int_real_lift.SubLeftNeg` where its remainder twin cites
+// this member cites `int_ring.SubLeftNeg` where its remainder twin cites
 // nothing at all.
 var DivBothNeg = divBothNegThm{family.Add(registry.ProofEntry{
 	Name: "DivBothNeg",
@@ -1043,8 +1043,8 @@ var DivBothNeg = divBothNegThm{family.Add(registry.ProofEntry{
 						"fold the difference into a sum, then cancel the double negation",
 					By(
 						Normalized,
-						int_real_lift.SubLeftNeg, // -x - y = -(x + y), which the corrected arm needs first
-						int_real_lift.NegNeg)),   // --x = x, which then finishes both arms
+						int_ring.SubLeftNeg, // -x - y = -(x + y), which the corrected arm needs first
+						int_ring.NegNeg)),   // --x = x, which then finishes both arms
 			))
 		}),
 })}
@@ -1146,12 +1146,12 @@ var divRemByProductPair = divRemByProductPairThm{family.Add(registry.ProofEntry{
 					weight := a.Have(
 						"the place's weight, written the other way round",
 						MakeProp(v.Mul.Apply(n, p).Eq(v.Mul.Apply(p, n))),
-						Cite(int_real_lift.MulSym))
+						Cite(int_ring.MulSym))
 
 					scaled := a.Have(
 						"and likewise the scaled digit",
 						MakeProp(v.Mul.Apply(n, s).Eq(v.Mul.Apply(s, n))),
-						Cite(int_real_lift.MulSym))
+						Cite(int_ring.MulSym))
 
 					// e's contribution is a multiple of the whole weight; the
 					// laws below want it as a multiple of p, taken n at a time.
@@ -1159,7 +1159,7 @@ var divRemByProductPair = divRemByProductPairThm{family.Add(registry.ProofEntry{
 					regroup := a.Have(
 						"and e's multiple of the weight is its multiple of p, taken n at a time",
 						MakeProp(v.Mul.Apply(e, v.Mul.Apply(p, n)).Eq(v.Mul.Apply(v.Mul.Apply(e, p), n))),
-						Cite(int_real_lift.MulAssoc))
+						Cite(int_ring.MulAssoc))
 
 					a.Show(
 						"what is left is the split substituted for d and distributed, which is the claimed sum rebracketed",
@@ -1169,9 +1169,9 @@ var divRemByProductPair = divRemByProductPairThm{family.Add(registry.ProofEntry{
 						By(
 							splits,
 							// (e * p + s) * n = e * p * n + s * n
-							At(int_real_lift.RightDistrib, v.Mul.Apply(e, p), s, n),
+							At(int_ring.RightDistrib, v.Mul.Apply(e, p), s, n),
 							// e * p * n + (s * n + r) = (e * p * n + s * n) + r
-							At(int_real_lift.AddAssoc, v.Mul.Apply(v.Mul.Apply(e, p), n), v.Mul.Apply(s, n), r)))
+							At(int_ring.AddAssoc, v.Mul.Apply(v.Mul.Apply(e, p), n), v.Mul.Apply(s, n), r)))
 				})
 
 			return ctx.Theorem(headline, func(a *Argument, m, n, p *TermWrapper, nonneg Fact) {
@@ -1193,15 +1193,15 @@ var divRemByProductPair = divRemByProductPairThm{family.Add(registry.ProofEntry{
 						z.Do(SplitConj(
 							Case(
 								"the first division by zero makes the iterated quotient zero",
-								By(isZero, At(int_real_lift.MulLeftZero, p), At(DivByZero, m), ZeroDiv)),
+								By(isZero, At(int_ring.MulLeftZero, p), At(DivByZero, m), ZeroDiv)),
 							Case(
 								"the middle digit has zero weight, leaving m",
 								By(
 									isZero,
-									At(int_real_lift.MulLeftZero, p),
-									At(int_real_lift.MulLeftZero, middle),
+									At(int_ring.MulLeftZero, p),
+									At(int_ring.MulLeftZero, middle),
 									At(RemByZero, m),
-									int_real_lift.AddLeftIdentity))))
+									int_ring.AddLeftIdentity))))
 					}))
 
 				nonZeroP := a.Unless(
@@ -1211,24 +1211,24 @@ var divRemByProductPair = divRemByProductPairThm{family.Add(registry.ProofEntry{
 						z.Do(SplitConj(
 							Case(
 								"both quotients are zero by the convention",
-								By(isZero, At(int_real_lift.MulRightZero, n), DivByZero)),
+								By(isZero, At(int_ring.MulRightZero, n), DivByZero)),
 							Case(
 								"the two lower digits reassemble m by the division identity",
 								By(
 									Normalized,
 									isZero,
-									At(int_real_lift.MulSym, n, zero),
-									At(int_real_lift.MulLeftZero, n),
+									At(int_ring.MulSym, n, zero),
+									At(int_ring.MulLeftZero, n),
 									At(RemByZero, m),
 									At(RemByZero, quot),
 									At(DivisionIdentity, m, n),
-									At(int_real_lift.MulSym, n, quot)))))
+									At(int_ring.MulSym, n, quot)))))
 					}))
 
 				positive := a.Have(
 					"a nonzero divisor that is not negative is positive",
 					MakeProp(v.Lt.Apply(zero, n)),
-					By(nonneg, nonZeroN, At(int_real_lift.LessThanSplit, zero, n))) // &0 < n ⇔ &0 ≤ n ∧ &0 ≠ n
+					By(nonneg, nonZeroN, At(int_ring.LessThanSplit, zero, n))) // &0 < n ⇔ &0 ≤ n ∧ &0 ≠ n
 
 				// Condition one: the pair really does add up to m.
 				decomposes := a.Have(
@@ -1252,9 +1252,9 @@ var divRemByProductPair = divRemByProductPairThm{family.Add(registry.ProofEntry{
 						nonZeroP,
 						At(RemNonneg, quot, p), // p ≠ &0 ⇒ &0 ≤ int_rem(int_div(m, n), p)
 						// &0 ≤ n ∧ &0 ≤ int_rem(…) ⇒ n * &0 ≤ n * int_rem(…)
-						At(int_real_lift.LessEqMulLeft, n, zero, middle),
-						At(int_real_lift.MulSym, n, zero), // n * &0 = &0 * n
-						int_real_lift.MulLeftZero))
+						At(int_ring.LessEqMulLeft, n, zero, middle),
+						At(int_ring.MulSym, n, zero), // n * &0 = &0 * n
+						int_ring.MulLeftZero))
 
 				notNegative := a.Have(
 					"and neither is the low digit, so neither is their sum",
@@ -1264,7 +1264,7 @@ var divRemByProductPair = divRemByProductPairThm{family.Add(registry.ProofEntry{
 						weighted,
 						At(RemNonneg, m, n), // n ≠ &0 ⇒ &0 ≤ int_rem(m, n)
 						// &0 ≤ n * int_rem(…) ∧ &0 ≤ int_rem(m, n) ⇒ &0 ≤ their sum
-						At(int_real_lift.AddNonneg, scaledMiddle, rest)))
+						At(int_ring.AddNonneg, scaledMiddle, rest)))
 
 				// Condition three, in four steps: what the divisor's size
 				// is, how much room the middle digit leaves, how much that
@@ -1275,8 +1275,8 @@ var divRemByProductPair = divRemByProductPairThm{family.Add(registry.ProofEntry{
 					By(
 						Normalized,
 						nonneg,
-						At(int_real_lift.AbsMul, n, p),          // |n * p| = |n| * |p|
-						At(int_real_lift.AbsFixedIffNonneg, n))) // |n| = n ⇔ &0 ≤ n
+						At(int_ring.AbsMul, n, p),          // |n * p| = |n| * |p|
+						At(int_ring.AbsFixedIffNonneg, n))) // |n| = n ⇔ &0 ≤ n
 
 				stepShort := a.Have(
 					"the middle digit falls short of |p|, so between integers it falls a whole step short",
@@ -1293,10 +1293,10 @@ var divRemByProductPair = divRemByProductPairThm{family.Add(registry.ProofEntry{
 						nonneg,
 						stepShort,
 						// &0 ≤ n ∧ int_rem(…) + &1 ≤ |p| ⇒ n * (int_rem(…) + &1) ≤ n * |p|
-						At(int_real_lift.LessEqMulLeft, n, v.Add.Apply(middle, one), v.Abs.Apply(p)),
+						At(int_ring.LessEqMulLeft, n, v.Add.Apply(middle, one), v.Abs.Apply(p)),
 						// n * (int_rem(…) + &1) = n * int_rem(…) + n * &1
-						At(int_real_lift.LeftDistrib, n, middle, one),
-						int_real_lift.MulRightIdentity))
+						At(int_ring.LeftDistrib, n, middle, one),
+						int_ring.MulRightIdentity))
 
 				fits := a.Have(
 					"and the low digit fits in that room, being itself short of n",
@@ -1307,9 +1307,9 @@ var divRemByProductPair = divRemByProductPairThm{family.Add(registry.ProofEntry{
 						roomBelow,
 						At(RemBelowDivisor, m, n), // &0 < n ⇒ int_rem(m, n) < n
 						// n * int_rem(…) + int_rem(m, n) < n * int_rem(…) + n ⇔ int_rem(m, n) < n
-						At(int_real_lift.LessThanAddLeft, scaledMiddle, rest, n),
+						At(int_ring.LessThanAddLeft, scaledMiddle, rest, n),
 						// that, with the room above, gives the strict bound
-						At(int_real_lift.LessThanLessEqTrans, below,
+						At(int_ring.LessThanLessEqTrans, below,
 							v.Add.Apply(scaledMiddle, n), v.Mul.Apply(n, v.Abs.Apply(p)))))
 
 				a.Show(
@@ -1398,7 +1398,7 @@ var RemDivExchange = remDivExchangeThm{family.Add(registry.ProofEntry{
 			weightOrder := a.Have(
 				"the weighted middle digit, with n on the side the division law reads it",
 				MakeProp(v.Mul.Apply(middle, n).Eq(v.Mul.Apply(n, middle))),
-				Cite(int_real_lift.MulSym))
+				Cite(int_ring.MulSym))
 
 			lowDigits := a.Have(
 				"what n · p leaves over is that weighted digit, with the low digit riding on it",
@@ -1416,9 +1416,9 @@ var RemDivExchange = remDivExchangeThm{family.Add(registry.ProofEntry{
 					nonZero,
 					// (n ≠ &0 ⇒ &0 ≤ int_rem(m, n)) ∧ int_rem(m, n) < n ⇒ int_div(int_rem(m, n), n) = &0
 					At(DivOfSmall, rest, n),
-					At(RemNonneg, m, n),                       // n ≠ &0 ⇒ &0 ≤ int_rem(m, n)
-					At(RemBelowDivisor, m, n),                 // &0 < n ⇒ int_rem(m, n) < n
-					At(int_real_lift.LessThanSplit, zero, n))) // &0 < n ⇔ &0 ≤ n ∧ &0 ≠ n
+					At(RemNonneg, m, n),                  // n ≠ &0 ⇒ &0 ≤ int_rem(m, n)
+					At(RemBelowDivisor, m, n),            // &0 < n ⇒ int_rem(m, n) < n
+					At(int_ring.LessThanSplit, zero, n))) // &0 < n ⇔ &0 ≤ n ∧ &0 ≠ n
 
 			a.Show(
 				"so dividing that leftover by n hands the middle digit straight "+
@@ -1429,7 +1429,7 @@ var RemDivExchange = remDivExchangeThm{family.Add(registry.ProofEntry{
 					noFurther,
 					// n ≠ &0 ⇒ int_div(int_rem(int_div(m, n), p) * n + int_rem(m, n), n) = int_rem(int_div(m, n), p) + int_div(int_rem(m, n), n)
 					At(DivMulAdd, middle, n, rest),
-					int_real_lift.AddRightIdentity))
+					int_ring.AddRightIdentity))
 		}),
 })}
 
@@ -1449,8 +1449,8 @@ var RemRemByMultiple = remRemByMultipleThm{family.Add(registry.ProofEntry{
 				"div(m, n * p) * p * n + rem(m, n * p) = m",
 				By(
 					DivisionIdentity.At(m, a.TermAs[Int]("n * p")),
-					int_real_lift.MulSym.At(n, p),
-					int_real_lift.MulAssoc.At(quotient, p, n)))
+					int_ring.MulSym.At(n, p),
+					int_ring.MulAssoc.At(quotient, p, n)))
 			a.Show(
 				"reduction by n removes this multiple",
 				By(
@@ -1543,8 +1543,8 @@ var twoTakenApart = twoTakenApartThm{family.Add(registry.ProofEntry{
 				"and a sum adding a unit to &1 stands strictly above &1",
 				By(
 					unitSum,
-					At(int_real_lift.LessThanSelfAddRight, one, one), // &1 < &1 + &1 ⇔ &0 < &1
-					int_real_lift.ZeroLessThanOne))                   // &0 < &1
+					At(int_ring.LessThanSelfAddRight, one, one), // &1 < &1 + &1 ⇔ &0 < &1
+					int_ring.ZeroLessThanOne))                   // &0 < &1
 		}),
 })}
 
@@ -1571,10 +1571,10 @@ var RemTwoCases = remTwoCasesThm{family.Add(registry.ProofEntry{
 				"&2 is a positive divisor: it stands above &1, which is itself above &0",
 				MakeProp(v.Lt.Apply(zero, two)),
 				By(
-					twoTakenApart,               // &1 < &2, among the pack
-					int_real_lift.ZeroLessEqOne, // &0 ≤ &1
+					twoTakenApart,          // &1 < &2, among the pack
+					int_ring.ZeroLessEqOne, // &0 ≤ &1
 					// &0 ≤ &1 ∧ &1 < &2 ⇒ &0 < &2
-					At(int_real_lift.LessEqLessThanTrans, zero, one, two)))
+					At(int_ring.LessEqLessThanTrans, zero, one, two)))
 
 			lower := a.Have(
 				"a remainder is never negative",
@@ -1582,7 +1582,7 @@ var RemTwoCases = remTwoCasesThm{family.Add(registry.ProofEntry{
 				By(
 					positive,
 					At(RemNonneg, n, two), // &2 ≠ &0 ⇒ &0 ≤ int_rem(n, &2)
-					At(int_real_lift.NotEqualOfLessThan, zero, two))) // &0 < &2 ⇒ &0 ≠ &2
+					At(int_ring.NotEqualOfLessThan, zero, two))) // &0 < &2 ⇒ &0 ≠ &2
 
 			upper := a.Have(
 				"and it falls short of the divisor",
@@ -1600,7 +1600,7 @@ var RemTwoCases = remTwoCasesThm{family.Add(registry.ProofEntry{
 					// int_rem(n, &2) < &2 ⇔ int_rem(n, &2) + &1 ≤ &2
 					At(int_embed.Discrete, rest, two),
 					// int_rem(n, &2) + &1 ≤ &1 + &1 ⇔ int_rem(n, &2) ≤ &1
-					At(int_real_lift.LessEqAddRight, rest, one, one)))
+					At(int_ring.LessEqAddRight, rest, one, one)))
 
 			a.Cases(rest.Eq(zero))
 			a.When(
@@ -1617,10 +1617,10 @@ var RemTwoCases = remTwoCasesThm{family.Add(registry.ProofEntry{
 							nonZero,
 							lower,
 							// &0 < int_rem(n, &2) ⇔ &0 ≤ int_rem(n, &2) ∧ &0 ≠ int_rem(n, &2)
-							At(int_real_lift.LessThanSplit, zero, rest),
+							At(int_ring.LessThanSplit, zero, rest),
 							// &0 < int_rem(n, &2) ⇔ &0 + &1 ≤ int_rem(n, &2)
 							At(int_embed.Discrete, zero, rest),
-							int_real_lift.AddLeftIdentity))
+							int_ring.AddLeftIdentity))
 
 					b.Show(
 						"at most &1 and at least &1 leaves only &1, which is the disjunction's right half",
@@ -1628,7 +1628,7 @@ var RemTwoCases = remTwoCasesThm{family.Add(registry.ProofEntry{
 							atLeastOne,
 							atMostOne,
 							// int_rem(n, &2) = &1 ⇔ int_rem(n, &2) ≤ &1 ∧ &1 ≤ int_rem(n, &2)
-							At(int_real_lift.LessEqAntisym, rest, one)))
+							At(int_ring.LessEqAntisym, rest, one)))
 				})
 		}),
 })}
@@ -1651,9 +1651,9 @@ var RemTwoIff = remTwoIffThm{family.Add(registry.ProofEntry{
 				"&0 and &1 are distinct, so the two alternatives exclude each "+
 					"other as well as exhaust — and each becomes the other's failure",
 				By(
-					At(RemTwoCases, n),                               // int_rem(n, &2) = &0 ∨ int_rem(n, &2) = &1
-					int_real_lift.ZeroLessThanOne,                    // &0 < &1
-					At(int_real_lift.NotEqualOfLessThan, zero, one))) // &0 < &1 ⇒ &0 ≠ &1
+					At(RemTwoCases, n),                          // int_rem(n, &2) = &0 ∨ int_rem(n, &2) = &1
+					int_ring.ZeroLessThanOne,                    // &0 < &1
+					At(int_ring.NotEqualOfLessThan, zero, one))) // &0 < &1 ⇒ &0 ≠ &1
 		}),
 })}
 
@@ -1788,11 +1788,11 @@ var TwoDividesProduct = twoDividesProductThm{family.Add(registry.ProofEntry{
 								Normalized,
 								oddM,
 								// (int_div(m, &2) * &2 + &1) * n = (int_div(m, &2) * &2) * n + &1 * n
-								At(int_real_lift.RightDistrib, v.Mul.Apply(half, two), one, n),
-								At(int_real_lift.MulAssoc, half, two, n), // int_div(m, &2) * (&2 * n) = (int_div(m, &2) * &2) * n
-								At(int_real_lift.MulSym, two, n),         // &2 * n = n * &2
-								At(int_real_lift.MulAssoc, half, n, two), // int_div(m, &2) * (n * &2) = (int_div(m, &2) * n) * &2
-								At(int_real_lift.MulLeftIdentity, n)))    // &1 * n = n
+								At(int_ring.RightDistrib, v.Mul.Apply(half, two), one, n),
+								At(int_ring.MulAssoc, half, two, n), // int_div(m, &2) * (&2 * n) = (int_div(m, &2) * &2) * n
+								At(int_ring.MulSym, two, n),         // &2 * n = n * &2
+								At(int_ring.MulAssoc, half, n, two), // int_div(m, &2) * (n * &2) = (int_div(m, &2) * n) * &2
+								At(int_ring.MulLeftIdentity, n)))    // &1 * n = n
 
 						b.Show(
 							"a dividend of that form leaves what n leaves, so the product and n are even together",
@@ -1815,7 +1815,7 @@ var TwoDividesProduct = twoDividesProductThm{family.Add(registry.ProofEntry{
 								either,
 								At(int_divides.DividesProduct, two, m, n), // &2 ∣ m ⇒ &2 ∣ m * n
 								At(int_divides.DividesProduct, two, n, m), // &2 ∣ n ⇒ &2 ∣ n * m
-								At(int_real_lift.MulSym, n, m)))           // n * m = m * n
+								At(int_ring.MulSym, n, m)))                // n * m = m * n
 					})),
 			))
 		}),
@@ -1874,12 +1874,12 @@ var TwoDividesDifference = twoDividesDifferenceThm{family.Add(registry.ProofEntr
 										// int_div(m - n, &2) * &2 = m - n ⇔ &2 ∣ m - n, and its other factor order
 										At(DividesIffQuotientExact, difference, two),
 										// m - n = int_div(m - n, &2) * &2 ⇔ m = int_div(m - n, &2) * &2 + n
-										At(int_real_lift.EqSubRightAdd, m, n, doubledDiff),
+										At(int_ring.EqSubRightAdd, m, n, doubledDiff),
 										// int_div(m, &2) * &2 - int_div(m - n, &2) * &2 = n ⇔ int_div(m, &2) * &2 = n + int_div(m - n, &2) * &2
-										At(int_real_lift.EqSubRightAdd, doubledM, doubledDiff, n),
+										At(int_ring.EqSubRightAdd, doubledM, doubledDiff, n),
 										// int_div(m - n, &2) * &2 + n = n + int_div(m - n, &2) * &2
-										At(int_real_lift.AddSym, doubledDiff, n),
-										int_real_lift.SubRightDistrib))
+										At(int_ring.AddSym, doubledDiff, n),
+										int_ring.SubRightDistrib))
 
 								c.Show(
 									"so n is even too",
@@ -1903,9 +1903,9 @@ var TwoDividesDifference = twoDividesDifferenceThm{family.Add(registry.ProofEntr
 										// int_div(m - n, &2) * &2 = m - n ⇔ &2 ∣ m - n, and its other factor order
 										At(DividesIffQuotientExact, difference, two),
 										// m - n = int_div(m - n, &2) * &2 ⇔ m = int_div(m - n, &2) * &2 + n
-										At(int_real_lift.EqSubRightAdd, m, n, doubledDiff),
+										At(int_ring.EqSubRightAdd, m, n, doubledDiff),
 										// (int_div(m - n, &2) + int_div(n, &2)) * &2 = int_div(m - n, &2) * &2 + int_div(n, &2) * &2
-										At(int_real_lift.RightDistrib, halfDiff, halfN, two)))
+										At(int_ring.RightDistrib, halfDiff, halfN, two)))
 
 								c.Show(
 									"so m is even too",
@@ -1938,12 +1938,12 @@ var TwoDividesDifference = twoDividesDifferenceThm{family.Add(registry.ProofEntr
 								At(DivisionIdentity, n, two), // and the same at n
 								// (int_div(m, &2) * &2 + int_rem(m, &2)) - (int_div(n, &2) * &2 + int_rem(n, &2))
 								// = (int_div(m, &2) * &2 - int_div(n, &2) * &2) + (int_rem(m, &2) - int_rem(n, &2))
-								At(int_real_lift.SubAddPairwise, doubledM, restM, doubledN, restN),
-								At(int_real_lift.SubEqZero, restM, restN), // int_rem(m, &2) - int_rem(n, &2) = &0 ⇔ the two agree
+								At(int_ring.SubAddPairwise, doubledM, restM, doubledN, restN),
+								At(int_ring.SubEqZero, restM, restN), // int_rem(m, &2) - int_rem(n, &2) = &0 ⇔ the two agree
 								// (int_div(m, &2) * &2 - int_div(n, &2) * &2) + &0 = int_div(m, &2) * &2 - int_div(n, &2) * &2
-								At(int_real_lift.AddRightIdentity, v.Sub.Apply(doubledM, doubledN)),
+								At(int_ring.AddRightIdentity, v.Sub.Apply(doubledM, doubledN)),
 								// (int_div(m, &2) - int_div(n, &2)) * &2 = int_div(m, &2) * &2 - int_div(n, &2) * &2
-								At(int_real_lift.SubRightDistrib, halfM, halfN, two)))
+								At(int_ring.SubRightDistrib, halfM, halfN, two)))
 
 						b.Show(
 							"and a difference of that form is even",
@@ -2016,7 +2016,7 @@ var TwoDividesPower = twoDividesPowerThm{family.Add(registry.ProofEntry{
 							At(RemOfSmall, one, two),
 							// int_rem(&1, &2) = &1 ⇔ ¬(&2 ∣ &1), and its even half
 							At(TwoDividesIffRemZero, one),
-							int_real_lift.ZeroLessEqOne)) // &0 ≤ &1
+							int_ring.ZeroLessEqOne)) // &0 ≤ &1
 				})
 			a.Step(
 				"one more factor of n, and a product is even exactly when a "+
@@ -2092,8 +2092,8 @@ var DividesIffRemZero = dividesIffRemZeroThm{family.Add(registry.ProofEntry{
 							Normalized,
 							vanishes,
 							At(DivisionIdentity, m, n), // int_div(m,n) * n + int_rem(m,n) = m
-							At(int_real_lift.AddRightIdentity, v.Mul.Apply(quotient, n)), // … + &0 = …
-							At(int_real_lift.MulSym, n, quotient)))                       // n * int_div(m,n) = int_div(m,n) * n
+							At(int_ring.AddRightIdentity, v.Mul.Apply(quotient, n)), // … + &0 = …
+							At(int_ring.MulSym, n, quotient)))                       // n * int_div(m,n) = int_div(m,n) * n
 				})
 			a.Backward(
 				"what n divides is a multiple of n, and a multiple of n leaves nothing over it",
@@ -2176,13 +2176,13 @@ var DividesIffQuotientExact = dividesIffQuotientExactThm{family.Add(registry.Pro
 									divides,
 									At(DividesIffRemZero, m, n), // int_rem(m,n) = &0 ⇔ n ∣ m
 									At(DivisionIdentity, m, n),  // int_div(m,n) * n + int_rem(m,n) = m
-									At(int_real_lift.AddRightIdentity, v.Mul.Apply(quotient, n)), // … + &0 = …
-									At(int_real_lift.MulSym, n, quotient)))                       // n * int_div(m,n) = int_div(m,n) * n
+									At(int_ring.AddRightIdentity, v.Mul.Apply(quotient, n)), // … + &0 = …
+									At(int_ring.MulSym, n, quotient)))                       // n * int_div(m,n) = int_div(m,n) * n
 						}))))
 
 			a.Show(
 				"and the commuted spelling is the same statement",
-				By(Normalized, exact, At(int_real_lift.MulSym, n, quotient)))
+				By(Normalized, exact, At(int_ring.MulSym, n, quotient)))
 		}),
 })}
 
@@ -2241,7 +2241,7 @@ var DividesQuotient = dividesQuotientThm{family.Add(registry.ProofEntry{
 					b.Take(k)
 					b.Show(
 						"d · (e · k₀) regrouped is (d · e) · k₀, and d · div(n,d) is n",
-						By(Normalized, splits, exact, At(int_real_lift.MulAssoc, d, e, k))) // d * (e * k₀) = d * e * k₀
+						By(Normalized, splits, exact, At(int_ring.MulAssoc, d, e, k))) // d * (e * k₀) = d * e * k₀
 				})
 			a.Backward(
 				"what divides n through the product also divides the quotient, once the shared d is cancelled",
@@ -2263,7 +2263,7 @@ var DividesQuotient = dividesQuotientThm{family.Add(registry.ProofEntry{
 								By(
 									isZero,
 									At(DivByZero, n), // int_div(n, &0) = &0
-									int_real_lift.MulRightZero))
+									int_ring.MulRightZero))
 						}))
 
 					b.Do(Unfold(int_divides.IntDividesDef))
@@ -2275,9 +2275,9 @@ var DividesQuotient = dividesQuotientThm{family.Add(registry.ProofEntry{
 							nonZero,
 							splits,
 							exact,
-							At(int_real_lift.MulAssoc, d, e, k), // d * (e * k₀) = d * e * k₀
+							At(int_ring.MulAssoc, d, e, k), // d * (e * k₀) = d * e * k₀
 							// d * int_div(n,d) = d * (e * k₀) ⇔ d = &0 ∨ int_div(n,d) = e * k₀
-							At(int_real_lift.MulLeftCancel, d, quotient, v.Mul.Apply(e, k))))
+							At(int_ring.MulLeftCancel, d, quotient, v.Mul.Apply(e, k))))
 				})
 		}),
 })}
@@ -2343,7 +2343,7 @@ var QuotientDivides = quotientDividesThm{family.Add(registry.ProofEntry{
 					b.Take(k)
 					b.Show(
 						"d · (div(n,d) · k₀) regrouped is n · k₀",
-						By(Normalized, splits, exact, At(int_real_lift.MulAssoc, d, quotient, k)))
+						By(Normalized, splits, exact, At(int_ring.MulAssoc, d, quotient, k)))
 				})
 			a.Backward(
 				"what n divides through d also divides the quotient, once the shared d is cancelled",
@@ -2363,13 +2363,13 @@ var QuotientDivides = quotientDividesThm{family.Add(registry.ProofEntry{
 							eZero := c.Have(
 								"a &0 divisor makes the dividend &0, and the guard then makes e &0 too",
 								"e = &0",
-								By(isZero, guard, exact, int_real_lift.MulLeftZero))
+								By(isZero, guard, exact, int_ring.MulLeftZero))
 
 							c.Do(Unfold(int_divides.IntDividesDef))
 							c.Take(v.Zero)
 							c.Show(
 								"and &0 is the quotient taken &0 times",
-								By(eZero, int_real_lift.MulRightZero))
+								By(eZero, int_ring.MulRightZero))
 						}))
 
 					b.Do(Unfold(int_divides.IntDividesDef))
@@ -2381,9 +2381,9 @@ var QuotientDivides = quotientDividesThm{family.Add(registry.ProofEntry{
 							nonZero,
 							splits,
 							exact,
-							At(int_real_lift.MulAssoc, d, quotient, k), // d * (int_div(n,d) * k₀) = d * int_div(n,d) * k₀
+							At(int_ring.MulAssoc, d, quotient, k), // d * (int_div(n,d) * k₀) = d * int_div(n,d) * k₀
 							// d * e = d * (int_div(n,d) * k₀) ⇔ d = &0 ∨ e = int_div(n,d) * k₀
-							At(int_real_lift.MulLeftCancel, d, e, v.Mul.Apply(quotient, k))))
+							At(int_ring.MulLeftCancel, d, e, v.Mul.Apply(quotient, k))))
 				})
 		}),
 })}
@@ -2478,8 +2478,8 @@ var lcmAsQuotient = lcmAsQuotientThm{family.Add(registry.ProofEntry{
 				// Comparing the two branches runs the guard's equation into
 				// the size and the size's into the division.
 				By(
-					At(ZeroDiv, t.gcd),                        // int_div(&0, gcd((m, n))) = &0
-					At(int_real_lift.AbsVanishes, t.product))) // |m · n| = &0 ⇔ m · n = &0
+					At(ZeroDiv, t.gcd),                   // int_div(&0, gcd((m, n))) = &0
+					At(int_ring.AbsVanishes, t.product))) // |m · n| = &0 ⇔ m · n = &0
 		}),
 })}
 
@@ -2519,8 +2519,8 @@ var gcdDividesSize = gcdDividesSizeThm{family.Add(registry.ProofEntry{
 // `MulAssoc` instances handed to the closer, which is the same argument
 // with the bookkeeping left in.
 func mulRegroup(ctx *Script) Action {
-	return ACRegroup(ctx.DepNormalized(int_real_lift.MulAssoc),
-		ctx.DepNormalized(int_real_lift.MulSym))
+	return ACRegroup(ctx.DepNormalized(int_ring.MulAssoc),
+		ctx.DepNormalized(int_ring.MulSym))
 }
 
 // LcmNonneg — a least common multiple is never negative.
@@ -2541,8 +2541,8 @@ var LcmNonneg = lcmNonnegThm{family.Add(registry.ProofEntry{
 					At(lcmAsQuotient, m, n), // int_lcm((m, n)) = int_div(|m · n|, gcd((m, n)))
 					// &0 ≤ |m · n| ∧ &0 ≤ gcd((m, n)) ⇒ &0 ≤ int_div(|m · n|, gcd((m, n)))
 					At(DivNonneg, t.size, t.gcd),
-					At(int_real_lift.AbsNonneg, t.product), // &0 ≤ |m · n|
-					At(int_divides.IntGcdSpec, m, n)))      // &0 ≤ gcd((m, n)), among the rest of the specification
+					At(int_ring.AbsNonneg, t.product), // &0 ≤ |m · n|
+					At(int_divides.IntGcdSpec, m, n))) // &0 ≤ gcd((m, n)), among the rest of the specification
 		}),
 })}
 
@@ -2601,7 +2601,7 @@ var DividesLcmIff = dividesLcmIffThm{family.Add(registry.ProofEntry{
 			commuted := a.Have(
 				"the compound divisor, in the order the division law produces it",
 				MakeProp(v.Mul.Apply(d, t.gcd).Eq(v.Mul.Apply(t.gcd, d))),
-				Cite(int_real_lift.MulSym)) // bare: the claim IS the row at (d, gcd((m, n)))
+				Cite(int_ring.MulSym)) // bare: the claim IS the row at (d, gcd((m, n)))
 			a.Do(commuted.Rw()) // d · gcd((m, n)) ↦ gcd((m, n)) · d, in the goal
 
 			a.Show(
@@ -2681,7 +2681,7 @@ var LcmDividesIffBoth = lcmDividesIffBothThm{family.Add(registry.ProofEntry{
 							gcdNonZero := b.Have(
 								"the gcd does not vanish — m is one of its multiples, and m·n does not vanish",
 								"int_gcd((m, n)) ≠ &0",
-								By(nonZero, mOverGcd, int_real_lift.MulLeftZero))
+								By(nonZero, mOverGcd, int_ring.MulLeftZero))
 
 							// The two halves are one argument with m and n
 							// exchanged: each cancels the copy of the gcd
@@ -2704,7 +2704,7 @@ var LcmDividesIffBoth = lcmDividesIffBothThm{family.Add(registry.ProofEntry{
 												nOverGcd,
 												regrouped,
 												// gcd·d = gcd·(m·(np·cof)) ⇔ gcd = &0 ∨ d = m·(np·cof)
-												At(int_real_lift.MulLeftCancel, t.gcd, d, share)))
+												At(int_ring.MulLeftCancel, t.gcd, d, share)))
 									})),
 
 								Case(
@@ -2724,7 +2724,7 @@ var LcmDividesIffBoth = lcmDividesIffBothThm{family.Add(registry.ProofEntry{
 												mOverGcd,
 												regrouped,
 												// gcd·d = gcd·(n·(mp·cof)) ⇔ gcd = &0 ∨ d = n·(mp·cof)
-												At(int_real_lift.MulLeftCancel, t.gcd, d, share)))
+												At(int_ring.MulLeftCancel, t.gcd, d, share)))
 									})),
 							))
 						})
@@ -2765,10 +2765,10 @@ var LcmDividesIffBoth = lcmDividesIffBothThm{family.Add(registry.ProofEntry{
 									xShare,
 									yShare,
 									// (m·x + n·y)·d = m·x·d + n·y·d
-									At(int_real_lift.RightDistrib, mul(m, x), mul(n, y), d),
+									At(int_ring.RightDistrib, mul(m, x), mul(n, y), d),
 									// (m·n)·(x·nCof + y·mCof)
 									// = (m·n)·(x·nCof) + (m·n)·(y·mCof)
-									At(int_real_lift.LeftDistrib, t.product, mul(x, nCof), mul(y, mCof))))
+									At(int_ring.LeftDistrib, t.product, mul(x, nCof), mul(y, mCof))))
 						})
 				})
 
@@ -2785,9 +2785,9 @@ var LcmDividesIffBoth = lcmDividesIffBothThm{family.Add(registry.ProofEntry{
 							By(
 								Normalized,
 								isZero,
-								At(lcmAsQuotient, m, n),                   // int_lcm((m, n)) = int_div(|m · n|, gcd((m, n)))
-								At(ZeroDiv, t.gcd),                        // int_div(&0, gcd((m, n))) = &0
-								At(int_real_lift.AbsVanishes, t.product))) // |m · n| = &0 ⇔ m · n = &0
+								At(lcmAsQuotient, m, n),              // int_lcm((m, n)) = int_div(|m · n|, gcd((m, n)))
+								At(ZeroDiv, t.gcd),                   // int_div(&0, gcd((m, n))) = &0
+								At(int_ring.AbsVanishes, t.product))) // |m · n| = &0 ⇔ m · n = &0
 
 						// The unfolding opens the three divisibilities, and
 						// the equation puts &0 for the lcm in the first.
@@ -2797,19 +2797,19 @@ var LcmDividesIffBoth = lcmDividesIffBothThm{family.Add(registry.ProofEntry{
 								"leaves m or n at &0 — whose multiples are &0 too",
 							By(
 								isZero,
-								At(int_real_lift.MulEqZero, m, n), // m · n = &0 ⇔ m = &0 ∨ n = &0
+								At(int_ring.MulEqZero, m, n), // m · n = &0 ⇔ m = &0 ∨ n = &0
 								// Both stay unground: which factor vanishes and
 								// which cofactor witnesses it is what this leaf
 								// is deciding.
-								int_real_lift.MulLeftZero,   // &0 · x = &0
-								int_real_lift.MulRightZero)) // x · &0 = &0
+								int_ring.MulLeftZero,   // &0 · x = &0
+								int_ring.MulRightZero)) // x · &0 = &0
 					}))
 
 				guard := a.Have(
 					"away from &0 the size cannot vanish either, so "+
 						"the quotient law's degenerate guard is vacuous here",
 					"|m * n| = &0 ⇒ d = &0",
-					By(nonZero, int_real_lift.AbsVanishes))
+					By(nonZero, int_ring.AbsVanishes))
 
 				a.Show(
 					"dividing by a divisor loses nothing, so what the quotient divides is "+
@@ -2871,7 +2871,7 @@ var LcmIsLeastCommonMultiple = lcmIsLeastCommonMultipleThm{family.Add(registry.P
 					b.Take(np)
 					b.Show(
 						"and m·(gcd·np) re-associated is (m·gcd)·np",
-						By(nOverGcd, At(int_real_lift.MulAssoc, m, t.gcd, np))) // m·(gcd·np) = (m·gcd)·np
+						By(nOverGcd, At(int_ring.MulAssoc, m, t.gcd, np))) // m·(gcd·np) = (m·gcd)·np
 				}))
 
 			nSide := a.Have(

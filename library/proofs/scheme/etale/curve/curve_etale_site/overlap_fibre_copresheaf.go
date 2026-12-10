@@ -10,7 +10,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -35,19 +34,10 @@ var closedFibreCopresheaf = closedFibreCopresheafThm{family.Add(registry.ProofEn
 		I0, I1 *Expr[Set[A]],
 
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		ambient, t := curveX.Ambient, curveX.Coordinate
-		site0 := a.TermAs[FieldOps[A]]("«separableField»")
-		X := a.TermAs[Set[A]]("«geometricChart0»")
-		Y := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		ambient := etale.Curve.Ambient
+		F, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 		C := a.TermAs[category.CategoryOps[etaleChart, etaleArrow]]("«etaleSite»")
-		setup := a.Have(
-			"the site is a category and its ambient field a field",
-			"category(«etaleSite») ∧ field_on(«separableField»)",
-			By(
-				ambient,
-				curve_etale_objects.EtaleSiteCategory.Read(curveFact),
-				curve_etale_objects.SeparableFieldOn.Read(curveFact)))
 		push := a.Have(
 			"the image of a point of the fibre is a point of the fibre",
 			Statement{
@@ -76,12 +66,12 @@ var closedFibreCopresheaf = closedFibreCopresheafThm{family.Add(registry.ProofEn
 						"snd(etale_point_image(f, x)) ∩ «geometricChart1» = snd(x) ∩ «geometricChart1»",
 					By(
 						ambient,
-						setup,
+						etale.Field,
 						given,
 						inFibre,
 						curve_etale_objects.EtaleMorphismKeepsOrders.Read(curveFact).At(
 							b.TermAs[etaleChart]("f.target"), f),
-						curve_etale_objects.EtalePointImageBase.At(site0, t, X, Y, f, x)))
+						curve_etale_objects.EtalePointImageBase.At(F, t, chart0, chart1, f, x)))
 				b.Show(
 					"so the image lies in the fibre over the target",
 					BySets(inFibre, image))
@@ -107,7 +97,7 @@ var closedFibreCopresheaf = closedFibreCopresheafThm{family.Add(registry.ProofEn
 					BySets(given))
 				b.Show(
 					"the identity of the function field fixes the chart rings",
-					By(setup, point, curve_etale_objects.EtalePointImageIdentity.At(site0, t, X, Y, U, x)))
+					By(etale.Field, point, curve_etale_objects.EtalePointImageIdentity.At(F, t, chart0, chart1, U, x)))
 			}))
 		composite := a.Have(
 			"the image along a composite is the image of the image",
@@ -133,14 +123,14 @@ var closedFibreCopresheaf = closedFibreCopresheafThm{family.Add(registry.ProofEn
 					"the ends are those the triples record, and the map of g carries chart rings into chart rings",
 					By(
 						given,
-						curve_etale_objects.EtaleCategoryOperations.At(site0, t, X, Y, f, g, source),
-						curve_etale_objects.EtaleCategoryOperations.At(site0, t, X, Y, g, g, source),
-						curve_etale_objects.EtalePointImageCompose.At(site0, t, X, Y, f, g, x)))
+						curve_etale_objects.EtaleCategoryOperations.At(F, t, chart0, chart1, f, g, source),
+						curve_etale_objects.EtaleCategoryOperations.At(F, t, chart0, chart1, g, g, source),
+						curve_etale_objects.EtalePointImageCompose.At(F, t, chart0, chart1, f, g, x)))
 			}))
 		a.Show(
 			"these are the clauses of a copresheaf",
 			By(
-				setup,
+				etale.Category,
 				push,
 				identity,
 				composite,

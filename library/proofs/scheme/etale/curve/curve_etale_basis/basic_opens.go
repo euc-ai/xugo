@@ -26,26 +26,19 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// curveBase is the geometric curve's base read inside the separable field:
-// the field itself, and its parameter t, a nonzero member of the first chart
-// whose nonzero inverse lies in the second.
+// curveBase is the geometric curve's base read inside the separable field
+// (curve_etale_objects.ReadEtaleBase), with its parameter t a nonzero member
+// of the first chart whose nonzero inverse lies in the second.
 type curveBase struct {
-	field Fact // field_on(«separableField»)
-	glue  Fact // t ∈ «geometricChart0» ∧ t⁻¹ ∈ «geometricChart1» ∧ t ≠ 0 ∧ t⁻¹ ≠ 0
+	curve_etale_objects.EtaleBase
+	glue Fact // t ∈ «geometricChart0» ∧ t⁻¹ ∈ «geometricChart1» ∧ t ≠ 0 ∧ t⁻¹ ≠ 0
 }
 
 // readCurveBase reads the base of the geometric curve X inside the separable
 // field: GeometricBaseBiaffine glues its charts at t, which the first chart
 // holds, nonzero, and whose inverse, nonzero too, the second holds.
 func readCurveBase(a *Argument, x Fact) curveBase {
-	t := a.TermAs[A]("X.coordinate")
-	chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-	chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-	overlap := a.TermAs[Set[A]]("«geometricOverlap»")
-	siteField := a.Have(
-		"the ambient field of the site is a field",
-		"field_on(«separableField»)",
-		By(curve_etale_objects.SeparableFieldOn.Read(x)))
+	base := curve_etale_objects.ReadEtaleBase(a, x)
 	glue := a.Have(
 		"the base is glued at X.coordinate, a nonzero member of "+
 			"its first chart whose nonzero inverse lies in the second",
@@ -54,11 +47,16 @@ func readCurveBase(a *Argument, x Fact) curveBase {
 			"X.coordinate ≠ «separableField».zero ∧ "+
 			"«separableField».inv(X.coordinate) ≠ «separableField».zero",
 		BySets(
-			curve_etale_objects.GeometricBaseBiaffine.Read(x),
+			base.Biaffine,
 			lattice_pair.BiaffineDef,
-			At(Read(smooth_curve.ChartOverlap, siteField), chart0, chart1, overlap, t),
-			At(Read(field.InvEqZeroOn, siteField), t)))
-	return curveBase{field: siteField, glue: glue}
+			At(
+				Read(smooth_curve.ChartOverlap, base.Field),
+				base.Chart0,
+				base.Chart1,
+				base.Overlap,
+				base.Coordinate),
+			At(Read(field.InvEqZeroOn, base.Field), base.Coordinate)))
+	return curveBase{EtaleBase: base, glue: glue}
 }
 
 // BasicOpenFirst — Inverting a nonzero function a of the first chart ring of
@@ -99,14 +97,9 @@ var BasicOpenFirst = basicOpenFirstThm{family.Add(registry.ProofEntry{
 				"    ring_away(field_ring(«separableField»), snd(snd(U)), a))"},
 		},
 	}, func(arg *Argument, x Fact, U *Expr[etaleChart], a *Expr[A], object, aIn, aNonzero Fact) {
-		curveX := smooth_curve.ReadGeometricCurve(arg, x)
-		t := curveX.Coordinate
 		base := readCurveBase(arg, x)
-		siteField := base.field
-		F := arg.TermAs[FieldOps[A]]("«separableField»")
-		ringF := arg.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		chart0 := arg.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := arg.TermAs[Set[A]]("«geometricChart1»")
+		siteField, F, ringF, t := base.Field, base.Separable, base.Ring, base.Coordinate
+		chart0, chart1 := base.Chart0, base.Chart1
 		S := arg.TermAs[Set[A]]("fst(U)")
 		T := arg.TermAs[Set[A]]("fst(snd(U))")
 		O := arg.TermAs[Set[A]]("snd(snd(U))")
@@ -413,14 +406,9 @@ var BasicOpenSecond = basicOpenSecondThm{family.Add(registry.ProofEntry{
 				"    ring_away(field_ring(«separableField»), snd(snd(U)), b))"},
 		},
 	}, func(arg *Argument, x Fact, U *Expr[etaleChart], b *Expr[A], object, bIn, bNonzero Fact) {
-		curveX := smooth_curve.ReadGeometricCurve(arg, x)
-		t := curveX.Coordinate
 		base := readCurveBase(arg, x)
-		siteField := base.field
-		F := arg.TermAs[FieldOps[A]]("«separableField»")
-		ringF := arg.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		chart0 := arg.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := arg.TermAs[Set[A]]("«geometricChart1»")
+		siteField, F, ringF, t := base.Field, base.Separable, base.Ring, base.Coordinate
+		chart0, chart1 := base.Chart0, base.Chart1
 		S := arg.TermAs[Set[A]]("fst(U)")
 		T := arg.TermAs[Set[A]]("fst(snd(U))")
 		O := arg.TermAs[Set[A]]("snd(snd(U))")
@@ -873,14 +861,9 @@ var BasicOpensSeparatePoints = basicOpensSeparatePointsThm{family.Add(registry.P
 			T *Expr[Set[etalePoint]],
 			object, onPoints, finiteT, insideT, outsideT Fact,
 		) {
-			curveX := smooth_curve.ReadGeometricCurve(arg, x)
-			t := curveX.Coordinate
 			base := readCurveBase(arg, x)
-			siteField := base.field
-			F := arg.TermAs[FieldOps[A]]("«separableField»")
-			ringF := arg.TermAs[RingOps[A]]("field_ring(«separableField»)")
-			chart0 := arg.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := arg.TermAs[Set[A]]("«geometricChart1»")
+			siteField, F, ringF, t := base.Field, base.Separable, base.Ring, base.Coordinate
+			chart0, chart1 := base.Chart0, base.Chart1
 			first := arg.TermAs[Set[A]]("fst(U)")
 			second := arg.TermAs[Set[A]]("fst(snd(U))")
 			overlap := arg.TermAs[Set[A]]("snd(snd(U))")

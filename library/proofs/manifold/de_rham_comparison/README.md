@@ -1,10 +1,10 @@
-# de_rham_comparison — natural comparison with real singular cohomology
+# de_rham_comparison — natural comparison with real singular cohomology, and the four cohomologies of an open set
 
-Integration and restriction from continuous to smooth singular cochains form a natural comparison through smooth singular cohomology. Convex opens give the local calculation, the three Mayer–Vietoris sequences extend it to finite box unions, and smooth retractions give the compact-manifold theorem. Evaluation on homology identifies Betti numbers and gives the topological form of Gauss–Bonnet–Chern.
+Integration I takes de Rham cohomology to smooth singular cohomology, and restriction r takes continuous singular cohomology there as well; the de Rham comparison is r⁻¹ ∘ I, Ω• → C•∞ ← C•. Both I and r are isomorphisms on every smooth manifold, compact or not, so the comparison is one. The proof goes through sheaf cohomology: the de Rham complex and the continuous and smooth singular cochains modulo the locally zero ones are acyclic resolutions of the locally constant real functions on the open sets (`de_rham_sheaf`, `singular_sheaf`), and their comparisons α, β and b_∞ to the sheaf cohomology of those functions are isomorphisms. Integration and restriction are maps of these resolutions over the identity, so b_∞ ∘ I = α and b_∞ ∘ r = β.
 
-The comparison is Ω• → C•∞ ← C•. Both arrows are isomorphisms on compact manifolds; restriction points from continuous to smooth cochains. Noncompact comparison, cup products and other coefficient rings are outside these statements.
+On a de Rham acyclic cover Leray's comparison joins the Čech side: the de Rham, Čech and continuous singular cohomology of an open set map isomorphically into its sheaf cohomology by α, Leray's comparison and β; β after the classical comparison is α; and refining the cover is an isomorphism on Čech cohomology, so the Čech side does not depend on the cover (`de_rham_sheaf`). Every good cover is one (`de_rham_sheaf`), and every open cover of an open set of a manifold has a countable refinement that is a good cover (`good_cover`).
 
-The general connecting and gluing statements take the de Rham cover sequence’s short exactness as an explicit hypothesis. For finite Euclidean box unions, the existing open-set partition theorem supplies the two weights and hence that sequence. The compact-manifold comparison therefore uses the finite-box and retract route without requiring a general noncompact comparison theorem.
+Evaluation on homology identifies the Betti numbers of a compact manifold and gives the topological form of Gauss–Bonnet–Chern. Cup products and other coefficient rings are outside these statements.
 
 ## Definitions
 
@@ -16,22 +16,24 @@ The general connecting and gluing statements take the de Rham cover sequence’s
 
 | Member | Statement |
 |---|---|
-| `RestrictionCochain` | Continuous-to-smooth restriction is a cochain map — card |
-| `ComparisonHomomorphisms` | Both intermediate comparison maps are linear on cohomology — card |
+| `RestrictionCochain` | Continuous-to-smooth restriction is a cochain map |
+| `ComparisonHomomorphisms` | Integration and continuous-to-smooth restriction are linear on cohomology |
 | `RestrictionNaturality` | Continuous-to-smooth restriction commutes with smooth maps — card |
 | `IntegrationClassNaturality` | Integration commutes with smooth pullback on cohomology classes — card |
-| `IntegrationConnecting` | Integration commutes with the Mayer–Vietoris connecting map — card |
-| `RestrictionConnecting` | Continuous-to-smooth restriction commutes with connecting maps — card |
-| `EmptyComparison` | Both intermediate comparisons are isomorphisms on the empty manifold — card |
-| `ConvexComparison` | Both comparisons are isomorphisms on convex Euclidean opens — card |
-| `MayerVietorisComparison` | The comparisons glue across a two-open cover — card |
-| `FiniteBoxUnionComparison` | Both comparisons are isomorphisms on finite unions of open boxes — card |
-| `RetractComparison` | Comparison isomorphisms pass to smooth retracts — card |
-| `CompactComparison` | Both intermediate comparisons are isomorphisms on compact manifolds — card |
-| `DeRhamTheorem` | Integration and inverse restriction give real singular cohomology — card |
-| `ComparisonNaturality` | The de Rham comparison is natural between compact smooth manifolds — card |
+| `IntegrationResolutionMap` | Integration on each open submanifold, followed by the class modulo the locally zero smooth cochains, is a map of resolutions of the locally constant real functions over their identity, from the de Rham sheaf to the smooth local quotient |
+| `SheafIntegrationTriangle` | On every open set U, b_∞ ∘ I = α and b_∞ ∘ r = β: integration I takes de Rham cohomology of U to its smooth singular cohomology, restriction r takes continuous singular cohomology of U there, and the comparisons α, β, b_∞ of the three with the sheaf cohomology of the locally constant real functions agree along both maps (IntegrationResolutionMap, LocalQuotientToSubsetResolutionMap) |
+| `DeRhamComparisonIsomorphisms` | Integration and continuous-to-smooth restriction are isomorphisms onto smooth singular cohomology on every smooth manifold |
+| `DeRhamTheorem` | The de Rham comparison is an isomorphism from de Rham cohomology onto real singular cohomology on every smooth manifold |
+| `ComparisonNaturality` | The de Rham comparison is natural for smooth maps — card |
 | `SingularHomologyFinite` | Compact smooth manifolds have finite-dimensional real singular homology — card |
 | `SingularHomologyAboveDimension` | Real singular homology vanishes above the compact manifold dimension — card |
 | `BettiComparison` | de Rham and real singular homology Betti numbers coincide — card |
 | `EulerComparison` | de Rham and topological Euler characteristics coincide — card |
 | `TopologicalGaussBonnetChern` | The Euler-form integral equals the topological Euler characteristic — card |
+
+## The four cohomologies of an open set
+
+| Member | Statement |
+|---|---|
+| `SheafComparisonAgreement` | On every open set, β after the classical de Rham comparison of the open submanifold is α |
+| `FourCohomologyComparisons` | On a de Rham acyclic cover, de Rham, Čech and continuous singular cohomology map isomorphically to sheaf cohomology by α, Leray's comparison and β; β after the classical comparison is α; and refining the cover is an isomorphism on Čech cohomology through which Leray's comparisons agree |

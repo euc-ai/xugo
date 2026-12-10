@@ -1,6 +1,7 @@
 package typedgen_test
 
 import (
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"strings"
 	"testing"
 
@@ -10,7 +11,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/library/registry/typedgen"
@@ -99,7 +99,7 @@ func TestRecordInstanceVocabulary_UsesNormalizedFields(t *testing.T) {
 
 func TestRecordInstanceVocabulary_QualifiesSharedFields(t *testing.T) {
 	family := registry.NewFamily("zz_record_hom_vocabulary", nil).
-		WithInstance(group_homomorphism.GroupHomomorphism, int_real_lift.RealOfIntHom)
+		WithInstance(group_homomorphism.GroupHomomorphism, real_int.RealOfIntHom)
 	bindings := family.ImplicitBindings()
 	require.NotNil(t, bindings["G"])
 	require.NotNil(t, bindings["H"])

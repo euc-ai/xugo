@@ -208,28 +208,22 @@ var ObjectFunctionField = objectFunctionFieldThm{family.Add(registry.ProofEntry{
 			U *Expr[Prod[Set[A], Prod[Set[A], Set[A]]]],
 			given Fact,
 		) {
-			curveX := smooth_curve.ReadGeometricCurve(a, x)
-			F := a.TermAs[FieldOps[A]]("«separableField»")
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-			ambient := a.Have(
-				"the ambient field is a field",
-				"field_on(«separableField»)",
-				By(SeparableFieldOn.Read(x)))
+			base := ReadEtaleBase(a, x)
+			t, chart0, chart1 := base.Coordinate, base.Chart0, base.Chart1
 			chart := a.Have(
 				"an object is a pair of charts over the base",
 				"etale_chart_pair(«separableField», X.coordinate, «geometricChart0», «geometricChart1», U)",
-				By(given, EtaleCategoryObjectIff.At(F, curveX.Coordinate, chart0, chart1, U)))
+				By(given, EtaleCategoryObjectIff.At(base.Separable, t, chart0, chart1, U)))
 			functions := a.Have(
 				"its function field, the fractions of its overlap ring, is a subfield",
 				"subfield(«separableField», etale_chart_field(«separableField», U))",
 				By(
 					chart,
-					EtaleChartPairRings.Read(ambient).At(curveX.Coordinate, chart0, chart1, U),
-					ChartFieldSubfield.Read(ambient).At(U)))
+					EtaleChartPairRings.Read(base.Field).At(t, chart0, chart1, U),
+					ChartFieldSubfield.Read(base.Field).At(U)))
 			a.Show(
 				"the three facts",
-				By(ambient, chart, functions))
+				By(base.Field, chart, functions))
 		}),
 })}
 

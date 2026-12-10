@@ -561,10 +561,7 @@ var FirstCohomologyMapLinear = firstCohomologyMapLinearThm{family.Add(registry.P
 			"the base object")
 		coverage, p, q, sheafMap, baseObject :=
 			hypotheses[0], hypotheses[1], hypotheses[2], hypotheses[3], hypotheses[4]
-		ring := b.Have(
-			"the scalars form a commutative ring",
-			"comm_ring_on(R)",
-			By(p, site.ModuleSitePresheafDef.At(R, C, F, res)))
+		ring := site.ModulePresheafRing.Read(p)
 		one := b.TermAs[B]("R.one")
 		unit := b.Have(
 			"the identity is a scalar",
@@ -852,7 +849,7 @@ var FirstCohomologyMapCompose = firstCohomologyMapComposeThm{family.Add(registry
 		family := a.Have(
 			"C is a category and S a family of its morphisms",
 			"category(C) ∧ S ⊆ C.morphisms",
-			BySets(object, parts[0], a.Unfolded(coverage, site.CoverageDef)))
+			BySets(object, parts[0], site.CoverageCategory.Read(coverage), site.CoverageArrows.Read(coverage)))
 		complexes := a.Conjuncts(
 			a.Have(
 				"the Čech complexes of F and of G on S are complexes, and φ a map between them",

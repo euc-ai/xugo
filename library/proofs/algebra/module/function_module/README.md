@@ -24,6 +24,7 @@ the terms of the tensor and Hom complexes of a free resolution
 | `FunAddDef`, `FunZeroDef`, `FunNegDef`, `FunSmulDef` | the pointwise operations (`fun_smul` scales functions into any module) |
 | `FiniteSuppDef` | `finite_supp(zero, c, S)` = finite support, valued in `c`, zero off `S` |
 | `FiniteSuppMember` | `f ∈ finite_supp(zero, c, S)` ⇔ the support of `f` is finite and lies in `S`, and `f` is valued in `c` |
+| `FiniteSuppMono` | a finitely supported function on `S` is one on every set holding `S` |
 | `FiniteSuppCountable` | `countable(c) ∧ countable(S) ⇒ countable(finite_supp(zero, c, S))` |
 | `FunModuleDef` | `fun_module(zero, c, S)` = valued in `c`, zero off `S` |
 | `FiniteSuppModuleDef`, `FunctionModuleDef` | `finite_supp_module(N, S)` and `function_module(N, S)`: the two at `N`'s zero and carrier, with `N`'s operations read pointwise |
@@ -73,6 +74,8 @@ to select component preimages.
 | `IndexedProductSumApply` | a finite sum in the product is computed coordinate by coordinate |
 | `RestrictedProductOperations` | the product restricted to a set of its functions keeps its zero, sums and scalar multiples, computed in the factor at each index of J |
 | `IndexedFamilyHom` | homomorphisms g(t) : P → N(t) at the points t of K ⊆ L give a homomorphism from P into the product over L, zero off K: the universal property of the product |
+| `IndexedRestrictionIsomorphism` | a module of functions on I in which evaluation at each index of J is linear into M(i), each member is determined by its values on J, and every family of values on J is attained, is the product of the M(i) over J by restriction, zero off J |
+| `IndexedProductReindexing` | a product over N whose factors are all one module P is the module of P-valued functions on T, for u mapping T one to one onto N: a member is read at u(t) on T and is zero off T |
 | `IndexedMapIsomorphism` | component isomorphisms give a product isomorphism |
 | `IndexedProductExact` | component exact sequences give an exact product sequence |
 | `IndexedProductShortExact` | a product of short exact sequences of modules is short exact |

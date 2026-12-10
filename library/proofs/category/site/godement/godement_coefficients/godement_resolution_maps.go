@@ -163,9 +163,9 @@ var GodementCoefficientMap = godementCoefficientMapThm{family.Add(registry.Proof
 					"the components over U and the laws at U",
 					By(
 						object,
-						c.Unfolded(sourceLaws[0], site.SiteSheafMapDef),
+						site.SheafMapLinear.Read(sourceLaws[0]).AsFact().At(U),
 						sourceLaws[1],
-						c.Unfolded(targetLaws[0], site.SiteSheafMapDef),
+						site.SheafMapLinear.Read(targetLaws[0]).AsFact().At(U),
 						targetLaws[1]))
 			}))
 		b.Have(

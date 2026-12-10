@@ -238,10 +238,7 @@ var GodementCofaceViaGerms = godementCofaceViaGermsThm{family.Add(registry.Proof
 		h *Arrow2[A, treeClass, subtreeFamily],
 		coverage, points, presheaf, position, germsNatural, formula Fact,
 	) {
-		cat := b.Have(
-			"the coverage has its underlying category",
-			"category(C)",
-			By(coverage, site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(coverage)
 		next := b.TermAs[Nat]("n+1")
 		S, T :=
 			b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(n)"),
@@ -265,8 +262,8 @@ var GodementCofaceViaGerms = godementCofaceViaGermsThm{family.Add(registry.Proof
 				presheaf,
 				levels.At(n),
 				levels.At(next),
-				site.ModuleSiteSheafDef.At(R, C, J, S, s),
-				site.ModuleSiteSheafDef.At(R, C, J, T, t)))
+				site.ModuleSheafPresheaf.At(R, C, J, S, s),
+				site.ModuleSheafPresheaf.At(R, C, J, T, t)))
 		compare := b.Have(
 			"the successor comparison is a natural isomorphism and reads represented classes",
 			"(∀U:A. "+
@@ -288,10 +285,7 @@ var GodementCofaceViaGerms = godementCofaceViaGermsThm{family.Add(registry.Proof
 			"the objectwise isomorphism",
 			"the comparison of presheaves",
 			"the representative readings")
-		unitLinear := b.Conjuncts(
-			b.Unfolded(germsNatural, site.SiteSheafMapDef),
-			"the germ family components are linear",
-			"the germ family map commutes with restriction")[0]
+		unitLinear := site.SheafMapLinear.Read(germsNatural).AsFact()
 		represented := At(godement_terms.GodementLevelClassRepresented, R, C, J, X, P, a, F, res, n)
 		cofaces := At(godement_trees.GodementCofaceTrees, C, X, P, F)
 		objectData := func(c *Argument, U *Expr[A], obj Fact) []Fact {
@@ -787,10 +781,7 @@ var GodementFirstCofaceMap = godementFirstCofaceMapThm{family.Add(registry.Proof
 				points,
 				sourcePresheaf,
 				At(godement_terms.GodementLevels, R, C, J, X, P, a, F, res, n)))
-		presheaf := b.Have(
-			"its sections and restrictions form a module presheaf",
-			"module_site_presheaf(R,C,«godementTerm»(n),«godementRestriction»(n))",
-			By(degree, site.ModuleSiteSheafDef.At(R, C, J, S, s)))
+		presheaf := site.ModuleSheafPresheaf.Read(degree)
 		unitMap := b.Have(
 			"the unit at the current degree is a natural linear map",
 			"site_sheaf_map( "+
@@ -1417,10 +1408,7 @@ var godementSecondCofaceMap = godementSecondCofaceMapThm{family.Add(registry.Pro
 			"the coverage",
 			"each index is a point",
 			"the source presheaf")
-		cat := b.Have(
-			"the site has an underlying category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		T, t :=
 			b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(0)"),
 			b.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(0)")
@@ -1436,10 +1424,7 @@ var godementSecondCofaceMap = godementSecondCofaceMapThm{family.Add(registry.Pro
 			"the degree-zero term is a sheaf",
 			"module_site_sheaf(R,C,J,«godementTerm»(0),«godementRestriction»(0))",
 			By(h[0], h[1], h[2], At(godement_terms.GodementZeroSheaf, R, C, J, X, P, a, F, res)))
-		zeroPresheaf := b.Have(
-			"it is a presheaf of modules",
-			"module_site_presheaf(R,C,«godementTerm»(0),«godementRestriction»(0))",
-			By(zeroSheaf, site.ModuleSiteSheafDef.At(R, C, J, T, t)))
+		zeroPresheaf := site.ModuleSheafPresheaf.Read(zeroSheaf)
 		maps := b.Have(
 			"the unit and the degree-zero comparison are maps of presheaves",
 			"site_sheaf_map( "+
@@ -2048,10 +2033,7 @@ var godementPositiveCofaceMap = godementPositiveCofaceMapThm{family.Add(registry
 			"the range of the lower coface",
 			"the lower coface is a presheaf map",
 			"the lower representative formula")
-		cat := b.Have(
-			"the site has its underlying category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		S, T :=
 			b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(n)"),
 			b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(n+1)")
@@ -2079,8 +2061,8 @@ var godementPositiveCofaceMap = godementPositiveCofaceMapThm{family.Add(registry
 				h[2],
 				levels.At(n),
 				levels.At(next),
-				site.ModuleSiteSheafDef.At(R, C, J, S, s),
-				site.ModuleSiteSheafDef.At(R, C, J, T, t)))
+				site.ModuleSheafPresheaf.At(R, C, J, S, s),
+				site.ModuleSheafPresheaf.At(R, C, J, T, t)))
 		comp := At(godement_terms.GodementSuccessorSheafIdentification, R, C, J, X, P, a, F, res, n)
 		readMap := b.Have(
 			"taking subtree germs is a map of presheaves",

@@ -8,7 +8,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/real_closed_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -660,7 +659,7 @@ var QuadraticIrreduciblesRealClosed = quadraticIrreduciblesRealClosedThm{family.
 									irreducible,
 									degree,
 									denied,
-									polynomial_roots.IrreducibleRootLinear.Read(integral_domain.FieldIntegralDomain.Read(fieldF)).At(
+									polynomial_roots.IrreducibleRootLinear.Read(field.FieldIntegralDomain.Read(fieldF)).At(
 										p, xm)))
 						}))
 					short := d.Have(
@@ -896,7 +895,7 @@ var QuadraticIrreduciblesRealClosed = quadraticIrreduciblesRealClosedThm{family.
 											nonzeroPolynomials,
 											degree,
 											factors,
-											polynomial.DegreeMul.Read(integral_domain.FieldIntegralDomain.Read(fieldF)).At(g, r)))
+											polynomial.DegreeMul.Read(field.FieldIntegralDomain.Read(fieldF)).At(g, r)))
 									factorSign := e.Have(
 										"The irreducible factor keeps its sign",
 										"lt(F.zero, u * v)",

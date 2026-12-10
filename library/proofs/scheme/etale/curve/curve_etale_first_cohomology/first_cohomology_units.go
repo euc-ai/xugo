@@ -10,7 +10,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_transport"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_degree"
@@ -19,7 +18,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair_twist"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
@@ -53,40 +51,23 @@ var FrobeniusDivisorPair = frobeniusDivisorPairThm{family.Add(registry.ProofEntr
 		D *Arrow[pairClassPoint, Int],
 		divisor Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
-		sub := curveX.Subfield
-		curve := curveX.Smooth
-		functionField := a.TermAs[FieldOps[A]]("restrict_field(X.ambient, «geometricField»)")
-		constants := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
-		chart0, chart1, overlap :=
-			a.TermAs[Set[A]]("«geometricChart0»"),
-			a.TermAs[Set[A]]("«geometricChart1»"),
-			a.TermAs[Set[A]]("«geometricOverlap»")
+		line := geometric_curve.ReadGeometricOverLine(a, x)
+		functionField, constants, chart0, chart1, overlap, t :=
+			line.FunctionField,
+			line.ClosedConstants,
+			line.Chart0,
+			line.Chart1,
+			line.Overlap,
+			line.Coordinate
+		fieldG, overLine := line.Field, line.OverLine
 		frobenius := a.TermAs[Fun[A, A]](
 			"permutation_map(geometric_frobenius(X.ambient, X.functions, X.constants))")
 		carried := a.TermAs[Fun[pairClassPoint, Int]](
 			"λQ:prod(set(A), set(A)). D(lattice_pair_image(permutation_map(permutation_inverse(p)), Q))")
-		geo := a.Conjuncts(
-			GroupPremises(sub, curve, geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t)),
-			"the geometric field is a subfield of M",
-			"the geometric function field is a field",
-			"over it the geometric curve lies over its line",
-			"the overlap lies in the geometric field",
-			"the overlap is biaffine")
-		fieldG, overLine := geo[1], geo[2]
 		ring := a.Have(
 			"the ring of the geometric function field is the geometric ring",
 			"field_ring(restrict_field(X.ambient, «geometricField»)) = «geometricRing»",
-			By(field.RestrictFieldRing.At(
-				a.TermAs[FieldOps[A]]("X.ambient"), a.TermAs[Set[A]]("«geometricField»"))))
+			By(field.RestrictFieldRing.At(a.TermAs[FieldOps[A]]("X.ambient"), line.Geometric)))
 		automorphism := a.Have(
 			"the Frobenius is a chart automorphism of the geometric curve",
 			"chart_automorphism(restrict_field(X.ambient, «geometricField»), "+
@@ -132,8 +113,7 @@ var FrobeniusDivisorPair = frobeniusDivisorPairThm{family.Add(registry.ProofEntr
 						invertible,
 						ring,
 						invertible_lattice_pair.InvertibleChartsInField.Read(fieldG).At(chart0, chart1, overlap, P),
-						field.RestrictFieldDef.At(
-							b.TermAs[FieldOps[A]]("X.ambient"), b.TermAs[Set[A]]("«geometricField»"))))
+						field.RestrictFieldDef.At(b.TermAs[FieldOps[A]]("X.ambient"), line.Geometric)))
 				images := b.Have(
 					"there p is the Frobenius, so the two images of each ideal agree",
 					"image(permutation_map(p), fst(P)) = "+
@@ -164,7 +144,7 @@ var FrobeniusDivisorPair = frobeniusDivisorPairThm{family.Add(registry.ProofEntr
 				point := b.Assume()
 				b.Show(
 					"the Frobenius image is the transport along p, which the inverse undoes",
-					By(Normalized, point, agree.At(P), invertible_lattice_pair.LatticePairImageInverse.At(p, P)))
+					By(point, agree.At(P), invertible_lattice_pair.LatticePairImageInverse.At(p, P)))
 			}))
 		support := a.Have(
 			"the support of the carried divisor is the Frobenius image of D's support",
@@ -176,7 +156,6 @@ var FrobeniusDivisorPair = frobeniusDivisorPairThm{family.Add(registry.ProofEntr
 				"    fun_support(int_of_num(0), D))",
 			BySets(
 				agree,
-				functions.FunSupportDef,
 				At(
 					invertible_lattice_pair.LatticePairImageMember,
 					p,
@@ -206,21 +185,21 @@ var FrobeniusDivisorPair = frobeniusDivisorPairThm{family.Add(registry.ProofEntr
 	}),
 })}
 
-// FrobeniusDivisorConnecting — the action of an extension of the geometric
-// Frobenius on the first cohomology of the units carries the connecting image
-// of a divisor of the curve to the connecting image of the divisor carried
-// along it. This is CechTransport's clause for connecting maps, read at the
+// ChartAutomorphismDivisorConnecting — the action of an automorphism of the
+// separable closure that keeps the two geometric charts on the first
+// cohomology of the units carries the connecting image of a divisor of the
+// curve to the connecting image of the divisor carried along it. This is CechTransport's clause for connecting maps, read at the
 // divisor sequence on both sides with the transports of the units, the
 // rational units and the divisors along p, at the curve, which the transport
 // fixes: the inclusion of the units commutes with p, and the divisor of the
-// image of a function is the carried divisor (FrobeniusDivisorMap).
-var FrobeniusDivisorConnecting = frobeniusDivisorConnectingThm{family.Add(registry.ProofEntry{
-	Name: "FrobeniusDivisorConnecting",
-	Key:  "prop_797dc567e9511b93",
+// image of a function is the carried divisor (ChartAutomorphismDivisorMap).
+var ChartAutomorphismDivisorConnecting = chartAutomorphismDivisorConnectingThm{family.Add(registry.ProofEntry{
+	Name: "ChartAutomorphismDivisorConnecting",
+	Key:  "prop_21cb7e48a92f725a",
 	Build: family.Theorem(Statement{
 		Binders: "∀X:geometric_curve_on(A). ∀p:permutation(A). ∀D:(prod(set(A), set(A)) → int).",
 		Hypotheses: []string{
-			"«frobeniusExtends»(p)",
+			"«chartAutomorphism»(p)",
 			"D ∈ etale_divisors(«separableField», «geometricBase»).carrier",
 		},
 		Conclusion: "«carried» ∈ etale_divisors(«separableField», «geometricBase»).carrier ∧ " +
@@ -235,11 +214,11 @@ var FrobeniusDivisorConnecting = frobeniusDivisorConnectingThm{family.Add(regist
 		a *Argument,
 		x Fact,
 		p *Expr[symmetric_group.Permutation[A]],
-		extends Fact,
+		chart Fact,
 		D *Arrow[pairClassPoint, Int],
 		divisor Fact,
 	) {
-		_, acts, _ := curve_etale_sheaves.ReadFrobeniusActs(a, x, p, extends)
+		_, acts, _ := curve_etale_sheaves.ReadChartAutomorphismActs(a, x, p, chart)
 		fixed := acts[6]
 		site := a.Have(
 			"the site is a coverage, the curve one of its objects, and the units a presheaf of modules",
@@ -247,10 +226,10 @@ var FrobeniusDivisorConnecting = frobeniusDivisorConnectingThm{family.Add(regist
 				"«geometricBase» ∈ «etaleSite».objects ∧ "+
 				"module_site_presheaf(int_ring, «etaleSite», etale_units(«separableField»), «pullback»)",
 			By(
+				curve_etale_site.EtaleSiteCoverage.Read(x),
 				curve_etale_site.CurveEtaleSite.Read(x),
-				cech_complex.DecomposableCoverageDef,
 				curve_etale_sheaves.MultiplicativeSheaves.Read(x).At(a.TermAs[Nat]("0")),
-				site.ModuleSiteSheafDef))
+				site.ModuleSheafPresheaf))
 		transports := a.Have(
 			"p transports the units, the rational units and the divisors",
 			"site_transport(int_ring, "+
@@ -290,10 +269,10 @@ var FrobeniusDivisorConnecting = frobeniusDivisorConnectingThm{family.Add(regist
 				"    λQ:prod(set(A), set(A)). "+
 				"        D(lattice_pair_image(permutation_map(permutation_inverse(p)), Q)))",
 			By(
-				extends,
-				curve_etale_sheaves.FrobeniusUnitsTransport.Read(x).At(p),
-				curve_etale_sheaves.FrobeniusRationalUnitsTransport.Read(x).At(p),
-				curve_etale_sheaves.FrobeniusDivisorsTransport.Read(x).At(p)))
+				chart,
+				curve_etale_sheaves.ChartAutomorphismUnitsTransport.Read(x).At(p),
+				curve_etale_sheaves.ChartAutomorphismRationalUnitsTransport.Read(x).At(p),
+				curve_etale_sheaves.ChartAutomorphismDivisorsTransport.Read(x).At(p)))
 		exact := a.Have(
 			"the divisor sequence is exact",
 			"site_short_exact(int_ring, "+
@@ -325,7 +304,7 @@ var FrobeniusDivisorConnecting = frobeniusDivisorConnectingThm{family.Add(regist
 					"    curve_etale_automorphism(«separableField», p).obj(W), " +
 					"    permutation_map(p, s))",
 			},
-			By(extends, At(Read(curve_etale_sheaves.FrobeniusDivisorMap, x), p)))
+			By(chart, At(Read(curve_etale_sheaves.ChartAutomorphismDivisorMap, x), p)))
 		cech := a.Conjuncts(
 			GroupPremises(
 				site,
@@ -480,35 +459,18 @@ var FirstCohomologyOfUnits = firstCohomologyOfUnitsThm{family.Add(registry.Proof
 		a *Argument,
 		x Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
-		sub := curveX.Subfield
-		curve := curveX.Smooth
-		constants := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
-		chart0, chart1, overlap :=
-			a.TermAs[Set[A]]("«geometricChart0»"),
-			a.TermAs[Set[A]]("«geometricChart1»"),
-			a.TermAs[Set[A]]("«geometricOverlap»")
-		geo := a.Conjuncts(
-			GroupPremises(sub, curve, geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t)),
-			"the geometric field is a subfield of M",
-			"the geometric function field is a field",
-			"over it the geometric curve lies over its line",
-			"the overlap lies in the geometric field",
-			"the overlap is biaffine")
-		fieldG, overLine := geo[1], geo[2]
+		line := geometric_curve.ReadGeometricOverLine(a, x)
+		constants, chart0, chart1, overlap, t :=
+			line.ClosedConstants,
+			line.Chart0,
+			line.Chart1,
+			line.Overlap,
+			line.Coordinate
+		fieldG, overLine := line.Field, line.OverLine
 		ringG := a.Have(
 			"the ring of the geometric function field is the geometric ring",
 			"field_ring(«geometricFunctionField») = «geometricRing»",
-			By(field.RestrictFieldRing.At(
-				a.TermAs[FieldOps[A]]("X.ambient"), a.TermAs[Set[A]]("«geometricField»"))))
+			By(field.RestrictFieldRing.At(a.TermAs[FieldOps[A]]("X.ambient"), line.Geometric)))
 		units := a.Have(
 			"the units over the curve are the nonzero closed constants",
 			"etale_units(«separableField», «geometricBase»).carrier = "+
@@ -640,7 +602,11 @@ var FirstCohomologyOfUnits = firstCohomologyOfUnitsThm{family.Add(registry.Proof
 								"«transportOnFirst»(p, etale_units(«separableField»), «divisorConnecting»(D)) = "+
 								"«divisorConnecting»( "+
 								"    λQ:prod(set(A), set(A)). D(lattice_pair_image(permutation_map(permutation_inverse(p)), Q)))",
-							By(extends, divisor, FrobeniusDivisorConnecting.Read(x).At(p, D)))
+							By(
+								extends,
+								divisor,
+								curve_etale_sheaves.FrobeniusExtensionKeepsCharts.Read(x).At(p),
+								ChartAutomorphismDivisorConnecting.Read(x).At(p, D)))
 						invertible := c.Have(
 							"D is a divisor of the curve, whose pair is invertible",
 							"«geometricDivisor»(D) ∧ «geometricInvertible»(«geometricDivisorPair»(D))",

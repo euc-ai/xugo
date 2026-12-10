@@ -13,7 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_product"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -66,7 +66,7 @@ func integerMatrixImageIndex(ctx *Script, headline string) *GoalStackNode {
 		linear := a.Have(
 			"the integer matrix acts linearly",
 			"module_homomorphism(int_ring, «ℤⁿ», «ℤⁿ», «F»)",
-			By(given, matrix.MatrixColumnMapLinear.Read(int_real_lift.CommRingOn).At(n, B)))
+			By(given, matrix.MatrixColumnMapLinear.Read(int_ring.CommRingOn).At(n, B)))
 		ambient := a.Have(
 			"the coordinate lattice is an integer module",
 			"module_on(int_ring, «ℤⁿ»)",
@@ -82,11 +82,11 @@ func integerMatrixImageIndex(ctx *Script, headline string) *GoalStackNode {
 		zero := a.Have(
 			"the integer ring has native zero",
 			"int_ring.zero = 0",
-			By(int_real_lift.IntRingDef, module_record.RingZeroDef))
+			By(int_ring.IntRingDef, module_record.RingZeroDef))
 		injective := a.Have(
 			"a nonzero determinant makes the matrix one-to-one on the coordinate lattice",
 			"injective_on(«ℤⁿ».carrier, «F»)",
-			By(given, zero, determinant.MatrixColumnMapInjective.Read(int_real_lift.IntegralDomainOn).At(n, B)))
+			By(given, zero, determinant.MatrixColumnMapInjective.Read(int_ring.IntegralDomainOn).At(n, B)))
 		y, yDef := a.LetAs[Fun2[Nat, Nat, Int]]("y", "«F» ∘ delta_at⟨D:num⟩(int_ring.zero, int_ring.one)")
 		T, tDef := a.LetAs[ModuleOps[Int, Fun[Nat, Int]]]("T", "restrict_module(«ℤⁿ», K)")
 		L, lDef := a.LetAs[Set[Fun[Nat, Int]]]("L", "{y(j):num → int | j:num | j < n}")
@@ -136,7 +136,7 @@ func integerMatrixImageIndex(ctx *Script, headline string) *GoalStackNode {
 						yDef,
 						inside,
 						given,
-						matrix.MatrixColumnMapOnDelta.Read(int_real_lift.CommRingOn).At(n, B, j),
+						matrix.MatrixColumnMapOnDelta.Read(int_ring.CommRingOn).At(n, B, j),
 						functions.ComposeApply.At(F, d)))
 			}))
 		originalMatrix := a.Have(
@@ -157,7 +157,7 @@ func integerMatrixImageIndex(ctx *Script, headline string) *GoalStackNode {
 								columnsIn,
 								At(coordinateMatrix, n, y, row, column),
 								given,
-								matrix.MatrixOverEntries.Read(int_real_lift.CommRingOn).At(n, B),
+								matrix.MatrixOverEntries.Read(int_ring.CommRingOn).At(n, B),
 								nat_order.NotLessThan.At(row, n),
 								nat_order.NotLessThan.At(column, n)))
 					}))
@@ -286,8 +286,7 @@ func basisDeterminantsAgree(
 		ambient := a.Have(
 			"the coordinate lattice is an integer module",
 			"module_on(int_ring, «ℤⁿ»)",
-			By(free_module.FreeModuleOn.Read(int_real_lift.CommRingOn).At(
-				a.TermAs[Set[Nat]]("{k:num | k < n}"))))
+			By(free_module.FreeModuleOn.Read(int_ring.CommRingOn).At(a.TermAs[Set[Nat]]("{k:num | k < n}"))))
 		restricted := a.Have(
 			"the sublattice is an integer module",
 			"module_on(int_ring, restrict_module(«ℤⁿ», K))",
@@ -412,7 +411,7 @@ func triangularBasisDeterminant(
 		zero := a.Have(
 			"the integer ring has native zero",
 			"int_ring.zero = 0",
-			By(int_real_lift.IntRingDef, module_record.RingZeroDef))
+			By(int_ring.IntRingDef, module_record.RingZeroDef))
 		integral := a.Have(
 			"P has integer entries",
 			"matrix_over(int_ring, n, P)",
@@ -420,7 +419,7 @@ func triangularBasisDeterminant(
 				pDef,
 				inLattice,
 				At(standardBasis, n),
-				free_module.FreeModuleOn.Read(int_real_lift.CommRingOn).At(I),
+				free_module.FreeModuleOn.Read(int_ring.CommRingOn).At(I),
 				linear_determinant.BasisChangeMatrixOver.At(
 					R,
 					V,
@@ -463,7 +462,7 @@ func triangularBasisDeterminant(
 				Leg(
 					a.TermAs[Int]("module_sum(int_ring.mul, int_ring.one, {i:num | i < n}, λi:num. P(i, i))"),
 					"P is upper triangular",
-					By(integral, upper, determinant.DeterminantTriangular.Read(int_real_lift.CommRingOn).At(n, P))),
+					By(integral, upper, determinant.DeterminantTriangular.Read(int_ring.CommRingOn).At(n, P))),
 				Leg(
 					a.TermAs[Int](
 						"module_sum(int_ring.mul, int_ring.one, {i:num | i < n}, λi:num. int_of_num(num_of_int(b(i, i))))"),
@@ -479,10 +478,10 @@ func triangularBasisDeterminant(
 				Leg(
 					a.TermAs[Int]("int_of_num(Π_{i<n} num_of_int(b(i, i)))"),
 					"the lift from ℕ passes through the product",
-					Simp(Fwd(int_real_lift.IntRingDef), Fwd(module_record.RingMulDef), Fwd(module_record.RingOneDef)),
+					Simp(Fwd(int_ring.IntRingDef), Fwd(module_record.RingMulDef), Fwd(module_record.RingOneDef)),
 					By(
 						num_segment.FiniteBelowStrict.At(n),
-						finite_sum.ModuleSumIteratedOp.Read(int_real_lift.MulMonoid).At(
+						finite_sum.ModuleSumIteratedOp.Read(int_ring.MulMonoid).At(
 							I, a.TermAs[Fun[Nat, Int]]("λi:num. int_of_num(num_of_int(b(i, i)))")),
 						int_product.IntOfNatProduct.At(I, a.TermAs[Fun[Nat, Nat]]("λi:num. num_of_int(b(i, i))")),
 						int_product.IntProductDef)),
@@ -503,7 +502,7 @@ func coordinateStandardBasis(ctx *Script) *GoalStackNode {
 		distinct := a.Have(
 			"zero and one are distinct integers",
 			"int_ring.one ≠ int_ring.zero",
-			ByArith(int_real_lift.IntRingDef, module_record.RingZeroDef, module_record.RingOneDef))
+			ByArith(int_ring.IntRingDef, module_record.RingZeroDef, module_record.RingOneDef))
 		injective := a.Have(
 			"the standard vectors have distinct coordinates",
 			"injective_on({i:num | i < n}, delta_at(int_ring.zero, int_ring.one))",
@@ -511,7 +510,7 @@ func coordinateStandardBasis(ctx *Script) *GoalStackNode {
 		basis := a.Have(
 			"the standard vectors form a basis",
 			"module_basis(int_ring, «ℤⁿ», image(delta_at(int_ring.zero, int_ring.one), {i:num | i < n}))",
-			By(free_module.DeltaAtBasis.Read(int_real_lift.CommRingOn).At(I)))
+			By(free_module.DeltaAtBasis.Read(int_ring.CommRingOn).At(I)))
 		image := a.Have(
 			"the indexed family is the image of the generators",
 			"{delta_at(int_ring.zero, int_ring.one, j):num → int | j:num | j < n} = "+
@@ -554,7 +553,7 @@ func coordinateEvaluation(ctx *Script, standardBasis *GoalStackNode) *GoalStackN
 		ambient := a.Have(
 			"the coordinate lattice is an integer module",
 			"module_on(int_ring, «ℤⁿ»)",
-			By(free_module.FreeModuleOn.Read(int_real_lift.CommRingOn).At(I)))
+			By(free_module.FreeModuleOn.Read(int_ring.CommRingOn).At(I)))
 		basis := a.Have(
 			"the standard basis is finite and injectively indexed",
 			"finite(E) ∧ "+
@@ -584,7 +583,7 @@ func coordinateEvaluation(ctx *Script, standardBasis *GoalStackNode) *GoalStackN
 		linearEvaluation := a.Have(
 			"coordinate evaluation is linear",
 			"module_homomorphism(int_ring, «ℤⁿ», regular_module(int_ring), H)",
-			By(hDef, int_real_lift.CommRingOn, free_module.CoordinateProjectionLinear.At(R, I, i)))
+			By(hDef, int_ring.CommRingOn, free_module.CoordinateProjectionLinear.At(R, I, i)))
 		agree := a.Have(
 			"the two linear functionals agree on each standard vector",
 			Statement{
@@ -729,7 +728,7 @@ func mutualMatrixDeterminants(ctx *Script) *GoalStackNode {
 		multiply := a.Have(
 			"integer ring multiplication is native multiplication",
 			"ring_mul(int_ring) = int_mul",
-			By(int_real_lift.IntRingDef, module_record.RingMulDef))
+			By(int_ring.IntRingDef, module_record.RingMulDef))
 		factors := a.Have(
 			"each determinant is an integer multiple of the other",
 			"e = d * q ∧ d = e * t",
@@ -741,8 +740,8 @@ func mutualMatrixDeterminants(ctx *Script) *GoalStackNode {
 				tDef,
 				given,
 				multiply,
-				determinant.DeterminantMultiplicative.Read(int_real_lift.CommRingOn).At(n, B, Q),
-				determinant.DeterminantMultiplicative.Read(int_real_lift.CommRingOn).At(n, P, T)))
+				determinant.DeterminantMultiplicative.Read(int_ring.CommRingOn).At(n, B, Q),
+				determinant.DeterminantMultiplicative.Read(int_ring.CommRingOn).At(n, P, T)))
 		divides := a.Have(
 			"the determinants divide one another",
 			"d ∣ e ∧ e ∣ d",

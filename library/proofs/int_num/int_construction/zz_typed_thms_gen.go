@@ -3,74 +3,27 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package int_construction — how ℤ is built out of ℝ.
+// Package int_construction — how ℤ is built out of ℕ.
 package int_construction
 
 import (
 	"github.com/euc-ai/xugo/core"
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
-type absBridgeThm struct{ entry *registry.ProofEntry }
+type imageThm struct{ entry *registry.ProofEntry }
 
-func (th absBridgeThm) Entry() *registry.ProofEntry { return th.entry }
+func (th imageThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th absBridgeThm) DepName() string { return th.entry.Name }
+func (th imageThm) DepName() string { return th.entry.Name }
 
-func (th absBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th imageThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th absBridgeThm) At(x Typed[Int]) Fact {
+func (th imageThm) At(x Typed[Int]) Fact {
 	return At(th.entry, x)
-}
-
-type absBySignThm struct{ entry *registry.ProofEntry }
-
-func (th absBySignThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th absBySignThm) DepName() string { return th.entry.Name }
-
-func (th absBySignThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th absBySignThm) At(x Typed[Int]) Fact {
-	return At(th.entry, x)
-}
-
-type addBridgeThm struct{ entry *registry.ProofEntry }
-
-func (th addBridgeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th addBridgeThm) DepName() string { return th.entry.Name }
-
-func (th addBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th addBridgeThm) At(x, y Typed[Int]) Fact {
-	return At(th.entry, x, y)
-}
-
-type greaterEqIffLessEqThm struct{ entry *registry.ProofEntry }
-
-func (th greaterEqIffLessEqThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th greaterEqIffLessEqThm) DepName() string { return th.entry.Name }
-
-func (th greaterEqIffLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th greaterEqIffLessEqThm) At(x, y Typed[Int]) Fact {
-	return At(th.entry, x, y)
-}
-
-type greaterIffLessThm struct{ entry *registry.ProofEntry }
-
-func (th greaterIffLessThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th greaterIffLessThm) DepName() string { return th.entry.Name }
-
-func (th greaterIffLessThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th greaterIffLessThm) At(x, y Typed[Int]) Fact {
-	return At(th.entry, x, y)
 }
 
 type intAbsDefThm struct{ entry *registry.ProofEntry }
@@ -101,8 +54,56 @@ func (th intAddDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intAddDefThm) At(x, y Typed[Int]) Fact {
+func (th intAddDefThm) At(p, q Typed[Prod[Nat, Nat]]) Fact {
+	return At(th.entry, p, q)
+}
+
+type intEqThm struct{ entry *registry.ProofEntry }
+
+func (th intEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intEqThm) DepName() string { return th.entry.Name }
+
+func (th intEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intEqThm) At(x, y Typed[Prod[Nat, Nat]]) Fact {
 	return At(th.entry, x, y)
+}
+
+type intExactThm struct{ entry *registry.ProofEntry }
+
+func (th intExactThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intExactThm) DepName() string { return th.entry.Name }
+
+func (th intExactThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intExactThm) At(x, y Typed[Prod[Nat, Nat]]) Fact {
+	return At(th.entry, x, y)
+}
+
+type intExistsOnImageThm struct{ entry *registry.ProofEntry }
+
+func (th intExistsOnImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intExistsOnImageThm) DepName() string { return th.entry.Name }
+
+func (th intExistsOnImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intExistsOnImageThm) At(P Typed[Set[Int]]) Fact {
+	return At(th.entry, P)
+}
+
+type intForallOnImageThm struct{ entry *registry.ProofEntry }
+
+func (th intForallOnImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intForallOnImageThm) DepName() string { return th.entry.Name }
+
+func (th intForallOnImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intForallOnImageThm) At(P Typed[Set[Int]]) Fact {
+	return At(th.entry, P)
 }
 
 type intGeDefThm struct{ entry *registry.ProofEntry }
@@ -133,6 +134,18 @@ func (th intGtDefThm) At(x, y Typed[Int]) Fact {
 	return At(th.entry, x, y)
 }
 
+type intInductThm struct{ entry *registry.ProofEntry }
+
+func (th intInductThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intInductThm) DepName() string { return th.entry.Name }
+
+func (th intInductThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intInductThm) At(P Typed[Set[Int]], q Typed[Int]) Fact {
+	return At(th.entry, P, q)
+}
+
 type intLeDefThm struct{ entry *registry.ProofEntry }
 
 func (th intLeDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -143,8 +156,8 @@ func (th intLeDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th intLeDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th intLeDefThm) At(x, y Typed[Int]) Fact {
-	return At(th.entry, x, y)
+func (th intLeDefThm) At(p, q Typed[Prod[Nat, Nat]]) Fact {
+	return At(th.entry, p, q)
 }
 
 type intLtDefThm struct{ entry *registry.ProofEntry }
@@ -157,8 +170,8 @@ func (th intLtDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th intLtDefThm) DefinedConstant() core.ConstTermMeta { return registry.DefinedConstant(th.entry) }
 
-func (th intLtDefThm) At(x, y Typed[Int]) Fact {
-	return At(th.entry, x, y)
+func (th intLtDefThm) At(p, q Typed[Prod[Nat, Nat]]) Fact {
+	return At(th.entry, p, q)
 }
 
 type intMaxDefThm struct{ entry *registry.ProofEntry }
@@ -175,18 +188,6 @@ func (th intMaxDefThm) DefinedConstant() core.ConstTermMeta {
 
 func (th intMaxDefThm) At(x, y Typed[Int]) Fact {
 	return At(th.entry, x, y)
-}
-
-type intMembershipThm struct{ entry *registry.ProofEntry }
-
-func (th intMembershipThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th intMembershipThm) DepName() string { return th.entry.Name }
-
-func (th intMembershipThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th intMembershipThm) At(r Typed[Real]) Fact {
-	return At(th.entry, r)
 }
 
 type intMinDefThm struct{ entry *registry.ProofEntry }
@@ -217,8 +218,8 @@ func (th intMulDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intMulDefThm) At(x, y Typed[Int]) Fact {
-	return At(th.entry, x, y)
+func (th intMulDefThm) At(p, q Typed[Prod[Nat, Nat]]) Fact {
+	return At(th.entry, p, q)
 }
 
 type intNegDefThm struct{ entry *registry.ProofEntry }
@@ -233,8 +234,8 @@ func (th intNegDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intNegDefThm) At(x Typed[Int]) Fact {
-	return At(th.entry, x)
+func (th intNegDefThm) At(p Typed[Prod[Nat, Nat]]) Fact {
+	return At(th.entry, p)
 }
 
 type intOfNumDefThm struct{ entry *registry.ProofEntry }
@@ -253,18 +254,6 @@ func (th intOfNumDefThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
-type intRetractionThm struct{ entry *registry.ProofEntry }
-
-func (th intRetractionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th intRetractionThm) DepName() string { return th.entry.Name }
-
-func (th intRetractionThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th intRetractionThm) At(a Typed[Int]) Fact {
-	return At(th.entry, a)
-}
-
 type intSgnDefThm struct{ entry *registry.ProofEntry }
 
 func (th intSgnDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -281,6 +270,26 @@ func (th intSgnDefThm) At(x Typed[Int]) Fact {
 	return At(th.entry, x)
 }
 
+type intSoundThm struct{ entry *registry.ProofEntry }
+
+func (th intSoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intSoundThm) DepName() string { return th.entry.Name }
+
+func (th intSoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intSoundThm) At(x, y Typed[Prod[Nat, Nat]]) Fact {
+	return At(th.entry, x, y)
+}
+
+type intSoundReading struct{ fact Fact }
+
+func (th intSoundReading) AsFact() Fact { return th.fact }
+
+func (th intSoundThm) Read(instance any) intSoundReading {
+	return intSoundReading{fact: Read(th.entry, instance)}
+}
+
 type intSubDefThm struct{ entry *registry.ProofEntry }
 
 func (th intSubDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -293,213 +302,73 @@ func (th intSubDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th intSubDefThm) At(x, y Typed[Int]) Fact {
-	return At(th.entry, x, y)
+func (th intSubDefThm) At(p, q Typed[Prod[Nat, Nat]]) Fact {
+	return At(th.entry, p, q)
 }
 
-type integerAbsLessOneThm struct{ entry *registry.ProofEntry }
+type intSurjectivityThm struct{ entry *registry.ProofEntry }
 
-func (th integerAbsLessOneThm) Entry() *registry.ProofEntry { return th.entry }
+func (th intSurjectivityThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th integerAbsLessOneThm) DepName() string { return th.entry.Name }
+func (th intSurjectivityThm) DepName() string { return th.entry.Name }
 
-func (th integerAbsLessOneThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th intSurjectivityThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerAbsLessOneThm) At(k Typed[Real]) Fact {
-	return At(th.entry, k)
+func (th intSurjectivityThm) At(q Typed[Int]) Fact {
+	return At(th.entry, q)
 }
 
-type integerAbsLessOneReading struct{ fact Fact }
+type mulWellDefThm struct{ entry *registry.ProofEntry }
 
-func (th integerAbsLessOneReading) AsFact() Fact { return th.fact }
+func (th mulWellDefThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th integerAbsLessOneThm) Read(instance any) integerAbsLessOneReading {
-	return integerAbsLessOneReading{fact: Read(th.entry, instance)}
+func (th mulWellDefThm) DepName() string { return th.entry.Name }
+
+func (th mulWellDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th mulWellDefThm) At(p_1, p_2, q_1, q_2 Typed[Prod[Nat, Nat]]) Fact {
+	return At(th.entry, p_1, p_2, q_1, q_2)
 }
 
-type integerClosedUnderAddThm struct{ entry *registry.ProofEntry }
+type mulWellDefReading struct{ fact Fact }
 
-func (th integerClosedUnderAddThm) Entry() *registry.ProofEntry { return th.entry }
+func (th mulWellDefReading) AsFact() Fact { return th.fact }
 
-func (th integerClosedUnderAddThm) DepName() string { return th.entry.Name }
-
-func (th integerClosedUnderAddThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th integerClosedUnderAddThm) At(r, s Typed[Real]) Fact {
-	return At(th.entry, r, s)
+func (th mulWellDefThm) Read(instance any) mulWellDefReading {
+	return mulWellDefReading{fact: Read(th.entry, instance)}
 }
 
-type integerClosedUnderAddReading struct{ fact Fact }
-
-func (th integerClosedUnderAddReading) AsFact() Fact { return th.fact }
-
-func (th integerClosedUnderAddThm) Read(instance any) integerClosedUnderAddReading {
-	return integerClosedUnderAddReading{fact: Read(th.entry, instance)}
+func (th mulWellDefReading) At(q_1, q_2 Typed[Prod[Nat, Nat]]) Fact {
+	return th.fact.At(q_1, q_2)
 }
 
-func (th integerClosedUnderAddReading) At(s Typed[Real]) Fact {
-	return th.fact.At(s)
-}
+type natDiffEqDefThm struct{ entry *registry.ProofEntry }
 
-type integerClosedUnderMulThm struct{ entry *registry.ProofEntry }
+func (th natDiffEqDefThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th integerClosedUnderMulThm) Entry() *registry.ProofEntry { return th.entry }
+func (th natDiffEqDefThm) DepName() string { return th.entry.Name }
 
-func (th integerClosedUnderMulThm) DepName() string { return th.entry.Name }
+func (th natDiffEqDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerClosedUnderMulThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th integerClosedUnderMulThm) At(r, s Typed[Real]) Fact {
-	return At(th.entry, r, s)
-}
-
-type integerClosedUnderMulReading struct{ fact Fact }
-
-func (th integerClosedUnderMulReading) AsFact() Fact { return th.fact }
-
-func (th integerClosedUnderMulThm) Read(instance any) integerClosedUnderMulReading {
-	return integerClosedUnderMulReading{fact: Read(th.entry, instance)}
-}
-
-func (th integerClosedUnderMulReading) At(s Typed[Real]) Fact {
-	return th.fact.At(s)
-}
-
-type integerClosedUnderNegThm struct{ entry *registry.ProofEntry }
-
-func (th integerClosedUnderNegThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th integerClosedUnderNegThm) DepName() string { return th.entry.Name }
-
-func (th integerClosedUnderNegThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th integerClosedUnderNegThm) At(r Typed[Real]) Fact {
-	return At(th.entry, r)
-}
-
-type integerClosedUnderNegReading struct{ fact Fact }
-
-func (th integerClosedUnderNegReading) AsFact() Fact { return th.fact }
-
-func (th integerClosedUnderNegThm) Read(instance any) integerClosedUnderNegReading {
-	return integerClosedUnderNegReading{fact: Read(th.entry, instance)}
-}
-
-type integerDefThm struct{ entry *registry.ProofEntry }
-
-func (th integerDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th integerDefThm) DepName() string { return th.entry.Name }
-
-func (th integerDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th integerDefThm) DefinedConstant() core.ConstTermMeta {
+func (th natDiffEqDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th integerDefThm) At(x Typed[Real]) Fact {
-	return At(th.entry, x)
+func (th natDiffEqDefThm) At(p, q Typed[Prod[Nat, Nat]]) Fact {
+	return At(th.entry, p, q)
 }
 
-type integerIffPlusMinusNatThm struct{ entry *registry.ProofEntry }
+type natDiffEqEquivalenceThm struct{ entry *registry.ProofEntry }
 
-func (th integerIffPlusMinusNatThm) Entry() *registry.ProofEntry { return th.entry }
+func (th natDiffEqEquivalenceThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th integerIffPlusMinusNatThm) DepName() string { return th.entry.Name }
+func (th natDiffEqEquivalenceThm) DepName() string { return th.entry.Name }
 
-func (th integerIffPlusMinusNatThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th natDiffEqEquivalenceThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integerIffPlusMinusNatThm) At(x Typed[Real]) Fact {
-	return At(th.entry, x)
-}
+func (th natDiffEqEquivalenceThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
-type integerInhabitedThm struct{ entry *registry.ProofEntry }
-
-func (th integerInhabitedThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th integerInhabitedThm) DepName() string { return th.entry.Name }
-
-func (th integerInhabitedThm) AsFact() Fact { return proof.NamedFact(th) }
-
-type integerOfNumThm struct{ entry *registry.ProofEntry }
-
-func (th integerOfNumThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th integerOfNumThm) DepName() string { return th.entry.Name }
-
-func (th integerOfNumThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th integerOfNumThm) At(n Typed[Nat]) Fact {
-	return At(th.entry, n)
-}
-
-type integerSquareNaturalThm struct{ entry *registry.ProofEntry }
-
-func (th integerSquareNaturalThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th integerSquareNaturalThm) DepName() string { return th.entry.Name }
-
-func (th integerSquareNaturalThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th integerSquareNaturalThm) At(x Typed[Real]) Fact {
-	return At(th.entry, x)
-}
-
-type integerSquareNaturalReading struct{ fact Fact }
-
-func (th integerSquareNaturalReading) AsFact() Fact { return th.fact }
-
-func (th integerSquareNaturalThm) Read(instance any) integerSquareNaturalReading {
-	return integerSquareNaturalReading{fact: Read(th.entry, instance)}
-}
-
-type maxBridgeThm struct{ entry *registry.ProofEntry }
-
-func (th maxBridgeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th maxBridgeThm) DepName() string { return th.entry.Name }
-
-func (th maxBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th maxBridgeThm) At(x, y Typed[Int]) Fact {
-	return At(th.entry, x, y)
-}
-
-type minBridgeThm struct{ entry *registry.ProofEntry }
-
-func (th minBridgeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th minBridgeThm) DepName() string { return th.entry.Name }
-
-func (th minBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th minBridgeThm) At(x, y Typed[Int]) Fact {
-	return At(th.entry, x, y)
-}
-
-type mulBridgeThm struct{ entry *registry.ProofEntry }
-
-func (th mulBridgeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th mulBridgeThm) DepName() string { return th.entry.Name }
-
-func (th mulBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th mulBridgeThm) At(x, y Typed[Int]) Fact {
-	return At(th.entry, x, y)
-}
-
-type negBridgeThm struct{ entry *registry.ProofEntry }
-
-func (th negBridgeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th negBridgeThm) DepName() string { return th.entry.Name }
-
-func (th negBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th negBridgeThm) At(x Typed[Int]) Fact {
-	return At(th.entry, x)
-}
+func (th natDiffEqEquivalenceThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
 type numOfIntDefThm struct{ entry *registry.ProofEntry }
 
@@ -516,83 +385,3 @@ func (th numOfIntDefThm) DefinedConstant() core.ConstTermMeta {
 func (th numOfIntDefThm) At(x Typed[Int]) Fact {
 	return At(th.entry, x)
 }
-
-type ofNumBridgeThm struct{ entry *registry.ProofEntry }
-
-func (th ofNumBridgeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th ofNumBridgeThm) DepName() string { return th.entry.Name }
-
-func (th ofNumBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th ofNumBridgeThm) At(n Typed[Nat]) Fact {
-	return At(th.entry, n)
-}
-
-type representativeInjectiveThm struct{ entry *registry.ProofEntry }
-
-func (th representativeInjectiveThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th representativeInjectiveThm) DepName() string { return th.entry.Name }
-
-func (th representativeInjectiveThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th representativeInjectiveThm) At(x, y Typed[Int]) Fact {
-	return At(th.entry, x, y)
-}
-
-type representativeIsIntegerThm struct{ entry *registry.ProofEntry }
-
-func (th representativeIsIntegerThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th representativeIsIntegerThm) DepName() string { return th.entry.Name }
-
-func (th representativeIsIntegerThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th representativeIsIntegerThm) At(x Typed[Int]) Fact {
-	return At(th.entry, x)
-}
-
-type representativeIsPlusMinusNatThm struct{ entry *registry.ProofEntry }
-
-func (th representativeIsPlusMinusNatThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th representativeIsPlusMinusNatThm) DepName() string { return th.entry.Name }
-
-func (th representativeIsPlusMinusNatThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th representativeIsPlusMinusNatThm) At(i Typed[Int]) Fact {
-	return At(th.entry, i)
-}
-
-type sgnBridgeThm struct{ entry *registry.ProofEntry }
-
-func (th sgnBridgeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th sgnBridgeThm) DepName() string { return th.entry.Name }
-
-func (th sgnBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th sgnBridgeThm) At(x Typed[Int]) Fact {
-	return At(th.entry, x)
-}
-
-type subBridgeThm struct{ entry *registry.ProofEntry }
-
-func (th subBridgeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th subBridgeThm) DepName() string { return th.entry.Name }
-
-func (th subBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th subBridgeThm) At(x, y Typed[Int]) Fact {
-	return At(th.entry, x, y)
-}
-
-type typeBijectionThm struct{ entry *registry.ProofEntry }
-
-func (th typeBijectionThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th typeBijectionThm) DepName() string { return th.entry.Name }
-
-func (th typeBijectionThm) AsFact() Fact { return proof.NamedFact(th) }

@@ -401,6 +401,23 @@ var SubSimplicialSetDef = subSimplicialSetDefThm{family.Define(registry.DefEntry
 	Deps: recordFields,
 })}
 
+// SubSimplicialSetIn — the simplices of a sub-simplicial set are simplices
+// of X, dimension by dimension: the first clause of the definition.
+var SubSimplicialSetIn = subSimplicialSetInThm{family.Add(registry.ProofEntry{
+	Name: "SubSimplicialSetIn",
+	Key:  "prop_fa195b9471035ea4",
+	Build: family.Theorem(Statement{
+		Binders:    "∀X:simplicial_ops(A). ∀Y:(num → set(A)). ∀n:num.",
+		Hypotheses: []string{"sub_simplicial_set(X, Y)"},
+		Conclusion: "Y(n) ⊆ X.simplices(n)",
+	},
+		func(a *Argument, _ *Expr[SimplicialOps[A]], _ *Arrow[Nat, Set[A]], _ *Expr[Nat], sub Fact) {
+			a.Show(
+				"the containment is the definition's first clause",
+				By(sub, SubSimplicialSetDef))
+		}),
+})}
+
 // SubSimplicialSet — a sub-simplicial set is a simplicial set under the
 // restricted maps. The target's predicate is unfolded into its eight
 // conjuncts: the two closures are the hypothesis's own, and each
@@ -481,6 +498,163 @@ var SubSimplicialSetRefl = subSimplicialSetReflThm{family.Add(registry.ProofEntr
 						"a degeneracy of an n-simplex of X is an (n + 1)-simplex of X",
 						By(DegeneracyIn.Read(simplicial))),
 				))
+		}),
+})}
+
+// RestrictSimplicialSetWhole — restricting a record of simplices, faces and
+// degeneracies to all of its simplices gives it back, whether or not it is a
+// simplicial set: the restriction keeps the simplices, the faces and the
+// degeneracies of X, and a record is its three parts.
+var RestrictSimplicialSetWhole = restrictSimplicialSetWholeThm{family.Add(registry.ProofEntry{
+	Name: "RestrictSimplicialSetWhole",
+	Key:  "prop_87bc8fa102f172c1",
+	Build: family.Theorem("∀X:simplicial_ops(A). restrict_simplicial_set(X, X.simplices) = X",
+		func(a *Argument, X *Expr[SimplicialOps[A]]) {
+			a.Show(
+				"the restriction is mk_simplicial(X.simplices, X.d, X.s), which is X part by part",
+				Simp(Fwd(RestrictSimplicialSetDef)),
+				By(SimplicialOpsData.Ext))
+		}),
+})}
+
+// SimplicialSubsetDef — `simplicial_subset(X, Y)`: Y is a simplicial subset
+// of X with the faces and degeneracies of X — its simplices a sub-simplicial
+// set of X, and Y the restriction of X to them.
+var SimplicialSubsetDef = simplicialSubsetDefThm{family.DefineStructure(registry.DefEntry{
+	Name:    "SimplicialSubsetDef",
+	Key:     "prop_6f660038d5ff2d6a",
+	Const:   "simplicial_subset",
+	Subject: "Y",
+	Type:    "simplicial_ops(A) → simplicial_ops(A) → bool",
+	Equations: []string{
+		"∀X Y:simplicial_ops(A). " +
+			"    simplicial_subset(X, Y) ⇔ " +
+			"    sub_simplicial_set(X, Y.simplices) ∧ Y = restrict_simplicial_set(X, Y.simplices)",
+	},
+	Reading: "Y is a record of its own, and the equation gives it the faces " +
+		"and degeneracies of X at every argument, not only at its simplices, so a " +
+		"simplicial subset is determined by its simplices. Nothing asks X to be a " +
+		"simplicial set; where it is, so is Y (SimplicialSubsetSimplicial).",
+	Deps: []registry.EntryLike{
+		SimplicialOpsData.Fields[0],
+		SubSimplicialSetDef,
+		RestrictSimplicialSetDef,
+	},
+})}
+
+// SimplicialSubsetClosed — the simplices of a simplicial subset of X lie in
+// those of X and are closed under the faces and degeneracies of X.
+var SimplicialSubsetClosed = simplicialSubsetClosedThm{family.Add(registry.ProofEntry{
+	Name:  "SimplicialSubsetClosed",
+	Key:   "prop_5b5c19ebe761067e",
+	Build: SimplicialSubsetDef.Axiom("sub_simplicial_set(X, Y.simplices)"),
+})}
+
+// SimplicialSubsetRestriction — a simplicial subset of X is X restricted to
+// its simplices.
+var SimplicialSubsetRestriction = simplicialSubsetRestrictionThm{family.Add(registry.ProofEntry{
+	Name:  "SimplicialSubsetRestriction",
+	Key:   "prop_5ae35983c8087e59",
+	Build: SimplicialSubsetDef.Axiom("Y = restrict_simplicial_set(X, Y.simplices)"),
+})}
+
+// SimplicialSubsetFacesDegeneracies — a simplicial subset has the faces and
+// the degeneracies of X: it is X restricted to its simplices, and the
+// restriction keeps the faces and degeneracies of X.
+var SimplicialSubsetFacesDegeneracies = simplicialSubsetFacesDegeneraciesThm{family.Add(registry.ProofEntry{
+	Name: "SimplicialSubsetFacesDegeneracies",
+	Key:  "prop_e399cd5868324263",
+	Build: SimplicialSubsetDef.Law("Y.d = X.d ∧ Y.s = X.s",
+		func(a *Argument, subset Fact) {
+			a.Show(
+				"Y is the restriction of X to its simplices, with the faces and degeneracies of X",
+				By(a.Simplified(
+					SimplicialSubsetRestriction.Read(subset),
+					Fwd(RestrictSimplicialSetDef),
+					Fwd(SimplicialOpsData.Ext))))
+		}),
+})}
+
+// SimplicialSubsetSimplicial — a simplicial subset of a simplicial set is a
+// simplicial set: its simplices are a sub-simplicial set of X, which is a
+// simplicial set under the restricted maps, and it is X restricted to them.
+var SimplicialSubsetSimplicial = simplicialSubsetSimplicialThm{family.Add(registry.ProofEntry{
+	Name: "SimplicialSubsetSimplicial",
+	Key:  "prop_f363cd1527fa2807",
+	Build: SimplicialSet.Law(Statement{
+		Binders: "∀Y:simplicial_ops(A).",
+		Hypotheses: []string{
+			"simplicial_subset(X, Y)",
+		},
+		Conclusion: "simplicial_set(Y)",
+	},
+		func(a *Argument, simplicial Fact, _ *Expr[SimplicialOps[A]], subset Fact) {
+			a.Show(
+				"Y is X restricted to a sub-simplicial set of X, a simplicial set under the restricted maps",
+				By(
+					SimplicialSubsetRestriction.Read(subset),
+					SimplicialSubsetClosed.Read(subset),
+					SubSimplicialSet.Read(simplicial)))
+		}),
+})}
+
+// SubSimplicialSetTrans — a simplicial subset of a simplicial subset of X is
+// one of X: Y has the faces and degeneracies of X, so Z is closed under those
+// of X, its simplices lie in those of Y and so in those of X, and restricting
+// X to them is restricting Y to them.
+var SubSimplicialSetTrans = subSimplicialSetTransThm{family.Add(registry.ProofEntry{
+	Name: "SubSimplicialSetTrans",
+	Key:  "prop_7463bee3060635",
+	Build: family.Theorem(Statement{
+		Binders: "∀X Y Z:simplicial_ops(A).",
+		Hypotheses: []string{
+			"simplicial_subset(X, Y)",
+			"simplicial_subset(Y, Z)",
+		},
+		Conclusion: "simplicial_subset(X, Z)",
+	},
+		func(a *Argument, X, Y, Z *Expr[SimplicialOps[A]], yInX, zInY Fact) {
+			sameMaps := a.Conjuncts(
+				SimplicialSubsetFacesDegeneracies.Read(yInX),
+				"Y has the faces of X",
+				"and its degeneracies")
+			inX := a.Conjuncts(
+				a.Unfolded(SimplicialSubsetClosed.Read(yInX), SubSimplicialSetDef),
+				"Y lies in X dimension by dimension",
+				"Y is closed under the faces",
+				"and under the degeneracies")[0]
+			inY := a.Conjuncts(
+				a.Unfolded(SimplicialSubsetClosed.Read(zInY), SubSimplicialSetDef),
+				"Z lies in Y dimension by dimension",
+				"Z is closed under the faces of Y",
+				"and under its degeneracies")
+			a.Show(
+				"Z lies in X with the faces and degeneracies of X, which are those of Y",
+				SimplicialSubsetDef.Intro(
+					Case(
+						"Z is a sub-simplicial set of X",
+						Simp(Fwd(SubSimplicialSetDef)),
+						SplitConjAll(
+							Case(
+								"Z(n) ⊆ Y(n) ⊆ X(n)",
+								BySets(inY[0], inX)),
+							Case(
+								"Z is closed under the faces of X, which are those of Y",
+								By(a.Simplified(inY[1], Fwd(sameMaps[0])))),
+							Case(
+								"and under its degeneracies",
+								By(a.Simplified(inY[2], Fwd(sameMaps[1])))))),
+					Case(
+						"restricting X to the simplices of Z gives Z",
+						CalcEq(
+							Leg(
+								a.Term("restrict_simplicial_set(Y, Z.simplices)"),
+								"Z is the restriction of Y to its simplices",
+								By(SimplicialSubsetRestriction.Read(zInY))),
+							FinalLeg(
+								"restricting Y and restricting X keep the same faces and degeneracies",
+								Simp(Fwd(RestrictSimplicialSetDef), Fwd(sameMaps[0]), Fwd(sameMaps[1])),
+								Basic())))))
 		}),
 })}
 

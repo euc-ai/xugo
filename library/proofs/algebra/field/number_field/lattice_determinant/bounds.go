@@ -4,10 +4,10 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
@@ -181,7 +181,7 @@ var DeterminantEntryBound = determinantEntryBoundThm{family.Add(registry.ProofEn
 			rationalSubfield := a.Have(
 				"the rational image is a subfield",
 				"subfield(L, rational_image(L))",
-				By(characteristic_zero.RationalEmbedding.Read(L), characteristic))
+				By(rational_image.RationalEmbedding.Read(L), characteristic))
 			ring := a.Have(
 				"the rational image inherits the commutative ring operations",
 				"comm_ring_on(restrict_ring(field_ring(L), rational_image(L)))",
@@ -212,7 +212,7 @@ var DeterminantEntryBound = determinantEntryBoundThm{family.Add(registry.ProofEn
 			units := a.Have(
 				"the inverse keeps zero and the signed units",
 				"rational_value(L, L.zero) = &0 ∧ rational_value(L, L.one) = &1 ∧ rational_value(L, -L.one) = -&1",
-				By(characteristic, characteristic_zero.RationalValueZeroOneNegOne.Read(L)))
+				By(characteristic, rational_image.RationalValueZeroOneNegOne.Read(L)))
 			multiplies := a.Have(
 				"the inverse keeps multiplication on the rational carrier",
 				Statement{
@@ -223,7 +223,7 @@ var DeterminantEntryBound = determinantEntryBoundThm{family.Add(registry.ProofEn
 					},
 					Conclusion: "rational_value(L, u * v) = rational_value(L, u) * rational_value(L, v)",
 				},
-				By(characteristic, characteristic_zero.RationalValueAddMul.Read(L)))
+				By(characteristic, rational_image.RationalValueAddMul.Read(L)))
 			productsBound := a.Have(
 				"each unsigned Leibniz product has size at most H to the n",
 				Statement{
@@ -339,7 +339,7 @@ var DeterminantEntryBound = determinantEntryBoundThm{family.Add(registry.ProofEn
 					},
 					Conclusion: "rational_value(L, u + v) = rational_value(L, u) + rational_value(L, v)",
 				},
-				By(characteristic, characteristic_zero.RationalValueAddMul.Read(L)))
+				By(characteristic, rational_image.RationalValueAddMul.Read(L)))
 			t := a.TermAs[Fun[symmetric_group.Permutation[Nat], A]]("t")
 			realTerms := a.TermAs[Fun[symmetric_group.Permutation[Nat], Real]](
 				"λp:permutation(num). rational_value(L, t(p))")

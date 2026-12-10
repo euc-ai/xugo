@@ -17,12 +17,15 @@ divisibility's in `int_divides`, congruence's in `int_congruence`.
 
 `&` is an embedding of ordered semirings, and the first group of members
 is that one sentence, clause by clause: it is injective, it respects
-each operation, and it reflects the order.
+each operation, and it reflects the order. Each is the computation at
+the classes n − 0 of `int_construction`.
 
 - **`OfNumEq`** — `∀m n:num. &m = &n ⇔ m = n`. Injectivity, which is
   what lets an equation be argued in ℤ and read back in ℕ.
 - **`OfNumAdd`**, **`OfNumMul`** — `&` is additive and multiplicative:
   the ring-map half.
+- **`AddPowOne`** — `∀n:num. monoid_pow(int_add, &0, &1, n) = &n`: n ones summed
+  in ℤ's additive monoid are the integer n, the ring's numeral read as `&`.
 - **`OfNumLe`**, **`OfNumLt`** — `&` reflects `≤` and `<`, so an
   inequality may be argued on either side and read on the other.
 - **`OfNumAbs`** — `∀n:num. |&n| = &n`. The image of `&` is where `|·|`
@@ -60,11 +63,9 @@ than in this boundary chapter.
 
 ## Which integers `&` reaches
 
-- **`Image`** — `∀x:int. (∃n. x = &n) ∨ (∃n. x = -&n)`. Every integer
-  is ±a natural. This is the one member here not inherited from ℝ, and
-  it could not be: it is what ℤ has and ℝ lacks. `int` is carved out
-  of ℝ by exactly this predicate (`int_construction`), so the theorem is
-  the type's own defining property read back through the bijection.
+Every integer is ±a natural — that is `int_construction.Image`, read
+off the construction: an integer is a difference of naturals, and the
+gap between them is the natural it is, or the negative of.
 
 Sharpen it by asking which integers are naturals outright, and the
 answer is the nonnegative ones — a single fact the chapter has four
@@ -108,9 +109,8 @@ than a fact.
 
 ## What ℤ inherits through the boundary
 
-Knowing which integers `&` reaches pays off a second time: four
-structural facts about ℤ — the ones ℝ cannot supply — come straight
-across it.
+Knowing which integers `&` reaches pays off a second time: the
+structural facts about ℤ that ℝ does not share come straight across it.
 
 **`Discrete`** — `x < y ⇔ x + &1 ≤ y`: there is nothing strictly
 between consecutive integers, because the gap `y − x`, being positive,
@@ -128,11 +128,8 @@ as descent: the least counterexample measure would have one below it.
 **`PairMeasureInduction`** is the same induction for a two-argument
 measure, read at the pair type.
 
-None of the six states a NEW ℝ fact: every dep is a ℤ/ℕ statement
-(the `int_real_lift` members among them are themselves transports, but
-that is those members' business, not these proofs'). That is the point
-— these are the facts that make the DIVISION ALGORITHM terminate and
-the EUCLIDEAN DESCENT bottom out. `int_div_rem` cites the first three
+None of the six holds in ℝ: these are the facts that make the
+DIVISION ALGORITHM terminate and the EUCLIDEAN DESCENT bottom out. `int_div_rem` cites the first three
 inheritances, and `int_divides.Bezout` the measure induction, in its
 pair form.
 

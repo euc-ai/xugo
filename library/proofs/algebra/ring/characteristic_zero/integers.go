@@ -17,9 +17,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -55,13 +56,13 @@ var IntegerMapNegOfNum = integerMapNegOfNumThm{family.Add(registry.ProofEntry{
 				func(b *Argument, zero Fact) {
 					b.Show(
 						"both values reduce to the ring zero",
-						Simp(Fwd(int_real_lift.NegNeg), Fwd(int_embed.OfNumRetract)),
+						Simp(Fwd(int_ring.NegNeg), Fwd(int_embed.OfNumRetract)),
 						zero.Rw(),
 						Simp(
-							Fwd(int_real_lift.NegZero),
+							Fwd(int_ring.NegZero),
 							Fwd(int_embed.OfNumRetract),
 							Fwd(comm_monoid.MonoidPowDef),
-							Fwd(int_real_lift.LessEqRefl)),
+							Fwd(int_ring.LessEqRefl)),
 						ByArith(R))
 				})
 			a.Otherwise(
@@ -70,11 +71,11 @@ var IntegerMapNegOfNum = integerMapNegOfNumThm{family.Add(registry.ProofEntry{
 					negative := b.Have(
 						"the negative branch of the definition applies",
 						"¬(0 ≤ -int_of_num(n))",
-						Simp(Rev(int_real_lift.NegNonneg), Fwd(int_embed.OfNumLe)),
+						Simp(Rev(int_ring.NegNonneg), Fwd(int_embed.OfNumLe)),
 						ByArith(nonzero))
 					b.Show(
 						"the two natural retractions compute the negative value",
-						By(Normalized, negative, int_real_lift.NegNeg.At(b.TermAs[Int]("n")), int_embed.OfNumRetract.At(n)))
+						By(Normalized, negative, int_ring.NegNeg.At(b.TermAs[Int]("n")), int_embed.OfNumRetract.At(n)))
 				})
 		}),
 })}
@@ -121,7 +122,7 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 				n, signs := a.ObtainAs[Nat](
 					"write the integer with a natural magnitude",
 					"∃n:num. z = int_of_num(n) ∨ z = -n",
-					By(int_embed.Image.At(z)))
+					By(int_construction.Image.At(z)))
 				a.Do(signs.SplitDisj(
 					LeftHolds(
 						"negating a natural gives its negative additive power",
@@ -136,7 +137,7 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 							b.Show(
 								"the double negatives cancel",
 								negative.Rw(),
-								Simp(Fwd(IntegerMapOfNum), Fwd(IntegerMapNegOfNum), Fwd(int_real_lift.NegNeg)),
+								Simp(Fwd(IntegerMapOfNum), Fwd(IntegerMapNegOfNum), Fwd(int_ring.NegNeg)),
 								ByArith(R))
 						})),
 				))
@@ -148,7 +149,7 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 				n, signs := a.ObtainAs[Nat](
 					"write the integer with a natural magnitude",
 					"∃n:num. z = int_of_num(n) ∨ z = -n",
-					By(int_embed.Image.At(z)))
+					By(int_construction.Image.At(z)))
 				a.Do(signs.SplitDisj(
 					LeftHolds(
 						"a nonnegative successor adds one copy of one",
@@ -175,8 +176,8 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 											"both sides reduce to one",
 											zero.Rw(),
 											Simp(
-												Fwd(int_real_lift.NegZero),
-												Fwd(int_real_lift.AddLeftIdentity),
+												Fwd(int_ring.NegZero),
+												Fwd(int_ring.AddLeftIdentity),
 												Fwd(IntegerMapOfNum),
 												Fwd(comm_monoid.MonoidPowDef)),
 											ByArith(R))
@@ -207,7 +208,7 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 				a.Induct(n)
 				a.Base(
 					"translation by zero fixes the image",
-					Simp(Fwd(int_real_lift.AddRightIdentity), Fwd(comm_monoid.MonoidPowDef)),
+					Simp(Fwd(int_ring.AddRightIdentity), Fwd(comm_monoid.MonoidPowDef)),
 					ByArith(R, IntegerMapInCarrier.Read(R).At(z)))
 				a.Step(
 					"each natural successor translates by one more copy",
@@ -216,7 +217,7 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 							"the successor recurrence and the induction hypothesis agree",
 							Simp(
 								Fwd(int_embed.OfNumSuc),
-								Fwd(int_real_lift.AddAssoc),
+								Fwd(int_ring.AddAssoc),
 								Fwd(successor),
 								Fwd(comm_monoid.MonoidPowDef)),
 							ih.Rw(),
@@ -231,7 +232,7 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 				n, signs := a.ObtainAs[Nat](
 					"write the second summand with a natural magnitude",
 					"∃n:num. y = int_of_num(n) ∨ y = -n",
-					By(int_embed.Image.At(y)))
+					By(int_construction.Image.At(y)))
 				a.Do(signs.SplitDisj(
 					LeftHolds(
 						"a natural summand is the translation formula",
@@ -274,7 +275,7 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 				a.Induct(n)
 				a.Base(
 					"multiplication by zero gives zero",
-					Simp(Fwd(int_real_lift.MulRightZero), Fwd(IntegerMapOfNum), Fwd(comm_monoid.MonoidPowDef)),
+					Simp(Fwd(int_ring.MulRightZero), Fwd(IntegerMapOfNum), Fwd(comm_monoid.MonoidPowDef)),
 					ByArith(R, IntegerMapInCarrier.Read(R).At(z)))
 				a.Step(
 					"distribute over one more natural unit",
@@ -283,8 +284,8 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 							"additivity and distributivity give the next product",
 							Simp(
 								Fwd(int_embed.OfNumSuc),
-								Fwd(int_real_lift.LeftDistrib),
-								Fwd(int_real_lift.MulRightIdentity),
+								Fwd(int_ring.LeftDistrib),
+								Fwd(int_ring.MulRightIdentity),
 								Fwd(add),
 								Fwd(comm_monoid.MonoidPowDef)),
 							ih.Rw(),
@@ -299,7 +300,7 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 				n, signs := a.ObtainAs[Nat](
 					"write the second factor with a natural magnitude",
 					"∃n:num. y = int_of_num(n) ∨ y = -n",
-					By(int_embed.Image.At(y)))
+					By(int_construction.Image.At(y)))
 				a.Do(signs.SplitDisj(
 					LeftHolds(
 						"a natural factor is repeated addition",
@@ -314,7 +315,7 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 							b.Show(
 								"negation and the natural product formula agree",
 								negative.Rw(),
-								Simp(Fwd(int_real_lift.MulRightNeg), Fwd(negate), Fwd(multiplyNatural), Fwd(IntegerMapNegOfNum)),
+								Simp(Fwd(int_ring.MulRightNeg), Fwd(negate), Fwd(multiplyNatural), Fwd(IntegerMapNegOfNum)),
 								Simp(Fwd(IntegerMapOfNum)),
 								ByArith(R, IntegerMapInCarrier.Read(R).At(x)))
 						})),
@@ -350,7 +351,7 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 						idempotent := b.Have(
 							"the value at zero is additively idempotent",
 							"f(0) = f(0) + f(0)",
-							By(additive.At(zeroTerm, zeroTerm), int_real_lift.AddLeftIdentity.At(zeroTerm)))
+							By(additive.At(zeroTerm, zeroTerm), int_ring.AddLeftIdentity.At(zeroTerm)))
 						b.Show(
 							"cancel one copy of the value",
 							ByArith(R, valuesIn.At(zeroTerm), idempotent))
@@ -384,7 +385,7 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 						opposites := b.Have(
 							"opposite inputs have values summing to zero",
 							"f(z) + f(-z) = R.zero",
-							By(Normalized, additive.At(z, nz), zero, int_real_lift.AddRightInverse.At(z)))
+							By(Normalized, additive.At(z, nz), zero, int_ring.AddRightInverse.At(z)))
 						b.Show(
 							"the two values are additive inverses",
 							ByArith(R, opposites, valuesIn.At(z), valuesIn.At(nz)))
@@ -394,7 +395,7 @@ var IntegerMapHom = integerMapHomThm{family.Add(registry.ProofEntry{
 				n, signs := a.ObtainAs[Nat](
 					"write an arbitrary integer with its natural magnitude",
 					"∃n:num. z = int_of_num(n) ∨ z = -n",
-					By(int_embed.Image.At(z)))
+					By(int_construction.Image.At(z)))
 				a.Do(signs.SplitDisj(
 					LeftHolds(
 						"the maps agree on natural integers",
@@ -532,15 +533,15 @@ var IntegerMapIntoImage = integerMapIntoImageThm{family.Add(registry.ProofEntry{
 				Simp(
 					Fwd(ring_homomorphism.RingHomomorphism),
 					Fwd(module_record.RestrictRingDef),
-					Fwd(int_real_lift.IntRingDef),
+					Fwd(int_ring.IntRingDef),
 					Fwd(IntegerImageDef)),
 				By(
 					Normalized,
 					IntegerImageCommRing.Read(R),
 					preserves,
 					unit,
-					int_real_lift.CommRingOn,
-					int_real_lift.IntRingDef,
+					int_ring.CommRingOn,
+					int_ring.IntRingDef,
 					module_record.RestrictRingDef.At(r, a.TermAs[Set[A]]("integer_image(R)")),
 					IntegerImageDef.At(r),
 					set_basic.InImage,
@@ -604,8 +605,8 @@ var IntegerMapSum = integerMapSumThm{family.Add(registry.ProofEntry{
 				"the integer sum is the fold of integer addition, which the map carries to the ring's",
 				By(
 					finite,
-					int_real_lift.AddMonoid,
-					int_real_lift.IntegerRingCarrierUniversal,
+					int_ring.AddMonoid,
+					int_ring.IntegerRingCarrierUniversal,
 					ring_homomorphism.MapZero.Read(homomorphism),
 					ring_homomorphism.MapAdd.Read(homomorphism),
 					finite_sum.ModuleSumIteratedOp.At(
@@ -614,7 +615,7 @@ var IntegerMapSum = integerMapSumThm{family.Add(registry.ProofEntry{
 						s,
 						f),
 					finite_sum.ModuleSumMonoidHomomorphism.Read(
-						comm_ring.AddMonoidOn.Read(int_real_lift.CommRingOn)).At(
+						comm_ring.AddMonoidOn.Read(int_ring.CommRingOn)).At(
 						arg.TermAs[Op[A]]("R.add"),
 						arg.TermAs[A]("R.zero"),
 						arg.TermAs[Fun[Int, A]]("integer_map(R)"),
@@ -720,7 +721,7 @@ var IntegerMapInjective = integerMapInjectiveThm{family.Add(registry.ProofEntry{
 				n, signs := a.ObtainAs[Nat](
 					"write the integer with a natural magnitude",
 					"∃n:num. z = n ∨ z = -n",
-					By(int_embed.Image.At(z)))
+					By(int_construction.Image.At(z)))
 				a.Do(signs.SplitDisj(
 					LeftHolds(
 						"a nonnegative integer in the kernel has zero magnitude",
@@ -904,36 +905,14 @@ var IntegerRingCharacteristicZero = integerRingCharacteristicZeroThm{family.Add(
 	Name: "IntegerRingCharacteristicZero",
 	Key:  "prop_ea120260de55c3d1",
 	Build: family.Theorem("characteristic_zero(int_ring)", func(a *Argument) {
-		multiples := a.Have(
-			"the natural multiples of the integer one are the embedded naturals",
-			"∀m:num. monoid_pow(int_add, int_of_num(0), int_of_num(1), m) = int_of_num(m)",
-			Derive(func(b *Argument) {
-				b.Induct("m")
-				b.Base(
-					"zero copies give zero",
-					func(d *Argument) {
-						d.Show(
-							"the base of the additive recursion",
-							Simp(Fwd(comm_monoid.MonoidPowDef)),
-							Basic())
-					})
-				b.Step(
-					"add another one",
-					func(d *Argument, ih Fact) {
-						d.Show(
-							"the embedding carries successor to addition of one",
-							Simp(Fwd(comm_monoid.MonoidPowDef)),
-							By(ih, int_embed.OfNumSuc, int_real_lift.AddSym))
-					})
-			}))
 		a.Show(
 			"no positive multiple of one vanishes in the integers",
-			Simp(Fwd(int_real_lift.IntRingDef), Fwd(ring.CharacteristicZeroDef)),
+			Simp(Fwd(int_ring.IntRingDef), Fwd(ring.CharacteristicZeroDef)),
 			Derive(func(b *Argument) {
 				j := b.FixAs[Nat]("j")
 				b.Show(
-					"the natural number embedding reflects equality to zero",
-					ByArith(multiples, int_embed.OfNumEq.At(j, b.TermAs[Nat]("0"))))
+					"j ones add up to the integer j, and the embedding reflects equality to zero",
+					ByArith(int_embed.AddPowOne.At(j), int_embed.OfNumEq.At(j, b.TermAs[Nat]("0"))))
 			}))
 	}),
 })}
@@ -946,6 +925,6 @@ var IntegerRingRegularModule = integerRingRegularModuleThm{family.Add(registry.P
 	Build: family.Theorem("module_on(int_ring, regular_module(int_ring))", func(a *Argument) {
 		a.Show(
 			"the integers form their regular module",
-			By(int_real_lift.CommRingOn, module.RegularModuleOn))
+			By(int_ring.CommRingOn, module.RegularModuleOn))
 	}),
 })}

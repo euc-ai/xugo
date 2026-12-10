@@ -2,8 +2,8 @@
 // a real to be rational.
 //
 // A rational is a quotient of two integers, the divisor nonzero — the
-// textbook sentence, with `integer` the predicate ℤ is carved out of ℝ
-// by. Nothing is minted beside it: no numerator, no denominator, no
+// textbook sentence, with `integer` the predicate of the reals that are
+// integers (real/real_int). Nothing is minted beside it: no numerator, no denominator, no
 // reduced form.
 
 package rational

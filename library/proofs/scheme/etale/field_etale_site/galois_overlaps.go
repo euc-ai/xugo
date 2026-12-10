@@ -17,6 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_automorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/group_cohomology"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/carrier"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
@@ -1267,7 +1268,11 @@ var galoisOverlapDeleteEntries = galoisOverlapDeleteEntriesThm{family.Add(regist
 								pairs.PairEta.At(b.TermAs[fieldEtaleLegs]("snd(«upper»(u), COND(j < d, j, j + 1))"))))
 						b.Show(
 							"the deletion reads this pair",
-							Simp(Fwd(cech_complex.OverlapDeleteDef), Fwd(pairs.Snd)),
+							Simp(
+								Fwd(cech_complex.OverlapDeleteDef),
+								Fwd(carrier.TupleTakeDef),
+								Fwd(carrier.TupleDeleteDef),
+								Fwd(pairs.Snd)),
 							data[0].Rw(),
 							CondRewrite(),
 							ByArith(bound, pair))
@@ -1279,7 +1284,11 @@ var galoisOverlapDeleteEntries = galoisOverlapDeleteEntriesThm{family.Add(regist
 						off := b.Assume()
 						b.Show(
 							"the deletion pads entries past the new degree",
-							Simp(Fwd(cech_complex.OverlapDeleteDef), Fwd(pairs.Snd)),
+							Simp(
+								Fwd(cech_complex.OverlapDeleteDef),
+								Fwd(carrier.TupleTakeDef),
+								Fwd(carrier.TupleDeleteDef),
+								Fwd(pairs.Snd)),
 							data[0].Rw(),
 							CondRewrite(),
 							ByArith(off))

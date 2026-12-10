@@ -404,13 +404,7 @@ var HomologyModuleOn = homologyModuleOnThm{family.Add(registry.ProofEntry{
 				"the cycles, a submodule of it, are a module",
 				"module_on(R, restrict_module(complex_module(P, n), cycles(P, n)))",
 				By(submodule.SubmoduleModuleOn.Read(moduleAtN), CyclesSubmodule.Read(complexP)))
-			boundariesInCycles := a.Have(
-				"the boundaries, a submodule of P.terms(n) lying in the cycles, are a submodule of the cycles",
-				"submodule(R, restrict_module(complex_module(P, n), cycles(P, n)), boundaries(P, n))",
-				By(
-					BoundariesSubmodule.Read(complexP),
-					BoundariesSubsetCycles.Read(complexP),
-					submodule.SubmoduleRestrict))
+			boundariesInCycles := BoundariesSubmoduleOfCycles.Read(complexP).At(n)
 			a.Show(
 				"so the homology, the quotient of the cycles by the boundaries, is a module",
 				Unfold(HomologyModuleDef),
@@ -825,20 +819,8 @@ var HomologyMapHom = homologyMapHomThm{family.Add(registry.ProofEntry{
 					CyclesSubmodule.Read(complexQ),
 					chainMap,
 					Read(ChainMapCycles, complexP, complexQ).At(f, n)))
-			sourceBoundaries := a.Have(
-				"the boundaries of P are a submodule of its cycles",
-				"submodule(R, restrict_module(complex_module(P, n), cycles(P, n)), boundaries(P, n))",
-				By(
-					BoundariesSubmodule.Read(complexP),
-					BoundariesSubsetCycles.Read(complexP),
-					submodule.SubmoduleRestrict))
-			targetBoundaries := a.Have(
-				"the boundaries of Q are a submodule of its cycles",
-				"submodule(R, restrict_module(complex_module(Q, n), cycles(Q, n)), boundaries(Q, n))",
-				By(
-					BoundariesSubmodule.Read(complexQ),
-					BoundariesSubsetCycles.Read(complexQ),
-					submodule.SubmoduleRestrict))
+			sourceBoundaries, targetBoundaries :=
+				BoundariesSubmoduleOfCycles.Read(complexP).At(n), BoundariesSubmoduleOfCycles.Read(complexQ).At(n)
 			total := a.Have(
 				"every cycle of P has its image among the cycles of Q",
 				"∀u:B. u ∈ cycles(P, n) ⇒ ∃v:C. v ∈ cycles(Q, n) ∧ f(n)(u) = v",
@@ -1922,19 +1904,9 @@ var ConnectingHom = connectingHomThm{family.Add(registry.ProofEntry{
 				"the target degree is a module",
 				"module_on(R, complex_module(P', n))",
 				By(ComplexModules.Read(sub)))
-			sourceBoundaries := a.Have(
-				"source boundaries form a submodule of cycles",
-				"submodule(R, "+
-					"    restrict_module(complex_module(P'', n + 1), cycles(P'', n + 1)), "+
-					"    boundaries(P'', n + 1))",
-				By(
-					BoundariesSubmodule.Read(quotient),
-					BoundariesSubsetCycles.Read(quotient),
-					submodule.SubmoduleRestrict))
-			targetBoundaries := a.Have(
-				"target boundaries form a submodule of cycles",
-				"submodule(R, restrict_module(complex_module(P', n), cycles(P', n)), boundaries(P', n))",
-				By(BoundariesSubmodule.Read(sub), BoundariesSubsetCycles.Read(sub), submodule.SubmoduleRestrict))
+			sourceBoundaries, targetBoundaries :=
+				BoundariesSubmoduleOfCycles.Read(quotient).At(a.TermAs[Nat]("n + 1")),
+				BoundariesSubmoduleOfCycles.Read(sub).At(n)
 
 			relationTotal := a.Have(
 				"every source cycle has a related target cycle",

@@ -62,6 +62,34 @@ func (th adicFirstCohomologyIsCechReading) At(l Typed[Nat]) Fact {
 	return th.fact.At(l)
 }
 
+type chartAutomorphismGodementTransportThm struct{ entry *registry.ProofEntry }
+
+func (th chartAutomorphismGodementTransportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartAutomorphismGodementTransportThm) DepName() string { return th.entry.Name }
+
+func (th chartAutomorphismGodementTransportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartAutomorphismGodementTransportThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartAutomorphismGodementTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], G Typed[Fun[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], ModuleOps[Int, Type0]]], p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(X, G, p)
+}
+
+type chartAutomorphismGodementTransportReading struct{ fact Fact }
+
+func (th chartAutomorphismGodementTransportReading) AsFact() Fact { return th.fact }
+
+func (th chartAutomorphismGodementTransportThm) Read(instance any) chartAutomorphismGodementTransportReading {
+	return chartAutomorphismGodementTransportReading{fact: Read(th.entry, instance)}
+}
+
+func (th chartAutomorphismGodementTransportReading) At[Type0 TypePhantom](G Typed[Fun[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], ModuleOps[Int, Type0]]], p Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(G, p)
+}
+
 type curveAdicCohomologyThm struct{ entry *registry.ProofEntry }
 
 func (th curveAdicCohomologyThm) Entry() *registry.ProofEntry { return th.entry }
@@ -226,59 +254,31 @@ func (th etaleCohomologyOfUnitsReading) At[Type0 TypePhantom](U Typed[Prod[Set[T
 	return th.fact.At(U, n)
 }
 
-type frobeniusGodementTransportThm struct{ entry *registry.ProofEntry }
+type kummerConnectingTransportThm struct{ entry *registry.ProofEntry }
 
-func (th frobeniusGodementTransportThm) Entry() *registry.ProofEntry { return th.entry }
+func (th kummerConnectingTransportThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th frobeniusGodementTransportThm) DepName() string { return th.entry.Name }
+func (th kummerConnectingTransportThm) DepName() string { return th.entry.Name }
 
-func (th frobeniusGodementTransportThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th kummerConnectingTransportThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th frobeniusGodementTransportThm) Inst[Type0 TypePhantom]() Fact {
+func (th kummerConnectingTransportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th frobeniusGodementTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], G Typed[Fun[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], ModuleOps[Int, Type0]]], p Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(X, G, p)
-}
-
-type frobeniusGodementTransportReading struct{ fact Fact }
-
-func (th frobeniusGodementTransportReading) AsFact() Fact { return th.fact }
-
-func (th frobeniusGodementTransportThm) Read(instance any) frobeniusGodementTransportReading {
-	return frobeniusGodementTransportReading{fact: Read(th.entry, instance)}
-}
-
-func (th frobeniusGodementTransportReading) At[Type0 TypePhantom](G Typed[Fun[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], ModuleOps[Int, Type0]]], p Typed[Permutation[Type0]]) Fact {
-	return th.fact.At(G, p)
-}
-
-type kummerConnectingFrobeniusThm struct{ entry *registry.ProofEntry }
-
-func (th kummerConnectingFrobeniusThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th kummerConnectingFrobeniusThm) DepName() string { return th.entry.Name }
-
-func (th kummerConnectingFrobeniusThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th kummerConnectingFrobeniusThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th kummerConnectingFrobeniusThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
+func (th kummerConnectingTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
 	return th.Inst[Type0]().At(X, n, p, κ)
 }
 
-type kummerConnectingFrobeniusReading struct{ fact Fact }
+type kummerConnectingTransportReading struct{ fact Fact }
 
-func (th kummerConnectingFrobeniusReading) AsFact() Fact { return th.fact }
+func (th kummerConnectingTransportReading) AsFact() Fact { return th.fact }
 
-func (th kummerConnectingFrobeniusThm) Read(instance any) kummerConnectingFrobeniusReading {
-	return kummerConnectingFrobeniusReading{fact: Read(th.entry, instance)}
+func (th kummerConnectingTransportThm) Read(instance any) kummerConnectingTransportReading {
+	return kummerConnectingTransportReading{fact: Read(th.entry, instance)}
 }
 
-func (th kummerConnectingFrobeniusReading) At[Type0 TypePhantom](n Typed[Nat], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
+func (th kummerConnectingTransportReading) At[Type0 TypePhantom](n Typed[Nat], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
 	return th.fact.At(n, p, κ)
 }
 
@@ -334,31 +334,31 @@ func (th rootsCohomologyTowerReading) At(l, d Typed[Nat]) Fact {
 	return th.fact.At(l, d)
 }
 
-type rootsOfUnityComparisonFrobeniusThm struct{ entry *registry.ProofEntry }
+type rootsOfUnityComparisonTransportThm struct{ entry *registry.ProofEntry }
 
-func (th rootsOfUnityComparisonFrobeniusThm) Entry() *registry.ProofEntry { return th.entry }
+func (th rootsOfUnityComparisonTransportThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th rootsOfUnityComparisonFrobeniusThm) DepName() string { return th.entry.Name }
+func (th rootsOfUnityComparisonTransportThm) DepName() string { return th.entry.Name }
 
-func (th rootsOfUnityComparisonFrobeniusThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th rootsOfUnityComparisonTransportThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th rootsOfUnityComparisonFrobeniusThm) Inst[Type0 TypePhantom]() Fact {
+func (th rootsOfUnityComparisonTransportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th rootsOfUnityComparisonFrobeniusThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
+func (th rootsOfUnityComparisonTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
 	return th.Inst[Type0]().At(X, n, p, κ)
 }
 
-type rootsOfUnityComparisonFrobeniusReading struct{ fact Fact }
+type rootsOfUnityComparisonTransportReading struct{ fact Fact }
 
-func (th rootsOfUnityComparisonFrobeniusReading) AsFact() Fact { return th.fact }
+func (th rootsOfUnityComparisonTransportReading) AsFact() Fact { return th.fact }
 
-func (th rootsOfUnityComparisonFrobeniusThm) Read(instance any) rootsOfUnityComparisonFrobeniusReading {
-	return rootsOfUnityComparisonFrobeniusReading{fact: Read(th.entry, instance)}
+func (th rootsOfUnityComparisonTransportThm) Read(instance any) rootsOfUnityComparisonTransportReading {
+	return rootsOfUnityComparisonTransportReading{fact: Read(th.entry, instance)}
 }
 
-func (th rootsOfUnityComparisonFrobeniusReading) At[Type0 TypePhantom](n Typed[Nat], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
+func (th rootsOfUnityComparisonTransportReading) At[Type0 TypePhantom](n Typed[Nat], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
 	return th.fact.At(n, p, κ)
 }
 
@@ -450,31 +450,31 @@ func (th rootsOfUnitySequenceExactReading) At(n, l Typed[Nat]) Fact {
 	return th.fact.At(n, l)
 }
 
-type unitsComparisonFrobeniusThm struct{ entry *registry.ProofEntry }
+type unitsComparisonTransportThm struct{ entry *registry.ProofEntry }
 
-func (th unitsComparisonFrobeniusThm) Entry() *registry.ProofEntry { return th.entry }
+func (th unitsComparisonTransportThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th unitsComparisonFrobeniusThm) DepName() string { return th.entry.Name }
+func (th unitsComparisonTransportThm) DepName() string { return th.entry.Name }
 
-func (th unitsComparisonFrobeniusThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th unitsComparisonTransportThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th unitsComparisonFrobeniusThm) Inst[Type0 TypePhantom]() Fact {
+func (th unitsComparisonTransportThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th unitsComparisonFrobeniusThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
+func (th unitsComparisonTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
 	return th.Inst[Type0]().At(X, p, κ)
 }
 
-type unitsComparisonFrobeniusReading struct{ fact Fact }
+type unitsComparisonTransportReading struct{ fact Fact }
 
-func (th unitsComparisonFrobeniusReading) AsFact() Fact { return th.fact }
+func (th unitsComparisonTransportReading) AsFact() Fact { return th.fact }
 
-func (th unitsComparisonFrobeniusThm) Read(instance any) unitsComparisonFrobeniusReading {
-	return unitsComparisonFrobeniusReading{fact: Read(th.entry, instance)}
+func (th unitsComparisonTransportThm) Read(instance any) unitsComparisonTransportReading {
+	return unitsComparisonTransportReading{fact: Read(th.entry, instance)}
 }
 
-func (th unitsComparisonFrobeniusReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
+func (th unitsComparisonTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], κ Typed[Set[Fun2[Nat, Fun[Prod[Nat, Fun[Nat, Prod[Set[Type0], Fun[Type0, Type0]]]], Prod[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Prod[Fun[Type0, Type0], Type0]]], Bool]]]) Fact {
 	return th.fact.At(p, κ)
 }
 

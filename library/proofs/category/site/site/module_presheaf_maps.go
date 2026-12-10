@@ -9,7 +9,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -70,26 +69,10 @@ var SiteSheafMapThroughInjection = siteSheafMapThroughInjectionThm{family.Add(re
 			"the candidate map is linear at each object",
 			"∀U:A. U∈C.objects ⇒ module_homomorphism(R,S(U),T(U),g(U))",
 			By(facts[5]))
-		readNatural := b.Conjuncts(
-			b.Unfolded(facts[3], SiteSheafMapDef),
-			"the comparisons are linear",
-			"the comparisons commute with restrictions")[1]
-		hNatural := b.Conjuncts(
-			b.Unfolded(facts[4], SiteSheafMapDef),
-			"the composites are linear",
-			"the composites commute with restrictions")[1]
-		targetRestricts := b.Conjuncts(
-			b.Unfolded(facts[2], ModuleSitePresheafDef),
-			"the ring",
-			"the carrier presheaf",
-			"the object modules",
-			"restrictions are linear")[3]
-		sourceRestricts := b.Conjuncts(
-			b.Unfolded(facts[1], ModuleSitePresheafDef),
-			"the ring",
-			"the carrier presheaf",
-			"the object modules",
-			"restrictions are linear")[3]
+		readNatural := SheafMapNatural.Read(facts[3]).AsFact()
+		hNatural := SheafMapNatural.Read(facts[4]).AsFact()
+		targetRestricts := ModulePresheafLinear.Read(facts[2]).AsFact()
+		sourceRestricts := ModulePresheafLinear.Read(facts[1]).AsFact()
 		natural := b.Have(
 			"the candidate map commutes with restrictions",
 			Statement{
@@ -200,7 +183,7 @@ var ModuleSheafAlongIsomorphism = moduleSheafAlongIsomorphismThm{family.Add(regi
 		},
 		Conclusion: "module_site_sheaf(R,C,J,F,r)",
 		Abbrev: Abbrev{
-			{Name: "Fc", Text: "λU:A. F(U).carrier"}, {Name: "Gc", Text: "λU:A. G(U).carrier"},
+			{Name: "Fc", Text: "λU:A. F(U).carrier"},
 			{Name: "ψ", Text: "λU:A. inverse_on(F(U).carrier,φ(U))"},
 		},
 	}, func(
@@ -226,26 +209,12 @@ var ModuleSheafAlongIsomorphism = moduleSheafAlongIsomorphismThm{family.Add(regi
 			"the coverage gives a category",
 			"category(C)",
 			By(h[0], CoverageCategory.At(C, J)))
-		presheaf := b.Have(
-			"the target is a presheaf of modules",
-			"module_site_presheaf(R,C,G,s)",
-			By(h[1], ModuleSiteSheafDef.At(R, C, J, G, s)))
-		mod := b.Conjuncts(
-			b.Unfolded(presheaf, ModuleSitePresheafDef),
-			"the coefficient ring",
-			"target carrier presheaf",
-			"target modules",
-			"target linear restrictions")
-		presheafLaws := b.Conjuncts(
-			b.Unfolded(mod[1], SitePresheafDef),
-			"target category",
-			"target restriction carrier law",
-			"target identity law",
-			"target composition law")
-		carrierSheaf := b.Have(
-			"the target carriers form a sheaf",
-			"site_sheaf(C,J,«Gc»,s)",
-			By(h[1], ModuleSiteSheafDef.At(R, C, J, G, s)))
+		presheaf := ModuleSheafPresheaf.Read(h[1])
+		targetLinear := ModulePresheafLinear.Read(presheaf).AsFact()
+		targetSections := ModulePresheafSets.Read(presheaf).AsFact()
+		targetFix := PresheafIdentity.Read(targetSections).AsFact()
+		targetTwoSteps := PresheafCompose.Read(targetSections).AsFact()
+		carrierSheaf := ModuleSheafSets.Read(h[1]).AsFact()
 		sheafLaws := b.Conjuncts(
 			b.Unfolded(carrierSheaf, SiteSheafDef),
 			"the target presheaf",
@@ -294,12 +263,7 @@ var ModuleSheafAlongIsomorphism = moduleSheafAlongIsomorphismThm{family.Add(regi
 								d.FixAs[D]("x")
 								d.Show(
 									"the image is the target carrier",
-									BySets(
-										object,
-										d.Assume(),
-										iso.At(U),
-										set_basic.InImage.At(
-											c.TermAs[Fun[D, E]]("φ(U)"), d.TermAs[Set[D]]("F(U).carrier"), d.TermAs[E]("φ(U,x)"))))
+									BySets(object, d.Assume(), iso.At(U)))
 							})),
 						Case(
 							"the forward map is injective",
@@ -345,7 +309,7 @@ var ModuleSheafAlongIsomorphism = moduleSheafAlongIsomorphismThm{family.Add(regi
 						in,
 						ends.At(f),
 						iso.At(U),
-						mod[3].At(f),
+						targetLinear.At(f),
 						module_homomorphism.HomCompose.At(
 							R, FU, GU, GV, c.TermAs[Fun[D, E]]("φ(C.target(f))"), c.TermAs[Fun[E, E]]("s(f)"))))
 				composite := c.TermAs[Fun[D, E]]("s(f)∘φ(C.target(f))")
@@ -433,13 +397,12 @@ var ModuleSheafAlongIsomorphism = moduleSheafAlongIsomorphismThm{family.Add(regi
 						c.Show(
 							"apply the identity law in the target and reflect equality",
 							By(
-								Normalized,
 								in,
 								category.IdentityMorphism.Read(cat).AsFact().At(U),
 								h[3].At(identity, x),
 								h[4].At(identity, x),
 								forward.At(U),
-								presheafLaws[2].At(U, c.TermAs[E]("φ(U,x)"))))
+								targetFix.At(U, c.TermAs[E]("φ(U,x)"))))
 					})),
 				Case(
 					"composites act as successive restrictions",
@@ -459,11 +422,11 @@ var ModuleSheafAlongIsomorphism = moduleSheafAlongIsomorphismThm{family.Add(regi
 						intermediate := c.Have(
 							"the first restriction has the carrier of the intermediate object",
 							"r(g,x)∈F(C.target(f)).carrier",
-							By(in, h[4].At(g, x)))
+							By(Normalized, in, h[4].At(g, x)))
 						leftIn := c.Have(
 							"the direct restriction is a section over the source",
 							"r(C.compose(g,f),x)∈F(C.source(f)).carrier",
-							By(in, shape, h[4].At(composite, x)))
+							By(Normalized, in, shape, h[4].At(composite, x)))
 						rightIn := c.Have(
 							"the iterated restriction is a section over the source",
 							"r(f,r(g,x))∈F(C.source(f)).carrier",
@@ -476,11 +439,11 @@ var ModuleSheafAlongIsomorphism = moduleSheafAlongIsomorphismThm{family.Add(regi
 						targetEq := c.Have(
 							"the target restrictions obey composition on the image",
 							"s(C.compose(g,f),φ(C.target(g),x))=s(f,s(g,φ(C.target(g),x)))",
-							By(in, xIn, presheafLaws[3].At(f, g, fx)))
+							By(in, xIn, targetTwoSteps.At(f, g, fx)))
 						direct := c.Have(
 							"naturality identifies the direct restriction",
 							"φ(C.source(f),r(C.compose(g,f),x))=s(C.compose(g,f),φ(C.target(g),x))",
-							By(in, shape, h[3].At(composite, x)))
+							By(Normalized, in, shape, h[3].At(composite, x)))
 						iterated := c.Have(
 							"naturality identifies the iterated restriction",
 							"φ(C.source(f),r(f,r(g,x)))=s(f,s(g,φ(C.target(g),x)))",
@@ -499,7 +462,7 @@ var ModuleSheafAlongIsomorphism = moduleSheafAlongIsomorphismThm{family.Add(regi
 							By(in, ends.At(f), forward.At(from)))
 						c.Show(
 							"the component reflects the target composition law",
-							By(Normalized, leftIn, rightIn, direct, iterated, targetEq, injective.At(left, right)))
+							By(leftIn, rightIn, direct, iterated, targetEq, injective.At(left, right)))
 					})),
 			))
 		sourceSheaf := b.Have(
@@ -578,7 +541,7 @@ var ModuleSheafAlongIsomorphism = moduleSheafAlongIsomorphismThm{family.Add(regi
 								g, g1 := d.FixAs[M]("g"), d.FixAs[M]("g'")
 								d.Show(
 									"naturality expresses compatibility over the common source",
-									By(Normalized, in, d.Assume(), h[3].At(g, d.TermAs[D]("σ(f)")), h[3].At(g1, d.TermAs[D]("σ(f')"))))
+									By(in, d.Assume(), h[3].At(g, d.TermAs[D]("σ(f)")), h[3].At(g1, d.TermAs[D]("σ(f')"))))
 							}))
 						y, glue := c.ObtainAs[E](
 							"glue the forward family in the target sheaf",
@@ -603,7 +566,6 @@ var ModuleSheafAlongIsomorphism = moduleSheafAlongIsomorphismThm{family.Add(regi
 										d.Show(
 											"their forward images agree and the local component is injective",
 											By(
-												Normalized,
 												in,
 												d.Assume(),
 												glue,
@@ -621,7 +583,7 @@ var ModuleSheafAlongIsomorphism = moduleSheafAlongIsomorphismThm{family.Add(regi
 		b.Show(
 			"the transported restrictions and carrier sheaf define a sheaf of modules",
 			By(
-				mod[0],
+				ModulePresheafRing.Read(presheaf),
 				mods,
 				linear,
 				sourcePresheaf,

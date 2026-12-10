@@ -58,13 +58,13 @@ var family = registry.NewFamily("scheme/curve_zeta", familyCNF).WithCoerceDomain
 		"    X.chart1, " +
 		"    X.overlap)"},
 	{Name: "zeta", Text: "λn:num. «effective»(n)"},
-	{Name: "complexZeta", Text: "λn:num. complex_of_real(«effective»(n))"},
+	{Name: "complexZeta", Text: "λn:num. complex_of_real(real_of_int(«effective»(int_of_num(n))))"},
 	{Name: "count", Text: "curve_extension_count(field_ring(X.ambient), " +
 		"    X.constants, " +
 		"    X.chart0, " +
 		"    X.chart1, " +
 		"    X.overlap)"},
-	{Name: "q", Text: "real_of_num(card(X.constants))"},
+	{Name: "q", Text: "int_of_num(card(X.constants))"},
 	{Name: "index", Text: "curve_divisor_index(«functionRing», " +
 		"    X.constants, " +
 		"    X.chart0, " +
@@ -80,6 +80,8 @@ var family = registry.NewFamily("scheme/curve_zeta", familyCNF).WithCoerceDomain
 		"    X.chart0, " +
 		"    X.chart1, " +
 		"    X.overlap)"},
+	{Name: "classPowerSum", Text: "λd:int. " +
+		"    («q» - int_of_num(1)) * «effective»(d) + int_of_num(card(«picZero»))"},
 	{Name: "point", Text: "curve_closed_point(«functionRing», X.chart0, X.chart1, X.overlap)"},
 	{Name: "points", Text: "{P:prod(set(A), set(A)) | «point»(P)}"},
 	{Name: "pointDegree", Text: "curve_closed_degree(«functionRing», X.constants, X.chart0, X.chart1)"},
@@ -97,16 +99,16 @@ var family = registry.NewFamily("scheme/curve_zeta", familyCNF).WithCoerceDomain
 		"            «pair»(D)))"},
 	{Name: "reciprocalRoots", Text: "λa:(num → complex). " +
 		"    curve_reciprocal_roots(«functionRing», X.constants, X.chart0, X.chart1, X.overlap, a)"},
-	{Name: "1−T", Text: "vec_sub(real_sub, " +
-		"    basis_vector(real_of_num(0), real_of_num(1), 0), " +
-		"    basis_vector(real_of_num(0), real_of_num(1), 1))"},
-	{Name: "1−qT", Text: "vec_sub(real_sub, " +
-		"    basis_vector(real_of_num(0), real_of_num(1), 0), " +
-		"    vec_scalar_mul(real_mul, «q», basis_vector(real_of_num(0), real_of_num(1), 1)))"},
+	{Name: "1−T", Text: "vec_sub(int_sub, " +
+		"    basis_vector(int_of_num(0), int_of_num(1), 0), " +
+		"    basis_vector(int_of_num(0), int_of_num(1), 1))"},
+	{Name: "1−qT", Text: "vec_sub(int_sub, " +
+		"    basis_vector(int_of_num(0), int_of_num(1), 0), " +
+		"    vec_scalar_mul(int_mul, «q», basis_vector(int_of_num(0), int_of_num(1), 1)))"},
 	{Name: "1−Tᵈ", Text: "λd:num. " +
-		"    vec_sub(real_sub, " +
-		"        basis_vector(real_of_num(0), real_of_num(1), 0), " +
-		"        basis_vector(real_of_num(0), real_of_num(1), d))"},
+		"    vec_sub(int_sub, " +
+		"        basis_vector(int_of_num(0), int_of_num(1), 0), " +
+		"        basis_vector(int_of_num(0), int_of_num(1), d))"},
 	{Name: "linearFactor", Text: "λr:complex. λn:num. " +
 		"    COND(n = 0, complex_of_real(&1), COND(n = 1, complex_neg(r), complex_of_real(&0)))"},
 	{Name: "denominator", Text: "λq:num. " +

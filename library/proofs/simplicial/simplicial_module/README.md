@@ -75,8 +75,7 @@ that is a quasi-isomorphism. Only this half of the
 Eilenberg–Zilber theorem is stated.
 
 The chains on a simplicial set over a commutative ring are the free
-complex on its simplices,
-`free_complex(R, X.simplices, simplicial_boundary(…))`. A map of
+complex on its simplices, `simplicial_chain_complex(R, X)`. A map of
 simplices acts on them by its pushforward. With the pushforwards of the
 faces and degeneracies, the chains form a simplicial module,
 `free_simplicial_module(R, X)`, and its face complex has the boundary of
@@ -188,8 +187,7 @@ face on a row) and «columnZerothFaces» (the 0-th face in a column).
 | `FreeChainsSimplicialModule` | the chains on a simplicial set, with the pushforwards of its faces and degeneracies, are a simplicial module, `simplicial_module(R, free_module_record(R, 𝕌), free_simplicial_module(R, X))` — card |
 | `SimplicialChainsFaceComplex` | on every chain, `simplicial_boundary` is the face boundary of the pushforwards of the faces — card |
 | `SimplicialHomologyFaceComplex` | `simplicial_homology` is the homology of that face complex, `face_complex(R, free_module_record(R, 𝕌), free_simplicial_module(R, X))` — card |
-| `SimplicialChainsFreeComplex` | the chains of a simplicial set are a chain complex as `free_complex(R, X.simplices, simplicial_boundary(…))` — card |
 | `SimplicialHomotopyChainHomotopy` | a simplicial homotopy `H` from `F` to `G` gives the chain homotopy `Σ_{j ≤ n} (−1)^j` (pushforward of `H(n, j)`) between the pushforwards — card |
 | `SimplicialMapsHomotopicChainHomotopic` | homotopic simplicial maps have chain homotopic pushforwards — card |
 | `HomotopyEquivalenceChainHomotopyEquivalence` | a simplicial homotopy equivalence `F` gives a `chain_homotopy_equivalence` of the chains between the pushforwards of `F` and of an inverse — card |
-| `ConstantSimplicialChainsHomology` | the chains on a constant simplicial set have boundaries `{0}` in degree 0 and cycles equal to boundaries above — card |
+| `ConstantSimplicialChainsHomology` | the chains on a constant simplicial set, `simplicial_chain_complex(R, constant_simplicial_set(S))`, have boundaries `{0}` in degree 0 and cycles equal to boundaries above — card |

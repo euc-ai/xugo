@@ -13,7 +13,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -297,7 +296,7 @@ var RootsDivideDegreePower = rootsDivideDegreePowerThm{family.Add(registry.Proof
 								"    polynomial_degree(s) = suc(polynomial_degree(s₁)) ∧ "+
 								"    polynomial_roots(F.carrier, s) = insert(a, polynomial_roots(F.carrier, s₁))",
 							By(
-								polynomial_roots.RootFactorization.Read(integral_domain.FieldIntegralDomain.Read(fieldOn)).At(
+								polynomial_roots.RootFactorization.Read(field.FieldIntegralDomain.Read(fieldOn)).At(
 									s, am),
 								given[0],
 								given[1],

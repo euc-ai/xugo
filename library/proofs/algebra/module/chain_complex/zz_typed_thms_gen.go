@@ -291,6 +291,37 @@ func (th boundariesSubmoduleReading[Car0]) At(n Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
+type boundariesSubmoduleOfCyclesThm struct{ entry *registry.ProofEntry }
+
+func (th boundariesSubmoduleOfCyclesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th boundariesSubmoduleOfCyclesThm) DepName() string { return th.entry.Name }
+
+func (th boundariesSubmoduleOfCyclesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th boundariesSubmoduleOfCyclesThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th boundariesSubmoduleOfCyclesThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, P, n)
+}
+
+type boundariesSubmoduleOfCyclesReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th boundariesSubmoduleOfCyclesReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th boundariesSubmoduleOfCyclesThm) Read[S interface {
+	proof.StructurePhantom
+	ChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) boundariesSubmoduleOfCyclesReading[Car0] {
+	return boundariesSubmoduleOfCyclesReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th boundariesSubmoduleOfCyclesReading[Car0]) At(n Typed[Nat]) Fact {
+	return th.fact.At(n)
+}
+
 type boundariesSubsetCyclesThm struct{ entry *registry.ProofEntry }
 
 func (th boundariesSubsetCyclesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1335,6 +1366,37 @@ func (th cycleCorrectionReading[Car0]) At[Type1 TypePhantom](n Typed[Nat], u, z 
 	return th.fact.At(n, u, z)
 }
 
+type cycleGroupThm struct{ entry *registry.ProofEntry }
+
+func (th cycleGroupThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cycleGroupThm) DepName() string { return th.entry.Name }
+
+func (th cycleGroupThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cycleGroupThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th cycleGroupThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, P, n)
+}
+
+type cycleGroupReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th cycleGroupReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th cycleGroupThm) Read[S interface {
+	proof.StructurePhantom
+	ChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) cycleGroupReading[Car0] {
+	return cycleGroupReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th cycleGroupReading[Car0]) At(n Typed[Nat]) Fact {
+	return th.fact.At(n)
+}
+
 type cycleLiftPullbackThm struct{ entry *registry.ProofEntry }
 
 func (th cycleLiftPullbackThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1364,6 +1426,68 @@ func (th cycleLiftPullbackThm) Read[S interface {
 
 func (th cycleLiftPullbackReading[Car0]) At[Type3 TypePhantom](n Typed[Nat], z Typed[Type3]) Fact {
 	return th.fact.At(n, z)
+}
+
+type cycleOperationsThm struct{ entry *registry.ProofEntry }
+
+func (th cycleOperationsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cycleOperationsThm) DepName() string { return th.entry.Name }
+
+func (th cycleOperationsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cycleOperationsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th cycleOperationsThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], n Typed[Nat], a Typed[Type0], u, v Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, P, n, a, u, v)
+}
+
+type cycleOperationsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th cycleOperationsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th cycleOperationsThm) Read[S interface {
+	proof.StructurePhantom
+	ChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) cycleOperationsReading[Car0] {
+	return cycleOperationsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th cycleOperationsReading[Car0]) At[Type0, Type1 TypePhantom](n Typed[Nat], a *Member[Type0, Car0], u, v Typed[Type1]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(n, a, u, v), a)
+}
+
+type cycleOwnClassThm struct{ entry *registry.ProofEntry }
+
+func (th cycleOwnClassThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cycleOwnClassThm) DepName() string { return th.entry.Name }
+
+func (th cycleOwnClassThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cycleOwnClassThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th cycleOwnClassThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], n Typed[Nat], u Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, P, n, u)
+}
+
+type cycleOwnClassReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th cycleOwnClassReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th cycleOwnClassThm) Read[S interface {
+	proof.StructurePhantom
+	ChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) cycleOwnClassReading[Car0] {
+	return cycleOwnClassReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th cycleOwnClassReading[Car0]) At[Type1 TypePhantom](n Typed[Nat], u Typed[Type1]) Fact {
+	return th.fact.At(n, u)
 }
 
 type cyclesDefThm struct{ entry *registry.ProofEntry }
@@ -2281,6 +2405,146 @@ func (th fourLemmaSurjectiveThm) Read[S interface {
 
 func (th fourLemmaSurjectiveReading[Car0]) At[Type0, Type1, Type2 TypePhantom](Q Typed[ComplexOps[Type0, Type2]], f Typed[Fun2[Nat, Type1, Type2]]) Fact {
 	return th.fact.At(Q, f)
+}
+
+type homologyClassCarrierThm struct{ entry *registry.ProofEntry }
+
+func (th homologyClassCarrierThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homologyClassCarrierThm) DepName() string { return th.entry.Name }
+
+func (th homologyClassCarrierThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homologyClassCarrierThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th homologyClassCarrierThm) At[Type0, Type1 TypePhantom](P Typed[ComplexOps[Type0, Type1]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(P, n)
+}
+
+type homologyClassDifferenceThm struct{ entry *registry.ProofEntry }
+
+func (th homologyClassDifferenceThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homologyClassDifferenceThm) DepName() string { return th.entry.Name }
+
+func (th homologyClassDifferenceThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homologyClassDifferenceThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th homologyClassDifferenceThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], n Typed[Nat], u, v Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, P, n, u, v)
+}
+
+type homologyClassDifferenceReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th homologyClassDifferenceReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th homologyClassDifferenceThm) Read[S interface {
+	proof.StructurePhantom
+	ChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) homologyClassDifferenceReading[Car0] {
+	return homologyClassDifferenceReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th homologyClassDifferenceReading[Car0]) At[Type1 TypePhantom](n Typed[Nat], u, v Typed[Type1]) Fact {
+	return th.fact.At(n, u, v)
+}
+
+type homologyClassOfMemberThm struct{ entry *registry.ProofEntry }
+
+func (th homologyClassOfMemberThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homologyClassOfMemberThm) DepName() string { return th.entry.Name }
+
+func (th homologyClassOfMemberThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homologyClassOfMemberThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th homologyClassOfMemberThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], n Typed[Nat], s Typed[Set[Type1]], u Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, P, n, s, u)
+}
+
+type homologyClassOfMemberReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th homologyClassOfMemberReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th homologyClassOfMemberThm) Read[S interface {
+	proof.StructurePhantom
+	ChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) homologyClassOfMemberReading[Car0] {
+	return homologyClassOfMemberReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th homologyClassOfMemberReading[Car0]) At[Type1 TypePhantom](n Typed[Nat], s Typed[Set[Type1]], u Typed[Type1]) Fact {
+	return th.fact.At(n, s, u)
+}
+
+type homologyClassOperationsThm struct{ entry *registry.ProofEntry }
+
+func (th homologyClassOperationsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homologyClassOperationsThm) DepName() string { return th.entry.Name }
+
+func (th homologyClassOperationsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homologyClassOperationsThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th homologyClassOperationsThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, P, n)
+}
+
+type homologyClassOperationsReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th homologyClassOperationsReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th homologyClassOperationsThm) Read[S interface {
+	proof.StructurePhantom
+	ChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) homologyClassOperationsReading[Car0] {
+	return homologyClassOperationsReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th homologyClassOperationsReading[Car0]) At(n Typed[Nat]) Fact {
+	return th.fact.At(n)
+}
+
+type homologyClassRepresentativeThm struct{ entry *registry.ProofEntry }
+
+func (th homologyClassRepresentativeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th homologyClassRepresentativeThm) DepName() string { return th.entry.Name }
+
+func (th homologyClassRepresentativeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th homologyClassRepresentativeThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th homologyClassRepresentativeThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], P Typed[ComplexOps[Type0, Type1]], n Typed[Nat], s Typed[Set[Type1]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, P, n, s)
+}
+
+type homologyClassRepresentativeReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th homologyClassRepresentativeReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th homologyClassRepresentativeThm) Read[S interface {
+	proof.StructurePhantom
+	ChainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) homologyClassRepresentativeReading[Car0] {
+	return homologyClassRepresentativeReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th homologyClassRepresentativeReading[Car0]) At[Type1 TypePhantom](n Typed[Nat], s Typed[Set[Type1]]) Fact {
+	return th.fact.At(n, s)
 }
 
 type homologyDefThm struct{ entry *registry.ProofEntry }

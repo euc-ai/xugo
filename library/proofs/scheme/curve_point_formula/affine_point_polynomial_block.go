@@ -307,7 +307,7 @@ var CharacterIdealPolynomialFamilies = characterIdealPolynomialFamiliesThm{famil
 			By(
 				charts,
 				L,
-				integral_domain.SubringOfFieldDomain.At(fieldL, A01),
+				field.SubringOfFieldDomain.At(fieldL, A01),
 				field.SubfieldRingSubfield.Read(L).At(k, A01)))
 		throughOverlap := a.Have(
 			"the polynomials Q have their coefficients in the overlap's constant ring",
@@ -780,7 +780,7 @@ var CharacterCoordinateDifferences = characterCoordinateDifferencesThm{family.Ad
 						inverts,
 						nonzero,
 						field.FieldRingDef.At(fieldL),
-						At(integral_domain.FieldIntegralDomain, fieldL),
+						At(field.FieldIntegralDomain, fieldL),
 						At(integral_domain.MulCancelLeft, ring, value, b.TermAs[A]("b(L.inv(t))"), d)))
 				killsInverse := b.Have(
 					"b kills t⁻¹ − b(t⁻¹)",

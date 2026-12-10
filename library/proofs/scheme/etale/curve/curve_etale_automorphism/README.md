@@ -21,7 +21,7 @@ Members marked card are stated without a proof yet. To read the exact statements
 | `AutomorphismTransportOrder` | theorem | The order of the image of a function at the image of a closed point of the transport of an object is the order of the function at the point. |
 | `AutomorphismTransportPointImage` | theorem | The image of a transported pair of ideals under the transport of a morphism is the transport of its image under the morphism. |
 | `AutomorphismTransportPlaces` | theorem | The image of a geometric point under an automorphism that keeps the base is a geometric point, and its lifts to the transport of an object are the conjugates of the lifts of the point to the object. |
-| `SeparableClosureChartAutomorphism` | theorem | An automorphism of the separable closure of the geometric function field that maps the two charts of the geometric curve onto themselves is a chart automorphism of the separable closure, a field in which the geometric curve is biaffine. |
+| `SeparableClosureChartAutomorphism` | theorem | An automorphism of the separable closure of the geometric function field that maps the two charts of the geometric curve onto themselves is a chart automorphism of the separable closure. |
 | `ChartBiaffineImage` | theorem | A chart automorphism of a base biaffine at t carries a triple biaffine at t whose chart rings hold the base's charts to a triple biaffine at t. |
 | `ChartPairImage` | theorem | A chart automorphism of a biaffine base carries an object of the étale site to an object. |
 | `ChartEmbeddingImage` | theorem | The conjugate of the map of a morphism of the étale site by a chart automorphism, normalized on the function field of the image of its target, is the map of a morphism between the images. |

@@ -51,9 +51,6 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 			{Name: "embed", Text: "normalize_on(etale_chart_field(«separableField», W), " +
 				"    «separableField».zero, " +
 				"    λa:A. a)"},
-			// The non-units of a subring V of the ambient field.
-			{Name: "nonUnits", Text: "λV:set(A). " +
-				"    {x:A | x ∈ V ∧ ¬ring_unit(restrict_ring(field_ring(«separableField»), V), x)}"},
 		},
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		centreOverBoth := ctx.Lemma(Statement{
@@ -71,13 +68,13 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 				"fst(z) ≠ fst(W) ∧ " +
 					"fst(Q) ≠ fst(V) ∧ " +
 					"fst(W) ⊆ O ∧ " +
-					"fst(z) = fst(W) ∩ «nonUnits»(O) ∧ " +
-					"fst(Q) = preimage_on(fst(V), τ, «nonUnits»(O)) ∨ " +
+					"fst(z) = fst(W) ∩ «nonUnits»(«separableField», O) ∧ " +
+					"fst(Q) = preimage_on(fst(V), τ, «nonUnits»(«separableField», O)) ∨ " +
 					"snd(z) ≠ fst(snd(W)) ∧ " +
 					"snd(Q) ≠ fst(snd(V)) ∧ " +
 					"fst(snd(W)) ⊆ O ∧ " +
-					"snd(z) = fst(snd(W)) ∩ «nonUnits»(O) ∧ " +
-					"snd(Q) = preimage_on(fst(snd(V)), τ, «nonUnits»(O))",
+					"snd(z) = fst(snd(W)) ∩ «nonUnits»(«separableField», O) ∧ " +
+					"snd(Q) = preimage_on(fst(snd(V)), τ, «nonUnits»(«separableField», O))",
 				"g ∈ «etaleSite».morphisms ∧ " +
 					"h ∈ «etaleSite».morphisms ∧ " +
 					"g.source = h.source ∧ " +
@@ -91,7 +88,8 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 				"    etale_point_image(h, x) = Q",
 			Abbrev: Abbrev{
 				// The centre of ζ on a ring S: the members sent to non-units of O when ζ carries S into O, else S.
-				{Name: "centre", Text: "λS:set(A). {c:A | c ∈ S ∧ (image(ζ, S) ⊆ O ⇒ ζ(c) ∈ «nonUnits»(O))}"},
+				{Name: "centre", Text: "λS:set(A). " +
+					"    {c:A | c ∈ S ∧ (image(ζ, S) ⊆ O ⇒ ζ(c) ∈ «nonUnits»(«separableField», O))}"},
 			},
 		}, func(
 			a *Argument,
@@ -108,11 +106,9 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 			ζ *Arrow[A, A],
 			lifting Fact,
 		) {
-			t := smooth_curve.ReadGeometricCurve(a, curveFact).Coordinate
-			F := a.TermAs[FieldOps[A]]("«separableField»")
-			fieldRing := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+			etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+			F, fieldRing, t := etale.Separable, etale.Ring, etale.Coordinate
+			chart0, chart1 := etale.Chart0, etale.Chart1
 			Z := a.TermAs[etaleChart]("g.source")
 			sourceField := a.TermAs[Set[A]]("etale_chart_field(«separableField», g.source)")
 			gMap := a.TermAs[Fun[A, A]]("g.map")
@@ -536,6 +532,7 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 			z, Q *Expr[etalePoint],
 			given Fact,
 		) {
+			etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
 			parts := a.Conjuncts(
 				given,
 				"W is an object",
@@ -579,16 +576,22 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 				"so does its second chart",
 				"the base's first chart is a Dedekind chart over them",
 				"so is its second chart")
+			ringsV := a.Conjuncts(
+				a.Have(
+					"the chart rings of V, subrings of the ambient field, are commutative rings",
+					"comm_ring_on(restrict_ring(field_ring(«separableField»), fst(V))) ∧ "+
+						"comm_ring_on(restrict_ring(field_ring(«separableField»), fst(snd(V))))",
+					By(
+						parts[1],
+						curve_etale_objects.PlaceChartRings.Read(curveFact).At(V),
+						comm_ring.SubringRingOn.Read(Read(field.RingOn, etale.Field)).At(a.TermAs[Set[A]]("fst(V)")),
+						comm_ring.SubringRingOn.Read(Read(field.RingOn, etale.Field)).At(a.TermAs[Set[A]]("fst(snd(V))")))),
+				"the first chart ring of V is a commutative ring",
+				"so is its second")
 			one := a.Have(
 				"one lies in both charts of the base",
 				"«separableField».one ∈ «geometricChart0» ∧ «separableField».one ∈ «geometricChart1»",
-				BySets(
-					base[0],
-					base[2],
-					base[3],
-					field.SubfieldOne.At(
-						a.TermAs[FieldOps[A]]("«separableField»"),
-						a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)"))))
+				BySets(base[0], base[2], base[3], field.SubfieldOne.At(etale.Separable, etale.ClosedConstants)))
 			nonzeroQ := a.Conjuncts(
 				GroupPremises(parts[1], parts[3], curve_etale_objects.PointIdealsNonzero.Read(curveFact).At(V, Q)),
 				"the first ideal of Q is not zero",
@@ -603,13 +606,13 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 					"    (fst(z) ≠ fst(W) ∧ "+
 					"        fst(Q) ≠ fst(V) ∧ "+
 					"        fst(W) ⊆ O ∧ "+
-					"        fst(z) = fst(W) ∩ «nonUnits»(O) ∧ "+
-					"        fst(Q) = preimage_on(fst(V), τ, «nonUnits»(O)) ∨ "+
+					"        fst(z) = fst(W) ∩ «nonUnits»(«separableField», O) ∧ "+
+					"        fst(Q) = preimage_on(fst(V), τ, «nonUnits»(«separableField», O)) ∨ "+
 					"        snd(z) ≠ fst(snd(W)) ∧ "+
 					"        snd(Q) ≠ fst(snd(V)) ∧ "+
 					"        fst(snd(W)) ⊆ O ∧ "+
-					"        snd(z) = fst(snd(W)) ∩ «nonUnits»(O) ∧ "+
-					"        snd(Q) = preimage_on(fst(snd(V)), τ, «nonUnits»(O)))",
+					"        snd(z) = fst(snd(W)) ∩ «nonUnits»(«separableField», O) ∧ "+
+					"        snd(Q) = preimage_on(fst(snd(V)), τ, «nonUnits»(«separableField», O)))",
 				Derive(func(b *Argument) {
 					b.Cases(b.Term("fst(z) = fst(W)"))
 					b.When(
@@ -630,7 +633,7 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 									"    O ∈ «places» ∧ "+
 									"    «embed» ∈ «placeLifts»(O, W) ∧ "+
 									"    fst(snd(W)) ⊆ O ∧ "+
-									"    snd(z) = fst(snd(W)) ∩ «nonUnits»(O)",
+									"    snd(z) = fst(snd(W)) ∩ «nonUnits»(«separableField», O)",
 								By(
 									parts[0],
 									maximalZ,
@@ -672,6 +675,7 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 									place[0],
 									parts[1],
 									maximalQ,
+									ring_ideal.MaximalIsPrime.Read(ringsV[1]).At(c.TermAs[Set[A]]("snd(Q)")),
 									nonzeroQ[1],
 									c.Have(
 										"O holds the base's second chart",
@@ -691,7 +695,7 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 										O,
 										V,
 										c.TermAs[Set[A]]("fst(snd(V))"),
-										c.TermAs[Set[A]]("«geometricChart1»"),
+										etale.Chart1,
 										c.TermAs[Set[A]]("snd(Q)"))))
 							twist := c.Conjuncts(
 								lifted,
@@ -712,7 +716,7 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 									place[3],
 									c.Have(
 										"τ pulls the non-units of O back to the second ideal of Q",
-										"snd(Q) = preimage_on(fst(snd(V)), τ, «nonUnits»(O))",
+										"snd(Q) = preimage_on(fst(snd(V)), τ, «nonUnits»(«separableField», O))",
 										BySets(
 											twist[1],
 											twist[2],
@@ -735,7 +739,10 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 								"a place O is centred at the first ideal of z, with "+
 									"the inclusion of the function field of W as lift",
 								"∃O:set(A). "+
-									"    O ∈ «places» ∧ «embed» ∈ «placeLifts»(O, W) ∧ fst(W) ⊆ O ∧ fst(z) = fst(W) ∩ «nonUnits»(O)",
+									"    O ∈ «places» ∧ "+
+									"    «embed» ∈ «placeLifts»(O, W) ∧ "+
+									"    fst(W) ⊆ O ∧ "+
+									"    fst(z) = fst(W) ∩ «nonUnits»(«separableField», O)",
 								By(
 									parts[0],
 									maximalZ,
@@ -777,6 +784,7 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 									place[0],
 									parts[1],
 									maximalQ,
+									ring_ideal.MaximalIsPrime.Read(ringsV[0]).At(c.TermAs[Set[A]]("fst(Q)")),
 									nonzeroQ[0],
 									c.Have(
 										"O holds the base's first chart",
@@ -796,7 +804,7 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 										O,
 										V,
 										c.TermAs[Set[A]]("fst(V)"),
-										c.TermAs[Set[A]]("«geometricChart0»"),
+										etale.Chart0,
 										c.TermAs[Set[A]]("fst(Q)"))))
 							twist := c.Conjuncts(
 								lifted,
@@ -817,7 +825,7 @@ var PointedCompositeChart = pointedCompositeChartThm{family.Add(registry.ProofEn
 									place[3],
 									c.Have(
 										"τ pulls the non-units of O back to the first ideal of Q",
-										"fst(Q) = preimage_on(fst(V), τ, «nonUnits»(O))",
+										"fst(Q) = preimage_on(fst(V), τ, «nonUnits»(«separableField», O))",
 										BySets(
 											twist[1],
 											twist[2],
@@ -911,12 +919,9 @@ var MorphismDeterminedAtPoint = morphismDeterminedAtPointThm{family.Add(registry
 		y *Expr[etalePoint],
 		given Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		t := curveX.Coordinate
-		site := a.TermAs[FieldOps[A]]("«separableField»")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-		constants := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		site, t, constants := etale.Separable, etale.Coordinate, etale.ClosedConstants
+		chart0, chart1 := etale.Chart0, etale.Chart1
 		source := a.TermAs[etaleChart]("f.source")
 		target := a.TermAs[etaleChart]("f.target")
 		sourceField := a.TermAs[Set[A]]("etale_chart_field(«separableField», f.source)")

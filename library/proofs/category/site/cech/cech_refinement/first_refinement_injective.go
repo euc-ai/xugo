@@ -23,10 +23,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/carrier"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
+	"github.com/euc-ai/xugo/library/proofs/datatypes/datatype_universe"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
@@ -42,7 +44,7 @@ type overlapTuple = Prod[Nat, Fun[Nat, Prod[M, M]]]
 // are the edges of the pairs.
 var refinementTriangleTuple = refinementTriangleTupleThm{family.Add(registry.ProofEntry{
 	Name: "refinementTriangleTuple",
-	Key:  "prop_69cc8a06cd092404",
+	Key:  "prop_6965141e1812243a",
 	Build: family.Theorem(Statement{
 		Binders: "∀C:category_ops(A,M). ∀S:set(M). ∀p q r:prod(M,M).",
 		Hypotheses: []string{
@@ -54,13 +56,12 @@ var refinementTriangleTuple = refinementTriangleTupleThm{family.Add(registry.Pro
 			"C.compose(fst(p),snd(p))=C.compose(fst(q),snd(q))",
 			"C.compose(fst(p),snd(p))=C.compose(fst(r),snd(r))",
 		},
-		Conclusion: "«triangle»∈overlap_tuples(C,S,2) ∧ " +
-			"overlap_source(C,«triangle»)=C.source(snd(p)) ∧ " +
-			"overlap_delete(«triangle»,0)=«edge»(q,r) ∧ " +
-			"overlap_delete(«triangle»,1)=«edge»(p,r) ∧ " +
-			"overlap_delete(«triangle»,2)=«edge»(p,q)",
+		Conclusion: "«triangle»(p,q,r)∈overlap_tuples(C,S,2) ∧ " +
+			"overlap_source(C,«triangle»(p,q,r))=C.source(snd(p)) ∧ " +
+			"overlap_delete(«triangle»(p,q,r),0)=«edge»(q,r) ∧ " +
+			"overlap_delete(«triangle»(p,q,r),1)=«edge»(p,r) ∧ " +
+			"overlap_delete(«triangle»(p,q,r),2)=«edge»(p,q)",
 		Abbrev: Abbrev{
-			{Name: "triangle", Text: "(2,λj:num. COND(j=0,p,COND(j=1,q,COND(j=2,r,junk))))"},
 			{Name: "leg", Text: "λp:prod(M,M). " +
 				"    fst(p)∈S ∧ snd(p)∈C.morphisms ∧ C.target(snd(p))=C.source(fst(p))"},
 		},
@@ -79,14 +80,19 @@ var refinementTriangleTuple = refinementTriangleTupleThm{family.Add(registry.Pro
 			ByArith())
 		tail := b.Have(
 			"the degree-two tuple is padded after its three entries",
-			"∀j:num. 2<j ⇒ snd(«triangle»,j)=junk",
-			Simp(Fwd(snd)),
+			"∀j:num. 2<j ⇒ snd(«triangle»(p,q,r),j)=junk",
+			Simp(Fwd(snd), Fwd(carrier.PrependEntries), Fwd(carrier.TupleSingleDef)),
 			Derive(func(c *Argument) {
 				c.FixAs[Nat]("j")
 				c.Show(
 					"all three entry tests fail",
 					ByArith(c.Assume()))
 			}))
+		listed := b.Have(
+			"the triangle lists p, q and r",
+			"snd(«triangle»(p,q,r),0)=p ∧ snd(«triangle»(p,q,r),1)=q ∧ snd(«triangle»(p,q,r),2)=r",
+			Simp(Fwd(snd), Fwd(carrier.PrependEntries), Fwd(carrier.TupleSingleDef)),
+			ByArith())
 		entries := b.Have(
 			"each listed leg is a compatible refinement",
 			Statement{
@@ -94,14 +100,13 @@ var refinementTriangleTuple = refinementTriangleTupleThm{family.Add(registry.Pro
 				Hypotheses: []string{
 					"j ≤ 2",
 				},
-				Conclusion: "fst(snd(«triangle», j)) ∈ S ∧ " +
-					"snd(snd(«triangle», j)) ∈ C.morphisms ∧ " +
-					"C.target(snd(snd(«triangle», j))) = C.source(fst(snd(«triangle», j))) ∧ " +
-					"C.source(snd(snd(«triangle», j))) = C.source(snd(snd(«triangle», 0))) ∧ " +
-					"C.compose(fst(snd(«triangle», j)), snd(snd(«triangle», j))) = " +
-					"C.compose(fst(snd(«triangle», 0)), snd(snd(«triangle», 0)))",
+				Conclusion: "fst(snd(«triangle»(p,q,r), j)) ∈ S ∧ " +
+					"snd(snd(«triangle»(p,q,r), j)) ∈ C.morphisms ∧ " +
+					"C.target(snd(snd(«triangle»(p,q,r), j))) = C.source(fst(snd(«triangle»(p,q,r), j))) ∧ " +
+					"C.source(snd(snd(«triangle»(p,q,r), j))) = C.source(snd(snd(«triangle»(p,q,r), 0))) ∧ " +
+					"C.compose(fst(snd(«triangle»(p,q,r), j)), snd(snd(«triangle»(p,q,r), j))) = " +
+					"C.compose(fst(snd(«triangle»(p,q,r), 0)), snd(snd(«triangle»(p,q,r), 0)))",
 			},
-			Simp(Fwd(snd)),
 			Derive(func(c *Argument) {
 				j := c.FixAs[Nat]("j")
 				in := c.Assume()
@@ -112,7 +117,7 @@ var refinementTriangleTuple = refinementTriangleTupleThm{family.Add(registry.Pro
 						d.Show(
 							"read the first leg",
 							Simp(Fwd(at)),
-							By(given))
+							By(given, listed))
 					})
 				c.Otherwise(
 					"a later leg",
@@ -124,7 +129,7 @@ var refinementTriangleTuple = refinementTriangleTupleThm{family.Add(registry.Pro
 								e.Show(
 									"read the second leg",
 									Simp(Fwd(at)),
-									By(given))
+									By(given, listed))
 							})
 						d.Otherwise(
 							"the third leg",
@@ -136,19 +141,27 @@ var refinementTriangleTuple = refinementTriangleTupleThm{family.Add(registry.Pro
 								e.Show(
 									"read the third leg",
 									Simp(Fwd(at)),
-									By(given))
+									By(given, listed))
 							})
 					})
 			}))
 		degree := b.Have(
 			"the triangle has degree two",
-			"fst(«triangle»)=2",
+			"fst(«triangle»(p,q,r))=2",
 			Simp(Fwd(fst)),
 			Basic())
 		face := func(c *Argument) {
 			c.Show(
 				"deletion retains the remaining two entries in order",
-				Simp(Fwd(cech_complex.OverlapDeleteDef), Fwd(pairs.PairEq), Fwd(fst), Fwd(snd)),
+				Simp(
+					Fwd(cech_complex.OverlapDeleteDef),
+					Fwd(carrier.TupleTakeDef),
+					Fwd(carrier.TupleDeleteDef),
+					Fwd(pairs.PairEq),
+					Fwd(fst),
+					Fwd(snd),
+					Fwd(carrier.PrependEntries),
+					Fwd(carrier.TupleSingleDef)),
 				SplitConj(
 					Case(
 						"the degree drops to one",
@@ -196,7 +209,7 @@ var refinementTriangleTuple = refinementTriangleTupleThm{family.Add(registry.Pro
 					BySets(degree, entries, tail, cech_complex.OverlapTuplesDef.At(C, S, b.Ctx().Nat(2)))),
 				Case(
 					"its source is the common source of the legs",
-					Simp(Fwd(cech_complex.OverlapSourceDef), Fwd(snd)),
+					Simp(Fwd(cech_complex.OverlapSourceDef), Fwd(snd), Fwd(datatype_universe.FamilyCons)),
 					Basic()),
 				Case(
 					"deleting the first leg gives the last edge",
@@ -215,7 +228,7 @@ var refinementTriangleTuple = refinementTriangleTupleThm{family.Add(registry.Pro
 // entries: two legs into members of S with one source and one composite.
 var refinementOneTupleCoordinates = refinementOneTupleCoordinatesThm{family.Add(registry.ProofEntry{
 	Name: "refinementOneTupleCoordinates",
-	Key:  "prop_47986e4e99755aeb",
+	Key:  "prop_7301410a484bdec4",
 	Build: family.Theorem(Statement{
 		Binders:    "∀C:category_ops(A,M). ∀S:set(M). ∀t:prod(num,num→prod(M,M)).",
 		Hypotheses: []string{"t∈overlap_tuples(C,S,1)"},
@@ -243,8 +256,9 @@ var refinementOneTupleCoordinates = refinementOneTupleCoordinatesThm{family.Add(
 		one := b.Ctx().Nat(1)
 		coordinates := b.Have(
 			"the sequence lists the two entries and then padding",
-			"snd(t)=(λj:num. COND(j=0,snd(t,0),COND(j=1,snd(t,1),junk)))",
+			"snd(t)=family_cons(snd(t,0),tuple_single(snd(t,1)))",
 			Funext(),
+			Simp(Fwd(carrier.PrependEntries), Fwd(carrier.TupleSingleDef)),
 			Derive(func(c *Argument) {
 				j := c.FixAs[Nat]("j")
 				c.Cases(c.Term("j=0"))
@@ -276,7 +290,7 @@ var refinementOneTupleCoordinates = refinementOneTupleCoordinatesThm{family.Add(
 									ByArith(notZero, notOne))
 								e.Show(
 									"read the padding",
-									By(notZero, notOne, past, p[2].At(j)))
+									ByArith(past, p[2].At(j)))
 							})
 					})
 			}))
@@ -352,18 +366,20 @@ var refinementLeg = refinementLegThm{family.Add(registry.ProofEntry{
 // refinementEdgeRead — refining an edge refines its two legs.
 var refinementEdgeRead = refinementEdgeReadThm{family.Add(registry.ProofEntry{
 	Name: "refinementEdgeRead",
-	Key:  "prop_d22540abe77264ba",
+	Key:  "prop_2b8eb56ca8eb0547",
 	Build: family.Theorem(Statement{
 		Binders:    "∀C:category_ops(A,M). ∀ρ:(M→prod(M,M)). ∀p q:prod(M,M).",
 		Conclusion: "overlap_refine(C,ρ,«edge»(p,q))=«edge»(«refined leg»(p),«refined leg»(q))",
 	}, func(b *Argument, _ *Expr[CategoryOps[A, M]], _ *Arrow[M, Prod[M, M]], _, _ *Expr[Prod[M, M]]) {
-		index := b.Have(
-			"the two active indices are zero and one",
-			"∀j:num. j≤1 ⇔ j=0 ∨ j=1",
-			ByArith())
 		b.Show(
 			"refinement acts on the two legs of the edge",
-			Simp(Fwd(OverlapRefineDef), Fwd(pairs.PairEq), Fwd(pairs.Fst), Fwd(pairs.Snd)),
+			Simp(
+				Fwd(OverlapRefineDef),
+				Fwd(pairs.PairEq),
+				Fwd(pairs.Fst),
+				Fwd(pairs.Snd),
+				Fwd(carrier.PrependEntries),
+				Fwd(carrier.TupleSingleDef)),
 			SplitConj(Case(
 				"the degree is unchanged",
 				Basic()),
@@ -371,7 +387,7 @@ var refinementEdgeRead = refinementEdgeReadThm{family.Add(registry.ProofEntry{
 					"the two entries refine independently",
 					Funext(),
 					Derive(func(c *Argument) {
-						j := c.FixAs[Nat]("j")
+						c.FixAs[Nat]("j")
 						c.Cases(c.Term("j=0"))
 						c.When(
 							"the first leg",
@@ -396,7 +412,7 @@ var refinementEdgeRead = refinementEdgeReadThm{family.Add(registry.ProofEntry{
 									func(e *Argument, notOne Fact) {
 										e.Show(
 											"the tail is still junk",
-											By(index.At(j), notZero, notOne))
+											ByArith(notZero, notOne))
 									})
 							})
 					}))))
@@ -406,18 +422,20 @@ var refinementEdgeRead = refinementEdgeReadThm{family.Add(registry.ProofEntry{
 // refinementEdgePull — pulling an edge back along k pulls back its two legs.
 var refinementEdgePull = refinementEdgePullThm{family.Add(registry.ProofEntry{
 	Name: "refinementEdgePull",
-	Key:  "prop_1e175b1d5f9629b1",
+	Key:  "prop_f4816fdd67a977f9",
 	Build: family.Theorem(Statement{
 		Binders:    "∀C:category_ops(A,M). ∀p q:prod(M,M). ∀k:M.",
 		Conclusion: "overlap_pull(C,«edge»(p,q),k)=«edge»(«pull leg»(p,k),«pull leg»(q,k))",
 	}, func(b *Argument, _ *Expr[CategoryOps[A, M]], _, _ *Expr[Prod[M, M]], _ *Expr[M]) {
-		index := b.Have(
-			"the two active indices are zero and one",
-			"∀j:num. j≤1 ⇔ j=0 ∨ j=1",
-			ByArith())
 		b.Show(
 			"pullback acts on the two legs of the edge",
-			Simp(Fwd(cech_complex.OverlapPullDef), Fwd(pairs.PairEq), Fwd(pairs.Fst), Fwd(pairs.Snd)),
+			Simp(
+				Fwd(cech_complex.OverlapPullDef),
+				Fwd(pairs.PairEq),
+				Fwd(pairs.Fst),
+				Fwd(pairs.Snd),
+				Fwd(carrier.PrependEntries),
+				Fwd(carrier.TupleSingleDef)),
 			SplitConj(Case(
 				"the degree is unchanged",
 				Basic()),
@@ -425,7 +443,7 @@ var refinementEdgePull = refinementEdgePullThm{family.Add(registry.ProofEntry{
 					"both legs are composed with the pulling arrow",
 					Funext(),
 					Derive(func(c *Argument) {
-						j := c.FixAs[Nat]("j")
+						c.FixAs[Nat]("j")
 						c.Cases(c.Term("j=0"))
 						c.When(
 							"the first leg",
@@ -450,7 +468,7 @@ var refinementEdgePull = refinementEdgePullThm{family.Add(registry.ProofEntry{
 									func(e *Argument, notOne Fact) {
 										e.Show(
 											"the tail is still junk",
-											By(index.At(j), notZero, notOne))
+											ByArith(notZero, notOne))
 									})
 							})
 					}))))
@@ -548,7 +566,7 @@ var refinementPullRefinedLeg = refinementPullRefinedLegThm{family.Add(registry.P
 // along g.
 var CechRefinementZeroFromSections = cechRefinementZeroFromSectionsThm{family.Add(registry.ProofEntry{
 	Name: "CechRefinementZeroFromSections",
-	Key:  "prop_95f555708eb2389a",
+	Key:  "prop_64b3c8398c139343",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A,M). " +
@@ -584,17 +602,7 @@ var CechRefinementZeroFromSections = cechRefinementZeroFromSectionsThm{family.Ad
 			"the covering arrows",
 			"the section over every cover member")
 		modulePresheaf, sectionEveryCover := hypotheses[0], hypotheses[2]
-		presheaf := b.Have(
-			"the carriers form a set presheaf",
-			"site_presheaf(C,λW:A. F(W).carrier,res)",
-			By(modulePresheaf, site.ModuleSitePresheafDef.At(R, C, F, res)))
-		laws := b.Conjuncts(
-			b.Unfolded(presheaf, site.SitePresheafDef),
-			"the category",
-			"restriction preserves membership",
-			"identity law",
-			"composition law")
-		siteCategory, restrictionCloses, compositionLaw := laws[0], laws[1], laws[3]
+		laws := site.ReadPresheaf(b, site.ModulePresheafSets.Read(modulePresheaf).AsFact())
 		zero := b.Ctx().Nat(0)
 		input := b.TermAs[Fun[overlapTuple, D]]("«cochain»")
 		coordinates := b.Have(
@@ -608,7 +616,7 @@ var CechRefinementZeroFromSections = cechRefinementZeroFromSectionsThm{family.Ad
 					By(c.Assume(), cech_complex.ZeroOverlapTuple.At(C, S, f, g)))
 				c.Show(
 					"evaluate the active branch",
-					Simp(Fwd(valid), Fwd(pairs.Fst), Fwd(pairs.Snd)),
+					Simp(Fwd(valid), Fwd(pairs.Fst), Fwd(pairs.Snd), Fwd(carrier.SingleEntry)),
 					Basic())
 			}))
 		in := b.Have(
@@ -625,7 +633,7 @@ var CechRefinementZeroFromSections = cechRefinementZeroFromSectionsThm{family.Ad
 						valid,
 						cech_complex.OverlapZeroTupleCoordinates.At(C, S, t),
 						sectionEveryCover.At(f),
-						restrictionCloses.At(g, c.TermAs[D]("u(fst(snd(t,0)))"))))
+						laws.Carry.At(g, c.TermAs[D]("u(fst(snd(t,0)))"))))
 			}))
 		off := b.Have(
 			"the cochain takes the local zero elsewhere",
@@ -661,7 +669,6 @@ var CechRefinementZeroFromSections = cechRefinementZeroFromSectionsThm{family.Ad
 						"C.target(snd(snd(t,0)))=C.source(fst(snd(t,0))) ∧ "+
 						"overlap_source(C,t)=C.source(snd(snd(t,0)))",
 					By(
-						Normalized,
 						valid,
 						cech_complex.OverlapZeroTupleCoordinates.At(C, S, t),
 						pairs.PairEta.At(c.TermAs[Prod[M, M]]("snd(t,0)"))))
@@ -669,7 +676,7 @@ var CechRefinementZeroFromSections = cechRefinementZeroFromSectionsThm{family.Ad
 					"the composite leg remains an arrow into the same member",
 					"C.compose(snd(snd(t,0)),k)∈C.morphisms ∧ "+
 						"C.target(C.compose(snd(snd(t,0)),k))=C.source(fst(snd(t,0)))",
-					By(valid, shape, category.CompositeMorphism.Read(siteCategory).AsFact().At(k, g)))
+					By(valid, shape, category.CompositeMorphism.Read(laws.Category).AsFact().At(k, g)))
 				uValue := c.TermAs[D]("u(fst(snd(t,0)))")
 				evaluate := c.Have(
 					"the cochain at the pulled tuple is restriction along the composite",
@@ -690,7 +697,7 @@ var CechRefinementZeroFromSections = cechRefinementZeroFromSectionsThm{family.Ad
 						sectionEveryCover.At(f),
 						coordinates.At(f, g),
 						pairs.PairEta.At(c.TermAs[Prod[M, M]]("snd(t,0)")),
-						compositionLaw.At(k, g, uValue)))
+						laws.TwoSteps.At(k, g, uValue)))
 			}))
 		b.Show(
 			"the normalized natural sections form a cochain with the asserted evaluations",
@@ -703,7 +710,7 @@ var CechRefinementZeroFromSections = cechRefinementZeroFromSectionsThm{family.Ad
 // α(p, q) + α(q, r) = α(p, r), read off the three faces of the triangle.
 var refinementTriangleCocycle = refinementTriangleCocycleThm{family.Add(registry.ProofEntry{
 	Name: "refinementTriangleCocycle",
-	Key:  "prop_62171bb31abf9d99",
+	Key:  "prop_8a894f58a7dab9e9",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A,M). " +
@@ -725,11 +732,10 @@ var refinementTriangleCocycle = refinementTriangleCocycleThm{family.Add(registry
 		},
 		Conclusion: "«N».add(α(«edge»(p,q)),α(«edge»(q,r)))=α(«edge»(p,r))",
 		Abbrev: Abbrev{
-			{Name: "triangle", Text: "(2,λj:num. COND(j=0,p,COND(j=1,q,COND(j=2,r,junk))))"},
 			{Name: "leg", Text: "λp:prod(M,M). " +
 				"    fst(p)∈S ∧ snd(p)∈C.morphisms ∧ C.target(snd(p))=C.source(fst(p))"},
 			{Name: "N", Text: "F(C.source(snd(p)))"},
-			{Name: "value", Text: "λj:num. α(overlap_delete(«triangle»,j))"},
+			{Name: "value", Text: "λj:num. α(overlap_delete(«triangle»(p,q,r),j))"},
 			{Name: "term", Text: "λj:num. «N».smul(alternating_sign(R.one,R.neg,j),«value»(j))"},
 			{Name: "sum", Text: "module_sum(«N».add,«N».zero)"},
 			{Name: "pq", Text: "α(«edge»(p,q))"},
@@ -751,23 +757,20 @@ var refinementTriangleCocycle = refinementTriangleCocycleThm{family.Add(registry
 			"the coefficients form a presheaf of modules",
 			"module_site_presheaf(R,C,F,res)",
 			By(given))
-		cat := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef))
+		cat := site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
 		cocycle := b.Have(
 			"α is a degree-one cocycle",
 			"α∈cocycles(«cech»(S),1)",
 			By(given))
-		triangle := b.TermAs[overlapTuple]("«triangle»")
+		triangle := b.TermAs[overlapTuple]("«triangle»(p,q,r)")
 		zero, one, two := b.Ctx().Nat(0), b.Ctx().Nat(1), b.Ctx().Nat(2)
 		shape := b.Have(
 			"the triangle records its three faces over one source",
-			"«triangle»∈overlap_tuples(C,S,2) ∧ "+
-				"overlap_source(C,«triangle»)=C.source(snd(p)) ∧ "+
-				"overlap_delete(«triangle»,0)=«edge»(q,r) ∧ "+
-				"overlap_delete(«triangle»,1)=«edge»(p,r) ∧ "+
-				"overlap_delete(«triangle»,2)=«edge»(p,q)",
+			"«triangle»(p,q,r)∈overlap_tuples(C,S,2) ∧ "+
+				"overlap_source(C,«triangle»(p,q,r))=C.source(snd(p)) ∧ "+
+				"overlap_delete(«triangle»(p,q,r),0)=«edge»(q,r) ∧ "+
+				"overlap_delete(«triangle»(p,q,r),1)=«edge»(p,r) ∧ "+
+				"overlap_delete(«triangle»(p,q,r),2)=«edge»(p,q)",
 			By(given, refinementTriangleTuple.At(C, S, p, q, r)))
 		on := b.Have(
 			"local sections form a module",
@@ -799,7 +802,7 @@ var refinementTriangleCocycle = refinementTriangleCocycleThm{family.Add(registry
 						shape,
 						eq2,
 						cech_complex.OverlapFaceTuple.At(C, S, one, j, triangle),
-						cochain.At(c.TermAs[overlapTuple]("overlap_delete(«triangle»,j)"))))
+						cochain.At(c.TermAs[overlapTuple]("overlap_delete(«triangle»(p,q,r),j)"))))
 			}))
 		signs := b.Have(
 			"the first three signs are one, minus one, and one",
@@ -903,16 +906,13 @@ var refinementTriangleCocycle = refinementTriangleCocycleThm{family.Add(registry
 			}))
 		differential := b.Have(
 			"the differential of the cocycle is zero at the triangle",
-			"site_cech_differential(R,C,F,S,1,α,«triangle»)=«N».zero",
+			"site_cech_differential(R,C,F,S,1,α,«triangle»(p,q,r))=«N».zero",
 			Derive(func(c *Argument) {
 				killed := c.Have(
 					"the differential of a cocycle is the complex zero",
 					"«cech»(S).d(1,α)=«cech»(S).zero",
 					BySets(cocycle, At(cochain_complex.CocyclesDef, c.Term("«cech»(S)"), one)))
-				d := c.Simplified(
-					killed,
-					Fwd(cech_complex.SiteCechComplexDef),
-					Fwd(chain_complex.ComplexDifferentialDef))
+				d := c.Simplified(killed, Fwd(cech_complex.SiteCechComplexDifferential))
 				c.Show(
 					"the degree zero vector has the local zero coordinate",
 					By(
@@ -1018,7 +1018,7 @@ var refinementDifferenceOfShifts = refinementDifferenceOfShiftsThm{family.Add(re
 // and w: the cocycle identity on the triangle (v, w, refined p).
 var refinementShiftEdge = refinementShiftEdgeThm{family.Add(registry.ProofEntry{
 	Name: "refinementShiftEdge",
-	Key:  "prop_25c59ce7c256c605",
+	Key:  "prop_f5136d9e30547f85",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A,M). " +
@@ -1067,10 +1067,7 @@ var refinementShiftEdge = refinementShiftEdgeThm{family.Add(registry.ProofEntry{
 			"the coefficients form a module presheaf",
 			"module_site_presheaf(R,C,F,res)",
 			By(given))
-		cat := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef))
+		cat := site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
 		on := b.Have(
 			"the common source has a section module",
 			"module_on(R,«N»(v))",
@@ -1097,7 +1094,6 @@ var refinementShiftEdge = refinementShiftEdgeThm{family.Add(registry.ProofEntry{
 			"the edge of v and w has a value in the common section module",
 			"α(«edge»(v,w))∈«N»(v).carrier",
 			By(
-				Normalized,
 				given,
 				refined,
 				pairs.PairEta.At(v),
@@ -1133,7 +1129,6 @@ var refinementShiftEdge = refinementShiftEdgeThm{family.Add(registry.ProofEntry{
 			"the edge of v and the refined leg of p has a value in the common section module",
 			"α(«edge»(v,«refined leg»(p)))∈«N»(v).carrier",
 			By(
-				Normalized,
 				given,
 				refined,
 				pairs.PairEta.At(v),
@@ -1151,7 +1146,6 @@ var refinementShiftEdge = refinementShiftEdgeThm{family.Add(registry.ProofEntry{
 			"the common primitive value is a section at the source",
 			"«primitive»(p)∈«N»(v).carrier",
 			By(
-				Normalized,
 				given,
 				pairs.PairEta.At(p),
 				cech_complex.ZeroOverlapTuple.At(C, SPrime, b.TermAs[M]("fst(p)"), b.TermAs[M]("snd(p)")),
@@ -1159,11 +1153,10 @@ var refinementShiftEdge = refinementShiftEdgeThm{family.Add(registry.ProofEntry{
 		triangle := b.Have(
 			"the cocycle relates the shifts through the original edge",
 			"«N»(v).add(α(«edge»(v,w)),α(«edge»(w,«refined leg»(p))))=α(«edge»(v,«refined leg»(p)))",
-			By(Normalized, given, refined, refinementTriangleCocycle.At(R, C, F, res, S, α, v, w, p1)))
+			By(given, refined, refinementTriangleCocycle.At(R, C, F, res, S, α, v, w, p1)))
 		b.Show(
 			"subtract the two shifts using the common primitive",
 			By(
-				Normalized,
 				given,
 				on,
 				uIn,
@@ -1187,7 +1180,7 @@ var refinementShiftEdge = refinementShiftEdgeThm{family.Add(registry.ProofEntry{
 // of the two legs pulled back along k: α and β are natural.
 var refinementShiftPull = refinementShiftPullThm{family.Add(registry.ProofEntry{
 	Name: "refinementShiftPull",
-	Key:  "prop_cef0e2f06d8ec865",
+	Key:  "prop_16ed5cff79b4767a",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A,M). " +
@@ -1238,10 +1231,7 @@ var refinementShiftPull = refinementShiftPullThm{family.Add(registry.ProofEntry{
 			"the coefficients form a module presheaf",
 			"module_site_presheaf(R,C,F,res)",
 			By(given))
-		cat := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef))
+		cat := site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
 		local := b.Have(
 			"the common source has a section module",
 			"module_on(R,«N»(v))",
@@ -1261,12 +1251,11 @@ var refinementShiftPull = refinementShiftPullThm{family.Add(registry.ProofEntry{
 		vertex := b.Have(
 			"the lift gives a zero tuple over the common source",
 			"«vertex»∈overlap_tuples(C,S',0) ∧ overlap_source(C,«vertex»)=C.source(snd(v))",
-			By(Normalized, given, pairs.PairEta.At(p), cech_complex.ZeroOverlapTuple.At(C, SPrime, f, g)))
+			By(given, pairs.PairEta.At(p), cech_complex.ZeroOverlapTuple.At(C, SPrime, f, g)))
 		join := b.Have(
 			"the joining edge lives over the common source",
 			"«joining edge»∈overlap_tuples(C,S,1) ∧ overlap_source(C,«joining edge»)=C.source(snd(v))",
 			By(
-				Normalized,
 				given,
 				refined,
 				pairs.PairEta.At(v),
@@ -1319,7 +1308,6 @@ var refinementShiftPull = refinementShiftPullThm{family.Add(registry.ProofEntry{
 							"the primitive at the pulled lift is the restricted primitive",
 							"res(k,«primitive»(p))=«primitive»(«pull leg»(p,k))",
 							By(
-								Normalized,
 								given,
 								vertex,
 								arrow,
@@ -1330,7 +1318,6 @@ var refinementShiftPull = refinementShiftPullThm{family.Add(registry.ProofEntry{
 							"the joining value at the pulled legs is the restricted edge value",
 							"res(k,α(«joining edge»))=α(«edge»(«pull leg»(v,k),«refined leg»(«pull leg»(p,k))))",
 							By(
-								Normalized,
 								cat,
 								given,
 								αIn,
@@ -1360,7 +1347,7 @@ var refinementShiftPull = refinementShiftPullThm{family.Add(registry.ProofEntry{
 // refined legs, which the cocycle identity cancels.
 var refinementShiftIndependent = refinementShiftIndependentThm{family.Add(registry.ProofEntry{
 	Name: "refinementShiftIndependent",
-	Key:  "prop_58e490e4375b2f39",
+	Key:  "prop_a4a9bfe8ababb7b0",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A,M). " +
@@ -1409,10 +1396,7 @@ var refinementShiftIndependent = refinementShiftIndependentThm{family.Add(regist
 			"the coefficients form a module presheaf",
 			"module_site_presheaf(R,C,F,res)",
 			By(given))
-		cat := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef))
+		cat := site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
 		on := b.Have(
 			"the common source has a section module",
 			"module_on(R,«N»(v))",
@@ -1451,7 +1435,6 @@ var refinementShiftIndependent = refinementShiftIndependentThm{family.Add(regist
 			"the edge of v and the refined leg of p has a value in the common section module",
 			"α(«edge»(v,«refined leg»(p)))∈«N»(v).carrier",
 			By(
-				Normalized,
 				given,
 				left,
 				right,
@@ -1470,7 +1453,6 @@ var refinementShiftIndependent = refinementShiftIndependentThm{family.Add(regist
 			"the edge of the two refined legs has a value in the common section module",
 			"α(«edge»(«refined leg»(p),«refined leg»(q)))∈«N»(v).carrier",
 			By(
-				Normalized,
 				given,
 				left,
 				right,
@@ -1489,7 +1471,6 @@ var refinementShiftIndependent = refinementShiftIndependentThm{family.Add(regist
 			"the primitive at p is a section over the common source",
 			"«primitive»(p)∈«N»(v).carrier",
 			By(
-				Normalized,
 				given,
 				pairs.PairEta.At(p),
 				cech_complex.ZeroOverlapTuple.At(C, SPrime, b.TermAs[M]("fst(p)"), b.TermAs[M]("snd(p)")),
@@ -1498,7 +1479,6 @@ var refinementShiftIndependent = refinementShiftIndependentThm{family.Add(regist
 			"so is the primitive at q",
 			"«primitive»(q)∈«N»(v).carrier",
 			By(
-				Normalized,
 				given,
 				pairs.PairEta.At(q),
 				cech_complex.ZeroOverlapTuple.At(C, SPrime, b.TermAs[M]("fst(q)"), b.TermAs[M]("snd(q)")),
@@ -1507,17 +1487,12 @@ var refinementShiftIndependent = refinementShiftIndependentThm{family.Add(regist
 			"the change in the primitive is the value on the refined edge",
 			"«N»(v).add(«N»(v).neg(«primitive»(p)),«primitive»(q))=α( "+
 				"    «edge»(«refined leg»(p),«refined leg»(q)))",
-			By(Normalized, given, refinementCoboundaryCoordinates.At(R, C, F, res, S, SPrime, ρ, α, β, p, q)))
+			By(given, refinementCoboundaryCoordinates.At(R, C, F, res, S, SPrime, ρ, α, β, p, q)))
 		triangle := b.Have(
 			"the shift changes by the same edge value",
 			"«N»(v).add(α(«edge»(v,«refined leg»(p))),α(«edge»(«refined leg»(p),«refined leg»(q))))=α( "+
 				"    «edge»(v,«refined leg»(q)))",
-			By(
-				Normalized,
-				given,
-				left,
-				right,
-				refinementTriangleCocycle.At(R, C, F, res, S, α, v, refinedP, refinedQ)))
+			By(given, left, right, refinementTriangleCocycle.At(R, C, F, res, S, α, v, refinedP, refinedQ)))
 		b.Show(
 			"subtracting the two shifts cancels the common change",
 			By(
@@ -1540,7 +1515,7 @@ var refinementShiftIndependent = refinementShiftIndependentThm{family.Add(regist
 // become the shift of one pulled-back leg.
 var refinementShiftsAgreeOnPullback = refinementShiftsAgreeOnPullbackThm{family.Add(registry.ProofEntry{
 	Name: "refinementShiftsAgreeOnPullback",
-	Key:  "prop_39ebe7f6aa07796d",
+	Key:  "prop_bc1a3ba8603ba9be",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A,M). " +
@@ -1595,13 +1570,11 @@ var refinementShiftsAgreeOnPullback = refinementShiftsAgreeOnPullbackThm{family.
 		p, q *Expr[Prod[M, M]],
 		given Fact,
 	) {
-		cat := arg.Have(
-			"the base is a category",
-			"category(C)",
-			By(
-				given,
-				site.ModuleSitePresheafDef.At(R, C, F, res),
-				site.SitePresheafDef.At(C, arg.TermAs[Fun2[A, D, Bool]]("λW:A. F(W).carrier"), res)))
+		presheaf := arg.Have(
+			"the coefficients form a module presheaf",
+			"module_site_presheaf(R,C,F,res)",
+			By(given))
+		cat := site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
 		v, w := arg.TermAs[Prod[M, M]]("(f,k)"), arg.TermAs[Prod[M, M]]("(f,l)")
 		va := arg.TermAs[Prod[M, M]]("«pull leg»((f,k),a)")
 		pa, qb := arg.TermAs[Prod[M, M]]("«pull leg»(p,a)"), arg.TermAs[Prod[M, M]]("«pull leg»(q,b)")
@@ -1609,7 +1582,6 @@ var refinementShiftsAgreeOnPullback = refinementShiftsAgreeOnPullbackThm{family.
 			"the first restriction is the shift of the pulled legs",
 			"res(a,«shift»((f,k),p))=«shift»(«pull leg»((f,k),a),«pull leg»(p,a))",
 			By(
-				Normalized,
 				given,
 				pairs.Fst.At(f, k),
 				pairs.Snd.At(f, k),
@@ -1618,7 +1590,6 @@ var refinementShiftsAgreeOnPullback = refinementShiftsAgreeOnPullbackThm{family.
 			"the second restriction is the shift of the pulled legs",
 			"res(b,«shift»((f,l),q))=«shift»(«pull leg»((f,l),b),«pull leg»(q,b))",
 			By(
-				Normalized,
 				given,
 				pairs.Fst.At(f, l),
 				pairs.Snd.At(f, l),
@@ -1631,7 +1602,6 @@ var refinementShiftsAgreeOnPullback = refinementShiftsAgreeOnPullbackThm{family.
 				"C.source(snd(«pull leg»(p,a)))=C.source(a) ∧ "+
 				"«leg composite»(«pull leg»((f,k),a))=«leg composite»(«pull leg»(p,a))",
 			By(
-				Normalized,
 				cat,
 				given,
 				pairs.Fst.At(f, k),
@@ -1646,7 +1616,6 @@ var refinementShiftsAgreeOnPullback = refinementShiftsAgreeOnPullbackThm{family.
 				"C.source(snd(«pull leg»(q,b)))=C.source(b) ∧ "+
 				"«leg composite»(«pull leg»((f,l),b))=«leg composite»(«pull leg»(q,b))",
 			By(
-				Normalized,
 				cat,
 				given,
 				pairs.Fst.At(f, l),
@@ -1657,12 +1626,11 @@ var refinementShiftsAgreeOnPullback = refinementShiftsAgreeOnPullbackThm{family.
 			"the pulled legs to the original cover member are equal",
 			"«pull leg»((f,k),a)=«pull leg»((f,l),b)",
 			Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
-			By(given))
+			By(Normalized, given))
 		shift := arg.Have(
 			"both choices give the same shift over the pulled source",
 			"«shift»(«pull leg»((f,k),a),«pull leg»(p,a))=«shift»(«pull leg»((f,k),a),«pull leg»(q,b))",
 			By(
-				Normalized,
 				given,
 				baseFirst,
 				baseSecond,
@@ -1670,7 +1638,7 @@ var refinementShiftsAgreeOnPullback = refinementShiftsAgreeOnPullbackThm{family.
 				refinementShiftIndependent.At(R, C, F, res, S, SPrime, ρ, α, β, va, pa, qb)))
 		arg.Show(
 			"naturality and independence identify the two restrictions",
-			By(Normalized, pullFirst, pullSecond, same, shift))
+			By(pullFirst, pullSecond, same, shift))
 	}),
 })}
 
@@ -1679,7 +1647,7 @@ var refinementShiftsAgreeOnPullback = refinementShiftsAgreeOnPullbackThm{family.
 // refinement of α.
 var refinementCoboundaryCoordinates = refinementCoboundaryCoordinatesThm{family.Add(registry.ProofEntry{
 	Name: "refinementCoboundaryCoordinates",
-	Key:  "prop_fc16d2247bec9970",
+	Key:  "prop_1bf1e8e71a3ce6ab",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A,M). " +
@@ -1725,13 +1693,7 @@ var refinementCoboundaryCoordinates = refinementCoboundaryCoordinatesThm{family.
 			"the source is a module presheaf",
 			"module_site_presheaf(R,C,F,res)",
 			By(given))
-		cat := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(
-				h,
-				site.ModuleSitePresheafDef.At(R, C, F, res),
-				site.SitePresheafDef.At(C, b.TermAs[Fun2[A, D, Bool]]("λW:A. F(W).carrier"), res)))
+		cat := site.PresheafCategory.Read(site.ModulePresheafSets.Read(h)).AsFact()
 		cochain := b.Have(
 			"the cocycle is a degree-one source cochain",
 			"α∈site_cech_terms(C,F,res,S,1)",
@@ -1744,7 +1706,6 @@ var refinementCoboundaryCoordinates = refinementCoboundaryCoordinatesThm{family.
 				"overlap_delete(«edge»(p,q),0)=«single»(q) ∧ "+
 				"overlap_delete(«edge»(p,q),1)=«single»(p)",
 			By(
-				Normalized,
 				given,
 				pairs.PairEta.At(p),
 				pairs.PairEta.At(q),
@@ -1766,7 +1727,7 @@ var refinementCoboundaryCoordinates = refinementCoboundaryCoordinatesThm{family.
 				refinementEdgeRead.At(C, ρ, p, q)))
 		b.Show(
 			"the primitive equation identifies the two evaluations",
-			By(Normalized, given, diff, mapped))
+			By(given, diff, mapped))
 	}),
 })}
 
@@ -1775,7 +1736,7 @@ var refinementCoboundaryCoordinates = refinementCoboundaryCoordinatesThm{family.
 // glued section restricts to the shift along every factoring leg.
 var refinementMemberSection = refinementMemberSectionThm{family.Add(registry.ProofEntry{
 	Name: "refinementMemberSection",
-	Key:  "prop_664b0cd31025b6e2",
+	Key:  "prop_2d3fc465c6dc01dc",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A,M). " +
@@ -1834,13 +1795,9 @@ var refinementMemberSection = refinementMemberSectionThm{family.Add(registry.Pro
 			"C has the given coverage",
 			"coverage(C,J)",
 			By(given))
-		covers := b.Conjuncts(
-			b.Unfolded(coverage, site.CoverageDef),
-			"the category",
-			"covering arrows",
-			"identities",
-			"pullbacks",
-			"composition")
+		cat := site.CoverageCategory.Read(coverage).AsFact()
+		coverArrows := site.CoverageArrows.Read(coverage).AsFact()
+		pullback := site.CoveragePullback.Read(coverage).AsFact()
 		sheaf := b.Have(
 			"the section carriers form a sheaf",
 			"site_sheaf(C,J,λW:A. F(W).carrier,res)",
@@ -1850,12 +1807,7 @@ var refinementMemberSection = refinementMemberSectionThm{family.Add(registry.Pro
 			"the carrier presheaf",
 			"separatedness",
 			"gluing")
-		presheaf := b.Conjuncts(
-			b.Unfolded(sheafLaws[0], site.SitePresheafDef),
-			"the category of the presheaf",
-			"restrictions are closed",
-			"identity law",
-			"composition law")
+		presheaf := site.ReadPresheaf(b, sheafLaws[0])
 		V := b.TermAs[A]("C.source(f)")
 		fArrow := b.Have(
 			"f is a morphism into U",
@@ -1864,7 +1816,7 @@ var refinementMemberSection = refinementMemberSectionThm{family.Add(registry.Pro
 		fSource := b.Have(
 			"the source of f is a site object",
 			"C.source(f)∈C.objects",
-			By(fArrow, category.MorphismEnds.Read(covers[0]).AsFact().At(f)))
+			By(fArrow, category.MorphismEnds.Read(cat).AsFact().At(f)))
 		T, Tdata := b.ObtainAs[Set[M]](
 			"pull back the refining cover along f",
 			"∃T:set(M). "+
@@ -1877,7 +1829,7 @@ var refinementMemberSection = refinementMemberSectionThm{family.Add(registry.Pro
 				"            C.source(l)=C.source(k) ∧ "+
 				"            C.target(l)=C.source(h) ∧ "+
 				"            C.compose(h,l)=C.compose(f,k))",
-			By(given, fArrow, covers[3].At(U, SPrime, f)))
+			By(given, fArrow, pullback.At(U, SPrime, f)))
 		Tparts := b.Conjuncts(
 			Tdata,
 			"the pulled cover",
@@ -1889,7 +1841,7 @@ var refinementMemberSection = refinementMemberSectionThm{family.Add(registry.Pro
 				k := c.FixAs[M]("k")
 				c.Show(
 					"read the coverage law at the member",
-					By(c.Assume(), fSource, Tparts[0], covers[1].At(V, T, k)))
+					By(c.Assume(), fSource, Tparts[0], coverArrows.At(V, T, k)))
 			}))
 		choices := b.Have(
 			"the chosen lift realizes the same composite",
@@ -2009,14 +1961,14 @@ var refinementMemberSection = refinementMemberSectionThm{family.Add(registry.Pro
 								given,
 								lift,
 								glueParts[0],
-								presheaf[1].At(k, glue),
+								presheaf.Carry.At(k, glue),
 								pairs.Fst.At(f, k),
 								pairs.Snd.At(f, k),
 								refinementShiftPull.At(R, C, F, res, S, SPrime, ρ, α, β, c.TermAs[Prod[M, M]]("(f,k)"), p)))
 						Wo := c.Have(
 							"the source of k is an object",
 							"C.source(k)∈C.objects",
-							By(lift, category.MorphismEnds.Read(covers[0]).AsFact().At(k)))
+							By(lift, category.MorphismEnds.Read(cat).AsFact().At(k)))
 						L, Ldata := c.ObtainAs[Set[M]](
 							"pull back the gluing cover along k",
 							"∃L:set(M). "+
@@ -2029,7 +1981,7 @@ var refinementMemberSection = refinementMemberSectionThm{family.Add(registry.Pro
 								"            C.source(m)=C.source(w) ∧ "+
 								"            C.target(m)=C.source(l) ∧ "+
 								"            C.compose(l,m)=C.compose(k,w))",
-							By(fSource, Tparts[0], lift, covers[3].At(V, T, k)))
+							By(fSource, Tparts[0], lift, pullback.At(V, T, k)))
 						agree := c.Have(
 							"the two sections agree over each member of the pullback cover",
 							"∀w:M. w∈L ⇒ res(w,res(k,s))=res(w,«shift»((f,k),p))",
@@ -2039,7 +1991,7 @@ var refinementMemberSection = refinementMemberSectionThm{family.Add(registry.Pro
 								wArrow := d.Have(
 									"w is an arrow into the source of k",
 									"w∈C.morphisms ∧ C.target(w)=C.source(k)",
-									By(Wo, in, Ldata, covers[1].At(W, L, w)))
+									By(Wo, in, Ldata, coverArrows.At(W, L, w)))
 								l, m, lm := d.Obtain2As[M, M](
 									"choose the factoring arrows of w",
 									"∃l m:M. "+
@@ -2060,8 +2012,8 @@ var refinementMemberSection = refinementMemberSectionThm{family.Add(registry.Pro
 										glueParts[0],
 										arrows.At(l),
 										glueParts[1].At(l),
-										presheaf[3].At(w, k, glue),
-										presheaf[3].At(m, l, glue)))
+										presheaf.TwoSteps.At(w, k, glue),
+										presheaf.TwoSteps.At(m, l, glue)))
 								shift := d.Have(
 									"the two local shifts agree over this factorization",
 									"res(w,«shift»((f,k),p))=res(m,«local»(l))",
@@ -2109,7 +2061,7 @@ var refinementMemberSection = refinementMemberSectionThm{family.Add(registry.Pro
 // shift formula and refinementShiftEdge.
 var refinementMemberEdge = refinementMemberEdgeThm{family.Add(registry.ProofEntry{
 	Name: "refinementMemberEdge",
-	Key:  "prop_db64da56c7bb5778",
+	Key:  "prop_6a009d2391153bdf",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A,M). " +
@@ -2177,13 +2129,9 @@ var refinementMemberEdge = refinementMemberEdgeThm{family.Add(registry.ProofEntr
 			"the category has a coverage",
 			"coverage(C,J)",
 			By(given))
-		covers := b.Conjuncts(
-			b.Unfolded(coverage, site.CoverageDef),
-			"the site category",
-			"covering arrows",
-			"identities",
-			"pullbacks",
-			"composites")
+		cat := site.CoverageCategory.Read(coverage).AsFact()
+		coverArrows := site.CoverageArrows.Read(coverage).AsFact()
+		pullback := site.CoveragePullback.Read(coverage).AsFact()
 		presheaf := b.Have(
 			"the section modules form a presheaf",
 			"module_site_presheaf(R,C,F,res)",
@@ -2197,12 +2145,7 @@ var refinementMemberEdge = refinementMemberEdgeThm{family.Add(registry.ProofEntr
 			"the carrier presheaf",
 			"separatedness",
 			"gluing")
-		setLaws := b.Conjuncts(
-			b.Unfolded(sheafLaws[0], site.SitePresheafDef),
-			"the category",
-			"restrictions are closed",
-			"identity law",
-			"composition law")
+		setLaws := site.ReadPresheaf(b, sheafLaws[0])
 		f, g := b.TermAs[M]("fst(v)"), b.TermAs[M]("snd(v)")
 		f1, g1 := b.TermAs[M]("fst(w)"), b.TermAs[M]("snd(w)")
 		obj := b.TermAs[A]("C.source(snd(v))")
@@ -2216,11 +2159,11 @@ var refinementMemberEdge = refinementMemberEdgeThm{family.Add(registry.ProofEntr
 			"«leg composite»(v)∈C.morphisms ∧ "+
 				"C.source(«leg composite»(v))=C.source(snd(v)) ∧ "+
 				"C.target(«leg composite»(v))=U",
-			By(given, legEnds, category.CompositeMorphism.Read(covers[0]).AsFact().At(g, f)))
+			By(given, legEnds, category.CompositeMorphism.Read(cat).AsFact().At(g, f)))
 		object := b.Have(
 			"the edge lies over a site object",
 			"C.source(snd(v))∈C.objects",
-			By(given, category.MorphismEnds.Read(covers[0]).AsFact().At(g)))
+			By(given, category.MorphismEnds.Read(cat).AsFact().At(g)))
 		local := b.Have(
 			"the edge source carries a module of sections",
 			"module_on(R,«N»(v))",
@@ -2244,11 +2187,11 @@ var refinementMemberEdge = refinementMemberEdgeThm{family.Add(registry.ProofEntr
 		inV := b.Have(
 			"the restriction to the first leg is a section at the edge source",
 			"«v value»∈«N»(v).carrier",
-			By(given, memberLaw.At(f), setLaws[1].At(g, b.TermAs[D]("u(fst(v))"))))
+			By(given, memberLaw.At(f), setLaws.Carry.At(g, b.TermAs[D]("u(fst(v))"))))
 		inW := b.Have(
 			"the restriction to the second leg is a section at the edge source",
 			"«w value»∈«N»(v).carrier",
-			By(given, memberLaw.At(f1), setLaws[1].At(g1, b.TermAs[D]("u(fst(w))"))))
+			By(given, memberLaw.At(f1), setLaws.Carry.At(g1, b.TermAs[D]("u(fst(w))"))))
 		vv := b.TermAs[D]("«v value»")
 		ww := b.TermAs[D]("«w value»")
 		gp := module.AddGroupOn.Read(local)
@@ -2278,7 +2221,7 @@ var refinementMemberEdge = refinementMemberEdgeThm{family.Add(registry.ProofEntr
 				"            C.source(l)=C.source(k) ∧ "+
 				"            C.target(l)=C.source(h) ∧ "+
 				"            C.compose(h,l)=C.compose(«leg composite»(v),k))",
-			By(given, baseEnds, covers[3].At(U, SPrime, base)))
+			By(given, baseEnds, pullback.At(U, SPrime, base)))
 		coverParts := b.Conjuncts(
 			cover,
 			"the pullback cover",
@@ -2292,7 +2235,7 @@ var refinementMemberEdge = refinementMemberEdgeThm{family.Add(registry.ProofEntr
 				kArrow := c.Have(
 					"k is an arrow to the edge source",
 					"k∈C.morphisms ∧ C.target(k)=C.source(snd(v))",
-					By(in, object, coverParts[0], covers[1].At(obj, T, k)))
+					By(in, object, coverParts[0], coverArrows.At(obj, T, k)))
 				h, l, hl := c.Obtain2As[M, M](
 					"choose a refining member and its lift",
 					"∃h l:M. "+
@@ -2312,7 +2255,7 @@ var refinementMemberEdge = refinementMemberEdgeThm{family.Add(registry.ProofEntr
 						"C.source(snd(«pull leg»(w,k)))=C.source(k) ∧ "+
 						"«leg composite»(«pull leg»(v,k))=C.compose(«leg composite»(v),k) ∧ "+
 						"«leg composite»(«pull leg»(w,k))=C.compose(«leg composite»(v),k)",
-					By(given, kArrow, covers[0], refinementPullLeg.At(C, S, v, k), refinementPullLeg.At(C, S, w, k)))
+					By(given, kArrow, cat, refinementPullLeg.At(C, S, v, k), refinementPullLeg.At(C, S, w, k)))
 				memberArrowV := c.Have(
 					"the member of v is a morphism",
 					"fst(v)∈C.morphisms",
@@ -2322,7 +2265,7 @@ var refinementMemberEdge = refinementMemberEdgeThm{family.Add(registry.ProofEntr
 					"C.compose(snd(v),k)∈C.morphisms ∧ "+
 						"C.source(C.compose(snd(v),k))=C.source(k) ∧ "+
 						"C.target(C.compose(snd(v),k))=C.source(fst(v))",
-					By(given, kArrow, category.CompositeMorphism.Read(covers[0]).AsFact().At(k, g)))
+					By(given, kArrow, category.CompositeMorphism.Read(cat).AsFact().At(k, g)))
 				lawV := c.Conjuncts(
 					c.Have(
 						"the gluing laws hold at the member of v",
@@ -2349,14 +2292,14 @@ var refinementMemberEdge = refinementMemberEdgeThm{family.Add(registry.ProofEntr
 										c.Have(
 											"the three legs have one composite in either order",
 											"C.compose(fst(v),C.compose(snd(v),k))=C.compose(«leg composite»(v),k)",
-											By(given, kArrow, memberArrowV, category.Assoc.Read(covers[0]).AsFact().At(k, g, f))),
+											By(given, kArrow, memberArrowV, category.Assoc.Read(cat).AsFact().At(k, g, f))),
 										pairs.Fst.At(h, l),
 										pairs.Snd.At(h, l))),
 								lawV[1].At(c.TermAs[M]("C.compose(snd(v),k)"), p))),
 						c.Have(
 							"successive restrictions are the composite restriction",
 							"res(k,«v value»)=res(C.compose(snd(v),k),u(fst(v)))",
-							By(given, kArrow, memberLaw.At(f), setLaws[3].At(k, g, c.TermAs[D]("u(fst(v))"))))))
+							By(given, kArrow, memberLaw.At(f), setLaws.TwoSteps.At(k, g, c.TermAs[D]("u(fst(v))"))))))
 				memberArrowW := c.Have(
 					"the member of w is a morphism",
 					"fst(w)∈C.morphisms",
@@ -2366,7 +2309,7 @@ var refinementMemberEdge = refinementMemberEdgeThm{family.Add(registry.ProofEntr
 					"C.compose(snd(w),k)∈C.morphisms ∧ "+
 						"C.source(C.compose(snd(w),k))=C.source(k) ∧ "+
 						"C.target(C.compose(snd(w),k))=C.source(fst(w))",
-					By(given, kArrow, category.CompositeMorphism.Read(covers[0]).AsFact().At(k, g1)))
+					By(given, kArrow, category.CompositeMorphism.Read(cat).AsFact().At(k, g1)))
 				lawW := c.Conjuncts(
 					c.Have(
 						"the gluing laws hold at the member of w",
@@ -2393,14 +2336,14 @@ var refinementMemberEdge = refinementMemberEdgeThm{family.Add(registry.ProofEntr
 										c.Have(
 											"the three legs have one composite in either order",
 											"C.compose(fst(w),C.compose(snd(w),k))=C.compose(«leg composite»(w),k)",
-											By(given, kArrow, memberArrowW, category.Assoc.Read(covers[0]).AsFact().At(k, g1, f1))),
+											By(given, kArrow, memberArrowW, category.Assoc.Read(cat).AsFact().At(k, g1, f1))),
 										pairs.Fst.At(h, l),
 										pairs.Snd.At(h, l))),
 								lawW[1].At(c.TermAs[M]("C.compose(snd(w),k)"), p))),
 						c.Have(
 							"successive restrictions are the composite restriction",
 							"res(k,«w value»)=res(C.compose(snd(w),k),u(fst(w)))",
-							By(given, kArrow, memberLaw.At(f1), setLaws[3].At(k, g1, c.TermAs[D]("u(fst(w))"))))))
+							By(given, kArrow, memberLaw.At(f1), setLaws.TwoSteps.At(k, g1, c.TermAs[D]("u(fst(w))"))))))
 				restrict := c.Have(
 					"restriction is linear over the pulled edge source",
 					"module_homomorphism(R,«N»(v),«N»(«pull leg»(v,k)),res(k))",
@@ -2574,7 +2517,6 @@ var refinementReflectCoboundary = refinementReflectCoboundaryThm{family.Add(regi
 								"overlap_delete(t,1)=«single»(snd(t,0)) ∧ "+
 								"overlap_source(C,t)=C.source(snd(snd(t,0)))",
 							By(
-								Normalized,
 								shape,
 								pairs.PairEta.At(v),
 								pairs.PairEta.At(w),
@@ -2584,7 +2526,6 @@ var refinementReflectCoboundary = refinementReflectCoboundaryThm{family.Add(regi
 							"«built cochain»(overlap_delete(t,0))=res(snd(snd(t,1)),«chosen sections»(fst(snd(t,1)))) ∧ "+
 								"«built cochain»(overlap_delete(t,1))=res(snd(snd(t,0)),«chosen sections»(fst(snd(t,0))))",
 							By(
-								Normalized,
 								shape,
 								faces,
 								pairs.PairEta.At(v),
@@ -2594,7 +2535,6 @@ var refinementReflectCoboundary = refinementReflectCoboundaryThm{family.Add(regi
 						d.Show(
 							"the local difference is the original cocycle edge",
 							By(
-								Normalized,
 								given,
 								choices,
 								shape,
@@ -2615,8 +2555,7 @@ var refinementReflectCoboundary = refinementReflectCoboundaryThm{family.Add(regi
 						d.Show(
 							"the differential and the normalized cochain both vanish there",
 							Simp(
-								Fwd(cech_complex.SiteCechComplexDef),
-								Fwd(chain_complex.ComplexDifferentialDef),
+								Fwd(cech_complex.SiteCechComplexDifferential),
 								Fwd(cech_complex.SiteCechDifferentialDef),
 								Fwd(eq),
 								Fwd(off)),
@@ -2752,13 +2691,7 @@ var CechRefinementFirstInjective = cechRefinementFirstInjectiveThm{family.Add(re
 					"choose its primitive on S'",
 					"∃β:(prod(num, num → prod(M, M)) → D). "+
 						"    β ∈ site_cech_terms(C, F, res, S', 0) ∧ «cech»(S').d(0, β) = «map degree»(1, α)",
-					BySets(
-						mapped,
-						successor,
-						cochain_complex.CoboundariesSucc.Read(target).AsFact().At(zero),
-						cech_complex.SiteCechComplexDef.At(R, C, F, res, SPrime),
-						chain_complex.ComplexTermsDef,
-						set_basic.InImage))
+					BySets(mapped, successor, cochain_complex.CoboundariesSucc.Read(target).AsFact().At(zero)))
 				_, descended := c.ObtainAs[Fun[overlapTuple, D]](
 					"descend the primitive to S",
 					"∃γ:(prod(num, num → prod(M, M)) → D). "+
@@ -2772,19 +2705,13 @@ var CechRefinementFirstInjective = cechRefinementFirstInjectiveThm{family.Add(re
 				boundary := c.Have(
 					"so α is a coboundary on S",
 					"α ∈ coboundaries(«cech»(S), 1)",
-					BySets(
-						descended,
-						successor,
-						cochain_complex.CoboundariesSucc.Read(source).AsFact().At(zero),
-						cech_complex.SiteCechComplexDef.At(R, C, F, res, S),
-						chain_complex.ComplexTermsDef,
-						set_basic.InImage))
+					BySets(descended, successor, cochain_complex.CoboundariesSucc.Read(source).AsFact().At(zero)))
 				c.Show(
 					"and its class is zero",
 					By(representative, boundary, cochain_complex.CohomologyClassEq.Read(source).AsFact().At(one)))
 			}))
 		b.Show(
 			"a linear map sending only the zero class to zero is injective",
-			By(Normalized, classes, reflection, module_homomorphism.ZeroKernelInjective.Read(linear)))
+			By(classes, reflection, module_homomorphism.ZeroKernelInjective.Read(linear)))
 	}),
 })}

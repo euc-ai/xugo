@@ -2,7 +2,7 @@ package boolean_degree
 
 import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/multilinear_polynomial"
-	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/registry"
 )
 

@@ -14,8 +14,8 @@ package lattice
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/vector/dot"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
 	"github.com/euc-ai/xugo/library/registry"
@@ -31,7 +31,7 @@ var DotPosLe = dotPosLeThm{family.Add(registry.ProofEntry{
 	Key:  "prop_7c0757fb372c5719",
 	Build: family.Theorem("∀n:num. ∀u:(num → int). &0 ≤ ⟪u, u⟫_n",
 		func(a *Argument, n *Expr[Nat], u *Vec[Int, DimN]) {
-			a.Do(Simp(int_construction.InReals, Fwd(DotBridge)))
+			a.Do(Simp(real_int.InReals, Fwd(DotBridge)))
 			image := a.VecAs[Real, DimN]("vec_of_int(u)")
 			a.Show(
 				"the real form of the image is positive semidefinite",
@@ -55,7 +55,7 @@ var NullVectorOrthogonal = nullVectorOrthogonalThm{family.Add(registry.ProofEntr
 		Conclusion: "⟪u, v⟫_n = &0",
 	},
 		func(a *Argument, n *Expr[Nat], u, v *Vec[Int, DimN]) {
-			a.Do(Simp(int_construction.InReals, Fwd(DotBridge)))
+			a.Do(Simp(real_int.InReals, Fwd(DotBridge)))
 			imageU := a.VecAs[Real, DimN]("vec_of_int(u)")
 			imageV := a.VecAs[Real, DimN]("vec_of_int(v)")
 			a.Show(
@@ -86,6 +86,6 @@ var DotEqZero = dotEqZeroThm{family.Add(registry.ProofEntry{
 				By(NullVectorOrthogonal))
 			a.Show(
 				"and the generic law does the rest",
-				By(nullOrthogonal, dot.Definite.Read(int_real_lift.CommRing).At(proof.Inhabit(u, member))))
+				By(nullOrthogonal, dot.Definite.Read(int_ring.CommRing).At(proof.Inhabit(u, member))))
 		}),
 })}

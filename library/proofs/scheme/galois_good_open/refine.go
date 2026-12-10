@@ -309,7 +309,7 @@ var InvariantChartAway = invariantChartAwayThm{family.Add(registry.ProofEntry{
 					"so the fact applies",
 					By(inAutomorphisms, given[1], given[2], shifted.At(s, h, x)))
 			}))
-		domain := integral_domain.FieldIntegralDomain.Read(M)
+		domain := field.FieldIntegralDomain.Read(M)
 		member := a.Have(
 			"The invariant chart is its invariant members",
 			"∀X:set(A). ∀x:A. "+

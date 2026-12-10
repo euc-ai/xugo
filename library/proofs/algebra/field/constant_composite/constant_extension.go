@@ -14,7 +14,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/perfect_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
@@ -183,7 +182,7 @@ var ConstantExtensionDegree = constantExtensionDegreeThm{family.Add(registry.Pro
 			m := a.TermAs[FieldOps[A]]("M")
 			zero := a.TermAs[A]("M.zero")
 			carrier := a.TermAs[Set[A]]("M.carrier")
-			domain := integral_domain.FieldIntegralDomain.Read(M)
+			domain := field.FieldIntegralDomain.Read(M)
 			θm := a.MemberOf[on.M](θ, θIn)
 			g, gDef := a.LetAs[Fun[Nat, A]]("g", "minimal_polynomial(M, k, θ)")
 			h, hDef := a.LetAs[Fun[Nat, A]]("h", "minimal_polynomial(M, K, θ)")

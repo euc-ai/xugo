@@ -18,7 +18,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -1395,46 +1394,19 @@ var FieldEmbeddingPolynomials = fieldEmbeddingPolynomialsThm{family.Add(registry
 					over,
 					polynomial.PolynomialOverDef.At(a.TermAs[A]("R.zero"), k, p),
 					polynomial.PolynomialOverDef.At(a.TermAs[B]("S.zero"), a.TermAs[Set[B]]("image(ι, k)"), q)))
+			carrier := a.TermAs[Set[A]]("R.carrier")
 			degree := a.Have(
-				"injectivity preserves the least support bound",
+				"injectivity on R, which holds zero and the coefficients of p, preserves the degree",
 				"injective_on(R.carrier, ι) ⇒ polynomial_degree(q) = polynomial_degree(p)",
-				Derive(func(b *Argument) {
-					injective := b.Assume()
-					backward := b.Have(
-						"a mapped zero coefficient was already zero",
-						"∀n:num. vec⟨n⟩(q) ⇒ vec⟨n⟩(p)",
-						Derive(func(c *Argument) {
-							n := c.FixAs[Nat]("n")
-							bound := c.Assume()
-							c.Show(
-								"injectivity reflects vanishing beyond the bound",
-								By(
-									coefficients,
-									zero,
-									qDef,
-									injective,
-									bound,
-									comm_ring.ZeroIn.Read(R),
-									vec_space.VecDef.At(c.TermAs[B]("S.zero"), c.VecAt[B](n, "q")),
-									vec_space.VecDef.At(c.TermAs[A]("R.zero"), c.VecAt[A](n, "p")),
-									functions.InjectiveOnDef.At(c.TermAs[Set[A]]("R.carrier"), ι)))
-						}))
-					bounds := b.Have(
-						"the two degrees bound each other",
-						"polynomial_degree(q) ≤ polynomial_degree(p) ∧ polynomial_degree(p) ≤ polynomial_degree(q)",
-						By(
-							forward.At(b.TermAs[Nat]("suc(polynomial_degree(p))")),
-							backward.At(b.TermAs[Nat]("suc(polynomial_degree(q))")),
-							over,
-							mappedOver,
-							polynomial.DegreeVec.At(b.TermAs[A]("R.zero"), k, p),
-							polynomial.DegreeVec.At(b.TermAs[B]("S.zero"), b.TermAs[Set[B]]("image(ι, k)"), q),
-							polynomial.DegreeLeast.At(b.TermAs[B]("S.zero"), q, b.TermAs[Nat]("polynomial_degree(p)")),
-							polynomial.DegreeLeast.At(b.TermAs[A]("R.zero"), p, b.TermAs[Nat]("polynomial_degree(q)"))))
-					b.Show(
-						"the degrees agree",
-						ByArith(bounds))
-				}))
+				By(
+					Normalized,
+					inside,
+					over,
+					zero,
+					qDef,
+					comm_ring.ZeroIn.Read(R),
+					polynomial.PolynomialOverMono.At(a.TermAs[A]("R.zero"), k, carrier, p),
+					polynomial.PolynomialMapDegree.At(ι, a.TermAs[A]("R.zero"), a.TermAs[B]("S.zero"), carrier, p)))
 			a.Show(
 				"support and degree give the coefficient image statement",
 				By(degree, mappedOver))
@@ -2076,10 +2048,10 @@ var FieldEmbeddingsFinite = fieldEmbeddingsFiniteThm{family.Add(registry.ProofEn
 						base,
 						algebraic,
 						At(MinimalPolynomialSpec, ambient, K, s),
-						integral_domain.FieldIntegralDomain.Read(M),
-						polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(M)).At(minimal),
+						field.FieldIntegralDomain.Read(M),
+						polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(M)).At(minimal),
 						polynomial.PolynomialOverMono.At(zero, K, b.TermAs[Set[A]]("M.carrier"), minimal),
-						polynomial_roots.RootBound.Read(integral_domain.FieldIntegralDomain.Read(M)).At(minimal)))
+						polynomial_roots.RootBound.Read(field.FieldIntegralDomain.Read(M)).At(minimal)))
 			}))
 		conjugates := a.Have(
 			"an embedding over K carries each member of L to a root of its minimal polynomial",

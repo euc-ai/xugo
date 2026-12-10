@@ -140,19 +140,14 @@ var TorusQuotient = torusQuotientThm{family.Add(registry.ProofEntry{
 			"image(«torus», set_cross(⟦&0, &1⟧, ⟦&0, &1⟧)) = "+
 				"set_cross(euclidean_sphere(1), euclidean_sphere(1))",
 			By(into, onto, set_order.SubsetAntisym, set_basic.SubsetDef))
-		circlePoints := a.Have(
-			"the points of the circle are the plane's points on the unit circle",
-			"⋃euclidean_sphere_topology(1) = euclidean_sphere(1)",
-			circleSpaceDef.Rw(),
-			BySets(
-				topological_space.SubtopologySpace.At(plane, sphere),
-				euclidean_topology.EuclideanSpace.At(two),
-				UnitCircleEquation))
 		onTorus := a.Have(
-			"which are the points of the torus",
+			"which are the points of the torus, the points of the circle being those of the unit circle",
 			"image(«torus», set_cross(⟦&0, &1⟧, ⟦&0, &1⟧)) = "+
 				"⋃product_topology(euclidean_sphere_topology(1), euclidean_sphere_topology(1))",
-			By(rectangle, circlePoints, product_topology.ProductSpace.At(circleSpace, circleSpace)))
+			By(
+				rectangle,
+				euclidean_topology.SphereSpace.At(a.TermAs[Nat]("1")),
+				product_topology.ProductSpace.At(circleSpace, circleSpace)))
 		sameImage := a.Have(
 			"two pairs have the same image exactly when both coordinates differ by integers",
 			"∀p q:prod(real, real). "+

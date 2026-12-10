@@ -16,6 +16,7 @@ with operations in `cohomology_module(Q,n)`.
 | `CochainMapDef`, `CochainHomotopyDef`, `CohomologyMapDef` | cochain maps, cochain homotopies, the map on cohomology |
 | `CochainHomotopyEquivalenceDef` | `cochain_homotopy_equivalence(R, Q, Q', f, g)` ⇔ cochain maps both ways, both composites cochain homotopic to the identities |
 | `CochainCoboundaryIn` | the coboundary maps `Q.terms(n)` into `Q.terms(n + 1)` (`coboundary_values.go`) |
+| `CochainMapIn` | a law of cochain_map: a cochain map carries each term of its source into the term of its target in the same degree |
 | `CoboundariesSucc` | `coboundaries(Q, n+1) = image(Q.d(n), Q.terms(n))` |
 | `CocyclesSubmodule` | cocycles form a submodule of `Q.terms(n)` |
 | `CoboundariesSubsetCocycles` | `coboundaries(Q, n) ⊆ cocycles(Q, n)` |
@@ -60,6 +61,7 @@ with operations in `cohomology_module(Q,n)`.
 | `CocycleOwnClass`, `CohomologyClassOfMember` | a cocycle lies in its own class, and a member of a class is a cocycle whose class it is (`cocycle_representatives.go`) |
 | `CohomologyClassRepresentative` | every class has a cocycle in it |
 | `DegreeZeroClassSingleton` | in degree 0 the class of a cocycle is the cocycle alone |
+| `DegreeZeroClassImage` | a cochain map carries the degree-zero class of a cocycle to the degree-zero class of its image |
 | `CohomologyMapRepresentative` | a cochain map carries a member of a class into the image class |
 | `CohomologyInducedIsomorphism` | a linear map on the cocycles, onto with the coboundaries for kernel, induces an isomorphism from cohomology, computed on any member of a class |
 | `CohomologyMapClass`, `CohomologyMapZero` | a cochain map carries classes to classes and the zero class to the zero class |
@@ -71,3 +73,6 @@ with operations in `cohomology_module(Q,n)`.
 | `IsomorphicCohomologyExact` | two complexes with isomorphic cohomology in degree n are exact there together |
 | `CohomologyZeroCocycles` | taking classes is an isomorphism of the degree-zero cocycles of a cochain complex onto its zeroth cohomology |
 | `CohomologyZeroInducedIsomorphism` | an isomorphism from the 0-cocycles onto a module induces one from the cohomology in degree zero (`row_comparison.go`) |
+| `QuotientComplexDef`, `QuotientComplexClassDef`, `QuotientComplexMapDef` | `quotient_complex(Q, N)`, the quotient of a complex by a family N of subsets on the graded host `num → set(B)`: a class of degree n holds a coset of `N(n)` at n and `N(m)` at every other degree m; `quotient_complex_class(Q, N, n, u)`, the class of u; `quotient_complex_map(Q', N', g, n, γ)`, the map of quotients a map g of the complexes induces (`quotient_complex.go`) |
+| `CochainSubcomplexDef` | `cochain_subcomplex(R, Q, N)`: N is a subcomplex of the cochain complex Q — Q a cochain complex, each `N(n)` a submodule of `complex_module(Q, n)`, and `Q.d(n)` carrying `N(n)` into `N(n + 1)` |
+| `QuotientCochainComplex` | for a subcomplex N of a cochain complex Q (`cochain_subcomplex(R, Q, N)`), `quotient_complex(Q, N)` is a cochain complex and taking classes is a cochain map onto it with kernel `N(n)` in degree n; a cochain map g carrying N into a subcomplex N′ of Q′ induces the cochain map `λn. quotient_complex_map(Q′, N′, g, n)` of the quotients, which takes the class of u to the class of `g(n, u)` — card |

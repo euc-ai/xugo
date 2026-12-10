@@ -5,7 +5,7 @@ places the constructions in an ordering. This chapter is about what the
 constructions do to *each other*, and it speaks in equations: `s ∪ t =
 t ∪ s`, `𝕌 ∖ (𝕌 ∖ s) = s`, `⋃{s, t} = s ∪ t`.
 
-Sixty-one members, in five files.
+Sixty-four members, in two files.
 
 ## ∪ and ∩ make a lattice, and ∅ and 𝕌 are its units
 
@@ -116,3 +116,8 @@ chapter has had reason to state.
 set of indexed families that all agree with it on Q: on Q the union of
 their values is the one common value, and off Q the family takes its
 prescribed values.
+
+**IndexedUnionsCongruence** is the congruence of an indexed union:
+`⋃{F(j) | j | P(j)}` reads F only at the indices with P(j), so two
+families that agree there have one union — a pointwise agreement becomes
+an equality of unions without opening either union into memberships.

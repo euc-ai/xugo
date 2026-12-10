@@ -170,3 +170,43 @@ func TestByReplay_TheExactPassClosesWhereTheBareKeyMisses(t *testing.T) {
 	require.Equal(t, 1, rowless.missed, "the first of them the store does not hold")
 	require.Positive(t, normalized(env))
 }
+
+// renamedChainFixture is groundChainFixture with its free variable a
+// spelled b: another spelling of the leaf, with other clauses and the
+// same certificate key.
+func renamedChainFixture(t *testing.T) Prop {
+	t.Helper()
+	a, b := ext.Var("a", TypeInd), ext.Var("b", TypeInd)
+	return core.PropTermInst(groundChainFixture(t), core.MakeTermSubst(a.Core().(core.VarTerm), b.Core()))
+}
+
+// TestExactKey_ACertificateReadByItsKeyGetsARowForThatSpelling: a leaf
+// whose certificate another spelling recorded has no row, so its first
+// reading computes the key, and that reading writes the row: the
+// certificate then has one for each spelling that read it. The next
+// reading of the spelling finds the certificate by the row, with no key
+// computed, and closes on it under its own names.
+func TestExactKey_ACertificateReadByItsKeyGetsARowForThatSpelling(t *testing.T) {
+	recorded := recordBare(t, groundChainFixture(t))
+	renamed := renamedChainFixture(t)
+	require.Len(t, recorded.ExactKeys(), 1, "the fixture: a row for the recorded spelling alone")
+
+	first := &askCountingStore{MemoryCNFStore: recorded}
+	env := strictReplayOn(t, first)
+	n := CreateGoalStack(renamed)
+	require.True(t, ApplyByStep(n, env, t.Context(), groundBySpec(renamed)), "the other spelling closes by the certificate's key")
+	require.True(t, n.Proved())
+	require.Positive(t, first.exactMissed, "its refute prop has no row")
+	require.Positive(t, normalized(env), "so the key is computed")
+	require.Len(t, recorded.ExactKeys(), 2, "and the reading leaves the row for this spelling")
+	require.Len(t, recorded.Proofs(), 1, "beside the one certificate")
+
+	second := &askCountingStore{MemoryCNFStore: recorded}
+	env = strictReplayOn(t, second)
+	n = CreateGoalStack(renamed)
+	require.True(t, ApplyByStep(n, env, t.Context(), groundBySpec(renamed)), "the next reading closes on the row")
+	require.True(t, n.Proved())
+	require.Zero(t, second.exactMissed)
+	require.Equal(t, 1, second.asked, "one certificate is read")
+	require.Zero(t, normalized(env), "with no key computed")
+}

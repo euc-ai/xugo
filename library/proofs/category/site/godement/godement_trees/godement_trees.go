@@ -483,26 +483,7 @@ var GodementPullTrees = godementPullTreesThm{family.Add(registry.ProofEntry{
 				},
 				Conclusion: "«pushLift»(f, q) ∈ godement_lifts(X, P, C.target(f))",
 			},
-			Derive(func(c *Argument) {
-				all := c.Have(
-					"read the push-forward of the lift copresheaf",
-					Statement{
-						Binders: "∀f:M. ∀q:prod(I, Z).",
-						Hypotheses: []string{
-							"f ∈ C.morphisms",
-							"q ∈ godement_lifts(X, P, C.source(f))",
-						},
-						Conclusion: "«pushLift»(f, q) ∈ godement_lifts(X, P, C.target(f))",
-					},
-					By(
-						lifts,
-						site_points.SiteCopresheafDef.At(C, c.TermAs[Fun[A, Set[pointLift]]]("godement_lifts(X,P)"),
-							c.TermAs[Fun2[M, pointLift, pointLift]]("«pushLift»"))))
-				q := c.FixAs[pointLift]("q")
-				c.Show(
-					"use the push-forward of the given morphism",
-					By(h[2], c.Assume(), all.At(f, q)))
-			}))
+			By(h[2], site_points.CopresheafPushes.Read(lifts)))
 		sameIndex := b.Have(
 			"the pushed lift retains its point index",
 			"∀q:prod(I,Z). fst(«pushLift»(f,q))=fst(q)",
@@ -658,26 +639,21 @@ var GodementTreeOwnClass = godementTreeOwnClassThm{family.Add(registry.ProofEntr
 			"each member of the family is a point",
 			"the coefficient presheaf",
 			"the tree is valid")
-		carriers := b.TermAs[Fun[A, Set[D]]]("λW:A. F(W).carrier")
 		presheaf := site.ModulePresheafSets.Read(hs[1])
-		cat := b.Have(
-			"the underlying category is defined",
-			"category(C)",
-			By(presheaf, site.SitePresheafDef.At(C, carriers, res)))
+		cat := site.PresheafCategory.Read(presheaf)
 		points := b.Have(
 			"the lift actions are copresheaves",
 			"∀i:I. i∈X ⇒ site_copresheaf(C,P(i),a(i))",
 			Derive(func(c *Argument) {
 				c.FixAs[I]("i")
+				lifts, push := c.TermAs[Fun[A, Set[Z]]]("P(i)"), c.TermAs[Fun2[M, Z, Z]]("a(i)")
 				c.Show(
 					"each active index is a point",
 					By(
 						c.Assume(),
 						hs[0],
-						site_points.SitePointDef.At(
-							C, J, c.TermAs[Fun[A, Set[Z]]]("P(i)"), c.TermAs[Fun2[M, Z, Z]]("a(i)")),
-						site_points.FilteringCopresheaf.At(
-							C, c.TermAs[Fun[A, Set[Z]]]("P(i)"), c.TermAs[Fun2[M, Z, Z]]("a(i)"))))
+						site_points.SitePointFiltering.At(C, J, lifts, push),
+						site_points.FilteringFunctor.At(C, lifts, push)))
 			}))
 		o := b.TermAs[Fun[liftPath, A]]("«treeObjects»")
 		z := b.TermAs[Fun[liftPath, Z]]("«treeLifts»")
@@ -751,8 +727,12 @@ var GodementTreeOwnClass = godementTreeOwnClassThm{family.Add(registry.ProofEntr
 						local[0],
 						local[1],
 						points.At(idx),
-						site_points.SiteCopresheafDef.At(C, c.TermAs[Fun[A, Set[Z]]]("P(fst(snd(c,L-1)))"),
-							c.TermAs[Fun2[M, Z, Z]]("a(fst(snd(c,L-1)))"))))
+						site_points.CopresheafIdentity.At(
+							C,
+							c.TermAs[Fun[A, Set[Z]]]("P(fst(snd(c,L-1)))"),
+							c.TermAs[Fun2[M, Z, Z]]("a(fst(snd(c,L-1)))"),
+							V,
+							c.TermAs[Z]("fst(snd(τ(c)))"))))
 				identityOnSection := c.Have(
 					"at full length the identity arrow fixes the section and the combination is trivial",
 					Statement{
@@ -772,11 +752,11 @@ var GodementTreeOwnClass = godementTreeOwnClassThm{family.Add(registry.ProofEntr
 						fixed := d.Have(
 							"restriction along the identity fixes the section",
 							"res(C.identity(fst(τ(c))),snd(snd(τ(c))))=snd(snd(τ(c)))",
-							By(presheaf, local[0], section, site.SitePresheafDef.At(C, carriers, res)))
+							By(local[0], section, site.PresheafIdentity.Read(presheaf).AsFact().At(V, s)))
 						mod := d.Have(
 							"the sections at the leaf form a module",
 							"module_on(R,F(fst(τ(c))))",
-							By(hs[1], local[0], site.ModuleSitePresheafDef.At(R, C, F, res)))
+							By(local[0], site.ModulePresheafModule.Read(hs[1]).AsFact().At(V)))
 						add := module.AddGroupOn.Read(mod)
 						d.Show(
 							"the unit coefficient adds the original section and zero",

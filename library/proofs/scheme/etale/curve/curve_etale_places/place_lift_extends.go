@@ -49,49 +49,17 @@ var unitChartPlaceWhole = unitChartPlaceWholeThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "O = «separableField».carrier",
 	}, func(a *Argument, curveFact Fact, O, C *Expr[Set[A]], isPlace, isChart, units Fact) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		line := geometric_curve.ReadGeometricOverLine(a, curveFact)
+		fieldRing, G, closure := etale.Ring, etale.Geometric, etale.Closure
 		ambientOps := a.TermAs[FieldOps[A]]("X.ambient")
-		fieldRing := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		G := a.TermAs[Set[A]]("«geometricField»")
-		closure := a.TermAs[Set[A]]("separable_closure(X.ambient, «geometricField»)")
-		line := a.Conjuncts(
-			a.Have(
-				"the geometric function field is a subfield of M, the function field of a curve over its line",
-				"subfield(X.ambient, «geometricField») ∧ "+
-					"field_on(«geometricFunctionField») ∧ "+
-					"curve_over_line(«geometricFunctionField», "+
-					"    algebraic_elements(X.ambient, X.constants), "+
-					"    X.coordinate, "+
-					"    «geometricChart0», "+
-					"    «geometricChart1», "+
-					"    «geometricOverlap»)",
-				By(
-					M,
-					curveX.Subfield,
-					curveX.Smooth,
-					geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t))),
-			"the geometric function field is a subfield of M",
-			"it is a field",
-			"the function field of a curve over its line")
-		ambient := a.Have(
-			"the ambient field is a field",
-			"field_on(«separableField»)",
-			By(curve_etale_objects.SeparableFieldOn.Read(curveFact)))
 		subfieldG := a.Have(
 			"the geometric function field is a subfield of the ambient field, its separable closure in M",
 			"subfield(«separableField», «geometricField») ∧ «geometricField» ⊆ «separableField».carrier",
 			By(
-				line[0],
-				curveX.Closed,
-				separable_closure.SeparableClosureUnion.Read(M).At(G),
+				line.Subfield,
+				line.Curve.Closed,
+				separable_closure.SeparableClosureUnion.Read(line.Curve.Ambient).At(G),
 				field.SubfieldRestrict.At(ambientOps, closure, G)))
 		place := a.Conjuncts(
 			a.Unfolded(
@@ -110,13 +78,13 @@ var unitChartPlaceWhole = unitChartPlaceWholeThm{family.Add(registry.ProofEntry{
 					"fraction_field_carrier(field_ring(«geometricFunctionField»), C)",
 					By(
 						isChart,
-						line[2],
-						algebraic_curve.FractionFieldBothCharts.Read(line[1]).At(
-							a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)"),
-							a.TermAs[Set[A]]("«geometricChart0»"),
-							a.TermAs[Set[A]]("«geometricChart1»"),
-							a.TermAs[Set[A]]("«geometricOverlap»"),
-							t))),
+						line.OverLine,
+						algebraic_curve.FractionFieldBothCharts.Read(line.Field).At(
+							line.ClosedConstants,
+							line.Chart0,
+							line.Chart1,
+							line.Overlap,
+							line.Coordinate))),
 				field.FractionFieldCarrierDef),
 			"C lies in the geometric function field",
 			"and each member of it is a fraction of C")
@@ -144,7 +112,7 @@ var unitChartPlaceWhole = unitChartPlaceWholeThm{family.Add(registry.ProofEntry{
 						place[0],
 						units.At(den),
 						ring_ideal.RingUnitDef,
-						valuation_ring.SubringUnitInverse.Read(ambient).At(O, den)))
+						valuation_ring.SubringUnitInverse.Read(etale.Field).At(O, den)))
 				numerator := b.Have(
 					"a lies in O, as zero or as a unit",
 					"a ∈ O",
@@ -161,7 +129,7 @@ var unitChartPlaceWhole = unitChartPlaceWholeThm{family.Add(registry.ProofEntry{
 				quotient := b.Have(
 					"so x is a/b",
 					"x = a * «separableField».inv(b)",
-					ByArith(ambient, members, parts[2], parts[3]))
+					ByArith(etale.Field, members, parts[2], parts[3]))
 				b.Show(
 					"a product of members of O",
 					By(
@@ -195,10 +163,10 @@ var unitChartPlaceWhole = unitChartPlaceWholeThm{family.Add(registry.ProofEntry{
 						algebraic,
 						place[0],
 						place[1],
-						integral_element.AlgebraicIntegral.Read(ambient).At(G, b.MemberOf[on.Any](z, inF)),
+						integral_element.AlgebraicIntegral.Read(etale.Field).At(G, b.MemberOf[on.Any](z, inF)),
 						integral_element.IntegralOverMono.At(fieldRing, G, O, z),
 						integral_element.IntegrallyClosedDef,
-						valuation_ring.ValuationRingIntegrallyClosed.Read(ambient).At(O)))
+						valuation_ring.ValuationRingIntegrallyClosed.Read(etale.Field).At(O)))
 			}))
 		a.Show(
 			"O lies in the ambient field and holds all of it",
@@ -230,15 +198,10 @@ var genericLiftExtends = genericLiftExtendsThm{family.Add(registry.ProofEntry{
 		x *Arrow[A, A],
 		isObject, covers, lifted Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		M, t := curveX.Ambient, curveX.Coordinate
-		F := a.TermAs[FieldOps[A]]("«separableField»")
-		fieldRing := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		M, F, fieldRing, t := etale.Curve.Ambient, etale.Separable, etale.Ring, etale.Coordinate
+		G, closure, chart0, chart1 := etale.Geometric, etale.Closure, etale.Chart0, etale.Chart1
 		zero := a.TermAs[A]("«separableField».zero")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-		G := a.TermAs[Set[A]]("«geometricField»")
-		closure := a.TermAs[Set[A]]("separable_closure(X.ambient, «geometricField»)")
 		fieldU := a.TermAs[Set[A]]("etale_chart_field(«separableField», U)")
 		f, member := a.UnpackAs[etaleArrow](
 			GroupPremises(
@@ -251,10 +214,6 @@ var genericLiftExtends = genericLiftExtendsThm{family.Add(registry.ProofEntry{
 			"into U")
 		fMap := a.TermAs[Fun[A, A]]("f.map")
 		fieldV := a.TermAs[Set[A]]("etale_chart_field(«separableField», f.source)")
-		ambient := a.Have(
-			"the ambient field is a field",
-			"field_on(«separableField»)",
-			By(curve_etale_objects.SeparableFieldOn.Read(curveFact)))
 		arrow := a.Conjuncts(
 			a.Have(
 				"the source of f is an object, and the map of f "+
@@ -280,7 +239,10 @@ var genericLiftExtends = genericLiftExtendsThm{family.Add(registry.ProofEntry{
 		fLift := a.Have(
 			"the map of f is a lift of the generic place to U",
 			"f.map ∈ «placeLifts»(«separableField».carrier, U)",
-			By(fParts[1], fParts[2], curve_etale_objects.EtaleArrowLift.Read(ambient).At(t, chart0, chart1, f)))
+			By(
+				fParts[1],
+				fParts[2],
+				curve_etale_objects.EtaleArrowLift.Read(etale.Field).At(t, chart0, chart1, f)))
 		q, qAgrees := a.UnpackAs[Permutation[A]](
 			GroupPremises(isObject, fLift, GenericLiftAutomorphism.Read(curveFact).At(U, fMap)),
 			"q")
@@ -304,7 +266,8 @@ var genericLiftExtends = genericLiftExtendsThm{family.Add(registry.ProofEntry{
 				"    field_ring(«separableField»), "+
 				"    permutation_map(permutation_inverse(q)))",
 			By(
-				curve_etale_objects.SeparableFieldOn.Read(curveFact),
+				etale.Field,
+				etale.ClosureSubfield,
 				qParts[0],
 				pParts[0],
 				field_automorphism.AutomorphismRingIsomorphism.Read(M).At(G, closure, q),
@@ -341,14 +304,14 @@ var genericLiftExtends = genericLiftExtendsThm{family.Add(registry.ProofEntry{
 				yDef,
 				homs,
 				rings,
-				ambient,
+				etale.Field,
 				ring_homomorphism.RingHomCompose.At(
 					fieldRing,
 					fieldRing,
 					fieldRing,
 					a.TermAs[Fun[A, A]]("permutation_map(permutation_inverse(q))"),
 					a.TermAs[Fun[A, A]]("permutation_map(p)")),
-				field.SubfieldSubring.Read(ambient).At(fieldV),
+				field.SubfieldSubring.Read(etale.Field).At(fieldV),
 				ring_homomorphism.RingHomRestrictSource.At(fieldRing, fieldRing, composite, fieldV),
 				ring_homomorphism.RingHomNormalize.At(
 					a.TermAs[RingOps[A]](
@@ -460,14 +423,10 @@ var liftDeterminedByCentre = liftDeterminedByCentreThm{family.Add(registry.Proof
 				"R = fst(snd(U)) ∧ C = «geometricChart1» ∧ X.ambient.inv(X.coordinate) ∈ O",
 			"c ∈ C ∧ c ≠ «separableField».zero ∧ ¬ring_unit(restrict_ring(field_ring(«separableField»), O), c)",
 			"x ∈ «placeLifts»(O, U) ∧ τ ∈ «placeLifts»(O, U)",
-			"preimage_on(R, x, «nonUnits») = preimage_on(R, τ, «nonUnits»)",
+			"preimage_on(R, x, «nonUnits»(«separableField», O)) = " +
+				"preimage_on(R, τ, «nonUnits»(«separableField», O))",
 		},
 		Conclusion: "x = τ",
-		Abbrev: Abbrev{
-			// The non-units of O.
-			{Name: "nonUnits", Text: "{a:A | " +
-				"    a ∈ O ∧ ¬ring_unit(restrict_ring(field_ring(«separableField»), O), a)}"},
-		},
 	}, func(
 		a *Argument,
 		curveFact Fact,
@@ -478,13 +437,9 @@ var liftDeterminedByCentre = liftDeterminedByCentreThm{family.Add(registry.Proof
 		x, τ *Arrow[A, A],
 		isPlace, isObject, chart, nonUnit, lifts, centres Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		t := curveX.Coordinate
-		F := a.TermAs[FieldOps[A]]("«separableField»")
-		fieldRing := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-		constants := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		F, fieldRing, t, constants := etale.Separable, etale.Ring, etale.Coordinate, etale.ClosedConstants
+		chart0, chart1 := etale.Chart0, etale.Chart1
 		fieldU := a.TermAs[Set[A]]("etale_chart_field(«separableField», U)")
 		bothLifts := a.Conjuncts(
 			lifts,
@@ -562,10 +517,6 @@ var liftDeterminedByCentre = liftDeterminedByCentreThm{family.Add(registry.Proof
 			"O is a subring of the ambient field",
 			"of a nonzero member of the field it or its inverse lies in O",
 			"O holds one of the base's charts")
-		ambient := a.Have(
-			"the ambient field is a field",
-			"field_on(«separableField»)",
-			By(curve_etale_objects.SeparableFieldOn.Read(curveFact)))
 		ringsW := a.Have(
 			"the chart rings of the source are subrings holding the "+
 				"base's charts, inside its function field, a subfield",
@@ -644,30 +595,31 @@ var liftDeterminedByCentre = liftDeterminedByCentreThm{family.Add(registry.Proof
 					z,
 					D),
 				module_record.RestrictRingTwice.At(fieldRing, fieldW, D)))
-		N := a.TermAs[Set[A]]("preimage_on(D, z, «nonUnits»)")
+		N := a.TermAs[Set[A]]("preimage_on(D, z, «nonUnits»(«separableField», O))")
 		prime := a.Have(
 			"the members of D that z sends to non-units of O form a prime ideal of D",
-			"prime_ideal(restrict_ring(field_ring(«separableField»), D), preimage_on(D, z, «nonUnits»))",
+			"prime_ideal(restrict_ring(field_ring(«separableField»), D), "+
+				"    preimage_on(D, z, «nonUnits»(«separableField», O)))",
 			By(
 				place[0],
 				place[1],
 				zOnD,
 				dParts[4],
-				valuation_ring.ValuationCentrePrime.Read(ambient).At(O, D, z)))
+				valuation_ring.ValuationCentrePrime.Read(etale.Field).At(O, D, z)))
 		holdsC := a.Have(
 			"c lies in it: c lies in D and in O, z fixes it, and it is not a unit of O",
-			"c ∈ preimage_on(D, z, «nonUnits»)",
+			"c ∈ preimage_on(D, z, «nonUnits»(«separableField», O))",
 			BySets(nonUnit, dParts[1], dParts[2], zLift[2], chosen))
 		nonzero := a.Have(
 			"so that ideal is not zero",
-			"preimage_on(D, z, «nonUnits») ≠ {«separableField».zero}",
+			"preimage_on(D, z, «nonUnits»(«separableField», O)) ≠ {«separableField».zero}",
 			BySets(holdsC, nonUnit))
 		rational := a.Have(
 			"a nonzero prime ideal of a chart ring of an object has the closed constants as residues",
 			"rational_ideal(field_ring(«separableField»), "+
 				"    algebraic_elements(X.ambient, X.constants), "+
 				"    D, "+
-				"    preimage_on(D, z, «nonUnits»))",
+				"    preimage_on(D, z, «nonUnits»(«separableField», O)))",
 			By(
 				chosen,
 				prime,
@@ -680,7 +632,8 @@ var liftDeterminedByCentre = liftDeterminedByCentreThm{family.Add(registry.Proof
 			Statement{
 				Binders:    "∀u:A.",
 				Hypotheses: []string{"u ∈ R"},
-				Conclusion: "g.map(u) ∈ preimage_on(D, z, «nonUnits») ⇔ h.map(u) ∈ preimage_on(D, z, «nonUnits»)",
+				Conclusion: "g.map(u) ∈ preimage_on(D, z, «nonUnits»(«separableField», O)) ⇔ " +
+					"h.map(u) ∈ preimage_on(D, z, «nonUnits»(«separableField», O))",
 			},
 			Derive(func(b *Argument) {
 				b.FixAs[A]("u")
@@ -699,8 +652,8 @@ var liftDeterminedByCentre = liftDeterminedByCentreThm{family.Add(registry.Proof
 			}))
 		preimages := a.Have(
 			"as sets",
-			"{u:A | u ∈ R ∧ g.map(u) ∈ preimage_on(D, z, «nonUnits»)} = "+
-				"{u:A | u ∈ R ∧ h.map(u) ∈ preimage_on(D, z, «nonUnits»)}",
+			"{u:A | u ∈ R ∧ g.map(u) ∈ preimage_on(D, z, «nonUnits»(«separableField», O))} = "+
+				"{u:A | u ∈ R ∧ h.map(u) ∈ preimage_on(D, z, «nonUnits»(«separableField», O))}",
 			BySets(pulled))
 		base := a.Have(
 			"the closed constants are a subfield of the ambient field inside both charts of the base",
@@ -754,7 +707,7 @@ var liftDeterminedByCentre = liftDeterminedByCentreThm{family.Add(registry.Proof
 						rational,
 						preimages,
 						inR,
-						etale_algebra.StandardEtaleTowerRationalRigid.Read(ambient).At(
+						etale_algebra.StandardEtaleTowerRationalRigid.Read(etale.Field).At(
 							constants,
 							C,
 							R,
@@ -807,11 +760,6 @@ var closedLiftExtends = closedLiftExtendsThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "∃f:morphism_triple(prod(set(A), prod(set(A), set(A))), A → A). ∃y:(A → A). " +
 			"    f ∈ S ∧ y ∈ «placeLifts»(O, f.source) ∧ y ∘ f.map = x",
-		Abbrev: Abbrev{
-			// The non-units of O.
-			{Name: "nonUnits", Text: "{a:A | " +
-				"    a ∈ O ∧ ¬ring_unit(restrict_ring(field_ring(«separableField»), O), a)}"},
-		},
 	}, func(
 		a *Argument,
 		curveFact Fact,
@@ -823,18 +771,11 @@ var closedLiftExtends = closedLiftExtendsThm{family.Add(registry.ProofEntry{
 		x *Arrow[A, A],
 		isPlace, isObject, covers, chart, nonUnit, lifted Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		t := curveX.Coordinate
-		F := a.TermAs[FieldOps[A]]("«separableField»")
-		fieldRing := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		F, fieldRing, t := etale.Separable, etale.Ring, etale.Coordinate
+		chart0, chart1 := etale.Chart0, etale.Chart1
 		fieldU := a.TermAs[Set[A]]("etale_chart_field(«separableField», U)")
-		p := a.TermAs[Set[A]]("preimage_on(R, x, «nonUnits»)")
-		ambient := a.Have(
-			"the ambient field is a field",
-			"field_on(«separableField»)",
-			By(curve_etale_objects.SeparableFieldOn.Read(curveFact)))
+		p := a.TermAs[Set[A]]("preimage_on(R, x, «nonUnits»(«separableField», O))")
 		place := a.Conjuncts(
 			a.Unfolded(
 				a.Have(
@@ -899,19 +840,26 @@ var closedLiftExtends = closedLiftExtendsThm{family.Add(registry.ProofEntry{
 				module_record.RestrictRingTwice.At(fieldRing, fieldU, R)))
 		prime := a.Have(
 			"the centre p of x on R, the members it sends to non-units of O, is a prime ideal of R",
-			"prime_ideal(restrict_ring(field_ring(«separableField»), R), preimage_on(R, x, «nonUnits»))",
-			By(place[0], place[1], xOnR, onR[4], valuation_ring.ValuationCentrePrime.Read(ambient).At(O, R, x)))
+			"prime_ideal(restrict_ring(field_ring(«separableField»), R), "+
+				"    preimage_on(R, x, «nonUnits»(«separableField», O)))",
+			By(
+				place[0],
+				place[1],
+				xOnR,
+				onR[4],
+				valuation_ring.ValuationCentrePrime.Read(etale.Field).At(O, R, x)))
 		holdsC := a.Have(
 			"c lies in p: x fixes c, a non-unit of O",
-			"c ∈ preimage_on(R, x, «nonUnits»)",
+			"c ∈ preimage_on(R, x, «nonUnits»(«separableField», O))",
 			BySets(nonUnit, onR[1], onR[2], lift[2], chart))
 		nonzero := a.Have(
 			"so p is not zero",
-			"preimage_on(R, x, «nonUnits») ≠ {«separableField».zero}",
+			"preimage_on(R, x, «nonUnits»(«separableField», O)) ≠ {«separableField».zero}",
 			BySets(holdsC, nonUnit))
 		maximal := a.Have(
 			"a nonzero prime ideal of a chart ring of an object is maximal",
-			"maximal_ideal(restrict_ring(field_ring(«separableField»), R), preimage_on(R, x, «nonUnits»))",
+			"maximal_ideal(restrict_ring(field_ring(«separableField»), R), "+
+				"    preimage_on(R, x, «nonUnits»(«separableField», O)))",
 			By(
 				chart,
 				prime,
@@ -1043,7 +991,7 @@ var closedLiftExtends = closedLiftExtendsThm{family.Add(registry.ProofEntry{
 				"N is a nonzero ideal of B, B itself or maximal, and the map of f pulls it back to p",
 				"N ≠ {«separableField».zero} ∧ "+
 					"(N = B ∨ maximal_ideal(restrict_ring(field_ring(«separableField»), B), N)) ∧ "+
-					"{u:A | u ∈ R ∧ f.map(u) ∈ N} = preimage_on(R, x, «nonUnits»)",
+					"{u:A | u ∈ R ∧ f.map(u) ∈ N} = preimage_on(R, x, «nonUnits»(«separableField», O))",
 				By(chosen, idealsNonzero, closedQ[0], closedQ[1], pulledBack, point[1], point[2])),
 			"N is not zero",
 			"N is B or a maximal ideal of it",
@@ -1079,12 +1027,21 @@ var closedLiftExtends = closedLiftExtendsThm{family.Add(registry.ProofEntry{
 					a.TermAs[RingOps[A]]("restrict_ring(field_ring(«separableField»), R)"), p),
 				comm_ring.SubringOne.At(fieldRing, R),
 				comm_ring.SubringOne.At(fieldRing, B)))
+		primeN := a.Have(
+			"so N is a prime ideal of B, a subring of the ambient field and so a commutative ring",
+			"prime_ideal(restrict_ring(field_ring(«separableField»), B), N)",
+			By(
+				onB[1],
+				maximalN,
+				comm_ring.SubringRingOn.Read(Read(field.RingOn, etale.Field)).At(B),
+				ring_ideal.MaximalIsPrime.At(
+					a.TermAs[RingOps[A]]("restrict_ring(field_ring(«separableField»), B)"), N)))
 		y, centredAtQ := a.UnpackAs[Fun[A, A]](
 			GroupPremises(
 				isPlace,
 				arrow[2],
 				onB[0],
-				maximalN,
+				primeN,
 				onN[0],
 				onR[2],
 				units,
@@ -1105,7 +1062,7 @@ var closedLiftExtends = closedLiftExtendsThm{family.Add(registry.ProofEntry{
 				curve_etale_objects.PlaceLiftAlongMorphism.At(F, t, chart0, chart1, O, f, y)))
 		through := a.Have(
 			"through the map of f, the centre of y on B is that of x on R",
-			"∀u:A. u ∈ R ⇒ (y(f.map(u)) ∈ «nonUnits» ⇔ f.map(u) ∈ N)",
+			"∀u:A. u ∈ R ⇒ (y(f.map(u)) ∈ «nonUnits»(«separableField», O) ⇔ f.map(u) ∈ N)",
 			Derive(func(b *Argument) {
 				b.FixAs[A]("u")
 				inR := b.Assume()
@@ -1119,7 +1076,8 @@ var closedLiftExtends = closedLiftExtendsThm{family.Add(registry.ProofEntry{
 			}))
 		centres := a.Have(
 			"so x and y after the map of f have one centre on R",
-			"preimage_on(R, x, «nonUnits») = preimage_on(R, y ∘ f.map, «nonUnits»)",
+			"preimage_on(R, x, «nonUnits»(«separableField», O)) = "+
+				"preimage_on(R, y ∘ f.map, «nonUnits»(«separableField», O))",
 			Simp(Fwd(functions.ComposeApply)),
 			BySets(through, onN[2]))
 		same := a.Have(

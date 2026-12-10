@@ -667,7 +667,7 @@ var godementTransportDifferential = godementTransportDifferentialThm{family.Add(
 				faceMap := c.Have(
 					"the source coface is linear at U",
 					"module_homomorphism(R,«source term»(n),«source term»(n+1),«source faces»(n,i))",
-					By(h[2], c.Unfolded(source, site.SiteSheafMapDef)))
+					By(h[2], site.SheafMapLinear.Read(source).AsFact().At(U)))
 				faceIn := c.Have(
 					"the coface lies in the carrier of the next term",
 					"«source faces»(n,i,s)∈«source term»(n+1).carrier",
@@ -2280,8 +2280,8 @@ var godementSupportedCoordinatesIn = godementSupportedCoordinatesInThm{family.Ad
 						presheaf,
 						root,
 						At(godement_terms.GodementLevels, R, C, J, X, P, a, F, res, m),
-						site.ModuleSiteSheafDef.At(R, C, J, terms, restriction),
-						site.ModuleSitePresheafDef.At(R, C, terms, restriction)))
+						site.ModuleSheafPresheaf.At(R, C, J, terms, restriction),
+						site.ModulePresheafModule.At(R, C, terms, restriction, U)))
 				zero := c.Have(
 					"its zero is a class of degree m",
 					"«godementTerm»(m, U).zero ∈ «godementTerm»(m, U).carrier",

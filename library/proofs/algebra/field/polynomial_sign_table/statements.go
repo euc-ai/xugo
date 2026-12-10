@@ -5,7 +5,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/ordered_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/real_closed_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_formula"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
@@ -212,7 +211,7 @@ var SignTableExists = signTableExistsThm{family.Add(registry.ProofEntry{
 						specialized.At(p),
 						given,
 						listing.InSetOfList,
-						polynomial_roots.RootBound.Read(integral_domain.FieldIntegralDomain.Read(fieldF)).At(
+						polynomial_roots.RootBound.Read(field.FieldIntegralDomain.Read(fieldF)).At(
 							b.TermAs[Fun[Nat, A]]("Q(p)"))))
 			}))
 		rootSets := a.Have(

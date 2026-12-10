@@ -15,9 +15,10 @@ For the exact statements, proof status and dependencies, run `xugo query family 
 | `OverlapTuplesDef` | definition | `overlap_tuples(C, S, p)`: the degree p and a sequence of pairs of a member of S and a morphism into its source, the morphisms from one object and with one composite. |
 | `OverlapSourceDef` | definition | `overlap_source(C, t)`: the object a tuple lives over. |
 | `OverlapPullDef` | definition | `overlap_pull(C, t, h)`: a tuple composed with a morphism into its object. |
-| `OverlapDeleteDef` | definition | `overlap_delete(t, i)`: a tuple with its i-th entry deleted, a face. |
+| `OverlapDeleteDef` | definition | `overlap_delete(t, i)`: a tuple with its i-th entry deleted (carrier's `tuple_delete`, cut to the lower degree by `tuple_take`), a face. |
 | `OverlapDecompositionDef` | definition | `overlap_decomposition(C, S, p, N)`: every tuple of degree p factors through exactly one component of N, by exactly one morphism. |
 | `DecomposableCoverageDef` | definition | `decomposable_coverage(C, J)`: a coverage whose covering families have a decomposition in every degree. |
+| `DecomposableCoverageCoverage` | clause | A decomposable coverage is a coverage. |
 | `SiteCechTermsDef` | definition | `site_cech_terms(C, F, res, S, p)`: the families of sections over the tuples of degree p compatible with composition, zero off those tuples. |
 | `SiteCechDifferentialDef` | definition | `site_cech_differential(R, C, F, S, n, α, t)`: the alternating sum of a cochain over the faces of a tuple of degree n + 1. |
 | `SiteCechComplexDef` | definition | `site_cech_complex(R, C, F, res, S)`: one complex record holding every degree, with coordinatewise operations. |
@@ -50,6 +51,8 @@ For the exact statements, proof status and dependencies, run `xugo query family 
 | `CechComponentsLift` | theorem | A family on the components extends to all tuples by restriction along their unique factorizations, with prescribed values outside the degree. |
 | `CechExtendComponentValues` | theorem | Values at the components of a decomposition, natural in the object each component lives over, extend to a cochain. |
 | `CechMapLiftComponents` | theorem | Through a map of presheaves, a cochain whose values at the components lift lifts to a cochain. |
+| `SiteCechComplexTerms` | theorem | The terms of the Čech complex are the Čech cochains: «cech»(S).terms = site_cech_terms(C, F, res, S). |
+| `SiteCechComplexDifferential` | theorem | The differential of the Čech complex is the alternating face sum: «cech»(S).d = site_cech_differential(R, C, F, S). |
 | `SiteCechComplex` | theorem | The Čech complex of a presheaf of modules on a family of morphisms is a cochain complex, and under a decomposition its cochains of degree p are the product of the sections over the components. |
 | `CechDifferentialCochain` | theorem | The differential carries a cochain of degree n to a cochain of degree n + 1. |
 | `CechDifferentialAlternating` | theorem | The differential of the Čech complex is the alternating sum of its cofaces, written in the operations of the complex. |
@@ -57,12 +60,16 @@ For the exact statements, proof status and dependencies, run `xugo query family 
 | `CechCocycleTerms` | theorem | A cocycle of the Čech complex is a cochain of its degree. |
 | `CechCochainMap` | theorem | A map of presheaves of modules induces a cochain map of Čech complexes, applied coordinate by coordinate. |
 | `CechZero` | theorem | For a sheaf, the sections over U are the 0-cocycles on a covering family of U, through the augmentation. |
+| `CechSectionClassDef` | definition | `cech_section_class(R, C, F, res, S)`: the class in degree-0 Čech cohomology on S of a section, the class of its augmentation. |
+| `CechZeroSections` | theorem | For a sheaf on a covering family S of U, the class of a section is an isomorphism of the sections over U onto the Čech cohomology of degree 0. |
+| `CechZeroSectionsNaturality` | theorem | A map of presheaves carries the class of a section on S to the class of its image. |
 | `OverlapZeroTupleCoordinates` | theorem | A tuple of degree zero is one member of the family with one morphism into its source. |
 | `OverlapZeroTuplePrecompose` | theorem | The pullback along h of the degree-zero tuple of f with g is the degree-zero tuple of f with g ∘ h. |
 | `OverlapZeroTupleIdentityPull` | theorem | The degree-zero tuple of a member f with the identity of its source is a tuple over that source, and its pullback along g is the degree-zero tuple of f with g. |
 | `OverlapDeleteMembers` | theorem | Deleting one entry from two tuples of one degree with the same members leaves tuples with the same members. |
 | `CechPresheafShortExact` | theorem | A sequence of presheaves of modules that is short exact over every object (`short_exact_modules`) gives a short exact sequence of Čech complexes on a family with a decomposition in every degree. |
 | `CechPresheafShortExactOnComponents` | theorem | The same from a sequence left exact over every object and onto over the components of a decomposition in each degree. |
+| `CechSheafShortExactOnComponents` | theorem | A short exact sequence of sheaves whose projection is onto at the components of a decomposition in each degree gives a short exact sequence of Čech complexes on S. |
 | `CechAugmentationCocycle` | theorem | The augmentation of a section over U is a 0-cocycle on every covering family of U. |
 | `CechZeroGlue` | theorem | On a sheaf, a 0-cocycle of a covering family of U is the augmentation of a section over U, glued from the cocycle's values at the degree-zero tuples whose legs are identities. |
 | `CechAugmentationNaturality` | theorem | The augmentation commutes with the Čech map of a map of presheaves. |

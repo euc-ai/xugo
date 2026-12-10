@@ -13,12 +13,9 @@ import (
 	"github.com/euc-ai/xugo/prover/solver/omega"
 )
 
-// installIntForTest installs the full chain (nat → real → int + IntLemmaBundle).
-// The int leaves often delegate numeral work to the num evaluator through the
-// int_of_num homomorphism bridge, so the nat bundle must be live; the int
-// IntOfRealThm lifts (NotLessEq / SquareOfAbs / AbsLessEqIffPowTwoLessEq / PowNonneg / PowPos / PowTwoNonneg /
-// PowZero / PowSuc) read ℝ sources through the real bundle. Sets up the
-// IntBridges AND the IntLemmaBundle (InstallIntBundle calls both internally).
+// installIntForTest installs the chain the int leaves run on (nat → real →
+// int). The int leaves often delegate numeral work to the num evaluator
+// through the int_of_num homomorphism laws, so the nat bundle must be live.
 func installIntForTest(t *testing.T) {
 	t.Helper()
 	InstallNatBundle()
@@ -28,7 +25,6 @@ func installIntForTest(t *testing.T) {
 		omega.SetNatLemmaBundle(nil)
 		omega.SetRealLemmaBundle(nil)
 		omega.SetIntLemmaBundle(nil)
-		omega.SetIntBridges(nil)
 	})
 }
 
@@ -295,9 +291,9 @@ func TestInstallIntLemmaBundleBindingSubneg(t *testing.T) {
 }
 
 // TestInstallIntLemmaBundleBindingPow: the int_pow leaves PowZero / PowSuc
-// (projected from real_pow's conjunction and lifted via IntOfRealThm) plus
-// the sign / square / abs ordering lifts (SquareOfAbs / AbsLessEqIffPowTwoLessEq /
-// PowNonneg / PowPos / PowTwoNonneg) — every leaf whose source is an ℝ entry.
+// (projected from int_pow.PowClauses) plus the sign / square / abs ordering
+// laws (SquareOfAbs / AbsLessEqIffPowTwoLessEq / PowNonneg / PowPos /
+// PowTwoNonneg).
 func TestInstallIntLemmaBundleBindingPow(t *testing.T) {
 	installIntForTest(t)
 	intT := dsl.IntType
@@ -319,11 +315,11 @@ func TestInstallIntLemmaBundleBindingPow(t *testing.T) {
 		// PowSuc-driven c=1 fold (auto-shrinking): int_pow x 1 = x · int_pow x 0
 		// = x · &1 = x.
 		{"x^1 = x", nil, eqT(ipow(x, omega.Numeral(1)), x)},
-		// SquareNonneg: &0 ≤ x·x with no hyp. (Lifted leaf, no agent expand.)
+		// SquareNonneg: &0 ≤ x·x with no hyp (no agent expand).
 		{"&0 ≤ x·x", nil, ile(ilit(0), istar(x, x))},
-		// PowTwoNonneg (lifted from ℝ): no-hyp even-square nonneg.
+		// PowTwoNonneg: no-hyp even-square nonneg.
 		{"&0 ≤ x^2", nil, ile(ilit(0), ipow(x, omega.Numeral(2)))},
-		// PowNonneg (lifted): &0 ≤ x ⊢ &0 ≤ x^3.
+		// PowNonneg: &0 ≤ x ⊢ &0 ≤ x^3.
 		{"&0≤x^3 | &0≤x", []core.Term{ile(ilit(0), x)}, ile(ilit(0), ipow(x, omega.Numeral(3)))},
 	}
 	for _, tc := range cases {
@@ -374,12 +370,10 @@ func TestInstallIntLemmaBundleBindingAbs(t *testing.T) {
 }
 
 // TestInstallIntLemmaBundleBindingSgnMaxMin: the sgn/max/min piecewise-def
-// leaves (SgnDef / MaxDef / MinDef, bound via liftReal(defNorm(...)) +
-// condPushRealOfInt) drive their case splits end-to-end and CLOSE — the
-// positive twin of TestInstallIntLemmaBundleBindingLeafSeams' fault-4 rows
-// (which only assert absence-of-panic). Pre-condPushRealOfInt these leaves
-// were dead capability in production: the lift's real_of_int COND residue
-// made every one of them panic at the placeholder seam.
+// leaves (SgnDef / MaxDef / MinDef, bound to the piecewise definitions)
+// drive their case splits end-to-end and CLOSE — the positive twin of
+// TestInstallIntLemmaBundleBindingLeafSeams' fault-4 rows (which only
+// assert absence-of-panic).
 func TestInstallIntLemmaBundleBindingSgnMaxMin(t *testing.T) {
 	installIntForTest(t)
 	intT := dsl.IntType
@@ -564,15 +558,11 @@ func TestInstallIntLemmaBundleBindingDivRem(t *testing.T) {
 // path (intDividesGoal) and the divides-HYP skolemizer (intDividesSkolem).
 // The bind site re-∀-closes the def in the field's contractual (d, e)
 // order (dividesDefOrdered, library/serve/int_bundle.go).
-// 4. intSgnDef / intMaxDef / intMinDef — SgnDef/MaxDef/MinDef bind via
-// liftReal(defNorm(...)), and the IntOfRealThm lift must not leave
-// real_of_int residue on the piecewise COND branches (`real_of_int(int_sgn
-// x) = COND(g, real_of_int(&1), …)`), or ANY bare int_sgn / int_max /
-// int_min in hyps∪goal panics at the case split's def leaf
-// (intSgnSplittable calls intSgnDef unconditionally). The lift's generic
-// COND homomorphism completion (condPushRealOfInt,
-// prover/solver/omega/int_lemmas.go) pushes real_of_int out through COND,
-// so the lift lands in the exact piecewise-int leaf shape.
+// 4. intSgnDef / intMaxDef / intMinDef — SgnDef/MaxDef/MinDef bind the
+// piecewise definitions (defNorm(...)), which must land in the exact
+// piecewise-COND leaf shape, or ANY bare int_sgn / int_max / int_min in
+// hyps∪goal panics at the case split's def leaf (intSgnSplittable calls
+// intSgnDef unconditionally).
 //
 // Each subtest drives the shape end-to-end through the exported
 // IntArithDecideWithHyps (the same entry the engine's arith/auto path uses),
@@ -626,8 +616,8 @@ func TestInstallIntLemmaBundleBindingLeafSeams(t *testing.T) {
 		{"ControlLinear", []core.Term{le(x, y)}, le(x, y)},
 		// 8. sgn/max/min piecewise-def leaves (seam 4): a bare int_sgn /
 		// int_max / int_min anywhere in hyps∪goal reaches the case split's
-		// def leaf unconditionally, which panics on any real_of_int COND
-		// residue the lift leaves.
+		// def leaf unconditionally, which panics on a leaf bound in any
+		// other shape.
 		{"SgnDefLiteral", nil, core.Eq(sgn(lit(5)), lit(1))},
 		{"SgnDefVar", []core.Term{le(lit(1), x)}, core.Eq(sgn(x), lit(1))},
 		{"MaxDefLiteral", nil, core.Eq(imax(lit(1), lit(2)), lit(2))},

@@ -57,10 +57,7 @@ var GodementFamiliesPresheaf = godementFamiliesPresheafThm{family.Add(registry.P
 			"the presheaf of modules")
 		category := h[0]
 		points := h[1]
-		ring := b.Have(
-			"the coefficient ring is commutative",
-			"comm_ring_on(R)",
-			By(h[2], site.ModuleSitePresheafDef.At(R, C, F, res)))
+		ring := site.ModulePresheafRing.Read(h[2])
 		lifts := b.Have(
 			"the lifts form a covariant functor of sets",
 			"site_copresheaf(C,godement_lifts(X,P),«pushLift»)",
@@ -175,46 +172,14 @@ var GodementFamiliesSheaf = godementFamiliesSheafThm{family.Add(registry.ProofEn
 			"module_site_presheaf(R,C,«germFamilies»,«germRestriction»)",
 			By(given, site.CoverageCategory.At(C, J), GodementFamiliesPresheaf.At(R, C, J, X, P, a, F, res)))
 		underlying := site.ModulePresheafSets.Read(germPresheaf)
-		restrictMember := b.Have(
-			"restriction preserves membership in the carrier",
-			Statement{
-				Binders: "∀f:M. ∀s:(prod(I, Z) → set(prod(A, prod(Z, D)))).",
-				Hypotheses: []string{
-					"f ∈ C.morphisms",
-					"s ∈ «germFamilies»(C.target(f)).carrier",
-				},
-				Conclusion: "«germRestriction»(f, s) ∈ «germFamilies»(C.source(f)).carrier",
-			},
-			By(
-				underlying,
-				site.SitePresheafDef.At(C,
-					b.TermAs[Fun[A, Set[germFamily]]]("λU:A. «germFamilies»(U).carrier"),
-					b.TermAs[Fun2[M, germFamily, germFamily]]("«germRestriction»"))))
+		restrictMember := site.PresheafRestricts.Read(underlying).AsFact()
 		category := site.CoverageCategory.Read(h[0])
 		coverMember := site.CoverageArrows.Read(h[0]).AsFact()
-		pushMember := b.Have(
-			"a morphism carries each lift to a lift over its target",
-			Statement{
-				Binders: "∀f:M. ∀q:prod(I, Z).",
-				Hypotheses: []string{
-					"f ∈ C.morphisms",
-					"q ∈ godement_lifts(X, P, C.source(f))",
-				},
-				Conclusion: "«pushLift»(f, q) ∈ godement_lifts(X, P, C.target(f))",
-			},
-			Derive(func(c *Argument) {
-				lifts := c.Have(
-					"lifts form a copresheaf",
-					"site_copresheaf(C,godement_lifts(X, P),«pushLift»)",
-					By(category, h[1], godement_trees.GodementLiftsCopresheaf.At(C, J, X, P, a)))
-				c.Show(
-					"read the morphism law of the copresheaf",
-					By(
-						lifts,
-						site_points.SiteCopresheafDef.At(C,
-							c.TermAs[Fun[A, Set[pointLift]]]("godement_lifts(X, P)"),
-							c.TermAs[Fun2[M, pointLift, pointLift]]("«pushLift»"))))
-			}))
+		lifts := b.Have(
+			"lifts form a copresheaf",
+			"site_copresheaf(C,godement_lifts(X, P),«pushLift»)",
+			By(category, h[1], godement_trees.GodementLiftsCopresheaf.At(C, J, X, P, a)))
+		pushMember := site_points.CopresheafPushes.Read(lifts).AsFact()
 		reach := b.Have(
 			"a covering family reaches every lift over its object",
 			Statement{
@@ -979,10 +944,7 @@ var GodementCechAcyclic = godementCechAcyclicThm{family.Add(registry.ProofEntry{
 				site.CoverageCategory.Read(decomposable[0]),
 				h[1],
 				godement_trees.GodementLiftsCopresheaf.At(C, J, X, P, a)))
-		ring := b.Have(
-			"the coefficient ring is commutative",
-			"comm_ring_on(R)",
-			By(h[2], site.ModuleSitePresheafDef.At(R, C, F, res)))
+		ring := site.ModulePresheafRing.Read(h[2])
 		modules := b.Have(
 			"each active lift has a stalk module",
 			"∀W:A. ∀q:prod(I,Z). W ∈ C.objects ∧ q ∈ godement_lifts(X,P,W) ⇒ module_on(R,«factor»(q))",
@@ -1160,35 +1122,14 @@ var GodementFamiliesMap = godementFamiliesMapThm{family.Add(registry.ProofEntry{
 			"the source presheaf",
 			"the target presheaf",
 			"the map of presheaves")
-		category := b.Have(
-			"the site has an underlying category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		category := site.CoverageCategory.Read(h[0])
 		points := h[1]
-		ring := b.Have(
-			"the coefficients form a commutative ring",
-			"comm_ring_on(R)",
-			By(h[2], site.ModuleSitePresheafDef.At(R, C, F, res)))
+		ring := site.ModulePresheafRing.Read(h[2])
 		lifts := b.Have(
 			"the lifts form a copresheaf",
 			"site_copresheaf(C,godement_lifts(X, P),«pushLift»)",
 			By(category, points, godement_trees.GodementLiftsCopresheaf.At(C, J, X, P, a)))
-		push := b.Have(
-			"an arrow carries every lift into its target",
-			Statement{
-				Binders: "∀f:M. ∀q:prod(I, Z).",
-				Hypotheses: []string{
-					"f ∈ C.morphisms",
-					"q ∈ godement_lifts(X, P, C.source(f))",
-				},
-				Conclusion: "«pushLift»(f, q) ∈ godement_lifts(X, P, C.target(f))",
-			},
-			By(
-				lifts,
-				site_points.SiteCopresheafDef.At(
-					C,
-					b.TermAs[Fun[A, Set[pointLift]]]("godement_lifts(X, P)"),
-					b.TermAs[Fun2[M, pointLift, pointLift]]("«pushLift»"))))
+		push := site_points.CopresheafPushes.Read(lifts).AsFact()
 		linear := b.Have(
 			"each object has a linear map of germ families",
 			"∀U:A. U∈C.objects ⇒ module_homomorphism(R,«germFamilies»(U),«targetFamilies»(U),«familyMap»(U))",
@@ -1371,10 +1312,7 @@ var GodementFamiliesMapIsomorphism = godementFamiliesMapIsomorphismThm{family.Ad
 			"the target module presheaf",
 			"the natural coefficient map",
 			"the pointwise coefficient isomorphisms")
-		ring := b.Have(
-			"the coefficient ring is commutative",
-			"comm_ring_on(R)",
-			By(h[2], site.ModuleSitePresheafDef.At(R, C, F, res)))
+		ring := site.ModulePresheafRing.Read(h[2])
 		stalks := b.Have(
 			"each active stalk map is an isomorphism",
 			Statement{

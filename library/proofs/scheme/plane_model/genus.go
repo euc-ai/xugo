@@ -16,7 +16,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
@@ -445,7 +445,7 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 					By(
 						unique,
 						summands,
-						int_real_lift.MonoidalAdd,
+						int_ring.MonoidalAdd,
 						monoidal.ReindexGeneral.At(
 							c.TermAs[Op[Int]]("int_add"),
 							exponents,
@@ -460,9 +460,9 @@ var PlaneModelArithmeticGenus = planeModelArithmeticGenusThm{family.Add(registry
 					Simp(Fwd(int_sum.IntSumDef), Fwd(nat_sum.NatSumDef)),
 					By(
 						nat_sum.MonoidalNatAdd,
-						int_real_lift.MonoidalAdd,
+						int_ring.MonoidalAdd,
 						nat_sum.NeutralNatAdd,
-						int_real_lift.NeutralAdd,
+						int_ring.NeutralAdd,
 						int_embed.OfNumAdd,
 						num_segment.FiniteBelowStrict.At(degree),
 						monoidal.Homomorphic.At(

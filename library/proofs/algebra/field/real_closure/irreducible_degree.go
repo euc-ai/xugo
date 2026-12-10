@@ -10,7 +10,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/galois_correspondence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/ordered_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -401,7 +400,7 @@ var RootsIrreducibleDegreeBound = rootsIrreducibleDegreeBoundThm{family.Add(regi
 					alphaAlg,
 					rootDegree,
 					algebraic_element.MinimalPolynomialSpec.At(M, K, α),
-					integral_domain.FieldIntegralDomain.At(M),
+					field.FieldIntegralDomain.At(M),
 					polynomial.MonicNonzero.At(ringM, muAlpha)))
 			ambient := a.Have(
 				"Both polynomials can be evaluated over the ambient host",
@@ -456,7 +455,7 @@ var RootsIrreducibleDegreeBound = rootsIrreducibleDegreeBoundThm{family.Add(regi
 					ambient,
 					field.SubfieldSubset.At(M, K),
 					polynomial_division.DividesMono.At(ringM, K, p, muAlpha),
-					integral_domain.FieldIntegralDomain.At(M),
+					field.FieldIntegralDomain.At(M),
 					polynomial_division.DividesDegree.At(ringM, p, muAlpha)))
 		})
 

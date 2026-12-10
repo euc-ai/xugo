@@ -64,3 +64,20 @@ var LocallyConnectedSpaceDef = locallyConnectedSpaceDefThm{family.Define(registr
 	},
 	Deps: []registry.EntryLike{ConnectedInDef},
 })}
+
+// LocallyConstantOnDef — `locally_constant_on(T, U, s)`: every point of U has
+// an open neighbourhood inside U on which s takes its value at the point.
+var LocallyConstantOnDef = locallyConstantOnDefThm{family.Define(registry.DefEntry{
+	Name:  "LocallyConstantOnDef",
+	Key:   "prop_83b0b6ef96a187e",
+	Const: "locally_constant_on",
+	Type:  "set(set(A)) → set(A) → (A → B) → bool",
+	Equations: []string{
+		"∀T:set(set(A)). ∀U:set(A). ∀s:(A → B). " +
+			"    locally_constant_on(T, U, s) ⇔ " +
+			"    ∀x:A. x ∈ U ⇒ ∃V:set(A). V ∈ T ∧ x ∈ V ∧ V ⊆ U ∧ (∀y:A. y ∈ V ⇒ s(y) = s(x))",
+	},
+	Reading: "Only the values on U are read. On a connected set that is open " +
+		"the function is constant, the set where it takes one value being open and " +
+		"closed in it; on the empty set every function is locally constant.",
+})}

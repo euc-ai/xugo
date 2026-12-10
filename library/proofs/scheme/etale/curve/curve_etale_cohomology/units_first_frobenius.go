@@ -1,8 +1,9 @@
 // units_first_frobenius.go — the units as a module over the integers, an
 // integer acting by its power; and their first cohomology on the geometric
-// curve: the comparison with Čech cohomology commutes with every extension of
-// the Frobenius, and the first cohomology is the group of classes of
-// invertible pairs, compatibly with the Frobenius.
+// curve: the comparison with Čech cohomology commutes with every automorphism
+// of the separable closure that keeps the two geometric charts, and the first
+// cohomology is the group of classes of invertible pairs, compatibly with the
+// Frobenius.
 
 package curve_etale_cohomology
 
@@ -44,15 +45,16 @@ var UnitsScalarPower = unitsScalarPowerThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// UnitsComparisonFrobenius — on the first cohomology of the units at the
+// UnitsComparisonTransport — on the first cohomology of the units at the
 // curve, the comparison of Godement with Čech cohomology carries the
-// transport along an extension of the Frobenius to the transport of Čech
-// classes: the extension transports the units to themselves
-// (FrobeniusUnitsTransport), and on every sheaf it so transports the
-// comparison commutes with the transport (FrobeniusGodementTransport).
-var UnitsComparisonFrobenius = unitsComparisonFrobeniusThm{family.Add(registry.ProofEntry{
-	Name: "UnitsComparisonFrobenius",
-	Key:  "prop_14d0206534fbc5a3",
+// transport along an automorphism of the separable closure that keeps the two
+// geometric charts to the transport of Čech classes: the automorphism
+// transports the units to themselves (ChartAutomorphismUnitsTransport), and on
+// every sheaf it so transports the comparison commutes with the transport
+// (ChartAutomorphismGodementTransport).
+var UnitsComparisonTransport = unitsComparisonTransportThm{family.Add(registry.ProofEntry{
+	Name: "UnitsComparisonTransport",
+	Key:  "prop_9113328e1b7b6091",
 	Build: family.Theorem(Statement{
 		Binders: "∀X:geometric_curve_on(A). " +
 			"∀p:permutation(A). " +
@@ -60,7 +62,7 @@ var UnitsComparisonFrobenius = unitsComparisonFrobeniusThm{family.Add(registry.P
 			"        set(prod(num, num → prod(set(A), A → A)) → " +
 			"            prod(prod(set(A), prod(set(A), set(A))), prod(A → A, A)))).",
 		Hypotheses: []string{
-			"«frobeniusExtends»(p)",
+			"«chartAutomorphism»(p)",
 			"κ ∈ «cohomology»(etale_units(«separableField»), 1).carrier",
 		},
 		Conclusion: "«comparison»(etale_units(«separableField»), " +
@@ -72,7 +74,7 @@ var UnitsComparisonFrobenius = unitsComparisonFrobeniusThm{family.Add(registry.P
 		a *Argument,
 		x Fact,
 		p *Expr[symmetric_group.Permutation[A]],
-		extends Fact,
+		chart Fact,
 		κ *Expr[godementClass],
 		class Fact,
 	) {
@@ -90,13 +92,13 @@ var UnitsComparisonFrobenius = unitsComparisonFrobeniusThm{family.Add(registry.P
 				"    «pullback», "+
 				"    «transport»(p), "+
 				"    λU:prod(set(A), prod(set(A), set(A))). permutation_map(p))",
-			By(extends, curve_etale_sheaves.FrobeniusUnitsTransport.Read(x).At(p)))
+			By(chart, curve_etale_sheaves.ChartAutomorphismUnitsTransport.Read(x).At(p)))
 		transported := a.Conjuncts(
 			GroupPremises(
 				curve_etale_sheaves.UnitsSheaf.Read(x),
-				extends,
+				chart,
 				transports,
-				FrobeniusGodementTransport.Read(x).At(units, p)),
+				ChartAutomorphismGodementTransport.Read(x).At(units, p)),
 			"the transport is a cochain map of the complex at the curve",
 			"an automorphism of the cohomology in every degree",
 			"sending the class of a section to the class of its image",
@@ -115,7 +117,7 @@ var UnitsComparisonFrobenius = unitsComparisonFrobeniusThm{family.Add(registry.P
 // comparison (FirstCohomologyIsCech), which FirstCohomologyOfUnits identifies
 // with the classes, the transport along an extension going to the Frobenius on
 // classes; the comparison carries the Godement transport to the Čech transport
-// (UnitsComparisonFrobenius).
+// (UnitsComparisonTransport).
 var UnitsGodementFirstCohomology = unitsGodementFirstCohomologyThm{family.Add(registry.ProofEntry{
 	Name: "UnitsGodementFirstCohomology",
 	Key:  "prop_3706c48a73695b8b",
@@ -215,7 +217,12 @@ var UnitsGodementFirstCohomology = unitsGodementFirstCohomologyThm{family.Add(re
 						"«transportOnFirst»(p, "+
 						"    etale_units(«separableField»), "+
 						"    «comparison»(etale_units(«separableField»), κ))",
-					By(given[0], given[1], given[2], UnitsComparisonFrobenius.Read(x).At(p, κ)))
+					By(
+						given[0],
+						given[1],
+						given[2],
+						curve_etale_sheaves.FrobeniusExtensionKeepsCharts.Read(x).At(p),
+						UnitsComparisonTransport.Read(x).At(p, κ)))
 				cechClass := b.Have(
 					"the comparison of κ is a first Čech class",
 					"«comparison»(etale_units(«separableField»), κ) ∈ «unitsFirst».carrier",

@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package de_rham_comparison — natural comparison with real singular cohomology.
+// Package de_rham_comparison — natural comparison with real singular cohomology, and the four cohomologies of an open set.
 package de_rham_comparison
 
 import (
@@ -39,34 +39,6 @@ func (th bettiComparisonThm) Read(instance any) bettiComparisonReading {
 }
 
 func (th bettiComparisonReading) At(k Typed[Nat]) Fact {
-	return th.fact.At(k)
-}
-
-type compactComparisonThm struct{ entry *registry.ProofEntry }
-
-func (th compactComparisonThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th compactComparisonThm) DepName() string { return th.entry.Name }
-
-func (th compactComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th compactComparisonThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th compactComparisonThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, k)
-}
-
-type compactComparisonReading struct{ fact Fact }
-
-func (th compactComparisonReading) AsFact() Fact { return th.fact }
-
-func (th compactComparisonThm) Read(instance any) compactComparisonReading {
-	return compactComparisonReading{fact: Read(th.entry, instance)}
-}
-
-func (th compactComparisonReading) At(k Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
@@ -146,28 +118,32 @@ func (th comparisonNaturalityReading) At[Type1 TypePhantom](k Typed[Nat], s Type
 	return th.fact.At(k, s)
 }
 
-type convexComparisonThm struct{ entry *registry.ProofEntry }
+type deRhamComparisonIsomorphismsThm struct{ entry *registry.ProofEntry }
 
-func (th convexComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+func (th deRhamComparisonIsomorphismsThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th convexComparisonThm) DepName() string { return th.entry.Name }
+func (th deRhamComparisonIsomorphismsThm) DepName() string { return th.entry.Name }
 
-func (th convexComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th deRhamComparisonIsomorphismsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th convexComparisonThm) At(n, k Typed[Nat], U Typed[Set[Fun[Nat, Real]]]) Fact {
-	return At(th.entry, n, k, U)
+func (th deRhamComparisonIsomorphismsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
 }
 
-type convexComparisonReading struct{ fact Fact }
-
-func (th convexComparisonReading) AsFact() Fact { return th.fact }
-
-func (th convexComparisonThm) Read(instance any) convexComparisonReading {
-	return convexComparisonReading{fact: Read(th.entry, instance)}
+func (th deRhamComparisonIsomorphismsThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜, k)
 }
 
-func (th convexComparisonReading) At(n, k Typed[Nat]) Fact {
-	return th.fact.At(n, k)
+type deRhamComparisonIsomorphismsReading struct{ fact Fact }
+
+func (th deRhamComparisonIsomorphismsReading) AsFact() Fact { return th.fact }
+
+func (th deRhamComparisonIsomorphismsThm) Read(instance any) deRhamComparisonIsomorphismsReading {
+	return deRhamComparisonIsomorphismsReading{fact: Read(th.entry, instance)}
+}
+
+func (th deRhamComparisonIsomorphismsReading) At(k Typed[Nat]) Fact {
+	return th.fact.At(k)
 }
 
 type deRhamTheoremThm struct{ entry *registry.ProofEntry }
@@ -198,34 +174,6 @@ func (th deRhamTheoremReading) At(k Typed[Nat]) Fact {
 	return th.fact.At(k)
 }
 
-type emptyComparisonThm struct{ entry *registry.ProofEntry }
-
-func (th emptyComparisonThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th emptyComparisonThm) DepName() string { return th.entry.Name }
-
-func (th emptyComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th emptyComparisonThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th emptyComparisonThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, k)
-}
-
-type emptyComparisonReading struct{ fact Fact }
-
-func (th emptyComparisonReading) AsFact() Fact { return th.fact }
-
-func (th emptyComparisonThm) Read(instance any) emptyComparisonReading {
-	return emptyComparisonReading{fact: Read(th.entry, instance)}
-}
-
-func (th emptyComparisonReading) At(k Typed[Nat]) Fact {
-	return th.fact.At(k)
-}
-
 type eulerComparisonThm struct{ entry *registry.ProofEntry }
 
 func (th eulerComparisonThm) Entry() *registry.ProofEntry { return th.entry }
@@ -250,28 +198,32 @@ func (th eulerComparisonThm) Read(instance any) eulerComparisonReading {
 	return eulerComparisonReading{fact: Read(th.entry, instance)}
 }
 
-type finiteBoxUnionComparisonThm struct{ entry *registry.ProofEntry }
+type fourCohomologyComparisonsThm struct{ entry *registry.ProofEntry }
 
-func (th finiteBoxUnionComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+func (th fourCohomologyComparisonsThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th finiteBoxUnionComparisonThm) DepName() string { return th.entry.Name }
+func (th fourCohomologyComparisonsThm) DepName() string { return th.entry.Name }
 
-func (th finiteBoxUnionComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th fourCohomologyComparisonsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th finiteBoxUnionComparisonThm) At(n, k Typed[Nat], 𝒰 Typed[Set[Set[Fun[Nat, Real]]]]) Fact {
-	return At(th.entry, n, k, 𝒰)
+func (th fourCohomologyComparisonsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
 }
 
-type finiteBoxUnionComparisonReading struct{ fact Fact }
-
-func (th finiteBoxUnionComparisonReading) AsFact() Fact { return th.fact }
-
-func (th finiteBoxUnionComparisonThm) Read(instance any) finiteBoxUnionComparisonReading {
-	return finiteBoxUnionComparisonReading{fact: Read(th.entry, instance)}
+func (th fourCohomologyComparisonsThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], U Typed[Set[Type0]], 𝒮 Typed[Set[Set[Type0]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜, U, 𝒮, k)
 }
 
-func (th finiteBoxUnionComparisonReading) At(n, k Typed[Nat]) Fact {
-	return th.fact.At(n, k)
+type fourCohomologyComparisonsReading struct{ fact Fact }
+
+func (th fourCohomologyComparisonsReading) AsFact() Fact { return th.fact }
+
+func (th fourCohomologyComparisonsThm) Read(instance any) fourCohomologyComparisonsReading {
+	return fourCohomologyComparisonsReading{fact: Read(th.entry, instance)}
+}
+
+func (th fourCohomologyComparisonsReading) At[Type0 TypePhantom](U Typed[Set[Type0]], 𝒮 Typed[Set[Set[Type0]]], k Typed[Nat]) Fact {
+	return th.fact.At(U, 𝒮, k)
 }
 
 type integrationClassNaturalityThm struct{ entry *registry.ProofEntry }
@@ -302,60 +254,32 @@ func (th integrationClassNaturalityReading) At[Type1 TypePhantom](k Typed[Nat], 
 	return th.fact.At(k, s)
 }
 
-type integrationConnectingThm struct{ entry *registry.ProofEntry }
+type integrationResolutionMapThm struct{ entry *registry.ProofEntry }
 
-func (th integrationConnectingThm) Entry() *registry.ProofEntry { return th.entry }
+func (th integrationResolutionMapThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th integrationConnectingThm) DepName() string { return th.entry.Name }
+func (th integrationResolutionMapThm) DepName() string { return th.entry.Name }
 
-func (th integrationConnectingThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th integrationResolutionMapThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th integrationConnectingThm) Inst[Type0 TypePhantom]() Fact {
+func (th integrationResolutionMapThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th integrationConnectingThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], U, V Typed[Set[Type0]], k Typed[Nat], s Typed[Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, U, V, k, s)
+func (th integrationResolutionMapThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜)
 }
 
-type integrationConnectingReading struct{ fact Fact }
+type integrationResolutionMapReading struct{ fact Fact }
 
-func (th integrationConnectingReading) AsFact() Fact { return th.fact }
+func (th integrationResolutionMapReading) AsFact() Fact { return th.fact }
 
-func (th integrationConnectingThm) Read(instance any) integrationConnectingReading {
-	return integrationConnectingReading{fact: Read(th.entry, instance)}
-}
+func (th integrationResolutionMapReading) InstanceOf(proof.AnyStructure, on.Any) {}
 
-func (th integrationConnectingReading) At[Type0 TypePhantom](U, V *Member[Set[Type0], on.Any], k Typed[Nat], s Typed[Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(U, V, k, s), U, V)
-}
+func (th integrationResolutionMapReading) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
-type mayerVietorisComparisonThm struct{ entry *registry.ProofEntry }
-
-func (th mayerVietorisComparisonThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th mayerVietorisComparisonThm) DepName() string { return th.entry.Name }
-
-func (th mayerVietorisComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th mayerVietorisComparisonThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th mayerVietorisComparisonThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], U, V Typed[Set[Type0]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, U, V, k)
-}
-
-type mayerVietorisComparisonReading struct{ fact Fact }
-
-func (th mayerVietorisComparisonReading) AsFact() Fact { return th.fact }
-
-func (th mayerVietorisComparisonThm) Read(instance any) mayerVietorisComparisonReading {
-	return mayerVietorisComparisonReading{fact: Read(th.entry, instance)}
-}
-
-func (th mayerVietorisComparisonReading) At[Type0 TypePhantom](U, V *Member[Set[Type0], on.Any], k Typed[Nat]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(U, V, k), U, V)
+func (th integrationResolutionMapThm) Read(instance any) integrationResolutionMapReading {
+	return integrationResolutionMapReading{fact: Read(th.entry, instance)}
 }
 
 type restrictionCochainThm struct{ entry *registry.ProofEntry }
@@ -372,42 +296,6 @@ func (th restrictionCochainThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th restrictionCochainThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
 	return th.Inst[Type0]().At(n, T, 𝒜)
-}
-
-type restrictionCochainReading struct{ fact Fact }
-
-func (th restrictionCochainReading) AsFact() Fact { return th.fact }
-
-func (th restrictionCochainThm) Read(instance any) restrictionCochainReading {
-	return restrictionCochainReading{fact: Read(th.entry, instance)}
-}
-
-type restrictionConnectingThm struct{ entry *registry.ProofEntry }
-
-func (th restrictionConnectingThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th restrictionConnectingThm) DepName() string { return th.entry.Name }
-
-func (th restrictionConnectingThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th restrictionConnectingThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th restrictionConnectingThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], U, V Typed[Set[Type0]], k Typed[Nat], s Typed[Set[Fun[Fun[Fun[Nat, Real], Type0], Real]]]) Fact {
-	return th.Inst[Type0]().At(n, T, 𝒜, U, V, k, s)
-}
-
-type restrictionConnectingReading struct{ fact Fact }
-
-func (th restrictionConnectingReading) AsFact() Fact { return th.fact }
-
-func (th restrictionConnectingThm) Read(instance any) restrictionConnectingReading {
-	return restrictionConnectingReading{fact: Read(th.entry, instance)}
-}
-
-func (th restrictionConnectingReading) At[Type0 TypePhantom](U, V *Member[Set[Type0], on.Any], k Typed[Nat], s Typed[Set[Fun[Fun[Fun[Nat, Real], Type0], Real]]]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(U, V, k, s), U, V)
 }
 
 type restrictionNaturalityThm struct{ entry *registry.ProofEntry }
@@ -438,32 +326,60 @@ func (th restrictionNaturalityReading) At[Type1 TypePhantom](k Typed[Nat], s Typ
 	return th.fact.At(k, s)
 }
 
-type retractComparisonThm struct{ entry *registry.ProofEntry }
+type sheafComparisonAgreementThm struct{ entry *registry.ProofEntry }
 
-func (th retractComparisonThm) Entry() *registry.ProofEntry { return th.entry }
+func (th sheafComparisonAgreementThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th retractComparisonThm) DepName() string { return th.entry.Name }
+func (th sheafComparisonAgreementThm) DepName() string { return th.entry.Name }
 
-func (th retractComparisonThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th sheafComparisonAgreementThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th retractComparisonThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
+func (th sheafComparisonAgreementThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
 }
 
-func (th retractComparisonThm) At[Type0, Type1 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], m Typed[Nat], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]], i Typed[Fun[Type0, Type1]], r Typed[Fun[Type1, Type0]], k Typed[Nat]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, T, 𝒜, m, S, ℬ, i, r, k)
+func (th sheafComparisonAgreementThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], U Typed[Set[Type0]], k Typed[Nat], c Typed[Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜, U, k, c)
 }
 
-type retractComparisonReading struct{ fact Fact }
+type sheafComparisonAgreementReading struct{ fact Fact }
 
-func (th retractComparisonReading) AsFact() Fact { return th.fact }
+func (th sheafComparisonAgreementReading) AsFact() Fact { return th.fact }
 
-func (th retractComparisonThm) Read(instance any) retractComparisonReading {
-	return retractComparisonReading{fact: Read(th.entry, instance)}
+func (th sheafComparisonAgreementThm) Read(instance any) sheafComparisonAgreementReading {
+	return sheafComparisonAgreementReading{fact: Read(th.entry, instance)}
 }
 
-func (th retractComparisonReading) At[Type0, Type1 TypePhantom](m Typed[Nat], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]], i Typed[Fun[Type0, Type1]], r Typed[Fun[Type1, Type0]], k Typed[Nat]) Fact {
-	return th.fact.At(m, S, ℬ, i, r, k)
+func (th sheafComparisonAgreementReading) At[Type0 TypePhantom](U *Member[Set[Type0], on.Any], k Typed[Nat], c Typed[Set[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(U, k, c), U)
+}
+
+type sheafIntegrationTriangleThm struct{ entry *registry.ProofEntry }
+
+func (th sheafIntegrationTriangleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sheafIntegrationTriangleThm) DepName() string { return th.entry.Name }
+
+func (th sheafIntegrationTriangleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sheafIntegrationTriangleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th sheafIntegrationTriangleThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], U Typed[Set[Type0]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜, U, k)
+}
+
+type sheafIntegrationTriangleReading struct{ fact Fact }
+
+func (th sheafIntegrationTriangleReading) AsFact() Fact { return th.fact }
+
+func (th sheafIntegrationTriangleThm) Read(instance any) sheafIntegrationTriangleReading {
+	return sheafIntegrationTriangleReading{fact: Read(th.entry, instance)}
+}
+
+func (th sheafIntegrationTriangleReading) At[Type0 TypePhantom](U *Member[Set[Type0], on.Any], k Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(U, k), U)
 }
 
 type singularHomologyAboveDimensionThm struct{ entry *registry.ProofEntry }

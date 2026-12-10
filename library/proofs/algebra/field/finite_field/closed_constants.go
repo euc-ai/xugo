@@ -893,7 +893,7 @@ var FiniteConstantsFermat = finiteConstantsFermatThm{family.Add(registry.ProofEn
 						nonzero,
 						absorbed,
 						comm_monoid.RightIdentityOn.Read(multiplicative).At(cm),
-						integral_domain.MulCancelLeft.Read(integral_domain.FieldIntegralDomain.Read(M)).At(
+						integral_domain.MulCancelLeft.Read(field.FieldIntegralDomain.Read(M)).At(
 							cm, unitPower, oneM)))
 				b.Show(
 					"c^((q^s − 1)·t) is the t-th power of one",

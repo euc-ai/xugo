@@ -656,8 +656,7 @@ var ArcComplementPathConnected = arcComplementPathConnectedThm{family.Add(regist
 				complementPoints := a.Have(
 					"the complement subspace has exactly the points of the complement",
 					"⋃subtopology(euclidean_topology(2), «arcComplement») = «arcComplement»",
-					Simp(Fwd(topological_space.SubtopologySpace)),
-					BySets())
+					By(topological_space.SubtopologySpaceOfSubset.At(plane, complement), set_order.SubsetDiff))
 				exteriorInComplement := a.Have(
 					"the square holds the arc, so its exterior lies in the complement",
 					"«exterior» ⊆ «arcComplement»",
@@ -840,14 +839,17 @@ var ArcComplementPathConnected = arcComplementPathConnectedThm{family.Add(regist
 				arcPoints := a.Have(
 					"the arc subspace has exactly the points of the arc",
 					"⋃subtopology(euclidean_topology(2), s) = s",
-					BySets(
+					By(
 						inPlane,
-						topological_space.SubtopologySpace.At(plane, s),
-						euclidean_topology.EuclideanSpace.At(two)))
+						euclidean_topology.EuclideanSpace.At(two),
+						topological_space.SubtopologySpaceOfSubset.At(plane, s)))
 				intervalPoints := a.Have(
 					"the interval subspace has exactly the points of the interval",
 					"⋃«I» = ⟦&0, &1⟧",
-					BySets(topological_space.SubtopologySpace.At(line, interval), real_topology.RealSpace))
+					By(
+						topological_space.SubtopologySpaceOfSubset.At(line, interval),
+						real_topology.RealSpace,
+						set_order.SubsetUniv))
 				intervalCompact := a.Have(
 					"the unit interval is compact in itself",
 					"compact_in(«I», ⋃«I»)",

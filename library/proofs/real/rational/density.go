@@ -6,11 +6,11 @@ package rational
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/real/real_archimedean"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
@@ -102,10 +102,10 @@ var IntegerPart = integerPartThm{family.Add(registry.ProofEntry{
 				"integer(&k - &N)",
 				By(
 					Normalized,
-					int_construction.IntegerOfNum.At(kTerm),
-					int_construction.IntegerOfNum.At(nTerm),
-					int_construction.IntegerClosedUnderNeg.At(embeddedN),
-					int_construction.IntegerClosedUnderAdd.At(embeddedK, a.TermAs[Real]("-&N")),
+					real_int.IntegerOfNum.At(kTerm),
+					real_int.IntegerOfNum.At(nTerm),
+					real_int.IntegerClosedUnderNeg.At(embeddedN),
+					real_int.IntegerClosedUnderAdd.At(embeddedK, a.TermAs[Real]("-&N")),
 					real_ring.RealSubDef.At(embeddedK, embeddedN)))
 
 			a.Take(a.TermAs[Real]("&k - &N"))
@@ -142,8 +142,8 @@ var NearestInteger = nearestIntegerThm{family.Add(registry.ProofEntry{
 						ByArith(
 							far,
 							part,
-							int_construction.IntegerClosedUnderAdd.At(n, b.TermAs[Real]("&1")),
-							int_construction.IntegerOfNum.At(b.TermAs[Nat]("1"))))
+							real_int.IntegerClosedUnderAdd.At(n, b.TermAs[Real]("&1")),
+							real_int.IntegerOfNum.At(b.TermAs[Nat]("1"))))
 				})
 		}),
 })}

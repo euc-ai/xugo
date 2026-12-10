@@ -850,20 +850,11 @@ var SphereQuotient = sphereQuotientThm{family.Add(registry.ProofEntry{
 			"euclidean_sphere_topology(n + 1) = "+
 				"subtopology(euclidean_topology(n + 2), euclidean_sphere(n + 1))",
 			By(Normalized, euclidean_topology.EuclideanSphereTopologyDef.At(a.TermAs[Nat]("n + 1")), twoMore))
-		spherePoints := a.Have(
-			"the points of the sphere's subspace are those of the sphere, which lie in ℝ^(n + 2)",
-			"⋃subtopology(euclidean_topology(n + 2), euclidean_sphere(n + 1)) = euclidean_sphere(n + 1)",
-			Simp(
-				Fwd(topological_space.SubtopologySpace),
-				Fwd(euclidean_topology.EuclideanSpace),
-				Fwd(euclidean_topology.EuclideanSphereDef),
-				Fwd(twoMore)),
-			BySets())
 		onto := a.Have(
-			"the collapse map carries the ball onto the sphere",
+			"the collapse map carries the ball onto the sphere, the points of the space S^(n + 1)",
 			"image(«collapse», euclidean_ball(n + 1)) = "+
 				"⋃subtopology(euclidean_topology(n + 2), euclidean_sphere(n + 1))",
-			By(spherePoints, At(CollapseOnto, n)))
+			By(euclidean_topology.SphereSpace.At(low), sphereTopologyDef, At(CollapseOnto, n)))
 		discPoints := a.Have(
 			"the points of the ball's subspace are those of the ball",
 			"⋃«disc» = euclidean_ball(n + 1)",

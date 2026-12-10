@@ -109,7 +109,7 @@ automorphism; `GaloisIffCard` concludes.
 | `GaloisNormProduct` | on a Galois extension `L` of `K` inside `M`, `field_norm(restrict_ring(field_ring(M), L), K, x)` is the product of the conjugates `σ(x)`, `σ ∈ field_automorphisms(M, K, L)`, and lies in `K` |
 | `GaloisIffCard` | a finite extension is Galois ⇔ `card(field_automorphisms(L, K, M)) = extension_degree(L, K, M)` |
 | `FixedFieldGalois` | `M` is Galois over the field a finite group of its automorphisms, over any base, fixes |
-| `NormalEmbeddingsSameImage` | two embeddings into `L` of an extension `M` of `K`, normal and separable over `K`, that agree on `K` have the same image: the value of one at `x` is a root of the image of the minimal polynomial of `x`, whose roots the other reaches |
+| `NormalEmbeddingsSameImage` | two embeddings into `L` of an extension `M` of `K`, normal and algebraic over `K`, that agree on `K` have the same image: the value of one at `x` is a root of the image under the other of the minimal polynomial of `x`, which splits over the image of `M` and so has all its roots in `L` there |
 | `NormalEmbeddingsDifferByAutomorphism` | two such embeddings `e`, `f` differ by an automorphism: `e ∘ g = f` on `M` for some `g` in `galois_group(L, K, M)`; no finiteness is asked |
 | `SeparableRootFieldGalois` | `P` a finite set of polynomials over a subfield `K` of `L`, each separable over `K` and splitting in `L` ⇒ the field `K` generates with the roots in `L` of the members of `P` is Galois over `K` |
 

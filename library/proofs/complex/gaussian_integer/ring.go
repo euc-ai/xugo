@@ -7,7 +7,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
@@ -31,7 +31,7 @@ var MemberIffIntegerParts = memberIffIntegerPartsThm{family.Add(registry.ProofEn
 					b.Show(
 						"each part is the real an integer stands for",
 						written.Rw(),
-						By(int_construction.RepresentativeIsInteger))
+						By(real_int.RepresentativeIsInteger))
 				})
 			a.Backward(
 				"integer parts are the reals of the integers they name",
@@ -41,7 +41,7 @@ var MemberIffIntegerParts = memberIffIntegerPartsThm{family.Add(registry.ProofEn
 						"∃a b:int. z = complex(real_of_int(a), real_of_int(b))",
 						Witness(b.TermAs[Int]("int_of_real(re(z))")),
 						Witness(b.TermAs[Int]("int_of_real(im(z))")),
-						By(integral, int_construction.IntDef.Membership, complex_field.ComplexEq))
+						By(integral, real_int.IntOfRealMembership, complex_field.ComplexEq))
 					b.Show(
 						"so z lies in ℤ[i]",
 						Unfold(GaussianIntegersDef),
@@ -64,25 +64,22 @@ var GaussianSubring = gaussianSubringThm{family.Add(registry.ProofEntry{
 				By(set_order.SubsetUniv)),
 			Case(
 				"zero is 0 + 0i",
-				By(MemberIffIntegerParts, complex_field.PartsOfReal, int_construction.IntegerOfNum)),
+				By(MemberIffIntegerParts, complex_field.PartsOfReal, real_int.IntegerOfNum)),
 			Case(
 				"one is 1 + 0i",
-				By(MemberIffIntegerParts, complex_field.PartsOfReal, int_construction.IntegerOfNum)),
+				By(MemberIffIntegerParts, complex_field.PartsOfReal, real_int.IntegerOfNum)),
 			Case(
 				"the parts of a sum are the sums of the parts",
 				Simp(Fwd(MemberIffIntegerParts), Fwd(complex_field.ComplexAddDef)),
-				By(int_construction.IntegerClosedUnderAdd)),
+				By(real_int.IntegerClosedUnderAdd)),
 			Case(
 				"the parts of a negation are the negated parts",
 				Simp(Fwd(MemberIffIntegerParts), Fwd(complex_field.ComplexNegDef)),
-				By(int_construction.IntegerClosedUnderNeg)),
+				By(real_int.IntegerClosedUnderNeg)),
 			Case(
 				"the real part of a product is a difference of products of parts, the imaginary part a sum",
 				Simp(Fwd(MemberIffIntegerParts), Fwd(complex_field.ComplexMulDef), Fwd(real_ring.RealSubDef)),
-				By(
-					int_construction.IntegerClosedUnderMul,
-					int_construction.IntegerClosedUnderAdd,
-					int_construction.IntegerClosedUnderNeg)),
+				By(real_int.IntegerClosedUnderMul, real_int.IntegerClosedUnderAdd, real_int.IntegerClosedUnderNeg)),
 		))
 	}),
 })}

@@ -731,6 +731,34 @@ func (th functionFormDefThm) At[Type0 TypePhantom, DimN DimPhantom](T Typed[Set[
 	return th.Inst[Type0]().At(proof.SameDimension(y.Dim()), T, 𝒜, f, c, y, P)
 }
 
+type functionFormInChartThm struct{ entry *registry.ProofEntry }
+
+func (th functionFormInChartThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th functionFormInChartThm) DepName() string { return th.entry.Name }
+
+func (th functionFormInChartThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th functionFormInChartThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th functionFormInChartThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], s Typed[Fun[Type0, Real]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], x Typed[Type0], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜, s, c, x, P)
+}
+
+type functionFormInChartReading struct{ fact Fact }
+
+func (th functionFormInChartReading) AsFact() Fact { return th.fact }
+
+func (th functionFormInChartThm) Read(instance any) functionFormInChartReading {
+	return functionFormInChartReading{fact: Read(th.entry, instance)}
+}
+
+func (th functionFormInChartReading) At[Type0 TypePhantom](s Typed[Fun[Type0, Real]], x Typed[Type0], P Typed[Fun2[Nat, Nat, Real]]) Fact {
+	return th.fact.At(s, x, P)
+}
+
 type pullbackComposeThm struct{ entry *registry.ProofEntry }
 
 func (th pullbackComposeThm) Entry() *registry.ProofEntry { return th.entry }
@@ -861,6 +889,34 @@ func (th pullbackFormThm) Read(instance any) pullbackFormReading {
 
 func (th pullbackFormReading) At[Type1 TypePhantom](k Typed[Nat], ω Typed[Fun3[Prod[Set[Type1], Fun2[Type1, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
 	return th.fact.At(k, ω)
+}
+
+type pullbackFunctionFormThm struct{ entry *registry.ProofEntry }
+
+func (th pullbackFunctionFormThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pullbackFunctionFormThm) DepName() string { return th.entry.Name }
+
+func (th pullbackFunctionFormThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pullbackFunctionFormThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th pullbackFunctionFormThm) At[Type0, Type1 TypePhantom](n, m Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], S Typed[Set[Set[Type1]]], ℬ Typed[Set[Prod[Set[Type1], Fun2[Type1, Nat, Real]]]], f Typed[Fun[Type0, Type1]], s Typed[Fun[Type1, Real]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, m, T, 𝒜, S, ℬ, f, s)
+}
+
+type pullbackFunctionFormReading struct{ fact Fact }
+
+func (th pullbackFunctionFormReading) AsFact() Fact { return th.fact }
+
+func (th pullbackFunctionFormThm) Read(instance any) pullbackFunctionFormReading {
+	return pullbackFunctionFormReading{fact: Read(th.entry, instance)}
+}
+
+func (th pullbackFunctionFormReading) At[Type0, Type1 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], f Typed[Fun[Type0, Type1]], s Typed[Fun[Type1, Real]]) Fact {
+	return th.fact.At(n, T, 𝒜, f, s)
 }
 
 type pullbackIdentityThm struct{ entry *registry.ProofEntry }
@@ -1129,6 +1185,30 @@ func (th restrictionWedgeThm) Read(instance any) restrictionWedgeReading {
 
 func (th restrictionWedgeReading) At[Type0 TypePhantom](q Typed[Nat], U *Member[Set[Type0], on.Any], β Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(q, U, β), U)
+}
+
+type restrictionWholeThm struct{ entry *registry.ProofEntry }
+
+func (th restrictionWholeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th restrictionWholeThm) DepName() string { return th.entry.Name }
+
+func (th restrictionWholeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th restrictionWholeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th restrictionWholeThm) At[Type0 TypePhantom](n, k Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], ω Typed[Fun3[Prod[Set[Type0], Fun2[Type0, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]]) Fact {
+	return th.Inst[Type0]().At(n, k, T, 𝒜, ω)
+}
+
+type restrictionWholeReading struct{ fact Fact }
+
+func (th restrictionWholeReading) AsFact() Fact { return th.fact }
+
+func (th restrictionWholeThm) Read(instance any) restrictionWholeReading {
+	return restrictionWholeReading{fact: Read(th.entry, instance)}
 }
 
 type restrictionZeroThm struct{ entry *registry.ProofEntry }

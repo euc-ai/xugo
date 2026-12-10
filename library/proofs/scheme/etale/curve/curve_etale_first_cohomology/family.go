@@ -113,7 +113,7 @@ var family = registry.NewFamily(
 		"        «geometricBase»)"},
 	// The inverse limit over j of the first Čech cohomology of the l^j-th roots of unity, and the automorphism on it.
 	{Name: "adicFirst", Text: "λl:num. adic_limit_module(«cechLevel»(l), «cechStep»(l))"},
-	{Name: "frobeniusOnAdicFirst", Text: "λp:permutation(A). " +
+	{Name: "transportOnAdicFirst", Text: "λp:permutation(A). " +
 		"λl:num. " +
 		"λs:(num → " +
 		"        set(prod(set(morphism_triple(prod(set(A), prod(set(A), set(A))), A → A)), " +

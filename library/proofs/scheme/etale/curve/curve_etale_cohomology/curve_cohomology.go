@@ -37,8 +37,9 @@ import (
 // isomorphism onto the Tate module. The Frobenius keeps the ℓ-adic first
 // cohomology because the comparisons of its image are a compatible sequence,
 // hence the comparisons of one, which agrees with the image level by level,
-// each comparison being one-to-one and the Frobenius acting on each level
-// (rootsTransportIsomorphism); the same square carries it to the Frobenius on
+// each comparison being one-to-one and the Frobenius acting on each level, its
+// extensions keeping the two charts (FrobeniusExtensionKeepsCharts,
+// rootsTransportIsomorphism); the same square carries it to the Frobenius on
 // the Tate module.
 var EtaleCohomologyOfCurve = etaleCohomologyOfCurveThm{family.Add(registry.ProofEntry{
 	Name: "EtaleCohomologyOfCurve",
@@ -116,8 +117,8 @@ var EtaleCohomologyOfCurve = etaleCohomologyOfCurveThm{family.Add(registry.Proof
 			"                set(prod(num, num → prod(set(A), A → A)) → " +
 			"                    prod(prod(set(A), prod(set(A), set(A))), prod(A → A, A))))). " +
 			"        «frobeniusExtends»(p) ∧ s ∈ «adicCohomology»(l, 1).carrier ⇒ " +
-			"        «frobeniusOnAdicCohomology»(p, l, 1, s) ∈ «adicCohomology»(l, 1).carrier ∧ " +
-			"        ψ(«frobeniusOnAdicCohomology»(p, l, 1, s)) = «frobeniusOnTate»(ψ(s)))) ∧ " +
+			"        «transportOnAdicCohomology»(p, l, 1, s) ∈ «adicCohomology»(l, 1).carrier ∧ " +
+			"        ψ(«transportOnAdicCohomology»(p, l, 1, s)) = «frobeniusOnTate»(ψ(s)))) ∧ " +
 			"(∀p:permutation(A). " +
 			"∀s:(num → " +
 			"        set(num → " +
@@ -125,10 +126,10 @@ var EtaleCohomologyOfCurve = etaleCohomologyOfCurveThm{family.Add(registry.Proof
 			"                prod(prod(set(A), prod(set(A), set(A))), prod(A → A, A))))). " +
 			"    «frobeniusExtends»(p) ⇒ " +
 			"    (s ∈ «adicCohomology»(l, 0).carrier ⇒ " +
-			"        «frobeniusOnAdicCohomology»(p, l, 0, s) = " +
+			"        «transportOnAdicCohomology»(p, l, 0, s) = " +
 			"        «adicCohomology»(l, 0).smul( " +
 			"            integer_map(adic_integer_ring(l), int_of_num(card(X.constants))), s)) ∧ " +
-			"    (s ∈ «adicCohomology»(l, 2).carrier ⇒ «frobeniusOnAdicCohomology»(p, l, 2, s) = s))",
+			"    (s ∈ «adicCohomology»(l, 2).carrier ⇒ «transportOnAdicCohomology»(p, l, 2, s) = s))",
 		Abbrev: Abbrev{
 			// The inverse of the comparisons on the ℓ-adic first cohomology.
 			{Name: "inverse", Text: "inverse_on(«adicCohomology»(l, 1).carrier, «comparisons»(l))"},
@@ -154,7 +155,7 @@ var EtaleCohomologyOfCurve = etaleCohomologyOfCurveThm{family.Add(registry.Proof
 		cech := a.Conjuncts(
 			GroupPremises(primeL, AdicFirstCohomologyIsCech.Read(x).At(l)),
 			"the l-adic first cohomology is the limit of the first Čech cohomology through the comparisons",
-			"which carry the Frobenius to the Frobenius on Čech classes")
+			"which commute with the action of an automorphism keeping the two charts")
 		comparisonParts := a.Conjuncts(
 			a.Unfolded(cech[0], module_homomorphism.ModuleIsomorphismDef),
 			"the comparisons are linear",
@@ -192,8 +193,8 @@ var EtaleCohomologyOfCurve = etaleCohomologyOfCurveThm{family.Add(registry.Proof
 					"«frobeniusExtends»(p)",
 					"s ∈ «adicCohomology»(l, 1).carrier",
 				},
-				Conclusion: "«frobeniusOnAdicCohomology»(p, l, 1, s) ∈ «adicCohomology»(l, 1).carrier ∧ " +
-					"(ψ ∘ «comparisons»(l))(«frobeniusOnAdicCohomology»(p, l, 1, s)) = " +
+				Conclusion: "«transportOnAdicCohomology»(p, l, 1, s) ∈ «adicCohomology»(l, 1).carrier ∧ " +
+					"(ψ ∘ «comparisons»(l))(«transportOnAdicCohomology»(p, l, 1, s)) = " +
 					"«frobeniusOnTate»((ψ ∘ «comparisons»(l))(s))",
 			},
 			Derive(func(b *Argument) {
@@ -204,21 +205,24 @@ var EtaleCohomologyOfCurve = etaleCohomologyOfCurveThm{family.Add(registry.Proof
 					"p is an automorphism of the separable closure",
 					"p is the Frobenius on the geometric field",
 					"s is a compatible sequence of classes")
+				chart := b.Simplified(
+					GroupPremises(given[0], given[1], curve_etale_sheaves.FrobeniusExtensionKeepsCharts.Read(x).At(p)))
 				compared := b.TermAs[Fun[Nat, firstClass]]("«comparisons»(l, s)")
-				image := b.TermAs[Fun[Nat, firstClass]]("«comparisons»(l, «frobeniusOnAdicCohomology»(p, l, 1, s))")
+				image := b.TermAs[Fun[Nat, firstClass]]("«comparisons»(l, «transportOnAdicCohomology»(p, l, 1, s))")
 				// The linearity of the comparisons is unfolded from their isomorphism, an untyped fact, so the
 				// membership of their value at s is read from it on the untyped surface.
 				square := b.Have(
 					"the comparisons carry the image of s to the Čech Frobenius of their "+
 						"value at s, which stays in the limit and goes to the Tate Frobenius",
-					"«comparisons»(l, «frobeniusOnAdicCohomology»(p, l, 1, s)) = "+
-						"«frobeniusOnAdicFirst»(p, l, «comparisons»(l, s)) ∧ "+
-						"«frobeniusOnAdicFirst»(p, l, «comparisons»(l, s)) ∈ «adicFirst»(l).carrier ∧ "+
-						"ψ(«frobeniusOnAdicFirst»(p, l, «comparisons»(l, s))) = «frobeniusOnTate»(ψ(«comparisons»(l, s)))",
+					"«comparisons»(l, «transportOnAdicCohomology»(p, l, 1, s)) = "+
+						"«transportOnAdicFirst»(p, l, «comparisons»(l, s)) ∧ "+
+						"«transportOnAdicFirst»(p, l, «comparisons»(l, s)) ∈ «adicFirst»(l).carrier ∧ "+
+						"ψ(«transportOnAdicFirst»(p, l, «comparisons»(l, s))) = «frobeniusOnTate»(ψ(«comparisons»(l, s)))",
 					By(
 						given[0],
 						given[1],
 						given[2],
+						chart,
 						module_homomorphism.HomIn.Read(comparisonParts[0]).AsFact().At(s),
 						cech[1].At(p, s),
 						tateParts[1].At(p, compared)))
@@ -229,7 +233,7 @@ var EtaleCohomologyOfCurve = etaleCohomologyOfCurveThm{family.Add(registry.Proof
 						"            set(prod(num, num → prod(set(A), A → A)) → "+
 						"                prod(prod(set(A), prod(set(A), set(A))), prod(A → A, A))))). "+
 						"    u ∈ «adicCohomology»(l, 1).carrier ∧ "+
-						"    «comparisons»(l, u) = «comparisons»(l, «frobeniusOnAdicCohomology»(p, l, 1, s))",
+						"    «comparisons»(l, u) = «comparisons»(l, «transportOnAdicCohomology»(p, l, 1, s))",
 					By(
 						square,
 						comparisonParts[2],
@@ -255,8 +259,7 @@ var EtaleCohomologyOfCurve = etaleCohomologyOfCurveThm{family.Add(registry.Proof
 							"so is the image of s(j), the Frobenius acting on the classes of level j",
 							"«transportOnCohomology»(p, «roots»(l, j), 1, s(j)) ∈ «cohomology»(«roots»(l, j), 1).carrier",
 							By(
-								given[0],
-								given[1],
+								chart,
 								classes,
 								rootsTransportIsomorphism.Read(x).At(level, p, c.TermAs[Nat]("1")),
 								module_homomorphism.ModuleIsomorphismDef,

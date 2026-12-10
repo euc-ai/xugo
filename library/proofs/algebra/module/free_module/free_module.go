@@ -1184,6 +1184,34 @@ var FreeLiftDelta = freeLiftDeltaThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// FreeLiftIn — the extension of a map taking the points of P into the free
+// module on Q carries the free module on P into the free module on Q: the
+// extension is a homomorphism into the free module on Q, and a homomorphism
+// carries its source into its target.
+var FreeLiftIn = freeLiftInThm{family.Add(registry.ProofEntry{
+	Name: "FreeLiftIn",
+	Key:  "prop_5cf42b8b055c0957",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀P:set(D). ∀Q:set(E). ∀F:(D → E → A). ∀c:(D → A).",
+		Hypotheses: []string{
+			"c ∈ finite_supp(R.zero, R.carrier, P)",
+			"∀v:D. v ∈ P ⇒ F(v) ∈ finite_supp(R.zero, R.carrier, Q)",
+		},
+		Conclusion: "free_lift(R.zero, fun_add(R.add), fun_zero(R.zero), fun_smul(R.mul), F, c) ∈ " +
+			"finite_supp(R.zero, R.carrier, Q)",
+	}, func(a *Argument, R comm_ring.CommRingFact[on.R], P *Expr[Set[D]], Q *Expr[Set[E]],
+		F *Arrow[D, Fun[E, A]], c *Arrow[D, A], cIn, values Fact) {
+		target := a.Have(
+			"the free module on Q is a module",
+			"module_on(R, free_module_record(R, Q))",
+			By(FreeModuleOn.Read(R)))
+		extension := a.Simplified(GroupPremises(values, FreeLiftHom.Read(target).At(P, F)))
+		a.Show(
+			"a homomorphism of the free modules carries c into its target",
+			By(module_homomorphism.HomIn.Read(extension), cIn))
+	}),
+})}
+
 // FreeLiftOver — the extension of phi at a function f supported in a finite
 // set T is the sum over T of f(x) • phi(x): it is the sum over the support of
 // f, and on T off that support each term is R.zero • phi(x) = M.zero.
@@ -1383,49 +1411,172 @@ var FreeBilinearUnique = freeBilinearUniqueThm{family.Add(registry.ProofEntry{
 })}
 
 // FreeLiftMapLinear — the extension free_lift is linear in the map it
-// extends.
+// extends: at a member f of the free module on S it takes a sum of two maps
+// of S into M to the sum of their extensions, a map scaled by a scalar c of
+// R to the extension scaled by c, and the zero map to zero. The extension at f is the finite sum,
+// over the support of f, of the f(x) scaling the map's values, the support
+// lying in S where those values lie in M; termwise f(x) • (φ(x) + ψ(x)) is
+// f(x) • φ(x) + f(x) • ψ(x) and the sum splits, f(x) • (c • φ(x)) is
+// c • (f(x) • φ(x)) as R is commutative and c comes out of the sum, and
+// f(x) • M.zero = M.zero, a sum of zeros being zero.
 var FreeLiftMapLinear = freeLiftMapLinearThm{family.Add(registry.ProofEntry{
 	Name: "FreeLiftMapLinear",
-	Key:  "prop_dfc74913c158faa4",
+	Key:  "prop_7dcb267a57a8cd10",
 	Reading: "FreeLiftHom is linearity in f, this in the other argument: " +
 		"free_lift is the bilinear pairing of the free module on S with the M-valued " +
 		"functions on S. φ and ψ are read only on S, where the support of f lies.",
-	Deps: []registry.EntryLike{
-		FreeLiftDef,
-		function_module.FiniteSuppDef,
-		function_module.FiniteSupportDef,
-		module.RingOn,
-		module.SmulIn,
-		module.SmulAddRight,
-		module.SmulMul,
-		module.SmulZero,
-		finite_sum.ModuleSumCongruence,
-		finite_sum.ModuleSumAdd,
-		module.ModuleSumSmul,
-		finite_sum.ModuleSumIdentity,
-		comm_ring.MulMonoidOn,
-		comm_monoid.CommOn,
-	},
-	Build: family.Card(module.ModuleOn.Statement(Statement{
-		Binders: "∀S:set(D). ∀f:(D → A). ∀φ ψ:(D → B). ∀c:A.",
+	Build: module.ModuleOn.Law(Statement{
+		Binders: "∀S:set(D). ∀f:(D → A). ∀φ ψ:(D → B).",
 		Hypotheses: []string{
 			"f ∈ finite_supp(R.zero, R.carrier, S)",
 			"∀x:D. x ∈ S ⇒ φ(x) ∈ M.carrier ∧ ψ(x) ∈ M.carrier",
-			"c ∈ R.carrier",
 		},
-		Conclusion: "free_lift(R.zero, M.add, M.zero, M.smul, λx:D. M.add(φ(x), ψ(x)), f) = " +
-			"M.add(free_lift(R.zero, M.add, M.zero, M.smul, φ, f), " +
-			"    free_lift(R.zero, M.add, M.zero, M.smul, ψ, f)) ∧ " +
-			"free_lift(R.zero, M.add, M.zero, M.smul, λx:D. M.smul(c, φ(x)), f) = " +
-			"M.smul(c, free_lift(R.zero, M.add, M.zero, M.smul, φ, f)) ∧ " +
+		Conclusion: "free_lift(R.zero, M.add, M.zero, M.smul, λx:D. φ(x) + ψ(x), f) = " +
+			"free_lift(R.zero, M.add, M.zero, M.smul, φ, f) + " +
+			"free_lift(R.zero, M.add, M.zero, M.smul, ψ, f) ∧ " +
+			"(∀c:A. " +
+			"    c ∈ R.carrier ⇒ " +
+			"    free_lift(R.zero, M.add, M.zero, M.smul, λx:D. c • φ(x), f) = " +
+			"    c • free_lift(R.zero, M.add, M.zero, M.smul, φ, f)) ∧ " +
 			"free_lift(R.zero, M.add, M.zero, M.smul, λx:D. M.zero, f) = M.zero",
-	}),
-		"free_lift is the finite sum over the support of f, which lies inside S (FreeLiftDef, "+
-			"FiniteSuppDef, FiniteSupportDef), each term in M's carrier (SmulIn). Termwise f(x) • (φ(x) + "+
-			"ψ(x)) = f(x) • φ(x) + f(x) • ψ(x) (SmulAddRight), and the sum splits (ModuleSumCongruence, "+
-			"finite_sum.ModuleSumAdd); f(x) • (c • φ(x)) = (f(x) * c) • φ(x) = c • (f(x) • φ(x)) by SmulMul "+
-			"and the ring being commutative (RingOn, MulMonoidOn, CommOn), and ModuleSumSmul takes c out; "+
-			"f(x) • M.zero = M.zero (SmulZero), and a sum of zeros is M.zero (finite_sum.ModuleSumIdentity)"),
+	},
+		func(
+			a *Argument,
+			ambient module.ModuleFact[on.R, on.M],
+			S *Expr[Set[D]],
+			f *Arrow[D, A],
+			φ, ψ *Arrow[D, B],
+			fIn, values Fact,
+		) {
+			sums := module.AddMonoidOn.Read(ambient)
+			support := a.Conjuncts(
+				a.Simplified(fIn, Fwd(function_module.FiniteSuppMember)),
+				"the support of f is finite",
+				"it lies in S",
+				"and f takes its values in R")
+			finite, inS, fValues := support[0], support[1], support[2]
+			onSupport := a.Have(
+				"on the support of f, φ and ψ take their values in M",
+				"∀x:D. x ∈ fun_support(R.zero, f) ⇒ φ(x) ∈ M.carrier ∧ ψ(x) ∈ M.carrier",
+				By(values, inS, set_basic.SubsetDef))
+			terms := a.Have(
+				"so the terms f(x) • φ(x) and f(x) • ψ(x) of the extensions lie in M",
+				"∀x:D. x ∈ fun_support(R.zero, f) ⇒ f(x) • φ(x) ∈ M.carrier ∧ f(x) • ψ(x) ∈ M.carrier",
+				By(fValues, onSupport, module.SmulIn.Read(ambient)))
+			added := a.Have(
+				"the extension of φ + ψ is the sum of the extensions",
+				"free_lift(R.zero, M.add, M.zero, M.smul, λx:D. φ(x) + ψ(x), f) = "+
+					"free_lift(R.zero, M.add, M.zero, M.smul, φ, f) + free_lift(R.zero, M.add, M.zero, M.smul, ψ, f)",
+				Simp(Fwd(FreeLiftDef)),
+				CalcEq(
+					Leg(
+						a.TermAs[B]("module_sum(M.add, M.zero, fun_support(R.zero, f), λx:D. f(x) • φ(x) + f(x) • ψ(x))"),
+						"termwise f(x) • (φ(x) + ψ(x)) = f(x) • φ(x) + f(x) • ψ(x)",
+						By(fValues, onSupport, module.SmulAddLeft.Read(ambient), finite_sum.ModuleSumCongruence)),
+					FinalLeg(
+						"and a finite sum of sums splits",
+						By(finite, terms, finite_sum.ModuleSumAdd.Read(sums))),
+				))
+			scaled := a.Have(
+				"the extension of c • φ is c times the extension of φ, for c in R",
+				Statement{
+					Binders: "∀c:A.",
+					Hypotheses: []string{
+						"c ∈ R.carrier",
+					},
+					Conclusion: "free_lift(R.zero, M.add, M.zero, M.smul, λx:D. c • φ(x), f) = " +
+						"c • free_lift(R.zero, M.add, M.zero, M.smul, φ, f)",
+				},
+				Derive(func(b *Argument) {
+					c := b.FixAs[A]("c")
+					cIn := b.Assume()
+					commute := b.Have(
+						"on the support f(x) • (c • φ(x)) = (f(x) * c) • φ(x) = c • (f(x) • φ(x)), R being commutative",
+						"∀x:D. x ∈ fun_support(R.zero, f) ⇒ f(x) • (c • φ(x)) = c • (f(x) • φ(x))",
+						Derive(func(d *Argument) {
+							x := d.FixAs[D]("x")
+							fx, φx := f.Apply(x), φ.Apply(x)
+							d.Show(
+								"the two scalings multiply to f(x) * c and c * f(x), which agree",
+								By(
+									d.Assume(),
+									fValues.At(x),
+									onSupport.At(x),
+									cIn,
+									module.SmulMul.Read(ambient).AsFact().At(fx, c, φx),
+									module.SmulMul.Read(ambient).AsFact().At(c, fx, φx),
+									comm_monoid.CommOn.Read(comm_ring.MulMonoidOn.Read(module.RingOn.Read(ambient))).AsFact().At(
+										fx, c)))
+						}))
+					b.Show(
+						"termwise f(x) • (c • φ(x)) = c • (f(x) • φ(x)), and c comes out of the finite sum",
+						Simp(Fwd(FreeLiftDef)),
+						CalcEq(
+							Leg(
+								b.TermAs[B]("module_sum(M.add, M.zero, fun_support(R.zero, f), λx:D. c • (f(x) • φ(x)))"),
+								"termwise f(x) • (c • φ(x)) = c • (f(x) • φ(x))",
+								By(commute, finite_sum.ModuleSumCongruence)),
+							FinalLeg(
+								"and c comes out of the finite sum",
+								By(finite, cIn, terms, module.ModuleSumSmul.Read(ambient))),
+						))
+				}))
+			zero := a.Have(
+				"the extension of the zero map is zero: each term f(x) • M.zero is M.zero",
+				"free_lift(R.zero, M.add, M.zero, M.smul, λx:D. M.zero, f) = M.zero",
+				Simp(Fwd(FreeLiftDef)),
+				By(finite, fValues, module.SmulZero.Read(ambient), finite_sum.ModuleSumIdentity.Read(sums)))
+			a.Show(
+				"so the extension is linear in the map",
+				By(added, scaled, zero))
+		}),
+})}
+
+// FreeLiftMapHom — pairing with a fixed member v of the free module on S is
+// linear on the M-valued functions on S: the extension at v of a function u
+// is the sum, over the finite support of v, of the scaled evaluations
+// v(x) • u(x), each linear in u, and a finite sum of linear maps is linear.
+var FreeLiftMapHom = freeLiftMapHomThm{family.Add(registry.ProofEntry{
+	Name: "FreeLiftMapHom",
+	Key:  "prop_a5420c41c5f27850",
+	Build: module.ModuleOn.Law(Statement{
+		Binders:    "∀S:set(D). ∀v:(D → A).",
+		Hypotheses: []string{"v ∈ finite_supp(R.zero, R.carrier, S)"},
+		Conclusion: "module_homomorphism(R, " +
+			"    function_module(M, S), " +
+			"    M, " +
+			"    λu:(D → B). free_lift(R.zero, M.add, M.zero, M.smul, u, v))",
+	},
+		func(
+			a *Argument,
+			ambient module.ModuleFact[on.R, on.M],
+			S *Expr[Set[D]],
+			v *Arrow[D, A],
+			vIn Fact,
+		) {
+			support := a.Conjuncts(
+				a.Simplified(vIn, Fwd(function_module.FiniteSuppMember)),
+				"the support of v is finite",
+				"it lies in S",
+				"and v takes its values in R")
+			scaled := a.Have(
+				"at each x, u ↦ v(x) • u(x) is the evaluation at x scaled by v(x), a linear map",
+				"∀x:D. module_homomorphism(R, function_module(M, S), M, λu:(D → B). v(x) • u(x))",
+				By(
+					support[2],
+					ambient,
+					function_module.FunctionModuleEvaluation,
+					module_homomorphism.HomScalarMultiple))
+			a.Show(
+				"the extension at v sums these over the finite support of v",
+				Simp(Fwd(FreeLiftDef)),
+				By(
+					support[0],
+					scaled,
+					ambient,
+					function_module.FunModuleOn.Read(ambient),
+					module_homomorphism.HomFiniteSum))
+		}),
 })}
 
 // FreeLiftOntoSpanning — a module is the image of the free module on any
@@ -1810,82 +1961,319 @@ var FreePushforwardDef = freePushforwardDefThm{family.Define(registry.DefEntry{
 	Deps: []registry.EntryLike{FreeLiftDef, DeltaAtDef},
 })}
 
-// FreePushforwardHom — the pushforward along a map k of S into T is a
-// homomorphism from the free module on S to the free module on T.
+// FreePushforwardHom — the pushforward along a map k carrying S into T is a
+// homomorphism from the free module on S to the free module on T: it
+// extends the map taking each point of S to the generator at its image, a
+// member of the free module on T.
 var FreePushforwardHom = freePushforwardHomThm{family.Add(registry.ProofEntry{
 	Name: "FreePushforwardHom",
-	Key:  "prop_54ee100769cbc012",
-	Deps: []registry.EntryLike{
-		FreePushforwardDef,
-		FreeLiftHom,
-		FreeModuleOn,
-		DeltaAtIn,
-		FreeModuleRecordDef,
-		set_basic.InImage,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀S:set(I). ∀T:set(E). ∀k:(I → E).",
+	Key:  "prop_1b726927f920d239",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀S:set(I). ∀T:set(E). ∀k:(I → E).",
 		Hypotheses: []string{
-			"module_on(R, free_module_record(R, S))",
-			"image(k, S) ⊆ T",
+			"∀x:I. x ∈ S ⇒ k(x) ∈ T",
 		},
 		Conclusion: "module_homomorphism(R, " +
 			"    free_module_record(R, S), " +
 			"    free_module_record(R, T), " +
 			"    free_pushforward(R, k))",
-	},
-		"each point x of S goes to the generator at k(x), a member of the free "+
-			"module on T since k(x) lies in T (DeltaAtIn); extend by FreeLiftHom"),
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		S *Expr[Set[I]],
+		T *Expr[Set[E]],
+		k *Arrow[I, E],
+		image Fact,
+	) {
+		target := a.Simplified(FreeModuleOn.Read(R).At(T))
+		a.Show(
+			"the generator at the image of a point of S lies in the "+
+				"free module on T, so the extension is a homomorphism",
+			Unfold(FreePushforwardDef),
+			By(
+				image,
+				DeltaAtIn.Read(R),
+				FreeLiftHom.Read(target).At(S, a.TermAs[Fun[I, Fun[E, A]]]("λx:I. delta_at(k(x))"))))
+	}),
 })}
 
-// FreePushforwardDelta — the pushforward along k takes the generator at
-// a point x of S to the generator at k(x).
+// FreePushforwardDelta — the pushforward along k takes the generator at a
+// point x to the generator at k(x): it is the extension of that very map.
 var FreePushforwardDelta = freePushforwardDeltaThm{family.Add(registry.ProofEntry{
 	Name: "FreePushforwardDelta",
-	Key:  "prop_bba22db80bb5d67b",
-	Deps: []registry.EntryLike{FreePushforwardDef, FreeLiftDelta, FreeModuleRecordDef},
-	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀S:set(I). ∀k:(I → E). ∀x:I.",
-		Hypotheses: []string{
-			"module_on(R, free_module_record(R, S))",
-			"x ∈ S",
-		},
-		Conclusion: "free_pushforward(R, k, delta_at(x)) = delta_at(k(x))",
-	},
-		"FreeLiftDelta evaluates the extension at a generator"),
+	Key:  "prop_3e225652c05ae6f6",
+	Build: family.Theorem("∀R:comm_ring_on(A). ∀k:(I → E). ∀x:I. "+
+		"    free_pushforward(R, k, delta_at(x)) = delta_at(k(x))",
+		func(a *Argument, R comm_ring.CommRingFact[on.R], k *Arrow[I, E], x *Expr[I]) {
+			chains := a.Simplified(FreeModuleOn.Read(R).At(a.TermAs[Set[E]]("𝕌")))
+			a.Show(
+				"the extension takes each generator to its value, the generator at k(x)",
+				Unfold(FreePushforwardDef),
+				By(
+					DeltaAtIn.Read(R),
+					set_basic.InUniv,
+					FreeLiftDelta.Read(chains).At(
+						a.TermAs[Set[I]]("𝕌"),
+						a.TermAs[Fun[I, Fun[E, A]]]("λy:I. delta_at(k(y))"),
+						x)))
+		}),
 })}
 
-// FreePushforwardCompose — the pushforward along a composite l ∘ k is the
-// pushforward along l after the pushforward along k.
+// FreePushforwardIn — the pushforward along a map carrying S into T carries
+// the free module on S into the free module on T: it extends the map taking
+// the generator at x to the generator at k(x), a member of the free module
+// on T.
+var FreePushforwardIn = freePushforwardInThm{family.Add(registry.ProofEntry{
+	Name: "FreePushforwardIn",
+	Key:  "prop_4c31d2e8ecbd3a47",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀S:set(I). ∀T:set(E). ∀k:(I → E). ∀c:(I → A).",
+		Hypotheses: []string{
+			"c ∈ finite_supp(R.zero, R.carrier, S)",
+			"∀x:I. x ∈ S ⇒ k(x) ∈ T",
+		},
+		Conclusion: "free_pushforward(R, k, c) ∈ finite_supp(R.zero, R.carrier, T)",
+	}, func(a *Argument, R comm_ring.CommRingFact[on.R], S *Expr[Set[I]], T *Expr[Set[E]],
+		k *Arrow[I, E], c *Arrow[I, A], cIn, image Fact) {
+		generators := a.Have(
+			"the generator at the image of a point of S lies in the free module on T",
+			"∀x:I. x ∈ S ⇒ delta_at(k(x)) ∈ finite_supp(R.zero, R.carrier, T)",
+			By(image, DeltaAtIn.Read(R)))
+		a.Show(
+			"so its linear extension, the pushforward, carries the free module on S into the one on T",
+			Unfold(FreePushforwardDef),
+			By(
+				generators,
+				cIn,
+				FreeLiftIn.Read(R).At(S, T, a.TermAs[Fun[I, Fun[E, A]]]("λx:I. delta_at(k(x))"), c)))
+	}),
+})}
+
+// FreePushforwardLift — pushing forward along g the linear extension of F
+// is extending G linearly after pushing forward along f, when f carries P
+// into U, F takes P and G takes U to members of free modules, and g carries
+// F(v) to G(f(v)) at each point v of P. Both sides are homomorphisms from
+// the free module on P to the free module on all of E, and at the
+// generator at v they are the two sides of that hypothesis.
+var FreePushforwardLift = freePushforwardLiftThm{family.Add(registry.ProofEntry{
+	Name: "FreePushforwardLift",
+	Key:  "prop_3ab2845670520cee",
+	Reading: "g is read only through the pushforward of the values of F, " +
+		"so it need carry Q nowhere in particular: both sides are compared " +
+		"in the free module on all of E, which holds the free module on V.",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). " +
+			"∀P:set(B). " +
+			"∀Q:set(C). " +
+			"∀U:set(D). " +
+			"∀V:set(E). " +
+			"∀f:(B → D). " +
+			"∀g:(C → E). " +
+			"∀F:(B → C → A). " +
+			"∀G:(D → E → A). " +
+			"∀c:(B → A).",
+		Hypotheses: []string{
+			"∀v:B. v ∈ P ⇒ f(v) ∈ U",
+			"∀v:B. v ∈ P ⇒ F(v) ∈ finite_supp(R.zero, R.carrier, Q)",
+			"∀u:D. u ∈ U ⇒ G(u) ∈ finite_supp(R.zero, R.carrier, V)",
+			"∀v:B. v ∈ P ⇒ free_pushforward(R, g, F(v)) = G(f(v))",
+			"c ∈ finite_supp(R.zero, R.carrier, P)",
+		},
+		Conclusion: "free_pushforward(R, g, «lift»(F, c)) = «lift»(G, free_pushforward(R, f, c))",
+		Abbrev: Abbrev{
+			{Name: "lift", Text: "free_lift(R.zero, fun_add(R.add), fun_zero(R.zero), fun_smul(R.mul))"},
+		},
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		P *Expr[Set[B]],
+		Q *Expr[Set[C]],
+		U *Expr[Set[D]],
+		V *Expr[Set[E]],
+		f *Arrow[B, D],
+		g *Arrow[C, E],
+		F *Arrow2[B, C, A],
+		G *Arrow2[D, E, A],
+		c *Arrow[B, A],
+		fCarries, fChains, gChains, carries, cIn Fact,
+	) {
+		everything := a.TermAs[Set[E]]("𝕌")
+		chainsQ := a.Have(
+			"the free module on Q is a module",
+			"module_on(R, free_module_record(R, Q))",
+			By(FreeModuleOn.Read(R)))
+		chains := a.Have(
+			"and so is the free module on all of E",
+			"module_on(R, free_module_record(R, 𝕌⟨A:E⟩))",
+			By(FreeModuleOn.Read(R)))
+		gAnywhere := a.Have(
+			"G takes U into the free module on all of E, which holds the one on V",
+			"∀u:D. u ∈ U ⇒ G(u) ∈ finite_supp(R.zero, R.carrier, 𝕌)",
+			By(gChains, set_order.SubsetUniv.At(V), function_module.FiniteSuppMono))
+		left := a.Have(
+			"pushing forward along g after extending F is linear from the free module on P",
+			"module_homomorphism(R, "+
+				"    free_module_record(R, P), "+
+				"    free_module_record(R, 𝕌), "+
+				"    free_pushforward(R, g) ∘ «lift»(F))",
+			By(
+				fChains,
+				set_basic.InUniv,
+				FreeLiftHom.Read(chainsQ).At(P, F),
+				FreePushforwardHom.Read(R).At(Q, everything, g),
+				module_homomorphism.HomCompose))
+		right := a.Have(
+			"and so is extending G after pushing forward along f",
+			"module_homomorphism(R, "+
+				"    free_module_record(R, P), "+
+				"    free_module_record(R, 𝕌), "+
+				"    «lift»(G) ∘ free_pushforward(R, f))",
+			By(
+				fCarries,
+				gAnywhere,
+				FreeLiftHom.Read(chains).At(U, G),
+				FreePushforwardHom.Read(R).At(P, U, f),
+				module_homomorphism.HomCompose))
+		generators := a.Have(
+			"at the generator at v the two are g's pushforward of F(v) and G(f(v))",
+			Statement{
+				Binders: "∀v:B.",
+				Hypotheses: []string{
+					"v ∈ P",
+				},
+				Conclusion: "free_pushforward(R, g, «lift»(F, delta_at(v))) = " +
+					"«lift»(G, free_pushforward(R, f, delta_at(v)))",
+			},
+			Derive(func(b *Argument) {
+				v := b.FixAs[B]("v")
+				vIn := b.Assume()
+				b.Show(
+					"the pushforward along f takes the generator at v to the one "+
+						"at f(v), and the extensions take those to F(v) and G(f(v))",
+					By(
+						R,
+						carries,
+						fCarries,
+						fChains,
+						gAnywhere,
+						vIn,
+						FreeLiftDelta.Read(chainsQ).At(P, F, v),
+						FreeLiftDelta.Read(chains).At(U, G, f.Apply(v)),
+						FreePushforwardDelta))
+			}))
+		a.Show(
+			"two homomorphisms out of the free module on P that agree on the generators agree on c",
+			left.Simp(Fwd(functions.ComposeApply)),
+			right.Simp(Fwd(functions.ComposeApply)),
+			By(
+				generators,
+				cIn,
+				left,
+				right,
+				FreeLiftUnique.Read(chains).At(
+					P,
+					a.TermAs[Fun[Fun[B, A], Fun[E, A]]]("λu:(B → A). free_pushforward(R, g, «lift»(F, u))"),
+					a.TermAs[Fun[Fun[B, A], Fun[E, A]]]("λu:(B → A). «lift»(G, free_pushforward(R, f, u))"),
+					c)))
+	}),
+})}
+
+// FreePushforwardCompose — pushing forward along k and then along l is
+// pushing forward along h, on the free module on a set S where h agrees with
+// l ∘ k: as maps of u both are homomorphisms from the free module on S to the
+// free module on all of D, and both take the generator at a point x of S to
+// the generator at l(k(x)) = h(x).
 var FreePushforwardCompose = freePushforwardComposeThm{family.Add(registry.ProofEntry{
 	Name: "FreePushforwardCompose",
-	Key:  "prop_b56d541f371b0861",
-	Deps: []registry.EntryLike{
-		FreePushforwardHom,
-		FreePushforwardDelta,
-		FreeLiftUnique,
-		module_homomorphism.HomCompose,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀S:set(I). ∀T:set(E). ∀k:(I → E). ∀U:set(D). ∀l:(E → D). ∀u:(I → A).",
+	Key:  "prop_fc77e2ce3f58b994",
+	Reading: "h need agree with l ∘ k only on S, where u is supported; " +
+		"at h = l ∘ k it is the functoriality of the pushforward.",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀S:set(I). ∀k:(I → E). ∀l:(E → D). ∀h:(I → D). ∀u:(I → A).",
 		Hypotheses: []string{
-			"module_on(R, free_module_record(R, S))",
-			"image(k, S) ⊆ T",
-			"image(l, T) ⊆ U",
 			"u ∈ finite_supp(R.zero, R.carrier, S)",
+			"∀x:I. x ∈ S ⇒ l(k(x)) = h(x)",
 		},
-		Conclusion: "free_pushforward(R, l ∘ k, u) = free_pushforward(R, l, free_pushforward(R, k, u))",
-	},
-		"as maps of u both sides are homomorphisms out of the free module on S "+
-			"(FreePushforwardHom, HomCompose) agreeing on every generator "+
-			"(FreePushforwardDelta); FreeLiftUnique extends the equality to the free module"),
+		Conclusion: "free_pushforward(R, l, free_pushforward(R, k, u)) = free_pushforward(R, h, u)",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		S *Expr[Set[I]],
+		k *Arrow[I, E],
+		l *Arrow[E, D],
+		h *Arrow[I, D],
+		u *Arrow[I, A],
+		uIn, agree Fact,
+	) {
+		middle := a.TermAs[Set[E]]("𝕌")
+		end := a.TermAs[Set[D]]("𝕌")
+		chains := a.Have(
+			"the free module on all of D is a module",
+			"module_on(R, free_module_record(R, 𝕌⟨A:D⟩))",
+			By(FreeModuleOn.Read(R)))
+		along := a.Have(
+			"the pushforward along h is linear from the free module on S",
+			"module_homomorphism(R, "+
+				"    free_module_record(R, S), "+
+				"    free_module_record(R, 𝕌), "+
+				"    free_pushforward(R, h))",
+			By(set_basic.InUniv, FreePushforwardHom.Read(R).At(S, end, h)))
+		twoSteps := a.Have(
+			"and so is pushing forward along k and then along l",
+			"module_homomorphism(R, "+
+				"    free_module_record(R, S), "+
+				"    free_module_record(R, 𝕌), "+
+				"    free_pushforward(R, l) ∘ free_pushforward(R, k))",
+			By(
+				set_basic.InUniv,
+				FreePushforwardHom.Read(R).At(S, middle, k),
+				FreePushforwardHom.Read(R).At(middle, end, l),
+				module_homomorphism.HomCompose))
+		generators := a.Have(
+			"at the generator at a point x of S both are the generator at l(k(x)), which is h(x)",
+			Statement{
+				Binders: "∀x:I.",
+				Hypotheses: []string{
+					"x ∈ S",
+				},
+				Conclusion: "free_pushforward(R, l, free_pushforward(R, k, delta_at(x))) = " +
+					"free_pushforward(R, h, delta_at(x))",
+			},
+			Derive(func(b *Argument) {
+				x := b.FixAs[I]("x")
+				xIn := b.Assume()
+				b.Show(
+					"the pushforwards take the generators at x and at k(x) to those at their images",
+					By(
+						xIn,
+						agree,
+						FreePushforwardDelta.Read(R).At(h, x),
+						FreePushforwardDelta.Read(R).At(k, x),
+						FreePushforwardDelta.Read(R).At(l, k.Apply(x))))
+			}))
+		a.Show(
+			"two homomorphisms out of the free module on S that agree on the generators agree on u",
+			twoSteps.Simp(Fwd(functions.ComposeApply)),
+			By(
+				along,
+				twoSteps,
+				generators,
+				uIn,
+				FreeLiftUnique.Read(chains).At(
+					S,
+					a.TermAs[Fun[Fun[I, A], Fun[D, A]]](
+						"λv:(I → A). free_pushforward(R, l, free_pushforward(R, k, v))"),
+					a.TermAs[Fun[Fun[I, A], Fun[D, A]]]("free_pushforward(R, h)"),
+					u)))
+	}),
 })}
 
-// FreePushforwardIdentity — the pushforward along the identity is the
-// identity on the free module.
+// FreePushforwardIdentity — the pushforward along a map that fixes each
+// point of S is the identity on the free module on S; the identity map is
+// one.
 var FreePushforwardIdentity = freePushforwardIdentityThm{family.Add(registry.ProofEntry{
 	Name: "FreePushforwardIdentity",
-	Key:  "prop_f517be7061403a3e",
+	Key:  "prop_78054363be180cf7",
 	Deps: []registry.EntryLike{
 		FreePushforwardHom,
 		FreePushforwardDelta,
@@ -1893,13 +2281,222 @@ var FreePushforwardIdentity = freePushforwardIdentityThm{family.Add(registry.Pro
 		module_homomorphism.HomIdentity,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀S:set(I). ∀u:(I → A).",
+		Binders: "∀R:ring_ops(A). ∀S:set(I). ∀k:(I → I). ∀u:(I → A).",
 		Hypotheses: []string{
 			"module_on(R, free_module_record(R, S))",
+			"∀x:I. x ∈ S ⇒ k(x) = x",
 			"u ∈ finite_supp(R.zero, R.carrier, S)",
 		},
-		Conclusion: "free_pushforward(R, λx:I. x, u) = u",
+		Conclusion: "free_pushforward(R, k, u) = u",
 	},
-		"the pushforward along the identity agrees with the identity homomorphism on "+
-			"every generator (FreePushforwardDelta), so on the free module (FreeLiftUnique)"),
+		"the pushforward along k takes the generator at each point x of S to the "+
+			"generator at k(x) = x (FreePushforwardDelta), so it agrees with the identity "+
+			"homomorphism on every generator, and so on the free module (FreeLiftUnique)"),
+})}
+
+// FreeHomRestrict — a homomorphism of all chains that carries the chains
+// on P into the chains on Q is a homomorphism between them: the chains on P
+// are chains on all of the points, and the two free modules share their
+// operations with the module of all chains.
+var FreeHomRestrict = freeHomRestrictThm{family.Add(registry.ProofEntry{
+	Name: "FreeHomRestrict",
+	Key:  "prop_95e9eb1be55e7913",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀P:set(D). ∀Q:set(E). ∀f:((D → A) → E → A).",
+		Hypotheses: []string{
+			"module_homomorphism(R, free_module_record(R, 𝕌), free_module_record(R, 𝕌), f)",
+			"∀z:(D → A). z ∈ finite_supp(R.zero, R.carrier, P) ⇒ f(z) ∈ finite_supp(R.zero, R.carrier, Q)",
+		},
+		Conclusion: "module_homomorphism(R, free_module_record(R, P), free_module_record(R, Q), f)",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		P *Expr[Set[D]],
+		Q *Expr[Set[E]],
+		f *Arrow[Fun[D, A], Fun[E, A]],
+		hom, values Fact,
+	) {
+		laws := a.Unfolded(hom, module_homomorphism.ModuleHomomorphismDef)
+		inside := a.Have(
+			"a chain on P is a chain on all points",
+			"∀u:(D → A). u ∈ finite_supp(R.zero, R.carrier, P) ⇒ u ∈ finite_supp(R.zero, R.carrier, 𝕌)",
+			By(set_order.SubsetUniv.At(P), function_module.FiniteSuppMono))
+		a.Show(
+			"so the laws of f on all chains hold on the chains on P, with values on Q",
+			Simp(Fwd(module_homomorphism.ModuleHomomorphismDef)),
+			By(laws, inside, values, FreeModuleOn.Read(R)))
+	}),
+})}
+
+// FreeHomFrom — a homomorphism out of the chains on all points is one out of
+// the chains on any set of them, which are chains on all points under the
+// same operations.
+var FreeHomFrom = freeHomFromThm{family.Add(registry.ProofEntry{
+	Name: "FreeHomFrom",
+	Key:  "prop_d5100a6fca685d1e",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀M:module_ops(A, B). ∀P:set(D). ∀f:((D → A) → B).",
+		Hypotheses: []string{
+			"module_homomorphism(R, free_module_record(R, 𝕌), M, f)",
+		},
+		Conclusion: "module_homomorphism(R, free_module_record(R, P), M, f)",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		M *Expr[module_record.ModuleOps[A, B]],
+		P *Expr[Set[D]],
+		f *Arrow[Fun[D, A], B],
+		hom Fact,
+	) {
+		laws := a.Unfolded(hom, module_homomorphism.ModuleHomomorphismDef)
+		inside := a.Have(
+			"a chain on P is a chain on all points",
+			"∀u:(D → A). u ∈ finite_supp(R.zero, R.carrier, P) ⇒ u ∈ finite_supp(R.zero, R.carrier, 𝕌)",
+			By(set_order.SubsetUniv.At(P), function_module.FiniteSuppMono))
+		a.Show(
+			"so the laws of f on all chains hold on the chains on P",
+			Simp(Fwd(module_homomorphism.ModuleHomomorphismDef)),
+			By(laws, inside, FreeModuleOn.Read(R)))
+	}),
+})}
+
+// FreeHomWithin — a homomorphism of all chains that takes the generators at the
+// points of X to chains on Y takes every chain on X to a chain on Y: on the
+// chains on X it is the linear extension of its values at the generators.
+var FreeHomWithin = freeHomWithinThm{family.Add(registry.ProofEntry{
+	Name: "FreeHomWithin",
+	Key:  "prop_432ae4ced3b3f6bf",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀X:set(D). ∀Y:set(E). ∀f:((D → A) → E → A). ∀z:(D → A).",
+		Hypotheses: []string{
+			"module_homomorphism(R, free_module_record(R, 𝕌⟨A:D⟩), free_module_record(R, 𝕌⟨A:E⟩), f)",
+			"∀v:D. v ∈ X ⇒ f(delta_at(v)) ∈ finite_supp(R.zero, R.carrier, Y)",
+			"z ∈ finite_supp(R.zero, R.carrier, X)",
+		},
+		Conclusion: "f(z) ∈ finite_supp(R.zero, R.carrier, Y)",
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		X *Expr[Set[D]],
+		Y *Expr[Set[E]],
+		f *Arrow[Fun[D, A], Fun[E, A]],
+		z *Arrow[D, A],
+		hom, values, zIn Fact,
+	) {
+		all := a.TermAs[module_record.ModuleOps[A, Fun[E, A]]]("free_module_record(R, 𝕌)")
+		chains := a.Have(
+			"all chains form a module",
+			"module_on(R, free_module_record(R, 𝕌⟨A:E⟩))",
+			By(FreeModuleOn.Read(R)))
+		generators := a.Have(
+			"f takes every generator to a chain",
+			"∀v:D. f(delta_at(v)) ∈ finite_supp(R.zero, R.carrier, 𝕌⟨A:E⟩)",
+			By(hom, DeltaAtIn.Read(R), set_basic.InUniv, module_homomorphism.HomIn.Read(hom)))
+		atGenerators := a.TermAs[Fun2[D, E, A]]("λv:D. f(delta_at(v))")
+		lifted := a.Have(
+			"the extension of f's values at the generators is a homomorphism of the chains on X",
+			"module_homomorphism(R, "+
+				"    free_module_record(R, X), "+
+				"    free_module_record(R, 𝕌⟨A:E⟩), "+
+				"    free_lift(R.zero, fun_add(R.add), fun_zero(R.zero), fun_smul(R.mul), λv:D. f(delta_at(v))))",
+			By(generators, FreeLiftHom.Read(chains).At(X, atGenerators)))
+		onGenerators := a.Have(
+			"and it agrees with f on the generators",
+			Statement{
+				Binders: "∀v:D.",
+				Hypotheses: []string{
+					"v ∈ X",
+				},
+				Conclusion: "free_lift(R.zero, " +
+					"    fun_add(R.add), " +
+					"    fun_zero(R.zero), " +
+					"    fun_smul(R.mul), " +
+					"    λv:D. f(delta_at(v)), " +
+					"    delta_at(v)) = " +
+					"f(delta_at(v))",
+			},
+			By(generators, FreeLiftDelta.Read(chains)))
+		a.Show(
+			"so f is that extension on the chains on X, a "+
+				"homomorphism out of them, which lands in the chains on Y",
+			By(
+				zIn,
+				hom,
+				FreeHomFrom.Read(R).At(all, X, f),
+				lifted,
+				onGenerators,
+				values,
+				chains,
+				FreeLiftUnique.Read(chains).At(
+					X,
+					f,
+					a.TermAs[Fun[Fun[D, A], Fun[E, A]]](
+						"free_lift(R.zero, fun_add(R.add), fun_zero(R.zero), fun_smul(R.mul), λv:D. f(delta_at(v)))"),
+					z),
+				FreeLiftIn.Read(R).At(X, Y, atGenerators, z)))
+	}),
+})}
+
+// FreeLiftVanishes — the linear extension of F vanishes on the chains on P when
+// F vanishes on P: it agrees with the zero homomorphism on the generators.
+var FreeLiftVanishes = freeLiftVanishesThm{family.Add(registry.ProofEntry{
+	Name: "FreeLiftVanishes",
+	Key:  "prop_c51e0c0e94294064",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀P:set(B). ∀F:(B → C → A). ∀z:(B → A).",
+		Hypotheses: []string{
+			"∀v:B. v ∈ P ⇒ F(v) = fun_zero(R.zero)",
+			"z ∈ finite_supp(R.zero, R.carrier, P)",
+		},
+		Conclusion: "«lift»(F, z) = fun_zero(R.zero)",
+		Abbrev: Abbrev{
+			{Name: "lift", Text: "free_lift(R.zero, fun_add(R.add), fun_zero(R.zero), fun_smul(R.mul))"},
+		},
+	}, func(
+		a *Argument,
+		R comm_ring.CommRingFact[on.R],
+		P *Expr[Set[B]],
+		F *Arrow[B, Fun[C, A]],
+		z *Arrow[B, A],
+		vanishing, zIn Fact,
+	) {
+		all := a.TermAs[module_record.ModuleOps[A, Fun[C, A]]]("free_module_record(R, 𝕌)")
+		chains := a.Have(
+			"all chains on C form a module",
+			"module_on(R, free_module_record(R, 𝕌⟨A:C⟩))",
+			By(FreeModuleOn.Read(R)))
+		source := a.Have(
+			"so do the chains on P",
+			"module_on(R, free_module_record(R, P))",
+			By(FreeModuleOn.Read(R)))
+		zero := a.Have(
+			"the zero chain is a chain",
+			"fun_zero(R.zero) ∈ finite_supp(R.zero, R.carrier, 𝕌⟨A:C⟩)",
+			By(comm_monoid.IdentityIn.Read(module.AddMonoidOn.Read(chains))))
+		lift := a.Have(
+			"the extension of F is a homomorphism of the chains on P",
+			"module_homomorphism(R, free_module_record(R, P), free_module_record(R, 𝕌⟨A:C⟩), «lift»(F))",
+			By(vanishing, zero, FreeLiftHom.Read(chains).At(P, F)))
+		onGenerators := a.Have(
+			"on the generator at a point of P it is F there, zero",
+			"∀v:B. v ∈ P ⇒ «lift»(F, delta_at(v)) = fun_zero(R.zero)",
+			By(vanishing, zero, FreeLiftDelta.Read(chains)))
+		a.Show(
+			"so it agrees with the zero homomorphism on z",
+			By(
+				zIn,
+				lift,
+				onGenerators,
+				module_homomorphism.ZeroMapHom.At(
+					a.TermAs[module_record.RingOps[A]]("R"),
+					a.TermAs[module_record.ModuleOps[A, Fun[B, A]]]("free_module_record(R, P)"),
+					all),
+				source,
+				chains,
+				FreeLiftUnique.Read(chains).At(
+					P,
+					a.TermAs[Fun[Fun[B, A], Fun[C, A]]]("«lift»(F)"),
+					a.TermAs[Fun[Fun[B, A], Fun[C, A]]]("λu:(B → A). fun_zero(R.zero)"),
+					z)))
+	}),
 })}

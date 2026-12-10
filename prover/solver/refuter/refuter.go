@@ -76,10 +76,9 @@ type _Refuter struct {
 	// The proved thm can be reconstructed from this.
 	refutedCNFClauseThm *ClauseThm
 
-	// The normal form of the CNF's refute prop and the lift of a proof of
-	// it to a proof of the refute prop, once KeyForm has computed them.
-	keyForm     Prop
-	liftKeyForm utils.EndoFunc[Prop]
+	// The normal form of the CNF's refute prop, once KeyForm has computed
+	// it.
+	keyForm Prop
 }
 
 // CreateRefuter builds a refuter via the full (raw-input) CNF pipeline.
@@ -163,14 +162,10 @@ func (r *_Refuter) ProvedThm() Thm {
 // KeyForm is the normal form of r's refute prop: the proposition a
 // certificate of r's goal is stored under, by its key. The form is a run
 // of seconds on a wide leaf (PreCNFCache.NormalizeUntil, which ctx cuts),
-// so r computes it once and keeps it with its lift: the reading of a
-// stored certificate that needs the form (ReconstructStoredProof) reads
-// what the lookup of its key computed, where asking the cache again
-// would hand back the form and run the whole normalization a second time
-// for the lift.
+// so r computes it once and keeps it.
 func (r *_Refuter) KeyForm(ctx context.Context, cache *clause.CNFNormalizeCache) Prop {
 	if r.keyForm == nil {
-		r.keyForm, r.liftKeyForm = cache.PreCNF.NormalizeUntil(ctx, r.CNF().RefuteProp())
+		r.keyForm, _ = cache.PreCNF.NormalizeUntil(ctx, r.CNF().RefuteProp())
 	}
 	return r.keyForm
 }
@@ -246,7 +241,6 @@ func (r *_Refuter) Prove(ctx context.Context) *CNFRefuteProofProto {
 func (r *_Refuter) ReconstructStoredProof(
 	ctx context.Context,
 	proof *CNFRefuteProofProto,
-	cache *clause.CNFNormalizeCache,
 	loadConstMeta ext.LoadConstMeta,
 ) (result Thm) {
 	defer func() {
@@ -257,7 +251,7 @@ func (r *_Refuter) ReconstructStoredProof(
 			result = Thm{}
 		}
 	}()
-	return r.reconstructStoredProof(ctx, proof, cache, loadConstMeta)
+	return r.reconstructStoredProof(ctx, proof, loadConstMeta)
 }
 
 // reconstructStoredProof is ReconstructStoredProof's reading of the stored
@@ -268,13 +262,13 @@ func (r *_Refuter) ReconstructStoredProof(
 //
 // The stored goal is normalized with a nil cache so the result is independent of
 // cnfNormalizeCache warming order — the proof stores its goal in self-consistent
-// form (see Prove). `cache` backs only the naming-canonical PreCNF normalization
-// that carries a certificate recorded under other names to r.CNF(); a
-// certificate of r's own clauses is read with no normalization at all.
+// form (see Prove). A certificate of r's own clauses is read with no
+// normalization at all, and so is one whose clauses are r's under other names
+// for their free variables; any other spelling's is bridged through the
+// normalization (prop.BridgeNormalize), which reads no cache.
 func (r *_Refuter) reconstructStoredProof(
 	ctx context.Context,
 	proof *CNFRefuteProofProto,
-	cache *clause.CNFNormalizeCache,
 	loadConstMeta ext.LoadConstMeta,
 ) Thm {
 	// The proof carries one shared pool; the reader rebuilds every clause/term
@@ -308,20 +302,19 @@ func (r *_Refuter) reconstructStoredProof(
 	// gives, under the stored goal's names; r's clauses are the same goal's
 	// under the names this run gave them. Where the two sets are one up to
 	// α the certificate is already a refutation of r's clauses. Where they
-	// are not — a certificate another spelling of the leaf recorded — both
-	// sides go through the naming-canonical normal form the key is
-	// computed from: the certificate is normalized, compared with r's key
-	// form, and lifted to r's clauses by the lift of that form.
+	// are not — a certificate another spelling of the leaf recorded — the
+	// certificate is bridged to r's clauses (prop.BridgeNormalize): by a
+	// renaming of its free variables where the two spellings differ by
+	// their names alone, with nothing normalized, and otherwise through
+	// the normalization the key is computed from, run on both until the
+	// two meet.
 	reconstructedCNF := thm
 	if !prop.IsStronger(thm, r.CNF().RefuteProp()) {
-		// The form is the lookup's where a lookup of the key preceded this
-		// reading; a reading with none computes it here, uncut.
-		normalizedCNFProp := r.KeyForm(context.Background(), cache)
-		provedNormalizedCNFThm, _ := cache.PreCNF.Normalize(thm)
-		if !normalizedCNFProp.AlphaEquals(provedNormalizedCNFThm) {
+		bridged := prop.BridgeNormalize(r.CNF().RefuteProp(), thm)
+		if bridged == nil {
 			return Thm{}
 		}
-		reconstructedCNF = r.liftKeyForm(provedNormalizedCNFThm).AsThmCert()
+		reconstructedCNF = bridged.AsThmCert()
 		if !prop.IsStronger(reconstructedCNF, r.CNF().RefuteProp()) {
 			return Thm{}
 		}

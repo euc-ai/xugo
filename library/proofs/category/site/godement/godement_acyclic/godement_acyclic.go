@@ -96,8 +96,7 @@ var GodementAcyclic = godementAcyclicThm{family.Add(registry.ProofEntry{
 			"the families of germs are a presheaf of modules",
 			"module_site_presheaf(R, C, «germFamilies», «germRestriction»)",
 			By(
-				coverage,
-				site.CoverageDef.At(C, J),
+				site.CoverageCategory.Read(coverage),
 				points,
 				modules,
 				At(godement_germ_families.GodementFamiliesPresheaf, R, C, J, X, P, a, F, res)))

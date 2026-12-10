@@ -16,14 +16,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_transport"
-	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_automorphism"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -545,12 +542,9 @@ var DeckAutomorphismTrivial = deckAutomorphismTrivialThm{family.Add(registry.Pro
 		},
 	},
 		func(a *Argument, x Fact, p *Expr[Permutation[A]], given Fact) {
-			curveX := smooth_curve.ReadGeometricCurve(a, x)
-			t := curveX.Coordinate
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-			overlap := a.TermAs[Set[A]]("«geometricOverlap»")
-			separableField := a.TermAs[FieldOps[A]]("«separableField»")
+			etale := curve_etale_objects.ReadEtaleBase(a, x)
+			t, chart0, chart1, overlap := etale.Coordinate, etale.Chart0, etale.Chart1, etale.Overlap
+			separableField := etale.Separable
 			etaleSite := a.TermAs[CategoryOps[etaleChart, etaleArrow]]("«etaleSite»")
 			covers := a.TermAs[Fun2[etaleChart, Set[etaleArrow], Bool]]("«etaleCovers»")
 			base := a.TermAs[etaleChart]("«geometricBase»")
@@ -574,36 +568,14 @@ var DeckAutomorphismTrivial = deckAutomorphismTrivialThm{family.Add(registry.Pro
 				"and the terminal one",
 				"its function field is the geometric function field",
 				"and its closed points are the curve's")
-			sites := a.Conjuncts(
-				a.Have(
-					"the étale site is a coverage, so a category",
-					"coverage(«etaleSite», «etaleCovers») ∧ category(«etaleSite»)",
-					By(
-						curveSite[0],
-						At(
-							cech_complex.DecomposableCoverageDef.Inst(
-								TypeBinder.BindA[etaleChart](),
-								TypeBinder.BindM[etaleArrow]()),
-							etaleSite,
-							covers),
-						At(
-							site.CoverageDef.Inst(TypeBinder.BindA[etaleChart](), TypeBinder.BindM[etaleArrow]()),
-							etaleSite,
-							covers))),
-				"a coverage",
-				"a category")
-			coverage, isCategory := sites[0], sites[1]
-			separable := a.Conjuncts(
-				curve_etale_objects.SeparableFieldOn.Read(x),
-				"the separable closure is a field",
-				"inside M")[0]
+			coverage, isCategory := curve_etale_site.EtaleSiteCoverage.Read(x), etale.Category
 			charts := a.Have(
 				"the base's charts lie in its function field, the geometric function field",
 				"«geometricChart0» ∪ «geometricChart1» ⊆ «geometricField»",
 				BySets(
 					curveSite[1],
 					curveSite[3],
-					curve_etale_objects.EtaleChartPairRings.Read(separable).At(t, chart0, chart1, base)))
+					curve_etale_objects.EtaleChartPairRings.Read(etale.Field).At(t, chart0, chart1, base)))
 			fixesCharts := a.Have(
 				"so p fixes the base's charts pointwise",
 				"∀y:A. y ∈ «geometricChart0» ∪ «geometricChart1» ⇒ permutation_map(p, y) = y",
@@ -613,16 +585,17 @@ var DeckAutomorphismTrivial = deckAutomorphismTrivialThm{family.Add(registry.Pro
 				"image(permutation_map(p), «geometricChart0») = «geometricChart0» ∧ "+
 					"image(permutation_map(p), «geometricChart1») = «geometricChart1»",
 				BySets(fixesCharts))
-			data := a.Conjuncts(
-				GroupPremises(
+			chartAutomorphism := a.Have(
+				"so p is a chart automorphism of the separable closure",
+				"chart_automorphism(«separableField», "+
+					"    «geometricChart0», "+
+					"    «geometricChart1», "+
+					"    «geometricOverlap», "+
+					"    permutation_map(p))",
+				By(
 					automorphismOfClosure,
 					keepsCharts,
-					curve_etale_automorphism.SeparableClosureChartAutomorphism.Read(x).At(p)),
-				"the separable closure is a field",
-				"the overlap ring lies in the separable closure",
-				"the geometric curve is biaffine in the separable closure",
-				"p is a chart automorphism of the separable closure")
-			closure, overlapIn, biaffine, chartAutomorphism := data[0], data[1], data[2], data[3]
+					curve_etale_automorphism.SeparableClosureChartAutomorphism.Read(x).At(p)))
 			acts := a.Have(
 				"the transport is a functor of the site that fixes the curve",
 				"functor(«etaleSite», «etaleSite», «transport»(p)) ∧ "+
@@ -633,12 +606,11 @@ var DeckAutomorphismTrivial = deckAutomorphismTrivialThm{family.Add(registry.Pro
 					curve_etale_automorphism.ChartAutomorphismActs.Read(x).At(p)))
 			deckFacts := a.Conjuncts(
 				GroupPremises(
-					overlapIn,
-					biaffine,
+					etale.Biaffine,
 					chartAutomorphism,
 					fixesCharts,
 					isCategory,
-					Read(deckTransformation, closure).At(t, chart0, chart1, overlap, p)),
+					Read(deckTransformation, etale.Field).At(t, chart0, chart1, overlap, p)),
 				"each object maps to its transport by the inverse of p",
 				"and these morphisms commute with the morphisms of the site")
 			objects, squares := deckFacts[0], deckFacts[1]

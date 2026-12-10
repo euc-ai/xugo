@@ -317,21 +317,14 @@ var SitePointsTransportInverse = sitePointsTransportInverseThm{family.Add(regist
 						sourceComponent,
 						functions.InverseOnIn.At(sourceFibre, sourceMap, y),
 						functions.InverseOnRight.At(sourceFibre, sourceMap, y)))
+				copresheaf := c.Simplified(GroupPremises(point, copresheaves.At(i)))
 				pushed := c.Have(
 					"its push-forward along the preimage of g is a lift to the target of the preimage of g",
 					"a(inverse_on(X, β, j), "+
 						"    inverse_on(C.morphisms, Θ.map, g), "+
 						"    «inverse lifts»(j, C'.source(g), y)) ∈ "+
 						"P(inverse_on(X, β, j), C.target(inverse_on(C.morphisms, Θ.map, g)))",
-					By(
-						arrow,
-						lift,
-						c.Conjuncts(
-							c.Unfolded(GroupPremises(point, copresheaves.At(i)), site_points.SiteCopresheafDef),
-							"C is a category",
-							"a(i) carries lifts to lifts",
-							"a(i) of an identity is the identity",
-							"a(i) respects composition")[1].At(f, x)))
+					By(arrow, lift, site_points.CopresheafPushes.Read(copresheaf).AsFact().At(f, x)))
 				value := c.Have(
 					"the component carries that push-forward to the push-forward of y along g",
 					"μ(inverse_on(X, β, j), "+

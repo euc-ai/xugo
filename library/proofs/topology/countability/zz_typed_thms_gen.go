@@ -99,6 +99,33 @@ func (th lindelofSpaceDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fa
 	return th.Inst[Type0]().At(T)
 }
 
+type locallyCompactExhaustionThm struct{ entry *registry.ProofEntry }
+
+func (th locallyCompactExhaustionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th locallyCompactExhaustionThm) DepName() string { return th.entry.Name }
+
+func (th locallyCompactExhaustionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th locallyCompactExhaustionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th locallyCompactExhaustionThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(T)
+}
+
+type locallyCompactExhaustionReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th locallyCompactExhaustionReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th locallyCompactExhaustionThm) Read[S interface {
+	proof.StructurePhantom
+	topological_space.IsTopologyStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) locallyCompactExhaustionReading[Car0] {
+	return locallyCompactExhaustionReading[Car0]{fact: Read(th.entry, instance)}
+}
+
 type regularLindelofNormalThm struct{ entry *registry.ProofEntry }
 
 func (th regularLindelofNormalThm) Entry() *registry.ProofEntry { return th.entry }

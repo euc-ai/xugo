@@ -8,7 +8,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
@@ -159,10 +158,7 @@ var GoodBaseCountLower = goodBaseCountLowerThm{family.Add(registry.ProofEntry{
 					"a has at most its degree many roots",
 					"finite(polynomial_roots(M.carrier, a)) ∧ "+
 						"card(polynomial_roots(M.carrier, a)) ≤ polynomial_degree(a)",
-					By(
-						overField,
-						nonzero,
-						polynomial_roots.RootBound.Read(integral_domain.FieldIntegralDomain.Read(M)).At(a))),
+					By(overField, nonzero, polynomial_roots.RootBound.Read(field.FieldIntegralDomain.Read(M)).At(a))),
 				"the roots are finite",
 				"they number at most deg a")
 			finiteRoots, rootCount := rootBound[0], rootBound[1]

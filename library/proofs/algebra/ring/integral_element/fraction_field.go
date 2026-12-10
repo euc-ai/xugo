@@ -550,7 +550,7 @@ var FiniteSubringSpansField = finiteSubringSpansFieldThm{family.Add(registry.Pro
 				element.Show(
 					"a nonzero denominator cancels, so the fraction is its preimage",
 					By(
-						integral_domain.MulCancelLeft.Read(integral_domain.FieldIntegralDomain.Read(L)).At(
+						integral_domain.MulCancelLeft.Read(field.FieldIntegralDomain.Read(L)).At(
 							bMember,
 							element.MemberOf[on.L](x, xInL),
 							element.MemberOf[on.L](y, fieldPoints[1])),

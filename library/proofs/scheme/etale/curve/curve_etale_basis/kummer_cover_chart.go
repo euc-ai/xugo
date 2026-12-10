@@ -67,19 +67,12 @@ var LyingOverCovers = lyingOverCoversThm{family.Add(registry.ProofEntry{
 		U, V *Expr[etaleChart],
 		objectU, objectV, firstIn, secondIn, firstLift, secondLift Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		t := curveX.Coordinate
-		site := a.TermAs[FieldOps[A]]("«separableField»")
-		fieldRing := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		site, fieldRing, siteField, t := etale.Separable, etale.Ring, etale.Field, etale.Coordinate
+		chart0, chart1 := etale.Chart0, etale.Chart1
 		firstU, secondU := a.TermAs[Set[A]]("fst(U)"), a.TermAs[Set[A]]("fst(snd(U))")
 		firstV, secondV := a.TermAs[Set[A]]("fst(V)"), a.TermAs[Set[A]]("fst(snd(V))")
 		inclusion := a.TermAs[etaleArrow]("«inclusion»(V, U)")
-		siteField := a.Have(
-			"the separable closure is a field",
-			"field_on(«separableField»)",
-			By(curve_etale_objects.SeparableFieldOn.Read(x)))
 		morphism := a.Conjuncts(
 			GroupPremises(
 				siteField,
@@ -288,14 +281,11 @@ var KummerCoverChart = kummerCoverChartThm{family.Add(registry.ProofEntry{
 		n *Expr[Nat],
 		object, unitU, θIn, power, characteristic Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, t := curveX.Ambient, curveX.Coordinate
-		site := a.TermAs[FieldOps[A]]("«separableField»")
-		fieldRing := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		geometric := a.TermAs[Set[A]]("«geometricField»")
-		constants := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		M, t := etale.Curve.Ambient, etale.Coordinate
+		site, fieldRing, siteField := etale.Separable, etale.Ring, etale.Field
+		geometric, constants := etale.Geometric, etale.ClosedConstants
+		chart0, chart1 := etale.Chart0, etale.Chart1
 		firstU, secondU := a.TermAs[Set[A]]("fst(U)"), a.TermAs[Set[A]]("fst(snd(U))")
 		rootFirst := a.TermAs[Set[A]]("polynomial_image(field_ring(«separableField»), fst(U), θ)")
 		rootSecond := a.TermAs[Set[A]]("polynomial_image(field_ring(«separableField»), fst(snd(U)), θ)")
@@ -305,11 +295,6 @@ var KummerCoverChart = kummerCoverChartThm{family.Add(registry.ProofEntry{
 		one := a.TermAs[A]("«separableField».one")
 		numeral := a.TermAs[A](
 			"monoid_pow(«separableField».add, «separableField».zero, «separableField».one, n)")
-		siteFacts := a.Conjuncts(
-			curve_etale_objects.SeparableFieldOn.Read(x),
-			"the separable closure is a field",
-			"a subfield of M")
-		siteField := siteFacts[0]
 
 		// U is a chart pair over the base, and the base is glued at t.
 		dataU := a.Have(
@@ -333,7 +318,7 @@ var KummerCoverChart = kummerCoverChartThm{family.Add(registry.ProofEntry{
 				curve_etale_objects.EtaleChartPairDef.At(site, t, chart0, chart1, U),
 				curve_etale_objects.EtaleChartPairRings.At(site, t, chart0, chart1, U)))
 		base := a.Conjuncts(
-			curve_etale_objects.GeometricBaseBiaffine.Read(x),
+			etale.Biaffine,
 			"the base's overlap ring lies in the separable field",
 			"where the base is biaffine at t",
 			"with the geometric function field as its function field")
@@ -378,7 +363,7 @@ var KummerCoverChart = kummerCoverChartThm{family.Add(registry.ProofEntry{
 				"closure, and n·1 is not zero: so θ is separable too",
 			"θ ∈ «separableField».carrier",
 			By(
-				curveX.Closed,
+				etale.Curve.Closed,
 				geometric_curve.GeometricCurveNormal.Read(x),
 				θIn,
 				power,

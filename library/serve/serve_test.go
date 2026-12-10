@@ -76,16 +76,11 @@ func TestRegisterAllOwnKey(t *testing.T) {
 	regEnv := &proof.ProverEnv{}
 	RegisterAll(regEnv)
 
-	var entry *registry.ProofEntry
-	for _, e := range registry.All() {
-		if len(e.Build.Capabilities) == 0 {
-			entry = e
-			break
-		}
+	entries := registry.All()
+	if len(entries) == 0 {
+		t.Skip("no entry is linked")
 	}
-	if entry == nil {
-		t.Skip("no capability-free entry is linked")
-	}
+	entry := entries[0]
 	stmt := entry.Statement().Prop
 	p := regEnv.PromiseByKey(core.PropKey(entry.Key), stmt)
 	if p == nil {

@@ -238,7 +238,7 @@ var PrincipalIdealDomainIntegrallyClosed = principalIdealDomainIntegrallyClosedT
 					By(
 						quotient,
 						gNonzero,
-						integral_domain.MulCancelLeft.Read(integral_domain.FieldIntegralDomain.Read(L)).At(gm, xm, rm)))
+						integral_domain.MulCancelLeft.Read(field.FieldIntegralDomain.Read(L)).At(gm, xm, rm)))
 			}))
 	}),
 })}

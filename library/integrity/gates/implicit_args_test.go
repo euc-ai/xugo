@@ -405,7 +405,7 @@ func TestImplicitArgs_VectorChapters(t *testing.T) {
 }
 
 func TestImplicitArgs_SecondInstance(t *testing.T) {
-	// lattice binds the components to ℤ's, read off int_real_lift.CommRing:
+	// lattice binds the components to ℤ's, read off int_ring.CommRing:
 	// the second tenant of WithInstance, and the one whose statements cross
 	// into ℝⁿ. There the real components are spelled in full, and under ℤ's
 	// binding the text can only mean that — the leading argument's type

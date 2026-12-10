@@ -75,7 +75,7 @@ var SingularSetDef = singularSetDefThm{family.Define(registry.DefEntry{
 
 var ChainComplexDef = chainComplexDefThm{family.Define(registry.DefEntry{
 	Name:  "ChainComplexDef",
-	Key:   "prop_e4b06fe859d40984",
+	Key:   "prop_50d73bb46e171163",
 	Const: "smooth_singular_complex",
 	Type: "num → " +
 		"set(set(A)) → " +
@@ -86,14 +86,7 @@ var ChainComplexDef = chainComplexDefThm{family.Define(registry.DefEntry{
 	Equations: []string{
 		"∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). " +
 			"    smooth_singular_complex⟨n⟩(T, 𝒜) = " +
-			"    free_complex(real_ring, " +
-			"        smooth_singular_set⟨n⟩(T, 𝒜).simplices, " +
-			"        simplicial_boundary(real_ring.add, " +
-			"            real_ring.zero, " +
-			"            real_ring.one, " +
-			"            real_ring.neg, " +
-			"            real_ring.mul, " +
-			"            smooth_singular_set⟨n⟩(T, 𝒜).d))",
+			"    simplicial_chain_complex(real_ring, smooth_singular_set⟨n⟩(T, 𝒜))",
 	},
 })}
 
@@ -153,7 +146,7 @@ var affineCoordinatesDef = affineCoordinatesDefThm{family.Define(registry.DefEnt
 
 var simplexIntegralDef = simplexIntegralDefThm{family.Define(registry.DefEntry{
 	Name:  "simplexIntegralDef",
-	Key:   "prop_f0e8d38f40b7031d",
+	Key:   "prop_63e7fffc1567ab56",
 	Const: "smooth_simplex_integral",
 	Type: "num → " +
 		"set(set(A)) → " +
@@ -190,7 +183,7 @@ var simplexIntegralDef = simplexIntegralDefThm{family.Define(registry.DefEntry{
 			"                                smooth_simplex_extension⟨n⟩(T, 𝒜, k, σ, e))), " +
 			"                        ω)((fst((εe:prod(set(num → real), (num → real) → A). " +
 			"                                    smooth_simplex_extension⟨n⟩(T, 𝒜, k, σ, e))), " +
-			"                            λy:(num → real). y), " +
+			"                            identity_map), " +
 			"                        simplex_affine_coordinates(k, x), " +
 			"                        (λi:num. λj:num. " +
 			"                            COND(j < k, COND(i = 0, -&1, COND(i = j + 1, &1, &0)), &0))), " +

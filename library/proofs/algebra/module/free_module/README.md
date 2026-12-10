@@ -1,4 +1,4 @@
-# free_module — the free module on a set: its generators, its universal property, the pushforward along a map of basis sets and the transpose of a linear map
+# free_module — the free module on a set: its generators, its universal property, the pushforward along a map of basis sets, the transpose of a linear map, and homomorphisms extended over a field
 
 The free module on a set `S` over a ring `R`, its carrier `c = R.carrier`, is the set of
 functions from the index type to the ring with finite support, zero off
@@ -36,6 +36,14 @@ dual complex reduces to: the dual of a based complex
 complex of a free resolution ([`tor_ext`](../tor_ext/README.md)), the
 cochain complex of the cotangent complex.
 
+Over a field every module has a basis, and a basis of a submodule extends
+to one of the module, so values prescribed on the larger basis — the
+homomorphism's on the smaller one, zero on the rest — extend a
+homomorphism defined on a submodule to the whole module. A homomorphism
+`φ` out of `M` that kills the kernel of a homomorphism `p : M → P` then
+factors through `p`: it descends to `M/ker p`, which `p` identifies with
+its image, and extends from the image to all of `P`.
+
 ## The module
 
 `free_module_record(R, S)` packs the pointwise operations and the
@@ -69,7 +77,13 @@ carrier `finite_supp(R.zero, R.carrier, S)` into one `module_ops` value.
 | `FreeLiftOver` | `T` finite holding the support of `f`, `f` in `R` and `phi` in `M` on `T` ⇒ `free_lift(R.zero, M.add, M.zero, M.smul, phi, f) = module_sum(M.add, M.zero, T, λx. f(x) • phi(x))` |
 | `FreeLiftUnique` | homomorphisms agreeing on the generators agree |
 | `FreeBilinearUnique` | bilinear maps on two free modules that agree on the pairs of generators agree |
-| `FreeLiftMapLinear` | the extension is linear in the function it extends: with `FreeLiftHom`, `free_lift` is the bilinear pairing of the free module with the `M`-valued functions — card |
+| `FreeLiftMapLinear` | the extension is linear in the function it extends — sums, multiples by scalars of `R`, the zero map: with `FreeLiftHom`, `free_lift` is the bilinear pairing of the free module with the `M`-valued functions |
+| `FreeLiftIn` | a map taking the points of `P` into the free module on `Q` extends to a map carrying the free module on `P` into the free module on `Q` |
+| `FreeLiftVanishes` | the extension of a map vanishing on the points of `P` vanishes on the free module on `P` |
+| `FreeHomRestrict` | a homomorphism of the free module on all points that carries the free module on `P` into the free module on `Q` is a homomorphism between the two |
+| `FreeHomFrom` | a homomorphism out of the free module on all points is one out of the free module on any set of them |
+| `FreeHomWithin` | a homomorphism of the free modules on all points taking the generators at the points of `X` into the free module on `Y` carries the free module on `X` into the free module on `Y` |
+| `FreeLiftMapHom` | pairing with a fixed member of the free module on `S` is a homomorphism from the module of `M`-valued functions on `S` into `M` |
 | `FreeLiftOntoSpanning` | for `E ⊆ M.carrier` with `module_span(R, M, E) = M.carrier`, `image(free_lift(R.zero, M.add, M.zero, M.smul, λu. u), finite_supp(R.zero, R.carrier, E)) = M.carrier`: `M` is the image of the free module on `E` |
 | `FreeLiftOnto` | `image(free_lift(R.zero, M.add, M.zero, M.smul, λu. u), finite_supp(R.zero, R.carrier, M.carrier)) = M.carrier`: every module is the image of the free module on its own carrier |
 | `BasisFreeLiftIsomorphism` | for any basis E of M, extending its identity gives an isomorphism from the free module on E to M |
@@ -85,17 +99,29 @@ needs no injectivity hypothesis.
 | member | statement |
 |---|---|
 | `FreePushforwardDef` | linear extension of a map of generators |
-| `FreePushforwardHom`, `FreePushforwardDelta` | linearity and the value on a generator — card |
-| `FreePushforwardIdentity`, `FreePushforwardCompose` | strict equality on the source free carrier — card |
+| `FreePushforwardHom` | the pushforward along a map carrying `S` into `T` is a homomorphism of the free modules |
+| `FreePushforwardDelta` | the pushforward along `k` takes the generator at `x` to the generator at `k(x)` |
+| `FreePushforwardIn` | the pushforward along a map carrying `S` into `T` carries the free module on `S` into the free module on `T` |
+| `FreePushforwardCompose` | pushing forward along `k` and then along `l` is pushing forward along any `h` that agrees with `l ∘ k` on the set the chain lives on |
+| `FreePushforwardLift` | pushing forward the extension of `F` along `g` is extending `G` after pushing forward along `f`, where `g` carries `F(v)` to `G(f(v))` on `P` |
+| `FreePushforwardIdentity` | the pushforward along a map fixing each point of `S` is the identity on the free module on `S` — card |
 
 ## The transpose
 
 | member | statement |
 |---|---|
 | `HomPrecomposeDef` | `hom_precompose(R, N, S, Φ, u, x)`: free_lift of u at `Φ(δ_x)` for `x ∈ S`, `N.zero` off `S` |
-| `HomPrecomposeHom` | the transpose of a linear map of free modules is linear between the function modules — card |
-| `HomPrecomposePairing` | `⟨Φ(v), u⟩ = ⟨v, Φᵗ(u)⟩` under the pairing `free_lift` — card |
-| `HomPrecomposeCongruence` | maps equal on the free module have the same transpose — card |
-| `HomPrecomposeIdentity`, `HomPrecomposeCompose` | the identity transposes to the identity, a composite to the reversed composite — card |
-| `HomPrecomposeLinear` | the transpose is linear in the map: zero, sums, negatives, scalings and finite combinations — card |
+| `HomPrecomposeHom` | the transpose of a map carrying the free module on `S` into the free module on `S'` is linear between the function modules |
+| `HomPrecomposePairing` | `⟨Φ(v), u⟩ = ⟨v, Φᵗ(u)⟩` under the pairing `free_lift` |
+| `HomPrecomposeCongruence` | maps equal on the free module have the same transpose |
+| `HomPrecomposeIdentity`, `HomPrecomposeCompose` | the identity transposes to the identity, a composite to the reversed composite |
+| `HomPrecomposeLinear` | the transpose is linear in the map: zero, sums, negatives, scalings and finite combinations |
+| `HomPrecomposeDifference` | the difference of two transposes is the transpose of any map agreeing with the difference of the maps on the free module |
 | `HomPrecomposeCoefficientNatural` | a linear map of coefficient modules commutes with the transpose — card |
+
+## Extension over a field
+
+| member | statement |
+|---|---|
+| `SubmoduleHomExtends` | over a field, a homomorphism from a submodule `W` of `M` into `N` extends to a homomorphism from all of `M` into `N` |
+| `HomFactorsThroughKernel` | over a field, a homomorphism `φ` out of `M` that kills the kernel of a homomorphism `p : M → P` factors through `p`: `φ(x) = ψ(p(x))` on `M` for a homomorphism `ψ` from `P` |

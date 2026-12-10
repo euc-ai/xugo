@@ -9,7 +9,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -178,11 +177,8 @@ var PlaceLiftFaithful = placeLiftFaithfulThm{family.Add(registry.ProofEntry{
 		y *Arrow[A, A],
 		parallel Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		t := curveX.Coordinate
-		F := a.TermAs[FieldOps[A]]("«separableField»")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		F, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 		source := a.TermAs[etaleChart]("f.source")
 		sourceField := a.TermAs[Set[A]]("etale_chart_field(«separableField», f.source)")
 		targetField := a.TermAs[Set[A]]("etale_chart_field(«separableField», f.target)")

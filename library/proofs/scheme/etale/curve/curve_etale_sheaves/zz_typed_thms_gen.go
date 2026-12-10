@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package curve_etale_sheaves — the sheaves of the étale site of a curve over the algebraic closure of a finite field: the units, the roots of unity, the rational units and the divisors, the divisor and Kummer sequences, and the transport of each sheaf along an extension of the Frobenius; an automorphism that fixes the function field acts trivially on cohomology.
+// Package curve_etale_sheaves — the sheaves of the étale site of a curve over the algebraic closure of a finite field: the units, the roots of unity, the rational units and the divisors, the divisor and Kummer sequences, and the transport of each sheaf along an automorphism of the separable closure that keeps the two charts, an extension of the Frobenius among them; an automorphism that fixes the function field acts trivially on cohomology.
 package curve_etale_sheaves
 
 import (
@@ -34,6 +34,174 @@ type (
 	Permutation[X TypePhantom]       = symmetric_group.Permutation[X]
 	RingOps[X TypePhantom]           = module_record.RingOps[X]
 )
+
+type chartAutomorphismDivisorMapThm struct{ entry *registry.ProofEntry }
+
+func (th chartAutomorphismDivisorMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartAutomorphismDivisorMapThm) DepName() string { return th.entry.Name }
+
+func (th chartAutomorphismDivisorMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartAutomorphismDivisorMapThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartAutomorphismDivisorMapThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], W Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], g Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(X, p, W, g)
+}
+
+type chartAutomorphismDivisorMapReading struct{ fact Fact }
+
+func (th chartAutomorphismDivisorMapReading) AsFact() Fact { return th.fact }
+
+func (th chartAutomorphismDivisorMapThm) Read(instance any) chartAutomorphismDivisorMapReading {
+	return chartAutomorphismDivisorMapReading{fact: Read(th.entry, instance)}
+}
+
+func (th chartAutomorphismDivisorMapReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], W Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], g Typed[Type0]) Fact {
+	return th.fact.At(p, W, g)
+}
+
+type chartAutomorphismDivisorsTransportThm struct{ entry *registry.ProofEntry }
+
+func (th chartAutomorphismDivisorsTransportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartAutomorphismDivisorsTransportThm) DepName() string { return th.entry.Name }
+
+func (th chartAutomorphismDivisorsTransportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartAutomorphismDivisorsTransportThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartAutomorphismDivisorsTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(X, p)
+}
+
+type chartAutomorphismDivisorsTransportReading struct{ fact Fact }
+
+func (th chartAutomorphismDivisorsTransportReading) AsFact() Fact { return th.fact }
+
+func (th chartAutomorphismDivisorsTransportThm) Read(instance any) chartAutomorphismDivisorsTransportReading {
+	return chartAutomorphismDivisorsTransportReading{fact: Read(th.entry, instance)}
+}
+
+func (th chartAutomorphismDivisorsTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(p)
+}
+
+type chartAutomorphismPullbackNaturalThm struct{ entry *registry.ProofEntry }
+
+func (th chartAutomorphismPullbackNaturalThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartAutomorphismPullbackNaturalThm) DepName() string { return th.entry.Name }
+
+func (th chartAutomorphismPullbackNaturalThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartAutomorphismPullbackNaturalThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartAutomorphismPullbackNaturalThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], f Typed[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], s Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(X, p, f, s)
+}
+
+type chartAutomorphismPullbackNaturalReading struct{ fact Fact }
+
+func (th chartAutomorphismPullbackNaturalReading) AsFact() Fact { return th.fact }
+
+func (th chartAutomorphismPullbackNaturalThm) Read(instance any) chartAutomorphismPullbackNaturalReading {
+	return chartAutomorphismPullbackNaturalReading{fact: Read(th.entry, instance)}
+}
+
+func (th chartAutomorphismPullbackNaturalReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], f Typed[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], s Typed[Type0]) Fact {
+	return th.fact.At(p, f, s)
+}
+
+type chartAutomorphismRationalUnitsTransportThm struct{ entry *registry.ProofEntry }
+
+func (th chartAutomorphismRationalUnitsTransportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartAutomorphismRationalUnitsTransportThm) DepName() string { return th.entry.Name }
+
+func (th chartAutomorphismRationalUnitsTransportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartAutomorphismRationalUnitsTransportThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartAutomorphismRationalUnitsTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(X, p)
+}
+
+type chartAutomorphismRationalUnitsTransportReading struct{ fact Fact }
+
+func (th chartAutomorphismRationalUnitsTransportReading) AsFact() Fact { return th.fact }
+
+func (th chartAutomorphismRationalUnitsTransportThm) Read(instance any) chartAutomorphismRationalUnitsTransportReading {
+	return chartAutomorphismRationalUnitsTransportReading{fact: Read(th.entry, instance)}
+}
+
+func (th chartAutomorphismRationalUnitsTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(p)
+}
+
+type chartAutomorphismRootsOfUnityTransportThm struct{ entry *registry.ProofEntry }
+
+func (th chartAutomorphismRootsOfUnityTransportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartAutomorphismRootsOfUnityTransportThm) DepName() string { return th.entry.Name }
+
+func (th chartAutomorphismRootsOfUnityTransportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartAutomorphismRootsOfUnityTransportThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartAutomorphismRootsOfUnityTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(X, p, n)
+}
+
+type chartAutomorphismRootsOfUnityTransportReading struct{ fact Fact }
+
+func (th chartAutomorphismRootsOfUnityTransportReading) AsFact() Fact { return th.fact }
+
+func (th chartAutomorphismRootsOfUnityTransportThm) Read(instance any) chartAutomorphismRootsOfUnityTransportReading {
+	return chartAutomorphismRootsOfUnityTransportReading{fact: Read(th.entry, instance)}
+}
+
+func (th chartAutomorphismRootsOfUnityTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], n Typed[Nat]) Fact {
+	return th.fact.At(p, n)
+}
+
+type chartAutomorphismUnitsTransportThm struct{ entry *registry.ProofEntry }
+
+func (th chartAutomorphismUnitsTransportThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartAutomorphismUnitsTransportThm) DepName() string { return th.entry.Name }
+
+func (th chartAutomorphismUnitsTransportThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartAutomorphismUnitsTransportThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartAutomorphismUnitsTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]]) Fact {
+	return th.Inst[Type0]().At(X, p)
+}
+
+type chartAutomorphismUnitsTransportReading struct{ fact Fact }
+
+func (th chartAutomorphismUnitsTransportReading) AsFact() Fact { return th.fact }
+
+func (th chartAutomorphismUnitsTransportThm) Read(instance any) chartAutomorphismUnitsTransportReading {
+	return chartAutomorphismUnitsTransportReading{fact: Read(th.entry, instance)}
+}
+
+func (th chartAutomorphismUnitsTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
+	return th.fact.At(p)
+}
 
 type deckAutomorphismTrivialThm struct{ entry *registry.ProofEntry }
 
@@ -327,62 +495,6 @@ func (th etaleUnitsDefThm) At[Type0 TypePhantom](F Typed[FieldOps[Type0]], U Typ
 	return th.Inst[Type0]().At(F, U)
 }
 
-type frobeniusDivisorMapThm struct{ entry *registry.ProofEntry }
-
-func (th frobeniusDivisorMapThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th frobeniusDivisorMapThm) DepName() string { return th.entry.Name }
-
-func (th frobeniusDivisorMapThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th frobeniusDivisorMapThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th frobeniusDivisorMapThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], W Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], g Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(X, p, W, g)
-}
-
-type frobeniusDivisorMapReading struct{ fact Fact }
-
-func (th frobeniusDivisorMapReading) AsFact() Fact { return th.fact }
-
-func (th frobeniusDivisorMapThm) Read(instance any) frobeniusDivisorMapReading {
-	return frobeniusDivisorMapReading{fact: Read(th.entry, instance)}
-}
-
-func (th frobeniusDivisorMapReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], W Typed[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]]], g Typed[Type0]) Fact {
-	return th.fact.At(p, W, g)
-}
-
-type frobeniusDivisorsTransportThm struct{ entry *registry.ProofEntry }
-
-func (th frobeniusDivisorsTransportThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th frobeniusDivisorsTransportThm) DepName() string { return th.entry.Name }
-
-func (th frobeniusDivisorsTransportThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th frobeniusDivisorsTransportThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th frobeniusDivisorsTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(X, p)
-}
-
-type frobeniusDivisorsTransportReading struct{ fact Fact }
-
-func (th frobeniusDivisorsTransportReading) AsFact() Fact { return th.fact }
-
-func (th frobeniusDivisorsTransportThm) Read(instance any) frobeniusDivisorsTransportReading {
-	return frobeniusDivisorsTransportReading{fact: Read(th.entry, instance)}
-}
-
-func (th frobeniusDivisorsTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
-	return th.fact.At(p)
-}
-
 type frobeniusExtensionKeepsChartsThm struct{ entry *registry.ProofEntry }
 
 func (th frobeniusExtensionKeepsChartsThm) Entry() *registry.ProofEntry { return th.entry }
@@ -408,146 +520,6 @@ func (th frobeniusExtensionKeepsChartsThm) Read(instance any) frobeniusExtension
 }
 
 func (th frobeniusExtensionKeepsChartsReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
-	return th.fact.At(p)
-}
-
-type frobeniusExtensionOnSiteThm struct{ entry *registry.ProofEntry }
-
-func (th frobeniusExtensionOnSiteThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th frobeniusExtensionOnSiteThm) DepName() string { return th.entry.Name }
-
-func (th frobeniusExtensionOnSiteThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th frobeniusExtensionOnSiteThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th frobeniusExtensionOnSiteThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(X, p)
-}
-
-type frobeniusExtensionOnSiteReading struct{ fact Fact }
-
-func (th frobeniusExtensionOnSiteReading) AsFact() Fact { return th.fact }
-
-func (th frobeniusExtensionOnSiteThm) Read(instance any) frobeniusExtensionOnSiteReading {
-	return frobeniusExtensionOnSiteReading{fact: Read(th.entry, instance)}
-}
-
-func (th frobeniusExtensionOnSiteReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
-	return th.fact.At(p)
-}
-
-type frobeniusPullbackNaturalThm struct{ entry *registry.ProofEntry }
-
-func (th frobeniusPullbackNaturalThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th frobeniusPullbackNaturalThm) DepName() string { return th.entry.Name }
-
-func (th frobeniusPullbackNaturalThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th frobeniusPullbackNaturalThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th frobeniusPullbackNaturalThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], f Typed[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], s Typed[Type0]) Fact {
-	return th.Inst[Type0]().At(X, p, f, s)
-}
-
-type frobeniusPullbackNaturalReading struct{ fact Fact }
-
-func (th frobeniusPullbackNaturalReading) AsFact() Fact { return th.fact }
-
-func (th frobeniusPullbackNaturalThm) Read(instance any) frobeniusPullbackNaturalReading {
-	return frobeniusPullbackNaturalReading{fact: Read(th.entry, instance)}
-}
-
-func (th frobeniusPullbackNaturalReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], f Typed[MorphismTriple[Prod[Set[Type0], Prod[Set[Type0], Set[Type0]]], Fun[Type0, Type0]]], s Typed[Type0]) Fact {
-	return th.fact.At(p, f, s)
-}
-
-type frobeniusRationalUnitsTransportThm struct{ entry *registry.ProofEntry }
-
-func (th frobeniusRationalUnitsTransportThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th frobeniusRationalUnitsTransportThm) DepName() string { return th.entry.Name }
-
-func (th frobeniusRationalUnitsTransportThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th frobeniusRationalUnitsTransportThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th frobeniusRationalUnitsTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(X, p)
-}
-
-type frobeniusRationalUnitsTransportReading struct{ fact Fact }
-
-func (th frobeniusRationalUnitsTransportReading) AsFact() Fact { return th.fact }
-
-func (th frobeniusRationalUnitsTransportThm) Read(instance any) frobeniusRationalUnitsTransportReading {
-	return frobeniusRationalUnitsTransportReading{fact: Read(th.entry, instance)}
-}
-
-func (th frobeniusRationalUnitsTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
-	return th.fact.At(p)
-}
-
-type frobeniusRootsOfUnityTransportThm struct{ entry *registry.ProofEntry }
-
-func (th frobeniusRootsOfUnityTransportThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th frobeniusRootsOfUnityTransportThm) DepName() string { return th.entry.Name }
-
-func (th frobeniusRootsOfUnityTransportThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th frobeniusRootsOfUnityTransportThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th frobeniusRootsOfUnityTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], n Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, p, n)
-}
-
-type frobeniusRootsOfUnityTransportReading struct{ fact Fact }
-
-func (th frobeniusRootsOfUnityTransportReading) AsFact() Fact { return th.fact }
-
-func (th frobeniusRootsOfUnityTransportThm) Read(instance any) frobeniusRootsOfUnityTransportReading {
-	return frobeniusRootsOfUnityTransportReading{fact: Read(th.entry, instance)}
-}
-
-func (th frobeniusRootsOfUnityTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], n Typed[Nat]) Fact {
-	return th.fact.At(p, n)
-}
-
-type frobeniusUnitsTransportThm struct{ entry *registry.ProofEntry }
-
-func (th frobeniusUnitsTransportThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th frobeniusUnitsTransportThm) DepName() string { return th.entry.Name }
-
-func (th frobeniusUnitsTransportThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th frobeniusUnitsTransportThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th frobeniusUnitsTransportThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]]) Fact {
-	return th.Inst[Type0]().At(X, p)
-}
-
-type frobeniusUnitsTransportReading struct{ fact Fact }
-
-func (th frobeniusUnitsTransportReading) AsFact() Fact { return th.fact }
-
-func (th frobeniusUnitsTransportThm) Read(instance any) frobeniusUnitsTransportReading {
-	return frobeniusUnitsTransportReading{fact: Read(th.entry, instance)}
-}
-
-func (th frobeniusUnitsTransportReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]]) Fact {
 	return th.fact.At(p)
 }
 

@@ -38,3 +38,11 @@ real_inv(x) * real_inv(y)`, `field.DivRightMulOn.Read(real_field.Field)`
 is `y ≠ &0 ⇒ x / y * y = x`. ℂ reads the same laws at its own instance
 (`complex_field.Field`). The ℝ arithmetic closer is served these
 readings too.
+
+## ℝ as a characteristic-zero domain
+
+`RealIntegralDomain` states `integral_domain_on(real_ring)` and
+`RealCharacteristicZero` states `characteristic_zero(real_ring)`. A law
+over a characteristic-zero field is read at ℝ through `FieldOn` with
+`RealCharacteristicZero` beside it: the formal exponential of
+algebra/ring/polynomial/formal_series is read so in weil_curve.

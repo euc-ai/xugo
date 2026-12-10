@@ -40,29 +40,27 @@ var GodementCohomologyTower = godementCohomologyTowerThm{family.Add(registry.Pro
 			"short_exact_cochain_complexes(R,«QF»,«QG»(0),«QZ»(1),«towerUnit»,«towerProjection»(0)) ∧ " +
 			"(∀k m:num. cocycles(«QG»(k), m + 1) = coboundaries(«QG»(k), m + 1))",
 		Abbrev: Abbrev{
-			{Name: "terms", Text: "godement_module(R, C, X, P, a, F, res)"},
-			{Name: "restrict", Text: "godement_restriction(R, C, X, P, a, F, res)"},
-			{Name: "d", Text: "godement_differential(R, C, X, P, a, F, res)"},
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«terms»(n + 1, U).zero, «terms»(n, U).carrier, «d»(n, U))"},
-			{Name: "cycleSheaf", Text: "λn:num. λU:A. restrict_module(«terms»(n, U), «cycles»(n, U))"},
-			{Name: "include", Text: "λV:A. λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). s"},
 			{Name: "row", Text: "λk:num. " +
 				"    site_short_exact( " +
-				"        R,C,J,«cycleSheaf»(k),«restrict»(k),«terms»(k),«restrict»(k),«cycleSheaf»(k+1),«restrict»(k+1),«include»,«d»( " +
+				"        R,C,J,«godementCycleSheaf»(k),«godementRestriction»(k),«godementTerm»(k),«godementRestriction»(k),«godementCycleSheaf»(k+1),«godementRestriction»(k+1),«include»,«godementDifferential»( " +
 				"            k))"},
 			{Name: "unit", Text: "godement_unit(R,C,X,P,a,F,res)"},
 			{Name: "augmented", Text: "site_short_exact( " +
-				"    R,C,J,F,res,«terms»(0),«restrict»(0),«cycleSheaf»(1),«restrict»(1),«unit»,«d»(0))"},
+				"    R,C,J,F,res,«godementTerm»(0),«godementRestriction»(0),«godementCycleSheaf»(1),«godementRestriction»(1),«unit»,«godementDifferential»( " +
+				"        0))"},
 			{Name: "QF", Text: "godement_complex(R,C,X,P,a,F,res,U)"},
-			{Name: "QG", Text: "λk:num. godement_complex(R,C,X,P,a,«terms»(k),«restrict»(k),U)"},
-			{Name: "QZ", Text: "λk:num. godement_complex(R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),U)"},
+			{Name: "QG", Text: "λk:num. " +
+				"    godement_complex(R,C,X,P,a,«godementTerm»(k),«godementRestriction»(k),U)"},
+			{Name: "QZ", Text: "λk:num. " +
+				"    godement_complex(R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),U)"},
 			{Name: "towerInclusion", Text: "λk:num. λm:num. " +
-				"    godement_complex_map(R,C,X,P,a,«terms»(k),«restrict»(k),U,«include»)"},
+				"    godement_complex_map(R,C,X,P,a,«godementTerm»(k),«godementRestriction»(k),U,«include»)"},
 			{Name: "towerProjection", Text: "λk:num. λm:num. " +
-				"    godement_complex_map(R,C,X,P,a,«cycleSheaf»(k+1),«restrict»(k+1),U,«d»(k))"},
+				"    godement_complex_map( " +
+				"        R,C,X,P,a,«godementCycleSheaf»(k+1),«godementRestriction»(k+1),U,«godementDifferential»( " +
+				"            k))"},
 			{Name: "towerUnit", Text: "λm:num. " +
-				"    godement_complex_map(R,C,X,P,a,«terms»(0),«restrict»(0),U,«unit»)"},
+				"    godement_complex_map(R,C,X,P,a,«godementTerm»(0),«godementRestriction»(0),U,«unit»)"},
 		},
 	}, func(
 		b *Argument,
@@ -85,10 +83,7 @@ var GodementCohomologyTower = godementCohomologyTowerThm{family.Add(registry.Pro
 			"the object")
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
 		coverage := h[0]
-		pre := b.Have(
-			"the coefficient sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(h[2], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		pre := site.ModuleSheafPresheaf.Read(h[2])
 		kernelRows := b.Conjuncts(
 			GroupPremises(
 				coverage, h[1], h[2], At(sheaf_cohomology.GodementKernelRows, R, C, J, X, P, a, F, res)),
@@ -115,14 +110,14 @@ var GodementCohomologyTower = godementCohomologyTowerThm{family.Add(registry.Pro
 								X,
 								P,
 								a,
-								c.Term("«cycleSheaf»(k)"),
-								c.Term("«restrict»(k)"),
-								c.Term("«terms»(k)"),
-								c.Term("«restrict»(k)"),
-								c.Term("«cycleSheaf»(k+1)"),
-								c.Term("«restrict»(k+1)"),
+								c.Term("«godementCycleSheaf»(k)"),
+								c.Term("«godementRestriction»(k)"),
+								c.Term("«godementTerm»(k)"),
+								c.Term("«godementRestriction»(k)"),
+								c.Term("«godementCycleSheaf»(k+1)"),
+								c.Term("«godementRestriction»(k+1)"),
 								c.Term("«include»"),
-								c.Term("«d»(k)"),
+								c.Term("«godementDifferential»(k)"),
 								U)))
 				})),
 			Case(
@@ -150,12 +145,12 @@ var GodementCohomologyTower = godementCohomologyTowerThm{family.Add(registry.Pro
 								a,
 								F,
 								res,
-								c.Term("«terms»(0)"),
-								c.Term("«restrict»(0)"),
-								c.Term("«cycleSheaf»(1)"),
-								c.Term("«restrict»(1)"),
+								c.Term("«godementTerm»(0)"),
+								c.Term("«godementRestriction»(0)"),
+								c.Term("«godementCycleSheaf»(1)"),
+								c.Term("«godementRestriction»(1)"),
 								c.Term("«unit»"),
-								c.Term("«d»(0)"),
+								c.Term("«godementDifferential»(0)"),
 								U)))
 				})),
 			Case(
@@ -166,7 +161,7 @@ var GodementCohomologyTower = godementCohomologyTowerThm{family.Add(registry.Pro
 					acyclic := c.Unfolded(
 						c.Have(
 							"the term of degree k is acyclic",
-							"sheaf_acyclic(R,C,X,P,a,«terms»(k),«restrict»(k))",
+							"sheaf_acyclic(R,C,X,P,a,«godementTerm»(k),«godementRestriction»(k))",
 							By(coverage, eachPoint, pre, At(GodementTermsAcyclic, R, C, J, X, P, a, F, res, k))),
 						sheaf_cohomology.SheafAcyclicDef)
 					c.Show(
@@ -241,7 +236,7 @@ var GodementTermsAcyclic = godementTermsAcyclicThm{family.Add(registry.ProofEntr
 						points,
 						presheaf,
 						At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, j),
-						site.ModuleSiteSheafDef.At(
+						site.ModuleSheafPresheaf.At(
 							R,
 							C,
 							J,

@@ -46,27 +46,16 @@ var ModuleSitePresheafInverseArrow = moduleSitePresheafInverseArrowThm{family.Ad
 			"the second equality of ends",
 			"the composite at the target is the identity",
 			"the composite at the source is the identity")
-		pre := b.Conjuncts(
-			b.Unfolded(h[0], ModuleSitePresheafDef),
-			"the coefficient ring",
-			"the presheaf of carriers",
-			"the section modules",
-			"the restriction homomorphisms")
-		carriers := b.Conjuncts(
-			b.Unfolded(pre[1], SitePresheafDef),
-			"the category",
-			"restriction preserves membership",
-			"identity restriction",
-			"composition restriction")
+		carriers := ReadPresheaf(b, ModulePresheafSets.Read(h[0]).AsFact())
 		source, target := b.TermAs[A]("C.source(f)"), b.TermAs[A]("C.target(f)")
 		ends := b.Conjuncts(
-			GroupPremises(h[1], category.MorphismEnds.Read(carriers[0]).AsFact().At(f)),
+			GroupPremises(h[1], category.MorphismEnds.Read(carriers.Category).AsFact().At(f)),
 			"the source is an object",
 			"the target is an object")
 		linear := b.Have(
 			"restriction is linear",
 			"module_homomorphism(R,F(C.target(f)),F(C.source(f)),res(f))",
-			By(h[1], pre[3].At(f)))
+			By(h[1], ModulePresheafLinear.Read(h[0]).AsFact().At(f)))
 		left := b.Have(
 			"the inverse restriction undoes restriction on target sections",
 			"∀s:D. s∈F(C.target(f)).carrier ⇒ res(g,res(f,s))=s",
@@ -83,8 +72,8 @@ var ModuleSitePresheafInverseArrow = moduleSitePresheafInverseArrowThm{family.Ad
 						h[5],
 						ends[1],
 						in,
-						carriers[2].At(target, s),
-						carriers[3].At(g, f, s)))
+						carriers.Fix.At(target, s),
+						carriers.TwoSteps.At(g, f, s)))
 			}))
 		right := b.Have(
 			"restriction undoes the inverse restriction on source sections",
@@ -94,7 +83,16 @@ var ModuleSitePresheafInverseArrow = moduleSitePresheafInverseArrowThm{family.Ad
 				in := c.Assume()
 				c.Show(
 					"restrict along the identity at the source",
-					By(h[1], h[2], h[4], h[3], h[6], ends[0], in, carriers[2].At(source, s), carriers[3].At(f, g, s)))
+					By(
+						h[1],
+						h[2],
+						h[4],
+						h[3],
+						h[6],
+						ends[0],
+						in,
+						carriers.Fix.At(source, s),
+						carriers.TwoSteps.At(f, g, s)))
 			}))
 		inj := b.Have(
 			"restriction is injective on target sections",
@@ -133,7 +131,7 @@ var ModuleSitePresheafInverseArrow = moduleSitePresheafInverseArrowThm{family.Ad
 						carrier := d.Have(
 							"the inverse restriction lies in the original target module",
 							"res(g,x)∈F(C.target(f)).carrier",
-							By(h[2], h[3], h[4], in, carriers[1].At(g, x)))
+							By(h[2], h[3], h[4], in, carriers.Carry.At(g, x)))
 						witness := d.Have(
 							"the inverse restriction is a valid preimage",
 							"∃s:D. x=res(f,s) ∧ s∈F(C.target(f)).carrier",

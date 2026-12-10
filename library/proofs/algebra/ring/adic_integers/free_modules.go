@@ -15,7 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -488,7 +488,7 @@ func primePowerVanishes(ctx *Script) *GoalStackNode {
 			By(
 				vanishes,
 				At(AdicIntegerCoordinates, l, k, p, dval),
-				At(int_real_lift.MulLeftZero, arg.TermAs[Int]("d(x, k)")),
+				At(int_ring.MulLeftZero, arg.TermAs[Int]("d(x, k)")),
 				At(int_div_rem.ZeroRem, arg.TermAs[Int]("«power»(l, k)"))))
 	})
 }
@@ -549,6 +549,6 @@ func freeDigitStability(ctx *Script, vanishes *GoalStackNode) *GoalStackNode {
 				reduced,
 				At(free_module.FreeModulePointwise, R, E, a, w, p, x),
 				At(AdicIntegerCoordinates, l, n, val, wval),
-				At(int_real_lift.AddRightIdentity, arg.TermAs[Int]("a(x, n)"))))
+				At(int_ring.AddRightIdentity, arg.TermAs[Int]("a(x, n)"))))
 	})
 }

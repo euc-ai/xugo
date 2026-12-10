@@ -62,6 +62,7 @@ conclusion as it stands and is never expanded.
 | `Empty` | `convex(∅)` — the condition asks for two points of the set, and there are none, so the average it would have been read at is never formed |
 | `Univ` | `convex(𝕌)` — the condition's conclusion is a membership every vector satisfies, so it holds before anything asked of the weights is read |
 | `Inter` | `convex(s) ⇒ convex(t) ⇒ convex(s ∩ t)` — the condition on the intersection is the conjunction of the two conditions, asked of the same average of the same two points |
+| `LinearImage` | `vec_linear(L) ∧ convex(s) ⇒ convex(image(L, s))` — an average of two images is the image of the average, which `s` holds |
 
 ## The cone, and the two facts a fold needs of it (cone.go)
 

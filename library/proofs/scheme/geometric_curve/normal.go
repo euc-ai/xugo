@@ -263,3 +263,75 @@ var GeometricCurveNormal = geometricCurveNormalThm{family.Add(registry.ProofEntr
 				genus))
 	}),
 })}
+
+// GeometricOverLine is the geometric curve of X read over its line: the
+// geometric function field, the composite of X.functions with the closed
+// constants inside X.ambient, with the geometric charts glued at the
+// coordinate, and what GeometricCurveOverLine states of them at X.
+type GeometricOverLine struct {
+	// Curve: X read off its structure fact.
+	Curve smooth_curve.GeometricCurve
+	// FunctionField: the geometric function field with X.ambient's operations.
+	FunctionField *Expr[FieldOps[A]]
+	// Geometric: its carrier, the composite of X.functions with the closed
+	// constants, which ClosedConstants names.
+	Geometric, ClosedConstants *Expr[Set[A]]
+	// Chart0, Chart1, Overlap: the two geometric charts and their overlap,
+	// the charts of X over the closed constants; Coordinate: the coordinate
+	// t, at which they are glued.
+	Chart0, Chart1, Overlap *Expr[Set[A]]
+	Coordinate              *Expr[A]
+	// The five conjuncts of GeometricCurveOverLine read at X, resident from
+	// the reading on. Subfield: the geometric function field is a subfield
+	// of X.ambient. Field: it is a field, the fact the laws of a curve over
+	// the line are read at. OverLine: over the closed constants, with the
+	// coordinate and the geometric charts, it is a curve over the line.
+	// OverlapIn: the overlap lies in it. Biaffine: the charts are biaffine
+	// at t in X.ambient's ring restricted to it.
+	Subfield, Field, OverLine, OverlapIn, Biaffine Fact
+}
+
+// ReadGeometricOverLine reads the geometric curve of the curve bound as X
+// over its line, off its structure fact: the terms of the geometric curve,
+// and GeometricCurveOverLine read at X's components, split into its five
+// conjuncts.
+func ReadGeometricOverLine(a *Argument, x Fact) GeometricOverLine {
+	curveX := smooth_curve.ReadGeometricCurve(a, x)
+	line := a.Conjuncts(
+		GroupPremises(
+			curveX.Subfield,
+			curveX.Smooth,
+			GeometricCurveOverLine.Read(curveX.Ambient).At(
+				curveX.Functions,
+				curveX.Constants,
+				curveX.Chart0,
+				curveX.Chart1,
+				curveX.Overlap,
+				curveX.Coordinate)),
+		"the geometric function field is a subfield of X.ambient",
+		"a field",
+		"a curve over the line with the geometric charts",
+		"which holds their overlap",
+		"biaffine at the coordinate")
+	return GeometricOverLine{
+		Curve: curveX,
+		FunctionField: a.TermAs[FieldOps[A]](
+			"restrict_field(X.ambient, " +
+				"    constant_composite(X.ambient, X.functions, algebraic_elements(X.ambient, X.constants)))"),
+		Geometric: a.TermAs[Set[A]](
+			"constant_composite(X.ambient, X.functions, algebraic_elements(X.ambient, X.constants))"),
+		ClosedConstants: a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)"),
+		Chart0: a.TermAs[Set[A]](
+			"constant_chart(field_ring(X.ambient), algebraic_elements(X.ambient, X.constants), X.chart0)"),
+		Chart1: a.TermAs[Set[A]](
+			"constant_chart(field_ring(X.ambient), algebraic_elements(X.ambient, X.constants), X.chart1)"),
+		Overlap: a.TermAs[Set[A]](
+			"constant_chart(field_ring(X.ambient), algebraic_elements(X.ambient, X.constants), X.overlap)"),
+		Coordinate: curveX.Coordinate,
+		Subfield:   line[0],
+		Field:      line[1],
+		OverLine:   line[2],
+		OverlapIn:  line[3],
+		Biaffine:   line[4],
+	}
+}

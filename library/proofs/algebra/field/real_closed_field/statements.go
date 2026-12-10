@@ -9,7 +9,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
@@ -815,7 +814,7 @@ var ConsecutiveRootsRolle = consecutiveRootsRolleThm{family.Add(registry.ProofEn
 		reverse := ordered_field.NegationReversesSign.Read(ordered)
 		fieldF := ordered_field.FieldOn.Read(ordered)
 		ring := field.RingOn.Read(fieldF)
-		domain := integral_domain.FieldIntegralDomain.Read(fieldF)
+		domain := field.FieldIntegralDomain.Read(fieldF)
 		one := arg.MemberOf[on.F](arg.TermAs[A]("F.one"), comm_ring.OneIn.Read(ring))
 		z, middle := arg.UnpackAs[A](
 			GroupPremises(ab, ordered_field.DenseOrder.Read(ordered).At(a, b)), "z")
@@ -1120,10 +1119,7 @@ var RolleBetweenRoots = rolleBetweenRootsThm{family.Add(registry.ProofEntry{
 		finiteRoots := arg.Have(
 			"a nonzero polynomial over a field has finitely many roots",
 			"finite(polynomial_roots(F.carrier, p))",
-			By(
-				poly,
-				nonzero,
-				polynomial_roots.RootBound.Read(integral_domain.FieldIntegralDomain.Read(fieldF)).At(p)))
+			By(poly, nonzero, polynomial_roots.RootBound.Read(field.FieldIntegralDomain.Read(fieldF)).At(p)))
 		aIsRoot := arg.Have(
 			"a is a root of p",
 			"a ∈ polynomial_roots(F.carrier, p)",

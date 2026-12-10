@@ -13,7 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/first_cech"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_sheaves"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
 	"github.com/euc-ai/xugo/library/registry"
@@ -62,11 +62,10 @@ var UnitsFirstPower = unitsFirstPowerThm{family.Add(registry.ProofEntry{
 				"    «pullback», "+
 				"    «powerMap»(n))",
 			By(
+				curve_etale_site.EtaleSiteCoverage.Read(x),
 				curve_etale_site.CurveEtaleSite.Read(x),
-				cech_complex.DecomposableCoverageDef,
-				curve_etale_sheaves.UnitsSheaf.Read(x),
-				curve_etale_sheaves.UnitsPowerSheafMap.Read(x).At(n),
-				site.ModuleSiteSheafDef))
+				site.ModuleSheafPresheaf.Read(curve_etale_sheaves.UnitsSheaf.Read(x)),
+				curve_etale_sheaves.UnitsPowerSheafMap.Read(x).At(n)))
 		S, c, represented := a.Obtain2As[Set[siteArrow], Fun[firstTuple, A]](
 			"γ is the class of a cocycle c on a covering family S of the curve",
 			"∃S:set(morphism_triple(prod(set(A), prod(set(A), set(A))), A → A)). "+
@@ -114,7 +113,7 @@ var UnitsFirstPower = unitsFirstPowerThm{family.Add(registry.ProofEntry{
 				cochains,
 				represented,
 				site,
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				At(
 					first_cech.FirstCohomologyMapClass,
 					a.Term("int_ring"),

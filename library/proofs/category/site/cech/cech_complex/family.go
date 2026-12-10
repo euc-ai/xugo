@@ -29,7 +29,10 @@ var family = registry.NewFamily("category/site/cech/cech_complex", familyCNF).Wi
 		"λt:prod(num, num → prod(M, M)). " +
 		"    COND(t ∈ overlap_tuples(C, S, n + 1), α(overlap_delete(t, i)), F(overlap_source(C, t)).zero)"},
 	{Name: "cech", Text: "site_cech_complex(R, C, F, res)"},
-	{Name: "single", Text: "λp:prod(M, M). (0, λj:num. COND(j = 0, p, junk))"},
+	{Name: "single", Text: "λp:prod(M, M). (0, tuple_single(p))"},
+	{Name: "leg tuple", Text: "λf:M. λg:M. «single»((f, g))"},
+	{Name: "identity tuple", Text: "λf:M. «leg tuple»(f, C.identity(C.source(f)))"},
+	{Name: "edge", Text: "λp:prod(M, M). λq:prod(M, M). (1, family_cons(p, tuple_single(q)))"},
 })
 
 // ChapterAbbrev is the chapter's table as the chapters that read under

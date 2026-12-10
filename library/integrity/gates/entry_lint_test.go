@@ -17,7 +17,7 @@
 // the migrated class from regrowing. Scope is exactly that class: a
 // `Build:` field whose value is an identifier resolving to a SAME-FILE
 // package-level single-spec var whose initializer is a family
-// constructor call (Theorem / Sections / Derived / Lifted).
+// constructor call (Theorem / Sections).
 // `registry.Bare(fn)` wrapping a hand-written build func
 // stays legal, as does any shape the migration skipped.
 //
@@ -55,8 +55,7 @@ import (
 // entryCtorNames: the family Build constructors — the class the inline
 // migration moved and the E1 ratchet guards.
 var entryCtorNames = map[string]bool{
-	"Theorem": true, "Sections": true, "Derived": true,
-	"Lifted": true,
+	"Theorem": true, "Sections": true,
 }
 
 // inductiveKindFields are the handle fields an inductive door exposes,

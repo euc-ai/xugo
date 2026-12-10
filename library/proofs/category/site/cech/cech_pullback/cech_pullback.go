@@ -112,6 +112,15 @@ var cechPullbackTerms = cechPullbackTermsThm{family.Add(registry.ProofEntry{
 			"α is the coordinate zero off them",
 			"α commutes with pulling back")
 		images := a.TermAs[Set[N]]("image(Θ.map, S)")
+		imageTuples := a.Have(
+			"the image of a tuple of S is a tuple of the image family over the image of its object",
+			Statement{
+				Binders:    "∀p:num. ∀t:prod(num, num → prod(M, M)).",
+				Hypotheses: []string{"t ∈ overlap_tuples(C, S, p)"},
+				Conclusion: "overlap_image(Θ, t) ∈ overlap_tuples(D, image(Θ.map, S), p) ∧ " +
+					"overlap_source(D, overlap_image(Θ, t)) = Θ.obj(overlap_source(C, t))",
+			},
+			By(assumptions[0], assumptions[1], At(cech_complex.FunctorOverlapTuples, C, D, Θ, S)))
 		onTuple := a.Have(
 			"at a tuple of degree n the pullback is a section over the image of its object",
 			Statement{
@@ -127,10 +136,8 @@ var cechPullbackTerms = cechPullbackTermsThm{family.Add(registry.ProofEntry{
 					"the image tuple is a tuple of degree n over the image of the tuple's object",
 					By(
 						b.Assume(),
-						assumptions[0],
-						assumptions[1],
 						cechPullbackAt.At(C, Θ, G, S, n, α, t),
-						cech_complex.FunctorOverlapTuples.At(C, D, Θ, S, n, t),
+						imageTuples.At(n, t),
 						cochain[0].At(b.TermAs[imageTuple]("overlap_image(Θ, t)"))))
 			}))
 		offTuple := a.Have(
@@ -156,10 +163,8 @@ var cechPullbackTerms = cechPullbackTermsThm{family.Add(registry.ProofEntry{
 							By(
 								off,
 								active,
-								assumptions[0],
-								assumptions[1],
 								cechPullbackAt.At(C, Θ, G, S, p, α, t),
-								cech_complex.FunctorOverlapTuples.At(C, D, Θ, S, p, t),
+								imageTuples.At(p, t),
 								cech_complex.InOverlapTuples.At(D, images, n, image),
 								cech_complex.InOverlapTuples.At(D, images, p, image),
 								cochain[1].At(image)))
@@ -199,7 +204,7 @@ var cechPullbackTerms = cechPullbackTermsThm{family.Add(registry.ProofEntry{
 						cechPullbackAt.At(C, Θ, G, S, n, α, t),
 						cechPullbackAt.At(C, Θ, G, S, n, α, pulled),
 						cech_complex.OverlapImagePull.At(C, D, Θ, S, n, t, h),
-						cech_complex.FunctorOverlapTuples.At(C, D, Θ, S, n, t),
+						imageTuples.At(n, t),
 						cochain[2].At(b.TermAs[imageTuple]("overlap_image(Θ, t)"), b.TermAs[N]("Θ.map(h)"))))
 			}))
 		a.Show(

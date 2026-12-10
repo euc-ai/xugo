@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
@@ -20,7 +21,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -97,37 +97,20 @@ var DivisorPairClassMap = divisorPairClassMapThm{family.Add(registry.ProofEntry{
 			a *Argument,
 			x Fact,
 		) {
-			curveX := smooth_curve.ReadGeometricCurve(a, x)
-			M, K, k, A0, A1, A01, t :=
-				curveX.Ambient,
-				curveX.Functions,
-				curveX.Constants,
-				curveX.Chart0,
-				curveX.Chart1,
-				curveX.Overlap,
-				curveX.Coordinate
-			sub := curveX.Subfield
-			curve := curveX.Smooth
-			constants := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
-			chart0, chart1, overlap :=
-				a.TermAs[Set[A]]("«geometricChart0»"),
-				a.TermAs[Set[A]]("«geometricChart1»"),
-				a.TermAs[Set[A]]("«geometricOverlap»")
+			line := geometric_curve.ReadGeometricOverLine(a, x)
+			constants, chart0, chart1, overlap, t :=
+				line.ClosedConstants,
+				line.Chart0,
+				line.Chart1,
+				line.Overlap,
+				line.Coordinate
+			fieldG, overLine, overlapIn, biaffine := line.Field, line.OverLine, line.OverlapIn, line.Biaffine
 			structure := a.TermAs[pairClassPoint]("«geometricStructurePair»")
 			ringGeo := a.TermAs[RingOps[A]]("«geometricRing»")
-			geo := a.Conjuncts(
-				GroupPremises(sub, curve, geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t)),
-				"the geometric field is a subfield of M",
-				"the geometric function field is a field",
-				"over it the geometric curve lies over its line",
-				"the overlap lies in the geometric field",
-				"the overlap is biaffine")
-			fieldG, overLine, overlapIn, biaffine := geo[1], geo[2], geo[3], geo[4]
 			ringG := a.Have(
 				"the ring of the geometric function field is the geometric ring",
 				"field_ring(«geometricFunctionField») = «geometricRing»",
-				By(field.RestrictFieldRing.At(
-					a.TermAs[FieldOps[A]]("X.ambient"), a.TermAs[Set[A]]("«geometricField»"))))
+				By(field.RestrictFieldRing.At(a.TermAs[FieldOps[A]]("X.ambient"), line.Geometric)))
 			operations := a.Have(
 				"the geometric function field has M's operations",
 				"«geometricFunctionField».carrier = «geometricField» ∧ "+
@@ -183,13 +166,13 @@ var DivisorPairClassMap = divisorPairClassMapThm{family.Add(registry.ProofEntry{
 				objects,
 				"the curve is an object",
 				"the divisors form a sheaf")
-			presheaf := a.Unfolded(
-				a.Unfolded(objectParts[1], site.ModuleSiteSheafDef),
-				site.ModuleSitePresheafDef)
 			moduleDivisors := a.Have(
 				"so the divisors of the curve form a module over the integers",
 				"module_on(int_ring, «baseDivisors»)",
-				By(objectParts[0], presheaf))
+				By(
+					objectParts[0],
+					site.ModulePresheafModule.Read(site.ModuleSheafPresheaf.Read(objectParts[1])).AsFact().At(
+						a.TermAs[siteObject]("«geometricBase»"))))
 			pairs := a.Have(
 				"the pair of a divisor is invertible",
 				Statement{
@@ -264,6 +247,9 @@ var DivisorPairClassMap = divisorPairClassMapThm{family.Add(registry.ProofEntry{
 							curve_degree.CurvePicGroupDef.At(ringGeo, chart0, chart1, overlap),
 							curve_degree.PairClassMul.Read(fieldG).At(chart0, chart1, overlap, t, pd, pe)))
 				}))
+			divisors := a.TermAs[module_record.ModuleOps[Int, pairClassDivisor]]("«baseDivisors»")
+			pic := a.TermAs[group.GroupOps[pairClassClass]]("«geometricPic»")
+			classOf := a.TermAs[Fun[pairClassDivisor, pairClassClass]]("«pairClass»")
 			additive := a.Have(
 				"so the class of the pair is a homomorphism of the additive group of the divisors",
 				"group_homomorphism(module_additive_group(«baseDivisors»), «geometricPic», «pairClass»)",
@@ -272,27 +258,26 @@ var DivisorPairClassMap = divisorPairClassMapThm{family.Add(registry.ProofEntry{
 					picGroup,
 					into,
 					products,
-					module_record.ModuleAdditiveGroupFields.At(
-						a.TermAs[module_record.ModuleOps[Int, pairClassDivisor]]("«baseDivisors»")),
-					module.AddGroupOn.At(
-						a.TermAs[module_record.RingOps[Int]]("int_ring"),
-						a.TermAs[module_record.ModuleOps[Int, pairClassDivisor]]("«baseDivisors»")),
-					abelian_group.GroupOn.At(a.TermAs[group.GroupOps[pairClassClass]]("«geometricPic»")),
+					module_record.ModuleAdditiveGroupFields.At(divisors),
+					module.AddGroupOn.At(a.TermAs[module_record.RingOps[Int]]("int_ring"), divisors),
+					abelian_group.GroupOn.At(pic),
 					group_homomorphism.GroupHomomorphism.At(
 						a.TermAs[group.GroupOps[pairClassDivisor]]("module_additive_group(«baseDivisors»)"),
-						a.TermAs[group.GroupOps[pairClassClass]]("«geometricPic»"),
-						a.TermAs[Fun[pairClassDivisor, pairClassClass]]("«pairClass»"))))
+						pic,
+						classOf)))
 			linear := a.Have(
-				"and, the scalars being the integers, a module homomorphism",
+				"and, over the integers, a module homomorphism into the classes read as an integer module",
 				"module_homomorphism(int_ring, «baseDivisors», group_integer_module(«geometricPic»), «pairClass»)",
 				By(
 					moduleDivisors,
 					picGroup,
 					additive,
-					tate_module.AdditiveMapIntegerLinear.At(
-						a.TermAs[module_record.ModuleOps[Int, pairClassDivisor]]("«baseDivisors»"),
-						a.TermAs[group.GroupOps[pairClassClass]]("«geometricPic»"),
-						a.TermAs[Fun[pairClassDivisor, pairClassClass]]("«pairClass»"))))
+					tate_module.GroupIntegerModuleOn.At(pic),
+					tate_module.GroupIntegerModuleAdditiveGroup,
+					int_lattice.IntegerLinearFromAdditive.At(
+						divisors,
+						a.TermAs[module_record.ModuleOps[Int, pairClassClass]]("group_integer_module(«geometricPic»)"),
+						classOf)))
 			reached := a.Have(
 				"every class is the class of the pair of a divisor",
 				Statement{

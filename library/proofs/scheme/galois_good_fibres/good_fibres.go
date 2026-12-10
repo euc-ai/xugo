@@ -22,7 +22,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/algebra_points"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/good_localization"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -2196,7 +2195,7 @@ var PointsOnOneOrbit = pointsOnOneOrbitThm{family.Add(registry.ProofEntry{
 			"∃r:A. r ∈ «Y» ∧ ev(r) = ew(z)",
 			By(
 				algebraic,
-				integral_domain.SubringOfFieldDomain.Read(M).At(closure),
+				field.SubringOfFieldDomain.Read(M).At(closure),
 				evMap,
 				pOver,
 				pMonic,
@@ -2524,7 +2523,7 @@ var OrbitPolynomial = orbitPolynomialThm{family.Add(registry.ProofEntry{
 		domain := arg.Have(
 			"C is a domain",
 			"integral_domain_on(«chart»)",
-			By(subC, integral_domain.SubringOfFieldDomain.Read(M).At(C)))
+			By(subC, field.SubringOfFieldDomain.Read(M).At(C)))
 		finiteY := arg.Have(
 			"the orbit is finite",
 			"finite(«Y»)",
@@ -2689,7 +2688,7 @@ var OrbitPolynomialLeast = orbitPolynomialLeastThm{family.Add(registry.ProofEntr
 		D := arg.TermAs[Set[A]]("invariant_chart(C, H)")
 		carrier := arg.TermAs[Set[A]]("M.carrier")
 		Y, roots := arg.TermAs[Set[A]]("«Y»"), arg.TermAs[Set[A]]("polynomial_roots(M.carrier, q)")
-		domain := integral_domain.FieldIntegralDomain.Read(M)
+		domain := field.FieldIntegralDomain.Read(M)
 		dInL := arg.Have(
 			"the invariants lie in L",
 			"invariant_chart(C, H) ⊆ L",
@@ -3862,7 +3861,7 @@ var ChartFibres = chartFibresThm{family.Add(registry.ProofEntry{
 		fNonzero := arg.Have(
 			"F is not zero",
 			"«F» ≠ vec_zero",
-			By(fMonic, polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(M)).At(F)))
+			By(fMonic, polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(M)).At(F)))
 		keeps := arg.Have(
 			"the group keeps C",
 			"∀s:permutation(A). ∀y:A. s ∈ «G» ∧ y ∈ «C» ⇒ permutation_map(s, y) ∈ «C»",

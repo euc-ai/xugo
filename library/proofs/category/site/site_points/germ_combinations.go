@@ -81,21 +81,12 @@ var GermCombinationOnSpan = germCombinationOnSpanThm{family.Add(registry.ProofEn
 			"the second leg carries the lift to y")
 		base := b.TermAs[A]("C.source(g)")
 		carriers := b.TermAs[Fun[A, Set[D]]]("λW:A. F(W).carrier")
-		siteAxioms := site.ModuleSitePresheafDef.At(R, C, F, res)
-		sections := b.Have(
-			"the underlying sets form a presheaf",
-			"site_presheaf(C,λW:A. F(W).carrier,res)",
-			By(input[1], siteAxioms))
-		siteLaws := b.Conjuncts(
-			b.Unfolded(sections, site.SitePresheafDef),
-			"the underlying category",
-			"restriction preserves sections",
-			"identity restrictions",
-			"composite restrictions")
+		sections := site.ModulePresheafSets.Read(input[1]).AsFact()
+		restricts := site.PresheafRestricts.Read(sections).AsFact()
 		source := b.Have(
 			"the source of the span is an object",
 			"C.source(g)∈C.objects",
-			By(span[0], category.MorphismEnds.Read(siteLaws[0]).AsFact().At(g)))
+			By(span[0], category.MorphismEnds.Read(site.PresheafCategory.Read(sections)).AsFact().At(g)))
 		stalkLaws := StalkModule.At[B, A, M, Z, D, D](R, C, P, a, F, res)
 		lifts := SitePointFiltering.Read(input[0])
 		germMaps := b.Have(
@@ -112,11 +103,11 @@ var GermCombinationOnSpan = germCombinationOnSpanThm{family.Add(registry.ProofEn
 		leftIn := b.Have(
 			"the first restriction is a section over the common source",
 			"res(g,s)∈F(C.source(g)).carrier",
-			By(Normalized, siteLaws[1].At(g, s), span[0], span[3], input[5]))
+			By(restricts.At(g, s), span[0], span[3], input[5]))
 		rightIn := b.Have(
 			"the second restriction is a section over the common source",
 			"res(h,t)∈F(C.source(g)).carrier",
-			By(Normalized, siteLaws[1].At(h, t), span[1], span[2], span[4], input[6]))
+			By(Normalized, restricts.At(h, t), span[1], span[2], span[4], input[6]))
 		leftSmul := b.TermAs[D]("F(C.source(g)).smul(u,res(g,s))")
 		rightSmul := b.TermAs[D]("F(C.source(g)).smul(v,res(h,t))")
 		smulsIn := module.SmulIn.Read(moduleOnBase).AsFact()
@@ -132,7 +123,6 @@ var GermCombinationOnSpan = germCombinationOnSpanThm{family.Add(registry.ProofEn
 			"the germ of the first restriction is the first germ",
 			"«germs»(C.source(g),z,res(g,s))=«germs»(U,x,s)",
 			By(
-				Normalized,
 				lifts,
 				sections,
 				span[0],
@@ -258,16 +248,8 @@ var GermCombinationEquation = germCombinationEquationThm{family.Add(registry.Pro
 			"second section",
 			"third section")
 		carriers := b.TermAs[Fun[A, Set[D]]]("λW:A. F(W).carrier")
-		sections := b.Have(
-			"the underlying sets form a presheaf",
-			"site_presheaf(C,λW:A. F(W).carrier,res)",
-			By(in[1], site.ModuleSitePresheafDef.At(R, C, F, res)))
-		sectionLaws := b.Conjuncts(
-			b.Unfolded(sections, site.SitePresheafDef),
-			"category",
-			"restriction keeps sections",
-			"identity restriction",
-			"restriction composition")
+		sections := site.ModulePresheafSets.Read(in[1]).AsFact()
+		sectionLaws := site.ReadPresheaf(b, sections)
 		lifts := SitePointFiltering.Read(in[0])
 		pointLaws := b.Conjuncts(
 			b.Unfolded(lifts.AsFact(), FilteringCopresheaf),
@@ -275,14 +257,9 @@ var GermCombinationEquation = germCombinationEquationThm{family.Add(registry.Pro
 			"the point has a lift",
 			"two lifts have a common refinement",
 			"parallel arrows can be equalized")
-		copresheaf := b.Conjuncts(
-			b.Unfolded(pointLaws[0], SiteCopresheafDef),
-			"category",
-			"push preserves lifts",
-			"identity push",
-			"composition of pushforward")
-		edges := category.MorphismEnds.Read(sectionLaws[0]).AsFact()
-		comp := category.CompositeMorphism.Read(sectionLaws[0]).AsFact()
+		twoSteps := CopresheafCompose.Read(pointLaws[0]).AsFact()
+		edges := category.MorphismEnds.Read(sectionLaws.Category).AsFact()
+		comp := category.CompositeMorphism.Read(sectionLaws.Category).AsFact()
 		germEquality := b.Have(
 			"equality of germs is agreement on a common refinement",
 			Statement{
@@ -299,10 +276,7 @@ var GermCombinationEquation = germCombinationEquationThm{family.Add(registry.Pro
 					"∃g h:M. ∃z:Z. site_point_span(C, P, a, U, x, V, y, g, h, z) ∧ res(g, s) = res(h, t)",
 			},
 			By(lifts, in[1], StalkModule.At[B, A, M, Z, D, D](R, C, P, a, F, res)))
-		linear := b.Have(
-			"restriction along every morphism is linear",
-			"∀g:M. g∈C.morphisms ⇒ module_homomorphism(R,F(C.target(g)),F(C.source(g)),res(g))",
-			By(in[1], site.ModuleSitePresheafDef.At(R, C, F, res)))
+		linear := site.ModulePresheafLinear.Read(in[1]).AsFact()
 		b.Iff()
 		b.Forward(
 			"refine the two inputs, then refine the equation with the result",
@@ -366,7 +340,7 @@ var GermCombinationEquation = germCombinationEquationThm{family.Add(registry.Pro
 				leftComp := c.Have(
 					"the composite to the first input has the stated source and target",
 					"C.compose(g,l)∈C.morphisms ∧ C.source(C.compose(g,l))=C.source(l) ∧ C.target(C.compose(g,l))=U",
-					By(legs[0], legs[3], finerLegs[0], finerLegs[3], comp.At(l, g)))
+					By(Normalized, legs[0], legs[3], finerLegs[0], finerLegs[3], comp.At(l, g)))
 				rightComp := c.Have(
 					"the composite to the second input has the stated source and target",
 					"C.compose(h,l)∈C.morphisms ∧ C.source(C.compose(h,l))=C.source(l) ∧ C.target(C.compose(h,l))=V",
@@ -375,13 +349,14 @@ var GermCombinationEquation = germCombinationEquationThm{family.Add(registry.Pro
 					"the composite first leg gives the first lift",
 					"a(C.compose(g,l),z₁)=x",
 					By(
+						Normalized,
 						legs[0],
 						legs[6],
 						finerLegs[0],
 						finerLegs[3],
 						finerLegs[5],
 						finerLegs[6],
-						copresheaf[3].At(l, g, z1)))
+						twoSteps.At(l, g, z1)))
 				rightPush := c.Have(
 					"the composite second leg gives the second lift",
 					"a(C.compose(h,l),z₁)=y",
@@ -393,20 +368,20 @@ var GermCombinationEquation = germCombinationEquationThm{family.Add(registry.Pro
 						finerLegs[3],
 						finerLegs[5],
 						finerLegs[6],
-						copresheaf[3].At(l, h, z1)))
+						twoSteps.At(l, h, z1)))
 				lin := c.Have(
 					"restriction to the finer neighbourhood is a linear map",
 					"module_homomorphism(R,F(C.source(g)),F(C.source(l)),res(l))",
-					By(finerLegs[0], finerLegs[3], linear.At(l)))
+					By(Normalized, finerLegs[0], finerLegs[3], linear.At(l)))
 				leftRes, rightRes := c.TermAs[D]("res(g,s)"), c.TermAs[D]("res(h,t)")
 				leftIn := c.Have(
 					"the first section restricts to the input refinement",
 					"res(g,s)∈F(C.source(g)).carrier",
-					By(legs[0], legs[3], in[10], sectionLaws[1].At(g, s)))
+					By(legs[0], legs[3], in[10], sectionLaws.Carry.At(g, s)))
 				rightIn := c.Have(
 					"the second section restricts to the input refinement",
 					"res(h,t)∈F(C.source(g)).carrier",
-					By(legs[1], legs[2], legs[4], in[11], sectionLaws[1].At(h, t)))
+					By(Normalized, legs[1], legs[2], legs[4], in[11], sectionLaws.Carry.At(h, t)))
 				leftScaled, rightScaled :=
 					c.TermAs[D]("F(C.source(g)).smul(u,res(g,s))"), c.TermAs[D]("F(C.source(g)).smul(v,res(h,t))")
 				preserves := module.SmulIn.Read(module_homomorphism.HomSource.Read(lin)).AsFact()
@@ -420,7 +395,6 @@ var GermCombinationEquation = germCombinationEquationThm{family.Add(registry.Pro
 					"res(l,«sumOnSpan»(g,h))=F(C.source(l)).add(F(C.source(l)).smul(u,res(l,res(g,s))),F( "+
 						"        C.source(l)).smul(v,res(l,res(h,t))))",
 					By(
-						Normalized,
 						scaled,
 						leftIn,
 						rightIn,
@@ -432,11 +406,18 @@ var GermCombinationEquation = germCombinationEquationThm{family.Add(registry.Pro
 				restrictedLeft := c.Have(
 					"the first section restricts along the composite",
 					"res(l,res(g,s))=res(C.compose(g,l),s)",
-					By(legs[0], legs[3], finerLegs[0], finerLegs[3], in[10], sectionLaws[3].At(l, g, s)))
+					By(
+						Normalized,
+						legs[0],
+						legs[3],
+						finerLegs[0],
+						finerLegs[3],
+						in[10],
+						sectionLaws.TwoSteps.At(l, g, s)))
 				restrictedRight := c.Have(
 					"the second section restricts along the composite",
 					"res(l,res(h,t))=res(C.compose(h,l),t)",
-					By(legs[1], legs[2], legs[4], finerLegs[0], finerLegs[3], in[11], sectionLaws[3].At(l, h, t)))
+					By(legs[1], legs[2], legs[4], finerLegs[0], finerLegs[3], in[11], sectionLaws.TwoSteps.At(l, h, t)))
 				common := c.Have(
 					"the composite arrows form a pointed span for the two inputs",
 					"site_point_span(C,P,a,U,x,V,y,C.compose(g,l),C.compose(h,l),z₁)",
@@ -454,7 +435,6 @@ var GermCombinationEquation = germCombinationEquationThm{family.Add(registry.Pro
 				c.Show(
 					"the three sections agree with the required linear equation on the finer neighbourhood",
 					By(
-						Normalized,
 						common,
 						leftComp,
 						finer,
@@ -563,10 +543,7 @@ var StalkElementContainingGerm = stalkElementContainingGermThm{family.Add(regist
 			"the stalk element",
 			"the germ inclusion")
 		carrier := b.TermAs[Fun[A, Set[D]]]("λV:A. F(V).carrier")
-		presheaf := b.Have(
-			"the carriers form a presheaf",
-			"site_presheaf(C,λV:A. F(V).carrier,res)",
-			By(hyp[1], site.ModuleSitePresheafDef.At(R, C, F, res)))
+		presheaf := site.ModulePresheafSets.Read(hyp[1]).AsFact()
 		root := b.Have(
 			"the representing triple is in its own germ",
 			"(V,y,s)∈«germ»(V,y,s)",

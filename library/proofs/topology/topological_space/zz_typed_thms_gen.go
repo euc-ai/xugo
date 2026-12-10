@@ -2218,6 +2218,22 @@ func (th subtopologySpaceThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s 
 	return th.Inst[Type0]().At(T, s)
 }
 
+type subtopologySpaceOfSubsetThm struct{ entry *registry.ProofEntry }
+
+func (th subtopologySpaceOfSubsetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subtopologySpaceOfSubsetThm) DepName() string { return th.entry.Name }
+
+func (th subtopologySpaceOfSubsetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subtopologySpaceOfSubsetThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subtopologySpaceOfSubsetThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], s Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, s)
+}
+
 type subtopologySubtopologyThm struct{ entry *registry.ProofEntry }
 
 func (th subtopologySubtopologyThm) Entry() *registry.ProofEntry { return th.entry }

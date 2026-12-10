@@ -25,7 +25,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_congruence"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_congruence"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
@@ -103,7 +103,7 @@ var IntOfWordByCases = intOfWordByCasesThm{family.Add(registry.ProofEntry{
 // residue's own image, never negative (int_embed.EmbedNonneg); at or
 // above it, the residue less the WHOLE range, and the residue never
 // reaches the whole range (Division's bound), so the difference falls
-// short of zero (int_real_lift.SubNonneg through the order dualities).
+// short of zero (int_ring.SubNonneg through the order dualities).
 var TopBitIsNegative = topBitIsNegativeThm{family.Add(registry.ProofEntry{
 	Name: "TopBitIsNegative",
 	Key:  "prop_9bb581eee9b2b165",
@@ -165,13 +165,13 @@ var TopBitIsNegative = topBitIsNegativeThm{family.Add(registry.ProofEntry{
 				"rem(w, nat_pow(2, n)) - int_pow(2, n) < 0",
 				By(
 					embedBound,
-					At(int_real_lift.SubNonneg, resInt, wholeRange),
-					At(int_real_lift.NotLessThan, corrected, zero),
-					At(int_real_lift.NotLessThan, resInt, wholeRange)))
+					At(int_ring.SubNonneg, resInt, wholeRange),
+					At(int_ring.NotLessThan, corrected, zero),
+					At(int_ring.NotLessThan, resInt, wholeRange)))
 			nonneg := a.Have(
 				"while a residue left as its own image never does",
 				"¬(int_of_num(rem(w, nat_pow(2, n))) < 0)",
-				By(At(int_embed.EmbedNonneg, res), int_real_lift.NotLessThan))
+				By(At(int_embed.EmbedNonneg, res), int_ring.NotLessThan))
 
 			a.Show(
 				"the top bit is precisely the question of which of the two readings the residue gets",
@@ -448,8 +448,8 @@ var IntOfWordByTopBit = intOfWordByTopBitThm{family.Add(registry.ProofEntry{
 							At(nat_monus.SubEqZero, zero, one),
 							At(nat_order.ZeroLessEq, one),
 							At(int_pow.OfNumPow, two, zero),
-							int_real_lift.MulRightZero,
-							int_real_lift.SubRightZero))
+							int_ring.MulRightZero,
+							int_ring.SubRightZero))
 				}))
 
 			residue := a.Have(
@@ -487,7 +487,7 @@ var IntOfWordByTopBit = intOfWordByTopBitThm{family.Add(registry.ProofEntry{
 					b.Show(
 						"the set bit settles both guards, and a set bit weights the range by one",
 						Unfold(machine_word.BitValueDef),
-						By(set, int_real_lift.MulRightIdentity))
+						By(set, int_ring.MulRightIdentity))
 				})
 			a.Otherwise(
 				"the top bit is clear: the reading is the value "+
@@ -497,7 +497,7 @@ var IntOfWordByTopBit = intOfWordByTopBitThm{family.Add(registry.ProofEntry{
 					b.Show(
 						"the clear bit settles both guards, and a clear bit weights the range by nothing",
 						Unfold(machine_word.BitValueDef),
-						By(clear, int_real_lift.MulRightZero, int_real_lift.SubRightZero))
+						By(clear, int_ring.MulRightZero, int_ring.SubRightZero))
 				})
 		}),
 })}
@@ -532,7 +532,7 @@ var ValByTopBit = valByTopBitThm{family.Add(registry.ProofEntry{
 					// int_of_word(n, w) = unsigned - correction
 					At(IntOfWordByTopBit, n, w),
 					// unsigned - correction + correction = unsigned
-					At(int_real_lift.SubAddRight, unsigned, correction)))
+					At(int_ring.SubAddRight, unsigned, correction)))
 		}),
 })}
 
@@ -581,9 +581,9 @@ var IntOfWordValCong = intOfWordValCongThm{family.Add(registry.ProofEntry{
 					// modulus ≡ int_of_num(0) ⇔ ∃d. modulus - int_of_num(0) = modulus * d
 					At(int_congruence.CongruentIffMultiple, modulus, intZero, modulus),
 					// modulus - int_of_num(0) = modulus
-					At(int_real_lift.SubRightZero, modulus),
+					At(int_ring.SubRightZero, modulus),
 					// modulus * int_of_num(1) = modulus — the copy exhibited
-					At(int_real_lift.MulRightIdentity, modulus)))
+					At(int_ring.MulRightIdentity, modulus)))
 
 			// ↦ COND(nat_mod(w, nat_pow(2, n)) < nat_pow(2, n - 1), embRes, embRes - modulus)
 			// ≡ int_of_num(w) (mod int_pow(int_of_num(2), n))
@@ -606,7 +606,7 @@ var IntOfWordValCong = intOfWordValCongThm{family.Add(registry.ProofEntry{
 					modZero,
 					// embRes - modulus ≡ embVal - int_of_num(0), from cross and modZero
 					At(int_congruence.SubCongruent, embRes, embVal, modulus, intZero, modulus),
-					int_real_lift.SubRightZero))
+					int_ring.SubRightZero))
 		}),
 })}
 
@@ -1021,9 +1021,9 @@ var CongNeg = congNegThm{family.Add(registry.ProofEntry{
 					At(int_congruence.CongruentIffMultiple, readNeg,
 						a.Term("int_neg(int_of_word(n, x))"), modulus),
 					// and the two differences are one term: x - -y = x + y,
-					At(int_real_lift.SubRightNeg, readNeg, readX),
+					At(int_ring.SubRightNeg, readNeg, readX),
 					// while taking zero away takes nothing.
-					int_real_lift.SubRightZero))
+					int_ring.SubRightZero))
 		}),
 })}
 
@@ -1069,11 +1069,11 @@ var CongSub = congSubThm{family.Add(registry.ProofEntry{
 				"int_of_word(n, x) - int_of_word(n, y) = int_of_word(n, x) + int_neg(int_of_word(n, y))",
 				By(
 					// x - y = s ⇔ x = s + y, at s the neg-add form
-					At(int_real_lift.EqSubRightAdd, readX, a.Term("int_of_word(n, y)"), negAddForm),
+					At(int_ring.EqSubRightAdd, readX, a.Term("int_of_word(n, y)"), negAddForm),
 					// (x + -y) + y = x + (-y + y) = x + 0 = x
-					At(int_real_lift.AddAssoc, readX, negReadY, a.Term("int_of_word(n, y)")),
-					At(int_real_lift.AddLeftInverse, a.Term("int_of_word(n, y)")),
-					int_real_lift.AddRightIdentity))
+					At(int_ring.AddAssoc, readX, negReadY, a.Term("int_of_word(n, y)")),
+					At(int_ring.AddLeftInverse, a.Term("int_of_word(n, y)")),
+					int_ring.AddRightIdentity))
 			a.Show(
 				"compose the two laws under the congruence and read the sum back as the difference",
 				By(
@@ -1218,8 +1218,8 @@ var IntOfWordNot = intOfWordNotThm{family.Add(registry.ProofEntry{
 				"int_pow(2, n) ≡ 0 (mod int_pow(2, n))",
 				By(
 					At(int_congruence.CongruentIffMultiple, modulus, intZero, modulus),
-					int_real_lift.SubRightZero,
-					At(int_real_lift.MulRightIdentity, modulus)))
+					int_ring.SubRightZero,
+					At(int_ring.MulRightIdentity, modulus)))
 			sumZero := a.Have(
 				"so the complement's reading, x's reading and one place sum to zero modulo the range",
 				"int_of_word(n, word_not(n, x)) + (int_of_word(n, x) + 1) ≡ 0 (mod int_pow(2, n))",
@@ -1245,8 +1245,8 @@ var IntOfWordNot = intOfWordNotThm{family.Add(registry.ProofEntry{
 					sumZero,
 					At(int_congruence.CongruentIffMultiple, readSum, intZero, modulus),
 					At(int_congruence.CongruentIffMultiple, readNot, negStepped, modulus),
-					At(int_real_lift.SubRightNeg, readNot, stepped),
-					int_real_lift.SubRightZero))
+					At(int_ring.SubRightNeg, readNot, stepped),
+					int_ring.SubRightZero))
 
 			doublingNat := rangeDoubling(a, widthPos)
 			doubling := a.Have(
@@ -1271,7 +1271,7 @@ var IntOfWordNot = intOfWordNotThm{family.Add(registry.ProofEntry{
 			gap := a.Have(
 				"so their difference is smaller than the range",
 				"|int_of_word(n, word_not(n, x)) - -(int_of_word(n, x) + 1)| < int_pow(2, n)",
-				By(doubling, span, At(int_real_lift.AbsBetween, negStepped, readNot, modulus)))
+				By(doubling, span, At(int_ring.AbsBetween, negStepped, readNot, modulus)))
 			a.Show(
 				"and a congruence over a gap smaller than its modulus is an equality",
 				By(gap, congLR, At(int_congruence.EqOfSmallDifference, readNot, negStepped, modulus)))

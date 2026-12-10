@@ -221,10 +221,6 @@ var GodementSuccessorGerms = godementSuccessorGermsThm{family.Add(registry.Proof
 			"the subtree germs give isomorphisms",
 			"the subtree germs form a map of presheaves",
 			"a represented class reads its subtree germs")
-		natural := b.Conjuncts(
-			b.Unfolded(parts[1], site.SiteSheafMapDef),
-			"the subtree germ maps are linear",
-			"the subtree germ maps commute with restriction")
 		b.Show(
 			"the subtree germs identify the successor term with the families of germs",
 			SplitConj(
@@ -233,7 +229,7 @@ var GodementSuccessorGerms = godementSuccessorGermsThm{family.Add(registry.Proof
 					By(parts[0])),
 				Case(
 					"the subtree germs commute with restriction",
-					By(natural[1])),
+					By(site.SheafMapNatural.Read(parts[1]))),
 			))
 	}),
 })}

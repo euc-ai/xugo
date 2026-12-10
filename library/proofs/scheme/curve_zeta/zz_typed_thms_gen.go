@@ -43,7 +43,7 @@ func (th canonicalClassCountingSymmetryThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th canonicalClassCountingSymmetryThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Int]) Fact {
+func (th canonicalClassCountingSymmetryThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], n Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(X, n)
 }
 
@@ -55,7 +55,7 @@ func (th canonicalClassCountingSymmetryThm) Read(instance any) canonicalClassCou
 	return canonicalClassCountingSymmetryReading{fact: Read(th.entry, instance)}
 }
 
-func (th canonicalClassCountingSymmetryReading) At(n Typed[Int]) Fact {
+func (th canonicalClassCountingSymmetryReading) At(n Typed[Nat]) Fact {
 	return th.fact.At(n)
 }
 
@@ -523,7 +523,7 @@ func (th effectiveCountTailThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th effectiveCountTailThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], n Typed[Int]) Fact {
+func (th effectiveCountTailThm) At[Type0 TypePhantom](L Typed[FieldOps[Type0]], k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], n Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(L, k, A_0, A_1, A_01, t, n)
 }
 
@@ -538,7 +538,7 @@ func (th effectiveCountTailThm) Read[S interface {
 	return effectiveCountTailReading[Car0]{fact: Read(th.entry, instance)}
 }
 
-func (th effectiveCountTailReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], n Typed[Int]) Fact {
+func (th effectiveCountTailReading[Car0]) At[Type0 TypePhantom](k, A_0, A_1, A_01 Typed[Set[Type0]], t Typed[Type0], n Typed[Nat]) Fact {
 	return th.fact.At(k, A_0, A_1, A_01, t, n)
 }
 

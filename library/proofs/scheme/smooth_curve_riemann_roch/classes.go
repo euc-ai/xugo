@@ -1,14 +1,17 @@
+// classes.go — divisor classes on a smooth curve: an effective closed divisor
+// read as a weighted effective function of the closed points, the finiteness of
+// Pic⁰ over a finite field, and the class of a difference as the quotient of the
+// classes.
+
 package smooth_curve_riemann_roch
 
 import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
-	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
+	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/closed_divisor"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_degree"
@@ -61,7 +64,7 @@ var EffectiveDivisorWeighted = effectiveDivisorWeightedThm{family.Add(registry.P
 				"its pairs are closed points")
 			integer := a.Have(
 				"a nonnegative coefficient is the cast of its natural number",
-				"∀P:prod(set(A), set(A)). num_of_int(D(P)) = D(P)",
+				"∀P:prod(set(A), set(A)). int_of_num(num_of_int(D(P))) = D(P)",
 				a.ForEach(func(P *Expr[_IdealPair]) Action {
 					return By(nonnegative.At(P), int_embed.NumOfIntSection)
 				}))
@@ -101,59 +104,10 @@ var EffectiveDivisorWeighted = effectiveDivisorWeightedThm{family.Add(registry.P
 				Simp(Fwd(weighted_divisors.WeightedEffectiveDef)),
 				supports.Rw(),
 				BySets(closed[0], closedPoints))
-			integers := a.Have(
-				"the integers are a commutative monoid under addition",
-				"comm_monoid_on(𝕌, int_add, 0)",
-				By(
-					int_real_lift.AddMonoid,
-					comm_monoid.CommMonoidOnUniverse.At(a.TermAs[Fun2[Int, Int, Int]]("int_add"), a.TermAs[Int]("0"))))
-			casts := a.Have(
-				"the cast of a finite sum of natural numbers is the sum of the casts",
-				Statement{
-					Binders:    "∀s:set(prod(set(A), set(A))). ∀f:(prod(set(A), set(A)) → num).",
-					Hypotheses: []string{"finite(s)"},
-					Conclusion: "nat_sum(s, f) = module_sum(int_add, &0, s, λx:prod(set(A), set(A)). int_of_num(f(x)))",
-				},
-				Derive(func(b *Argument) {
-					b.FixAs[Set[_IdealPair]]("s")
-					b.FixAs[Fun[_IdealPair, Nat]]("f")
-					finite := b.Assume()
-					b.Show(
-						"by induction on the finite set s",
-						ByInduction(
-							finite_set.FiniteInductFresh,
-							finite,
-							Case(
-								"both empty sums are 0",
-								By(Normalized, nat_sum.Clauses, finite_sum.ModuleSumEmpty)),
-							Case(
-								"a new index adds its term to both sums",
-								Derive(func(c *Argument) {
-									x := c.FixAs[_IdealPair]("x")
-									u := c.FixAs[Set[_IdealPair]]("u")
-									carried := c.Conjuncts(
-										c.Assume(),
-										"the two sums agree on u",
-										"x is a new index of u",
-										"u is finite")
-									c.Show(
-										"each takes the term at x in front of the sum over u",
-										By(
-											carried[0],
-											carried[1],
-											carried[2],
-											nat_sum.Clauses,
-											int_embed.OfNumAdd,
-											set_basic.InUniv,
-											Read(finite_sum.ModuleSumInsert, integers).At(
-												u,
-												x,
-												c.TermAs[Fun[_IdealPair, Int]]("λy:prod(set(A), set(A)). f(y)"))))
-								}))))
-				}))
 			terms := a.Have(
 				"term by term the two degrees are casts of each other",
-				"∀P:prod(set(A), set(A)). D(P) * «scPointDegree»(P) = «scPointDegree»(P) * num_of_int(D(P))",
+				"∀P:prod(set(A), set(A)). "+
+					"    D(P) * int_of_num(«scPointDegree»(P)) = int_of_num(«scPointDegree»(P) * num_of_int(D(P)))",
 				Derive(func(b *Argument) {
 					P := b.FixAs[_IdealPair]("P")
 					b.Show(
@@ -163,6 +117,10 @@ var EffectiveDivisorWeighted = effectiveDivisorWeightedThm{family.Add(registry.P
 							int_embed.OfNumMul.At(b.TermAs[Nat]("«scPointDegree»(P)"), b.TermAs[Nat]("num_of_int(D(P))"))))
 				}))
 			support := a.TermAs[Set[_IdealPair]]("«support»")
+			weights := a.TermAs[Fun[_IdealPair, Nat]](
+				"λP:prod(set(A), set(A)). «scPointDegree»(P) * num_of_int(D(P))")
+			castWeights := a.TermAs[Fun[_IdealPair, Int]](
+				"λP:prod(set(A), set(A)). int_of_num(«scPointDegree»(P) * num_of_int(D(P)))")
 			degree := a.Have(
 				"the degree of D is the cast of the weighted degree",
 				"«scDegree»(D) = int_of_num(weighted_degree(«scPointDegree», «counted»))",
@@ -171,15 +129,14 @@ var EffectiveDivisorWeighted = effectiveDivisorWeightedThm{family.Add(registry.P
 				By(
 					closed[0],
 					terms,
-					casts.At(
-						support,
-						a.TermAs[Fun[_IdealPair, Nat]]("λP:prod(set(A), set(A)). «scPointDegree»(P) * num_of_int(D(P))")),
+					int_sum.IntOfNatSum.At(support, weights),
+					int_sum.IntModuleSum.At(castWeights, support),
 					finite_sum.ModuleSumCongruence.At(
 						a.TermAs[Fun2[Int, Int, Int]]("int_add"),
 						a.TermAs[Int]("0"),
 						support,
-						a.TermAs[Fun[_IdealPair, Int]]("λP:prod(set(A), set(A)). D(P) * «scPointDegree»(P)"),
-						a.TermAs[Fun[_IdealPair, Int]]("λP:prod(set(A), set(A)). «scPointDegree»(P) * num_of_int(D(P))"))))
+						a.TermAs[Fun[_IdealPair, Int]]("λP:prod(set(A), set(A)). D(P) * int_of_num(«scPointDegree»(P))"),
+						castWeights)))
 			a.Show(
 				"the coefficients are weighted effective, and the degree is the cast of their weighted degree",
 				By(effective, degree))

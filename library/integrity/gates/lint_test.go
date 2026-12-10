@@ -2370,7 +2370,7 @@ func TestTwinBodyCensus(t *testing.T) {
 				return true
 			}
 			sel, ok := call.Fun.(*ast.SelectorExpr)
-			if !ok || (sel.Sel.Name != "Theorem" && sel.Sel.Name != "Sections" && sel.Sel.Name != "Derived") {
+			if !ok || (sel.Sel.Name != "Theorem" && sel.Sel.Name != "Sections") {
 				return true
 			}
 			// ENTRY-level constructors only. `Theorem` names two verbs:

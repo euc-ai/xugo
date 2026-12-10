@@ -71,3 +71,37 @@ var FormalExpDef = formalExpDefThm{family.Define(registry.DefEntry{
 			"        series_recurrence(R, a, λn:num. R.mul(monoid_pow(R.add, R.zero, R.one, n), x(n)))",
 	},
 })}
+
+// SeriesSimplePoleDef — `series_simple_pole_one(R, a)`: the series a has a
+// simple pole at one, a = P / ((1 − T)·Q) for polynomials P and Q over R
+// with Q(0) ≠ 0, so that Q is invertible as a series over the fraction
+// field, and P(1), Q(1) ≠ 0, so that the pole at T = 1 is that of 1 − T
+// alone. The quotient is stated
+// cleared of its denominator: (1 − T)·Q·a = P.
+var SeriesSimplePoleDef = seriesSimplePoleDefThm{family.Define(registry.DefEntry{
+	Name:  "SeriesSimplePoleDef",
+	Key:   "prop_557d513606e97861",
+	Deps:  []registry.EntryLike{},
+	Const: "series_simple_pole_one",
+	Type:  "ring_ops(A) → (num → A) → bool",
+	Equations: []string{
+		"∀R:ring_ops(A). ∀a:(num → A). " +
+			"    series_simple_pole_one(R, a) ⇔ " +
+			"    ∃P Q:(num → A). " +
+			"        polynomial_over(R.zero, R.carrier, P) ∧ " +
+			"        polynomial_over(R.zero, R.carrier, Q) ∧ " +
+			"        Q(0) ≠ R.zero ∧ " +
+			"        polynomial_eval(R.add, R.zero, R.mul, R.one, P, R.one) ≠ R.zero ∧ " +
+			"        polynomial_eval(R.add, R.zero, R.mul, R.one, Q, R.one) ≠ R.zero ∧ " +
+			"        polynomial_mul(R.add, " +
+			"            R.zero, " +
+			"            R.mul, " +
+			"            polynomial_mul(R.add, " +
+			"                R.zero, " +
+			"                R.mul, " +
+			"                vec_sub(R.sub, basis_vector(R.zero, R.one, 0), basis_vector(R.zero, R.one, 1)), " +
+			"                Q), " +
+			"            a) = " +
+			"        P",
+	},
+})}

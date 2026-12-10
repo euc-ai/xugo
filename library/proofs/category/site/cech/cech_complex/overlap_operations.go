@@ -7,8 +7,10 @@ package cech_complex
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/carrier"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
+	"github.com/euc-ai/xugo/library/proofs/datatypes/datatype_universe"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
@@ -53,7 +55,11 @@ var OverlapFaceTuple = overlapFaceTupleThm{family.Add(registry.ProofEntry{
 				c.FixAs[Nat]("j")
 				c.Show(
 					"a retained index lies within the face",
-					Simp(Fwd(OverlapDeleteDef), Fwd(projection)),
+					Simp(
+						Fwd(OverlapDeleteDef),
+						Fwd(carrier.TupleTakeDef),
+						Fwd(carrier.TupleDeleteDef),
+						Fwd(projection)),
 					ByArith(parts[0], c.Assume()))
 			}))
 		fits := b.Have(
@@ -108,13 +114,21 @@ var OverlapFaceTuple = overlapFaceTupleThm{family.Add(registry.ProofEntry{
 				c.FixAs[Nat]("j")
 				c.Show(
 					"deletion truncates the tail",
-					Simp(Fwd(OverlapDeleteDef), Fwd(projection)),
+					Simp(
+						Fwd(OverlapDeleteDef),
+						Fwd(carrier.TupleTakeDef),
+						Fwd(carrier.TupleDeleteDef),
+						Fwd(projection)),
 					ByArith(parts[0], c.Assume()))
 			}))
 		face := b.Have(
 			"the remaining entries form a tuple",
 			"overlap_delete(t, i) ∈ overlap_tuples(C, S, n)",
-			BySets(OverlapTuplesDef.At(C, S, n), degree, remaining, tail))
+			By(
+				degree,
+				remaining,
+				tail,
+				InOverlapTuples.At(C, S, n, b.TermAs[overlapTuple]("overlap_delete(t, i)"))))
 		same := b.Have(
 			"the source of the first retained leg equals the old source",
 			"overlap_source(C, overlap_delete(t, i)) = overlap_source(C, t)",
@@ -132,7 +146,7 @@ var OverlapFaceTuple = overlapFaceTupleThm{family.Add(registry.ProofEntry{
 			}))
 		b.Show(
 			"the face is a tuple over the original object",
-			By(Normalized, face, same))
+			By(face, same))
 	}),
 })}
 
@@ -268,7 +282,11 @@ var OverlapPullTuple = overlapPullTupleThm{family.Add(registry.ProofEntry{
 		pull := b.Have(
 			"the pulled entries and tail form a tuple",
 			"overlap_pull(C, t, h) ∈ overlap_tuples(C, S, n)",
-			BySets(OverlapTuplesDef.At(C, S, n), degree, entries, tail))
+			By(
+				degree,
+				entries,
+				tail,
+				InOverlapTuples.At(C, S, n, b.TermAs[overlapTuple]("overlap_pull(C, t, h)"))))
 		zero := b.Ctx().Nat(0)
 		zeroInside := b.Have(
 			"zero is a valid index",
@@ -489,17 +507,18 @@ var OverlapPullIff = overlapPullIffThm{family.Add(registry.ProofEntry{
 		k *Expr[M],
 		tTuple, cTuple Fact,
 	) {
-		tParts := b.Conjuncts(
-			b.Unfolded(tTuple, OverlapTuplesDef),
+		tDegree := b.Have(
 			"t has degree n",
-			"the entries of t are compatible",
-			"t is junk past n")
-		cParts := b.Conjuncts(
-			b.Unfolded(cTuple, OverlapTuplesDef),
+			"fst(t) = n",
+			By(tTuple, InOverlapTuples.At(C, S, n, t)))
+		tTail := b.Have(
+			"t is junk past n",
+			"∀j:num. n < j ⇒ snd(t, j) = junk",
+			By(tTuple, InOverlapTuples.At(C, S, n, t)))
+		cDegree := b.Have(
 			"c has degree n",
-			"the entries of c are compatible",
-			"c is junk past n")
-		tDegree, tTail, cDegree := tParts[0], tParts[2], cParts[0]
+			"fst(c) = n",
+			By(cTuple, InOverlapTuples.At(C, S, n, c)))
 		b.Iff()
 		b.Forward(
 			"a pulled tuple has the same members and precomposed legs",
@@ -566,27 +585,13 @@ var OverlapPullIff = overlapPullIffThm{family.Add(registry.ProofEntry{
 // gives a tuple of degree zero.
 var ZeroOverlapTuple = zeroOverlapTupleThm{family.Add(registry.ProofEntry{
 	Name: "ZeroOverlapTuple",
-	Key:  "prop_835e60e8970f7a12",
+	Key:  "prop_68c34727980cc712",
 	Build: family.Theorem(Statement{
 		Binders:    "∀C:category_ops(A, M). ∀S:set(M). ∀f g:M.",
 		Hypotheses: []string{"f ∈ S", "g ∈ C.morphisms", "C.target(g) = C.source(f)"},
 		Conclusion: "«single»((f, g)) ∈ overlap_tuples(C, S, 0) ∧ " +
 			"overlap_source(C, «single»((f, g))) = C.source(g)",
 	}, func(b *Argument, C *Expr[CategoryOps[A, M]], S *Expr[Set[M]], f, g *Expr[M], given Fact) {
-		tail := b.Have(
-			"the entries past the degree are junk",
-			"∀j:num. 0 < j ⇒ COND(j = 0, (f, g), junk) = junk",
-			Derive(func(c *Argument) {
-				c.FixAs[Nat]("j")
-				past := c.Assume()
-				out0 := c.Have(
-					"the index is not zero",
-					"j ≠ 0",
-					ByArith(past))
-				c.Show(
-					"both guards fail past the degree",
-					By(out0))
-			}))
 		entries := b.Have(
 			"the listed entries meet the tuple conditions",
 			Statement{
@@ -601,7 +606,7 @@ var ZeroOverlapTuple = zeroOverlapTupleThm{family.Add(registry.ProofEntry{
 					"C.compose(fst(snd(«single»((f, g)), j)), snd(snd(«single»((f, g)), j))) = " +
 					"C.compose(fst(snd(«single»((f, g)), 0)), snd(snd(«single»((f, g)), 0)))",
 			},
-			Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
+			Simp(Fwd(pairs.Fst), Fwd(pairs.Snd), Fwd(carrier.TupleSingleDef)),
 			Derive(func(c *Argument) {
 				c.FixAs[Nat]("j")
 				c.Cases(c.Term("j ≤ 0"))
@@ -627,10 +632,15 @@ var ZeroOverlapTuple = zeroOverlapTupleThm{family.Add(registry.ProofEntry{
 					})
 			}))
 		tailEntries := b.Have(
-			"the tuple has junk after the listed entries",
+			"the tuple has junk after its entry",
 			"∀j:num. 0 < j ⇒ snd(«single»((f, g)), j) = junk",
-			Simp(Fwd(pairs.Snd)),
-			By(tail))
+			Simp(Fwd(pairs.Snd), Fwd(carrier.TupleSingleDef)),
+			Derive(func(c *Argument) {
+				c.FixAs[Nat]("j")
+				c.Show(
+					"the one-tuple is junk past zero",
+					ByArith(c.Assume()))
+			}))
 		degree := b.Have(
 			"the tuple has the stated degree",
 			"fst(«single»((f, g))) = 0",
@@ -639,10 +649,14 @@ var ZeroOverlapTuple = zeroOverlapTupleThm{family.Add(registry.ProofEntry{
 		b.Do(SplitConjAll(
 			Case(
 				"one entry satisfies the tuple conditions",
-				BySets(OverlapTuplesDef.At(C, S, b.Ctx().Nat(0)), degree, entries, tailEntries)),
+				By(
+					degree,
+					entries,
+					tailEntries,
+					InOverlapTuples.At(C, S, b.Ctx().Nat(0), b.TermAs[overlapTuple]("«single»((f, g))")))),
 			Case(
 				"the tuple source is the source of the second arrow",
-				Simp(Fwd(OverlapSourceDef), Fwd(pairs.Snd)),
+				Simp(Fwd(OverlapSourceDef), Fwd(pairs.Snd), Fwd(carrier.SingleEntry)),
 				Basic()),
 		))
 	}),
@@ -652,7 +666,7 @@ var ZeroOverlapTuple = zeroOverlapTupleThm{family.Add(registry.ProofEntry{
 // and equal composite give a tuple of degree one.
 var OneOverlapTuple = oneOverlapTupleThm{family.Add(registry.ProofEntry{
 	Name: "OneOverlapTuple",
-	Key:  "prop_517a76e65dc3a40f",
+	Key:  "prop_ca3221919d286bd5",
 	Build: family.Theorem(Statement{
 		Binders: "∀C:category_ops(A, M). ∀S:set(M). ∀f f' g g':M.",
 		Hypotheses: []string{
@@ -665,15 +679,10 @@ var OneOverlapTuple = oneOverlapTupleThm{family.Add(registry.ProofEntry{
 			"C.source(g) = C.source(g')",
 			"C.compose(f, g) = C.compose(f', g')",
 		},
-		Conclusion: "«double» ∈ overlap_tuples(C, S, 1) ∧ " +
-			"overlap_source(C, «double») = C.source(g) ∧ " +
-			"overlap_delete(«double», 0) = «second» ∧ " +
-			"overlap_delete(«double», 1) = «first entry»",
-		Abbrev: Abbrev{
-			{Name: "double", Text: "(1, λj:num. COND(j = 0, (f, g), COND(j = 1, (f', g'), junk)))"},
-			{Name: "first entry", Text: "(0, λj:num. COND(j = 0, (f, g), junk))"},
-			{Name: "second", Text: "(0, λj:num. COND(j = 0, (f', g'), junk))"},
-		},
+		Conclusion: "«edge»((f, g), (f', g')) ∈ overlap_tuples(C, S, 1) ∧ " +
+			"overlap_source(C, «edge»((f, g), (f', g'))) = C.source(g) ∧ " +
+			"overlap_delete(«edge»((f, g), (f', g')), 0) = «single»((f', g')) ∧ " +
+			"overlap_delete(«edge»((f, g), (f', g')), 1) = «single»((f, g))",
 	}, func(
 		b *Argument,
 		C *Expr[CategoryOps[A, M]],
@@ -681,32 +690,6 @@ var OneOverlapTuple = oneOverlapTupleThm{family.Add(registry.ProofEntry{
 		f, fPrime, g, gPrime *Expr[M],
 		given Fact,
 	) {
-		numerals := b.Have(
-			"zero and one compare as consecutive indices",
-			"¬(0 < 0) ∧ 0 < 1 ∧ 0 + 1 = 1 ∧ 1 ≠ 0",
-			ByArith())
-		beforeOne := b.Have(
-			"only zero is below one",
-			"∀j:num. j < 1 ⇔ j = 0",
-			ByArith())
-		tail := b.Have(
-			"the entries past the degree are junk",
-			"∀j:num. 1 < j ⇒ COND(j = 0, (f, g), COND(j = 1, (f', g'), junk)) = junk",
-			Derive(func(c *Argument) {
-				c.FixAs[Nat]("j")
-				past := c.Assume()
-				out0 := c.Have(
-					"the index is not zero",
-					"j ≠ 0",
-					ByArith(past))
-				out1 := c.Have(
-					"the index is not one",
-					"j ≠ 1",
-					ByArith(past))
-				c.Show(
-					"both guards fail past the degree",
-					By(out0, out1))
-			}))
 		entries := b.Have(
 			"the listed entries meet the tuple conditions",
 			Statement{
@@ -714,14 +697,16 @@ var OneOverlapTuple = oneOverlapTupleThm{family.Add(registry.ProofEntry{
 				Hypotheses: []string{
 					"j ≤ 1",
 				},
-				Conclusion: "fst(snd(«double», j)) ∈ S ∧ " +
-					"snd(snd(«double», j)) ∈ C.morphisms ∧ " +
-					"C.target(snd(snd(«double», j))) = C.source(fst(snd(«double», j))) ∧ " +
-					"C.source(snd(snd(«double», j))) = C.source(snd(snd(«double», 0))) ∧ " +
-					"C.compose(fst(snd(«double», j)), snd(snd(«double», j))) = " +
-					"C.compose(fst(snd(«double», 0)), snd(snd(«double», 0)))",
+				Conclusion: "fst(snd(«edge»((f, g), (f', g')), j)) ∈ S ∧ " +
+					"snd(snd(«edge»((f, g), (f', g')), j)) ∈ C.morphisms ∧ " +
+					"C.target(snd(snd(«edge»((f, g), (f', g')), j))) = " +
+					"C.source(fst(snd(«edge»((f, g), (f', g')), j))) ∧ " +
+					"C.source(snd(snd(«edge»((f, g), (f', g')), j))) = " +
+					"C.source(snd(snd(«edge»((f, g), (f', g')), 0))) ∧ " +
+					"C.compose(fst(snd(«edge»((f, g), (f', g')), j)), snd(snd(«edge»((f, g), (f', g')), j))) = " +
+					"C.compose(fst(snd(«edge»((f, g), (f', g')), 0)), snd(snd(«edge»((f, g), (f', g')), 0)))",
 			},
-			Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
+			Simp(Fwd(pairs.Fst), Fwd(pairs.Snd), Fwd(carrier.PrependEntries), Fwd(carrier.TupleSingleDef)),
 			Derive(func(c *Argument) {
 				c.FixAs[Nat]("j")
 				c.Cases(c.Term("j ≤ 1"))
@@ -741,15 +726,13 @@ var OneOverlapTuple = oneOverlapTupleThm{family.Add(registry.ProofEntry{
 						e.Otherwise(
 							"the second entry",
 							func(d *Argument, nonzero Fact) {
-								one := d.Have(
-									"the nonzero index at most one is one",
-									"j = 1",
+								tail := d.Have(
+									"a nonzero index at most one reads the first place of the tail",
+									"j - 1 = 0",
 									ByArith(bound, nonzero))
 								d.Show(
 									"the second pair agrees with the first at the common source and target",
-									one.Rw(),
-									Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
-									By(given))
+									By(given, nonzero, tail, pairs.Fst, pairs.Snd))
 							})
 					})
 				c.Otherwise(
@@ -761,33 +744,50 @@ var OneOverlapTuple = oneOverlapTupleThm{family.Add(registry.ProofEntry{
 					})
 			}))
 		tailEntries := b.Have(
-			"the tuple has junk after the listed entries",
-			"∀j:num. 1 < j ⇒ snd(«double», j) = junk",
-			Simp(Fwd(pairs.Snd)),
-			By(tail))
+			"the tuple has junk after its two entries",
+			"∀j:num. 1 < j ⇒ snd(«edge»((f, g), (f', g')), j) = junk",
+			Simp(Fwd(pairs.Snd), Fwd(carrier.PrependEntries), Fwd(carrier.TupleSingleDef)),
+			Derive(func(c *Argument) {
+				c.FixAs[Nat]("j")
+				c.Show(
+					"the two-tuple is junk past one",
+					ByArith(c.Assume()))
+			}))
 		degree := b.Have(
 			"the tuple has the stated degree",
-			"fst(«double») = 1",
+			"fst(«edge»((f, g), (f', g'))) = 1",
 			Simp(Fwd(pairs.Fst)),
 			Refl())
 		b.Do(SplitConjAll(
 			Case(
 				"both entries form a compatible tuple in degree one",
-				BySets(OverlapTuplesDef.At(C, S, b.Ctx().Nat(1)), degree, entries, tailEntries)),
+				By(
+					degree,
+					entries,
+					tailEntries,
+					InOverlapTuples.At(C, S, b.Ctx().Nat(1), b.TermAs[overlapTuple]("«edge»((f, g), (f', g'))")))),
 			Case(
 				"the tuple lives over the common source",
-				Simp(Fwd(OverlapSourceDef), Fwd(pairs.Snd)),
+				Simp(Fwd(OverlapSourceDef), Fwd(pairs.Snd), Fwd(datatype_universe.FamilyCons)),
 				Basic()),
 			Case(
 				"deleting the first entry retains the second",
-				Simp(Fwd(OverlapDeleteDef), Fwd(pairs.PairEq), Fwd(pairs.Fst), Fwd(pairs.Snd), Fwd(beforeOne)),
-				Funext(),
+				Simp(
+					Fwd(OverlapDeleteDef),
+					Fwd(carrier.TupleTakeDef),
+					Fwd(carrier.TupleDeleteDef),
+					Fwd(pairs.PairEq),
+					Fwd(pairs.Fst),
+					Fwd(pairs.Snd),
+					Fwd(carrier.PrependEntries),
+					Fwd(carrier.TupleSingleDef)),
 				SplitConj(
 					Case(
 						"the degree falls to zero",
 						ByArith()),
 					Case(
-						"the remaining coordinate is read at index zero",
+						"index zero reads the second pair",
+						Funext(),
 						Derive(func(c *Argument) {
 							c.FixAs[Nat]("j")
 							c.Cases(c.Term("j = 0"))
@@ -796,27 +796,34 @@ var OneOverlapTuple = oneOverlapTupleThm{family.Add(registry.ProofEntry{
 								func(d *Argument, at Fact) {
 									d.Show(
 										"read the retained pair",
-										at.Rw(),
-										By(numerals))
+										ByArith(at))
 								})
 							c.Otherwise(
 								"the tail",
 								func(d *Argument, off Fact) {
 									d.Show(
 										"both entries are junk",
-										By(off))
+										ByArith(off))
 								})
 						})))),
 			Case(
 				"deleting the second entry retains the first",
-				Simp(Fwd(OverlapDeleteDef), Fwd(pairs.PairEq), Fwd(pairs.Fst), Fwd(pairs.Snd), Fwd(beforeOne)),
-				Funext(),
+				Simp(
+					Fwd(OverlapDeleteDef),
+					Fwd(carrier.TupleTakeDef),
+					Fwd(carrier.TupleDeleteDef),
+					Fwd(pairs.PairEq),
+					Fwd(pairs.Fst),
+					Fwd(pairs.Snd),
+					Fwd(carrier.PrependEntries),
+					Fwd(carrier.TupleSingleDef)),
 				SplitConj(
 					Case(
 						"the degree falls to zero",
 						ByArith()),
 					Case(
-						"the remaining coordinate is read at index zero",
+						"index zero reads the first pair",
+						Funext(),
 						Derive(func(c *Argument) {
 							c.FixAs[Nat]("j")
 							c.Cases(c.Term("j = 0"))
@@ -825,15 +832,14 @@ var OneOverlapTuple = oneOverlapTupleThm{family.Add(registry.ProofEntry{
 								func(d *Argument, at Fact) {
 									d.Show(
 										"read the retained pair",
-										at.Rw(),
-										By(numerals))
+										ByArith(at))
 								})
 							c.Otherwise(
 								"the tail",
 								func(d *Argument, off Fact) {
 									d.Show(
 										"both entries are junk",
-										By(off))
+										ByArith(off))
 								})
 						})))),
 		))
@@ -843,11 +849,11 @@ var OneOverlapTuple = oneOverlapTupleThm{family.Add(registry.ProofEntry{
 // OverlapZeroTupleCoordinates reads the only entry of a tuple of degree zero.
 var OverlapZeroTupleCoordinates = overlapZeroTupleCoordinatesThm{family.Add(registry.ProofEntry{
 	Name: "OverlapZeroTupleCoordinates",
-	Key:  "prop_8ae9a6fc3b042f3e",
+	Key:  "prop_b509407f775b2b49",
 	Build: family.Theorem(Statement{
 		Binders:    "∀C:category_ops(A, M). ∀S:set(M). ∀t:prod(num, num → prod(M, M)).",
 		Hypotheses: []string{"t ∈ overlap_tuples(C, S, 0)"},
-		Conclusion: "t = (0, λj:num. COND(j = 0, («member», «leg»), junk)) ∧ " +
+		Conclusion: "t = «single»((«member», «leg»)) ∧ " +
 			"«member» ∈ S ∧ " +
 			"«leg» ∈ C.morphisms ∧ " +
 			"C.target(«leg») = C.source(«member») ∧ " +
@@ -875,8 +881,9 @@ var OverlapZeroTupleCoordinates = overlapZeroTupleCoordinatesThm{family.Add(regi
 			ByArith())
 		coordinates := b.Have(
 			"the sequence records its only entry at zero",
-			"snd(t) = (λj:num. COND(j = 0, («member», «leg»), junk))",
+			"snd(t) = tuple_single((«member», «leg»))",
 			Funext(),
+			Simp(Fwd(carrier.TupleSingleDef)),
 			Derive(func(c *Argument) {
 				j := c.FixAs[Nat]("j")
 				c.Cases(c.Term("j = 0"))
@@ -909,11 +916,11 @@ var OverlapZeroTupleCoordinates = overlapZeroTupleCoordinatesThm{family.Add(regi
 // OverlapZeroTuplePrecompose gives the explicit coordinate of a pulled tuple.
 var OverlapZeroTuplePrecompose = overlapZeroTuplePrecomposeThm{family.Add(registry.ProofEntry{
 	Name: "OverlapZeroTuplePrecompose",
-	Key:  "prop_e77e3fe72580029b",
+	Key:  "prop_fc9ace206f9eb689",
 	Build: family.Theorem(Statement{
 		Binders:    "∀C:category_ops(A, M). ∀f g h:M.",
-		Conclusion: "overlap_pull(C, «pair», h) = (0, λj:num. COND(j = 0, (f, C.compose(g, h)), junk))",
-		Abbrev:     Abbrev{{Name: "pair", Text: "(0, λj:num. COND(j = 0, (f, g), junk))"}},
+		Conclusion: "overlap_pull(C, «pair», h) = «single»((f, C.compose(g, h)))",
+		Abbrev:     Abbrev{{Name: "pair", Text: "«single»((f, g))"}},
 	}, func(b *Argument, _ *Expr[CategoryOps[A, M]], _, _, _ *Expr[M]) {
 		index := b.Have(
 			"only zero is at most zero",
@@ -924,7 +931,8 @@ var OverlapZeroTuplePrecompose = overlapZeroTuplePrecomposeThm{family.Add(regist
 			Fwd(pairs.PairEq),
 			Fwd(pairs.Fst),
 			Fwd(pairs.Snd),
-			Fwd(index)), Funext(), SplitConj(
+			Fwd(index),
+			Fwd(carrier.TupleSingleDef)), Funext(), SplitConj(
 			Case(
 				"the degree stays zero",
 				Refl()),
@@ -958,7 +966,7 @@ var OverlapZeroTuplePrecompose = overlapZeroTuplePrecomposeThm{family.Add(regist
 // then pulls it back along the given leg.
 var OverlapZeroTupleIdentityPull = overlapZeroTupleIdentityPullThm{family.Add(registry.ProofEntry{
 	Name: "OverlapZeroTupleIdentityPull",
-	Key:  "prop_ae4f0569f305374f",
+	Key:  "prop_3b22ee7f68158836",
 	Build: family.Theorem(Statement{
 		Binders: "∀C:category_ops(A, M). ∀S:set(M). ∀f g:M.",
 		Hypotheses: []string{
@@ -968,12 +976,9 @@ var OverlapZeroTupleIdentityPull = overlapZeroTupleIdentityPullThm{family.Add(re
 			"g ∈ C.morphisms",
 			"C.target(g) = C.source(f)",
 		},
-		Conclusion: "«identity tuple» ∈ overlap_tuples(C, S, 0) ∧ " +
-			"overlap_source(C, «identity tuple») = C.source(f) ∧ " +
-			"overlap_pull(C, «identity tuple», g) = (0, λj:num. COND(j = 0, (f, g), junk))",
-		Abbrev: Abbrev{
-			{Name: "identity tuple", Text: "(0, λj:num. COND(j = 0, (f, C.identity(C.source(f))), junk))"},
-		},
+		Conclusion: "«identity tuple»(f) ∈ overlap_tuples(C, S, 0) ∧ " +
+			"overlap_source(C, «identity tuple»(f)) = C.source(f) ∧ " +
+			"overlap_pull(C, «identity tuple»(f), g) = «single»((f, g))",
 	}, func(b *Argument, C *Expr[CategoryOps[A, M]], S *Expr[Set[M]], f, g *Expr[M], given Fact) {
 		parts := b.Conjuncts(
 			given,
@@ -1027,7 +1032,13 @@ var OverlapDeleteMembers = overlapDeleteMembersThm{family.Add(registry.ProofEntr
 		p, i, j *Expr[Nat],
 		degree, degreeX, members, bound Fact,
 	) {
-		a.Do(Simp(Fwd(OverlapDeleteDef), Fwd(pairs.Snd), Fwd(degree), Fwd(degreeX)))
+		a.Do(Simp(
+			Fwd(OverlapDeleteDef),
+			Fwd(carrier.TupleTakeDef),
+			Fwd(carrier.TupleDeleteDef),
+			Fwd(pairs.Snd),
+			Fwd(degree),
+			Fwd(degreeX)))
 		a.Cases(a.Term("j < i"))
 		a.When(
 			"an entry before the deleted one",

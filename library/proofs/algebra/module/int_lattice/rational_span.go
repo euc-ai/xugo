@@ -4,6 +4,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
@@ -54,7 +55,7 @@ var IntegerRationalIndependence = integerRationalIndependenceThm{family.Add(regi
 					"    (∀c:A. c ∈ image(a, T) ⇒ integer_map(field_ring(L), d) * c ∈ integer_image(field_ring(L)))",
 				BySets(
 					h,
-					characteristic_zero.FiniteRationalDenominator.Read(L).At(b.TermAs[Set[A]]("image(a, T)")),
+					rational_image.FiniteRationalDenominator.Read(L).At(b.TermAs[Set[A]]("image(a, T)")),
 					finite_set.FiniteImage.At(a, T)))
 			R := b.TermAs[RingOps[A]]("field_ring(L)")
 			D := b.TermAs[A]("integer_map(field_ring(L), d)")
@@ -111,7 +112,7 @@ var IntegerRationalIndependence = integerRationalIndependenceThm{family.Add(regi
 										L,
 										h,
 										relation,
-										characteristic_zero.RationalEmbedding.Read(L),
+										rational_image.RationalEmbedding.Read(L),
 										field.SubfieldSubset.At(c.TermAs[FieldOps[A]]("L"), c.TermAs[Set[A]]("rational_image(L)"))))
 								regular := module.RegularModuleOn.Read(field.RingOn.Read(L))
 								scaledRelation := c.Have(
@@ -198,7 +199,7 @@ var IntegerBasisRationalSpan = integerBasisRationalSpanThm{family.Add(registry.P
 			"subfield(L, rational_image(L)) ∧ "+
 				"integer_image(field_ring(L)) ⊆ rational_image(L) ∧ "+
 				"subring(field_ring(L), integer_image(field_ring(L)))",
-			By(characteristic_zero.RationalEmbedding.Read(L), IntegerRationalImagesStructure.Read(L), h))
+			By(rational_image.RationalEmbedding.Read(L), IntegerRationalImagesStructure.Read(L), h))
 		modules := a.Conjuncts(
 			a.Have(
 				"the field is a module over its integer image and over its rational image",

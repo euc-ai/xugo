@@ -10,20 +10,17 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/formal_series"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/real/real_formal_series"
-	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
-	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
-	"github.com/euc-ai/xugo/library/proofs/real/real_zpow"
-	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/closed_divisor"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
@@ -155,7 +152,7 @@ var DivisorDegreeImage = divisorDegreeImageThm{family.Add(registry.ProofEntry{
 				"int_of_num(«scPointDegree»(P)) ∈ H",
 				By(
 					degrees.At(degreeOfP),
-					int_real_lift.MulLeftIdentity.At(degreeOfP),
+					int_ring.MulLeftIdentity.At(degreeOfP),
 					a.Simplified(GroupPremises(
 						curveLine,
 						curveCharts,
@@ -172,7 +169,7 @@ var DivisorDegreeImage = divisorDegreeImageThm{family.Add(registry.ProofEntry{
 			positive := a.Have(
 				"so neither is d",
 				"0 < d",
-				By(multiple, nonzero, int_real_lift.MulLeftZero.At(z), nat_order.PosIffNonzero.At(d)))
+				By(multiple, nonzero, int_ring.MulLeftZero.At(z), nat_order.PosIffNonzero.At(d)))
 			possible := a.Have(
 				"so a positive generator of H exists",
 				"∃d:num. 0 < d ∧ H = {d * z | z:int | true}",
@@ -679,7 +676,7 @@ var DivisorDegreeClasses = divisorDegreeClassesThm{family.Add(registry.ProofEntr
 				"∃D:(prod(set(A), set(A)) → int). «scDivisor»(D) ∧ «scDegree»(D) = int_of_num(«scIndex»)",
 				By(
 					degrees.At(integerIndex),
-					int_real_lift.MulRightIdentity.At(integerIndex),
+					int_ring.MulRightIdentity.At(integerIndex),
 					int_divides.IntDividesDef.At(integerIndex, integerIndex)))
 			finitePic := a.Have(
 				"Pic⁰ is finite",
@@ -765,13 +762,13 @@ var DivisorDegreeClasses = divisorDegreeClassesThm{family.Add(registry.ProofEntr
 // and the count vanishes.
 var EffectiveCountOfDivisors = effectiveCountOfDivisorsThm{family.Add(registry.ProofEntry{
 	Name: "EffectiveCountOfDivisors",
-	Key:  "prop_7a1783c9cc0cff57",
+	Key:  "prop_358134e7d64c9042",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀n:int.",
 		Hypotheses: []string{
 			"«scCurve»",
 		},
-		Conclusion: "finite(«scOfDegree»(n)) ∧ «scEffective»(n) = real_of_num(card(«scOfDegree»(n)))",
+		Conclusion: "finite(«scOfDegree»(n)) ∧ «scEffective»(n) = int_of_num(card(«scOfDegree»(n)))",
 		Abbrev: Abbrev{
 			{Name: "weighted", Text: "λd:num. " +
 				"    {x:prod(set(A), set(A)) → num | " +
@@ -950,13 +947,14 @@ var EffectiveCountOfDivisors = effectiveCountOfDivisorsThm{family.Add(registry.P
 							c.TermAs[Fun[_Divisor, Fun[_LatticePair, Nat]]]("«coefficients»"))))
 				count := c.Have(
 					"at a natural number the effective count is the cast of the weighted count",
-					"«scEffective»(int_of_num(m)) = real_of_num(card(«weighted»(m)))",
+					"«scEffective»(int_of_num(m)) = int_of_num(card(«weighted»(m)))",
 					By(
 						weighted_divisors.WeightedCountDef,
-						CurveEffectiveCountDef,
-						int_embed.OfNumRetract,
-						int_embed.OfNumLt,
-						nat_order.LessThanZeroClause))
+						CurveEffectiveCountDef.At(
+							c.TermAs[RingOps[A]]("field_ring(L)"), k, A0, A1, A01, c.TermAs[Int]("int_of_num(m)")),
+						int_embed.OfNumRetract.At(m),
+						int_embed.OfNumLt.At(m, c.TermAs[Nat]("0")),
+						nat_order.LessThanZeroClause.At(m)))
 				c.Show(
 					"which is what the two sides say at n = m",
 					natural.Rw(),
@@ -1056,14 +1054,14 @@ var ClassHasOneDegree = classHasOneDegreeThm{family.Add(registry.ProofEntry{
 // in that class.
 var EffectiveCountOverClasses = effectiveCountOverClassesThm{family.Add(registry.ProofEntry{
 	Name: "EffectiveCountOverClasses",
-	Key:  "prop_821e0adb08f57e22",
+	Key:  "prop_414a3bc63f62f058",
 	Build: family.Theorem(Statement{
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀n:int.",
 		Hypotheses: []string{
 			"«scCurve»",
 		},
 		Conclusion: "«scEffective»(n) = " +
-			"real_of_num(sum(«scClasses»(n), λc:set(prod(set(A), set(A))). card(«scEffectiveInClass»(c))))",
+			"int_of_num(sum(«scClasses»(n), λc:set(prod(set(A), set(A))). card(«scEffectiveInClass»(c))))",
 	}, func(
 		a *Argument,
 		L field.FieldFact[on.L],
@@ -1148,64 +1146,66 @@ var EffectiveCountOverClasses = effectiveCountOverClassesThm{family.Add(registry
 	}),
 })}
 
-// EffectiveCountTail — in a degree past 2g − 2 that the index divides, the
+// EffectiveCountTail — in a degree n past 2g − 2 that the index divides, the
 // effective count is the size of the degree-zero class group times one geometric
-// term in the size of the constants. Past 2g − 2 the exponent n + 1 − g is a
-// natural number s. Every class of degree n is the class of a divisor of degree
-// n, which has s sections by Riemann–Roch, so the effective divisors of every
-// class are one projective space over the constants; a degree the index divides
-// has as many classes as degree zero, and the effective count is the sum over
-// them.
+// term in the size of the constants. Every class of degree n is the class of a
+// divisor of degree n, which has s = n + 1 − g sections by Riemann–Roch, so the
+// effective divisors of every class are one projective space over the constants;
+// a degree the index divides has as many classes as degree zero, and the
+// effective count is the sum over them.
 var EffectiveCountTail = effectiveCountTailThm{family.Add(registry.ProofEntry{
 	Name: "EffectiveCountTail",
-	Key:  "prop_c5fa9e00b0b6cbeb",
+	Key:  "prop_d98ac3c042691592",
 	Build: family.Theorem(Statement{
-		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀n:int.",
+		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A. ∀n:num.",
 		Hypotheses: []string{
 			"«scCurve»",
-			"int_of_num(«scIndex») ∣ n",
-			"2 * «scGenus» - int_of_num(2) < n",
+			"«scIndex» ∣ n",
+			"2 * «scGenus» ≤ n + 1",
 		},
-		Conclusion: "real_of_num(card(k) - 1) * «scEffective»(n) = " +
-			"real_of_num(card(«scPicZero»)) * " +
-			"(real_zpow(real_of_num(card(k)), n + int_of_num(1) - int_of_num(«scGenus»)) - real_of_num(1))",
+		Conclusion: "(int_of_num(card(k)) - int_of_num(1)) * «scEffective»(int_of_num(n)) = " +
+			"int_of_num(card(«scPicZero»)) * (int_of_num(card(k)) ^ (n + 1 - «scGenus») - int_of_num(1))",
 		Abbrev: Abbrev{
-			{Name: "classSum", Text: "sum(«scClasses»(n), " +
+			{Name: "classSum", Text: "sum(«scClasses»(int_of_num(n)), " +
 				"    λc:set(prod(set(A), set(A))). card(«scEffectiveInClass»(c)))"},
-			{Name: "constantSum", Text: "sum(«scClasses»(n), λc:set(prod(set(A), set(A))). card(k) ^ s - 1)"},
+			{Name: "constantSum", Text: "sum(«scClasses»(int_of_num(n)), " +
+				"    λc:set(prod(set(A), set(A))). card(k) ^ s - 1)"},
 		},
 	}, func(
 		a *Argument,
 		L field.FieldFact[on.L],
 		k, A0, A1, A01 *Expr[Set[A]],
 		t *Expr[A],
-		n *Expr[Int],
-		curve, divides, large Fact,
+		n *Expr[Nat],
+		curve, divides, past Fact,
 	) {
-		exponent := a.TermAs[Int]("n + &1 - int_of_num(«scGenus»)")
+		degree := a.TermAs[Int]("int_of_num(n)")
 		genus := a.TermAs[Nat]("«scGenus»")
-		s, natural := a.ObtainAs[Nat](
-			"past 2g − 2 the exponent n + 1 − g is at least g, so it is a natural number s",
-			"∃s:num. n + 1 - int_of_num(«scGenus») = s",
+		s, exponent := a.LetAs[Nat]("s", "n + 1 - «scGenus»")
+		integers := a.Have(
+			"as integers n exceeds 2g − 2, and s is n + 1 − g",
+			"int_of_num(2 * «scGenus») - int_of_num(2) < int_of_num(n) ∧ "+
+				"int_of_num(s) = int_of_num(n) + int_of_num(1) - int_of_num(«scGenus»)",
 			ByArith(
-				large,
-				int_embed.OfNumExists.At(exponent),
-				int_embed.EmbedNonneg.At(genus),
+				exponent,
+				past,
+				int_embed.OfNumSub.At(genus, a.TermAs[Nat]("n + 1")),
+				int_embed.OfNumAdd.At(n, a.TermAs[Nat]("1")),
 				int_embed.OfNumMul.At(a.TermAs[Nat]("2"), genus)))
 		common := a.Have(
 			"every class of degree n holds one number of effective "+
 				"divisors, a projective space of dimension s − 1",
 			Statement{
 				Binders:    "∀c:set(prod(set(A), set(A))).",
-				Hypotheses: []string{"c ∈ «scClasses»(n)"},
+				Hypotheses: []string{"c ∈ «scClasses»(int_of_num(n))"},
 				Conclusion: "(card(k) - 1) * card(«scEffectiveInClass»(c)) = card(k) ^ s - 1",
 			},
 			Derive(func(b *Argument) {
 				c := b.FixAs[_Class]("c")
 				D, ofDegree := b.ObtainAs[_Divisor](
 					"c is the class of a closed divisor D of degree n",
-					"∃D:prod(set(A), set(A)) → int. «scDivisor»(D) ∧ «scDegree»(D) = n ∧ «scClass»(D) = c",
-					By(b.Assume(), curve, InDegreeClasses.Read(L).At(k, A0, A1, A01, t, n, c)))
+					"∃D:prod(set(A), set(A)) → int. «scDivisor»(D) ∧ «scDegree»(D) = int_of_num(n) ∧ «scClass»(D) = c",
+					By(b.Assume(), curve, InDegreeClasses.Read(L).At(k, A0, A1, A01, t, degree, c)))
 				onD := b.Conjuncts(
 					ofDegree,
 					"D is a closed divisor",
@@ -1215,9 +1215,8 @@ var EffectiveCountTail = effectiveCountTailThm{family.Add(registry.ProofEntry{
 					"past 2g − 2 Riemann–Roch gives D s sections",
 					"«scSections»(«scPair»(D)) = s",
 					By(
-						natural,
+						integers,
 						onD[1],
-						large,
 						curve,
 						onD[0],
 						smooth_curve_riemann_roch.SectionsByDivisorDegree.Read(L).At(k, A0, A1, A01, t, D),
@@ -1226,14 +1225,19 @@ var EffectiveCountTail = effectiveCountTailThm{family.Add(registry.ProofEntry{
 					"and c is the class of D, whose effective divisors are its nonzero sections up to the constants",
 					By(onD[2], sections, curve, onD[0], EffectiveDivisorsInClass.Read(L).At(k, A0, A1, A01, t, D)))
 			}))
+		index := a.TermAs[Nat]("«scIndex»")
 		sized := a.Conjuncts(
 			a.Have(
 				"the index divides n, so there are h classes of degree n",
-				"finite(«scClasses»(n)) ∧ card(«scClasses»(n)) = card(«scPicZero»)",
-				By(curve, divides, DivisorDegreeClasses.Read(L).At(k, A0, A1, A01, t))),
+				"finite(«scClasses»(int_of_num(n))) ∧ card(«scClasses»(int_of_num(n))) = card(«scPicZero»)",
+				By(
+					curve,
+					divides,
+					int_divides.OfNumDivides.At(index, n),
+					DivisorDegreeClasses.Read(L).At(k, A0, A1, A01, t))),
 			"finitely many classes have degree n",
 			"namely h")
-		classes := a.TermAs[Set[_Class]]("«scClasses»(n)")
+		classes := a.TermAs[Set[_Class]]("«scClasses»(int_of_num(n))")
 		value := a.TermAs[Nat]("card(k) ^ s - 1")
 		total := a.Have(
 			"so q − 1 times the sum over the classes is h times the common value",
@@ -1272,26 +1276,25 @@ var EffectiveCountTail = effectiveCountTailThm{family.Add(registry.ProofEntry{
 			ByArith(atLeastTwo, nat_order.PowPositive.At(a.TermAs[Nat]("card(k)"), s)))
 		cast := a.Have(
 			"so the common value casts to q^s − 1",
-			"real_of_num(card(k) ^ s - 1) = real_of_num(card(k)) ^ s - real_of_num(1)",
+			"int_of_num(card(k) ^ s - 1) = int_of_num(card(k)) ^ s - int_of_num(1)",
 			ByArith(
 				exact,
-				real_pow.OfNumPow.At(a.TermAs[Nat]("card(k)"), s),
-				real_construction.OfNumAdd.At(value, a.TermAs[Nat]("1"))))
-		power := a.Have(
-			"and the integer power of q at the natural number s is the power",
-			"real_zpow(real_of_num(card(k)), n + 1 - int_of_num(«scGenus»)) = real_of_num(card(k)) ^ s",
-			natural.Rw(),
-			By(real_zpow.RealZpowDef, int_embed.EmbedNonneg.At(s), int_embed.OfNumRetract))
+				int_pow.OfNumPow.At(a.TermAs[Nat]("card(k)"), s),
+				int_embed.OfNumAdd.At(value, a.TermAs[Nat]("1"))))
+		lessOne := a.Have(
+			"and q − 1, q being more than one, casts to the integer q − 1",
+			"int_of_num(card(k) - 1) = int_of_num(card(k)) - int_of_num(1)",
+			ByArith(atLeastTwo, int_embed.OfNumSub.At(a.TermAs[Nat]("1"), a.TermAs[Nat]("card(k)"))))
 		a.Show(
-			"casting the equation between natural numbers to ℝ is the statement",
+			"casting the equation between natural numbers to ℤ is the statement",
 			By(
 				curve,
-				EffectiveCountOverClasses.Read(L).At(k, A0, A1, A01, t, n),
+				EffectiveCountOverClasses.Read(L).At(k, A0, A1, A01, t, degree),
 				total,
 				cast,
-				power,
-				real_construction.OfNumMul.At(a.TermAs[Nat]("card(k) - 1"), a.TermAs[Nat]("«classSum»")),
-				real_construction.OfNumMul.At(a.TermAs[Nat]("card(«scPicZero»)"), value)))
+				lessOne,
+				int_embed.OfNumMul.At(a.TermAs[Nat]("card(k) - 1"), a.TermAs[Nat]("«classSum»")),
+				int_embed.OfNumMul.At(a.TermAs[Nat]("card(«scPicZero»)"), value)))
 	}),
 })}
 
@@ -1300,119 +1303,141 @@ var EffectiveCountTail = effectiveCountTailThm{family.Add(registry.ProofEntry{
 // a simple pole at one, and multiplying it by 1 − Tᵈ and 1 − qᵈTᵈ leaves a
 // polynomial. A degree that is no multiple of d has no classes, so its class sum
 // is empty, and past 2g − 2 a multiple of d follows the geometric tail;
-// periodic-tail rationality turns these two facts into the pole and the
-// polynomial.
+// periodic-tail rationality over the integers, a domain of characteristic zero
+// where the class number is not zero and qᵈ is not one, turns these two facts
+// into the pole and the polynomial.
 var ZetaSimplePole = zetaSimplePoleThm{family.Add(registry.ProofEntry{
 	Name: "ZetaSimplePole",
-	Key:  "prop_e324f14cd18ae560",
+	Key:  "prop_268492986c59d48e",
 	Build: family.Theorem(Statement{
-		Abbrev: Abbrev{
-			// 1 − (qT)^d, the factor the pole at T = 1 pairs with.
-			{Name: "1−qᵈTᵈ", Text: "λd:num. " +
-				"    vec_sub(real_sub, " +
-				"        basis_vector(real_of_num(0), real_of_num(1), 0), " +
-				"        vec_scalar_mul(real_mul, " +
-				"            real_of_num(card(k)) ^ d, " +
-				"            basis_vector(real_of_num(0), real_of_num(1), d)))"},
-		},
 		Binders: "∀L:field_on(A). ∀k A₀ A₁ A₀₁:set(A). ∀t:A.",
 		Hypotheses: []string{
 			"«scCurve»",
 		},
-		Conclusion: "series_simple_pole_one(«scZeta») ∧ " +
-			"polynomial_over(real_of_num(0), " +
+		Conclusion: "series_simple_pole_one(int_ring, «scZeta») ∧ " +
+			"polynomial_over(int_of_num(0), " +
 			"    𝕌, " +
-			"    polynomial_mul(real_add, " +
-			"        real_of_num(0), " +
-			"        real_mul, " +
-			"        polynomial_mul(real_add, " +
-			"            real_of_num(0), " +
-			"            real_mul, " +
+			"    polynomial_mul(int_add, " +
+			"        int_of_num(0), " +
+			"        int_mul, " +
+			"        polynomial_mul(int_add, " +
+			"            int_of_num(0), " +
+			"            int_mul, " +
 			"            «1−Tᵈ»(«scIndex»), " +
 			"            «1−qᵈTᵈ»(«scIndex»)), " +
 			"        «scZeta»)) ∧ " +
-			"(∀n:num. ¬(«scIndex» ∣ n) ⇒ «scEffective»(n) = real_of_num(0))",
-	},
-		func(a *Argument, L field.FieldFact[on.L], k, A0, A1, A01 *Expr[Set[A]], t *Expr[A], curve Fact) {
-			classes := a.Conjuncts(
-				GroupPremises(curve, DivisorDegreeClasses.Read(L).At(k, A0, A1, A01, t)),
-				"the index is positive",
-				"it is the degree of a closed divisor",
-				"the classes of each degree are counted")
-			positive, counted := classes[0], classes[2]
-			base := a.Have(
-				"k is a finite subfield of L, so q is more than one",
-				"1 < card(k)",
-				By(curve, ConstantsAtLeastTwo.Read(L).At(k, A0, A1, A01, t)))
-			picard := a.Have(
-				"the degree-zero class group is not empty",
-				"0 < card(«scPicZero»)",
-				By(curve, smooth_curve_riemann_roch.DegreeZeroClassGroupFinite.Read(L).At(k, A0, A1, A01, t)))
-			index := a.TermAs[Nat]("«scIndex»")
-			vanishing := a.Have(
-				"the effective count vanishes off the multiples of the index",
-				"∀n:num. ¬(«scIndex» ∣ n) ⇒ «scEffective»(n) = &0",
-				Derive(func(b *Argument) {
-					n := b.FixAs[Nat]("n")
-					degree := b.TermAs[Int]("n")
-					noClasses := b.Have(
-						"no class has degree n",
-						"«scClasses»(n) = ∅",
-						By(
-							b.Assume(),
-							int_divides.OfNumDivides.At(index, n),
-							counted.At(degree),
-							cardinality.CardEqZero.At(b.TermAs[Set[_Class]]("«scClasses»(n)"))))
-					b.Show(
-						"so the sum over the classes of degree n is empty",
-						By(
-							noClasses,
-							curve,
-							EffectiveCountOverClasses.Read(L).At(k, A0, A1, A01, t, degree),
-							nat_sum.Clauses))
-				}))
-			tail := a.Have(
-				"from 2g on, the multiples of the index follow the tail formula",
-				"∃N:num. ∀n:num. "+
-					"    N ≤ n ∧ «scIndex» ∣ n ⇒ "+
-					"    real_of_num(card(k) - 1) * «scEffective»(n) = "+
-					"    real_of_num(card(«scPicZero»)) * "+
-					"    (real_zpow(real_of_num(card(k)), n + &1 - int_of_num(«scGenus»)) - real_of_num(1))",
-				Witness(a.TermAs[Nat]("2 * «scGenus»")),
-				Derive(func(b *Argument) {
-					n := b.FixAs[Nat]("n")
-					past := b.Conjuncts(
+			"(∀n:num. ¬(«scIndex» ∣ n) ⇒ «scEffective»(n) = int_of_num(0))",
+		Abbrev: Abbrev{
+			// 1 − qᵈTᵈ, which clears the pole at T = 1/q as 1 − Tᵈ clears the one at T = 1.
+			{Name: "1−qᵈTᵈ", Text: "λd:num. " +
+				"    vec_sub(int_sub, " +
+				"        basis_vector(int_of_num(0), int_of_num(1), 0), " +
+				"        vec_scalar_mul(int_mul, " +
+				"            int_of_num(card(k)) ^ d, " +
+				"            basis_vector(int_of_num(0), int_of_num(1), d)))"},
+		},
+	}, func(
+		a *Argument,
+		L field.FieldFact[on.L],
+		k, A0, A1, A01 *Expr[Set[A]],
+		t *Expr[A],
+		curve Fact,
+	) {
+		classes := a.Conjuncts(
+			GroupPremises(curve, DivisorDegreeClasses.Read(L).At(k, A0, A1, A01, t)),
+			"the index is positive",
+			"it is the degree of a closed divisor",
+			"the classes of each degree are counted")
+		positive, counted := classes[0], classes[2]
+		atLeastTwo := a.Have(
+			"k is a finite subfield of L, so q is more than one",
+			"1 < card(k)",
+			By(curve, ConstantsAtLeastTwo.Read(L).At(k, A0, A1, A01, t)))
+		picard := a.Have(
+			"the degree-zero class group is not empty, so h is not zero",
+			"int_of_num(card(«scPicZero»)) ≠ int_of_num(0)",
+			ByArith(curve, smooth_curve_riemann_roch.DegreeZeroClassGroupFinite.Read(L).At(k, A0, A1, A01, t)))
+		index := a.TermAs[Nat]("«scIndex»")
+		size := a.TermAs[Nat]("card(k)")
+		ratio := a.Have(
+			"q is more than one and d is positive, so qᵈ is not one",
+			"int_of_num(card(k)) ^ «scIndex» ≠ int_of_num(1)",
+			ByArith(
+				atLeastTwo,
+				positive,
+				nat_order.LessEqSelfPow.At(size, index),
+				int_pow.OfNumPow.At(size, index)))
+		vanishing := a.Have(
+			"the effective count vanishes off the multiples of the index",
+			"∀n:num. ¬(«scIndex» ∣ n) ⇒ «scEffective»(n) = int_of_num(0)",
+			Derive(func(b *Argument) {
+				n := b.FixAs[Nat]("n")
+				degree := b.TermAs[Int]("int_of_num(n)")
+				noClasses := b.Have(
+					"no class has degree n",
+					"«scClasses»(int_of_num(n)) = ∅",
+					By(
 						b.Assume(),
-						"n is at least 2g",
-						"the index divides n")
-					beyond := b.Have(
-						"so n exceeds 2g − 2 as an integer",
-						"2 * «scGenus» - &2 < int_of_num(n)",
-						ByArith(past[0], int_embed.OfNumLe.At(b.TermAs[Nat]("2 * «scGenus»"), n)))
-					b.Show(
-						"and n has the tail of the class sum",
-						By(
-							past[1],
-							beyond,
-							int_divides.OfNumDivides.At(index, n),
-							curve,
-							EffectiveCountTail.Read(L).At(k, A0, A1, A01, t, b.TermAs[Int]("n"))))
-				}))
-			a.Show(
-				"periodic-tail rationality gives the pole and the polynomial",
-				By(
-					base,
-					picard,
-					positive,
-					vanishing,
-					tail,
-					real_formal_series.PeriodicTailRationality.At(
-						a.TermAs[Nat]("card(k)"),
-						a.TermAs[Nat]("«scGenus»"),
-						a.TermAs[Nat]("card(«scPicZero»)"),
-						index,
-						a.TermAs[Fun[Int, Real]]("«scEffective»"))))
-		}),
+						int_divides.OfNumDivides.At(index, n),
+						counted.At(degree),
+						cardinality.CardEqZero.At(b.TermAs[Set[_Class]]("«scClasses»(int_of_num(n))"))))
+				b.Show(
+					"so the sum over the classes of degree n is empty",
+					By(
+						noClasses,
+						curve,
+						EffectiveCountOverClasses.Read(L).At(k, A0, A1, A01, t, degree),
+						nat_sum.Clauses))
+			}))
+		tail := a.Have(
+			"from 2g on, the multiples of the index follow the tail formula",
+			"∃N:num. ∀j:num. "+
+				"    N ≤ j ⇒ "+
+				"    (int_of_num(card(k)) - int_of_num(1)) * «scEffective»(int_of_num(«scIndex» * j)) = "+
+				"    int_of_num(card(«scPicZero»)) * "+
+				"    (int_of_num(card(k)) ^ («scIndex» * j + 1 - «scGenus») - int_of_num(1))",
+			Witness(a.TermAs[Nat]("2 * «scGenus»")),
+			Derive(func(b *Argument) {
+				j := b.FixAs[Nat]("j")
+				multiple := b.TermAs[Nat]("«scIndex» * j")
+				past := b.Have(
+					"d·j is at least j, so past 2g − 2",
+					"2 * «scGenus» ≤ «scIndex» * j + 1",
+					ByArith(b.Assume(), positive))
+				b.Show(
+					"and d·j has the tail of the class sum",
+					By(
+						past,
+						curve,
+						nat_divides.DividesOwnMultiple.At(index, j),
+						EffectiveCountTail.Read(L).At(k, A0, A1, A01, t, multiple)))
+			}))
+		offMultiples := a.Have(
+			"so it vanishes at every n that is no multiple d·j",
+			"∀n:num. ¬(∃j:num. «scIndex» * j = n) ⇒ «scEffective»(n) = int_of_num(0)",
+			By(vanishing, nat_divides.DividesFactor))
+		q := a.TermAs[Int]("int_of_num(card(k))")
+		h := a.TermAs[Int]("int_of_num(card(«scPicZero»))")
+		a.Show(
+			"periodic-tail rationality over the integers, qᵈ read "+
+				"as the ring's power, gives the pole and the polynomial",
+			Simp(Fwd(int_pow.IntPowDef)),
+			By(
+				picard,
+				a.Simplified(ratio, Fwd(int_pow.IntPowDef)),
+				positive,
+				offMultiples,
+				vanishing,
+				a.Simplified(tail, Fwd(int_pow.IntPowDef)),
+				characteristic_zero.IntegerRingCharacteristicZero,
+				int_ring.IntegerRingCarrierUniversal,
+				formal_series.PeriodicTailRationality.Read(int_ring.IntegralDomainOn).At(
+					a.MemberOf[on.Any](q, int_ring.IntegerRingCarrierUniversal.At(q)),
+					a.MemberOf[on.Any](h, int_ring.IntegerRingCarrierUniversal.At(h)),
+					a.TermAs[Nat]("«scGenus»"),
+					index,
+					a.TermAs[Fun[Nat, Int]]("«scZeta»"))))
+	}),
 })}
 
 // IndexBaseChangeZetaIdentity — for r dividing the divisor index of the curve, the zeta
@@ -1425,17 +1450,17 @@ var ZetaSimplePole = zetaSimplePoleThm{family.Add(registry.ProofEntry{
 // zero a recurrence determines its series.
 var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(registry.ProofEntry{
 	Name: "IndexBaseChangeZetaIdentity",
-	Key:  "prop_d9c20ecb3bbe4321",
+	Key:  "prop_5caabef72678babf",
 	Build: family.Theorem(Statement{
 		Binders: "∀X:geometric_curve_on(A). ∀r:num.",
 		Hypotheses: []string{
 			"r ∣ «index»",
 		},
-		Conclusion: "series_substitute(real_ring, «extendedZeta»(r), r) = " +
-			"polynomial_pow(real_add, real_of_num(0), real_mul, real_of_num(1), «zeta», r)",
+		Conclusion: "series_substitute(int_ring, «extendedZeta»(r), r) = " +
+			"polynomial_pow(int_add, int_of_num(0), int_mul, int_of_num(1), «zeta», r)",
 		Abbrev: Abbrev{
-			{Name: "pointCounts", Text: "λm:num. real_of_num(«count»(m))"},
-			{Name: "extendedCounts", Text: "λm:num. real_of_num(«extendedCount»(r)(m))"},
+			{Name: "pointCounts", Text: "λm:num. int_of_num(«count»(m))"},
+			{Name: "extendedCounts", Text: "λm:num. int_of_num(«extendedCount»(r)(m))"},
 		},
 	}, func(
 		a *Argument,
@@ -1452,8 +1477,7 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 			curveX.Chart1,
 			curveX.Overlap,
 			curveX.Coordinate
-		algebraicallyClosed, inField := curveX.Closed, curveX.Subfield
-		curve := curveX.Smooth
+		inField, curve := curveX.Subfield, curveX.Smooth
 		functionField := a.Have(
 			"K is a field under M's operations",
 			"field_on(restrict_field(X.ambient, X.functions))",
@@ -1475,7 +1499,7 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 			By(image[0], divides, nat_divides.ZeroDivides.At(index), nat_order.PosIffNonzero.At(r)))
 		series := a.Have(
 			"the effective counts of the curve satisfy the recurrence with its point counts",
-			"series_recurrence(real_ring, «zeta», «pointCounts»)",
+			"series_recurrence(int_ring, «zeta», «pointCounts»)",
 			By(ZetaEulerProductAndLogDerivative.Read(x)))
 		extendedCurve := a.Have(
 			"the curve over the constants of q^r elements is a geometric curve",
@@ -1489,30 +1513,36 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 			By(positive, At(Read(curve_constant_extension.GeometricCurveConstantExtension, x), r)))
 		extendedSeries := a.Have(
 			"and so do those of the extended curve",
-			"series_recurrence(real_ring, «extendedZeta»(r), «extendedCounts»)",
+			"series_recurrence(int_ring, «extendedZeta»(r), «extendedCounts»)",
 			By(ZetaEulerProductAndLogDerivative.Read(extendedCurve)))
-		numeral := a.Have(
-			"r ones sum to the numeral r",
-			"monoid_pow(real_add, &0, &1, r) = &r",
-			Cite(real_ring.AddPowOne))
 		power := a.Have(
-			"the r-th power multiplies the counting sequence by r",
-			"series_recurrence(real_ring, "+
-				"    polynomial_pow(real_add, &0, real_mul, &1, «zeta», r), "+
-				"    λn:num. &r * &«count»(n))",
-			numeral.RwRev(),
-			By(series, formal_series.RecurrencePower.Read(real_ring.CommRingOn), real_ring.RealRingDef))
+			"the r-th power multiplies the counting sequence by "+
+				"r, which the recurrence writes as the sum of r ones",
+			"series_recurrence(int_ring, "+
+				"    polynomial_pow(int_add, int_of_num(0), int_mul, int_of_num(1), «zeta», r), "+
+				"    λn:num. int_of_num(r) * int_of_num(«count»(n)))",
+			By(
+				series,
+				formal_series.RecurrencePower.Read(int_ring.CommRingOn).At(
+					a.TermAs[Fun[Nat, Int]]("«zeta»"),
+					a.TermAs[Fun[Nat, Int]]("«pointCounts»"),
+					r),
+				int_ring.IntRingDef,
+				int_embed.AddPowOne.At(r)))
 		substituted := a.Have(
 			"and substituting T^r multiplies the substituted counting sequence by r",
-			"series_recurrence(real_ring, "+
-				"    series_substitute(real_ring, «extendedZeta»(r), r), "+
-				"    λn:num. &r * series_substitute(real_ring, «extendedCounts», r, n))",
-			numeral.RwRev(),
+			"series_recurrence(int_ring, "+
+				"    series_substitute(int_ring, «extendedZeta»(r), r), "+
+				"    λn:num. int_of_num(r) * series_substitute(int_ring, «extendedCounts», r, n))",
 			By(
 				positive,
 				extendedSeries,
-				formal_series.RecurrenceSubstitute.Read(real_ring.CommRingOn),
-				real_ring.RealRingDef))
+				formal_series.RecurrenceSubstitute.Read(int_ring.CommRingOn).At(
+					a.TermAs[Fun[Nat, Int]]("«extendedZeta»(r)"),
+					a.TermAs[Fun[Nat, Int]]("«extendedCounts»"),
+					r),
+				int_ring.IntRingDef,
+				int_embed.AddPowOne.At(r)))
 		baseChange := a.Have(
 			"the extended curve counts at j what the curve counts at r·j",
 			"∀j:num. «extendedCount»(r)(j) = «count»(r * j)",
@@ -1529,9 +1559,6 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 				b.Show(
 					"at positive j this is the base change of the count",
 					By(
-						algebraicallyClosed,
-						inField,
-						curve,
 						positive,
 						nonzero,
 						nat_order.PosIffNonzero.At(j),
@@ -1567,7 +1594,7 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 								pointInK,
 								closed_divisor.ClosedDivisorPoint.Read(functionField).At(k, A0, A1, A01, t, P, b.TermAs[Int]("1"))),
 							curve_constant_extension.InAmbient),
-						int_real_lift.MulLeftIdentity.At(degree),
+						int_ring.MulLeftIdentity.At(degree),
 						int_divides.OfNumDivides.At(index, pointDegree)))
 				b.Show(
 					"and r divides the index",
@@ -1575,7 +1602,7 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 			}))
 		agreement := a.Have(
 			"so substituting T^r in the extended counts gives the point counts of the curve",
-			"∀n:num. series_substitute(real_ring, «extendedCounts», r, n) = real_of_num(«count»(n))",
+			"∀n:num. series_substitute(int_ring, «extendedCounts», r, n) = int_of_num(«count»(n))",
 			Derive(func(b *Argument) {
 				n := b.FixAs[Nat]("n")
 				b.Cases(b.TermAs[Bool]("∃j:num. r * j = n"))
@@ -1603,27 +1630,21 @@ var IndexBaseChangeZetaIdentity = indexBaseChangeZetaIdentityThm{family.Add(regi
 						count := c.Have(
 							"so the count at n is an empty sum",
 							"«count»(n) = 0",
-							By(
-								algebraicallyClosed,
-								inField,
-								curve,
-								nPositive,
-								none,
-								curve_point_count.ExtensionCountClosedPoints.Read(x).At(n),
-								nat_sum.Clauses))
+							By(nPositive, none, curve_point_count.ExtensionCountClosedPoints.Read(x).At(n), nat_sum.Clauses))
 						c.Show(
 							"and the substituted sequence is zero off the multiples of r",
-							By(absent, count, formal_series.SeriesSubstituteOffMultiples, real_ring.RealRingDef))
+							By(absent, count, formal_series.SeriesSubstituteOffMultiples, int_ring.IntRingDef))
 					})
 			}))
 		common := a.Simplified(substituted, Fwd(agreement))
 		a.Show(
-			"over ℝ, of characteristic zero, the recurrence with the common sequence determines the series",
+			"over ℤ, a domain of characteristic zero, the recurrence "+
+				"with the common sequence determines the series",
 			By(
 				common,
 				power,
-				real_formal_series.RealCharacteristicZero,
-				formal_series.RecurrenceDeterminesCoefficients.Read(real_formal_series.RealIntegralDomain)))
+				characteristic_zero.IntegerRingCharacteristicZero,
+				formal_series.RecurrenceDeterminesCoefficients.Read(int_ring.IntegralDomainOn)))
 	}),
 })}
 
@@ -1657,8 +1678,7 @@ var DegreeOneDivisorExists = degreeOneDivisorExistsThm{family.Add(registry.Proof
 				curveX.Chart1,
 				curveX.Overlap,
 				curveX.Coordinate
-			algebraicallyClosed, inField := curveX.Closed, curveX.Subfield
-			curve := curveX.Smooth
+			inField, curve := curveX.Subfield, curveX.Smooth
 			functionField := a.Have(
 				"K is a field under M's operations",
 				"field_on(restrict_field(X.ambient, X.functions))",
@@ -1686,14 +1706,14 @@ var DegreeOneDivisorExists = degreeOneDivisorExistsThm{family.Add(registry.Proof
 				By(compositeField, field.SubfieldFieldOn.Read(M).At(a.TermAs[Set[A]]("«composite»(«index»)"))))
 			pole := a.Have(
 				"the series of the curve has a simple pole at one",
-				"series_simple_pole_one(«zeta»)",
+				"series_simple_pole_one(int_ring, «zeta»)",
 				By(
 					a.Simplified(
 						GroupPremises(curve, ZetaSimplePole.Read(functionField).At(k, A0, A1, A01, t)),
 						curve_constant_extension.InAmbient)))
 			extendedPole := a.Have(
 				"and so has the series of the extended curve",
-				"series_simple_pole_one(«extendedZeta»(«index»))",
+				"series_simple_pole_one(int_ring, «extendedZeta»(«index»))",
 				By(
 					a.Simplified(
 						GroupPremises(extension[1], ZetaSimplePole.Read(extendedField).At(
@@ -1711,14 +1731,13 @@ var DegreeOneDivisorExists = degreeOneDivisorExistsThm{family.Add(registry.Proof
 					positive,
 					pole,
 					extendedPole,
-					algebraicallyClosed,
-					inField,
-					curve,
 					nat_divides.DividesRefl.At(r),
 					IndexBaseChangeZetaIdentity.Read(x).At(r),
-					real_formal_series.SimplePolePowerSubstitution.At(
-						a.TermAs[Fun[Nat, Real]]("«zeta»"),
-						a.TermAs[Fun[Nat, Real]]("«extendedZeta»(«index»)"),
+					characteristic_zero.IntegerRingCharacteristicZero,
+					int_ring.IntegerRingCarrierUniversal,
+					formal_series.SimplePolePowerSubstitution.Read(int_ring.IntegralDomainOn).At(
+						a.TermAs[Fun[Nat, Int]]("«zeta»"),
+						a.TermAs[Fun[Nat, Int]]("«extendedZeta»(«index»)"),
 						r)))
 			a.Show(
 				"the closed divisor of degree the index then has degree one",

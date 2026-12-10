@@ -301,7 +301,10 @@ var CriticalPointsClosed = criticalPointsClosedThm{family.Add(registry.ProofEntr
 					space := a.Have(
 						"the points of the subspace are those of U, which lies in the space",
 						"⋃subtopology(euclidean_topology(n), U) = U",
-						BySets(open, topological_space.SubtopologySpace.At(T, U), set_order.MemberSubsetUnions.At(T, U)))
+						By(
+							open,
+							set_order.MemberSubsetUnions.At(T, U),
+							topological_space.SubtopologySpaceOfSubset.At(T, U)))
 					complement := a.Have(
 						"so R is the complement of the critical points in the subspace",
 						"R = "+

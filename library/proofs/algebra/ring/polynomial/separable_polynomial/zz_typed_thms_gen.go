@@ -722,6 +722,34 @@ func (th splitsExtensionReading[Car0]) At[Type0 TypePhantom](K Typed[Set[Type0]]
 	return th.fact.At(K, p)
 }
 
+type splitsIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th splitsIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th splitsIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th splitsIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th splitsIsomorphismThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th splitsIsomorphismThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], S Typed[RingOps[Type1]], f Typed[Fun[Type0, Type1]], p Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, S, f, p)
+}
+
+type splitsIsomorphismReading struct{ fact Fact }
+
+func (th splitsIsomorphismReading) AsFact() Fact { return th.fact }
+
+func (th splitsIsomorphismThm) Read(instance any) splitsIsomorphismReading {
+	return splitsIsomorphismReading{fact: Read(th.entry, instance)}
+}
+
+func (th splitsIsomorphismReading) At[Type0 TypePhantom](p Typed[Fun[Nat, Type0]]) Fact {
+	return th.fact.At(p)
+}
+
 type splitsMulThm struct{ entry *registry.ProofEntry }
 
 func (th splitsMulThm) Entry() *registry.ProofEntry { return th.entry }

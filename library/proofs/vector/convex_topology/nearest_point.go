@@ -1,9 +1,9 @@
-// nearest_point.go — the topology of a convex set of ℝⁿ: an open box and
-// the closed unit ball are convex; a nonempty convex set contracts along
-// straight lines; a nonempty closed set holds a point nearest to any
-// vector, which in a convex set is characterized by an obtuse angle and
-// moves no farther than the vector does; so a nonempty closed convex set
-// is a retract of the whole space.
+// nearest_point.go — the topology of a convex set of ℝⁿ: an open box,
+// the closed unit ball and every closed ball are convex; a nonempty
+// convex set contracts along straight lines; a nonempty closed set holds
+// a point nearest to any vector, which in a convex set is characterized
+// by an obtuse angle and moves no farther than the vector does; so a
+// nonempty closed convex set is a retract of the whole space.
 
 package convex_topology
 
@@ -107,6 +107,59 @@ var BallConvex = ballConvexThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// ClosedBallConvex — a closed ball, at any centre and any radius, is
+// convex. Seen from the centre, a weighted average of two points of the
+// ball is the same average of their offsets from it; by homogeneity each
+// scaled offset is at most its weight times the radius, and by the
+// triangle inequality the average's offset is at most the weights'
+// total times the radius, which is the radius.
+var ClosedBallConvex = closedBallConvexThm{family.Add(registry.ProofEntry{
+	Name: "ClosedBallConvex",
+	Key:  "prop_386907f5c8a4302b",
+	Build: family.Theorem(
+		"∀n:num. ∀c:(num → real). ∀r:real. convex({x:(num → real) | ‖x - c‖_n ≤ r})",
+		func(a *Argument, n *Expr[Nat], c *Arrow[Nat, Real], r *Expr[Real]) {
+			a.Do(Unfold(convex.ConvexDef))
+			a.VecFixAs[Real, DimN]("x")
+			a.VecFixAs[Real, DimN]("y")
+			s := a.FixAs[Real]("s")
+			t := a.FixAs[Real]("t")
+			given := a.Conjuncts(
+				a.Assume(),
+				"x lies within r of c",
+				"y lies within r of c",
+				"s is nonnegative",
+				"t is nonnegative",
+				"the weights sum to one")
+			offsets := a.Have(
+				"seen from the centre, the average is the same average of the offsets x − c and y − c",
+				"s • x + t • y - c = s • (x - c) + t • (y - c)",
+				Funext(),
+				Simp(Fwd(vec_space.VecSubDef), Fwd(vec_space.VecAddDef), Fwd(vec_space.VecScalarMulDef)),
+				a.ForEach(func(i *Expr[Nat]) Action { return ByArith(Scaled(c.Apply(i), given[4])) }))
+			scaled := a.Have(
+				"by homogeneity each scaled offset is at most its weight times r",
+				"‖s • (x - c)‖_n ≤ s * r ∧ ‖t • (y - c)‖_n ≤ t * r",
+				ByArith(
+					given[0],
+					given[1],
+					given[2],
+					given[3],
+					euclidean.NormSmul.At(s, a.VecAs[Real, DimN]("x - c")),
+					euclidean.NormSmul.At(t, a.VecAs[Real, DimN]("y - c"))))
+			bound := a.Have(
+				"by the triangle inequality the average's offset is at most s·r + t·r, which is r",
+				"‖s • (x - c) + t • (y - c)‖_n ≤ r",
+				ByArith(
+					Scaled(r, given[4]),
+					scaled,
+					euclidean.NormTriangle.At(a.VecAs[Real, DimN]("s • (x - c)"), a.VecAs[Real, DimN]("t • (y - c)"))))
+			a.Show(
+				"so the average lies within r of c",
+				By(offsets, bound))
+		}),
+})}
+
 // ConvexContractible — a nonempty convex set of ℝⁿ is contractible: for a
 // point c of the set, the straight line (x, t) ↦ (1 − t) • x + t • c is a
 // continuous map of the set times the unit interval into the set, each of
@@ -154,10 +207,10 @@ var ConvexContractible = convexContractibleThm{family.Add(registry.ProofEntry{
 		space := a.Have(
 			"k lying in ℝⁿ, the points of the subspace are the points of k",
 			"⋃«K» = k",
-			BySets(
+			By(
 				vectors,
-				topological_space.SubtopologySpace.At(ambient, k),
-				euclidean_topology.EuclideanSpace.At(n)))
+				euclidean_topology.EuclideanSpace.At(n),
+				topological_space.SubtopologySpaceOfSubset.At(ambient, k)))
 		straight := a.Have(
 			"the straight line to c is a continuous map of the "+
 				"subspace times the unit interval into the subspace",

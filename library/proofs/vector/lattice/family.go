@@ -11,7 +11,7 @@ import (
 	_ "embed"
 
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -25,4 +25,4 @@ var familyCNF []byte
 // components (`add ↦ int_add`, `zero ↦ &0`, …); README.md says what a
 // statement here spells.
 var family = registry.NewFamily("vector/lattice", familyCNF).
-	WithInstance(comm_ring.CommRing, int_real_lift.CommRing)
+	WithInstance(comm_ring.CommRing, int_ring.CommRing)

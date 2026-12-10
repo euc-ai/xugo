@@ -21,6 +21,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/carrier"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
@@ -116,15 +117,11 @@ var CechFirstSequence = cechFirstSequenceThm{family.Add(registry.ProofEntry{
 			"the short exact sequence of sheaves",
 			"the base object")
 		shortExactSequence := hypotheses[1]
-		seq := b.Conjuncts(
-			b.Unfolded(shortExactSequence, site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion map",
-			"the quotient map",
-			"sectionwise injectivity and exactness",
-			"local surjectivity")
+		kernelSheaf := site.ShortExactSubSheaf.Read(shortExactSequence).AsFact()
+		middleSheaf := site.ShortExactSheaf.Read(shortExactSequence).AsFact()
+		quotientSheaf := site.ShortExactQuotientSheaf.Read(shortExactSequence).AsFact()
+		inclusion := site.ShortExactInclusion.Read(shortExactSequence).AsFact()
+		projection := site.ShortExactProjection.Read(shortExactSequence).AsFact()
 		b.Show(
 			"the connecting and coefficient maps give the natural exact sequence",
 			SplitConjAll(
@@ -138,21 +135,17 @@ var CechFirstSequence = cechFirstSequenceThm{family.Add(registry.ProofEntry{
 					"the map on first classes of the kernel is linear",
 					By(
 						given,
-						seq[0],
-						seq[1],
-						seq[3],
-						site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime),
-						site.ModuleSiteSheafDef.At(R, C, J, F, res),
+						inclusion,
+						site.ModuleSheafPresheaf.Read(kernelSheaf),
+						site.ModuleSheafPresheaf.Read(middleSheaf),
 						At(first_cech.FirstCohomologyMapLinear, R, C, J, FPrime, resPrime, U, F, res, i))),
 				Case(
 					"the map on first classes of the middle sheaf is linear",
 					By(
 						given,
-						seq[1],
-						seq[2],
-						seq[4],
-						site.ModuleSiteSheafDef.At(R, C, J, F, res),
-						site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime),
+						projection,
+						site.ModuleSheafPresheaf.Read(middleSheaf),
+						site.ModuleSheafPresheaf.Read(quotientSheaf),
 						At(first_cech.FirstCohomologyMapLinear, R, C, J, F, res, U, FDoublePrime, resDoublePrime, p))),
 				Case(
 					"the sequence is exact at the quotient sections",
@@ -359,12 +352,9 @@ var cechFirstSequenceCochains = cechFirstSequenceCochainsThm{family.Add(registry
 				"module_site_presheaf(R,C,F,res) ∧ "+
 				"module_site_presheaf(R,C,F'',res'')",
 			By(
-				seq[0],
-				seq[1],
-				seq[2],
-				site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime),
-				site.ModuleSiteSheafDef.At(R, C, J, F, res),
-				site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime)))
+				site.ModuleSheafPresheaf.Read(seq[0]),
+				site.ModuleSheafPresheaf.Read(seq[1]),
+				site.ModuleSheafPresheaf.Read(seq[2])))
 		complexes := b.Have(
 			"the three Čech complexes are cochain complexes",
 			"cochain_complex(R,«kernel cech»(S)) ∧ "+
@@ -535,27 +525,19 @@ var cechFirstSequenceKernel = cechFirstSequenceKernelThm{family.Add(registry.Pro
 			"the short exact sheaf sequence",
 			"the base object")
 		shortExactSheaf := hypotheses[1]
-		seq := b.Conjuncts(
-			b.Unfolded(shortExactSheaf, site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion",
-			"the quotient",
-			"objectwise exactness",
-			"local surjectivity")
+		kernelSheaf := site.ShortExactSubSheaf.Read(shortExactSheaf).AsFact()
+		middleSheaf := site.ShortExactSheaf.Read(shortExactSheaf).AsFact()
+		quotientSheaf := site.ShortExactQuotientSheaf.Read(shortExactSheaf).AsFact()
+		inclusion := site.ShortExactInclusion.Read(shortExactSheaf).AsFact()
 		pres := b.Have(
 			"the three sheaves are module presheaves",
 			"module_site_presheaf(R,C,F',res') ∧ "+
 				"module_site_presheaf(R,C,F,res) ∧ "+
 				"module_site_presheaf(R,C,F'',res'')",
 			By(
-				seq[0],
-				seq[1],
-				seq[2],
-				site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime),
-				site.ModuleSiteSheafDef.At(R, C, J, F, res),
-				site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime)))
+				site.ModuleSheafPresheaf.Read(kernelSheaf),
+				site.ModuleSheafPresheaf.Read(middleSheaf),
+				site.ModuleSheafPresheaf.Read(quotientSheaf)))
 		succ := b.Have(
 			"one is the successor of zero",
 			"0+1=1",
@@ -693,7 +675,7 @@ var cechFirstSequenceKernel = cechFirstSequenceKernelThm{family.Add(registry.Pro
 					"«classM»(S,«I»(S,c))=«first».zero",
 					By(
 						given,
-						seq[1],
+						middleSheaf,
 						parts[0],
 						member,
 						mappedBound,
@@ -703,7 +685,7 @@ var cechFirstSequenceKernel = cechFirstSequenceKernelThm{family.Add(registry.Pro
 					By(
 						given,
 						pres,
-						seq[3],
+						inclusion,
 						conn,
 						rep,
 						imgClass,
@@ -743,8 +725,8 @@ var cechFirstSequenceKernel = cechFirstSequenceKernelThm{family.Add(registry.Pro
 					By(
 						given,
 						pres,
-						seq[1],
-						seq[3],
+						middleSheaf,
+						inclusion,
 						in,
 						rep,
 						cycle,
@@ -797,7 +779,7 @@ var cechFirstSequenceKernel = cechFirstSequenceKernelThm{family.Add(registry.Pro
 					"∃s:H. s∈F''(U).carrier ∧ «augQ»(S,s)=«P»(S,b)",
 					By(
 						given,
-						seq[2],
+						quotientSheaf,
 						z[0],
 						pcycle,
 						cech_complex.CechZeroGlue.At(R, C, J, FDoublePrime, resDoublePrime, U, S, qv)))
@@ -895,27 +877,20 @@ var cechFirstSequenceMiddle = cechFirstSequenceMiddleThm{family.Add(registry.Pro
 			"the short exact sequence",
 			"the object")
 		coverage, shortExactSequence := hypotheses[0], hypotheses[1]
-		seq := b.Conjuncts(
-			b.Unfolded(shortExactSequence, site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion",
-			"the quotient",
-			"section exactness",
-			"local surjectivity")
+		kernelSheaf := site.ShortExactSubSheaf.Read(shortExactSequence).AsFact()
+		middleSheaf := site.ShortExactSheaf.Read(shortExactSequence).AsFact()
+		quotientSheaf := site.ShortExactQuotientSheaf.Read(shortExactSequence).AsFact()
+		inclusion := site.ShortExactInclusion.Read(shortExactSequence).AsFact()
+		projection := site.ShortExactProjection.Read(shortExactSequence).AsFact()
 		pres := b.Have(
 			"the sheaves are module presheaves",
 			"module_site_presheaf(R,C,F',res') ∧ "+
 				"module_site_presheaf(R,C,F,res) ∧ "+
 				"module_site_presheaf(R,C,F'',res'')",
 			By(
-				seq[0],
-				seq[1],
-				seq[2],
-				site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime),
-				site.ModuleSiteSheafDef.At(R, C, J, F, res),
-				site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime)))
+				site.ModuleSheafPresheaf.Read(kernelSheaf),
+				site.ModuleSheafPresheaf.Read(middleSheaf),
+				site.ModuleSheafPresheaf.Read(quotientSheaf)))
 		cat := b.Have(
 			"the site is a category",
 			"category(C)",
@@ -960,11 +935,8 @@ var cechFirstSequenceMiddle = cechFirstSequenceMiddleThm{family.Add(registry.Pro
 			"module_homomorphism(R,«firstKernel»,«first»,«firstI»)",
 			By(
 				given,
-				seq[0],
-				seq[1],
-				seq[3],
-				site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime),
-				site.ModuleSiteSheafDef.At(R, C, J, F, res),
+				pres,
+				inclusion,
 				At(first_cech.FirstCohomologyMapLinear, R, C, J, FPrime, resPrime, U, F, res, i)))
 		at := At(
 			module_homomorphism.ExactAtElementwise,
@@ -1024,8 +996,8 @@ var cechFirstSequenceMiddle = cechFirstSequenceMiddleThm{family.Add(registry.Pro
 						rep,
 						image,
 						kill,
-						seq[3],
-						seq[4],
+						inclusion,
+						projection,
 						in,
 						module_homomorphism.HomIn.Read(iHom).AsFact().At(gamma),
 						first_cech.FirstCohomologyMapClass.At(R, C, J, FPrime, resPrime, U, F, res, i, S, c),
@@ -1075,8 +1047,8 @@ var cechFirstSequenceMiddle = cechFirstSequenceMiddleThm{family.Add(registry.Pro
 					By(
 						given,
 						pres,
-						seq[2],
-						seq[4],
+						quotientSheaf,
+						projection,
 						rep,
 						in,
 						image,
@@ -1273,7 +1245,7 @@ var cechFirstSequenceMiddle = cechFirstSequenceMiddleThm{family.Add(registry.Pro
 					By(
 						given,
 						pres,
-						seq[3],
+						inclusion,
 						z[0],
 						pre,
 						cycle,
@@ -1407,24 +1379,16 @@ var cechFirstSequenceNaturality = cechFirstSequenceNaturalityThm{family.Add(regi
 			hypotheses[7],
 			hypotheses[8],
 			hypotheses[9]
-		l := arg.Conjuncts(
-			arg.Unfolded(sourceShortExact, site.SiteShortExactDef),
-			"the source kernel sheaf",
-			"the source middle sheaf",
-			"the source quotient sheaf",
-			"the source inclusion",
-			"the source quotient",
-			"source section exactness",
-			"source local surjectivity")
-		targetRow := arg.Conjuncts(
-			arg.Unfolded(targetShortExact, site.SiteShortExactDef),
-			"the target kernel sheaf",
-			"the target middle sheaf",
-			"the target quotient sheaf",
-			"the target inclusion",
-			"the target quotient",
-			"target section exactness",
-			"target local surjectivity")
+		sourceKernel := site.ShortExactSubSheaf.Read(sourceShortExact).AsFact()
+		sourceMiddle := site.ShortExactSheaf.Read(sourceShortExact).AsFact()
+		sourceQuotient := site.ShortExactQuotientSheaf.Read(sourceShortExact).AsFact()
+		sourceInclusion := site.ShortExactInclusion.Read(sourceShortExact).AsFact()
+		sourceProjection := site.ShortExactProjection.Read(sourceShortExact).AsFact()
+		targetKernel := site.ShortExactSubSheaf.Read(targetShortExact).AsFact()
+		targetMiddle := site.ShortExactSheaf.Read(targetShortExact).AsFact()
+		targetQuotient := site.ShortExactQuotientSheaf.Read(targetShortExact).AsFact()
+		targetInclusion := site.ShortExactInclusion.Read(targetShortExact).AsFact()
+		targetProjection := site.ShortExactProjection.Read(targetShortExact).AsFact()
 		pres := arg.Have(
 			"the two rows consist of module presheaves",
 			"module_site_presheaf(R,C,F',res') ∧ "+
@@ -1434,18 +1398,12 @@ var cechFirstSequenceNaturality = cechFirstSequenceNaturalityThm{family.Add(regi
 				"module_site_presheaf(R,C,G,r) ∧ "+
 				"module_site_presheaf(R,C,G'',r'')",
 			By(
-				l[0],
-				l[1],
-				l[2],
-				targetRow[0],
-				targetRow[1],
-				targetRow[2],
-				site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime),
-				site.ModuleSiteSheafDef.At(R, C, J, F, res),
-				site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime),
-				site.ModuleSiteSheafDef.At(R, C, J, GPrime, rPrime),
-				site.ModuleSiteSheafDef.At(R, C, J, G, r),
-				site.ModuleSiteSheafDef.At(R, C, J, GDoublePrime, rDoublePrime)))
+				site.ModuleSheafPresheaf.Read(sourceKernel),
+				site.ModuleSheafPresheaf.Read(sourceMiddle),
+				site.ModuleSheafPresheaf.Read(sourceQuotient),
+				site.ModuleSheafPresheaf.Read(targetKernel),
+				site.ModuleSheafPresheaf.Read(targetMiddle),
+				site.ModuleSheafPresheaf.Read(targetQuotient)))
 		siteCategory := arg.Have(
 			"the site is a category",
 			"category(C)",
@@ -1459,10 +1417,7 @@ var cechFirstSequenceNaturality = cechFirstSequenceNaturalityThm{family.Add(regi
 		linear := arg.Have(
 			"the quotient comparison is linear on sections",
 			"module_homomorphism(R,F''(U),G''(U),c(U))",
-			By(
-				baseObject,
-				quotientComparison,
-				site.SiteSheafMapDef.At(R, C, FDoublePrime, resDoublePrime, GDoublePrime, rDoublePrime, c)))
+			By(baseObject, site.SheafMapLinear.Read(quotientComparison).AsFact().At(U)))
 		targetIn := arg.Have(
 			"the mapped section belongs to the target quotient",
 			"c(U,s)∈G''(U).carrier",
@@ -1534,8 +1489,8 @@ var cechFirstSequenceNaturality = cechFirstSequenceNaturalityThm{family.Add(regi
 			By(
 				siteCategory,
 				arrows,
-				l[3],
-				targetRow[3],
+				sourceInclusion,
+				targetInclusion,
 				kernelComparison,
 				middleComparison,
 				leftSectionSquare,
@@ -1548,8 +1503,8 @@ var cechFirstSequenceNaturality = cechFirstSequenceNaturalityThm{family.Add(regi
 			By(
 				siteCategory,
 				arrows,
-				l[4],
-				targetRow[4],
+				sourceProjection,
+				targetProjection,
 				middleComparison,
 				quotientComparison,
 				rightSectionSquare,
@@ -1736,38 +1691,24 @@ var cechFirstSequenceSections = cechFirstSequenceSectionsThm{family.Add(registry
 			"the short exact sheaf sequence",
 			"the base object")
 		coverage, shortExactSheaf, baseObject := hypotheses[0], hypotheses[1], hypotheses[2]
-		seq := b.Conjuncts(
-			b.Unfolded(shortExactSheaf, site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion",
-			"the quotient",
-			"objectwise exactness",
-			"local surjectivity")
+		kernelSheaf := site.ShortExactSubSheaf.Read(shortExactSheaf).AsFact()
+		middleSheaf := site.ShortExactSheaf.Read(shortExactSheaf).AsFact()
+		quotientSheaf := site.ShortExactQuotientSheaf.Read(shortExactSheaf).AsFact()
+		projection := site.ShortExactProjection.Read(shortExactSheaf).AsFact()
 		pres := b.Have(
 			"the three sheaves are module presheaves",
 			"module_site_presheaf(R,C,F',res') ∧ "+
 				"module_site_presheaf(R,C,F,res) ∧ "+
 				"module_site_presheaf(R,C,F'',res'')",
 			By(
-				seq[0],
-				seq[1],
-				seq[2],
-				site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime),
-				site.ModuleSiteSheafDef.At(R, C, J, F, res),
-				site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime)))
-		cov := b.Conjuncts(
-			b.Unfolded(coverage, site.CoverageDef),
-			"the category",
-			"covering arrows",
-			"identity covers",
-			"pullbacks",
-			"composition")
+				site.ModuleSheafPresheaf.Read(kernelSheaf),
+				site.ModuleSheafPresheaf.Read(middleSheaf),
+				site.ModuleSheafPresheaf.Read(quotientSheaf)))
+		identityCovers := site.CoverageIdentity.Read(coverage).AsFact()
 		pU := b.Have(
 			"the section quotient at the base object is linear",
 			"module_homomorphism(R,F(U),F''(U),p(U))",
-			By(baseObject, seq[4], site.SiteSheafMapDef.At(R, C, F, res, FDoublePrime, resDoublePrime, p)))
+			By(baseObject, site.SheafMapLinear.Read(projection).AsFact().At(U)))
 		zero, one := b.Ctx().Nat(0), b.Ctx().Nat(1)
 		rows := func(e *Argument, S *Expr[Set[M]], cover Fact) []Fact {
 			return e.Conjuncts(
@@ -1835,7 +1776,7 @@ var cechFirstSequenceSections = cechFirstSequenceSectionsThm{family.Add(registry
 				cover := e.Have(
 					"the identity cover covers the object",
 					"{C.identity(U)}∈J(U)",
-					By(baseObject, cov[2].At(U)))
+					By(baseObject, identityCovers.At(U)))
 				local := rows(e, S, cover)
 				px := e.TermAs[H]("p(U,x)")
 				pxIn := e.Have(
@@ -1879,7 +1820,7 @@ var cechFirstSequenceSections = cechFirstSequenceSectionsThm{family.Add(registry
 					By(
 						given,
 						pres,
-						seq[4],
+						projection,
 						in,
 						cover,
 						cech_complex.CechAugmentationNaturality.At(
@@ -1950,7 +1891,7 @@ var cechFirstSequenceSections = cechFirstSequenceSectionsThm{family.Add(registry
 					"c∈coboundaries(«kernel cech»(S),1)",
 					By(
 						given,
-						seq[0],
+						kernelSheaf,
 						in,
 						rep,
 						value(S, s, c),
@@ -1998,14 +1939,14 @@ var cechFirstSequenceSections = cechFirstSequenceSectionsThm{family.Add(registry
 				x, global := e.ObtainAs[E](
 					"glue the corrected cocycle to a global section",
 					"∃x:E. x∈F(U).carrier ∧ «augM»(S,x)=v",
-					By(given, seq[1], parts[0], corrected, cech_complex.CechZeroGlue.At(R, C, J, F, res, U, S, v)))
+					By(given, middleSheaf, parts[0], corrected, cech_complex.CechZeroGlue.At(R, C, J, F, res, U, S, v)))
 				same := e.Have(
 					"the two quotient sections have equal augmentations",
 					"«augQ»(S,p(U,x))=«augQ»(S,s)",
 					By(
 						given,
 						pres,
-						seq[4],
+						projection,
 						parts[0],
 						global,
 						corrected,
@@ -2016,7 +1957,7 @@ var cechFirstSequenceSections = cechFirstSequenceSectionsThm{family.Add(registry
 					"injective_on(F''(U).carrier,«augQ»(S))",
 					By(
 						given,
-						seq[2],
+						quotientSheaf,
 						parts[0],
 						cech_complex.CechZero.At(R, C, J, FDoublePrime, resDoublePrime, U, S),
 						module_homomorphism.ModuleIsomorphismDef))
@@ -2102,37 +2043,18 @@ var cechConnectingLocalLift = cechConnectingLocalLiftThm{family.Add(registry.Pro
 			"the site is a category",
 			"category(C)",
 			By(coverage, site.CoverageCategory.At(C, J)))
-		seq := b.Conjuncts(
-			b.Unfolded(shortExactSequence, site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion map",
-			"the quotient map",
-			"injectivity and objectwise exactness",
-			"local surjectivity")
-		square := site.SheafMapNatural.Read(seq[4]).AsFact()
-		middle := b.Have(
-			"the middle sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(seq[1], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
-		targetPre := b.Have(
-			"the quotient section carriers form a presheaf",
-			"site_presheaf(C,λW:A. F''(W).carrier,res'')",
-			By(
-				seq[2],
-				site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime),
-				site.ModuleSitePresheafDef.At(R, C, FDoublePrime, resDoublePrime)))
-		target := b.Conjuncts(
-			b.Unfolded(targetPre, site.SitePresheafDef),
-			"the category",
-			"restriction preserves membership",
-			"identity law",
-			"composition law")
+		middleSheaf := site.ShortExactSheaf.Read(shortExactSequence).AsFact()
+		quotientSheaf := site.ShortExactQuotientSheaf.Read(shortExactSequence).AsFact()
+		projection := site.ShortExactProjection.Read(shortExactSequence).AsFact()
+		locallyOnto := site.ShortExactLocallyOnto.Read(shortExactSequence).AsFact()
+		square := site.SheafMapNatural.Read(projection).AsFact()
+		middle := site.ModuleSheafPresheaf.Read(middleSheaf)
+		target := site.ReadPresheaf(
+			b, site.ModulePresheafSets.Read(site.ModuleSheafPresheaf.Read(quotientSheaf)).AsFact())
 		S, cover := b.ObtainAs[Set[M]](
 			"choose a cover over which the section lifts",
 			"∃S:set(M). S∈J(U) ∧ (∀f:M. f∈S ⇒ ∃x:E. x∈F(C.source(f)).carrier ∧ p(C.source(f),x)=res''(f,s))",
-			By(siteObject, quotientSection, seq[6].At(U, s)))
+			By(siteObject, quotientSection, locallyOnto.At(U, s)))
 		coverParts := b.Conjuncts(
 			cover,
 			"the covering family",
@@ -2161,7 +2083,7 @@ var cechConnectingLocalLift = cechConnectingLocalLiftThm{family.Add(registry.Pro
 					By(c.Assume(), coverParts[1].At(f)))
 				c.Show(
 					"use the chosen preimage",
-					By(HilbertDenoted, exists))
+					By(exists))
 			}))
 		beta := b.TermAs[Fun[overlapTuple, E]]("«b»(S)")
 		betaIn := b.Have(
@@ -2179,7 +2101,7 @@ var cechConnectingLocalLift = cechConnectingLocalLiftThm{family.Add(registry.Pro
 			By(
 				siteCategory,
 				subset,
-				seq[4],
+				projection,
 				betaIn,
 				cech_complex.CechMapTerms.At(
 					R, C, F, res, FDoublePrime, resDoublePrime, S, p, b.Ctx().Nat(0), beta)))
@@ -2216,13 +2138,13 @@ var cechConnectingLocalLift = cechConnectingLocalLiftThm{family.Add(registry.Pro
 						comp := d.Have(
 							"the quotient restrictions compose along the leg",
 							"res''(snd(snd(t,0)),res''(fst(snd(t,0)),s))=res''(C.compose(fst(snd(t,0)),snd(snd(t,0))),s)",
-							By(quotientSection, shape, arrows.At(f), target[3].At(g, f, s)))
+							By(quotientSection, shape, arrows.At(f), target.TwoSteps.At(g, f, s)))
 						section := d.TermAs[E]("«lift»(fst(snd(t,0)))")
 						natural := d.Have(
 							"linearity of the coefficient map is natural for restriction",
 							"p(overlap_source(C,t),res(snd(snd(t,0)),«lift»(fst(snd(t,0)))))=res''(snd(snd(t,0)),res''( "+
 								"        fst(snd(t,0)),s))",
-							By(Normalized, shape, choose.At(f), square.At(g, section)))
+							By(shape, choose.At(f), square.At(g, section)))
 						d.Show(
 							"the image value is the composite restriction of the section",
 							Simp(Fwd(cech_complex.SiteCechAugmentationDef), Fwd(in)),
@@ -2326,22 +2248,10 @@ var cechRefineToLiftSections = cechRefineToLiftSectionsThm{family.Add(registry.P
 			"the family of sections over cover members")
 		coverage, shortExactSequence, baseObject, originalCover, familySectionsCover :=
 			hypotheses[0], hypotheses[1], hypotheses[2], hypotheses[3], hypotheses[4]
-		seq := b.Conjuncts(
-			b.Unfolded(shortExactSequence, site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion",
-			"the quotient",
-			"section exactness",
-			"local surjectivity")
-		cov := b.Conjuncts(
-			b.Unfolded(coverage, site.CoverageDef),
-			"the category",
-			"covering arrows",
-			"identity covers",
-			"pullbacks",
-			"composition")
+		locallyOnto := site.ShortExactLocallyOnto.Read(shortExactSequence).AsFact()
+		siteCategory := site.CoverageCategory.Read(coverage)
+		coveringArrows := site.CoverageArrows.Read(coverage).AsFact()
+		compose := site.CoverageCompose.Read(coverage).AsFact()
 		arrows := b.Have(
 			"every original member is a morphism with source a site object",
 			"∀f:M. f∈S ⇒ f∈C.morphisms ∧ C.source(f)∈C.objects",
@@ -2353,8 +2263,8 @@ var cechRefineToLiftSections = cechRefineToLiftSectionsThm{family.Add(registry.P
 						baseObject,
 						originalCover,
 						e.Assume(),
-						cov[1].At(U, S, f),
-						category.MorphismEnds.Read(cov[0]).AsFact().At(f)))
+						coveringArrows.At(U, S, f),
+						category.MorphismEnds.Read(siteCategory).AsFact().At(f)))
 			}))
 		W := b.TermAs[Fun[M, Set[M]]]("«W»")
 		locals := b.Have(
@@ -2366,15 +2276,19 @@ var cechRefineToLiftSections = cechRefineToLiftSectionsThm{family.Add(registry.P
 				ex := e.Have(
 					"local surjectivity gives a suitable cover",
 					"∃Y:set(M). «local cover»(f,Y)",
-					By(in, arrows.At(f), familySectionsCover.At(f), seq[6].At(e.TermAs[A]("C.source(f)"), x.Apply(f))))
+					By(
+						in,
+						arrows.At(f),
+						familySectionsCover.At(f),
+						locallyOnto.At(e.TermAs[A]("C.source(f)"), x.Apply(f))))
 				e.Show(
 					"choose the cover with these lifts",
-					By(HilbertDenoted, ex))
+					By(ex))
 			}))
 		cover := b.Have(
 			"the composed families cover the base",
 			"«T»∈J(U)",
-			By(given, locals, cov[4].At(U, S, W)))
+			By(given, locals, compose.At(U, S, W)))
 		chosen := b.Have(
 			"each new member has the indicated factorization and section lift",
 			"∀g:M. g∈«T» ⇒ «factor»(g,«ρ»(g))",
@@ -2392,8 +2306,8 @@ var cechRefineToLiftSections = cechRefineToLiftSectionsThm{family.Add(registry.P
 						decomp,
 						arrows.At(f),
 						locals.At(f),
-						cov[1].At(e.TermAs[A]("C.source(f)"), e.TermAs[Set[M]]("«W»(f)"), k),
-						category.CompositeMorphism.Read(cov[0]).AsFact().At(k, f)))
+						coveringArrows.At(e.TermAs[A]("C.source(f)"), e.TermAs[Set[M]]("«W»(f)"), k),
+						category.CompositeMorphism.Read(siteCategory).AsFact().At(k, f)))
 				ex := e.Have(
 					"the selected composite has a section lift through its factor",
 					"∃q:prod(M,M). «factor»(g,q)",
@@ -2406,7 +2320,7 @@ var cechRefineToLiftSections = cechRefineToLiftSectionsThm{family.Add(registry.P
 					}))
 				e.Show(
 					"choose the factorization with its local solution",
-					By(HilbertDenoted, ex))
+					By(ex))
 			}))
 		T, rho, v := b.TermAs[Set[M]]("«T»"), b.TermAs[Ref]("«ρ»"), b.TermAs[Fun[M, E]]("«v»")
 		ref := b.Have(
@@ -2428,7 +2342,7 @@ var cechRefineToLiftSections = cechRefineToLiftSectionsThm{family.Add(registry.P
 				e.FixAs[M]("h")
 				e.Show(
 					"choose an element of the fibre",
-					By(HilbertDenoted, e.Assume()))
+					By(e.Assume()))
 			}))
 		lift := b.Have(
 			"the chosen section over each arrow maps to the specified restriction",
@@ -2487,8 +2401,6 @@ var cechRefineToLiftZeroCochain = cechRefineToLiftZeroCochainThm{family.Add(regi
 			"    «P»(T,b)=site_cech_refinement(C,F'',T,ρ,α)",
 		Abbrev: Abbrev{
 			{Name: "P", Text: "λS:set(M). site_cech_map(C,F'',S,p)"},
-			{Name: "tuple", Text: "λf:M. λg:M. (0,λj:num. COND(j=0,(f,g),junk))"},
-			{Name: "identity tuple", Text: "λf:M. «tuple»(f,C.identity(C.source(f)))"},
 			{Name: "sections", Text: "λf:M. α(«identity tuple»(f))"},
 			{Name: "lift", Text: "λT:set(M). λv:(M→E). λt:prod(num,num→prod(M,M)). " +
 				"    COND(t∈overlap_tuples(C,T,0), " +
@@ -2524,15 +2436,9 @@ var cechRefineToLiftZeroCochain = cechRefineToLiftZeroCochainThm{family.Add(regi
 			"the quotient zero cochain")
 		coverage, shortExactSequence, baseObject, originalCover, quotientZeroCochain :=
 			hypotheses[0], hypotheses[1], hypotheses[2], hypotheses[3], hypotheses[4]
-		seq := b.Conjuncts(
-			b.Unfolded(shortExactSequence, site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion",
-			"the quotient",
-			"section exactness",
-			"local surjectivity")
+		middleSheaf := site.ShortExactSheaf.Read(shortExactSequence).AsFact()
+		quotientSheaf := site.ShortExactQuotientSheaf.Read(shortExactSequence).AsFact()
+		projection := site.ShortExactProjection.Read(shortExactSequence).AsFact()
 		siteCategory := b.Have(
 			"the site is a category",
 			"category(C)",
@@ -2561,21 +2467,9 @@ var cechRefineToLiftZeroCochain = cechRefineToLiftZeroCochainThm{family.Add(regi
 		pres := b.Have(
 			"the middle and quotient sheaves are module presheaves",
 			"module_site_presheaf(R,C,F,res) ∧ module_site_presheaf(R,C,F'',res'')",
-			By(
-				seq[1],
-				seq[2],
-				site.ModuleSiteSheafDef.At(R, C, J, F, res),
-				site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime)))
-		middle := b.Have(
-			"the middle sheaf carriers form a presheaf",
-			"site_presheaf(C,λW:A. F(W).carrier,res)",
-			By(pres, site.ModuleSitePresheafDef.At(R, C, F, res)))
-		rules := b.Conjuncts(
-			b.Unfolded(middle, site.SitePresheafDef),
-			"the category",
-			"sections restrict",
-			"identities restrict trivially",
-			"restrictions compose")
+			By(site.ModuleSheafPresheaf.Read(middleSheaf), site.ModuleSheafPresheaf.Read(quotientSheaf)))
+		rules := site.ReadPresheaf(
+			b, site.ModulePresheafSets.Read(site.ModuleSheafPresheaf.Read(middleSheaf)).AsFact())
 		identities := b.Have(
 			"the tuple of a member with the identity leg is active over the member's source",
 			Statement{
@@ -2671,7 +2565,7 @@ var cechRefineToLiftZeroCochain = cechRefineToLiftZeroCochainThm{family.Add(regi
 				orig,
 				refined,
 				r[1],
-				seq[4],
+				projection,
 				quotientZeroCochain,
 				betaIn,
 				cech_complex.CechMapTerms.At(R, C, F, res, FDoublePrime, resDoublePrime, T, p, zero, beta),
@@ -2703,11 +2597,11 @@ var cechRefineToLiftZeroCochain = cechRefineToLiftZeroCochainThm{family.Add(regi
 				idValue := e.Have(
 					"restriction along the identity fixes the section",
 					"res(C.identity(C.source(g)),v(g))=v(g)",
-					By(obj, in, r[2].At(g), rules[2].At(e.TermAs[A]("C.source(g)"), e.TermAs[E]("v(g)"))))
+					By(obj, in, r[2].At(g), rules.Fix.At(e.TermAs[A]("C.source(g)"), e.TermAs[E]("v(g)"))))
 				liftValue := e.Have(
 					"the chosen lift takes its section value at the identity leg",
 					"«lift»(T,v,«identity tuple»(g))=v(g)",
-					Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
+					Simp(Fwd(pairs.Fst), Fwd(pairs.Snd), Fwd(carrier.SingleEntry)),
 					By(geom, idValue))
 				left := e.Have(
 					"the image of the lift reads the prescribed restriction",
@@ -2758,7 +2652,7 @@ var cechRefineToLiftZeroCochain = cechRefineToLiftZeroCochainThm{family.Add(regi
 // degree zero by its value at the single leg of that tuple.
 var cechZeroCochainCoordinates = cechZeroCochainCoordinatesThm{family.Add(registry.ProofEntry{
 	Name: "cechZeroCochainCoordinates",
-	Key:  "prop_138d47b66860895a",
+	Key:  "prop_54ad87bfc9f5c63c",
 	Build: family.Theorem(Statement{
 		Binders: "∀C:category_ops(A,M). " +
 			"∀F:(A→module_ops(B,D)). " +
@@ -2774,12 +2668,8 @@ var cechZeroCochainCoordinates = cechZeroCochainCoordinatesThm{family.Add(regist
 			"g∈C.morphisms",
 			"C.target(g)=C.source(f)",
 		},
-		Conclusion: "α(«tuple»(f,g))=res(g,α(«identity tuple»(f))) ∧ " +
+		Conclusion: "α(«leg tuple»(f,g))=res(g,α(«identity tuple»(f))) ∧ " +
 			"α(«identity tuple»(f))∈F(C.source(f)).carrier",
-		Abbrev: Abbrev{
-			{Name: "tuple", Text: "λf:M. λg:M. (0,λj:num. COND(j=0,(f,g),junk))"},
-			{Name: "identity tuple", Text: "λf:M. «tuple»(f,C.identity(C.source(f)))"},
-		},
 	}, func(
 		b *Argument,
 		C *Expr[CategoryOps[A, M]],
@@ -2794,7 +2684,7 @@ var cechZeroCochainCoordinates = cechZeroCochainCoordinatesThm{family.Add(regist
 			"the basic tuple restricts to the chosen leg",
 			"«identity tuple»(f)∈overlap_tuples(C,S,0) ∧ "+
 				"overlap_source(C,«identity tuple»(f))=C.source(f) ∧ "+
-				"overlap_pull(C,«identity tuple»(f),g)=«tuple»(f,g)",
+				"overlap_pull(C,«identity tuple»(f),g)=«leg tuple»(f,g)",
 			By(given, cech_complex.OverlapZeroTupleIdentityPull.At(C, S, f, g)))
 		b.Show(
 			"a natural cochain restricts its value at the identity tuple along the leg",
@@ -2806,7 +2696,7 @@ var cechZeroCochainCoordinates = cechZeroCochainCoordinatesThm{family.Add(regist
 // tuple of every member agree everywhere.
 var cechZeroCochainDetermined = cechZeroCochainDeterminedThm{family.Add(registry.ProofEntry{
 	Name: "cechZeroCochainDetermined",
-	Key:  "prop_1b212471990642",
+	Key:  "prop_874e693314ca239b",
 	Build: family.Theorem(Statement{
 		Binders: "∀C:category_ops(A,M). " +
 			"∀F:(A→module_ops(B,D)). " +
@@ -2821,10 +2711,6 @@ var cechZeroCochainDetermined = cechZeroCochainDeterminedThm{family.Add(registry
 			"∀f:M. f∈S ⇒ α(«identity tuple»(f))=β(«identity tuple»(f))",
 		},
 		Conclusion: "α=β",
-		Abbrev: Abbrev{
-			{Name: "tuple", Text: "λf:M. λg:M. (0,λj:num. COND(j=0,(f,g),junk))"},
-			{Name: "identity tuple", Text: "λf:M. «tuple»(f,C.identity(C.source(f)))"},
-		},
 	}, func(
 		b *Argument,
 		C *Expr[CategoryOps[A, M]],
@@ -2855,7 +2741,7 @@ var cechZeroCochainDetermined = cechZeroCochainDeterminedThm{family.Add(registry
 						member, leg := f.TermAs[M]("fst(snd(t,0))"), f.TermAs[M]("snd(snd(t,0))")
 						shape := f.Have(
 							"the tuple is determined by the member and its single leg",
-							"t=«tuple»(fst(snd(t,0)),snd(snd(t,0))) ∧ "+
+							"t=«leg tuple»(fst(snd(t,0)),snd(snd(t,0))) ∧ "+
 								"fst(snd(t,0))∈S ∧ "+
 								"snd(snd(t,0))∈C.morphisms ∧ "+
 								"C.target(snd(snd(t,0)))=C.source(fst(snd(t,0)))",
@@ -2889,15 +2775,11 @@ var cechZeroCochainDetermined = cechZeroCochainDeterminedThm{family.Add(registry
 // the single leg of the refined factorization.
 var cechRefinedIdentityTuple = cechRefinedIdentityTupleThm{family.Add(registry.ProofEntry{
 	Name: "cechRefinedIdentityTuple",
-	Key:  "prop_cddec6c69abb0353",
+	Key:  "prop_5a3a96ce949716c8",
 	Build: family.Theorem(Statement{
 		Binders:    "∀C:category_ops(A,M). ∀S T:set(M). ∀ρ:(M→prod(M,M)). ∀f:M.",
 		Hypotheses: []string{"category(C)", "site_refinement(C,S,T,ρ)", "f∈T"},
-		Conclusion: "overlap_refine(C,ρ,«identity tuple»(f))=«tuple»(fst(ρ(f)),snd(ρ(f)))",
-		Abbrev: Abbrev{
-			{Name: "tuple", Text: "λf:M. λg:M. (0,λj:num. COND(j=0,(f,g),junk))"},
-			{Name: "identity tuple", Text: "λf:M. «tuple»(f,C.identity(C.source(f)))"},
-		},
+		Conclusion: "overlap_refine(C,ρ,«identity tuple»(f))=«leg tuple»(fst(ρ(f)),snd(ρ(f)))",
 	}, func(
 		b *Argument,
 		C *Expr[CategoryOps[A, M]],
@@ -2932,7 +2814,8 @@ var cechRefinedIdentityTuple = cechRefinedIdentityTupleThm{family.Add(registry.P
 				Fwd(pairs.Fst),
 				Fwd(projection),
 				Fwd(pairs.PairEq),
-				Fwd(index)),
+				Fwd(index),
+				Fwd(carrier.TupleSingleDef)),
 			SplitConj(Case(
 				"the degree stays zero",
 				Refl()), Case(
@@ -3152,23 +3035,8 @@ var CechTermKernelPreimage = cechTermKernelPreimageThm{family.Add(registry.Proof
 		b *Arrow[overlapTuple, E],
 		exact, arrows, cochain, killed Fact,
 	) {
-		sequence := a.Conjuncts(
-			a.Unfolded(exact, site.SiteShortExactDef),
-			"F' is a sheaf of modules",
-			"F is a sheaf of modules",
-			"F'' is a sheaf of modules",
-			"i is a map of presheaves",
-			"p is a map of presheaves",
-			"over each object i is injective with image the kernel of p",
-			"p is locally onto")
-		kernel := a.Have(
-			"F' is a presheaf of modules",
-			"module_site_presheaf(R, C, F', res')",
-			By(sequence[0], site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime)))
-		category := a.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(kernel), site.SitePresheafDef))
+		kernel := site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(exact))
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(kernel)).AsFact()
 		objectwise := a.Have(
 			"over the source of a tuple of degree n the sequence is exact",
 			Statement{
@@ -3192,7 +3060,7 @@ var CechTermKernelPreimage = cechTermKernelPreimageThm{family.Add(registry.Proof
 						category,
 						in,
 						cech_complex.OverlapSourceObject.At(C, S, n, t),
-						sequence[5].At(c.TermAs[A]("overlap_source(C, t)"))))
+						site.ShortExactAtObjects.Read(exact).AsFact().At(c.TermAs[A]("overlap_source(C, t)"))))
 			}))
 		injective := a.Have(
 			"i is injective over the sources of the tuples",
@@ -3257,7 +3125,7 @@ var CechTermKernelPreimage = cechTermKernelPreimageThm{family.Add(registry.Proof
 			By(
 				kernel,
 				arrows,
-				sequence[3],
+				site.ShortExactInclusion.Read(exact),
 				injective,
 				cochain,
 				preimages,
@@ -3710,15 +3578,9 @@ var cechConnectingPullbackWitness = cechConnectingPullbackWitnessThm{family.Add(
 			hypotheses[10],
 			hypotheses[11],
 			hypotheses[12]
-		exact := a.Conjuncts(
-			a.Unfolded(shortExactSequence, site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion map",
-			"the quotient map",
-			"objectwise injectivity and exactness",
-			"local surjectivity")
+		kernelSheaf := site.ShortExactSubSheaf.Read(shortExactSequence).AsFact()
+		middleSheaf := site.ShortExactSheaf.Read(shortExactSequence).AsFact()
+		quotientSheaf := site.ShortExactQuotientSheaf.Read(shortExactSequence).AsFact()
 		cat := a.Have(
 			"the site is a category",
 			"category(C)",
@@ -3730,12 +3592,9 @@ var cechConnectingPullbackWitness = cechConnectingPullbackWitnessThm{family.Add(
 					"module_site_presheaf(R,C,F,res) ∧ "+
 					"module_site_presheaf(R,C,F'',res'')",
 				By(
-					exact[0],
-					exact[1],
-					exact[2],
-					site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime),
-					site.ModuleSiteSheafDef.At(R, C, J, F, res),
-					site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime))),
+					site.ModuleSheafPresheaf.Read(kernelSheaf),
+					site.ModuleSheafPresheaf.Read(middleSheaf),
+					site.ModuleSheafPresheaf.Read(quotientSheaf))),
 			"the kernel presheaf",
 			"the middle presheaf",
 			"the quotient presheaf")
@@ -3744,7 +3603,7 @@ var cechConnectingPullbackWitness = cechConnectingPullbackWitnessThm{family.Add(
 		pulled0 := a.Have(
 			"the refined lift is supported in degree zero",
 			"«pull m»(b)∈«cech»(T).terms(0)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 			By(
 				cat,
 				originalCoverArrows,
@@ -3758,7 +3617,7 @@ var cechConnectingPullbackWitness = cechConnectingPullbackWitnessThm{family.Add(
 				"    R,F''(U),restrict_module(complex_module(«quotient complex»,0),cocycles(«quotient complex»,0)),«augmentation»)",
 			By(
 				coverage,
-				exact[2],
+				quotientSheaf,
 				object,
 				originalCover,
 				cech_complex.CechZero.At(R, C, J, FDoublePrime, resDoublePrime, U, S)))
@@ -3815,7 +3674,7 @@ var cechConnectingPullbackWitness = cechConnectingPullbackWitnessThm{family.Add(
 		square := a.Have(
 			"refinement commutes with the middle differential",
 			"«pull m»(«cech»(S).d(0,b))=«cech»(T).d(0,«pull m»(b))",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexDifferentialDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexDifferential)),
 			By(
 				presheaf[1],
 				originalCoverArrows,
@@ -4153,12 +4012,9 @@ var cechConnectingWitnessAgreement = cechConnectingWitnessAgreementThm{family.Ad
 					"module_site_presheaf(R,C,F,res) ∧ "+
 					"module_site_presheaf(R,C,F'',res'')",
 				By(
-					kernelSheaf,
-					middleSheaf,
-					quotientSheaf,
-					site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime),
-					site.ModuleSiteSheafDef.At(R, C, J, F, res),
-					site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime))),
+					site.ModuleSheafPresheaf.Read(kernelSheaf),
+					site.ModuleSheafPresheaf.Read(middleSheaf),
+					site.ModuleSheafPresheaf.Read(quotientSheaf))),
 			"the kernel presheaf",
 			"the middle presheaf",
 			"the quotient presheaf")
@@ -4238,7 +4094,7 @@ var cechConnectingWitnessAgreement = cechConnectingWitnessAgreementThm{family.Ad
 		injectiveTerm := b.Have(
 			"the inclusion of degree-one cochains is injective",
 			"injective_on(«kernel cech»(W).terms(1),«i map»(W))",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 			By(tuplewise, cech_complex.CechDegreeMapInjective.At(C, FPrime, resPrime, F, W, i, one)))
 		exactZero := b.Have(
 			"the quotient kernel in degree zero is in the image of the inclusion",
@@ -4261,11 +4117,10 @@ var cechConnectingWitnessAgreement = cechConnectingWitnessAgreementThm{family.Ad
 						raw,
 						Fwd(chain_complex.ComplexModuleDef),
 						Fwd(module_record.ModZeroDef),
-						Fwd(cech_complex.SiteCechComplexDef),
-						Fwd(chain_complex.ComplexTermsDef))))
+						Fwd(cech_complex.SiteCechComplexTerms))))
 				e.Show(
 					"lift the kernel cochain through the inclusion",
-					Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+					Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 					By(
 						shortExactSequence,
 						commonData[0],
@@ -4593,12 +4448,9 @@ var CechConnectingWitnessExists = cechConnectingWitnessExistsThm{family.Add(regi
 					"module_site_presheaf(R,C,F,res) ∧ "+
 					"module_site_presheaf(R,C,F'',res'')",
 				By(
-					kernelSheaf,
-					middleSheaf,
-					quotientSheaf,
-					site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime),
-					site.ModuleSiteSheafDef.At(R, C, J, F, res),
-					site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime))),
+					site.ModuleSheafPresheaf.Read(kernelSheaf),
+					site.ModuleSheafPresheaf.Read(middleSheaf),
+					site.ModuleSheafPresheaf.Read(quotientSheaf))),
 			"the kernel presheaf",
 			"the middle presheaf",
 			"the quotient presheaf")
@@ -4646,7 +4498,7 @@ var CechConnectingWitnessExists = cechConnectingWitnessExistsThm{family.Add(regi
 		support := b.Have(
 			"the lift is supported in degree zero",
 			"b∈«cech»(S).terms(0)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 			By(lift[1]))
 		augKills := b.Have(
 			"the quotient differential kills the augmented section",
@@ -4668,7 +4520,7 @@ var CechConnectingWitnessExists = cechConnectingWitnessExistsThm{family.Add(regi
 		dbIn := b.Have(
 			"the differential is a degree-one natural cochain",
 			"«cech»(S).d(0,b)∈site_cech_terms(C,F,res,S,1)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexDifferentialDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexDifferential)),
 			By(
 				arrows,
 				pre[1],
@@ -4702,7 +4554,7 @@ var CechConnectingWitnessExists = cechConnectingWitnessExistsThm{family.Add(regi
 		term1 := b.Have(
 			"the kernel preimage is supported in degree one",
 			"c∈«kernel cech»(S).terms(1)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 			By(from))
 		tuplewise := b.Have(
 			"over the source of a tuple of degree two the inclusion is injective",
@@ -4727,7 +4579,7 @@ var CechConnectingWitnessExists = cechConnectingWitnessExistsThm{family.Add(regi
 		injective := b.Have(
 			"the inclusion in degree two is injective",
 			"injective_on(«kernel cech»(S).terms(2),«i map»(S))",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 			By(tuplewise, cech_complex.CechDegreeMapInjective.At(C, FPrime, resPrime, F, S, i, two)))
 		kernel := b.Have(
 			"the inclusion has no kernel in degree two",
@@ -5141,15 +4993,7 @@ var cechConnectingOperations = cechConnectingOperationsThm{family.Add(registry.P
 			"injectivity in every degree",
 			"the inclusion maps to zero",
 			"the preimage rule")
-		seq := b.Conjuncts(
-			b.Unfolded(shortExactSequence, site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion",
-			"the quotient",
-			"section exactness",
-			"local surjectivity")
+		quotientSheaf := site.ShortExactQuotientSheaf.Read(shortExactSequence).AsFact()
 		zero, one := b.Ctx().Nat(0), b.Ctx().Nat(1)
 		succ := b.Have(
 			"one is the successor of zero",
@@ -5162,7 +5006,7 @@ var cechConnectingOperations = cechConnectingOperationsThm{family.Add(registry.P
 				coverage,
 				baseObject,
 				cover,
-				seq[2],
+				quotientSheaf,
 				cech_complex.CechZero.At(R, C, J, FDoublePrime, resDoublePrime, U, S),
 				module_homomorphism.ModuleIsomorphismDef))
 		p0 := b.Have(
@@ -5339,31 +5183,18 @@ var cechConnectingLinear = cechConnectingLinearThm{family.Add(registry.ProofEntr
 			"the short exact sequence",
 			"the base object")
 		shortExactSequence, baseObject := hypotheses[1], hypotheses[2]
-		seq := b.Conjuncts(
-			b.Unfolded(shortExactSequence, site.SiteShortExactDef),
-			"the kernel sheaf",
-			"the middle sheaf",
-			"the quotient sheaf",
-			"the inclusion",
-			"the quotient",
-			"section exactness",
-			"local surjectivity")
+		kernelSheaf := site.ShortExactSubSheaf.Read(shortExactSequence).AsFact()
+		quotientPresheaf := site.ModuleSheafPresheaf.Read(
+			site.ShortExactQuotientSheaf.Read(shortExactSequence))
 		pres := b.Have(
 			"the kernel and quotient are module presheaves",
 			"module_site_presheaf(R,C,F',res') ∧ module_site_presheaf(R,C,F'',res'')",
-			By(
-				seq[0],
-				seq[2],
-				site.ModuleSiteSheafDef.At(R, C, J, FPrime, resPrime),
-				site.ModuleSiteSheafDef.At(R, C, J, FDoublePrime, resDoublePrime)))
+			By(site.ModuleSheafPresheaf.Read(kernelSheaf), quotientPresheaf))
 		source := b.Have(
 			"the quotient sections at the base form a module",
 			"module_on(R,F''(U))",
-			By(pres, baseObject, site.ModuleSitePresheafDef.At(R, C, FDoublePrime, resDoublePrime)))
-		ring := b.Have(
-			"the scalar ring is commutative",
-			"comm_ring_on(R)",
-			By(pres, site.ModuleSitePresheafDef.At(R, C, FDoublePrime, resDoublePrime)))
+			By(baseObject, site.ModulePresheafModule.Read(quotientPresheaf).AsFact().At(U)))
+		ring := site.ModulePresheafRing.Read(quotientPresheaf)
 		unit := b.Have(
 			"one belongs to the scalar carrier",
 			"R.one∈R.carrier",

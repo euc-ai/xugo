@@ -13,7 +13,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/homogeneous_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_encoding"
 	"github.com/euc-ai/xugo/library/registry"
@@ -23,7 +22,7 @@ import (
 // closed field M into another, N, the ideal the forms P(0), …, P(r − 1) over M
 // generate is prime exactly when the ideal their carried forms generate over N
 // is. Both fields are infinite (finite_field.ClosedFieldInfinite) and, being
-// fields, integral domains (integral_domain.FieldIntegralDomain), and a carried
+// fields, integral domains (field.FieldIntegralDomain), and a carried
 // form is a form of the same degree (homogeneous_polynomial.CarriedForm), so on
 // either side homogeneous_polynomial.FormIdealPrimeCriterion reads primality as
 // conditions on the coefficients of the forms: 1 is no combination of them
@@ -179,12 +178,12 @@ var FormIdealPrimeDescent = formIdealPrimeDescentThm{family.Add(registry.ProofEn
 				GroupPremises(
 					infiniteN,
 					carriedForms,
-					homogeneous_polynomial.FormIdealPrimeCriterion.Read(integral_domain.FieldIntegralDomain.Read(N)).At(
+					homogeneous_polynomial.FormIdealPrimeCriterion.Read(field.FieldIntegralDomain.Read(N)).At(
 						n, r, carried)).Rw(),
 				GroupPremises(
 					infiniteM,
 					forms,
-					homogeneous_polynomial.FormIdealPrimeCriterion.Read(integral_domain.FieldIntegralDomain.Read(M)).At(
+					homogeneous_polynomial.FormIdealPrimeCriterion.Read(field.FieldIntegralDomain.Read(M)).At(
 						n, r, P)).Rw(),
 				unit.Rw(),
 				Simp(Fwd(factors)),

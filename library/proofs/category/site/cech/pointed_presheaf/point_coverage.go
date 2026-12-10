@@ -93,12 +93,7 @@ var PointSurjectiveCoverage = pointSurjectiveCoverageThm{family.Add(registry.Pro
 				"into U",
 				"N is finite",
 				"N decomposes the pairs of S with g adjoined fibrewise")
-			push := arg.Conjuncts(
-				arg.Unfolded(assumptions[0], site_points.SiteCopresheafDef),
-				"C is a category",
-				"pushing forward lands over the target",
-				"the identity pushes each point to itself",
-				"pushing forward along a composite pushes twice")
+			push := site_points.CopresheafPushes.Read(assumptions[0]).AsFact()
 			fibre := arg.Conjuncts(
 				arg.Unfolded(assumptions[5], OverlapFibreDecompositionDef),
 				"N decomposes the tuples of degree one",
@@ -158,7 +153,7 @@ var PointSurjectiveCoverage = pointSurjectiveCoverageThm{family.Add(registry.Pro
 					pushed := b.Have(
 						"x pushed along g lies over U",
 						"a(g, x) ∈ P(U)",
-						By(Normalized, push[1].At(g, x), assumptions[2], assumptions[3], over))
+						By(Normalized, push.At(g, x), assumptions[2], assumptions[3], over))
 					_, _, lift := b.Obtain2As[M, Z](
 						"the pushed point lifts along a member f of S",
 						"∃f:M. ∃y:Z. f ∈ S ∧ y ∈ P(C.source(f)) ∧ a(f, y) = a(g, x)",

@@ -354,10 +354,7 @@ var GodementUnitInjective = godementUnitInjectiveThm{family.Add(registry.ProofEn
 			"the module sheaf",
 			"the site object")
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
-		presheaf := b.Have(
-			"the sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(h[2], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		presheaf := site.ModuleSheafPresheaf.Read(h[2])
 		term := b.TermAs[ModuleOps[B, treeClass]]("«termZero»")
 		linear := b.Have(
 			"the Godement unit is linear",
@@ -590,25 +587,16 @@ var GodementUnitRestriction = godementUnitRestrictionThm{family.Add(registry.Pro
 			"the coefficient presheaf",
 			"the site arrow",
 			"the original section")
-		cat := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(hs[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(hs[0])
 		ends := b.Have(
 			"the endpoints of the arrow are objects",
 			"C.source(f)∈C.objects ∧ C.target(f)∈C.objects",
 			By(hs[3], category.MorphismEnds.Read(cat).AsFact().At(f)))
 		carriers := site.ModulePresheafSets.Read(hs[2])
-		carrierLaws := b.Conjuncts(
-			b.Unfolded(carriers, site.SitePresheafDef),
-			"the carrier category",
-			"restriction preserves sections",
-			"identity restriction",
-			"composite restriction")
 		restrictedSection := b.Have(
 			"the restricted value is a source section",
 			"res(f,s)∈F(C.source(f)).carrier",
-			By(hs[3], hs[4], carrierLaws[1].At(f, s)))
+			By(hs[3], hs[4], site.PresheafRestricts.Read(carriers).AsFact().At(f, s)))
 		source, target := b.TermAs[A]("C.source(f)"), b.TermAs[A]("C.target(f)")
 		targetUnit := b.TermAs[treeClass]("«unitAt»(C.target(f),s)")
 		sourceSection := b.TermAs[D]("res(f,s)")
@@ -647,11 +635,7 @@ var GodementUnitRestriction = godementUnitRestrictionThm{family.Add(registry.Pro
 		carries := b.Have(
 			"a lift over the source pushes to a lift over the target",
 			"∀q:prod(I,Z). q∈godement_lifts(X,P,C.source(f)) ⇒ «pushLift»(f,q)∈godement_lifts(X,P,C.target(f))",
-			By(
-				lifts,
-				hs[3],
-				site_points.SiteCopresheafDef.At(C, b.TermAs[Fun[A, Set[pointLift]]]("godement_lifts(X,P)"),
-					b.TermAs[Fun2[M, pointLift, pointLift]]("«pushLift»"))))
+			By(hs[3], site_points.CopresheafPushes.Read(lifts)))
 		values := b.Have(
 			"restricting a family of section germs gives the germs of the restricted section",
 			"«germRestriction»(f,«unitFamily»(C.target(f),s))=«unitFamily»(C.source(f),res(f,s))",

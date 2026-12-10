@@ -123,6 +123,38 @@ var PowerSumClauses = powerSumClausesThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// LinearFactorBinomial — the reciprocal linear factor at r is the binomial
+// 1 − rT of the polynomial chapter: both are one at 0, minus r at 1 and zero
+// beyond.
+var LinearFactorBinomial = linearFactorBinomialThm{family.Add(registry.ProofEntry{
+	Name: "LinearFactorBinomial",
+	Key:  "prop_7db5de5d51fcc35e",
+	Build: family.Theorem(
+		"∀r:complex. «linearFactor»(r) = basis_vector(0) - r • basis_vector(1)",
+		func(arg *Argument, r *Expr[Complex]) {
+			arg.Do(Simp(
+				Fwd(vec_space.VecSubDef),
+				Fwd(vec_space.VecScalarMulDef),
+				Fwd(vec_space.BasisVectorDef)), Funext())
+			arg.FixAs[Nat]("j")
+			notZero := arg.Unless(
+				arg.TermAs[Bool]("j = 0"),
+				"both constant coefficients are one, the variable term vanishing at zero",
+				Given(func(arg *Argument, isZero Fact) {
+					arg.Do(ByArith(isZero))
+				}))
+			notOne := arg.Unless(
+				arg.TermAs[Bool]("j = 1"),
+				"both linear coefficients are minus r, the constant term vanishing at one",
+				Given(func(arg *Argument, isOne Fact) {
+					arg.Do(ByArith(notZero, isOne))
+				}))
+			arg.Show(
+				"all higher coefficients vanish",
+				ByArith(notZero, notOne))
+		}),
+})}
+
 // ReciprocalLinearConvolution — multiplication by the reciprocal linear factor
 // 1 − rT takes a coefficient p(n) to p(n) − r·p(n − 1), the second term absent
 // at n = 0: the factor is the binomial 1 − rT of the polynomial chapter.
@@ -133,32 +165,9 @@ var ReciprocalLinearConvolution = reciprocalLinearConvolutionThm{family.Add(regi
 		"∀r:complex. ∀p:(num → complex). ∀n:num. "+
 			"    polynomial_mul(«linearFactor»(r), p, n) = p(n) + COND(1 ≤ n, -(r * p(n - 1)), &0)",
 		func(arg *Argument, r *Expr[Complex], p *Arrow[Nat, Complex], n *Expr[Nat]) {
-			binomial := arg.Have(
-				"the factor is the binomial 1 − rT, coefficient by coefficient",
-				"«linearFactor»(r) = basis_vector(0) - vec_scalar_mul(complex_mul, r, basis_vector(1))",
-				Simp(Fwd(vec_space.VecSubDef), Fwd(vec_space.VecScalarMulDef), Fwd(vec_space.BasisVectorDef)),
-				Funext(),
-				Derive(func(arg *Argument) {
-					arg.FixAs[Nat]("j")
-					notZero := arg.Unless(
-						arg.TermAs[Bool]("j = 0"),
-						"both constant coefficients are one, the variable term vanishing at zero",
-						Given(func(arg *Argument, isZero Fact) {
-							arg.Do(ByArith(isZero))
-						}))
-					notOne := arg.Unless(
-						arg.TermAs[Bool]("j = 1"),
-						"both linear coefficients are minus r, the constant term vanishing at one",
-						Given(func(arg *Argument, isOne Fact) {
-							arg.Do(ByArith(notZero, isOne))
-						}))
-					arg.Show(
-						"all higher coefficients vanish",
-						ByArith(notZero, notOne))
-				}))
-			arg.Do(binomial.Rw())
 			arg.Show(
-				"read the binomial's convolution at degree one",
+				"the factor is the binomial 1 − rT, whose convolution is read at degree one",
+				Simp(Fwd(LinearFactorBinomial)),
 				By(
 					set_basic.InUniv.Inst[Complex](),
 					polynomial.BinomialConvolution.Read(complex_field.CommRingOn).AsFact().At(
@@ -167,30 +176,20 @@ var ReciprocalLinearConvolution = reciprocalLinearConvolutionThm{family.Add(regi
 })}
 
 // ReciprocalLinearGeometricInverse — a reciprocal linear factor times its
-// geometric series is one: its positive coefficients are consecutive powers
-// whose difference vanishes, while the constant coefficient is one.
+// geometric series is one: the factor is the binomial 1 − rT, which its
+// geometric series inverts over every commutative ring.
 var ReciprocalLinearGeometricInverse = reciprocalLinearGeometricInverseThm{family.Add(registry.ProofEntry{
 	Name: "ReciprocalLinearGeometricInverse",
 	Key:  "prop_3f1658ca9c22276e",
 	Build: family.Theorem(
 		"∀r:complex. polynomial_mul(«linearFactor»(r), «geometric»(r)) = basis_vector(0)",
 		func(arg *Argument, r *Expr[Complex]) {
-			arg.Do(Funext())
-			arg.FixAs[Nat]("n")
-			arg.Do(Simp(Fwd(ReciprocalLinearConvolution), Fwd(vec_space.BasisVectorDef)))
-			nonzero := arg.Unless(
-				arg.TermAs[Bool]("n = 0"),
-				"the constant coefficient of the product is the zeroth power, one",
-				Given(func(arg *Argument, isZero Fact) {
-					arg.Do(ByArith(isZero, comm_monoid.MonoidPowDef))
-				}))
-			index := arg.Have(
-				"a positive index is the successor of its predecessor",
-				"1 ≤ n ∧ suc(n - 1) = n",
-				ByArith(nonzero))
 			arg.Show(
-				"consecutive powers cancel in every positive coefficient",
-				ByArith(nonzero, index, comm_monoid.MonoidPowDef))
+				"the factor is the binomial 1 − rT, which the geometric series of r inverts",
+				Simp(Fwd(LinearFactorBinomial)),
+				By(
+					set_basic.InUniv.Inst[Complex](),
+					formal_series.GeometricSeriesInverse.Read(complex_field.CommRingOn).AsFact().At(r)))
 		}),
 })}
 
@@ -232,77 +231,20 @@ var ReciprocalDenominatorInverse = reciprocalDenominatorInverseThm{family.Add(re
 
 // ReciprocalLinearRecurrence — a reciprocal linear factor has the negative
 // powers of its reciprocal root as its counting sequence, past the zero at
-// n = 0: that sequence is one minus the geometric inverse, and the factor times
-// it is the factor minus one.
+// n = 0: the factor is the binomial 1 − rT, whose counting sequence that is over
+// every commutative ring.
 var ReciprocalLinearRecurrence = reciprocalLinearRecurrenceThm{family.Add(registry.ProofEntry{
 	Name: "ReciprocalLinearRecurrence",
 	Key:  "prop_f56b03100665851",
-	Build: family.Sections(
+	Build: family.Theorem(
 		"∀r:complex. series_recurrence(complex_ring, «linearFactor»(r), «linearCounts»(r))",
-		func(ctx *Script, headline string) *GoalStackNode {
-			eulerLinear := ctx.Lemma(
-				"∀r:complex. (λn:num. &n * «linearFactor»(r, n)) = «linearFactor»(r) - basis_vector(0)",
-				func(arg *Argument, r *Expr[Complex]) {
-					arg.Do(Simp(Fwd(vec_space.VecSubDef), Fwd(vec_space.BasisVectorDef)), Funext())
-					arg.FixAs[Nat]("n")
-					notZero := arg.Unless(
-						arg.TermAs[Bool]("n = 0"),
-						"the Euler derivative and the subtraction of the unit both kill the constant coefficient",
-						Given(func(arg *Argument, isZero Fact) {
-							arg.Do(ByArith(isZero))
-						}))
-					notOne := arg.Unless(
-						arg.TermAs[Bool]("n = 1"),
-						"the Euler derivative fixes the linear coefficient, to which the unit contributes nothing",
-						Given(func(arg *Argument, isOne Fact) {
-							arg.Do(ByArith(notZero, isOne))
-						}))
-					arg.Show(
-						"all other coefficients vanish",
-						ByArith(notZero, notOne))
-				})
-			counts := ctx.Lemma(
-				"∀r:complex. «linearCounts»(r) = basis_vector(0) - «geometric»(r)",
-				func(arg *Argument, r *Expr[Complex]) {
-					arg.Do(Simp(Fwd(vec_space.VecSubDef), Fwd(vec_space.BasisVectorDef)), Funext())
-					arg.FixAs[Nat]("n")
-					nonzero := arg.Unless(
-						arg.TermAs[Bool]("n = 0"),
-						"the unit cancels the geometric series' constant coefficient",
-						Given(func(arg *Argument, isZero Fact) {
-							arg.Do(ByArith(isZero, comm_monoid.MonoidPowDef))
-						}))
-					arg.Show(
-						"at a positive index the unit vanishes and the negative power remains",
-						ByArith(nonzero))
-				})
-			return ctx.Theorem(headline, func(arg *Argument, r *Expr[Complex]) {
-				arg.Do(Simp(
-					Fwd(formal_series.RecurrenceEuler.Read(complex_field.CommRingOn)),
-					Fwd(complex_field.AddPowOne),
-					Fwd(set_basic.InUniv),
-					Fwd(eulerLinear)))
-				linear := arg.TermAs[Fun[Nat, Complex]]("«linearFactor»(r)")
-				unit := arg.TermAs[Fun[Nat, Complex]]("basis_vector(0)")
-				geometric := arg.TermAs[Fun[Nat, Complex]]("«geometric»(r)")
-				rightUnit := arg.Have(
-					"multiplication by the constant unit leaves the factor unchanged",
-					"polynomial_mul(«linearFactor»(r), basis_vector(0)) = «linearFactor»(r)",
-					By(
-						set_basic.InUniv.Inst[Complex](),
-						polynomial.PolynomialOneMul.Read(complex_field.CommRingOn).At(linear),
-						polynomial.PolynomialMulComm.Read(complex_field.CommRingOn).At(linear, unit)))
-				arg.Do(Simp(Fwd(counts)))
-				arg.Show(
-					"distribute the product over unit minus geometric inverse",
-					By(
-						rightUnit,
-						set_basic.InUniv.Inst[Complex](),
-						At(ReciprocalLinearGeometricInverse, r),
-						polynomial.PolynomialMulComm.Read(complex_field.CommRingOn).At(
-							arg.TermAs[Fun[Nat, Complex]]("basis_vector(0) - «geometric»(r)"), linear),
-						polynomial.PolynomialMulSub.Read(complex_field.CommRingOn).At(linear, unit, geometric)))
-			})
+		func(arg *Argument, r *Expr[Complex]) {
+			arg.Show(
+				"the factor is the binomial 1 − rT, which has the negative powers of r as its counts",
+				Simp(Fwd(LinearFactorBinomial)),
+				By(
+					set_basic.InUniv.Inst[Complex](),
+					formal_series.RecurrenceLinearFactor.Read(complex_field.CommRingOn).AsFact().At(r)))
 		}),
 })}
 

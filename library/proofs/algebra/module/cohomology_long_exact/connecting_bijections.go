@@ -35,7 +35,6 @@ var CoconnectingZero = coconnectingZeroThm{family.Add(registry.ProofEntry{
 					"    cohomology_module(Q'', n), "+
 					"    cohomology_module(Q', n + 1), "+
 					"    coconnecting_hom(Q', Q, i, p, n))",
-				Simp(Fwd(cochain_complex.CohomologyModuleDef)),
 				By(CoconnectingHom.Read(S)))
 			a.Show(
 				"a linear map keeps the zero",
@@ -65,7 +64,6 @@ var CoconnectingInjective = coconnectingInjectiveThm{family.Add(registry.ProofEn
 					"    cohomology_module(Q'', n), "+
 					"    cohomology_module(Q', n + 1), "+
 					"    coconnecting_hom(Q', Q, i, p, n))",
-				Simp(Fwd(cochain_complex.CohomologyModuleDef)),
 				By(CoconnectingHom.Read(S)))
 			trivial := a.Have(
 				"the middle has the zero class alone in degree n",
@@ -164,7 +162,6 @@ var CoconnectingIsomorphism = coconnectingIsomorphismThm{family.Add(registry.Pro
 					"    cohomology_module(Q'', n), "+
 					"    cohomology_module(Q', n + 1), "+
 					"    coconnecting_hom(Q', Q, i, p, n))",
-				Simp(Fwd(cochain_complex.CohomologyModuleDef)),
 				By(CoconnectingHom.Read(S)))
 			a.Show(
 				"a linear map that is one-to-one and onto",
@@ -205,7 +202,6 @@ var CoconnectingVanishing = coconnectingVanishingThm{family.Add(registry.ProofEn
 					"    cohomology_module(Q'', n), "+
 					"    cohomology_module(Q', n + 1), "+
 					"    coconnecting_hom(Q', Q, i, p, n))",
-				Simp(Fwd(cochain_complex.CohomologyModuleDef)),
 				By(CoconnectingHom.Read(S)))
 			injective := a.Have(
 				"the connecting map is one-to-one on the classes of the quotient",
@@ -334,7 +330,6 @@ var CohomologyProjectionOnto = cohomologyProjectionOntoThm{family.Add(registry.P
 					"    cohomology_module(Q'', n), "+
 					"    cohomology_module(Q', n + 1), "+
 					"    coconnecting_hom(Q', Q, i, p, n))",
-				Simp(Fwd(cochain_complex.CohomologyModuleDef)),
 				By(CoconnectingHom.Read(S)))
 			trivial := a.Have(
 				"the subcomplex has the zero class alone in degree n + 1",
@@ -361,7 +356,7 @@ var CohomologyProjectionOnto = cohomologyProjectionOntoThm{family.Add(registry.P
 					"cohomology(Q'', n)",
 				Simp(Fwd(set_basic.Extension)),
 				Simp(Fwd(group_homomorphism.InKernel)),
-				By(Normalized, maps))
+				By(maps))
 			a.Show(
 				"the image of the projection is that kernel",
 				By(kernel, a.Unfolded(CoLongExactQuotient.Read(S).At(n), module_homomorphism.ExactAtDef)))

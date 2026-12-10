@@ -4,7 +4,6 @@ package riemannian
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/manifold/manifold_embedding"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_manifold"
 	"github.com/euc-ai/xugo/library/proofs/manifold/tangent"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
@@ -164,21 +163,30 @@ var ImmersionMetric = immersionMetricThm{family.Add(registry.ProofEntry{
 			"coordinate differential applied to v, which is positive for nonzero v by immersion."),
 })}
 
-var CompactMetricExists = compactMetricExistsThm{family.Add(registry.ProofEntry{
-	Name: "CompactMetricExists",
-	Key:  "prop_b464ac35fb85f484",
+var RiemannianMetricExists = riemannianMetricExistsThm{family.Add(registry.ProofEntry{
+	Name: "RiemannianMetricExists",
+	Key:  "prop_a8aae0b8d63ad319",
 	Deps: []registry.EntryLike{
-		ImmersionMetric,
-		manifold_embedding.CompactSmoothEmbedding,
-		smooth_manifold.EmbeddingDef,
+		smooth_manifold.LocallyFiniteSmoothPartition,
+		MetricConvexCombination,
+		MetricDef,
 	},
 	Build: family.Card(Statement{
 		Binders:    "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)).",
-		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)", "compact_in(T, ⋃T)"},
+		Hypotheses: []string{"smooth_manifold⟨n⟩(T, 𝒜)"},
 		Conclusion: "∃g:(prod(set(A), A → num → real) → (num → real) → num → num → real). " +
 			"    riemannian_metric⟨n⟩(T, 𝒜, g)",
 	},
-		"Take a Euclidean embedding of the compact manifold and its immersion "+
-			"metric. Only this existence argument uses the embedding; all subsequent "+
-			"frame and connection laws apply to an arbitrary supplied metric."),
+		"Weight the coordinate Euclidean metrics by a partition of unity subordinate to the atlas: "+
+			"LocallyFiniteSmoothPartition on the chart domains gives a weight for each domain, locally "+
+			"finitely many nonzero, and a chart of 𝒜 is chosen on each. In a compatible chart c the "+
+			"matrix is the weighted sum of the Gram matrices of the transitions from c to the chosen "+
+			"charts: near each point a finite sum of smooth, symmetric, compatible terms (MetricDef), "+
+			"positive definite because the weights are nonnegative and one of them is positive there, "+
+			"the two-term case being MetricConvexCombination. Every frame and connection law applies "+
+			"to an arbitrary supplied metric; only this existence argument reads the partition."),
+	Reading: "No compactness is asked. Positive definiteness at a point comes from one weight " +
+		"being positive there and the transition Jacobian being invertible, which compatible_chart's " +
+		"smoothness both ways gives. On the empty manifold any family is a metric, and for n = 0 the " +
+		"positivity clause is vacuous, the zero vector being the only vector of dimension 0.",
 })}

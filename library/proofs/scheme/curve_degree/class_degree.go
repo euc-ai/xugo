@@ -12,7 +12,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -278,7 +278,7 @@ var ClassDegreeHomomorphism = classDegreeHomomorphismThm{family.Add(registry.Pro
 				picGroup,
 				products,
 				integers,
-				int_real_lift.AddGroupOn,
+				int_ring.AddGroupOn,
 				group_homomorphism.GroupHomomorphism.At(
 					pic, a.TermAs[group.GroupOps[Int]]("additive_group(int_ring)"), degree)))
 		kernel := a.Have(

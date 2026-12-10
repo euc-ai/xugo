@@ -108,13 +108,6 @@
       zero above, and H<sup>1</sup> the n-torsion of Pic<sup>0</sup>, with no Jacobian.</p>
       <code>scheme/etale/curve/curve_etale_cohomology.EtaleCohomologyOfCurve</code>
     </a>
-    <a class="card" href="corpus/member/simplicial/kan_fibration/ExactAtTotal">
-      <span class="area">Homotopy theory</span>
-      <h3>The exact sequence of a Kan fibration</h3>
-      <p>The higher homotopy groups of a Kan complex, and the long exact sequence of a
-      fibration through its fibre, total space and base.</p>
-      <code>simplicial/kan_fibration.ExactAtTotal</code>
-    </a>
     <a class="card" href="corpus/member/simplicial/quasi_category/KanIffHomotopyGroupoid">
       <span class="area">Higher categories</span>
       <h3>Joyal's theorem</h3>
@@ -122,12 +115,19 @@
       groupoid.</p>
       <code>simplicial/quasi_category.KanIffHomotopyGroupoid</code>
     </a>
-    <a class="card" href="corpus/member/vector/euclidean_topology/BrouwerCube">
+    <a class="card" href="corpus/member/vector/jordan_curve/JordanCurve">
       <span class="area">Topology</span>
-      <h3>Brouwer's fixed point theorem</h3>
-      <p>A continuous map of the cube [0, 1]<sup>n</sup> into itself has a fixed point, by
-      Kuhn's combinatorial lemma on a labelled grid.</p>
-      <code>vector/euclidean_topology.BrouwerCube</code>
+      <h3>The Jordan curve theorem</h3>
+      <p>The complement of a simple closed curve in the plane consists of two open
+      path-connected regions, one of them bounded, each with the curve as its frontier.</p>
+      <code>vector/jordan_curve.JordanCurve</code>
+    </a>
+    <a class="card" href="corpus/member/manifold/manifold_critical_point/ManifoldSard">
+      <span class="area">Differential topology</span>
+      <h3>Sard's theorem</h3>
+      <p>The critical values of a smooth map between manifolds of any dimensions form a
+      null set, reduced chart by chart to Sard's theorem in Euclidean space.</p>
+      <code>manifold/manifold_critical_point.ManifoldSard</code>
     </a>
     <a class="card" href="corpus/member/probability/martingale/optional_stopping/OptionalStoppingDominated">
       <span class="area">Probability</span>
@@ -627,7 +627,7 @@ a.Show(
       const share = theorems > 0 ? done / theorems : 1;
       const link = document.createElementNS(NS, "a");
       link.setAttribute("class", "blk");
-      link.setAttribute("href", `corpus/?family=${encodeURIComponent(n.family)}`);
+      link.setAttribute("href", `corpus/family/${n.family.split("/").map(encodeURIComponent).join("/")}`);
       link.appendChild(block(n.x, n.y, n.w, layout.block, "open"));
       if (share > 0) link.appendChild(block(n.x, n.y, n.w * share, layout.block, "done"));
       svg.appendChild(link);

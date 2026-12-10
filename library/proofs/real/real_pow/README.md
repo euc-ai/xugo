@@ -95,6 +95,7 @@ Public member map:
 | `PowOne` | x¹ = x |
 | `PowTwo` | x² = x · x |
 | `OfNumPow` | (&m)ⁿ = &(nat_pow(m, n)) — stated power-first, like every entry above; ℤ's twin spells the mirror |
+| `NegOnePowAlternatingSign` | (−&1)ⁿ = alternating_sign(&1, real_neg, n) — the alternating signs of ℝ, 1 negated n times: `comm_ring.NegOnePowAlternatingSign` read at ℝ |
 | `PowAdd` | $x^{m+n} = x^m \cdot x^n$ |
 | `PowPow` | $(x^m)^n = x^{m \cdot n}$ |
 | `MulPowDistrib` | (x·y)ⁿ = xⁿ · yⁿ |

@@ -9,7 +9,6 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cohomology_long_exact"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/sheaf_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
@@ -48,18 +47,14 @@ var CurveCohomologyTrivialIffExact = curveCohomologyTrivialIffExactThm{family.Ad
 		n *Expr[Nat],
 		sheaf, object Fact,
 	) {
-		coverage := a.Have(
-			"the étale site of the curve is a coverage",
-			"coverage(«etaleSite», «etaleCovers»)",
-			By(curve_etale_site.CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
+		coverage := curve_etale_site.EtaleSiteCoverage.Read(x)
 		complex := a.Have(
 			"the sections of the Godement resolution of G over U form a cochain complex",
 			"cochain_complex(int_ring, «godement»(G, U))",
 			By(
 				coverage,
 				object,
-				sheaf,
-				site.ModuleSiteSheafDef,
+				site.ModuleSheafPresheaf.Read(sheaf),
 				site_points.ConservativePointsArePoints.Read(curve_etale_site.EtalePlacesConservative.Read(x)),
 				At(
 					godement_complex.GodementComplexes,
@@ -115,10 +110,7 @@ var EtaleCohomologyOfUnits = etaleCohomologyOfUnitsThm{family.Add(registry.Proof
 		},
 	}, func(a *Argument, x Fact, U *Expr[siteObject], n *Expr[Nat], object, two Fact) {
 		points := curve_etale_site.EtalePlacesConservative.Read(x)
-		coverage := a.Have(
-			"the étale site of the curve is a coverage",
-			"coverage(«etaleSite», «etaleCovers»)",
-			By(curve_etale_site.CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
+		coverage := curve_etale_site.EtaleSiteCoverage.Read(x)
 		short := a.Have(
 			"the divisor sequence gives a short exact sequence of the "+
 				"complexes of sections of the Godement resolutions over U",

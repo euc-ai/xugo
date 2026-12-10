@@ -122,6 +122,37 @@ func (th binomialConvolutionReading[Car0]) At[Type0 TypePhantom](c *Member[Type0
 	return WithMembers(th.fact.At(c, d, n, f), c)
 }
 
+type binomialOverThm struct{ entry *registry.ProofEntry }
+
+func (th binomialOverThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th binomialOverThm) DepName() string { return th.entry.Name }
+
+func (th binomialOverThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th binomialOverThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th binomialOverThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], c Typed[Type0], d Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, c, d)
+}
+
+type binomialOverReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th binomialOverReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th binomialOverThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) binomialOverReading[Car0] {
+	return binomialOverReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th binomialOverReading[Car0]) At[Type0 TypePhantom](c *Member[Type0, Car0], d Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(c, d), c)
+}
+
 type coefficientInThm struct{ entry *registry.ProofEntry }
 
 func (th coefficientInThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1322,6 +1353,34 @@ func (th polynomialFiniteSupportThm) At[Type0 TypePhantom](zero Typed[Type0], k 
 	return th.Inst[Type0]().At(zero, k, p)
 }
 
+type polynomialMapDegreeThm struct{ entry *registry.ProofEntry }
+
+func (th polynomialMapDegreeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th polynomialMapDegreeThm) DepName() string { return th.entry.Name }
+
+func (th polynomialMapDegreeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th polynomialMapDegreeThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th polynomialMapDegreeThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], z Typed[Type0], w Typed[Type1], c Typed[Set[Type0]], p Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, z, w, c, p)
+}
+
+type polynomialMapDegreeReading struct{ fact Fact }
+
+func (th polynomialMapDegreeReading) AsFact() Fact { return th.fact }
+
+func (th polynomialMapDegreeThm) Read(instance any) polynomialMapDegreeReading {
+	return polynomialMapDegreeReading{fact: Read(th.entry, instance)}
+}
+
+func (th polynomialMapDegreeReading) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], w Typed[Type1]) Fact {
+	return th.fact.At(f, w)
+}
+
 type polynomialMapNonzeroThm struct{ entry *registry.ProofEntry }
 
 func (th polynomialMapNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
@@ -2261,6 +2320,37 @@ func (th seriesMulInThm) Read[S interface {
 
 func (th seriesMulInReading[Car0]) At[Type0 TypePhantom](p, q Typed[Fun[Nat, Type0]], n Typed[Nat]) Fact {
 	return th.fact.At(p, q, n)
+}
+
+type seriesMulMonoidOnThm struct{ entry *registry.ProofEntry }
+
+func (th seriesMulMonoidOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th seriesMulMonoidOnThm) DepName() string { return th.entry.Name }
+
+func (th seriesMulMonoidOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th seriesMulMonoidOnThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th seriesMulMonoidOnThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(R)
+}
+
+type seriesMulMonoidOnReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th seriesMulMonoidOnReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th seriesMulMonoidOnReading[Car0]) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th seriesMulMonoidOnReading[Car0]) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th seriesMulMonoidOnThm) Read[S interface {
+	proof.StructurePhantom
+	comm_ring.CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) seriesMulMonoidOnReading[Car0] {
+	return seriesMulMonoidOnReading[Car0]{fact: Read(th.entry, instance)}
 }
 
 type truncateBelowThm struct{ entry *registry.ProofEntry }

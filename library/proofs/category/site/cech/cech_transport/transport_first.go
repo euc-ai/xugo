@@ -1516,12 +1516,7 @@ var transportFirstIdentityOnCarriers = transportFirstIdentityOnCarriersThm{famil
 								category.LeftUnit.Read(category0).AsFact().At(f),
 								category.RightUnit.Read(category0).AsFact().At(f)))
 					})))))
-		restriction := a.Conjuncts(
-			a.Unfolded(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef),
-			"C is a category",
-			"restriction keeps sections",
-			"the identity restricts to the identity",
-			"restrictions compose")[2]
+		restriction := site.ReadPresheaf(a, site.ModulePresheafSets.Read(presheaf).AsFact()).Fix
 		undone := a.Have(
 			"restricting ψ of a section along the identity gives the section",
 			"∀W:A. ∀x:D. W ∈ C.objects ∧ x ∈ F(W).carrier ⇒ res(C.identity(W), ψ(W, x)) = x",
@@ -1529,7 +1524,7 @@ var transportFirstIdentityOnCarriers = transportFirstIdentityOnCarriersThm{famil
 				W, x := c.FixAs[A]("W"), c.FixAs[D]("x")
 				c.Show(
 					"ψ and the identity both fix x",
-					By(c.Assume(), sections.At(W, x), restriction.At(W, x)))
+					By(Normalized, c.Assume(), sections.At(W, x), restriction.At(W, x)))
 			}))
 		a.Show(
 			"an automorphism with the identities as natural transformation fixes the class",
@@ -2357,33 +2352,15 @@ var transportFirstCechConnecting = transportFirstCechConnectingThm{family.Add(re
 				Read(site_isomorphism.SiteTransportSections, transportL).At(U),
 				module_homomorphism.ModuleIsomorphismDef,
 				module_homomorphism.HomIn))
-		source := a.Conjuncts(
-			a.Unfolded(sourceExact, site.SiteShortExactDef),
-			"F is a sheaf",
-			"K is a sheaf",
-			"L is a sheaf",
-			"i is a map of presheaves",
-			"p is a map of presheaves",
-			"over each object i is one-to-one with image the kernel of p",
-			"p is onto locally")
-		target := a.Conjuncts(
-			a.Unfolded(targetExact, site.SiteShortExactDef),
-			"F' is a sheaf",
-			"K' is a sheaf",
-			"L' is a sheaf",
-			"i' is a map of presheaves",
-			"p' is a map of presheaves",
-			"over each object i' is one-to-one with image the kernel of p'",
-			"p' is onto locally")
 		presheaves := a.Have(
 			"F, K and L are presheaves of modules",
 			"module_site_presheaf(R, C, F, res) ∧ "+
 				"module_site_presheaf(R, C, K, r) ∧ "+
 				"module_site_presheaf(R, C, L, v)",
 			By(
-				a.Unfolded(source[0], site.ModuleSiteSheafDef),
-				a.Unfolded(source[1], site.ModuleSiteSheafDef),
-				a.Unfolded(source[2], site.ModuleSiteSheafDef)))
+				site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(sourceExact)),
+				site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(sourceExact)),
+				site.ModuleSheafPresheaf.Read(site.ShortExactQuotientSheaf.Read(sourceExact))))
 		S, c, witness := a.Obtain2As[Set[M], Co](
 			"x has a connecting witness: a cocycle c on a covering family S with a lift",
 			"∃S:set(M). ∃c:(prod(num, num → prod(M, M)) → D). "+
@@ -2460,12 +2437,13 @@ var transportFirstCechConnecting = transportFirstCechConnectingThm{family.Add(re
 			"c ∈ site_cech_terms(C, F, res, S, 1) ∧ b ∈ site_cech_terms(C, K, r, S, 0)",
 			By(
 				w[1],
-				a.Simplified(m[0], Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+				m[0],
+				cech_complex.SiteCechComplexTerms.At(R, C, K, r, S),
 				cech_complex.CechCocycleTerms.At(R, C, F, res, S, one, c)))
 		liftPrime := a.Have(
 			"the transport of b is a 0-cochain of K'",
 			"«transported K»(S, 0, b) ∈ «image middle»(S).terms(0)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 			By(
 				transportK,
 				family0,
@@ -2493,7 +2471,7 @@ var transportFirstCechConnecting = transportFirstCechConnectingThm{family.Add(re
 			By(
 				transportK,
 				family0,
-				target[4],
+				site.ShortExactProjection.Read(targetExact),
 				projection,
 				terms,
 				At(
@@ -2540,7 +2518,7 @@ var transportFirstCechConnecting = transportFirstCechConnectingThm{family.Add(re
 			By(
 				transport,
 				family0,
-				target[3],
+				site.ShortExactInclusion.Read(targetExact),
 				inclusion,
 				terms,
 				At(

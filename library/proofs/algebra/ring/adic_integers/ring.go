@@ -20,7 +20,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
@@ -114,7 +114,7 @@ var AdicIntegerCommRing = adicIntegerCommRingThm{family.Add(registry.ProofEntry{
 						Fwd(ringDef),
 						Fwd(AdicIntegerRingDef),
 						Fwd(int_congruence.RemOfSumReducedSummand),
-						Fwd(int_real_lift.AddAssoc)),
+						Fwd(int_ring.AddAssoc)),
 					Basic()),
 				Case(
 					"zero acts as the identity at every coordinate",
@@ -126,7 +126,7 @@ var AdicIntegerCommRing = adicIntegerCommRingThm{family.Add(registry.ProofEntry{
 						k := b.FixAs[Nat]("k")
 						b.Show(
 							"reducing the coordinate of a member fixes it",
-							Simp(Fwd(AdicIntegerRingDef), Fwd(int_real_lift.AddLeftIdentity)),
+							Simp(Fwd(AdicIntegerRingDef), Fwd(int_ring.AddLeftIdentity)),
 							By(
 								Normalized,
 								member,
@@ -139,12 +139,12 @@ var AdicIntegerCommRing = adicIntegerCommRingThm{family.Add(registry.ProofEntry{
 						Fwd(ringDef),
 						Fwd(AdicIntegerRingDef),
 						Fwd(int_congruence.RemOfSumReducedSummand),
-						Fwd(int_real_lift.AddLeftInverse),
+						Fwd(int_ring.AddLeftInverse),
 						Fwd(int_div_rem.ZeroRem)),
 					Basic()),
 				Case(
 					"addition commutes at every level",
-					Simp(Fwd(ringDef), Fwd(AdicIntegerRingDef), Fwd(int_real_lift.AddSym)),
+					Simp(Fwd(ringDef), Fwd(AdicIntegerRingDef), Fwd(int_ring.AddSym)),
 					Basic()),
 				Case(
 					"the ring's one lies in the carrier",
@@ -184,7 +184,7 @@ var AdicIntegerCommRing = adicIntegerCommRingThm{family.Add(registry.ProofEntry{
 					})),
 				Case(
 					"multiplication commutes at every level",
-					Simp(Fwd(ringDef), Fwd(AdicIntegerRingDef), Fwd(int_real_lift.MulSym)),
+					Simp(Fwd(ringDef), Fwd(AdicIntegerRingDef), Fwd(int_ring.MulSym)),
 					Basic()),
 				Case(
 					"multiplication associates after reduction",
@@ -192,7 +192,7 @@ var AdicIntegerCommRing = adicIntegerCommRingThm{family.Add(registry.ProofEntry{
 						Fwd(ringDef),
 						Fwd(AdicIntegerRingDef),
 						Fwd(int_congruence.RemOfProductReducedFactor),
-						Fwd(int_real_lift.MulAssoc)),
+						Fwd(int_ring.MulAssoc)),
 					Basic()),
 				Case(
 					"one acts as the identity at every coordinate",
@@ -207,7 +207,7 @@ var AdicIntegerCommRing = adicIntegerCommRingThm{family.Add(registry.ProofEntry{
 							Simp(
 								Fwd(AdicIntegerRingDef),
 								Fwd(int_congruence.RemOfProductReducedFactor),
-								Fwd(int_real_lift.MulLeftIdentity)),
+								Fwd(int_ring.MulLeftIdentity)),
 							By(
 								Normalized,
 								member,
@@ -221,7 +221,7 @@ var AdicIntegerCommRing = adicIntegerCommRingThm{family.Add(registry.ProofEntry{
 						Fwd(AdicIntegerRingDef),
 						Fwd(int_congruence.RemOfSumReducedSummand),
 						Fwd(int_congruence.RemOfProductReducedFactor),
-						Fwd(int_real_lift.LeftDistrib)),
+						Fwd(int_ring.LeftDistrib)),
 					Basic()),
 				Case(
 					"subtraction adds the negative at every level",
@@ -229,7 +229,7 @@ var AdicIntegerCommRing = adicIntegerCommRingThm{family.Add(registry.ProofEntry{
 						Fwd(ringDef),
 						Fwd(AdicIntegerRingDef),
 						Fwd(int_congruence.RemOfSumReducedSummand),
-						Fwd(int_real_lift.SubAddNeg)),
+						Fwd(int_ring.SubAddNeg)),
 					Basic()),
 			))
 	}),

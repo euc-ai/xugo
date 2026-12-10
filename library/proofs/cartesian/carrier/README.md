@@ -95,6 +95,9 @@ junk; on a tuple padded with a default that f fixes, the composite
 - **MapDelete**, **TakeDelete**, **TakeBeforeDelete** — the map commutes
   with deletion at i ≤ n, a deletion inside a prefix is the prefix of the
   deletion, and a prefix that ends at or before i is not touched.
+- **EntrywisePrepend**, **EntrywiseDelete** — applying f to every entry
+  commutes with putting an entry in front, f(x) going in front of the
+  image, and with deleting an entry, at any index and for any f.
 - **SingleEntry**, **TakeZero**, **TakeTake** (tuple_entries.go) — the
   one-tuple reads its entry at 0, the prefix of length 0 is the empty
   chain, and the prefix of length i of the prefix of length j ≥ i is the

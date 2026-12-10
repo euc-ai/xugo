@@ -12,6 +12,7 @@ Members marked card are stated without a proof yet. To read the exact statements
 |---|---|---|
 | `EtaleGenericFibreDef` | definition | The functor to the étale site of the function field: an object to its function field, a morphism to its map of functions. |
 | `CurveEtaleSite` | theorem | The site of the geometric curve is a coverage whose overlaps decompose; the curve is its terminal object, with the curve's function field and closed points. |
+| `EtaleSiteCoverage` | theorem | The covering families of the étale site of the geometric curve are a coverage. |
 | `OverlapComponents` | theorem | The overlaps of a finite family of morphisms into one object decompose in every degree into finitely many components, whose closed points are the tuples of points of the members over one point. |
 | `EtalePlacesConservative` | theorem | The valuation rings of the ambient field that contain a chart of the curve are points of the site and form a conservative family. |
 | `GenericFibreCovers` | theorem | Taking function fields is a functor to the étale site of the function field that carries covering families to covering families and identifies the Čech cohomology of a presheaf that depends only on the function field; where it is injective on the family it carries decompositions to decompositions and identifies the complexes. |

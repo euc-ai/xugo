@@ -19,14 +19,16 @@ var familyCNF []byte
 // series operations read.
 // The table names the compound terms the chapter's statements share: the
 // recurrence's positive indices, the polynomials 1 − T and 1 − Tᵈ in the
-// polynomial chapter's basis, the numeral n, which is n ones summed in the
-// ring, and the Euler derivative, which weights the n-th coefficient by that
-// numeral. The last two read the ring under the name R the statements bind.
+// polynomial chapter's basis, the geometric sum 1 + T + … + Tᵈ⁻¹, and the
+// Euler derivative, which weights the n-th coefficient by the numeral n, n
+// ones summed in the ring (the polynomial chapter's «numeral»). The last two
+// read the ring under the name R the statements bind.
 var family = registry.NewFamily("algebra/ring/polynomial/formal_series", familyCNF).WithOuterAbbrev(
 	polynomial.ChapterAbbrev).WithAbbrev(Abbrev{
 	{Name: "indices", Text: "λj:num. {i:num | 0 < i ∧ i ≤ j}"},
 	{Name: "1−T", Text: "basis_vector(0) - basis_vector(1)"},
 	{Name: "1−Tᵈ", Text: "λd:num. basis_vector(0) - basis_vector(d)"},
+	{Name: "1+…+Tᵈ⁻¹", Text: "λd:num. λn:num. COND(n < d, R.one, R.zero)"},
 	{Name: "euler", Text: "λf:(num → A). λn:num. monoid_pow(R.add, R.zero, R.one, n) * f(n)"},
 })
 

@@ -12,7 +12,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/first_cech_sequence"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
@@ -174,8 +173,8 @@ var RootsOfUnityFirstInclusion = rootsOfUnityFirstInclusionThm{family.Add(regist
 				"    «powerMap»(n))",
 			By(
 				prime,
+				curve_etale_site.EtaleSiteCoverage.Read(curveFact),
 				curve_etale_site.CurveEtaleSite.Read(curveFact),
-				cech_complex.DecomposableCoverageDef,
 				curve_etale_sheaves.KummerSequenceExact.Read(curveFact).At(n)))
 		sequence := a.Conjuncts(
 			a.Have(

@@ -71,25 +71,12 @@ var GlueSectionPreimages = glueSectionPreimagesThm{family.Add(registry.ProofEntr
 			"the local preimages")
 		coverage, sourceSheaf, targetSheaf, sheafMap := facts[0], facts[1], facts[2], facts[3]
 		injective, section, localPreimages := facts[4], facts[6], facts[8]
-		covers := b.Conjuncts(
-			b.Unfolded(coverage, CoverageDef),
-			"the category",
-			"covering arrows",
-			"identities",
-			"pullbacks",
-			"composite coverings")
-		cat, arrowsInto := covers[0], covers[1]
+		cat := CoverageCategory.Read(coverage).AsFact()
+		arrowsInto := CoverageArrows.Read(coverage).AsFact()
 		components := SheafMapLinear.Read(sheafMap).AsFact()
 		natural := SheafMapNatural.Read(sheafMap).AsFact()
-		source := b.Conjuncts(
-			b.Unfolded(sourceSheaf, ModuleSiteSheafDef),
-			"the source presheaf of modules",
-			"the sheaf of source carriers")
-		target := b.Conjuncts(
-			b.Unfolded(targetSheaf, ModuleSiteSheafDef),
-			"the target presheaf of modules",
-			"the sheaf of target carriers")
-		sourceCarriers, targetCarriers := source[1], target[1]
+		sourceCarriers := ModuleSheafSets.Read(sourceSheaf).AsFact()
+		targetCarriers := ModuleSheafSets.Read(targetSheaf).AsFact()
 		sourceLaws := b.Conjuncts(
 			b.Unfolded(sourceCarriers, SiteSheafDef),
 			"a presheaf",

@@ -11,17 +11,13 @@ package int_embed
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/int_num/internal/intvocab"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_monus"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
-	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
-	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
-	"github.com/euc-ai/xugo/library/proofs/real/real_sup_inf"
-	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -42,83 +38,6 @@ import (
 // repeating the ± analysis: the two quantifier exchanges below —
 // ForallNonneg cites it, ExistsNonneg cites ForallNonneg — and the
 // section of num_of_int below.
-
-// Image — every integer is a natural or the negation of one.
-//
-// The one member of the transport group that is not a lift, because it
-// cannot be: its content is exactly what ℤ has and ℝ lacks. int is
-// carved out of ℝ by the predicate "x is &n or -&n for some n", and
-// this theorem is that predicate read back through the type bijection —
-// the surjectivity clause of the sentence the transport group states,
-// ℤ = &ℕ ∪ -&ℕ.
-//
-// The headline splits the existential across the disjunction —
-// (∃n. x = &n) ∨ (∃n. x = -&n) — rather than the prenex
-// ∃n. (x = -&n ∨ x = &n). Same proposition; this is the form that says
-// "every integer is a natural or minus one".
-//
-// The argument is one sentence: the real representing x is ±&n, and
-// either way the equation transports back into ℤ because `real_of_int`
-// is injective. Both facts come from int_construction, the chapter that
-// carves ℤ out of ℝ. The two directions differ only in which bridge
-// carries the right-hand side across, so each is a section here and the
-// top is their disjunction.
-var Image = imageThm{family.Add(registry.ProofEntry{
-	Name: "Image",
-	Key:  "prop_a05e38db1893a235",
-	Build: family.Sections("∀x:int. (∃n:num. x = &n) ∨ (∃n:num. x = int_neg(&n))",
-		func(ctx *Script, headline string) *GoalStackNode {
-			v := ops(ctx)
-			realT := MakeType("real")
-			intT := MakeType("int")
-			ctx.Const("real_of_int", MakeFun(intT, realT))
-			ctx.Const("real_neg", MakeFun(realT, realT))
-			ctx.Const("real_of_num", MakeFun(NumType, realT))
-
-			// Each bridge reads its representative equation back through
-			// injectivity, using the embedding and negation bridges.
-			minus := ctx.Lemma(Statement{
-				Binders: "∀x:int. ∀n:num.",
-				Hypotheses: []string{
-					"real_of_int(x) = real_neg(real_of_num(n))",
-				},
-				Conclusion: "x = int_neg(&n)",
-			},
-				func(a *Argument, x, n Term, representative Fact) {
-					embedN := v.Embed(n)
-					a.Show(
-						"x = -&n: both bridges rewrite -&n's representative, leaving an "+
-							"equation between representatives that injectivity reads back in ℤ",
-						By(
-							representative,
-							At(int_construction.OfNumBridge, n),
-							At(int_construction.NegBridge, embedN),
-							int_construction.RepresentativeInjective),
-					)
-				})
-
-			plus := ctx.Lemma(Statement{
-				Binders: "∀x:int. ∀n:num.",
-				Hypotheses: []string{
-					"real_of_int(x) = real_of_num(n)",
-				},
-				Conclusion: "x = &n",
-			},
-				func(a *Argument, x, n Term, representative Fact) {
-					a.Show(
-						"x = &n: one bridge suffices, &n being its own representative",
-						By(representative, At(int_construction.OfNumBridge, n), int_construction.RepresentativeInjective),
-					)
-				})
-
-			return ctx.Theorem(headline, func(a *Argument, x Term) {
-				a.Show(
-					"x's representative is ±&n for some n, and whichever "+
-						"it is, the matching bridge hands back that disjunct",
-					By(At(int_construction.RepresentativeIsPlusMinusNat, x), minus, plus))
-			})
-		}),
-})}
 
 // EmbedNonneg — the image of & is nonnegative.
 //
@@ -177,7 +96,7 @@ var OfNumExists = ofNumExistsThm{family.Add(registry.ProofEntry{
 				// pm is the ± alternative `Image` offers at x; n is the
 				// natural it is stated over, and the same n witnesses the
 				// goal whichever branch turns out to hold.
-				n, pm := a.Unpack(At(Image, x))
+				n, pm := a.Unpack(At(int_construction.Image, x))
 				embedN := v.Embed(n)
 				a.Take(n) // ⊢ x = &n
 
@@ -189,7 +108,7 @@ var OfNumExists = ofNumExistsThm{family.Add(registry.ProofEntry{
 				below := a.Have(
 					"&n ≤ &0 — x = -&n is nonnegative, so &n is nonpositive",
 					le(embedN, embedZero),
-					By(Normalized, pm, nonneg, At(int_real_lift.NegNonneg, embedN)))
+					By(Normalized, pm, nonneg, At(int_ring.NegNonneg, embedN)))
 
 				// &0 ≤ &n at this n. A premise, not a step: EmbedNonneg is
 				// already proved, so grounding it is a value operation.
@@ -198,14 +117,14 @@ var OfNumExists = ofNumExistsThm{family.Add(registry.ProofEntry{
 				atZero := a.Have(
 					"antisymmetry against those two bounds pins n's image at &0",
 					MakeProp(embedN.Eq(embedZero)),
-					By(below, above, At(int_real_lift.LessEqAntisym, embedN, embedZero)))
+					By(below, above, At(int_ring.LessEqAntisym, embedN, embedZero)))
 
 				// The minus branch has run out of room: with n's image at &0
 				// the two branches name the same integer, and what is left is
 				// computation with the equations already established.
 				a.Show(
 					"so the branches coincide: x = -&n = -&0 = &0 = &n",
-					Cite(int_real_lift.NegZero),
+					Cite(int_ring.NegZero),
 					pm.Rw(),     // ⊢ x = &n  ↦  -&n = &n
 					atZero.Rw(), // ↦ -&0 = &0, which is the cited fact
 					TrivialNormalized())
@@ -376,8 +295,8 @@ var Discrete = discreteThm{family.Add(registry.ProofEntry{
 						MakeProp(intLe.Apply(zero, diff)),
 						By(
 							lt,
-							At(int_real_lift.LessEqOfLessThan, x, y), // x < y ⇒ x ≤ y
-							int_real_lift.SubNonneg))
+							At(int_ring.LessEqOfLessThan, x, y), // x < y ⇒ x ≤ y
+							int_ring.SubNonneg))
 
 					n, gap := a.Obtain(
 						"so it is the image of a natural",
@@ -388,7 +307,7 @@ var Discrete = discreteThm{family.Add(registry.ProofEntry{
 					sum := a.Have(
 						"y sits &n₀ above x",
 						MakeProp(y.Eq(v.IntPlus.Apply(eN, x))),
-						By(gap, At(int_real_lift.EqSubRightAdd, y, x, eN))) // y - x = &n₀ ⇔ y = &n₀ + x
+						By(gap, At(int_ring.EqSubRightAdd, y, x, eN))) // y - x = &n₀ ⇔ y = &n₀ + x
 
 					pos := a.Have(
 						"and n₀ is positive — a zero gap would refute the strict pair",
@@ -396,8 +315,8 @@ var Discrete = discreteThm{family.Add(registry.ProofEntry{
 						By(
 							lt,
 							sum,
-							At(int_real_lift.AddSym, eN, x), // &n₀ + x = x + &n₀
-							At(int_real_lift.LessThanSelfAddRight, x, eN), // x < x + &n₀ ⇔ &0 < &n₀
+							At(int_ring.AddSym, eN, x),               // &n₀ + x = x + &n₀
+							At(int_ring.LessThanSelfAddRight, x, eN), // x < x + &n₀ ⇔ &0 < &n₀
 							OfNumLt))
 
 					a.Show(
@@ -405,10 +324,10 @@ var Discrete = discreteThm{family.Add(registry.ProofEntry{
 						By(
 							pos,
 							sum,
-							At(nat_order.OneLessEqIffPos, n), // 1 ≤ n₀ ⇔ 0 < n₀
-							At(OfNumLe, oneNat, n),           // &1 ≤ &n₀ ⇔ 1 ≤ n₀
-							At(int_real_lift.LessEqAddRight, one, eN, x), // &1 + x ≤ &n₀ + x ⇔ &1 ≤ &n₀
-							At(int_real_lift.AddSym, x, one)))            // x + &1 = &1 + x
+							At(nat_order.OneLessEqIffPos, n),        // 1 ≤ n₀ ⇔ 0 < n₀
+							At(OfNumLe, oneNat, n),                  // &1 ≤ &n₀ ⇔ 1 ≤ n₀
+							At(int_ring.LessEqAddRight, one, eN, x), // &1 + x ≤ &n₀ + x ⇔ &1 ≤ &n₀
+							At(int_ring.AddSym, x, one)))            // x + &1 = &1 + x
 				})
 			a.Backward(
 				"x is strictly below x + &1, and y is at or beyond it",
@@ -417,17 +336,16 @@ var Discrete = discreteThm{family.Add(registry.ProofEntry{
 						"chain x < x + &1 ≤ y",
 						By(
 							reaches,
-							At(int_real_lift.LessThanSelfAddRight, x, one), // x < x + &1 ⇔ &0 < &1
-							int_real_lift.ZeroLessThanOne,
-							At(int_real_lift.LessThanLessEqTrans, x, xNext, y)))
+							At(int_ring.LessThanSelfAddRight, x, one), // x < x + &1 ⇔ &0 < &1
+							int_ring.ZeroLessThanOne,
+							At(int_ring.LessThanLessEqTrans, x, xNext, y)))
 				})
 		}),
 })}
 
 // DiscreteFlipped — the same law in the flipped vocabulary. `>` and
 // `≥` are defined as the flips of `<` and `≤`, so this row is Discrete
-// at (y, x) read through the two defining readings GreaterIffLess and
-// GreaterEqIffLessEq.
+// at (y, x) read through the two definitions, IntGtDef and IntGeDef.
 var DiscreteFlipped = discreteFlippedThm{family.Add(registry.ProofEntry{
 	Name: "DiscreteFlipped",
 	Key:  "prop_9f9010803037338e",
@@ -440,8 +358,8 @@ var DiscreteFlipped = discreteFlippedThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"unflip both comparisons; what remains is Discrete",
 				By(
-					At(int_construction.GreaterIffLess, x, y),         // x > y ⇔ y < x
-					At(int_construction.GreaterEqIffLessEq, x, yNext), // x ≥ y + &1 ⇔ y + &1 ≤ x
+					At(int_construction.IntGtDef, x, y),     // x > y ⇔ y < x
+					At(int_construction.IntGeDef, x, yNext), // x ≥ y + &1 ⇔ y + &1 ≤ x
 					Discrete))
 		}),
 })}
@@ -454,8 +372,6 @@ var DiscreteFlipped = discreteFlippedThm{family.Add(registry.ProofEntry{
 // section below), and discreteness turns "d is nonzero of known sign"
 // into the scaling step &1 ≤ ±d. The climb x < &n then scales to
 // x < &n · (±d) = (±&n) · d, and ±&n is the multiplier asked for.
-// The seed descended to ℝ and cited its Archimedean axiom; nothing
-// here leaves ℤ.
 var Archimedean = archimedeanThm{family.Add(registry.ProofEntry{
 	Name: "Archimedean",
 	Key:  "prop_eeb65672302868ff",
@@ -479,7 +395,7 @@ var Archimedean = archimedeanThm{family.Add(registry.ProofEntry{
 			// the next one serves, and above -&n the very first does.
 			cofinal := ctx.Lemma("∀x:int. ∃n:num. x < &n",
 				func(a *Argument, x Term) {
-					n, pm := a.Unpack(At(Image, x)) // x = &n₀ ∨ x = -&n₀
+					n, pm := a.Unpack(At(int_construction.Image, x)) // x = &n₀ ∨ x = -&n₀
 					eN := v.Embed(n)
 					negEN := neg.Apply(eN)
 
@@ -492,11 +408,11 @@ var Archimedean = archimedeanThm{family.Add(registry.ProofEntry{
 									"chain -&n₀ ≤ &0 < &1",
 									By(
 										isMinus,
-										At(int_real_lift.NegNonneg, negEN), // -&n₀ ≤ &0 ⇔ &0 ≤ --&n₀
-										At(int_real_lift.NegNeg, eN),       // --&n₀ = &n₀
-										At(EmbedNonneg, n),                 // &0 ≤ &n₀
-										int_real_lift.ZeroLessThanOne,
-										At(int_real_lift.LessEqLessThanTrans, negEN, zero, one)))
+										At(int_ring.NegNonneg, negEN), // -&n₀ ≤ &0 ⇔ &0 ≤ --&n₀
+										At(int_ring.NegNeg, eN),       // --&n₀ = &n₀
+										At(EmbedNonneg, n),            // &0 ≤ &n₀
+										int_ring.ZeroLessThanOne,
+										At(int_ring.LessEqLessThanTrans, negEN, zero, one)))
 							})),
 						RightHolds(
 							"x = &n₀: the next natural is strictly above it",
@@ -531,21 +447,21 @@ var Archimedean = archimedeanThm{family.Add(registry.ProofEntry{
 								By(
 									pos,
 									At(Discrete, zero, d), // &0 < d ⇔ &0 + &1 ≤ d
-									int_real_lift.AddLeftIdentity))
+									int_ring.AddLeftIdentity))
 
 							scaled := a.Have(
 								"so multiplying the bound &n₀ by d does not shrink it",
 								MakeProp(intLe.Apply(eN, v.IntMul(eN, d))),
 								By(
 									oneLe,
-									At(EmbedNonneg, n), // &0 ≤ &n₀
-									At(int_real_lift.LessEqMulLeft, eN, one, d), // &0 ≤ &n₀ ∧ &1 ≤ d ⇒ &n₀ * &1 ≤ &n₀ * d
-									int_real_lift.MulRightIdentity))
+									At(EmbedNonneg, n),                     // &0 ≤ &n₀
+									At(int_ring.LessEqMulLeft, eN, one, d), // &0 ≤ &n₀ ∧ &1 ≤ d ⇒ &n₀ * &1 ≤ &n₀ * d
+									int_ring.MulRightIdentity))
 
 							a.Take(eN)
 							a.Show(
 								"chain x < &n₀ ≤ &n₀ * d",
-								By(above, scaled, At(int_real_lift.LessThanLessEqTrans, x, eN, v.IntMul(eN, d))))
+								By(above, scaled, At(int_ring.LessThanLessEqTrans, x, eN, v.IntMul(eN, d))))
 						})
 					a.Otherwise(
 						"d negative: the same climb, scaled by -d and paid for with a negated multiplier",
@@ -555,21 +471,17 @@ var Archimedean = archimedeanThm{family.Add(registry.ProofEntry{
 							negPos := a.Have(
 								"-d is positive — the sign trichotomy has nowhere else to go",
 								MakeProp(intLt.Apply(zero, negD)),
-								By(notPos, nonzero, At(int_real_lift.LessThanNegTotal, d)))
+								By(notPos, nonzero, At(int_ring.LessThanNegTotal, d)))
 
 							oneLe := a.Have(
 								"&1 ≤ -d, by the same discreteness step",
 								MakeProp(intLe.Apply(one, negD)),
-								By(negPos, At(Discrete, zero, negD), int_real_lift.AddLeftIdentity))
+								By(negPos, At(Discrete, zero, negD), int_ring.AddLeftIdentity))
 
 							scaled := a.Have(
 								"so &n₀ ≤ &n₀ * -d",
 								MakeProp(intLe.Apply(eN, v.IntMul(eN, negD))),
-								By(
-									oneLe,
-									At(EmbedNonneg, n),
-									At(int_real_lift.LessEqMulLeft, eN, one, negD),
-									int_real_lift.MulRightIdentity))
+								By(oneLe, At(EmbedNonneg, n), At(int_ring.LessEqMulLeft, eN, one, negD), int_ring.MulRightIdentity))
 
 							a.Take(neg.Apply(eN))
 							a.Show(
@@ -577,9 +489,9 @@ var Archimedean = archimedeanThm{family.Add(registry.ProofEntry{
 								By(
 									above,
 									scaled,
-									At(int_real_lift.MulRightNeg, eN, d), // &n₀ * -d = -(&n₀ * d)
-									At(int_real_lift.MulLeftNeg, eN, d),  // -&n₀ * d = -(&n₀ * d)
-									At(int_real_lift.LessThanLessEqTrans, x, eN, v.IntMul(neg.Apply(eN), d))))
+									At(int_ring.MulRightNeg, eN, d), // &n₀ * -d = -(&n₀ * d)
+									At(int_ring.MulLeftNeg, eN, d),  // -&n₀ * d = -(&n₀ * d)
+									At(int_ring.LessThanLessEqTrans, x, eN, v.IntMul(neg.Apply(eN), d))))
 						})
 				})
 		}),
@@ -676,7 +588,7 @@ var WellOrderedBelow = wellOrderedBelowThm{family.Add(registry.ProofEntry{
 // v₀ = m(z₀). The descent hypothesis at z₀, contraposed against
 // ¬P(z₀), hands a counterexample y₀ of strictly smaller measure; m(y₀)
 // is then a counterexample measure below the least one, which
-// int_real_lift.NotLessThan refuses. The seed transported the question to ℕ's
+// int_ring.NotLessThan refuses. The seed transported the question to ℕ's
 // well-founded induction; this proof never leaves ℤ.
 var MeasureInduction = measureInductionThm{family.Add(registry.ProofEntry{
 	Name: "MeasureInduction",
@@ -738,7 +650,7 @@ var MeasureInduction = measureInductionThm{family.Add(registry.ProofEntry{
 					minimal.At(m.Apply(y0)), // … ⇒ v₀ ≤ m(y₀)
 					attains,
 					lower,
-					At(int_real_lift.NotLessThan, m.Apply(y0), v0))) // ¬(m(y₀) < v₀) ⇔ v₀ ≤ m(y₀)
+					At(int_ring.NotLessThan, m.Apply(y0), v0))) // ¬(m(y₀) < v₀) ⇔ v₀ ≤ m(y₀)
 		}),
 })}
 
@@ -906,17 +818,12 @@ var OfNumRetract = ofNumRetractThm{family.Add(registry.ProofEntry{
 // & is a homomorphism: the laws that carry an ℕ computation into ℤ
 // unchanged.
 //
-// Each is inherited. ℤ is carved out of ℝ and `int_of_num` factors
-// through `real_of_num`, so ℕ ↪ ℤ transports exactly what ℕ ↪ ℝ
-// already did, and the proof of each member is that one lift step.
-// All of them are unconditional except the last, OfNumSub, which is
-// where ℕ's truncated difference forces a hypothesis.
+// Each is a computation at classes: &n is the class of (n, 0), and the
+// operations and comparisons act on those pairs as ℕ's own do. All of
+// them are unconditional except the last, OfNumSub, which is where ℕ's
+// truncated difference forces a hypothesis.
 //
-// Every member below lifts from a CURATED ℝ twin it names
-// (`family.Lifted(…, real_construction.X)`, or any other ℝ chapter —
-// OfNumLt's twin is `real_order_ring.OfNumLessThan`, OfNumSuc's is
-// `real_ring.OfNumSuc`). One spelling varies, for a reason outside the
-// mathematics:
+// One spelling varies, for a reason outside the mathematics:
 //
 // - A statement says `int_of_num(n)` longhand wherever no ℤ constant
 // appears beside it, and `&n` where one does. The DSL's `&` is a
@@ -928,70 +835,131 @@ var OfNumRetract = ofNumRetractThm{family.Add(registry.ProofEntry{
 // OfNumEq — & is injective, which is what lets an equation be argued in
 // ℤ and read back in ℕ.
 var OfNumEq = ofNumEqThm{family.Add(registry.ProofEntry{
-	Name:  "OfNumEq",
-	Key:   "prop_19e269c50de147ac",
-	Build: family.Lifted("∀m n:num. m = int_of_num(n) ⇔ m = n", real_construction.OfNumEq),
+	Name: "OfNumEq",
+	Key:  "prop_19e269c50de147ac",
+	Build: family.Theorem("∀m n:num. m = int_of_num(n) ⇔ m = n",
+		func(a *Argument) {
+			a.Show(
+				"both sides are differences n − 0, and their cross-sums are ℕ's own",
+				Simp(int_construction.AtClasses),
+				ByArith())
+		}),
 })}
 
 // OfNumAdd — & is additive.
 var OfNumAdd = ofNumAddThm{family.Add(registry.ProofEntry{
-	Name:  "OfNumAdd",
-	Key:   "prop_5ee340e41582c165",
-	Build: family.Lifted("∀m n:num. m + n = m + int_of_num(n)", real_construction.OfNumAdd),
+	Name: "OfNumAdd",
+	Key:  "prop_5ee340e41582c165",
+	Build: family.Theorem("∀m n:num. m + n = m + int_of_num(n)",
+		func(a *Argument) {
+			a.Show(
+				"both sides are differences n − 0, and their cross-sums are ℕ's own",
+				Simp(int_construction.AtClasses),
+				ByArith())
+		}),
 })}
 
 // OfNumMul — & is multiplicative.
 var OfNumMul = ofNumMulThm{family.Add(registry.ProofEntry{
-	Name:  "OfNumMul",
-	Key:   "prop_bc89cb72235ad308",
-	Build: family.Lifted("∀m n:num. m * n = m * int_of_num(n)", real_construction.OfNumMul),
+	Name: "OfNumMul",
+	Key:  "prop_bc89cb72235ad308",
+	Build: family.Theorem("∀m n:num. m * n = m * int_of_num(n)",
+		func(a *Argument) {
+			a.Show(
+				"both sides are differences n − 0, and their cross-sums are ℕ's own",
+				Simp(int_construction.AtClasses),
+				ByArith())
+		}),
 })}
 
 // OfNumLe — & is an order embedding, so an inequality may be argued on
 // either side and read on the other.
 var OfNumLe = ofNumLeThm{family.Add(registry.ProofEntry{
-	Name:  "OfNumLe",
-	Key:   "prop_860193d7397b2c74",
-	Build: family.Lifted("∀m n:num. m ≤ int_of_num(n) ⇔ m ≤ n", real_construction.OfNumLessEq),
+	Name: "OfNumLe",
+	Key:  "prop_860193d7397b2c74",
+	Build: family.Theorem("∀m n:num. m ≤ int_of_num(n) ⇔ m ≤ n",
+		func(a *Argument) {
+			a.Show(
+				"both sides are differences n − 0, and their cross-sums are ℕ's own",
+				Simp(int_construction.AtClasses),
+				ByArith())
+		}),
 })}
 
 // OfNumLt — the strict half of the order embedding.
 var OfNumLt = ofNumLtThm{family.Add(registry.ProofEntry{
-	Name:  "OfNumLt",
-	Key:   "prop_b429e324367922ed",
-	Build: family.Lifted("∀m n:num. m < int_of_num(n) ⇔ m < n", real_order_ring.OfNumLessThan),
+	Name: "OfNumLt",
+	Key:  "prop_b429e324367922ed",
+	Build: family.Theorem("∀m n:num. m < int_of_num(n) ⇔ m < n",
+		func(a *Argument) {
+			a.Show(
+				"both sides are differences n − 0, and their cross-sums are ℕ's own",
+				Simp(int_construction.AtClasses),
+				ByArith())
+		}),
 })}
 
 // OfNumAbs — naturals are their own absolute values: the image of & is
 // where |·| acts trivially.
 var OfNumAbs = ofNumAbsThm{family.Add(registry.ProofEntry{
-	Name:  "OfNumAbs",
-	Key:   "prop_748d93bceeeabcbe",
-	Build: family.Lifted("∀n:num. int_abs(&n) = &n", real_sgn_abs.AbsOfNum),
+	Name: "OfNumAbs",
+	Key:  "prop_748d93bceeeabcbe",
+	Build: family.Theorem("∀n:num. int_abs(&n) = &n",
+		func(a *Argument) {
+			a.Show(
+				"&n is nonnegative, so the absolute value takes its first branch",
+				Unfold(int_construction.IntAbsDef),
+				Simp(Fwd(EmbedNonneg)),
+				TrivialNormalized())
+		}),
 })}
 
 // OfNumSuc — & takes ℕ's successor to adding one, which is what lets an
 // induction be run in ℕ and its conclusion read as ℤ arithmetic.
 var OfNumSuc = ofNumSucThm{family.Add(registry.ProofEntry{
-	Name:  "OfNumSuc",
-	Key:   "prop_193ecec55c16e072",
-	Build: family.Lifted("∀n:num. suc(n) = n + int_of_num(1)", real_ring.OfNumSuc),
+	Name: "OfNumSuc",
+	Key:  "prop_193ecec55c16e072",
+	Build: family.Theorem("∀n:num. suc(n) = n + int_of_num(1)",
+		func(a *Argument) {
+			a.Show(
+				"both sides are differences n − 0, and their cross-sums are ℕ's own",
+				Simp(int_construction.AtClasses),
+				ByArith())
+		}),
 })}
 
 // OfNumMax — & commutes with taking the larger of two naturals, the
 // two-argument face of its being an order embedding.
 var OfNumMax = ofNumMaxThm{family.Add(registry.ProofEntry{
-	Name:  "OfNumMax",
-	Key:   "prop_ed5b44724627ed30",
-	Build: family.Lifted("∀m n:num. &(max(m, n)) = int_max(&m, &n)", real_sup_inf.OfNumMax),
+	Name: "OfNumMax",
+	Key:  "prop_ed5b44724627ed30",
+	Build: family.Theorem("∀m n:num. &(max(m, n)) = int_max(&m, &n)",
+		func(a *Argument) {
+			a.Show(
+				"both maxima select by the same comparison, which & carries across",
+				Unfold(int_construction.IntMaxDef),
+				Unfold(nat_order.NatMaxDef),
+				Simp(Fwd(OfNumLe)),
+				CondRewrite(),
+				TrivialNormalized())
+		}),
 })}
 
 // OfNumMin — and the smaller: ℤ's two order selectors restrict to ℕ's
 // along &.
 var OfNumMin = ofNumMinThm{family.Add(registry.ProofEntry{
-	Name:  "OfNumMin",
-	Key:   "prop_6b88c01b4a97289f",
-	Build: family.Lifted("∀m n:num. &(min(m, n)) = int_min(&m, &n)", real_sup_inf.OfNumMin),
+	Name: "OfNumMin",
+	Key:  "prop_6b88c01b4a97289f",
+	Build: family.Theorem("∀m n:num. &(min(m, n)) = int_min(&m, &n)",
+		func(a *Argument) {
+			a.Show(
+				"both minima select by the same comparison, which & carries across",
+				Unfold(int_construction.IntMinDef),
+				Unfold(nat_order.NatMinDef),
+				Simp(Fwd(OfNumLe)),
+				CondRewrite(),
+				TrivialNormalized())
+		}),
 })}
 
 // OfNumSub — & carries a difference exactly where ℕ did not truncate
@@ -1011,7 +979,7 @@ var OfNumMin = ofNumMinThm{family.Add(registry.ProofEntry{
 // declares itself, since putting m back recovers n exactly when the
 // difference kept everything.
 //
-// `int_real_lift.EqSubRightAdd` turns the goal into a sum equation,
+// `int_ring.EqSubRightAdd` turns the goal into a sum equation,
 // `OfNumAdd` reads that sum back in ℕ, and `nat_monus.SubAddCancel` is
 // where the hypothesis is spent: it is the ℕ fact that adding m₀ back
 // undoes n₀ - m₀, and it holds only under m₀ ≤ n₀.
@@ -1057,6 +1025,29 @@ var OfNumSub = ofNumSubThm{family.Add(registry.ProofEntry{
 				By(
 					sum,
 					// &n₀ - &m₀ = &(n₀ - m₀) ⇔ &n₀ = &(n₀ - m₀) + &m₀
-					At(int_real_lift.EqSubRightAdd, en, em, eDiff)))
+					At(int_ring.EqSubRightAdd, en, em, eDiff)))
+		}),
+})}
+
+// AddPowOne — n ones summed is the integer n: the additive monoid's power of
+// one is the embedding of ℕ. By induction on n: no ones sum to zero, and one
+// more one adds one, as the embedding does at a successor (OfNumSuc).
+var AddPowOne = addPowOneThm{family.Add(registry.ProofEntry{
+	Name: "AddPowOne",
+	Key:  "prop_6c188ec5c704adfb",
+	Build: family.Theorem("∀n:num. monoid_pow(int_add, &0, &1, n) = &n",
+		func(a *Argument, n *Expr[Nat]) {
+			a.Induct(n)
+			a.Base(
+				"no ones sum to zero",
+				Cite(comm_monoid.MonoidPowDef.Inst[Int]()))
+			a.Step(
+				"one more one adds one, as the embedding does at a successor",
+				func(b *Argument, previous Fact) {
+					b.Show(
+						"the sum of n ones and one more is &n + &1 in either order",
+						Simp(Fwd(comm_monoid.MonoidPowDef.Inst[Int]()), Fwd(previous), Fwd(OfNumSuc)),
+						Cite(int_ring.AddSym))
+				})
 		}),
 })}

@@ -8,7 +8,8 @@ For the exact statements, proof status and dependencies, run `xugo query family 
 
 | Member | Status | Statement and purpose |
 |---|---|---|
-| `SiteCopresheafDef` | definition | `site_copresheaf(C, P, a)`: a set over each object, pushed forward along each morphism, functorially. |
+| `SiteCopresheafDef` | structure | `site_copresheaf(C, P, a)`: a set over each object, pushed forward along each morphism, functorially. |
+| `CopresheafCategory`, `CopresheafPushes`, `CopresheafIdentity`, `CopresheafCompose` | axioms | Its four clauses: the category, a morphism carrying the set over its source into the set over its target, the identity of an object fixing each element over it, and a composite acting as its two factors in turn. |
 | `SitePointSpanDef` | definition | site_point_span(C, P, a, U, x, V, y, g, h, z): g and h are morphisms out of one object into U and V, and z a lift to that object which they carry to x and y — a pointed common refinement of (U, x) and (V, y). |
 | `SitePointArrowDef` | definition | `site_point_arrow(C, P, a, U, x, f, y)`: f is a morphism into U and y a lift over its source which f carries to x — a pointed arrow into (U, x). |
 | `SitePointArrowMorphism`, `SitePointArrowTarget`, `SitePointArrowLift`, `SitePointArrowPush` | readings | Its four clauses: f is a morphism, its target is U, y lies over its source, and f carries y to x. |

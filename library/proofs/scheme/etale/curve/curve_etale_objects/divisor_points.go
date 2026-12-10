@@ -7,7 +7,6 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -30,16 +29,9 @@ var DivisorPointsCopresheaf = divisorPointsCopresheafThm{family.Add(registry.Pro
 		a *Argument,
 		curveFact Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		ambient, t := curveX.Ambient, curveX.Coordinate
-		site0 := a.TermAs[FieldOps[A]]("«separableField»")
-		X := a.TermAs[Set[A]]("«geometricChart0»")
-		Y := a.TermAs[Set[A]]("«geometricChart1»")
+		base := ReadEtaleBase(a, curveFact)
+		site0, t, X, Y := base.Separable, base.Coordinate, base.Chart0, base.Chart1
 		C := a.TermAs[category.CategoryOps[etaleChart, etaleArrow]]("«etaleSite»")
-		setup := a.Have(
-			"the site is a category and its ambient field a field",
-			"category(«etaleSite») ∧ field_on(«separableField»)",
-			By(ambient, EtaleSiteCategory.Read(curveFact), SeparableFieldOn.Read(curveFact)))
 		push := a.Have(
 			"the image of a closed point is a closed point",
 			Statement{
@@ -80,7 +72,7 @@ var DivisorPointsCopresheaf = divisorPointsCopresheafThm{family.Add(registry.Pro
 					BySets(given))
 				b.Show(
 					"the identity of the function field fixes the chart rings",
-					By(setup, point, EtalePointImageIdentity.At(site0, t, X, Y, U, P)))
+					By(base.Category, base.Field, point, EtalePointImageIdentity.At(site0, t, X, Y, U, P)))
 			}))
 		composite := a.Have(
 			"the image along a composite is the image of the image",
@@ -113,7 +105,8 @@ var DivisorPointsCopresheaf = divisorPointsCopresheafThm{family.Add(registry.Pro
 		a.Show(
 			"these are the clauses of a copresheaf",
 			By(
-				setup,
+				base.Category,
+				base.Field,
 				push,
 				identity,
 				composite,

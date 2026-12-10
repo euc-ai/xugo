@@ -23,7 +23,7 @@ var SymbolExtensionExists = symbolExtensionExistsThm{family.Add(registry.ProofEn
 		manifold_cotangent.ProjectionSmooth,
 		manifold_cotangent.CoordinateReconstruction,
 		manifold_cotangent.MetricIdentification,
-		riemannian.CompactMetricExists,
+		riemannian.RiemannianMetricExists,
 		projection_bundle.PullbackBundle,
 		smooth_manifold.FunctionContinuous,
 	},
@@ -52,8 +52,8 @@ var SymbolExtensionExists = symbolExtensionExistsThm{family.Add(registry.ProofEn
 			"K by ellipticity. The pulled-back bundles are continuous (SmoothBundleContinuous, "+
 			"ProjectionSmooth, PullbackBundle) over ⋃cotangent_topology, the cotangent bundle "+
 			"(CotangentManifold). The cutoff is the filler's promotion: over a compact base a "+
-			"Riemannian metric (CompactMetricExists) carried to T*M by MetricIdentification has "+
-			"compact closed disk bundles, and a radial bump of its norm is the cutoff."),
+			"Riemannian metric (RiemannianMetricExists) carried to T*M by MetricIdentification "+
+			"has compact closed disk bundles, and a radial bump of its norm is the cutoff."),
 })}
 
 var SymbolExtensionIndependent = symbolExtensionIndependentThm{family.Add(registry.ProofEntry{

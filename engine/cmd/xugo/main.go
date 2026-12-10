@@ -405,15 +405,12 @@ func installEngineBundles() {
 	// at install, each entry's Build deferred to first force), so repeat calls
 	// from serve_test.go are safe.
 	serve.InstallRealBundle()
-	// Install omega's IntLemmaBundle (and the IntBridges that IntOfRealThm
-	// reads) from the corpus. Turns on the int `arith` / `auto` path: the
+	// Install omega's IntLemmaBundle from the corpus. Turns on the int `arith` / `auto` path: the
 	// shape gate (engine/structural.go goalHasArithContent) recognizes int
 	// `+` / `*` / comparison content via omega.IsIntArithContent, gated on
 	// omega.IntArithEnabled() — true iff an int bundle is installed — and
 	// ArithDecideWithHyps dispatches its decide leaves PER ATOM by operand
-	// type. Must come AFTER InstallRealBundle: the lifted ℝ sources and
-	// the IntOfRealThm bridges' own proofs reach into real arith. Same
-	// soundness contract: no placeholder fabricator in production, so a
+	// type. Same soundness contract: no placeholder fabricator in production, so a
 	// degraded int leaf panics at the seam rather than fabricating. See
 	// prover/solver/omega/README.md §"The integer (int) type layer".
 	serve.InstallIntBundle()

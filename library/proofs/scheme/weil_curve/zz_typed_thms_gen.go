@@ -57,34 +57,6 @@ func (th curveReciprocalRootsUpperModulusReading) At(a Typed[Fun[Nat, Complex]],
 	return th.fact.At(a, i)
 }
 
-type frobeniusEigenvalueModulusThm struct{ entry *registry.ProofEntry }
-
-func (th frobeniusEigenvalueModulusThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th frobeniusEigenvalueModulusThm) DepName() string { return th.entry.Name }
-
-func (th frobeniusEigenvalueModulusThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th frobeniusEigenvalueModulusThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th frobeniusEigenvalueModulusThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
-	return th.Inst[Type0]().At(X, l, a)
-}
-
-type frobeniusEigenvalueModulusReading struct{ fact Fact }
-
-func (th frobeniusEigenvalueModulusReading) AsFact() Fact { return th.fact }
-
-func (th frobeniusEigenvalueModulusThm) Read(instance any) frobeniusEigenvalueModulusReading {
-	return frobeniusEigenvalueModulusReading{fact: Read(th.entry, instance)}
-}
-
-func (th frobeniusEigenvalueModulusReading) At(l Typed[Nat], a Typed[Fun[Nat, Complex]]) Fact {
-	return th.fact.At(l, a)
-}
-
 type fullWeilConjecturesCurvesThm struct{ entry *registry.ProofEntry }
 
 func (th fullWeilConjecturesCurvesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -288,7 +260,7 @@ func (th weilConjecturesDefThm) DefinedConstant() core.ConstTermMeta {
 	return registry.DefinedConstant(th.entry)
 }
 
-func (th weilConjecturesDefThm) At(q, g Typed[Nat], N Typed[Fun[Nat, Nat]], P Typed[Fun[Nat, Real]]) Fact {
+func (th weilConjecturesDefThm) At(q, g Typed[Nat], N Typed[Fun[Nat, Nat]], P Typed[Fun[Nat, Int]]) Fact {
 	return At(th.entry, q, g, N, P)
 }
 
@@ -300,7 +272,7 @@ func (th weilConjecturesOfAgreeingCountsThm) DepName() string { return th.entry.
 
 func (th weilConjecturesOfAgreeingCountsThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th weilConjecturesOfAgreeingCountsThm) At(q, g Typed[Nat], N, N_1 Typed[Fun[Nat, Nat]], P Typed[Fun[Nat, Real]]) Fact {
+func (th weilConjecturesOfAgreeingCountsThm) At(q, g Typed[Nat], N, N_1 Typed[Fun[Nat, Nat]], P Typed[Fun[Nat, Int]]) Fact {
 	return At(th.entry, q, g, N, N_1, P)
 }
 

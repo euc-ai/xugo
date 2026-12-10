@@ -22,8 +22,6 @@ type embedOps struct {
 	IntLe    *ext.TermWrapper // int_le
 	IntLt    *ext.TermWrapper // int_lt
 	IntNeg   *ext.TermWrapper // int_neg
-	IntDiv   *ext.TermWrapper // int_div
-	IntRem   *ext.TermWrapper // int_rem
 	IntSub   *ext.TermWrapper // int_sub
 	IntMax   *ext.TermWrapper // int_max
 	IntMin   *ext.TermWrapper // int_min
@@ -44,8 +42,6 @@ func ops(ctx *proof.Script) *embedOps {
 		IntLe:    vocab.Handle(ctx, "IntLe"),
 		IntLt:    vocab.Handle(ctx, "IntLt"),
 		IntNeg:   vocab.Handle(ctx, "IntNeg"),
-		IntDiv:   vocab.Handle(ctx, "IntDiv"),
-		IntRem:   vocab.Handle(ctx, "IntRem"),
 		IntSub:   vocab.Handle(ctx, "IntSub"),
 		IntMax:   vocab.Handle(ctx, "IntMax"),
 		IntMin:   vocab.Handle(ctx, "IntMin"),

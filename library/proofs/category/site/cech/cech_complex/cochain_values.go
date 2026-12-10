@@ -135,8 +135,7 @@ var CechMapZeroCochain = cechMapZeroCochainThm{family.Add(registry.ProofEntry{
 				Fwd(chain_complex.ComplexModuleDef),
 				Fwd(module_record.ModCarrierDef),
 				Fwd(module_record.ModZeroDef),
-				Fwd(SiteCechComplexDef),
-				Fwd(chain_complex.ComplexTermsDef)),
+				Fwd(SiteCechComplexTerms)),
 			Basic())
 		image := a.Have(
 			"the image is a cochain of degree n",
@@ -163,7 +162,7 @@ var CechMapZeroCochain = cechMapZeroCochainThm{family.Add(registry.ProofEntry{
 				degree := c.Have(
 					"the tuple has degree n",
 					"fst(t) = n",
-					BySets(in, OverlapTuplesDef.At(C, S, n)))
+					By(in, InOverlapTuples.At(C, S, n, t)))
 				c.Show(
 					"the component at the tuple is the zero section",
 					Simp(Fwd(SiteCechMapDef), Fwd(degree), Fwd(in)),
@@ -270,10 +269,7 @@ var CechExactTransport = cechExactTransportThm{family.Add(registry.ProofEntry{
 				h[3],
 				site.SheafIsomorphismMap.Read(inverse).AsFact(),
 				CechCochainMap.At(R, C, G, r, F, res, S, psi)))
-		category := a.Have(
-			"the site is a category",
-			"category(C)",
-			By(a.Unfolded(site.ModulePresheafSets.Read(h[0]).AsFact(), site.SitePresheafDef)))
+		category := site.ReadPresheaf(a, site.ModulePresheafSets.Read(h[0]).AsFact()).Category
 		components := site.SheafIsomorphismComponent.Read(h[2]).AsFact()
 		returns := a.Have(
 			"the inverse brings every cochain of the source back",
@@ -287,7 +283,7 @@ var CechExactTransport = cechExactTransportThm{family.Add(registry.ProofEntry{
 			Derive(func(c *Argument) {
 				x := c.FixAs[FCo]("x")
 				in := c.Assume()
-				terms := c.Simplified(in, Fwd(SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef))
+				terms := c.Simplified(in, Fwd(SiteCechComplexTerms))
 				forwardHom := c.Have(
 					"the forward map is linear in degree n",
 					"module_homomorphism(R, "+
@@ -328,7 +324,7 @@ var CechExactTransport = cechExactTransportThm{family.Add(registry.ProofEntry{
 						degree := d.Have(
 							"the tuple has degree n",
 							"fst(t) = n",
-							BySets(active, OverlapTuplesDef.At(C, S, n)))
+							By(active, InOverlapTuples.At(C, S, n, t)))
 						object := d.Have(
 							"its source is an object",
 							"overlap_source(C, t) ∈ C.objects",

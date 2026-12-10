@@ -202,10 +202,7 @@ var godementTransportClassValue = godementTransportClassValueThm{family.Add(regi
 					"a tree has a class",
 					"a class has a tree",
 					"a tree of a class is a tree")[0].At(τ2)))
-		ring := b.Have(
-			"the ring of coefficients is a commutative ring",
-			"comm_ring_on(R)",
-			By(presheaf, site.ModuleSitePresheafDef.At(R, C, F, res)))
+		ring := site.ModulePresheafRing.Read(presheaf)
 		scalars := b.Have(
 			"one and zero are scalars",
 			"R.one ∈ R.carrier ∧ R.zero ∈ R.carrier",
@@ -589,28 +586,16 @@ var godementTransportClassLinearity = godementTransportClassLinearityThm{family.
 			"the target term sheaf",
 			"its restriction formula",
 			"its target combination law")
-		sourceModules := b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("godement_module(R,C,X,P,a,F,res,n)")
-		sourceRestr := b.TermAs[Fun2[M, treeClass, treeClass]]("godement_restriction(R,C,X,P,a,F,res,n)")
-		targetModules := b.TermAs[Fun[A, ModuleOps[B, targetTreeClass]]](
-			"godement_module(R,C',X',P',a',F',res',n)")
-		targetRestr := b.TermAs[Fun2[M, targetTreeClass, targetTreeClass]](
-			"godement_restriction(R,C',X',P',a',F',res',n)")
 		sourceOn := b.Have(
 			"the source term is a module",
 			"module_on(R,«source term»(n))",
-			By(
-				h[2],
-				original[0],
-				site.ModuleSiteSheafDef.At(R, C, J, sourceModules, sourceRestr),
-				site.ModuleSitePresheafDef.At(R, C, sourceModules, sourceRestr)))
+			By(h[2], site.ModulePresheafModule.Read(site.ModuleSheafPresheaf.Read(original[0])).AsFact().At(U)))
 		targetOn := b.Have(
 			"the target term is a module",
 			"module_on(R,«target term»(n))",
 			By(
 				targetObj,
-				image[0],
-				site.ModuleSiteSheafDef.At(R, Cp, Jp, targetModules, targetRestr),
-				site.ModuleSitePresheafDef.At(R, Cp, targetModules, targetRestr)))
+				site.ModulePresheafModule.Read(site.ModuleSheafPresheaf.Read(image[0])).AsFact().At(V)))
 		rep := b.Conjuncts(
 			b.Simplified(GroupPremises(
 				h[3],
@@ -993,10 +978,7 @@ var godementTransportClassRestriction = godementTransportClassRestrictionThm{fam
 			"the target presheaf")
 		functor := category.IsomorphismOfCategoriesFunctor.Read(
 			site_isomorphism.IsomorphismOfSitesCategories.Read(site_isomorphism.SiteTransportSites.Read(h[0])))
-		cat := b.Have(
-			"the original site is a category",
-			"category(C)",
-			By(h[2], site.CoverageDef.At(C, J)))
+		cat := site.CoverageCategory.Read(h[2])
 		ends := b.Conjuncts(
 			GroupPremises(h[5], category.MorphismEnds.Read(cat).AsFact().At(f)),
 			"the source is an object",

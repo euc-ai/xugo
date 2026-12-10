@@ -93,10 +93,7 @@ var CechDegreeSubmodule = cechDegreeSubmoduleThm{family.Add(registry.ProofEntry{
 		carriers := site.ModulePresheafSets.Read(presheaf).AsFact()
 		modules := site.ModulePresheafModule.Read(presheaf).AsFact()
 		linear := site.ModulePresheafLinear.Read(presheaf).AsFact()
-		cat := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(carriers, site.SitePresheafDef.At(C, b.TermAs[Fun2[A, D, Bool]]("λU:A. F(U).carrier"), res)))
+		cat := site.PresheafCategory.Read(carriers).AsFact()
 		mod := b.Have(
 			"the product is a module",
 			"module_on(R, «ambient»)",
@@ -105,12 +102,12 @@ var CechDegreeSubmodule = cechDegreeSubmoduleThm{family.Add(registry.ProofEntry{
 			"every tuple of degree n is an index of the product",
 			"∀t:prod(num, num → prod(M, M)). t ∈ overlap_tuples(C, S, n) ⇒ t ∈ «all»",
 			Derive(func(c *Argument) {
-				c.FixAs[overlapTuple]("t")
+				t := c.FixAs[overlapTuple]("t")
 				member := c.Assume()
 				degree := c.Have(
 					"the tuple records its degree",
 					"fst(t) = n",
-					BySets(member, OverlapTuplesDef.At(C, S, n)))
+					By(member, InOverlapTuples.At(C, S, n, t)))
 				c.Show(
 					"the product reads each tuple at its recorded degree",
 					BySets(member, degree, pairs.Fst))

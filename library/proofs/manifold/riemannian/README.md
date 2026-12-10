@@ -35,8 +35,9 @@ are asserted on actual tangent fibers. At dimension zero the only
 tangent vector is zero; an empty manifold has the zero metric family.
 
 A Euclidean immersion supplies a metric by taking the Gram matrix of
-its differential. Compact manifolds therefore admit metrics by the
-existing Euclidean embedding theorem. The general metric definition,
+its differential. Every manifold admits a metric, compact or not: the
+coordinate Euclidean metrics weighted by a locally finite partition of
+unity subordinate to the atlas. The general metric definition,
 and all frame and connection laws, apply to arbitrary Riemannian
 metrics. Constant convex combinations of two metrics remain metrics,
 including both endpoint parameters.
@@ -51,7 +52,7 @@ including both endpoint parameters.
 | `PairingPositive` | The quadratic value is nonnegative and vanishes exactly on the zero tangent vector — card |
 | `MetricConvexCombination` | A constant convex combination of two Riemannian metrics is a metric — card |
 | `ImmersionMetric` | A smooth Euclidean immersion induces a Riemannian metric — card |
-| `CompactMetricExists` | Every compact smooth manifold admits a Riemannian metric — card |
+| `RiemannianMetricExists` | Every smooth manifold admits a Riemannian metric — card |
 
 ## Positive orthonormal frames and coframes
 

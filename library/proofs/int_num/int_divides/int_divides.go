@@ -12,7 +12,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -86,31 +86,31 @@ var DivisorBoundedByDividend = divisorBoundedByDividendThm{family.Add(registry.P
 					Normalized,
 					dividesNonzero,
 					decomposes,
-					At(int_real_lift.MulEqZero, x, k))) // x * k = &0 ⇔ x = &0 ∨ k = &0
+					At(int_ring.MulEqZero, x, k))) // x * k = &0 ⇔ x = &0 ∨ k = &0
 
 			atLeastOne := a.Have(
 				"and a nonzero integer has a size of at least &1, there being no integer between",
 				MakeProp(v.Le.Apply(v.One, absK)),
 				By(
 					nonzero,
-					At(int_real_lift.AbsPosIffNonzero, k), // k ≠ &0 ⇔ &0 < |k|
-					At(int_embed.Discrete, v.Zero, absK),  // &0 < |k| ⇔ &0 + &1 ≤ |k|
-					int_real_lift.AddLeftIdentity))
+					At(int_ring.AbsPosIffNonzero, k),     // k ≠ &0 ⇔ &0 < |k|
+					At(int_embed.Discrete, v.Zero, absK), // &0 < |k| ⇔ &0 + &1 ≤ |k|
+					int_ring.AddLeftIdentity))
 
 			factored := a.Have(
 				"the dividend's size is the two sizes multiplied",
 				MakeProp(absY.Eq(v.Mul.Apply(absX, absK))),
-				By(decomposes, int_real_lift.AbsMul))
+				By(decomposes, int_ring.AbsMul))
 
 			a.Show(
 				"and scaling the divisor's size by a factor of at least &1 cannot bring it down",
 				By(
 					factored,
 					atLeastOne,
-					At(int_real_lift.AbsNonneg, x), // &0 ≤ |x|
+					At(int_ring.AbsNonneg, x), // &0 ≤ |x|
 					// &0 ≤ |x| ∧ &1 ≤ |k| ⇒ |x| * &1 ≤ |x| * |k|
-					At(int_real_lift.LessEqMulLeft, absX, v.One, absK),
-					int_real_lift.MulRightIdentity))
+					At(int_ring.LessEqMulLeft, absX, v.One, absK),
+					int_ring.MulRightIdentity))
 		}),
 })}
 
@@ -150,22 +150,19 @@ var AbsDividend = absDividendThm{family.Add(registry.ProofEntry{
 						// directly. AbsDivisor's mirror needs no such step:
 						// there the cited law rewrites the goal's product onto
 						// the hypothesis's in one move.
-						By(Normalized, decomposes, At(int_real_lift.MulRightNeg, d, k))) // d * -k = -(d * k)
+						By(Normalized, decomposes, At(int_ring.MulRightNeg, d, k))) // d * -k = -(d * k)
 				})
 
 			return ctx.Theorem(headline, func(a *Argument, d, n Term) {
-				// AbsBySign is int_abs's CHARACTERIZATION, not its
-				// definition: unfolding the constant drops into the ℝ
-				// term it is built from
-				// (`int_of_real(real_abs(real_of_int(n)))`), and it is
-				// the characterization that carries the sign case split.
+				// int_abs is defined as the conditional on the sign, and
+				// that conditional carries the sign case split.
 				a.Show(
 					"|n| is n or -n, and the sign law crosses the second in both directions",
 					By(
 						At(negate, d, n),                  // d ∣ n ⇒ d ∣ -n
 						At(negate, d, v.Neg.Apply(n)),     // d ∣ -n ⇒ d ∣ -(-n)
-						At(int_construction.AbsBySign, n), // int_abs(n) = COND(&0 ≤ n, n, -n)
-						At(int_real_lift.NegNeg, n)))      // -(-n) = n
+						At(int_construction.IntAbsDef, n), // int_abs(n) = COND(&0 ≤ n, n, -n)
+						At(int_ring.NegNeg, n)))           // -(-n) = n
 			})
 		}),
 })}
@@ -195,24 +192,24 @@ var AbsDivisor = absDivisorThm{family.Add(registry.ProofEntry{
 					// The same construction again. MulNegNeg — that
 					// negating BOTH factors leaves the product alone — is
 					// the one place the two proofs part, standing where
-					// AbsDividend cites int_real_lift.MulRightNeg.
+					// AbsDividend cites int_ring.MulRightNeg.
 					a.Do(Unfold(IntDividesDef))
 					k, decomposes := a.Unpack(a.Hyp("∃k:int. n = d * k"))
 					a.Take(v.Neg.Apply(k))
 					a.Show(
 						"negating the cofactor as well restores the product, so the negated divisor still divides",
-						By(decomposes, int_real_lift.MulNegNeg))
+						By(decomposes, int_ring.MulNegNeg))
 				})
 
 			return ctx.Theorem(headline, func(a *Argument, d, n Term) {
-				// AbsBySign, as in AbsDividend.
+				// int_abs's definition, as in AbsDividend.
 				a.Show(
 					"|d| is d or -d, and the sign law crosses the second in both directions",
 					By(
 						At(negate, d, n),                  // d ∣ n ⇒ -d ∣ n
 						At(negate, v.Neg.Apply(d), n),     // -d ∣ n ⇒ -(-d) ∣ n
-						At(int_construction.AbsBySign, d), // int_abs(d) = COND(&0 ≤ d, d, -d)
-						At(int_real_lift.NegNeg, d)))      // -(-d) = d
+						At(int_construction.IntAbsDef, d), // int_abs(d) = COND(&0 ≤ d, d, -d)
+						At(int_ring.NegNeg, d)))           // -(-d) = d
 			})
 		}),
 })}
@@ -243,7 +240,7 @@ var DividesProduct = dividesProductThm{family.Add(registry.ProofEntry{
 				"the cofactor takes the extra factor with it, which is one re-association",
 				// Normalized — the two product equations chain through
 				// each other, as in AbsDividend.
-				By(Normalized, decomposes, At(int_real_lift.MulAssoc, d, k, n))) // d * (k * n) = d * k * n
+				By(Normalized, decomposes, At(int_ring.MulAssoc, d, k, n))) // d * (k * n) = d * k * n
 		}),
 })}
 
@@ -269,9 +266,9 @@ var DividesOwnMultiple = dividesOwnMultipleThm{family.Add(registry.ProofEntry{
 		func(a *Argument, d, c Term) {
 
 			a.Do(
-				Unfold(IntDividesDef),      // d ∣ c * d ↦ ∃k. c * d = d * k
-				Witness(c),                 // and the cofactor asked for is the other factor
-				Cite(int_real_lift.MulSym), // ↦ c * d = c * d
+				Unfold(IntDividesDef), // d ∣ c * d ↦ ∃k. c * d = d * k
+				Witness(c),            // and the cofactor asked for is the other factor
+				Cite(int_ring.MulSym), // ↦ c * d = c * d
 			)
 		}),
 })}
@@ -335,7 +332,7 @@ var OfNumDivides = ofNumDividesThm{family.Add(registry.ProofEntry{
 							"the nonnegatives, and |z| ≥ 0 discharges the side condition",
 						"&num_of_int(|z|) = |z|",
 						By(
-							At(int_real_lift.AbsNonneg, z),       // &0 ≤ |z₀|
+							At(int_ring.AbsNonneg, z),            // &0 ≤ |z₀|
 							At(int_embed.NumOfIntSection, absZ))) // the section at |z₀|, whose side condition that is
 
 					// &n₀ = |&d₀·z₀| = &d₀·|z₀|, one waypoint per leg.
@@ -344,7 +341,7 @@ var OfNumDivides = ofNumDividesThm{family.Add(registry.ProofEntry{
 						"&n = &d * |z|",
 						Cite(int_embed.OfNumAbs, n),
 						Cite(int_embed.OfNumAbs, d),
-						Cite(int_real_lift.AbsMul, v.IntOfNum.Apply(d), z),
+						Cite(int_ring.AbsMul, v.IntOfNum.Apply(d), z),
 						CalcEq(
 							Leg(
 								v.Abs.Apply(v.Mul.Apply(v.IntOfNum.Apply(d), z)),
@@ -436,7 +433,7 @@ var UnitPlusMinusOne = unitPlusMinusOneThm{family.Add(registry.ProofEntry{
 			d, magnitude := a.ObtainAs[Nat](
 				"write the size of r as a natural number",
 				"∃d:num. |r| = &d",
-				By(int_real_lift.AbsNonneg.At(r), int_embed.OfNumExists.At(a.TermAs[Int]("|r|"))))
+				By(int_ring.AbsNonneg.At(r), int_embed.OfNumExists.At(a.TermAs[Int]("|r|"))))
 			magnitudeDivides := a.Have(
 				"that natural number divides one",
 				"d ∣ 1",
@@ -452,7 +449,7 @@ var UnitPlusMinusOne = unitPlusMinusOneThm{family.Add(registry.ProofEntry{
 				By(magnitudeDivides, nat_divides.DividesOne.At(d)))
 			a.Show(
 				"so r, of size one, is plus or minus one",
-				ByArith(magnitude, magnitudeOne, int_construction.AbsBySign.At(r)))
+				ByArith(magnitude, magnitudeOne, At(int_construction.IntAbsDef, r)))
 		}),
 })}
 
@@ -554,11 +551,11 @@ var Bezout = bezoutThm{family.Add(registry.ProofEntry{
 					By(
 						Normalized,
 						ordered,
-						int_real_lift.AbsFixedIffNonneg.At(a),
-						int_real_lift.SubNonneg.At(a, b),
-						int_real_lift.AbsFixedIffNonneg.At(g.TermAs[Int]("a - b")),
-						int_real_lift.LessThanSubAddRight.At(a, b, a),
-						int_real_lift.LessThanSelfAddRight.At(a, b)))
+						int_ring.AbsFixedIffNonneg.At(a),
+						int_ring.SubNonneg.At(a, b),
+						int_ring.AbsFixedIffNonneg.At(g.TermAs[Int]("a - b")),
+						int_ring.LessThanSubAddRight.At(a, b, a),
+						int_ring.LessThanSelfAddRight.At(a, b)))
 			})
 
 			zeroPair := ctx.Lemma("∀a:int. ∃d:int. d ∣ a ∧ d ∣ &0 ∧ (∃x y:int. d = a * x + &0 * y)",
@@ -569,10 +566,10 @@ var Bezout = bezoutThm{family.Add(registry.ProofEntry{
 						"a divides itself and zero and remains their linear combination",
 						By(
 							Normalized,
-							int_real_lift.MulRightIdentity.At(a),
-							int_real_lift.MulRightZero.At(a),
-							int_real_lift.MulLeftZero,
-							int_real_lift.AddRightIdentity))
+							int_ring.MulRightIdentity.At(a),
+							int_ring.MulRightZero.At(a),
+							int_ring.MulLeftZero,
+							int_ring.AddRightIdentity))
 				})
 
 			swap := ctx.Lemma(Statement{
@@ -586,7 +583,7 @@ var Bezout = bezoutThm{family.Add(registry.ProofEntry{
 				g.Take(d)
 				g.Show(
 					"the divisor stays fixed and the two coefficients exchange places",
-					By(triple, int_real_lift.AddSym))
+					By(triple, int_ring.AddSym))
 			})
 
 			subtract := ctx.Lemma(Statement{
@@ -617,20 +614,20 @@ var Bezout = bezoutThm{family.Add(registry.ProofEntry{
 								Normalized,
 								difference,
 								second,
-								int_real_lift.EqSubRightAdd.At(a, b, c.TermAs[Int]("d * k")),
-								int_real_lift.LeftDistrib.At(d, k, l)))
+								int_ring.EqSubRightAdd.At(a, b, c.TermAs[Int]("d * k")),
+								int_ring.LeftDistrib.At(d, k, l)))
 					}))
 				transported := g.Have(
 					"the second coefficient absorbs the subtraction",
 					"d = a * x + b * (y - x)",
 					By(
 						combination,
-						int_real_lift.SubRightDistrib.At(a, b, x),
-						int_real_lift.SubLeftDistrib.At(b, y, x),
-						int_real_lift.SubAddLeft.At(g.TermAs[Int]("b * y"), g.TermAs[Int]("b * x")),
-						int_real_lift.AddAssoc.At(
+						int_ring.SubRightDistrib.At(a, b, x),
+						int_ring.SubLeftDistrib.At(b, y, x),
+						int_ring.SubAddLeft.At(g.TermAs[Int]("b * y"), g.TermAs[Int]("b * x")),
+						int_ring.AddAssoc.At(
 							g.TermAs[Int]("a * x - b * x"), g.TermAs[Int]("b * x"), g.TermAs[Int]("b * y - b * x")),
-						int_real_lift.SubAddRight))
+						int_ring.SubAddRight))
 				g.Take(d)
 				g.Show(
 					"the divisor and its transformed combination lift to the original pair",
@@ -676,21 +673,21 @@ var Bezout = bezoutThm{family.Add(registry.ProofEntry{
 								ordered,
 								aNonneg,
 								bNonneg,
-								int_real_lift.LessThanSplit.At(c.TermAs[Int]("&0"), b),
+								int_ring.LessThanSplit.At(c.TermAs[Int]("&0"), b),
 								At(subtractionShrinks, a, b)))
 						smaller := c.Have(
 							"the pair's summed size decreases",
 							"|a - b| + |b| < |a| + |b|",
 							By(
 								drop,
-								int_real_lift.LessThanAddLeft.At(
+								int_ring.LessThanAddLeft.At(
 									c.TermAs[Int]("|b|"), c.TermAs[Int]("|a - b|"), c.TermAs[Int]("|a|")),
-								int_real_lift.AddSym.At(c.TermAs[Int]("|a - b|"), c.TermAs[Int]("|b|")),
-								int_real_lift.AddSym.At(c.TermAs[Int]("|a|"), c.TermAs[Int]("|b|"))))
+								int_ring.AddSym.At(c.TermAs[Int]("|a - b|"), c.TermAs[Int]("|b|")),
+								int_ring.AddSym.At(c.TermAs[Int]("|a|"), c.TermAs[Int]("|b|"))))
 						previous := c.Have(
 							"the smaller nonnegative pair has its divisor",
 							"∃d:int. d ∣ a - b ∧ d ∣ b ∧ (∃x y:int. d = (a - b) * x + b * y)",
-							By(smaller, ordered, bNonneg, ih.At(c.TermAs[Int]("a - b"), b), int_real_lift.SubNonneg.At(a, b)))
+							By(smaller, ordered, bNonneg, ih.At(c.TermAs[Int]("a - b"), b), int_ring.SubNonneg.At(a, b)))
 						c.Show(
 							"lift its combination through subtraction",
 							By(previous, At(subtract, a, b)))
@@ -701,7 +698,7 @@ var Bezout = bezoutThm{family.Add(registry.ProofEntry{
 						ordered := c.Have(
 							"a fits inside b",
 							"a ≤ b",
-							By(notOrdered, int_real_lift.NotLessThan.At(a, b), int_real_lift.LessEqOfLessThan.At(a, b)))
+							By(notOrdered, int_ring.NotLessThan.At(a, b), int_ring.LessEqOfLessThan.At(a, b)))
 						drop := c.Have(
 							"the larger coordinate decreases",
 							"|b - a| < |b|",
@@ -710,7 +707,7 @@ var Bezout = bezoutThm{family.Add(registry.ProofEntry{
 								ordered,
 								aNonneg,
 								bNonneg,
-								int_real_lift.LessThanSplit.At(c.TermAs[Int]("&0"), a),
+								int_ring.LessThanSplit.At(c.TermAs[Int]("&0"), a),
 								At(subtractionShrinks, b, a)))
 						smaller := c.Have(
 							"the swapped smaller pair has smaller summed size",
@@ -718,13 +715,13 @@ var Bezout = bezoutThm{family.Add(registry.ProofEntry{
 							By(
 								Normalized,
 								drop,
-								int_real_lift.LessThanAddLeft.At(
+								int_ring.LessThanAddLeft.At(
 									c.TermAs[Int]("|a|"), c.TermAs[Int]("|b - a|"), c.TermAs[Int]("|b|")),
-								int_real_lift.AddSym.At(c.TermAs[Int]("|b - a|"), c.TermAs[Int]("|a|"))))
+								int_ring.AddSym.At(c.TermAs[Int]("|b - a|"), c.TermAs[Int]("|a|"))))
 						previous := c.Have(
 							"the smaller nonnegative pair has its divisor",
 							"∃d:int. d ∣ b - a ∧ d ∣ a ∧ (∃x y:int. d = (b - a) * x + a * y)",
-							By(smaller, ordered, aNonneg, ih.At(c.TermAs[Int]("b - a"), a), int_real_lift.SubNonneg.At(b, a)))
+							By(smaller, ordered, aNonneg, ih.At(c.TermAs[Int]("b - a"), a), int_ring.SubNonneg.At(b, a)))
 						c.Show(
 							"lift through subtraction and exchange the coefficients",
 							By(previous, At(subtract, b, a), At(swap, b, a)))
@@ -735,10 +732,10 @@ var Bezout = bezoutThm{family.Add(registry.ProofEntry{
 				g.Show(
 					"both absolute values are nonnegative",
 					By(
-						int_real_lift.AbsNonneg.At(u),
-						int_real_lift.AbsNonneg.At(v),
-						int_real_lift.LessEqSelfAddRight.At(g.TermAs[Int]("|u|"), g.TermAs[Int]("|v|")),
-						int_real_lift.LessEqTrans.At(
+						int_ring.AbsNonneg.At(u),
+						int_ring.AbsNonneg.At(v),
+						int_ring.LessEqSelfAddRight.At(g.TermAs[Int]("|u|"), g.TermAs[Int]("|v|")),
+						int_ring.LessEqTrans.At(
 							g.TermAs[Int]("&0"), g.TermAs[Int]("|u|"), g.TermAs[Int]("|u| + |v|"))))
 			})
 			nonnegative := ctx.Lemma(Statement{
@@ -767,8 +764,8 @@ var Bezout = bezoutThm{family.Add(registry.ProofEntry{
 					"apply nonnegative Bézout to the two magnitudes",
 					"∃d:int. d ∣ |a| ∧ d ∣ |b| ∧ (∃x y:int. d = |a| * x + |b| * y)",
 					By(
-						int_real_lift.AbsNonneg.At(a),
-						int_real_lift.AbsNonneg.At(b),
+						int_ring.AbsNonneg.At(a),
+						int_ring.AbsNonneg.At(b),
 						At(nonnegative, g.TermAs[Int]("|a|"), g.TermAs[Int]("|b|"))))
 				parts := g.Conjuncts(
 					triple,
@@ -782,12 +779,12 @@ var Bezout = bezoutThm{family.Add(registry.ProofEntry{
 					By(
 						Normalized,
 						combination,
-						int_real_lift.SgnMulSelfIsAbs.At(a),
-						int_real_lift.SgnMulSelfIsAbs.At(b),
-						int_real_lift.MulSym.At(g.TermAs[Int]("sgn(a)"), a),
-						int_real_lift.MulSym.At(g.TermAs[Int]("sgn(b)"), b),
-						int_real_lift.MulAssoc.At(a, g.TermAs[Int]("sgn(a)"), x),
-						int_real_lift.MulAssoc.At(b, g.TermAs[Int]("sgn(b)"), y)))
+						int_ring.SgnMulSelfIsAbs.At(a),
+						int_ring.SgnMulSelfIsAbs.At(b),
+						int_ring.MulSym.At(g.TermAs[Int]("sgn(a)"), a),
+						int_ring.MulSym.At(g.TermAs[Int]("sgn(b)"), b),
+						int_ring.MulAssoc.At(a, g.TermAs[Int]("sgn(a)"), x),
+						int_ring.MulAssoc.At(b, g.TermAs[Int]("sgn(b)"), y)))
 				g.Take(d)
 				g.Show(
 					"divisibility forgets the signs and the adjusted coefficients give the original combination",
@@ -842,11 +839,11 @@ var BezoutNonneg = bezoutNonnegThm{family.Add(registry.ProofEntry{
 						"|d₀| = int_neg(d₀)",
 						By(
 							notNonneg,
-							At(int_real_lift.NotLessThan, d, zero),
-							At(int_real_lift.LessEqOfLessThan, d, zero),
-							At(int_real_lift.NegNonneg, d),
-							At(int_real_lift.AbsFixedIffNonneg, neg(d)),
-							int_real_lift.AbsEven))
+							At(int_ring.NotLessThan, d, zero),
+							At(int_ring.LessEqOfLessThan, d, zero),
+							At(int_ring.NegNonneg, d),
+							At(int_ring.AbsFixedIffNonneg, neg(d)),
+							int_ring.AbsEven))
 					divA := c.Have(
 						"the size divides a — divisibility does not see the divisor's sign",
 						"|d₀| ∣ a",
@@ -862,14 +859,14 @@ var BezoutNonneg = bezoutNonnegThm{family.Add(registry.ProofEntry{
 							Normalized,
 							comb,
 							// −(ax + by) = (&0 + &0) − (ax + by) = (&0 − ax) + (&0 − by)
-							At(int_real_lift.SubAddPairwise, zero, zero, mul(a, x), mul(b, y)),
-							At(int_real_lift.AddLeftIdentity, zero),
-							At(int_real_lift.SubLeftZero, add(mul(a, x), mul(b, y))),
-							At(int_real_lift.SubLeftZero, mul(a, x)),
-							At(int_real_lift.SubLeftZero, mul(b, y)),
+							At(int_ring.SubAddPairwise, zero, zero, mul(a, x), mul(b, y)),
+							At(int_ring.AddLeftIdentity, zero),
+							At(int_ring.SubLeftZero, add(mul(a, x), mul(b, y))),
+							At(int_ring.SubLeftZero, mul(a, x)),
+							At(int_ring.SubLeftZero, mul(b, y)),
 							// and a · −x₀ / b · −y₀ absorb the signs
-							At(int_real_lift.MulRightNeg, a, x),
-							At(int_real_lift.MulRightNeg, b, y)))
+							At(int_ring.MulRightNeg, a, x),
+							At(int_ring.MulRightNeg, b, y)))
 					joined := c.Have(
 						"so the size is that combination outright",
 						"|d₀| = a * int_neg(x₀) + b * int_neg(y₀)",
@@ -877,7 +874,7 @@ var BezoutNonneg = bezoutNonnegThm{family.Add(registry.ProofEntry{
 					c.Take(v.Abs.Apply(d))
 					c.Show(
 						"the size: nonnegative, dividing both, with the negated coefficients",
-						By(joined, divA, divB, int_real_lift.AbsNonneg))
+						By(joined, divA, divB, int_ring.AbsNonneg))
 				})
 		}),
 })}

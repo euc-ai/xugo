@@ -1,10 +1,10 @@
 // Classes read through their members: a cocycle lies in its own class,
 // every member of a class is a cocycle whose class it is, so every class
-// has a cocycle in it; a class of degree zero is its cocycle alone; a
-// cochain map carries a member of a class into the image class; and a
-// linear map on the cocycles that is onto with the coboundaries for its
-// kernel induces an isomorphism on cohomology, computed on any member of a
-// class.
+// has a cocycle in it; a class of degree zero is its cocycle alone, and a
+// cochain map carries it to the class of the cocycle's image; a cochain map
+// carries a member of a class into the image class; and a linear map on the
+// cocycles that is onto with the coboundaries for its kernel induces an
+// isomorphism on cohomology, computed on any member of a class.
 
 package cochain_complex
 
@@ -143,6 +143,40 @@ var DegreeZeroClassSingleton = degreeZeroClassSingletonThm{family.Add(registry.P
 			"the coboundaries of degree zero are zero alone",
 			Simp(Fwd(CoboundariesDef), Fwd(group.LeftCosetDef)),
 			BySets(identity))
+	}),
+})}
+
+// DegreeZeroClassImage — a cochain map carries the degree-zero class of a
+// cocycle u to the degree-zero class of its image f(0, u): the map on
+// cohomology at a coset representative, read at degree zero.
+var DegreeZeroClassImage = degreeZeroClassImageThm{family.Add(registry.ProofEntry{
+	Name: "DegreeZeroClassImage", Key: "prop_1c7c54fdb780fee4",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀Q:complex_ops(A, B). ∀P:complex_ops(A, C). ∀f:(num → B → C). ∀u:B.",
+		Hypotheses: []string{
+			"cochain_complex(R, Q)",
+			"cochain_complex(R, P)",
+			"cochain_map(R, Q, P, f)",
+			"u ∈ cocycles(Q, 0)",
+		},
+		Conclusion: "cohomology_map(P, f, 0, «from»(u)) = «to»(f(0, u))",
+		Abbrev: Abbrev{
+			{Name: "from", Text: "coset_map(Q.add, coboundaries(Q, 0))"},
+			{Name: "to", Text: "coset_map(P.add, coboundaries(P, 0))"},
+		},
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		Q *Expr[chain_complex.ComplexOps[A, B]],
+		P *Expr[chain_complex.ComplexOps[A, C]],
+		f *Arrow2[Nat, B, C],
+		u *Expr[B],
+		source, target, mapFact, cocycle Fact,
+	) {
+		a.Show(
+			"the map of cohomology carries the degree-zero cocycle class to the class of its image",
+			Simp(Fwd(group.CosetMapDef)),
+			By(target, mapFact, cocycle, At(CohomologyMapCoset.Read(source), P, f, a.TermAs[Nat]("0"), u)))
 	}),
 })}
 

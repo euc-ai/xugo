@@ -177,10 +177,7 @@ func newEntryBuildEnv(e *registry.ProofEntry, deps []*registry.ProofEntry, certs
 // entry's key names — so an omega leaf written against that form reads
 // one fixed binder order and orientation, whatever binder order and
 // orientation the entry itself states.
-// Statement-level and promise-transparent: nothing is forced here. Also
-// the IntBridges binding (normalize-first, the principle
-// Script.IntOfRealDerive's source canonicalization follows — the
-// bridges are consumed as pattern rewrites, binder-order-insensitive).
+// Statement-level and promise-transparent: nothing is forced here.
 func fromEntry(entry registry.EntryLike) *prop.PropWrapper {
 	norm, _ := prop.Normalize(prop.WrapProp(EntryThm(env(), entry)))
 	return prop.WrapProp(norm)

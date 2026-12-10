@@ -3,11 +3,11 @@ name: Pages
 # The site published as the static assets of the Cloudflare Worker xugo:
 # the hand-written pages under site/ at its root, under corpus/ the
 # corpus browser (`xugo browse --write`), written from the commit the
-# run is for, with a page of its own for each landmark, and a sitemap of
-# the pages a search engine is to read, with the robots.txt that names
-# it. Nothing of the corpus browser is tracked: it is the corpus at the
-# commit it was written from. site/README.md says what each page is and
-# how to read the site before publishing it.
+# run is for, with a page of its own for each family and each landmark,
+# and a sitemap of the pages a search engine is to read, with the
+# robots.txt that names it. Nothing of the corpus browser is tracked: it
+# is the corpus at the commit it was written from. site/README.md says
+# what each page is and how to read the site before publishing it.
 #
 # A push to master publishes in the public repository, euc-ai/xugo, and
 # nowhere else: in any other copy of the tree, a fork or a private
@@ -63,9 +63,12 @@ jobs:
       # x.html and the directory for its index.html: a link to x.html is
       # answered with a redirect, and fails the run. A link to a
       # theorem's page names a theorem the corpus browser has a page for,
-      # its page of its own where the site writes one. A member renamed
-      # or retired since the page was written, or made a landmark, fails
-      # the run here, before anything is published.
+      # one its family's file of pages (data/proof/<family>.json) holds
+      # under the theorem's name, and its page of its own where the site
+      # writes one; a link to a family names the family's own page. A
+      # member or a family renamed or retired since the page was written,
+      # or a member made a landmark, fails the run here, before anything
+      # is published.
       - name: Check the hand-written pages' links
         run: |
           cd "$RUNNER_TEMP/site"
@@ -95,11 +98,16 @@ jobs:
                 continue
               fi
               case "$ref" in
+                *\?family=*)
+                  echo "::error file=site/${page#./}::$ref: a family's page is its page of its own, corpus/family/<family>"
+                  status=1
+                  ;;
                 *proof\?m=*)
                   id=${ref#*\?m=}
                   id=${id%%[&#]*}
                   own="member/${id%.*}/${id##*.}"
-                  if [ ! -f "$(dirname "$target")/data/proof/$id.json" ]; then
+                  pages="$(dirname "$target")/data/proof/${id%.*}.json"
+                  if [ ! -f "$pages" ] || ! jq -e --arg name "${id##*.}" 'has($name)' "$pages" > /dev/null; then
                     echo "::error file=site/${page#./}::$ref: the corpus has no page for $id"
                     status=1
                   elif [ -f "$(dirname "$target")/$own.html" ]; then
@@ -116,9 +124,10 @@ jobs:
       # The sitemap lists the pages a search engine is to read, at the
       # addresses the Worker serves them at, x.html as x and a
       # directory's index.html as the directory: the hand-written pages,
-      # the corpus browser's front page, and the landmarks' own pages,
-      # whose words the page holds without its script; robots.txt names
-      # it. SITE is the address the site is published at.
+      # the corpus browser's front page, and the families' and the
+      # landmarks' own pages, whose words the page holds without its
+      # script; robots.txt names it. SITE is the address the site is
+      # published at.
       - name: Write the sitemap and robots.txt
         env:
           SITE: https://xugo.ai
@@ -126,7 +135,7 @@ jobs:
           cd "$RUNNER_TEMP/site"
           pages=$( { find . -path ./corpus -prune -o -name '*.html' -print
                      echo ./corpus/index.html
-                     find ./corpus/member -name '*.html'; } | sed 's|^\./||' | LC_ALL=C sort)
+                     find ./corpus/family ./corpus/member -name '*.html'; } | sed 's|^\./||' | LC_ALL=C sort)
           if printf '%s\n' "$pages" | grep -v '^[A-Za-z0-9._/-]*$'; then
             echo "::error::the paths above would need escaping in the sitemap"
             exit 1

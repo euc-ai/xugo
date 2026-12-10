@@ -290,6 +290,34 @@ func (th compatibleAtlasInvariantReading) At[Type0 TypePhantom](c Typed[Prod[Set
 	return th.fact.At(c)
 }
 
+type compatibleChartAroundThm struct{ entry *registry.ProofEntry }
+
+func (th compatibleChartAroundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th compatibleChartAroundThm) DepName() string { return th.entry.Name }
+
+func (th compatibleChartAroundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th compatibleChartAroundThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th compatibleChartAroundThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], x Typed[Type0]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜, x)
+}
+
+type compatibleChartAroundReading struct{ fact Fact }
+
+func (th compatibleChartAroundReading) AsFact() Fact { return th.fact }
+
+func (th compatibleChartAroundThm) Read(instance any) compatibleChartAroundReading {
+	return compatibleChartAroundReading{fact: Read(th.entry, instance)}
+}
+
+func (th compatibleChartAroundReading) At[Type0 TypePhantom](x Typed[Type0]) Fact {
+	return th.fact.At(x)
+}
+
 type compatibleChartDefThm struct{ entry *registry.ProofEntry }
 
 func (th compatibleChartDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -308,6 +336,34 @@ func (th compatibleChartDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th compatibleChartDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
 	return th.Inst[Type0]().At(n, T, 𝒜, c)
+}
+
+type compatibleChartDiffeomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th compatibleChartDiffeomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th compatibleChartDiffeomorphismThm) DepName() string { return th.entry.Name }
+
+func (th compatibleChartDiffeomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th compatibleChartDiffeomorphismThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th compatibleChartDiffeomorphismThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜, c)
+}
+
+type compatibleChartDiffeomorphismReading struct{ fact Fact }
+
+func (th compatibleChartDiffeomorphismReading) AsFact() Fact { return th.fact }
+
+func (th compatibleChartDiffeomorphismThm) Read(instance any) compatibleChartDiffeomorphismReading {
+	return compatibleChartDiffeomorphismReading{fact: Read(th.entry, instance)}
+}
+
+func (th compatibleChartDiffeomorphismReading) At[Type0 TypePhantom](c Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]) Fact {
+	return th.fact.At(c)
 }
 
 type compatibleTransitionThm struct{ entry *registry.ProofEntry }
@@ -1022,6 +1078,54 @@ func (th injectiveImmersionDiffeomorphismThm) At[Type0, Type1 TypePhantom](n Typ
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(n, T, 𝒜, S, ℬ, f)
 }
 
+type locallyFinitePartitionDefThm struct{ entry *registry.ProofEntry }
+
+func (th locallyFinitePartitionDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th locallyFinitePartitionDefThm) DepName() string { return th.entry.Name }
+
+func (th locallyFinitePartitionDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th locallyFinitePartitionDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th locallyFinitePartitionDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th locallyFinitePartitionDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], C Typed[Set[Set[Type0]]], φ Typed[Fun2[Set[Type0], Type0, Real]]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜, C, φ)
+}
+
+type locallyFiniteSmoothPartitionThm struct{ entry *registry.ProofEntry }
+
+func (th locallyFiniteSmoothPartitionThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th locallyFiniteSmoothPartitionThm) DepName() string { return th.entry.Name }
+
+func (th locallyFiniteSmoothPartitionThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th locallyFiniteSmoothPartitionThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th locallyFiniteSmoothPartitionThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], C Typed[Set[Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜, C)
+}
+
+type locallyFiniteSmoothPartitionReading struct{ fact Fact }
+
+func (th locallyFiniteSmoothPartitionReading) AsFact() Fact { return th.fact }
+
+func (th locallyFiniteSmoothPartitionThm) Read(instance any) locallyFiniteSmoothPartitionReading {
+	return locallyFiniteSmoothPartitionReading{fact: Read(th.entry, instance)}
+}
+
+func (th locallyFiniteSmoothPartitionReading) At[Type0 TypePhantom](C Typed[Set[Set[Type0]]]) Fact {
+	return th.fact.At(C)
+}
+
 type manifoldDefThm struct{ entry *registry.ProofEntry }
 
 func (th manifoldDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1040,6 +1144,58 @@ func (th manifoldDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th manifoldDefThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
 	return th.Inst[Type0]().At(n, T, 𝒜)
+}
+
+type manifoldLocallyCompactThm struct{ entry *registry.ProofEntry }
+
+func (th manifoldLocallyCompactThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th manifoldLocallyCompactThm) DepName() string { return th.entry.Name }
+
+func (th manifoldLocallyCompactThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th manifoldLocallyCompactThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th manifoldLocallyCompactThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜)
+}
+
+type manifoldLocallyCompactReading struct{ fact Fact }
+
+func (th manifoldLocallyCompactReading) AsFact() Fact { return th.fact }
+
+func (th manifoldLocallyCompactThm) Read(instance any) manifoldLocallyCompactReading {
+	return manifoldLocallyCompactReading{fact: Read(th.entry, instance)}
+}
+
+type nestedOpenSubmanifoldThm struct{ entry *registry.ProofEntry }
+
+func (th nestedOpenSubmanifoldThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th nestedOpenSubmanifoldThm) DepName() string { return th.entry.Name }
+
+func (th nestedOpenSubmanifoldThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th nestedOpenSubmanifoldThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th nestedOpenSubmanifoldThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], U, V Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜, U, V)
+}
+
+type nestedOpenSubmanifoldReading struct{ fact Fact }
+
+func (th nestedOpenSubmanifoldReading) AsFact() Fact { return th.fact }
+
+func (th nestedOpenSubmanifoldThm) Read(instance any) nestedOpenSubmanifoldReading {
+	return nestedOpenSubmanifoldReading{fact: Read(th.entry, instance)}
+}
+
+func (th nestedOpenSubmanifoldReading) At[Type0 TypePhantom](U Typed[Set[Type0]], V *Member[Set[Type0], on.Any]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(U, V), V)
 }
 
 type openAtlasDefThm struct{ entry *registry.ProofEntry }
@@ -1584,4 +1740,20 @@ func (th transitionDerivativeInverseThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th transitionDerivativeInverseThm) At[Type0 TypePhantom, DimN DimPhantom](T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]], c, d Typed[Prod[Set[Type0], Fun2[Type0, Nat, Real]]], z Typed[Type0], u *Inhabited[Real, DimN]) proof.PremiseGroup {
 	return GroupPremises(u, th.Inst[Type0]().At(proof.SameDimension(u.Dim()), T, 𝒜, c, d, z, u))
+}
+
+type wholeOpenSubmanifoldAtlasThm struct{ entry *registry.ProofEntry }
+
+func (th wholeOpenSubmanifoldAtlasThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th wholeOpenSubmanifoldAtlasThm) DepName() string { return th.entry.Name }
+
+func (th wholeOpenSubmanifoldAtlasThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th wholeOpenSubmanifoldAtlasThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th wholeOpenSubmanifoldAtlasThm) At[Type0 TypePhantom](n Typed[Nat], T Typed[Set[Set[Type0]]], 𝒜 Typed[Set[Prod[Set[Type0], Fun2[Type0, Nat, Real]]]]) Fact {
+	return th.Inst[Type0]().At(n, T, 𝒜)
 }

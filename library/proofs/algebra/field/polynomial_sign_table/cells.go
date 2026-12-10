@@ -13,7 +13,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/ordered_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/real_closed_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_parity"
@@ -607,7 +606,7 @@ var VanishingOnOpenCell = vanishingOnOpenCellThm{family.Add(registry.ProofEntry{
 			"each member keeps the sign t(j, i) on cell j")
 		cuts, signs := parts[0], parts[2]
 		nonzero := a.SupposeNot()
-		domain := integral_domain.FieldIntegralDomain.Read(ordered_field.FieldOn.Read(ordered))
+		domain := field.FieldIntegralDomain.Read(ordered_field.FieldOn.Read(ordered))
 		fewRoots := a.Have(
 			"a nonzero polynomial over a field has finitely many roots",
 			"finite(polynomial_roots(F.carrier, f(i)))",

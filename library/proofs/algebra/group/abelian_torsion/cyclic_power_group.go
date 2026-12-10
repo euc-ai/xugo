@@ -15,7 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_congruence"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_div_mod"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -337,7 +337,7 @@ var IntegerResidueHomomorphism = integerResidueHomomorphismThm{family.Add(regist
 					SplitConjAll(
 						Case(
 							"the integers form an additive group",
-							By(int_real_lift.AddGroupOn)),
+							By(int_ring.AddGroupOn)),
 						Case(
 							"the residues form a group",
 							By(positive, At(CyclicPowerGroupAbelian, n, a.TermAs[Nat]("1")), abelian_group.GroupOn)),

@@ -846,6 +846,54 @@ func (th cechPresheafShortExactOnComponentsReading[Car0]) At[Type0, Type1, Type2
 	return th.fact.At(F, res, F__, res__, i, p, S)
 }
 
+type cechSectionClassDefThm struct{ entry *registry.ProofEntry }
+
+func (th cechSectionClassDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechSectionClassDefThm) DepName() string { return th.entry.Name }
+
+func (th cechSectionClassDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechSectionClassDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th cechSectionClassDefThm) Inst(bindB, bindA, bindM, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD)
+}
+
+func (th cechSectionClassDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], S Typed[Set[Type2]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3]()).At(R, C, F, res, S)
+}
+
+type cechSheafShortExactOnComponentsThm struct{ entry *registry.ProofEntry }
+
+func (th cechSheafShortExactOnComponentsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechSheafShortExactOnComponentsThm) DepName() string { return th.entry.Name }
+
+func (th cechSheafShortExactOnComponentsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechSheafShortExactOnComponentsThm) Inst(bindB, bindA, bindM, bindD, bindE, bindH TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE, bindH)
+}
+
+func (th cechSheafShortExactOnComponentsThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F_ Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res_ Typed[Fun2[Type2, Type3, Type3]], F Typed[Fun[Type1, ModuleOps[Type0, Type4]]], res Typed[Fun2[Type2, Type4, Type4]], F__ Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res__ Typed[Fun2[Type2, Type5, Type5]], i Typed[Fun2[Type1, Type3, Type4]], p Typed[Fun2[Type1, Type4, Type5]], S Typed[Set[Type2]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4](), TypeBinder.BindH[Type5]()).At(R, C, J, F_, res_, F, res, F__, res__, i, p, S)
+}
+
+type cechSheafShortExactOnComponentsReading struct{ fact Fact }
+
+func (th cechSheafShortExactOnComponentsReading) AsFact() Fact { return th.fact }
+
+func (th cechSheafShortExactOnComponentsThm) Read(instance any) cechSheafShortExactOnComponentsReading {
+	return cechSheafShortExactOnComponentsReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechSheafShortExactOnComponentsReading) At[Type2 TypePhantom](S Typed[Set[Type2]]) Fact {
+	return th.fact.At(S)
+}
+
 type cechZeroThm struct{ entry *registry.ProofEntry }
 
 func (th cechZeroThm) Entry() *registry.ProofEntry { return th.entry }
@@ -931,6 +979,86 @@ func (th cechZeroGlueThm) Read(instance any) cechZeroGlueReading {
 
 func (th cechZeroGlueReading) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], U *Member[Type1, on.Any], S Typed[Set[Type2]], α Typed[Fun[Prod[Nat, Fun[Nat, Prod[Type2, Type2]]], Type3]]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, F, res, U, S, α), U)
+}
+
+type cechZeroSectionsThm struct{ entry *registry.ProofEntry }
+
+func (th cechZeroSectionsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechZeroSectionsThm) DepName() string { return th.entry.Name }
+
+func (th cechZeroSectionsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechZeroSectionsThm) Inst(bindB, bindA, bindM, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD)
+}
+
+func (th cechZeroSectionsThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], U Typed[Type1], S Typed[Set[Type2]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3]()).At(R, C, J, F, res, U, S)
+}
+
+type cechZeroSectionsReading struct{ fact Fact }
+
+func (th cechZeroSectionsReading) AsFact() Fact { return th.fact }
+
+func (th cechZeroSectionsThm) Read(instance any) cechZeroSectionsReading {
+	return cechZeroSectionsReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechZeroSectionsReading) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], U *Member[Type1, on.Any], S Typed[Set[Type2]]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, F, res, U, S), U)
+}
+
+type cechZeroSectionsNaturalityThm struct{ entry *registry.ProofEntry }
+
+func (th cechZeroSectionsNaturalityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cechZeroSectionsNaturalityThm) DepName() string { return th.entry.Name }
+
+func (th cechZeroSectionsNaturalityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cechZeroSectionsNaturalityThm) Inst(bindB, bindA, bindM, bindD, bindE TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD, bindE)
+}
+
+func (th cechZeroSectionsNaturalityThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], rest Typed[Fun2[Type2, Type4, Type4]], φ Typed[Fun2[Type1, Type3, Type4]], U Typed[Type1], S Typed[Set[Type2]], s Typed[Type3]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3](), TypeBinder.BindE[Type4]()).At(R, C, J, F, res, G, rest, φ, U, S, s)
+}
+
+type cechZeroSectionsNaturalityReading struct{ fact Fact }
+
+func (th cechZeroSectionsNaturalityReading) AsFact() Fact { return th.fact }
+
+func (th cechZeroSectionsNaturalityThm) Read(instance any) cechZeroSectionsNaturalityReading {
+	return cechZeroSectionsNaturalityReading{fact: Read(th.entry, instance)}
+}
+
+func (th cechZeroSectionsNaturalityReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], rest Typed[Fun2[Type2, Type4, Type4]], φ Typed[Fun2[Type1, Type3, Type4]], U *Member[Type1, on.Any], S Typed[Set[Type2]], s Typed[Type3]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, F, res, G, rest, φ, U, S, s), U)
+}
+
+type decomposableCoverageCoverageThm struct{ entry *registry.ProofEntry }
+
+func (th decomposableCoverageCoverageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th decomposableCoverageCoverageThm) DepName() string { return th.entry.Name }
+
+func (th decomposableCoverageCoverageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th decomposableCoverageCoverageThm) Inst(bindA, bindM TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindM)
+}
+
+func (th decomposableCoverageCoverageThm) At[Type0, Type1 TypePhantom](C Typed[CategoryOps[Type0, Type1]], J Typed[Fun2[Type0, Set[Type1], Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1]()).At(C, J)
+}
+
+type decomposableCoverageCoverageReading struct{ fact Fact }
+
+func (th decomposableCoverageCoverageReading) AsFact() Fact { return th.fact }
+
+func (th decomposableCoverageCoverageThm) Read(instance any) decomposableCoverageCoverageReading {
+	return decomposableCoverageCoverageReading{fact: Read(th.entry, instance)}
 }
 
 type decomposableCoverageDefThm struct{ entry *registry.ProofEntry }
@@ -1680,6 +1808,38 @@ func (th siteCechComplexDefThm) Inst(bindB, bindA, bindM, bindD TypeBinding) Fac
 }
 
 func (th siteCechComplexDefThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], S Typed[Set[Type2]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3]()).At(R, C, F, res, S)
+}
+
+type siteCechComplexDifferentialThm struct{ entry *registry.ProofEntry }
+
+func (th siteCechComplexDifferentialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th siteCechComplexDifferentialThm) DepName() string { return th.entry.Name }
+
+func (th siteCechComplexDifferentialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th siteCechComplexDifferentialThm) Inst(bindB, bindA, bindM, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD)
+}
+
+func (th siteCechComplexDifferentialThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], S Typed[Set[Type2]]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3]()).At(R, C, F, res, S)
+}
+
+type siteCechComplexTermsThm struct{ entry *registry.ProofEntry }
+
+func (th siteCechComplexTermsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th siteCechComplexTermsThm) DepName() string { return th.entry.Name }
+
+func (th siteCechComplexTermsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th siteCechComplexTermsThm) Inst(bindB, bindA, bindM, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD)
+}
+
+func (th siteCechComplexTermsThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], S Typed[Set[Type2]]) Fact {
 	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3]()).At(R, C, F, res, S)
 }
 

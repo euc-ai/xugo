@@ -55,12 +55,13 @@ const (
 // as a value.
 const siteOwnSlot = "/*OWN*/"
 
-// The member's page's two slots of its own: the head's lines that tell
+// A page template's two slots of its own: the head's lines that tell
 // one page from another, its title among them, and the sidebar as
-// written, which a member's own page alone fills (ownpage.go).
+// written, which a member's own page (ownpage.go) and a family's own
+// page (familypage.go) alone fill.
 const (
-	proofHeadSlot = "<!--HEAD-->"
-	proofSideSlot = "<!--SIDE-->"
+	pageHeadSlot = "<!--HEAD-->"
+	pageSideSlot = "<!--SIDE-->"
 )
 
 // round1 is the decimal of one place nearest x, a tie going to the even

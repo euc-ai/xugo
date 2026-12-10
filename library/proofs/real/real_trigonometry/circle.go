@@ -10,10 +10,10 @@ package real_trigonometry
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/real/rational"
 	"github.com/euc-ai/xugo/library/proofs/real/real_continuous"
 	"github.com/euc-ai/xugo/library/proofs/real/real_derivative"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -169,7 +169,7 @@ var CosPeriodicInteger = cosPeriodicIntegerThm{family.Add(registry.ProofEntry{
 			n, sign := arg.Obtain(
 				"k is a natural number n or its negative",
 				"∃n:num. k = &n ∨ k = -&n",
-				By(isInteger, int_construction.IntegerIffPlusMinusNat.At(k)))
+				By(isInteger, real_int.IntegerIffPlusMinusNat.At(k)))
 			arg.Do(sign.SplitDisj(
 				LeftHolds(
 					"k = n: 2πk is a natural multiple of 2π",
@@ -231,7 +231,7 @@ var SinPeriodicInteger = sinPeriodicIntegerThm{family.Add(registry.ProofEntry{
 			n, sign := arg.Obtain(
 				"k is a natural number n or its negative",
 				"∃n:num. k = &n ∨ k = -&n",
-				By(isInteger, int_construction.IntegerIffPlusMinusNat.At(k)))
+				By(isInteger, real_int.IntegerIffPlusMinusNat.At(k)))
 			arg.Do(sign.SplitDisj(
 				LeftHolds(
 					"k = n: 2πk is a natural multiple of 2π",
@@ -448,14 +448,7 @@ var CosSinInjective = cosSinInjectiveThm{family.Add(registry.ProofEntry{
 		zero := a.Have(
 			"equal cosines and sines make k an integer, so k = 0",
 			"k = &0",
-			By(
-				Normalized,
-				cosEq,
-				sinEq,
-				kDef,
-				small,
-				CosSinEqIff.At(s, t),
-				int_construction.IntegerAbsLessOne.At(k)))
+			By(Normalized, cosEq, sinEq, kDef, small, CosSinEqIff.At(s, t), real_int.IntegerAbsLessOne.At(k)))
 		a.Show(
 			"so s − t = 2π·0 = 0",
 			ByArith(multiple, Scaled(a.TermAs[Real]("pi"), zero)))

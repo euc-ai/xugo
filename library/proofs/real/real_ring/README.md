@@ -20,7 +20,7 @@ negation, subtraction, and the integral-domain laws.
 that carrier. `CommRing` states `comm_ring(real_ring)`, and
 `CommRingOn` states `comm_ring_on(real_ring)`, the instance at which
 the laws of a ring on a set are read. ℝ as an integral domain is
-`real_formal_series.RealIntegralDomain`, in the lowest chapter of ℝ
+`real_field.RealIntegralDomain`, in the lowest chapter of ℝ
 that reads integral domains: the chapters this one carries do not.
 `AddPowOne` states that n ones summed is the real numeral:
 `monoid_pow(real_add, &0, &1, n) = &n`.

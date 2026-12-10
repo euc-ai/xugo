@@ -22,7 +22,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/biaffine_rational_point"
@@ -75,7 +75,7 @@ var DegreeStructure = degreeStructureThm{family.Add(registry.ProofEntry{
 		a.Show(
 			"the Euler characteristic of the structure pair less itself is zero",
 			Unfold(CurveDegreeDef),
-			Simp(Fwd(int_real_lift.SubRefl)),
+			Simp(Fwd(int_ring.SubRefl)),
 			Basic())
 	}),
 })}

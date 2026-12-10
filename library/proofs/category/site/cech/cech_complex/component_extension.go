@@ -257,10 +257,7 @@ var CechMapLiftComponents = cechMapLiftComponentsThm{family.Add(registry.ProofEn
 		sourcePresheaf, coverArrows, mapPresheaves, decomposition, targetCochain, eachComponentValue :=
 			hypotheses[0], hypotheses[1], hypotheses[2], hypotheses[3], hypotheses[4], hypotheses[5]
 		sets := site.ModulePresheafSets.Read(sourcePresheaf).AsFact()
-		cat := b.Have(
-			"the base of the site is a category",
-			"category(C)",
-			By(sets, site.SitePresheafDef.At(C, b.TermAs[Fun2[A, D, Bool]]("λW:A. F(W).carrier"), res)))
+		cat := site.PresheafCategory.Read(sets).AsFact()
 		components := b.Conjuncts(
 			b.Unfolded(decomposition, OverlapDecompositionDef),
 			"the components are tuples",
@@ -276,7 +273,7 @@ var CechMapLiftComponents = cechMapLiftComponentsThm{family.Add(registry.ProofEn
 		carried := b.Have(
 			"the chosen lifts are sections over each component",
 			"∀c:prod(num, num → prod(M, M)). c ∈ N ⇒ v(c) ∈ F(«W»(c)).carrier",
-			By(Normalized, chosen))
+			By(chosen))
 		α, lift := b.ObtainAs[Fun[overlapTuple, D]](
 			"extend the lifts to a cochain",
 			"∃α:(prod(num, num → prod(M, M)) → D). "+
@@ -304,10 +301,10 @@ var CechMapLiftComponents = cechMapLiftComponentsThm{family.Add(registry.ProofEn
 				valid := c.Have(
 					"the component is a tuple of degree n",
 					"c ∈ overlap_tuples(C, S, n)",
-					BySets(in, components[0], set_basic.SubsetDef))
+					BySets(in, components[0]))
 				c.Show(
 					"the chosen section maps to the target coordinate",
-					By(in, valid, parts[1].At(k), chosen.At(k), CechMapAtDegree.At(C, G, S, φ, n, α, k)))
+					By(Normalized, in, valid, parts[1].At(k), chosen.At(k), CechMapAtDegree.At(C, G, S, φ, n, α, k)))
 			}))
 		b.Take(α)
 		b.Show(

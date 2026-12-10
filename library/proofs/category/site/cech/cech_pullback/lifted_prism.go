@@ -667,11 +667,6 @@ var cechLiftedPrism = cechLiftedPrismThm{family.Add(registry.ProofEntry{
 					Simp(Fwd(HDef), Fwd(b.Assume())),
 					Basic())
 			}))
-		terms := arg.Have(
-			"the terms of the Čech complex are the cochains",
-			"«pulled cech».terms = «pulled terms»",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
-			Basic())
 		identityRefinement := arg.TermAs[Fun[M, Prod[M, M]]]("«identity refinement»")
 		movedBy := arg.TermAs[Fun[M, Prod[M, M]]]("«moved by σ»")
 		faceCochain := arg.Have(
@@ -1442,7 +1437,7 @@ var cechLiftedPrism = cechLiftedPrismThm{family.Add(registry.ProofEntry{
 		arg.Show(
 			"the faces of the lifted prism satisfy the cosimplicial homotopy identities",
 			By(
-				terms,
+				cech_complex.SiteCechComplexTerms.At(R, C, pulled, pulledRes, S),
 				cofaces,
 				faceLinear,
 				endFaces,

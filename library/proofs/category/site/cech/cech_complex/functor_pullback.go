@@ -6,6 +6,7 @@ package cech_complex
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/carrier"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -290,6 +291,8 @@ var OverlapImageDelete = overlapImageDeleteThm{family.Add(registry.ProofEntry{
 			Simp(
 				Fwd(OverlapImageDef),
 				Fwd(OverlapDeleteDef),
+				Fwd(carrier.TupleTakeDef),
+				Fwd(carrier.TupleDeleteDef),
 				Fwd(pairs.Fst),
 				Fwd(pairs.Snd),
 				Fwd(pairs.PairEq)),
@@ -380,7 +383,7 @@ var OverlapImageByEntries = overlapImageByEntriesThm{family.Add(registry.ProofEn
 		tuple := a.Have(
 			"y has degree p and is junk past it",
 			"fst(y) = p ∧ (∀j:num. p < j ⇒ snd(y, j) = junk)",
-			BySets(image, OverlapTuplesDef.At(D, T, p)))
+			By(image, InOverlapTuples.At(D, T, p, y)))
 		a.Iff()
 		a.Forward(
 			"the image of t is y, so Θ carries each entry of t up to p to the entry of y",

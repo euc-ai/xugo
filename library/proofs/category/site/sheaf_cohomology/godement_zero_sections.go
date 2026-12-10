@@ -15,10 +15,53 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
+// GodementSectionClassDef — The class in degree-0 Godement cohomology of a
+// section: the class of the cochain its germs make in degree 0.
+var GodementSectionClassDef = godementSectionClassDefThm{family.Define(registry.DefEntry{
+	Name:  "GodementSectionClassDef",
+	Key:   "prop_bdd973c2e8e89111",
+	Const: "godement_section_class",
+	Type: "ring_ops(B) → " +
+		"category_ops(A, M) → " +
+		"set(I) → " +
+		"(I → A → set(Z)) → " +
+		"(I → M → Z → Z) → " +
+		"(A → module_ops(B, D)) → " +
+		"(M → D → D) → " +
+		"A → " +
+		"D → " +
+		"set(num → set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))))",
+	Abbrev: Abbrev{
+		{Name: "Q", Text: "godement_complex(R, C, X, P, a, F, res, U)"},
+	},
+	Equations: []string{
+		"∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀X:set(I). " +
+			"∀P:(I → A → set(Z)). " +
+			"∀a:(I → M → Z → Z). " +
+			"∀F:(A → module_ops(B, D)). " +
+			"∀res:(M → D → D). " +
+			"∀U:A. " +
+			"    godement_section_class(R, C, X, P, a, F, res, U) = " +
+			"    coset_map(«Q».add, coboundaries(«Q», 0)) ∘ " +
+			"    (λs:D. λm:num. " +
+			"        COND(m = 0, " +
+			"            godement_unit(R, C, X, P, a, F, res, U, s), " +
+			"            godement_module(R, C, X, P, a, F, res, m, U).zero))",
+	},
+	Reading: "A section goes to the Godement cochain that is the family of its germs in degree " +
+		"0 and zero in every other degree, and that cochain to its coset modulo the coboundaries of " +
+		"degree 0. For a sheaf over an object of a site with conservative points the cochain is a " +
+		"cocycle and the map identifies the sections with the Godement cohomology of degree 0.",
+})}
+
 // GodementZeroSections — the degree-zero Godement cohomology of a sheaf over U
-// is its module of sections over U, by the augmentation.
+// is its module of sections over U, by the class of a section: the
+// augmentation identifies the sections with the zero cocycles
+// (SheafCohomologyZero), and a zero cocycle is identified with its class.
 var GodementZeroSections = godementZeroSectionsThm{family.Add(registry.ProofEntry{
-	Name: "GodementZeroSections", Key: "prop_d0b5a6212cee1c14",
+	Name: "GodementZeroSections", Key: "prop_e22250be82fd4f59",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A, M). " +
@@ -35,7 +78,10 @@ var GodementZeroSections = godementZeroSectionsThm{family.Add(registry.ProofEntr
 			"module_site_sheaf(R, C, J, F, res)",
 			"U ∈ C.objects",
 		},
-		Conclusion: "module_isomorphism(R, F(U), cohomology_module(«Q», 0), «comparison»)",
+		Conclusion: "module_isomorphism(R, " +
+			"    F(U), " +
+			"    cohomology_module(«Q», 0), " +
+			"    godement_section_class(R, C, X, P, a, F, res, U))",
 		Abbrev: Abbrev{
 			{Name: "Q", Text: "godement_complex(R, C, X, P, a, F, res, U)"},
 			{Name: "unit", Text: "λs:D. λm:num. " +
@@ -43,7 +89,6 @@ var GodementZeroSections = godementZeroSectionsThm{family.Add(registry.ProofEntr
 				"        godement_unit(R, C, X, P, a, F, res, U, s), " +
 				"        godement_module(R, C, X, P, a, F, res, m, U).zero)"},
 			{Name: "classes", Text: "coset_map(«Q».add, coboundaries(«Q», 0))"},
-			{Name: "comparison", Text: "«classes» ∘ «unit»"},
 			{Name: "cycles", Text: "restrict_module(complex_module(«Q», 0), cocycles(«Q», 0))"},
 		},
 	}, func(
@@ -67,10 +112,7 @@ var GodementZeroSections = godementZeroSectionsThm{family.Add(registry.ProofEntr
 		target := b.TermAs[ModuleOps[B, Set[Cochain]]]("cohomology_module(«Q», 0)")
 		unit := b.TermAs[Fun[D, Cochain]]("«unit»")
 		classes := b.TermAs[Fun[Cochain, Set[Cochain]]]("«classes»")
-		presheaf := b.Have(
-			"the source sheaf is a module presheaf",
-			"module_site_presheaf(R, C, F, res)",
-			By(b.Unfolded(sheaf, site.ModuleSiteSheafDef)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf)
 		complex := b.Have(
 			"the Godement sections form a cochain complex",
 			"cochain_complex(R, «Q»)",
@@ -89,16 +131,17 @@ var GodementZeroSections = godementZeroSectionsThm{family.Add(registry.ProofEntr
 			"module_isomorphism(R, «cycles», cohomology_module(«Q», 0), «classes»)",
 			By(complex, At(cochain_complex.CohomologyZeroCocycles, R, Q)))
 		b.Show(
-			"taking the class of the augmentation identifies sections with Godement degree-zero cohomology",
+			"the class of a section is the class of its augmentation",
+			Unfold(GodementSectionClassDef),
 			By(aug, iso, At(module_homomorphism.IsomorphismCompose, R, source, cycles, target, unit, classes)))
 	}),
 })}
 
 // GodementZeroSectionsNaturality — the identification of degree-zero Godement
-// cohomology with sections is natural: a map of sheaves f commutes with it on
-// every section.
+// cohomology with sections is natural: a map of sheaves f carries the class of
+// a section s to the class of f(U, s).
 var GodementZeroSectionsNaturality = godementZeroSectionsNaturalityThm{family.Add(registry.ProofEntry{
-	Name: "GodementZeroSectionsNaturality", Key: "prop_f89ce54c1f7d5cc6",
+	Name: "GodementZeroSectionsNaturality", Key: "prop_3f286918e6c38f6c",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A, M). " +
@@ -122,7 +165,11 @@ var GodementZeroSectionsNaturality = godementZeroSectionsNaturalityThm{family.Ad
 			"U ∈ C.objects",
 			"s ∈ F(U).carrier",
 		},
-		Conclusion: "cohomology_map(«targetQ», «maps», 0, «comparison»(s)) = «targetComparison»(f(U, s))",
+		Conclusion: "cohomology_map(«targetQ», " +
+			"    «maps», " +
+			"    0, " +
+			"    godement_section_class(R, C, X, P, a, F, res, U, s)) = " +
+			"godement_section_class(R, C, X, P, a, G, rest, U, f(U, s))",
 		Abbrev: Abbrev{
 			{Name: "Q", Text: "godement_complex(R, C, X, P, a, F, res, U)"},
 			{Name: "unit", Text: "λs:D. λm:num. " +
@@ -130,7 +177,6 @@ var GodementZeroSectionsNaturality = godementZeroSectionsNaturalityThm{family.Ad
 				"        godement_unit(R, C, X, P, a, F, res, U, s), " +
 				"        godement_module(R, C, X, P, a, F, res, m, U).zero)"},
 			{Name: "classes", Text: "coset_map(«Q».add, coboundaries(«Q», 0))"},
-			{Name: "comparison", Text: "«classes» ∘ «unit»"},
 			{Name: "cycles", Text: "restrict_module(complex_module(«Q», 0), cocycles(«Q», 0))"},
 			{Name: "targetQ", Text: "godement_complex(R, C, X, P, a, G, rest, U)"},
 			{Name: "targetUnit", Text: "λt:E. λm:num. " +
@@ -138,7 +184,6 @@ var GodementZeroSectionsNaturality = godementZeroSectionsNaturalityThm{family.Ad
 				"        godement_unit(R, C, X, P, a, G, rest, U, t), " +
 				"        godement_module(R, C, X, P, a, G, rest, m, U).zero)"},
 			{Name: "targetClasses", Text: "coset_map(«targetQ».add, coboundaries(«targetQ», 0))"},
-			{Name: "targetComparison", Text: "«targetClasses» ∘ «targetUnit»"},
 			{Name: "maps", Text: "λn:num. godement_complex_map(R, C, X, P, a, G, rest, U, f)"},
 		},
 	}, func(
@@ -164,14 +209,8 @@ var GodementZeroSectionsNaturality = godementZeroSectionsNaturalityThm{family.Ad
 		Q := b.TermAs[chain_complex.ComplexOps[B, Qcochain]]("«Q»")
 		T := b.TermAs[chain_complex.ComplexOps[B, Pcochain]]("«targetQ»")
 		mapsQ := b.TermAs[Fun2[Nat, Qcochain, Pcochain]]("«maps»")
-		from := b.Have(
-			"the source sheaf is a module presheaf",
-			"module_site_presheaf(R, C, F, res)",
-			By(b.Unfolded(source, site.ModuleSiteSheafDef)))
-		to := b.Have(
-			"the target sheaf is a module presheaf",
-			"module_site_presheaf(R, C, G, rest)",
-			By(b.Unfolded(target, site.ModuleSiteSheafDef)))
+		from := site.ModuleSheafPresheaf.Read(source)
+		to := site.ModuleSheafPresheaf.Read(target)
 		sourceComplex := b.Have(
 			"source sections form a Godement complex",
 			"cochain_complex(R, «Q»)",
@@ -243,10 +282,10 @@ var GodementZeroSectionsNaturality = godementZeroSectionsNaturalityThm{family.Ad
 				targetComplex,
 				cochainMap,
 				isCycle,
-				At(CohomologyZeroCocycleNaturality, R, Q, T, mapsQ, b.TermAs[Qcochain]("«unit»(s)"))))
+				cochain_complex.DegreeZeroClassImage.At(R, Q, T, mapsQ, b.TermAs[Qcochain]("«unit»(s)"))))
 		b.Show(
 			"naturality of the augmentations gives the desired equality",
-			Simp(Fwd(functions.ComposeApply)),
+			Simp(Fwd(GodementSectionClassDef), Fwd(functions.ComposeApply)),
 			By(carrier, class, natural.At(s)))
 	}),
 })}

@@ -203,11 +203,9 @@ var EtaleMorphismKeepsOrders = etaleMorphismKeepsOrdersThm{family.Add(registry.P
 		f *Expr[etaleArrow],
 		arrow, target Fact,
 	) {
-		t := smooth_curve.ReadGeometricCurve(a, x).Coordinate
-		site := a.TermAs[FieldOps[A]]("«separableField»")
-		constants := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := ReadEtaleBase(a, x)
+		t, site, constants := etale.Coordinate, etale.Separable, etale.ClosedConstants
+		chart0, chart1 := etale.Chart0, etale.Chart1
 		W := a.TermAs[etaleChart]("f.source")
 		σ := a.TermAs[Fun[A, A]]("f.map")
 		K := a.TermAs[Set[A]]("«fieldOfU»")

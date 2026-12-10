@@ -110,6 +110,30 @@ func (th interReading) At(t Typed[Set[Fun[Nat, Real]]]) Fact {
 	return th.fact.At(t)
 }
 
+type linearImageThm struct{ entry *registry.ProofEntry }
+
+func (th linearImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th linearImageThm) DepName() string { return th.entry.Name }
+
+func (th linearImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th linearImageThm) At(L Typed[Fun2[Fun[Nat, Real], Nat, Real]], s Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, L, s)
+}
+
+type linearImageReading struct{ fact Fact }
+
+func (th linearImageReading) AsFact() Fact { return th.fact }
+
+func (th linearImageThm) Read(instance any) linearImageReading {
+	return linearImageReading{fact: Read(th.entry, instance)}
+}
+
+func (th linearImageReading) At(L Typed[Fun2[Fun[Nat, Real], Nat, Real]]) Fact {
+	return th.fact.At(L)
+}
+
 type positiveCombinationThm struct{ entry *registry.ProofEntry }
 
 func (th positiveCombinationThm) Entry() *registry.ProofEntry { return th.entry }

@@ -23,17 +23,12 @@ var familyCNF []byte
 // and the registered entry prefix is `curve_tate_module.<Member>`.
 //
 // The statements read under kummer_pair's table and, through it,
-// geometric_curve's: the curve is bound once as X and the prime as l. The table adds the numbers of the curve over its field of
-// constants that the Frobenius is compared with.
+// geometric_curve's: the curve is bound once as X and the prime as l. The
+// table adds the curve's genus, the Frobenius on the Tate module, and the
+// classes of degree zero of each level with the ones the Frobenius fixes.
 var family = registry.NewFamily("scheme/curve_tate_module", familyCNF).WithOuterAbbrev(
 	kummer_pair.ChapterAbbrev).WithAbbrev(Abbrev{
 	{Name: "genus", Text: "curve_genus(restrict_ring(field_ring(X.ambient), X.functions), " +
-		"    X.constants, " +
-		"    X.chart0, " +
-		"    X.chart1, " +
-		"    X.overlap)"},
-	{Name: "integerNumerator", Text: "curve_integer_numerator( " +
-		"    restrict_ring(field_ring(X.ambient), X.functions), " +
 		"    X.constants, " +
 		"    X.chart0, " +
 		"    X.chart1, " +

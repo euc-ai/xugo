@@ -36,7 +36,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/category/site/site"
 	_ "github.com/euc-ai/xugo/library/proofs/category/site/site_isomorphism"
 	_ "github.com/euc-ai/xugo/library/proofs/category/site/site_points"
-	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_degree"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/curve_tate_module"

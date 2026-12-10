@@ -23,6 +23,8 @@ package convex
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -143,4 +145,48 @@ var Inter = interThm{family.Add(registry.ProofEntry{
 			Conclusion: "convex(s ∩ t)",
 		},
 		BySets(ConvexDef)),
+})}
+
+// LinearImage — a linear map carries a convex set to a convex set: an
+// average of the images of two points of s is the image of their average,
+// which s holds.
+var LinearImage = linearImageThm{family.Add(registry.ProofEntry{
+	Name: "LinearImage",
+	Key:  "prop_a02983017756173c",
+	Build: family.Theorem(Statement{
+		Binders: "∀L:((num → real) → num → real). ∀s:set(num → real).",
+		Hypotheses: []string{
+			"vec_linear(L)",
+			"convex(s)",
+		},
+		Conclusion: "convex(image(L, s))",
+	}, func(
+		a *Argument,
+		L *Arrow[Fun[Nat, Real], Fun[Nat, Real]],
+		s *Expr[Set[Fun[Nat, Real]]],
+		linear, convexS Fact,
+	) {
+		type point = Fun[Nat, Real]
+		average := a.Unfolded(convexS, ConvexDef)
+		commutes := a.Unfolded(linear, vec_space.VecLinearDef)
+		a.Do(Simp(Fwd(ConvexDef)))
+		a.FixAs[point]("x")
+		a.FixAs[point]("y")
+		c := a.FixAs[Real]("c")
+		d := a.FixAs[Real]("d")
+		given := a.Conjuncts(
+			a.Assume(),
+			"x lies in the image",
+			"y lies in the image",
+			"c is nonnegative",
+			"d is nonnegative",
+			"c + d = 1")
+		p, xImage := a.UnpackAs[point](a.Simplified(given[0], Fwd(set_basic.InImage)), "p")
+		q, yImage := a.UnpackAs[point](a.Simplified(given[1], Fwd(set_basic.InImage)), "q")
+		a.Do(Simp(Fwd(set_basic.InImage)))
+		a.Take(a.TermAs[point]("c • p + d • q"))
+		a.Show(
+			"L carries the average of p and q to that of x and y, and s holds it",
+			By(given[2], given[3], given[4], commutes, xImage, yImage, average.At(p, q, c, d)))
+	}),
 })}

@@ -517,6 +517,13 @@ var galoisCoverCompareLegs = galoisCoverCompareLegsThm{family.Add(registry.Proof
 			"∀x:A. x ∈ L ⇒ f.map(x) = g.map(x)",
 			norms.Simp(Fwd(functions.NormalizeOnEqIff)),
 			By(norms))
+		normal := a.Have(
+			"L' is normal and algebraic over L, its members being separable",
+			"normal_over(M, L, L') ∧ (∀a:A. a ∈ L' ⇒ algebraic_over(M, L, a))",
+			By(
+				galois,
+				galois_correspondence.GaloisOverDef.At(M, L, LPrime),
+				galois_correspondence.SeparableOverDef))
 		q, comparison := a.ObtainAs[Permutation[A]](
 			"the two embeddings differ by an automorphism of L' over L",
 			"∃q:permutation(A). "+
@@ -525,7 +532,7 @@ var galoisCoverCompareLegs = galoisCoverCompareLegsThm{family.Add(registry.Proof
 				ambient,
 				fields,
 				le,
-				a.Unfolded(galois, galois_correspondence.GaloisOverDef),
+				normal,
 				homs,
 				onBase,
 				At(galois_correspondence.NormalEmbeddingsDifferByAutomorphism, M, L, LPrime, fm, gm)))

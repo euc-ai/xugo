@@ -13,16 +13,22 @@
 // family GC when a member's refute no longer closes by live search
 // while its certificate is still valid.
 //
-// The blob's exact-key table (CNFCache.exact_keys) names each
-// certificate by the AlphaKey of its refute prop as the CNF conversion
-// builds it, the key a lookup asks before it normalizes anything. The
-// tool builds that refute prop for every certificate to re-key it, so
-// it writes the table from what it built: a row for every certificate
-// it keeps, under the certificate's key after the re-keying, and none
-// for one it drops. A certificate whose CNF cannot be rebuilt keeps the
-// rows it had. A change to the CNF conversion or to its naming moves
-// the exact keys as a change to Normalize moves the certificates'; this
-// run carries either. Without -blob it runs over every blob under
+// The blob's exact-key table (CNFCache.exact_keys) names a certificate
+// by the AlphaKey of a refute prop as the CNF conversion builds it, the
+// key a lookup asks before it normalizes anything: the refute prop the
+// certificate was searched for, and that of every other spelling of the
+// leaf that read it by its key. The tool builds the first for every
+// certificate to re-key it, so it writes that row from what it built,
+// under the certificate's key after the re-keying, and none for a
+// certificate it drops. The rows of the other spellings it cannot
+// build, their leaves being the members': it carries them to the
+// certificate's key where the certificate's own row stands as the blob
+// had it, and drops them where that row moved, since the conversion
+// that moved it moved theirs, and a member's next record writes them
+// again. A certificate whose CNF cannot be rebuilt keeps the rows it
+// had. A change to the CNF conversion or to its naming moves the exact
+// keys as a change to Normalize moves the certificates'; this run
+// carries either. Without -blob it runs over every blob under
 // library/proofs.
 //
 // Plans store no goal, so their keys cannot be recomputed here: a
@@ -210,6 +216,11 @@ func rekeyBlob(path string, load ext.LoadConstMeta) {
 	moved := map[string]string{} // a certificate's old key → its new key
 	dropped := map[string]bool{} // the stale certificates not kept
 	exact := map[string]string{} // a kept certificate's exact key → its key
+	// ownRowStands holds the old keys of the certificates whose own row
+	// the blob already had: the conversion builds their refute props as
+	// it did when the rows were written, so the rows other spellings
+	// wrote for them are carried (carryOtherSpellings).
+	ownRowStands := map[string]bool{}
 	// name files the exact key of the certificate kept under key; the
 	// first certificate in key order stands where two share a refute prop.
 	name := func(exactKey, key string) {
@@ -224,6 +235,9 @@ func rekeyBlob(path string, load ext.LoadConstMeta) {
 			status = "ok"
 		}
 		counts[status]++
+		if exactKey != "" && c.ExactKeys[exactKey] == k {
+			ownRowStands[k] = true
+		}
 		switch status {
 		case "ok":
 			out[k] = p
@@ -260,6 +274,7 @@ func rekeyBlob(path string, load ext.LoadConstMeta) {
 			}
 		}
 	}
+	carryOtherSpellings(c.ExactKeys, ownRowStands, moved, out, name)
 	fmt.Printf("  entries=%d %v -> kept=%d, exact keys %d -> %d\n", len(keys), counts, len(out), len(c.ExactKeys), len(exact))
 	for _, member := range followRekeys(&c, moved, dropped) {
 		fmt.Printf("  %s's row lost a dropped certificate: record the member again\n", member)
@@ -274,6 +289,37 @@ func rekeyBlob(path string, load ext.LoadConstMeta) {
 	}
 	writeBlob(path, &c)
 	fmt.Println("  written")
+}
+
+// carryOtherSpellings files, through name, the rows a re-keying did
+// not build: a row naming a certificate whose own row stands
+// (ownRowStands, by the certificate's old key) is the row of another
+// spelling of the leaf that read the certificate, and goes to the key
+// the certificate is kept under — its new key where it moved, its own
+// where it stayed — or nowhere where the certificate was dropped. The
+// rows are filed in the order of their exact keys, after the rows the
+// re-keying built, which stand where two would meet.
+func carryOtherSpellings(
+	rows map[string]string, ownRowStands map[string]bool, moved map[string]string,
+	kept map[string]*refuter.CNFRefuteProofProto, name func(exactKey, key string),
+) {
+	exacts := make([]string, 0, len(rows))
+	for exactKey := range rows {
+		exacts = append(exacts, exactKey)
+	}
+	sort.Strings(exacts)
+	for _, exactKey := range exacts {
+		key := rows[exactKey]
+		if !ownRowStands[key] {
+			continue
+		}
+		if newKey, ok := moved[key]; ok {
+			key = newKey
+		}
+		if _, ok := kept[key]; ok {
+			name(exactKey, key)
+		}
+	}
 }
 
 // followRekeys carries a re-keying into the member rows: a row naming
@@ -674,7 +720,7 @@ func rekeyAndVerifyProto(p *refuter.CNFRefuteProofProto, load ext.LoadConstMeta)
 	exactKey = string(ref.CNF().RefuteProp().AlphaKey())
 	norm, _ := cache.PreCNF.Normalize(ref.CNF().RefuteProp())
 	newKey = string(norm.AlphaKey())
-	if ref.ReconstructStoredProof(ctx, p, cache, load).IsZero() {
+	if ref.ReconstructStoredProof(ctx, p, load).IsZero() {
 		return "stale", newKey, exactKey
 	}
 	return "moved", newKey, exactKey

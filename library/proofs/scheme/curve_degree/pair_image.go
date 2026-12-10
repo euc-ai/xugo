@@ -14,7 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/relations/equivalence"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
@@ -531,7 +531,7 @@ var ChartAutomorphismAction = chartAutomorphismActionThm{family.Add(registry.Pro
 					"group_homomorphism(«pairGroup», additive_group(int_ring), «wdDegree»)",
 					By(
 						keeps,
-						int_real_lift.AddGroupOn,
+						int_ring.AddGroupOn,
 						sums,
 						integerValues,
 						group_homomorphism.GroupHomomorphism.At(pairGroup, integers, degree)))

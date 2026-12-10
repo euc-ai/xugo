@@ -10,7 +10,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
@@ -73,7 +72,7 @@ var PrimeHoldsLinearFactor = primeHoldsLinearFactorThm{family.Add(registry.Proof
 				parts[0], parts[1], parts[2], parts[3], parts[4], parts[5], parts[6], parts[7]
 			ringM := field.RingOn.Read(M)
 			mulMonoid := comm_ring.MulMonoidOn.Read(R)
-			domain := integral_domain.FieldIntegralDomain.Read(M)
+			domain := field.FieldIntegralDomain.Read(M)
 			ringRTerm := arg.Term("R")
 			byDegree := arg.Have(
 				"by induction on the degree m, a nonzero polynomial over M of "+

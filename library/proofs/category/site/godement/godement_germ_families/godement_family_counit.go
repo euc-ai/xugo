@@ -95,25 +95,14 @@ var GodementFamilyCounit = godementFamilyCounitThm{family.Add(registry.ProofEntr
 			"the coverage",
 			"each index is a point",
 			"the module presheaf")
-		category := b.Have(
-			"the site has an underlying category",
-			"category(C)",
-			By(h[0], site.CoverageDef.At(C, J)))
+		category := site.CoverageCategory.Read(h[0])
 		points := h[1]
-		ring := b.Have(
-			"the coefficients form a commutative ring",
-			"comm_ring_on(R)",
-			By(h[2], site.ModuleSitePresheafDef.At(R, C, F, res)))
+		ring := site.ModulePresheafRing.Read(h[2])
 		lifts := b.Have(
 			"the lifts form a copresheaf",
 			"site_copresheaf(C,godement_lifts(X, P),«pushLift»)",
 			By(category, points, At(godement_trees.GodementLiftsCopresheaf, C, J, X, P, a)))
-		push := b.Conjuncts(
-			b.Unfolded(lifts, site_points.SiteCopresheafDef),
-			"the category",
-			"pushforward preserves membership",
-			"identities",
-			"composition")[1]
+		push := site_points.CopresheafPushes.Read(lifts).AsFact()
 		linear := b.Have(
 			"the evaluation of families is pointwise linear",
 			Statement{

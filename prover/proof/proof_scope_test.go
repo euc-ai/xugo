@@ -76,7 +76,7 @@ func TestProofScopeRefusals(t *testing.T) {
 	if got := open.ArithPolicy(); got != (omega.ArithPolicy{Nat: true, Real: true, Int: true, Stop: context.Background()}) {
 		t.Fatalf("an unwitnessed, unexcluded target outside every foundation must use everything; got %+v", got)
 	}
-	if open.allows("int_of_real:prop_never_installed") {
+	if open.allows("mechanism:prop_never_installed") {
 		t.Fatal("an uninstalled capability was allowed")
 	}
 }
@@ -87,8 +87,8 @@ func TestProofScopeRefusals(t *testing.T) {
 func TestProofScopeRecordsUse(t *testing.T) {
 	natBlocked := scopeTestNatBlocked
 	installTestArith()
-	const lift = CapabilityIntOfReal + "prop_scope_record_source"
-	InstallDependencyCapability(lift, nil, nil)
+	const mechanism = "mechanism:prop_scope_record_source"
+	InstallDependencyCapability(mechanism, nil, nil)
 
 	x := ext.Var("x", dsl.RealType)
 	realGoal := prop.MakeProp(x.Eq(x))
@@ -101,9 +101,9 @@ func TestProofScopeRecordsUse(t *testing.T) {
 	if got := strings.Join(scope.Used(), " "); got != CapabilityArithNat+" "+CapabilityArithReal {
 		t.Fatalf("real goal should record nat and real; got %q", got)
 	}
-	scope.RequireCapability(lift)
-	if got := scope.Used(); len(got) != 3 || got[2] != lift {
-		t.Fatalf("lift use not recorded: %v", got)
+	scope.RequireCapability(mechanism)
+	if got := scope.Used(); len(got) != 3 || got[2] != mechanism {
+		t.Fatalf("mechanism use not recorded: %v", got)
 	}
 
 	blocked := NewProofScope(natBlocked)
@@ -112,8 +112,8 @@ func TestProofScopeRecordsUse(t *testing.T) {
 		t.Fatalf("a withheld domain must not be recorded as used; got %q", got)
 	}
 
-	const circularLift = CapabilityIntOfReal + "prop_scope_record_circular_source"
-	InstallDependencyCapability(circularLift, nil, map[core.PropKey]bool{natBlocked: true})
+	const circular = "mechanism:prop_scope_record_circular_source"
+	InstallDependencyCapability(circular, nil, map[core.PropKey]bool{natBlocked: true})
 	refused := NewProofScope(natBlocked)
 	defer func() {
 		r := recover()
@@ -128,7 +128,7 @@ func TestProofScopeRecordsUse(t *testing.T) {
 		}
 	}()
 	refused.RecordArith(realGoal)
-	refused.RequireCapability(circularLift)
+	refused.RequireCapability(circular)
 }
 
 // A trial is the proof's scope with a record of its own: what it uses

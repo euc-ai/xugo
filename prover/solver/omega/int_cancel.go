@@ -17,8 +17,8 @@ import (
 // The sign side condition is STRICT — `&0 < P`, never `&0 ≤ P`, since
 // `&0·a ≤ &0·b` holds for every a and b.
 //
-// ℤ states neither cancellation law natively; the bundle fields are the REAL
-// pair lifted through IntOfRealThm at install time (serve/int_bundle.go).
+// The bundle fields are int_ring's two cancellation laws
+// (serve/int_bundle.go).
 
 // intProveFactorSign proves `{hyps} ⊢ &0 ⋈ f` for a factor f: the linear
 // prover first, and for a factor that is itself a product the sign-of-product

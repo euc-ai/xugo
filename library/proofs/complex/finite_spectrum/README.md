@@ -15,6 +15,7 @@ Repeated linear division gives the reciprocal-root factorization, retaining mult
 | `ReciprocalProductClauses` | Empty and successor clauses for reciprocal products |
 | `ReciprocalProductCongruence` | Equal spectrum entries below the product length give equal reciprocal products |
 | `PowerSumClauses` | Empty and successor clauses for spectral power sums |
+| `LinearFactorBinomial` | The reciprocal linear factor at r is the binomial 1 − r·T of the polynomial chapter |
 | `ReciprocalLinearConvolution` | Multiplication by 1 − rT takes the coefficient p(n) to p(n) − r·p(n − 1), the second term absent at n = 0 |
 | `ReciprocalLinearGeometricInverse` | A reciprocal linear factor times its geometric series is one |
 | `ReciprocalDenominatorInverse` | The two geometric series invert the denominator (1 − T)(1 − qT) |

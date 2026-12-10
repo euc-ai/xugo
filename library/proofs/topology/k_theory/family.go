@@ -5,7 +5,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
-	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/relations/equivalence"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/compact"
 	_ "github.com/euc-ai/xugo/library/proofs/topology/projection_bundle"

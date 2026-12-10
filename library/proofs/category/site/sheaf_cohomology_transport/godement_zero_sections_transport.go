@@ -3,6 +3,7 @@ package sheaf_cohomology_transport
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
@@ -23,7 +24,7 @@ import (
 // on the classes of zero cocycles through their representatives.
 var GodementZeroSectionsTransport = godementZeroSectionsTransportThm{family.Add(registry.ProofEntry{
 	Name: "GodementZeroSectionsTransport",
-	Key:  "prop_744ad2e0fa6c10bb",
+	Key:  "prop_e6f3e5ee668fea4",
 	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(B). " +
 			"∀C:category_ops(A, M). " +
@@ -55,8 +56,11 @@ var GodementZeroSectionsTransport = godementZeroSectionsTransportThm{family.Add(
 			"U ∈ C.objects",
 			"s ∈ F(U).carrier",
 		},
-		Conclusion: "cohomology_map(«complexImage», λm:num. «cochainTransport»(U), 0, «comparison»(s)) = " +
-			"«targetComparison»(θ(U, s))",
+		Conclusion: "cohomology_map(«complexImage», " +
+			"    λm:num. «cochainTransport»(U), " +
+			"    0, " +
+			"    godement_section_class(R, C, X, P, a, F, res, U, s)) = " +
+			"godement_section_class(R, C', X', P', a', F', res', Θ.obj(U), θ(U, s))",
 		Abbrev: Abbrev{
 			{Name: "complex", Text: "godement_complex(R, C, X, P, a, F, res, U)"},
 			{Name: "complexImage", Text: "godement_complex(R, C', X', P', a', F', res', Θ.obj(U))"},
@@ -64,14 +68,6 @@ var GodementZeroSectionsTransport = godementZeroSectionsTransportThm{family.Add(
 				"    COND(m = 0, " +
 				"        godement_unit(R, C, X, P, a, F, res, U, t), " +
 				"        godement_module(R, C, X, P, a, F, res, m, U).zero)"},
-			{Name: "targetUnit", Text: "λt:E. λm:num. " +
-				"    COND(m = 0, " +
-				"        godement_unit(R, C', X', P', a', F', res', Θ.obj(U), t), " +
-				"        godement_module(R, C', X', P', a', F', res', m, Θ.obj(U)).zero)"},
-			{Name: "comparison", Text: "coset_map(«complex».add, coboundaries(«complex», 0)) ∘ «unit»"},
-			{Name: "targetComparison", Text: "coset_map(«complexImage».add, " +
-				"    coboundaries(«complexImage», 0)) ∘ " +
-				"«targetUnit»"},
 		},
 	}, func(
 		b *Argument,
@@ -102,10 +98,7 @@ var GodementZeroSectionsTransport = godementZeroSectionsTransportThm{family.Add(
 			"each index of the family is a point",
 			"«sitePoints»",
 			By(points, site_points.ConservativePointsArePoints))
-		presheaf := b.Have(
-			"the source sheaf is a module presheaf",
-			"module_site_presheaf(R, C, F, res)",
-			By(b.Unfolded(sheaf, site.ModuleSiteSheafDef)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf)
 		sites := site_isomorphism.SiteTransportSites.Read(transport)
 		targetCoverage := b.Have(
 			"the transported coverage is a coverage",
@@ -215,8 +208,7 @@ var GodementZeroSectionsTransport = godementZeroSectionsTransportThm{family.Add(
 				target,
 				forward[0],
 				isCycle,
-				At(
-					sheaf_cohomology.CohomologyZeroCocycleNaturality,
+				cochain_complex.DegreeZeroClassImage.At(
 					R,
 					Q,
 					image,
@@ -224,7 +216,7 @@ var GodementZeroSectionsTransport = godementZeroSectionsTransportThm{family.Add(
 					b.TermAs[cochainTreeFamily]("«unit»(s)"))))
 		b.Show(
 			"the transport carries the augmentation of s to that of θ(U, s)",
-			Simp(Fwd(functions.ComposeApply)),
+			Simp(Fwd(sheaf_cohomology.GodementSectionClassDef), Fwd(functions.ComposeApply)),
 			By(class, forward[1].At(s), carrier))
 	}),
 })}

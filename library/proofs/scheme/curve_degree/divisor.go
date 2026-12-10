@@ -13,7 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/signed_power"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
@@ -649,7 +649,7 @@ var DivisorLatticeDegree = divisorLatticeDegreeThm{family.Add(registry.ProofEntr
 									given[0],
 									DegreeAdditive.Read(L).At(k, A0, A1, A01, t, P, naturalPower),
 									int_embed.OfNumSuc.At(c.TermAs[Nat]("n")),
-									int_real_lift.RightDistrib.At(c.TermAs[Int]("n"), c.TermAs[Int]("&1"), degree)))
+									int_ring.RightDistrib.At(c.TermAs[Int]("n"), c.TermAs[Int]("&1"), degree)))
 						})
 				}))
 

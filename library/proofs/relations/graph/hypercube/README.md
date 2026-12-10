@@ -13,8 +13,12 @@ dimension zero; the strict-majority form also covers the singleton cube there.
 
 `SignedCube` constructs an edge signing $M$ with $M^2=\lvert S\rvert I$. For
 $K=\mathcal{P}(S)\setminus H$, the rectangular block with rows in $K$
-and columns in $H$ has more columns than rows. `module_dimension.MajorityKernelVector`
-therefore supplies a vector $v$ that is nonzero at some vertex of $H$.
+and columns in $H$ has more columns than rows. `MajorityKernelVector`
+therefore supplies a vector $v$ that is nonzero at some vertex of $H$: a
+homogeneous real system with more unknowns than equations has a nonzero
+solution (`SmallRowsKernel`, from `module_dimension.PairingKernelVector`
+over the field ℝ), and with the unknowns a strict majority $H$ of $V$ it
+can be taken supported on $H$.
 Both $v$ and $Mv$ vanish on $K$, the support hypotheses of `SupportedDegreeBound`.
 If $d$ is the maximum degree in $H$, each row sum on these vectors is
 bounded by $d$ times the largest input coordinate in absolute value.

@@ -121,6 +121,18 @@ func (th mulPowDistribThm) At(x, y Typed[Real], n Typed[Nat]) Fact {
 	return At(th.entry, x, y, n)
 }
 
+type negOnePowAlternatingSignThm struct{ entry *registry.ProofEntry }
+
+func (th negOnePowAlternatingSignThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th negOnePowAlternatingSignThm) DepName() string { return th.entry.Name }
+
+func (th negOnePowAlternatingSignThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th negOnePowAlternatingSignThm) At(n Typed[Nat]) Fact {
+	return At(th.entry, n)
+}
+
 type ofNumPowThm struct{ entry *registry.ProofEntry }
 
 func (th ofNumPowThm) Entry() *registry.ProofEntry { return th.entry }

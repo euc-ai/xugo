@@ -594,11 +594,7 @@ func determinantColumnsBasis(
 			"its kernel is trivial because the determinant is nonzero",
 			"injective_on(V.carrier, T)",
 			vDef.Rw(),
-			By(
-				tDef,
-				iDef,
-				given,
-				MatrixColumnMapInjective.Read(integral_domain.FieldIntegralDomain.Read(L)).At(n, P)))
+			By(tDef, iDef, given, MatrixColumnMapInjective.Read(field.FieldIntegralDomain.Read(L)).At(n, P)))
 		independent := a.Have(
 			"the injective linear image of the standard basis is independent",
 			"module_independent(field_ring(L), V, C)",
@@ -1102,10 +1098,7 @@ func matrixColumnBasisInverse(
 		a.Take(Q)
 		a.Show(
 			"a right inverse of P is also a left inverse",
-			By(
-				given,
-				rightInverse,
-				Read(rightInverseIsLeft, integral_domain.FieldIntegralDomain.Read(L)).At(n, P, Q)))
+			By(given, rightInverse, Read(rightInverseIsLeft, field.FieldIntegralDomain.Read(L)).At(n, P, Q)))
 	})
 }
 
@@ -1137,6 +1130,6 @@ func determinantZeroIffDependent(ctx *Script, headline string) *GoalStackNode {
 				over,
 				Read(columnsBasis, L).At(n, P),
 				Read(columnsInverse, L).At(n, P),
-				RightInverseDeterminantNonzero.Read(integral_domain.FieldIntegralDomain.Read(L)).AsFact().At(n, P)))
+				RightInverseDeterminantNonzero.Read(field.FieldIntegralDomain.Read(L)).AsFact().At(n, P)))
 	})
 }

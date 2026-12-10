@@ -162,10 +162,9 @@ one.
 - **`int` (the integer *type*) — the linear core and the non-Cooper
   extensions.**
   A self-contained `Domain`-seam twin of the real layer (`int*.go`): `intDomain`
-  + `IntLemmaBundle` + int ring / discharge / simp / signed-normalizer. It does
-  **not** reduce through `real_of_int` — it runs the shared untrusted model on int
-  vocabulary and replays with int-native order lemmas, depending on neither the real
-  layer nor a `real_of_int` bridge. It covers the linear `+ − * < ≤ = ≠ > ≥`
+  + `IntLemmaBundle` + int ring / discharge / simp / signed-normalizer. It runs
+  the shared untrusted model on int vocabulary and replays with int-native order
+  lemmas, depending on nothing of the real layer. It covers the linear `+ − * < ≤ = ≠ > ≥`
   fragment with `&n = int_of_num` literals, **total subtraction/negation**
   (`int_sub`/`int_neg`, via a signed normalizer + relation move-across, goal- and
   hyp-side), **ℤ-discreteness** strengthening (`x < y ⊢ x + &1 ≤ y`), the **rank-1
@@ -196,11 +195,10 @@ one.
   the square `x·x=&0 ⊢ x=&0`, and strict positivity `x≠&0 ⊢ &0<x·x`) — the sign-known
   fragment of nonlinear `< ≤`.
   The agent writes it through a first-class DSL surface (3-way operator
-  dispatch + unary `−` + type-directed `&`). `serve.InstallIntLemmaBundle()`
-  (called from `InstallIntBundle`) binds the `IntLemmaBundle`: library members
-  directly (`fromEntry`), definitions (`defNorm`), general shapes
-  (`fromGeneral`), and `omega.IntOfRealThm` lifts of sources over ℝ made at
-  install. `initEngine` calls `serve.InstallIntBundle()` after the nat and
+  dispatch + unary `−` + type-directed `&`). `serve.InstallIntBundle()` binds
+  the `IntLemmaBundle` to the ℤ chapters' laws: members directly
+  (`fromEntry`), definitions (`defNorm`) and general shapes (`fromGeneral`).
+  `initEngine` calls `serve.InstallIntBundle()` after the nat and
   real installs, the engine's shape gate (`goalHasArithContent`) recognizes
   int `+`/`*`/comparison content via `omega.IsIntArithContent` when
   `omega.IntArithEnabled()`, and `composeArithLeaves` dispatches per atom by
@@ -597,6 +595,35 @@ close through the reading. The price is the leaf at the first open branch of a
 decision that declines: on a wide ε-δ context, one more model of the products
 pass beside the root's.
 
+A comparison of one carrier that holds a COND on a comparison of another
+— a real equation between CONDs on `k = i` and `k < j` at ℕ — is read by
+a leaf of the full decider beside the boolean case analysis
+(`guard_carrier.go`). The split's branch holds the atom it split on and
+hands it to its own carrier's provers, which read another carrier's fact
+only as a row its cast lifts: ℤ and ℝ hold a ℕ order or equation so, and
+not the negation of a ℕ equation or a truncated subtraction; ℕ holds
+nothing of ℤ or ℝ. So where the carriers' leaves leave such a comparison
+undecided, each comparison of another carrier in the condition of a COND
+in sight is settled at its own carrier — a fact where that carrier's
+chain decides it under the hypotheses, an excluded-middle split where it
+does not — and the comparison is read by the collapse rewrite under it:
+the conditions fold, what is left has its next comparison settled in its
+turn, and the first branch that does not close ends the reading. A
+branch still open with nothing left to settle is read at the definitions
+its hypotheses hold, as a decision at the root is: a comparison settled
+as `j = i` is the equation of a variable that the branch alone holds,
+and `t(i + 1)` and `t(j + 1)` are two unknowns of the ring until j is
+read at i. The leaf gives the comparison standing alone the reading the
+boolean case analysis gives the same statement under `⇒`, so `H ⊢ S`
+and `⊢ H ⇒ S` close together; a COND of the carrier that a hypothesis
+holds is in sight as the comparison's own are, and the carrier's split
+then meets in it one arm that a hypothesis denies.
+`¬(k < i) ⊢ COND(k = i, y, x) = COND(k = i, y, COND(i < k, x, z))` over
+a real value and a ℕ index closes through it. A comparison that the
+carriers leave undecided pays one scan of the sequent for such a COND,
+and where there is one, the decisions and the collapses down the first
+path that does not close.
+
 On ℕ the split's branches hold the `nat_div`/`nat_mod` facts of the
 enrichment (`proveDecAtom` injects `divModFacts` around `proveSplit`): a
 hypothesis `0 ≠ nat_mod(n, 2)` — what `nat_odd(n)` bridges to — is read by its
@@ -808,15 +835,9 @@ and the shared signed normalizer (`subneg.go`, instantiated for `real`):
   tried before the exponential split. Supply: the `LessEqCancelMulLeft` /
   `LessThanCancelMulLeft` fields. The
   `int` twin is `int_cancel.go`, identical down to the
-  strict boundary and the MulSym trick. ℤ states neither cancellation law, so
-  its two fields are the REAL pair LIFTED through `IntOfRealThm` at install
-  time — the `PowNonneg`/`PowPos` route, `liftReal(fromGeneral(<curried REAL
-  shape>))`, since the lift carries a curried implication across unchanged
-  (measured: it lands α-equal on the shape the leaf instantiates, with no
-  hypotheses). A lifted field has no ℤ node in the dependency DAG to match, so
-  it declares its roots explicitly — the ℝ source plus the construction
-  bridges for the operators it mentions (`serve/int_bundle.go`), the shape
-  `SquareNonneg` uses.
+  strict boundary and the MulSym trick; its two fields bind `int_ring`'s
+  cancellation laws through `fromGeneral` on the curried shape the leaf
+  instantiates (`serve/int_bundle.go`).
 
 This is the sign-known sub-RCF fragment — the genuine RCF frontier (`a≤b ⊢ a²≤b²`
 with no sign hypothesis) stays out, as for `int`. Supply: AbsDef / real_max /
@@ -968,13 +989,11 @@ reading (`ModulusAllowsTarget`).
 
 ## The integer (`int`) type layer
 
-`int` is the integer *type* — built as a subtype of `real`
-(`int_le x y ⇔ real_of_int x ≤ real_of_int y`, and the whole ℤ order/ring
-suite is the ℝ suite lifted through `real_of_int`).
-omega does **not** follow that reduction: it treats `int` as its own `Domain`
-(the seam built for exactly this) and replays with **int-native** order lemmas,
-so the layer is self-contained — no `real_of_int` rewrite, no dependence on the
-real bundle being installed. (Distinguish this from the integer-reasoning
+`int` is the integer *type* — built from pairs of naturals
+(`int_num/int_construction`), its order and ring laws proved for ℤ itself.
+omega treats `int` as its own `Domain` (the seam built for exactly this) and
+replays with **int-native** order lemmas, so the layer is self-contained — no
+dependence on the real bundle being installed. (Distinguish this from the integer-reasoning
 *extension over `num`* in [`omega`](#omega--the-integer-layer): that one produces
 `num` theorems using integrality; this one is the `int` type.)
 
@@ -986,9 +1005,9 @@ discreteness on top of it:
   (`intPlusT`/`intStarT`/`intSubT`/`intNegT`/…) and the `&n = int_of_num(<bit-tree
   n>)` literal; the `sub`/`neg` matchers + builders feed the signed normalizer;
 - `IntLemmaBundle` (`int_lemmas.go`) — the `RealLemmaBundle` field set (int's
-  order/ring lemmas are the real ones lifted) PLUS the symmetric sub/neg + relation
+  order/ring lemmas state the real ones at ℤ) PLUS the symmetric sub/neg + relation
   move-across fields, PLUS the **one int-only** field `Discrete` (ℝ has no
-  discreteness to lift). `SetIntLemmaBundle` + nil-safe accessors, same
+  discreteness). `SetIntLemmaBundle` + nil-safe accessors, same
   graceful-degradation contract;
 - the int leaves (`int_lemmas.go`) — ring AC / order duality / `*Add2` family /
   `*AddLeft` cancel / `*MulLeft` scaling (with the `&0 ≤ c` side condition) / `GreaterIffLess`/`GreaterEqIffLessEq`
@@ -1025,23 +1044,6 @@ the int operators as their overloaded infix symbols; int literals print as the
 **explicit** `int_of_num(n)` (not `&n`, which would re-parse to real), keeping
 round-trip unambiguous. `real_sub`/`real_neg` are handled symmetrically.
 
-**The lift — `IntOfRealThm` (`int_lemmas.go`).** A proven theorem over ℝ + the homomorphism bridges →
-its ℤ analogue, with no per-theorem proof search. It specializes each real
-`∀`-var to `real_of_int(v:int)`, DEPTH-rewrites with the bridges reversed
-(`real_of_int a ⋆ real_of_int b → real_of_int(a ⋆ b)`; `real_of_int a ⋈
-real_of_int b → a ⋈ b`; `&n → real_of_int(int_of_num n)`), β-normalizes, and
-re-generalizes over the int vars (conjunctions recurse). It reuses
-`prop.UnifyEqRewrite` (the exported unification rewrite) on each bridge re-shaped
-to `⊢ λvars. R = λvars. L` — hyp-free, so the output carries no hypotheses.
-Soundness is the kernel's by construction (every step is a primitive inference);
-the only check is `Conclusion().AlphaEquals(want)`, so **no replay is needed** — it
-is an install-time derived cert, like `InstallRealBundle`'s `CurryIffConj` /
-`fromGeneral` adapters. `serve.InstallIntBundle` calls this to populate the
-`IntLemmaBundle` fields (the order/ring suite + the sub/neg + move-across
-families) from the real bundle's theorems via the installed homomorphism bridges
-(including `int_sub_th` / `int_neg_th` for the sub/neg lift). The one field with
-no real source is `Discrete`, proved natively.
-
 ### Total subtraction and negation (the signed normalizer)
 
 `int_sub`/`int_neg` (and the symmetric `real_sub`/`real_neg`) flow into the
@@ -1067,8 +1069,7 @@ positive-linear pipeline **without** making the shared natural-coefficient
   refutation's hypotheses stay ⊆ the goal's (the `IsStronger` contract).
 
 So `arith` closes `x − y ≤ 3`, `−x ≤ y`, `0 ≤ x − y`, `x + 2 = y − 5`, and
-hyp-driven goals like `a − b ≤ c ⊢ a ≤ c + b`. The move-across
-families are `IntOfRealThm` lifts of their ℝ originals. The agent writes these
+hyp-driven goals like `a − b ≤ c ⊢ a ≤ c + b`. The agent writes these
 through the DSL surface above; on output int terms render with infix operators and
 explicit `int_of_num(n)` literals.
 
@@ -1082,7 +1083,7 @@ integer-tight non-strict `a + &1 ≤ b` (konst+1), carrying `Discrete`
 sum is an integer (`Σ < 0 ⟺ Σ + 1 ≤ 0`), always-on, and complete-preserving. It is
 **categorically not the gcd cut** — no division or remainder, no provenance DAG (the same
 `sucLessEqIffLessThan`-vs-`roundedCut` separation the `num` side draws). `Discrete` is the
-one int leaf with no real analogue to lift (ℝ is dense), so it is proved natively.
+one int leaf with no real analogue (ℝ is dense).
 
 ### `int_abs` — the int case split
 
@@ -1337,9 +1338,9 @@ from the case split (`int_split.go`), which eliminates a piecewise `int_abs
 x` / `int_sgn x` at a **bare leaf** by its `&0 ≤ x` (or `&0 < x`) guard; this
 fold is pure equational rewriting on a compound argument.
 
-The six laws are members of the library's `int_real_lift` and `int_embed`
+The six laws are members of the library's `int_ring` and `int_embed`
 chapters (the ℤ statements of the corresponding ℝ laws), bound directly
-by `InstallIntLemmaBundle`. The fold is wired into `intArithSimpStep`, placed
+by `InstallIntBundle`. The fold is wired into `intArithSimpStep`, placed
 FIRST so a compound abs/sgn folds before any other simp.
 
 - `int_abs(x·y) = int_abs x · int_abs y`  (`AbsMul`)
@@ -1390,9 +1391,8 @@ case is unchanged; the ring calls fire only on an alpha miss).
 
 A cluster of bundle leaves: div/rem distribution simps, the agent-invoked
 `DivisionAlgorithm` full identity helper, the `int_pow` ↔ `nat_pow` bridge, and the
-non-negative-int ↔ num quantifier bridges. Five are stated over ℤ by the
-library; `OfNumPow` is lifted from ℝ's at install
-(`IntOfRealThm`). All are bound by `InstallIntLemmaBundle`.
+non-negative-int ↔ num quantifier bridges, all stated over ℤ by the
+library and bound by `InstallIntBundle`.
 
 - **`div(m + n·p, n) → div(m, n) + p`** (`nat_divmod.go` `intDivModAddMulFold`,
   `DivMulAdd`). Auto simp in `intDivModFold`: when the dividend has a
@@ -1411,7 +1411,7 @@ library; `OfNumPow` is lifted from ℝ's at install
   Available to the engine/strategy layer when a div/rem-heavy goal needs the
   whole identity in one shot.
 - **`int_pow(&m, n) → &(nat_pow(m, n))`** (`int.go` `intPowSimp`'s OfNumPow clause,
-  `OfNumPow` lifting ℝ's). The `pow` sibling of OfNumAdd /
+  `int_pow.OfNumPow`). The `pow` sibling of OfNumAdd /
   OfNumMul / OfNumDiv / OfNumRem. Strict size-shrink (`int_pow` → `int_of_num`
   + `nat_pow`). The wrapped `nat_pow(m, n)` is then the num simp step's
   (`expSimp`): a power of two literals folds to its numeral (`NormNatExp`),
@@ -1429,8 +1429,8 @@ library; `OfNumPow` is lifted from ℝ's at install
 
 Handlers that close the gap between the Euclidean div/rem subsystem and the
 int_divides subsystem — a fact in one becomes useful in the other. All five
-bundle fields are stated over ℤ (there is no ℝ source to lift) and bound by
-`InstallIntLemmaBundle`.
+bundle fields are stated over ℤ and bound by
+`InstallIntBundle`.
 
 - **`rem(m,n) = &0 ↔ int_divides(n, m)`** (`int.go` `intDividesIffRemZeroSimp`,
   `DividesIffRemZero`). Goal-side simp `rem(m,n) = &0 → int_divides(n, m)`: a
@@ -1464,9 +1464,7 @@ bundle fields are stated over ℤ (there is no ℝ source to lift) and bound by
 
 Handlers beside the linear / monotone / `Image` core, each a
 near-mechanical mirror of the corresponding ℝ handler in `real_ops.go`. Their
-fields are theorems over ℝ lifted at install through `IntOfRealThm`
-(`liftEntry` / `liftReal` in `serve.InstallIntLemmaBundle`), except
-`AbsTriangle`, a member of the `int_real_lift` chapter.
+fields are the `int_ring` and `int_pow` chapters' laws.
 
 - **Square nonneg (no hyp)** (`int.go` `intProveSquareNonneg`, `SquareNonneg`).
   `⊢ &0 ≤ x·x` with no sign hypothesis — the SINGLE-LEMMA alternative to the
@@ -1734,7 +1732,7 @@ code, grep its prefix; to find the shared engines, look at the unprefixed files.
 | `ArithPolicy` and the bundles' foundation closures (the self-circularity gate) | `circularity.go` |
 | signed normalizer + relation move-across (sub/neg, shared int+real via `subnegVocab`) | `subneg.go` |
 | case-split engine (`caseSplit`/`enrichAndCut`/`splittableAtom`) + the unified `arith` decide driver (`ArithDecideWithHyps`) | `engine.go` |
-| bundle leaf-macros (`eqLeaf`/`implyLeaf`/`macroEq`) + placeholder seam + `IntOfRealThm`-style derive helpers | `bundle.go` |
+| bundle leaf-macros (`eqLeaf`/`implyLeaf`/`macroEq`) + placeholder seam | `bundle.go` |
 | kernel-rule helpers (`chooseElim` for ∃-elimination / ε-discharge; `freshVar` / `freshNumVar` for the freshness side condition; `disjSyllogism` for orientation-agnostic ∨-elim under a refuted disjunct) | `prop_helpers.go` |
 | **num (`nat`)** | |
 | decide leaf + simp step + `factorial` + eq-subst + disjunction + formula bool-split | `nat.go` |
@@ -1758,7 +1756,7 @@ code, grep its prefix; to find the shared engines, look at the unprefixed files.
 | field evidence: a quotient by a numeral anywhere in the sequent — added, or multiplied by a cofactor — nonzeroness of a term, a factor beside its inverse in a monomial; a comparison holding a quotient multiplied through by its divisors | `real_quotient.go`, `real_nonzero.go`, `real_unit_facts.go`, `real_clear.go` |
 | **int (`int` type)** | |
 | decide leaf + the full handler chain (`int_pow`/eq-subst/enum/`int_of_num` collapse/Image/`int_divides`/Euclidean `div`-`rem`/monotone/MulEqZero) | `int.go` |
-| `IntLemmaBundle` + ring leaves + `intRing` norm + the `IntOfRealThm` lift | `int_lemmas.go` |
+| `IntLemmaBundle` + ring leaves + `intRing` norm | `int_lemmas.go` |
 | linarith certificate replay + ℤ-discreteness + GCD-equality test + rounding cut + the elimination pass | `int_linarith.go` |
 | operator case splits (`int_abs`/`int_max`/`int_min`/`int_sgn`/COND) + hyp splits (∨/≠/⇒/product-zero) + formula bool-split | `int_split.go` |
 | pairwise products, monomial sign rows, positive-factor cancellation from a hypothesis (the ℝ files' twins) | `int_products.go`, `int_sign_rows.go`, `int_cancel.go` |
@@ -1820,7 +1818,7 @@ panic, the only place orientation/shape drift against the bound theorems surface
   A smaller non-Cooper extension is also unbuilt: the symbolic `n=&0` split off
   `RemUpperAbs`'s disjunction (as an always-on handler it compounds
   into an expensive search; it needs a guarded/agent-invoked form). Expensive, no
-  real analogue to lift.
+  real analogue.
 - **Bounded existential search.** `nat_exp.go::proveBoundedExists` (the ∃-dual
   of bounded enumeration) is written and unit-tested but **wired to nothing** — it
   must NOT live in always-on `arith` (a bounded-∃ goal usually has a better

@@ -4,8 +4,8 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -41,7 +41,7 @@ var NumberFieldScalars = numberFieldScalarsThm{family.Add(registry.ProofEntry{
 		subfield := a.Have(
 			"so its rational image is a subfield",
 			"subfield(L, rational_image(L))",
-			By(characteristic, characteristic_zero.RationalEmbedding.Read(L)))
+			By(characteristic, rational_image.RationalEmbedding.Read(L)))
 		integers := a.Conjuncts(
 			GroupPremises(L, characteristic, int_lattice.IntegerRationalImagesStructure.At(fieldL)),
 			"the integer image lies in the rational image",

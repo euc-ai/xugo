@@ -1082,7 +1082,6 @@ var InflateVanishing = inflateVanishingThm{family.Add(registry.ProofEntry{
 				"    cohomology_module(«ambientCochains», n), "+
 				"    cohomology_module(«subCochains», n), "+
 				"    «restrictClass»)",
-			Simp(Fwd(cochain_complex.CohomologyModuleDef)),
 			By(sub, rMap, cochain_complex.CohomologyMapHom.Read(ambient).AsFact().At(S, restriction, n)))
 		kernel := a.Have(
 			"every class restricts to the zero class",

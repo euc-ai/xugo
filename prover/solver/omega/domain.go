@@ -980,12 +980,10 @@ var realDomain = &Domain{
 // IntLemmaBundle and an int normalizeProof/replay) are separate and gated on the
 // int foundation theorems (placeholder-backed until serve.InstallIntBundle).
 //
-// `int` is built as a subtype of `real` (int_le x y ⇔ real_of_int x ≤
-// real_of_int y, and the whole ℤ order suite is the ℝ suite lifted
-// through it). omega does NOT reduce through real_of_int: it instantiates
-// the same untrusted model (linOf / FM / refute, all shared) on int vocabulary
-// and replays with int-native order lemmas. So the int layer is self-contained —
-// no real_of_int bridge, no dependence on the real layer being installed.
+// `int` is built from pairs of naturals, with no reference to `real`. omega
+// instantiates the same untrusted model (linOf / FM / refute, all shared) on
+// int vocabulary and replays with int-native order lemmas, so the int layer
+// is self-contained — no dependence on the real layer being installed.
 //
 // Like realDomain (and unlike natDomain), int variables are NOT non-negative, so
 // the refutation injects no `0 ≤ x` rows and scaling carries a `&0 ≤ c` side

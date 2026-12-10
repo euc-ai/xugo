@@ -16,7 +16,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -42,25 +41,9 @@ var RationalUnitsAcyclic = rationalUnitsAcyclicThm{family.Add(registry.ProofEntr
 			"    etale_rational_units(«separableField»), " +
 			"    «pullback»)",
 	}, func(a *Argument, x Fact) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M := curveX.Ambient
+		line := geometric_curve.ReadGeometricOverLine(a, x)
+		curveX, M := line.Curve, line.Curve.Ambient
 		ambient := a.TermAs[FieldOps[A]]("X.ambient")
-		constants := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
-		geometricField := a.TermAs[Set[A]]("«geometricField»")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-		overlap := a.TermAs[Set[A]]("«geometricOverlap»")
-		normal := a.Conjuncts(
-			geometric_curve.GeometricCurveNormal.Read(x),
-			"the geometric function field is a subfield of M",
-			"it is a curve over the line of the coordinate, over the algebraic constants",
-			"its first chart is integrally closed",
-			"so is its second",
-			"its genus is the curve's")
-		fieldOn := a.Have(
-			"the geometric function field is a field",
-			"field_on(«geometricFunctionField»)",
-			By(M, normal[0], field.SubfieldFieldOn.At(ambient, geometricField)))
 		constantsSubfield := a.Conjuncts(
 			GroupPremises(
 				curveX.Subfield,
@@ -103,9 +86,9 @@ var RationalUnitsAcyclic = rationalUnitsAcyclicThm{family.Add(registry.ProofEntr
 			"quasi_closed_field(restrict_field(X.ambient, «geometricField»))",
 			By(
 				closedConstants,
-				normal[1],
-				quasi_closed_field.CurveFunctionFieldQuasiClosed.Read(fieldOn).At(
-					constants, chart0, chart1, overlap, curveX.Coordinate)))
+				line.OverLine,
+				quasi_closed_field.CurveFunctionFieldQuasiClosed.Read(line.Field).At(
+					line.ClosedConstants, line.Chart0, line.Chart1, line.Overlap, line.Coordinate)))
 		fieldAcyclic := a.Unfolded(
 			a.Have(
 				"so the units on the étale site of the geometric function field are Čech acyclic",
@@ -117,9 +100,9 @@ var RationalUnitsAcyclic = rationalUnitsAcyclicThm{family.Add(registry.ProofEntr
 				By(
 					M,
 					curveX.Closed,
-					normal[0],
+					line.Subfield,
 					quasiClosed,
-					At(field_etale_cohomology.FieldUnitsAcyclic, ambient, geometricField))),
+					At(field_etale_cohomology.FieldUnitsAcyclic, ambient, line.Geometric))),
 			godement_germ_families.CechAcyclicDef)
 		cechAcyclic := a.Have(
 			"so the rational units are Čech acyclic on the curve's site, read through the generic fibre",

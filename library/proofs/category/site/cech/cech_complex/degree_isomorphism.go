@@ -142,14 +142,8 @@ var CechDegreeUniqueLift = cechDegreeUniqueLiftThm{family.Add(registry.ProofEntr
 		β *Arrow[overlapTuple, E],
 		presheaf, arrows, maps, injective, cochain, preimages Fact,
 	) {
-		sections := site.ModulePresheafSets.Read(presheaf).AsFact()
-		laws := b.Conjuncts(
-			b.Unfolded(sections, site.SitePresheafDef),
-			"the category",
-			"restriction carries sections",
-			"the identity restricts trivially",
-			"restrictions compose")
-		siteCategory, restrictionCloses := laws[0], laws[1]
+		laws := site.ReadPresheaf(b, site.ModulePresheafSets.Read(presheaf).AsFact())
+		siteCategory, restrictionCloses := laws.Category, laws.Carry
 		natural := site.SheafMapNatural.Read(maps).AsFact()
 		βLaws := InSiteCechTerms.At(C, G, resPrime, S, n, β)
 		local := b.Have(
@@ -212,7 +206,6 @@ var CechDegreeUniqueLift = cechDegreeUniqueLiftThm{family.Add(registry.ProofEntr
 						"res(k, «u»(t)) ∈ F(C.source(k)).carrier ∧ "+
 						"φ(C.source(k), «u»(overlap_pull(C, t, k))) = φ(C.source(k), res(k, «u»(t)))",
 					By(
-						Normalized,
 						in,
 						tuple,
 						cochain,
@@ -311,10 +304,7 @@ var CechDegreeMapBijection = cechDegreeMapBijectionThm{family.Add(registry.Proof
 		n *Expr[Nat],
 		presheaf, arrows, iso Fact,
 	) {
-		category := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef))
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
 		maps := site.SheafIsomorphismMap.Read(iso)
 		components := site.SheafIsomorphismComponent.Read(iso).AsFact()
 		isomorphic := b.Have(

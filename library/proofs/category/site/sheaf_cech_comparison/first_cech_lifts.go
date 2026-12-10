@@ -140,10 +140,10 @@ var godementCechLiftsDiffer = godementCechLiftsDifferThm{family.Add(registry.Pro
 		x *Expr[H],
 		S *Expr[Set[M]],
 		u *Expr[targetTreeClass],
-		b *Arrow[augmentationCechTuple, E],
+		b *Arrow[overlapTuple, E],
 		coverage, points, exact, object, section, cover, lift, lifted, cechLift, cechLifted Fact,
 	) {
-		type middleGermCochain = Fun[augmentationCechTuple, targetTreeClass]
+		type middleGermCochain = Fun[overlapTuple, targetTreeClass]
 		arrows := arg.Have(
 			"the covering family consists of morphisms",
 			"S ⊆ C.morphisms",
@@ -156,17 +156,6 @@ var godementCechLiftsDiffer = godementCechLiftsDifferThm{family.Add(registry.Pro
 			}))
 		category := site.CoverageCategory.Read(coverage).AsFact()
 		zero := arg.Ctx().Nat(0)
-		rows := func(row Fact) []Fact {
-			return arg.Conjuncts(
-				arg.Unfolded(row, site.SiteShortExactDef),
-				"the kernel sheaf",
-				"the middle sheaf",
-				"the quotient sheaf",
-				"the inclusion",
-				"the projection",
-				"injectivity and exactness over each object",
-				"local surjectivity")
-		}
 		row0 := arg.Conjuncts(
 			GroupPremises(
 				coverage,
@@ -175,7 +164,6 @@ var godementCechLiftsDiffer = godementCechLiftsDifferThm{family.Add(registry.Pro
 				At(sheaf_cohomology.GodementDegreeRows, R, C, J, X, P, a, Fp, resp, F, res, L, l, i, p, zero)),
 			"the Godement terms of degree zero are short exact",
 			"so are their sections")[0]
-		ordinary, stage0 := rows(exact), rows(row0)
 		F0, K0, L0 := arg.Term("«leftLevel»(0)"), arg.Term("«middleLevel»(0)"), arg.Term("«rightLevel»(0)")
 		fr0, kr0, lr0 :=
 			arg.Term("«leftRestrictions»(0)"),
@@ -183,22 +171,12 @@ var godementCechLiftsDiffer = godementCechLiftsDifferThm{family.Add(registry.Pro
 			arg.Term("«rightRestrictions»(0)")
 		i0, p0 := arg.Term("«inclusion»(0)"), arg.Term("«projection»(0)")
 		unitK, unitL := arg.Term("«middleUnits»"), arg.Term("«rightUnits»")
-		preK := arg.Have(
-			"the middle term is a presheaf of modules",
-			"module_site_presheaf(R, C, F, res)",
-			By(ordinary[1], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
-		preL := arg.Have(
-			"so is the quotient",
-			"module_site_presheaf(R, C, F'', res'')",
-			By(ordinary[2], site.ModuleSiteSheafDef.At(R, C, J, L, l)))
-		preK0 := arg.Have(
-			"so is the degree-zero Godement term of the middle term",
-			"module_site_presheaf(R, C, «middleLevel»(0), «godementRestriction»(0))",
-			By(stage0[1], At(site.ModuleSiteSheafDef, R, C, J, K0, kr0)))
-		preL0 := arg.Have(
-			"and that of the quotient",
-			"module_site_presheaf(R, C, «rightLevel»(0), «rightRestrictions»(0))",
-			By(stage0[2], At(site.ModuleSiteSheafDef, R, C, J, L0, lr0)))
+		preK := site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(exact))
+		preL := site.ModuleSheafPresheaf.Read(site.ShortExactQuotientSheaf.Read(exact))
+		preK0 := site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(row0))
+		preL0 := site.ModuleSheafPresheaf.Read(site.ShortExactQuotientSheaf.Read(row0))
+		sheafProjection := site.ShortExactProjection.Read(exact)
+		projection0 := site.ShortExactProjection.Read(row0)
 		unitsK := arg.Have(
 			"the units of the middle term are a map of presheaves",
 			"site_sheaf_map(R, C, F, res, «middleLevel»(0), «godementRestriction»(0), «middleUnits»)",
@@ -231,7 +209,7 @@ var godementCechLiftsDiffer = godementCechLiftsDifferThm{family.Add(registry.Pro
 						points,
 						preK,
 						preL,
-						ordinary[4],
+						sheafProjection,
 						in[0],
 						in[1]))
 			}))
@@ -275,8 +253,7 @@ var godementCechLiftsDiffer = godementCechLiftsDifferThm{family.Add(registry.Pro
 				module_homomorphism.HomIn.Read(unitsKLinear).AsFact().At(b),
 				chain_complex.ComplexModuleDef,
 				module_record.ModCarrierDef,
-				cech_complex.SiteCechComplexDef,
-				chain_complex.ComplexTermsDef))
+				cech_complex.SiteCechComplexTerms.At(R, C, F, res, S)))
 		globalImage := arg.Have(
 			"the Godement lift projects to the restrictions of the germs of the section",
 			"site_cech_map(C, «rightLevel»(0), S, «projection»(0), «globalLift») = "+
@@ -285,7 +262,7 @@ var godementCechLiftsDiffer = godementCechLiftsDifferThm{family.Add(registry.Pro
 				coverage,
 				preK0,
 				preL0,
-				stage0[4],
+				projection0,
 				object,
 				cover,
 				lift,
@@ -299,8 +276,8 @@ var godementCechLiftsDiffer = godementCechLiftsDifferThm{family.Add(registry.Pro
 				category,
 				arrows,
 				unitsK,
-				stage0[4],
-				ordinary[4],
+				projection0,
+				sheafProjection,
 				unitsL,
 				cechLift,
 				projectionUnits,
@@ -343,11 +320,8 @@ var godementCechLiftsDiffer = godementCechLiftsDifferThm{family.Add(registry.Pro
 			By(
 				row0,
 				arrows,
-				arg.Simplified(
-					globalTerm,
-					Fwd(cech_complex.SiteCechComplexDef),
-					Fwd(chain_complex.ComplexTermsDef)),
-				arg.Simplified(localTerm, Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+				arg.Simplified(globalTerm, Fwd(cech_complex.SiteCechComplexTerms)),
+				arg.Simplified(localTerm, Fwd(cech_complex.SiteCechComplexTerms)),
 				globalImage,
 				localImage,
 				At(
@@ -502,12 +476,12 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 		S *Expr[Set[M]],
 		u *Expr[targetTreeClass],
 		s *Expr[treeClass],
-		b *Arrow[augmentationCechTuple, E],
-		c *Arrow[augmentationCechTuple, D],
+		b *Arrow[overlapTuple, E],
+		c *Arrow[overlapTuple, D],
 		given Fact,
 	) {
-		type leftGermCochain = Fun[augmentationCechTuple, treeClass]
-		type middleGermCochain = Fun[augmentationCechTuple, targetTreeClass]
+		type leftGermCochain = Fun[overlapTuple, treeClass]
+		type middleGermCochain = Fun[overlapTuple, targetTreeClass]
 		h := arg.Conjuncts(
 			given,
 			"the coverage",
@@ -541,17 +515,6 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 			"the successor of zero is one",
 			"0 + 1 = 1",
 			ByArith())
-		rows := func(row Fact) []Fact {
-			return arg.Conjuncts(
-				arg.Unfolded(row, site.SiteShortExactDef),
-				"the kernel sheaf",
-				"the middle sheaf",
-				"the quotient sheaf",
-				"the inclusion",
-				"the projection",
-				"injectivity and exactness over each object",
-				"local surjectivity")
-		}
 		row0 := arg.Conjuncts(
 			GroupPremises(
 				h[0],
@@ -568,7 +531,6 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 				At(sheaf_cohomology.GodementDegreeRows, R, C, J, X, P, a, Fp, resp, F, res, L, l, i, p, one)),
 			"the Godement terms of degree one are short exact",
 			"so are their sections")[0]
-		ordinary, stage0, stage1 := rows(h[2]), rows(row0), rows(row1)
 		F0, F1 := arg.Term("«leftLevel»(0)"), arg.Term("«leftLevel»(1)")
 		K0, K1 := arg.Term("«middleLevel»(0)"), arg.Term("«middleLevel»(1)")
 		fr0, fr1 := arg.Term("«leftRestrictions»(0)"), arg.Term("«leftRestrictions»(1)")
@@ -576,30 +538,17 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 		i0, i1 := arg.Term("«inclusion»(0)"), arg.Term("«inclusion»(1)")
 		dF, dK := arg.Term("«leftDifferential»(0)"), arg.Term("«godementDifferential»(0)")
 		unitF, unitK := arg.Term("«leftUnits»"), arg.Term("«middleUnits»")
-		preF := arg.Have(
-			"the kernel is a presheaf of modules",
-			"module_site_presheaf(R, C, F', res')",
-			By(ordinary[0], site.ModuleSiteSheafDef.At(R, C, J, Fp, resp)))
-		preK := arg.Have(
-			"so is the middle term",
-			"module_site_presheaf(R, C, F, res)",
-			By(ordinary[1], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
-		preF0 := arg.Have(
-			"the degree-zero Godement term of the kernel is a presheaf of modules",
-			"module_site_presheaf(R, C, «leftLevel»(0), «leftRestrictions»(0))",
-			By(stage0[0], At(site.ModuleSiteSheafDef, R, C, J, F0, fr0)))
-		preK0 := arg.Have(
-			"so is that of the middle term",
-			"module_site_presheaf(R, C, «middleLevel»(0), «godementRestriction»(0))",
-			By(stage0[1], At(site.ModuleSiteSheafDef, R, C, J, K0, kr0)))
-		preF1 := arg.Have(
-			"the degree-one Godement term of the kernel is a presheaf of modules",
-			"module_site_presheaf(R, C, «leftLevel»(1), «leftRestrictions»(1))",
-			By(stage1[0], At(site.ModuleSiteSheafDef, R, C, J, F1, fr1)))
-		preK1 := arg.Have(
-			"so is that of the middle term",
-			"module_site_presheaf(R, C, «middleLevel»(1), «godementRestriction»(1))",
-			By(stage1[1], At(site.ModuleSiteSheafDef, R, C, J, K1, kr1)))
+		kernelSheaf, middleSheaf := site.ShortExactSubSheaf.Read(h[2]), site.ShortExactSheaf.Read(h[2])
+		sheafInclusion := site.ShortExactInclusion.Read(h[2])
+		inclusion0, inclusion1 := site.ShortExactInclusion.Read(row0), site.ShortExactInclusion.Read(row1)
+		exact0, exact1 :=
+			site.ShortExactAtObjects.Read(row0).AsFact(), site.ShortExactAtObjects.Read(row1).AsFact()
+		preF := site.ModuleSheafPresheaf.Read(kernelSheaf)
+		preK := site.ModuleSheafPresheaf.Read(middleSheaf)
+		preF0 := site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(row0))
+		preK0 := site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(row0))
+		preF1 := site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(row1))
+		preK1 := site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(row1))
 		unitsF := arg.Have(
 			"the units of the kernel are a map of presheaves",
 			"site_sheaf_map(R, C, F', res', «leftLevel»(0), «leftRestrictions»(0), «leftUnits»)",
@@ -609,13 +558,13 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 			"site_sheaf_map(R, C, F, res, «middleLevel»(0), «godementRestriction»(0), «middleUnits»)",
 			By(h[0], points, preK, At(godement_terms.GodementUnitSheafMap, R, C, J, X, P, a, F, res)))
 		dataF := arg.Conjuncts(
-			GroupPremises(h[0], h[1], ordinary[0], At(firstCechAugmentationData, R, C, J, X, P, a, Fp, resp)),
+			GroupPremises(h[0], h[1], kernelSheaf, At(firstCechAugmentationData, R, C, J, X, P, a, Fp, resp)),
 			"the differentials of the kernel are maps of sheaves",
 			"its units are a map of sheaves",
 			"its units are one-to-one",
 			"its units are onto the kernel of its first differential")
 		dataK := arg.Conjuncts(
-			GroupPremises(h[0], h[1], ordinary[1], At(firstCechAugmentationData, R, C, J, X, P, a, F, res)),
+			GroupPremises(h[0], h[1], middleSheaf, At(firstCechAugmentationData, R, C, J, X, P, a, F, res)),
 			"the differentials of the middle term are maps of sheaves",
 			"its units are a map of sheaves",
 			"its units are one-to-one",
@@ -646,7 +595,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 						points,
 						preF,
 						preK,
-						ordinary[3],
+						sheafInclusion,
 						in[0],
 						in[1]))
 			}))
@@ -691,8 +640,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 				module_homomorphism.HomIn.Read(unitsKLinear).AsFact().At(b),
 				chain_complex.ComplexModuleDef,
 				module_record.ModCarrierDef,
-				cech_complex.SiteCechComplexDef,
-				chain_complex.ComplexTermsDef))
+				cech_complex.SiteCechComplexTerms.At(R, C, F, res, S)))
 		v, difference := arg.UnpackAs[leftGermCochain](
 			GroupPremises(
 				h[0],
@@ -710,7 +658,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 		vTerm := arg.Have(
 			"v is a 0-cochain of the kernel's germs",
 			"v ∈ «leftGerms».terms(0)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 			By(difference))
 
 		// The Godement differential of v is the restrictions of s.
@@ -744,7 +692,12 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 				"    «leftNextGerms», "+
 				"    «middleNextGerms», "+
 				"    λn:num. site_cech_map(C, «middleLevel»(1), S, «inclusion»(1)))",
-			By(preF1, preK1, arrows, stage1[3], At(cech_complex.CechCochainMap, R, C, F1, fr1, K1, kr1, S, i1)))
+			By(
+				preF1,
+				preK1,
+				arrows,
+				inclusion1,
+				At(cech_complex.CechCochainMap, R, C, F1, fr1, K1, kr1, S, i1)))
 		linearF := arg.Have(
 			"the differential of the kernel is linear on 0-cochains",
 			"module_homomorphism(R, "+
@@ -777,7 +730,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 					"    «inclusion»(1, overlap_source(C, t)))",
 			},
 			Derive(func(c *Argument) {
-				t := c.FixAs[augmentationCechTuple]("t")
+				t := c.FixAs[overlapTuple]("t")
 				in := c.Assume()
 				c.Show(
 					"the source of the tuple is an object",
@@ -785,7 +738,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 						category,
 						in,
 						cech_complex.OverlapSourceObject.At(C, S, zero, t),
-						stage1[5].At(c.TermAs[A]("overlap_source(C, t)"))))
+						exact1.At(c.TermAs[A]("overlap_source(C, t)"))))
 			}))
 		injectiveI1 := arg.Have(
 			"the inclusion of degree one is one-to-one on 0-cochains",
@@ -821,7 +774,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 				h[0],
 				preF1,
 				preK1,
-				stage1[3],
+				inclusion1,
 				h[3],
 				h[5],
 				h[8],
@@ -837,7 +790,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 					"«middleLevel»(1, overlap_source(C, t)).zero",
 			},
 			Derive(func(c *Argument) {
-				t := c.FixAs[augmentationCechTuple]("t")
+				t := c.FixAs[overlapTuple]("t")
 				in := c.Assume()
 				W := c.TermAs[A]("overlap_source(C, t)")
 				object := c.Have(
@@ -894,8 +847,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 				arrows,
 				localTerm,
 				unitsKilled,
-				cech_complex.SiteCechComplexDef,
-				chain_complex.ComplexTermsDef,
+				At(cech_complex.SiteCechComplexTerms, R, C, K0, kr0, S),
 				At(cech_complex.CechMapZeroCochain, R, C, K0, kr0, K1, kr1, dK, S, zero, arg.Term("«localLift»"))))
 		differentialSquare := arg.Have(
 			"the inclusions commute with the differentials over every object",
@@ -921,7 +873,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 						points,
 						preF,
 						preK,
-						ordinary[3],
+						sheafInclusion,
 						in[0],
 						in[1],
 						successor,
@@ -958,8 +910,8 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 				category,
 				arrows,
 				differentialF,
-				stage1[3],
-				stage0[3],
+				inclusion1,
+				inclusion0,
 				differentialK,
 				difference,
 				differentialSquare,
@@ -1028,15 +980,9 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 				linearI1,
 				injectiveI1,
 				differentialOfVIn,
-				arg.Simplified(
-					globalTerm,
-					Fwd(cech_complex.SiteCechComplexDef),
-					Fwd(chain_complex.ComplexTermsDef)),
-				arg.Simplified(localTerm, Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
-				arg.Simplified(
-					restricted,
-					Fwd(cech_complex.SiteCechComplexDef),
-					Fwd(chain_complex.ComplexTermsDef)),
+				arg.Simplified(globalTerm, Fwd(cech_complex.SiteCechComplexTerms)),
+				arg.Simplified(localTerm, Fwd(cech_complex.SiteCechComplexTerms)),
+				arg.Simplified(restricted, Fwd(cech_complex.SiteCechComplexTerms)),
 				difference,
 				commuteI,
 				liftedDifferential,
@@ -1060,7 +1006,12 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 				"    «leftGerms», "+
 				"    «middleGerms», "+
 				"    λn:num. site_cech_map(C, «middleLevel»(0), S, «inclusion»(0)))",
-			By(preF0, preK0, arrows, stage0[3], At(cech_complex.CechCochainMap, R, C, F0, fr0, K0, kr0, S, i0)))
+			By(
+				preF0,
+				preK0,
+				arrows,
+				inclusion0,
+				At(cech_complex.CechCochainMap, R, C, F0, fr0, K0, kr0, S, i0)))
 		unitsFCochains := arg.Have(
 			"so do the units of the kernel",
 			"cochain_map(R, "+
@@ -1101,7 +1052,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 					"    «inclusion»(0, overlap_source(C, t)))",
 			},
 			Derive(func(c *Argument) {
-				t := c.FixAs[augmentationCechTuple]("t")
+				t := c.FixAs[overlapTuple]("t")
 				in := c.Assume()
 				c.Show(
 					"the source of the tuple is an object",
@@ -1109,7 +1060,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 						category,
 						in,
 						cech_complex.OverlapSourceObject.At(C, S, one, t),
-						stage0[5].At(c.TermAs[A]("overlap_source(C, t)"))))
+						exact0.At(c.TermAs[A]("overlap_source(C, t)"))))
 			}))
 		injectiveI0 := arg.Have(
 			"and one-to-one on them",
@@ -1118,8 +1069,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 			Simp(
 				Fwd(chain_complex.ComplexModuleDef),
 				Fwd(module_record.ModCarrierDef),
-				Fwd(cech_complex.SiteCechComplexDef),
-				Fwd(chain_complex.ComplexTermsDef)),
+				Fwd(cech_complex.SiteCechComplexTerms)),
 			By(oneToOneInDegreeZero, At(cech_complex.CechDegreeMapInjective, C, F0, fr0, K0, S, i0, one)))
 		cocycleTerm := arg.Have(
 			"the Čech cocycle is a 1-cochain",
@@ -1127,7 +1077,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 			BySets(
 				h[12],
 				cochain_complex.CocyclesDef.At(
-					arg.TermAs[chain_complex.ComplexOps[B, Fun[augmentationCechTuple, D]]](
+					arg.TermAs[chain_complex.ComplexOps[B, Fun[overlapTuple, D]]](
 						"site_cech_complex(R, C, F', res', S)"),
 					one)))
 		unitsFLinear := arg.Have(
@@ -1164,13 +1114,10 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 				category,
 				arrows,
 				unitsF,
-				stage0[3],
-				ordinary[3],
+				inclusion0,
+				sheafInclusion,
 				unitsK,
-				arg.Simplified(
-					cocycleTerm,
-					Fwd(cech_complex.SiteCechComplexDef),
-					Fwd(chain_complex.ComplexTermsDef)),
+				arg.Simplified(cocycleTerm, Fwd(cech_complex.SiteCechComplexTerms)),
 				inclusionUnits,
 				At(
 					first_cech_sequence.CechCoefficientSquare,
@@ -1203,8 +1150,7 @@ var godementCechLiftsPrimitive = godementCechLiftsPrimitiveThm{family.Add(regist
 				h[10],
 				h[13],
 				unitsSquare,
-				cech_complex.SiteCechComplexDef,
-				chain_complex.ComplexTermsDef,
+				cech_complex.SiteCechComplexTerms.At(R, C, F, res, S),
 				cochain_complex.CochainMapSquare.Read(unitsKCochains).AsFact().At(zero, b)))
 		vCoboundary := arg.Have(
 			"the Čech coboundary of v is a 1-cochain of the kernel's germs",

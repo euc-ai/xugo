@@ -18,7 +18,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/adic_integers"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/indexed_functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
@@ -115,9 +115,9 @@ var TateModuleOn = tateModuleOnThm{family.Add(registry.ProofEntry{
 						At(GroupIntegerModuleOn, G),
 						module_homomorphism.ScalingLinearOverSubring.At(Z, carrier, carrier, U, coefficient),
 						module_record.RestrictRingCarrier.At(Z),
-						comm_ring.CarrierSubring.Read(int_real_lift.CommRingOn),
+						comm_ring.CarrierSubring.Read(int_ring.CommRingOn),
 						set_order.SubsetRefl.At(carrier),
-						int_real_lift.IntegerRingCarrierUniversal.At(coefficient)))
+						int_ring.IntegerRingCarrierUniversal.At(coefficient)))
 				powerHom := a.Have(
 					"the natural scalar acts by the ordinary power, so the power map is linear",
 					"module_homomorphism( "+

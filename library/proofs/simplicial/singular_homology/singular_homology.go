@@ -11,41 +11,41 @@
 package singular_homology
 
 import (
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_chain"
-	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_module"
+	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/singular_set"
-	"github.com/euc-ai/xugo/library/proofs/topology/complete_metric"
 	"github.com/euc-ai/xugo/library/proofs/topology/homotopy"
 	"github.com/euc-ai/xugo/library/proofs/topology/path_connected"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean_simplex"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// SingularChainComplex — the singular chains form a chain complex.
+// SingularChainComplex — the singular chains form a chain complex: they
+// are the chains on the singular simplicial set, a simplicial set.
 var SingularChainComplex = singularChainComplexThm{family.Add(registry.ProofEntry{
 	Name: "SingularChainComplex",
 	Key:  "prop_20d4d7d1c300c330",
-	Reading: "Needs comm_ring_on(R) — the zero ring makes " +
-		"every term {0} — and SingularSimplicialSet; T is arbitrary.",
-	Deps: []registry.EntryLike{
-		SingularComplexDef,
-		simplicial_module.SimplicialChainsFreeComplex,
-		singular_set.SingularSimplicialSet,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀T:set(set(D)).",
-		Hypotheses: []string{
-			"comm_ring_on(R)",
-		},
-		Conclusion: "chain_complex(R, singular_complex(R, T))",
-	},
-		"SimplicialChainsFreeComplex at the singular simplicial "+
-			"set, a simplicial set by SingularSimplicialSet"),
+	Reading: "comm_ring_on(R) is read for the free chains: it makes each term an R-module and the " +
+		"boundary R-linear. T is any family of sets, its singular set a simplicial set whatever T is.",
+	Build: family.Theorem("∀R:comm_ring_on(A). ∀T:set(set(D)). "+
+		"    chain_complex(R, singular_complex(R, T))",
+		func(a *Argument, ring comm_ring.CommRingFact[on.R], T *Expr[Set[Set[D]]]) {
+			singular := a.TermAs[simplicial_set.SimplicialOps[Fun[Fun[Nat, Real], D]]]("singular_set(T)")
+			a.Show(
+				"the singular complex is the free complex on the singular simplices, a chain complex",
+				By(
+					SingularComplexDef,
+					simplicial_chain.ChainComplex.Read(ring).At(singular),
+					singular_set.SingularSimplicialSet))
+		}),
 })}
 
 // SingularChainMap — a continuous map induces a chain map of singular
@@ -64,9 +64,8 @@ var SingularChainMap = singularChainMapThm{family.Add(registry.ProofEntry{
 		free_module.FreePushforwardHom,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀T:set(set(D)). ∀S:set(set(E)). ∀f:(D → E).",
+		Binders: "∀R:comm_ring_on(A). ∀T:set(set(D)). ∀S:set(set(E)). ∀f:(D → E).",
 		Hypotheses: []string{
-			"comm_ring_on(R)",
 			"continuous_map(T, S, f)",
 		},
 		Conclusion: "chain_map(R, " +
@@ -94,9 +93,8 @@ var SingularHomotopyChainHomotopy = singularHomotopyChainHomotopyThm{family.Add(
 		euclidean_simplex.CofaceContinuous,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀T:set(set(D)). ∀S:set(set(E)). ∀f g:(D → E).",
+		Binders: "∀R:comm_ring_on(A). ∀T:set(set(D)). ∀S:set(set(E)). ∀f g:(D → E).",
 		Hypotheses: []string{
-			"comm_ring_on(R)",
 			"homotopic_rel(T, S, ∅, f, g)",
 		},
 		Conclusion: "∃h:(num → (((num → real) → D) → A) → ((num → real) → E) → A). " +
@@ -127,15 +125,15 @@ var HomotopyEquivalenceHomology = homotopyEquivalenceHomologyThm{family.Add(regi
 		homotopy.HomotopyEquivalenceDef,
 		singular_set.SingularMapCompose,
 		singular_set.SingularMapIdentity,
+		functions.IdentityApply,
 		free_module.FreePushforwardCompose,
 		free_module.FreePushforwardIdentity,
 		chain_complex.ChainHomotopyEquivalenceQuasiIsomorphism,
 		chain_complex.QuasiIsomorphismDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀T:set(set(D)). ∀S:set(set(E)). ∀f:(D → E). ∀g:(E → D). ∀n:num.",
+		Binders: "∀R:comm_ring_on(A). ∀T:set(set(D)). ∀S:set(set(E)). ∀f:(D → E). ∀g:(E → D). ∀n:num.",
 		Hypotheses: []string{
-			"comm_ring_on(R)",
 			"homotopy_equivalence(T, S, f, g)",
 		},
 		Conclusion: "module_isomorphism(R, " +
@@ -144,10 +142,11 @@ var HomotopyEquivalenceHomology = homotopyEquivalenceHomologyThm{family.Add(regi
 			"    homology_map(singular_complex(R, S), λk:num. free_pushforward(R, singular_map(f, k)), n))",
 	},
 		"the chain maps of f and g compose to the chain maps of the composites (SingularMapCompose, "+
-			"FreePushforwardCompose), and the identity's is the identity on chains "+
-			"(SingularMapIdentity, FreePushforwardIdentity); the two homotopies to the identities are "+
-			"chain homotopies (SingularHomotopyChainHomotopy), so f's chain map is a chain homotopy "+
-			"equivalence and a quasi-isomorphism (ChainHomotopyEquivalenceQuasiIsomorphism)"),
+			"FreePushforwardCompose), and the identity's is the identity on chains: λx. x is identity_map "+
+			"(IdentityApply), which fixes each singular simplex (SingularMapIdentity), so its pushforward "+
+			"fixes each chain (FreePushforwardIdentity); the two homotopies to the identities are chain "+
+			"homotopies (SingularHomotopyChainHomotopy), so f's chain map is a chain homotopy equivalence "+
+			"and a quasi-isomorphism (ChainHomotopyEquivalenceQuasiIsomorphism)"),
 })}
 
 // ContractibleAcyclic — a contractible space has no homology above degree
@@ -161,25 +160,28 @@ var ContractibleAcyclic = contractibleAcyclicThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		SingularHomotopyChainHomotopy,
 		singular_set.SingularMapIdentity,
+		functions.IdentityApply,
+		free_module.FreePushforwardIdentity,
 		homotopy.ContractibleSpaceDef,
 		chain_complex.ChainHomotopyDef,
 		simplicial_chain.BoundaryDelta,
 		group.AlternatingSignDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀T:set(set(D)). ∀n:num.",
+		Binders: "∀R:comm_ring_on(A). ∀T:set(set(D)). ∀n:num.",
 		Hypotheses: []string{
-			"comm_ring_on(R)",
 			"contractible_space(T)",
 		},
 		Conclusion: "cycles(singular_complex(R, T), n + 1) = boundaries(singular_complex(R, T), n + 1)",
 	},
-		"the contraction itself gives a chain homotopy from the identity's chain map, the identity on "+
-			"chains (SingularMapIdentity), to the constant map's (SingularHomotopyChainHomotopy, which "+
-			"reads no continuity of the two ends; the space need not be a topology, so no homotopy "+
-			"equivalence with a point is available). For a cycle z of degree m = n + 1, z differs by a "+
-			"boundary from its image, ε(z) κₘ, ε the sum of coefficients and κₘ the constant m-simplex at "+
-			"the point. ∂κₘ is κₘ₋₁ for m even and 0 for m odd (BoundaryDelta, AlternatingSignDef): for m "+
+		"the contraction itself gives a chain homotopy from the identity's chain map to the constant "+
+			"map's (SingularHomotopyChainHomotopy, which reads no continuity of the two ends; the space "+
+			"need not be a topology, so no homotopy equivalence with a point is available), and the "+
+			"identity's chain map is the identity on chains: λx. x is identity_map (IdentityApply), "+
+			"which fixes each singular simplex (SingularMapIdentity), so its pushforward fixes each "+
+			"chain (FreePushforwardIdentity). For a cycle z of degree m = n + 1, z differs by a boundary "+
+			"from its image, ε(z) κₘ, ε the sum of coefficients and κₘ the constant m-simplex at the "+
+			"point. ∂κₘ is κₘ₋₁ for m even and 0 for m odd (BoundaryDelta, AlternatingSignDef): for m "+
 			"even ε(z) κₘ is a cycle only when ε(z) = 0, and for m odd it is the boundary of ε(z) κₘ₊₁"),
 })}
 
@@ -198,9 +200,8 @@ var PathConnectedZerothHomology = pathConnectedZerothHomologyThm{family.Add(regi
 		module_record.RegularModuleDef,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀T:set(set(D)). ∀x:D.",
+		Binders: "∀R:comm_ring_on(A). ∀T:set(set(D)). ∀x:D.",
 		Hypotheses: []string{
-			"comm_ring_on(R)",
 			"path_connected_in(T, ⋃T)",
 			"x ∈ ⋃T",
 		},
@@ -213,44 +214,48 @@ var PathConnectedZerothHomology = pathConnectedZerothHomologyThm{family.Add(regi
 })}
 
 // SmallChainsQuasiIsomorphism — the chains of simplices each inside a
-// member of an open cover compute the singular homology.
+// member of an open cover compute the singular homology: the singular set
+// is a simplicial set of singular simplices closed under reading through
+// affine simplices, so SmallChainsQuasiIsomorphismOf applies to it.
 var SmallChainsQuasiIsomorphism = smallChainsQuasiIsomorphismThm{family.Add(registry.ProofEntry{
 	Name: "SmallChainsQuasiIsomorphism",
-	Key:  "prop_3efd857e94fb25f8",
-	Reading: "c ⊆ T makes the members open, so they pull back to an open cover " +
-		"of Δⁿ with a Lebesgue number; ⋃T ⊆ ⋃c makes every vertex small, so the " +
-		"0-chains agree. c = ∅ forces the empty space, where both complexes are 0.",
-	Deps: []registry.EntryLike{
-		SingularChainComplex,
-		chain_complex.QuasiIsomorphismDef,
-		chain_complex.ChainHomotopyDef,
-		complete_metric.LebesgueNumber,
-		euclidean_simplex.SimplexCompact,
-		euclidean_simplex.SimplexConvex,
-	},
-	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀T:set(set(D)). ∀c:set(set(D)).",
+	Key:  "prop_d7b2ec0e061fa860",
+	Reading: "𝒰 ⊆ T makes the preimages of the members under a singular simplex open in " +
+		"Δⁿ, and ⋃T ⊆ ⋃𝒰 makes them cover it, so they have a Lebesgue number and every " +
+		"singular simplex is small after enough subdivisions; ⋃T ⊆ ⋃𝒰 also makes every " +
+		"vertex small, so the retraction, the identity in degree 0 by its definition, lands " +
+		"in the small chains there. The inclusion is then a chain homotopy equivalence, the " +
+		"retraction its inverse. 𝒰 = ∅ forces the empty space, where both complexes are 0.",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:comm_ring_on(A). ∀T 𝒰:set(set(D)).",
 		Hypotheses: []string{
-			"comm_ring_on(R)",
-			"c ⊆ T",
-			"⋃T ⊆ ⋃c",
+			"𝒰 ⊆ T",
+			"⋃T ⊆ ⋃𝒰",
 		},
 		Conclusion: "quasi_isomorphism(R, " +
-			"    free_complex(R, " +
-			"        λn:num. " +
-			"            {σ:((num → real) → D) | " +
-			"                σ ∈ singular_simplices(T, n) ∧ " +
-			"                ∃u:set(D). u ∈ c ∧ image(σ, euclidean_simplex(n)) ⊆ u}, " +
-			"        simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, singular_set(T).d)), " +
+			"    simplicial_chain_complex(R, singular_small_set(singular_set(T), 𝒰)), " +
 			"    singular_complex(R, T), " +
 			"    λn:num. λz:(((num → real) → D) → A). z)",
 	},
-		"barycentric subdivision S, a chain map on singular chains chain homotopic to the identity by "+
-			"a homotopy T with ∂T + T∂ = 1 − S, both natural and keeping small chains small; the simplices "+
-			"of the m-th subdivision of a singular simplex σ have diameter in Δⁿ at most (n/(n + 1))^m, so "+
-			"for m beyond a Lebesgue number of the cover of Δⁿ by the preimages of c (LebesgueNumber, "+
-			"SimplexCompact) each lies in one member. A cycle is then homologous to a small cycle, and a "+
-			"small cycle bounding a chain bounds a small chain, so inclusion is bijective in homology"),
+		func(
+			a *Argument,
+			ring comm_ring.CommRingFact[on.R],
+			T, 𝒰 *Expr[Set[Set[D]]],
+			open, covers Fact,
+		) {
+			a.Show(
+				"the singular chains are the chains of the singular set, a simplicial "+
+					"set of singular simplices closed under reading through affine simplices",
+				Simp(Fwd(SingularComplexDef)),
+				By(
+					SingularSetAffineClosed.At(T),
+					singular_set.SingularSimplicialSet.At(T),
+					open,
+					covers,
+					SmallChainsQuasiIsomorphismOf.Read(ring).At(T,
+						𝒰,
+						a.TermAs[simplicial_set.SimplicialOps[Fun[Fun[Nat, Real], D]]]("singular_set(T)"))))
+		}),
 })}
 
 // MayerVietorisDiagonal — for two open sets that cover the space and have
@@ -259,7 +264,7 @@ var SmallChainsQuasiIsomorphism = smallChainsQuasiIsomorphismThm{family.Add(regi
 var MayerVietorisDiagonal = mayerVietorisDiagonalThm{family.Add(registry.ProofEntry{
 	Name: "MayerVietorisDiagonal",
 	Key:  "prop_5741fba913999f0b",
-	Reading: "u, v ∈ T let the small-chains theorem apply with c = {u, v}; the vanishing " +
+	Reading: "u, v ∈ T let the small-chains theorem apply with 𝒰 = {u, v}; the vanishing " +
 		"in degrees n + 1 and n + 2 sits on both sides of the connecting map. If u ∩ v = ∅ " +
 		"it says H_(n+2) of the space is 0, as for any disjoint union of acyclic pieces.",
 	Deps: []registry.EntryLike{
@@ -272,9 +277,8 @@ var MayerVietorisDiagonal = mayerVietorisDiagonalThm{family.Add(registry.ProofEn
 		chain_complex.ConnectingHom,
 	},
 	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(A). ∀T:set(set(D)). ∀u v:set(D). ∀n:num.",
+		Binders: "∀R:comm_ring_on(A). ∀T:set(set(D)). ∀u v:set(D). ∀n:num.",
 		Hypotheses: []string{
-			"comm_ring_on(R)",
 			"u ∈ T",
 			"v ∈ T",
 			"⋃T ⊆ u ∪ v",

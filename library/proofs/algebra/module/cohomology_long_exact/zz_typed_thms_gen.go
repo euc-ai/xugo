@@ -476,6 +476,82 @@ func (th coconnectingRepresentativeReading[Car0]) At[Type3 TypePhantom](n Typed[
 	return th.fact.At(n, z)
 }
 
+type coconnectingTowerDefThm struct{ entry *registry.ProofEntry }
+
+func (th coconnectingTowerDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coconnectingTowerDefThm) DepName() string { return th.entry.Name }
+
+func (th coconnectingTowerDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coconnectingTowerDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th coconnectingTowerDefThm) Inst(bindA, bindE, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindE, bindB)
+}
+
+type coconnectingTowerIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th coconnectingTowerIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coconnectingTowerIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th coconnectingTowerIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coconnectingTowerIsomorphismThm) Inst(bindA, bindE, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindE, bindB)
+}
+
+func (th coconnectingTowerIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], F Typed[ComplexOps[Type0, Type1]], Z, G Typed[Fun[Nat, ComplexOps[Type0, Type2]]], i, p Typed[Fun3[Nat, Nat, Type2, Type2]], ι Typed[Fun2[Nat, Type1, Type2]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindE[Type1](), TypeBinder.BindB[Type2]()).At(R, F, Z, G, i, p, ι, n)
+}
+
+type coconnectingTowerNaturalityThm struct{ entry *registry.ProofEntry }
+
+func (th coconnectingTowerNaturalityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coconnectingTowerNaturalityThm) DepName() string { return th.entry.Name }
+
+func (th coconnectingTowerNaturalityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coconnectingTowerNaturalityThm) Inst(bindA, bindE, bindB, bindC, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindE, bindB, bindC, bindD)
+}
+
+func (th coconnectingTowerNaturalityThm) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], F Typed[ComplexOps[Type0, Type1]], Z, G Typed[Fun[Nat, ComplexOps[Type0, Type2]]], i, p Typed[Fun3[Nat, Nat, Type2, Type2]], ι Typed[Fun2[Nat, Type1, Type2]], F_ Typed[ComplexOps[Type0, Type3]], Z_, G_ Typed[Fun[Nat, ComplexOps[Type0, Type4]]], i_, p_ Typed[Fun3[Nat, Nat, Type4, Type4]], ι_ Typed[Fun2[Nat, Type3, Type4]], α Typed[Fun2[Nat, Type1, Type3]], β, γ Typed[Fun3[Nat, Nat, Type2, Type4]], n Typed[Nat], s Typed[Set[Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindE[Type1](), TypeBinder.BindB[Type2](), TypeBinder.BindC[Type3](), TypeBinder.BindD[Type4]()).At(R, F, Z, G, i, p, ι, F_, Z_, G_, i_, p_, ι_, α, β, γ, n, s)
+}
+
+type coconnectingTowerNaturalityReading struct{ fact Fact }
+
+func (th coconnectingTowerNaturalityReading) AsFact() Fact { return th.fact }
+
+func (th coconnectingTowerNaturalityThm) Read(instance any) coconnectingTowerNaturalityReading {
+	return coconnectingTowerNaturalityReading{fact: Read(th.entry, instance)}
+}
+
+func (th coconnectingTowerNaturalityReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](Z, G Typed[Fun[Nat, ComplexOps[Type0, Type2]]], i, p Typed[Fun3[Nat, Nat, Type2, Type2]], ι Typed[Fun2[Nat, Type1, Type2]], Z_, G_ Typed[Fun[Nat, ComplexOps[Type0, Type4]]], i_, p_ Typed[Fun3[Nat, Nat, Type4, Type4]], ι_ Typed[Fun2[Nat, Type3, Type4]], β, γ Typed[Fun3[Nat, Nat, Type2, Type4]], n Typed[Nat], s Typed[Set[Type2]]) Fact {
+	return th.fact.At(Z, G, i, p, ι, Z_, G_, i_, p_, ι_, β, γ, n, s)
+}
+
+type coconnectingTowerPositiveIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th coconnectingTowerPositiveIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coconnectingTowerPositiveIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th coconnectingTowerPositiveIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coconnectingTowerPositiveIsomorphismThm) Inst(bindA, bindE, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindE, bindB)
+}
+
+func (th coconnectingTowerPositiveIsomorphismThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], F Typed[ComplexOps[Type0, Type1]], Z, G Typed[Fun[Nat, ComplexOps[Type0, Type2]]], i, p Typed[Fun3[Nat, Nat, Type2, Type2]], ι Typed[Fun2[Nat, Type1, Type2]], n, r Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindE[Type1](), TypeBinder.BindB[Type2]()).At(R, F, Z, G, i, p, ι, n, r)
+}
+
 type coconnectingVanishingThm struct{ entry *registry.ProofEntry }
 
 func (th coconnectingVanishingThm) Entry() *registry.ProofEntry { return th.entry }

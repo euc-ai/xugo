@@ -5,6 +5,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
@@ -19,13 +20,13 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_product"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/rational"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -295,10 +296,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 					integerOps := b.Have(
 						"native integer scalars have the usual zero and universal carrier",
 						"ring_carrier(int_ring) = 𝕌 ∧ ring_zero(int_ring) = 0",
-						Simp(
-							Fwd(int_real_lift.IntRingDef),
-							Fwd(module_record.RingCarrierDef),
-							Fwd(module_record.RingZeroDef)),
+						Simp(Fwd(int_ring.IntRingDef), Fwd(module_record.RingCarrierDef), Fwd(module_record.RingZeroDef)),
 						Basic())
 					b.Show(
 						"read the native coordinate specification",
@@ -331,7 +329,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 			nativeZero := a.Have(
 				"the native zero is the zero integer",
 				"ring_zero(int_ring) = 0",
-				Simp(Fwd(int_real_lift.IntRingDef), Fwd(module_record.RingZeroDef)),
+				Simp(Fwd(int_ring.IntRingDef), Fwd(module_record.RingZeroDef)),
 				Basic())
 			mappedOutside := a.Have(
 				"mapped coordinates vanish off the basis",
@@ -675,7 +673,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 				"Zn.carrier = finite_supp(int_of_num(0), 𝕌, I)",
 				Simp(
 					Fwd(znDef),
-					Fwd(int_real_lift.IntRingDef),
+					Fwd(int_ring.IntRingDef),
 					Fwd(free_module.FreeModuleRecordDef),
 					Fwd(module_record.ModCarrierDef)),
 				Basic())
@@ -763,7 +761,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 					nativeAdd := c.Have(
 						"the native ring addition is integer addition",
 						"ring_add(int_ring) = int_add",
-						Simp(Fwd(int_real_lift.IntRingDef), Fwd(module_record.RingAddDef)),
+						Simp(Fwd(int_ring.IntRingDef), Fwd(module_record.RingAddDef)),
 						Basic())
 					freeAdd := c.Have(
 						"the coordinate addition is pointwise native addition",
@@ -1151,11 +1149,11 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 				"the integer lift of the index is the product of the lifted pivots",
 				"module_sum(int_ring.mul, int_ring.one, I, λi:num. int_of_num(num_of_int(b(i, i)))) = "+
 					"int_of_num(m)",
-				Simp(Fwd(int_real_lift.IntRingDef), Fwd(module_record.RingMulDef), Fwd(module_record.RingOneDef)),
+				Simp(Fwd(int_ring.IntRingDef), Fwd(module_record.RingMulDef), Fwd(module_record.RingOneDef)),
 				By(
 					indexProduct,
 					finiteI,
-					finite_sum.ModuleSumIteratedOp.Read(int_real_lift.MulMonoid).At(
+					finite_sum.ModuleSumIteratedOp.Read(int_ring.MulMonoid).At(
 						I, a.TermAs[Fun[Nat, Int]]("λi:num. int_of_num(num_of_int(b(i, i)))")),
 					int_product.IntOfNatProduct.At(I, a.TermAs[Fun[Nat, Nat]]("λi:num. num_of_int(b(i, i))")),
 					int_product.IntProductDef))
@@ -1177,11 +1175,11 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 				By(
 					liftedIndex,
 					finiteI,
-					int_real_lift.IntegerRingCarrierUniversal,
+					int_ring.IntegerRingCarrierUniversal,
 					ring_homomorphism.MapOne.Read(homomorphism),
 					ring_homomorphism.MapMul.Read(homomorphism),
 					finite_sum.ModuleSumMonoidHomomorphism.Read(
-						comm_ring.MulMonoidOn.Read(int_real_lift.CommRingOn)).At(
+						comm_ring.MulMonoidOn.Read(int_ring.CommRingOn)).At(
 						a.TermAs[Op[A]]("field_ring(L).mul"),
 						a.TermAs[A]("field_ring(L).one"),
 						a.TermAs[Fun[Int, A]]("integer_map(field_ring(L))"),
@@ -1315,10 +1313,10 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 				By(
 					indexImageDef,
 					rings,
-					characteristic_zero.RationalEmbedding.Read(L),
+					rational_image.RationalEmbedding.Read(L),
 					mapNeg.At(a.TermAs[Int]("m")),
-					int_construction.OfNumBridge.At(m),
-					int_construction.NegBridge.At(a.TermAs[Int]("m"))))
+					real_int.OfNumBridge.At(m),
+					real_int.NegBridge.At(a.TermAs[Int]("m"))))
 			rationalSigns := a.Have(
 				"both signed natural values are rational",
 				"rational(real_of_num(m)) ∧ rational(-real_of_num(m))",
@@ -1326,7 +1324,7 @@ var LatticeIndexEqAbsDet = latticeIndexEqAbsDetThm{family.Add(registry.ProofEntr
 			values := a.Have(
 				"rational_value recovers the two signed indices",
 				"rational_value(L, μ) = real_of_num(m) ∧ rational_value(L, L.neg(μ)) = -real_of_num(m)",
-				By(rationalSigns, mapSigns, rings, characteristic_zero.RationalEmbedding.Read(L)))
+				By(rationalSigns, mapSigns, rings, rational_image.RationalEmbedding.Read(L)))
 			valueSign := a.Have(
 				"the determinant value is the signed index",
 				"rational_value(L, D) = real_of_num(m) ∨ rational_value(L, D) = -real_of_num(m)",

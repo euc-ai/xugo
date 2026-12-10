@@ -1,6 +1,7 @@
 package omega
 
 import (
+	"iter"
 	"slices"
 
 	"github.com/euc-ai/xugo/ext"
@@ -34,31 +35,40 @@ func (d *Domain) isOrderAtom(guard Term) bool {
 	return ok
 }
 
-// guardAtom is the first atom of a COND's condition, in the order the
-// condition spells them; false where the condition has none, being built
-// of ⊤ and ⊥ alone.
-func guardAtom(guard Term) (Term, bool) {
+// guardAtoms is the atoms of a COND's condition in the order the
+// condition spells them: the condition read through ¬, ∧, ∨, ⇒ and ⇔
+// down to the statements that are none of them, ⊤ and ⊥ left out.
+func guardAtoms(guard Term) iter.Seq[Term] {
+	return func(yield func(Term) bool) { eachGuardAtom(guard, yield) }
+}
+
+// eachGuardAtom yields guard's atoms in order and reports whether yield
+// asked for more after the last.
+func eachGuardAtom(guard Term, yield func(Term) bool) bool {
 	if guard.AlphaEquals(prop.T) || guard.AlphaEquals(prop.F) {
-		return nil, false
+		return true
 	}
 	if inner := ext.MatchesNOT(guard); inner != nil {
-		return guardAtom(inner)
+		return eachGuardAtom(inner, yield)
 	}
 	for _, match := range []func(Term) (Term, Term, bool){prop.MatchesAND, prop.MatchesOR, ext.MatchesIMPLY} {
 		if l, r, ok := match(guard); ok {
-			if a, ok := guardAtom(l); ok {
-				return a, true
-			}
-			return guardAtom(r)
+			return eachGuardAtom(l, yield) && eachGuardAtom(r, yield)
 		}
 	}
 	if l, r, ok := ext.MatchesEQ(guard); ok && ext.IsBool(l) {
-		if a, ok := guardAtom(l); ok {
-			return a, true
-		}
-		return guardAtom(r)
+		return eachGuardAtom(l, yield) && eachGuardAtom(r, yield)
 	}
-	return guard, true
+	return yield(guard)
+}
+
+// guardAtom is the first atom of a COND's condition; false where the
+// condition has none, being built of ⊤ and ⊥ alone.
+func guardAtom(guard Term) (Term, bool) {
+	for a := range guardAtoms(guard) {
+		return a, true
+	}
+	return nil, false
 }
 
 // compoundCondSplit is the split of atom, whose value def gives as a

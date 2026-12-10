@@ -9,9 +9,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_site"
@@ -45,22 +44,8 @@ var RationalUnitsPresheaf = rationalUnitsPresheafThm{family.Add(registry.ProofEn
 			a *Argument,
 			curveFact Fact,
 		) {
-			curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-			M := curveX.Ambient
-			ambient := a.TermAs[FieldOps[A]]("«separableField»")
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-			coverage := a.Have(
-				"the étale site of the curve is a coverage",
-				"coverage(«etaleSite», «etaleCovers»)",
-				By(M, curve_etale_site.CurveEtaleSite.Read(curveFact), cech_complex.DecomposableCoverageDef))
-			cat := a.Conjuncts(
-				a.Unfolded(coverage, site.CoverageDef),
-				"the category",
-				"covering arrows",
-				"identities",
-				"pullbacks",
-				"composite coverings")[0]
+			etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+			ambient, chart0, chart1 := etale.Separable, etale.Chart0, etale.Chart1
 			groups := a.Have(
 				"over every object the nonzero functions are an abelian group under the product",
 				"∀U:prod(set(A), prod(set(A), set(A))). U ∈ «etaleSite».objects ⇒ abelian_group_on(«nonzero»(U))",
@@ -146,14 +131,14 @@ var RationalUnitsPresheaf = rationalUnitsPresheafThm{family.Add(registry.ProofEn
 				SplitConjAll(
 					Case(
 						"the integers are a commutative ring",
-						By(int_real_lift.CommRingOn)),
+						By(int_ring.CommRingOn)),
 					Case(
 						"the nonzero functions are a presheaf of sets under the maps of functions",
 						Unfold(site.SitePresheafDef),
 						SplitConjAll(
 							Case(
 								"the site is a category",
-								By(cat)),
+								By(etale.Category)),
 							Case(
 								"a map of functions keeps nonzero functions",
 								Derive(func(b *Argument) {
@@ -302,11 +287,9 @@ var FunctionsSeparated = functionsSeparatedThm{family.Add(registry.ProofEntry{
 			x, y *Expr[A],
 			given Fact,
 		) {
-			curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-			M := curveX.Ambient
-			ambient := a.TermAs[FieldOps[A]]("«separableField»")
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+			etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+			M := etale.Curve.Ambient
+			ambient, chart0, chart1 := etale.Separable, etale.Chart0, etale.Chart1
 			facts := a.Conjuncts(
 				given,
 				"an object of the site",
@@ -423,22 +406,16 @@ var FunctionsGlue = functionsGlueThm{family.Add(registry.ProofEntry{
 			"morphisms go to morphisms",
 			"identities go to identities",
 			"composites go to composites")
-		sheaf := a.Conjuncts(
-			a.Unfolded(
-				a.Have(
-					"the fields of the field's site are a sheaf of sets",
-					"site_sheaf(«fieldSite», "+
-						"    field_etale_coverage(X.ambient, «geometricField»), "+
-						"    λE:set(A). E, "+
-						"    λh:morphism_triple(set(A), A → A). h.map)",
-					By(
-						curveX.Closed,
-						geometric_curve.GeometricCurveNormal.Read(curveFact),
-						At(Read(field_etale_site.FieldStructureSheaf, M), base))),
-				site.SiteSheafDef),
-			"a presheaf",
-			"separated",
-			"its compatible families glue")
+		glues := site.SheafGlues.Read(a.Have(
+			"the fields of the field's site are a sheaf of sets",
+			"site_sheaf(«fieldSite», "+
+				"    field_etale_coverage(X.ambient, «geometricField»), "+
+				"    λE:set(A). E, "+
+				"    λh:morphism_triple(set(A), A → A). h.map)",
+			By(
+				curveX.Closed,
+				geometric_curve.GeometricCurveNormal.Read(curveFact),
+				At(Read(field_etale_site.FieldStructureSheaf, M), base)))).AsFact()
 		oneValue := a.Have(
 			"two members with one image under the generic fibre have one function",
 			Statement{
@@ -664,7 +641,7 @@ var FunctionsGlue = functionsGlueThm{family.Add(registry.ProofEntry{
 				generic[1],
 				chosen,
 				compatibleOnField,
-				sheaf[2].At(
+				glues.At(
 					functionField,
 					images,
 					a.TermAs[Fun[fieldArrow, A]]("λφ:morphism_triple(set(A), A → A). σ(c(φ))"))))

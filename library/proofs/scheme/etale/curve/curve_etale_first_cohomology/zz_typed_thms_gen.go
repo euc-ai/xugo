@@ -34,6 +34,34 @@ type (
 	RingOps[X TypePhantom]           = module_record.RingOps[X]
 )
 
+type chartAutomorphismDivisorConnectingThm struct{ entry *registry.ProofEntry }
+
+func (th chartAutomorphismDivisorConnectingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th chartAutomorphismDivisorConnectingThm) DepName() string { return th.entry.Name }
+
+func (th chartAutomorphismDivisorConnectingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th chartAutomorphismDivisorConnectingThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th chartAutomorphismDivisorConnectingThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+	return th.Inst[Type0]().At(X, p, D)
+}
+
+type chartAutomorphismDivisorConnectingReading struct{ fact Fact }
+
+func (th chartAutomorphismDivisorConnectingReading) AsFact() Fact { return th.fact }
+
+func (th chartAutomorphismDivisorConnectingThm) Read(instance any) chartAutomorphismDivisorConnectingReading {
+	return chartAutomorphismDivisorConnectingReading{fact: Read(th.entry, instance)}
+}
+
+func (th chartAutomorphismDivisorConnectingReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
+	return th.fact.At(p, D)
+}
+
 type curveAdicFirstCohomologyThm struct{ entry *registry.ProofEntry }
 
 func (th curveAdicFirstCohomologyThm) Entry() *registry.ProofEntry { return th.entry }
@@ -132,34 +160,6 @@ func (th firstCohomologyOfUnitsReading) AsFact() Fact { return th.fact }
 
 func (th firstCohomologyOfUnitsThm) Read(instance any) firstCohomologyOfUnitsReading {
 	return firstCohomologyOfUnitsReading{fact: Read(th.entry, instance)}
-}
-
-type frobeniusDivisorConnectingThm struct{ entry *registry.ProofEntry }
-
-func (th frobeniusDivisorConnectingThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th frobeniusDivisorConnectingThm) DepName() string { return th.entry.Name }
-
-func (th frobeniusDivisorConnectingThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th frobeniusDivisorConnectingThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th frobeniusDivisorConnectingThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], p Typed[Permutation[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
-	return th.Inst[Type0]().At(X, p, D)
-}
-
-type frobeniusDivisorConnectingReading struct{ fact Fact }
-
-func (th frobeniusDivisorConnectingReading) AsFact() Fact { return th.fact }
-
-func (th frobeniusDivisorConnectingThm) Read(instance any) frobeniusDivisorConnectingReading {
-	return frobeniusDivisorConnectingReading{fact: Read(th.entry, instance)}
-}
-
-func (th frobeniusDivisorConnectingReading) At[Type0 TypePhantom](p Typed[Permutation[Type0]], D Typed[Fun[Prod[Set[Type0], Set[Type0]], Int]]) Fact {
-	return th.fact.At(p, D)
 }
 
 type frobeniusDivisorPairThm struct{ entry *registry.ProofEntry }

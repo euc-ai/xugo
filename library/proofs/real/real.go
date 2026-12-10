@@ -70,11 +70,7 @@
 // series and the logarithm as its inverse; and real_trigonometry, the
 // sine and the cosine by their series, their addition formulas through
 // the Cauchy product, and π as twice the one zero of the cosine
-// between 0 and 2. real_formal_series reads the formal power series
-// of algebra/ring/polynomial/formal_series at the real ring: a simple pole at one,
-// which the substitution T ↦ Tᵈ keeps, and the zeta numerator
-// (1 − T)(1 − qT)·A of a Riemann–Roch count A, with its support, its
-// value at one and the reciprocity of its coefficients.
+// between 0 and 2.
 // real_cardinality stands on the series and on
 // rational, and counts the number sets inside ℝ by the comparisons of
 // sets/cardinal: the integers and the rationals are countable, the
@@ -101,6 +97,8 @@
 // lebesgue_riemann reads the Lebesgue integral of a continuous function on
 // an interval as its Riemann integral, and computes the Gaussian integral
 // on the line with it.
+// real_int holds the reals that are integers and the embedding of ℤ into ℝ
+// with its bridges, by which a statement about integers is read in ℝ.
 // hermite_function holds the Hermite polynomials and the Hermite functions on
 // ℝⁿ, orthonormal for the integral over ℝⁿ of vector/vec_integral, with the
 // ladder relations of a coordinate and its partial derivative.
@@ -121,8 +119,8 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_derivative"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_exp_log"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_field"
-	_ "github.com/euc-ai/xugo/library/proofs/real/real_formal_series"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_function_limits"
+	_ "github.com/euc-ai/xugo/library/proofs/real/real_int"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_integral"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_inverse_trigonometry"
 	_ "github.com/euc-ai/xugo/library/proofs/real/real_order_field"

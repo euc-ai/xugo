@@ -1,6 +1,6 @@
 # curve_zeta — closed-divisor counting and the zeta numerator of a smooth curve
 
-Effective divisors, their classes and the point counts over the constant extensions first give the logarithmic recurrence that relates the effective counts to the point counts. Periodic rational tails prove a simple pole before the divisor index is shown to be one. A single coefficient-defined integer numerator then carries rationality, reciprocity and all reciprocal-root trace formulas.
+Effective divisors, their classes and the point counts over the constant extensions first give the logarithmic recurrence that relates the effective counts to the point counts. Periodic rational tails prove a simple pole before the divisor index is shown to be one. Everything up to the functional equation is counted in ℤ: the effective counts are integers, the zeta series is an integer series, and the numerator is defined as the integer polynomial (1 − T)(1 − qT) times it, which carries rationality and reciprocity through the formal-series laws of [formal_series](../../algebra/ring/polynomial/formal_series/README.md) read at ℤ. Only the reciprocal roots, and the trace formulas they give, read the numerator in ℂ.
 
 ## Definitions
 
@@ -8,9 +8,9 @@ Effective divisors, their classes and the point counts over the constant extensi
 |---|---|
 | `degreeClassFibreDef` | `curve_degree_classes`: the classes of the invertible pairs of degree n |
 | `divisorIndexDef` | `curve_divisor_index`: the positive generator of the degrees of the closed divisors, chosen by ε |
-| `CurveEffectiveCountDef` | `curve_effective_count`: ring_ops(A) → set(A) → set(A) → set(A) → set(A) → int → real |
-| `CurveZetaNumeratorDef` | `curve_zeta_numerator`: ring_ops(A) → set(A) → set(A) → set(A) → set(A) → num → real |
-| `CurveReciprocalRootsDef` | `curve_reciprocal_roots`: an indexed family of 2g nonzero complex numbers whose reciprocal product is the numerator, multiplicities retained |
+| `CurveEffectiveCountDef` | `curve_effective_count`: the weighted count of the closed points with total degree n, an integer, zero in negative degree |
+| `CurveZetaNumeratorDef` | `curve_zeta_numerator`: the integer series (1 − T)(1 − qT) times the series of effective counts |
+| `CurveReciprocalRootsDef` | `curve_reciprocal_roots`: an indexed family of 2g nonzero complex numbers whose reciprocal product is the numerator read in ℂ, multiplicities retained |
 
 ## Effective divisors and the Euler product
 
@@ -26,7 +26,7 @@ The sections of a divisor, up to constants, are the effective divisors of its cl
 
 ## The divisor index
 
-The rationality of the zeta series comes first and needs no divisor of degree one. A constant extension of degree the index then compares two simple poles, which forces the index to be one.
+The simple pole of the zeta series comes first and needs no divisor of degree one (`ZetaSimplePole`). A constant extension of degree the index then compares two simple poles, which forces the index to be one.
 
 | Member | Statement |
 |---|---|
@@ -38,19 +38,19 @@ The rationality of the zeta series comes first and needs no divisor of degree on
 | `ClassHasOneDegree` | A closed divisor whose class has degree n has degree n |
 | `EffectiveCountOfDivisors` | The effective divisors of degree n are finite, and the effective count of degree n counts them |
 | `EffectiveCountOverClasses` | The effective count of degree n is the cast of the sum, over the classes of degree n, of the effective divisors each class holds |
-| `EffectiveCountTail` | Past degree 2g − 2, in a degree the index divides, q − 1 times the effective count is $h(q^{n+1-g} - 1)$ |
+| `EffectiveCountTail` | In a degree n ≥ 2g − 1 that the index divides, q − 1 times the effective count is $h(q^{n+1-g} - 1)$ |
 | `ZetaSimplePole` | With d the index, the series of effective counts has a simple pole at one, is cleared to a polynomial by 1 − Tᵈ and 1 − qᵈTᵈ, and vanishes off the multiples of d |
 | `IndexBaseChangeZetaIdentity` | For r dividing the divisor index, the zeta series of the curve over the constants with q^r elements, read at T^r, is the r-th power of its zeta series |
 | `DegreeOneDivisorExists` | The divisor index of a smooth curve over a finite field is one, so the curve has a closed divisor of degree one |
 
 ## Rationality and the functional equation
 
-Index one puts every degree in the tail, which gives the numerator its integrality, its bound and its value at one. Riemann–Roch relates the effective counts in degrees n and 2g − 2 − n once the classes of the two degrees are paired by the class of the canonical divisor, and that symmetry is the numerator's reciprocity.
+Index one puts every degree from 2g − 1 on in the tail, which makes the numerator a polynomial vanishing past degree 2g and gives its value at one. Riemann–Roch relates the classes of degrees d and 2g − 2 − d once they are paired by the class of the canonical divisor: summing q^ℓ over the classes of degree d gives S(d) = (q − 1)·a(d) + h for the effective counts a, and the pairing reads $q^g \cdot S(n-1) = q^n \cdot S(2g-1-n)$ for every natural n, the same shape as the numerator's reciprocity, which it gives.
 
 | Member | Statement |
 |---|---|
-| `ZetaNumeratorRationality` | The numerator is an integer polynomial of degree at most 2g with constant term one and value h at one, and it is (1 − T)(1 − qT) times the series of effective counts |
-| `CanonicalClassCountingSymmetry` | With $z = q^{n+1-g}$, (q − 1)(N(n) − z·N(2g − 2 − n)) = h(z − 1) for the effective counts N, at every integer n |
+| `ZetaNumeratorRationality` | The numerator is a polynomial with constant term one, vanishing past degree 2g, with value h at one |
+| `CanonicalClassCountingSymmetry` | With S(d) = (q − 1)·a(d) + h for the effective counts a, $q^g \cdot S(n-1) = q^n \cdot S(2g-1-n)$ for every natural n |
 | `CurveZetaFunctionalEquation` | The numerator has degree exactly 2g and top coefficient q^g, and its coefficients pair across 2g by powers of q |
 
 ## Reciprocal roots

@@ -10,6 +10,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/lattice_determinant"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/ring_of_integers"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
@@ -733,7 +734,7 @@ var fieldNormCoordinateBound = fieldNormCoordinateBoundThm{family.Add(registry.P
 						charZero,
 						finiteSegment,
 						boundedCoefficients,
-						characteristic_zero.IntegerWeightedSumBound.Read(L).At(s, c, d, H)))
+						rational_image.IntegerWeightedSumBound.Read(L).At(s, c, d, H)))
 				sumBound := b.Have(
 					"the structure-constant bound controls the sum over "+
 						"the first index of absolute structure constants",

@@ -90,6 +90,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/polynomial_system_descent"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/quasi_closed_field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/rational_function_field"
+	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/rational_point_ideal"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/real_closed_field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/real_closed_field_transfer"

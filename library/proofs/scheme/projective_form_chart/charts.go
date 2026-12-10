@@ -27,7 +27,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/homogeneous_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
@@ -2868,7 +2867,7 @@ var ChartsMeetInConstants = chartsMeetInConstantsThm{family.Add(registry.ProofEn
 								By(
 									relationParts[0],
 									relationParts[3],
-									polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(M)).At(p),
+									polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(M)).At(p),
 									relationParts[1]))
 						}))
 					fInK := b.Have(

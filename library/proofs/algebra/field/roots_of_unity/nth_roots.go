@@ -13,15 +13,14 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_torsion"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/cyclic_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/separable_polynomial"
@@ -79,7 +78,7 @@ var RootOfUnityMinimalPolynomial = rootOfUnityMinimalPolynomialThm{family.Add(re
 			By(
 				characteristic,
 				powerMinusOne[0],
-				characteristic_zero.RationalEmbedding.Read(L),
+				rational_image.RationalEmbedding.Read(L),
 				int_lattice.IntegerRationalImagesStructure.Read(L),
 				polynomial.PolynomialOverMono))
 		algebraic := a.Have(
@@ -174,7 +173,7 @@ var PowerMinusOneSplits = powerMinusOneSplitsThm{family.Add(registry.ProofEntry{
 		},
 	}, func(a *Argument, L field.FieldFact[on.L], ζ *Expr[A], n *Expr[Nat], ζIn, positive, order Fact) {
 		ring := field.RingOn.Read(L)
-		domain := integral_domain.FieldIntegralDomain.Read(L)
+		domain := field.FieldIntegralDomain.Read(L)
 		powersMonoid := comm_ring.MulMonoidOn.Read(ring)
 		units := abelian_group.GroupOn.Read(field.FieldUnitsAbelianGroupOn.Read(L))
 		ζm := a.MemberOf[on.L](ζ, ζIn)

@@ -266,8 +266,7 @@ func (g *Graph) Digest() string {
 // foundations DENY it — a capability whose bundle roots reach the
 // entry's node. Denial is recorded for the capabilities a proof of the
 // target could reach for: the arithmetic domains (any proof may) and
-// the capabilities its own record uses (a lift's int_of_real source —
-// nothing else ever asks for it). Only an entry that uses or is denied
+// the capabilities its own record uses. Only an entry that uses or is denied
 // something gets a row; the rest are gated by the raw foundation alone,
 // which agrees with the refined one on them (they lie in no foundation).
 func CanonicalProofPolicies(g *Graph) []ProofPolicy {

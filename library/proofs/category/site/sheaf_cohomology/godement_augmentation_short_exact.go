@@ -35,21 +35,15 @@ var GodementAugmentationShortExact = godementAugmentationShortExactThm{family.Ad
 		},
 		Conclusion: "«augmented»",
 		Abbrev: Abbrev{
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«godementTerm»(n + 1, U).zero, " +
-				"        «godementTerm»(n, U).carrier, " +
-				"        «godementDifferential»(n, U))"},
-			{Name: "cycleSheaf", Text: "λn:num. λU:A. restrict_module(«godementTerm»(n, U), «cycles»(n, U))"},
-			{Name: "include", Text: "λV:A. λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). s"},
 			{Name: "row", Text: "λk:num. " +
 				"    site_short_exact(R, " +
 				"        C, " +
 				"        J, " +
-				"        «cycleSheaf»(k), " +
+				"        «godementCycleSheaf»(k), " +
 				"        «godementRestriction»(k), " +
 				"        «godementTerm»(k), " +
 				"        «godementRestriction»(k), " +
-				"        «cycleSheaf»(k + 1), " +
+				"        «godementCycleSheaf»(k + 1), " +
 				"        «godementRestriction»(k + 1), " +
 				"        «include», " +
 				"        «godementDifferential»(k))"},
@@ -61,7 +55,7 @@ var GodementAugmentationShortExact = godementAugmentationShortExactThm{family.Ad
 				"    res, " +
 				"    «godementTerm»(0), " +
 				"    «godementRestriction»(0), " +
-				"    «cycleSheaf»(1), " +
+				"    «godementCycleSheaf»(1), " +
 				"    «godementRestriction»(1), " +
 				"    «unit», " +
 				"    «godementDifferential»(0))"},
@@ -80,24 +74,18 @@ var GodementAugmentationShortExact = godementAugmentationShortExactThm{family.Ad
 	) {
 		eachPoint := site_points.ConservativePointsArePoints.Read(points).AsFact()
 		term := b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(0)")
-		kernel0 := b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«cycleSheaf»(0)")
-		kernel1 := b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«cycleSheaf»(1)")
+		kernel0 := b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementCycleSheaf»(0)")
+		kernel1 := b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementCycleSheaf»(1)")
 		r0 := b.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(0)")
 		r1 := b.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(1)")
 		include := b.TermAs[Fun2[A, treeClass, treeClass]]("«include»")
 		project := b.TermAs[Fun2[A, treeClass, treeClass]]("«godementDifferential»(0)")
 		unit := b.TermAs[Fun2[A, D, treeClass]]("«unit»")
-		cat := b.Have(
-			"the site is a category",
-			"category(C)",
-			By(cover, site.CoverageDef.At(C, J)))
-		presheaf := b.Have(
-			"F is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(b.Unfolded(sheaf, site.ModuleSiteSheafDef)))
+		cat := site.CoverageCategory.Read(cover)
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf)
 		iso := b.Have(
 			"the augmentation identifies sections with the sections of the degree-zero kernel",
-			"∀V:A. V∈C.objects ⇒ module_isomorphism(R,F(V),«cycleSheaf»(0,V),«unit»(V))",
+			"∀V:A. V∈C.objects ⇒ module_isomorphism(R,F(V),«godementCycleSheaf»(0,V),«unit»(V))",
 			Derive(func(c *Argument) {
 				V := c.FixAs[A]("V")
 				c.Show(
@@ -111,7 +99,7 @@ var GodementAugmentationShortExact = godementAugmentationShortExactThm{family.Ad
 			}))
 		natural := b.Have(
 			"the augmentation is a natural map to the degree-zero kernel",
-			"site_sheaf_map(R,C,F,res,«cycleSheaf»(0),«godementRestriction»(0),«unit»)",
+			"site_sheaf_map(R,C,F,res,«godementCycleSheaf»(0),«godementRestriction»(0),«unit»)",
 			Simp(Fwd(site.SiteSheafMapDef)),
 			SplitConjAll(
 				Case(

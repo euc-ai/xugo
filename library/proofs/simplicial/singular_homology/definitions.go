@@ -14,14 +14,11 @@ import (
 // space with coefficients in R.
 var SingularComplexDef = singularComplexDefThm{family.Define(registry.DefEntry{
 	Name:  "SingularComplexDef",
-	Key:   "prop_38b82497bd27e632",
+	Key:   "prop_5d811bb31e90475",
 	Const: "singular_complex",
 	Type:  "ring_ops(A) → set(set(D)) → complex_ops(A, ((num → real) → D) → A)",
 	Equations: []string{
 		"∀R:ring_ops(A). ∀T:set(set(D)). " +
-			"    singular_complex(R, T) = " +
-			"    free_complex(R, " +
-			"        singular_set(T).simplices, " +
-			"        simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, singular_set(T).d))",
+			"    singular_complex(R, T) = simplicial_chain_complex(R, singular_set(T))",
 	},
 })}

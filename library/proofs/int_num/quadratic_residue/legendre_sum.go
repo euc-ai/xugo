@@ -13,7 +13,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_congruence"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_congruence"
@@ -234,7 +234,7 @@ var LegendreSumZero = legendreSumZeroThm{family.Add(registry.ProofEntry{
 						into,
 						injective,
 						finite,
-						monoidal.Injection.Read(int_real_lift.MonoidalAdd).At(total.Summand(), multiplyByE, total.Range()),
+						monoidal.Injection.Read(int_ring.MonoidalAdd).At(total.Summand(), multiplyByE, total.Range()),
 						functions.ComposeApply.At(total.Summand(), multiplyByE))),
 				Leg(
 					arg.TermAs[Int]("Σ_{a<p} -legendre_symbol(a, p)"),
@@ -245,11 +245,11 @@ var LegendreSumZero = legendreSumZeroThm{family.Add(registry.ProofEntry{
 					Unfold(int_sum.IntSumDef),
 					By(
 						finite,
-						int_real_lift.MonoidalAdd,
-						int_real_lift.NeutralAdd,
-						int_real_lift.NegZero,
-						int_real_lift.NegAdd,
-						monoidal.Homomorphic.Read(int_real_lift.MonoidalAdd).At(
+						int_ring.MonoidalAdd,
+						int_ring.NeutralAdd,
+						int_ring.NegZero,
+						int_ring.NegAdd,
+						monoidal.Homomorphic.Read(int_ring.MonoidalAdd).At(
 							arg.TermAs[Op[Int]]("int_add"),
 							arg.TermAs[Fun[Int, Int]]("λu:int. -u"),
 							total.Range(),

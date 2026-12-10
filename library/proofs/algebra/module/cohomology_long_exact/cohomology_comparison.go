@@ -99,7 +99,6 @@ var FirstCohomologyOfAcyclicMiddle = firstCohomologyOfAcyclicMiddleThm{family.Ad
 				"    cohomology_module(Q'', 0), "+
 				"    cohomology_module(Q', 1), "+
 				"    coconnecting_hom(Q', Q, i, p, 0))",
-			Simp(Fwd(cochain_complex.CohomologyModuleDef)),
 			By(CoconnectingHom.Read(exact).At(zero)))
 		kernel := a.Have(
 			"its kernel is the image of the projection",

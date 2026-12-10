@@ -239,7 +239,7 @@ var IrreduciblePrincipalMaximal = irreduciblePrincipalMaximalThm{family.Add(regi
 		principal := a.TermAs[Set[Fun[Nat, A]]]("«idealOfP»")
 		generator := a.TermAs[Set[Fun[Nat, A]]]("{p}")
 		fieldRing := field.RingOn.Read(F)
-		domain := integral_domain.FieldIntegralDomain.Read(F)
+		domain := field.FieldIntegralDomain.Read(F)
 		pData := a.Have(
 			"the irreducible polynomial has positive degree",
 			"polynomial_over(F.carrier, p) ∧ 0 < polynomial_degree(p)",

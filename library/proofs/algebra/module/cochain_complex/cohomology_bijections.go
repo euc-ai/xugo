@@ -406,7 +406,6 @@ var CohomologyMapIsomorphism = cohomologyMapIsomorphismThm{family.Add(registry.P
 					"    cohomology_module(Q, n), "+
 					"    cohomology_module(Q', n), "+
 					"    cohomology_map(Q', f, n))",
-				Simp(Fwd(CohomologyModuleDef)),
 				By(given[0], Read(CohomologyMapHom, source, target).At(f, n)))
 			a.Show(
 				"a linear map that is one-to-one and onto",

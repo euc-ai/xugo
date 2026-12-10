@@ -22,7 +22,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -97,8 +97,8 @@ var CompatibleGeneratorsBasis = compatibleGeneratorsBasisThm{family.Add(registry
 						structure,
 						multipleOfPower,
 						faithful.At(k, b.TermAs[Int]("«power»(l, k) * z"), b.TermAs[Int]("&0")),
-						int_real_lift.IntegerRingCarrierUniversal,
-						int_real_lift.IntRingDef,
+						int_ring.IntegerRingCarrierUniversal,
+						int_ring.IntRingDef,
 						module.SmulMul.At(Z, M.Apply(k), power, z, e.Apply(k)),
 						module.ZeroSmul.At(Z, M.Apply(k), e.Apply(k))))
 			}))
@@ -254,7 +254,7 @@ var CompatibleGeneratorsBasis = compatibleGeneratorsBasisThm{family.Add(registry
 								coordinates,
 								residues.At(next),
 								structure,
-								int_real_lift.IntegerRingCarrierUniversal,
+								int_ring.IntegerRingCarrierUniversal,
 								module_homomorphism.HomSmul.At(
 									Z,
 									M.Apply(next),
@@ -422,7 +422,7 @@ var levelGenerator = levelGeneratorThm{family.Add(registry.ProofEntry{
 		regular := a.Have(
 			"ℤ is a module over itself",
 			"module_on(int_ring, regular_module(int_ring))",
-			By(int_real_lift.CommRingOn, module.RegularModuleOn.At(Z)))
+			By(int_ring.CommRingOn, module.RegularModuleOn.At(Z)))
 		sameGroup := a.Have(
 			"whose additive group is that of ℤ",
 			"module_additive_group(regular_module(int_ring)) = additive_group(int_ring)",
@@ -448,10 +448,10 @@ var levelGenerator = levelGeneratorThm{family.Add(registry.ProofEntry{
 			a.ForEach(func(z *Expr[Int]) Action {
 				return ByArith(
 					linear,
-					int_real_lift.IntegerRingCarrierUniversal,
+					int_ring.IntegerRingCarrierUniversal,
 					module_homomorphism.HomSmul.At(Z, regularZ, X, h, z, one),
 					module_record.RegularModuleDef,
-					int_real_lift.IntRingDef)
+					int_ring.IntRingDef)
 			}))
 		onto := a.Have(
 			"h maps ℤ onto X: reduction is onto the residues, and the inverse of ψ maps them onto X",
@@ -550,7 +550,7 @@ var levelGenerator = levelGeneratorThm{family.Add(registry.ProofEntry{
 				generated,
 				fibres,
 				linear,
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				module_homomorphism.HomIn.At(Z, regularZ, X, h, one),
 				module_record.RegularModuleDef))
 	}),
@@ -631,7 +631,7 @@ var generatorLift = generatorLiftThm{family.Add(registry.ProofEntry{
 				modules,
 				ts[0],
 				ys[0],
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				module_homomorphism.HomSmul.At(Z, Y, X, φ, d, t),
 				module.SmulMul.At(Z, X, d, c, y)))
 		unit := a.Have(
@@ -642,7 +642,7 @@ var generatorLift = generatorLiftThm{family.Add(registry.ProofEntry{
 				modules,
 				ys[0],
 				ys[2].At(a.TermAs[Int]("d * c"), one),
-				int_real_lift.IntRingDef,
+				int_ring.IntRingDef,
 				module.SmulOne.At(Z, X, y)))
 		u := a.TermAs[Int]("c * (&2 - d * c)")
 		inverse := a.Have(
@@ -658,9 +658,9 @@ var generatorLift = generatorLiftThm{family.Add(registry.ProofEntry{
 				modules,
 				ts[0],
 				ts[2].At(a.TermAs[Int]("d * (c * (&2 - d * c))"), one),
-				int_real_lift.MulSym.At(u, d),
-				int_real_lift.IntegerRingCarrierUniversal,
-				int_real_lift.IntRingDef,
+				int_ring.MulSym.At(u, d),
+				int_ring.IntegerRingCarrierUniversal,
+				int_ring.IntRingDef,
 				module.SmulMul.At(Z, Y, u, d, t),
 				module.SmulOne.At(Z, Y, t)))
 		a.Take(w)
@@ -684,7 +684,7 @@ var generatorLift = generatorLiftThm{family.Add(registry.ProofEntry{
 								recover,
 								modules,
 								ws[0],
-								int_real_lift.IntegerRingCarrierUniversal,
+								int_ring.IntegerRingCarrierUniversal,
 								module.SmulMul.At(Z, Y, z, u, w)))
 					})),
 				Case(
@@ -701,12 +701,12 @@ var generatorLift = generatorLiftThm{family.Add(registry.ProofEntry{
 									By(
 										same,
 										recover,
-										int_real_lift.MulSym.At(p, u),
-										int_real_lift.MulSym.At(q, u),
+										int_ring.MulSym.At(p, u),
+										int_ring.MulSym.At(q, u),
 										modules,
 										ws[0],
 										ts[2].At(p, q),
-										int_real_lift.IntegerRingCarrierUniversal,
+										int_ring.IntegerRingCarrierUniversal,
 										module.SmulMul.At(Z, Y, p, u, w),
 										module.SmulMul.At(Z, Y, u, p, w),
 										module.SmulMul.At(Z, Y, u, q, w),
@@ -730,7 +730,7 @@ var generatorLift = generatorLiftThm{family.Add(registry.ProofEntry{
 										modules,
 										ts[0],
 										ts[2].At(s.TermAs[Int]("p * d"), s.TermAs[Int]("q * d")),
-										int_real_lift.IntegerRingCarrierUniversal,
+										int_ring.IntegerRingCarrierUniversal,
 										module.SmulMul.At(Z, Y, p, d, t),
 										module.SmulMul.At(Z, Y, q, d, t)))
 							})
@@ -848,7 +848,7 @@ var CyclicTowerLimit = cyclicTowerLimitThm{family.Add(registry.ProofEntry{
 								parts[0],
 								parts[2].At(z, one),
 								structure[0].At(k),
-								int_real_lift.IntRingDef,
+								int_ring.IntRingDef,
 								module.SmulOne.At(Z, M.Apply(k), y)))
 					})
 				b.Otherwise(

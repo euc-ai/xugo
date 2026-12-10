@@ -568,7 +568,7 @@ func (w *envFileWalk) collectSections() {
 			return true
 		}
 		verb := sel.Sel.Name
-		if verb != "Theorem" && verb != "Lemma" && verb != "Sections" && verb != "Derived" {
+		if verb != "Theorem" && verb != "Lemma" && verb != "Sections" {
 			return true
 		}
 		fn, ok := call.Args[1].(*ast.FuncLit)

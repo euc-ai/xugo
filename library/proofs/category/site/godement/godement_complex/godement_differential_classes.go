@@ -686,19 +686,15 @@ var GodementCycleSectionMap = godementCycleSectionMapThm{family.Add(registry.Pro
 			"∀U:A.",
 		Hypotheses: []string{
 			"cochain_complex(R,«Q»)",
-			"module_homomorphism(R,«level»(n,U),«level»(n+1,U),«d»(n,U))",
+			"module_homomorphism(R,«godementTerm»(n,U),«godementTerm»(n+1,U),«godementDifferential»(n,U))",
 		},
-		Conclusion: "module_homomorphism(R,«cycleCochains»,«cycleModule»,«read») ∧ " +
-			"image(«read»,«cycleCochains».carrier)=«cycleModule».carrier",
+		Conclusion: "module_homomorphism(R,«cycleCochains»,«godementCycleSheaf»(n,U),«read») ∧ " +
+			"image(«read»,«cycleCochains».carrier)=«godementCycleSheaf»(n,U).carrier",
 		Abbrev: Abbrev{
-			{Name: "level", Text: "godement_module(R,C,X,P,a,F,res)"},
 			{Name: "Q", Text: "godement_complex(R,C,X,P,a,F,res,U)"},
-			{Name: "d", Text: "godement_differential(R,C,X,P,a,F,res)"},
 			{Name: "pack", Text: "λm:num. λs:set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D)))). λk:num. " +
-				"    COND(k=m,s,«level»(k,U).zero)"},
-			{Name: "cycleSections", Text: "group_kernel(«level»(n+1,U).zero,«level»(n,U).carrier,«d»(n,U))"},
+				"    COND(k=m,s,«godementTerm»(k,U).zero)"},
 			{Name: "cycleCochains", Text: "restrict_module(complex_module(«Q»,n),cocycles(«Q»,n))"},
-			{Name: "cycleModule", Text: "restrict_module(«level»(n,U),«cycleSections»)"},
 			{Name: "read", Text: "λγ:(num→set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D))))). γ(n)"},
 		},
 	}, func(
@@ -720,15 +716,15 @@ var GodementCycleSectionMap = godementCycleSectionMapThm{family.Add(registry.Pro
 			"the differential between term modules")
 		Q := b.TermAs[chain_complex.ComplexOps[B, cochainTreeFamily]]("«Q»")
 		Qn := b.TermAs[ModuleOps[B, cochainTreeFamily]]("complex_module(«Q»,n)")
-		M := b.TermAs[ModuleOps[B, treeClass]]("«level»(n,U)")
-		N := b.TermAs[ModuleOps[B, treeClass]]("«level»(n+1,U)")
-		Zs := b.TermAs[Set[treeClass]]("«cycleSections»")
+		M := b.TermAs[ModuleOps[B, treeClass]]("«godementTerm»(n,U)")
+		N := b.TermAs[ModuleOps[B, treeClass]]("«godementTerm»(n+1,U)")
+		Zs := b.TermAs[Set[treeClass]]("«godementCycles»(n,U)")
 		Zc := b.TermAs[Set[cochainTreeFamily]]("cocycles(«Q»,n)")
 		f := b.TermAs[Fun[cochainTreeFamily, treeClass]]("«read»")
-		differential := b.TermAs[Fun[treeClass, treeClass]]("«d»(n,U)")
+		differential := b.TermAs[Fun[treeClass, treeClass]]("«godementDifferential»(n,U)")
 		ev := b.Have(
 			"evaluation at the active degree is linear",
-			"module_homomorphism(R,complex_module(«Q»,n),«level»(n,U),«read»)",
+			"module_homomorphism(R,complex_module(«Q»,n),«godementTerm»(n,U),«read»)",
 			By(
 				h[0],
 				module_homomorphism.HomSource.Read(h[1]),
@@ -740,7 +736,7 @@ var GodementCycleSectionMap = godementCycleSectionMapThm{family.Add(registry.Pro
 			By(cochain_complex.CocyclesSubmodule.Read(h[0]).AsFact().At(n)))
 		right := b.Have(
 			"the cycle sections form a submodule of the active term",
-			"submodule(R,«level»(n,U),«cycleSections»)",
+			"submodule(R,«godementTerm»(n,U),«godementCycles»(n,U))",
 			By(h[1], module_homomorphism.KernelSubmodule.At(R, M, N, differential)))
 		into := b.Have(
 			"evaluation carries cocycles to cycle sections",
@@ -749,7 +745,7 @@ var GodementCycleSectionMap = godementCycleSectionMapThm{family.Add(registry.Pro
 				Hypotheses: []string{
 					"γ ∈ cocycles(«Q», n)",
 				},
-				Conclusion: "γ(n) ∈ «cycleSections»",
+				Conclusion: "γ(n) ∈ «godementCycles»(n,U)",
 			},
 			Derive(func(c *Argument) {
 				gamma := c.FixAs[cochainTreeFamily]("γ")
@@ -760,12 +756,12 @@ var GodementCycleSectionMap = godementCycleSectionMapThm{family.Add(registry.Pro
 					BySets(in, cochain_complex.CocyclesDef.At(Q, n)))
 				read := c.Have(
 					"the active entry is in the class carrier and reconstructs the cochain",
-					"γ(n)∈«level»(n,U).carrier ∧ «pack»(n,γ(n))=γ",
+					"γ(n)∈«godementTerm»(n,U).carrier ∧ «pack»(n,γ(n))=γ",
 					By(term, At(GodementSupportedFamily, R, C, X, P, a, F, res, n, U, gamma)))
 				class := c.TermAs[treeClass]("γ(n)")
 				killed := c.Have(
 					"the active differential is zero",
-					"«d»(n,U,γ(n))=«level»(n+1,U).zero",
+					"«godementDifferential»(n,U,γ(n))=«godementTerm»(n+1,U).zero",
 					By(in, read, At(GodementClassPackedCocycle, R, C, X, P, a, F, res, n, U, class)))
 				c.Show(
 					"these two conditions define the class kernel",
@@ -773,24 +769,24 @@ var GodementCycleSectionMap = godementCycleSectionMapThm{family.Add(registry.Pro
 						read,
 						killed,
 						group_homomorphism.InKernel.At(
-							c.TermAs[treeClass]("«level»(n+1,U).zero"),
-							c.TermAs[Set[treeClass]]("«level»(n,U).carrier"),
+							c.TermAs[treeClass]("«godementTerm»(n+1,U).zero"),
+							c.TermAs[Set[treeClass]]("«godementTerm»(n,U).carrier"),
 							differential,
 							class)))
 			}))
 		linear := b.Have(
 			"restrict evaluation to the cocycle modules",
-			"module_homomorphism(R,«cycleCochains»,«cycleModule»,«read»)",
+			"module_homomorphism(R,«cycleCochains»,«godementCycleSheaf»(n,U),«read»)",
 			By(ev, left, right, into, module_homomorphism.HomRestrict.At(R, Qn, M, f, Zc, Zs)))
 		onto := b.Have(
 			"evaluation maps the cocycle carrier onto all cycle classes",
-			"image(«read»,«cycleCochains».carrier)=«cycleModule».carrier",
+			"image(«read»,«cycleCochains».carrier)=«godementCycleSheaf»(n,U).carrier",
 			Simp(Fwd(module_record.RestrictModuleDef), Fwd(module_record.ModCarrierDef)),
 			Derive(func(c *Argument) {
 				members := c.Have(
 					"membership in the image amounts to membership in the class kernel",
 					"∀s:set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D)))). "+
-						"    s∈image(«read»,cocycles(«Q»,n)) ⇔ s∈«cycleSections»",
+						"    s∈image(«read»,cocycles(«Q»,n)) ⇔ s∈«godementCycles»(n,U)",
 					Derive(func(d *Argument) {
 						s := d.FixAs[treeClass]("s")
 						imageLaw := set_basic.InImage.At(f, Zc, s)
@@ -811,11 +807,11 @@ var GodementCycleSectionMap = godementCycleSectionMapThm{family.Add(registry.Pro
 							func(e *Argument, in Fact) {
 								class := e.Have(
 									"the class belongs to the term and has zero differential",
-									"s∈«level»(n,U).carrier ∧ «d»(n,U,s)=«level»(n+1,U).zero",
+									"s∈«godementTerm»(n,U).carrier ∧ «godementDifferential»(n,U,s)=«godementTerm»(n+1,U).zero",
 									By(
 										in,
-										group_homomorphism.InKernel.At(e.TermAs[treeClass]("«level»(n+1,U).zero"),
-											e.TermAs[Set[treeClass]]("«level»(n,U).carrier"), differential, s)))
+										group_homomorphism.InKernel.At(e.TermAs[treeClass]("«godementTerm»(n+1,U).zero"),
+											e.TermAs[Set[treeClass]]("«godementTerm»(n,U).carrier"), differential, s)))
 								witness := e.Have(
 									"the insertion supplies a preimage of the class",
 									"∃γ:(num→set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D))))). s=γ(n) ∧ γ∈cocycles(«Q»,n)",
@@ -907,8 +903,8 @@ var GodementDifferentialLinear = godementDifferentialLinearThm{family.Add(regist
 				hs[2],
 				hs[3],
 				At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, n),
-				site.ModuleSiteSheafDef.At(R, C, J, currentLevel, currentRestriction),
-				site.ModuleSitePresheafDef.At(R, C, currentLevel, currentRestriction)))
+				site.ModuleSheafPresheaf.At(R, C, J, currentLevel, currentRestriction),
+				site.ModulePresheafModule.At(R, C, currentLevel, currentRestriction, U)))
 		followingLevel := b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«levels»(n+1)")
 		followingRestriction := b.TermAs[Fun2[M, treeClass, treeClass]]("«restrictions»(n+1)")
 		following := b.Have(
@@ -920,8 +916,8 @@ var GodementDifferentialLinear = godementDifferentialLinearThm{family.Add(regist
 				hs[2],
 				hs[3],
 				At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, next),
-				site.ModuleSiteSheafDef.At(R, C, J, followingLevel, followingRestriction),
-				site.ModuleSitePresheafDef.At(R, C, followingLevel, followingRestriction)))
+				site.ModuleSheafPresheaf.At(R, C, J, followingLevel, followingRestriction),
+				site.ModulePresheafModule.At(R, C, followingLevel, followingRestriction, U)))
 		L := b.TermAs[ModuleOps[B, treeClass]]("«levels»(n,U)")
 		N := b.TermAs[ModuleOps[B, treeClass]]("«levels»(n+1,U)")
 		Lv := b.TermAs[ModuleOps[B, cochainTreeFamily]]("complex_module(«complex»,n)")

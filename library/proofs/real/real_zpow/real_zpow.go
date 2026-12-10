@@ -14,8 +14,9 @@ package real_zpow
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
@@ -275,10 +276,10 @@ var ZpowNeg = zpowNegThm{family.Add(registry.ProofEntry{
 						// to come off by a rewrite whose direction is named:
 						// cited as an ordinary premise the equation installs
 						// without ever firing.
-						Expect(LeanRw(ctx.Dep(int_real_lift.NegZero)),
+						Expect(LeanRw(ctx.Dep(int_ring.NegZero)),
 							Case(
 								"−&0 is &0",
-								Cite(int_real_lift.NegZero)),
+								Cite(int_ring.NegZero)),
 							Case(
 								"so the two sides read the same power, which is the empty product",
 								// ↦ &1 = real_inv(&1), both occurrences at once.
@@ -303,14 +304,14 @@ var ZpowNeg = zpowNegThm{family.Add(registry.ProofEntry{
 							nonpos := b.Have(
 								"a nonnegative negation is a nonpositive integer",
 								"n₀ ≤ 0",
-								By(b.Hyp("0 ≤ -n₀"), int_real_lift.NegNonneg))
+								By(b.Hyp("0 ≤ -n₀"), int_ring.NegNonneg))
 							b.Show(
 								"bounded by &0 on both sides, n₀ IS &0 — the exponent this branch has already left behind",
 								By(
 									nonpos,
 									b.Hyp("0 ≤ n₀"),
 									nonzero,
-									At(int_real_lift.LessEqAntisym, n, zero))) // n₀ = &0 ⇔ n₀ ≤ &0 ∧ &0 ≤ n₀
+									At(int_ring.LessEqAntisym, n, zero))) // n₀ = &0 ⇔ n₀ ≤ &0 ∧ &0 ≤ n₀
 						})),
 					Case(
 						"n negative: both sides read the power at −n, the right one under two inversions",
@@ -319,7 +320,7 @@ var ZpowNeg = zpowNegThm{family.Add(registry.ProofEntry{
 					Case(
 						"n positive: both sides invert the power at n, the left one after negating the exponent twice",
 						// ↦ the two negations cancel and the sides coincide.
-						Cite(int_real_lift.NegNeg)),
+						Cite(int_ring.NegNeg)),
 					Case(
 						"neither n nor −n nonnegative: impossible, a nonzero integer lying strictly on one side of &0",
 						Derive(func(b *Argument) {
@@ -329,9 +330,9 @@ var ZpowNeg = zpowNegThm{family.Add(registry.ProofEntry{
 									b.Hyp("¬(0 ≤ n₀)"),
 									b.Hyp("¬(0 ≤ -n₀)"),
 									nonzero,
-									At(int_real_lift.LessThanNegTotal, n),           // n₀ = &0 ∨ &0 < n₀ ∨ &0 < −n₀
-									At(int_real_lift.LessEqOfLessThan, zero, n),     // &0 < n₀ ⇒ &0 ≤ n₀
-									At(int_real_lift.LessEqOfLessThan, zero, negN))) // &0 < −n₀ ⇒ &0 ≤ −n₀
+									At(int_ring.LessThanNegTotal, n),           // n₀ = &0 ∨ &0 < n₀ ∨ &0 < −n₀
+									At(int_ring.LessEqOfLessThan, zero, n),     // &0 < n₀ ⇒ &0 ≤ n₀
+									At(int_ring.LessEqOfLessThan, zero, negN))) // &0 < −n₀ ⇒ &0 ≤ −n₀
 						})),
 				),
 			)
@@ -621,16 +622,16 @@ var ZeroZpow = zeroZpowThm{family.Add(registry.ProofEntry{
 								By(
 									nonzero,
 									negative,
-									At(int_real_lift.LessThanNegTotal, n), // n = &0 ∨ &0 < n ∨ &0 < −n
-									At(int_real_lift.LessEqOfLessThan, zero, n),     // &0 < n ⇒ &0 ≤ n
-									At(int_real_lift.LessEqOfLessThan, zero, negN))) // &0 < −n ⇒ &0 ≤ −n
+									At(int_ring.LessThanNegTotal, n),       // n = &0 ∨ &0 < n ∨ &0 < −n
+									At(int_ring.LessEqOfLessThan, zero, n), // &0 < n ⇒ &0 ≤ n
+									At(int_ring.LessEqOfLessThan, zero, negN))) // &0 < −n ⇒ &0 ≤ −n
 							nonzeroNeg := c.Have(
 								"and it is not &0 either, negation being an involution that fixes &0",
 								"-n ≠ 0",
 								By(
 									nonzero,
-									At(int_real_lift.NegNeg, n), // −(−n) = n
-									int_real_lift.NegZero))      // −&0 = &0
+									At(int_ring.NegNeg, n), // −(−n) = n
+									int_ring.NegZero))      // −&0 = &0
 							named := c.Have(
 								"so the natural −n names is not 0",
 								"num_of_int(-n) ≠ 0",
@@ -715,7 +716,7 @@ var ZpowAdd = zpowAddThm{family.Add(registry.ProofEntry{
 					c, sign := a.Obtain(
 						"m is plus or minus an embedded natural",
 						"∃c:num. m = -&c ∨ m = &c",
-						By(int_embed.Image))
+						By(int_construction.Image))
 					embedC := v.IntOfNum.Apply(c)
 
 					a.Do(sign.SplitDisj(
@@ -726,7 +727,7 @@ var ZpowAdd = zpowAddThm{family.Add(registry.ProofEntry{
 								a.Take(c)
 								a.Show(
 									"−&c is &0 − &c",
-									By(isNeg, int_real_lift.SubLeftZero))
+									By(isNeg, int_ring.SubLeftZero))
 							})),
 						RightHolds(
 							"m = &c: the natural goes on the left, and taking &0 back off changes nothing",
@@ -737,8 +738,8 @@ var ZpowAdd = zpowAddThm{family.Add(registry.ProofEntry{
 									"&c is &c − &0",
 									By(
 										isPos,
-										At(int_real_lift.EqSubRightAdd, embedC, zeroInt, embedC), // &c − &0 = &c ⇔ &c = &c + &0
-										int_real_lift.AddRightIdentity))
+										At(int_ring.EqSubRightAdd, embedC, zeroInt, embedC), // &c − &0 = &c ⇔ &c = &c + &0
+										int_ring.AddRightIdentity))
 							})),
 					))
 				})
@@ -775,11 +776,11 @@ var ZpowAdd = zpowAddThm{family.Add(registry.ProofEntry{
 						Leg(
 							commuted,
 							"and the two summands commute, moving the one that is taken back off to the end",
-							By(Normalized, At(int_real_lift.AddSym, embedK, embedD))), // &k + &d = &d + &k
+							By(Normalized, At(int_ring.AddSym, embedK, embedD))), // &k + &d = &d + &k
 						FinalLeg(
 							"where taking it off is what adding it undoes",
 							// (&d + &k) − &k = &d ⇔ &d + &k = &d + &k
-							By(At(int_real_lift.EqSubRightAdd, dThenK, embedK, embedD))),
+							By(At(int_ring.EqSubRightAdd, dThenK, embedK, embedD))),
 					))
 				})
 
@@ -864,7 +865,7 @@ var ZpowAdd = zpowAddThm{family.Add(registry.ProofEntry{
 										Leg(
 											arg.Term("-(a + d - int_of_num(a))"),
 											"reading a difference backwards negates it",
-											Cite(int_real_lift.NegSub)), // −(y − z) = z − y
+											Cite(int_ring.NegSub)), // −(y − z) = z − y
 										FinalLeg(
 											"and read that way round it is the gap",
 											Congr(),
@@ -963,10 +964,10 @@ var ZpowAdd = zpowAddThm{family.Add(registry.ProofEntry{
 					expMerge := a.Have(
 						"two differences add coordinatewise, and & carries each ℕ sum",
 						"&p - q + (int_of_num(r) - int_of_num(s)) = p + r - int_of_num(q + s)",
-						Expect(LeanRw(ctx.Dep(int_real_lift.SubAddPairwise)),
+						Expect(LeanRw(ctx.Dep(int_ring.SubAddPairwise)),
 							Case(
 								"the numerators gather against the denominators",
-								Cite(int_real_lift.SubAddPairwise)),
+								Cite(int_ring.SubAddPairwise)),
 							Case(
 								"and each gathered ℕ sum comes back inside &",
 								Cite(int_embed.OfNumAdd))))
@@ -1069,8 +1070,8 @@ var ZpowSub = zpowSubThm{family.Add(registry.ProofEntry{
 						sumExp,
 						"a difference of integers is a sum with the subtrahend negated",
 						By(
-							At(int_real_lift.SubRightNeg, m, negN), // m₀ − −(−n₀) = m₀ + (−n₀)
-							int_real_lift.NegNeg)),
+							At(int_ring.SubRightNeg, m, negN), // m₀ − −(−n₀) = m₀ + (−n₀)
+							int_ring.NegNeg)),
 					Leg(
 						v.Mul.Apply(powM, powNegN),
 						"and at a sum the exponent law splits the power, which "+

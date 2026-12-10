@@ -17,7 +17,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_basis"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
@@ -58,9 +58,8 @@ var UnitsPowerSheafMap = unitsPowerSheafMapThm{family.Add(registry.ProofEntry{
 				"    «pullback», "+
 				"    «timesL»)",
 			By(
-				UnitsSheaf.Read(x),
-				site.ModuleSiteSheafDef,
-				int_real_lift.IntegerRingCarrierUniversal,
+				site.ModuleSheafPresheaf.Read(UnitsSheaf.Read(x)),
+				int_ring.IntegerRingCarrierUniversal,
 				site.ScalingSheafMap))
 		power := a.Have(
 			"the integer l acts on a unit by its l-th power",
@@ -91,14 +90,17 @@ var RootsOfUnityInclusionSheafMap = rootsOfUnityInclusionSheafMapThm{family.Add(
 			"    «pullback», " +
 			"    λU:prod(set(A), prod(set(A), set(A))). λu:A. u)",
 	}, func(a *Argument, x Fact, n *Expr[Nat]) {
-		presheaves := a.Have(
-			"the units and the n-th roots of unity are presheaves of modules",
-			"module_site_presheaf(int_ring, «etaleSite», etale_units(«separableField»), «pullback») ∧ "+
-				"module_site_presheaf(int_ring, "+
+		roots := a.Have(
+			"the n-th roots of unity are a sheaf",
+			"module_site_sheaf(int_ring, "+
 				"    «etaleSite», "+
+				"    «etaleCovers», "+
 				"    etale_roots_of_unity(«separableField», n), "+
 				"    «pullback»)",
-			By(UnitsSheaf.Read(x), RootsOfUnitySheaf.Read(x).At(n), site.ModuleSiteSheafDef))
+			By(RootsOfUnitySheaf.Read(x).At(n)))
+		rootsModules := site.ModulePresheafModule.Read(site.ModuleSheafPresheaf.Read(roots)).AsFact()
+		unitsModules := site.ModulePresheafModule.Read(
+			site.ModuleSheafPresheaf.Read(UnitsSheaf.Read(x))).AsFact()
 		linear := a.Have(
 			"over each object the inclusion is linear",
 			Statement{
@@ -110,14 +112,14 @@ var RootsOfUnityInclusionSheafMap = rootsOfUnityInclusionSheafMapThm{family.Add(
 					"    λu:A. u)",
 			},
 			Derive(func(b *Argument) {
-				b.FixAs[siteObject]("U")
+				U := b.FixAs[siteObject]("U")
 				object := b.Assume()
 				b.Show(
 					"the roots of unity over U are a submodule of the units, with their operations",
 					By(
 						object,
-						presheaves,
-						site.ModuleSitePresheafDef,
+						rootsModules.At(U),
+						unitsModules.At(U),
 						module_homomorphism.ModuleHomomorphismDef,
 						EtaleRootsOfUnityDef,
 						module_record.RestrictModuleDef))
@@ -143,8 +145,8 @@ var UnitsInRationalUnits = unitsInRationalUnitsThm{family.Add(registry.ProofEntr
 		Conclusion: "etale_units(«separableField», U).carrier ⊆ " +
 			"etale_rational_units(«separableField», U).carrier",
 	}, func(a *Argument, x Fact, U *Expr[siteObject], object Fact) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		ambient := a.TermAs[FieldOps[A]]("«separableField»")
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		ambient := etale.Separable
 		charts := a.Conjuncts(
 			GroupPremises(object, curve_etale_objects.ObjectFunctionField.Read(x).At(U)),
 			"the ambient field is a field",
@@ -156,12 +158,7 @@ var UnitsInRationalUnits = unitsInRationalUnitsThm{family.Add(registry.ProofEntr
 			By(
 				charts[0],
 				charts[1],
-				curve_etale_objects.ChartRegularRing.At(
-					ambient,
-					curveX.Coordinate,
-					a.TermAs[Set[A]]("«geometricChart0»"),
-					a.TermAs[Set[A]]("«geometricChart1»"),
-					U),
+				curve_etale_objects.ChartRegularRing.At(ambient, etale.Coordinate, etale.Chart0, etale.Chart1, U),
 				field.SubringUnitsSubgroup.At(
 					ambient,
 					a.TermAs[Set[A]]("fst(U) ∩ fst(snd(U))"),

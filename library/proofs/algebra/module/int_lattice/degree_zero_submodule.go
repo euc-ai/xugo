@@ -15,7 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -53,7 +53,7 @@ var degreeZeroExpansion = degreeZeroExpansionThm{family.Add(registry.ProofEntry{
 		whole := a.Have(
 			"the free module on all of A is a module over the integers",
 			"module_on(int_ring, free_module_record(int_ring, 𝕌⟨A:A⟩))",
-			By(int_real_lift.CommRingOn, free_module.FreeModuleOn.At(ring, everything)))
+			By(int_ring.CommRingOn, free_module.FreeModuleOn.At(ring, everything)))
 		generators := a.Have(
 			"it holds the generator at every point",
 			"∀x:A. delta_at(int_ring.zero, int_ring.one, x) ∈ free_module_record(int_ring, 𝕌).carrier",
@@ -61,7 +61,7 @@ var degreeZeroExpansion = degreeZeroExpansionThm{family.Add(registry.ProofEntry{
 				return By(
 					set_basic.InUniv.At(x),
 					free_module.FreeModuleRecordDef,
-					free_module.DeltaAtIn.Read(int_real_lift.CommRingOn).At(everything, x))
+					free_module.DeltaAtIn.Read(int_ring.CommRingOn).At(everything, x))
 			}))
 		inWhole := a.Have(
 			"and D, whose support lies in T",
@@ -90,7 +90,7 @@ var degreeZeroExpansion = degreeZeroExpansionThm{family.Add(registry.ProofEntry{
 			By(
 				member,
 				free_module.FreeModuleRecordDef,
-				free_module.FreeModuleExpand.Read(int_real_lift.CommRingOn).At(T, D)))
+				free_module.FreeModuleExpand.Read(int_ring.CommRingOn).At(T, D)))
 		termwise := a.Have(
 			"each term splits into the term at the generator "+
 				"and the term at the negative of the generator at b",
@@ -111,7 +111,7 @@ var degreeZeroExpansion = degreeZeroExpansionThm{family.Add(registry.ProofEntry{
 						whole,
 						generators.At(q),
 						negativeIn,
-						int_real_lift.IntegerRingCarrierUniversal.At(D.Apply(q)),
+						int_ring.IntegerRingCarrierUniversal.At(D.Apply(q)),
 						module.SmulAddLeft.At(ring, G, D.Apply(q), generator, baseNegative)))
 			}))
 		termsIn := a.Have(
@@ -131,7 +131,7 @@ var degreeZeroExpansion = degreeZeroExpansionThm{family.Add(registry.ProofEntry{
 						whole,
 						generators.At(q),
 						negativeIn,
-						int_real_lift.IntegerRingCarrierUniversal.At(D.Apply(q)),
+						int_ring.IntegerRingCarrierUniversal.At(D.Apply(q)),
 						module.SmulIn.At(ring, G, D.Apply(q), generator),
 						module.SmulIn.At(ring, G, D.Apply(q), baseNegative)))
 			}))
@@ -186,10 +186,9 @@ var degreeZeroExpansion = degreeZeroExpansionThm{family.Add(registry.ProofEntry{
 				degree,
 				negativeIn,
 				whole,
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				int_sum.IntDegreeDef,
-				int_sum.IntSumDef,
-				finite_sum.ModuleSumIteratedOp.Read(int_real_lift.AddMonoid).At(support, D),
+				int_sum.IntModuleSum.At(D, support),
 				module.ZeroSmul.At(ring, G, baseNegative),
 				module.ModuleSumSmulRight.At(ring, G, support, D, baseNegative)))
 		a.Show(
@@ -282,7 +281,7 @@ var exceptionalDifference = exceptionalDifferenceThm{family.Add(registry.ProofEn
 						others.At(q),
 						ordinary.At(q),
 						sub,
-						int_real_lift.IntegerRingCarrierUniversal.At(W.Apply(q)),
+						int_ring.IntegerRingCarrierUniversal.At(W.Apply(q)),
 						submodule.SubmoduleSmul.At(ring, F, N, W.Apply(q), c.TermAs[Fun[A, Int]]("«difference»(q)"))))
 			}))
 		rest := a.TermAs[Set[A]]("delete(fun_support(int_of_num(0), W), p)")
@@ -291,7 +290,7 @@ var exceptionalDifference = exceptionalDifferenceThm{family.Add(registry.ProofEn
 		whole := a.Have(
 			"the free module on all of A, where the generator at b lies, is a module over the integers",
 			"module_on(int_ring, free_module_record(int_ring, 𝕌⟨A:A⟩))",
-			By(int_real_lift.CommRingOn, free_module.FreeModuleOn.At(ring, everything)))
+			By(int_ring.CommRingOn, free_module.FreeModuleOn.At(ring, everything)))
 		wholeTerms := a.Have(
 			"each term of the expansion of W lies in it",
 			"∀q:A. "+
@@ -315,12 +314,12 @@ var exceptionalDifference = exceptionalDifferenceThm{family.Add(registry.ProofEn
 						set_basic.InUniv.At(q),
 						set_basic.InUniv.At(b),
 						free_module.FreeModuleRecordDef,
-						free_module.DeltaAtIn.Read(int_real_lift.CommRingOn).At(everything, q),
-						free_module.DeltaAtIn.Read(int_real_lift.CommRingOn).At(everything, b),
+						free_module.DeltaAtIn.Read(int_ring.CommRingOn).At(everything, q),
+						free_module.DeltaAtIn.Read(int_ring.CommRingOn).At(everything, b),
 						module_record.ModuleAdditiveGroupFields,
 						group.InvIn.Read(module.AddGroupOn.Read(whole)).AsFact().At(base),
 						group.MulIn.Read(module.AddGroupOn.Read(whole)).AsFact().At(generator, negative),
-						int_real_lift.IntegerRingCarrierUniversal.At(W.Apply(q)),
+						int_ring.IntegerRingCarrierUniversal.At(W.Apply(q)),
 						module.SmulIn.At(ring, G, W.Apply(q), difference)))
 			}))
 		inWhole := a.TermAs[Fun[A, Fun[A, Int]]](
@@ -350,7 +349,7 @@ var exceptionalDifference = exceptionalDifferenceThm{family.Add(registry.ProofEn
 		freeModule := a.Have(
 			"the free module on T is a module over the integers",
 			"module_on(int_ring, free_module_record(int_ring, T))",
-			By(int_real_lift.CommRingOn, free_module.FreeModuleOn.At(ring, T)))
+			By(int_ring.CommRingOn, free_module.FreeModuleOn.At(ring, T)))
 		finiteRest := a.Have(
 			"the other points of the support are finitely many",
 			"finite(delete(fun_support(int_of_num(0), W), p))",
@@ -421,7 +420,7 @@ var exceptionalDifference = exceptionalDifferenceThm{family.Add(registry.ProofEn
 				inN,
 				multiple,
 				sub,
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				submodule.SubmoduleSub.At(ring, F, N, V, W),
 				submodule.SubmoduleSmul.At(
 					ring,
@@ -527,13 +526,13 @@ var DegreeZeroSubmodule = degreeZeroSubmoduleThm{family.Add(registry.ProofEntry{
 						inT,
 						differences.At(q),
 						sub,
-						int_real_lift.IntegerRingCarrierUniversal.At(D.Apply(q)),
+						int_ring.IntegerRingCarrierUniversal.At(D.Apply(q)),
 						submodule.SubmoduleSmul.At(ring, F, N, D.Apply(q), c.TermAs[Fun[A, Int]]("«difference»(q)"))))
 			}))
 		freeModule := a.Have(
 			"the free module on T is a module over the integers",
 			"module_on(int_ring, free_module_record(int_ring, T))",
-			By(int_real_lift.CommRingOn, free_module.FreeModuleOn.At(ring, T)))
+			By(int_ring.CommRingOn, free_module.FreeModuleOn.At(ring, T)))
 		a.Show(
 			"D is the sum of these terms",
 			By(

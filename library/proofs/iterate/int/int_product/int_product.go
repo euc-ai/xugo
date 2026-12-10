@@ -17,7 +17,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_product"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_sum"
@@ -42,10 +42,7 @@ var IntProductClauses = intProductClausesThm{family.Add(registry.ProofEntry{
 			"(∀g:(C → int). ∀x:C. ∀s:set(C). "+
 			"    finite(s) ⇒ product(insert(x, s), g) = COND(x ∈ s, product(s, g), g(x) * product(s, g)))",
 		func(a *Argument) {
-			a.Do(Unfold(IntProductDef), By(
-				monoidal.Clauses,
-				int_real_lift.MonoidalMul,
-				int_real_lift.NeutralMul))
+			a.Do(Unfold(IntProductDef), By(monoidal.Clauses, int_ring.MonoidalMul, int_ring.NeutralMul))
 		}),
 })}
 
@@ -62,7 +59,7 @@ var IntProductSuperset = intProductSupersetThm{family.Add(registry.ProofEntry{
 			"∀x:A. x ∈ v ∧ x ∉ u ⇒ f(x) = 1",
 		},
 		Conclusion: "product(u, f) = product(v, f)",
-	}, Opening(Unfold(IntProductDef), By(monoidal.Superset, int_real_lift.NeutralMul))),
+	}, Opening(Unfold(IntProductDef), By(monoidal.Superset, int_ring.NeutralMul))),
 })}
 
 // IntProductConst — a finite product of one integer c is c raised to the
@@ -81,7 +78,7 @@ var IntProductConst = intProductConstThm{family.Add(registry.ProofEntry{
 		keepsOne := a.Have(
 			"c⁰ = 1 is the element the product starts from",
 			"c ^ neutral_elem(+) = neutral_elem(int_mul)",
-			ByArith(nat_sum.NeutralNatAdd, int_real_lift.NeutralMul, int_pow.PowClauses.At(c)))
+			ByArith(nat_sum.NeutralNatAdd, int_ring.NeutralMul, int_pow.PowClauses.At(c)))
 		powers := a.Have(
 			"so n ↦ cⁿ carries the sum of ones to the product of c¹",
 			"c ^ (Σ_{x∈s} 1) = Π_{x∈s} c ^ 1",
@@ -92,7 +89,7 @@ var IntProductConst = intProductConstThm{family.Add(registry.ProofEntry{
 				int_pow.PowAdd,
 				keepsOne,
 				nat_sum.MonoidalNatAdd,
-				int_real_lift.MonoidalMul,
+				int_ring.MonoidalMul,
 				Where(monoidal.Homomorphic, "h", a.TermAs[Fun[Nat, Int]]("λn:num. c ^ n"))))
 		first := a.Have(
 			"c¹ = c",
@@ -125,7 +122,7 @@ var IntProductSigns = intProductSignsThm{family.Add(registry.ProofEntry{
 			"the points where P fails contribute 1",
 			"Π_{x∈{y:A | y ∈ s ∧ ¬P(y)}} int_of_num(1) = int_of_num(1)",
 			Unfold(IntProductDef),
-			By(int_real_lift.MonoidalMul, int_real_lift.NeutralMul, monoidal.EqNeutral))
+			By(int_ring.MonoidalMul, int_ring.NeutralMul, monoidal.EqNeutral))
 		halves := a.Have(
 			"the product splits over the points where P holds and the rest",
 			"Π_{x∈s} COND(P(x), -int_of_num(1), int_of_num(1)) = Π_{x∈{y:A | y ∈ s ∧ P(y)}} -int_of_num(1)",
@@ -133,8 +130,8 @@ var IntProductSigns = intProductSignsThm{family.Add(registry.ProofEntry{
 			ByArith(
 				finite,
 				ones,
-				int_real_lift.MonoidalMul,
-				monoidal.Split.Read(int_real_lift.MonoidalMul).At(
+				int_ring.MonoidalMul,
+				monoidal.Split.Read(int_ring.MonoidalMul).At(
 					s,
 					P,
 					a.TermAs[Fun[A, Int]]("λx:A. -int_of_num(1)"),
@@ -165,7 +162,7 @@ var IntOfNatProduct = intOfNatProductThm{family.Add(registry.ProofEntry{
 		fixesUnit := a.Have(
 			"the cast fixes the unit",
 			"int_of_num(neutral_elem(λx:num. λy:num. x * y)) = neutral_elem(int_mul)",
-			Simp(Fwd(nat_product.NeutralNatMul), Fwd(int_real_lift.NeutralMul)),
+			Simp(Fwd(nat_product.NeutralNatMul), Fwd(int_ring.NeutralMul)),
 			Refl())
 		a.Show(
 			"so the transfer law carries the fold across the cast, which crosses multiplication",
@@ -174,7 +171,7 @@ var IntOfNatProduct = intOfNatProductThm{family.Add(registry.ProofEntry{
 				fixesUnit,
 				monoidal.Homomorphic,
 				nat_product.MonoidalNatMul,
-				int_real_lift.MonoidalMul,
+				int_ring.MonoidalMul,
 				int_embed.OfNumMul))
 	}),
 })}

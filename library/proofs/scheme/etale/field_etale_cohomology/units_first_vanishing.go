@@ -19,7 +19,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/inflation_restriction"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
@@ -84,21 +83,12 @@ var FieldUnitsFirstVanishing = fieldUnitsFirstVanishingThm{family.Add(registry.P
 				"    «units», "+
 				"    λg:morphism_triple(set(A), A → A). g.map)",
 			By(M, closed, base, At(FieldUnitsSheaf, ambient, K)))
-		presheaf := a.Have(
-			"in particular a presheaf",
-			"module_site_presheaf(int_ring, "+
-				"    field_etale_site(M, K), "+
-				"    «units», "+
-				"    λg:morphism_triple(set(A), A → A). g.map)",
-			By(sheaf, site.ModuleSiteSheafDef))
-		covering := a.Have(
-			"the families of the site are a coverage",
-			"coverage(field_etale_site(M, K), field_etale_coverage(M, K))",
-			By(
-				closed,
-				base,
-				field_etale_site.FieldEtaleSite.Read(M).At(K),
-				cech_complex.DecomposableCoverageDef))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf).AsFact()
+		decomposable := a.Have(
+			"the families of the site are a decomposable coverage",
+			"decomposable_coverage(field_etale_site(M, K), field_etale_coverage(M, K))",
+			By(closed, base, field_etale_site.FieldEtaleSite.Read(M).At(K)))
+		covering := cech_complex.DecomposableCoverageCoverage.Read(decomposable)
 		nonempty := a.Have(
 			"S has a member",
 			"∃g:morphism_triple(set(A), A → A). g ∈ S",
@@ -311,9 +301,7 @@ var FieldUnitsFirstVanishing = fieldUnitsFirstVanishingThm{family.Add(registry.P
 						level[0],
 						over,
 						field_etale_site.GaloisCoverAutomorphismArrow.Read(M).At(K, E, L, σ),
-						tate_module.GroupIntegerModuleDef,
-						field.FieldUnitsDef,
-						field.RestrictFieldDef))
+						field.FieldUnitsDef))
 			}))
 		groupExact := a.Have(
 			"so the first cohomology of Gal(L/E) with values in the units of L vanishes",

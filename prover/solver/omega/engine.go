@@ -923,7 +923,12 @@ func arithDecideWithHypsRaw(hyps []Term) prop.Rewrite {
 }
 
 func arithDecideWithHypsRawPolicy(hyps []Term, policy ArithPolicy, reader *LibraryReader) prop.Rewrite {
-	var extra []func([]Term) prop.Rewrite
+	// A comparison of one carrier that holds a COND on a comparison of
+	// another, which the carriers' leaves leave undecided, is read with
+	// those comparisons settled at their own carrier (guard_carrier.go).
+	extra := []func([]Term) prop.Rewrite{func(hyps []Term) prop.Rewrite {
+		return guardsSettledLeaf(hyps, policy, reader)
+	}}
 	if policy.Nat {
 		extra = append(extra, func(hyps []Term) prop.Rewrite {
 			return arithBoolLeafWithPolicy(hyps, policy, reader)

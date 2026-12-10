@@ -16,7 +16,7 @@ package lattice
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
@@ -54,9 +54,9 @@ var DotBridge = dotBridgeThm{family.Add(registry.ProofEntry{
 				"the integer sum crosses into ℝ over the finite range — the "+
 					"transfer law at the index type ℕ — and each product factor by factor",
 				Simp(
-					Fwd(int_sum.IntSumBridge.Inst[Nat]()),
+					Fwd(real_int.IntSumBridge.Inst[Nat]()),
 					Fwd(num_segment.FiniteBelowStrict),
-					Fwd(int_construction.MulBridge)),
+					Fwd(real_int.MulBridge)),
 				Basic())
 		}),
 })}

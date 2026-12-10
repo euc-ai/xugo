@@ -17,7 +17,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/function_module"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/group_cohomology"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
-	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"

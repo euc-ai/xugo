@@ -104,15 +104,7 @@ var liftDifferentialAt = liftDifferentialAtThm{family.Add(registry.ProofEntry{
 		ring := site.ModulePresheafRing.Read(modulePresheaf)
 		sets := site.ModulePresheafSets.Read(modulePresheaf).AsFact()
 		modules := site.ModulePresheafModule.Read(modulePresheaf).AsFact()
-		cat := b.Have(
-			"the presheaf base is a category",
-			"category(C)",
-			By(
-				sets,
-				site.SitePresheafDef.At(
-					C,
-					b.TermAs[Fun2[A, Fun[Z, D], Bool]]("λW:A. F(W).carrier"),
-					b.TermAs[Fun2[M, Fun[Z, D], Fun[Z, D]]]("«pullback»"))))
+		cat := site.PresheafCategory.Read(sets).AsFact()
 		next := b.TermAs[Nat]("n + 1")
 		W := b.TermAs[A]("overlap_source(C, t)")
 		source := b.Have(
@@ -200,8 +192,7 @@ var liftDifferentialAt = liftDifferentialAtThm{family.Add(registry.ProofEntry{
 		b.Show(
 			"the Čech differential reads the face sum of the lift tuple",
 			Simp(
-				Fwd(cech_complex.SiteCechComplexDef),
-				Fwd(chain_complex.ComplexDifferentialDef),
+				Fwd(cech_complex.SiteCechComplexDifferential),
 				Fwd(cech_complex.SiteCechDifferentialDef),
 				Fwd(tuple)),
 			By(evaluated, compare))
@@ -510,11 +501,10 @@ var contractionAt = contractionAtThm{family.Add(registry.ProofEntry{
 			"N(x) is a module",
 			"module_on(R, N(x))",
 			By(
-				copresheaf,
 				tuple,
 				lift2,
 				coefficientModules.At(W, x),
-				site_points.SiteCopresheafDef.At(C, P, a),
+				site_points.CopresheafCategory.Read(copresheaf),
 				cech_complex.OverlapSourceObject.At(C, S, next, t)))
 		result := b.Have(
 			"the primitive's face sum equals the smaller lift value",
@@ -1197,11 +1187,7 @@ var contractionPrimitive = contractionPrimitiveThm{family.Add(registry.ProofEntr
 					Derive(func(d *Argument) {
 						d.Show(
 							"a cocycle lies in the terms of its degree",
-							BySets(d.Simplified(
-								closed,
-								Fwd(cochain_complex.CocyclesDef),
-								Fwd(cech_complex.SiteCechComplexDef),
-								Fwd(chain_complex.ComplexTermsDef))))
+							BySets(d.Simplified(closed, Fwd(cochain_complex.CocyclesDef))))
 					}))
 				ρ, chooses := c.ObtainAs[Fun[Z, Prod[M, Z]]](
 					"choose a lift in each fibre of the cover",
@@ -1249,7 +1235,7 @@ var contractionPrimitive = contractionPrimitiveThm{family.Add(registry.ProofEntr
 				differential := c.Have(
 					"the differential of β is a cochain of degree m + 1",
 					"«complex».d(m, β) ∈ site_cech_terms(C, F, «pullback», S, m + 1)",
-					Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexDifferentialDef)),
+					Simp(Fwd(cech_complex.SiteCechComplexDifferential)),
 					By(inMorphisms, presheaf, parts[0], cech_complex.CechDifferentialCochain.At(R, C, F, res, S, m, β)))
 				telescopes := c.Have(
 					"the differential of the contraction is the cocycle",
@@ -1324,7 +1310,7 @@ var contractionPrimitive = contractionPrimitiveThm{family.Add(registry.ProofEntr
 						c.Have(
 							"β lies in the terms of degree m",
 							"β ∈ «complex».terms(m)",
-							Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+							Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 							By(parts[0])),
 						telescopes))
 			}))

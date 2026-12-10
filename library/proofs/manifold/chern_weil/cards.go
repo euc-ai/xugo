@@ -2,9 +2,10 @@ package chern_weil
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/formal_series"
 	"github.com/euc-ai/xugo/library/proofs/manifold/differential_form"
 	"github.com/euc-ai/xugo/library/proofs/manifold/smooth_projection_bundle"
-	"github.com/euc-ai/xugo/library/proofs/real/real_formal_series"
+	"github.com/euc-ai/xugo/library/proofs/real/real_field"
 	"github.com/euc-ai/xugo/library/proofs/relations/well_founded"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -210,7 +211,11 @@ var ToddConnectionIndependent = toddConnectionIndependentThm{family.Add(registry
 var ToddSeries = toddSeriesThm{family.Add(registry.ProofEntry{
 	Name: "ToddSeries",
 	Key:  "prop_c30aa02a4d26ab17",
-	Deps: []registry.EntryLike{well_founded.NatRecursion, real_formal_series.RealFormalExpOfCounts},
+	Deps: []registry.EntryLike{
+		well_founded.NatRecursion,
+		formal_series.FormalExpOfCounts,
+		real_field.RealCharacteristicZero,
+	},
 	Build: family.Card(
 		"∀k:num. "+
 			"    real_sum({j:num | j ≤ k}, "+
@@ -219,11 +224,11 @@ var ToddSeries = toddSeriesThm{family.Add(registry.ProofEntry{
 			"    COND(k = 0, &1, &0) ∧ "+
 			"    todd_log_coefficient(0) = &0 ∧ "+
 			"    formal_exp_zero(real_ring, todd_log_coefficient) = todd_coefficient",
-		"The denominator series has constant coefficient one, so NatRecursion solves each "+
-			"coefficient of its inverse from the earlier ones. With a = todd_coefficient, "+
-			"NatRecursion also solves m(n) = n·a(n) − Σ_{0<i<n} m(i)·a(n − i), which gives "+
-			"series_recurrence(real_ring, a, m); the filler may promote this existence of counts "+
-			"for a series with constant coefficient one to formal_series. RealFormalExpOfCounts "+
+		"The denominator series has constant coefficient one, so NatRecursion solves each coefficient "+
+			"of its inverse from the earlier ones. With a = todd_coefficient, NatRecursion also solves "+
+			"m(n) = n·a(n) − Σ_{0<i<n} m(i)·a(n − i), which gives series_recurrence(real_ring, a, m); the "+
+			"filler may promote this existence of counts for a series with constant coefficient one to "+
+			"formal_series. FormalExpOfCounts, read at real_field.FieldOn with RealCharacteristicZero, "+
 			"then makes λn. COND(n = 0, 0, m(n)/n) a zero-constant exponent of a."),
 })}
 

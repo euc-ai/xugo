@@ -282,6 +282,7 @@ is the `compact` and `connected` chapters'.
 | `SubtopologyDef` | `subtopology(T, s) = image(λu. u ∩ s, T)` |
 | `SubtopologyInduced` | `subtopology(T, s) = induced_topology(⋃T ∩ s, T, identity_map)` |
 | `SubtopologySpace` | `⋃subtopology(T, s) = ⋃T ∩ s` — the subspace's points are the points of the space in s |
+| `SubtopologySpaceOfSubset` | `s ⊆ ⋃T ⇒ ⋃subtopology(T, s) = s` — a subspace on a set of points of the space has that set for its points |
 | `TraceOpen` | `u ∈ T ⇒ u ∩ s ∈ subtopology(T, s)` — the trace of an open set is open in the subspace |
 | `OpenInSubtopology` | `t ∈ subtopology(T, s) ⇔ ∃u. t = u ∩ s ∧ u ∈ T` — and every open set of the subspace is such a trace |
 | `SubtopologyTopology` | `is_topology(subtopology(s))` — induced along the identity on `⋃T ∩ s` |

@@ -799,7 +799,8 @@ var TriangleRightDouble = triangleRightDoubleThm{family.Add(registry.ProofEntry{
 		chain_complex.DoubleComplex,
 		function_module.FiniteSuppModuleOn,
 		tor_ext.TensorComplex,
-		simplicial_module.SimplicialChainsFreeComplex,
+		simplicial_chain.ChainComplex,
+		simplicial_chain.SimplicialChainComplexDef,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀R:ring_ops(A). " +
@@ -818,12 +819,12 @@ var TriangleRightDouble = triangleRightDoubleThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "double_complex(T, triangle_right_double(R, S, f, T, g, N))",
 	},
-		"each right term is a submodule of finite_supp_module(N, 𝕌) (FiniteSuppModuleOn). Every "+
-			"right function is the projection of its section (TriangleDegreewiseShortExact) and the "+
-			"projection carries the middle boundaries to the right ones (TriangleProjectionDoubleMap), "+
-			"so linearity, the two squares to zero and the commuting square are the middle term's "+
-			"(TriangleMiddleDouble) read through the projection; the horizontal square to zero is also "+
-			"that of the chains on a simplicial set (TensorComplex at SimplicialChainsFreeComplex)"),
+		"each right term is a submodule of finite_supp_module(N, 𝕌) (FiniteSuppModuleOn). Every right "+
+			"function is the projection of its section (TriangleDegreewiseShortExact) and the projection "+
+			"carries the middle boundaries to the right ones (TriangleProjectionDoubleMap), so linearity, "+
+			"the two squares to zero and the commuting square are the middle term's (TriangleMiddleDouble) "+
+			"read through the projection; the horizontal square to zero is also that of the chains on a "+
+			"simplicial set (TensorComplex at ChainComplex, the chains unfolded by SimplicialChainComplexDef)"),
 })}
 
 // TriangleTotalShortExact — the totals of the three double complexes form

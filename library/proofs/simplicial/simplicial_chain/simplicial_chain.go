@@ -2,8 +2,9 @@
 // simplicial set over a commutative ring on a set: the chains in
 // dimension n are the free module on the n-simplices, the boundary of
 // a generator is the alternating sum of its faces, and two boundaries
-// in a row are zero, so the chains form a chain complex, and a
-// simplicial map induces a chain map.
+// in a row are zero, so the chains form a chain complex,
+// `simplicial_chain_complex(R, X)`, and a simplicial map induces a chain
+// map.
 //
 // Every law is under the ring on c and, but for the module of n-chains
 // and the chain map of a simplicial map, the simplicial set X, so the
@@ -27,6 +28,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/resolution"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
@@ -39,10 +41,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
 	"github.com/euc-ai/xugo/library/registry"
 )
-
-// underSimplicial opens a law under one simplicial set: the ring on c is the law's
-// structure, and the simplicial set is the body's first hypothesis.
-const underSimplicial = "∀X:simplicial_ops(D). simplicial_set(X) ⇒ "
 
 // ---------------------------------------------------------------------------
 // The face sum and the boundary
@@ -1243,26 +1241,52 @@ var BoundaryTwice = boundaryTwiceThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// ChainComplex — the alternating face map complex is a chain complex:
-// its three clauses are ChainsModule, BoundaryHom and BoundaryTwice.
+// SimplicialChainComplexDef — `simplicial_chain_complex(R, X)`: the chains
+// of X over the ring R, the free complex on the simplices of X with the
+// boundary that extends the face sums linearly.
+var SimplicialChainComplexDef = simplicialChainComplexDefThm{family.Define(registry.DefEntry{
+	Name:  "SimplicialChainComplexDef",
+	Key:   "prop_810da6b71f015dd8",
+	Const: "simplicial_chain_complex",
+	Type:  "ring_ops(A) → simplicial_ops(D) → complex_ops(A, D → A)",
+	Equations: []string{
+		"∀R:ring_ops(A). ∀X:simplicial_ops(D). " +
+			"    simplicial_chain_complex(R, X) = " +
+			"    free_complex(R, X.simplices, simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d))",
+	},
+	Deps: []registry.EntryLike{SimplicialBoundaryDef},
+})}
+
+// ChainComplex — the chains of a simplicial set are a chain complex:
+// unfolded, they are the alternating face map complex, the n-chains with
+// the pointwise operations and the boundary, and its three clauses are
+// ChainsModule, BoundaryHom and BoundaryTwice.
 var ChainComplex = chainComplexThm{family.Add(registry.ProofEntry{
 	Name: "ChainComplex",
-	Key:  "prop_febf21e6fa3ccdca",
-	Build: comm_ring.CommRingOn.Law(underSimplicial+"chain_complex(R, pack_complex(fun_add⟨D:D⟩(R.add), fun_zero⟨D:D⟩(R.zero), fun_neg⟨D:D⟩(R.neg), fun_smul⟨D:D⟩(R.mul), simplicial_chains(R.carrier), simplicial_boundary))",
+	Key:  "prop_5fd4ffa84f2746a1",
+	Build: comm_ring.CommRingOn.Law(Statement{
+		Binders:    "∀X:simplicial_ops(D).",
+		Hypotheses: []string{"simplicial_set(X)"},
+		Conclusion: "chain_complex(R, simplicial_chain_complex(R, X))",
+	},
 		func(a *Argument, ring Fact, _ *Expr[simplicial_set.SimplicialOps[D]], simplicial Fact) {
-			a.Do(Unfold(chain_complex.ChainComplex), SplitConjAll(
-				Case(
-					"the n-chains are a module over the ring",
-					Simp(Fwd(chain_complex.ComplexModuleDef)),
-					By(ChainsModule.Read(ring))),
-				Case(
-					"the boundary out of dimension n + 1 is a homomorphism from the (n + 1)-chains to the n-chains",
-					Simp(Fwd(chain_complex.ComplexModuleDef)),
-					By(BoundaryHom.Read(ring), simplicial)),
-				Case(
-					"the boundary of the boundary of an (n + 2)-chain is zero",
-					By(BoundaryTwice.Read(ring), simplicial)),
-			))
+			a.Do(
+				Unfold(SimplicialChainComplexDef),
+				Simp(Fwd(resolution.FreeComplexOf), Rev(SimplicialChainsDef)),
+				Unfold(chain_complex.ChainComplex),
+				SplitConjAll(
+					Case(
+						"the n-chains are a module over the ring",
+						Simp(Fwd(chain_complex.ComplexModuleDef)),
+						By(ChainsModule.Read(ring))),
+					Case(
+						"the boundary out of dimension n + 1 is a homomorphism from the (n + 1)-chains to the n-chains",
+						Simp(Fwd(chain_complex.ComplexModuleDef)),
+						By(BoundaryHom.Read(ring), simplicial)),
+					Case(
+						"the boundary of the boundary of an (n + 2)-chain is zero",
+						By(BoundaryTwice.Read(ring), simplicial)),
+				))
 		}),
 })}
 
@@ -1292,9 +1316,10 @@ var SimplicialChainMapDef = simplicialChainMapDefThm{family.Define(registry.DefE
 	},
 })}
 
-// ChainMapOfSimplicialMap — a simplicial map induces a chain map of the
-// alternating face map complexes. Each induced map extends linearly the
-// generators' images, generators of the target, so it is a homomorphism.
+// ChainMapOfSimplicialMap — a simplicial map induces a chain map between
+// the chains of its source and of its target, unfolded the alternating face
+// map complexes. Each induced map extends linearly the generators' images,
+// generators of the target, so it is a homomorphism.
 // For the square, the two ways round from the (n + 1)-chains of X to the
 // n-chains of Y are homomorphisms out of a free module, so they agree
 // once they agree on its generators: on the generator at x, the boundary
@@ -1304,25 +1329,15 @@ var SimplicialChainMapDef = simplicialChainMapDefThm{family.Define(registry.DefE
 // commutes with the faces term by term.
 var ChainMapOfSimplicialMap = chainMapOfSimplicialMapThm{family.Add(registry.ProofEntry{
 	Name: "ChainMapOfSimplicialMap",
-	Key:  "prop_dd7da5a90972d16b",
+	Key:  "prop_9f0fa26084cc1261",
 	Build: comm_ring.CommRingOn.Law(Statement{
 		Binders: "∀X:simplicial_ops(D). ∀Y:simplicial_ops(E). ∀F:(num → D → E).",
 		Hypotheses: []string{
 			"simplicial_map(X, Y, F)",
 		},
 		Conclusion: "chain_map(R, " +
-			"    pack_complex(fun_add⟨D:D⟩(R.add), " +
-			"        fun_zero⟨D:D⟩(R.zero), " +
-			"        fun_neg⟨D:D⟩(R.neg), " +
-			"        fun_smul⟨D:D⟩(R.mul), " +
-			"        simplicial_chains(R.zero, X, R.carrier), " +
-			"        simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d)), " +
-			"    pack_complex(fun_add⟨D:E⟩(R.add), " +
-			"        fun_zero⟨D:E⟩(R.zero), " +
-			"        fun_neg⟨D:E⟩(R.neg), " +
-			"        fun_smul⟨D:E⟩(R.mul), " +
-			"        simplicial_chains(R.zero, Y, R.carrier), " +
-			"        simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, Y.d)), " +
+			"    simplicial_chain_complex(R, X), " +
+			"    simplicial_chain_complex(R, Y), " +
 			"    simplicial_chain_map(F))",
 	},
 		func(
@@ -1419,343 +1434,347 @@ var ChainMapOfSimplicialMap = chainMapOfSimplicialMapThm{family.Add(registry.Pro
 							generators.At(m),
 							simplex))
 				}))
-			a.Do(Unfold(chain_complex.ChainMapDef), SplitConjAll(
-				Case(
-					"each induced map is a homomorphism from the n-chains of X to the n-chains of Y",
-					Simp(Fwd(chain_complex.ComplexModuleDef)),
-					Simp(Fwd(SimplicialChainsDef)),
-					By(maps)),
-				Case(
-					"the square commutes: the two ways round agree on every (n + 1)-chain of X",
-					Derive(func(b *Argument) {
-						n := b.FixAs[Nat]("n")
-						u := b.FixAs[Fun[D, A]]("u")
-						chain := b.Assume()
-						n1 := b.TermAs[Nat]("n + 1")
-						free := b.Unfolded(chain, SimplicialChainsDef)
-						sourceLower := b.Have(
-							"the n-chains of X, the free module on X(n), are a module over the ring",
-							"module_on(R, "+
-								"    mk_module(fun_add⟨D:D⟩(R.add), "+
-								"        fun_zero⟨D:D⟩(R.zero), "+
-								"        fun_neg⟨D:D⟩(R.neg), "+
-								"        fun_smul⟨D:D⟩(R.mul), "+
-								"        finite_supp(R.zero, R.carrier, X.simplices(n))))",
-							Simp(Rev(SimplicialChainsDef)),
-							By(ChainsModule.Read(ring)))
-						targetLower := b.Have(
-							"and so are the n-chains of Y, stated at n as a fact a law is read at",
-							"module_on(R, "+
-								"    mk_module(fun_add⟨D:E⟩(R.add), "+
-								"        fun_zero⟨D:E⟩(R.zero), "+
-								"        fun_neg⟨D:E⟩(R.neg), "+
-								"        fun_smul⟨D:E⟩(R.mul), "+
-								"        finite_supp(R.zero, R.carrier, Y.simplices(n))))",
-							Simp(Rev(SimplicialChainsDef)),
-							By(ChainsModule.Read(ring)))
-						lower := b.Have(
-							"the induced map in dimension n is a homomorphism of the n-chains",
-							"module_homomorphism(R, "+
-								"    mk_module(fun_add⟨D:D⟩(R.add), "+
-								"        fun_zero⟨D:D⟩(R.zero), "+
-								"        fun_neg⟨D:D⟩(R.neg), "+
-								"        fun_smul⟨D:D⟩(R.mul), "+
-								"        finite_supp(R.zero, R.carrier, X.simplices(n))), "+
-								"    mk_module(fun_add⟨D:E⟩(R.add), "+
-								"        fun_zero⟨D:E⟩(R.zero), "+
-								"        fun_neg⟨D:E⟩(R.neg), "+
-								"        fun_smul⟨D:E⟩(R.mul), "+
-								"        finite_supp(R.zero, R.carrier, Y.simplices(n))), "+
-								"    simplicial_chain_map(F, n))",
-							By(maps))
-						lowerScales := b.Simplified(module_homomorphism.HomSmul.Read(lower))
-						boundaryX := b.Have(
-							"the boundary of X out of dimension n + 1 is a "+
-								"homomorphism from its (n + 1)-chains to its n-chains",
-							"module_homomorphism(R, "+
-								"    mk_module(fun_add⟨D:D⟩(R.add), "+
-								"        fun_zero⟨D:D⟩(R.zero), "+
-								"        fun_neg⟨D:D⟩(R.neg), "+
-								"        fun_smul⟨D:D⟩(R.mul), "+
-								"        finite_supp(R.zero, R.carrier, X.simplices(n + 1))), "+
-								"    mk_module(fun_add⟨D:D⟩(R.add), "+
-								"        fun_zero⟨D:D⟩(R.zero), "+
-								"        fun_neg⟨D:D⟩(R.neg), "+
-								"        fun_smul⟨D:D⟩(R.mul), "+
-								"        finite_supp(R.zero, R.carrier, X.simplices(n))), "+
-								"    simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d, n + 1))",
-							Simp(Rev(SimplicialChainsDef)),
-							By(BoundaryHom.Read(ring), source))
-						boundaryY := b.Have(
-							"and so is the boundary of Y",
-							"module_homomorphism(R, "+
-								"    mk_module(fun_add⟨D:E⟩(R.add), "+
-								"        fun_zero⟨D:E⟩(R.zero), "+
-								"        fun_neg⟨D:E⟩(R.neg), "+
-								"        fun_smul⟨D:E⟩(R.mul), "+
-								"        finite_supp(R.zero, R.carrier, Y.simplices(n + 1))), "+
-								"    mk_module(fun_add⟨D:E⟩(R.add), "+
-								"        fun_zero⟨D:E⟩(R.zero), "+
-								"        fun_neg⟨D:E⟩(R.neg), "+
-								"        fun_smul⟨D:E⟩(R.mul), "+
-								"        finite_supp(R.zero, R.carrier, Y.simplices(n))), "+
-								"    simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, Y.d, n + 1))",
-							Simp(Rev(SimplicialChainsDef)),
-							By(BoundaryHom.Read(ring), target))
-						acrossHom := b.Unfolded(b.Have(
-							"the boundary of X followed by the induced map, the composite "+
-								"∘ being the constant o, is a homomorphism of the chains",
-							"module_homomorphism(R, "+
-								"    free_module_record(R, X.simplices(n + 1)), "+
-								"    mk_module(fun_add⟨D:E⟩(R.add), "+
-								"        fun_zero⟨D:E⟩(R.zero), "+
-								"        fun_neg⟨D:E⟩(R.neg), "+
-								"        fun_smul⟨D:E⟩(R.mul), "+
-								"        finite_supp(R.zero, R.carrier, Y.simplices(n))), "+
-								"    simplicial_chain_map(F, n) ∘ "+
-								"    simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d, n + 1))",
-							Simp(Fwd(free_module.FreeModuleRecordDef)),
-							By(module_homomorphism.HomCompose, lower, boundaryX)), functions.ComposeApply)
-						aroundHom := b.Unfolded(b.Have(
-							"and so is the induced map followed by the boundary of Y",
-							"module_homomorphism(R, "+
-								"    free_module_record(R, X.simplices(n + 1)), "+
-								"    mk_module(fun_add⟨D:E⟩(R.add), "+
-								"        fun_zero⟨D:E⟩(R.zero), "+
-								"        fun_neg⟨D:E⟩(R.neg), "+
-								"        fun_smul⟨D:E⟩(R.mul), "+
-								"        finite_supp(R.zero, R.carrier, Y.simplices(n))), "+
-								"    simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, Y.d, n + 1) ∘ "+
-								"    simplicial_chain_map(F, n + 1))",
-							Simp(Fwd(free_module.FreeModuleRecordDef)),
-							By(module_homomorphism.HomCompose, maps.At(n1), boundaryY)), functions.ComposeApply)
-						agree := b.Have(
-							"the two ways round agree on the generator at every (n + 1)-simplex x of X",
-							Statement{
-								Binders: "∀x:D.",
-								Hypotheses: []string{
-									"x ∈ X.simplices(n + 1)",
+			a.Do(
+				Unfold(SimplicialChainComplexDef),
+				Simp(Fwd(resolution.FreeComplexOf), Rev(SimplicialChainsDef)),
+				Unfold(chain_complex.ChainMapDef),
+				SplitConjAll(
+					Case(
+						"each induced map is a homomorphism from the n-chains of X to the n-chains of Y",
+						Simp(Fwd(chain_complex.ComplexModuleDef)),
+						Simp(Fwd(SimplicialChainsDef)),
+						By(maps)),
+					Case(
+						"the square commutes: the two ways round agree on every (n + 1)-chain of X",
+						Derive(func(b *Argument) {
+							n := b.FixAs[Nat]("n")
+							u := b.FixAs[Fun[D, A]]("u")
+							chain := b.Assume()
+							n1 := b.TermAs[Nat]("n + 1")
+							free := b.Unfolded(chain, SimplicialChainsDef)
+							sourceLower := b.Have(
+								"the n-chains of X, the free module on X(n), are a module over the ring",
+								"module_on(R, "+
+									"    mk_module(fun_add⟨D:D⟩(R.add), "+
+									"        fun_zero⟨D:D⟩(R.zero), "+
+									"        fun_neg⟨D:D⟩(R.neg), "+
+									"        fun_smul⟨D:D⟩(R.mul), "+
+									"        finite_supp(R.zero, R.carrier, X.simplices(n))))",
+								Simp(Rev(SimplicialChainsDef)),
+								By(ChainsModule.Read(ring)))
+							targetLower := b.Have(
+								"and so are the n-chains of Y, stated at n as a fact a law is read at",
+								"module_on(R, "+
+									"    mk_module(fun_add⟨D:E⟩(R.add), "+
+									"        fun_zero⟨D:E⟩(R.zero), "+
+									"        fun_neg⟨D:E⟩(R.neg), "+
+									"        fun_smul⟨D:E⟩(R.mul), "+
+									"        finite_supp(R.zero, R.carrier, Y.simplices(n))))",
+								Simp(Rev(SimplicialChainsDef)),
+								By(ChainsModule.Read(ring)))
+							lower := b.Have(
+								"the induced map in dimension n is a homomorphism of the n-chains",
+								"module_homomorphism(R, "+
+									"    mk_module(fun_add⟨D:D⟩(R.add), "+
+									"        fun_zero⟨D:D⟩(R.zero), "+
+									"        fun_neg⟨D:D⟩(R.neg), "+
+									"        fun_smul⟨D:D⟩(R.mul), "+
+									"        finite_supp(R.zero, R.carrier, X.simplices(n))), "+
+									"    mk_module(fun_add⟨D:E⟩(R.add), "+
+									"        fun_zero⟨D:E⟩(R.zero), "+
+									"        fun_neg⟨D:E⟩(R.neg), "+
+									"        fun_smul⟨D:E⟩(R.mul), "+
+									"        finite_supp(R.zero, R.carrier, Y.simplices(n))), "+
+									"    simplicial_chain_map(F, n))",
+								By(maps))
+							lowerScales := b.Simplified(module_homomorphism.HomSmul.Read(lower))
+							boundaryX := b.Have(
+								"the boundary of X out of dimension n + 1 is a "+
+									"homomorphism from its (n + 1)-chains to its n-chains",
+								"module_homomorphism(R, "+
+									"    mk_module(fun_add⟨D:D⟩(R.add), "+
+									"        fun_zero⟨D:D⟩(R.zero), "+
+									"        fun_neg⟨D:D⟩(R.neg), "+
+									"        fun_smul⟨D:D⟩(R.mul), "+
+									"        finite_supp(R.zero, R.carrier, X.simplices(n + 1))), "+
+									"    mk_module(fun_add⟨D:D⟩(R.add), "+
+									"        fun_zero⟨D:D⟩(R.zero), "+
+									"        fun_neg⟨D:D⟩(R.neg), "+
+									"        fun_smul⟨D:D⟩(R.mul), "+
+									"        finite_supp(R.zero, R.carrier, X.simplices(n))), "+
+									"    simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d, n + 1))",
+								Simp(Rev(SimplicialChainsDef)),
+								By(BoundaryHom.Read(ring), source))
+							boundaryY := b.Have(
+								"and so is the boundary of Y",
+								"module_homomorphism(R, "+
+									"    mk_module(fun_add⟨D:E⟩(R.add), "+
+									"        fun_zero⟨D:E⟩(R.zero), "+
+									"        fun_neg⟨D:E⟩(R.neg), "+
+									"        fun_smul⟨D:E⟩(R.mul), "+
+									"        finite_supp(R.zero, R.carrier, Y.simplices(n + 1))), "+
+									"    mk_module(fun_add⟨D:E⟩(R.add), "+
+									"        fun_zero⟨D:E⟩(R.zero), "+
+									"        fun_neg⟨D:E⟩(R.neg), "+
+									"        fun_smul⟨D:E⟩(R.mul), "+
+									"        finite_supp(R.zero, R.carrier, Y.simplices(n))), "+
+									"    simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, Y.d, n + 1))",
+								Simp(Rev(SimplicialChainsDef)),
+								By(BoundaryHom.Read(ring), target))
+							acrossHom := b.Unfolded(b.Have(
+								"the boundary of X followed by the induced map, the composite "+
+									"∘ being the constant o, is a homomorphism of the chains",
+								"module_homomorphism(R, "+
+									"    free_module_record(R, X.simplices(n + 1)), "+
+									"    mk_module(fun_add⟨D:E⟩(R.add), "+
+									"        fun_zero⟨D:E⟩(R.zero), "+
+									"        fun_neg⟨D:E⟩(R.neg), "+
+									"        fun_smul⟨D:E⟩(R.mul), "+
+									"        finite_supp(R.zero, R.carrier, Y.simplices(n))), "+
+									"    simplicial_chain_map(F, n) ∘ "+
+									"    simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d, n + 1))",
+								Simp(Fwd(free_module.FreeModuleRecordDef)),
+								By(module_homomorphism.HomCompose, lower, boundaryX)), functions.ComposeApply)
+							aroundHom := b.Unfolded(b.Have(
+								"and so is the induced map followed by the boundary of Y",
+								"module_homomorphism(R, "+
+									"    free_module_record(R, X.simplices(n + 1)), "+
+									"    mk_module(fun_add⟨D:E⟩(R.add), "+
+									"        fun_zero⟨D:E⟩(R.zero), "+
+									"        fun_neg⟨D:E⟩(R.neg), "+
+									"        fun_smul⟨D:E⟩(R.mul), "+
+									"        finite_supp(R.zero, R.carrier, Y.simplices(n))), "+
+									"    simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, Y.d, n + 1) ∘ "+
+									"    simplicial_chain_map(F, n + 1))",
+								Simp(Fwd(free_module.FreeModuleRecordDef)),
+								By(module_homomorphism.HomCompose, maps.At(n1), boundaryY)), functions.ComposeApply)
+							agree := b.Have(
+								"the two ways round agree on the generator at every (n + 1)-simplex x of X",
+								Statement{
+									Binders: "∀x:D.",
+									Hypotheses: []string{
+										"x ∈ X.simplices(n + 1)",
+									},
+									Conclusion: "simplicial_chain_map(F, " +
+										"    n, " +
+										"    simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d, n + 1, delta_at(x))) = " +
+										"simplicial_boundary(R.add, " +
+										"    R.zero, " +
+										"    R.one, " +
+										"    R.neg, " +
+										"    R.mul, " +
+										"    Y.d, " +
+										"    n + 1, " +
+										"    simplicial_chain_map(F, n + 1, delta_at(x)))",
 								},
-								Conclusion: "simplicial_chain_map(F, " +
-									"    n, " +
-									"    simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d, n + 1, delta_at(x))) = " +
-									"simplicial_boundary(R.add, " +
-									"    R.zero, " +
-									"    R.one, " +
-									"    R.neg, " +
-									"    R.mul, " +
-									"    Y.d, " +
-									"    n + 1, " +
-									"    simplicial_chain_map(F, n + 1, delta_at(x)))",
-							},
-							Derive(func(c *Argument) {
-								x := c.FixAs[D]("x")
-								simplex := c.Assume()
-								faces := c.Have(
-									"each face of x is an n-simplex",
-									"∀i:num. i ∈ 0 .. n + 1 ⇒ X.d(n + 1, i, x) ∈ X.simplices(n)",
-									c.ForEach(func(i *Expr[Nat]) Action {
-										return By(simplicial_set.FaceIn.Read(source).At(n, i, x), simplex)
-									}))
-								sourceScales := c.Simplified(module.SmulIn.Read(sourceLower))
-								terms := c.Have(
-									"so each term of the face sum of x, a signed generator at a face, is an n-chain of X",
-									Statement{
-										Binders: "∀i:num.",
-										Hypotheses: []string{
-											"i ∈ 0 .. n + 1",
+								Derive(func(c *Argument) {
+									x := c.FixAs[D]("x")
+									simplex := c.Assume()
+									faces := c.Have(
+										"each face of x is an n-simplex",
+										"∀i:num. i ∈ 0 .. n + 1 ⇒ X.d(n + 1, i, x) ∈ X.simplices(n)",
+										c.ForEach(func(i *Expr[Nat]) Action {
+											return By(simplicial_set.FaceIn.Read(source).At(n, i, x), simplex)
+										}))
+									sourceScales := c.Simplified(module.SmulIn.Read(sourceLower))
+									terms := c.Have(
+										"so each term of the face sum of x, a signed generator at a face, is an n-chain of X",
+										Statement{
+											Binders: "∀i:num.",
+											Hypotheses: []string{
+												"i ∈ 0 .. n + 1",
+											},
+											Conclusion: "fun_smul(alternating_sign(i), delta_at(X.d(n + 1, i, x))) ∈ " +
+												"finite_supp(R.zero, R.carrier, X.simplices(n))",
 										},
-										Conclusion: "fun_smul(alternating_sign(i), delta_at(X.d(n + 1, i, x))) ∈ " +
-											"finite_supp(R.zero, R.carrier, X.simplices(n))",
-									},
-									c.ForEach(func(i *Expr[Nat]) Action {
-										return By(
-											faces.At(i),
-											sourceScales,
-											free_module.DeltaAtIn.Read(ring),
-											comm_ring.AlternatingSignIn.Read(ring))
-									}))
-								termwise := c.Have(
-									"the induced map takes each term to the generator "+
-										"at the same face of F(n + 1, x), with the same sign",
-									Statement{
-										Binders: "∀i:num.",
-										Hypotheses: []string{
-											"i ∈ 0 .. n + 1",
+										c.ForEach(func(i *Expr[Nat]) Action {
+											return By(
+												faces.At(i),
+												sourceScales,
+												free_module.DeltaAtIn.Read(ring),
+												comm_ring.AlternatingSignIn.Read(ring))
+										}))
+									termwise := c.Have(
+										"the induced map takes each term to the generator "+
+											"at the same face of F(n + 1, x), with the same sign",
+										Statement{
+											Binders: "∀i:num.",
+											Hypotheses: []string{
+												"i ∈ 0 .. n + 1",
+											},
+											Conclusion: "simplicial_chain_map(F, " +
+												"    n, " +
+												"    fun_smul(alternating_sign(i), delta_at(X.d(n + 1, i, x)))) = " +
+												"fun_smul(alternating_sign(i), delta_at(Y.d(n + 1, i, F(n + 1, x))))",
 										},
-										Conclusion: "simplicial_chain_map(F, " +
-											"    n, " +
-											"    fun_smul(alternating_sign(i), delta_at(X.d(n + 1, i, x)))) = " +
-											"fun_smul(alternating_sign(i), delta_at(Y.d(n + 1, i, F(n + 1, x))))",
-									},
-									Derive(func(e *Argument) {
-										i := e.FixAs[Nat]("i")
-										bound := e.Assume()
-										face := e.Have(
-											"the i-th face of x is an n-simplex",
-											"X.d(n + 1, i, x) ∈ X.simplices(n)",
-											By(faces.At(i), bound))
-										image := e.Have(
-											"the induced map takes the generator at that face to the generator at its image",
-											"simplicial_chain_map(F, n, delta_at(X.d(n + 1, i, x))) = delta_at(F(n, X.d(n + 1, i, x)))",
-											By(images.At(n, e.TermAs[D]("X.d(n + 1, i, x)")), face))
-										commutes := e.Have(
-											"F commutes with the i-th face",
-											"F(n, X.d(n + 1, i, x)) = Y.d(n + 1, i, F(n + 1, x))",
-											By(simplicial_set.MapFace.Read(mapping).At(n, i, x), simplex, bound))
-										e.Show(
-											"the sign comes out, then the generator goes to the generator at the commuted face",
-											CalcEq(
-												Leg(
-													e.TermAs[Fun[E, A]](
-														"fun_smul(alternating_sign(i), simplicial_chain_map(F, n, delta_at(X.d(n + 1, i, x))))"),
-													"the induced map is linear, so the sign comes out",
-													By(lowerScales, comm_ring.AlternatingSignIn.Read(ring), free_module.DeltaAtIn.Read(ring), face)),
-												Leg(
-													e.TermAs[Fun[E, A]]("fun_smul(alternating_sign(i), delta_at(F(n, X.d(n + 1, i, x))))"),
-													"the generator at the face goes to the generator at its image",
-													image.Rw(),
-													Basic()),
-												FinalLeg(
-													"which is the i-th face of F(n + 1, x)",
-													commutes.Rw(),
-													Basic()),
-											))
-									}))
-								image := c.Have(
-									"F(n + 1, x) is an (n + 1)-simplex of Y",
-									"F(n + 1, x) ∈ Y.simplices(n + 1)",
-									By(simplicial_set.MapIn.Read(mapping).At(n1, x), simplex))
-								generator := c.Have(
-									"the induced map takes the generator at x to the generator at F(n + 1, x)",
-									"simplicial_chain_map(F, n + 1, delta_at(x)) = delta_at(F(n + 1, x))",
-									By(images.At(n1, x), simplex))
-								lowerSums := c.Have(
-									"the induced map carries a finite sum to the sum of its values in the target record",
-									Statement{
-										Binders: "∀S:set(num). ∀G:(num → D → A).",
-										Hypotheses: []string{
-											"finite(S)",
-											"∀j:num. j ∈ S ⇒ G(j) ∈ finite_supp(R.zero, R.carrier, X.simplices(n))",
+										Derive(func(e *Argument) {
+											i := e.FixAs[Nat]("i")
+											bound := e.Assume()
+											face := e.Have(
+												"the i-th face of x is an n-simplex",
+												"X.d(n + 1, i, x) ∈ X.simplices(n)",
+												By(faces.At(i), bound))
+											image := e.Have(
+												"the induced map takes the generator at that face to the generator at its image",
+												"simplicial_chain_map(F, n, delta_at(X.d(n + 1, i, x))) = delta_at(F(n, X.d(n + 1, i, x)))",
+												By(images.At(n, e.TermAs[D]("X.d(n + 1, i, x)")), face))
+											commutes := e.Have(
+												"F commutes with the i-th face",
+												"F(n, X.d(n + 1, i, x)) = Y.d(n + 1, i, F(n + 1, x))",
+												By(simplicial_set.MapFace.Read(mapping).At(n, i, x), simplex, bound))
+											e.Show(
+												"the sign comes out, then the generator goes to the generator at the commuted face",
+												CalcEq(
+													Leg(
+														e.TermAs[Fun[E, A]](
+															"fun_smul(alternating_sign(i), simplicial_chain_map(F, n, delta_at(X.d(n + 1, i, x))))"),
+														"the induced map is linear, so the sign comes out",
+														By(lowerScales, comm_ring.AlternatingSignIn.Read(ring), free_module.DeltaAtIn.Read(ring), face)),
+													Leg(
+														e.TermAs[Fun[E, A]]("fun_smul(alternating_sign(i), delta_at(F(n, X.d(n + 1, i, x))))"),
+														"the generator at the face goes to the generator at its image",
+														image.Rw(),
+														Basic()),
+													FinalLeg(
+														"which is the i-th face of F(n + 1, x)",
+														commutes.Rw(),
+														Basic()),
+												))
+										}))
+									image := c.Have(
+										"F(n + 1, x) is an (n + 1)-simplex of Y",
+										"F(n + 1, x) ∈ Y.simplices(n + 1)",
+										By(simplicial_set.MapIn.Read(mapping).At(n1, x), simplex))
+									generator := c.Have(
+										"the induced map takes the generator at x to the generator at F(n + 1, x)",
+										"simplicial_chain_map(F, n + 1, delta_at(x)) = delta_at(F(n + 1, x))",
+										By(images.At(n1, x), simplex))
+									lowerSums := c.Have(
+										"the induced map carries a finite sum to the sum of its values in the target record",
+										Statement{
+											Binders: "∀S:set(num). ∀G:(num → D → A).",
+											Hypotheses: []string{
+												"finite(S)",
+												"∀j:num. j ∈ S ⇒ G(j) ∈ finite_supp(R.zero, R.carrier, X.simplices(n))",
+											},
+											Conclusion: "simplicial_chain_map(F, " +
+												"    n, " +
+												"    module_sum(fun_add⟨D:D⟩(R.add), fun_zero⟨D:D⟩(R.zero), S, G)) = " +
+												"module_sum(fun_add⟨D:E⟩(R.add), " +
+												"    fun_zero⟨D:E⟩(R.zero), " +
+												"    S, " +
+												"    λj:num. simplicial_chain_map(F, n, G(j)))",
 										},
-										Conclusion: "simplicial_chain_map(F, " +
-											"    n, " +
-											"    module_sum(fun_add⟨D:D⟩(R.add), fun_zero⟨D:D⟩(R.zero), S, G)) = " +
-											"module_sum(fun_add⟨D:E⟩(R.add), " +
-											"    fun_zero⟨D:E⟩(R.zero), " +
-											"    S, " +
-											"    λj:num. simplicial_chain_map(F, n, G(j)))",
-									},
-									By(
-										lower,
-										Where(
-											module_homomorphism.HomSum.Inst(
-												TypeBinder.BindA[A](),
-												TypeBinder.BindB[Fun[D, A]](),
-												TypeBinder.BindC[Fun[E, A]](),
-												TypeBinder.BindD[Nat]()),
-											"R",
-											c.TermAs[module_record.RingOps[A]]("R")).
+										By(
+											lower,
 											Where(
-												"M",
-												c.TermAs[module_record.ModuleOps[A, Fun[D, A]]](
-													"mk_module(fun_add⟨D:D⟩, "+
-														"    fun_zero⟨D:D⟩, "+
-														"    fun_neg⟨D:D⟩, "+
-														"    fun_smul⟨D:D⟩, "+
-														"    finite_supp(R.zero, R.carrier, X.simplices(n)))")).
-											Where(
-												"N",
-												c.TermAs[module_record.ModuleOps[A, Fun[E, A]]](
-													"mk_module(fun_add⟨D:E⟩, "+
-														"    fun_zero⟨D:E⟩, "+
-														"    fun_neg⟨D:E⟩, "+
-														"    fun_smul⟨D:E⟩, "+
-														"    finite_supp(R.zero, R.carrier, Y.simplices(n)))")).
-											Where("f", c.Term("simplicial_chain_map(F, n)"))))
-								c.Show(
-									"both ways round give the alternating sum of the generators at the faces of F(n + 1, x)",
-									CalcEq(
-										Leg(
-											c.TermAs[Fun[E, A]]("simplicial_chain_map(F, n, face_sum(n + 1, x))"),
-											"the boundary of the generator at x is its face sum",
-											Congr(),
-											By(At(BoundaryDelta.Read(ring), X, n, x), source, simplex)),
-										Leg(
-											c.TermAs[Fun[E, A]](
-												"simplicial_chain_map(F, "+
-													"    n, "+
-													"    module_sum(fun_add⟨D:D⟩(R.add), "+
-													"        fun_zero⟨D:D⟩(R.zero), "+
-													"        0 .. n + 1, "+
-													"        λi:num. fun_smul(alternating_sign(i), delta_at(X.d(n + 1, i, x)))))"),
-											"the alternating sum of the generators at its faces",
-											Simp(Fwd(FaceSumDef)),
-											Refl()),
-										Leg(
-											c.TermAs[Fun[E, A]](
-												"module_sum(fun_add⟨D:E⟩(R.add), "+
-													"    fun_zero⟨D:E⟩(R.zero), "+
-													"    0 .. n + 1, "+
-													"    λi:num. "+
-													"        simplicial_chain_map(F, n, fun_smul(alternating_sign(i), delta_at(X.d(n + 1, i, x)))))"),
-											"the induced map is a homomorphism, so it passes through the finite sum of n-chains",
-											By(lowerSums, terms, num_segment.Finite)),
-										Leg(
-											c.TermAs[Fun[E, A]](
-												"module_sum(fun_add⟨D:E⟩(R.add), "+
-													"    fun_zero⟨D:E⟩(R.zero), "+
-													"    0 .. n + 1, "+
-													"    λi:num. fun_smul(alternating_sign(i), delta_at(Y.d(n + 1, i, F(n + 1, x)))))"),
-											"term by term, F commutes with the faces",
-											By(finite_sum.ModuleSumCongruence, termwise)),
-										Leg(
-											c.TermAs[Fun[E, A]]("face_sum(n + 1, F(n + 1, x))"),
-											"which is the face sum of F(n + 1, x)",
-											Simp(Fwd(FaceSumDef)),
-											Refl()),
-										Leg(
-											c.TermAs[Fun[E, A]](
-												"simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, Y.d, n + 1, delta_at(F(n + 1, x)))"),
-											"the boundary of the generator at F(n + 1, x)",
-											By(At(BoundaryDelta.Read(ring), Y, n, F.Apply(n1, x)), target, image)),
-										FinalLeg(
-											"and the generator at F(n + 1, x) is the image of the generator at x",
-											generator.Rw(),
-											Basic()),
-									))
-							}))
-						across := b.TermAs[Fun[Fun[D, A], Fun[E, A]]](
-							"λv:(D → A). " +
-								"    simplicial_chain_map(F, " +
-								"        n, " +
-								"        simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d, n + 1, v))")
-						around := b.TermAs[Fun[Fun[D, A], Fun[E, A]]](
-							"λv:(D → A). " +
-								"    simplicial_boundary(R.add, " +
-								"        R.zero, " +
-								"        R.one, " +
-								"        R.neg, " +
-								"        R.mul, " +
-								"        Y.d, " +
-								"        n + 1, " +
-								"        simplicial_chain_map(F, n + 1, v))")
-						b.Show(
-							"two homomorphisms out of the free module on X(n + 1) that agree on its generators agree on u",
-							By(
-								b.Simplified(GroupPremises(
+												module_homomorphism.HomSum.Inst(
+													TypeBinder.BindA[A](),
+													TypeBinder.BindB[Fun[D, A]](),
+													TypeBinder.BindC[Fun[E, A]](),
+													TypeBinder.BindD[Nat]()),
+												"R",
+												c.TermAs[module_record.RingOps[A]]("R")).
+												Where(
+													"M",
+													c.TermAs[module_record.ModuleOps[A, Fun[D, A]]](
+														"mk_module(fun_add⟨D:D⟩, "+
+															"    fun_zero⟨D:D⟩, "+
+															"    fun_neg⟨D:D⟩, "+
+															"    fun_smul⟨D:D⟩, "+
+															"    finite_supp(R.zero, R.carrier, X.simplices(n)))")).
+												Where(
+													"N",
+													c.TermAs[module_record.ModuleOps[A, Fun[E, A]]](
+														"mk_module(fun_add⟨D:E⟩, "+
+															"    fun_zero⟨D:E⟩, "+
+															"    fun_neg⟨D:E⟩, "+
+															"    fun_smul⟨D:E⟩, "+
+															"    finite_supp(R.zero, R.carrier, Y.simplices(n)))")).
+												Where("f", c.Term("simplicial_chain_map(F, n)"))))
+									c.Show(
+										"both ways round give the alternating sum of the generators at the faces of F(n + 1, x)",
+										CalcEq(
+											Leg(
+												c.TermAs[Fun[E, A]]("simplicial_chain_map(F, n, face_sum(n + 1, x))"),
+												"the boundary of the generator at x is its face sum",
+												Congr(),
+												By(At(BoundaryDelta.Read(ring), X, n, x), source, simplex)),
+											Leg(
+												c.TermAs[Fun[E, A]](
+													"simplicial_chain_map(F, "+
+														"    n, "+
+														"    module_sum(fun_add⟨D:D⟩(R.add), "+
+														"        fun_zero⟨D:D⟩(R.zero), "+
+														"        0 .. n + 1, "+
+														"        λi:num. fun_smul(alternating_sign(i), delta_at(X.d(n + 1, i, x)))))"),
+												"the alternating sum of the generators at its faces",
+												Simp(Fwd(FaceSumDef)),
+												Refl()),
+											Leg(
+												c.TermAs[Fun[E, A]](
+													"module_sum(fun_add⟨D:E⟩(R.add), "+
+														"    fun_zero⟨D:E⟩(R.zero), "+
+														"    0 .. n + 1, "+
+														"    λi:num. "+
+														"        simplicial_chain_map(F, n, fun_smul(alternating_sign(i), delta_at(X.d(n + 1, i, x)))))"),
+												"the induced map is a homomorphism, so it passes through the finite sum of n-chains",
+												By(lowerSums, terms, num_segment.Finite)),
+											Leg(
+												c.TermAs[Fun[E, A]](
+													"module_sum(fun_add⟨D:E⟩(R.add), "+
+														"    fun_zero⟨D:E⟩(R.zero), "+
+														"    0 .. n + 1, "+
+														"    λi:num. fun_smul(alternating_sign(i), delta_at(Y.d(n + 1, i, F(n + 1, x)))))"),
+												"term by term, F commutes with the faces",
+												By(finite_sum.ModuleSumCongruence, termwise)),
+											Leg(
+												c.TermAs[Fun[E, A]]("face_sum(n + 1, F(n + 1, x))"),
+												"which is the face sum of F(n + 1, x)",
+												Simp(Fwd(FaceSumDef)),
+												Refl()),
+											Leg(
+												c.TermAs[Fun[E, A]](
+													"simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, Y.d, n + 1, delta_at(F(n + 1, x)))"),
+												"the boundary of the generator at F(n + 1, x)",
+												By(At(BoundaryDelta.Read(ring), Y, n, F.Apply(n1, x)), target, image)),
+											FinalLeg(
+												"and the generator at F(n + 1, x) is the image of the generator at x",
+												generator.Rw(),
+												Basic()),
+										))
+								}))
+							across := b.TermAs[Fun[Fun[D, A], Fun[E, A]]](
+								"λv:(D → A). " +
+									"    simplicial_chain_map(F, " +
+									"        n, " +
+									"        simplicial_boundary(R.add, R.zero, R.one, R.neg, R.mul, X.d, n + 1, v))")
+							around := b.TermAs[Fun[Fun[D, A], Fun[E, A]]](
+								"λv:(D → A). " +
+									"    simplicial_boundary(R.add, " +
+									"        R.zero, " +
+									"        R.one, " +
+									"        R.neg, " +
+									"        R.mul, " +
+									"        Y.d, " +
+									"        n + 1, " +
+									"        simplicial_chain_map(F, n + 1, v))")
+							b.Show(
+								"two homomorphisms out of the free module on X(n + 1) that agree on its generators agree on u",
+								By(
+									b.Simplified(GroupPremises(
+										acrossHom,
+										aroundHom,
+										agree,
+										free,
+										free_module.FreeLiftUnique.Read(targetLower).At(
+											b.TermAs[Set[D]]("X.simplices(n + 1)"), across, around, u))),
 									acrossHom,
 									aroundHom,
 									agree,
-									free,
-									free_module.FreeLiftUnique.Read(targetLower).At(
-										b.TermAs[Set[D]]("X.simplices(n + 1)"), across, around, u))),
-								acrossHom,
-								aroundHom,
-								agree,
-								free))
-					})),
-			))
+									free))
+						})),
+				))
 		}),
 })}
 

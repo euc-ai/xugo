@@ -25,11 +25,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/sheaf_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_sheaves"
@@ -56,8 +55,9 @@ import (
 // cohomology of the units with the classes (UnitsGodementFirstCohomology)
 // carries multiples by n to n-th powers, so the connecting map and the class
 // of Φ modulo n-th powers have one kernel, and a common isomorphism ψ
-// (CommonKernelIsomorphism). The Frobenius commutes with the connecting map
-// (KummerConnectingFrobenius) and with Φ, and carries cosets of the n-th
+// (CommonKernelIsomorphism). The Frobenius commutes with the connecting map,
+// its extensions keeping the two charts (FrobeniusExtensionKeepsCharts,
+// KummerConnectingTransport), and with Φ, and carries cosets of the n-th
 // powers to cosets (ImageLeftCoset). In degree i ≥ 3 the roots of unity sit
 // between the units in degrees i − 1 and i, both without cohomology
 // (SubcomplexVanishing).
@@ -133,6 +133,7 @@ var EtaleCohomologyOfRootsOfUnity = etaleCohomologyOfRootsOfUnityThm{family.Add(
 			"every object maps to the base by its inclusion alone",
 			"the function field of the base is the geometric field",
 			"the points of the base are the geometric closed points")
+		coverage := curve_etale_site.EtaleSiteCoverage.Read(x)
 		conservative := curve_etale_site.EtalePlacesConservative.Read(x)
 		base := a.TermAs[siteObject]("«geometricBase»")
 		one := a.TermAs[Nat]("1")
@@ -216,9 +217,8 @@ var EtaleCohomologyOfRootsOfUnity = etaleCohomologyOfRootsOfUnityThm{family.Add(
 				"    «kummerPower»(n))",
 			By(
 				prime,
-				curveSite[0],
+				coverage,
 				curveSite[1],
-				cech_complex.DecomposableCoverageDef,
 				curve_etale_sheaves.KummerSequenceExact.Read(x).At(n),
 				site_points.ConservativePointsArePoints.Read(conservative),
 				sheaf_cohomology.SheafCohomologyLongExact))
@@ -256,7 +256,7 @@ var EtaleCohomologyOfRootsOfUnity = etaleCohomologyOfRootsOfUnityThm{family.Add(
 		connectingLinear := a.Have(
 			"the connecting map is linear",
 			"module_homomorphism(int_ring, «unitsCohomology»(1), «rootsSecond», «connecting»(n))",
-			Simp(Fwd(sheaf_cohomology.SheafCohomologyDef), Fwd(cochain_complex.CohomologyModuleDef)),
+			Simp(Fwd(sheaf_cohomology.SheafCohomologyDef)),
 			By(Read(cohomology_long_exact.CoconnectingHom, kummer).At(one)))
 		connectingOnto := a.Have(
 			"and onto, the units having no second cohomology",
@@ -313,13 +313,11 @@ var EtaleCohomologyOfRootsOfUnity = etaleCohomologyOfRootsOfUnityThm{family.Add(
 					"«unitsCohomology»(1).smul(int_of_num(n), κ)",
 			},
 			By(
-				curveSite[0],
+				coverage,
 				curveSite[1],
-				cech_complex.DecomposableCoverageDef,
 				site_points.ConservativePointsArePoints.Read(conservative),
-				curve_etale_sheaves.UnitsSheaf.Read(x),
-				site.ModuleSiteSheafDef,
-				int_real_lift.IntegerRingCarrierUniversal,
+				site.ModuleSheafPresheaf.Read(curve_etale_sheaves.UnitsSheaf.Read(x)),
+				int_ring.IntegerRingCarrierUniversal,
 				powerIsScalar,
 				sheaf_cohomology.SheafCohomologyScaling.Inst(
 					TypeBinder.BindB[Int](),
@@ -377,7 +375,7 @@ var EtaleCohomologyOfRootsOfUnity = etaleCohomologyOfRootsOfUnityThm{family.Add(
 					"Φ is linear, and an integer acts on a class by its power",
 					By(
 						yIn,
-						int_real_lift.IntegerRingCarrierUniversal,
+						int_ring.IntegerRingCarrierUniversal,
 						scaling.At(y),
 						module_homomorphism.HomIn.Read(phiParts[0]).AsFact().At(y),
 						module_homomorphism.HomSmul.Read(phiParts[0]).AsFact().At(b.TermAs[Int]("int_of_num(n)"), y),
@@ -633,6 +631,8 @@ var EtaleCohomologyOfRootsOfUnity = etaleCohomologyOfRootsOfUnityThm{family.Add(
 					"p is an automorphism of the separable closure",
 					"p is the Frobenius on the geometric field",
 					"κ is a second class of the roots of unity")
+				chart := b.Simplified(
+					GroupPremises(given[0], given[1], curve_etale_sheaves.FrobeniusExtensionKeepsCharts.Read(x).At(p)))
 				first, lift := b.ObtainAs[godementClass](
 					"κ is the connecting image of a first class x of the units",
 					"∃x:set(num → "+
@@ -653,10 +653,9 @@ var EtaleCohomologyOfRootsOfUnity = etaleCohomologyOfRootsOfUnityThm{family.Add(
 				natural := b.Conjuncts(
 					GroupPremises(
 						prime,
-						given[0],
-						given[1],
+						chart,
 						lifted[1],
-						KummerConnectingFrobenius.Read(x).At(n, p, first)),
+						KummerConnectingTransport.Read(x).At(n, p, first)),
 					"the transport of x is a first class",
 					"the connecting map commutes with the transport")
 				transported := b.Have(

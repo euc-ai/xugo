@@ -1474,6 +1474,22 @@ func (th smoothTelescopingProductThm) At(n Typed[Nat], U Typed[Set[Fun[Nat, Real
 	return At(th.entry, n, U, N, f)
 }
 
+type smoothlyContractibleDefThm struct{ entry *registry.ProofEntry }
+
+func (th smoothlyContractibleDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th smoothlyContractibleDefThm) DepName() string { return th.entry.Name }
+
+func (th smoothlyContractibleDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th smoothlyContractibleDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th smoothlyContractibleDefThm) At(n Typed[Nat], O Typed[Set[Fun[Nat, Real]]]) Fact {
+	return At(th.entry, n, O)
+}
+
 type vecSmoothMapClassOneThm struct{ entry *registry.ProofEntry }
 
 func (th vecSmoothMapClassOneThm) Entry() *registry.ProofEntry { return th.entry }

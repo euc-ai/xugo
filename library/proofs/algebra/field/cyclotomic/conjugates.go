@@ -14,6 +14,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/roots_of_unity"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/int_lattice"
@@ -60,7 +61,7 @@ var MinimalPolynomialIntegerCoefficients = minimalPolynomialIntegerCoefficientsT
 		integers := a.TermAs[Set[A]]("integer_image(field_ring(L))")
 		rationals := a.TermAs[Set[A]]("rational_image(L)")
 		images := int_lattice.IntegerRationalImagesStructure.Read(L)
-		embedding := characteristic_zero.RationalEmbedding.Read(L)
+		embedding := rational_image.RationalEmbedding.Read(L)
 		closed := a.Have(
 			"ℤ, a principal ideal domain whose field of fractions is ℚ, is integrally closed in ℚ",
 			"integrally_closed_in(restrict_ring(field_ring(L), integer_image(field_ring(L))), "+
@@ -512,7 +513,7 @@ var RootOfUnityPrimeConjugate = rootOfUnityPrimeConjugateThm{family.Add(registry
 						"subring(field_ring(L), integer_image(field_ring(L)))",
 					By(
 						characteristic,
-						characteristic_zero.RationalEmbedding.Read(L),
+						rational_image.RationalEmbedding.Read(L),
 						int_lattice.IntegerRationalImagesStructure.Read(L))),
 				"ℚ is a subfield of L",
 				"ℤ lies in ℚ",

@@ -25,8 +25,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_away"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -73,7 +74,7 @@ var LaurentMonomialOfNum = laurentMonomialOfNumThm{family.Add(registry.ProofEntr
 								c.Show(
 									"both branches are then the empty product one",
 									zero.Rw(),
-									Simp(Fwd(int_real_lift.NegZero), Fwd(int_embed.OfNumRetract), Fwd(comm_monoid.MonoidPowDef)),
+									Simp(Fwd(int_ring.NegZero), Fwd(int_embed.OfNumRetract), Fwd(comm_monoid.MonoidPowDef)),
 									Basic())
 							})
 						b.Otherwise(
@@ -89,7 +90,7 @@ var LaurentMonomialOfNum = laurentMonomialOfNumThm{family.Add(registry.ProofEntr
 									ByArith(positive))
 								c.Show(
 									"the second branch, at num_of_int(&n) = n",
-									By(Normalized, negative, int_real_lift.NegNeg.At(c.TermAs[Int]("n")), int_embed.OfNumRetract.At(n)))
+									By(Normalized, negative, int_ring.NegNeg.At(c.TermAs[Int]("n")), int_embed.OfNumRetract.At(n)))
 							})
 					})),
 			))
@@ -222,7 +223,7 @@ var LaurentMonomialProduct = laurentMonomialProductThm{family.Add(registry.Proof
 				"every integer is a difference of two naturals, its sign deciding which one is zero",
 				"∀m:int. ∃a b:num. m = &a - &b",
 				arg.ForEach(func(m *Expr[Int]) Action {
-					return By(int_embed.Image.At(m), int_real_lift.SubRightZero, int_real_lift.SubLeftZero)
+					return By(int_construction.Image.At(m), int_ring.SubRightZero, int_ring.SubLeftZero)
 				}))
 
 			member := arg.Have(
@@ -294,7 +295,7 @@ var LaurentMonomialProduct = laurentMonomialProductThm{family.Add(registry.Proof
 					inverse := b.Have(
 						"tᵐ · t⁻ᵐ = t⁰ = one",
 						"laurent_monomial(t, m) * laurent_monomial(t, -m) = L.one",
-						By(product.At(m, opposite), int_real_lift.AddRightInverse.At(m), small))
+						By(product.At(m, opposite), int_ring.AddRightInverse.At(m), small))
 					b.Show(
 						"tᵐ = zero would make one = zero · t⁻ᵐ = zero",
 						By(

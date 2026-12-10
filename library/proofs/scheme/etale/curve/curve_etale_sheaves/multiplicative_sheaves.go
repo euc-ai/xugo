@@ -9,11 +9,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/pointed_presheaf"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
@@ -219,15 +218,9 @@ var UnitsSheaf = unitsSheafThm{family.Add(registry.ProofEntry{
 			a *Argument,
 			x Fact,
 		) {
-			curveX := smooth_curve.ReadGeometricCurve(a, x)
-			M, t := curveX.Ambient, curveX.Coordinate
-			ambient := a.TermAs[FieldOps[A]]("«separableField»")
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-			coverage := a.Have(
-				"the étale site of the curve is a coverage",
-				"coverage(«etaleSite», «etaleCovers»)",
-				By(M, curve_etale_site.CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
+			etale := curve_etale_objects.ReadEtaleBase(a, x)
+			M := etale.Curve.Ambient
+			ambient, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 			rational := a.Have(
 				"the nonzero functions are a sheaf",
 				"module_site_sheaf(int_ring, "+
@@ -236,11 +229,7 @@ var UnitsSheaf = unitsSheafThm{family.Add(registry.ProofEntry{
 					"    etale_rational_units(«separableField»), "+
 					"    «pullback»)",
 				By(M, RationalUnitsSheaf.Read(x)))
-			presheaf := a.Conjuncts(
-				a.Unfolded(rational, site.ModuleSiteSheafDef),
-				"the presheaf of modules",
-				"the sheaf of carriers")[0]
-			modules := site.ModulePresheafModule.Read(presheaf).AsFact()
+			modules := site.ModulePresheafModule.Read(site.ModuleSheafPresheaf.Read(rational)).AsFact()
 			submodules := a.Have(
 				"over every object the units are a submodule of the nonzero functions",
 				Statement{
@@ -403,7 +392,7 @@ var UnitsSheaf = unitsSheafThm{family.Add(registry.ProofEntry{
 					"        restrict_module(etale_rational_units(«separableField», U), «units»(U)), "+
 					"    «pullback»)",
 				By(
-					coverage,
+					curve_etale_site.EtaleSiteCoverage.Read(x),
 					rational,
 					submodules,
 					stable,
@@ -496,10 +485,6 @@ var RootsOfUnitySheaf = rootsOfUnitySheafThm{family.Add(registry.ProofEntry{
 		) {
 			curveX := smooth_curve.ReadGeometricCurve(a, x)
 			M := curveX.Ambient
-			coverage := a.Have(
-				"the étale site of the curve is a coverage",
-				"coverage(«etaleSite», «etaleCovers»)",
-				By(M, curve_etale_site.CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
 			units := a.Have(
 				"the units are a sheaf",
 				"module_site_sheaf(int_ring, "+
@@ -512,7 +497,7 @@ var RootsOfUnitySheaf = rootsOfUnitySheafThm{family.Add(registry.ProofEntry{
 				"the units that the integer n annihilates are a sheaf",
 				"module_site_sheaf(int_ring, «etaleSite», «etaleCovers», «torsion», «pullback»)",
 				By(
-					coverage,
+					curve_etale_site.EtaleSiteCoverage.Read(x),
 					units,
 					At(
 						site.ScalarTorsionSheaf,
@@ -522,7 +507,7 @@ var RootsOfUnitySheaf = rootsOfUnitySheafThm{family.Add(registry.ProofEntry{
 						a.Term("etale_units(«separableField»)"),
 						a.Term("«pullback»"),
 						a.TermAs[Int]("int_of_num(n)")),
-					int_real_lift.IntegerRingCarrierUniversal))
+					int_ring.IntegerRingCarrierUniversal))
 			roots := a.Have(
 				"over every object they are the n-th roots of unity",
 				"etale_roots_of_unity(«separableField», n) = «torsion»",

@@ -15,7 +15,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
@@ -546,7 +545,7 @@ var MinimalPolynomialOverClosed = minimalPolynomialOverClosedThm{family.Add(regi
 				fOverF,
 				fMonic,
 				fVanishes,
-				polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(L)).At(f),
+				polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(L)).At(f),
 				algebraic_element.AlgebraicOverDef.At(fieldValue, F, x)))
 
 		p, pDef := a.LetAs[Fun[Nat, A]]("p", "minimal_polynomial(L, F, x)")
@@ -673,7 +672,7 @@ var IntegrallyClosedLyingOver = integrallyClosedLyingOverThm{family.Add(registry
 						root[1],
 						root[3],
 						fractionField[1],
-						polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(L)).At(p),
+						polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(L)).At(p),
 						polynomial.PolynomialOverMono.At(b.TermAs[A]("L.zero"), S, fractions, p)))
 			}))
 		a.Show(

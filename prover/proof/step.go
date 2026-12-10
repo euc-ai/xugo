@@ -1996,9 +1996,7 @@ func (env *ProverEnv) tryCNFRefute(parentCtx context.Context, goal Prop) Thm {
 	// that ended raises a utils.Cut there, which unwinds to the owner of
 	// the run with no key computed and nothing kept. The refuter's own
 	// budget does not cut it: the key is what a stored certificate is
-	// served under, whatever time the search is given. The refuter keeps
-	// the form (KeyForm), so the reading of a certificate found under the
-	// key does not compute it again.
+	// served under, whatever time the search is given.
 	storage := env.ProofService
 	var store CNFStore
 	if storage != nil {
@@ -2006,10 +2004,13 @@ func (env *ProverEnv) tryCNFRefute(parentCtx context.Context, goal Prop) Thm {
 	}
 	// The exact key is asked first: the refute prop's own AlphaKey, which
 	// costs nothing beside the CNF just built. The store's exact-key table
-	// names the certificate recorded for this very refute prop, and a
-	// certificate that closes the leaf here costs no normal form at all —
-	// the reading of a certificate of the refuter's own clauses normalizes
-	// nothing (refuter.ReconstructStoredProof). Where the table has no
+	// names the certificate this very refute prop was closed by — the one
+	// searched for it, or the one another spelling of the leaf recorded
+	// and this one read by its key — and a certificate that closes the
+	// leaf here costs no key: the reading of a certificate of the
+	// refuter's own clauses, or of those clauses under other names for
+	// their free variables, normalizes nothing
+	// (refuter.ReconstructStoredProof). Where the table has no
 	// row, or its row's certificate is gone or does not reconstruct, the
 	// key is computed below as it is without the table: the table is an
 	// index of the certificates, and nothing is decided on what it lacks.
@@ -2026,11 +2027,11 @@ func (env *ProverEnv) tryCNFRefute(parentCtx context.Context, goal Prop) Thm {
 					proofBlob, meta := proof, env.ProofService.LoadConstMeta
 					return captureOnlyClosePromise(goal, key,
 						func(ctx context.Context) ThmCert {
-							return r.ReconstructStoredProof(ctx, proofBlob, cnfNormalizeCache, meta)
+							return r.ReconstructStoredProof(ctx, proofBlob, meta)
 						})
 				}
 				if thm := r.ReconstructStoredProof(
-					preludeCtx, proof, cnfNormalizeCache, env.ProofService.LoadConstMeta); !thm.IsZero() {
+					preludeCtx, proof, env.ProofService.LoadConstMeta); !thm.IsZero() {
 					noteCNFGoal(store, key, goal)
 					noteByClose(parentCtx, "cnf cached certificate")
 					noteRecordKey(parentCtx, key)
@@ -2072,6 +2073,14 @@ func (env *ProverEnv) tryCNFRefute(parentCtx context.Context, goal Prop) Thm {
 		if proof := store.ReadProof(cnfKey); proof != nil {
 			cacheHit = true
 			noteCNFGoal(store, cnfKey, goal)
+			// The certificate was reached by the key just computed, so the
+			// exact-key table had no row that closes this refute prop: the
+			// row is written here, as it is with a certificate a search
+			// finds, and the next reading of this spelling of the leaf finds
+			// the certificate without the key. A probe records nothing.
+			if !byAuditProbe(parentCtx) {
+				store.WriteExactKey(exactKey, cnfKey)
+			}
 			// Capture-only path (emit's CollectCNFCache). The blob has now
 			// been read — and CollectCNFCache's CapturingCNFStore has
 			// captured it. emit must NOT reconstruct: reconstruction is the
@@ -2092,14 +2101,13 @@ func (env *ProverEnv) tryCNFRefute(parentCtx context.Context, goal Prop) Thm {
 				proofBlob, meta := proof, env.ProofService.LoadConstMeta
 				return captureOnlyClosePromise(goal, cnfKey,
 					func(ctx context.Context) ThmCert {
-						return r.ReconstructStoredProof(ctx, proofBlob, cnfNormalizeCache, meta)
+						return r.ReconstructStoredProof(ctx, proofBlob, meta)
 					})
 			}
 			// Replay the stored proof against r (built from this goal). Returns
 			// nil if the stored proof is stale / no longer reconstructs; the
 			// strict path below distinguishes that from a key miss.
-			cachedThm = r.ReconstructStoredProof(
-				preludeCtx, proof, cnfNormalizeCache, env.ProofService.LoadConstMeta)
+			cachedThm = r.ReconstructStoredProof(preludeCtx, proof, env.ProofService.LoadConstMeta)
 		}
 	}
 

@@ -7,9 +7,8 @@
 // reversing the arrows. The dual is a cochain complex, functorial and
 // homotopy invariant; it turns a quasi-isomorphism into a cochain
 // homotopy equivalence and a degreewise split short exact sequence into
-// a short exact sequence of cochain complexes; at a free complex based
-// by the identity it is hom_complex. Together these give the long exact
-// sequence of a split zigzag.
+// a short exact sequence of cochain complexes. Together these give the
+// long exact sequence of a split zigzag.
 
 package free_complex_duality
 
@@ -62,7 +61,7 @@ var FreeDualComplexDef = freeDualComplexDefThm{family.Define(registry.DefEntry{
 			"        fun_neg⟨D:I⟩(N.neg), " +
 			"        fun_smul⟨D:I⟩(N.smul), " +
 			"        λn:num. fun_module(N.zero, N.carrier, S(n)), " +
-			"        λn:num. hom_precompose(R, N, S(n + 1), λa:(I → A). r(n)(P.d(n + 1)(e(n + 1)(a)))))",
+			"        λn:num. hom_precompose(R, N, S(n + 1), «boundary in coordinates»(P, e, r, n)))",
 	},
 	Reading: "It is Hom(P, N) read on the chosen bases: a homomorphism " +
 		"out of the free module on S(n) is its values on the generators, and " +
@@ -96,7 +95,7 @@ var FreeDualMapDef = freeDualMapDefThm{family.Define(registry.DefEntry{
 			"∀f:(num → B → D). " +
 			"∀n:num. " +
 			"    free_dual_map(R, N, S, e, r', f, n) = " +
-			"    hom_precompose(R, N, S(n), λa:(I → A). r'(n)(f(n)(e(n)(a))))",
+			"    hom_precompose(R, N, S(n), «in coordinates»(e(n), f(n), r'(n)))",
 	},
 	Reading: "S and e are the source's generators and expansion, r' the target's coordinates; " +
 		"the map runs the other way, from the target's dual to the source's. f need not be a chain map " +
@@ -133,99 +132,272 @@ var freeDualHomotopyDef = freeDualHomotopyDefThm{family.Define(registry.DefEntry
 			"    free_dual_homotopy(R, N, S, e, r', h, n) = " +
 			"    COND(n = 0, " +
 			"        λw:(E → C). λx:I. N.zero, " +
-			"        hom_precompose(R, N, S(n - 1), λa:(I → A). r'(n)(h(n - 1)(e(n - 1)(a)))))",
+			"        hom_precompose(R, N, S(n - 1), «in coordinates»(e(n - 1), h(n - 1), r'(n))))",
 	},
 	Reading: "cochain_homotopy reads its homotopy at n + 1 as a map from degree n + 1 down to " +
 		"degree n, and never at 0; the transpose of h(n), from the target's degree n + 1 to the " +
 		"source's degree n, therefore stands at n + 1. Putting it at n would shift every degree by one.",
 })}
 
+// FreeDualComplexModule — each degree of the dual is the module of
+// N-valued functions on that degree's generators: the dual packs the
+// pointwise operations of N with those functions as its terms.
+var FreeDualComplexModule = freeDualComplexModuleThm{family.Add(registry.ProofEntry{
+	Name: "FreeDualComplexModule",
+	Key:  "prop_3b8e037ce8ff11c5",
+	Build: family.Theorem(
+		"∀R:ring_ops(A). "+
+			"∀N:module_ops(A, C). "+
+			"∀P:complex_ops(A, B). "+
+			"∀S:(num → set(I)). "+
+			"∀e:(num → (I → A) → B). "+
+			"∀r:(num → B → I → A). "+
+			"∀n:num. "+
+			"    complex_module(free_dual_complex(R, N, P, S, e, r), n) = function_module(N, S(n))",
+		func(a *Argument) {
+			a.Show(
+				"both are the module of N's pointwise operations on the N-valued functions on S(n)",
+				Simp(
+					Fwd(FreeDualComplexDef),
+					Fwd(chain_complex.ComplexModuleDef),
+					Fwd(function_module.FunctionModuleDef)),
+				Basic())
+		}),
+})}
+
 // FreeDualCochainComplex — the dual of a based complex with coefficients
-// in a module is a cochain complex.
+// in a module is a cochain complex. Each degree is the module of N-valued
+// functions on the generators; each coboundary is the transpose of the
+// boundary read in coordinates, a linear map of free modules, so it is
+// linear; and two coboundaries in a row are the transpose of the composite
+// of two boundaries in coordinates, in which e ∘ r cancels in the middle,
+// leaving the boundary twice, zero.
 var FreeDualCochainComplex = freeDualCochainComplexThm{family.Add(registry.ProofEntry{
 	Name: "FreeDualCochainComplex",
 	Key:  "prop_5f07ca043f516f0b",
-	Deps: []registry.EntryLike{
-		free_module.HomPrecomposeHom,
-		free_module.HomPrecomposeCompose,
-		free_module.HomPrecomposeCongruence,
-		free_module.HomPrecomposeLinear,
-		FreeDualComplexDef,
-		BasedComplexChain,
-		BasedExpandHom,
-		BasedCoordinatesHom,
-		BasedExpandCoordinates,
-		cochain_complex.CochainComplex,
-		chain_complex.ComplexBoundaryHom,
-		chain_complex.ComplexBoundaryTwice,
-		function_module.FunModuleOn,
-		function_module.FunctionModuleDef,
-		module_homomorphism.HomCompose,
-		module_homomorphism.HomZero,
-	},
-	Build: family.Card(BasedChainComplex.Statement(Statement{
+	Build: BasedChainComplex.Law(Statement{
 		Binders: "∀N:module_ops(A, C).",
 		Hypotheses: []string{
 			"module_on(R, N)",
 		},
 		Conclusion: "cochain_complex(R, free_dual_complex(R, N, P, S, e, r))",
-	}),
-		"Each degree is function_module(N, S(n)) (FunModuleOn, FunctionModuleDef; FreeDualComplexDef). "+
-			"The coboundary out of n is the transpose of Φ(n) = r(n) ∘ P.d(n + 1) ∘ e(n + 1), linear "+
-			"between the free modules (BasedExpandHom, ComplexBoundaryHom, BasedCoordinatesHom, "+
-			"HomCompose), so linear (HomPrecomposeHom). Two in a row: the transpose of Φ(n + 1) after that "+
-			"of Φ(n) is the transpose of Φ(n) ∘ Φ(n + 1) (HomPrecomposeCompose), which on the free module "+
-			"on S(n + 2) is r(n) ∘ P.d(n + 1) ∘ P.d(n + 2) ∘ e(n + 2) — e(n + 1) ∘ r(n + 1) cancelling on "+
-			"P.terms(n + 1) (BasedExpandCoordinates) — the zero map (ComplexBoundaryTwice, HomZero), whose "+
-			"transpose is zero (HomPrecomposeCongruence, HomPrecomposeLinear)."),
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			P *Expr[ComplexOps[A, B]],
+			S *Expr[Fun2[Nat, I, Bool]],
+			e *Expr[Fun2[Nat, Fun[I, A], B]],
+			r *Expr[Fun3[Nat, B, I, A]],
+			based BasedChainComplexFact[on.R],
+			N *Expr[ModuleOps[A, C]],
+			coefficients module.ModuleFact[on.R, on.N],
+		) {
+			chain := BasedComplexChain.Read(based)
+			boundaryInCoordinates := Read(BasedBoundaryInCoordinatesHom, based)
+			boundaryCarries := a.Have(
+				"the boundary read in coordinates is linear, so it "+
+					"carries the free module on S(n + 1) into that on S(n)",
+				Statement{
+					Binders:    "∀n:num. ∀a:(I → A).",
+					Hypotheses: []string{"a ∈ finite_supp(R.zero, R.carrier, S(n + 1))"},
+					Conclusion: "r(n)(P.d(n + 1)(e(n + 1)(a))) ∈ finite_supp(R.zero, R.carrier, S(n))",
+				},
+				By(a.Unfolded(boundaryInCoordinates, module_homomorphism.ModuleHomomorphismDef)))
+			coboundaries := a.Have(
+				"so each coboundary, its transpose, is linear between the function modules",
+				"∀n:num. "+
+					"    module_homomorphism(R, "+
+					"        function_module(N, S(n)), "+
+					"        function_module(N, S(n + 1)), "+
+					"        hom_precompose(R, N, S(n + 1), «boundary in coordinates»(P, e, r, n)))",
+				By(coefficients, boundaryCarries, free_module.HomPrecomposeHom))
+			twice := a.Have(
+				"read in coordinates, two boundaries in a row vanish on the free module",
+				Statement{
+					Binders: "∀n:num. ∀a:(I → A).",
+					Hypotheses: []string{
+						"a ∈ finite_supp(R.zero, R.carrier, S(n + 1 + 1))",
+					},
+					Conclusion: "r(n)(P.d(n + 1)(e(n + 1)(r(n + 1)(P.d(n + 1 + 1)(e(n + 1 + 1)(a)))))) = " +
+						"fun_zero(R.zero)",
+				},
+				Derive(func(b *Argument) {
+					n, x := b.FixAs[Nat]("n"), b.FixAs[Fun[I, A]]("a")
+					xIn := b.Assume()
+					next, nextNext := b.TermAs[Nat]("n + 1"), b.TermAs[Nat]("n + 1 + 1")
+					expanded := b.TermAs[B]("e(n + 1 + 1)(a)")
+					twoSteps := b.Have(
+						"n + 1 + 1 is n + 2",
+						"n + 1 + 1 = n + 2",
+						ByArith())
+					inDegree := b.Have(
+						"the expansion of a lies in degree n + 1 + 1",
+						"e(n + 1 + 1)(a) ∈ P.terms(n + 1 + 1)",
+						By(xIn, module_homomorphism.HomIn, At(BasedExpandHom.Read(based), nextNext)))
+					b.Show(
+						"e(n + 1) undoes r(n + 1) on a boundary, two boundaries in a row vanish, and r(n) keeps zero",
+						CalcEq(
+							Leg(
+								b.TermAs[Fun[I, A]]("r(n)(P.d(n + 1)(P.d(n + 1 + 1)(e(n + 1 + 1)(a))))"),
+								"e(n + 1) undoes r(n + 1) on the boundary of e(n + 1 + 1)(a)",
+								By(
+									xIn,
+									b.Unfolded(
+										chain_complex.ComplexBoundaryHom.Read(chain).At(next), module_homomorphism.ModuleHomomorphismDef),
+									At(
+										Read(BasedMapExpandCoordinates, based),
+										P,
+										S,
+										e,
+										r,
+										nextNext,
+										next,
+										b.TermAs[Fun[B, B]]("P.d(n + 1 + 1)"),
+										x))),
+							Leg(
+								b.TermAs[Fun[I, A]]("r(n)(P.zero)"),
+								"two boundaries in a row vanish",
+								By(twoSteps, inDegree, chain_complex.ComplexBoundaryTwice.Read(chain).At(n, expanded))),
+							FinalLeg(
+								"r(n) is linear, so it keeps zero",
+								By(
+									At(BasedCoordinatesHom.Read(based), n),
+									module_homomorphism.HomZero.At(
+										R,
+										b.TermAs[ModuleOps[A, B]]("complex_module(P, n)"),
+										b.TermAs[ModuleOps[A, Fun[I, A]]]("free_module_record(R, S(n))"),
+										b.TermAs[Fun[B, Fun[I, A]]]("r(n)")))),
+						))
+				}))
+			squares := a.Have(
+				"so two coboundaries in a row vanish: they compose "+
+					"to the transpose of the boundary twice in coordinates",
+				Statement{
+					Binders: "∀n:num. ∀u:(I → C).",
+					Hypotheses: []string{
+						"u ∈ fun_module(N.zero, N.carrier, S(n))",
+					},
+					Conclusion: "hom_precompose(R, " +
+						"    N, " +
+						"    S(n + 1 + 1), " +
+						"    «boundary in coordinates»(P, e, r, n + 1), " +
+						"    hom_precompose(R, N, S(n + 1), «boundary in coordinates»(P, e, r, n), u)) = " +
+						"fun_zero(N.zero)",
+				},
+				Derive(func(b *Argument) {
+					n, u := b.FixAs[Nat]("n"), b.FixAs[Fun[I, C]]("u")
+					uIn := b.Assume()
+					next := b.TermAs[Nat]("n + 1")
+					top, middle, bottom :=
+						b.TermAs[Set[I]]("S(n + 1 + 1)"), b.TermAs[Set[I]]("S(n + 1)"), b.TermAs[Set[I]]("S(n)")
+					b.Show(
+						"the transposes compose to the transpose of the "+
+							"composite, which is the zero map on the free module",
+						CalcEq(
+							Leg(
+								b.TermAs[Fun[I, C]](
+									"hom_precompose(R, "+
+										"    N, "+
+										"    S(n + 1 + 1), "+
+										"    λa:(I → A). r(n)(P.d(n + 1)(e(n + 1)(r(n + 1)(P.d(n + 1 + 1)(e(n + 1 + 1)(a)))))), "+
+										"    u)"),
+								"the composite of two transposes is the transpose of the composite, reversed",
+								By(
+									uIn,
+									boundaryCarries.At(next),
+									boundaryInCoordinates.At(n),
+									free_module.HomPrecomposeCompose.Read(coefficients).At(
+										top,
+										middle,
+										bottom,
+										b.TermAs[Fun2[Fun[I, A], I, A]]("«boundary in coordinates»(P, e, r, n + 1)"),
+										b.TermAs[Fun2[Fun[I, A], I, A]]("«boundary in coordinates»(P, e, r, n)"),
+										u))),
+							Leg(
+								b.TermAs[Fun[I, C]]("hom_precompose(R, N, S(n + 1 + 1), λa:(I → A). fun_zero(R.zero), u)"),
+								"the composite is zero on the free module, so it has the zero map's transpose",
+								By(
+									twice.At(n),
+									free_module.HomPrecomposeCongruence.Read(module.RingOn.Read(coefficients)).At(
+										N,
+										top,
+										b.TermAs[Fun2[Fun[I, A], I, A]](
+											"λa:(I → A). r(n)(P.d(n + 1)(e(n + 1)(r(n + 1)(P.d(n + 1 + 1)(e(n + 1 + 1)(a))))))"),
+										b.TermAs[Fun2[Fun[I, A], I, A]]("λa:(I → A). fun_zero(R.zero)")))),
+							FinalLeg(
+								"and the zero map transposes to zero",
+								By(
+									b.Unfolded(uIn, function_module.FunModuleDef),
+									free_module.HomPrecomposeLinear.Read(coefficients).At(top, bottom, u))),
+						))
+				}))
+			a.Show(
+				"the degrees are modules, the coboundaries linear, and two in a row vanish",
+				cochain_complex.CochainComplex.Intro(
+					By(
+						squares,
+						At(FreeDualComplexModule, R, N, P, S, e, r),
+						coboundaries,
+						function_module.FunModuleOn.Read(coefficients))))
+		}),
 })}
 
 // FreeDualMapIdentity — the identity transposes to the identity on the
-// dual's terms.
+// dual's terms: read in coordinates the identity is r(m) ∘ e(m), which is
+// the identity on the free module on S(m), so its transpose is the
+// transpose of the identity, the identity on the function module.
 var FreeDualMapIdentity = freeDualMapIdentityThm{family.Add(registry.ProofEntry{
 	Name: "FreeDualMapIdentity",
 	Key:  "prop_ff3e4bb1f66f8992",
 	Reading: "Claimed at w in the function module only, and the guard " +
 		"is load-bearing: hom_precompose is N.zero off the generators, so " +
 		"at a w nonzero off S(m) the transpose of the identity is not w.",
-	Deps: []registry.EntryLike{
-		FreeDualMapDef,
-		BasedCoordinatesExpand,
-		free_module.HomPrecomposeCongruence,
-		free_module.HomPrecomposeIdentity,
-	},
-	Build: family.Card(BasedChainComplex.Statement(Statement{
+	Build: BasedChainComplex.Law(Statement{
 		Binders: "∀N:module_ops(A, C). ∀m:num. ∀w:(I → C).",
 		Hypotheses: []string{
 			"module_on(R, N)",
 			"w ∈ fun_module(N.zero, N.carrier, S(m))",
 		},
 		Conclusion: "free_dual_map(R, N, S, e, r, λn:num. λx:B. x, m, w) = w",
-	}),
-		"r(m) ∘ e(m) is the identity on the free module (BasedCoordinatesExpand), "+
-			"so HomPrecomposeCongruence and HomPrecomposeIdentity"),
+	},
+		func(
+			a *Argument,
+			based BasedChainComplexFact[on.R],
+			N *Expr[ModuleOps[A, C]],
+			m *Expr[Nat],
+			w *Arrow[I, C],
+			coefficients module.ModuleFact[on.R, on.N],
+			wIn Fact,
+		) {
+			coordinates := a.Have(
+				"r(m) ∘ e(m) is the identity on the free module on S(m), so it has the identity's transpose",
+				"hom_precompose(R, N, S(m), λa:(I → A). r(m)(e(m)(a))) = hom_precompose(R, N, S(m), λa:(I → A). a)",
+				By(
+					module.RingOn.Read(coefficients),
+					free_module.HomPrecomposeCongruence,
+					At(BasedCoordinatesExpand.Read(based), m)))
+			a.Show(
+				"the transpose of the identity read in coordinates is that of r(m) ∘ e(m), the identity at w",
+				Simp(Fwd(FreeDualMapDef)),
+				By(
+					coordinates,
+					wIn,
+					free_module.HomPrecomposeIdentity.Read(coefficients).At(a.TermAs[Set[I]]("S(m)"), w)))
+		}),
 })}
 
 // FreeDualCochainMap — a chain map of based complexes transposes to a
-// cochain map of the duals, in the opposite direction.
+// cochain map of the duals, in the opposite direction. In each degree the
+// transpose is that of f read in coordinates, a linear map of free modules,
+// so it is linear. Each side of the square of transposes is the transpose
+// of a composite of two maps in coordinates; with e ∘ r cancelled in the
+// middle of each composite, the two are the two ways round f's own square,
+// equal on the free module, so their transposes are equal.
 var FreeDualCochainMap = freeDualCochainMapThm{family.Add(registry.ProofEntry{
 	Name: "FreeDualCochainMap",
 	Key:  "prop_b6083a71fefd6c09",
-	Deps: []registry.EntryLike{
-		free_module.HomPrecomposeHom,
-		free_module.HomPrecomposeCompose,
-		free_module.HomPrecomposeCongruence,
-		FreeDualMapDef,
-		FreeDualComplexDef,
-		BasedExpandHom,
-		BasedCoordinatesHom,
-		BasedExpandCoordinates,
-		chain_complex.ChainMapHom,
-		chain_complex.ChainMapSquare,
-		cochain_complex.CochainMapDef,
-		module_homomorphism.HomCompose,
-	},
-	Build: family.Card(BasedChainComplex.Statement(Statement{
+	Build: BasedChainComplex.Law(Statement{
 		Binders: "∀N:module_ops(A, C). " +
 			"∀Q:complex_ops(A, D). " +
 			"∀S':(num → set(E)). " +
@@ -241,33 +413,202 @@ var FreeDualCochainMap = freeDualCochainMapThm{family.Add(registry.ProofEntry{
 			"    free_dual_complex(R, N, Q, S', e', r'), " +
 			"    free_dual_complex(R, N, P, S, e, r), " +
 			"    free_dual_map(R, N, S, e, r', f))",
-	}),
-		"each degree transposes r'(n) ∘ f(n) ∘ e(n), linear (BasedExpandHom, ChainMapHom, "+
-			"BasedCoordinatesHom, HomCompose; HomPrecomposeHom). The square: on the free "+
-			"module on S(n + 1), (r'(n) d' e'(n + 1)) ∘ (r'(n + 1) f(n + 1) e(n + 1)) = (r'(n) "+
-			"f(n) e(n)) ∘ (r(n) d e(n + 1)), both being r'(n) ∘ Q.d(n + 1) ∘ f(n + 1) ∘ e(n + "+
-			"1) once e ∘ r cancels in the middle (BasedExpandCoordinates) and ChainMapSquare "+
-			"is applied; transpose both sides (HomPrecomposeCompose, HomPrecomposeCongruence)"),
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			P *Expr[ComplexOps[A, B]],
+			S *Expr[Fun2[Nat, I, Bool]],
+			e *Expr[Fun2[Nat, Fun[I, A], B]],
+			r *Expr[Fun3[Nat, B, I, A]],
+			based BasedChainComplexFact[on.R],
+			N *Expr[ModuleOps[A, C]],
+			Q *Expr[ComplexOps[A, D]],
+			SPrime *Expr[Fun2[Nat, E, Bool]],
+			ePrime *Expr[Fun2[Nat, Fun[E, A], D]],
+			rPrime *Expr[Fun3[Nat, D, E, A]],
+			f *Arrow2[Nat, B, D],
+			coefficients module.ModuleFact[on.R, on.N],
+			basedQ, chainMap Fact,
+		) {
+			boundaryInCoordinatesP, boundaryInCoordinatesQ :=
+				Read(BasedBoundaryInCoordinatesHom, based), Read(BasedBoundaryInCoordinatesHom, basedQ)
+			inCoordinates := a.Have(
+				"f read in coordinates is linear between the free modules in each degree",
+				"∀n:num. "+
+					"    module_homomorphism(R, "+
+					"        free_module_record(R, S(n)), "+
+					"        free_module_record(R, S'(n)), "+
+					"        «in coordinates»(e(n), f(n), r'(n)))",
+				By(based, basedQ, chainMap, BasedMapInCoordinatesHom, chain_complex.ChainMapHom))
+			fCarries := a.Have(
+				"so it carries the free module on S(n) into that on S'(n)",
+				Statement{
+					Binders:    "∀n:num. ∀a:(I → A).",
+					Hypotheses: []string{"a ∈ finite_supp(R.zero, R.carrier, S(n))"},
+					Conclusion: "r'(n)(f(n)(e(n)(a))) ∈ finite_supp(R.zero, R.carrier, S'(n))",
+				},
+				By(a.Unfolded(inCoordinates, module_homomorphism.ModuleHomomorphismDef)))
+			linear := a.Have(
+				"so in each degree its transpose is linear, from the N-valued functions on S'(n) to those on S(n)",
+				"∀n:num. "+
+					"    module_homomorphism(R, "+
+					"        function_module(N, S'(n)), "+
+					"        function_module(N, S(n)), "+
+					"        hom_precompose(R, N, S(n), «in coordinates»(e(n), f(n), r'(n))))",
+				By(coefficients, fCarries, free_module.HomPrecomposeHom))
+			agree := a.Have(
+				"read in coordinates, the two ways round the square agree on the free module",
+				Statement{
+					Binders: "∀n:num. ∀a:(I → A).",
+					Hypotheses: []string{
+						"a ∈ finite_supp(R.zero, R.carrier, S(n + 1))",
+					},
+					Conclusion: "r'(n)(Q.d(n + 1)(e'(n + 1)(r'(n + 1)(f(n + 1)(e(n + 1)(a)))))) = " +
+						"r'(n)(f(n)(e(n)(r(n)(P.d(n + 1)(e(n + 1)(a))))))",
+				},
+				Derive(func(b *Argument) {
+					n, x := b.FixAs[Nat]("n"), b.FixAs[Fun[I, A]]("a")
+					xIn := b.Assume()
+					next := b.TermAs[Nat]("n + 1")
+					expanded := b.TermAs[B]("e(n + 1)(a)")
+					inDegree := b.Have(
+						"the expansion of a lies in degree n + 1 of P",
+						"e(n + 1)(a) ∈ P.terms(n + 1)",
+						By(xIn, module_homomorphism.HomIn, At(BasedExpandHom.Read(based), next)))
+					b.Show(
+						"e'(n + 1) ∘ r'(n + 1) cancels on the left and e(n) ∘ "+
+							"r(n) on the right, leaving the two sides of f's square",
+						CalcEq(
+							Leg(
+								b.TermAs[Fun[E, A]]("r'(n)(Q.d(n + 1)(f(n + 1)(e(n + 1)(a))))"),
+								"e'(n + 1) undoes r'(n + 1) on f(n + 1)(e(n + 1)(a))",
+								By(
+									xIn,
+									basedQ,
+									chainMap,
+									b.Unfolded(
+										chain_complex.ChainMapHom.Read(chainMap).At(next), module_homomorphism.ModuleHomomorphismDef),
+									At(
+										Read(BasedMapExpandCoordinates, based),
+										Q,
+										SPrime,
+										ePrime,
+										rPrime,
+										next,
+										next,
+										b.TermAs[Fun[B, D]]("f(n + 1)"),
+										x))),
+							FinalLeg(
+								"f commutes with the boundaries, and e(n) undoes r(n) on the boundary of e(n + 1)(a)",
+								By(
+									xIn,
+									inDegree,
+									chainMap,
+									b.Unfolded(
+										chain_complex.ComplexBoundaryHom.Read(BasedComplexChain.Read(based)).At(n),
+										module_homomorphism.ModuleHomomorphismDef),
+									At(
+										Read(BasedMapExpandCoordinates, based), P, S, e, r, next, n, b.TermAs[Fun[B, B]]("P.d(n + 1)"), x),
+									chain_complex.ChainMapSquare.At(R, P, Q, f, n, expanded))),
+						))
+				}))
+			squares := a.Have(
+				"so the transposes commute with the coboundaries",
+				Statement{
+					Binders: "∀n:num. ∀u:(E → C).",
+					Hypotheses: []string{
+						"u ∈ fun_module(N.zero, N.carrier, S'(n))",
+					},
+					Conclusion: "hom_precompose(R, " +
+						"    N, " +
+						"    S(n + 1), " +
+						"    «in coordinates»(e(n + 1), f(n + 1), r'(n + 1)), " +
+						"    hom_precompose(R, N, S'(n + 1), «boundary in coordinates»(Q, e', r', n), u)) = " +
+						"hom_precompose(R, " +
+						"    N, " +
+						"    S(n + 1), " +
+						"    «boundary in coordinates»(P, e, r, n), " +
+						"    hom_precompose(R, N, S(n), «in coordinates»(e(n), f(n), r'(n)), u))",
+				},
+				Derive(func(b *Argument) {
+					n, u := b.FixAs[Nat]("n"), b.FixAs[Fun[E, C]]("u")
+					uIn := b.Assume()
+					next := b.TermAs[Nat]("n + 1")
+					sourceUp, source := b.TermAs[Set[I]]("S(n + 1)"), b.TermAs[Set[I]]("S(n)")
+					targetUp, target := b.TermAs[Set[E]]("S'(n + 1)"), b.TermAs[Set[E]]("S'(n)")
+					fUp := b.TermAs[Fun2[Fun[I, A], E, A]]("«in coordinates»(e(n + 1), f(n + 1), r'(n + 1))")
+					fHere := b.TermAs[Fun2[Fun[I, A], E, A]]("«in coordinates»(e(n), f(n), r'(n))")
+					b.Show(
+						"each side is the transpose of a composite, and the two composites agree on the free module",
+						CalcEq(
+							Leg(
+								b.TermAs[Fun[I, C]](
+									"hom_precompose(R, "+
+										"    N, "+
+										"    S(n + 1), "+
+										"    λa:(I → A). r'(n)(Q.d(n + 1)(e'(n + 1)(r'(n + 1)(f(n + 1)(e(n + 1)(a)))))), "+
+										"    u)"),
+								"the transpose of f(n + 1) after that of Q's coboundary is the transpose of the composite",
+								By(
+									uIn,
+									fCarries.At(next),
+									boundaryInCoordinatesQ.At(n),
+									free_module.HomPrecomposeCompose.Read(coefficients).At(
+										sourceUp,
+										targetUp,
+										target,
+										fUp,
+										b.TermAs[Fun2[Fun[E, A], E, A]]("«boundary in coordinates»(Q, e', r', n)"),
+										u))),
+							Leg(
+								b.TermAs[Fun[I, C]](
+									"hom_precompose(R, N, S(n + 1), λa:(I → A). r'(n)(f(n)(e(n)(r(n)(P.d(n + 1)(e(n + 1)(a)))))), u)"),
+								"the two composites agree on the free module, so they have one transpose",
+								By(
+									agree.At(n),
+									free_module.HomPrecomposeCongruence.Read(module.RingOn.Read(coefficients)).At(
+										N,
+										sourceUp,
+										b.TermAs[Fun2[Fun[I, A], E, A]](
+											"λa:(I → A). r'(n)(Q.d(n + 1)(e'(n + 1)(r'(n + 1)(f(n + 1)(e(n + 1)(a))))))"),
+										b.TermAs[Fun2[Fun[I, A], E, A]](
+											"λa:(I → A). r'(n)(f(n)(e(n)(r(n)(P.d(n + 1)(e(n + 1)(a))))))")))),
+							FinalLeg(
+								"which is the transpose of P's coboundary after that of f(n)",
+								By(
+									uIn,
+									b.Unfolded(boundaryInCoordinatesP, module_homomorphism.ModuleHomomorphismDef),
+									inCoordinates.At(n),
+									free_module.HomPrecomposeCompose.Read(coefficients).At(
+										sourceUp,
+										source,
+										target,
+										b.TermAs[Fun2[Fun[I, A], I, A]]("«boundary in coordinates»(P, e, r, n)"),
+										fHere,
+										u))),
+						))
+				}))
+			a.Show(
+				"the transposes are linear in each degree and commute with the coboundaries",
+				Simp(Fwd(cochain_complex.CochainMapDef), Fwd(FreeDualMapDef), Fwd(FreeDualComplexModule)),
+				By(Normalized, linear, squares))
+		}),
 })}
 
-// FreeDualMapCompose — a composite of chain maps transposes to the
-// reversed composite of the transposes on the dual's terms.
+// FreeDualMapCompose — a composite of maps linear in degree m transposes
+// to the reversed composite of the transposes on the dual's terms in that
+// degree; they need not be chain maps. Read in
+// coordinates, g ∘ f is g read in coordinates after f read in coordinates,
+// e'(m) ∘ r'(m) cancelling between them on Q's terms, and the transpose of
+// a composite of linear maps of free modules is the reversed composite of
+// their transposes.
 var FreeDualMapCompose = freeDualMapComposeThm{family.Add(registry.ProofEntry{
 	Name: "FreeDualMapCompose",
-	Key:  "prop_152652695c3561b",
+	Key:  "prop_e9fb074a7e96e040",
 	Reading: "The composite's transpose is read with the source's basis and the " +
 		"far target's coordinates; the middle complex's basis cancels on its terms.",
-	Deps: []registry.EntryLike{
-		free_module.HomPrecomposeCompose,
-		free_module.HomPrecomposeCongruence,
-		FreeDualMapDef,
-		BasedExpandHom,
-		BasedCoordinatesHom,
-		BasedExpandCoordinates,
-		chain_complex.ChainMapHom,
-		module_homomorphism.HomCompose,
-	},
-	Build: family.Card(BasedChainComplex.Statement(Statement{
+	Build: BasedChainComplex.Law(Statement{
 		Binders: "∀N:module_ops(A, C). " +
 			"∀Q:complex_ops(A, D). " +
 			"∀S':(num → set(E)). " +
@@ -285,42 +626,152 @@ var FreeDualMapCompose = freeDualMapComposeThm{family.Add(registry.ProofEntry{
 			"module_on(R, N)",
 			"based_chain_complex(R, Q, S', e', r')",
 			"based_chain_complex(R, W, S'', e'', r'')",
-			"chain_map(R, P, Q, f)",
-			"chain_map(R, Q, W, g)",
+			"module_homomorphism(R, complex_module(P, m), complex_module(Q, m), f(m))",
+			"module_homomorphism(R, complex_module(Q, m), complex_module(W, m), g(m))",
 			"w ∈ fun_module(N.zero, N.carrier, S''(m))",
 		},
 		Conclusion: "free_dual_map(R, N, S, e, r'', λn:num. λx:B. g(n)(f(n)(x)), m, w) = " +
 			"free_dual_map(R, N, S, e, r', f, m, free_dual_map(R, N, S', e', r'', g, m, w))",
-	}),
-		"r''(m) g(m) f(m) e(m) = (r''(m) g(m) e'(m)) ∘ (r'(m) f(m) e(m)) on the "+
-			"free module, e' ∘ r' cancelling on Q.terms(m) (BasedExpandCoordinates); "+
-			"HomPrecomposeCompose and HomPrecomposeCongruence"),
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			P *Expr[ComplexOps[A, B]],
+			S *Expr[Fun2[Nat, I, Bool]],
+			e *Expr[Fun2[Nat, Fun[I, A], B]],
+			r *Expr[Fun3[Nat, B, I, A]],
+			based BasedChainComplexFact[on.R],
+			N *Expr[ModuleOps[A, C]],
+			Q *Expr[ComplexOps[A, D]],
+			SPrime *Expr[Fun2[Nat, E, Bool]],
+			ePrime *Expr[Fun2[Nat, Fun[E, A], D]],
+			rPrime *Expr[Fun3[Nat, D, E, A]],
+			W *Expr[ComplexOps[A, H]],
+			SDoublePrime *Expr[Fun2[Nat, F, Bool]],
+			eDoublePrime *Expr[Fun2[Nat, Fun[F, A], H]],
+			rDoublePrime *Expr[Fun3[Nat, H, F, A]],
+			f *Arrow2[Nat, B, D],
+			g *Arrow2[Nat, D, H],
+			m *Expr[Nat],
+			w *Arrow[F, C],
+			coefficients module.ModuleFact[on.R, on.N],
+			basedQ, basedW, linearF, linearG, wIn Fact,
+		) {
+			inCoordinates := a.Conjuncts(
+				a.Have(
+					"f and g read in coordinates are linear between the free modules",
+					"module_homomorphism(R, "+
+						"    free_module_record(R, S(m)), "+
+						"    free_module_record(R, S'(m)), "+
+						"    «in coordinates»(e(m), f(m), r'(m))) ∧ "+
+						"module_homomorphism(R, "+
+						"    free_module_record(R, S'(m)), "+
+						"    free_module_record(R, S''(m)), "+
+						"    «in coordinates»(e'(m), g(m), r''(m)))",
+					By(
+						basedQ,
+						basedW,
+						linearF,
+						linearG,
+						At(
+							Read(BasedMapInCoordinatesHom, based),
+							Q,
+							SPrime,
+							ePrime,
+							rPrime,
+							m,
+							m,
+							a.TermAs[Fun[B, D]]("f(m)")),
+						At(
+							Read(BasedMapInCoordinatesHom, basedQ),
+							W,
+							SDoublePrime,
+							eDoublePrime,
+							rDoublePrime,
+							m,
+							m,
+							a.TermAs[Fun[D, H]]("g(m)")))),
+				"f read in coordinates is linear",
+				"and so is g")
+			agree := a.Have(
+				"read in coordinates, g ∘ f is g after f, e'(m) ∘ r'(m) cancelling between them",
+				Statement{
+					Binders: "∀a:(I → A).",
+					Hypotheses: []string{
+						"a ∈ finite_supp(R.zero, R.carrier, S(m))",
+					},
+					Conclusion: "r''(m)(g(m)(f(m)(e(m)(a)))) = r''(m)(g(m)(e'(m)(r'(m)(f(m)(e(m)(a))))))",
+				},
+				Derive(func(b *Argument) {
+					x := b.FixAs[Fun[I, A]]("a")
+					xIn := b.Assume()
+					b.Show(
+						"e'(m) undoes r'(m) on f(m)(e(m)(a))",
+						By(
+							xIn,
+							basedQ,
+							b.Unfolded(linearF, module_homomorphism.ModuleHomomorphismDef),
+							At(
+								Read(BasedMapExpandCoordinates, based),
+								Q,
+								SPrime,
+								ePrime,
+								rPrime,
+								m,
+								m,
+								b.TermAs[Fun[B, D]]("f(m)"),
+								x)))
+				}))
+			fInCoordinates := a.TermAs[Fun2[Fun[I, A], E, A]]("«in coordinates»(e(m), f(m), r'(m))")
+			gInCoordinates := a.TermAs[Fun2[Fun[E, A], F, A]]("«in coordinates»(e'(m), g(m), r''(m))")
+			a.Show(
+				"the transpose of g ∘ f in coordinates is that of g after f, the transpose of f after that of g",
+				Simp(Fwd(FreeDualMapDef)),
+				CalcEq(
+					Leg(
+						a.TermAs[Fun[I, C]](
+							"hom_precompose(R, N, S(m), λa:(I → A). r''(m)(g(m)(e'(m)(r'(m)(f(m)(e(m)(a)))))), w)"),
+						"the two maps agree on the free module, so they have one transpose",
+						By(
+							agree,
+							free_module.HomPrecomposeCongruence.Read(module.RingOn.Read(coefficients)).At(
+								N,
+								a.TermAs[Set[I]]("S(m)"),
+								a.TermAs[Fun2[Fun[I, A], F, A]]("λa:(I → A). r''(m)(g(m)(f(m)(e(m)(a))))"),
+								a.TermAs[Fun2[Fun[I, A], F, A]]("λa:(I → A). r''(m)(g(m)(e'(m)(r'(m)(f(m)(e(m)(a))))))")))),
+					FinalLeg(
+						"the transpose of a composite is the reversed composite of the transposes",
+						By(
+							wIn,
+							a.Unfolded(inCoordinates[0], module_homomorphism.ModuleHomomorphismDef),
+							inCoordinates[1],
+							free_module.HomPrecomposeCompose.Read(coefficients).At(
+								a.TermAs[Set[I]]("S(m)"),
+								a.TermAs[Set[E]]("S'(m)"),
+								a.TermAs[Set[F]]("S''(m)"),
+								fInCoordinates,
+								gInCoordinates,
+								w))),
+				))
+		}),
 })}
 
-// FreeDualHomotopy — a chain homotopy between maps of based complexes
-// transposes to a cochain homotopy between the transposed maps.
+// FreeDualHomotopy — a chain homotopy between degreewise linear maps of
+// based complexes, chain maps or not, transposes to a cochain homotopy
+// between the transposed maps. The transpose of h(n), read in coordinates
+// as r'(n + 1) ∘ h(n) ∘ e(n), stands at n + 1 and is linear. Read in
+// coordinates, the chain homotopy identity f − g = Q.d ∘ h + h ∘ P.d
+// becomes an identity of maps of free modules once e ∘ r cancels in the
+// middle of each composite; transposing it — the transpose of a difference
+// being the difference of the transposes, and a composite transposing to
+// the reversed composite — gives the cochain homotopy identity, and degree
+// 0, f − g = Q.d ∘ h, likewise.
 var FreeDualHomotopy = freeDualHomotopyThm{family.Add(registry.ProofEntry{
 	Name: "FreeDualHomotopy",
-	Key:  "prop_ff37acbbe3f1a963",
+	Key:  "prop_49e93d527697abc9",
 	Reading: "cochain_homotopy reads its homotopy at n + 1 as a map from degree n + 1 down to n and " +
 		"never at 0, so the transpose of h(n) stands at n + 1; putting it at n would shift every degree.",
-	Deps: []registry.EntryLike{
-		free_module.HomPrecomposeHom,
-		free_module.HomPrecomposeLinear,
-		free_module.HomPrecomposeCompose,
-		free_module.HomPrecomposeCongruence,
-		freeDualHomotopyDef,
-		FreeDualMapDef,
-		FreeDualComplexDef,
-		BasedExpandHom,
-		BasedCoordinatesHom,
-		BasedExpandCoordinates,
-		chain_complex.ChainHomotopyDef,
-		cochain_complex.CochainHomotopyDef,
-		chain_complex.ChainMapHom,
-		module_homomorphism.HomCompose,
-	},
-	Build: family.Card(BasedChainComplex.Statement(Statement{
+	Build: BasedChainComplex.Law(Statement{
 		Binders: "∀N:module_ops(A, C). " +
 			"∀Q:complex_ops(A, D). " +
 			"∀S':(num → set(E)). " +
@@ -330,8 +781,8 @@ var FreeDualHomotopy = freeDualHomotopyThm{family.Add(registry.ProofEntry{
 		Hypotheses: []string{
 			"module_on(R, N)",
 			"based_chain_complex(R, Q, S', e', r')",
-			"chain_map(R, P, Q, f)",
-			"chain_map(R, P, Q, g)",
+			"∀n:num. module_homomorphism(R, complex_module(P, n), complex_module(Q, n), f(n))",
+			"∀n:num. module_homomorphism(R, complex_module(P, n), complex_module(Q, n), g(n))",
 			"chain_homotopy(R, P, Q, f, g, h)",
 		},
 		Conclusion: "cochain_homotopy(R, " +
@@ -340,15 +791,451 @@ var FreeDualHomotopy = freeDualHomotopyThm{family.Add(registry.ProofEntry{
 			"    free_dual_map(R, N, S, e, r', f), " +
 			"    free_dual_map(R, N, S, e, r', g), " +
 			"    free_dual_homotopy(R, N, S, e, r', h))",
-	}),
-		"free_dual_homotopy puts the transpose of h(n), read in coordinates as r'(n + 1) ∘ h(n) ∘ e(n), "+
-			"at n + 1, from degree n + 1 of the dual of Q to degree n of the dual of P "+
-			"(freeDualHomotopyDef), linear by HomPrecomposeHom. The chain identity f − g = Q.d ∘ h + h ∘ "+
-			"P.d at degree n + 1, read in coordinates with e ∘ r cancelled in the middle, transposes term "+
-			"by term — difference and sum by HomPrecomposeLinear, each composite reversed by "+
-			"HomPrecomposeCompose, maps equal on the free module by HomPrecomposeCongruence — to f^∨ − g^∨ "+
-			"= k(n + 2) ∘ δ_Q(n + 1) + δ_P(n) ∘ k(n + 1); degree 0, f(0) − g(0) = Q.d(1) ∘ h(0), transposes "+
-			"to f^∨(0) − g^∨(0) = k(1) ∘ δ_Q(0), cochain_homotopy's degree-0 clause (CochainHomotopyDef)."),
+	},
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			P *Expr[ComplexOps[A, B]],
+			S *Expr[Fun2[Nat, I, Bool]],
+			e *Expr[Fun2[Nat, Fun[I, A], B]],
+			r *Expr[Fun3[Nat, B, I, A]],
+			based BasedChainComplexFact[on.R],
+			N *Expr[ModuleOps[A, C]],
+			Q *Expr[ComplexOps[A, D]],
+			SPrime *Expr[Fun2[Nat, E, Bool]],
+			ePrime *Expr[Fun2[Nat, Fun[E, A], D]],
+			rPrime *Expr[Fun3[Nat, D, E, A]],
+			f, g, h *Arrow2[Nat, B, D],
+			coefficients module.ModuleFact[on.R, on.N],
+			basedQ, linearF, linearG, homotopy Fact,
+		) {
+			parts := a.Conjuncts(
+				a.Unfolded(homotopy, chain_complex.ChainHomotopyDef),
+				"each h(n) is linear from degree n of P to degree n + 1 of Q",
+				"above degree 0, f − g is Q.d ∘ h + h ∘ P.d",
+				"in degree 0, f − g is Q.d ∘ h")
+			hLinear, step, base := parts[0], parts[1], parts[2]
+			chainP, chainQ := BasedComplexChain.Read(based), BasedComplexChain.Read(basedQ)
+			boundaryInCoordinatesP, boundaryInCoordinatesQ :=
+				Read(BasedBoundaryInCoordinatesHom, based), Read(BasedBoundaryInCoordinatesHom, basedQ)
+
+			inCoordinates := a.Have(
+				"f and g read in coordinates are linear between the free modules",
+				"∀n:num. "+
+					"    module_homomorphism(R, "+
+					"        free_module_record(R, S(n)), "+
+					"        free_module_record(R, S'(n)), "+
+					"        «in coordinates»(e(n), f(n), r'(n))) ∧ "+
+					"    module_homomorphism(R, "+
+					"        free_module_record(R, S(n)), "+
+					"        free_module_record(R, S'(n)), "+
+					"        «in coordinates»(e(n), g(n), r'(n)))",
+				By(based, basedQ, linearF, linearG, BasedMapInCoordinatesHom))
+			fgCarry := a.Have(
+				"so they carry the free module on S(n) into that on S'(n)",
+				Statement{
+					Binders:    "∀n:num. ∀a:(I → A).",
+					Hypotheses: []string{"a ∈ finite_supp(R.zero, R.carrier, S(n))"},
+					Conclusion: "r'(n)(f(n)(e(n)(a))) ∈ finite_supp(R.zero, R.carrier, S'(n)) ∧ " +
+						"r'(n)(g(n)(e(n)(a))) ∈ finite_supp(R.zero, R.carrier, S'(n))",
+				},
+				By(a.Unfolded(inCoordinates, module_homomorphism.ModuleHomomorphismDef)))
+			hCoordinates := a.Have(
+				"and so is h, from degree n into degree n + 1",
+				"∀n:num. "+
+					"    module_homomorphism(R, "+
+					"        free_module_record(R, S(n)), "+
+					"        free_module_record(R, S'(n + 1)), "+
+					"        «in coordinates»(e(n), h(n), r'(n + 1)))",
+				By(based, basedQ, hLinear, BasedMapInCoordinatesHom))
+			hCarries := a.Have(
+				"so h(n) read in coordinates carries the free module on S(n) into that on S'(n + 1)",
+				Statement{
+					Binders:    "∀n:num. ∀a:(I → A).",
+					Hypotheses: []string{"a ∈ finite_supp(R.zero, R.carrier, S(n))"},
+					Conclusion: "r'(n + 1)(h(n)(e(n)(a))) ∈ finite_supp(R.zero, R.carrier, S'(n + 1))",
+				},
+				By(a.Unfolded(hCoordinates, module_homomorphism.ModuleHomomorphismDef)))
+			transposeAt := a.Have(
+				"the transpose of h(n) stands at n + 1, where cochain_homotopy reads it",
+				"∀n:num. "+
+					"    free_dual_homotopy(R, N, S, e, r', h, n + 1) = "+
+					"    hom_precompose(R, N, S(n), «in coordinates»(e(n), h(n), r'(n + 1)))",
+				Derive(func(b *Argument) {
+					b.FixAs[Nat]("n")
+					b.Show(
+						"n + 1 is not 0, and n + 1 − 1 is n",
+						Unfold(freeDualHomotopyDef),
+						ByArith())
+				}))
+			homotopyLinear := a.Have(
+				"so the transpose of h is linear from degree n + 1 of the dual of Q to degree n of the dual of P",
+				"∀n:num. "+
+					"    module_homomorphism(R, "+
+					"        function_module(N, S'(n + 1)), "+
+					"        function_module(N, S(n)), "+
+					"        free_dual_homotopy(R, N, S, e, r', h, n + 1))",
+				a.ForEach(func(n *Expr[Nat]) Action {
+					return By(transposeAt.At(n), coefficients, hCarries.At(n), free_module.HomPrecomposeHom)
+				}))
+
+			coordinatesStep := a.Have(
+				"read in coordinates, f − g is h ∘ P.d + Q.d ∘ h above "+
+					"degree 0, e ∘ r cancelling in the middle of each composite",
+				Statement{
+					Binders: "∀n:num. ∀a:(I → A).",
+					Hypotheses: []string{
+						"a ∈ finite_supp(R.zero, R.carrier, S(n + 1))",
+					},
+					Conclusion: "fun_add(R.add, " +
+						"    r'(n + 1)(f(n + 1)(e(n + 1)(a))), " +
+						"    fun_neg(R.neg, r'(n + 1)(g(n + 1)(e(n + 1)(a))))) = " +
+						"fun_add(R.add, " +
+						"    r'(n + 1)(h(n)(e(n)(r(n)(P.d(n + 1)(e(n + 1)(a)))))), " +
+						"    r'(n + 1)(Q.d(n + 1 + 1)(e'(n + 1 + 1)(r'(n + 1 + 1)(h(n + 1)(e(n + 1)(a)))))))",
+				},
+				Derive(func(b *Argument) {
+					n, x := b.FixAs[Nat]("n"), b.FixAs[Fun[I, A]]("a")
+					xIn := b.Assume()
+					next, nextNext := b.TermAs[Nat]("n + 1"), b.TermAs[Nat]("n + 1 + 1")
+					inDegree := b.Have(
+						"the expansion of a lies in degree n + 1 of P",
+						"e(n + 1)(a) ∈ P.terms(n + 1)",
+						By(xIn, module_homomorphism.HomIn, At(BasedExpandHom.Read(based), next)))
+					twoSteps := b.Have(
+						"n + 1 + 1 is n + 2",
+						"n + 1 + 1 = n + 2",
+						ByArith())
+					identity := b.Have(
+						"the homotopy identity at the expansion of a",
+						"Q.add(f(n + 1)(e(n + 1)(a)), Q.neg(g(n + 1)(e(n + 1)(a)))) = "+
+							"Q.add(Q.d(n + 1 + 1)(h(n + 1)(e(n + 1)(a))), h(n)(P.d(n + 1)(e(n + 1)(a))))",
+						By(inDegree, twoSteps, step.At(n, b.TermAs[B]("e(n + 1)(a)"))))
+					b.Show(
+						"r'(n + 1) is linear and e ∘ r cancels in each composite: a diagram chase",
+						ByChase(
+							Depth(1),
+							xIn,
+							inDegree,
+							identity,
+							hLinear,
+							b.Unfolded(hLinear, module_homomorphism.ModuleHomomorphismDef),
+							basedQ,
+							linearF.At(next),
+							linearG.At(next),
+							chain_complex.ComplexBoundaryHom.Read(chainP).At(n),
+							b.Unfolded(
+								chain_complex.ComplexBoundaryHom.Read(chainP).At(n), module_homomorphism.ModuleHomomorphismDef),
+							chain_complex.ComplexBoundaryHom.Read(chainQ).At(next),
+							At(BasedCoordinatesHom.Read(basedQ), next),
+							At(
+								Read(BasedMapExpandCoordinates, based), P, S, e, r, next, n, b.TermAs[Fun[B, B]]("P.d(n + 1)"), x),
+							At(
+								Read(BasedMapExpandCoordinates, based),
+								Q,
+								SPrime,
+								ePrime,
+								rPrime,
+								next,
+								nextNext,
+								b.TermAs[Fun[B, D]]("h(n + 1)"),
+								x)))
+				}))
+			coordinatesBase := a.Have(
+				"read in coordinates, f − g is Q.d ∘ h in degree 0",
+				Statement{
+					Binders: "∀a:(I → A).",
+					Hypotheses: []string{
+						"a ∈ finite_supp(R.zero, R.carrier, S(0))",
+					},
+					Conclusion: "fun_add(R.add, r'(0)(f(0)(e(0)(a))), fun_neg(R.neg, r'(0)(g(0)(e(0)(a))))) = " +
+						"r'(0)(Q.d(0 + 1)(e'(0 + 1)(r'(0 + 1)(h(0)(e(0)(a))))))",
+				},
+				Derive(func(b *Argument) {
+					x := b.FixAs[Fun[I, A]]("a")
+					xIn := b.Assume()
+					zero, one := b.TermAs[Nat]("0"), b.TermAs[Nat]("0 + 1")
+					inDegree := b.Have(
+						"the expansion of a lies in degree 0 of P",
+						"e(0)(a) ∈ P.terms(0)",
+						By(xIn, module_homomorphism.HomIn, At(BasedExpandHom.Read(based), zero)))
+					b.Show(
+						"r'(0) is linear and e'(1) undoes r'(1) on h(0)(e(0)(a)): a diagram chase",
+						ByChase(
+							Depth(1),
+							xIn,
+							inDegree,
+							base,
+							hLinear,
+							b.Unfolded(hLinear, module_homomorphism.ModuleHomomorphismDef),
+							basedQ,
+							linearF.At(zero),
+							linearG.At(zero),
+							chain_complex.ComplexBoundaryHom.Read(chainQ).At(zero),
+							At(BasedCoordinatesHom.Read(basedQ), zero),
+							At(
+								Read(BasedMapExpandCoordinates, based),
+								Q,
+								SPrime,
+								ePrime,
+								rPrime,
+								zero,
+								one,
+								b.TermAs[Fun[B, D]]("h(0)"),
+								x)))
+				}))
+
+			transposedStep := a.Have(
+				"so above degree 0 the transposes satisfy the cochain homotopy identity",
+				Statement{
+					Binders: "∀n:num. ∀u:(E → C).",
+					Hypotheses: []string{
+						"u ∈ fun_module(N.zero, N.carrier, S'(n + 1))",
+					},
+					Conclusion: "fun_add(N.add, " +
+						"    free_dual_map(R, N, S, e, r', f, n + 1, u), " +
+						"    fun_neg(N.neg, free_dual_map(R, N, S, e, r', g, n + 1, u))) = " +
+						"fun_add(N.add, " +
+						"    hom_precompose(R, " +
+						"        N, " +
+						"        S(n + 1), " +
+						"        «boundary in coordinates»(P, e, r, n), " +
+						"        free_dual_homotopy(R, N, S, e, r', h, n + 1, u)), " +
+						"    free_dual_homotopy(R, " +
+						"        N, " +
+						"        S, " +
+						"        e, " +
+						"        r', " +
+						"        h, " +
+						"        n + 2, " +
+						"        hom_precompose(R, N, S'(n + 1 + 1), «boundary in coordinates»(Q, e', r', n + 1), u)))",
+				},
+				Derive(func(b *Argument) {
+					n, u := b.FixAs[Nat]("n"), b.FixAs[Fun[E, C]]("u")
+					uIn := b.Assume()
+					uValues := b.Have(
+						"u takes its values in N on S'(n + 1)",
+						"∀y:E. y ∈ S'(n + 1) ⇒ u(y) ∈ N.carrier",
+						By(b.Unfolded(uIn, function_module.FunModuleDef)))
+					next, nextNext := b.TermAs[Nat]("n + 1"), b.TermAs[Nat]("n + 1 + 1")
+					source, target := b.TermAs[Set[I]]("S(n + 1)"), b.TermAs[Set[E]]("S'(n + 1)")
+					twoSteps := b.Have(
+						"n + 1 + 1 is n + 2",
+						"n + 1 + 1 = n + 2",
+						ByArith())
+					values := b.Have(
+						"both composites carry the free module on S(n + 1) into that on S'(n + 1)",
+						Statement{
+							Binders: "∀a:(I → A).",
+							Hypotheses: []string{
+								"a ∈ finite_supp(R.zero, R.carrier, S(n + 1))",
+							},
+							Conclusion: "r'(n + 1)(h(n)(e(n)(r(n)(P.d(n + 1)(e(n + 1)(a)))))) ∈ " +
+								"finite_supp(R.zero, R.carrier, S'(n + 1)) ∧ " +
+								"r'(n + 1)(Q.d(n + 1 + 1)(e'(n + 1 + 1)(r'(n + 1 + 1)(h(n + 1)(e(n + 1)(a)))))) ∈ " +
+								"finite_supp(R.zero, R.carrier, S'(n + 1))",
+						},
+						Derive(func(c *Argument) {
+							y := c.FixAs[Fun[I, A]]("a")
+							yIn := c.Assume()
+							c.Show(
+								"each is a composite of linear maps once e ∘ r cancels in the middle: a diagram chase",
+								ByChase(
+									Depth(1),
+									yIn,
+									hLinear,
+									c.Unfolded(hLinear, module_homomorphism.ModuleHomomorphismDef),
+									basedQ,
+									At(BasedExpandHom.Read(based), next),
+									chain_complex.ComplexBoundaryHom.Read(chainP).At(n),
+									c.Unfolded(
+										chain_complex.ComplexBoundaryHom.Read(chainP).At(n), module_homomorphism.ModuleHomomorphismDef),
+									chain_complex.ComplexBoundaryHom.Read(chainQ).At(next),
+									At(BasedCoordinatesHom.Read(basedQ), next),
+									At(
+										Read(BasedMapExpandCoordinates, based), P, S, e, r, next, n, c.TermAs[Fun[B, B]]("P.d(n + 1)"), y),
+									At(
+										Read(BasedMapExpandCoordinates, based),
+										Q,
+										SPrime,
+										ePrime,
+										rPrime,
+										next,
+										nextNext,
+										c.TermAs[Fun[B, D]]("h(n + 1)"),
+										y)))
+						}))
+					b.Show(
+						"the difference of the transposes is the transpose of the sum of the "+
+							"two composites, which transposes term by term to the reversed composites",
+						CalcEq(
+							Leg(
+								b.TermAs[Fun[I, C]](
+									"hom_precompose(R, "+
+										"    N, "+
+										"    S(n + 1), "+
+										"    λa:(I → A). "+
+										"        fun_add(R.add, "+
+										"            r'(n + 1)(h(n)(e(n)(r(n)(P.d(n + 1)(e(n + 1)(a)))))), "+
+										"            r'(n + 1)(Q.d(n + 1 + 1)(e'(n + 1 + 1)(r'(n + 1 + 1)(h(n + 1)(e(n + 1)(a))))))), "+
+										"    u)"),
+								"f − g read in coordinates is the sum of the two composites",
+								By(
+									uValues,
+									coefficients,
+									fgCarry.At(next),
+									coordinatesStep.At(n),
+									FreeDualMapDef.At(R, N, S, e, rPrime, f, next),
+									FreeDualMapDef.At(R, N, S, e, rPrime, g, next),
+									free_module.HomPrecomposeDifference.Read(coefficients).At(
+										source,
+										target,
+										b.TermAs[Fun2[Fun[I, A], E, A]]("«in coordinates»(e(n + 1), f(n + 1), r'(n + 1))"),
+										b.TermAs[Fun2[Fun[I, A], E, A]]("«in coordinates»(e(n + 1), g(n + 1), r'(n + 1))"),
+										b.TermAs[Fun2[Fun[I, A], E, A]](
+											"λa:(I → A). "+
+												"    fun_add(R.add, "+
+												"        r'(n + 1)(h(n)(e(n)(r(n)(P.d(n + 1)(e(n + 1)(a)))))), "+
+												"        r'(n + 1)(Q.d(n + 1 + 1)(e'(n + 1 + 1)(r'(n + 1 + 1)(h(n + 1)(e(n + 1)(a)))))))"),
+										u))),
+							Leg(
+								b.TermAs[Fun[I, C]](
+									"fun_add(N.add, "+
+										"    hom_precompose(R, "+
+										"        N, "+
+										"        S(n + 1), "+
+										"        λa:(I → A). r'(n + 1)(h(n)(e(n)(r(n)(P.d(n + 1)(e(n + 1)(a)))))), "+
+										"        u), "+
+										"    hom_precompose(R, "+
+										"        N, "+
+										"        S(n + 1), "+
+										"        λa:(I → A). "+
+										"            r'(n + 1)(Q.d(n + 1 + 1)(e'(n + 1 + 1)(r'(n + 1 + 1)(h(n + 1)(e(n + 1)(a)))))), "+
+										"        u))"),
+								"the transpose of a sum is the sum of the transposes",
+								By(values, uValues, free_module.HomPrecomposeLinear.Read(coefficients).At(source, target, u))),
+							Leg(
+								b.TermAs[Fun[I, C]](
+									"fun_add(N.add, "+
+										"    hom_precompose(R, "+
+										"        N, "+
+										"        S(n + 1), "+
+										"        «boundary in coordinates»(P, e, r, n), "+
+										"        free_dual_homotopy(R, N, S, e, r', h, n + 1, u)), "+
+										"    hom_precompose(R, "+
+										"        N, "+
+										"        S(n + 1), "+
+										"        λa:(I → A). "+
+										"            r'(n + 1)(Q.d(n + 1 + 1)(e'(n + 1 + 1)(r'(n + 1 + 1)(h(n + 1)(e(n + 1)(a)))))), "+
+										"        u))"),
+								"h ∘ P.d transposes to the transpose of P.d after that of h",
+								By(
+									uIn,
+									transposeAt.At(n),
+									b.Unfolded(boundaryInCoordinatesP, module_homomorphism.ModuleHomomorphismDef),
+									hCoordinates.At(n),
+									free_module.HomPrecomposeCompose.Read(coefficients).At(
+										source,
+										b.TermAs[Set[I]]("S(n)"),
+										target,
+										b.TermAs[Fun2[Fun[I, A], I, A]]("«boundary in coordinates»(P, e, r, n)"),
+										b.TermAs[Fun2[Fun[I, A], E, A]]("«in coordinates»(e(n), h(n), r'(n + 1))"),
+										u))),
+							FinalLeg(
+								"and Q.d ∘ h to the transpose of h after that of Q.d",
+								By(
+									uIn,
+									twoSteps,
+									transposeAt.At(next),
+									hCarries.At(next),
+									boundaryInCoordinatesQ.At(next),
+									free_module.HomPrecomposeCompose.Read(coefficients).At(
+										source,
+										b.TermAs[Set[E]]("S'(n + 1 + 1)"),
+										target,
+										b.TermAs[Fun2[Fun[I, A], E, A]]("«in coordinates»(e(n + 1), h(n + 1), r'(n + 1 + 1))"),
+										b.TermAs[Fun2[Fun[E, A], E, A]]("«boundary in coordinates»(Q, e', r', n + 1)"),
+										u))),
+						))
+				}))
+			transposedBase := a.Have(
+				"and in degree 0 they satisfy its degree-0 clause",
+				Statement{
+					Binders: "∀u:(E → C).",
+					Hypotheses: []string{
+						"u ∈ fun_module(N.zero, N.carrier, S'(0))",
+					},
+					Conclusion: "fun_add(N.add, " +
+						"    free_dual_map(R, N, S, e, r', f, 0, u), " +
+						"    fun_neg(N.neg, free_dual_map(R, N, S, e, r', g, 0, u))) = " +
+						"free_dual_homotopy(R, " +
+						"    N, " +
+						"    S, " +
+						"    e, " +
+						"    r', " +
+						"    h, " +
+						"    1, " +
+						"    hom_precompose(R, N, S'(0 + 1), «boundary in coordinates»(Q, e', r', 0), u))",
+				},
+				Derive(func(b *Argument) {
+					u := b.FixAs[Fun[E, C]]("u")
+					uIn := b.Assume()
+					zero := b.TermAs[Nat]("0")
+					source := b.TermAs[Set[I]]("S(0)")
+					composite := b.TermAs[Fun2[Fun[I, A], E, A]](
+						"λa:(I → A). r'(0)(Q.d(0 + 1)(e'(0 + 1)(r'(0 + 1)(h(0)(e(0)(a))))))")
+					oneStep := b.Have(
+						"0 + 1 is 1",
+						"0 + 1 = 1",
+						ByArith())
+					b.Show(
+						"the difference of the transposes is the transpose of Q.d "+
+							"∘ h in coordinates, the transpose of h after that of Q.d",
+						CalcEq(
+							Leg(
+								b.TermAs[Fun[I, C]](
+									"hom_precompose(R, "+
+										"    N, "+
+										"    S(0), "+
+										"    λa:(I → A). r'(0)(Q.d(0 + 1)(e'(0 + 1)(r'(0 + 1)(h(0)(e(0)(a)))))), "+
+										"    u)"),
+								"f − g read in coordinates is Q.d ∘ h",
+								By(
+									b.Unfolded(uIn, function_module.FunModuleDef),
+									coefficients,
+									fgCarry.At(zero),
+									coordinatesBase,
+									FreeDualMapDef.At(R, N, S, e, rPrime, f, zero),
+									FreeDualMapDef.At(R, N, S, e, rPrime, g, zero),
+									free_module.HomPrecomposeDifference.Read(coefficients).At(
+										source,
+										b.TermAs[Set[E]]("S'(0)"),
+										b.TermAs[Fun2[Fun[I, A], E, A]]("«in coordinates»(e(0), f(0), r'(0))"),
+										b.TermAs[Fun2[Fun[I, A], E, A]]("«in coordinates»(e(0), g(0), r'(0))"),
+										composite,
+										u))),
+							FinalLeg(
+								"Q.d ∘ h transposes to the transpose of h after that of Q.d",
+								By(
+									uIn,
+									oneStep,
+									transposeAt.At(zero),
+									hCarries.At(zero),
+									boundaryInCoordinatesQ.At(zero),
+									free_module.HomPrecomposeCompose.Read(coefficients).At(
+										source,
+										b.TermAs[Set[E]]("S'(0 + 1)"),
+										b.TermAs[Set[E]]("S'(0)"),
+										b.TermAs[Fun2[Fun[I, A], E, A]]("«in coordinates»(e(0), h(0), r'(0 + 1))"),
+										b.TermAs[Fun2[Fun[E, A], E, A]]("«boundary in coordinates»(Q, e', r', 0)"),
+										u))),
+						))
+				}))
+			a.Show(
+				"the transpose of h is linear and satisfies both clauses of a cochain homotopy",
+				Simp(Fwd(cochain_complex.CochainHomotopyDef), Fwd(FreeDualComplexModule)),
+				By(homotopyLinear, transposedStep, transposedBase))
+		}),
 })}
 
 // FreeDualHomotopyEquivalence — a chain homotopy equivalence of based
@@ -402,7 +1289,7 @@ var FreeDualHomotopyEquivalence = freeDualHomotopyEquivalenceThm{family.Add(regi
 				"N is a module",
 				"Q is based",
 				"f and g are inverse chain homotopy equivalences")
-			module, basedQ := hyps[0], hyps[1]
+			coefficients, basedQ := hyps[0], hyps[1]
 			parts := a.Conjuncts(
 				a.Unfolded(hyps[2], chain_complex.ChainHomotopyEquivalenceDef),
 				"f is a chain map",
@@ -419,14 +1306,18 @@ var FreeDualHomotopyEquivalence = freeDualHomotopyEquivalenceThm{family.Add(regi
 					"    free_dual_complex(R, N, Q, S', e', r'), "+
 					"    free_dual_complex(R, N, P, S, e, r), "+
 					"    free_dual_map(R, N, S, e, r', f))",
-				By(FreeDualCochainMap.Read(based).At(N, Q, SPrime, ePrime, rPrime, f), module, basedQ, fChain))
+				By(
+					FreeDualCochainMap.Read(based).At(N, Q, SPrime, ePrime, rPrime, f),
+					coefficients,
+					basedQ,
+					fChain))
 			gDual := a.Have(
 				"the transpose of g is a cochain map from the dual of P to the dual of Q",
 				"cochain_map(R, "+
 					"    free_dual_complex(R, N, P, S, e, r), "+
 					"    free_dual_complex(R, N, Q, S', e', r'), "+
 					"    free_dual_map(R, N, S', e', r, g))",
-				By(FreeDualCochainMap.Read(basedQ).At(N, P, S, e, r, g), module, based, gChain))
+				By(FreeDualCochainMap.Read(basedQ).At(N, P, S, e, r, g), coefficients, based, gChain))
 
 			// On P: g ∘ f and the identity are chain maps of P, and k
 			// transposes to a homotopy between their transposes.
@@ -442,8 +1333,9 @@ var FreeDualHomotopyEquivalence = freeDualHomotopyEquivalenceThm{family.Add(regi
 					"    free_dual_homotopy(R, N, S, e, r, k))",
 				By(
 					FreeDualHomotopy.Read(based).At(N, P, S, e, r, gf, idP, k),
-					module,
+					coefficients,
 					based,
+					chain_complex.ChainMapHom,
 					chain_complex.ChainMapCompose.At(R, P, Q, P, f, g),
 					chain_complex.ChainMapIdentity.Read(BasedComplexChain.Read(based)),
 					fChain,
@@ -467,14 +1359,13 @@ var FreeDualHomotopyEquivalence = freeDualHomotopyEquivalenceThm{family.Add(regi
 					b.Show(
 						"the terms of the dual are the N-valued functions on S(n), where both laws of the transpose hold",
 						By(
-							Normalized,
 							FreeDualMapCompose.Read(based).At(N, Q, SPrime, ePrime, rPrime, P, S, e, r, f, g, n, u),
 							FreeDualMapIdentity.Read(based).At(N, n, u),
-							module,
+							coefficients,
 							basedQ,
 							based,
-							fChain,
-							gChain,
+							chain_complex.ChainMapHom.Read(fChain).At(n),
+							chain_complex.ChainMapHom.Read(gChain).At(n),
 							inFunctions))
 				}))
 			homotopyOnDualP := a.Have(
@@ -502,8 +1393,9 @@ var FreeDualHomotopyEquivalence = freeDualHomotopyEquivalenceThm{family.Add(regi
 					"    free_dual_homotopy(R, N, S', e', r', l))",
 				By(
 					FreeDualHomotopy.Read(basedQ).At(N, Q, SPrime, ePrime, rPrime, fg, idQ, l),
-					module,
+					coefficients,
 					basedQ,
+					chain_complex.ChainMapHom,
 					chain_complex.ChainMapCompose.At(R, Q, P, Q, g, f),
 					chain_complex.ChainMapIdentity.Read(BasedComplexChain.Read(basedQ)),
 					fChain,
@@ -527,14 +1419,13 @@ var FreeDualHomotopyEquivalence = freeDualHomotopyEquivalenceThm{family.Add(regi
 					b.Show(
 						"the terms of the dual are the N-valued functions on S'(n), where both laws of the transpose hold",
 						By(
-							Normalized,
 							FreeDualMapCompose.Read(basedQ).At(N, P, S, e, r, Q, SPrime, ePrime, rPrime, g, f, n, u),
 							FreeDualMapIdentity.Read(basedQ).At(N, n, u),
-							module,
+							coefficients,
 							basedQ,
 							based,
-							fChain,
-							gChain,
+							chain_complex.ChainMapHom.Read(fChain).At(n),
+							chain_complex.ChainMapHom.Read(gChain).At(n),
 							inFunctions))
 				}))
 			homotopyOnDualQ := a.Have(
@@ -756,7 +1647,7 @@ var FreeDualCoefficientShortExact = freeDualCoefficientShortExactThm{family.Add(
 					offT := a.Have(
 						"off T it sends N.zero to N'.zero",
 						"∀x:I. x ∉ T ⇒ k(w(x)) = N'.zero",
-						By(pointwise, module_homomorphism.HomZero.Read(linear)))
+						By(Normalized, pointwise, module_homomorphism.HomZero.Read(linear)))
 					a.Show(
 						"so k ∘ w is an N'-valued function vanishing off T",
 						By(values, offT, member))
@@ -787,30 +1678,7 @@ var FreeDualCoefficientShortExact = freeDualCoefficientShortExactThm{family.Add(
 				) {
 					moduleN, moduleNʹ :=
 						module_homomorphism.HomSource.Read(linear), module_homomorphism.HomTarget.Read(linear)
-					coordinates := a.Have(
-						"the boundary read in coordinates is linear between the free modules",
-						"∀n:num. "+
-							"    module_homomorphism(R, "+
-							"        free_module_record(R, S(n + 1)), "+
-							"        free_module_record(R, S(n)), "+
-							"        λa:(I → A). r(n)(P.d(n + 1)(e(n + 1)(a))))",
-						Derive(func(b *Argument) {
-							n := b.FixAs[Nat]("n")
-							b.Have(
-								"r(n) ∘ P.d(n + 1) ∘ e(n + 1) is a composite of three linear maps",
-								"module_homomorphism(R, "+
-									"    free_module_record(R, S(n + 1)), "+
-									"    free_module_record(R, S(n)), "+
-									"    r(n) ∘ (P.d(n + 1) ∘ e(n + 1)))",
-								By(
-									module_homomorphism.HomCompose,
-									BasedExpandHom.Read(based).At(b.TermAs[Nat]("n + 1")),
-									chain_complex.ComplexBoundaryHom.Read(BasedComplexChain.Read(based)).At(n),
-									BasedCoordinatesHom.Read(based).At(n)))
-							b.Show(
-								"and the composite is a ↦ r(n)(P.d(n + 1)(e(n + 1)(a)))",
-								Unfold(functions.ComposeApply))
-						}))
+					coordinates := Read(BasedBoundaryInCoordinatesHom, based)
 					degrees := a.Have(
 						"in each degree composition with k is linear, from "+
 							"the N-valued functions on S(n) to the N'-valued ones",
@@ -895,8 +1763,8 @@ var FreeDualCoefficientShortExact = freeDualCoefficientShortExactThm{family.Add(
 								"u ∈ fun_module(N.zero, N.carrier, S(n))",
 							},
 							Conclusion: "(λx:I. " +
-								"    k(hom_precompose(R, N, S(n + 1), λa:(I → A). r(n)(P.d(n + 1)(e(n + 1)(a))), u, x))) = " +
-								"hom_precompose(R, N', S(n + 1), λa:(I → A). r(n)(P.d(n + 1)(e(n + 1)(a))), λx:I. k(u(x)))",
+								"    k(hom_precompose(R, N, S(n + 1), «boundary in coordinates»(P, e, r, n), u, x))) = " +
+								"hom_precompose(R, N', S(n + 1), «boundary in coordinates»(P, e, r, n), λx:I. k(u(x)))",
 						},
 						By(free_module.HomPrecomposeCoefficientNatural, moduleN, moduleNʹ, linear, coordinates))
 					a.Show(
@@ -1063,7 +1931,7 @@ var FreeDualCoefficientShortExact = freeDualCoefficientShortExactThm{family.Add(
 								offS := c.Have(
 									"off S(n) w is N.zero, whose chosen preimage is N'.zero",
 									"∀x:I. x ∉ S(n) ⇒ inverse_on(N'.carrier, i, w(x)) = N'.zero",
-									By(zeroPreimage, pointwise))
+									By(Normalized, zeroPreimage, pointwise))
 								c.Do(SplitConj(
 									Case(
 										"the preimages form an N'-valued function vanishing off S(n)",

@@ -3,7 +3,7 @@
 // Typed theorem wrappers. See engine/xugo-engine.md, "The generated wrappers".
 // Regenerate with go generate ./library/proofs.
 
-// Package singular_cohomology — real singular cochains, cover sequences and evaluation on homology.
+// Package singular_cohomology — real singular cochains, small simplices and evaluation on homology.
 package singular_cohomology
 
 import (
@@ -11,8 +11,6 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
-	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
-	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
 )
@@ -45,6 +43,22 @@ func (th bettiDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], k Typed[Na
 	return th.Inst[Type0]().At(T, k)
 }
 
+type coboundaryPairingThm struct{ entry *registry.ProofEntry }
+
+func (th coboundaryPairingThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th coboundaryPairingThm) DepName() string { return th.entry.Name }
+
+func (th coboundaryPairingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th coboundaryPairingThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th coboundaryPairingThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat], c, y Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+	return th.Inst[Type0]().At(K, k, c, y)
+}
+
 type cochainComplexThm struct{ entry *registry.ProofEntry }
 
 func (th cochainComplexThm) Entry() *registry.ProofEntry { return th.entry }
@@ -71,6 +85,38 @@ func (th cochainComplexReading) InstanceOf2(proof.AnyStructure, on.Any, on.Any) 
 
 func (th cochainComplexThm) Read(instance any) cochainComplexReading {
 	return cochainComplexReading{fact: Read(th.entry, instance)}
+}
+
+type cochainFunctionModuleThm struct{ entry *registry.ProofEntry }
+
+func (th cochainFunctionModuleThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cochainFunctionModuleThm) DepName() string { return th.entry.Name }
+
+func (th cochainFunctionModuleThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cochainFunctionModuleThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cochainFunctionModuleThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, k)
+}
+
+type cochainsFreeDualThm struct{ entry *registry.ProofEntry }
+
+func (th cochainsFreeDualThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cochainsFreeDualThm) DepName() string { return th.entry.Name }
+
+func (th cochainsFreeDualThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cochainsFreeDualThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th cochainsFreeDualThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+	return th.Inst[Type0]().At(K)
 }
 
 type cohomologyRestrictionDefThm struct{ entry *registry.ProofEntry }
@@ -133,145 +179,6 @@ func (th complexOfDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Na
 	return th.Inst[Type0]().At(K)
 }
 
-type connectingDefThm struct{ entry *registry.ProofEntry }
-
-func (th connectingDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th connectingDefThm) DepName() string { return th.entry.Name }
-
-func (th connectingDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th connectingDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th connectingDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th connectingDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U, V Typed[Set[Type0]], k Typed[Nat], s Typed[Set[Fun[Fun[Fun[Nat, Real], Type0], Real]]]) Fact {
-	return th.Inst[Type0]().At(K, U, V, k, s)
-}
-
-type connectingNaturalityThm struct{ entry *registry.ProofEntry }
-
-func (th connectingNaturalityThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th connectingNaturalityThm) DepName() string { return th.entry.Name }
-
-func (th connectingNaturalityThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th connectingNaturalityThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th connectingNaturalityThm) At[Type0, Type1 TypePhantom](T Typed[Set[Set[Type0]]], S Typed[Set[Set[Type1]]], f Typed[Fun[Type0, Type1]], k Typed[Nat], U, V Typed[Set[Type0]], U_, V_ Typed[Set[Type1]], s Typed[Set[Fun[Fun[Fun[Nat, Real], Type1], Real]]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(T, S, f, k, U, V, U_, V_, s)
-}
-
-type connectingNaturalityReading[Car0, Car1 on.Carrier] struct{ fact Fact }
-
-func (th connectingNaturalityReading[Car0, Car1]) AsFact() Fact { return th.fact }
-
-func (th connectingNaturalityThm) Read[S interface {
-	proof.StructurePhantom
-	continuous.ContinuousMapStructure | proof.AnyStructure
-}, Car0, Car1 on.Carrier](instance proof.Instance2[S, Car0, Car1]) connectingNaturalityReading[Car0, Car1] {
-	return connectingNaturalityReading[Car0, Car1]{fact: Read(th.entry, instance)}
-}
-
-func (th connectingNaturalityReading[Car0, Car1]) At[Type0, Type1 TypePhantom](k Typed[Nat], U, V *Member[Set[Type0], Car0], U_, V_ *Member[Set[Type1], Car1], s Typed[Set[Fun[Fun[Fun[Nat, Real], Type1], Real]]]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(k, U, V, U_, V_, s), U, V, U_, V_)
-}
-
-type coverComplexDefThm struct{ entry *registry.ProofEntry }
-
-func (th coverComplexDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th coverComplexDefThm) DepName() string { return th.entry.Name }
-
-func (th coverComplexDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th coverComplexDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th coverComplexDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th coverComplexDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U, V Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(K, U, V)
-}
-
-type coverDifferenceDefThm struct{ entry *registry.ProofEntry }
-
-func (th coverDifferenceDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th coverDifferenceDefThm) DepName() string { return th.entry.Name }
-
-func (th coverDifferenceDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th coverDifferenceDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th coverDifferenceDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th coverDifferenceDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U, V Typed[Set[Type0]], k Typed[Nat], z Typed[Prod[Fun[Fun[Fun[Nat, Real], Type0], Real], Fun[Fun[Fun[Nat, Real], Type0], Real]]]) Fact {
-	return th.Inst[Type0]().At(K, U, V, k, z)
-}
-
-type coverLongExactThm struct{ entry *registry.ProofEntry }
-
-func (th coverLongExactThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th coverLongExactThm) DepName() string { return th.entry.Name }
-
-func (th coverLongExactThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th coverLongExactThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th coverLongExactThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U, V Typed[Set[Type0]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(K, U, V, k)
-}
-
-type coverLongExactReading struct{ fact Fact }
-
-func (th coverLongExactReading) AsFact() Fact { return th.fact }
-
-func (th coverLongExactThm) Read(instance any) coverLongExactReading {
-	return coverLongExactReading{fact: Read(th.entry, instance)}
-}
-
-func (th coverLongExactReading) At[Type0 TypePhantom](U, V Typed[Set[Type0]], k Typed[Nat]) Fact {
-	return th.fact.At(U, V, k)
-}
-
-type coverRestrictionDefThm struct{ entry *registry.ProofEntry }
-
-func (th coverRestrictionDefThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th coverRestrictionDefThm) DepName() string { return th.entry.Name }
-
-func (th coverRestrictionDefThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th coverRestrictionDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th coverRestrictionDefThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th coverRestrictionDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U, V Typed[Set[Type0]], k Typed[Nat], c Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
-	return th.Inst[Type0]().At(K, U, V, k, c)
-}
-
 type eulerDefThm struct{ entry *registry.ProofEntry }
 
 func (th eulerDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -306,70 +213,96 @@ func (th evaluationDefThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th evaluationDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat], s, t Typed[Set[Fun[Fun[Fun[Nat, Real], Type0], Real]]]) Fact {
-	return th.Inst[Type0]().At(K, k, s, t)
+func (th evaluationDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, k)
 }
 
-type mayerVietorisThm struct{ entry *registry.ProofEntry }
+type evaluationOfClassesThm struct{ entry *registry.ProofEntry }
 
-func (th mayerVietorisThm) Entry() *registry.ProofEntry { return th.entry }
+func (th evaluationOfClassesThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th mayerVietorisThm) DepName() string { return th.entry.Name }
+func (th evaluationOfClassesThm) DepName() string { return th.entry.Name }
 
-func (th mayerVietorisThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th evaluationOfClassesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mayerVietorisThm) Inst[Type0 TypePhantom]() Fact {
+func (th evaluationOfClassesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mayerVietorisThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U, V Typed[Set[Type0]], k Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(T, U, V, k)
+func (th evaluationOfClassesThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat], c, z Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+	return th.Inst[Type0]().At(K, k, c, z)
 }
 
-type mayerVietorisReading[Car0 on.Carrier] struct{ fact Fact }
+type evaluationOfClassesReading struct{ fact Fact }
 
-func (th mayerVietorisReading[Car0]) AsFact() Fact { return th.fact }
+func (th evaluationOfClassesReading) AsFact() Fact { return th.fact }
 
-func (th mayerVietorisThm) Read[S interface {
-	proof.StructurePhantom
-	topological_space.IsTopologyStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) mayerVietorisReading[Car0] {
-	return mayerVietorisReading[Car0]{fact: Read(th.entry, instance)}
+func (th evaluationOfClassesThm) Read(instance any) evaluationOfClassesReading {
+	return evaluationOfClassesReading{fact: Read(th.entry, instance)}
 }
 
-func (th mayerVietorisReading[Car0]) At[Type0 TypePhantom](U, V *Member[Set[Type0], Car0], k Typed[Nat]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(U, V, k), U, V)
+func (th evaluationOfClassesReading) At[Type0 TypePhantom](k Typed[Nat], c, z Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+	return th.fact.At(k, c, z)
 }
 
-type mayerVietorisInitialThm struct{ entry *registry.ProofEntry }
+type evaluationRepresentativesThm struct{ entry *registry.ProofEntry }
 
-func (th mayerVietorisInitialThm) Entry() *registry.ProofEntry { return th.entry }
+func (th evaluationRepresentativesThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th mayerVietorisInitialThm) DepName() string { return th.entry.Name }
+func (th evaluationRepresentativesThm) DepName() string { return th.entry.Name }
 
-func (th mayerVietorisInitialThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th evaluationRepresentativesThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th mayerVietorisInitialThm) Inst[Type0 TypePhantom]() Fact {
+func (th evaluationRepresentativesThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th mayerVietorisInitialThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U, V Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(T, U, V)
+func (th evaluationRepresentativesThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat], s, t Typed[Set[Fun[Fun[Fun[Nat, Real], Type0], Real]]], c, z Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+	return th.Inst[Type0]().At(K, k, s, t, c, z)
 }
 
-type mayerVietorisInitialReading[Car0 on.Carrier] struct{ fact Fact }
+type evaluationRepresentativesReading struct{ fact Fact }
 
-func (th mayerVietorisInitialReading[Car0]) AsFact() Fact { return th.fact }
+func (th evaluationRepresentativesReading) AsFact() Fact { return th.fact }
 
-func (th mayerVietorisInitialThm) Read[S interface {
-	proof.StructurePhantom
-	topological_space.IsTopologyStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) mayerVietorisInitialReading[Car0] {
-	return mayerVietorisInitialReading[Car0]{fact: Read(th.entry, instance)}
+func (th evaluationRepresentativesThm) Read(instance any) evaluationRepresentativesReading {
+	return evaluationRepresentativesReading{fact: Read(th.entry, instance)}
 }
 
-func (th mayerVietorisInitialReading[Car0]) At[Type0 TypePhantom](U, V *Member[Set[Type0], Car0]) proof.PremiseGroup {
-	return WithMembers(th.fact.At(U, V), U, V)
+func (th evaluationRepresentativesReading) At[Type0 TypePhantom](k Typed[Nat], s, t Typed[Set[Fun[Fun[Fun[Nat, Real], Type0], Real]]], c, z Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+	return th.fact.At(k, s, t, c, z)
+}
+
+type pairingCochainLinearThm struct{ entry *registry.ProofEntry }
+
+func (th pairingCochainLinearThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pairingCochainLinearThm) DepName() string { return th.entry.Name }
+
+func (th pairingCochainLinearThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pairingCochainLinearThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pairingCochainLinearThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat], z, c, d Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]], r Typed[Real]) Fact {
+	return th.Inst[Type0]().At(K, k, z, c, d, r)
+}
+
+type pairingExtendsCochainThm struct{ entry *registry.ProofEntry }
+
+func (th pairingExtendsCochainThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pairingExtendsCochainThm) DepName() string { return th.entry.Name }
+
+func (th pairingExtendsCochainThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pairingExtendsCochainThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pairingExtendsCochainThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat], c Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]]) Fact {
+	return th.Inst[Type0]().At(K, k, c)
 }
 
 type pullbackCochainThm struct{ entry *registry.ProofEntry }
@@ -428,24 +361,60 @@ func (th pullbackOfDefThm) At[Type0, Type1 TypePhantom](K Typed[SimplicialOps[Fu
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(K, f, k, c, σ)
 }
 
-type restrictedSetDefThm struct{ entry *registry.ProofEntry }
+type restrictedSetWholeThm struct{ entry *registry.ProofEntry }
 
-func (th restrictedSetDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th restrictedSetWholeThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th restrictedSetDefThm) DepName() string { return th.entry.Name }
+func (th restrictedSetWholeThm) DepName() string { return th.entry.Name }
 
-func (th restrictedSetDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th restrictedSetWholeThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th restrictedSetDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th restrictedSetDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th restrictedSetWholeThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th restrictedSetDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]]) Fact {
-	return th.Inst[Type0]().At(K, U)
+func (th restrictedSetWholeThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+	return th.Inst[Type0]().At(T, K)
+}
+
+type restrictionCochainMapThm struct{ entry *registry.ProofEntry }
+
+func (th restrictionCochainMapThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th restrictionCochainMapThm) DepName() string { return th.entry.Name }
+
+func (th restrictionCochainMapThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th restrictionCochainMapThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th restrictionCochainMapThm) At[Type0 TypePhantom](K, K_ Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+	return th.Inst[Type0]().At(K, K_)
+}
+
+type restrictionCochainMapReading struct{ fact Fact }
+
+func (th restrictionCochainMapReading) AsFact() Fact { return th.fact }
+
+func (th restrictionCochainMapThm) Read(instance any) restrictionCochainMapReading {
+	return restrictionCochainMapReading{fact: Read(th.entry, instance)}
+}
+
+type restrictionCohomologyIsomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th restrictionCohomologyIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th restrictionCohomologyIsomorphismThm) DepName() string { return th.entry.Name }
+
+func (th restrictionCohomologyIsomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th restrictionCohomologyIsomorphismThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th restrictionCohomologyIsomorphismThm) At[Type0 TypePhantom](K, K_ Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], ρ Typed[Fun3[Nat, Fun[Fun[Fun[Nat, Real], Type0], Real], Fun[Fun[Nat, Real], Type0], Real]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, K_, ρ, k)
 }
 
 type restrictionDefThm struct{ entry *registry.ProofEntry }
@@ -468,6 +437,22 @@ func (th restrictionDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[
 	return th.Inst[Type0]().At(K, k, c)
 }
 
+type restrictionFreeDualThm struct{ entry *registry.ProofEntry }
+
+func (th restrictionFreeDualThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th restrictionFreeDualThm) DepName() string { return th.entry.Name }
+
+func (th restrictionFreeDualThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th restrictionFreeDualThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th restrictionFreeDualThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+	return th.Inst[Type0]().At(K)
+}
+
 type smallCochainsQuasiIsomorphismThm struct{ entry *registry.ProofEntry }
 
 func (th smallCochainsQuasiIsomorphismThm) Entry() *registry.ProofEntry { return th.entry }
@@ -484,54 +469,59 @@ func (th smallCochainsQuasiIsomorphismThm) At[Type0 TypePhantom](T, 𝒰 Typed[S
 	return th.Inst[Type0]().At(T, 𝒰, k)
 }
 
-type smallCochainsQuasiIsomorphismReading[Car0 on.Carrier] struct{ fact Fact }
+type smallCochainsQuasiIsomorphismReading struct{ fact Fact }
 
-func (th smallCochainsQuasiIsomorphismReading[Car0]) AsFact() Fact { return th.fact }
+func (th smallCochainsQuasiIsomorphismReading) AsFact() Fact { return th.fact }
 
-func (th smallCochainsQuasiIsomorphismThm) Read[S interface {
-	proof.StructurePhantom
-	topological_space.IsTopologyStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) smallCochainsQuasiIsomorphismReading[Car0] {
-	return smallCochainsQuasiIsomorphismReading[Car0]{fact: Read(th.entry, instance)}
+func (th smallCochainsQuasiIsomorphismThm) Read(instance any) smallCochainsQuasiIsomorphismReading {
+	return smallCochainsQuasiIsomorphismReading{fact: Read(th.entry, instance)}
 }
 
-func (th smallCochainsQuasiIsomorphismReading[Car0]) At[Type0 TypePhantom](𝒰 Typed[Set[Set[Type0]]], k Typed[Nat]) Fact {
-	return th.fact.At(𝒰, k)
+func (th smallCochainsQuasiIsomorphismReading) At(k Typed[Nat]) Fact {
+	return th.fact.At(k)
 }
 
-type smallSetDefThm struct{ entry *registry.ProofEntry }
+type smallCochainsQuasiIsomorphismOfThm struct{ entry *registry.ProofEntry }
 
-func (th smallSetDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th smallCochainsQuasiIsomorphismOfThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th smallSetDefThm) DepName() string { return th.entry.Name }
+func (th smallCochainsQuasiIsomorphismOfThm) DepName() string { return th.entry.Name }
 
-func (th smallSetDefThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th smallCochainsQuasiIsomorphismOfThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th smallSetDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
-func (th smallSetDefThm) Inst[Type0 TypePhantom]() Fact {
+func (th smallCochainsQuasiIsomorphismOfThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th smallSetDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], 𝒰 Typed[Set[Set[Type0]]]) Fact {
-	return th.Inst[Type0]().At(K, 𝒰)
+func (th smallCochainsQuasiIsomorphismOfThm) At[Type0 TypePhantom](T, 𝒰 Typed[Set[Set[Type0]]], K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], k Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(T, 𝒰, K, k)
 }
 
-type subspaceSingularSetThm struct{ entry *registry.ProofEntry }
+type smallCochainsQuasiIsomorphismOfReading struct{ fact Fact }
 
-func (th subspaceSingularSetThm) Entry() *registry.ProofEntry { return th.entry }
+func (th smallCochainsQuasiIsomorphismOfReading) AsFact() Fact { return th.fact }
 
-func (th subspaceSingularSetThm) DepName() string { return th.entry.Name }
+func (th smallCochainsQuasiIsomorphismOfThm) Read(instance any) smallCochainsQuasiIsomorphismOfReading {
+	return smallCochainsQuasiIsomorphismOfReading{fact: Read(th.entry, instance)}
+}
 
-func (th subspaceSingularSetThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th smallCochainsQuasiIsomorphismOfReading) At[Type0 TypePhantom](T, 𝒰 Typed[Set[Set[Type0]]], k Typed[Nat]) Fact {
+	return th.fact.At(T, 𝒰, k)
+}
 
-func (th subspaceSingularSetThm) Inst[Type0 TypePhantom]() Fact {
+type subspaceComplexThm struct{ entry *registry.ProofEntry }
+
+func (th subspaceComplexThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subspaceComplexThm) DepName() string { return th.entry.Name }
+
+func (th subspaceComplexThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subspaceComplexThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th subspaceSingularSetThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]]) Fact {
+func (th subspaceComplexThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]]) Fact {
 	return th.Inst[Type0]().At(T, U)
 }
 
@@ -561,4 +551,64 @@ func (th universalCoefficientThm) Read(instance any) universalCoefficientReading
 
 func (th universalCoefficientReading) At(k Typed[Nat]) Fact {
 	return th.fact.At(k)
+}
+
+type boundaryExtendsFaceSumsThm struct{ entry *registry.ProofEntry }
+
+func (th boundaryExtendsFaceSumsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th boundaryExtendsFaceSumsThm) DepName() string { return th.entry.Name }
+
+func (th boundaryExtendsFaceSumsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th boundaryExtendsFaceSumsThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th boundaryExtendsFaceSumsThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], S Typed[Set[Fun[Fun[Nat, Real], Type0]]], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(K, S, n)
+}
+
+type pairingAtGeneratorThm struct{ entry *registry.ProofEntry }
+
+func (th pairingAtGeneratorThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th pairingAtGeneratorThm) DepName() string { return th.entry.Name }
+
+func (th pairingAtGeneratorThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th pairingAtGeneratorThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th pairingAtGeneratorThm) At[Type0 TypePhantom](c Typed[Fun[Fun[Fun[Nat, Real], Type0], Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+	return th.Inst[Type0]().At(c, σ)
+}
+
+type realChainsBasedThm struct{ entry *registry.ProofEntry }
+
+func (th realChainsBasedThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realChainsBasedThm) DepName() string { return th.entry.Name }
+
+func (th realChainsBasedThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realChainsBasedThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th realChainsBasedThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]]) Fact {
+	return th.Inst[Type0]().At(K)
+}
+
+type realChainsBasedReading struct{ fact Fact }
+
+func (th realChainsBasedReading) AsFact() Fact { return th.fact }
+
+func (th realChainsBasedReading) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th realChainsBasedReading) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th realChainsBasedThm) Read(instance any) realChainsBasedReading {
+	return realChainsBasedReading{fact: Read(th.entry, instance)}
 }

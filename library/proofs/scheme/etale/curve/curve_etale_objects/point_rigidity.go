@@ -14,7 +14,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -46,21 +45,9 @@ var EtaleMorphismsAgreeOnChart = etaleMorphismsAgreeOnChartThm{family.Add(regist
 		f, g *Expr[etaleArrow],
 		parallel Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
-		algebraicallyClosed := curveX.Closed
-		functionsSubfield := curveX.Subfield
-		smooth := curveX.Smooth
-		F := a.TermAs[FieldOps[A]]("«separableField»")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := ReadEtaleBase(a, x)
+		line := geometric_curve.ReadGeometricOverLine(a, x)
+		F, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 		target := a.TermAs[etaleChart]("f.target")
 		source := a.TermAs[etaleChart]("f.source")
 		targetField := a.TermAs[Set[A]]("etale_chart_field(«separableField», f.target)")
@@ -137,10 +124,7 @@ var EtaleMorphismsAgreeOnChart = etaleMorphismsAgreeOnChartThm{family.Add(regist
 			"t lies in the base's first chart and its inverse in the second",
 			"X.coordinate ∈ «geometricChart0» ∧ X.ambient.inv(X.coordinate) ∈ «geometricChart1»",
 			By(
-				algebraicallyClosed,
-				functionsSubfield,
-				smooth,
-				geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t),
+				line.Biaffine,
 				At(
 					lattice_pair.BiaffineDef.Inst[A](),
 					a.TermAs[RingOps[A]]("restrict_ring(«geometricRing», «geometricOverlap»)"),

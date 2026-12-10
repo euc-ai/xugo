@@ -338,7 +338,7 @@ citation forms and their families' README narratives:
 
 | Command | Purpose |
 |---------|---------|
-| `session-create` | Create a new proof session → returns `{id}`. In every session, previously proved authored sections are citable siblings, a cite must name a registry entry — its registered name or its own key (force-replay of the landed file is the cycle gate), `emit-section` renders the family form. Optional `"family":"iterate/real/real_sum"` (plus `"imports":["words/machine_word",…]`) BINDS the session to a chapter: every registered definition of the bound families installs as a use rule — `proof.DefinitionSimpRules` over the entry's served shape (`registry.ProofEntry.Definition`) and its replay promise, the ONE derivation the session `define` also installs from — so the bare `simp` fires the chapter's definitions with zero setup (`simp_all` with them; `simp_with` fires only the rules it names) and a fire emits as a typed cite of the entry — and every theorem the bound chapters marked `Simp: true` (`registry.ProofEntry.Simp`, the chapter's simp set, Lean's `@[simp]`) installs beside them, in its stated orientation, reported with shape `simp`. The response carries `binding:{family, imports, installed:[{entry, shape, rule}]}`. Import a family for its DEFINITIONS, never to make its members citable — a cite names any registered entry the bound family's package can name in Go, imported or not — and read what an import installs: `int_num/int_construction`'s definitions are the CONSTRUCTIONS of ℤ's operations, so a bare `simp` under that import unfolds `int_mul` into `int_of_real(real_of_int(x) * real_of_int(y))`; `def_expand` the one constant you mean, and `restore` to the auto-checkpoint when a `simp` did more than that. Bound once, before any goal; a bare session has the same semantics with nothing installed. |
+| `session-create` | Create a new proof session → returns `{id}`. In every session, previously proved authored sections are citable siblings, a cite must name a registry entry — its registered name or its own key (force-replay of the landed file is the cycle gate), `emit-section` renders the family form. Optional `"family":"iterate/real/real_sum"` (plus `"imports":["words/machine_word",…]`) BINDS the session to a chapter: every registered definition of the bound families installs as a use rule — `proof.DefinitionSimpRules` over the entry's served shape (`registry.ProofEntry.Definition`) and its replay promise, the ONE derivation the session `define` also installs from — so the bare `simp` fires the chapter's definitions with zero setup (`simp_all` with them; `simp_with` fires only the rules it names) and a fire emits as a typed cite of the entry — and every theorem the bound chapters marked `Simp: true` (`registry.ProofEntry.Simp`, the chapter's simp set, Lean's `@[simp]`) installs beside them, in its stated orientation, reported with shape `simp`. The response carries `binding:{family, imports, installed:[{entry, shape, rule}]}`. Import a family for its DEFINITIONS, never to make its members citable — a cite names any registered entry the bound family's package can name in Go, imported or not — and read what an import installs: `int_num/int_construction`'s definitions are the CONSTRUCTIONS of ℤ's operations, so a bare `simp` under that import rewrites `int_mul` at classes into the arithmetic of pairs of naturals; `def_expand` the one constant you mean, and `restore` to the auto-checkpoint when a `simp` did more than that. Bound once, before any goal; a bare session has the same semantics with nothing installed. |
 | `session-create {"resume":"<id>"}` | Resume a persisted session under its own id. **Entry below: `session-create {"resume":"<id>"}`.** |
 | `session-lineage` | `{"session_id"}` → the session's transcript, summarized: `{id, created_at, persisted, events:[{seq, kind, section?, goal_id?, summary}]}`. Read it to see what a resumed (or a sibling agent's) session actually did; the summary carries the tactic type and its effect. An event of kind `fault` is an engine fault the session met, with its record's id (§"Engine faults"). |
 | `defer` | An open leaf becomes a CARD — a member of the session's family stated without a proof, standing on the `deps` named — and the leaf closes by citing it. **Entry below: `defer`.** |
@@ -382,8 +382,18 @@ graph: it asks for its data.
   and read in the sidebar: its gloss, what its README opens with, the
   families nearest it either way, and its definitions, theorems and
   cards by name, each a link. The page opens at a font size of 8 px,
-  whatever the screen. The address names the locked family and a font
-  size other than 8 (`?family=<name>&size=10`).
+  whatever the screen. The address names the locked family by its page,
+  below, and a font size other than 8 (`family/<family>?size=10`); with
+  none locked it is `/`.
+- `family/<family>` (`family/<family>.html`) is a family's page: the
+  family graph opened on the family, locked, as a file of its own, with
+  its title, a description and its sidebar written into it — the
+  family's gloss, its README's opening, the families nearest it either
+  way, and each of its units with its gloss and its statement — for a
+  reader that runs no script, a search engine's among them; a script
+  that runs hides that sidebar and writes its own. Its base address is
+  the site's directory. Every family has one, served and written, and
+  every link the site writes to a family leads there.
 - `proof?m=<member>` (`proof.html`) is the member's graph (`query graph
   proof`), the member named by its id, `<family>.<Name>`. The sidebar
   gives the node read — its gloss, its statement cut a line per part,
@@ -419,11 +429,13 @@ graph: it asks for its data.
   and the `cards` among them, a card's `plan` — what it cites, as counts
   of `results`, `postulates` and `definitions` — its `gloss`, and its
   `members`, each with its `kind`, its `status` and its statement.
-  `data/proof/<family>.<Name>.json` is a unit's page: the layout of its
-  graph alone — the `units` drawn, and per grain the `columns`, the
-  `nodes` (a unit by its place among `units`, its column, its height)
-  and the `edges` (their ends by their places among the nodes) — and
-  nothing a family's file says.
+  `data/proof/<family>.json` holds the pages of the family's units, each
+  under the unit's name: a unit's page is the layout of its graph alone
+  — the `units` drawn, and per grain the `columns`, the `nodes` (a unit
+  by its place among `units`, its column, its height) and the `edges`
+  (their ends by their places among the nodes) — and nothing a family's
+  file says. A file per family, not per unit, keeps the files of a site
+  written to a few per family.
 - The search field of either page finds, among the members of every
   kind, those whose name, family or statement holds every word typed,
   the nearest name first, and lists the first 40. It reads the families'
@@ -432,10 +444,11 @@ graph: it asks for its data.
 A page is read at its file's path without `.html`, and every link the
 site writes names that address; served, the file's path answers too, and
 a site written is published on a host that serves `x.html` at `x`.
-Serving, a page is drawn when it is asked for, and a member's registered
-name or own key names its page too. A site written holds a page for every
-member — a door call's parts share the call's — and its links are relative,
-so it reads the same under any address it is published at. Either way
+Serving, a page is drawn when it is asked for, the pages of a family's
+units together. A site written holds a page for every member — a door
+call's parts share the call's, and `proof?m=` naming a part draws the
+call's — and its links are relative, so it reads the same under any
+address it is published at. Either way
 the pages are of the corpus the binary linked, so a rebuilt binary serves
 or writes the corpus as it then is.
 
@@ -600,12 +613,22 @@ ext/prop): a certificate is stored under it, and served under it to
 every spelling of the leaf that has the form. A certificate is first
 looked for without it: the store's exact-key table names, by the
 refute prop's own key as the CNF conversion builds it, the certificate
-that was recorded for that very refute prop, and a leaf found there is
-closed with nothing normalized. The key is computed for a leaf the
-table does not name — a new leaf, which every refute's is until it is
-stored, the refuter's in a `by`, the set driver's in a `by` with
-`settac` and in `set_tac`, and `auto`'s, and a leaf whose certificate
-another spelling recorded. It is seconds on a wide leaf
+that very refute prop was closed by — the one searched for it, or the
+one another spelling of the leaf recorded and this one has read — and a
+leaf found there is closed with no key computed. The key is computed
+for a leaf the table does not name — a new leaf, which every refute's
+is until it is stored, the refuter's in a `by`, the set driver's in a
+`by` with `settac` and in `set_tac`, and `auto`'s, and a leaf whose
+certificate another spelling recorded, the first time that spelling
+reads it: the reading writes the row, in a session and in a recording,
+and a replay writes nothing. So a member whose leaves were respelled
+after its recording — a binder renamed — replays on the keys until it is
+recorded again, and on exact keys after. A certificate is read under
+the names of the leaf that asks: one recorded under other names for the
+leaf's free variables by renaming them, with nothing normalized, and
+one whose spelling differs by more through the normalization the key
+is computed from, run on the two until they meet (`prop.BridgeNormalize`).
+The key is seconds on a wide leaf
 and grows faster than the square of the leaf's hypotheses: measured on
 one shape, 1.6 s at 166 hypotheses and 7.9 s at 316, and in a serve 11 s
 on a set driver's residual of 186 hypotheses, 7 s of them in the
@@ -4872,6 +4895,28 @@ linearly, so an operator in a DIVISOR (`&0 ≤ x ⊢ x / real_max(w, &1) ≤
 x`) still wants the operator's bound as a premise, and ℕ's `a − b` has
 no arm to be read at where it is not zero.
 
+**A `COND` on a comparison of another carrier than the equation it
+stands in** — a real or an integer value given by the ranges of a ℕ
+index, `COND(k < i, t(k), COND(k = i, &0, t(k - 1)))` — is decided with
+each such comparison settled at its own carrier: read at its value where
+the hypotheses decide it there, split where they do not, and the
+equation read by the whole decider under it. So an inner condition that
+an outer one's atom settles is no case, no branch is left that only the
+other carrier refutes, and two values that are one by their arguments
+in a branch, `t(k - 1 + 1)` and `t(k)` where `i < k`, are read as one.
+`¬(k < i) ⊢ COND(k = i, y, x) = COND(k = i, y, COND(i < k, x, z))`
+closes, its `k ≠ i` branch reading `i < k` at ℕ, and so does the
+coordinate equation of two maps of sequences each given by such `COND`s
+— a zero inserted at i and then one at j against one inserted at j − 1
+and then one at i, from `i < j` — with no case written over the ranges
+of the index. A branch that holds the equation of a variable, a
+condition's `j = i`, is read at it as a hypothesis `j = i` is: `i ≤ j ⊢
+COND(j = i, (t(i) + t(i + 1)) + c, c) = COND(j = i, t(i) + (t(j + 1) +
+c), c)` closes, `t(j + 1)` read as `t(i + 1)` where `j = i`. The reading
+is one in the goal's two forms, `H ⊢ S` under `by {arith:true}` naming H
+and `⊢ H ⇒ S`, and for a `COND` that a hypothesis holds; it stands
+between each two of ℕ, ℤ and ℝ.
+
 It also strips a **leading `∀`/`⇒` wrapper** on the conclusion when that
 exposes a decidable sequent: `⊢ (a≤b)⇒(b≤c)⇒(a≤c)` and
 `⊢ ∀a b c. (a≤b)⇒(b≤c)⇒(a≤c)` close by moving the antecedents to hypotheses
@@ -7707,9 +7752,10 @@ against recorded certificates only; a strict replay passes over it for
 a leaf the store holds a plan for — its recording closed in rung 2 —
 and comes back to it only where that rung does not close. Before it
 asks rung 1 by the key, a strict replay asks rung 1 and then rung 2 by
-exact keys alone: a recording that closed at either wrote its
-certificate with the row that names it, so the replay of the same leaf
-closes there with no refute prop normalized, and where neither closes
+exact keys alone: a recording that closed at either wrote the row
+that names its certificate — with the certificate where it searched for
+one, beside it where it read one another spelling had recorded — so the
+replay of the same leaf closes there with no key computed, and where neither closes
 the two rungs run as described here, on the keys (measured over the
 corpus: 2,164 misses of rung 1's key in a replay, 1,654 of them at a
 `by` whose rung 2 then read a certificate that its exact key names). A
@@ -7895,8 +7941,7 @@ yours):
 - **The proof body — one constructor per member shape** (§"The
   constructors" below has each): `family.Theorem(stmt, closure)` for a
   single-section member; `family.Sections(headline, …)` for a
-  multi-section one; `family.Lifted(headline, source)` for a member
-  that is its ℝ twin carried across the embedding; a DEFINITION DOOR
+  multi-section one; a DEFINITION DOOR
   (`family.Define` / `family.DefineData` / `family.DefineInductive` /
   `family.DefineType` / `family.DefineQuotient` / `family.DefineSpec`)
   for a member that IS a definition; the STRUCTURE doors
@@ -8517,7 +8562,7 @@ One per member shape; each is the `Build` of the entry literal.
   back in this form, folding its claims into the names. A statement
   with a premise reads in parts; one without stays the one string. The
   rule is every statement's, whichever door states it — `family.Card`,
-  `family.Lifted`, `ctx.Lemma`, a law's body under `S.Law`, `S.Axiom`,
+  `ctx.Lemma`, a law's body under `S.Law`, `S.Axiom`,
   `S.Statement` or a definition's `Conjunct` — and the lint
   `TestLintStatementInParts` refuses a premise written in one string,
   printing the parts to paste.
@@ -8563,25 +8608,6 @@ One per member shape; each is the `Build` of the entry literal.
   themselves. A cross-section citation is closure capture:
   `chain := ctx.Lemma(…)` then `Cite(chain)`, and what the sections
   share is a Go local of the body.
-- `family.Derived(headline, func(ctx *Script) Thm {…})` — the member
-  shape whose top is a DERIVED theorem, not a section. Its one client
-  is `family.Lifted`; a definition, of any genre, is a definition
-  door's and never this. Headline first as in Sections; the constructor
-  BridgeNormalize-lifts the raw derive output into the headline's
-  α-form and panics if the two are not normalize-equivalent, so the
-  served, built, and stated forms coincide.
-- `family.Lifted(headline, source)` — Derived specialised to a TRANSPORT member,
-  whose whole proof is "this is its ℝ twin, carried across the
-  embedding" (one `IntOfRealDerive` step). The member is then pure
-  data, so write the data: `Build: family.Lifted(mulAssoc,
-  real_construction.MulAssoc)` in the entry literal. There is nothing to
-  declare: the constructor makes the `int_of_real:<source key>` use
-  itself (BuildSpec.Capabilities — its own record of what the body
-  does, not an author field), and the family recorder observes it
-  like every other use. Use `Lifted` when the source is a landed
-  entry (imported-package vars initialize first, so its Key
-  is set), `LiftedFrom` when the source has not landed yet — and
-  migrate the pair to `Lifted` when the source lands.
 
 ### The definition doors
 
@@ -8749,7 +8775,7 @@ every choice constant (§"def_expand"). Peano's ind_suc and ind_zero are
 two such definitions, read by `indSucSpec` through
 `ExistentialConstDefStep` with the two obligations of each choice as
 cases; the typedef itself (NumDef) goes through `DefineType`. No
-ε-witness ceremony is written by hand, and none through `Derived`.
+ε-witness ceremony is written by hand.
 
 A session-validated definition arrives here for free: `emit-section`
 renders a `define` session section 1:1 as the matching door call (the
@@ -8953,7 +8979,7 @@ inheritance the definition's shape — is the constitution's
   `proofs/algebra/group/comm_monoid` (with the bridge to the fold
   mechanism's `monoidal_op`), `algebra/group/abelian_group`,
   `algebra/ring/comm_ring`; the instances: `real/real_ring` and
-  `int_num/int_real_lift`.
+  `int_num/int_ring`.
 - `family.StructureOf("<pred>", "<name>:<type>", …)` — the same door
   with the components spelled by the author instead of read off a
   Define (`iterate/monoidal`: `family.StructureOf("monoidal_op",
@@ -10239,11 +10265,11 @@ the `LessEqMul` and `MulLeftInverse` members in
 
 **`RuleSet(rules ...SimpRule) SimpRule`** bundles rules into one, so a
 chapter can export a rewrite it performs as a unit and a consumer names
-it beside its own rules: `int_construction.InReals` is the embedding of
+it beside its own rules: `real_int.InReals` is the embedding of
 ℤ in ℝ as rules — every integer equation becomes one between
-representatives, every comparison its definition, every operation
+images, every comparison the comparison of the images, every operation
 crosses by its bridge — and a ℤ chapter borrowing a theorem of ℝ writes
-`Simp(int_construction.InReals, Fwd(DotBridge))`, then cites the real
+`Simp(real_int.InReals, Fwd(DotBridge))`, then cites the real
 theorem (`vector/lattice`'s `DotPosLe`, `NullVectorOrthogonal`). `Simp`
 and `SimpWithOriented` flatten a set in place: the step built, recorded
 and rendered is the flat list, a member of the set that does not fire
@@ -11303,7 +11329,11 @@ leaf, premises installed) and `new | re-recorded | hit plan <k> (<n>
 bytes) ← <sequent>` for a plan (the bare working leaf, the plan table's
 key) — and a GC prints the rows of each member it measures, and the
 rows it retires, by key. The last line sizes the blob
-before and after, `<k> keys + <p> plans (<n> bytes)`. A certificate the
+before and after, `<k> keys + <p> plans (<n> bytes)`, and counts what
+the run added: keys new and re-derived, plans new and re-recorded, and
+exact-key rows — the rows of the certificates the member read by their
+key, under a spelling of the leaf the blob had no row for. A member
+recorded for its rows alone moves the blob with `+0 new key(s)`. A certificate the
 run writes (new, or re-derived) above 256 KB is named again under a
 `WARNING: … outsized certificate(s)` line, its leaf worth re-reading
 for a smaller close: its bytes are live memory in the serve and in

@@ -9,7 +9,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/abelian_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/relations/equivalence"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
@@ -169,7 +169,7 @@ var ResidueClassIsCoset = residueClassIsCosetThm{family.Add(registry.ProofEntry{
 			"left_coset(int_add, x, «multiplesOf»)",
 	},
 		func(a *Argument, n, x *Expr[Int]) {
-			additive := abelian_group.Group.Read(int_real_lift.AddGroup)
+			additive := abelian_group.Group.Read(int_ring.AddGroup)
 			// Two sets are equal when they hold the same points z. The rules
 			// below are pinned at int: a Go Simp rule is not instantiated at a
 			// type on its own.

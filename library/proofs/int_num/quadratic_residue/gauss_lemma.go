@@ -10,7 +10,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_product"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/iterate/nat/nat_product"
@@ -255,7 +255,7 @@ var GaussLemma = gaussLemmaThm{family.Add(registry.ProofEntry{
 					arg.TermAs[Int]("(Π_{k∈1 .. «h»(p)} «ε»(k)) * Π_{k∈1 .. «h»(p)} int_of_num(«s»(p, a, k))"),
 					"a product of products over a finite set is the product of the two products",
 					Unfold(int_product.IntProductDef),
-					By(finite, monoidal.Pointwise, int_real_lift.MonoidalMul)),
+					By(finite, monoidal.Pointwise, int_ring.MonoidalMul)),
 				Leg(
 					arg.TermAs[Int]("(-&1) ^ card(«aboveSegment») * Π_{k∈1 .. «h»(p)} int_of_num(«s»(p, a, k))"),
 					"the signs multiply to (−1)^μ, one −1 for each residue above h",
@@ -270,7 +270,7 @@ var GaussLemma = gaussLemmaThm{family.Add(registry.ProofEntry{
 						permutation[0],
 						permutation[1],
 						finite,
-						monoidal.Injection.Read(int_real_lift.MonoidalMul).At(embedding, leastResidue, range_),
+						monoidal.Injection.Read(int_ring.MonoidalMul).At(embedding, leastResidue, range_),
 						functions.ComposeApply.At(embedding, leastResidue),
 						int_product.IntProductDef)),
 				FinalLeg(
@@ -303,7 +303,7 @@ var GaussLemma = gaussLemmaThm{family.Add(registry.ProofEntry{
 					arg.TermAs[Int]("(Π_{k∈1 .. «h»(p)} &k) * Π_{k∈1 .. «h»(p)} &a"),
 					"a product of products over a finite set is the product of the two products",
 					Unfold(int_product.IntProductDef),
-					By(finite, monoidal.Pointwise, int_real_lift.MonoidalMul)),
+					By(finite, monoidal.Pointwise, int_ring.MonoidalMul)),
 				Leg(
 					arg.TermAs[Int]("factorial(«h»(p)) * Π_{k∈1 .. «h»(p)} &a"),
 					"the product of 1, …, h is h! read in ℤ",
@@ -339,7 +339,7 @@ var GaussLemma = gaussLemmaThm{family.Add(registry.ProofEntry{
 				powerSide,
 				signSide,
 				int_congruence.CongruentIffSameRem,
-				int_real_lift.MulSym.At(minusOnes, factorial),
+				int_ring.MulSym.At(minusOnes, factorial),
 				finite_field.CongruenceCancel.At(p, factorial, arg.TermAs[Int]("&a ^ «h»(p)"), minusOnes)))
 		counted := arg.Have(
 			"μ counts the k in 1 .. h above h: the products run over the segment, "+

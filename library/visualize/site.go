@@ -14,17 +14,24 @@ package visualize
 // data/family/<family>.json: its statement, its gloss, its stratum, what
 // it stands on and, for a theorem, the units it uses and those using it
 // (SiteFamily), and with them the family's gloss and its README's
-// introduction. A unit's page, data/proof/<family>.<Name>.json,
-// holds its layout alone (SitePage): which units are drawn, where, and
-// the edges between them. A unit is drawn on the pages of all that
-// stands on it, so its statement held once is held forty times fewer.
-// data/families.json is the family graph's layout (SiteFamilies).
+// introduction. A unit's page holds its layout alone (SitePage): which
+// units are drawn, where, and the edges between them. A unit is drawn on
+// the pages of all that stands on it, so its statement held once is held
+// forty times fewer. The pages of a family's units are held together, in
+// data/proof/<family>.json (SiteProofs), so that the site's files number
+// as its families do and not as its members: a host keeping the site
+// counts its files. data/families.json is the family graph's layout
+// (SiteFamilies).
 //
 // A unit the site is told to give a page of its own (Site.Own) has one
 // besides, member/<family>/<Name>.html: proof.html written for that
 // unit, with what the script paints on opening written in it as well
 // (ownpage.go). Every link the site writes to such a unit leads to that
-// page; proof.html naming it still draws it.
+// page; proof.html naming it still draws it. Every family has a page of
+// its own, family/<family>.html: index.html written for that family,
+// locked, with what the script writes of it in the sidebar written in
+// it as well (familypage.go). Every link the site writes to a family
+// leads there.
 //
 // A page is read at its path without ".html" (pageAddress), proof for
 // proof.html and the directory for index.html, the address the site is
@@ -52,8 +59,8 @@ import (
 )
 
 // The site's paths: its two pages, the family graph's layout, and the
-// directories of the families' files and of the units' pages, a file
-// there named by the family or the unit with ".json" after it.
+// directories of the families' files and of the pages of their units, a
+// file in each named by the family with ".json" after it.
 const (
 	siteFamiliesPage = "index.html"
 	siteProofPage    = "proof.html"
@@ -145,6 +152,11 @@ type SiteMember struct {
 	ProofStatement
 }
 
+// SiteProofs are the pages of a family's units, by the unit's name: the
+// file the site holds the family's units' pages in. A door call's unit
+// is under the call's name, a part of it under none.
+type SiteProofs map[string]*SitePage
+
 // SitePage is a unit's graph as its page holds it: the layout of
 // ProofGraph, and nothing a family's file says. Units are the units
 // drawn at any grain, in id order, and a node names its unit by its
@@ -223,6 +235,7 @@ type Site struct {
 	citers  map[string][]string
 
 	laidOut     sync.Once
+	laid        *SiteFamilies
 	families    []byte
 	familiesErr error
 }
@@ -351,15 +364,16 @@ func (s *Site) page(template string) []byte {
 	return []byte(strings.Replace(filled, pageSharedSlot, shared, 1))
 }
 
-// proofPage is a member's page (page) with its head's own lines and its
-// sidebar as written: proof.html's are its title alone and nothing, a
-// member's own page's are ownPage's. A template missing a slot is a
-// defect of the tree.
-func (s *Site) proofPage(head, side string) []byte {
-	filled := string(s.page(proofGraphTemplate))
-	for _, slot := range [][2]string{{proofHeadSlot, head}, {proofSideSlot, side}} {
+// filled is a page (page) with its head's own lines and its sidebar as
+// written: index.html's and proof.html's are their title alone and
+// nothing, a member's own page's are ownPage's and a family's own
+// page's familyPage's. A template missing a slot is a defect of the
+// tree.
+func (s *Site) filled(template, head, side string) []byte {
+	filled := string(s.page(template))
+	for _, slot := range [][2]string{{pageHeadSlot, head}, {pageSideSlot, side}} {
 		if strings.Count(filled, slot[0]) != 1 {
-			panic(fmt.Sprintf("visualize: the member's page holds %q %d times, not once", slot[0], strings.Count(filled, slot[0])))
+			panic(fmt.Sprintf("visualize: a page holds %q %d times, not once", slot[0], strings.Count(filled, slot[0])))
 		}
 		filled = strings.Replace(filled, slot[0], slot[1], 1)
 	}
@@ -378,15 +392,13 @@ func encode(v any) []byte {
 }
 
 // Paths are the paths of the site's files: the two pages, the family
-// graph's layout, every family's file and every unit's page, and the own
-// pages of the units the site is told to give one (Own).
+// graph's layout, every family's file, the pages of its units and its
+// own page, and the own pages of the units the site is told to give one
+// (Own).
 func (s *Site) Paths() []string {
 	paths := []string{siteFamiliesPage, siteProofPage, siteFamilies}
 	for _, f := range s.corpus.Families {
-		paths = append(paths, siteFamilyDir+f.Name+".json")
-	}
-	for _, u := range s.fold.units() {
-		paths = append(paths, siteProofDir+u+".json")
+		paths = append(paths, siteFamilyDir+f.Name+".json", siteProofDir+f.Name+".json", FamilyPage(f.Name))
 	}
 	for _, id := range slices.Sorted(maps.Keys(s.own)) {
 		paths = append(paths, MemberPage(id))
@@ -401,12 +413,12 @@ func (s *Site) Paths() []string {
 func (s *Site) File(path string) ([]byte, error) {
 	switch {
 	case path == siteFamiliesPage:
-		return s.page(familyGraphTemplate), nil
+		return s.filled(familyGraphTemplate, "<title>XuGo family graph</title>", ""), nil
 	case path == siteProofPage:
-		return s.proofPage("<title>XuGo proof graph</title>", ""), nil
+		return s.filled(proofGraphTemplate, "<title>XuGo proof graph</title>", ""), nil
 	case path == siteFamilies:
-		s.laidOut.Do(func() { s.families, s.familiesErr = s.layout() })
-		return s.families, s.familiesErr
+		_, err := s.layout()
+		return s.families, err
 	case strings.HasPrefix(path, siteFamilyDir) && strings.HasSuffix(path, ".json"):
 		f := s.fold.byFamily[strings.TrimSuffix(strings.TrimPrefix(path, siteFamilyDir), ".json")]
 		if f == nil {
@@ -418,11 +430,11 @@ func (s *Site) File(path string) ([]byte, error) {
 		}
 		return encode(family), nil
 	case strings.HasPrefix(path, siteProofDir) && strings.HasSuffix(path, ".json"):
-		target, err := s.fold.resolve(strings.TrimSuffix(strings.TrimPrefix(path, siteProofDir), ".json"))
-		if err != nil {
-			return nil, fmt.Errorf("%w: %v", ErrNoPage, err)
+		f := s.fold.byFamily[strings.TrimSuffix(strings.TrimPrefix(path, siteProofDir), ".json")]
+		if f == nil {
+			return nil, fmt.Errorf("%w: %s names no family", ErrNoPage, path)
 		}
-		return encode(sitePage(s.fold.draw(target, s.spread))), nil
+		return encode(s.proofs(f)), nil
 	case strings.HasPrefix(path, siteMemberDir):
 		id, ok := memberAt(path)
 		if !ok {
@@ -436,12 +448,34 @@ func (s *Site) File(path string) ([]byte, error) {
 			return nil, fmt.Errorf("%w: %s is drawn as %s, whose page it shares", ErrNoPage, id, u)
 		}
 		return s.ownPage(id)
+	case strings.HasPrefix(path, siteFamilyPageDir):
+		name, ok := familyAt(path)
+		if !ok {
+			break
+		}
+		f := s.fold.byFamily[name]
+		if f == nil {
+			return nil, fmt.Errorf("%w: %s names no family", ErrNoPage, path)
+		}
+		return s.familyPage(f)
 	}
 	return nil, fmt.Errorf("%w: %s", ErrNoPage, path)
 }
 
-// layout is the family graph's layout, encoded.
-func (s *Site) layout() ([]byte, error) {
+// layout is the family graph's layout, laid out once and kept encoded
+// as well, the file the site holds at data/families.json.
+func (s *Site) layout() (*SiteFamilies, error) {
+	s.laidOut.Do(func() {
+		s.laid, s.familiesErr = s.lay()
+		if s.familiesErr == nil {
+			s.families = encode(s.laid)
+		}
+	})
+	return s.laid, s.familiesErr
+}
+
+// lay lays the family graph out (Families) as the site holds it.
+func (s *Site) lay() (*SiteFamilies, error) {
 	g, err := Families(s.corpus)
 	if err != nil {
 		return nil, err
@@ -453,7 +487,7 @@ func (s *Site) layout() ([]byte, error) {
 			ProvedTheorems: n.ProvedTheorems, TheoremsOnCards: n.TheoremsOnCards, Definitions: len(n.Definitions),
 			Postulates: n.Postulates, Cards: n.Cards, X: n.X, Y: n.Y, W: n.W}
 	}
-	return encode(layout), nil
+	return &layout, nil
 }
 
 // family is what the site says of a family and of its units. A unit's
@@ -500,6 +534,50 @@ func (s *Site) family(f *index.Family) (*SiteFamily, error) {
 		family.Units = append(family.Units, unit)
 	}
 	return family, nil
+}
+
+// proofs are the pages of a family's units (SiteProofs), in the units'
+// order as the family's file lists them, drawn side by side, the
+// processors shared out among the units: a family of a hundred units
+// is drawn as fast as a few.
+func (s *Site) proofs(f *index.Family) SiteProofs {
+	var units []string
+	listed := map[string]bool{}
+	for _, m := range f.Members {
+		if u := s.fold.of(m.ID); !listed[u] {
+			listed[u] = true
+			units = append(units, u)
+		}
+	}
+	pages := make([]*SitePage, len(units))
+	work := make(chan int)
+	var drawers sync.WaitGroup
+	for range min(runtime.NumCPU(), len(units)) {
+		drawers.Go(func() {
+			for i := range work {
+				pages[i] = s.unitPage(units[i])
+			}
+		})
+	}
+	for i := range units {
+		work <- i
+	}
+	close(work)
+	drawers.Wait()
+	proofs := make(SiteProofs, len(units))
+	for i, u := range units {
+		name := s.fold.name(u)
+		if proofs[name] != nil {
+			panic(fmt.Sprintf("visualize: family %s has two units named %s", f.Name, name))
+		}
+		proofs[name] = pages[i]
+	}
+	return proofs
+}
+
+// unitPage is a unit's page: its graph's layout (SitePage).
+func (s *Site) unitPage(u string) *SitePage {
+	return sitePage(s.fold.draw(u, s.spread))
 }
 
 // sitePage is a graph's layout as its page holds it.

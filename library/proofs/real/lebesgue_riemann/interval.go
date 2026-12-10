@@ -19,6 +19,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/sigma_algebra"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -78,8 +79,10 @@ var LebesgueIntegralInterval = lebesgueIntegralIntervalThm{family.Add(registry.P
 			relativeCarrier := arg.Have(
 				"the interval is the carrier of its subspace",
 				"⋃«relativeTopology» = ⟦a, b⟧",
-				Simp(Fwd(topological_space.SubtopologySpace), Fwd(real_topology.RealSpace)),
-				BySets())
+				By(
+					topological_space.SubtopologySpaceOfSubset.At(realTopology, interval),
+					real_topology.RealSpace,
+					set_order.SubsetUniv))
 			arg.Do(Suffices(
 				MakeProp(arg.Term("∀c:real. lebesgue_measurable({x:real | c < f(x)})")),
 				"f is Lebesgue measurable when every upper level set {x | c < f(x)} is measurable",

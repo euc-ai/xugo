@@ -15,7 +15,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_places"
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -36,19 +35,11 @@ var etaleLiftsFinite = etaleLiftsFiniteThm{family.Add(registry.ProofEntry{
 		U *Expr[etaleChart],
 		object Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		line := geometric_curve.ReadGeometricOverLine(a, x)
+		M, G, closure := etale.Curve.Ambient, etale.Geometric, etale.Closure
 		ambient := a.TermAs[FieldOps[A]]("X.ambient")
-		G := a.TermAs[Set[A]]("«geometricField»")
 		fieldU := a.TermAs[Set[A]]("etale_chart_field(«separableField», U)")
-		closure := a.TermAs[Set[A]]("separable_closure(X.ambient, «geometricField»)")
 		extension := a.Have(
 			"the function field of U is a finite extension of the geometric "+
 				"function field inside M, and the separable closure is a subfield of M",
@@ -59,12 +50,10 @@ var etaleLiftsFinite = etaleLiftsFiniteThm{family.Add(registry.ProofEntry{
 				"subfield(X.ambient, separable_closure(X.ambient, «geometricField»))",
 			By(
 				M,
-				curveX.Subfield,
-				curveX.Smooth,
+				line.Subfield,
 				object,
-				geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t),
 				curve_etale_objects.EtaleChartIsCurve.Read(x).At(U),
-				curve_etale_objects.SeparableFieldOn.Read(x)))
+				etale.ClosureSubfield))
 		E, embeddingsDef := a.LetAs[Set[Fun[A, A]]](
 			"E",
 			"{σ:A → A | "+

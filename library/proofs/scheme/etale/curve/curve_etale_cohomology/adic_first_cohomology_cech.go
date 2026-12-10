@@ -1,6 +1,7 @@
 // adic_first_cohomology_cech.go — the l-adic first cohomology of the roots of
 // unity on the geometric curve is the l-adic limit of their first Čech
-// cohomology, compatibly with the Frobenius.
+// cohomology, compatibly with every automorphism of the separable closure that
+// keeps the two geometric charts.
 
 package curve_etale_cohomology
 
@@ -11,13 +12,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/derived_limit"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/adic_integers"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/sheaf_cech_comparison"
 	"github.com/euc-ai/xugo/library/proofs/category/site/sheaf_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_first_cohomology"
@@ -29,17 +29,18 @@ import (
 // AdicFirstCohomologyIsCech — for l prime to the characteristic, the l-adic
 // limit of the first Godement cohomology of the l^j-th roots of unity is the
 // l-adic limit of their first Čech cohomology through the comparisons level
-// by level, and the comparison carries the Frobenius on the one to the
-// Frobenius on the other. Both sides are towers (RootsCohomologyTower,
-// RootsOfUnityCechTower), each comparison is an
-// isomorphism commuting with the l-th power maps (FirstCohomologyIsCech), and
-// the roots of unity of level j, hence their cohomology, are killed by l^j
-// (SheafCohomologyTorsion), so the limit of the comparisons is an
-// isomorphism (AdicLimitLevelwiseIsomorphism); level by level the comparison
-// commutes with the Frobenius (RootsOfUnityComparisonFrobenius).
+// by level, and the comparison carries the action of an automorphism of the
+// separable closure that keeps the two geometric charts on the one to its
+// action on the other. Both sides are towers (RootsCohomologyTower,
+// RootsOfUnityCechTower), each comparison is an isomorphism commuting with the
+// l-th power maps (FirstCohomologyIsCech), and the roots of unity of level j,
+// hence their cohomology, are killed by l^j (SheafCohomologyTorsion), so the
+// limit of the comparisons is an isomorphism (AdicLimitLevelwiseIsomorphism);
+// level by level the comparison commutes with that action
+// (RootsOfUnityComparisonTransport).
 var AdicFirstCohomologyIsCech = adicFirstCohomologyIsCechThm{family.Add(registry.ProofEntry{
 	Name: "AdicFirstCohomologyIsCech",
-	Key:  "prop_6c55ecf00735efca",
+	Key:  "prop_5d59a2d5252e781b",
 	Build: family.Theorem(Statement{
 		Binders: "∀X:geometric_curve_on(A). ∀l:num.",
 		Hypotheses: []string{
@@ -54,9 +55,9 @@ var AdicFirstCohomologyIsCech = adicFirstCohomologyIsCechThm{family.Add(registry
 			"        set(num → " +
 			"            set(prod(num, num → prod(set(A), A → A)) → " +
 			"                prod(prod(set(A), prod(set(A), set(A))), prod(A → A, A))))). " +
-			"    «frobeniusExtends»(p) ∧ s ∈ «adicCohomology»(l, 1).carrier ⇒ " +
-			"    «comparisons»(l, «frobeniusOnAdicCohomology»(p, l, 1, s)) = " +
-			"    «frobeniusOnAdicFirst»(p, l, «comparisons»(l, s)))",
+			"    «chartAutomorphism»(p) ∧ s ∈ «adicCohomology»(l, 1).carrier ⇒ " +
+			"    «comparisons»(l, «transportOnAdicCohomology»(p, l, 1, s)) = " +
+			"    «transportOnAdicFirst»(p, l, «comparisons»(l, s)))",
 	}, func(a *Argument, x Fact, l *Expr[Nat], prime Fact) {
 		curveSite := a.Conjuncts(
 			curve_etale_site.CurveEtaleSite.Read(x),
@@ -65,10 +66,7 @@ var AdicFirstCohomologyIsCech = adicFirstCohomologyIsCechThm{family.Add(registry
 			"every object maps to the base by its inclusion alone",
 			"the function field of the base is the geometric field",
 			"the points of the base are the geometric closed points")
-		cover := a.Have(
-			"the étale site is a coverage",
-			"coverage(«etaleSite», «etaleCovers»)",
-			By(curveSite[0], cech_complex.DecomposableCoverageDef))
+		cover := curve_etale_site.EtaleSiteCoverage.Read(x)
 		conservative := curve_etale_site.EtalePlacesConservative.Read(x)
 		points := site_points.ConservativePointsArePoints.Read(conservative).AsFact()
 		positive := a.Have(
@@ -228,8 +226,14 @@ var AdicFirstCohomologyIsCech = adicFirstCohomologyIsCechThm{family.Add(registry
 						cover,
 						points,
 						curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(c.TermAs[Nat]("l ^ j")),
-						site.ModuleSiteSheafDef,
-						int_real_lift.IntegerRingCarrierUniversal,
+						At(
+							site.ModuleSheafPresheaf,
+							c.Term("int_ring"),
+							c.Term("«etaleSite»"),
+							c.Term("«etaleCovers»"),
+							c.Term("«roots»(l, j)"),
+							c.Term("«pullback»")),
+						int_ring.IntegerRingCarrierUniversal,
 						sections,
 						curveSite[1],
 						class,
@@ -262,8 +266,8 @@ var AdicFirstCohomologyIsCech = adicFirstCohomologyIsCechThm{family.Add(registry
 					a.Term("«cechStep»(l)"),
 					a.Term("λj:num. «comparison»(«roots»(l, j))"),
 					l)))
-		frobenius := a.Have(
-			"level by level the comparison carries the Frobenius to the Frobenius",
+		action := a.Have(
+			"level by level the comparison commutes with the action of an automorphism keeping the two charts",
 			Statement{
 				Binders: "∀p:permutation(A). " +
 					"∀s:(num → " +
@@ -271,11 +275,11 @@ var AdicFirstCohomologyIsCech = adicFirstCohomologyIsCechThm{family.Add(registry
 					"            set(prod(num, num → prod(set(A), A → A)) → " +
 					"                prod(prod(set(A), prod(set(A), set(A))), prod(A → A, A))))).",
 				Hypotheses: []string{
-					"«frobeniusExtends»(p)",
+					"«chartAutomorphism»(p)",
 					"s ∈ «adicCohomology»(l, 1).carrier",
 				},
-				Conclusion: "«comparisons»(l, «frobeniusOnAdicCohomology»(p, l, 1, s)) = " +
-					"«frobeniusOnAdicFirst»(p, l, «comparisons»(l, s))",
+				Conclusion: "«comparisons»(l, «transportOnAdicCohomology»(p, l, 1, s)) = " +
+					"«transportOnAdicFirst»(p, l, «comparisons»(l, s))",
 			},
 			Derive(func(c *Argument) {
 				p := c.FixAs[symmetric_group.Permutation[A]]("p")
@@ -283,13 +287,14 @@ var AdicFirstCohomologyIsCech = adicFirstCohomologyIsCechThm{family.Add(registry
 				given := c.Conjuncts(
 					c.Assume(),
 					"p is an automorphism of the separable closure",
-					"p is the Frobenius on the geometric field",
+					"which maps the first chart onto itself",
+					"and the second",
 					"s is a compatible sequence of classes")
 				levels := c.Have(
 					"each coordinate of s is a first Godement class",
 					"∀j:num. s(j) ∈ «godementLevel»(l, 1, j).carrier",
 					By(
-						given[2],
+						given[3],
 						At(
 							adic_integers.AdicLimitModuleDef, c.Term("«godementLevel»(l, 1)"), c.Term("«godementStep»(l, 1)")),
 						At(
@@ -298,7 +303,7 @@ var AdicFirstCohomologyIsCech = adicFirstCohomologyIsCechThm{family.Add(registry
 							c.Term("«godementStep»(l, 1)"),
 							c.Term("s"))))
 				pointwise := c.Have(
-					"at each level the comparison commutes with the Frobenius",
+					"at each level the comparison commutes with the transport along p",
 					"∀j:num. "+
 						"    «comparison»(«roots»(l, j), «transportOnCohomology»(p, «roots»(l, j), 1, s(j))) = "+
 						"    «transportOnFirst»(p, «roots»(l, j), «comparison»(«roots»(l, j), s(j)))",
@@ -309,8 +314,9 @@ var AdicFirstCohomologyIsCech = adicFirstCohomologyIsCechThm{family.Add(registry
 							By(
 								given[0],
 								given[1],
+								given[2],
 								levels.At(j),
-								RootsOfUnityComparisonFrobenius.Read(x).At(
+								RootsOfUnityComparisonTransport.Read(x).At(
 									d.TermAs[Nat]("l ^ j"), p, d.TermAs[godementClass]("s(j)"))))
 					}))
 				c.Show(
@@ -319,6 +325,6 @@ var AdicFirstCohomologyIsCech = adicFirstCohomologyIsCechThm{family.Add(registry
 			}))
 		a.Show(
 			"the limit of the comparisons is the isomorphism",
-			By(isomorphism, frobenius))
+			By(isomorphism, action))
 	}),
 })}

@@ -58,8 +58,7 @@ var CechCoordinateModule = cechCoordinateModuleThm{family.Add(registry.ProofEntr
 			By(
 				tuple,
 				site.ModulePresheafModule.Read(presheaf),
-				site.ModulePresheafSets.Read(presheaf),
-				site.SitePresheafDef,
+				site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)),
 				OverlapSourceObject.At(C, S, a.TermAs[Nat]("fst(t)"), t)))
 	}),
 })}
@@ -252,10 +251,7 @@ var CechCofaceLinear = cechCofaceLinearThm{family.Add(registry.ProofEntry{
 		presheaf, inMorphisms Fact,
 	) {
 		next := a.TermAs[Nat]("n + 1")
-		category := a.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef))
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
 		faces := a.Have(
 			"at a tuple of degree n + 1 the coordinate is evaluation at a face, which is linear",
 			Statement{
@@ -379,10 +375,7 @@ var cechDifferentialCofaces = cechDifferentialCofacesThm{family.Add(registry.Pro
 	) {
 		next := a.TermAs[Nat]("n + 1")
 		ring := site.ModulePresheafRing.Read(presheaf)
-		category := a.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef))
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
 		terms := CechDegreeSubmodule.At(R, C, F, res, S, next)
 		coordinates := a.TermAs[ModuleOps[B, Fun[overlapTuple, D]]]("«coordinates»")
 		cochains := a.TermAs[Set[Fun[overlapTuple, D]]]("site_cech_terms(C, F, res, S, n + 1)")
@@ -484,6 +477,60 @@ var cechDifferentialCofaces = cechDifferentialCofacesThm{family.Add(registry.Pro
 	}),
 })}
 
+// SiteCechComplexTerms — the terms of the Čech complex are the Čech
+// cochains, degree by degree: they are its record's terms.
+var SiteCechComplexTerms = siteCechComplexTermsThm{family.Add(registry.ProofEntry{
+	Name: "SiteCechComplexTerms",
+	Key:  "prop_8e9ff4c1b1b9250b",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀F:(A → module_ops(B, D)). " +
+			"∀res:(M → D → D). " +
+			"∀S:set(M).",
+		Conclusion: "«cech»(S).terms = site_cech_terms(C, F, res, S)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[B]],
+		C *Expr[CategoryOps[A, M]],
+		F *Arrow[A, ModuleOps[B, D]],
+		res *Arrow2[M, D, D],
+		S *Expr[Set[M]],
+	) {
+		a.Show(
+			"read the terms off the complex's record",
+			Simp(Fwd(SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Basic())
+	}),
+})}
+
+// SiteCechComplexDifferential — the differential of the Čech complex is the
+// alternating face sum: it is its record's differential.
+var SiteCechComplexDifferential = siteCechComplexDifferentialThm{family.Add(registry.ProofEntry{
+	Name: "SiteCechComplexDifferential",
+	Key:  "prop_e27c2b52fab481e6",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀F:(A → module_ops(B, D)). " +
+			"∀res:(M → D → D). " +
+			"∀S:set(M).",
+		Conclusion: "«cech»(S).d = site_cech_differential(R, C, F, S)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[B]],
+		C *Expr[CategoryOps[A, M]],
+		F *Arrow[A, ModuleOps[B, D]],
+		res *Arrow2[M, D, D],
+		S *Expr[Set[M]],
+	) {
+		a.Show(
+			"read the differential off the complex's record",
+			Simp(Fwd(SiteCechComplexDef), Fwd(chain_complex.ComplexDifferentialDef)),
+			Basic())
+	}),
+})}
+
 // SiteCechComplex — The Čech complex of a presheaf of modules on a family
 // of morphisms is a cochain complex, and under a decomposition its cochains
 // of degree p are the product of the sections over the components.
@@ -578,28 +625,21 @@ var SiteCechComplex = siteCechComplexThm{family.Add(registry.ProofEntry{
 								By(off))
 						})
 				}))
-			records := a.Conjuncts(
+			operations := a.Conjuncts(
 				a.Have(
-					"the complex carries the product's operations, the cochains "+
-						"as its terms and the alternating face sum as its differential",
+					"the complex carries the product's operations",
 					"«cech»(S).add = «coordinates».add ∧ "+
 						"«cech»(S).zero = «coordinates».zero ∧ "+
-						"«cech»(S).smul = «coordinates».smul ∧ "+
-						"«cech»(S).terms = site_cech_terms(C, F, res, S) ∧ "+
-						"«cech»(S).d = site_cech_differential(R, C, F, S)",
+						"«cech»(S).smul = «coordinates».smul",
 					Simp(
 						Fwd(SiteCechComplexDef),
 						Fwd(chain_complex.ComplexAddDef),
 						Fwd(chain_complex.ComplexZeroDef),
-						Fwd(chain_complex.ComplexSmulDef),
-						Fwd(chain_complex.ComplexTermsDef),
-						Fwd(chain_complex.ComplexDifferentialDef)),
+						Fwd(chain_complex.ComplexSmulDef)),
 					Basic()),
 				"the addition",
 				"the zero",
-				"the scaling",
-				"the terms",
-				"the differential")
+				"the scaling")
 			differential := a.Have(
 				"the differential is the alternating sum of the cofaces",
 				Statement{
@@ -616,11 +656,11 @@ var SiteCechComplex = siteCechComplexThm{family.Add(registry.ProofEntry{
 				By(
 					presheaf,
 					inMorphisms,
-					records[0],
-					records[1],
-					records[2],
-					records[3],
-					records[4],
+					operations[0],
+					operations[1],
+					operations[2],
+					SiteCechComplexTerms.At(R, C, F, res, S),
+					SiteCechComplexDifferential.At(R, C, F, res, S),
 					cechDifferentialCofaces))
 			a.Do(SplitConj(
 				Case(
@@ -684,18 +724,13 @@ var CechDifferentialCochain = cechDifferentialCochainThm{family.Add(registry.Pro
 			"the Čech complex is a cochain complex",
 			"cochain_complex(R, «cech»(S))",
 			By(presheaf, inMorphisms, SiteCechComplex.At(R, C, F, res, S)))
-		records := a.Have(
-			"its terms are the cochains and its differential the alternating face sum",
-			"«cech»(S).terms = site_cech_terms(C, F, res, S) ∧ "+
-				"«cech»(S).d = site_cech_differential(R, C, F, S)",
-			Simp(
-				Fwd(SiteCechComplexDef),
-				Fwd(chain_complex.ComplexTermsDef),
-				Fwd(chain_complex.ComplexDifferentialDef)),
-			Basic())
 		a.Show(
 			"the coboundary of a cochain complex lands one degree up",
-			By(cochain, records, cochain_complex.CochainCoboundaryIn.Read(complex).At(n, α)))
+			By(
+				cochain,
+				SiteCechComplexTerms.At(R, C, F, res, S),
+				SiteCechComplexDifferential.At(R, C, F, res, S),
+				cochain_complex.CochainCoboundaryIn.Read(complex).At(n, α)))
 	}),
 })}
 
@@ -745,21 +780,18 @@ var CechDifferentialAlternating = cechDifferentialAlternatingThm{family.Add(regi
 				presheaf,
 				inMorphisms,
 				a.Have(
-					"the complex carries the product's operations, the cochains "+
-						"as its terms and the alternating face sum as its differential",
+					"the complex carries the product's operations",
 					"«cech»(S).add = «coordinates».add ∧ "+
 						"«cech»(S).zero = «coordinates».zero ∧ "+
-						"«cech»(S).smul = «coordinates».smul ∧ "+
-						"«cech»(S).terms = site_cech_terms(C, F, res, S) ∧ "+
-						"«cech»(S).d = site_cech_differential(R, C, F, S)",
+						"«cech»(S).smul = «coordinates».smul",
 					Simp(
 						Fwd(SiteCechComplexDef),
 						Fwd(chain_complex.ComplexAddDef),
 						Fwd(chain_complex.ComplexZeroDef),
-						Fwd(chain_complex.ComplexSmulDef),
-						Fwd(chain_complex.ComplexTermsDef),
-						Fwd(chain_complex.ComplexDifferentialDef)),
+						Fwd(chain_complex.ComplexSmulDef)),
 					Basic()),
+				SiteCechComplexTerms.At(R, C, F, res, S),
+				SiteCechComplexDifferential.At(R, C, F, res, S),
 				cochain,
 				cechDifferentialCofaces.At(R, C, F, res, S, n, u)))
 	}),

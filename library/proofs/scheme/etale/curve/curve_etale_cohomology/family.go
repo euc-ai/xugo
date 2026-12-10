@@ -103,28 +103,14 @@ var family = registry.NewFamily(
 		"    «comparison»(«roots»(l, j), s(j))"},
 	// The class in degree zero of the Godement cochain a section of G over the curve augments to.
 	{Name: "sectionClass", Text: "λG:(prod(set(A), prod(set(A), set(A))) → module_ops(int, A)). " +
-		"    coset_map(«godement»(G, «geometricBase»).add, " +
-		"        coboundaries(«godement»(G, «geometricBase»), 0)) ∘ " +
-		"    (λs:A. λm:num. " +
-		"        COND(m = 0, " +
-		"            godement_unit(int_ring, " +
-		"                «etaleSite», " +
-		"                «places», " +
-		"                «placeLifts», " +
-		"                «liftImage», " +
-		"                G, " +
-		"                «pullback», " +
-		"                «geometricBase», " +
-		"                s), " +
-		"            godement_module(int_ring, " +
-		"                «etaleSite», " +
-		"                «places», " +
-		"                «placeLifts», " +
-		"                «liftImage», " +
-		"                G, " +
-		"                «pullback», " +
-		"                m, " +
-		"                «geometricBase»).zero))"},
+		"    godement_section_class(int_ring, " +
+		"        «etaleSite», " +
+		"        «places», " +
+		"        «placeLifts», " +
+		"        «liftImage», " +
+		"        G, " +
+		"        «pullback», " +
+		"        «geometricBase»)"},
 	// The cohomology of the units at the curve in degree n.
 	{Name: "unitsCohomology", Text: "λn:num. «cohomology»(etale_units(«separableField»), n)"},
 	// The maps of Godement complexes at the curve the Kummer sequence of level n induces, and its
@@ -182,7 +168,7 @@ var family = registry.NewFamily(
 	// The inverse limit over j of the cohomology in degree n of the l^j-th roots of unity, and the automorphism on it.
 	{Name: "adicCohomology", Text: "λl:num. λn:num. " +
 		"    adic_limit_module(«godementLevel»(l, n), «godementStep»(l, n))"},
-	{Name: "frobeniusOnAdicCohomology", Text: "λp:permutation(A). " +
+	{Name: "transportOnAdicCohomology", Text: "λp:permutation(A). " +
 		"λl:num. " +
 		"λn:num. " +
 		"λs:(num → " +

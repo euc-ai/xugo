@@ -12,44 +12,6 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// CohomologyZeroCocycleNaturality — a cochain map carries the degree-zero
-// class of a cocycle u to the degree-zero class of its image f(0, u): the
-// map on cohomology at a coset representative, read at degree zero.
-var CohomologyZeroCocycleNaturality = cohomologyZeroCocycleNaturalityThm{family.Add(registry.ProofEntry{
-	Name: "CohomologyZeroCocycleNaturality", Key: "prop_1c7c54fdb780fee4",
-	Build: family.Theorem(Statement{
-		Binders: "∀R:ring_ops(A). ∀Q:complex_ops(A, B). ∀P:complex_ops(A, C). ∀f:(num → B → C). ∀u:B.",
-		Hypotheses: []string{
-			"cochain_complex(R, Q)",
-			"cochain_complex(R, P)",
-			"cochain_map(R, Q, P, f)",
-			"u ∈ cocycles(Q, 0)",
-		},
-		Conclusion: "cohomology_map(P, f, 0, «from»(u)) = «to»(f(0, u))",
-		Abbrev: Abbrev{
-			{Name: "from", Text: "coset_map(Q.add, coboundaries(Q, 0))"},
-			{Name: "to", Text: "coset_map(P.add, coboundaries(P, 0))"},
-		},
-	}, func(
-		a *Argument,
-		R *Expr[RingOps[A]],
-		Q *Expr[chain_complex.ComplexOps[A, B]],
-		P *Expr[chain_complex.ComplexOps[A, C]],
-		f *Arrow2[Nat, B, C],
-		u *Expr[B],
-		source, target, mapFact, cocycle Fact,
-	) {
-		a.Show(
-			"the map of cohomology carries the degree-zero cocycle class to the class of its image",
-			Simp(Fwd(group.CosetMapDef)),
-			By(
-				target,
-				mapFact,
-				cocycle,
-				At(cochain_complex.CohomologyMapCoset.Read(source), P, f, a.TermAs[Nat]("0"), u)))
-	}),
-})}
-
 // cohomologyZeroInducedValue — a map induced on degree-zero cohomology classes
 // takes the class of a cocycle u to p(u): the class of a degree-zero cocycle
 // is the singleton of u.
@@ -158,7 +120,7 @@ var CohomologyZeroEvaluationNaturality = cohomologyZeroEvaluationNaturalityThm{f
 		image := a.Have(
 			"the map on cohomology sends this class to the class of the image",
 			"cohomology_map(P, f, 0, s) = «to»(f(0, u))",
-			By(source, target, maps, rep, At(CohomologyZeroCocycleNaturality, R, Q, P, f, u)))
+			By(source, target, maps, rep, cochain_complex.DegreeZeroClassImage.At(R, Q, P, f, u)))
 		left := a.Have(
 			"evaluating the image class evaluates its cocycle",
 			"induced_map(q, cohomology_map(P, f, 0, s)) = q(f(0, u))",

@@ -153,13 +153,7 @@ var PointPreservesOverlapDecomposition = pointPreservesOverlapDecompositionThm{f
 			"the point is a copresheaf",
 			"site_copresheaf(C,P,a)",
 			By(site_points.FilteringFunctor.Read(site_points.SitePointFiltering.Read(point))))
-		laws := b.Conjuncts(
-			b.Unfolded(cop, site_points.SiteCopresheafDef),
-			"the category",
-			"pushforward",
-			"identity law",
-			"composition law")
-		pushforward := laws[1]
+		pushforward := site_points.CopresheafPushes.Read(cop).AsFact()
 		decomp := b.Conjuncts(
 			b.Unfolded(overlapDecomposition, cech_complex.OverlapDecompositionDef),
 			"each component is an overlap tuple",
@@ -355,13 +349,8 @@ var equalLiftTuplesCommonPull = equalLiftTuplesCommonPullThm{family.Add(registry
 			"a lift exists",
 			"common neighbourhoods",
 			"equalizers")
-		cop := b.Conjuncts(
-			b.Unfolded(point[0], site_points.SiteCopresheafDef),
-			"the category",
-			"pushforward",
-			"identities",
-			"composition")
-		siteCategory, compositionLaw := cop[0], cop[3]
+		siteCategory := site_points.CopresheafCategory.Read(point[0])
+		compositionLaw := site_points.CopresheafCompose.Read(point[0]).AsFact()
 		composite := category.CompositeMorphism.Read(siteCategory).AsFact()
 		assoc := category.Assoc.Read(siteCategory).AsFact()
 		Wt, Wu := b.TermAs[A]("overlap_source(C,t)"), b.TermAs[A]("overlap_source(C,u)")
@@ -612,12 +601,8 @@ var componentLiftUnique = componentLiftUniqueThm{family.Add(registry.ProofEntry{
 			"the two components are overlap tuples",
 			"t ∈ overlap_tuples(C,S,n) ∧ u ∈ overlap_tuples(C,S,n)",
 			BySets(firstComponent, secondComponent, base[0]))
-		cat := b.Have(
-			"the site has a category",
-			"category(C)",
-			By(
-				site_points.FilteringFunctor.Read(site_points.SitePointFiltering.Read(point)),
-				site_points.SiteCopresheafDef.At(C, P, a)))
+		cat := site_points.CopresheafCategory.Read(
+			site_points.FilteringFunctor.Read(site_points.SitePointFiltering.Read(point)))
 		r, s, z, span := b.Obtain3As[M, M, Z](
 			"find a common pointed refinement of both representatives",
 			"∃r s:M. ∃z:Z. "+

@@ -13,7 +13,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -48,18 +47,8 @@ var PlaceLiftCentre = placeLiftCentreThm{family.Add(registry.ProofEntry{
 		x *Arrow[A, A],
 		lift Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
-		algebraicallyClosed := curveX.Closed
-		functionsSubfield := curveX.Subfield
-		smooth := curveX.Smooth
+		line := geometric_curve.ReadGeometricOverLine(a, curveFact)
+		t := line.Coordinate
 		F := a.TermAs[FieldOps[A]]("«separableField»")
 		functions := a.TermAs[Set[A]]("etale_chart_field(«separableField», U)")
 		preimage := a.TermAs[Set[A]]("«preimage»")
@@ -85,15 +74,12 @@ var PlaceLiftCentre = placeLiftCentreThm{family.Add(registry.ProofEntry{
 			"t lies in the base's first chart and its inverse in the second",
 			"X.coordinate ∈ «geometricChart0» ∧ X.ambient.inv(X.coordinate) ∈ «geometricChart1»",
 			By(
-				algebraicallyClosed,
-				functionsSubfield,
-				smooth,
-				geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t),
+				line.Biaffine,
 				At(
 					lattice_pair.BiaffineDef.Inst[A](),
 					a.TermAs[RingOps[A]]("restrict_ring(«geometricRing», «geometricOverlap»)"),
-					a.TermAs[Set[A]]("«geometricChart0»"),
-					a.TermAs[Set[A]]("«geometricChart1»"),
+					line.Chart0,
+					line.Chart1,
 					t,
 					a.TermAs[A]("«geometricFunctionField».inv(X.coordinate)"))))
 		lifted := a.Conjuncts(

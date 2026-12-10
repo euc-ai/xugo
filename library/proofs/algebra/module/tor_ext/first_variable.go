@@ -7,6 +7,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
+	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/resolution"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
@@ -289,7 +290,7 @@ var ExtMapLeftHom = extMapLeftHomThm{family.Add(registry.ProofEntry{
 					CanonicalHomComplex))
 			a.Show(
 				"a cochain map induces a homomorphism between the cohomology modules, which are the Ext modules",
-				Simp(Fwd(ExtModuleDef), Fwd(ExtMapLeftDef), Fwd(cochain_complex.CohomologyModuleDef)),
+				Simp(Fwd(ExtModuleDef), Fwd(ExtMapLeftDef)),
 				By(cochain_complex.CohomologyMapHom, complexes, cochain))
 		}),
 })}
@@ -376,6 +377,7 @@ var ExtMapLeftIdentity = extMapLeftIdentityThm{family.Add(registry.ProofEntry{
 						By(
 							fixes,
 							modules,
+							module.RingOn,
 							free_module.HomPrecomposeCongruence.At(R, N, generators,
 								b.TermAs[Fun2[Fun[Set[Prod[Nat, Prod[A, B]]], A], Set[Prod[Nat, Prod[A, B]]], A]](
 									"canonical_map(R, M, M, λu:B. u, k)"),
@@ -583,7 +585,12 @@ var ExtMapLeftCompose = extMapLeftComposeThm{family.Add(registry.ProofEntry{
 							"    canonical_resolution_terms(R, M, k), "+
 							"    λa:(set(prod(num, prod(A, B))) → A). "+
 							"        canonical_map(R, L, K, g, k, canonical_map(R, M, L, f, k, a)))",
-						By(moduleN, fHom, gHom, free_module.HomPrecomposeCongruence, resolution.CanonicalMapCompose))
+						By(
+							module.RingOn.Read(moduleN),
+							fHom,
+							gHom,
+							free_module.HomPrecomposeCongruence,
+							resolution.CanonicalMapCompose))
 					b.Show(
 						"and the transpose of a composite of linear maps is "+
 							"the composite of their transposes in the other order",
@@ -591,7 +598,7 @@ var ExtMapLeftCompose = extMapLeftComposeThm{family.Add(registry.ProofEntry{
 						By(
 							moduleN,
 							function,
-							linearF,
+							b.Unfolded(linearF, module_homomorphism.ModuleHomomorphismDef),
 							linearG,
 							Where(
 								free_module.HomPrecomposeCompose,

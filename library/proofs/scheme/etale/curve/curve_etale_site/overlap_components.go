@@ -17,7 +17,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/pointed_presheaf"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -62,11 +61,9 @@ var OverlapComponents = overlapComponentsThm{family.Add(registry.ProofEntry{
 		p *Expr[Nat],
 		finite, members Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		ambient, t := curveX.Ambient, curveX.Coordinate
-		site0 := a.TermAs[FieldOps[A]]("«separableField»")
-		X := a.TermAs[Set[A]]("«geometricChart0»")
-		Y := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		ambient := etale.Curve.Ambient
+		F, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 		C := a.TermAs[category.CategoryOps[etaleChart, etaleArrow]]("«etaleSite»")
 		image := a.TermAs[Fun2[etaleArrow, etalePoint, etalePoint]]("etale_point_image")
 		zero := a.Ctx().Nat(0)
@@ -125,13 +122,6 @@ var OverlapComponents = overlapComponentsThm{family.Add(registry.ProofEntry{
 				I1, secondIdeal := b.LetAs[Set[A]]("I₁", "snd(snd(y(0))) ∩ «geometricChart1»")
 				fibre := b.TermAs[Fun[etaleChart, Set[etalePoint]]]("«fibre»(I₀, I₁)")
 				covers := b.TermAs[Fun[etaleChart, Set[Set[etaleArrow]]]]("«etaleCovers»")
-				setup := b.Have(
-					"the ambient field of the site is a field and the site a category",
-					"field_on(«separableField») ∧ category(«etaleSite»)",
-					By(
-						ambient,
-						curve_etale_objects.EtaleSiteCategory.Read(x),
-						curve_etale_objects.SeparableFieldOn.Read(x)))
 				kept := b.Have(
 					"every given point cuts out, in the base's charts, the ideals the first one does",
 					Statement{
@@ -159,12 +149,13 @@ var OverlapComponents = overlapComponentsThm{family.Add(registry.ProofEntry{
 							BySets(
 								firstIdeal,
 								secondIdeal,
-								setup,
+								etale.Field,
+								etale.Category,
 								arrows,
 								curve_etale_objects.EtalePointImageBase.At(
-									site0, t, X, Y, member, c.TermAs[etalePoint]("snd(y(j))")),
+									F, t, chart0, chart1, member, c.TermAs[etalePoint]("snd(y(j))")),
 								curve_etale_objects.EtalePointImageBase.At(
-									site0, t, X, Y, first, c.TermAs[etalePoint]("snd(y(0))"))))
+									F, t, chart0, chart1, first, c.TermAs[etalePoint]("snd(y(0))"))))
 					}))
 				first := b.Have(
 					"the first given point is a closed point of the source of its member that cuts out the two ideals",
@@ -281,10 +272,11 @@ var OverlapComponents = overlapComponentsThm{family.Add(registry.ProofEntry{
 							BySets(
 								firstIdeal,
 								secondIdeal,
-								setup,
+								etale.Field,
+								etale.Category,
 								leg,
 								curve_etale_objects.EtalePointImageBase.At(
-									site0, t, X, Y, c.TermAs[etaleArrow]("snd(snd(c', 0))"), otherPoint)))
+									F, t, chart0, chart1, c.TermAs[etaleArrow]("snd(snd(c', 0))"), otherPoint)))
 						c.Show(
 							"and the component and the point over the two ideals are unique",
 							BySets(cuts, over[0], over[1], over[2], lifted))

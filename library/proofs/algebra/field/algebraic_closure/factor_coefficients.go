@@ -12,7 +12,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -55,7 +54,7 @@ var MonicCoefficientsFromRoots = monicCoefficientsFromRootsThm{family.Add(regist
 		one := a.TermAs[A]("M.one")
 		carrier := a.TermAs[Set[A]]("M.carrier")
 		ring := field.RingOn.Read(M)
-		domain := integral_domain.FieldIntegralDomain.Read(M)
+		domain := field.FieldIntegralDomain.Read(M)
 		ΩRing := a.Have(
 			"Ω is a ring under M's operations",
 			"comm_ring_on(restrict_ring(field_ring(M), Ω))",

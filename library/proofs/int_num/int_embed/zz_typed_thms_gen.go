@@ -12,6 +12,18 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+type addPowOneThm struct{ entry *registry.ProofEntry }
+
+func (th addPowOneThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th addPowOneThm) DepName() string { return th.entry.Name }
+
+func (th addPowOneThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th addPowOneThm) At(n Typed[Nat]) Fact {
+	return At(th.entry, n)
+}
+
 type archimedeanThm struct{ entry *registry.ProofEntry }
 
 func (th archimedeanThm) Entry() *registry.ProofEntry { return th.entry }
@@ -102,18 +114,6 @@ func (th forallNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th forallNonnegThm) At(P Typed[Set[Int]]) Fact {
 	return At(th.entry, P)
-}
-
-type imageThm struct{ entry *registry.ProofEntry }
-
-func (th imageThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th imageThm) DepName() string { return th.entry.Name }
-
-func (th imageThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th imageThm) At(x Typed[Int]) Fact {
-	return At(th.entry, x)
 }
 
 type intIntervalSizeThm struct{ entry *registry.ProofEntry }

@@ -71,9 +71,16 @@ chapter builds its homotopies of edges.
 | member | statement |
 |---|---|
 | `SubSimplicialSetDef` | `sub_simplicial_set(X, Y)` ⇔ `Y(n) ⊆ X.simplices(n)`, closed under the faces and the degeneracies of `X` |
+| `SubSimplicialSetIn` | for any record `X`, a simplex of a sub-simplicial set `Y` is a simplex of `X`, `Y(n) ⊆ X.simplices(n)`: the definition's first clause |
 | `RestrictSimplicialSetDef` | `restrict_simplicial_set(X, Y) = mk_simplicial(Y, X.d, X.s)`: the simplices `Y` with the faces and degeneracies of `X` |
 | `SubSimplicialSet` | a sub-simplicial set `Y` of a simplicial set `X` is a simplicial set under the restricted maps, `simplicial_set(restrict_simplicial_set(X, Y))`: the two closures are its own, and each identity holds of a simplex of `Y` because it lies in `X`, where the axiom states it |
 | `SubSimplicialSetRefl` | a simplicial set is a sub-simplicial set of itself, `sub_simplicial_set(X, X.simplices)`: `X.simplices(n) ⊆ X.simplices(n)`, and the two closures are the closure axioms `FaceIn` and `DegeneracyIn`, the definition passed as a premise |
+| `RestrictSimplicialSetWhole` | restricting a record of simplices, faces and degeneracies to all of its simplices gives it back, simplicial set or not: `restrict_simplicial_set(X, X.simplices) = X` |
+| `SimplicialSubsetDef` | `simplicial_subset(X, Y)` ⇔ `sub_simplicial_set(X, Y.simplices)` ∧ `Y = restrict_simplicial_set(X, Y.simplices)`: `Y` is a simplicial subset of `X` with the faces and degeneracies of `X` — a structure |
+| `SimplicialSubsetClosed`, `SimplicialSubsetRestriction` | its two axioms: the simplices of `Y` are a sub-simplicial set of `X`; `Y` is `X` restricted to them |
+| `SimplicialSubsetFacesDegeneracies` | a simplicial subset has the faces and the degeneracies of `X`, `Y.d = X.d ∧ Y.s = X.s`: it is `X` restricted to its simplices, and the restriction keeps the maps of `X` |
+| `SimplicialSubsetSimplicial` | a simplicial subset of a simplicial set is a simplicial set, `simplicial_set(X) ∧ simplicial_subset(X, Y) ⇒ simplicial_set(Y)`: its simplices are a sub-simplicial set of `X`, a simplicial set under the restricted maps by `SubSimplicialSet`, and `Y` is that restriction |
+| `SubSimplicialSetTrans` | `simplicial_subset` is transitive: `simplicial_subset(X, Y) ∧ simplicial_subset(Y, Z) ⇒ simplicial_subset(X, Z)`; `Y` has the faces and degeneracies of `X` (`SimplicialSubsetFacesDegeneracies`), so `Z` is closed under them and lies in `X`, and restricting `X` to its simplices is restricting `Y` |
 | `SubSimplicialSetInter` | for any record `X`, with no simplicial structure assumed, the intersection of two sub-simplicial sets is one: a simplex of both has its faces and degeneracies in both, and the inclusion into `X` is either one's — each case one set close |
 | `SimplicialMap` | `simplicial_map(X, Y, F)` ⇔ both structures, `F(n)` carries `X.simplices(n)` into `Y.simplices(n)`, and commutes with the faces and the degeneracies — a structure |
 | `MapSource`, `MapTarget`, `MapIn`, `MapFace`, `MapDegeneracy` | its five axioms |

@@ -13,6 +13,18 @@ import (
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
+type absLessEqIffPowTwoLessEqThm struct{ entry *registry.ProofEntry }
+
+func (th absLessEqIffPowTwoLessEqThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th absLessEqIffPowTwoLessEqThm) DepName() string { return th.entry.Name }
+
+func (th absLessEqIffPowTwoLessEqThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th absLessEqIffPowTwoLessEqThm) At(x, y Typed[Int]) Fact {
+	return At(th.entry, x, y)
+}
+
 type intPowDefThm struct{ entry *registry.ProofEntry }
 
 func (th intPowDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -101,18 +113,6 @@ func (th powAddThm) At(x Typed[Int], m, n Typed[Nat]) Fact {
 	return At(th.entry, x, m, n)
 }
 
-type powBridgeThm struct{ entry *registry.ProofEntry }
-
-func (th powBridgeThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th powBridgeThm) DepName() string { return th.entry.Name }
-
-func (th powBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th powBridgeThm) At(x Typed[Int], n Typed[Nat]) Fact {
-	return At(th.entry, x, n)
-}
-
 type powClausesThm struct{ entry *registry.ProofEntry }
 
 func (th powClausesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -123,6 +123,30 @@ func (th powClausesThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th powClausesThm) At(x Typed[Int]) Fact {
 	return At(th.entry, x)
+}
+
+type powNonnegThm struct{ entry *registry.ProofEntry }
+
+func (th powNonnegThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powNonnegThm) DepName() string { return th.entry.Name }
+
+func (th powNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powNonnegThm) At(x Typed[Int], n Typed[Nat]) Fact {
+	return At(th.entry, x, n)
+}
+
+type powPosThm struct{ entry *registry.ProofEntry }
+
+func (th powPosThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powPosThm) DepName() string { return th.entry.Name }
+
+func (th powPosThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powPosThm) At(x Typed[Int], n Typed[Nat]) Fact {
+	return At(th.entry, x, n)
 }
 
 type powPowThm struct{ entry *registry.ProofEntry }
@@ -137,6 +161,30 @@ func (th powPowThm) At(x Typed[Int], m, n Typed[Nat]) Fact {
 	return At(th.entry, x, m, n)
 }
 
+type powTwoThm struct{ entry *registry.ProofEntry }
+
+func (th powTwoThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powTwoThm) DepName() string { return th.entry.Name }
+
+func (th powTwoThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powTwoThm) At(x Typed[Int]) Fact {
+	return At(th.entry, x)
+}
+
+type powTwoNonnegThm struct{ entry *registry.ProofEntry }
+
+func (th powTwoNonnegThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powTwoNonnegThm) DepName() string { return th.entry.Name }
+
+func (th powTwoNonnegThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powTwoNonnegThm) At(x Typed[Int]) Fact {
+	return At(th.entry, x)
+}
+
 type powTwoNonzeroThm struct{ entry *registry.ProofEntry }
 
 func (th powTwoNonzeroThm) Entry() *registry.ProofEntry { return th.entry }
@@ -147,4 +195,16 @@ func (th powTwoNonzeroThm) AsFact() Fact { return proof.NamedFact(th) }
 
 func (th powTwoNonzeroThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
+}
+
+type squareOfAbsThm struct{ entry *registry.ProofEntry }
+
+func (th squareOfAbsThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th squareOfAbsThm) DepName() string { return th.entry.Name }
+
+func (th squareOfAbsThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th squareOfAbsThm) At(x Typed[Int]) Fact {
+	return At(th.entry, x)
 }

@@ -12,7 +12,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/etale_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_away"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
@@ -55,25 +54,11 @@ var EtaleSiteIsBasis = etaleSiteIsBasisThm{family.Add(registry.ProofEntry{
 			"                X.coordinate)) ∈ " +
 			"        «etaleSite».objects)",
 	}, func(arg *Argument, x Fact, B *Expr[Set[A]], subring, etale Fact) {
-		curveX := smooth_curve.ReadGeometricCurve(arg, x)
-		t := curveX.Coordinate
 		base := readCurveBase(arg, x)
-		siteField := base.field
-		ringF := arg.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		chart0 := arg.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := arg.TermAs[Set[A]]("«geometricChart1»")
-		overlap := arg.TermAs[Set[A]]("«geometricOverlap»")
+		siteField, ringF, t := base.Field, base.Ring, base.Coordinate
+		chart0, chart1, overlap := base.Chart0, base.Chart1, base.Overlap
 		inverse := arg.TermAs[A]("«separableField».inv(X.coordinate)")
 		identity := arg.TermAs[Fun[A, A]]("λx:A. x")
-		glued := arg.Have(
-			"the base is a biaffine triple in the separable field",
-			"«geometricOverlap» ⊆ «separableField».carrier ∧ "+
-				"biaffine(restrict_ring(field_ring(«separableField»), «geometricOverlap»), "+
-				"    «geometricChart0», "+
-				"    «geometricChart1», "+
-				"    X.coordinate, "+
-				"    «separableField».inv(X.coordinate))",
-			By(curve_etale_objects.GeometricBaseBiaffine.Read(x)))
 		charts := arg.Have(
 			"its rings are subrings, the overlap holding 1/t and the first chart, which it is with t inverted",
 			"subring(field_ring(«separableField»), «geometricChart0») ∧ "+
@@ -85,7 +70,7 @@ var EtaleSiteIsBasis = etaleSiteIsBasisThm{family.Add(registry.ProofEntry{
 				"«geometricOverlap» = "+
 				"ring_away(field_ring(«separableField»), «geometricChart1», «separableField».inv(X.coordinate))",
 			By(
-				glued,
+				base.Biaffine,
 				At(Read(invertible_lattice_pair.ChartRingsInField, siteField), chart0, chart1, overlap, t),
 				At(Read(smooth_curve.ChartOverlap, siteField), chart0, chart1, overlap, t),
 				At(Read(smooth_curve.BiaffineFieldSwap, siteField), chart0, chart1, overlap, t),

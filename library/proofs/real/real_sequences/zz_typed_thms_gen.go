@@ -673,6 +673,30 @@ func (th monotoneBoundedConvergentThm) At(a Typed[Fun[Nat, Real]], B Typed[Real]
 	return At(th.entry, a, B)
 }
 
+type powerRatioBoundThm struct{ entry *registry.ProofEntry }
+
+func (th powerRatioBoundThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powerRatioBoundThm) DepName() string { return th.entry.Name }
+
+func (th powerRatioBoundThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powerRatioBoundThm) At(k, m Typed[Nat]) Fact {
+	return At(th.entry, k, m)
+}
+
+type powerRatioSmallThm struct{ entry *registry.ProofEntry }
+
+func (th powerRatioSmallThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th powerRatioSmallThm) DepName() string { return th.entry.Name }
+
+func (th powerRatioSmallThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th powerRatioSmallThm) At(k Typed[Nat], D, δ Typed[Real]) Fact {
+	return At(th.entry, k, D, δ)
+}
+
 type powerTendsToZeroThm struct{ entry *registry.ProofEntry }
 
 func (th powerTendsToZeroThm) Entry() *registry.ProofEntry { return th.entry }

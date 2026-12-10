@@ -1972,10 +1972,7 @@ var IrreducibleFactorExists = irreducibleFactorExistsThm{family.Add(registry.Pro
 					degrees := b.Have(
 						"the degrees of the two nonzero factors add to q's degree",
 						"polynomial_degree(q) = polynomial_degree(u) + polynomial_degree(v)",
-						By(
-							nonzero,
-							factored,
-							polynomial.DegreeMul.Read(integral_domain.FieldIntegralDomain.Read(fieldOn)).At(u, v)))
+						By(nonzero, factored, polynomial.DegreeMul.Read(field.FieldIntegralDomain.Read(fieldOn)).At(u, v)))
 					smaller := b.Have(
 						"both degrees are positive, so u has positive degree below n",
 						"0 < polynomial_degree(u) ∧ polynomial_degree(u) < n",
@@ -2616,7 +2613,7 @@ var PseudoRemainderDivides = pseudoRemainderDividesThm{family.Add(registry.Proof
 						dividesR,
 						gOver,
 						below,
-						DividesDegree.Read(integral_domain.FieldIntegralDomain.Read(fieldOn)).AsFact().At(g, r),
+						DividesDegree.Read(field.FieldIntegralDomain.Read(fieldOn)).AsFact().At(g, r),
 						polynomial.DegreeBelow.At(b.TermAs[A]("F.zero"), proof.InhabitFrom(r, below)),
 						nat_order.NotLessEq))
 			})

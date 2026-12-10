@@ -14,7 +14,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/polynomial_quotient"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -374,7 +373,7 @@ var FiniteConstantsBound = finiteConstantsBoundThm{family.Add(registry.ProofEntr
 				degree,
 				nonzero,
 				XPowerMinusXOver.Read(field.RingOn.Read(M)).At(exponent),
-				polynomial_roots.RootBound.Read(integral_domain.FieldIntegralDomain.Read(M)).At(H)))
+				polynomial_roots.RootBound.Read(field.FieldIntegralDomain.Read(M)).At(H)))
 	}),
 })}
 

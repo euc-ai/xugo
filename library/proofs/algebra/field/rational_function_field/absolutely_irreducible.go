@@ -12,7 +12,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/function_field"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -330,7 +329,7 @@ var AbsolutelyIrreducibleRegular = absolutelyIrreducibleRegularThm{family.Add(re
 				fMonic,
 				fOver,
 				polynomial.PolynomialOverMono.At(zero, polynomials, rational, f),
-				polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(M))))
+				polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(M))))
 		between := a.Have(
 			"f is the minimal polynomial of z over every field between k(t) and k̄(t)",
 			Statement{
@@ -369,7 +368,7 @@ var AbsolutelyIrreducibleRegular = absolutelyIrreducibleRegularThm{family.Add(re
 						spec,
 						eInBar,
 						polynomial.PolynomialOverMono.At(zero, E, rationalBar, g),
-						polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(M))))
+						polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(M))))
 				upper := b.Have(
 					"g has degree at most that of f",
 					"polynomial_degree(minimal_polynomial(M, E, z)) ≤ polynomial_degree(«f»)",

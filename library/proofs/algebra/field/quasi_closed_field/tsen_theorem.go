@@ -19,7 +19,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/homogeneous_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
@@ -1068,7 +1067,7 @@ var TsenTheorem = tsenTheoremThm{family.Add(registry.ProofEntry{
 						rationalRecord,
 						cleared,
 						field.FieldRingDef.At(rationals),
-						integral_domain.FieldIntegralDomain.At(rationals),
+						field.FieldIntegralDomain.At(rationals),
 						polynomial_encoding.PolynomialMultipleZeros.At(rationalRing, variables, P, c, y),
 						homogeneous_polynomial.FormPolynomial.At(rationalRing, n, d, P)))
 				b.Show(

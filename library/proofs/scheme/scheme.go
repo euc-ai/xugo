@@ -99,8 +99,7 @@
 // powers are the class numbers over the extensions of the constants.
 // - curve_tate_module — the Tate module of the classes of degree zero of
 // the geometric curve: its rank by counting, divisibility, the Kummer
-// classes as its finite levels, and the Frobenius on it with Weil's
-// trace theorem.
+// classes as its finite levels, and the Frobenius on it.
 // - etale/field_etale_site — the site of the finite separable extensions
 // of a field inside an algebraically closed one; a Galois cover computes
 // the cohomology of its group.
@@ -137,9 +136,6 @@
 // curve in every degree with coefficients the roots of unity: ranks 1,
 // 2g, 1, with the first cohomology the Tate module of the classes of
 // degree zero.
-// - etale/curve_lefschetz — the Frobenius on that cohomology: its
-// characteristic polynomial on the first is the numerator of the zeta
-// function, and the alternating sum of its traces counts the points.
 package scheme
 
 import (
@@ -170,7 +166,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_places"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_sheaves"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
-	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/curve_lefschetz"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_cohomology"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_site"
 	_ "github.com/euc-ai/xugo/library/proofs/scheme/fixed_twist_models"

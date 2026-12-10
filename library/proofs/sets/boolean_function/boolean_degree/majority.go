@@ -2,8 +2,8 @@ package boolean_degree
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/registry"
@@ -33,9 +33,9 @@ var CoefficientMajority = coefficientMajorityThm{family.Add(registry.ProofEntry{
 				finite,
 				nonzero,
 				CoefficientAsSum.At(S, f),
-				int_construction.RepresentativeInjective.At(
+				real_int.RepresentativeInjective.At(
 					a.TermAs[Int]("boolean_coefficient(f, S)"), a.TermAs[Int]("int_of_num(0)")),
-				int_construction.OfNumBridge.At(a.TermAs[Nat]("0"))))
+				real_int.OfNumBridge.At(a.TermAs[Nat]("0"))))
 		majority := a.Have(
 			"agreement or disagreement with the signs occurs on more than half the face",
 			"card(«Face») < 2 * card(«Agree») ∨ card(«Face») < 2 * card(«Disagree»)",

@@ -151,6 +151,33 @@ var FiniteSuppMember = finiteSuppMemberThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// FiniteSuppMono — a finitely supported function on S is one on every set
+// holding S: its support lies in S, and so in the larger set.
+var FiniteSuppMono = finiteSuppMonoThm{family.Add(registry.ProofEntry{
+	Name: "FiniteSuppMono",
+	Key:  "prop_e0f116f796b2349a",
+	Build: family.Theorem(Statement{
+		Binders: "∀zero:C. ∀c:set(C). ∀S T:set(D). ∀f:(D → C).",
+		Hypotheses: []string{
+			"S ⊆ T",
+			"f ∈ finite_supp(zero, c, S)",
+		},
+		Conclusion: "f ∈ finite_supp(zero, c, T)",
+	}, func(
+		a *Argument,
+		zero *Expr[C],
+		c *Expr[Set[C]],
+		S, T *Expr[Set[D]],
+		f *Arrow[D, C],
+		within, fIn Fact,
+	) {
+		a.Show(
+			"the support of f lies in S, and so in T",
+			Simp(Fwd(FiniteSuppMember)),
+			BySets(within, a.Simplified(fIn, Fwd(FiniteSuppMember))))
+	}),
+})}
+
 // FiniteSuppCountable — the finitely supported functions on a countable
 // set with values in a countable set are countably many: each differs from
 // the constant function zero at finitely many points, all of them in S,

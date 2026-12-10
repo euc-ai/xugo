@@ -55,7 +55,7 @@ var moduleSheafKernel = moduleSheafKernelThm{family.Add(registry.ProofEntry{
 		identity := a.Have(
 			"the identity of F is a map of presheaves of modules",
 			"site_sheaf_map(R, C, F, res, F, res, λU:A. λs:D. s)",
-			By(source, site.ModuleSiteSheafDef.At(R, C, J, F, res), site.SiteSheafMapIdentity.At(R, C, F, res)))
+			By(site.ModuleSheafPresheaf.Read(source), site.SiteSheafMapIdentity.At(R, C, F, res)))
 		a.Show(
 			"the kernel is a sheaf, and its inclusion a map of presheaves of modules",
 			SplitConjAll(

@@ -16,7 +16,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/algebra_points"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -222,7 +221,7 @@ var AlgebraPointsIndependent = algebraPointsIndependentThm{family.Add(registry.P
 							vanishes,
 							inT,
 							linear_independence.CharactersIndependent.Read(
-								integral_domain.FieldIntegralDomain.Read(K)).AsFact().At(
+								field.FieldIntegralDomain.Read(K)).AsFact().At(
 								b.TermAs[Op[B]]("S.mul"),
 								b.TermAs[B]("S.one"),
 								b.TermAs[Set[B]]("S.carrier"),

@@ -36,6 +36,18 @@ func (th ballFixedPointThm) At(n Typed[Nat]) Fact {
 	return At(th.entry, n)
 }
 
+type closedBallConvexThm struct{ entry *registry.ProofEntry }
+
+func (th closedBallConvexThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th closedBallConvexThm) DepName() string { return th.entry.Name }
+
+func (th closedBallConvexThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th closedBallConvexThm) At(n Typed[Nat], c Typed[Fun[Nat, Real]], r Typed[Real]) Fact {
+	return At(th.entry, n, c, r)
+}
+
 type closedConvexRetractThm struct{ entry *registry.ProofEntry }
 
 func (th closedConvexRetractThm) Entry() *registry.ProofEntry { return th.entry }

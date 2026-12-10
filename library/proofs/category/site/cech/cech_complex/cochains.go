@@ -39,9 +39,8 @@ var SiteCechAmbientModule = siteCechAmbientModuleThm{family.Add(registry.ProofEn
 		presheaf Fact,
 	) {
 		ring := site.ModulePresheafRing.Read(presheaf)
-		sets := site.ModulePresheafSets.Read(presheaf).AsFact()
+		isCategory := site.ReadPresheaf(a, site.ModulePresheafSets.Read(presheaf).AsFact()).Category
 		modules := site.ModulePresheafModule.Read(presheaf).AsFact()
-		underlying := a.Unfolded(sets, site.SitePresheafDef)
 		factors := a.Have(
 			"the source of each tuple is an object, so its sections form a module",
 			"∀t:prod(num, num → prod(M, M)). t ∈ «tuples» ⇒ module_on(R, F(overlap_source(C, t)))",
@@ -51,7 +50,7 @@ var SiteCechAmbientModule = siteCechAmbientModuleThm{family.Add(registry.ProofEn
 					"apply the presheaf's module law at the source",
 					BySets(
 						b.Assume(),
-						underlying,
+						isCategory,
 						OverlapSourceObject.At(C, S, b.TermAs[Nat]("fst(t)"), t),
 						modules.At(b.TermAs[A]("overlap_source(C, t)"))))
 			}))

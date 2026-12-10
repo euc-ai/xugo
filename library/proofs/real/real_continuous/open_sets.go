@@ -11,6 +11,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
@@ -104,10 +105,10 @@ var ContinuousOnIffMap = continuousOnIffMapThm{family.Add(registry.ProofEntry{
 				points := a.Have(
 					"the points of the subspace are the points of the line in s, that is the points of s",
 					"⋃subtopology(s) = s",
-					// SubtopologySpace pinned at the reals: Go's Simp does not adapt a
-					// rule's type letter.
-					Simp(Fwd(topological_space.SubtopologySpace.Inst[Real]()), Fwd(real_topology.RealSpace)),
-					BySets())
+					By(
+						topological_space.SubtopologySpaceOfSubset.At(line, s),
+						real_topology.RealSpace,
+						set_order.SubsetUniv))
 				a.Iff()
 
 				a.Forward(

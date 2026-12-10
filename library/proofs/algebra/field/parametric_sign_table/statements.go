@@ -1490,7 +1490,7 @@ var DerivativeRemainderStep = derivativeRemainderStepThm{family.Add(registry.Pro
 									"suc(d - 1) = d",
 									ByArith(positive)),
 								vec_space.VecZeroDef.At(zero, previous)))
-						domain := integral_domain.FieldIntegralDomain.Read(fieldOn)
+						domain := field.FieldIntegralDomain.Read(fieldOn)
 						c.Show(
 							"a product of nonzero elements of a field is not zero",
 							By(

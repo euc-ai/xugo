@@ -66,10 +66,8 @@ var functionsAgreeAlongLifts = functionsAgreeAlongLiftsThm{family.Add(registry.P
 		ι, ιPrime *Arrow[A, A],
 		covering, compatible, member, memberPrime, lift, liftPrime, agree Fact,
 	) {
-		ambient := a.TermAs[FieldOps[A]]("«separableField»")
-		t := a.TermAs[A]("X.coordinate")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		ambient, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 		zero := a.TermAs[Nat]("0")
 		one := a.TermAs[Nat]("1")
 		cover := a.Conjuncts(
@@ -219,10 +217,8 @@ var functionsCompatibleOnFieldSite = functionsCompatibleOnFieldSiteThm{family.Ad
 		covering, sections, compatible, member, memberPrime, image, imagePrime Fact,
 		arrow, arrowPrime, target, targetPrime, composite Fact,
 	) {
-		ambient := a.TermAs[FieldOps[A]]("«separableField»")
-		t := a.TermAs[A]("X.coordinate")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		ambient, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 		carrier := a.TermAs[Set[A]]("«separableField».carrier")
 		functionField := a.TermAs[Set[A]]("etale_chart_field(«separableField», U)")
 		zero := a.TermAs[A]("«separableField».zero")

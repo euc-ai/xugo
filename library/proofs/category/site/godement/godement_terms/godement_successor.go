@@ -1642,14 +1642,7 @@ var GodementSuccessorIdentification = godementSuccessorIdentificationThm{family.
 		targetOn := b.Have(
 			"the families over the object form a module",
 			"module_on(R,«subtreeGermModule»(U))",
-			By(
-				h[5],
-				presheaf,
-				site.ModuleSitePresheafDef.At(
-					R,
-					C,
-					b.TermAs[Fun[A, ModuleOps[B, subtreeFamily]]]("«subtreeGermModule»"),
-					b.TermAs[Fun2[M, subtreeFamily, subtreeFamily]]("«subtreeRestriction»"))))
+			By(h[5], site.ModulePresheafModule.Read(presheaf).AsFact().At(U)))
 		image := godementSubtreeFamilies.At(R, C, X, P, a, F, res, n, U)
 		combination := b.Have(
 			"the successor combination records the linear combination of subtree germ families",
@@ -2037,10 +2030,7 @@ var godementSuccessorNaturality = godementSuccessorNaturalityThm{family.Add(regi
 			"lower representative restriction",
 			"lower class combination",
 			"the morphism")
-		cat := b.Have(
-			"the coverage gives the category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		ends := b.Have(
 			"the morphism has object endpoints",
 			"C.source(f)∈C.objects ∧ C.target(f)∈C.objects",
@@ -2299,22 +2289,7 @@ var godementPullSubtreeGerms = godementPullSubtreeGermsThm{family.Add(registry.P
 			"the lifts form a covariant functor of sets",
 			"site_copresheaf(C,godement_lifts(X,P),«pushLift»)",
 			By(cat, points, godement_trees.GodementLiftsCopresheaf.At(C, J, X, P, a)))
-		carries := b.Have(
-			"an active lift is pushed to a lift of the target",
-			Statement{
-				Binders: "∀f:M. ∀q:prod(I, Z).",
-				Hypotheses: []string{
-					"f ∈ C.morphisms",
-					"q ∈ godement_lifts(X, P, C.source(f))",
-				},
-				Conclusion: "«pushLift»(f, q) ∈ godement_lifts(X, P, C.target(f))",
-			},
-			By(
-				lifts,
-				site_points.SiteCopresheafDef.At(
-					C,
-					b.TermAs[Fun[A, Set[pointLift]]]("godement_lifts(X,P)"),
-					b.TermAs[Fun2[M, pointLift, pointLift]]("«pushLift»"))))
+		carries := site_points.CopresheafPushes.Read(lifts).AsFact()
 		b.Do(Funext())
 		q := b.FixAs[pointLift]("q")
 		b.Cases(b.Term("q∈godement_lifts(X,P,C.source(f))"))

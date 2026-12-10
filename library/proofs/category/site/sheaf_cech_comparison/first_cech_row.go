@@ -88,10 +88,7 @@ var firstCechAugmentationData = firstCechAugmentationDataThm{family.Add(registry
 			"the conservative points",
 			"the module sheaf")
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
-		pre := b.Have(
-			"the coefficient sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(h[2], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		pre := site.ModuleSheafPresheaf.Read(h[2])
 		b.Do(SplitConjAll(
 			Case(
 				"the differential is a sheaf homomorphism in all degrees",
@@ -284,14 +281,8 @@ var firstCechAugmentationMorphism = firstCechAugmentationMorphismThm{family.Add(
 			"the first successor is one",
 			"0+1=1",
 			ByArith())
-		preF := b.Have(
-			"the source sheaf is a presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(h[2], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
-		preG := b.Have(
-			"the target sheaf is a presheaf",
-			"module_site_presheaf(R,C,G,res')",
-			By(h[3], site.ModuleSiteSheafDef.At(R, C, J, G, r)))
+		preF := site.ModuleSheafPresheaf.Read(h[2])
+		preG := site.ModuleSheafPresheaf.Read(h[3])
 		middle := b.Conjuncts(
 			GroupPremises(
 				h[0],
@@ -465,10 +456,7 @@ var GodementFirstComparisonRow = godementFirstComparisonRowThm{family.Add(regist
 			"zero plus one plus one is two")
 		firstMap := b.Simplified(differentials.At(zero), Fwd(degrees[0]))
 		secondMap := b.Simplified(differentials.At(one), Fwd(degrees[1]))
-		pre := b.Have(
-			"the original sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(sheaf, site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		pre := site.ModuleSheafPresheaf.Read(sheaf)
 		eachPoint := site_points.ConservativePointsArePoints.Read(points).AsFact()
 		u := b.TermAs[Fun2[A, D, treeClass]]("«unitAt»")
 		G0, G1, G2 :=
@@ -848,13 +836,7 @@ var godementCoverLocalValues = godementCoverLocalValuesThm{family.Add(registry.P
 			"the coefficient presheaf",
 			"the covered object",
 			"the 1-cocycle")
-		coverage := b.Conjuncts(
-			b.Unfolded(hs[0], site.CoverageDef),
-			"the category",
-			"arrows of a cover",
-			"identity covers",
-			"cover pullbacks",
-			"composite covers")
+		coveringArrows := site.CoverageArrows.Read(hs[0]).AsFact()
 		eachPoint := site_points.ConservativePointsArePoints.Read(hs[1]).AsFact()
 		zero := b.Ctx().Nat(0)
 		successor := b.Have(
@@ -888,12 +870,12 @@ var godementCoverLocalValues = godementCoverLocalValuesThm{family.Add(registry.P
 				arrow := c.Have(
 					"the cover member is a morphism",
 					"f∈C.morphisms",
-					By(in, hs[3], coverData[0], coverage[1].At(U, S, f)))
+					By(in, hs[3], coverData[0], coveringArrows.At(U, S, f)))
 				W := c.TermAs[A]("C.source(f)")
 				source := c.Have(
 					"the source of the cover member is an object",
 					"C.source(f)∈C.objects",
-					By(arrow, category.MorphismEnds.Read(coverage[0]).AsFact().At(f)))
+					By(arrow, category.MorphismEnds.Read(site.CoverageCategory.Read(hs[0])).AsFact().At(f)))
 				complex := c.Have(
 					"the sections over the source form a cochain complex",
 					"cochain_complex(R,«resolution»(C.source(f)))",
@@ -968,8 +950,6 @@ var godementCoverLocalValues = godementCoverLocalValuesThm{family.Add(registry.P
 	}),
 })}
 
-type localCechTuple = Prod[Nat, Fun[Nat, Prod[M, M]]]
-
 // godementLocalCechPrimitive — those primitives, restricted along the tuples
 // of degree zero, are a Čech 0-cochain of the degree-zero term whose
 // differential at each tuple is the restriction of β(1).
@@ -1039,13 +1019,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 			"the covered object",
 			"the 1-cocycle",
 			"the differential restriction square")
-		coverage := b.Conjuncts(
-			b.Unfolded(hs[0], site.CoverageDef),
-			"the category",
-			"arrows of a cover",
-			"identity covers",
-			"cover pullbacks",
-			"composite covers")
+		coveringArrows := site.CoverageArrows.Read(hs[0]).AsFact()
 		eachPoint := site_points.ConservativePointsArePoints.Read(hs[1]).AsFact()
 		zero, one := b.Ctx().Nat(0), b.Ctx().Nat(1)
 		carriers := b.Have(
@@ -1064,23 +1038,19 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 						eachPoint,
 						hs[2],
 						At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, d),
-						site.ModuleSiteSheafDef.At(R, C, J, level, restrictions)))
+						site.ModuleSheafPresheaf.At(R, C, J, level, restrictions)))
 				c.Show(
 					"so its carriers form a presheaf",
 					By(site.ModulePresheafSets.Read(pre)))
 			}))
-		degreeZero := b.Conjuncts(
-			b.Unfolded(carriers.At(zero), site.SitePresheafDef),
-			"the category of the degree-zero term",
-			"carrier restriction in degree zero",
-			"identity restriction in degree zero",
-			"composition of restrictions in degree zero")
-		degreeOne := b.Conjuncts(
-			b.Unfolded(carriers.At(one), site.SitePresheafDef),
-			"the category of the degree-one term",
-			"carrier restriction in degree one",
-			"identity restriction in degree one",
-			"composition of restrictions in degree one")
+		zeroSections := b.Have(
+			"the carriers of the degree-zero term form a presheaf",
+			"site_presheaf(C, λW:A. «termAt»(0, W).carrier, «godementRestriction»(0))",
+			By(carriers.At(zero)))
+		oneSections := b.Have(
+			"so do those of the degree-one term",
+			"site_presheaf(C, λW:A. «termAt»(1, W).carrier, «godementRestriction»(1))",
+			By(carriers.At(one)))
 		inTerm := b.Have(
 			"the cocycle belongs to the degree-one term",
 			"β∈«resolution»(U).terms(1)",
@@ -1109,13 +1079,13 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 				f := c.FixAs[M]("f")
 				c.Show(
 					"use the arrow law of a covering family",
-					By(c.Assume(), hs[3], valueData[0], coverage[1].At(U, S, f)))
+					By(c.Assume(), hs[3], valueData[0], coveringArrows.At(U, S, f)))
 			}))
 		subset := b.Have(
 			"the cover is a family of morphisms",
 			"S⊆C.morphisms",
 			BySets(arrows))
-		cochain, value := b.LetAs[Fun[localCechTuple, localPrimitiveClass]](
+		cochain, value := b.LetAs[Fun[overlapTuple, localPrimitiveClass]](
 			"w",
 			"λt:prod(num,num→prod(M,M)). "+
 				"    COND( "+
@@ -1131,7 +1101,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 				Conclusion: "w(t) = «godementRestriction»(0, «leg»(t), v(«member»(t)))",
 			},
 			Derive(func(c *Argument) {
-				c.FixAs[localCechTuple]("t")
+				c.FixAs[overlapTuple]("t")
 				c.Show(
 					"read the active case in the definition",
 					By(c.Assume(), value))
@@ -1146,7 +1116,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 				Conclusion: "w(t) ∈ «godementTerm»(0, overlap_source(C, t)).carrier",
 			},
 			Derive(func(c *Argument) {
-				t := c.FixAs[localCechTuple]("t")
+				t := c.FixAs[overlapTuple]("t")
 				in := c.Assume()
 				legs := c.Conjuncts(
 					GroupPremises(in, cech_complex.OverlapZeroTupleCoordinates.At(C, S, t)),
@@ -1168,7 +1138,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 						legs[4],
 						coordinates.At(t),
 						valueData[1].At(f),
-						degreeZero[1].At(g, vf)))
+						site.PresheafRestricts.Read(zeroSections).AsFact().At(g, vf)))
 			}))
 		natural := b.Have(
 			"the chosen family is natural under precomposition",
@@ -1182,13 +1152,13 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 				Conclusion: "w(overlap_pull(C, t, h)) = «godementRestriction»(0, h, w(t))",
 			},
 			Derive(func(c *Argument) {
-				t, h := c.FixAs[localCechTuple]("t"), c.FixAs[M]("h")
+				t, h := c.FixAs[overlapTuple]("t"), c.FixAs[M]("h")
 				given := c.Conjuncts(
 					c.Assume(),
 					"the original tuple",
 					"the pulling arrow",
 					"its target")
-				pulled := c.TermAs[localCechTuple]("overlap_pull(C,t,h)")
+				pulled := c.TermAs[overlapTuple]("overlap_pull(C,t,h)")
 				legs := c.Conjuncts(
 					GroupPremises(given[0], cech_complex.OverlapZeroTupleCoordinates.At(C, S, t)),
 					"the zero tuple",
@@ -1200,7 +1170,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 					"the precomposed tuple is active",
 					"overlap_pull(C,t,h)∈overlap_tuples(C,S,0)",
 					By(
-						coverage[0],
+						site.CoverageCategory.Read(hs[0]),
 						subset,
 						given[0],
 						given[1],
@@ -1229,7 +1199,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 						legs[3],
 						legs[4],
 						valueData[1].At(f),
-						degreeZero[3].At(h, g, vf)))
+						site.PresheafCompose.Read(zeroSections).AsFact().At(h, g, vf)))
 				c.Show(
 					"use the two active values and the composition law",
 					By(given[0], pulledIn, first, comp, coordinates.At(t), coordinates.At(pulled)))
@@ -1244,7 +1214,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 				Conclusion: "w(t) = «godementTerm»(0, overlap_source(C, t)).zero",
 			},
 			Derive(func(c *Argument) {
-				c.FixAs[localCechTuple]("t")
+				c.FixAs[overlapTuple]("t")
 				c.Show(
 					"read the inactive case in the definition",
 					By(c.Assume(), value))
@@ -1252,7 +1222,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 		cochainIn := b.Have(
 			"the zero cochain lies in the degree-zero term",
 			"w∈«cechComplex»(S).terms(0)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
+			Simp(Fwd(cech_complex.SiteCechComplexTerms)),
 			By(
 				sections,
 				inactive,
@@ -1268,7 +1238,7 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 			"the cochain gives the required local primitives on all zero tuples",
 			"∀t:prod(num,num→prod(M,M)). t∈overlap_tuples(C,S,0) ⇒ «primitiveEquation»(t,w(t))",
 			Derive(func(c *Argument) {
-				t := c.FixAs[localCechTuple]("t")
+				t := c.FixAs[overlapTuple]("t")
 				in := c.Assume()
 				legs := c.Conjuncts(
 					GroupPremises(in, cech_complex.OverlapZeroTupleCoordinates.At(C, S, t)),
@@ -1288,7 +1258,13 @@ var godementLocalCechPrimitive = godementLocalCechPrimitiveThm{family.Add(regist
 					"the restrictions along the leg and member compose",
 					"«godementRestriction»(1,C.compose(«member»(t),«leg»(t)),β(1)) = "+
 						"«godementRestriction»(1,«leg»(t),«godementRestriction»(1,«member»(t),β(1)))",
-					By(legs[1], legs[2], legs[3], active, arrows.At(f), degreeOne[3].At(g, f, β.Apply(one))))
+					By(
+						legs[1],
+						legs[2],
+						legs[3],
+						active,
+						arrows.At(f),
+						site.PresheafCompose.Read(oneSections).AsFact().At(g, f, β.Apply(one))))
 				c.Show(
 					"insert the local primitive equation and compose the restrictions",
 					By(legs[1], commutes, comp, valueData[1].At(f)))
@@ -1358,8 +1334,8 @@ var godementCechComparisonWitness = godementCechComparisonWitnessThm{family.Add(
 		β *Arrow[Nat, treeClass],
 		given Fact,
 	) {
-		type germCochain = Fun[augmentationCechTuple, treeClass]
-		type coefficientCochain = Fun[augmentationCechTuple, D]
+		type germCochain = Fun[overlapTuple, treeClass]
+		type coefficientCochain = Fun[overlapTuple, D]
 		h := arg.Conjuncts(
 			given,
 			"the coverage",
@@ -1367,10 +1343,7 @@ var godementCechComparisonWitness = godementCechComparisonWitnessThm{family.Add(
 			"the sheaf",
 			"the object",
 			"the Godement cocycle")
-		pre := arg.Have(
-			"the sheaf is a presheaf of modules",
-			"module_site_presheaf(R, C, F, res)",
-			By(h[2], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		pre := site.ModuleSheafPresheaf.Read(h[2])
 		points := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
 		zero, one := arg.Ctx().Nat(0), arg.Ctx().Nat(1)
 		successors := arg.Have(
@@ -1398,15 +1371,6 @@ var godementCechComparisonWitness = godementCechComparisonWitnessThm{family.Add(
 				"    «unitAt», "+
 				"    «godementDifferential»(0))",
 			By(h[0], h[1], h[2], At(GodementFirstComparisonRow, R, C, J, X, P, a, F, res)))
-		laws := arg.Conjuncts(
-			arg.Unfolded(row, site.SiteShortExactDef),
-			"the sheaf",
-			"the degree-zero term",
-			"the degree-one cycles",
-			"the units",
-			"the first differential",
-			"injectivity and exactness over each object",
-			"local surjectivity")
 		G0, r0 :=
 			arg.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(0)"),
 			arg.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(0)")
@@ -1416,14 +1380,8 @@ var godementCechComparisonWitness = godementCechComparisonWitnessThm{family.Add(
 		units, differential :=
 			arg.TermAs[Fun2[A, D, treeClass]]("«unitAt»"),
 			arg.TermAs[Fun2[A, treeClass, treeClass]]("«godementDifferential»(0)")
-		preG0 := arg.Have(
-			"the degree-zero term is a presheaf of modules",
-			"module_site_presheaf(R, C, «godementTerm»(0), «godementRestriction»(0))",
-			By(laws[1], site.ModuleSiteSheafDef.At(R, C, J, G0, r0)))
-		preZ1 := arg.Have(
-			"so are the degree-one cycles",
-			"module_site_presheaf(R, C, «cycleModule», «godementRestriction»(1))",
-			By(laws[2], site.ModuleSiteSheafDef.At(R, C, J, Z1, r1)))
+		preG0 := site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(row))
+		preZ1 := site.ModuleSheafPresheaf.Read(site.ShortExactQuotientSheaf.Read(row))
 		complex := arg.Have(
 			"the Godement sections over U form a complex",
 			"cochain_complex(R, godement_complex(R, C, X, P, a, F, res, U))",
@@ -1491,10 +1449,7 @@ var godementCechComparisonWitness = godementCechComparisonWitnessThm{family.Add(
 					"a member of a covering family is a morphism",
 					By(h[3], prim[0], e.Assume(), site.CoverageArrows.Read(h[0]).AsFact().At(U, S, f)))
 			}))
-		bTerms := arg.Simplified(
-			prim[1],
-			Fwd(cech_complex.SiteCechComplexDef),
-			Fwd(chain_complex.ComplexTermsDef))
+		bTerms := arg.Simplified(prim[1], Fwd(cech_complex.SiteCechComplexTerms))
 		cycleCech := arg.TermAs[chain_complex.ComplexOps[B, germCochain]](
 			"site_cech_complex(R, C, «cycleModule», «godementRestriction»(1), S)")
 		differentialCochains := arg.Have(
@@ -1507,7 +1462,7 @@ var godementCechComparisonWitness = godementCechComparisonWitnessThm{family.Add(
 				preG0,
 				preZ1,
 				arrows,
-				laws[4],
+				site.ShortExactProjection.Read(row),
 				At(cech_complex.CechCochainMap, R, C, G0, r0, Z1, r1, S, differential)))
 		differentialLinear := arg.Have(
 			"it is linear on 0-cochains",
@@ -1525,8 +1480,7 @@ var godementCechComparisonWitness = godementCechComparisonWitnessThm{family.Add(
 				module_homomorphism.HomIn.Read(differentialLinear).AsFact().At(b),
 				chain_complex.ComplexModuleDef,
 				module_record.ModCarrierDef,
-				cech_complex.SiteCechComplexDef,
-				chain_complex.ComplexTermsDef))
+				cech_complex.SiteCechComplexTerms.At(R, C, Z1, r1, S)))
 		augmentationCocycle := arg.Have(
 			"the restrictions of β(1) are a 0-cocycle of the cycles",
 			"site_cech_augmentation(C, «cycleModule», «godementRestriction»(1), S, β(1)) ∈ "+
@@ -1543,11 +1497,7 @@ var godementCechComparisonWitness = godementCechComparisonWitnessThm{family.Add(
 			"so they are a 0-cochain of the cycles",
 			"site_cech_augmentation(C, «cycleModule», «godementRestriction»(1), S, β(1)) ∈ "+
 				"site_cech_terms(C, «cycleModule», «godementRestriction»(1), S, 0)",
-			BySets(
-				augmentationCocycle,
-				cochain_complex.CocyclesDef.At(cycleCech, zero),
-				cech_complex.SiteCechComplexDef,
-				chain_complex.ComplexTermsDef))
+			BySets(augmentationCocycle, cochain_complex.CocyclesDef.At(cycleCech, zero)))
 		atTuples := arg.Have(
 			"the two agree at each tuple of degree zero",
 			Statement{
@@ -1559,7 +1509,7 @@ var godementCechComparisonWitness = godementCechComparisonWitnessThm{family.Add(
 					"site_cech_augmentation(C, «cycleModule», «godementRestriction»(1), S, β(1), t)",
 			},
 			Derive(func(c *Argument) {
-				t := c.FixAs[augmentationCechTuple]("t")
+				t := c.FixAs[overlapTuple]("t")
 				in := c.Assume()
 				degree := c.Have(
 					"the tuple has degree zero",
@@ -1648,7 +1598,12 @@ var godementCechComparisonWitness = godementCechComparisonWitnessThm{family.Add(
 				"    «coefficientCech», "+
 				"    «germCech», "+
 				"    λn:num. site_cech_map(C, «godementTerm»(0), S, «unitAt»))",
-			By(pre, preG0, arrows, laws[3], At(cech_complex.CechCochainMap, R, C, F, res, G0, r0, S, units)))
+			By(
+				pre,
+				preG0,
+				arrows,
+				site.ShortExactInclusion.Read(row),
+				At(cech_complex.CechCochainMap, R, C, F, res, G0, r0, S, units)))
 		unitsLinear := arg.Have(
 			"linearly in degree one",
 			"module_homomorphism(R, "+
@@ -1690,7 +1645,7 @@ var godementCechComparisonWitness = godementCechComparisonWitnessThm{family.Add(
 					"«godementTerm»(0, overlap_source(C, t)).neg(«germCech».d(0, b, t))",
 			},
 			Derive(func(c *Argument) {
-				t := c.FixAs[augmentationCechTuple]("t")
+				t := c.FixAs[overlapTuple]("t")
 				in := c.Assume()
 				degree := c.Have(
 					"the tuple has degree one",
@@ -1777,10 +1732,7 @@ var godementZeroCechAcyclic = godementZeroCechAcyclicThm{family.Add(registry.Pro
 			"the decomposable coverage",
 			"each index is a point",
 			"the coefficient presheaf")
-		coverage := b.Conjuncts(
-			b.Unfolded(h[0], cech_complex.DecomposableCoverageDef),
-			"the coverage",
-			"the decompositions over covers")[0]
+		coverage := cech_complex.DecomposableCoverageCoverage.Read(h[0])
 		zeroGerms := b.Conjuncts(
 			GroupPremises(
 				coverage, h[1], h[2], At(godement_terms.GodementDegreeZeroGerms, R, C, J, X, P, a, F, res)),
@@ -1801,7 +1753,7 @@ var godementZeroCechAcyclic = godementZeroCechAcyclicThm{family.Add(registry.Pro
 				h[1],
 				h[2],
 				At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, b.Ctx().Nat(0)),
-				site.ModuleSiteSheafDef.At(R, C, J, G0, r0)))
+				site.ModuleSheafPresheaf.At(R, C, J, G0, r0)))
 		preG := b.Have(
 			"so are the families of germs",
 			"module_site_presheaf(R, C, «germFamilies», «germRestriction»)",

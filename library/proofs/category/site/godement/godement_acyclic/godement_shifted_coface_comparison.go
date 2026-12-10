@@ -201,10 +201,7 @@ var godementShiftedCofaceComparison = godementShiftedCofaceComparisonThm{family.
 			"the lower representative formula",
 			"the object",
 			"the class")
-		cat := b.Have(
-			"the site has its underlying category",
-			"category(C)",
-			By(h[0], site.CoverageDef.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		S, T :=
 			b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(n)"),
 			b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(n+1)")
@@ -231,8 +228,8 @@ var godementShiftedCofaceComparison = godementShiftedCofaceComparisonThm{family.
 				h[2],
 				godement_terms.GodementLevels.At(R, C, J, X, P, a, F, res, n),
 				godement_terms.GodementLevels.At(R, C, J, X, P, a, F, res, next),
-				site.ModuleSiteSheafDef.At(R, C, J, S, s),
-				site.ModuleSiteSheafDef.At(R, C, J, T, t)))
+				site.ModuleSheafPresheaf.At(R, C, J, S, s),
+				site.ModuleSheafPresheaf.At(R, C, J, T, t)))
 		comp := godement_terms.GodementSuccessorSheafIdentification.At(R, C, J, X, P, a, F, res, n)
 		readMap := b.Have(
 			"taking subtree germs is a map of presheaves",

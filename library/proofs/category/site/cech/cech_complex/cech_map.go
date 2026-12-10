@@ -244,10 +244,7 @@ var CechMapLinear = cechMapLinearThm{family.Add(registry.ProofEntry{
 		n *Expr[Nat],
 		source, target, inMorphisms, maps Fact,
 	) {
-		category := a.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(source), site.SitePresheafDef))
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(source)).AsFact()
 		linear := site.SheafMapLinear.Read(maps).AsFact()
 		coordinates := a.Have(
 			"over every tuple the map of sections is linear",
@@ -368,15 +365,7 @@ var CechCochainMap = cechCochainMapThm{family.Add(registry.ProofEntry{
 		φ *Arrow2[A, D, E],
 		source, target, inMorphisms, maps Fact,
 	) {
-		category := a.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(source), site.SitePresheafDef))
-		terms := a.Have(
-			"the terms of the Čech complex are the cochains",
-			"«from».terms = site_cech_terms(C, F, res, S)",
-			Simp(Fwd(SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
-			Basic())
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(source)).AsFact()
 		commute := a.Have(
 			"the map commutes with each coface",
 			Statement{
@@ -395,7 +384,7 @@ var CechCochainMap = cechCochainMapThm{family.Add(registry.ProofEntry{
 				cochain := b.Have(
 					"u is a cochain of degree n",
 					"u ∈ site_cech_terms(C, F, res, S, n)",
-					By(ranges, terms))
+					By(ranges, SiteCechComplexTerms.At(R, C, F, res, S)))
 				coface := b.TermAs[Fun[overlapTuple, D]]("«coface»(n, i, u)")
 				b.Do(Funext())
 				t := b.FixAs[overlapTuple]("t")

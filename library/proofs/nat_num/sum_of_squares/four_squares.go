@@ -4,6 +4,7 @@ package sum_of_squares
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
@@ -75,7 +76,7 @@ var FourIntegerSquaresNatural = fourIntegerSquaresNaturalThm{family.Add(registry
 				func(a *Argument, x *Expr[Int]) {
 					a.Show(
 						"x is a natural number k or its negative",
-						int_embed.Image.At(x).SplitDisj(
+						int_construction.Image.At(x).SplitDisj(
 							LeftHolds(
 								"x = k: x² − k² = (x − k)(x + k) vanishes",
 								Given(func(b *Argument, natural Fact) {

@@ -19,7 +19,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/algebra_points"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -449,7 +448,7 @@ var PointsOverRelationBound = pointsOverRelationBoundThm{family.Add(registry.Pro
 						By(
 							overField,
 							nonzero,
-							polynomial_roots.RootBound.Read(integral_domain.FieldIntegralDomain.Read(M)).At(reduced)))
+							polynomial_roots.RootBound.Read(field.FieldIntegralDomain.Read(M)).At(reduced)))
 					degreeBound := b.Have(
 						"and its degree is at most that of g",
 						"polynomial_degree(«reduced»(e)) ≤ polynomial_degree(g)",
@@ -756,10 +755,7 @@ var KilledPointsBound = killedPointsBoundThm{family.Add(registry.ProofEntry{
 					"u has at most its degree many roots",
 					"finite(polynomial_roots(M.carrier, u)) ∧ "+
 						"card(polynomial_roots(M.carrier, u)) ≤ polynomial_degree(u)",
-					By(
-						overField,
-						nonzero,
-						polynomial_roots.RootBound.Read(integral_domain.FieldIntegralDomain.Read(M)).At(u))),
+					By(overField, nonzero, polynomial_roots.RootBound.Read(field.FieldIntegralDomain.Read(M)).At(u))),
 				"the roots are finite",
 				"there are at most deg u of them")
 			into := arg.Have(

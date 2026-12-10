@@ -292,10 +292,7 @@ var GodementCoefficientSubtrees = godementCoefficientSubtreesThm{family.Add(regi
 					"module_homomorphism( "+
 						"    R,«sourceTerms»(«sourceRootObject»(τ,q)),«targetTerms»(«sourceRootObject»(τ,q)),«coefficientOnTerm»( "+
 						"        «sourceRootObject»(τ,q)))",
-					By(
-						valid,
-						hs[6],
-						site.SiteSheafMapDef.At(R, C, continueSource, previousF, continueTarget, previousG, previousMap)))
+					By(valid, site.SheafMapLinear.Read(hs[6]).AsFact().At(W)))
 				prevImage := c.Have(
 					"the image of the subtree belongs to the previous target term",
 					"«coefficientOnTerm»(«sourceRootObject»(τ,q),«sourceSubtreeClass»(τ,q))∈«targetTerms»( "+

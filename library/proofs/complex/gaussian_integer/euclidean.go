@@ -10,9 +10,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/euclidean_domain"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_abs"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/real/rational"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
@@ -37,20 +37,20 @@ var NormReal = normRealThm{family.Add(registry.ProofEntry{
 			By(
 				member,
 				MemberIffIntegerParts.At(z),
-				int_construction.IntegerClosedUnderMul,
-				int_construction.IntegerClosedUnderAdd))
+				real_int.IntegerClosedUnderMul,
+				real_int.IntegerClosedUnderAdd))
 		named := a.TermAs[Int]("int_of_real(«SquareSum»(z))")
 		represented := a.Have(
 			"so it is the real of the integer it names",
 			"real_of_int(int_of_real(«SquareSum»(z))) = «SquareSum»(z)",
-			By(integral, int_construction.IntDef.Membership))
+			By(integral, real_int.IntOfRealMembership))
 		nonnegative := a.Have(
 			"that integer is not negative, its real being a sum of squares",
 			"&0 ≤ int_of_real(«SquareSum»(z))",
 			ByArith(
 				represented,
-				int_construction.IntLeDef.At(a.TermAs[Int]("&0"), named),
-				int_construction.OfNumBridge.At(a.TermAs[Nat]("0"))))
+				real_int.LessEqBridge.At(a.TermAs[Int]("&0"), named),
+				real_int.OfNumBridge.At(a.TermAs[Nat]("0"))))
 		a.Show(
 			"so the norm, that integer read as a natural number, is the square sum",
 			Unfold(GaussianNormDef),
@@ -58,7 +58,7 @@ var NormReal = normRealThm{family.Add(registry.ProofEntry{
 				represented,
 				nonnegative,
 				int_embed.NumOfIntSection.At(named),
-				int_construction.OfNumBridge.At(a.TermAs[Nat]("num_of_int(int_of_real(«SquareSum»(z)))"))))
+				real_int.OfNumBridge.At(a.TermAs[Nat]("num_of_int(int_of_real(«SquareSum»(z)))"))))
 	}),
 })}
 

@@ -196,7 +196,7 @@ var godementCofaceComparisonLaws = godementCofaceComparisonLawsThm{family.Add(re
 						h[1],
 						h[2],
 						At(godement_terms.GodementLevels, R, C, J, X, P, a, F, res, k),
-						site.ModuleSiteSheafDef.At(
+						site.ModuleSheafPresheaf.At(
 							R,
 							C,
 							J,
@@ -285,11 +285,10 @@ var godementCofaceComparisonLaws = godementCofaceComparisonLawsThm{family.Add(re
 						c.Show(
 							"apply the degree zero objectwise comparison",
 							By(
-								h[0],
+								site.CoverageCategory.Read(h[0]),
 								h[1],
 								h[2],
 								c.Assume(),
-								site.CoverageDef.At(C, J),
 								At(godement_terms.GodementZeroIdentification, R, C, J, X, P, a, F, res, U)))
 					})),
 				Case(

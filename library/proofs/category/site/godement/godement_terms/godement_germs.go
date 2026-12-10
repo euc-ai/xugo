@@ -128,14 +128,7 @@ var GodementZeroIdentification = godementZeroIdentificationThm{family.Add(regist
 		targetOn := b.Have(
 			"the families of germs over this object form a module",
 			"module_on(R,«zeroFamily»)",
-			By(
-				h[3],
-				presheaf,
-				site.ModuleSitePresheafDef.At(
-					R,
-					C,
-					b.TermAs[Fun[A, ModuleOps[B, germFamily]]]("«germFamilies»"),
-					b.TermAs[Fun2[M, germFamily, germFamily]]("«germRestriction»"))))
+			By(h[3], site.ModulePresheafModule.Read(presheaf).AsFact().At(U)))
 		representation := b.Conjuncts(
 			godementLeafFamilies.At(C, X, P, a, F, res, U),
 			"trees give families in the target carrier",
@@ -447,10 +440,7 @@ var godementLeafEquation = godementLeafEquationThm{family.Add(registry.ProofEntr
 			"this point has its covariant lift functor",
 			"site_copresheaf(C,P(fst(q)),a(fst(q)))",
 			By(site_points.FilteringFunctor.Read(site_points.SitePointFiltering.Read(point))))
-		baseCategory := b.Have(
-			"the lift functor is defined on the category",
-			"category(C)",
-			By(copresheaf, site_points.SiteCopresheafDef))
+		baseCategory := site_points.CopresheafCategory.Read(copresheaf)
 
 		leftLaws := b.Have(
 			"every leaf of the left tree is a valid representative of a germ",
@@ -1256,14 +1246,7 @@ var GodementZeroClassValues = godementZeroClassValuesThm{family.Add(registry.Pro
 		targetOn := b.Have(
 			"the families of germs over this object form a module",
 			"module_on(R,«zeroFamily»)",
-			By(
-				h[3],
-				presheaf,
-				site.ModuleSitePresheafDef.At(
-					R,
-					C,
-					b.TermAs[Fun[A, ModuleOps[B, germFamily]]]("«germFamilies»"),
-					b.TermAs[Fun2[M, germFamily, germFamily]]("«germRestriction»"))))
+			By(h[3], site.ModulePresheafModule.Read(presheaf).AsFact().At(U)))
 		leafFamilies := godementLeafFamilies.At(C, X, P, a, F, res, U)
 		representation := b.Conjuncts(
 			leafFamilies,
@@ -1449,20 +1432,7 @@ var godementPullLeafGerms = godementPullLeafGermsThm{family.Add(registry.ProofEn
 			"the lifts form a covariant functor of sets",
 			"site_copresheaf(C,godement_lifts(X,P),«pushLift»)",
 			By(category, points, godement_trees.GodementLiftsCopresheaf.At(C, J, X, P, a)))
-		carries := b.Have(
-			"an active lift is pushed to a lift of the target",
-			Statement{
-				Binders: "∀f:M. ∀q:prod(I, Z).",
-				Hypotheses: []string{
-					"f ∈ C.morphisms",
-					"q ∈ godement_lifts(X,P,C.source(f))",
-				},
-				Conclusion: "«pushLift»(f, q) ∈ godement_lifts(X,P,C.target(f))",
-			},
-			By(
-				lifts,
-				site_points.SiteCopresheafDef.At(C, b.TermAs[Fun[A, Set[pointLift]]]("godement_lifts(X,P)"),
-					b.TermAs[Fun2[M, pointLift, pointLift]]("«pushLift»"))))
+		carries := site_points.CopresheafPushes.Read(lifts).AsFact()
 		b.Do(Funext())
 		q := b.FixAs[pointLift]("q")
 		b.Cases(b.Term("q∈godement_lifts(X,P,C.source(f))"))
@@ -1705,10 +1675,7 @@ var godementZeroLowerData = godementZeroLowerDataThm{family.Add(registry.ProofEn
 		classes := At(GodementZeroClassValues, R, C, J, X, P, a, F, res)
 		ident := At(GodementZeroIdentification, R, C, J, X, P, a, F, res)
 		carrier := At(godement_trees.GodementClassCarrier, R, C, X, P, a, F, res, zero)
-		cat := b.Have(
-			"the site has its underlying category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		b.Show(
 			"degree-zero restrictions and module combinations act on the represented classes",
 			SplitConj(
@@ -1936,10 +1903,7 @@ var godementZeroNaturality = godementZeroNaturalityThm{family.Add(registry.Proof
 			"the module presheaf",
 			"the morphism",
 			"the class over the target")
-		cat := b.Have(
-			"the coverage has an underlying category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		ends := b.Have(
 			"the ends of the morphism are objects",
 			"C.source(f)∈C.objects ∧ C.target(f)∈C.objects",

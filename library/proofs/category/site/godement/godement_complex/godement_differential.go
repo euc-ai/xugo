@@ -114,7 +114,7 @@ var GodementDifferentialValues = godementDifferentialValuesThm{family.Add(regist
 					By(coverage, points, presheaf, in, inRange.At(i), cofaces.At(i)))
 				c.Show(
 					"its component is a module homomorphism",
-					By(object, c.Unfolded(ofPresheaves, site.SiteSheafMapDef)))
+					By(object, site.SheafMapLinear.Read(ofPresheaves).AsFact().At(U)))
 			}))
 		zeroBound := b.Have(
 			"zero is below the bound",
@@ -329,10 +329,7 @@ var godementDifferentialIsSheafMap = godementDifferentialIsSheafMapThm{family.Ad
 		n *Expr[Nat],
 		coverage, points, presheaf Fact,
 	) {
-		cat := b.Have(
-			"the site has its underlying category",
-			"category(C)",
-			By(coverage, site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(coverage)
 		next := b.TermAs[Nat]("n+1")
 		levels := At(godement_terms.GodementLevels, R, C, J, X, P, a, F, res)
 		differential := At(GodementDifferentialValues, R, C, J, X, P, a, F, res, n)
@@ -353,17 +350,14 @@ var godementDifferentialIsSheafMap = godementDifferentialIsSheafMapThm{family.Ad
 				presheaf,
 				levels.At(n),
 				levels.At(next),
-				site.ModuleSiteSheafDef.At(R, C, J, sourceModules, s),
-				site.ModuleSiteSheafDef.At(R, C, J, targetModules, t)))
+				site.ModuleSheafPresheaf.At(R, C, J, sourceModules, s),
+				site.ModuleSheafPresheaf.At(R, C, J, targetModules, t)))
 		indices := b.TermAs[Set[Nat]]("0..n+1")
 		finite := b.Have(
 			"the coface indices form a finite interval",
 			"finite(0..n+1)",
 			By(num_segment.Finite.At(b.TermAs[Nat]("0"), next)))
-		ring := b.Have(
-			"the scalar ring is commutative",
-			"comm_ring_on(R)",
-			By(presheaf, site.ModuleSitePresheafDef.At(R, C, F, res)))
+		ring := site.ModulePresheafRing.Read(presheaf)
 		signs := b.Have(
 			"the alternating signs are scalars",
 			"∀i:num. alternating_sign(R.one,R.neg, i)∈R.carrier",
@@ -403,8 +397,8 @@ var godementDifferentialIsSheafMap = godementDifferentialIsSheafMapThm{family.Ad
 							By(
 								in[0],
 								presheaves,
-								site.ModuleSitePresheafDef.At(R, C, sourceModules, s),
-								site.ModuleSitePresheafDef.At(R, C, targetModules, t)))
+								site.ModulePresheafLinear.At(R, C, sourceModules, s, f),
+								site.ModulePresheafLinear.At(R, C, targetModules, t, f)))
 						restrictions := c.Conjuncts(
 							linear,
 							"restriction in degree n",
@@ -430,34 +424,30 @@ var godementDifferentialIsSheafMap = godementDifferentialIsSheafMapThm{family.Ad
 								Conclusion: "«godementDifferential»(n, C.source(f), δ) = «classSum»(n, C.source(f), δ)",
 							},
 							By(coverage, points, presheaf, ends, differential.At(V)))
-						cofaceMapAt := func(e *Argument, i *Expr[Nat], in Fact) []Fact {
+						cofaceMapAt := func(e *Argument, i *Expr[Nat], in Fact) Fact {
 							bound := e.Have(
 								"the coface index lies within the degree",
 								"i≤n+1",
 								By(in, num_segment.MembershipFromZero.At(i, next)))
-							mapFact := e.Have(
+							return e.Have(
 								"the coface of this index is a natural linear map",
 								"site_sheaf_map( "+
 									"    R,C,«godementTerm»(n),«godementRestriction»(n),«godementTerm»(n+1),«godementRestriction»(n+1),«classCoface»( "+
 									"        n,i))",
 								By(coverage, points, presheaf, bound, cofaces.At(i)))
-							return e.Conjuncts(
-								e.Unfolded(mapFact, site.SiteSheafMapDef),
-								"the coface components are linear",
-								"the component maps are natural")
 						}
 						terms := c.Have(
 							"each coface of the input is a vector at the target",
 							"∀i:num. i∈(0..n+1) ⇒ «classCoface»(n,i,C.target(f),γ)∈«godementTerm»(n+1,C.target(f)).carrier",
 							Derive(func(d *Argument) {
 								i := d.FixAs[Nat]("i")
-								laws := cofaceMapAt(d, i, d.Assume())
+								mapFact := cofaceMapAt(d, i, d.Assume())
 								lin := d.Have(
 									"the selected coface is linear at the target",
 									"module_homomorphism( "+
 										"    R,«godementTerm»(n,C.target(f)),«godementTerm»(n+1,C.target(f)),«classCoface»(n,i,C.target( "+
 										"            f)))",
-									By(ends, laws[0].At(U)))
+									By(ends, site.SheafMapLinear.Read(mapFact).AsFact().At(U)))
 								d.Show(
 									"the coface value is in the target carrier",
 									By(in[1], module_homomorphism.HomIn.Read(lin).AsFact().At(gamma)))
@@ -476,10 +466,10 @@ var godementDifferentialIsSheafMap = godementDifferentialIsSheafMapThm{family.Ad
 							},
 							Derive(func(d *Argument) {
 								i := d.FixAs[Nat]("i")
-								laws := cofaceMapAt(d, i, d.Assume())
+								mapFact := cofaceMapAt(d, i, d.Assume())
 								d.Show(
 									"coface naturality fixes each signed summand",
-									By(in[0], in[1], laws[1].At(f, gamma)))
+									By(in[0], in[1], site.SheafMapNatural.Read(mapFact).AsFact().At(f, gamma)))
 							}))
 						preserve := module_homomorphism.HomCombination.At(
 							R,
@@ -639,10 +629,7 @@ var godementDifferentialOnRestriction = godementDifferentialOnRestrictionThm{fam
 		indices := b.TermAs[Set[Nat]]("«range»")
 		from := b.TermAs[Fun[Nat, treeClass]]("«signed»(C.target(f),τ)")
 		to := b.TermAs[Fun[Nat, treeClass]]("«signed»(C.source(f),godement_tree_pull(a,f,τ))")
-		cat := b.Have(
-			"the base is a category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		ends := b.Have(
 			"both ends of f are objects",
 			"C.source(f)∈C.objects ∧ C.target(f)∈C.objects",
@@ -843,10 +830,7 @@ var godementDifferentialFromFibers = godementDifferentialFromFibersThm{family.Ad
 			"the next representative restriction law")
 		U, V := b.TermAs[A]("C.source(f)"), b.TermAs[A]("C.target(f)")
 		next := b.TermAs[Nat]("n+1")
-		cat := b.Have(
-			"the coverage gives a category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		ends := b.Have(
 			"the source and target of f are objects",
 			"C.source(f)∈C.objects ∧ C.target(f)∈C.objects",
@@ -865,8 +849,8 @@ var godementDifferentialFromFibers = godementDifferentialFromFibersThm{family.Ad
 				h[2],
 				At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, n),
 				At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, next),
-				site.ModuleSiteSheafDef.At(R, C, J, Fn, rn),
-				site.ModuleSiteSheafDef.At(R, C, J, Fnext, rnext)))
+				site.ModuleSheafPresheaf.At(R, C, J, Fn, rn),
+				site.ModuleSheafPresheaf.At(R, C, J, Fnext, rnext)))
 		complexes := b.Have(
 			"the source and target sections form Godement cochain complexes",
 			"cochain_complex(R,godement_complex(R,C,X,P,a,F,res,C.source(f))) ∧ "+
@@ -887,7 +871,11 @@ var godementDifferentialFromFibers = godementDifferentialFromFibersThm{family.Ad
 					"module_homomorphism( "+
 					"    R,«godementTerm»(n + 1, C.target(f)),«godementTerm»(n + 1, C.source(f)),«godementRestriction»( "+
 					"        n + 1, f))",
-				By(presheaf, h[5], site.ModuleSitePresheafDef)),
+				By(
+					presheaf,
+					h[5],
+					site.ModulePresheafLinear.At(R, C, Fn, rn, f),
+					site.ModulePresheafLinear.At(R, C, Fnext, rnext, f))),
 			"restriction is linear in the lower degree",
 			"restriction is linear in the next degree")
 		τ, rep := b.ObtainAs[germTree](
@@ -1326,7 +1314,7 @@ var GodementDifferentialRestriction = godementDifferentialRestrictionThm{family.
 				"        «godementClass»(n, V,r')=«godementTerm»(n, V).add( "+
 				"            «godementTerm»(n, V).smul(u',«godementClass»(n, V,s')),«godementTerm»(n, V).smul( "+
 				"                v',«godementClass»(n, V,t')))))",
-			By(coverage, points, presheaf, levels.At(n), site.ModuleSiteSheafDef.At(R, C, J, lower, lowerRes)))
+			By(coverage, points, presheaf, levels.At(n), site.ModuleSheafPresheaf.At(R, C, J, lower, lowerRes)))
 		d := b.Conjuncts(
 			data,
 			"the preceding degree is a presheaf",
@@ -1416,7 +1404,17 @@ var GodementDifferentialRestriction = godementDifferentialRestrictionThm{family.
 							"module_site_presheaf(R,C,«godementTerm»(k),«godementRestriction»(k)) ∧ "+
 								"«lawRestrict»(k) ∧ "+
 								"«lawCombine»(k)",
-							By(coverage, points, presheaf, levels.At(k), site.ModuleSiteSheafDef))
+							By(
+								coverage,
+								points,
+								presheaf,
+								levels.At(k),
+								site.ModuleSheafPresheaf.At(
+									R,
+									C,
+									J,
+									e.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(k)"),
+									e.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(k)"))))
 						part := e.Have(
 							"each valid successor tree belongs to its class",
 							Statement{
@@ -1566,7 +1564,7 @@ var GodementComplexes = godementComplexesThm{family.Add(registry.ProofEntry{
 					By(coverage, points, presheaf, bound, GodementCofaces.At(R, C, J, X, P, a, F, res, n, i)))
 				c.Show(
 					"its component over U",
-					By(object, c.Unfolded(natural, site.SiteSheafMapDef)))
+					By(object, site.SheafMapLinear.Read(natural).AsFact().At(U)))
 			}))
 		identities := b.Have(
 			"over U the cofaces satisfy the cosimplicial identities",

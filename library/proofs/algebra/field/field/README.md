@@ -98,11 +98,23 @@ product, a negation — lies in `F.carrier` by the closure law named beside it,
 | `PowEqZero` | `PowEqZeroOn` | `x ∈ F.carrier ∧ xⁿ = F.zero ⇒ x = F.zero`: only zero has a power equal to zero (the whole-type law without the membership) |
 
 `MulEqZero` is why a field is an integral domain
-(`integral_domain.FieldIntegralDomain`): a zero factor absorbs the
-product, and a nonzero factor's inverse strips that factor off a
-vanishing product, leaving the other factor zero.
+(`FieldIntegralDomain`, below): a zero factor absorbs the product, and
+a nonzero factor's inverse strips that factor off a vanishing product,
+leaving the other factor zero.
 
 `MulBijective`, on the carrier alone: multiplying by a nonzero member c is a bijection of `F.carrier`, multiplying by `F.inv(c)` its inverse there — `c ∈ F.carrier ∧ c ≠ F.zero ⇒ injective_on(F.carrier, F.mul(c)) ∧ image(F.mul(c), F.carrier) = F.carrier`.
+
+## A field is an integral domain
+
+A field on a set is an integral domain on it, the domain's three
+conditions being the field's ring, one ≠ zero, and `MulEqZero` read
+forward; a subring of a field is one too, under the field's operations.
+The domain is `integral_domain`'s, which this chapter reads.
+
+| Member | Statement |
+|---|---|
+| `FieldIntegralDomain` | `field_on(F) ⇒ integral_domain_on(field_ring(F))` |
+| `SubringOfFieldDomain` | `subring(field_ring(L), S) ⇒ integral_domain_on(restrict_ring(field_ring(L), S))`: a subring of a field is a domain |
 
 ## The multiplicative group
 

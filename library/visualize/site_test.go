@@ -39,7 +39,7 @@ func TestSitePages(t *testing.T) {
 		require.NoError(t, err)
 		page := string(data)
 		require.True(t, strings.HasPrefix(page, "<!doctype html>\n<!-- Written by `xugo browse ‐‐write` from the proof registry (library/visualize). -->\n"), "%s: a comment holds no double hyphen", path)
-		for _, slot := range []string{pageNoticeSlot, pageSharedSlot, siteOwnSlot, proofHeadSlot, proofSideSlot} {
+		for _, slot := range []string{pageNoticeSlot, pageSharedSlot, siteOwnSlot, pageHeadSlot, pageSideSlot} {
 			require.NotContains(t, page, slot)
 		}
 		require.Contains(t, page, "window.xugoSite = ", "%s holds what the pages share", path)
@@ -266,14 +266,17 @@ func joined(t *testing.T, s *Site, page *SitePage) *ProofGraph {
 // A unit's page holds its graph's layout, and the layout with what the
 // families' files say of the units drawn is the unit's graph, a node's
 // count of steps left out: a page says nothing a family's file says.
+// A family's file of pages holds the page of each of its units under the
+// unit's name, a door call's under the call's and none under a part's:
+// the script reads a part's page as the call's, the unit the family's
+// file lists the part under.
 func TestSitePage(t *testing.T) {
 	c, fold := load(t)
 	s := NewSite(c, "xugo browse")
 	targets := append(sample(c, fold, 211), mostCited(c, fold))
 	definitions := 0
 	for _, target := range targets {
-		data, err := s.File(siteProofDir + target + ".json")
-		require.NoError(t, err, target)
+		data := encode(s.unitPage(target))
 		for _, said := range []string{`"statements"`, `"text"`, `"gloss"`, `"status"`, `"name":"` + fold.name(target) + `"`} {
 			if said == `"name":"`+fold.name(target)+`"` && !fold.theorem(target) {
 				continue // a definition's page names its users, and one may bear its name
@@ -299,15 +302,33 @@ func TestSitePage(t *testing.T) {
 	}
 	require.Greater(t, definitions, 3, "the sample holds definitions")
 
-	// A member's registered name and a door call's part answer the page
-	// of their unit; a name of no member answers none.
 	door := c.Doors[0]
-	var page SitePage
-	siteFile(t, s, siteProofDir+door.Parts[len(door.Parts)-1].Member+".json", &page)
-	require.Equal(t, door.ID, page.Target)
-	_, err := s.File(siteProofDir + "no_such_family.NoSuchMember.json")
+	var pages SiteProofs
+	siteFile(t, s, siteProofDir+door.Family+".json", &pages)
+	var said SiteFamily
+	siteFile(t, s, siteFamilyDir+door.Family+".json", &said)
+	require.Len(t, pages, len(said.Units))
+	for _, u := range said.Units {
+		require.Contains(t, pages, u.Name)
+		require.JSONEq(t, string(encode(s.unitPage(door.Family+"."+u.Name))), string(encode(pages[u.Name])), u.Name)
+	}
+	call := fold.name(door.ID)
+	require.Equal(t, door.ID, pages[call].Target)
+	listed := said.Units[slices.IndexFunc(said.Units, func(u SiteUnit) bool { return u.Name == call })]
+	parts := 0
+	for _, m := range c.Members {
+		if fold.of(m.ID) != door.ID || m.ID == door.ID {
+			continue
+		}
+		part := strings.TrimPrefix(m.ID, door.Family+".")
+		require.NotContains(t, pages, part, "a part of %s has no page of its own", door.ID)
+		require.True(t, slices.ContainsFunc(listed.Members, func(st SiteMember) bool { return st.Member == part }), part)
+		parts++
+	}
+	require.Positive(t, parts, "%s registered members of its own", door.ID)
+	_, err := s.File(siteProofDir + "no_such_family.json")
 	require.ErrorIs(t, err, ErrNoPage)
-	require.ErrorContains(t, err, "names no corpus member")
+	require.ErrorContains(t, err, "names no family")
 }
 
 // counts counts, for every unit, what the cone of its own graph counts.
@@ -407,6 +428,8 @@ func TestSiteOwnPages(t *testing.T) {
 	}
 	require.NotEqual(t, used, said.UsedBy[0])
 	require.Contains(t, sideOf(page), `<a href="`+html.EscapeString("proof?m="+pathEscape(said.UsedBy[0]))+`">`)
+	require.Contains(t, sideOf(page), `<div class="side-path mono muted"><a href="`+html.EscapeString(familyLink(fold.family(theorem)))+`">`,
+		"the family is linked to its own page")
 	require.NotContains(t, sideOf(page), `.html"`, "a link names a page by its path without .html")
 	// Outside its head and its sidebar the page is proof.html.
 	head := page[strings.Index(page, "<base "):strings.Index(page, "<script>document.documentElement")]
@@ -434,8 +457,92 @@ func TestSiteOwnPages(t *testing.T) {
 	require.ErrorIs(t, err, ErrNoPage)
 }
 
-// sideOf is the sidebar a member's own page is written with: what the
-// page's sidebar holds, up to the close of its body and of the sidebar.
+// A family's own page is index.html written for it: the same page but
+// for its head, which says where the site's directory is, its title and
+// its description, and its sidebar as written, which names the family,
+// glosses it, opens its README, links the families it imports and those
+// importing it, and lists its units, each linked to its page, glossed
+// and stated. Every family has one, written and served; a path that
+// names no family has none.
+func TestSiteFamilyPages(t *testing.T) {
+	c, _ := load(t)
+	s := NewSite(c, "xugo browse --write")
+	laid, err := s.layout()
+	require.NoError(t, err)
+	imports, importers := map[string][]string{}, map[string][]string{}
+	for _, e := range laid.Edges {
+		imports[e.S] = append(imports[e.S], e.T)
+		importers[e.T] = append(importers[e.T], e.S)
+	}
+	var name string
+	var said *SiteFamily
+	for _, f := range c.Families {
+		family, err := s.family(f)
+		require.NoError(t, err)
+		if len(imports[f.Name]) > 0 && len(importers[f.Name]) > 0 && family.Gloss != "" && len(family.Intro) > 0 &&
+			slices.ContainsFunc(family.Units, func(u SiteUnit) bool { return u.Definition }) &&
+			slices.ContainsFunc(family.Units, func(u SiteUnit) bool { return !u.Definition && u.Gloss != "" }) {
+			name, said = f.Name, family
+			break
+		}
+	}
+	require.NotEmpty(t, name, "the corpus has a family with imports, importers, a gloss, a README, definitions and theorems")
+
+	paths := s.Paths()
+	for _, f := range c.Families {
+		require.Contains(t, paths, FamilyPage(f.Name))
+		at, ok := familyAt(FamilyPage(f.Name))
+		require.True(t, ok, f.Name)
+		require.Equal(t, f.Name, at)
+	}
+
+	data, err := s.File(FamilyPage(name))
+	require.NoError(t, err)
+	page := string(data)
+	depth := strings.Count(FamilyPage(name), "/")
+	require.Contains(t, page, `<base href="`+strings.Repeat("../", depth)+`" />`)
+	require.Contains(t, page, "<title>"+html.EscapeString(name+": "+glossText(said.Gloss)+" · XuGo")+"</title>")
+	k := slices.IndexFunc(said.Intro, func(b ReadmeBlock) bool { return b.Text != "" && !b.Code })
+	require.GreaterOrEqual(t, k, 0, "%s's README opens with a paragraph", name)
+	require.NotEmpty(t, glossText(said.Intro[k].Text))
+	require.Contains(t, page, `<meta name="description" content="`+html.EscapeString(glossText(said.Intro[k].Text))+`" />`)
+	side := sideOf(page)
+	require.Contains(t, side, `<div class="prerendered" data-family="`+name+`">`)
+	require.Contains(t, side, `<div class="side-gloss">`+glossHTML(said.Gloss)+`</div>`)
+	require.Contains(t, side, `<div class="readme">`+readmeHTML(said.Intro)+`</div>`)
+	for _, f := range append(slices.Clone(imports[name]), importers[name]...) {
+		require.Contains(t, side, `<li><a href="`+html.EscapeString(familyLink(f))+`">`+f+`</a></li>`, "%s is linked", f)
+	}
+	for _, u := range said.Units {
+		require.Contains(t, side, `<a href="`+html.EscapeString(s.link(name+"."+u.Name))+`">`+html.EscapeString(u.Name)+`</a>`, "%s is linked", u.Name)
+		if u.Gloss != "" {
+			require.Contains(t, side, `<div class="unit-gloss">`+glossHTML(u.Gloss)+`</div>`, u.Name)
+		}
+		for _, m := range u.Members {
+			require.Contains(t, side, `<div class="statement">`+html.EscapeString(m.Text)+`</div>`, u.Name)
+		}
+	}
+	require.NotContains(t, side, `.html"`, "a link names a page by its path without .html")
+	require.Equal(t, "family/"+pathEscape(name), familyLink(name))
+
+	// Outside its head and its sidebar the page is index.html.
+	generic, err := s.File(siteFamiliesPage)
+	require.NoError(t, err)
+	require.NotContains(t, string(generic), `<div class="prerendered"`)
+	require.NotContains(t, string(generic), "<base ")
+	head := page[strings.Index(page, "<base "):strings.Index(page, "<script>document.documentElement")]
+	rest := strings.Replace(strings.Replace(page, head, "<title>XuGo family graph</title>\n", 1), side, "", 1)
+	require.Equal(t, string(generic), rest)
+
+	_, err = s.File(FamilyPage("no_such_family"))
+	require.ErrorIs(t, err, ErrNoPage)
+	_, err = s.File(siteFamilyPageDir + ".html")
+	require.ErrorIs(t, err, ErrNoPage)
+}
+
+// sideOf is the sidebar an own page, a member's or a family's, is
+// written with: what the page's sidebar holds, up to the close of its
+// body and of the sidebar.
 func sideOf(page string) string {
 	from := strings.Index(page, `<div class="prerendered"`)
 	return page[from:strings.Index(page, "</div>\n  </aside>")]
@@ -476,9 +583,10 @@ func TestSiteServed(t *testing.T) {
 		"/proof.html": siteProofPage,
 		"/proof":      siteProofPage,
 		"/" + strings.TrimSuffix(MemberPage(fold.units()[0]), ".html"): MemberPage(fold.units()[0]),
-		"/" + siteFamilies: siteFamilies,
-		"/" + siteFamilyDir + c.Families[0].Name + ".json":     siteFamilyDir + c.Families[0].Name + ".json",
-		"/" + siteProofDir + sample(c, fold, 401)[0] + ".json": siteProofDir + sample(c, fold, 401)[0] + ".json",
+		"/" + familyLink(c.Families[0].Name):                           FamilyPage(c.Families[0].Name),
+		"/" + siteFamilies:                                             siteFamilies,
+		"/" + siteFamilyDir + c.Families[0].Name + ".json":             siteFamilyDir + c.Families[0].Name + ".json",
+		"/" + siteProofDir + c.Families[0].Name + ".json":              siteProofDir + c.Families[0].Name + ".json",
 	} {
 		status, kind, body := get(path)
 		require.Equal(t, http.StatusOK, status, path)
@@ -491,9 +599,9 @@ func TestSiteServed(t *testing.T) {
 			require.Equal(t, "application/json; charset=utf-8", kind, path)
 		}
 	}
-	status, _, body := get("/" + siteProofDir + "no_such_family.NoSuchMember.json")
+	status, _, body := get("/" + siteProofDir + "no_such_family.json")
 	require.Equal(t, http.StatusNotFound, status)
-	require.Contains(t, body, "names no corpus member")
+	require.Contains(t, body, "names no family")
 	status, _, _ = get("/no/such/page")
 	require.Equal(t, http.StatusNotFound, status)
 	answer, err := http.Post(server.URL+"/", "text/plain", strings.NewReader("x"))
@@ -502,8 +610,9 @@ func TestSiteServed(t *testing.T) {
 	require.Equal(t, http.StatusMethodNotAllowed, answer.StatusCode)
 }
 
-// The site's paths name every family once and every unit once, and a
-// site written holds at each path the file the site answers there; it
+// The site's paths name every family three times, its file, the pages
+// of its units and its own page, and the family of every unit; a site
+// written holds at each path the file the site answers there; it
 // is written into an empty directory, and two paths a file system may
 // take for one are refused.
 func TestSiteWritten(t *testing.T) {
@@ -511,11 +620,7 @@ func TestSiteWritten(t *testing.T) {
 	s := NewSite(c, "xugo browse --write")
 	paths := s.Paths()
 	seen := map[string]bool{}
-	unit := map[string]bool{}
-	for _, u := range fold.units() {
-		unit[u] = true
-	}
-	families, units := 0, 0
+	families, proofs, familyPages := 0, 0, 0
 	for _, path := range paths {
 		require.False(t, seen[strings.ToLower(path)], "%s is a path twice, the case of its letters aside", path)
 		seen[strings.ToLower(path)] = true
@@ -524,15 +629,21 @@ func TestSiteWritten(t *testing.T) {
 			require.NotNil(t, fold.byFamily[strings.TrimSuffix(strings.TrimPrefix(path, siteFamilyDir), ".json")], path)
 			families++
 		case strings.HasPrefix(path, siteProofDir):
-			require.True(t, unit[strings.TrimSuffix(strings.TrimPrefix(path, siteProofDir), ".json")], "%s is a unit's page", path)
-			units++
+			require.NotNil(t, fold.byFamily[strings.TrimSuffix(strings.TrimPrefix(path, siteProofDir), ".json")], path)
+			proofs++
+		case strings.HasPrefix(path, siteFamilyPageDir):
+			name, ok := familyAt(path)
+			require.True(t, ok, path)
+			require.NotNil(t, fold.byFamily[name], path)
+			familyPages++
 		}
 	}
 	require.Equal(t, len(c.Families), families)
-	require.Equal(t, len(unit), units)
-	require.Len(t, paths, 3+families+units)
+	require.Equal(t, len(c.Families), proofs)
+	require.Equal(t, len(c.Families), familyPages)
+	require.Len(t, paths, 3+families+proofs+familyPages)
 	for _, m := range c.Members {
-		require.True(t, seen[strings.ToLower(siteProofDir+fold.of(m.ID)+".json")], "%s has no page", m.ID)
+		require.True(t, seen[strings.ToLower(siteProofDir+fold.family(fold.of(m.ID))+".json")], "%s has no page", m.ID)
 	}
 
 	// A spread of the paths is written as the whole is.

@@ -34,6 +34,7 @@ are part of the self-contained notion of homomorphism.
 | `HomPreimageSubmodule` | the preimage `preimage_on(M.carrier, f, T)` of a submodule `T` of the target is a submodule of the source |
 | `HomCompose` | the composite of two homomorphisms is linear |
 | `HomIdentity` | the identity is linear |
+| `ZeroMapHom` | the map sending everything to zero is linear |
 | `ScalingLinearOverSubring` | for M a module over S, scaling by c ∈ S is linear over every subring T ⊆ S |
 | `HomDiff` | the difference of two linear maps is linear |
 | `HomPointwiseSum` | the pointwise sum of two linear maps is linear |
@@ -97,6 +98,8 @@ recognized from them.
 | `QuotientByImageIsomorphism` | isomorphisms of the source and target carrying f to g identify the quotient by the image of f with the quotient by the image of g |
 | `OntoAcrossIsomorphisms` | a homomorphism that isomorphisms of its source and target carry to an onto map is onto |
 | `IsomorphismAcrossIsomorphisms` | a map that isomorphisms of its source and target carry to an isomorphism is an isomorphism |
+| `IsomorphismTriangle` | a map that commutes with isomorphisms of its source and its target onto one module is an isomorphism |
+| `IsomorphismIdentity` | the identity of a module is an isomorphism of it onto itself |
 | `IsomorphismInverse` | the carrier inverse `inverse_on(M.carrier, f)` is a module isomorphism from `N` to `M` |
 | `HomTwoSidedInverse` | a map back that carries N into M and is inverse to a homomorphism on both carriers is a homomorphism |
 | `IsomorphismCompose` | the composite `g ∘ f` of module isomorphisms `f: M → N` and `g: N → L` is a module isomorphism from `M` to `L` |
@@ -104,6 +107,7 @@ recognized from them.
 | `IsomorphismOntoImage` | a one-to-one homomorphism is an isomorphism of its source onto `restrict_module` of the target to its image |
 | `KernelTrivialIffInjective` | trivial kernel iff injective on the source carrier |
 | `ZeroKernelInjective` | a homomorphism that sends only the zero vector to zero is injective on the source carrier |
+| `KernelComposeInjective` | a map of s into N followed by a homomorphism one-to-one on N has the same kernel: `group_kernel(L.zero, s, g ∘ f) = group_kernel(N.zero, s, f)` |
 | `AnnihilationPullback` | a scalar that kills every vector of N kills every vector of a module that embeds in N by a one-to-one homomorphism |
 | `FirstIsomorphism` | the quotient by the kernel is isomorphic to the image |
 | `TransportedModuleIsomorphism` | a map injective on a module record's carrier, onto a module and carrying zero, sums, negatives and scalar multiples is an isomorphism: the module laws come back through it |
@@ -116,6 +120,7 @@ recognized from them.
 | `IsomorphismKeepsTorsion` | an isomorphism carries the elements a scalar kills onto the elements it kills |
 | `IsomorphismScalarKernel` | an isomorphism carries the kernel of a map that agrees with a scalar onto the elements that scalar kills |
 | `CommonKernelIsomorphism` | two homomorphisms onto, from one module and with one kernel, induce an isomorphism of their targets carrying the image of a point under the first to its image under the second |
+| `CommonKernelPreimageIsomorphism` | for two homomorphisms onto, from one module and with one kernel, the second after a choice of preimage under the first, `g ∘ inverse_on(X.carrier, f)`, is an isomorphism of their targets, and the choice does not matter: `g(inverse_on(X.carrier, f, f(x))) = g(x)` |
 | `CommonImageIsomorphism` | two one-to-one homomorphisms into one module with the same image induce an isomorphism between their sources, through which the first is the second |
 
 ## Exactness
@@ -136,6 +141,7 @@ laws.
 | `FiveLemma` | two exact five-term rows with commuting vertical maps, isomorphisms at positions two and four, surjectivity at one and injectivity at five have an isomorphism at three — card |
 | `ExactAtIsomorphism` | exactness is equivalent across two commuting squares of module isomorphisms |
 | `ShortExactIsomorphism` | a row of homomorphisms carried by three commuting isomorphisms onto a short exact row is short exact |
+| `CokernelAlongIsomorphisms` | a homomorphism T onto K whose kernel is the image of q, read back along isomorphisms α, β that carry d to q: T ∘ α is a homomorphism onto K whose kernel is the image of d |
 | `ExactAcrossBijections` | a row one-to-one at its first set and exact at its second stays so across vertical maps onto at the first two sets and one-to-one at the last two, the squares commuting (`exact_transport.go`) |
 | `IdempotentSplits` | an idempotent endomorphism `f` splits its module into image and kernel: the two meet only in zero, and every vector is a value of `f` plus a vector of `group_kernel(M.zero, M.carrier, f)` |
 | `KernelRetractionFromInnerInverse` | for linear f and g with f ∘ g ∘ f = f on the source carrier, v ↦ v − g(f(v)) is a linear retraction onto ker f |

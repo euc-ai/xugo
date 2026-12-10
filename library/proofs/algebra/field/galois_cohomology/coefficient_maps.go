@@ -192,7 +192,6 @@ var GaloisCohomologyIsomorphism = galoisCohomologyIsomorphismThm{family.Add(regi
 				"    cohomology_module(«QX», n), "+
 				"    cohomology_module(«QY», n), "+
 				"    cohomology_map(«QY», «f cochain», n))",
-			Unfold(cochain_complex.CohomologyModuleDef),
 			By(cochain_complex.CohomologyMapHom.Read(complexX).At(QY, forwardMap, n), complexY, forward))
 		arg.Show(
 			"a linear bijection of the classes, the carriers of the cohomology modules, is an isomorphism",

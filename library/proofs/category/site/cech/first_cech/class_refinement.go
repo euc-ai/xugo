@@ -216,18 +216,13 @@ var cechCompositeRefinementCoset = cechCompositeRefinementCosetThm{family.Add(re
 		C *Expr[CategoryOps[A, M]],
 		F *Arrow[A, ModuleOps[B, D]],
 		res *Arrow2[M, D, D],
+		presheaf Fact,
 		S, T, V *Expr[Set[M]],
 		ρ, τ *Arrow[M, Prod[M, M]],
 		c *Arrow[overlapTuple, D],
 		given Fact,
 	) {
-		category := b.Have(
-			"the given site forms a category",
-			"category(C)",
-			By(
-				given,
-				site.ModuleSitePresheafDef.At(R, C, F, res),
-				site.SitePresheafDef.At(C, b.TermAs[Fun[A, Set[D]]]("λU:A. F(U).carrier"), res)))
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
 		composite := b.Have(
 			"the composite is a refinement",
 			"site_refinement(C,S,V,«composition»)",
@@ -235,7 +230,7 @@ var cechCompositeRefinementCoset = cechCompositeRefinementCosetThm{family.Add(re
 		inter := b.Have(
 			"the first pullback is a cocycle",
 			"site_cech_refinement(C,F,T,ρ,c)∈cocycles(«cech complex»(T),1)",
-			By(given, CechRefinementCoset.At(R, C, F, res, S, T, ρ, c)))
+			By(presheaf, given, CechRefinementCoset.At(R, C, F, res, S, T, ρ, c)))
 		pulled := b.Have(
 			"the pullback along the composite is the iterated pullback",
 			"site_cech_refinement(C,F,V,τ,site_cech_refinement(C,F,T,ρ,c))=site_cech_refinement( "+
@@ -244,6 +239,7 @@ var cechCompositeRefinementCoset = cechCompositeRefinementCosetThm{family.Add(re
 		b.Show(
 			"the induced map on the intermediate coset reads the composite pullback",
 			By(
+				presheaf,
 				given,
 				composite,
 				inter,

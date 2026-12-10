@@ -12,9 +12,9 @@ import (
 // the index says which of its deps it opens.
 func TestAnUnfoldIsADependency(t *testing.T) {
 	c := load(t)
-	user, ok := c.Resolve("int_construction.GreaterEqIffLessEq")
+	user, ok := c.Resolve("real_int.MaxBridge")
 	require.True(t, ok)
-	for _, name := range []string{"int_construction.IntGeDef", "int_construction.IntLeDef", "real_order_ring.RealGeDef"} {
+	for _, name := range []string{"int_construction.IntMaxDef", "real_sup_inf.RealMaxDef"} {
 		definition, ok := c.Resolve(name)
 		require.True(t, ok, name)
 		require.Contains(t, user.Deps, definition.ID, "%s opens %s", user.ID, name)
@@ -23,7 +23,7 @@ func TestAnUnfoldIsADependency(t *testing.T) {
 	}
 	require.Subset(t, user.Deps, user.Unfolds, "what a member opens is among what it stands on")
 
-	view, err := c.DefinitionView("int_ge")
+	view, err := c.DefinitionView("int_max")
 	require.NoError(t, err)
 	require.Contains(t, view.UnfoldedBy, user.ID)
 	require.Subset(t, view.CitedBy, view.UnfoldedBy, "a member that opens the constant stands on its definition")

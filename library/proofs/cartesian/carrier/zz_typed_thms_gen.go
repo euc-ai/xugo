@@ -237,6 +237,38 @@ func (th dropComponentThm) At[Type0 TypePhantom](n, m, i Typed[Nat], x Typed[Fun
 	return th.Inst[Type0]().At(n, m, i, x)
 }
 
+type entrywiseDeleteThm struct{ entry *registry.ProofEntry }
+
+func (th entrywiseDeleteThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th entrywiseDeleteThm) DepName() string { return th.entry.Name }
+
+func (th entrywiseDeleteThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th entrywiseDeleteThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th entrywiseDeleteThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], i Typed[Nat], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, i, t)
+}
+
+type entrywisePrependThm struct{ entry *registry.ProofEntry }
+
+func (th entrywisePrependThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th entrywisePrependThm) DepName() string { return th.entry.Name }
+
+func (th entrywisePrependThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th entrywisePrependThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th entrywisePrependThm) At[Type0, Type1 TypePhantom](f Typed[Fun[Type0, Type1]], x Typed[Type0], t Typed[Fun[Nat, Type0]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(f, x, t)
+}
+
 type existsBlocksThm struct{ entry *registry.ProofEntry }
 
 func (th existsBlocksThm) Entry() *registry.ProofEntry { return th.entry }

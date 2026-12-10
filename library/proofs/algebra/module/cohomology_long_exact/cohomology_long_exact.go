@@ -469,13 +469,11 @@ var CoconnectingHomCoset = coconnectingHomCosetThm{family.Add(registry.ProofEntr
 // this relation, and its coset values give the coconnecting homomorphism.
 var CoconnectingHom = coconnectingHomThm{family.Add(registry.ProofEntry{
 	Name: "CoconnectingHom",
-	Key:  "prop_ce64a203d5ae6b4a",
+	Key:  "prop_a658593b3b9ef94c",
 	Build: ShortExactCochainComplexes.Law("∀n:num. "+
 		"    module_homomorphism(R, "+
-		"        quotient_module(restrict_module(complex_module(Q'', n), cocycles(Q'', n)), "+
-		"            coboundaries(Q'', n)), "+
-		"        quotient_module(restrict_module(complex_module(Q', n + 1), cocycles(Q', n + 1)), "+
-		"            coboundaries(Q', n + 1)), "+
+		"        cohomology_module(Q'', n), "+
+		"        cohomology_module(Q', n + 1), "+
 		"        coconnecting_hom(Q', Q, i, p, n))",
 		func(a *Argument, S ShortExactCochainComplexesFact[on.R], n *Expr[Nat]) {
 			sub, middle, quotient :=
@@ -814,6 +812,7 @@ var CoconnectingHom = coconnectingHomThm{family.Add(registry.ProofEntry{
 				}))
 			a.Show(
 				"the relation induces a linear map on cohomology",
+				Unfold(cochain_complex.CohomologyModuleDef),
 				By(
 					source,
 					target,
@@ -2159,7 +2158,6 @@ var CohomologyOneCokernel = cohomologyOneCokernelThm{family.Add(registry.ProofEn
 		connectingHom := a.Have(
 			"the connecting map is linear from H⁰(Q'') to H¹(Q')",
 			"module_homomorphism(R, cohomology_module(Q'', 0), cohomology_module(Q', 1), «connecting»)",
-			Simp(Fwd(cochain_complex.CohomologyModuleDef)),
 			By(At(CoconnectingHom.Read(seq), zero)))
 		vanishing := a.Have(
 			"H¹(Q) is the zero class alone",
@@ -2395,7 +2393,6 @@ var CoconnectingCokernel = coconnectingCokernelThm{family.Add(registry.ProofEntr
 					"    cohomology_module(Q'', n), "+
 					"    cohomology_module(Q', n + 1), "+
 					"    coconnecting_hom(Q', Q, i, p, n))",
-				Simp(Fwd(cochain_complex.CohomologyModuleDef)),
 				By(CoconnectingHom.Read(S)))
 			a.Show(
 				"the connecting map is onto, and its kernel is the image of the projection",

@@ -3795,17 +3795,20 @@ type CNFCache struct {
 	// it.
 	MemberUnfolds map[string]*EntryList `protobuf:"bytes,7,rep,name=member_unfolds,json=memberUnfolds,proto3" json:"member_unfolds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The exact-key table beside the certificate table: key = the
-	// AlphaKey of a certificate's refute prop as the CNF conversion
-	// builds it, nothing normalized; value = the key in `entries` the
-	// certificate is stored under. One row per certificate, and a
-	// function of the certificate's stored goal — the stored goal is
-	// restated so that its cold CNF is the CNF that was searched — so
-	// the table is rebuilt from `entries` with no proof run
-	// (rekey_cnf_blob). tryCNFRefute asks it first: a leaf whose refute
-	// prop is the recorded one up to α reaches its certificate without
-	// the normal form the key in `entries` is the key of, and every
-	// other lookup falls back to that key. A row names a certificate
-	// the blob holds (TestLintExactKeysNameCertificates).
+	// AlphaKey of a refute prop as the CNF conversion builds it,
+	// nothing normalized; value = the key in `entries` of the
+	// certificate that refute prop is closed by. A certificate has the
+	// row of the refute prop it was searched for, which is a function
+	// of its stored goal — the stored goal is restated so that its cold
+	// CNF is the CNF that was searched — and so is rebuilt from
+	// `entries` with no proof run (rekey_cnf_blob), and a row for every
+	// other spelling of the leaf that read it by its key, which only a
+	// run of the member that spells it so writes. tryCNFRefute asks the
+	// table first: a leaf whose refute prop has a row reaches its
+	// certificate without the normal form the key in `entries` is the
+	// key of, and every other lookup falls back to that key. A row
+	// names a certificate the blob holds
+	// (TestLintExactKeysNameCertificates).
 	ExactKeys     map[string]string `protobuf:"bytes,8,rep,name=exact_keys,json=exactKeys,proto3" json:"exact_keys,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

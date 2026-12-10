@@ -187,13 +187,7 @@ var IsomorphismOfSitesCoverImages = isomorphismOfSitesCoverImagesThm{family.Add(
 		U *Expr[A],
 		coverage, sites, object Fact,
 	) {
-		covering := a.Conjuncts(
-			a.Unfolded(coverage, site.CoverageDef),
-			"C is a category",
-			"a covering family of an object consists of morphisms into it",
-			"the identity covers",
-			"covering families pull back up to refinement",
-			"covering families compose")
+		arrowsInto := site.CoverageArrows.Read(coverage).AsFact()
 		images := a.Have(
 			"the covering families of the image of U are the images of those of U",
 			"J'(Θ.obj(U)) = {image(Θ.map, S):set(M) | S:set(M) | S ∈ J(U)}",
@@ -209,7 +203,7 @@ var IsomorphismOfSitesCoverImages = isomorphismOfSitesCoverImagesThm{family.Add(
 						inside := b.Have(
 							"the family consists of morphisms of C",
 							"S ⊆ C.morphisms",
-							BySets(object, covers, covering[1]))
+							BySets(object, covers, arrowsInto))
 						b.Show(
 							"its image covers the image of U, inside the morphisms of C'",
 							By(
@@ -639,13 +633,7 @@ var IsomorphismOfSitesInverse = isomorphismOfSitesInverseThm{family.Add(registry
 		coverage, sites Fact,
 	) {
 		iso := Read(IsomorphismOfSitesCategories, sites)
-		covering := a.Conjuncts(
-			a.Unfolded(coverage, site.CoverageDef),
-			"C is a category",
-			"a covering family of an object consists of morphisms into it",
-			"the identity covers",
-			"covering families pull back up to refinement",
-			"covering families compose")
+		arrowsInto := site.CoverageArrows.Read(coverage).AsFact()
 		push := a.TermAs[Fun[M, M]]("Θ.map")
 		back := a.TermAs[Fun[M, M]]("inverse_on(C.morphisms, Θ.map)")
 		covers := a.Have(
@@ -688,7 +676,7 @@ var IsomorphismOfSitesInverse = isomorphismOfSitesInverseThm{family.Add(registry
 								arrow := e.Have(
 									"f is a morphism of C",
 									"f ∈ C.morphisms",
-									By(base, covers, e.Assume(), covering[1].At(W, S, f)))
+									By(base, covers, e.Assume(), arrowsInto.At(W, S, f)))
 								e.Show(
 									"the preimage of the image of f is f",
 									Simp(Fwd(functions.ComposeApply), Fwd(functions.IdentityApply)),
@@ -782,13 +770,7 @@ var IsomorphismOfSitesCompose = isomorphismOfSitesComposeThm{family.Add(registry
 		Theta2 *Expr[category.FunctorOps[A, M, A, M]],
 		coverage, first, second Fact,
 	) {
-		covering := a.Conjuncts(
-			a.Unfolded(coverage, site.CoverageDef),
-			"C is a category",
-			"a covering family of an object consists of morphisms into it",
-			"the identity covers",
-			"covering families pull back up to refinement",
-			"covering families compose")
+		arrowsInto := site.CoverageArrows.Read(coverage).AsFact()
 		firstFunctor := category.IsomorphismOfCategoriesFunctor.Read(
 			Read(IsomorphismOfSitesCategories, first))
 		objects := a.Conjuncts(
@@ -847,7 +829,7 @@ var IsomorphismOfSitesCompose = isomorphismOfSitesComposeThm{family.Add(registry
 						inside := d.Have(
 							"the family consists of morphisms of C",
 							"S ⊆ C.morphisms",
-							BySets(object, member, covering[1]))
+							BySets(object, member, arrowsInto))
 						d.Show(
 							"the composite of the image maps, applied to S",
 							By(
@@ -939,12 +921,7 @@ var TransportSiteInverse = transportSiteInverseThm{family.Add(registry.ProofEntr
 			category.IsomorphismOfCategoriesInverse.Read(iso))
 		objectBack := Read(category.IsomorphismOfCategoriesObjectPreimage, iso)
 		sectionsAt := Read(SiteTransportSections, transport)
-		restriction := a.Conjuncts(
-			a.Unfolded(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef),
-			"C is a category",
-			"restriction keeps sections",
-			"the identity restricts to the identity",
-			"restrictions compose")
+		restricts := site.PresheafRestricts.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
 		siteInverse := a.Have(
 			"the inverse maps are an isomorphism of sites back",
 			"isomorphism_of_sites(C', J', C, J, «inverse»)",
@@ -1043,7 +1020,7 @@ var TransportSiteInverse = transportSiteInverseThm{family.Add(registry.ProofEntr
 					"its restriction along the preimage of g is a section over the preimage of the source",
 					"res(inverse_on(C.morphisms, Θ.map, g), «inverse sections»(C'.target(g), y)) ∈ "+
 						"F(inverse_on(C.objects, Θ.obj, C'.source(g))).carrier",
-					By(data, lift, restriction[1].At(h, x)))
+					By(data, lift, restricts.At(h, x)))
 				sourceIso := c.Have(
 					"θ over the preimage of the source of g is an isomorphism onto the sections over the source",
 					"module_isomorphism(R, "+

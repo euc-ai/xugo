@@ -8,6 +8,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/finite_field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
@@ -16,10 +17,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/formal_series"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
+	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
-	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
-	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/closed_divisor"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
@@ -1017,14 +1017,14 @@ var EffectiveDivisorsInClass = effectiveDivisorsInClassThm{family.Add(registry.P
 // extension's, so the cast of that identity is the recurrence.
 var ZetaEulerProductAndLogDerivative = zetaEulerProductAndLogDerivativeThm{family.Add(registry.ProofEntry{
 	Name: "ZetaEulerProductAndLogDerivative",
-	Key:  "prop_97ffa319a0894e26",
+	Key:  "prop_d6f566efa593bcf4",
 	Build: family.Theorem(Statement{
 		Binders:    "∀X:geometric_curve_on(A).",
 		Hypotheses: []string{},
-		Conclusion: "series_recurrence(real_ring, «zeta», λm:num. real_of_num(«count»(m))) ∧ " +
+		Conclusion: "series_recurrence(int_ring, «zeta», λm:num. int_of_num(«count»(m))) ∧ " +
 			"(∀n:num. " +
 			"    «effective»(int_of_num(n)) = " +
-			"    real_of_num(set_fold(λP:prod(set(A), set(A)). λa:(num → num). " +
+			"    int_of_num(set_fold(λP:prod(set(A), set(A)). λa:(num → num). " +
 			"                polynomial_mul(λi:num. λj:num. i + j, " +
 			"                    0, " +
 			"                    λi:num. λj:num. i * j, " +
@@ -1046,7 +1046,7 @@ var ZetaEulerProductAndLogDerivative = zetaEulerProductAndLogDerivativeThm{famil
 			curveX.Chart1,
 			curveX.Overlap,
 			curveX.Coordinate
-		algebraicallyClosed, inField, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
+		inField, curve := curveX.Subfield, curveX.Smooth
 		points := a.TermAs[Set[_LatticePair]]("«points»")
 		degree := a.TermAs[Fun[_LatticePair, Nat]]("«pointDegree»")
 		functionField := a.Have(
@@ -1063,7 +1063,7 @@ var ZetaEulerProductAndLogDerivative = zetaEulerProductAndLogDerivativeThm{famil
 			"finitely many have bounded degree, and finitely many divisors each degree")
 		weighted := a.Have(
 			"at a natural number the effective count is the cast of the weighted count",
-			"∀n:num. «effective»(n) = real_of_num(weighted_count(«points», «pointDegree», n))",
+			"∀n:num. «effective»(n) = int_of_num(weighted_count(«points», «pointDegree», n))",
 			a.ForEach(func(_ *Expr[Nat]) Action {
 				return By(
 					CurveEffectiveCountDef,
@@ -1111,9 +1111,6 @@ var ZetaEulerProductAndLogDerivative = zetaEulerProductAndLogDerivativeThm{famil
 						c.Show(
 							"so the two sums are one",
 							By(
-								algebraicallyClosed,
-								inField,
-								curve,
 								nonzero,
 								dividing,
 								nat_order.PosIffNonzero.At(m),
@@ -1129,16 +1126,16 @@ var ZetaEulerProductAndLogDerivative = zetaEulerProductAndLogDerivativeThm{famil
 					Derive(func(b *Argument) {
 						start := b.Have(
 							"the zero divisor alone has degree zero, so the series starts at one",
-							"«effective»(0) = real_of_num(1)",
+							"«effective»(0) = int_of_num(1)",
 							By(weighted.At(b.TermAs[Nat]("0")), weighted_divisors.WeightedCountZero.At(points, degree)))
 						convolution := b.Have(
 							"n times the effective count at n is the convolution of the point counts with the effective counts",
 							"∀n:num. "+
-								"    real_of_num(n) * «effective»(n) = "+
-								"    module_sum(real_add, "+
-								"        &0, "+
+								"    int_of_num(n) * «effective»(n) = "+
+								"    module_sum(int_add, "+
+								"        int_of_num(0), "+
 								"        {i:num | 0 < i ∧ i ≤ n}, "+
-								"        λi:num. real_of_num(«count»(i)) * «effective»(n - i))",
+								"        λi:num. int_of_num(«count»(i)) * «effective»(n - i))",
 							Derive(func(c *Argument) {
 								n := c.FixAs[Nat]("n")
 								indices := c.TermAs[Set[Nat]]("{i:num | 0 < i ∧ i ≤ n}")
@@ -1151,69 +1148,69 @@ var ZetaEulerProductAndLogDerivative = zetaEulerProductAndLogDerivativeThm{famil
 								terms := c.Have(
 									"term by term the cast convolution is the convolution of the casts",
 									"∀i:num. "+
-										"    real_of_num(weighted_multiples(«points», «pointDegree», i) * "+
+										"    int_of_num(weighted_multiples(«points», «pointDegree», i) * "+
 										"        weighted_count(«points», «pointDegree», n - i)) = "+
-										"    real_of_num(«count»(i)) * «effective»(int_of_num(n - i))",
+										"    int_of_num(«count»(i)) * «effective»(int_of_num(n - i))",
 									Derive(func(d *Argument) {
 										i := d.FixAs[Nat]("i")
 										d.Show(
 											"the cast of a product is the product of the casts",
-											By(counts.At(i), weighted.At(d.TermAs[Nat]("n - i")), real_construction.OfNumMul))
+											By(counts.At(i), weighted.At(d.TermAs[Nat]("n - i")), int_embed.OfNumMul))
 									}))
-								castConvolution := c.TermAs[Fun[Nat, Real]](
+								products := c.TermAs[Fun[Nat, Nat]](
 									"λi:num. " +
-										"    real_of_num(weighted_multiples(«points», «pointDegree», i) * " +
+										"    weighted_multiples(«points», «pointDegree», i) * " +
+										"    weighted_count(«points», «pointDegree», n - i)")
+								castConvolution := c.TermAs[Fun[Nat, Int]](
+									"λi:num. " +
+										"    int_of_num(weighted_multiples(«points», «pointDegree», i) * " +
 										"        weighted_count(«points», «pointDegree», n - i))")
-								convolved := c.TermAs[Fun[Nat, Real]]("λi:num. real_of_num(«count»(i)) * «effective»(n - i)")
+								convolved := c.TermAs[Fun[Nat, Int]]("λi:num. int_of_num(«count»(i)) * «effective»(n - i)")
+								addition := c.TermAs[Op[Int]]("int_add")
+								zero := c.TermAs[Int]("int_of_num(0)")
 								c.Show(
-									"the natural counting identity, cast to the reals",
+									"the natural counting identity, cast to the integers",
 									CalcEq(
 										Leg(
-											c.TermAs[Real]("real_of_num(n) * real_of_num(weighted_count(«points», «pointDegree», n))"),
+											c.TermAs[Int]("int_of_num(n) * int_of_num(weighted_count(«points», «pointDegree», n))"),
 											"the effective count is the cast of the weighted count",
 											By(weighted.At(n))),
 										Leg(
-											c.TermAs[Real]("real_of_num(n * weighted_count(«points», «pointDegree», n))"),
+											c.TermAs[Int]("int_of_num(n * weighted_count(«points», «pointDegree», n))"),
 											"the cast of a product is the product of the casts",
-											By(real_construction.OfNumMul.At(n, c.TermAs[Nat]("weighted_count(«points», «pointDegree», n)")))),
+											By(int_embed.OfNumMul.At(n, c.TermAs[Nat]("weighted_count(«points», «pointDegree», n)")))),
 										Leg(
-											c.TermAs[Real](
-												"real_of_num(sum({i:num | 0 < i ∧ i ≤ n}, "+
+											c.TermAs[Int](
+												"int_of_num(sum({i:num | 0 < i ∧ i ≤ n}, "+
 													"        λi:num. "+
 													"            weighted_multiples(«points», «pointDegree», i) * "+
 													"            weighted_count(«points», «pointDegree», n - i)))"),
 											"the recurrence of the weighted count",
 											By(finiteLevels, weighted_divisors.WeightedCountRecurrence.At(points, degree, n))),
 										Leg(
-											c.TermAs[Real](
-												"sum({i:num | 0 < i ∧ i ≤ n}, "+
+											c.TermAs[Int](
+												"module_sum(int_add, "+
+													"    int_of_num(0), "+
+													"    {i:num | 0 < i ∧ i ≤ n}, "+
 													"    λi:num. "+
-													"        real_of_num(weighted_multiples(«points», «pointDegree», i) * "+
+													"        int_of_num(weighted_multiples(«points», «pointDegree», i) * "+
 													"            weighted_count(«points», «pointDegree», n - i)))"),
-											"the cast of a finite sum is the sum of the casts",
+											"the cast of the finite sum is the sum of the casts, which is the module's sum",
 											By(
 												finiteIndices,
-												real_sum.RealOfNatSum.At(
-													indices,
-													c.TermAs[Fun[Nat, Nat]](
-														"λi:num. "+
-															"    weighted_multiples(«points», «pointDegree», i) * "+
-															"    weighted_count(«points», «pointDegree», n - i)")))),
-										Leg(
-											c.TermAs[Real](
-												"sum({i:num | 0 < i ∧ i ≤ n}, λi:num. real_of_num(«count»(i)) * «effective»(n - i))"),
-											"the two sums agree term by term",
-											By(terms, real_sum.CongruenceEverywhere.At(indices, castConvolution, convolved))),
+												int_sum.IntOfNatSum.At(indices, products),
+												int_sum.IntModuleSum.At(castConvolution, indices))),
 										FinalLeg(
-											"a finite real sum is the fold at real addition",
-											By(finiteIndices, real_sum.RealModuleSum.At(convolved, indices)))))
+											"the two sums agree term by term",
+											By(terms, finite_sum.ModuleSumCongruence.At(addition, zero, indices, castConvolution, convolved)))))
 							}))
 						b.Show(
-							"these are the clauses of the recurrence at the ring of reals",
+							"these are the clauses of the recurrence at the ring "+
+								"of integers, which writes n as the sum of n ones",
 							Simp(
 								Fwd(formal_series.SeriesRecurrenceDef),
-								Fwd(real_ring.RealRingDef),
-								Fwd(real_ring.AddPowOne),
+								Fwd(int_ring.IntRingDef),
+								Fwd(int_embed.AddPowOne),
 								Fwd(set_basic.InUniv)),
 							By(start, convolution, curve_point_count.CurveExtensionCountDef))
 					})),

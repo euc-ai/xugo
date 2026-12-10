@@ -10,6 +10,7 @@
 package free_complex_duality
 
 import (
+	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/free_module"
@@ -118,21 +119,132 @@ var BasedExpandCoordinates = basedExpandCoordinatesThm{family.Add(registry.Proof
 	}),
 })}
 
-// FreeComplexBased — a free complex is based by the identity.
+// BasedMapInCoordinatesHom — a linear map between degrees of two based
+// complexes, read in coordinates, is linear between the free modules: it is
+// the source's expansion, the map and the target's coordinates composed.
+var BasedMapInCoordinatesHom = basedMapInCoordinatesHomThm{family.Add(registry.ProofEntry{
+	Name: "BasedMapInCoordinatesHom",
+	Key:  "prop_fe9ef51b2e44b0f3",
+	Build: BasedChainComplex.Law(Statement{
+		Binders: "∀Q:complex_ops(A, D). " +
+			"∀S':(num → set(E)). " +
+			"∀e':(num → (E → A) → D). " +
+			"∀r':(num → D → E → A). " +
+			"∀m n:num. " +
+			"∀g:(B → D).",
+		Hypotheses: []string{
+			"based_chain_complex(R, Q, S', e', r')",
+			"module_homomorphism(R, complex_module(P, m), complex_module(Q, n), g)",
+		},
+		Conclusion: "module_homomorphism(R, " +
+			"    free_module_record(R, S(m)), " +
+			"    free_module_record(R, S'(n)), " +
+			"    «in coordinates»(e(m), g, r'(n)))",
+	},
+		func(
+			a *Argument,
+			based BasedChainComplexFact[on.R],
+			Q *Expr[ComplexOps[A, D]],
+			SPrime *Expr[Fun2[Nat, E, Bool]],
+			ePrime *Expr[Fun2[Nat, Fun[E, A], D]],
+			rPrime *Expr[Fun3[Nat, D, E, A]],
+			m, n *Expr[Nat],
+			g *Arrow[B, D],
+			basedQ, linear Fact,
+		) {
+			composite := a.Have(
+				"r'(n) ∘ (g ∘ e(m)) is a composite of three linear maps",
+				"module_homomorphism(R, "+
+					"    free_module_record(R, S(m)), "+
+					"    free_module_record(R, S'(n)), "+
+					"    r'(n) ∘ (g ∘ e(m)))",
+				By(
+					linear,
+					module_homomorphism.HomCompose,
+					At(BasedExpandHom.Read(based), m),
+					At(BasedCoordinatesHom.Read(basedQ), n)))
+			a.Show(
+				"and the composite is a ↦ r'(n)(g(e(m)(a)))",
+				By(a.Simplified(composite, Fwd(functions.ComposeApply))))
+		}),
+})}
+
+// BasedBoundaryInCoordinatesHom — the boundary of a based complex, read in
+// coordinates, is linear between the free modules on consecutive degrees'
+// generators: it is a linear map between two degrees of the complex.
+var BasedBoundaryInCoordinatesHom = basedBoundaryInCoordinatesHomThm{family.Add(registry.ProofEntry{
+	Name: "BasedBoundaryInCoordinatesHom",
+	Key:  "prop_8e3b791fec9b5d97",
+	Build: BasedChainComplex.Law(
+		"∀n:num. "+
+			"    module_homomorphism(R, "+
+			"        free_module_record(R, S(n + 1)), "+
+			"        free_module_record(R, S(n)), "+
+			"        «boundary in coordinates»(P, e, r, n))",
+		func(a *Argument, based BasedChainComplexFact[on.R]) {
+			a.Show(
+				"each boundary is linear between two degrees of the complex",
+				By(
+					based,
+					BasedMapInCoordinatesHom,
+					chain_complex.ComplexBoundaryHom.Read(BasedComplexChain.Read(based))))
+		}),
+})}
+
+// BasedMapExpandCoordinates — a map carrying degree m of one based complex
+// into degree n of another carries the expansion of a coefficient function
+// into the target's degree, where the target's expansion undoes its
+// coordinates.
+var BasedMapExpandCoordinates = basedMapExpandCoordinatesThm{family.Add(registry.ProofEntry{
+	Name: "BasedMapExpandCoordinates",
+	Key:  "prop_ce8b03717134fac3",
+	Build: BasedChainComplex.Law(Statement{
+		Binders: "∀Q:complex_ops(A, D). " +
+			"∀S':(num → set(E)). " +
+			"∀e':(num → (E → A) → D). " +
+			"∀r':(num → D → E → A). " +
+			"∀m n:num. " +
+			"∀g:(B → D). " +
+			"∀v:(I → A).",
+		Hypotheses: []string{
+			"based_chain_complex(R, Q, S', e', r')",
+			"∀x:B. x ∈ P.terms(m) ⇒ g(x) ∈ Q.terms(n)",
+			"v ∈ finite_supp(R.zero, R.carrier, S(m))",
+		},
+		Conclusion: "e'(n)(r'(n)(g(e(m)(v)))) = g(e(m)(v))",
+	},
+		func(
+			a *Argument,
+			based BasedChainComplexFact[on.R],
+			Q *Expr[ComplexOps[A, D]],
+			SPrime *Expr[Fun2[Nat, E, Bool]],
+			ePrime *Expr[Fun2[Nat, Fun[E, A], D]],
+			rPrime *Expr[Fun3[Nat, D, E, A]],
+			m, n *Expr[Nat],
+			g *Arrow[B, D],
+			v *Arrow[I, A],
+			basedQ, carries, vIn Fact,
+		) {
+			x := a.TermAs[B]("e(m)(v)")
+			expanded := a.Have(
+				"the expansion of v lies in degree m of P",
+				"e(m)(v) ∈ P.terms(m)",
+				By(vIn, module_homomorphism.HomIn, At(BasedExpandHom.Read(based), m)))
+			a.Show(
+				"g carries it into degree n of Q, where e'(n) undoes r'(n)",
+				By(expanded, carries.At(x), At(BasedExpandCoordinates.Read(basedQ), n, g.Apply(x))))
+		}),
+})}
+
+// FreeComplexBased — a free complex is based by the identity: its degree
+// module is the free module on the degree's generators, field by field, so
+// the identity is linear both ways and inverse to itself.
 var FreeComplexBased = freeComplexBasedThm{family.Add(registry.ProofEntry{
 	Name: "FreeComplexBased",
 	Key:  "prop_ea661c1618be5bf",
 	Reading: "The free complex of every free resolution is based this way; " +
 		"the cotangent complex with coefficients in its base ring is another.",
-	Deps: []registry.EntryLike{
-		BasedChainComplex,
-		resolution.FreeComplexOf,
-		chain_complex.ComplexModuleDef,
-		chain_complex.ComplexModules,
-		free_module.FreeModuleRecordDef,
-		module_homomorphism.HomIdentity,
-	},
-	Build: family.Card(Statement{
+	Build: family.Theorem(Statement{
 		Binders: "∀R:ring_ops(A). ∀S:(num → set(I)). ∀d:(num → (I → A) → I → A).",
 		Hypotheses: []string{
 			"chain_complex(R, free_complex(R, S, d))",
@@ -143,9 +255,44 @@ var FreeComplexBased = freeComplexBasedThm{family.Add(registry.ProofEntry{
 			"    λn:num. λa:(I → A). a, " +
 			"    λn:num. λa:(I → A). a)",
 	},
-		"The degree module of free_complex(R, S, d) is free_module_record(R, S(n)) field by "+
-			"field (FreeComplexOf, ComplexModuleDef, FreeModuleRecordDef), so the identity is linear "+
-			"both ways (HomIdentity, the term a module by ComplexModules) and inverse to itself."),
+		func(
+			a *Argument,
+			R *Expr[RingOps[A]],
+			S *Expr[Fun2[Nat, I, Bool]],
+			d *Expr[Fun3[Nat, Fun[I, A], I, A]],
+			chain chain_complex.ChainComplexFact[on.R],
+		) {
+			degrees := a.Have(
+				"each degree module of the free complex is the free module on that degree's generators",
+				"∀n:num. complex_module(free_complex(R, S, d), n) = free_module_record(R, S(n))",
+				Simp(
+					Fwd(resolution.FreeComplexOf),
+					Fwd(chain_complex.ComplexModuleDef),
+					Fwd(free_module.FreeModuleRecordDef)),
+				Basic())
+			identity := a.Have(
+				"so the identity is linear from each free module to itself",
+				"∀n:num. "+
+					"    module_homomorphism(R, "+
+					"        free_module_record(R, S(n)), "+
+					"        free_module_record(R, S(n)), "+
+					"        λa:(I → A). a)",
+				Derive(func(b *Argument) {
+					n := b.FixAs[Nat]("n")
+					b.Show(
+						"the free module on S(n) is a degree module of the complex, hence a module",
+						By(
+							degrees.At(n),
+							chain_complex.ComplexModules.Read(chain).At(n),
+							module_homomorphism.HomIdentity.At(
+								R, b.TermAs[ModuleOps[A, Fun[I, A]]]("free_module_record(R, S(n))")),
+							functions.IdentityApply))
+				}))
+			a.Show(
+				"the free complex is a chain complex, the identity "+
+					"is linear both ways, and it is inverse to itself",
+				BasedChainComplex.Intro(By(Normalized, chain, degrees, identity)))
+		}),
 })}
 
 // ---------------------------------------------------------------------------

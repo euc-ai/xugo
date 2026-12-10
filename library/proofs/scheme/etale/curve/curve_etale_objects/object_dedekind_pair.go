@@ -30,7 +30,7 @@ import (
 // transcendental over the closed constants k, its first chart is generated
 // over k[t] by a finite set, and its function field is finite over k(t). In
 // the geometric function field the curve lies over its line
-// (GeometricCurveNormal), the first chart has a finite basis over k[t]
+// (GeometricCurveOverLine), the first chart has a finite basis over k[t]
 // (algebraic_curve.CurveOverLineFirstChart), which generates it as a ring
 // (algebraic_element.SpanGeneratesSubring), and the field is finite over k(t)
 // (algebraic_curve.FiniteOverRationalFunctions); each reading moves to the
@@ -54,33 +54,19 @@ var baseOverLine = baseOverLineThm{family.Add(registry.ProofEntry{
 			"«closedRational» ⊆ «geometricField» ∧ " +
 			"finite_extension(X.ambient, «closedRational», «geometricField»)",
 	}, func(a *Argument, x Fact) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, t := curveX.Ambient, curveX.Coordinate
+		curve := geometric_curve.ReadGeometricOverLine(a, x)
+		etale := ReadEtaleBase(a, x)
+		M, t := curve.Curve.Ambient, curve.Coordinate
 		ambient := a.TermAs[FieldOps[A]]("X.ambient")
-		G := a.TermAs[Set[A]]("«geometricField»")
-		closure := a.TermAs[Set[A]]("separable_closure(X.ambient, «geometricField»)")
-		constants := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-		overlap := a.TermAs[Set[A]]("«geometricOverlap»")
+		G, closure, constants := curve.Geometric, etale.Closure, curve.ClosedConstants
+		chart0, chart1, overlap := curve.Chart0, curve.Chart1, curve.Overlap
 		line := a.TermAs[Set[A]]("«closedLine»")
-		site := a.Conjuncts(
-			SeparableFieldOn.Read(x),
-			"the ambient field of the site is a field",
-			"the separable closure is a subfield of M")
-		normal := a.Conjuncts(
-			geometric_curve.GeometricCurveNormal.Read(x),
-			"the geometric function field is a subfield of M",
-			"the geometric curve lies over its line",
-			"its first chart is integrally closed",
-			"so is its second",
-			"its genus is that of the curve")
 		geometricInSite := a.Have(
 			"the geometric function field is a subfield of the ambient field of the site",
 			"subfield(«separableField», «geometricField»)",
 			By(
-				curveX.Closed,
-				normal[0],
+				curve.Curve.Closed,
+				curve.Subfield,
 				separable_closure.SeparableClosureUnion.Read(M).At(G),
 				field.SubfieldRestrict.At(ambient, closure, G)))
 		overLine := a.Have(
@@ -91,12 +77,13 @@ var baseOverLine = baseOverLineThm{family.Add(registry.ProofEntry{
 				"    «geometricChart0», "+
 				"    «geometricChart1», "+
 				"    «geometricOverlap»)",
-			By(normal[1], field.RestrictFieldTwice.At(ambient, closure, G)))
+			By(curve.OverLine, field.RestrictFieldTwice.At(ambient, closure, G)))
 		first := a.Conjuncts(
 			GroupPremises(
 				geometricInSite,
 				overLine,
-				algebraic_curve.CurveOverLineFirstChart.Read(site[0]).At(G, constants, chart0, chart1, overlap, t)),
+				algebraic_curve.CurveOverLineFirstChart.Read(etale.Field).At(
+					G, constants, chart0, chart1, overlap, t)),
 			"the first chart is a subring",
 			"so is the overlap ring",
 			"the first chart lies in the geometric function field",
@@ -123,8 +110,8 @@ var baseOverLine = baseOverLineThm{family.Add(registry.ProofEntry{
 				first[9],
 				a.Unfolded(basisParts[1], linear_independence.ModuleBasisDef),
 				linear_independence.BasisInCarrier.Read(basisParts[1]),
-				algebraic_element.SpanGeneratesSubring.Read(site[0]).At(line, chart0, B)))
-		lineDef := a.Unfolded(normal[1], algebraic_curve.CurveOverLineDef)
+				algebraic_element.SpanGeneratesSubring.Read(etale.Field).At(line, chart0, B)))
+		lineDef := a.Unfolded(curve.OverLine, algebraic_curve.CurveOverLineDef)
 		transcendental := a.Have(
 			"t is transcendental over the closed constants, in either field",
 			"¬algebraic_over(«separableField», algebraic_elements(X.ambient, X.constants), X.coordinate)",
@@ -132,10 +119,6 @@ var baseOverLine = baseOverLineThm{family.Add(registry.ProofEntry{
 				lineDef,
 				algebraic_element.RestrictFieldReadings.At(ambient, G, constants, t),
 				algebraic_element.RestrictFieldReadings.At(ambient, closure, constants, t)))
-		functionField := a.Have(
-			"the geometric function field is a field",
-			"field_on(«geometricFunctionField»)",
-			By(normal[0], field.SubfieldFieldOn.Read(M).At(G)))
 		overRational := a.Have(
 			"it is finite over k(t), read in M",
 			"finite_extension(X.ambient, "+
@@ -144,8 +127,8 @@ var baseOverLine = baseOverLineThm{family.Add(registry.ProofEntry{
 				"        {X.coordinate}), "+
 				"    «geometricFunctionField».carrier)",
 			By(
-				normal[1],
-				algebraic_curve.FiniteOverRationalFunctions.Read(functionField).At(
+				curve.OverLine,
+				algebraic_curve.FiniteOverRationalFunctions.Read(curve.Field).At(
 					constants, chart0, chart1, overlap, t),
 				field_extension.RestrictedFieldExtension.At(
 					ambient,
@@ -162,12 +145,12 @@ var baseOverLine = baseOverLineThm{family.Add(registry.ProofEntry{
 		tIn := a.Have(
 			"t lies in M",
 			"X.coordinate ∈ X.ambient.carrier",
-			BySets(within, normal[0], field.SubfieldSubset.At(ambient, G)))
+			BySets(within, curve.Subfield, field.SubfieldSubset.At(ambient, G)))
 		rationalIn := a.Have(
 			"k(t) is a subfield of M inside the geometric function field",
 			"subfield(X.ambient, «closedRational») ∧ «closedRational» ⊆ «geometricField»",
 			By(
-				normal[0],
+				curve.Subfield,
 				lineDef,
 				within,
 				tIn,
@@ -178,7 +161,7 @@ var baseOverLine = baseOverLineThm{family.Add(registry.ProofEntry{
 			"k(t) is the same field read in M",
 			"finite_extension(X.ambient, «closedRational», «geometricField»)",
 			By(
-				normal[0],
+				curve.Subfield,
 				within,
 				overRational,
 				algebraic_element.AdjoinInSubfield.Read(M).At(G, constants, a.TermAs[Set[A]]("{X.coordinate}"))))
@@ -186,8 +169,8 @@ var baseOverLine = baseOverLineThm{family.Add(registry.ProofEntry{
 			"the second chart is a subring of the ambient field of the site",
 			"subring(field_ring(«separableField»), «geometricChart1»)",
 			By(
-				GeometricBaseBiaffine.Read(x),
-				invertible_lattice_pair.ChartRingsInField.Read(site[0]).At(chart0, chart1, overlap, t)))
+				etale.Biaffine,
+				invertible_lattice_pair.ChartRingsInField.Read(etale.Field).At(chart0, chart1, overlap, t)))
 		a.Show(
 			"each part is in hand",
 			By(
@@ -272,16 +255,13 @@ var objectDedekindPair = objectDedekindPairThm{family.Add(registry.ProofEntry{
 		U *Expr[etaleChart],
 		object Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, t := curveX.Ambient, curveX.Coordinate
+		etale := ReadEtaleBase(a, x)
+		curve := geometric_curve.ReadGeometricOverLine(a, x)
+		M, t := etale.Curve.Ambient, etale.Coordinate
 		ambient := a.TermAs[FieldOps[A]]("X.ambient")
-		site := a.TermAs[FieldOps[A]]("«separableField»")
-		ring := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		G := a.TermAs[Set[A]]("«geometricField»")
-		closure := a.TermAs[Set[A]]("separable_closure(X.ambient, «geometricField»)")
-		constants := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		site, ring, closure := etale.Separable, etale.Ring, etale.Closure
+		G, constants := etale.Geometric, etale.ClosedConstants
+		chart0, chart1 := etale.Chart0, etale.Chart1
 		line := a.TermAs[Set[A]]("«closedLine»")
 		first := a.TermAs[Set[A]]("fst(U)")
 		second := a.TermAs[Set[A]]("fst(snd(U))")
@@ -289,10 +269,6 @@ var objectDedekindPair = objectDedekindPairThm{family.Add(registry.ProofEntry{
 		K := a.TermAs[Set[A]]("«fieldOfU»")
 		rational := a.TermAs[Set[A]](
 			"field_adjoin(X.ambient, algebraic_elements(X.ambient, X.constants), {X.coordinate})")
-		siteField := a.Conjuncts(
-			SeparableFieldOn.Read(x),
-			"the ambient field of the site is a field",
-			"the separable closure is a subfield of M")
 		base := a.Conjuncts(
 			BaseChartsRegular.Read(x),
 			"the closed constants are a subfield of the ambient field",
@@ -401,15 +377,11 @@ var objectDedekindPair = objectDedekindPairThm{family.Add(registry.ProofEntry{
 				baseGen[1],
 				finite_set.FiniteUnion.At(G0, E),
 				algebraic_element.GeneratedSubringNested.At(ring, line, G0, E)))
-		subfieldG := a.Have(
-			"the geometric function field is a subfield of M",
-			"subfield(X.ambient, «geometricField»)",
-			By(siteField[1], overLine[0], field.SubfieldTrans.At(ambient, closure, G)))
 		N, galois := a.UnpackAs[Set[A]](
 			GroupPremises(
-				curveX.Closed,
+				etale.Curve.Closed,
 				gen[0],
-				subfieldG,
+				curve.Subfield,
 				gen[1],
 				separable_closure.SeparableFiniteGalois.Read(M).At(G, E)),
 			"N")
@@ -456,12 +428,12 @@ var objectDedekindPair = objectDedekindPairThm{family.Add(registry.ProofEntry{
 		subfieldK := a.Have(
 			"the function field of U is a subfield of M",
 			"subfield(X.ambient, «fieldOfU»)",
-			By(siteField[1], rings[13], field.SubfieldTrans.At(ambient, closure, K)))
+			By(etale.ClosureSubfield, rings[13], field.SubfieldTrans.At(ambient, closure, K)))
 		overG := a.Have(
 			"inside N, finite over the geometric function field, it is finite over that field",
 			"finite_extension(X.ambient, «geometricField», «fieldOfU»)",
 			By(
-				subfieldG,
+				curve.Subfield,
 				galoisParts[0],
 				subfieldK,
 				inside,
@@ -476,7 +448,7 @@ var objectDedekindPair = objectDedekindPairThm{family.Add(registry.ProofEntry{
 				overLine[7],
 				overLine[8],
 				overLine[9],
-				subfieldG,
+				curve.Subfield,
 				subfieldK,
 				inside,
 				overG,
@@ -487,7 +459,7 @@ var objectDedekindPair = objectDedekindPairThm{family.Add(registry.ProofEntry{
 				"    field_adjoin(«separableField», algebraic_elements(X.ambient, X.constants), {X.coordinate}), "+
 				"    «fieldOfU»)",
 			By(
-				siteField[1],
+				etale.ClosureSubfield,
 				a.Have(
 					"the closed constants and t lie in the separable closure",
 					"algebraic_elements(X.ambient, X.constants) ⊆ separable_closure(X.ambient, «geometricField») ∧ "+

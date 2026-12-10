@@ -19,7 +19,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
-	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
@@ -927,18 +926,22 @@ var ArcCompactPathConnected = arcCompactPathConnectedThm{family.Add(registry.Pro
 			unitPoints := a.Have(
 				"the points of the unit interval, a subspace of the line, are those of ⟦0, 1⟧",
 				"⋃subtopology(real_topology, ⟦&0, &1⟧) = ⟦&0, &1⟧",
-				Simp(
-					Fwd(topological_space.SubtopologySpace),
-					Fwd(real_topology.RealSpace),
-					Fwd(set_algebra.InterUniv)),
-				Basic())
-			arcPoints := a.Have(
-				"the points of the subspace on j are those of j, which lies in the space",
-				"⋃subtopology(T, j) = j",
-				BySets(inside, topological_space.SubtopologySpace.At(T, j)))
+				By(
+					topological_space.SubtopologySpaceOfSubset.At(
+						a.TermAs[Set[Set[Real]]]("real_topology"),
+						a.TermAs[Set[Real]]("⟦&0, &1⟧")),
+					real_topology.RealSpace,
+					set_order.SubsetUniv))
 			a.Show(
-				"so j, the trace of the path g, is compact and path-connected",
-				By(onto, unitPoints, arcPoints, path, PathTrace.At(T, g)))
+				"so j, the trace of the path g, is compact and "+
+					"path-connected, the points of the subspace on j being j",
+				By(
+					onto,
+					unitPoints,
+					topological_space.SubtopologySpaceOfSubset.At(T, j),
+					inside,
+					path,
+					PathTrace.At(T, g)))
 		}),
 })}
 

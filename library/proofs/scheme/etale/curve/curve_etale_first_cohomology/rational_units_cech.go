@@ -18,7 +18,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_site"
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -72,9 +71,8 @@ var RationalUnitsCechExact = rationalUnitsCechExactThm{family.Add(registry.Proof
 		type fieldArrow = MorphismTriple[Set[A], Fun[A, A]]
 		type fieldOverlap = Prod[Nat, Fun[Nat, Prod[fieldArrow, fieldArrow]]]
 		type chartOverlap = Prod[Nat, Fun[Nat, Prod[chartArrow, chartArrow]]]
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M := curveX.Ambient
-		geometricField := a.TermAs[Set[A]]("«geometricField»")
+		line := geometric_curve.ReadGeometricOverLine(a, x)
+		M, closed, geometricField := line.Curve.Ambient, line.Curve.Closed, line.Geometric
 		intRing := a.TermAs[RingOps[Int]]("int_ring")
 		etaleSite := a.TermAs[category.CategoryOps[chart, chartArrow]]("«etaleSite»")
 		fieldSite := a.TermAs[category.CategoryOps[Set[A], fieldArrow]]("«fieldSite»")
@@ -89,33 +87,23 @@ var RationalUnitsCechExact = rationalUnitsCechExactThm{family.Add(registry.Proof
 		pulledBack := a.TermAs[Fun[chart, ModuleOps[Int, A]]]("«pulledBack»")
 		pulledRestriction := a.TermAs[Fun2[chartArrow, A, A]]("«pulledRestriction»")
 		identity := a.TermAs[Fun2[chart, A, A]]("λW:prod(set(A), prod(set(A), set(A))). λu:A. u")
-		normal := a.Conjuncts(
-			geometric_curve.GeometricCurveNormal.Read(x),
-			"the geometric function field is a subfield of M",
-			"it is a curve over the line of the coordinate, over the algebraic constants",
-			"its first chart is integrally closed",
-			"so is its second",
-			"its genus is the curve's")
 		fieldPresheaf := a.Have(
 			"and a presheaf of modules there",
 			"module_site_presheaf(int_ring, «fieldSite», «fieldUnits», «fieldRestriction»)",
 			By(
-				curveX.Closed,
-				normal[0],
-				site.ModuleSiteSheafDef,
+				closed,
+				line.Subfield,
+				site.ModuleSheafPresheaf,
 				field_etale_cohomology.FieldUnitsSheaf.Read(M).At(geometricField)))
 		fieldCoverage := a.Have(
 			"the families of the field's site are a coverage",
 			"coverage(«fieldSite», field_etale_coverage(X.ambient, «geometricField»))",
 			By(
-				curveX.Closed,
-				normal[0],
+				closed,
+				line.Subfield,
 				field_etale_site.FieldEtaleSite.Read(M).At(geometricField),
 				cech_complex.DecomposableCoverageDef))
-		curveCoverage := a.Have(
-			"and so are those of the curve's site",
-			"coverage(«etaleSite», «etaleCovers»)",
-			By(curve_etale_site.CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
+		curveCoverage := curve_etale_site.EtaleSiteCoverage.Read(x)
 		rationalPresheaf := curve_etale_sheaves.RationalUnitsPresheaf.Read(x)
 		sameUnits := a.Have(
 			"over each object the rational units are the units of its function field",

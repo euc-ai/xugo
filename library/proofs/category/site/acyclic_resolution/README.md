@@ -1,0 +1,17 @@
+# acyclic_resolution — the comparison of the cohomology of an acyclic resolution of a sheaf with its Godement cohomology
+
+Sheaf cohomology is defined by one resolution, Godement's, but computed by any resolution whose terms are acyclic: the cohomology of its complex of sections over an object is the cohomology of the sheaf there. This chapter names the map that says so. A resolution is a sheaf of cochain complexes E with an augmentation of F into the cocycles of degree 0; its rows 0 → Z^j → E^j → Z^(j+1) → 0 are short exact sequences of sheaves when the cocycles are locally coboundaries, Godement's functor turns them into short exact sequences of complexes over the object, and the connecting maps down that tower carry the sections of the cocycle sheaf of degree k to the degree-k cohomology of F. The map is fixed, not only shown to exist, so two resolutions related by a map, and one resolution over two objects, give commuting squares. Sheaves of cochain complexes, their maps and resolutions are structures of [site](../site/README.md) (`site_sheaf_complex`, `site_sheaf_complex_map`, `site_resolution`); a map of resolutions, `site_resolution_map`, is this chapter's structure, read clause by clause through its axioms.
+
+For the exact statements, proof status and dependencies, run `xugo query family category/site/acyclic_resolution`.
+
+## Members
+
+| Member | Status | Statement and purpose |
+|---|---|---|
+| `SiteResolutionMapDef` | structure | `site_resolution_map(R, C, F, res, E, r, ε, F', res', E', r', ε', φ, e)`: e is a map from the resolution E of F to the resolution E' of F' over the map of sheaves φ. |
+| `ResolutionMapOverSheafMap`, `ResolutionMapComplexMap`, `ResolutionMapAugmentation` | axioms | Its three clauses: φ a map of sheaves, e a map of the sheaves of complexes, and e carrying the first augmentation to the second along φ. |
+| `ResolutionMapIdentity` | theorem | The identity of a resolution is a map of resolutions over the identity of the sheaf. |
+| `SheafResolutionComparisonDef` | definition | `sheaf_resolution_comparison(R, C, X, P, a, F, res, E, r, ε, U, k)`: from the degree-k cohomology of the sections of E over U to the Godement cohomology of F there. |
+| `ResolutionMapComparison` | theorem | Read at a resolution E of F: a map of resolutions from E to a second resolution of F, over the identity of F, carries the comparison of E to that of the second. It is the first resolution's law: the right side is E's comparison and c a class of E's cohomology, while a law of site_resolution_map could not pin its map of sheaves to the identity. |
+| `AcyclicResolutionComparison` | card | For a resolution of F by a sheaf of cochain complexes with locally exact rows, whose terms have no cohomology in positive degrees over U, the comparison is an isomorphism from the cohomology of its sections over U to the cohomology of F there. — card |
+| `AcyclicResolutionComparisonNaturality` | card | The comparison commutes with a map of resolutions over a map of sheaves, and with restriction along a morphism into U; no acyclicity is asked. — card |

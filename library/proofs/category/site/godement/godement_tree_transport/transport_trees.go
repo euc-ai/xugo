@@ -1975,7 +1975,7 @@ var GodementTransportNormalizedTree = godementTransportNormalizedTreeThm{family.
 						on := d.Have(
 							"the neighbourhood has a module",
 							"module_on(R,F(fst(t(p))))",
-							By(h[0], orig[0], site.ModuleSitePresheafDef.At(R, C, F, res)))
+							By(orig[0], site.ModulePresheafModule.Read(h[0]).AsFact().At(d.TermAs[A]("fst(t(p))"))))
 						d.Show(
 							"apply the zero membership law",
 							By(group.OneIn.Read(module.AddGroupOn.Read(on))))
@@ -2392,7 +2392,11 @@ var godementTransportRefinementArrow = godementTransportRefinementArrowThm{famil
 		linear := b.Have(
 			"restriction along the leg is linear",
 			"module_homomorphism(R, F(C.target(g(p))), F(o(p)), res(g(p)))",
-			By(presheaf, source[2], source[3], site.ModuleSitePresheafDef.At(R, C, F, res)))
+			By(
+				Normalized,
+				source[2],
+				source[3],
+				site.ModulePresheafLinear.Read(presheaf).AsFact().At(b.TermAs[M]("g(p)"))))
 		carrier := b.Have(
 			"on a leaf the section restricts to a section over the object",
 			"L = n + 1 ⇒ res(g(p), snd(snd(τ(godement_chain_push(a, g, p))))) ∈ F(o(p)).carrier",

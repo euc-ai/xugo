@@ -343,7 +343,7 @@ var PrimitiveElement = primitiveElementThm{family.Add(registry.ProofEntry{
 									members,
 									field.DivIn.Read(L).AsFact().At(v, u),
 									field.DivLeftMulOn.Read(L).AsFact().At(v, u),
-									integral_domain.MulCancelLeft.Read(integral_domain.FieldIntegralDomain.Read(L)).AsFact().At(
+									integral_domain.MulCancelLeft.Read(field.FieldIntegralDomain.Read(L)).AsFact().At(
 										u, r, e.TermAs[A]("v / u"))))
 							e.Show(
 								"then r would be one of the bad ratios in T",

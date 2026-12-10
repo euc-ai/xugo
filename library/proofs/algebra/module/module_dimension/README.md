@@ -97,7 +97,7 @@ ring record, the two modules' structure written beside it.
 
 ## The standard pairing and annihilators
 
-On the coordinate space R^S of a finite S, $\langle v, a \rangle = \sum_{i \in S} v(i) \cdot a(i)$ is bilinear and nondegenerate. Pairing against finitely many vectors is a linear map into their coordinates, onto when they are independent. Its kernel is their annihilator, so a span and its annihilator have dimensions adding to |S|. Over ℝ the kernel vector is a nonzero solution of a homogeneous system with more unknowns than equations, and when the unknowns are a strict majority H of an index set V it can be taken supported on H with every row outside H killing it.
+On the coordinate space R^S of a finite S, $\langle v, a \rangle = \sum_{i \in S} v(i) \cdot a(i)$ is bilinear and nondegenerate. Pairing against finitely many vectors is a linear map into their coordinates, onto when they are independent. Its kernel is their annihilator, so a span and its annihilator have dimensions adding to |S|.
 
 | Member | Statement |
 |---|---|
@@ -106,8 +106,6 @@ On the coordinate space R^S of a finite S, $\langle v, a \rangle = \sum_{i \in S
 | `StandardPairingVanishesOnSpan` | a vector pairing to zero with every member of X ⊆ R^S pairs to zero with the span of X |
 | `PairingMapLinear` | for a finite X ⊆ R^S, `a ↦ (u ↦ COND(u ∈ X, ⟨u, a⟩, 0))` is linear from R^S into R^X |
 | `PairingKernelVector` | over a field, fewer than `card(S)` coordinate rows have a common nonzero kernel vector |
-| `SmallRowsKernel` | over ℝ, a homogeneous system with rows indexed by a finite K and unknowns by a finite H, `card(K) < card(H)`, has a solution supported on H and nonzero there |
-| `MajorityKernelVector` | for finite V ⊇ H with `card(V) < 2·card(H)`, some real v supported on H and nonzero there is killed by every row of M indexed in V ∖ H |
 | `IndependentPairingsOnto` | over a field, pairing against an independent B ⊆ F^S maps F^S onto F^B |
 | `AnnihilatorSubspace` | over a commutative ring, the vectors of R^S pairing to zero with every member of V ⊆ R^S form a submodule |
 | `AnnihilatorDimension` | over a field, the span of V ⊆ F^S and the vectors pairing to zero with all of V have dimensions adding to `card(S)` |

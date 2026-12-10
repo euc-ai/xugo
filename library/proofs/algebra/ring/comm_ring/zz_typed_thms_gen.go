@@ -1319,6 +1319,37 @@ func (th negOneMulOnReading[Car0]) At[Type0 TypePhantom](x *Member[Type0, Car0])
 	return WithMembers(th.fact.At(x), x)
 }
 
+type negOnePowAlternatingSignThm struct{ entry *registry.ProofEntry }
+
+func (th negOnePowAlternatingSignThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th negOnePowAlternatingSignThm) DepName() string { return th.entry.Name }
+
+func (th negOnePowAlternatingSignThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th negOnePowAlternatingSignThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th negOnePowAlternatingSignThm) At[Type0 TypePhantom](R Typed[RingOps[Type0]], n Typed[Nat]) Fact {
+	return th.Inst[Type0]().At(R, n)
+}
+
+type negOnePowAlternatingSignReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th negOnePowAlternatingSignReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th negOnePowAlternatingSignThm) Read[S interface {
+	proof.StructurePhantom
+	CommRingStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) negOnePowAlternatingSignReading[Car0] {
+	return negOnePowAlternatingSignReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th negOnePowAlternatingSignReading[Car0]) At(n Typed[Nat]) Fact {
+	return th.fact.At(n)
+}
+
 type negPowEvenThm struct{ entry *registry.ProofEntry }
 
 func (th negPowEvenThm) Entry() *registry.ProofEntry { return th.entry }

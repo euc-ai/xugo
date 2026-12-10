@@ -132,8 +132,8 @@ var HomSetModuleOn = homSetModuleOnThm{family.Add(registry.ProofEntry{
 			zeroHom := a.Have(
 				"the zero map is a homomorphism",
 				"module_homomorphism(R, M, N, fun_zero(N.zero))",
-				Simp(Fwd(module_homomorphism.ModuleHomomorphismDef), Fwd(function_module.FunZeroDef)),
-				ByChase(Depth(0), moduleM, moduleN))
+				Simp(Fwd(function_module.FunZeroDef)),
+				By(moduleM, moduleN, module_homomorphism.ZeroMapHom))
 			zeroIn := a.Have(
 				"so it is a member, the zero of the function module",
 				"fun_zero(N.zero) ∈ hom_set(R, M, N)",

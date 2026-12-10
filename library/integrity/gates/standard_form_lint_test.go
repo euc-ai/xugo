@@ -52,8 +52,8 @@ func TestLintStatementStandardForm(t *testing.T) {
 // TestLintStatementInParts — a statement with a premise is written in
 // parts, `Statement{Binders, Hypotheses, Conclusion}`, one hypothesis
 // per line (constitution §"The section boundary is a binding form"),
-// whichever constructor states it: a member's (Theorem, Card, Sections,
-// Derived, Lifted), a section's (Lemma, Script.Theorem), a door's body
+// whichever constructor states it: a member's (Theorem, Card,
+// Sections), a section's (Lemma, Script.Theorem), a door's body
 // (a structure's Law, Axiom and `X.Statement(body)` under any of them, a
 // predicate definition's Law and Conjunct) — the arguments
 // statementTextArg reads. Refused:
@@ -224,7 +224,6 @@ var hidden = family.Theorem(Statement{Binders: "∀x:num.", Conclusion: "x = 0 �
 var parts = family.Theorem(Statement{Binders: "∀x:num.", Hypotheses: []string{"x = 0"}, Conclusion: "x ≤ 1"}, body)
 var interleaved = ctx.Lemma(Statement{Binders: "∀H:set(num).", Hypotheses: []string{"finite(H)"}, Conclusion: "∀d:num. d ∈ H ⇒ d ≤ d"}, body)
 var curried = ctx.Lemma("∀m:num. p ⇒ q ⇒ m = m", body)
-var lift = family.Lifted("∀x y z:int. x ≤ y ∧ " + "y ≤ z ⇒ x ≤ z", real_construction.LessEqTrans)
 `
 	fset := token.NewFileSet()
 	af, err := parser.ParseFile(fset, "p.go", src, 0)
@@ -241,7 +240,7 @@ var lift = family.Lifted("∀x y z:int. x ≤ y ∧ " + "y ≤ z ⇒ x ≤ z", r
 		}
 		lines = append(lines, line)
 	}
-	if want := []int{3, 5, 6, 7, 8, 12}; fmt.Sprint(lines) != fmt.Sprint(want) {
+	if want := []int{3, 5, 6, 7, 8}; fmt.Sprint(lines) != fmt.Sprint(want) {
 		t.Fatalf("refused the statements on lines %v, want %v:\n%s", lines, want, strings.Join(refusals, "\n"))
 	}
 	if !strings.Contains(refusals[0], `Hypotheses: []string{
@@ -251,7 +250,7 @@ var lift = family.Lifted("∀x y z:int. x ≤ y ∧ " + "y ≤ z ⇒ x ≤ z", r
 		t.Errorf("the refusal does not print the parts to paste:\n%s", refusals[0])
 	}
 	want := map[string]int{
-		statementFormStringPremise: 5, statementFormHiddenPremise: 1, statementFormParts: 2,
+		statementFormStringPremise: 4, statementFormHiddenPremise: 1, statementFormParts: 2,
 		statementFormString: 1, statementFormCurried: 1,
 	}
 	if fmt.Sprint(forms) != fmt.Sprint(want) {

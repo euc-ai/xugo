@@ -46,37 +46,6 @@ func (I) Reify() HolType { return MakeVarType("I") }
 func (M) Reify() HolType { return MakeVarType("M") }
 func (Z) Reify() HolType { return MakeVarType("Z") }
 
-type cohomologyZeroCocycleNaturalityThm struct{ entry *registry.ProofEntry }
-
-func (th cohomologyZeroCocycleNaturalityThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th cohomologyZeroCocycleNaturalityThm) DepName() string { return th.entry.Name }
-
-func (th cohomologyZeroCocycleNaturalityThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th cohomologyZeroCocycleNaturalityThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB, bindC)
-}
-
-func (th cohomologyZeroCocycleNaturalityThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], P Typed[ComplexOps[Type0, Type2]], f Typed[Fun2[Nat, Type1, Type2]], u Typed[Type1]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, Q, P, f, u)
-}
-
-type cohomologyZeroCocycleNaturalityReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th cohomologyZeroCocycleNaturalityReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th cohomologyZeroCocycleNaturalityThm) Read[S interface {
-	proof.StructurePhantom
-	cochain_complex.CochainComplexStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) cohomologyZeroCocycleNaturalityReading[Car0] {
-	return cohomologyZeroCocycleNaturalityReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th cohomologyZeroCocycleNaturalityReading[Car0]) At[Type0, Type1, Type2 TypePhantom](P Typed[ComplexOps[Type0, Type2]], f Typed[Fun2[Nat, Type1, Type2]], u Typed[Type1]) Fact {
-	return th.fact.At(P, f, u)
-}
-
 type cohomologyZeroEvaluationNaturalityThm struct{ entry *registry.ProofEntry }
 
 func (th cohomologyZeroEvaluationNaturalityThm) Entry() *registry.ProofEntry { return th.entry }
@@ -246,6 +215,26 @@ func (th godementKernelSequencesThm) Read(instance any) godementKernelSequencesR
 
 func (th godementKernelSequencesReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], n Typed[Nat]) Fact {
 	return th.fact.At(R, X, P, a, F, res, n)
+}
+
+type godementSectionClassDefThm struct{ entry *registry.ProofEntry }
+
+func (th godementSectionClassDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th godementSectionClassDefThm) DepName() string { return th.entry.Name }
+
+func (th godementSectionClassDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th godementSectionClassDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th godementSectionClassDefThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
+}
+
+func (th godementSectionClassDefThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, X, P, a, F, res, U)
 }
 
 type godementZeroAugmentationThm struct{ entry *registry.ProofEntry }
@@ -456,6 +445,34 @@ func (th sheafCohomologyLongExactReading) At[Type0, Type1, Type2, Type3, Type4, 
 	return WithMembers(th.fact.At(R, X, P, a, F_, res_, F, res, F__, res__, i, p, U), U)
 }
 
+type sheafCohomologyModuleOnThm struct{ entry *registry.ProofEntry }
+
+func (th sheafCohomologyModuleOnThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sheafCohomologyModuleOnThm) DepName() string { return th.entry.Name }
+
+func (th sheafCohomologyModuleOnThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sheafCohomologyModuleOnThm) Inst(bindB, bindA, bindM, bindI, bindZ, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindI, bindZ, bindD)
+}
+
+func (th sheafCohomologyModuleOnThm) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U Typed[Type1], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindI[Type3](), TypeBinder.BindZ[Type4](), TypeBinder.BindD[Type5]()).At(R, C, J, X, P, a, F, res, U, n)
+}
+
+type sheafCohomologyModuleOnReading struct{ fact Fact }
+
+func (th sheafCohomologyModuleOnReading) AsFact() Fact { return th.fact }
+
+func (th sheafCohomologyModuleOnThm) Read(instance any) sheafCohomologyModuleOnReading {
+	return sheafCohomologyModuleOnReading{fact: Read(th.entry, instance)}
+}
+
+func (th sheafCohomologyModuleOnReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any], n Typed[Nat]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(R, X, P, a, F, res, U, n), U)
+}
+
 type sheafCohomologyScalingThm struct{ entry *registry.ProofEntry }
 
 func (th sheafCohomologyScalingThm) Entry() *registry.ProofEntry { return th.entry }
@@ -538,6 +555,34 @@ func (th sheafCohomologyZeroThm) Read(instance any) sheafCohomologyZeroReading {
 
 func (th sheafCohomologyZeroReading) At[Type0, Type1, Type2, Type3, Type4, Type5 TypePhantom](R Typed[RingOps[Type0]], X Typed[Set[Type3]], P Typed[Fun3[Type3, Type1, Type4, Bool]], a Typed[Fun3[Type3, Type2, Type4, Type4]], F Typed[Fun[Type1, ModuleOps[Type0, Type5]]], res Typed[Fun2[Type2, Type5, Type5]], U *Member[Type1, on.Any]) proof.PremiseGroup {
 	return WithMembers(th.fact.At(R, X, P, a, F, res, U), U)
+}
+
+type sheafComplexKernelShortExactThm struct{ entry *registry.ProofEntry }
+
+func (th sheafComplexKernelShortExactThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th sheafComplexKernelShortExactThm) DepName() string { return th.entry.Name }
+
+func (th sheafComplexKernelShortExactThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th sheafComplexKernelShortExactThm) Inst(bindB, bindA, bindM, bindD TypeBinding) Fact {
+	return Inst(th.entry, bindB, bindA, bindM, bindD)
+}
+
+func (th sheafComplexKernelShortExactThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun2[Nat, Type1, ModuleOps[Type0, Type3]]], res Typed[Fun3[Nat, Type2, Type3, Type3]], d Typed[Fun3[Nat, Type1, Type3, Type3]], n Typed[Nat]) Fact {
+	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3]()).At(R, C, J, F, res, d, n)
+}
+
+type sheafComplexKernelShortExactReading struct{ fact Fact }
+
+func (th sheafComplexKernelShortExactReading) AsFact() Fact { return th.fact }
+
+func (th sheafComplexKernelShortExactThm) Read(instance any) sheafComplexKernelShortExactReading {
+	return sheafComplexKernelShortExactReading{fact: Read(th.entry, instance)}
+}
+
+func (th sheafComplexKernelShortExactReading) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun2[Nat, Type1, ModuleOps[Type0, Type3]]], res Typed[Fun3[Nat, Type2, Type3, Type3]], d Typed[Fun3[Nat, Type1, Type3, Type3]], n Typed[Nat]) Fact {
+	return th.fact.At(R, F, res, d, n)
 }
 
 type cohomologyZeroInducedValueThm struct{ entry *registry.ProofEntry }
@@ -785,32 +830,4 @@ func (th moduleSheafKernelThm) Read(instance any) moduleSheafKernelReading {
 
 func (th moduleSheafKernelReading) At[Type0, Type1, Type2, Type3, Type4 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun[Type1, ModuleOps[Type0, Type3]]], res Typed[Fun2[Type2, Type3, Type3]], G Typed[Fun[Type1, ModuleOps[Type0, Type4]]], rest Typed[Fun2[Type2, Type4, Type4]], φ Typed[Fun2[Type1, Type3, Type4]]) Fact {
 	return th.fact.At(R, F, res, G, rest, φ)
-}
-
-type sheafCochainKernelShortExactThm struct{ entry *registry.ProofEntry }
-
-func (th sheafCochainKernelShortExactThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th sheafCochainKernelShortExactThm) DepName() string { return th.entry.Name }
-
-func (th sheafCochainKernelShortExactThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th sheafCochainKernelShortExactThm) Inst(bindB, bindA, bindM, bindD TypeBinding) Fact {
-	return Inst(th.entry, bindB, bindA, bindM, bindD)
-}
-
-func (th sheafCochainKernelShortExactThm) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], C Typed[CategoryOps[Type1, Type2]], J Typed[Fun2[Type1, Set[Type2], Bool]], F Typed[Fun2[Nat, Type1, ModuleOps[Type0, Type3]]], res Typed[Fun3[Nat, Type2, Type3, Type3]], d Typed[Fun3[Nat, Type1, Type3, Type3]], n Typed[Nat]) Fact {
-	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindA[Type1](), TypeBinder.BindM[Type2](), TypeBinder.BindD[Type3]()).At(R, C, J, F, res, d, n)
-}
-
-type sheafCochainKernelShortExactReading struct{ fact Fact }
-
-func (th sheafCochainKernelShortExactReading) AsFact() Fact { return th.fact }
-
-func (th sheafCochainKernelShortExactThm) Read(instance any) sheafCochainKernelShortExactReading {
-	return sheafCochainKernelShortExactReading{fact: Read(th.entry, instance)}
-}
-
-func (th sheafCochainKernelShortExactReading) At[Type0, Type1, Type2, Type3 TypePhantom](R Typed[RingOps[Type0]], F Typed[Fun2[Nat, Type1, ModuleOps[Type0, Type3]]], res Typed[Fun3[Nat, Type2, Type3, Type3]], d Typed[Fun3[Nat, Type1, Type3, Type3]], n Typed[Nat]) Fact {
-	return th.fact.At(R, F, res, d, n)
 }

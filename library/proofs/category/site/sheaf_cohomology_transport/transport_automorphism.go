@@ -91,10 +91,7 @@ var godementTransportDegreeZeroIdentity = godementTransportDegreeZeroIdentityThm
 			"κ is a class of degree zero")
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
 		zero := b.Ctx().Nat(0)
-		pre := b.Have(
-			"the original sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(h[2], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		pre := site.ModuleSheafPresheaf.Read(h[2])
 		complex := b.Have(
 			"the Godement complex is a cochain complex",
 			"cochain_complex(R,«termComplex»)",
@@ -183,29 +180,26 @@ var godementAutomorphismTowerData = godementAutomorphismTowerDataThm{family.Add(
 			"    «cycle site transport»(k)) ∧ " +
 			"«augmented»",
 		Abbrev: Abbrev{
-			{Name: "terms", Text: "godement_module(R, C, X, P, a, F, res)"},
-			{Name: "restrict", Text: "godement_restriction(R, C, X, P, a, F, res)"},
-			{Name: "d", Text: "godement_differential(R, C, X, P, a, F, res)"},
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«terms»(n + 1, U).zero, «terms»(n, U).carrier, «d»(n, U))"},
-			{Name: "cycleSheaf", Text: "λn:num. λU:A. restrict_module(«terms»(n, U), «cycles»(n, U))"},
-			{Name: "include", Text: "λV:A. λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). s"},
 			{Name: "row", Text: "λk:num. " +
 				"    site_short_exact( " +
-				"        R,C,J,«cycleSheaf»(k),«restrict»(k),«terms»(k),«restrict»(k),«cycleSheaf»(k+1),«restrict»(k+1),«include»,«d»( " +
+				"        R,C,J,«godementCycleSheaf»(k),«godementRestriction»(k),«godementTerm»(k),«godementRestriction»(k),«godementCycleSheaf»(k+1),«godementRestriction»(k+1),«include»,«godementDifferential»( " +
 				"            k))"},
 			{Name: "unit", Text: "godement_unit(R,C,X,P,a,F,res)"},
 			{Name: "augmented", Text: "site_short_exact( " +
-				"    R,C,J,F,res,«terms»(0),«restrict»(0),«cycleSheaf»(1),«restrict»(1),«unit»,«d»(0))"},
-			{Name: "tower action", Text: "λk:num. λW:A. «restrict»(k,«inverseComponent»(W))"},
-			{Name: "term presheaf", Text: "λk:num. module_site_presheaf(R,C,«terms»(k),«restrict»(k))"},
-			{Name: "cycle presheaf", Text: "λk:num. module_site_presheaf(R,C,«cycleSheaf»(k),«restrict»(k))"},
+				"    R,C,J,F,res,«godementTerm»(0),«godementRestriction»(0),«godementCycleSheaf»(1),«godementRestriction»(1),«unit»,«godementDifferential»( " +
+				"        0))"},
+			{Name: "tower action", Text: "λk:num. λW:A. «godementRestriction»(k,«inverseComponent»(W))"},
+			{Name: "term presheaf", Text: "λk:num. " +
+				"    module_site_presheaf(R,C,«godementTerm»(k),«godementRestriction»(k))"},
+			{Name: "cycle presheaf", Text: "λk:num. " +
+				"    module_site_presheaf(R,C,«godementCycleSheaf»(k),«godementRestriction»(k))"},
 			{Name: "term site transport", Text: "λk:num. " +
 				"    site_transport( " +
-				"        R,C,J,«terms»(k),«restrict»(k),C,J,«terms»(k),«restrict»(k),Ψ,«tower action»(k))"},
+				"        R,C,J,«godementTerm»(k),«godementRestriction»(k),C,J,«godementTerm»(k),«godementRestriction»(k),Ψ,«tower action»( " +
+				"            k))"},
 			{Name: "cycle site transport", Text: "λk:num. " +
 				"    site_transport( " +
-				"        R,C,J,«cycleSheaf»(k),«restrict»(k),C,J,«cycleSheaf»(k),«restrict»(k),Ψ,«tower action»( " +
+				"        R,C,J,«godementCycleSheaf»(k),«godementRestriction»(k),C,J,«godementCycleSheaf»(k),«godementRestriction»(k),Ψ,«tower action»( " +
 				"            k))"},
 		},
 	}, func(
@@ -242,24 +236,21 @@ var godementAutomorphismTowerData = godementAutomorphismTowerDataThm{family.Add(
 					"both coefficient transports come from inverse restrictions",
 					Derive(func(c *Argument) {
 						k := c.FixAs[Nat]("k")
-						r := c.TermAs[Fun2[M, treeClass, treeClass]]("«restrict»(k)")
-						term := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«terms»(k)")
-						cycle := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«cycleSheaf»(k)")
-						sheaves := c.Unfolded(rows.At(k), site.SiteShortExactDef)
-						termPre := c.Have(
-							"the middle term is a module presheaf",
-							"«term presheaf»(k)",
-							By(sheaves, site.ModuleSiteSheafDef.At(R, C, J, term, r)))
-						cyclePre := c.Have(
-							"the kernel is a module presheaf",
-							"«cycle presheaf»(k)",
-							By(sheaves, site.ModuleSiteSheafDef.At(R, C, J, cycle, r)))
+						r := c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(k)")
+						term := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(k)")
+						cycle := c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementCycleSheaf»(k)")
+						row := c.Have(
+							"the row at k is short exact",
+							"«row»(k)",
+							By(rows.At(k)))
+						termPre := site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(row))
+						cyclePre := site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(row))
 						c.Show(
 							"restrict along the inverse natural components",
 							SplitConjAll(
 								Case(
 									"the short exact row",
-									By(rows.At(k))),
+									By(row)),
 								Case(
 									"the middle term presheaf",
 									By(termPre)),
@@ -463,52 +454,51 @@ var godementAutomorphismTowerMaps = godementAutomorphismTowerMapsThm{family.Add(
 			"(∀k:num. " +
 			"    cochain_map(R,«QZ»(k),«QZ Image»(k),«T»(k)) ∧ " +
 			"    (∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
-			"        s∈«cycleSheaf»(k,U).carrier ⇒ «T»(k,0,«Zaug»(k,s))=«Zaug Image»(k,s))) ∧ " +
+			"        s∈«godementCycleSheaf»(k,U).carrier ⇒ «T»(k,0,«Zaug»(k,s))=«Zaug Image»(k,s))) ∧ " +
 			"(∀k:num. cochain_map(R,«QG»(k),«QG Image»(k),«V»(k))) ∧ " +
 			"(∀k:num. «kernel Transport Square»(k)) ∧ " +
 			"(∀k:num. «quotient Transport Square»(k)) ∧ " +
 			"(«unit Transport Square»)",
 		Abbrev: Abbrev{
-			{Name: "terms", Text: "godement_module(R, C, X, P, a, F, res)"},
-			{Name: "restrict", Text: "godement_restriction(R, C, X, P, a, F, res)"},
-			{Name: "d", Text: "godement_differential(R, C, X, P, a, F, res)"},
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«terms»(n + 1, U).zero, «terms»(n, U).carrier, «d»(n, U))"},
-			{Name: "cycleSheaf", Text: "λn:num. λU:A. restrict_module(«terms»(n, U), «cycles»(n, U))"},
-			{Name: "include", Text: "λV:A. λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). s"},
 			{Name: "unit", Text: "godement_unit(R,C,X,P,a,F,res)"},
 			{Name: "QF", Text: "godement_complex(R,C,X,P,a,F,res,U)"},
-			{Name: "QG", Text: "λk:num. godement_complex(R,C,X,P,a,«terms»(k),«restrict»(k),U)"},
-			{Name: "QZ", Text: "λk:num. godement_complex(R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),U)"},
+			{Name: "QG", Text: "λk:num. " +
+				"    godement_complex(R,C,X,P,a,«godementTerm»(k),«godementRestriction»(k),U)"},
+			{Name: "QZ", Text: "λk:num. " +
+				"    godement_complex(R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),U)"},
 			{Name: "towerInclusion", Text: "λk:num. λm:num. " +
-				"    godement_complex_map(R,C,X,P,a,«terms»(k),«restrict»(k),U,«include»)"},
+				"    godement_complex_map(R,C,X,P,a,«godementTerm»(k),«godementRestriction»(k),U,«include»)"},
 			{Name: "towerProjection", Text: "λk:num. λm:num. " +
-				"    godement_complex_map(R,C,X,P,a,«cycleSheaf»(k+1),«restrict»(k+1),U,«d»(k))"},
+				"    godement_complex_map( " +
+				"        R,C,X,P,a,«godementCycleSheaf»(k+1),«godementRestriction»(k+1),U,«godementDifferential»( " +
+				"            k))"},
 			{Name: "towerUnit", Text: "λm:num. " +
-				"    godement_complex_map(R,C,X,P,a,«terms»(0),«restrict»(0),U,«unit»)"},
-			{Name: "Faug", Text: "λs:D. λm:num. COND(m=0,«unit»(U,s),«terms»(m,U).zero)"},
+				"    godement_complex_map(R,C,X,P,a,«godementTerm»(0),«godementRestriction»(0),U,«unit»)"},
+			{Name: "Faug", Text: "λs:D. λm:num. COND(m=0,«unit»(U,s),«godementTerm»(m,U).zero)"},
 			{Name: "Zaug", Text: "λk:num. λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). λm:num. " +
-				"    COND(m=0,godement_unit(R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),U,s),godement_module( " +
-				"            R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),m,U).zero)"},
+				"    COND( " +
+				"        m=0,godement_unit(R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),U,s),godement_module( " +
+				"            R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),m,U).zero)"},
 			{Name: "T", Text: "λk:num. λm:num. " +
 				"    godement_complex_transport( " +
-				"        R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),X,P,Ψ,λW:A. «restrict»(k,«inverseComponent»(W)),β,μ,U)"},
+				"        R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),X,P,Ψ,λW:A. «godementRestriction»(k,«inverseComponent»(W)),β,μ,U)"},
 			{Name: "V", Text: "λk:num. λm:num. " +
 				"    godement_complex_transport( " +
-				"        R,C,X,P,a,«terms»(k),«restrict»(k),X,P,Ψ,λW:A. «restrict»(k,«inverseComponent»(W)),β,μ,U)"},
+				"        R,C,X,P,a,«godementTerm»(k),«godementRestriction»(k),X,P,Ψ,λW:A. «godementRestriction»(k,«inverseComponent»(W)),β,μ,U)"},
 			{Name: "S", Text: "λm:num. godement_complex_transport(R,C,X,P,a,F,res,X,P,Ψ,ψ,β,μ,U)"},
 			{Name: "QF Image", Text: "godement_complex(R,C,X,P,a,F,res,Ψ.obj(U))"},
-			{Name: "QG Image", Text: "λk:num. godement_complex(R,C,X,P,a,«terms»(k),«restrict»(k),Ψ.obj(U))"},
+			{Name: "QG Image", Text: "λk:num. " +
+				"    godement_complex(R,C,X,P,a,«godementTerm»(k),«godementRestriction»(k),Ψ.obj(U))"},
 			{Name: "QZ Image", Text: "λk:num. " +
-				"    godement_complex(R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),Ψ.obj(U))"},
+				"    godement_complex(R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),Ψ.obj(U))"},
 			{Name: "Faug Image", Text: "λs:D. λm:num. " +
-				"    COND(m=0,«unit»(Ψ.obj(U),ψ(U,s)),«terms»(m,Ψ.obj(U)).zero)"},
+				"    COND(m=0,«unit»(Ψ.obj(U),ψ(U,s)),«godementTerm»(m,Ψ.obj(U)).zero)"},
 			{Name: "Zaug Image", Text: "λk:num. " +
 				"λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
 				"λm:num. " +
 				"    COND( " +
-				"        m=0,godement_unit(R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),Ψ.obj(U),«restrict»(k,«inverseComponent»(U),s)),godement_module( " +
-				"            R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),m,Ψ.obj(U)).zero)"},
+				"        m=0,godement_unit(R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),Ψ.obj(U),«godementRestriction»(k,«inverseComponent»(U),s)),godement_module( " +
+				"            R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),m,Ψ.obj(U)).zero)"},
 			{Name: "kernel Transport Square", Text: "λk:num. " +
 				"∀m:num. " +
 				"∀u:(num→set(prod(num,num→prod(I,Z))→prod(A,prod(Z,set( " +
@@ -522,17 +512,17 @@ var godementAutomorphismTowerMaps = godementAutomorphismTowerMapsThm{family.Add(
 			{Name: "unit Transport Square", Text: "∀m:num. " +
 				"∀u:(num→set((prod(num,num→prod(I,Z))→prod(A,prod(Z,D))))). " +
 				"    u∈«QF».terms(m) ⇒ «V»(0,m,«towerUnit»(m,u))=«towerUnit»(m,«S»(m,u))"},
-			{Name: "tower action", Text: "λk:num. λW:A. «restrict»(k,«inverseComponent»(W))"},
+			{Name: "tower action", Text: "λk:num. λW:A. «godementRestriction»(k,«inverseComponent»(W))"},
 			{Name: "term action is restriction", Text: "λk:num. " +
 				"∀W:A. " +
 				"∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
-				"    W∈C.objects ∧ s∈«terms»(k,W).carrier ⇒ " +
-				"    «tower action»(k,W,s)=«restrict»(k,«inverseComponent»(W),s)"},
+				"    W∈C.objects ∧ s∈«godementTerm»(k,W).carrier ⇒ " +
+				"    «tower action»(k,W,s)=«godementRestriction»(k,«inverseComponent»(W),s)"},
 			{Name: "cycle action is restriction", Text: "λk:num. " +
 				"∀W:A. " +
 				"∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
-				"    W∈C.objects ∧ s∈«cycleSheaf»(k,W).carrier ⇒ " +
-				"    «tower action»(k,W,s)=«restrict»(k,«inverseComponent»(W),s)"},
+				"    W∈C.objects ∧ s∈«godementCycleSheaf»(k,W).carrier ⇒ " +
+				"    «tower action»(k,W,s)=«godementRestriction»(k,«inverseComponent»(W),s)"},
 		},
 	}, func(
 		b *Argument,
@@ -565,10 +555,7 @@ var godementAutomorphismTowerMaps = godementAutomorphismTowerMapsThm{family.Add(
 			"the component at this object is the identity")
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
 		cov := h[0]
-		pre := b.Have(
-			"the reference coefficients are a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(b.Unfolded(h[2], site.ModuleSiteSheafDef)))
+		pre := site.ModuleSheafPresheaf.Read(h[2])
 		fixedAt := b.Conjuncts(
 			GroupPremises(
 				h[4],
@@ -622,13 +609,13 @@ var godementAutomorphismTowerMaps = godementAutomorphismTowerMapsThm{family.Add(
 			"∀k:num. "+
 				"    cochain_map(R,«QZ»(k),«QZ Image»(k),«T»(k)) ∧ "+
 				"    (∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). "+
-				"        s∈«cycleSheaf»(k,U).carrier ⇒ «T»(k,0,«Zaug»(k,s))=«Zaug Image»(k,s))",
+				"        s∈«godementCycleSheaf»(k,U).carrier ⇒ «T»(k,0,«Zaug»(k,s))=«Zaug Image»(k,s))",
 			Derive(func(c *Argument) {
 				k := c.FixAs[Nat]("k")
 				row := towerAt(c, k)
 				K, r, tr :=
-					c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«cycleSheaf»(k)"),
-					c.TermAs[Fun2[M, treeClass, treeClass]]("«restrict»(k)"),
+					c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementCycleSheaf»(k)"),
+					c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(k)"),
 					c.TermAs[Fun2[A, treeClass, treeClass]]("«tower action»(k)")
 				c.Show(
 					"apply forward transport to the kernel coefficient presheaf",
@@ -649,8 +636,8 @@ var godementAutomorphismTowerMaps = godementAutomorphismTowerMapsThm{family.Add(
 				k := c.FixAs[Nat]("k")
 				row := towerAt(c, k)
 				L, r, tr :=
-					c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«terms»(k)"),
-					c.TermAs[Fun2[M, treeClass, treeClass]]("«restrict»(k)"),
+					c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(k)"),
+					c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(k)"),
 					c.TermAs[Fun2[A, treeClass, treeClass]]("«tower action»(k)")
 				c.Show(
 					"apply forward transport to the middle coefficient presheaf",
@@ -682,14 +669,11 @@ var godementAutomorphismTowerMaps = godementAutomorphismTowerMapsThm{family.Add(
 			Derive(func(c *Argument) {
 				k := c.FixAs[Nat]("k")
 				row := towerAt(c, k)
-				inc := c.Have(
-					"the kernel inclusion is a map of the coefficient sheaves",
-					"site_sheaf_map(R,C,«cycleSheaf»(k),«restrict»(k),«terms»(k),«restrict»(k),«include»)",
-					By(c.Unfolded(row[0], site.SiteShortExactDef)))
+				inc := site.ShortExactInclusion.Read(row[0])
 				K, L, r, tr :=
-					c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«cycleSheaf»(k)"),
-					c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«terms»(k)"),
-					c.TermAs[Fun2[M, treeClass, treeClass]]("«restrict»(k)"),
+					c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementCycleSheaf»(k)"),
+					c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(k)"),
+					c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(k)"),
 					c.TermAs[Fun2[A, treeClass, treeClass]]("«tower action»(k)")
 				c.Show(
 					"apply the coefficient square to the kernel inclusion",
@@ -725,15 +709,12 @@ var godementAutomorphismTowerMaps = godementAutomorphismTowerMapsThm{family.Add(
 				k := c.FixAs[Nat]("k")
 				next := c.TermAs[Nat]("k+1")
 				row, successor := towerAt(c, k), towerAt(c, next)
-				d := c.Have(
-					"the differential is a map into the next kernel sheaf",
-					"site_sheaf_map(R,C,«terms»(k),«restrict»(k),«cycleSheaf»(k+1),«restrict»(k+1),«d»(k))",
-					By(c.Unfolded(row[0], site.SiteShortExactDef)))
+				d := site.ShortExactProjection.Read(row[0])
 				L, K, r, rNext :=
-					c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«terms»(k)"),
-					c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«cycleSheaf»(k+1)"),
-					c.TermAs[Fun2[M, treeClass, treeClass]]("«restrict»(k)"),
-					c.TermAs[Fun2[M, treeClass, treeClass]]("«restrict»(k+1)")
+					c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(k)"),
+					c.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementCycleSheaf»(k+1)"),
+					c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(k)"),
+					c.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(k+1)")
 				c.Show(
 					"apply the coefficient square to the differential",
 					By(
@@ -774,15 +755,12 @@ var godementAutomorphismTowerMaps = godementAutomorphismTowerMapsThm{family.Add(
 							K,
 							rNext,
 							c.TermAs[Fun2[A, treeClass, treeClass]]("«tower action»(k+1)"),
-							c.TermAs[Fun2[A, treeClass, treeClass]]("«d»(k)"),
+							c.TermAs[Fun2[A, treeClass, treeClass]]("«godementDifferential»(k)"),
 							U)))
 			}))
 		zero := b.Ctx().Nat(0)
 		rowZero := towerAt(b, zero)
-		unit := b.Have(
-			"the augmentation is a morphism to the first term",
-			"site_sheaf_map(R,C,F,res,«terms»(0),«restrict»(0),«unit»)",
-			By(b.Unfolded(data[1], site.SiteShortExactDef)))
+		unit := site.ShortExactInclusion.Read(data[1])
 		unitSquare := b.Have(
 			"transport commutes with the augmentation",
 			"«unit Transport Square»",
@@ -821,8 +799,8 @@ var godementAutomorphismTowerMaps = godementAutomorphismTowerMapsThm{family.Add(
 					η,
 					β,
 					μ,
-					b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«terms»(0)"),
-					b.TermAs[Fun2[M, treeClass, treeClass]]("«restrict»(0)"),
+					b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«godementTerm»(0)"),
+					b.TermAs[Fun2[M, treeClass, treeClass]]("«godementRestriction»(0)"),
 					b.TermAs[Fun2[A, treeClass, treeClass]]("«tower action»(0)"),
 					b.TermAs[Fun2[A, D, treeClass]]("«unit»"),
 					U)))
@@ -872,45 +850,43 @@ var godementAutomorphismTransportIdentity = godementAutomorphismTransportIdentit
 		},
 		Conclusion: "cohomology_map(«QF Image», «S», n, κ) = κ",
 		Abbrev: Abbrev{
-			{Name: "terms", Text: "godement_module(R, C, X, P, a, F, res)"},
-			{Name: "restrict", Text: "godement_restriction(R, C, X, P, a, F, res)"},
-			{Name: "d", Text: "godement_differential(R, C, X, P, a, F, res)"},
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«terms»(n + 1, U).zero, «terms»(n, U).carrier, «d»(n, U))"},
-			{Name: "cycleSheaf", Text: "λn:num. λU:A. restrict_module(«terms»(n, U), «cycles»(n, U))"},
-			{Name: "include", Text: "λV:A. λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). s"},
 			{Name: "unit", Text: "godement_unit(R,C,X,P,a,F,res)"},
 			{Name: "QF", Text: "godement_complex(R,C,X,P,a,F,res,U)"},
-			{Name: "QG", Text: "λk:num. godement_complex(R,C,X,P,a,«terms»(k),«restrict»(k),U)"},
-			{Name: "QZ", Text: "λk:num. godement_complex(R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),U)"},
+			{Name: "QG", Text: "λk:num. " +
+				"    godement_complex(R,C,X,P,a,«godementTerm»(k),«godementRestriction»(k),U)"},
+			{Name: "QZ", Text: "λk:num. " +
+				"    godement_complex(R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),U)"},
 			{Name: "towerInclusion", Text: "λk:num. λm:num. " +
-				"    godement_complex_map(R,C,X,P,a,«terms»(k),«restrict»(k),U,«include»)"},
+				"    godement_complex_map(R,C,X,P,a,«godementTerm»(k),«godementRestriction»(k),U,«include»)"},
 			{Name: "towerProjection", Text: "λk:num. λm:num. " +
-				"    godement_complex_map(R,C,X,P,a,«cycleSheaf»(k+1),«restrict»(k+1),U,«d»(k))"},
+				"    godement_complex_map( " +
+				"        R,C,X,P,a,«godementCycleSheaf»(k+1),«godementRestriction»(k+1),U,«godementDifferential»( " +
+				"            k))"},
 			{Name: "towerUnit", Text: "λm:num. " +
-				"    godement_complex_map(R,C,X,P,a,«terms»(0),«restrict»(0),U,«unit»)"},
+				"    godement_complex_map(R,C,X,P,a,«godementTerm»(0),«godementRestriction»(0),U,«unit»)"},
 			{Name: "original", Text: "sheaf_cohomology(R,C,X,P,a,F,res,U)"},
-			{Name: "Faug", Text: "λs:D. λm:num. COND(m=0,«unit»(U,s),«terms»(m,U).zero)"},
+			{Name: "Faug", Text: "λs:D. λm:num. COND(m=0,«unit»(U,s),«godementTerm»(m,U).zero)"},
 			{Name: "Zaug", Text: "λk:num. λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). λm:num. " +
-				"    COND(m=0,godement_unit(R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),U,s),godement_module( " +
-				"            R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),m,U).zero)"},
+				"    COND( " +
+				"        m=0,godement_unit(R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),U,s),godement_module( " +
+				"            R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),m,U).zero)"},
 			{Name: "T", Text: "λk:num. λm:num. " +
 				"    godement_complex_transport( " +
-				"        R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),X,P,Ψ,λW:A. «restrict»(k,«inverseComponent»(W)),β,μ,U)"},
+				"        R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),X,P,Ψ,λW:A. «godementRestriction»(k,«inverseComponent»(W)),β,μ,U)"},
 			{Name: "V", Text: "λk:num. λm:num. " +
 				"    godement_complex_transport( " +
-				"        R,C,X,P,a,«terms»(k),«restrict»(k),X,P,Ψ,λW:A. «restrict»(k,«inverseComponent»(W)),β,μ,U)"},
+				"        R,C,X,P,a,«godementTerm»(k),«godementRestriction»(k),X,P,Ψ,λW:A. «godementRestriction»(k,«inverseComponent»(W)),β,μ,U)"},
 			{Name: "S", Text: "λm:num. godement_complex_transport(R,C,X,P,a,F,res,X,P,Ψ,ψ,β,μ,U)"},
 			{Name: "QF Image", Text: "godement_complex(R,C,X,P,a,F,res,Ψ.obj(U))"},
 			{Name: "QZ Image", Text: "λk:num. " +
-				"    godement_complex(R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),Ψ.obj(U))"},
+				"    godement_complex(R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),Ψ.obj(U))"},
 			{Name: "Zaug Image", Text: "λk:num. " +
 				"λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
 				"λm:num. " +
 				"    COND( " +
-				"        m=0,godement_unit(R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),Ψ.obj(U),«restrict»(k,«inverseComponent»(U),s)),godement_module( " +
-				"            R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),m,Ψ.obj(U)).zero)"},
-			{Name: "tower action", Text: "λk:num. λW:A. «restrict»(k,«inverseComponent»(W))"},
+				"        m=0,godement_unit(R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),Ψ.obj(U),«godementRestriction»(k,«inverseComponent»(U),s)),godement_module( " +
+				"            R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),m,Ψ.obj(U)).zero)"},
+			{Name: "tower action", Text: "λk:num. λW:A. «godementRestriction»(k,«inverseComponent»(W))"},
 		},
 	}, func(
 		b *Argument,
@@ -945,10 +921,7 @@ var godementAutomorphismTransportIdentity = godementAutomorphismTransportIdentit
 			"the component at this object is the identity",
 			"κ is a class of degree n")
 		cov := h[0]
-		pre := b.Have(
-			"the reference coefficients are a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(b.Unfolded(h[2], site.ModuleSiteSheafDef)))
+		pre := site.ModuleSheafPresheaf.Read(h[2])
 		fixedAt := b.Conjuncts(
 			GroupPremises(
 				h[4],
@@ -1010,7 +983,7 @@ var godementAutomorphismTransportIdentity = godementAutomorphismTransportIdentit
 			Statement{
 				Binders: "∀k:num. ∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
 				Hypotheses: []string{
-					"s ∈ «cycleSheaf»(k, U).carrier",
+					"s ∈ «godementCycleSheaf»(k, U).carrier",
 				},
 				Conclusion: "«T»(k, 0, «Zaug»(k, s)) = «Zaug Image»(k, s)",
 			},
@@ -1087,22 +1060,14 @@ var godementAutomorphismTransportIdentity = godementAutomorphismTransportIdentit
 			Derive(func(c *Argument) {
 				k := c.FixAs[Nat]("k")
 				row := towerAt(c, k)
-				kernelSheaf := c.Have(
-					"the kernel sheaf is a sheaf of modules",
-					"module_site_sheaf(R,C,J,«cycleSheaf»(k),«restrict»(k))",
-					By(c.Unfolded(row[0], site.SiteShortExactDef)))
-				restrictions := c.Conjuncts(
-					c.Unfolded(site.ModulePresheafSets.Read(row[2]), site.SitePresheafDef),
-					"the category",
-					"restriction keeps sections",
-					"the identity restricts to the identity",
-					"restrictions compose")
+				kernelSheaf := site.ShortExactSubSheaf.Read(row[0])
+				fixesSections := site.PresheafIdentity.Read(site.ModulePresheafSets.Read(row[2])).AsFact()
 				unchanged := c.Have(
 					"restriction along the identity of U fixes the kernel sections",
 					Statement{
 						Binders: "∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
 						Hypotheses: []string{
-							"s ∈ «cycleSheaf»(k, U).carrier",
+							"s ∈ «godementCycleSheaf»(k, U).carrier",
 						},
 						Conclusion: "«T»(k, 0, «Zaug»(k, s)) = «Zaug»(k, s)",
 					},
@@ -1111,7 +1076,7 @@ var godementAutomorphismTransportIdentity = godementAutomorphismTransportIdentit
 						in := d.Assume()
 						d.Show(
 							"the inverse component at U is the identity",
-							By(in, h[3], fixedAt[1], restrictions[2].At(U, s), cycleAugmentations.At(k, s)))
+							By(in, h[3], fixedAt[1], fixesSections.At(U, s), cycleAugmentations.At(k, s)))
 					}))
 				zeroClasses := c.Have(
 					"the transport of the kernel sheaf is the identity on its cohomology of degree zero",
@@ -1120,7 +1085,8 @@ var godementAutomorphismTransportIdentity = godementAutomorphismTransportIdentit
 							"        set(prod(num, num → prod(I, Z)) → " +
 							"            prod(A, prod(Z, set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))))))).",
 						Hypotheses: []string{
-							"κ ∈ sheaf_cohomology(R, C, X, P, a, «cycleSheaf»(k), «restrict»(k), U, 0).carrier",
+							"κ ∈ " +
+								"sheaf_cohomology(R, C, X, P, a, «godementCycleSheaf»(k), «godementRestriction»(k), U, 0).carrier",
 						},
 						Conclusion: "cohomology_map(«QZ»(k), «T»(k), 0, κ) = κ",
 					},
@@ -1139,14 +1105,14 @@ var godementAutomorphismTransportIdentity = godementAutomorphismTransportIdentit
 							X,
 							P,
 							a,
-							c.Term("«cycleSheaf»(k)"),
-							c.Term("«restrict»(k)"),
+							c.Term("«godementCycleSheaf»(k)"),
+							c.Term("«godementRestriction»(k)"),
 							U,
 							c.Term("«T»(k)"))))
 				t := c.FixAs[towerCohomologyClass]("t")
 				class := c.Have(
 					"t is a class of degree zero of the cohomology of the kernel sheaf",
-					"t∈sheaf_cohomology(R,C,X,P,a,«cycleSheaf»(k),«restrict»(k),U,0).carrier",
+					"t∈sheaf_cohomology(R,C,X,P,a,«godementCycleSheaf»(k),«godementRestriction»(k),U,0).carrier",
 					Simp(Fwd(sheaf_cohomology.SheafCohomologyDef)),
 					By(
 						c.Assume(),

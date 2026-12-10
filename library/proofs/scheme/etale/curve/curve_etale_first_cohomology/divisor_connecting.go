@@ -8,7 +8,6 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/first_cech_sequence"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_sheaves"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
@@ -85,7 +84,7 @@ var DivisorConnectingOnto = divisorConnectingOntoThm{family.Add(registry.ProofEn
 			site := a.Have(
 				"the site is a coverage with the curve among its objects",
 				"coverage(«etaleSite», «etaleCovers») ∧ «geometricBase» ∈ «etaleSite».objects",
-				By(curve_etale_site.CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
+				By(curve_etale_site.EtaleSiteCoverage.Read(x), curve_etale_site.CurveEtaleSite.Read(x)))
 			sequence := a.Have(
 				"the divisor sequence gives an exact sequence of first cohomology at the curve",
 				"module_homomorphism(int_ring, "+

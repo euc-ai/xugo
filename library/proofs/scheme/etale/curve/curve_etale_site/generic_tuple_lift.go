@@ -17,7 +17,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_places"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_site"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -66,13 +65,11 @@ var EtaleGenericTupleLift = etaleGenericTupleLiftThm{family.Add(registry.ProofEn
 		u *Arrow[Nat, etaleArrow],
 		inS, tuple, members Fact,
 	) {
-		M := smooth_curve.GeometricCurveAmbientField.Read(x)
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		M := etale.Curve.Ambient
+		F, G, t := etale.Separable, etale.Geometric, etale.Coordinate
+		chart0, chart1 := etale.Chart0, etale.Chart1
 		ambient := a.TermAs[FieldOps[A]]("X.ambient")
-		F := a.TermAs[FieldOps[A]]("«separableField»")
-		G := a.TermAs[Set[A]]("«geometricField»")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-		t := a.TermAs[A]("X.coordinate")
 		curveSite := a.TermAs[curveCategory]("«etaleSite»")
 		fieldSite := a.TermAs[fieldCategory]("«fieldSite»")
 		generic := a.TermAs[genericFunctor]("«generic»")
@@ -219,10 +216,7 @@ var EtaleGenericTupleLift = etaleGenericTupleLiftThm{family.Add(registry.ProofEn
 						inField := c.Have(
 							"the first chart ring of W lies in the separable field",
 							"fst(W) ⊆ «separableField».carrier",
-							BySets(
-								chart,
-								curve_etale_objects.SeparableFieldOn.Read(x),
-								curve_etale_objects.EtaleChartPairRings.At(F, t, chart0, chart1, W)))
+							BySets(chart, etale.Field, curve_etale_objects.EtaleChartPairRings.At(F, t, chart0, chart1, W)))
 						c.Show(
 							"by the inclusion lift",
 							By(
@@ -347,7 +341,7 @@ var EtaleGenericTupleLift = etaleGenericTupleLiftThm{family.Add(registry.ProofEn
 		subringL := a.Have(
 			"so L is a subring of the separable field",
 			"subring(field_ring(«separableField»), overlap_source(«fieldSite», y))",
-			By(inL, curve_etale_objects.SeparableFieldOn.Read(x), field.SubfieldSubring))
+			By(inL, etale.Field, field.SubfieldSubring))
 		generators := a.Have(
 			"the generators of the first chart ring of Z lie in L",
 			"«geometricChart0» ∪ ⋃{image(τ(j), fst(V(j))):set(A) | j:num | j ≤ p + 1} ⊆ "+
@@ -530,10 +524,6 @@ var EtaleGenericTupleLift = etaleGenericTupleLiftThm{family.Add(registry.ProofEn
 					"so the image of the composite is the composite of y",
 					By(preserves))
 			}))
-		curveSiteCategory := a.Have(
-			"the curve's site is a category",
-			"category(«etaleSite»)",
-			By(curve_etale_objects.EtaleSiteCategory.Read(x)))
 		zeroBound := a.Have(
 			"0 is at most p",
 			"0 ≤ p",
@@ -565,7 +555,7 @@ var EtaleGenericTupleLift = etaleGenericTupleLiftThm{family.Add(registry.ProofEn
 						curve_etale_objects.EtaleCategoryOperations.At(F, t, chart0, chart1, leg, member, Z)))
 				b.Show(
 					"composable morphisms compose to a morphism",
-					By(facts, At(category.CompositeMorphism.Read(curveSiteCategory), leg, member)))
+					By(facts, At(category.CompositeMorphism.Read(etale.Category), leg, member)))
 			}))
 		commonComposite := a.Have(
 			"below p, the composites of the u(j) with the morphisms from Z agree, having one image",

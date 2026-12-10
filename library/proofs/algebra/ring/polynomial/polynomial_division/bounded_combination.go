@@ -7,7 +7,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
@@ -577,7 +576,7 @@ func quotientOfBoundedDifference(
 							qIn,
 							qNonzero,
 							nz,
-							polynomial.DegreeMul.Read(integral_domain.FieldIntegralDomain.Read(F)).AsFact().At(q, v),
+							polynomial.DegreeMul.Read(field.FieldIntegralDomain.Read(F)).AsFact().At(q, v),
 							polynomial.PolynomialRingDef,
 							field.FieldRingDef))
 					smaller := c.Have(

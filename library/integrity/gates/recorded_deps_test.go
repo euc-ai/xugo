@@ -81,9 +81,9 @@ func TestRecordedDeps_DriftFailsBothWays(t *testing.T) {
 // would be missing from the graph; without the second a stale edge
 // would stay in it.
 func TestRecordedUnfolds_DriftFailsBothWays(t *testing.T) {
-	member, ok := registry.ByName("int_construction.GreaterEqIffLessEq")
+	member, ok := registry.ByName("real_int.MaxBridge")
 	if !ok {
-		t.Skip("int_num/int_construction is not in this build")
+		t.Skip("real/real_int is not in this build")
 	}
 	unopened, ok := registry.ByName("set_basic.SubsetDef")
 	if !ok {

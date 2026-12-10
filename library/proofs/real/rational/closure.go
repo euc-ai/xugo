@@ -15,10 +15,10 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/real/real_field"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_order_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
@@ -46,7 +46,7 @@ var IntegerRational = integerRationalThm{family.Add(registry.ProofEntry{
 				"x is an integer, so is &1, &1 is not &0, and x / &1 = x",
 				By(
 					isInteger,
-					int_construction.IntegerOfNum.At(a.Ctx().Nat(1)),  // integer(&1)
+					real_int.IntegerOfNum.At(a.Ctx().Nat(1)),          // integer(&1)
 					field.DivOne.Read(real_field.Field).At(x),         // x / &1 = x
 					real_order_ring.ZeroLessThanOne,                   // &0 < &1
 					real_order_ring.NotEqualOfLessThan.At(zero, one))) // &0 < &1 ⇒ &0 ≠ &1
@@ -63,7 +63,7 @@ var OfNumRational = ofNumRationalThm{family.Add(registry.ProofEntry{
 				"&n is an integer, so it is rational",
 				By(
 					IntegerRational.At(a.TermAs[Real]("&n")), // integer(&n) ⇒ rational(&n)
-					int_construction.IntegerOfNum.At(n)))     // integer(&n)
+					real_int.IntegerOfNum.At(n)))             // integer(&n)
 		}),
 })}
 
@@ -95,9 +95,9 @@ var RationalNeg = rationalNegThm{family.Add(registry.ProofEntry{
 				By(
 					Normalized,
 					xQuotient,
-					int_construction.IntegerClosedUnderNeg.At(m),               // integer(m) ⇒ integer(-m)
-					real_field.RealDivDef.At(m, n),                             // m / n = m · n⁻¹
-					real_field.RealDivDef.At(negM, n),                          // -m / n = -m · n⁻¹
+					real_int.IntegerClosedUnderNeg.At(m), // integer(m) ⇒ integer(-m)
+					real_field.RealDivDef.At(m, n),       // m / n = m · n⁻¹
+					real_field.RealDivDef.At(negM, n),    // -m / n = -m · n⁻¹
 					real_ring.MulLeftNeg.At(m, a.TermAs[Real]("real_inv(n)")))) // -m · n⁻¹ = -(m · n⁻¹)
 		}),
 })}
@@ -137,13 +137,13 @@ var RationalAdd = rationalAddThm{family.Add(registry.ProofEntry{
 				By(
 					xQuotient,
 					yQuotient,
-					int_construction.IntegerClosedUnderAdd.At(a.TermAs[Real]("m₁ * n₂"), a.TermAs[Real]("m₂ * n₁")),
-					int_construction.IntegerClosedUnderMul.At(m1, n2),
-					int_construction.IntegerClosedUnderMul.At(m2, n1)))
+					real_int.IntegerClosedUnderAdd.At(a.TermAs[Real]("m₁ * n₂"), a.TermAs[Real]("m₂ * n₁")),
+					real_int.IntegerClosedUnderMul.At(m1, n2),
+					real_int.IntegerClosedUnderMul.At(m2, n1)))
 			denominatorInteger := a.Have(
 				"the denominator is an integer: a product of integers",
 				"integer(n₁ * n₂)",
-				By(xQuotient, yQuotient, int_construction.IntegerClosedUnderMul.At(n1, n2)))
+				By(xQuotient, yQuotient, real_int.IntegerClosedUnderMul.At(n1, n2)))
 			denominatorNonzero := a.Have(
 				"the denominator is nonzero: a product of nonzero reals",
 				"n₁ * n₂ ≠ &0",
@@ -263,11 +263,11 @@ var RationalMul = rationalMulThm{family.Add(registry.ProofEntry{
 				numeratorInteger := a.Have(
 					"the numerator m₁m₂ is a product of integers",
 					"integer(m₁ * m₂)",
-					By(xQuotient, yQuotient, int_construction.IntegerClosedUnderMul.At(m1, m2)))
+					By(xQuotient, yQuotient, real_int.IntegerClosedUnderMul.At(m1, m2)))
 				denominatorInteger := a.Have(
 					"so is the denominator n₁n₂",
 					"integer(n₁ * n₂)",
-					By(xQuotient, yQuotient, int_construction.IntegerClosedUnderMul.At(n1, n2)))
+					By(xQuotient, yQuotient, real_int.IntegerClosedUnderMul.At(n1, n2)))
 				denominatorNonzero := a.Have(
 					"and n₁n₂ is nonzero, since neither factor is and ℝ has no zero divisors",
 					"n₁ * n₂ ≠ &0",

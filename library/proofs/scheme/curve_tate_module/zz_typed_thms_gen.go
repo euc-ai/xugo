@@ -25,62 +25,6 @@ type (
 	FieldOps[X TypePhantom]   = field.FieldOps[X]
 )
 
-type frobeniusCharacteristicPolynomialTateThm struct{ entry *registry.ProofEntry }
-
-func (th frobeniusCharacteristicPolynomialTateThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th frobeniusCharacteristicPolynomialTateThm) DepName() string { return th.entry.Name }
-
-func (th frobeniusCharacteristicPolynomialTateThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th frobeniusCharacteristicPolynomialTateThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th frobeniusCharacteristicPolynomialTateThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, l)
-}
-
-type frobeniusCharacteristicPolynomialTateReading struct{ fact Fact }
-
-func (th frobeniusCharacteristicPolynomialTateReading) AsFact() Fact { return th.fact }
-
-func (th frobeniusCharacteristicPolynomialTateThm) Read(instance any) frobeniusCharacteristicPolynomialTateReading {
-	return frobeniusCharacteristicPolynomialTateReading{fact: Read(th.entry, instance)}
-}
-
-func (th frobeniusCharacteristicPolynomialTateReading) At(l Typed[Nat]) Fact {
-	return th.fact.At(l)
-}
-
-type frobeniusTraceOnTateModuleThm struct{ entry *registry.ProofEntry }
-
-func (th frobeniusTraceOnTateModuleThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th frobeniusTraceOnTateModuleThm) DepName() string { return th.entry.Name }
-
-func (th frobeniusTraceOnTateModuleThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th frobeniusTraceOnTateModuleThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th frobeniusTraceOnTateModuleThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]], l, m Typed[Nat]) Fact {
-	return th.Inst[Type0]().At(X, l, m)
-}
-
-type frobeniusTraceOnTateModuleReading struct{ fact Fact }
-
-func (th frobeniusTraceOnTateModuleReading) AsFact() Fact { return th.fact }
-
-func (th frobeniusTraceOnTateModuleThm) Read(instance any) frobeniusTraceOnTateModuleReading {
-	return frobeniusTraceOnTateModuleReading{fact: Read(th.entry, instance)}
-}
-
-func (th frobeniusTraceOnTateModuleReading) At(l, m Typed[Nat]) Fact {
-	return th.fact.At(l, m)
-}
-
 type geometricKummerTowerThm struct{ entry *registry.ProofEntry }
 
 func (th geometricKummerTowerThm) Entry() *registry.ProofEntry { return th.entry }

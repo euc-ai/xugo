@@ -22,7 +22,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
@@ -3416,7 +3415,7 @@ var PolynomialProductData = polynomialProductDataThm{family.Add(registry.ProofEn
 			"a · c is a polynomial over k",
 			"polynomial_over(k, polynomial_mul(a, c))",
 			By(overA, overC, polynomial.PolynomialMulOver.Read(onK).AsFact().At(a, c)))
-		domain := integral_domain.FieldIntegralDomain.Read(M)
+		domain := field.FieldIntegralDomain.Read(M)
 		productNonzero := arg.Have(
 			"a · c is nonzero, by its leading coefficient",
 			"a ≠ vec_zero ∧ c ≠ vec_zero ⇒ polynomial_mul(a, c) ≠ vec_zero",

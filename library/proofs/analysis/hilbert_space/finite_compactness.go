@@ -453,9 +453,10 @@ func compactCoefficientCombinations(
 				i := b.FixAs[A]("i")
 				b.Show(
 					"the complex topology has the whole plane as its space",
-					BySets(
+					By(
+						topological_space.SubtopologySpaceOfSubset.At(cTop, K.Apply(i)),
 						complex_topology.ComplexTopologySpace,
-						topological_space.SubtopologySpace.At(cTop, K.Apply(i))))
+						set_order.SubsetUniv))
 			}))
 		compactFactors := a.Have(
 			"the factors are compact as spaces",

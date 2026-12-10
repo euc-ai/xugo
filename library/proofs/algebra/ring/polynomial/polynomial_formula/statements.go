@@ -23,7 +23,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/datatypes/first_order"
 	"github.com/euc-ai/xugo/library/proofs/datatypes/list"
 	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -501,7 +501,7 @@ var PolynomialVariableSupport = polynomialVariableSupportThm{family.Add(registry
 				"integer_polynomial(polynomial_algebra_var(int_ring, v))",
 				By(
 					IntegerPolynomialDef,
-					int_real_lift.CommRingOn,
+					int_ring.CommRingOn,
 					set_basic.InUniv,
 					polynomial_algebra.PolynomialAlgebraVarIn.At(
 						a.TermAs[RingOps[Int]]("int_ring"),
@@ -515,7 +515,7 @@ var PolynomialVariableSupport = polynomialVariableSupportThm{family.Add(registry
 					Fwd(polynomial_algebra.PolynomialAlgebraVarDef),
 					Fwd(free_module.DeltaAtDef),
 					Fwd(polynomial_algebra.MonomialVarDef),
-					Fwd(int_real_lift.IntRingDef)),
+					Fwd(int_ring.IntRingDef)),
 				BySets())
 			a.Show(
 				"an integer polynomial in the variable v alone",
@@ -755,7 +755,7 @@ var ZeroPolynomialValid = zeroPolynomialValidThm{family.Add(registry.ProofEntry{
 				"the integer polynomials in no variables form a commutative ring",
 				"comm_ring_on(polynomial_algebra_ring(int_ring, ∅⟨A:num⟩))",
 				By(
-					int_real_lift.CommRingOn,
+					int_ring.CommRingOn,
 					polynomial_algebra.PolynomialAlgebraCommRingOn.At(
 						a.TermAs[RingOps[Int]]("int_ring"),
 						a.TermAs[Set[Nat]]("∅"))))
@@ -787,7 +787,7 @@ var ZeroPolynomialValue = zeroPolynomialValueThm{family.Add(registry.ProofEntry{
 					Fwd(function_module.FunZeroDef),
 					Fwd(IntegerPolynomialEvalDef),
 					Fwd(polynomial_algebra_evaluation.PolynomialAlgebraEvalDef),
-					Fwd(int_real_lift.IntRingDef),
+					Fwd(int_ring.IntRingDef),
 					Fwd(support),
 					Fwd(finite_sum.ModuleSumEmpty)),
 				Refl())
@@ -807,7 +807,7 @@ var OnePolynomialSupport = onePolynomialSupportThm{family.Add(registry.ProofEntr
 				"the integer polynomials in no variables form a commutative ring",
 				"comm_ring_on(polynomial_algebra_ring(int_ring, ∅⟨A:num⟩))",
 				By(
-					int_real_lift.CommRingOn,
+					int_ring.CommRingOn,
 					polynomial_algebra.PolynomialAlgebraCommRingOn.At(
 						a.TermAs[RingOps[Int]]("int_ring"),
 						a.TermAs[Set[Nat]]("∅"))))
@@ -848,7 +848,7 @@ var OnePolynomialValue = onePolynomialValueThm{family.Add(registry.ProofEntry{
 					a.TermAs[Fun[Int, A]]("integer_map(R)"),
 					ρ,
 					a.TermAs[Int]("1")),
-				int_real_lift.IntRingDef,
+				int_ring.IntRingDef,
 				set_basic.InUniv))
 	}),
 })}
@@ -889,7 +889,7 @@ var PolynomialNegation = polynomialNegationThm{family.Add(registry.ProofEntry{
 						IntegerPolynomialRingDef,
 						comm_ring.NegIn,
 						polynomial_algebra.PolynomialAlgebraCommRingOn,
-						int_real_lift.CommRingOn)),
+						int_ring.CommRingOn)),
 				Case(
 					"and its coefficients vanish where those of p do, so it has the variables of p",
 					Simp(Fwd(PolynomialVarsDef)),
@@ -980,7 +980,7 @@ var PolynomialDifference = polynomialDifferenceThm{family.Add(registry.ProofEntr
 				qPolynomial,
 				IntegerPolynomialDef,
 				polynomial_algebra.PolynomialAlgebraMember,
-				int_real_lift.IntRingDef))
+				int_ring.IntRingDef))
 		finiteSupport := a.Have(
 			"the difference is nonzero on finitely many monomials",
 			"finite(fun_support(int_of_num(0), λm:(num → num). p(m) - q(m)))",
@@ -995,7 +995,7 @@ var PolynomialDifference = polynomialDifferenceThm{family.Add(registry.ProofEntr
 			Simp(
 				Fwd(IntegerPolynomialDef),
 				Fwd(polynomial_algebra.PolynomialAlgebraMember),
-				Fwd(int_real_lift.IntRingDef)),
+				Fwd(int_ring.IntRingDef)),
 			BySets(finiteSupport, monomialSupport))
 		variables := a.Have(
 			"a variable of the difference occurs in a nonzero term of p or of q",
@@ -1103,7 +1103,7 @@ var VariableFreeEvaluation = variableFreeEvaluationThm{family.Add(registry.Proof
 			Simp(
 				Fwd(polynomial_algebra.PolynomialAlgebraConstDef),
 				Fwd(free_module.DeltaAtDef),
-				Fwd(int_real_lift.IntRingDef)),
+				Fwd(int_ring.IntRingDef)),
 			By(onlyConstantMonomial))
 		a.Show(
 			"and a constant evaluates to its image under the integer map",
@@ -1117,7 +1117,7 @@ var VariableFreeEvaluation = variableFreeEvaluationThm{family.Add(registry.Proof
 					a.TermAs[Fun[Int, A]]("integer_map(R)"),
 					ρ,
 					a.TermAs[Int]("p(λi:num. 0)")),
-				int_real_lift.IntRingDef,
+				int_ring.IntRingDef,
 				set_basic.InUniv))
 	}),
 })}

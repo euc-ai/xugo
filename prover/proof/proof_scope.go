@@ -15,7 +15,7 @@ import (
 
 // Proof dependency capabilities are the non-cite dependencies hidden
 // behind compound proof mechanisms.  They are deliberately named separately
-// from theorem keys: a proof uses Arith or one IntOfReal instance; the
+// from theorem keys: a proof uses Arith or the diagram chase; the
 // installed capability manifest expands that name to the theorem roots
 // which implement it.
 const (
@@ -41,8 +41,7 @@ const (
 	// CapabilityChase is the diagram-chase closer (prover/solver/chase):
 	// its laws are the algebra and set chapters' carrier laws, installed
 	// by library/serve, and a member they rest on may not use it.
-	CapabilityChase     = "chase"
-	CapabilityIntOfReal = "int_of_real:"
+	CapabilityChase = "chase"
 )
 
 // CapabilitySpec is immutable installation-time metadata. Roots are the
@@ -192,7 +191,7 @@ func RefineDependencyCapabilityFoundations(foundations map[string]map[core.PropK
 // ---------------------------------------------------------------------------
 //
 // Nobody declares a capability. A proof USES one — an Arith step consults
-// a bundle, an int_of_real lift runs — and the use is observed on the
+// a bundle, a diagram chase runs — and the use is observed on the
 // proof's ProofScope, recorded by the family CNF recorder into the
 // family's blob (CNFCache.member_capabilities), and read from there by
 // the dependency manifest (manifest.Build) as the proof's capability
@@ -577,8 +576,8 @@ func libraryReader(scope *ProofScope) *omega.LibraryReader {
 	return scope.reader
 }
 
-// RequireCapability gates a non-Arith compound mechanism's use (an
-// int_of_real lift) and records it: the proof may use capability unless
+// RequireCapability gates a non-Arith compound mechanism's use (the
+// diagram chase) and records it: the proof may use capability unless
 // it is not installed or its foundation reaches the target.
 func (s *ProofScope) RequireCapability(capability string) {
 	if s == nil {

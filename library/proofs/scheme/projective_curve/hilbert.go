@@ -234,7 +234,7 @@ var PrincipalFormsShift = principalFormsShiftThm{family.Add(registry.ProofEntry{
 		kDomain := a.Have(
 			"k, a subring of a field, is an integral domain",
 			"integral_domain_on(«hilbertCoefficients»)",
-			By(subK, field.SubfieldSubring.Read(M).At(k), integral_domain.SubringOfFieldDomain.Read(M).At(k)))
+			By(subK, field.SubfieldSubring.Read(M).At(k), field.SubringOfFieldDomain.Read(M).At(k)))
 		domain := a.Have(
 			"so the polynomials over k are an integral domain",
 			"integral_domain_on(«polynomials»)",

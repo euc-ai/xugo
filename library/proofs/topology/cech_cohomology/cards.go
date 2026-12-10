@@ -96,37 +96,6 @@ var CechRefinementContinuous = cechRefinementContinuousThm{family.Add(registry.P
 		"presheaf restriction and the refinement containment supply carrier preservation.",
 })}
 
-// CechRefinementHomotopy — Tuple deletion is used in positive degree at valid positions. Refinement choices need only yield algebraic homotopies to induce identical maps on cohomology.
-var CechRefinementHomotopy = cechRefinementHomotopyThm{family.Add(registry.ProofEntry{
-	Name: "CechRefinementHomotopy",
-	Key:  "prop_1db65e763e4b9fdd",
-	Build: family.Card(Statement{
-		Binders: "∀R:ring_ops(B). " +
-			"∀T:set(set(A)). " +
-			"∀F:(set(A) → module_ops(B, C)). " +
-			"∀res:(set(A) → set(A) → C → C). " +
-			"∀U V:(num → set(A)). " +
-			"∀r s:(num → num).",
-		Hypotheses: []string{
-			"cech_datum(R, T, F, res, U)",
-			"cech_datum(R, T, F, res, V)",
-			"∀i:num. V(i) ⊆ U(r(i)) ∧ V(i) ⊆ U(s(i))",
-		},
-		Conclusion: "∃h:(num → (prod(num, num → num) → C) → prod(num, num → num) → C). " +
-			"    cochain_homotopy(R, " +
-			"        cech_complex(R, F, res, U), " +
-			"        cech_complex(R, F, res, V), " +
-			"        cech_refinement_map(F, res, U, V, r), " +
-			"        cech_refinement_map(F, res, U, V, s), " +
-			"        h)",
-	},
-		"Use the prism sum mixing the r-prefix and s-suffix of each tuple, restricting "+
-			"every term to the refined intersection. Adjacent terms cancel in d h + h d."),
-	Deps: []registry.EntryLike{CechRefinementContinuous},
-	Reading: "Tuple deletion is used in positive degree at valid positions. Refinement " +
-		"choices need only yield algebraic homotopies to induce identical maps on cohomology.",
-})}
-
 // CechRefinementDefinableIso — A refinement alone does not force equality of cover cohomology, and an unrelated abstract group isomorphism is not the required hypothesis.
 var CechRefinementDefinableIso = cechRefinementDefinableIsoThm{family.Add(registry.ProofEntry{
 	Name: "CechRefinementDefinableIso",

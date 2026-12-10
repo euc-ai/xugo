@@ -20,11 +20,12 @@ import (
 )
 
 // SiteCopresheafDef — A covariant functor from a category to sets: a set over each object, pushed forward along each morphism.
-var SiteCopresheafDef = siteCopresheafDefThm{family.Define(registry.DefEntry{
-	Name:  "SiteCopresheafDef",
-	Key:   "prop_7a0ad12f51140ed0",
-	Const: "site_copresheaf",
-	Type:  "category_ops(A, M) → (A → set(Z)) → (M → Z → Z) → bool",
+var SiteCopresheafDef = siteCopresheafDefThm{family.DefineStructure(registry.DefEntry{
+	Name:    "SiteCopresheafDef",
+	Key:     "prop_7a0ad12f51140ed0",
+	Const:   "site_copresheaf",
+	Subject: "P",
+	Type:    "category_ops(A, M) → (A → set(Z)) → (M → Z → Z) → bool",
 	Equations: []string{
 		"∀C:category_ops(A, M). ∀P:(A → set(Z)). ∀a:(M → Z → Z). " +
 			"    site_copresheaf(C, P, a) ⇔ " +
@@ -38,6 +39,51 @@ var SiteCopresheafDef = siteCopresheafDefThm{family.Define(registry.DefEntry{
 	Reading: "The mirror image of site_presheaf: a(f) carries the set over the " +
 		"source of f to the set over its target. The lifts of a point to the objects, " +
 		"and the closed points of the objects of a site of curves, are of this kind.",
+})}
+
+// CopresheafCategory — a copresheaf lives on a category.
+var CopresheafCategory = copresheafCategoryThm{family.Add(registry.ProofEntry{
+	Name:  "CopresheafCategory",
+	Key:   "prop_a3908a6fd7f24b4d",
+	Build: SiteCopresheafDef.Axiom("category(C)"),
+})}
+
+// CopresheafPushes — the action of a morphism carries the set over its source into the set over its target.
+var CopresheafPushes = copresheafPushesThm{family.Add(registry.ProofEntry{
+	Name: "CopresheafPushes",
+	Key:  "prop_9b81bfee851511f9",
+	Build: SiteCopresheafDef.Axiom(Statement{
+		Binders:    "∀f:M. ∀x:Z.",
+		Hypotheses: []string{"f ∈ C.morphisms", "x ∈ P(C.source(f))"},
+		Conclusion: "a(f, x) ∈ P(C.target(f))",
+	}),
+})}
+
+// CopresheafIdentity — the action of the identity of an object fixes each element over it.
+var CopresheafIdentity = copresheafIdentityThm{family.Add(registry.ProofEntry{
+	Name: "CopresheafIdentity",
+	Key:  "prop_38030ab044539b31",
+	Build: SiteCopresheafDef.Axiom(Statement{
+		Binders:    "∀U:A. ∀x:Z.",
+		Hypotheses: []string{"U ∈ C.objects", "x ∈ P(U)"},
+		Conclusion: "a(C.identity(U), x) = x",
+	}),
+})}
+
+// CopresheafCompose — the action of a composite is the action of its two factors in turn.
+var CopresheafCompose = copresheafComposeThm{family.Add(registry.ProofEntry{
+	Name: "CopresheafCompose",
+	Key:  "prop_33b13750099121a6",
+	Build: SiteCopresheafDef.Axiom(Statement{
+		Binders: "∀f g:M. ∀x:Z.",
+		Hypotheses: []string{
+			"f ∈ C.morphisms",
+			"g ∈ C.morphisms",
+			"C.target(f) = C.source(g)",
+			"x ∈ P(C.source(f))",
+		},
+		Conclusion: "a(C.compose(g, f), x) = a(g, a(f, x))",
+	}),
 })}
 
 // SitePointSpanDef — A pointed common refinement of two lifts: two morphisms out of one object, into the objects of the lifts, and a lift to that object which they carry to the two.

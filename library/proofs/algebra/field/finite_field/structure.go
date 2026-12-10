@@ -38,7 +38,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_congruence"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
@@ -188,7 +188,7 @@ var IntegerMapKernel = integerMapKernelThm{family.Add(registry.ProofEntry{
 							parts[0],
 							injective,
 							zeroMultiples,
-							int_real_lift.IntegerRingCarrierUniversal.At(z),
+							int_ring.IntegerRingCarrierUniversal.At(z),
 							ring_homomorphism.ZeroIffImageZero.Read(integers).AsFact().At(z)))
 				})),
 			RightHolds(
@@ -530,8 +530,8 @@ var PrimeSubfield = primeSubfieldThm{family.Add(registry.ProofEntry{
 							y, x),
 						group_homomorphism.GroupKernelDef.At(
 							a.TermAs[A]("k.zero"), a.TermAs[Set[Int]]("𝕌"), a.TermAs[Fun[Int, A]]("«integerMap»(k)")),
-						int_real_lift.SubAddNeg.At(x, y),
-						int_real_lift.AddSym.At(x, a.TermAs[Int]("-y"))))
+						int_ring.SubAddNeg.At(x, y),
+						int_ring.AddSym.At(x, a.TermAs[Int]("-y"))))
 			})
 
 		residueClasses := integerResidueClassCount(ctx)
@@ -1089,7 +1089,7 @@ var FiniteFieldLagrange = finiteFieldLagrangeThm{family.Add(registry.ProofEntry{
 				given,
 				nonzero,
 				count,
-				integral_domain.MulCancelLeft.Read(integral_domain.FieldIntegralDomain.Read(k)).AsFact().At(
+				integral_domain.MulCancelLeft.Read(field.FieldIntegralDomain.Read(k)).AsFact().At(
 					P, power, one),
 				comm_monoid.CommOn.Read(multiplicative).AsFact().At(P, power),
 				comm_monoid.RightIdentityOn.Read(multiplicative).AsFact().At(P),

@@ -17,7 +17,7 @@ To read the exact statements and dependencies, run `xugo query family algebra/mo
 | `GroupIntegerModuleDef` | definition | A group read as a module over the integers: an integer acts by the power. |
 | `GroupIntegerModuleOn` | theorem | Integer powers give an abelian group the structure of a module over the integers. |
 | `GroupIntegerModuleHom` | theorem | A homomorphism of abelian groups is linear for the integer power actions. |
-| `AdditiveMapIntegerLinear` | theorem | A homomorphism from the additive group of a module over the integers to an abelian group is linear into the group read as a module over the integers: `int_lattice.IntegerLinearFromAdditive` at the group read as a module. |
+| `GroupIntegerModuleAdditiveGroup` | theorem | The additive group of a group read as a module over the integers is the group itself. |
 | `FieldAutomorphismUnitsIsomorphism` | theorem | An automorphism of a subfield carries a set of its nonzero members onto its image, isomorphically as modules over the integers when both are groups under the product. |
 | `GroupIntegerModuleNaturalPower` | theorem | A natural number acts on a group read as a module over the integers by its ordinary power. |
 | `TorsionEmbeddingAnnihilates` | theorem | A module over the integers whose additive group embeds in the n-torsion of a group is killed by n. |

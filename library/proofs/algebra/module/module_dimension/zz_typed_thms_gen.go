@@ -1788,34 +1788,6 @@ func (th linearMapSectionReading[Car0]) At[Type0, Type1, Type2 TypePhantom](M Ty
 	return th.fact.At(M, N, f)
 }
 
-type majorityKernelVectorThm struct{ entry *registry.ProofEntry }
-
-func (th majorityKernelVectorThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th majorityKernelVectorThm) DepName() string { return th.entry.Name }
-
-func (th majorityKernelVectorThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th majorityKernelVectorThm) Inst[Type0 TypePhantom]() Fact {
-	return proof.InstSole[Type0](th.entry)
-}
-
-func (th majorityKernelVectorThm) At[Type0 TypePhantom](V, H Typed[Set[Type0]], M Typed[Fun2[Type0, Type0, Real]]) Fact {
-	return th.Inst[Type0]().At(V, H, M)
-}
-
-type majorityKernelVectorReading struct{ fact Fact }
-
-func (th majorityKernelVectorReading) AsFact() Fact { return th.fact }
-
-func (th majorityKernelVectorThm) Read(instance any) majorityKernelVectorReading {
-	return majorityKernelVectorReading{fact: Read(th.entry, instance)}
-}
-
-func (th majorityKernelVectorReading) At[Type0 TypePhantom](H Typed[Set[Type0]], M Typed[Fun2[Type0, Type0, Real]]) Fact {
-	return th.fact.At(H, M)
-}
-
 type moduleBasisCoordinatesDefThm struct{ entry *registry.ProofEntry }
 
 func (th moduleBasisCoordinatesDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -2480,34 +2452,6 @@ func (th scalarRestrictionDimThm) Read[S interface {
 
 func (th scalarRestrictionDimReading[Car0, Car1]) At[Type1, Type2 TypePhantom](N Typed[ModuleOps[Type1, Type2]]) Fact {
 	return th.fact.At(N)
-}
-
-type smallRowsKernelThm struct{ entry *registry.ProofEntry }
-
-func (th smallRowsKernelThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th smallRowsKernelThm) DepName() string { return th.entry.Name }
-
-func (th smallRowsKernelThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th smallRowsKernelThm) Inst(bindA, bindB TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindB)
-}
-
-func (th smallRowsKernelThm) At[Type0, Type1 TypePhantom](H Typed[Set[Type0]], K Typed[Set[Type1]], M Typed[Fun2[Type1, Type0, Real]]) Fact {
-	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(H, K, M)
-}
-
-type smallRowsKernelReading struct{ fact Fact }
-
-func (th smallRowsKernelReading) AsFact() Fact { return th.fact }
-
-func (th smallRowsKernelThm) Read(instance any) smallRowsKernelReading {
-	return smallRowsKernelReading{fact: Read(th.entry, instance)}
-}
-
-func (th smallRowsKernelReading) At[Type0, Type1 TypePhantom](K Typed[Set[Type1]], M Typed[Fun2[Type1, Type0, Real]]) Fact {
-	return th.fact.At(K, M)
 }
 
 type spanCoordinateMembershipThm struct{ entry *registry.ProofEntry }

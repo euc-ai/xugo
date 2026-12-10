@@ -39,12 +39,7 @@ var ModulePresheafPullback = modulePresheafPullbackThm{family.Add(registry.Proof
 		functorial Fact,
 		presheaf ModuleSitePresheafDefFact[on.R],
 	) {
-		laws := a.Conjuncts(
-			a.Unfolded(ModulePresheafSets.Read(presheaf), SitePresheafDef),
-			"D is a category",
-			"restriction carries sections over the target to sections over the source",
-			"restriction along an identity fixes a section",
-			"restriction along a composite restricts twice")
+		laws := ReadPresheaf(a, ModulePresheafSets.Read(presheaf).AsFact())
 		ends := category.FunctorMapEnds.Read(functorial)
 		a.Do(Simp(Fwd(ModuleSitePresheafDef)), SplitConjAll(
 			Case(
@@ -59,17 +54,17 @@ var ModulePresheafPullback = modulePresheafPullbackThm{family.Add(registry.Proof
 						By(category.FunctorSourceCategory.Read(functorial))),
 					Case(
 						"Θ(f) runs from the image of the source of f to the image of its target",
-						By(laws[1], ends)),
+						By(laws.Carry, ends)),
 					Case(
 						"Θ sends an identity to the identity of the image",
 						By(
 							Normalized,
-							laws[2],
+							laws.Fix,
 							category.FunctorPreservesIdentity.Read(functorial),
 							category.FunctorObjectImage.Read(functorial))),
 					Case(
 						"Θ sends a composite to the composite of the images",
-						By(laws[3], category.FunctorPreservesComposite.Read(functorial), ends)))),
+						By(laws.TwoSteps, category.FunctorPreservesComposite.Read(functorial), ends)))),
 			Case(
 				"the sections over the image of an object form a module",
 				By(ModulePresheafModule.Read(presheaf), category.FunctorObjectImage.Read(functorial))),

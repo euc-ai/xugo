@@ -23,7 +23,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/fractional_ideal"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/iterate/int/int_sum"
 	"github.com/euc-ai/xugo/library/proofs/iterate/monoidal"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
@@ -647,7 +647,7 @@ var PolePairH1Vanishes = polePairH1VanishesThm{family.Add(registry.ProofEntry{
 			"so the sum is zero",
 			"int_sum(E, λe:A. int_max(-&i - &1, &0)) = &0",
 			Unfold(int_sum.IntSumDef),
-			By(termZero, monoidal.EqNeutral, int_real_lift.MonoidalAdd, int_real_lift.NeutralAdd))
+			By(termZero, monoidal.EqNeutral, int_ring.MonoidalAdd, int_ring.NeutralAdd))
 		freeDim := a.TermAs[Nat]("lattice_pair_h1_dim(«wcRing»(«wcLaurent»), k, «wcField», «freePair»)")
 		noFreeH1 := a.Have(
 			"and O(i)^E has no H¹",

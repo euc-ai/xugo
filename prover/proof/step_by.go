@@ -788,9 +788,10 @@ func (step _ByStep) applyLadder(p Prop) *SubGoals {
 	// certificate the conditioned rung reads under its exact key). Where
 	// neither rung closes, the ladder below runs as it does without the
 	// pass, on the keys: a certificate another spelling of the leaf
-	// recorded has no row for this one. The pass is the CNF closer's, as
-	// the keyless probe is; a leaf with a stored plan goes to its rung
-	// below, whose lookup asks the exact key itself.
+	// recorded has a row for this one once a run that writes to the
+	// store has read it by its key, and none before. The pass is the CNF
+	// closer's, as the keyless probe is; a leaf with a stored plan goes
+	// to its rung below, whose lookup asks the exact key itself.
 	if step.env.RequireCNFCacheHit && replay == nil && !plannedReplay && !step.arith && !step.settac && !step.chase {
 		exact := step
 		exact.ctx = withExactKeysOnly(step.ctx)

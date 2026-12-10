@@ -12,9 +12,7 @@
 // - InstallNatBundle / InstallRealBundle / InstallIntBundle — fill omega's
 // per-domain *LemmaBundle from the corpus, so each ring / norm_num /
 // order leaf reads a real, lazily-built Thm rather than a fabricated
-// placeholder. InstallIntBundle also installs the IntBridges (the
-// homomorphism theorems IntOfRealThm consumes) and chains into
-// InstallIntLemmaBundle.
+// placeholder.
 // - RegisterAll — registers every entry on a live env as a lazy builder
 // under its own key, so the engine's auto-match settles a proved-earlier
 // leaf with the dep's real promise (PromiseByKey) instead of a

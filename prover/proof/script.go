@@ -33,7 +33,6 @@ import (
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/dsl"
 	"github.com/euc-ai/xugo/ext/prop"
-	"github.com/euc-ai/xugo/prover/solver/omega"
 	"github.com/euc-ai/xugo/prover/tactic"
 	"github.com/euc-ai/xugo/utils"
 )
@@ -1398,72 +1397,6 @@ func (s *Script) TypeDefSource(constName string) ThmCert {
 		return ext.TypeDefSourceThm(meta, *s.Env.Forcer)
 	}
 	return ext.TypeDefSourceThm(meta, core.NewForcer(context.Background()))
-}
-
-// IntOfRealDerive lifts a proven theorem over ℝ to its ℤ analogue
-// (omega.IntOfRealThm) — the
-// whole body of a registry.Lifted member.
-//
-// realThm is the source — typically the ℝ twin's entry as a typed dep
-// (`ctx.Dep(source)`). Its SURFACE FORM is whatever the ℝ
-// entry is stated in — the normalized ∀-form, or any other spelling
-// (free-var sequent, reordered binders, …). The lift is made
-// surface-agnostic by normalize-first: prop.Normalize canonicalizes the
-// source as a kernel-sound derivation (∀-closure is one of its steps),
-// and omega.IntOfRealThm lifts that canonical form only. Do NOT teach
-// the lift about individual surface shapes — a ∀-strip-only variant
-// breaks (on five order lemmas over ℤ, max and min among them) as soon as
-// an ℝ source is stated in another spelling.
-//
-// expected is the member's headline statement (the prop the entry
-// registers and a citing consumer is served). The lift output is
-// bridged into expected's exact α-form via prop.BridgeNormalize; nil
-// (not normalize-equivalent) panics on the spot, so a missing bridge or
-// wrong-typed source surfaces at the call site rather than as a
-// downstream cite's cache miss or a promise-settle α-mismatch.
-//
-// The bridge set is installed process-globally via omega.SetIntBridges
-// (typically by serve.InstallIntBundle at startup). When unset,
-// this method panics with a pointed message — that path catches the
-// "bundle not installed" misconfiguration cleanly instead of letting
-// the bridge-free lift produce a real_of_int-littered output that
-// would silently miss the bridge check.
-func (s *Script) IntOfRealDerive(realThm Prop, expected Prop) Thm {
-	if s.Scope != nil {
-		// The lift's capability is the SOURCE's own key — the chapter
-		// source entry's Key, which is its statement's normalized key
-		// (the minting rule); the capability was installed under that
-		// name from the constructor that lifts it (registry.Lifted).
-		sourceNorm, _ := Normalize(realThm)
-		s.Scope.RequireCapability(CapabilityIntOfReal + string(sourceNorm.AlphaKey()))
-	}
-	br := omega.CurrentIntBridges()
-	if br == nil {
-		panic("Script.IntOfRealDerive: no IntBridges installed. " +
-			"Call serve.InstallIntBundle() (or omega.SetIntBridges(...)) " +
-			"before forcing any int_of_real-derived theorem.")
-	}
-	// Canonicalize the source surface. Statement-level and
-	// promise-transparent (same family as BridgeNormalize below), so a
-	// LazyBuild statement-promise source threads through unforced.
-	normSrc, _ := prop.Normalize(realThm)
-	out := omega.IntOfRealThm(prop.WrapProp(normSrc), br)
-	bridged := prop.BridgeNormalize(expected, out.Core())
-	if bridged == nil {
-		gotNorm, _ := prop.Normalize(out.Core())
-		wantNorm, _ := prop.Normalize(expected)
-		panic(fmt.Sprintf("Script.IntOfRealDerive: lift output is not "+
-			"normalize-equivalent to the expected statement.\n"+
-			"  source thm: %s\n  lifted concl: %s\n  expected:  %s\n"+
-			"  normalized key: %s\n  expected key:  %s\n"+
-			"This usually means the IntBridges set is incomplete (missing "+
-			"Eq/Le/Lt/OfNum/Add/Mul/Neg/Sub for the operators the source "+
-			"theorem over ℝ uses), so the lift left some real_of_int residue.",
-			prop.PrintProp(realThm), prop.PrintProp(out.Core()),
-			prop.PrintProp(expected),
-			gotNorm.AlphaKey(), wantNorm.AlphaKey()))
-	}
-	return core.AsThm(bridged)
 }
 
 // TypeDefAxiomSel picks which of the two outputs of

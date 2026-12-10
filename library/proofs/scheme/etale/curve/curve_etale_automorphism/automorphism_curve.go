@@ -11,27 +11,22 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_automorphism"
-	"github.com/euc-ai/xugo/library/proofs/algebra/field/separable_closure"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/subring_localization"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_isomorphism"
-	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
-	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// SeparableClosureChartAutomorphism — An automorphism of the separable closure of the geometric function field that maps the two charts of the geometric curve onto themselves is a chart automorphism of the separable closure, a field in which the geometric curve is biaffine.
+// SeparableClosureChartAutomorphism — An automorphism of the separable closure of the geometric function field that maps the two charts of the geometric curve onto themselves is a chart automorphism of the separable closure: it is a ring automorphism there, and it maps the overlap ring onto itself as it does the two charts.
 var SeparableClosureChartAutomorphism = separableClosureChartAutomorphismThm{family.Add(registry.ProofEntry{
 	Name: "SeparableClosureChartAutomorphism",
-	Key:  "prop_4ff84fa88e52a52c",
+	Key:  "prop_9a01e7c5b1919b82",
 	Build: family.Theorem(Statement{
 		Binders: "∀X:geometric_curve_on(A). ∀p:permutation(A).",
 		Hypotheses: []string{
@@ -39,14 +34,7 @@ var SeparableClosureChartAutomorphism = separableClosureChartAutomorphismThm{fam
 			"image(permutation_map(p), «geometricChart0») = «geometricChart0»",
 			"image(permutation_map(p), «geometricChart1») = «geometricChart1»",
 		},
-		Conclusion: "field_on(«separableField») ∧ " +
-			"«geometricOverlap» ⊆ «separableField».carrier ∧ " +
-			"biaffine(restrict_ring(field_ring(«separableField»), «geometricOverlap»), " +
-			"    «geometricChart0», " +
-			"    «geometricChart1», " +
-			"    X.coordinate, " +
-			"    «separableField».inv(X.coordinate)) ∧ " +
-			"chart_automorphism(«separableField», " +
+		Conclusion: "chart_automorphism(«separableField», " +
 			"    «geometricChart0», " +
 			"    «geometricChart1», " +
 			"    «geometricOverlap», " +
@@ -58,106 +46,42 @@ var SeparableClosureChartAutomorphism = separableClosureChartAutomorphismThm{fam
 			p *Expr[Permutation[A]],
 			given Fact,
 		) {
-			curveX := smooth_curve.ReadGeometricCurve(a, x)
-			M, t := curveX.Ambient, curveX.Coordinate
-			closure := a.TermAs[Set[A]]("separable_closure(X.ambient, «geometricField»)")
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-			overlap := a.TermAs[Set[A]]("«geometricOverlap»")
-			curve := a.Have(
-				"the geometric function field is a subfield of M, over "+
-					"which the geometric curve is a curve over the line",
-				"subfield(X.ambient, «geometricField») ∧ "+
-					"curve_over_line(«geometricFunctionField», "+
-					"    algebraic_elements(X.ambient, X.constants), "+
-					"    X.coordinate, "+
-					"    «geometricChart0», "+
-					"    «geometricChart1», "+
-					"    «geometricOverlap»)",
-				By(geometric_curve.GeometricCurveNormal.Read(x)))
-			separable := a.Have(
-				"the separable closure is a subfield of M that holds the geometric function field",
-				"subfield(X.ambient, separable_closure(X.ambient, «geometricField»)) ∧ "+
-					"«geometricField» ⊆ separable_closure(X.ambient, «geometricField»)",
-				By(
-					curveX.Closed,
-					curve,
-					separable_closure.SeparableClosureSubfield.Read(M).At(a.TermAs[Set[A]]("«geometricField»"))))
-			isField := a.Have(
-				"so the separable closure is a field",
-				"field_on(«separableField»)",
-				By(separable, field.SubfieldFieldOn.Read(M).At(closure)))
-			inFunctionField := a.Have(
-				"the overlap ring lies in the geometric function field, where the curve is biaffine at t",
-				"«geometricOverlap» ⊆ «geometricField» ∧ "+
-					"biaffine(restrict_ring(field_ring(«geometricFunctionField»), «geometricOverlap»), "+
-					"    «geometricChart0», "+
-					"    «geometricChart1», "+
-					"    X.coordinate, "+
-					"    «geometricFunctionField».inv(X.coordinate))",
-				By(
-					curve,
-					At(
-						algebraic_curve.CurveOverLineDef.Inst[A](),
-						a.TermAs[FieldOps[A]]("«geometricFunctionField»"),
-						a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)"),
-						t,
-						chart0,
-						chart1,
-						overlap)))
-			parts := a.Conjuncts(
-				inFunctionField,
-				"the overlap ring lies in the geometric function field",
-				"the geometric curve is biaffine in its function field")
-			overlapIn := a.Have(
-				"the overlap ring lies in the separable closure",
-				"«geometricOverlap» ⊆ «separableField».carrier",
-				BySets(parts[0], separable))
-			inOperations := a.Simplified(
-				parts[1],
-				Fwd(field.RestrictFieldDef),
-				Fwd(field.FieldRingDef),
-				Fwd(module_record.RestrictRingDef))
-			biaffine := a.Have(
-				"the curve is biaffine in the separable closure, whose operations are those of M",
-				"biaffine(restrict_ring(field_ring(«separableField»), «geometricOverlap»), "+
-					"    «geometricChart0», "+
-					"    «geometricChart1», "+
-					"    X.coordinate, "+
-					"    «separableField».inv(X.coordinate))",
-				Simp(Fwd(field.RestrictFieldDef), Fwd(field.FieldRingDef), Fwd(module_record.RestrictRingDef)),
-				By(inOperations))
+			base := curve_etale_objects.ReadEtaleBase(a, x)
 			iso := a.Have(
 				"the automorphism is a ring automorphism of the separable closure",
 				"ring_isomorphism(field_ring(«separableField»), field_ring(«separableField»), permutation_map(p))",
 				By(
-					separable,
+					base.ClosureSubfield,
 					given,
-					field_automorphism.AutomorphismRingIsomorphism.Read(M).At(a.TermAs[Set[A]]("∅"), closure, p)))
+					field_automorphism.AutomorphismRingIsomorphism.Read(base.Curve.Ambient).At(
+						a.TermAs[Set[A]]("∅"),
+						base.Closure,
+						p)))
 			overlapKept := a.Have(
 				"the automorphism maps the overlap ring onto itself, as it does the two charts",
 				"image(permutation_map(p), «geometricOverlap») = «geometricOverlap»",
 				By(
-					overlapIn,
-					biaffine,
+					base.Biaffine,
 					iso,
 					given,
-					invertible_lattice_pair.OverlapImage.Read(isField).At(t, chart0, chart1, overlap, p)))
+					invertible_lattice_pair.OverlapImage.Read(base.Field).At(
+						base.Coordinate,
+						base.Chart0,
+						base.Chart1,
+						base.Overlap,
+						p)))
 			a.Show(
 				"a ring automorphism that keeps the three rings is a chart automorphism",
 				By(
-					isField,
-					overlapIn,
-					biaffine,
 					iso,
 					overlapKept,
 					given,
 					At(
 						invertible_lattice_pair.ChartAutomorphismDef.Inst[A](),
-						a.TermAs[FieldOps[A]]("«separableField»"),
-						chart0,
-						chart1,
-						overlap,
+						base.Separable,
+						base.Chart0,
+						base.Chart1,
+						base.Overlap,
 						a.TermAs[Fun[A, A]]("permutation_map(p)"))))
 		}),
 })}
@@ -223,47 +147,24 @@ var ChartAutomorphismActs = chartAutomorphismActsThm{family.Add(registry.ProofEn
 			p *Expr[Permutation[A]],
 			given Fact,
 		) {
-			curveX := smooth_curve.ReadGeometricCurve(a, x)
-			t := curveX.Coordinate
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-			overlap := a.TermAs[Set[A]]("«geometricOverlap»")
-			data := a.Have(
-				"the separable closure is a field in which the geometric "+
-					"curve is biaffine, and the automorphism keeps its three rings",
-				"field_on(«separableField») ∧ "+
-					"«geometricOverlap» ⊆ «separableField».carrier ∧ "+
-					"biaffine(restrict_ring(field_ring(«separableField»), «geometricOverlap»), "+
-					"    «geometricChart0», "+
-					"    «geometricChart1», "+
-					"    X.coordinate, "+
-					"    «separableField».inv(X.coordinate)) ∧ "+
-					"chart_automorphism(«separableField», "+
+			base := curve_etale_objects.ReadEtaleBase(a, x)
+			t, chart0, chart1, overlap := base.Coordinate, base.Chart0, base.Chart1, base.Overlap
+			automorphism := a.Have(
+				"the automorphism is a chart automorphism of the separable closure",
+				"chart_automorphism(«separableField», "+
 					"    «geometricChart0», "+
 					"    «geometricChart1», "+
 					"    «geometricOverlap», "+
 					"    permutation_map(p))",
 				By(given, SeparableClosureChartAutomorphism.Read(x).At(p)))
-			parts := a.Conjuncts(
-				data,
-				"the separable closure is a field",
-				"the overlap ring lies in the separable closure",
-				"the geometric curve is biaffine in the separable closure",
-				"the automorphism is a chart automorphism of the separable closure")
-			closure, overlapIn, biaffine, automorphism := parts[0], parts[1], parts[2], parts[3]
-			isCategory := a.Have(
-				"the étale site is a category",
-				"category(«etaleSite»)",
-				By(curve_etale_objects.EtaleSiteCategory.Read(x)))
 			functorial := a.Have(
 				"the transport is a functor of the site",
 				"functor(«etaleSite», «etaleSite», «transport»)",
 				By(
-					overlapIn,
-					biaffine,
+					base.Biaffine,
 					automorphism,
-					isCategory,
-					AutomorphismTransportFunctor.Read(closure).At(t, chart0, chart1, overlap, p)))
+					base.Category,
+					AutomorphismTransportFunctor.Read(base.Field).At(t, chart0, chart1, overlap, p)))
 			bijective := a.Have(
 				"the transport is bijective on objects and on morphisms",
 				"injective_on(«etaleSite».objects, «transport».obj) ∧ "+
@@ -271,10 +172,9 @@ var ChartAutomorphismActs = chartAutomorphismActsThm{family.Add(registry.ProofEn
 					"injective_on(«etaleSite».morphisms, «transport».map) ∧ "+
 					"image(«transport».map, «etaleSite».morphisms) = «etaleSite».morphisms",
 				By(
-					overlapIn,
-					biaffine,
+					base.Biaffine,
 					automorphism,
-					AutomorphismTransportBijective.Read(closure).At(t, chart0, chart1, overlap, p)))
+					AutomorphismTransportBijective.Read(base.Field).At(t, chart0, chart1, overlap, p)))
 			coverings := a.Have(
 				"the covering families of a transported object are the transported covering families",
 				Statement{
@@ -293,19 +193,15 @@ var ChartAutomorphismActs = chartAutomorphismActsThm{family.Add(registry.ProofEn
 					b.Show(
 						"the transport of covering families at this object",
 						By(
-							overlapIn,
-							biaffine,
+							base.Biaffine,
 							automorphism,
 							object,
-							AutomorphismTransportCovers.Read(closure).At(t, chart0, chart1, overlap, p, U)))
+							AutomorphismTransportCovers.Read(base.Field).At(t, chart0, chart1, overlap, p, U)))
 				}))
 			baseFixed := a.Have(
 				"the transport fixes the geometric curve",
 				"«transport».obj(«geometricBase») = «geometricBase»",
-				By(
-					automorphism,
-					AutomorphismTransportFixesBase.At(
-						a.TermAs[FieldOps[A]]("«separableField»"), chart0, chart1, overlap, p)))
+				By(automorphism, AutomorphismTransportFixesBase.At(base.Separable, chart0, chart1, overlap, p)))
 			chartData := a.Have(
 				"function fields, closed points and orders are carried along the automorphism",
 				Statement{
@@ -337,11 +233,10 @@ var ChartAutomorphismActs = chartAutomorphismActsThm{family.Add(registry.ProofEn
 							"etale_chart_points(«separableField», «transport».obj(U)) = "+
 							"image(lattice_pair_image(permutation_map(p)), etale_chart_points(«separableField», U))",
 						By(
-							overlapIn,
-							biaffine,
+							base.Biaffine,
 							automorphism,
 							object,
-							AutomorphismTransportChartData.Read(closure).At(t, chart0, chart1, overlap, p, U)))
+							AutomorphismTransportChartData.Read(base.Field).At(t, chart0, chart1, overlap, p, U)))
 					inM := b.Have(
 						"the function field of an object is a subfield of M",
 						"subfield(X.ambient, etale_chart_field(«separableField», U))",
@@ -359,7 +254,7 @@ var ChartAutomorphismActs = chartAutomorphismActsThm{family.Add(registry.ProofEn
 							inM,
 							inClosure,
 							At(field.SubfieldDef.Inst[A](), b.TermAs[FieldOps[A]]("X.ambient"), functionField),
-							At(field.SubfieldDef.Inst[A](), b.TermAs[FieldOps[A]]("«separableField»"), functionField)))
+							At(field.SubfieldDef.Inst[A](), base.Separable, functionField)))
 					orders := b.Have(
 						"the order at the image point of the image function is the order at the point",
 						Statement{
@@ -381,13 +276,12 @@ var ChartAutomorphismActs = chartAutomorphismActsThm{family.Add(registry.ProofEn
 							c.Show(
 								"the transport of orders at this point and this function",
 								By(
-									overlapIn,
-									biaffine,
+									base.Biaffine,
 									automorphism,
 									object,
 									subfield,
 									at,
-									AutomorphismTransportOrder.Read(closure).At(t, chart0, chart1, overlap, p, U, P, g)))
+									AutomorphismTransportOrder.Read(base.Field).At(t, chart0, chart1, overlap, p, U, P, g)))
 						}))
 					b.Show(
 						"the three clauses at this object",
@@ -412,11 +306,10 @@ var ChartAutomorphismActs = chartAutomorphismActsThm{family.Add(registry.ProofEn
 					b.Show(
 						"the transport of the image of this point under this morphism",
 						By(
-							overlapIn,
-							biaffine,
+							base.Biaffine,
 							automorphism,
 							morphism,
-							AutomorphismTransportPointImage.Read(closure).At(t, chart0, chart1, overlap, p, f, Q)))
+							AutomorphismTransportPointImage.Read(base.Field).At(t, chart0, chart1, overlap, p, f, Q)))
 				}))
 			places := a.Have(
 				"geometric points and their lifts are carried along the automorphism",
@@ -439,11 +332,10 @@ var ChartAutomorphismActs = chartAutomorphismActsThm{family.Add(registry.ProofEn
 					b.Show(
 						"the transport of this geometric point and of its lifts",
 						By(
-							overlapIn,
-							biaffine,
+							base.Biaffine,
 							automorphism,
 							place,
-							AutomorphismTransportPlaces.Read(closure).At(t, chart0, chart1, overlap, p, V)))
+							AutomorphismTransportPlaces.Read(base.Field).At(t, chart0, chart1, overlap, p, V)))
 				}))
 			a.Show(
 				"the ten conjuncts, each the transport of one piece of the site's structure",
@@ -550,20 +442,11 @@ var ChartAutomorphismPointsTransport = chartAutomorphismPointsTransportThm{famil
 			p *Expr[Permutation[A]],
 			given Fact,
 		) {
-			t := a.TermAs[A]("X.coordinate")
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-			overlap := a.TermAs[Set[A]]("«geometricOverlap»")
-			separable := a.TermAs[FieldOps[A]]("«separableField»")
+			base := curve_etale_objects.ReadEtaleBase(a, x)
+			t, chart0, chart1, overlap := base.Coordinate, base.Chart0, base.Chart1, base.Overlap
+			separable := base.Separable
 			inverse := a.TermAs[Permutation[A]]("permutation_inverse(p)")
 			places := a.TermAs[Set[Set[A]]]("«places»")
-			data := a.Conjuncts(
-				GroupPremises(given, SeparableClosureChartAutomorphism.Read(x).At(p)),
-				"the separable closure is a field",
-				"the overlap ring lies in the separable closure",
-				"the geometric curve is biaffine in the separable closure",
-				"the automorphism is a chart automorphism of the separable closure")
-			closure, automorphism := data[0], data[3]
 			acts := chartAutomorphismActs(a, x, p, given)
 			fields, placed := acts[7], acts[9]
 			undo := a.Have(
@@ -573,7 +456,10 @@ var ChartAutomorphismPointsTransport = chartAutomorphismPointsTransportThm{famil
 					"    «geometricChart1», "+
 					"    «geometricOverlap», "+
 					"    permutation_map(permutation_inverse(p)))",
-				By(automorphism, AutomorphismTransportInverse.Read(closure).At(t, chart0, chart1, overlap, p)))
+				By(
+					given,
+					SeparableClosureChartAutomorphism.Read(x).At(p),
+					AutomorphismTransportInverse.Read(base.Field).At(t, chart0, chart1, overlap, p)))
 			imagesOneToOne := a.Have(
 				"the image map is one-to-one on the places: two sets with one image under a permutation are equal",
 				"injective_on(«places», λV:set(A). image(permutation_map(p), V))",
@@ -586,7 +472,7 @@ var ChartAutomorphismPointsTransport = chartAutomorphismPointsTransportThm{famil
 					place := b.Assume()
 					b.Show(
 						"the inverse is a chart automorphism, and a chart automorphism carries places to places",
-						By(undo, place, PlaceImage.Read(closure).At(chart0, chart1, overlap, V, inverse)))
+						By(undo, place, PlaceImage.Read(base.Field).At(chart0, chart1, overlap, V, inverse)))
 				}))
 			into := a.Have(
 				"the image maps of the permutation and of its inverse carry the places into the places",

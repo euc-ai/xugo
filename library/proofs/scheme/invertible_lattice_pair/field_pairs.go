@@ -707,7 +707,7 @@ var ScaleIsomorphism = scaleIsomorphismThm{family.Add(registry.ProofEntry{
 					b.Show(
 						"a nonzero member of the field cancels: x = y",
 						By(
-							integral_domain.MulCancelLeft.Read(integral_domain.FieldIntegralDomain.Read(L)).At(am, xm, ym),
+							integral_domain.MulCancelLeft.Read(field.FieldIntegralDomain.Read(L)).At(am, xm, ym),
 							nonzero,
 							products))
 				}))
@@ -3280,7 +3280,7 @@ var SectionsAreMaps = sectionsAreMapsThm{family.Add(registry.ProofEntry{
 							commuted,
 							nonzeroParts[1],
 							members,
-							integral_domain.MulCancelLeft.Read(integral_domain.FieldIntegralDomain.Read(L)).AsFact().At(
+							integral_domain.MulCancelLeft.Read(field.FieldIntegralDomain.Read(L)).AsFact().At(
 								w, u, v)))
 				}))
 			arg.Show(

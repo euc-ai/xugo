@@ -36,22 +36,14 @@ var GodementKernelSequences = godementKernelSequencesThm{family.Add(registry.Pro
 		Conclusion: "site_short_exact(R, " +
 			"    C, " +
 			"    J, " +
-			"    «cycleSheaf»(n), " +
-			"    «restrict»(n), " +
-			"    «terms»(n), " +
-			"    «restrict»(n), " +
-			"    «cycleSheaf»(n + 1), " +
-			"    «restrict»(n + 1), " +
-			"    λU:A. λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). s, " +
-			"    «d»(n))",
-		Abbrev: Abbrev{
-			{Name: "terms", Text: "godement_module(R, C, X, P, a, F, res)"},
-			{Name: "restrict", Text: "godement_restriction(R, C, X, P, a, F, res)"},
-			{Name: "d", Text: "godement_differential(R, C, X, P, a, F, res)"},
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«terms»(n + 1, U).zero, «terms»(n, U).carrier, «d»(n, U))"},
-			{Name: "cycleSheaf", Text: "λn:num. λU:A. restrict_module(«terms»(n, U), «cycles»(n, U))"},
-		},
+			"    «godementCycleSheaf»(n), " +
+			"    «godementRestriction»(n), " +
+			"    «godementTerm»(n), " +
+			"    «godementRestriction»(n), " +
+			"    «godementCycleSheaf»(n + 1), " +
+			"    «godementRestriction»(n + 1), " +
+			"    «include», " +
+			"    «godementDifferential»(n))",
 	}, func(
 		b *Argument,
 		R *Expr[RingOps[B]],
@@ -66,9 +58,9 @@ var GodementKernelSequences = godementKernelSequencesThm{family.Add(registry.Pro
 		coverage, points, presheaf Fact,
 	) {
 		type Class = Set[Fun[Prod[Nat, Fun[Nat, Prod[I, Z]]], Prod[A, Prod[Z, D]]]]
-		values := b.TermAs[Fun2[Nat, A, ModuleOps[B, Class]]]("«terms»")
-		maps := b.TermAs[Fun3[Nat, A, Class, Class]]("«d»")
-		restrict := b.TermAs[Fun3[Nat, M, Class, Class]]("«restrict»")
+		values := b.TermAs[Fun2[Nat, A, ModuleOps[B, Class]]]("«godementTerm»")
+		maps := b.TermAs[Fun3[Nat, A, Class, Class]]("«godementDifferential»")
+		restrict := b.TermAs[Fun3[Nat, M, Class, Class]]("«godementRestriction»")
 		eachPoint := site_points.ConservativePointsArePoints.Read(points).AsFact()
 		natural := b.Have(
 			"the differentials commute with restriction",
@@ -76,10 +68,10 @@ var GodementKernelSequences = godementKernelSequencesThm{family.Add(registry.Pro
 				Binders: "∀k:num. ∀f:M. ∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
 				Hypotheses: []string{
 					"f ∈ C.morphisms",
-					"s ∈ «terms»(k, C.target(f)).carrier",
+					"s ∈ «godementTerm»(k, C.target(f)).carrier",
 				},
-				Conclusion: "«d»(k, C.source(f), «restrict»(k, f, s)) = " +
-					"«restrict»(k + 1, f, «d»(k, C.target(f), s))",
+				Conclusion: "«godementDifferential»(k, C.source(f), «godementRestriction»(k, f, s)) = " +
+					"«godementRestriction»(k + 1, f, «godementDifferential»(k, C.target(f), s))",
 			},
 			Derive(func(c *Argument) {
 				k, f, s := c.FixAs[Nat]("k"), c.FixAs[M]("f"), c.FixAs[Class]("s")
@@ -94,7 +86,7 @@ var GodementKernelSequences = godementKernelSequencesThm{family.Add(registry.Pro
 			}))
 		sheaves := b.Have(
 			"every term is a sheaf of modules",
-			"∀k:num. module_site_sheaf(R, C, J, «terms»(k), «restrict»(k))",
+			"∀k:num. module_site_sheaf(R, C, J, «godementTerm»(k), «godementRestriction»(k))",
 			b.ForEach(func(k *Expr[Nat]) Action {
 				return By(
 					coverage,
@@ -104,8 +96,8 @@ var GodementKernelSequences = godementKernelSequencesThm{family.Add(registry.Pro
 			}))
 		modules := b.Have(
 			"over each object the term sheaves give modules",
-			"∀k:num. ∀U:A. U ∈ C.objects ⇒ module_on(R, «terms»(k, U))",
-			By(sheaves, site.ModuleSiteSheafDef, site.ModuleSitePresheafDef))
+			"∀k:num. ∀U:A. U ∈ C.objects ⇒ module_on(R, «godementTerm»(k, U))",
+			By(sheaves, site.ModuleSheafPresheaf, site.ModulePresheafModule))
 		objectwise := b.Have(
 			"the term differential is linear and squares to zero over each object",
 			Statement{
@@ -113,9 +105,14 @@ var GodementKernelSequences = godementKernelSequencesThm{family.Add(registry.Pro
 				Hypotheses: []string{
 					"U ∈ C.objects",
 				},
-				Conclusion: "module_homomorphism(R, «terms»(k, U), «terms»(k + 1, U), «d»(k, U)) ∧ " +
+				Conclusion: "module_homomorphism(R, " +
+					"    «godementTerm»(k, U), " +
+					"    «godementTerm»(k + 1, U), " +
+					"    «godementDifferential»(k, U)) ∧ " +
 					"(∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
-					"    s ∈ «terms»(k, U).carrier ⇒ «d»(k + 1, U, «d»(k, U, s)) = «terms»(k + 1 + 1, U).zero)",
+					"    s ∈ «godementTerm»(k, U).carrier ⇒ " +
+					"    «godementDifferential»(k + 1, U, «godementDifferential»(k, U, s)) = " +
+					"    «godementTerm»(k + 1 + 1, U).zero)",
 			},
 			Derive(func(c *Argument) {
 				k := c.FixAs[Nat]("k")
@@ -123,7 +120,7 @@ var GodementKernelSequences = godementKernelSequencesThm{family.Add(registry.Pro
 				obj := c.Assume()
 				mods := c.Have(
 					"all term section modules belong to this object",
-					"∀m:num. module_on(R, «terms»(m, U))",
+					"∀m:num. module_on(R, «godementTerm»(m, U))",
 					Derive(func(d *Argument) {
 						m := d.FixAs[Nat]("m")
 						d.Show(
@@ -144,7 +141,13 @@ var GodementKernelSequences = godementKernelSequencesThm{family.Add(registry.Pro
 		differentials := b.Have(
 			"the natural differentials are sheaf maps",
 			"∀k:num. "+
-				"    site_sheaf_map(R, C, «terms»(k), «restrict»(k), «terms»(k + 1), «restrict»(k + 1), «d»(k))",
+				"    site_sheaf_map(R, "+
+				"        C, "+
+				"        «godementTerm»(k), "+
+				"        «godementRestriction»(k), "+
+				"        «godementTerm»(k + 1), "+
+				"        «godementRestriction»(k + 1), "+
+				"        «godementDifferential»(k))",
 			Simp(Fwd(site.SiteSheafMapDef)),
 			Derive(func(c *Argument) {
 				k := c.FixAs[Nat]("k")
@@ -158,9 +161,10 @@ var GodementKernelSequences = godementKernelSequencesThm{family.Add(registry.Pro
 				Binders: "∀U:A. ∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
 				Hypotheses: []string{
 					"U ∈ C.objects",
-					"s ∈ «terms»(n, U).carrier",
+					"s ∈ «godementTerm»(n, U).carrier",
 				},
-				Conclusion: "«d»(n + 1, U, «d»(n, U, s)) = «terms»(n + 1 + 1, U).zero",
+				Conclusion: "«godementDifferential»(n + 1, U, «godementDifferential»(n, U, s)) = " +
+					"«godementTerm»(n + 1 + 1, U).zero",
 			},
 			Derive(func(c *Argument) {
 				U := c.FixAs[A]("U")
@@ -183,15 +187,15 @@ var GodementKernelSequences = godementKernelSequencesThm{family.Add(registry.Pro
 				Binders: "∀U:A. ∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
 				Hypotheses: []string{
 					"U ∈ C.objects",
-					"s ∈ «cycles»(n + 1, U)",
+					"s ∈ «godementCycles»(n + 1, U)",
 				},
 				Conclusion: "∃S:set(M). " +
 					"    S ∈ J(U) ∧ " +
 					"    (∀f:M. " +
 					"        f ∈ S ⇒ " +
 					"        ∃v:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
-					"            v ∈ «terms»(n, C.source(f)).carrier ∧ " +
-					"            «d»(n, C.source(f), v) = «restrict»(n + 1, f, s))",
+					"            v ∈ «godementTerm»(n, C.source(f)).carrier ∧ " +
+					"            «godementDifferential»(n, C.source(f), v) = «godementRestriction»(n + 1, f, s))",
 			},
 			Derive(func(c *Argument) {
 				U := c.FixAs[A]("U")
@@ -213,7 +217,7 @@ var GodementKernelSequences = godementKernelSequencesThm{family.Add(registry.Pro
 				differentials,
 				squares,
 				local,
-				At(sheafCochainKernelShortExact, R, C, J, values, restrict, maps, n)))
+				At(SheafComplexKernelShortExact, R, C, J, values, restrict, maps, n)))
 	}),
 })}
 
@@ -241,36 +245,29 @@ var GodementKernelRows = godementKernelRowsThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "(∀k:num. «row»(k)) ∧ «augmented»",
 		Abbrev: Abbrev{
-			{Name: "terms", Text: "godement_module(R, C, X, P, a, F, res)"},
-			{Name: "restrict", Text: "godement_restriction(R, C, X, P, a, F, res)"},
-			{Name: "d", Text: "godement_differential(R, C, X, P, a, F, res)"},
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«terms»(n + 1, U).zero, «terms»(n, U).carrier, «d»(n, U))"},
-			{Name: "cycleSheaf", Text: "λn:num. λU:A. restrict_module(«terms»(n, U), «cycles»(n, U))"},
-			{Name: "include", Text: "λV:A. λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). s"},
 			{Name: "row", Text: "λk:num. " +
 				"    site_short_exact(R, " +
 				"        C, " +
 				"        J, " +
-				"        «cycleSheaf»(k), " +
-				"        «restrict»(k), " +
-				"        «terms»(k), " +
-				"        «restrict»(k), " +
-				"        «cycleSheaf»(k + 1), " +
-				"        «restrict»(k + 1), " +
+				"        «godementCycleSheaf»(k), " +
+				"        «godementRestriction»(k), " +
+				"        «godementTerm»(k), " +
+				"        «godementRestriction»(k), " +
+				"        «godementCycleSheaf»(k + 1), " +
+				"        «godementRestriction»(k + 1), " +
 				"        «include», " +
-				"        «d»(k))"},
+				"        «godementDifferential»(k))"},
 			{Name: "augmented", Text: "site_short_exact(R, " +
 				"    C, " +
 				"    J, " +
 				"    F, " +
 				"    res, " +
-				"    «terms»(0), " +
-				"    «restrict»(0), " +
-				"    «cycleSheaf»(1), " +
-				"    «restrict»(1), " +
+				"    «godementTerm»(0), " +
+				"    «godementRestriction»(0), " +
+				"    «godementCycleSheaf»(1), " +
+				"    «godementRestriction»(1), " +
 				"    godement_unit(R, C, X, P, a, F, res), " +
-				"    «d»(0))"},
+				"    «godementDifferential»(0))"},
 		},
 	}, func(
 		b *Argument,
@@ -284,10 +281,7 @@ var GodementKernelRows = godementKernelRowsThm{family.Add(registry.ProofEntry{
 		res *Arrow2[M, D, D],
 		coverage, points, sheaf Fact,
 	) {
-		presheaf := b.Have(
-			"the sheaf is a module presheaf",
-			"module_site_presheaf(R, C, F, res)",
-			By(sheaf, site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf)
 		rows := b.Have(
 			"the successive kernels give short exact rows",
 			"∀k:num. «row»(k)",

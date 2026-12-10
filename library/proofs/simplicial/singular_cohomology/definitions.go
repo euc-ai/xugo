@@ -1,17 +1,27 @@
+// definitions.go — the real singular cochains of K, a record of singular
+// simplices with faces and degeneracies: in degree k the real functions
+// vanishing off the k-simplices, with the alternating sum over the faces
+// for coboundary; the cochains of a space and their pullback along a map;
+// the restriction of cochains to a simplicial subset; the evaluation of
+// cohomology classes on homology classes; and the real Betti numbers and
+// Euler characteristic of a space.
+
 package singular_cohomology
 
 import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
+// ComplexOfDef — `singular_cochain_complex_of(K)`: the real cochains of K,
+// the functions vanishing off the simplices of each degree, with the
+// alternating sum over the faces of a simplex for coboundary.
 var ComplexOfDef = complexOfDefThm{family.Define(registry.DefEntry{
 	Name:  "ComplexOfDef",
 	Key:   "prop_cd5027febe8ac1f7",
 	Const: "singular_cochain_complex_of",
 	Type:  "simplicial_ops((num → real) → A) → complex_ops(real, ((num → real) → A) → real)",
-	Reading: "A cochain is a function on the basis of a free chain " +
-		"module, extended by zero off that basis. The differential reads " +
-		"the faces of a (k + 1) - simplex; no predecessor at zero occurs.",
+	Reading: "A cochain is a function on the basis of a free chain module, extended by zero off " +
+		"that basis. The differential reads the faces of a (k + 1)-simplex; no predecessor at zero occurs.",
 	Equations: []string{
 		"∀K:simplicial_ops((num → real) → A). " +
 			"    singular_cochain_complex_of(K) = " +
@@ -32,6 +42,8 @@ var ComplexOfDef = complexOfDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+// ComplexDef — `singular_cochain_complex(T)`: the real singular cochains of
+// the space, those of its singular simplicial set.
 var ComplexDef = complexDefThm{family.Define(registry.DefEntry{
 	Name:  "ComplexDef",
 	Key:   "prop_1942b3df6fa444e2",
@@ -43,6 +55,9 @@ var ComplexDef = complexDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+// PullbackOfDef — `singular_cochain_pullback_of(K, f)`: the pullback of
+// cochains along f, which reads a cochain at the image under f of each
+// k-simplex of K and is zero off the k-simplices.
 var PullbackOfDef = pullbackOfDefThm{family.Define(registry.DefEntry{
 	Name:  "PullbackOfDef",
 	Key:   "prop_cdfa9523bd7a409c",
@@ -64,6 +79,9 @@ var PullbackOfDef = pullbackOfDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+// PullbackDef — `singular_cohomology_pullback(T, f)`: the map in
+// cohomology that pulling cochains back along f to T's singular simplices
+// induces.
 var PullbackDef = pullbackDefThm{family.Define(registry.DefEntry{
 	Name:  "PullbackDef",
 	Key:   "prop_8851257fd726a0d6",
@@ -81,37 +99,8 @@ var PullbackDef = pullbackDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
-var RestrictedSetDef = restrictedSetDefThm{family.Define(registry.DefEntry{
-	Name:  "RestrictedSetDef",
-	Key:   "prop_b7063083b74c42b3",
-	Const: "singular_restricted_set",
-	Type:  "simplicial_ops((num → real) → A) → set(A) → simplicial_ops((num → real) → A)",
-	Equations: []string{
-		"∀K:simplicial_ops((num → real) → A). ∀U:set(A). " +
-			"    singular_restricted_set(K, U) = " +
-			"    mk_simplicial((λk:num. " +
-			"            {σ:((num → real) → A) | σ ∈ K.simplices(k) ∧ image(σ, euclidean_simplex(k)) ⊆ U}), " +
-			"        K.d, " +
-			"        K.s)",
-	},
-})}
-
-var SmallSetDef = smallSetDefThm{family.Define(registry.DefEntry{
-	Name:  "SmallSetDef",
-	Key:   "prop_dbcd1e2e795665d7",
-	Const: "singular_small_set",
-	Type:  "simplicial_ops((num → real) → A) → set(set(A)) → simplicial_ops((num → real) → A)",
-	Equations: []string{
-		"∀K:simplicial_ops((num → real) → A). ∀𝒰:set(set(A)). " +
-			"    singular_small_set(K, 𝒰) = " +
-			"    mk_simplicial((λk:num. " +
-			"            {σ:((num → real) → A) | " +
-			"                σ ∈ K.simplices(k) ∧ (∃U:set(A). U ∈ 𝒰 ∧ image(σ, euclidean_simplex(k)) ⊆ U)}), " +
-			"        K.d, " +
-			"        K.s)",
-	},
-})}
-
+// RestrictionDef — `singular_cochain_restriction(K, k, c)`: the cochain c
+// restricted to the k-simplices of K, zero off them.
 var RestrictionDef = restrictionDefThm{family.Define(registry.DefEntry{
 	Name:  "RestrictionDef",
 	Key:   "prop_b21623ea4408bdec",
@@ -127,6 +116,9 @@ var RestrictionDef = restrictionDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+// CohomologyRestrictionDef — `singular_cohomology_restriction(K)`: the map
+// into the cohomology of K's cochains that restricting cochains to the
+// simplices of K induces.
 var CohomologyRestrictionDef = cohomologyRestrictionDefThm{family.Define(registry.DefEntry{
 	Name:  "CohomologyRestrictionDef",
 	Key:   "prop_7841147ff6645712",
@@ -143,180 +135,35 @@ var CohomologyRestrictionDef = cohomologyRestrictionDefThm{family.Define(registr
 	},
 })}
 
-var CoverComplexDef = coverComplexDefThm{family.Define(registry.DefEntry{
-	Name:  "CoverComplexDef",
-	Key:   "prop_da1220ddca32c5f4",
-	Const: "singular_cover_complex",
-	Type: "simplicial_ops((num → real) → A) → " +
-		"set(A) → " +
-		"set(A) → " +
-		"complex_ops(real, prod(((num → real) → A) → real, ((num → real) → A) → real))",
-	Deps: []registry.EntryLike{ComplexOfDef, RestrictedSetDef},
-	Equations: []string{
-		"∀K:simplicial_ops((num → real) → A). ∀U V:set(A). " +
-			"    singular_cover_complex(K, U, V) = " +
-			"    pack_complex((λz:prod(((num → real) → A) → real, ((num → real) → A) → real). " +
-			"        λw:prod(((num → real) → A) → real, ((num → real) → A) → real). " +
-			"            (singular_cochain_complex_of(singular_restricted_set(K, U)).add(fst(z), fst(w)), " +
-			"                singular_cochain_complex_of(singular_restricted_set(K, V)).add(snd(z), " +
-			"                    snd(w)))), " +
-			"        (singular_cochain_complex_of(singular_restricted_set(K, U)).zero, " +
-			"            singular_cochain_complex_of(singular_restricted_set(K, V)).zero), " +
-			"        (λz:prod(((num → real) → A) → real, ((num → real) → A) → real). " +
-			"            (singular_cochain_complex_of(singular_restricted_set(K, U)).neg(fst(z)), " +
-			"                singular_cochain_complex_of(singular_restricted_set(K, V)).neg(snd(z)))), " +
-			"        (λr:real. λz:prod(((num → real) → A) → real, ((num → real) → A) → real). " +
-			"            (singular_cochain_complex_of(singular_restricted_set(K, U)).smul(r, fst(z)), " +
-			"                singular_cochain_complex_of(singular_restricted_set(K, V)).smul(r, snd(z)))), " +
-			"        (λk:num. " +
-			"            set_cross(singular_cochain_complex_of(singular_restricted_set(K, U)).terms(k), " +
-			"                singular_cochain_complex_of(singular_restricted_set(K, V)).terms(k))), " +
-			"        (λk:num. λz:prod(((num → real) → A) → real, ((num → real) → A) → real). " +
-			"            (singular_cochain_complex_of(singular_restricted_set(K, U)).d(k, fst(z)), " +
-			"                singular_cochain_complex_of(singular_restricted_set(K, V)).d(k, snd(z)))))",
-	},
-})}
-
-var CoverRestrictionDef = coverRestrictionDefThm{family.Define(registry.DefEntry{
-	Name:  "CoverRestrictionDef",
-	Key:   "prop_f971c3edb4700205",
-	Const: "singular_cover_restriction",
-	Type: "simplicial_ops((num → real) → A) → " +
-		"set(A) → " +
-		"set(A) → " +
-		"num → " +
-		"(((num → real) → A) → real) → " +
-		"prod(((num → real) → A) → real, ((num → real) → A) → real)",
-	Deps: []registry.EntryLike{RestrictionDef, RestrictedSetDef},
-	Equations: []string{
-		"∀K:simplicial_ops((num → real) → A). ∀U V:set(A). ∀k:num. ∀c:(((num → real) → A) → real). " +
-			"    singular_cover_restriction(K, U, V)(k, c) = " +
-			"    (singular_cochain_restriction(singular_restricted_set(K, U), k, c), " +
-			"        singular_cochain_restriction(singular_restricted_set(K, V), k, c))",
-	},
-})}
-
-var CoverDifferenceDef = coverDifferenceDefThm{family.Define(registry.DefEntry{
-	Name:  "CoverDifferenceDef",
-	Key:   "prop_7c4cf0179f4f6c0b",
-	Const: "singular_cover_difference",
-	Type: "simplicial_ops((num → real) → A) → " +
-		"set(A) → " +
-		"set(A) → " +
-		"num → " +
-		"prod(((num → real) → A) → real, ((num → real) → A) → real) → " +
-		"((num → real) → A) → " +
-		"real",
-	Deps: []registry.EntryLike{RestrictionDef, RestrictedSetDef},
-	Equations: []string{
-		"∀K:simplicial_ops((num → real) → A). " +
-			"∀U V:set(A). " +
-			"∀k:num. " +
-			"∀z:prod(((num → real) → A) → real, ((num → real) → A) → real). " +
-			"    singular_cover_difference(K, U, V)(k, z) = " +
-			"    singular_cochain_restriction(singular_restricted_set(K, U ∩ V), " +
-			"        k, " +
-			"        (λσ:((num → real) → A). fst(z)(σ) - snd(z)(σ)))",
-	},
-})}
-
-var ConnectingDef = connectingDefThm{family.Define(registry.DefEntry{
-	Name:  "ConnectingDef",
-	Key:   "prop_bfd090c6c95c7c4b",
-	Const: "singular_cohomology_connecting",
-	Type: "simplicial_ops((num → real) → A) → " +
-		"set(A) → " +
-		"set(A) → " +
-		"num → " +
-		"set(((num → real) → A) → real) → " +
-		"set(((num → real) → A) → real)",
-	Deps: []registry.EntryLike{
-		SmallSetDef,
-		CohomologyRestrictionDef,
-		CoverComplexDef,
-		CoverRestrictionDef,
-		CoverDifferenceDef,
-	},
-	Reading: "The sign convention is restriction to U minus restriction to " +
-		"V. Lift, differentiate and glue first gives a small-cochain class; invert " +
-		"the small restriction only when its cohomology map is an isomorphism.",
-	Equations: []string{
-		"∀K:simplicial_ops((num → real) → A). ∀U V:set(A). ∀k:num. ∀s:set(((num → real) → A) → real). " +
-			"    singular_cohomology_connecting(K, U, V, k)(s) = " +
-			"    inverse_on(cohomology_module(singular_cochain_complex_of(K), k + 1).carrier, " +
-			"        singular_cohomology_restriction(singular_small_set(K, {U, V}), k + 1), " +
-			"        coconnecting_hom(singular_cochain_complex_of(singular_small_set(K, {U, V})), " +
-			"            singular_cover_complex(K, U, V), " +
-			"            singular_cover_restriction(K, U, V), " +
-			"            singular_cover_difference(K, U, V), " +
-			"            k, " +
-			"            s))",
-	},
-})}
-
+// EvaluationDef — `singular_cohomology_evaluation(K, k)`: cohomology
+// classes of the real cochains of K evaluated on homology classes of its
+// real chains in degree k, the evaluation of the dual of the chains based
+// by the identity on the simplices: a class s goes to the functional that
+// pairing with a cocycle chosen in s induces on homology.
 var EvaluationDef = evaluationDefThm{family.Define(registry.DefEntry{
 	Name:  "EvaluationDef",
-	Key:   "prop_faa62edf6bd5dfc8",
+	Key:   "prop_f2d633683694ac83",
 	Const: "singular_cohomology_evaluation",
 	Type: "simplicial_ops((num → real) → A) → " +
 		"num → " +
 		"set(((num → real) → A) → real) → " +
 		"set(((num → real) → A) → real) → " +
 		"real",
-	Deps: []registry.EntryLike{ComplexOfDef},
-	Reading: "Cycles have finite support. The two choices are respectively a " +
-		"cocycle and a cycle; evaluation descends because cocycles kill boundaries " +
-		"and coboundaries kill cycles. Off either quotient carrier the value is zero.",
+	Reading: "The pairing is a finite sum, Σ_σ z(σ) c(σ) over the " +
+		"support of a cycle z. Off the homology classes the value is zero.",
 	Equations: []string{
-		"∀K:simplicial_ops((num → real) → A). " +
-			"∀k:num. " +
-			"∀s:set(((num → real) → A) → real). " +
-			"∀t:set(((num → real) → A) → real). " +
-			"    singular_cohomology_evaluation(K, k, s, t) = " +
-			"    COND(s ∈ cohomology_module(singular_cochain_complex_of(K), k).carrier ∧ " +
-			"        t ∈ " +
-			"        homology_module(free_complex(real_ring, " +
-			"                K.simplices, " +
-			"                simplicial_boundary(real_ring.add, " +
-			"                    real_ring.zero, " +
-			"                    real_ring.one, " +
-			"                    real_ring.neg, " +
-			"                    real_ring.mul, " +
-			"                    K.d)), " +
-			"            k).carrier, " +
-			"        real_sum({σ:((num → real) → A) | " +
-			"                (εz:(((num → real) → A) → real). " +
-			"                    z ∈ t ∧ " +
-			"                    z ∈ " +
-			"                    cycles(free_complex(real_ring, " +
-			"                            K.simplices, " +
-			"                            simplicial_boundary(real_ring.add, " +
-			"                                real_ring.zero, " +
-			"                                real_ring.one, " +
-			"                                real_ring.neg, " +
-			"                                real_ring.mul, " +
-			"                                K.d)), " +
-			"                        k))(σ) ≠ " +
-			"                &0}, " +
-			"            λσ:((num → real) → A). " +
-			"                (εz:(((num → real) → A) → real). " +
-			"                    z ∈ t ∧ " +
-			"                    z ∈ " +
-			"                    cycles(free_complex(real_ring, " +
-			"                            K.simplices, " +
-			"                            simplicial_boundary(real_ring.add, " +
-			"                                real_ring.zero, " +
-			"                                real_ring.one, " +
-			"                                real_ring.neg, " +
-			"                                real_ring.mul, " +
-			"                                K.d)), " +
-			"                        k))(σ) * " +
-			"                (εc:(((num → real) → A) → real). " +
-			"                    c ∈ s ∧ c ∈ cocycles(singular_cochain_complex_of(K), k))(σ)), " +
-			"        &0)",
+		"∀K:simplicial_ops((num → real) → A). ∀k:num. " +
+			"    singular_cohomology_evaluation(K, k) = " +
+			"    free_dual_evaluation(real_ring, " +
+			"        regular_module(real_ring), " +
+			"        simplicial_chain_complex(real_ring, K), " +
+			"        λn:num. λa:(((num → real) → A) → real). a, " +
+			"        k)",
 	},
 })}
 
+// BettiDef — `singular_betti(T, k)`: the k-th real Betti number of the
+// space, the dimension of its real singular homology in degree k.
 var BettiDef = bettiDefThm{family.Define(registry.DefEntry{
 	Name:  "BettiDef",
 	Key:   "prop_2e1d7299e473153a",
@@ -329,6 +176,8 @@ var BettiDef = bettiDefThm{family.Define(registry.DefEntry{
 	},
 })}
 
+// EulerDef — `singular_euler(T, n)`: the alternating sum of the real Betti
+// numbers of the space in the degrees up to n.
 var EulerDef = eulerDefThm{family.Define(registry.DefEntry{
 	Name:  "EulerDef",
 	Key:   "prop_5a17e41550f2d7cf",

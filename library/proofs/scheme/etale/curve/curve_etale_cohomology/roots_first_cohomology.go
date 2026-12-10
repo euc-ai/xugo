@@ -1,7 +1,8 @@
 // roots_first_cohomology.go — the first cohomology of the n-th roots of unity
 // on the geometric curve: the comparison with Čech cohomology commutes with
-// every extension of the Frobenius, and the first cohomology is the n-torsion
-// of the classes of degree zero, compatibly with the Frobenius.
+// every automorphism of the separable closure that keeps the two geometric
+// charts, and the first cohomology is the n-torsion of the classes of degree
+// zero, compatibly with the Frobenius.
 
 package curve_etale_cohomology
 
@@ -32,24 +33,25 @@ type (
 	godementClass = Set[Fun[Nat, Set[godementTree]]]
 )
 
-// rootsTransportIsomorphism — an extension of the Frobenius to the separable
-// closure acts on the cohomology of the n-th roots of unity at the curve by an
-// automorphism in every degree: it transports the roots of unity to themselves
-// (FrobeniusRootsOfUnityTransport), and on every sheaf it so transports it acts
-// on the cohomology at the curve by automorphisms (FrobeniusGodementTransport).
+// rootsTransportIsomorphism — an automorphism of the separable closure that
+// keeps the two geometric charts acts on the cohomology of the n-th roots of
+// unity at the curve by an automorphism in every degree: it transports the
+// roots of unity to themselves (ChartAutomorphismRootsOfUnityTransport), and
+// on every sheaf it so transports it acts on the cohomology at the curve by
+// automorphisms (ChartAutomorphismGodementTransport).
 var rootsTransportIsomorphism = rootsTransportIsomorphismThm{family.Add(registry.ProofEntry{
 	Name: "rootsTransportIsomorphism",
-	Key:  "prop_b8877232e4a4260",
+	Key:  "prop_ee3bc722895b6f65",
 	Build: family.Theorem(Statement{
 		Binders: "∀X:geometric_curve_on(A). ∀n:num. ∀p:permutation(A). ∀d:num.",
 		Hypotheses: []string{
-			"«frobeniusExtends»(p)",
+			"«chartAutomorphism»(p)",
 		},
 		Conclusion: "module_isomorphism(int_ring, " +
 			"    «cohomology»(etale_roots_of_unity(«separableField», n), d), " +
 			"    «cohomology»(etale_roots_of_unity(«separableField», n), d), " +
 			"    «transportOnCohomology»(p, etale_roots_of_unity(«separableField», n), d))",
-	}, func(a *Argument, x Fact, n *Expr[Nat], p *Expr[Permutation[A]], d *Expr[Nat], extends Fact) {
+	}, func(a *Argument, x Fact, n *Expr[Nat], p *Expr[Permutation[A]], d *Expr[Nat], chart Fact) {
 		roots := a.TermAs[Fun[siteObject, ModuleOps[Int, A]]](
 			"etale_roots_of_unity(«separableField», n)")
 		transports := a.Have(
@@ -65,13 +67,13 @@ var rootsTransportIsomorphism = rootsTransportIsomorphismThm{family.Add(registry
 				"    «pullback», "+
 				"    «transport»(p), "+
 				"    λU:prod(set(A), prod(set(A), set(A))). permutation_map(p))",
-			By(extends, curve_etale_sheaves.FrobeniusRootsOfUnityTransport.Read(x).At(p, n)))
+			By(chart, curve_etale_sheaves.ChartAutomorphismRootsOfUnityTransport.Read(x).At(p, n)))
 		transported := a.Conjuncts(
 			GroupPremises(
 				curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(n),
-				extends,
+				chart,
 				transports,
-				FrobeniusGodementTransport.Read(x).At(roots, p)),
+				ChartAutomorphismGodementTransport.Read(x).At(roots, p)),
 			"the transport is a cochain map of the complex at the curve",
 			"an automorphism of the cohomology in every degree",
 			"sending the class of a section to the class of its image",
@@ -83,15 +85,17 @@ var rootsTransportIsomorphism = rootsTransportIsomorphismThm{family.Add(registry
 	}),
 })}
 
-// RootsOfUnityComparisonFrobenius — on the first cohomology of the n-th roots
+// RootsOfUnityComparisonTransport — on the first cohomology of the n-th roots
 // of unity at the curve, the comparison of Godement with Čech cohomology
-// carries the transport along an extension of the Frobenius to the transport
-// of Čech classes: the extension transports the roots of unity to themselves
-// (FrobeniusRootsOfUnityTransport), and on every sheaf it so transports the
-// comparison commutes with the transport (FrobeniusGodementTransport).
-var RootsOfUnityComparisonFrobenius = rootsOfUnityComparisonFrobeniusThm{family.Add(registry.ProofEntry{
-	Name: "RootsOfUnityComparisonFrobenius",
-	Key:  "prop_2085d7466e8d60f0",
+// carries the transport along an automorphism of the separable closure that
+// keeps the two geometric charts to the transport of Čech classes: the
+// automorphism transports the roots of unity to themselves
+// (ChartAutomorphismRootsOfUnityTransport), and on every sheaf it so
+// transports the comparison commutes with the transport
+// (ChartAutomorphismGodementTransport).
+var RootsOfUnityComparisonTransport = rootsOfUnityComparisonTransportThm{family.Add(registry.ProofEntry{
+	Name: "RootsOfUnityComparisonTransport",
+	Key:  "prop_6d19465d74a44f31",
 	Build: family.Theorem(Statement{
 		Binders: "∀X:geometric_curve_on(A). " +
 			"∀n:num. " +
@@ -100,7 +104,7 @@ var RootsOfUnityComparisonFrobenius = rootsOfUnityComparisonFrobeniusThm{family.
 			"        set(prod(num, num → prod(set(A), A → A)) → " +
 			"            prod(prod(set(A), prod(set(A), set(A))), prod(A → A, A)))).",
 		Hypotheses: []string{
-			"«frobeniusExtends»(p)",
+			"«chartAutomorphism»(p)",
 			"κ ∈ «cohomology»(etale_roots_of_unity(«separableField», n), 1).carrier",
 		},
 		Conclusion: "«comparison»(etale_roots_of_unity(«separableField», n), " +
@@ -113,7 +117,7 @@ var RootsOfUnityComparisonFrobenius = rootsOfUnityComparisonFrobeniusThm{family.
 		x Fact,
 		n *Expr[Nat],
 		p *Expr[symmetric_group.Permutation[A]],
-		extends Fact,
+		chart Fact,
 		κ *Expr[godementClass],
 		class Fact,
 	) {
@@ -132,13 +136,13 @@ var RootsOfUnityComparisonFrobenius = rootsOfUnityComparisonFrobeniusThm{family.
 				"    «pullback», "+
 				"    «transport»(p), "+
 				"    λU:prod(set(A), prod(set(A), set(A))). permutation_map(p))",
-			By(extends, curve_etale_sheaves.FrobeniusRootsOfUnityTransport.Read(x).At(p, n)))
+			By(chart, curve_etale_sheaves.ChartAutomorphismRootsOfUnityTransport.Read(x).At(p, n)))
 		transported := a.Conjuncts(
 			GroupPremises(
 				curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(n),
-				extends,
+				chart,
 				transports,
-				FrobeniusGodementTransport.Read(x).At(roots, p)),
+				ChartAutomorphismGodementTransport.Read(x).At(roots, p)),
 			"the transport is a cochain map of the complex at the curve",
 			"an automorphism of the cohomology in every degree",
 			"sending the class of a section to the class of its image",
@@ -159,7 +163,7 @@ var RootsOfUnityComparisonFrobenius = rootsOfUnityComparisonFrobeniusThm{family.
 // (KummerFirstCohomology), and their first components are the n-torsion of
 // degree zero (GeometricKummerPic). The comparison carries the transport
 // along a Frobenius extension to the Čech transport
-// (RootsOfUnityComparisonFrobenius), the Kummer identification carries that
+// (RootsOfUnityComparisonTransport), the Kummer identification carries that
 // to the Frobenius on Kummer classes, and first components carry that to the
 // Frobenius on classes (KummerFrobenius).
 var RootsOfUnityFirstCohomology = rootsOfUnityFirstCohomologyThm{family.Add(registry.ProofEntry{
@@ -345,7 +349,12 @@ var RootsOfUnityFirstCohomology = rootsOfUnityFirstCohomologyThm{family.Add(regi
 						"«transportOnFirst»(p, "+
 						"    etale_roots_of_unity(«separableField», n), "+
 						"    «comparison»(etale_roots_of_unity(«separableField», n), κ))",
-					By(given[0], given[1], given[2], RootsOfUnityComparisonFrobenius.Read(x).At(n, p, κ)))
+					By(
+						given[0],
+						given[1],
+						given[2],
+						curve_etale_sheaves.FrobeniusExtensionKeepsCharts.Read(x).At(p),
+						RootsOfUnityComparisonTransport.Read(x).At(n, p, κ)))
 				cechClass := b.Have(
 					"the comparison of κ is a first Čech class",
 					"«comparison»(etale_roots_of_unity(«separableField», n), κ) ∈ «cechFirst».carrier",

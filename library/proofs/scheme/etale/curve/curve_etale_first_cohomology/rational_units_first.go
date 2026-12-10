@@ -8,13 +8,11 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/first_cech"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_sheaves"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -37,10 +35,8 @@ var RationalUnitsFirstVanishing = rationalUnitsFirstVanishingThm{family.Add(regi
 		Conclusion: "«firstCohomology»(etale_rational_units(«separableField»), U).carrier = " +
 			"{«firstCohomology»(etale_rational_units(«separableField»), U).zero}",
 	}, func(a *Argument, x Fact, U *Expr[siteObject], object Fact) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M := curveX.Ambient
+		line := geometric_curve.ReadGeometricOverLine(a, x)
 		ambient := a.TermAs[FieldOps[A]]("X.ambient")
-		geometricField := a.TermAs[Set[A]]("«geometricField»")
 		one := a.TermAs[Nat]("1")
 		intRing := a.TermAs[RingOps[Int]]("int_ring")
 		etaleSite := a.TermAs[category.CategoryOps[siteObject, siteArrow]]("«etaleSite»")
@@ -48,13 +44,6 @@ var RationalUnitsFirstVanishing = rationalUnitsFirstVanishingThm{family.Add(regi
 		rationalUnits := a.TermAs[Fun[siteObject, ModuleOps[Int, A]]](
 			"etale_rational_units(«separableField»)")
 		pullback := a.TermAs[Fun2[siteArrow, A, A]]("«pullback»")
-		subfield := a.Conjuncts(
-			geometric_curve.GeometricCurveNormal.Read(x),
-			"the geometric function field is a subfield of M",
-			"it is a curve over the line of the coordinate, over the algebraic constants",
-			"its first chart is integrally closed",
-			"so is its second",
-			"its genus is the curve's")[0]
 		hilbert := a.Have(
 			"by Hilbert's Theorem 90 the units of the field's site have no Čech cohomology in degree one",
 			Statement{
@@ -66,14 +55,11 @@ var RationalUnitsFirstVanishing = rationalUnitsFirstVanishingThm{family.Add(regi
 				Conclusion: "cocycles(«fieldCech»(T), 1) = coboundaries(«fieldCech»(T), 1)",
 			},
 			By(
-				M,
-				curveX.Closed,
-				subfield,
-				At(field_etale_cohomology.FieldUnitsFirstVanishing, ambient, geometricField)))
-		coverage := a.Have(
-			"the covering families of the curve's site are a coverage",
-			"coverage(«etaleSite», «etaleCovers»)",
-			By(curve_etale_site.CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
+				line.Curve.Ambient,
+				line.Curve.Closed,
+				line.Subfield,
+				At(field_etale_cohomology.FieldUnitsFirstVanishing, ambient, line.Geometric)))
+		coverage := curve_etale_site.EtaleSiteCoverage.Read(x)
 		sheaf := curve_etale_sheaves.RationalUnitsSheaf.Read(x)
 		onlyZero := a.Have(
 			"every class is that of a 1-cocycle on a covering family, a coboundary, so it is the zero class",

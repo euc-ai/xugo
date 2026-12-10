@@ -38,11 +38,6 @@ var CechAcyclicIsAcyclic = cechAcyclicIsAcyclicThm{family.Add(registry.ProofEntr
 		Conclusion: "sheaf_acyclic(R, C, X, P, a, F, res)",
 		Abbrev: Abbrev{
 			{Name: "Q", Text: "λU:A. godement_complex(R, C, X, P, a, F, res, U)"},
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«godementTerm»(n + 1, U).zero, " +
-				"        «godementTerm»(n, U).carrier, " +
-				"        «godementDifferential»(n, U))"},
-			{Name: "cycleSheaf", Text: "λn:num. λU:A. restrict_module(«godementTerm»(n, U), «cycles»(n, U))"},
 		},
 	}, func(
 		b *Argument,
@@ -63,14 +58,8 @@ var CechAcyclicIsAcyclic = cechAcyclicIsAcyclicThm{family.Add(registry.ProofEntr
 			"the coefficient sheaf",
 			"Čech acyclicity")
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
-		cover := b.Have(
-			"the site has coverage",
-			"coverage(C,J)",
-			By(h[0], cech_complex.DecomposableCoverageDef.At(C, J)))
-		presheaf := b.Have(
-			"the coefficients form a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(b.Unfolded(h[2], site.ModuleSiteSheafDef)))
+		cover := cech_complex.DecomposableCoverageCoverage.Read(h[0])
+		presheaf := site.ModuleSheafPresheaf.Read(h[2])
 		b.Show(
 			"positive-degree cocycles have a term preimage over each object",
 			Simp(Fwd(sheaf_cohomology.SheafAcyclicDef)),
@@ -105,7 +94,7 @@ var CechAcyclicIsAcyclic = cechAcyclicIsAcyclicThm{family.Add(registry.ProofEntr
 					"the successor kernel is Čech acyclic")
 				carrier := c.Have(
 					"the kernel sheaf of degree n + 1 has the cycles as its sections",
-					"«cycleSheaf»(n+1,U).carrier=«cycles»(n+1,U)",
+					"«godementCycleSheaf»(n+1,U).carrier=«godementCycles»(n+1,U)",
 					Simp(Fwd(module_record.RestrictModuleDef), Fwd(module_record.ModCarrierDef)),
 					Basic())
 				c.Show(
@@ -116,7 +105,7 @@ var CechAcyclicIsAcyclic = cechAcyclicIsAcyclicThm{family.Add(registry.ProofEntr
 						complex,
 						result[0].At(U),
 						carrier,
-						set_order.SubsetRefl.At(c.TermAs[Set[treeClass]]("«cycles»(n+1,U)")),
+						set_order.SubsetRefl.At(c.TermAs[Set[treeClass]]("«godementCycles»(n+1,U)")),
 						At(godement_complex.GodementExactIffTermOnto, R, C, X, P, a, F, res, U, n)))
 			}))
 	}),

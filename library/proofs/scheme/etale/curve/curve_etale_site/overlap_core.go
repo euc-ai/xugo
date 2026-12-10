@@ -17,8 +17,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_places"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -56,17 +56,11 @@ var etaleOverlapCoreTuple = etaleOverlapCoreTupleThm{family.Add(registry.ProofEn
 		c *Expr[etaleOverlap],
 		tuple Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, t := curveX.Ambient, curveX.Coordinate
-		site := a.TermAs[FieldOps[A]]("«separableField»")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		M := etale.Curve.Ambient
+		site, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 		C := a.TermAs[category.CategoryOps[etaleChart, etaleArrow]]("«etaleSite»")
 		zero := a.Ctx().Nat(0)
-		siteField := a.Have(
-			"the ambient field of the site is a field",
-			"field_on(«separableField»)",
-			By(M, curve_etale_objects.SeparableFieldOn.Read(x)))
 		legs := a.Have(
 			"each leg of c is a morphism into the source of its member "+
 				"whose map is a lift of the generic point to its target",
@@ -89,7 +83,7 @@ var etaleOverlapCoreTuple = etaleOverlapCoreTupleThm{family.Add(registry.ProofEn
 				b.Show(
 					"an entry of a tuple, whose leg is a morphism with a lift as its map",
 					By(
-						siteField,
+						etale.Field,
 						tuple,
 						bound,
 						curve_etale_objects.EtaleOverlapLegs.At(site, t, chart0, chart1, S, p, c, j),
@@ -221,15 +215,28 @@ var etaleOverlapCoreTuple = etaleOverlapCoreTupleThm{family.Add(registry.ProofEn
 			"the legs of d have the maps and the targets of those of c",
 			"∀j:num. j ≤ p ⇒ «leg»(d, j).map = «leg»(c, j).map ∧ «leg»(d, j).target = «leg»(c, j).target",
 			By(entries[1], category.TripleTargetDef, category.TripleMapDef))
+		sameImages := a.Have(
+			"so at each j ≤ p the legs of d and c carry the rings of their targets to the same images",
+			Statement{
+				Binders:    "∀j:num.",
+				Hypotheses: []string{"j ≤ p"},
+				Conclusion: "image(«leg»(d, j).map, fst(«leg»(d, j).target)) = " +
+					"image(«leg»(c, j).map, fst(«leg»(c, j).target)) ∧ " +
+					"image(«leg»(d, j).map, fst(snd(«leg»(d, j).target))) = " +
+					"image(«leg»(c, j).map, fst(snd(«leg»(c, j).target))) ∧ " +
+					"image(«leg»(d, j).map, snd(snd(«leg»(d, j).target))) = " +
+					"image(«leg»(c, j).map, snd(snd(«leg»(c, j).target)))",
+			},
+			By(sameLegs))
 		images := a.Have(
-			"so the images of the rings of their targets are those of the legs of c",
+			"and the unions of those images over j ≤ p are the same",
 			"⋃{image(«leg»(d, j).map, fst(«leg»(d, j).target)):set(A) | j:num | j ≤ p} = "+
 				"⋃{image(«leg»(c, j).map, fst(«leg»(c, j).target)):set(A) | j:num | j ≤ p} ∧ "+
 				"⋃{image(«leg»(d, j).map, fst(snd(«leg»(d, j).target))):set(A) | j:num | j ≤ p} = "+
 				"⋃{image(«leg»(c, j).map, fst(snd(«leg»(c, j).target))):set(A) | j:num | j ≤ p} ∧ "+
 				"⋃{image(«leg»(d, j).map, snd(snd(«leg»(d, j).target))):set(A) | j:num | j ≤ p} = "+
 				"⋃{image(«leg»(c, j).map, snd(snd(«leg»(c, j).target))):set(A) | j:num | j ≤ p}",
-			BySets(sameLegs))
+			By(sameImages, set_algebra.IndexedUnionsCongruence))
 		a.Take(d)
 		a.Show(
 			"d is a tuple over the core, its own core, with the members and leg maps of c",
@@ -267,18 +274,12 @@ var etaleOverlapCorePull = etaleOverlapCorePullThm{family.Add(registry.ProofEntr
 		c, d *Expr[etaleOverlap],
 		cTuple, dTuple, overCore, entries Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		M, t := curveX.Ambient, curveX.Coordinate
-		site := a.TermAs[FieldOps[A]]("«separableField»")
-		ringSite := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		M := etale.Curve.Ambient
+		site, ringSite, t := etale.Separable, etale.Ring, etale.Coordinate
+		chart0, chart1 := etale.Chart0, etale.Chart1
 		C := a.TermAs[category.CategoryOps[etaleChart, etaleArrow]]("«etaleSite»")
 		zero := a.Ctx().Nat(0)
-		siteField := a.Have(
-			"the ambient field of the site is a field",
-			"field_on(«separableField»)",
-			By(M, curve_etale_objects.SeparableFieldOn.Read(curveFact)))
 		D, coreDef := a.LetAs[etaleChart]("D", "«core»(c, p)")
 		U, wDef := a.LetAs[etaleChart]("U", "«W»(c)")
 		legs := a.Have(
@@ -311,7 +312,7 @@ var etaleOverlapCorePull = etaleOverlapCorePullThm{family.Add(registry.ProofEntr
 				b.Show(
 					"an entry of a tuple, whose leg is a morphism with a lift as its map",
 					By(
-						siteField,
+						etale.Field,
 						cTuple,
 						bound,
 						wDef,

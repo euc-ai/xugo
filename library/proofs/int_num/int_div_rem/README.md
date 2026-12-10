@@ -1,7 +1,7 @@
 # int_div_rem — the division algorithm on ℤ
 
 Integer division and remainder. Unlike ℤ's ring and order structure —
-inherited from ℝ along the embedding, see `int_real_lift` — division is
+the laws every ordered ring shares, see `int_ring` — division is
 native to ℤ, and what it rests on is discreteness: between a remainder
 and the divisor there is room for nothing, which is false over ℚ and is
 the whole reason `int_div` and `int_rem` are well defined.

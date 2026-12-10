@@ -11,7 +11,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -38,7 +37,7 @@ var ClosedFieldSplits = closedFieldSplitsThm{family.Add(registry.ProofEntry{
 	}, func(a *Argument, M field.FieldFact[on.M], p *Arrow[Nat, A], closed Fact) {
 		fieldRecord := a.TermAs[FieldOps[A]]("M")
 		coefficients := a.TermAs[module_record.RingOps[A]]("field_ring(M)")
-		domain := integral_domain.FieldIntegralDomain.Read(M)
+		domain := field.FieldIntegralDomain.Read(M)
 		irreduciblesLinear := a.Have(
 			"every irreducible polynomial over M is linear",
 			"∀q:(num → A). polynomial_irreducible(field_ring(M), q) ⇒ polynomial_degree(q) = 1",
@@ -144,9 +143,7 @@ var SplittingFieldInClosed = splittingFieldInClosedThm{family.Add(registry.Proof
 				SplitConj(
 					Case(
 						"the nonzero polynomial has finitely many roots",
-						By(
-							ambientPolynomial,
-							polynomial_roots.RootBound.Read(integral_domain.FieldIntegralDomain.Read(M)).At(p))),
+						By(ambientPolynomial, polynomial_roots.RootBound.Read(field.FieldIntegralDomain.Read(M)).At(p))),
 					Case(
 						"p witnesses algebraicity of every root",
 						BySets(
@@ -234,7 +231,7 @@ var SplittingFieldInClosed = splittingFieldInClosedThm{family.Add(registry.Proof
 									divisor[0],
 									root,
 									field.RestrictFieldRing.At(fieldM, E),
-									polynomial_roots.IrreducibleRootLinear.Read(integral_domain.FieldIntegralDomain.Read(fieldE)).At(
+									polynomial_roots.IrreducibleRootLinear.Read(field.FieldIntegralDomain.Read(fieldE)).At(
 										q, b.MemberOf[on.Any](r, inE))))
 						})),
 					Case(

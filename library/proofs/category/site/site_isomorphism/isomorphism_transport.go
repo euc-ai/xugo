@@ -482,12 +482,7 @@ var sitePointAlongIsomorphismEqualization = sitePointAlongIsomorphismEqualizatio
 			"image lifts are lifts",
 			"lifts to C' are images of lifts to the preimages",
 			"naturality along preimages")
-		source := b.Conjuncts(
-			b.Unfolded(copresheaf, site_points.SiteCopresheafDef),
-			"C is a category",
-			"a carries lifts to lifts",
-			"a of an identity is the identity",
-			"a respects composition")
+		carry := site_points.CopresheafPushes.Read(copresheaf).AsFact()
 		target := category.FunctorTargetCategory.Read(functor).AsFact()
 		f0, g0 :=
 			b.TermAs[M]("inverse_on(C.morphisms, Θ.map, f)"), b.TermAs[M]("inverse_on(C.morphisms, Θ.map, g)")
@@ -529,11 +524,11 @@ var sitePointAlongIsomorphismEqualization = sitePointAlongIsomorphismEqualizatio
 		fPushed := b.Have(
 			"x pushed along the preimage of f is a lift to the preimage of the target of f",
 			"a(inverse_on(C.morphisms, Θ.map, f), x) ∈ P(inverse_on(C.objects, Θ.obj, C'.target(f)))",
-			By(fData[0], fData[3], xIn, source[1].At(f0, x)))
+			By(fData[0], fData[3], xIn, carry.At(f0, x)))
 		gPushed := b.Have(
 			"x pushed along the preimage of g is a lift to the same object",
 			"a(inverse_on(C.morphisms, Θ.map, g), x) ∈ P(inverse_on(C.objects, Θ.obj, C'.target(f)))",
-			By(gData[0], fData[3], xIn, common, source[1].At(g0, x)))
+			By(gData[0], fData[3], xIn, common, carry.At(g0, x)))
 		W := b.TermAs[A]("inverse_on(C.objects, Θ.obj, C'.target(f))")
 		one := b.Have(
 			"the component at the preimage of the target of f is one-to-one",
@@ -581,7 +576,9 @@ var sitePointAlongIsomorphismEqualization = sitePointAlongIsomorphismEqualizatio
 		wSource := b.Have(
 			"the source of w is an object of C",
 			"C.source(w) ∈ C.objects",
-			By(parts[0], category.MorphismEnds.Read(source[0]).AsFact().At(w)))
+			By(
+				parts[0],
+				category.MorphismEnds.Read(site_points.CopresheafCategory.Read(copresheaf)).AsFact().At(w)))
 		imageLift := b.Have(
 			"the image of z is a lift to the source of the image of w",
 			"μ(C.source(w), z) ∈ P'(C'.source(Θ.map(w)))",
@@ -678,13 +675,8 @@ var SitePointAlongIsomorphism = sitePointAlongIsomorphismThm{family.Add(registry
 			site_points.FilteringEqualize.Read(filtering),
 			Fwd(site_points.SitePointArrowDef))
 		reaches := site_points.SitePointCovers.Read(point).AsFact()
-		laws := b.Conjuncts(
-			b.Unfolded(coverage, site.CoverageDef),
-			"C is a category",
-			"covering families are of morphisms into the object",
-			"identities cover",
-			"covers pull back",
-			"covers compose")
+		isCategory := site.CoverageCategory.Read(coverage).AsFact()
+		arrowsInto := site.CoverageArrows.Read(coverage).AsFact()
 		b.Do(Simp(
 			Fwd(site_points.SitePointDef),
 			Fwd(site_points.FilteringCopresheaf),
@@ -776,7 +768,7 @@ var SitePointAlongIsomorphism = sitePointAlongIsomorphismThm{family.Add(registry
 					start := c.Have(
 						"the common source is an object of C",
 						"C.source(g) ∈ C.objects",
-						By(parts[0], category.MorphismEnds.Read(laws[0]).AsFact().At(g)))
+						By(parts[0], category.MorphismEnds.Read(isCategory).AsFact().At(g)))
 					together := c.Have(
 						"the images of g and h start together",
 						"C'.source(Θ.map(g)) = C'.source(Θ.map(h))",
@@ -796,7 +788,7 @@ var SitePointAlongIsomorphism = sitePointAlongIsomorphismThm{family.Add(registry
 					gPush := c.Have(
 						"the image of g pushes it to x",
 						"a'(Θ.map(g), μ(C.source(g), z)) = x",
-						By(Normalized, parts[0], parts[3], parts[5], parts[6], sLift, pushes.At(g, z)))
+						By(parts[0], parts[3], parts[5], parts[6], sLift, pushes.At(g, z)))
 					hPush := c.Have(
 						"the image of h pushes it to y",
 						"a'(Θ.map(h), μ(C.source(g), z)) = y",
@@ -862,9 +854,9 @@ var SitePointAlongIsomorphism = sitePointAlongIsomorphismThm{family.Add(registry
 					arrow := c.Have(
 						"f is a morphism of C into the preimage of U",
 						"f ∈ C.morphisms ∧ C.target(f) = inverse_on(C.objects, Θ.obj, U)",
-						By(back[0], tCover[0], parts[0], laws[1].At(U0, T, f)))
+						By(back[0], tCover[0], parts[0], arrowsInto.At(U0, T, f)))
 					ends := c.Conjuncts(
-						GroupPremises(arrow, category.MorphismEnds.Read(laws[0]).AsFact().At(f)),
+						GroupPremises(arrow, category.MorphismEnds.Read(isCategory).AsFact().At(f)),
 						"its source is an object",
 						"its target is an object")
 					image := c.Conjuncts(
@@ -886,7 +878,7 @@ var SitePointAlongIsomorphism = sitePointAlongIsomorphismThm{family.Add(registry
 					push := c.Have(
 						"the image of f pushes it to x",
 						"a'(Θ.map(f), μ(C.source(f), z)) = x",
-						By(Normalized, arrow, parts[1], parts[2], sLift, pushes.At(f, z)))
+						By(arrow, parts[1], parts[2], sLift, pushes.At(f, z)))
 					c.Take(c.TermAs[M]("Θ.map(f)"))
 					c.Take(c.TermAs[Z]("μ(C.source(f), z)"))
 					c.Show(
@@ -1099,15 +1091,9 @@ var sitePointsTransportCoverDetection = sitePointsTransportCoverDetectionThm{fam
 			b.Unfolded(conservative, site_points.ConservativePointsDef),
 			"each index is a point",
 			"the points detect covering families")
-		laws := b.Conjuncts(
-			b.Unfolded(coverage, site.CoverageDef),
-			"C is a category",
-			"covering families are of morphisms into the object",
-			"identities cover",
-			"covers pull back",
-			"covers compose")
+		arrowsInto := site.CoverageArrows.Read(coverage).AsFact()
 		ends := category.FunctorMapEnds.Read(functor).AsFact()
-		sourceEnds := category.MorphismEnds.Read(laws[0]).AsFact()
+		sourceEnds := category.MorphismEnds.Read(site.CoverageCategory.Read(coverage)).AsFact()
 		composite := category.FunctorPreservesComposite.Read(functor).AsFact()
 		U, preimage := b.ObtainAs[A](
 			"V is the image of an object U of C",
@@ -1187,7 +1173,7 @@ var sitePointsTransportCoverDetection = sitePointsTransportCoverDetectionThm{fam
 				y, lift := c.ObtainAs[Z](
 					"a lift y of i to the source of f whose image is z",
 					"∃y:Z. y ∈ P(i, C.source(f)) ∧ μ(i, C.source(f), y) = z",
-					BySets(fibre, set_basic.InImage))
+					BySets(fibre))
 				end := c.Have(
 					"f ends at U",
 					"C.target(f) = U",
@@ -1200,14 +1186,8 @@ var sitePointsTransportCoverDetection = sitePointsTransportCoverDetectionThm{fam
 					"i names a point of C",
 					"site_point(C, J, P(i), a(i))",
 					By(in, source[0].At(i)))
-				pushes := c.Conjuncts(
-					c.Unfolded(
-						site_points.FilteringFunctor.Read(site_points.SitePointFiltering.Read(point)).AsFact(),
-						site_points.SiteCopresheafDef),
-					"C is a category",
-					"a(i) carries lifts to lifts",
-					"a(i) of an identity is the identity",
-					"a(i) respects composition")[1]
+				pushes := site_points.CopresheafPushes.Read(
+					site_points.FilteringFunctor.Read(site_points.SitePointFiltering.Read(point))).AsFact()
 				inside := c.Have(
 					"y pushed along f is a lift of i to U",
 					"a(i, f, y) ∈ P(i, U)",
@@ -1259,7 +1239,7 @@ var sitePointsTransportCoverDetection = sitePointsTransportCoverDetectionThm{fam
 						h, matched := c.ObtainAs[M](
 							"h' is the image of a member h of T",
 							"∃h:M. h ∈ T ∧ Θ.map(h) = h'",
-							BySets(member, set_basic.InImage))
+							BySets(member))
 						f, k, factor := c.Obtain2As[M, M](
 							"h factors through one of the preimages",
 							"∃f k:M. "+
@@ -1272,7 +1252,7 @@ var sitePointsTransportCoverDetection = sitePointsTransportCoverDetectionThm{fam
 						arrow := c.Have(
 							"h is a morphism of C",
 							"h ∈ C.morphisms",
-							By(preimage, matched, refine, laws[1].At(U, T, h)))
+							By(preimage, matched, refine, arrowsInto.At(U, T, h)))
 						leg := c.Have(
 							"f is a morphism of C whose image is in S",
 							"f ∈ C.morphisms ∧ Θ.map(f) ∈ S",

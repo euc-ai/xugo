@@ -125,7 +125,7 @@ func TestDefineStructure(t *testing.T) {
 	// An instance at a concrete carrier states the predicate at the
 	// components and declares the definition by construction; its
 	// cases are the carrier's own laws (the corpus instances at ℝ and
-	// ℤ replay them — real_ring/instances.go, int_real_lift/instances.go).
+	// ℤ replay them — real_ring/instances.go, int_ring/instances.go).
 	instance := fam.Add(ProofEntry{
 		Name: "NatAddMonoid",
 		Build: fam.Instance(monoid, "zz_reg_cmon((λm:num. λn:num. m + n), 0)",

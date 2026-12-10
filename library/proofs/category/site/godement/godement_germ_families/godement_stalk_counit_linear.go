@@ -85,10 +85,9 @@ var godementStalkCounitLinear = godementStalkCounitLinearThm{family.Add(registry
 			"the families form a module presheaf",
 			"module_site_presheaf(R,C,«germFamilies»,«germRestriction»)",
 			By(
-				h[0],
+				site.CoverageCategory.Read(h[0]),
 				h[1],
 				h[2],
-				site.CoverageDef.At(C, J),
 				At(GodementFamiliesPresheaf, R, C, J, X, P, a, F, res)))
 		pointP := b.TermAs[Fun[A, Set[Z]]]("P(i)")
 		pointA := b.TermAs[Fun2[M, Z, Z]]("a(i)")

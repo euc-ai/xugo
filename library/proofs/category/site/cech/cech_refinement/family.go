@@ -28,8 +28,8 @@ var family = registry.NewFamily("category/site/cech/cech_refinement", familyCNF)
 		"    fst(p) ∈ T ∧ snd(p) ∈ C.morphisms ∧ C.target(snd(p)) = C.source(fst(p))"},
 	{Name: "leg composite", Text: "λp:prod(M, M). C.compose(fst(p), snd(p))"},
 	{Name: "pull leg", Text: "λp:prod(M, M). λk:M. (fst(p), C.compose(snd(p), k))"},
-	{Name: "edge", Text: "λp:prod(M, M). λq:prod(M, M). " +
-		"    (1, λj:num. COND(j = 0, p, COND(j = 1, q, junk)))"},
+	{Name: "triangle", Text: "λp:prod(M, M). λq:prod(M, M). λr:prod(M, M). " +
+		"    (2, family_cons(p, family_cons(q, tuple_single(r))))"},
 	{Name: "identity refinement", Text: "λf:M. (f, C.identity(C.source(f)))"},
 	{Name: "refined leg", Text: "λp:prod(M, M). (fst(ρ(fst(p))), C.compose(snd(ρ(fst(p))), snd(p)))"},
 	{Name: "cechRefined", Text: "site_cech_complex(R, C, F, res, S)"},

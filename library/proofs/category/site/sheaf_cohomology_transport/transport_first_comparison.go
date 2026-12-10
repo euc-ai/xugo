@@ -142,18 +142,9 @@ var godementFirstComparisonTransport = godementFirstComparisonTransportThm{famil
 			"the active class formula",
 			"κ is a class of degree one")
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
-		coverF := b.Conjuncts(
-			b.Unfolded(h[0], cech_complex.DecomposableCoverageDef),
-			"the source coverage",
-			"the source overlap decompositions")[0]
-		coverG := b.Conjuncts(
-			b.Unfolded(h[3], cech_complex.DecomposableCoverageDef),
-			"the target coverage",
-			"the target overlap decompositions")[0]
-		preF := b.Have(
-			"the source module sheaf is a presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(h[2], site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		coverF := cech_complex.DecomposableCoverageCoverage.Read(h[0])
+		coverG := cech_complex.DecomposableCoverageCoverage.Read(h[3])
+		preF := site.ModuleSheafPresheaf.Read(h[2])
 		functor := category.IsomorphismOfCategoriesFunctor.Read(
 			site_isomorphism.IsomorphismOfSitesCategories.Read(site_isomorphism.SiteTransportSites.Read(h[6])))
 		V := b.TermAs[A]("Θ.obj(U)")
@@ -240,10 +231,7 @@ var godementFirstComparisonTransport = godementFirstComparisonTransportThm{famil
 			"the target comparison is an isomorphism",
 			"the target comparison is the signed quotient map",
 			"the target comparison reads each representative")[2]
-		preG := b.Have(
-			"the target module sheaf is a presheaf",
-			"module_site_presheaf(R,C',F',res')",
-			By(h[5], site.ModuleSiteSheafDef.At(R, C2, J2, F2, r2)))
+		preG := site.ModuleSheafPresheaf.Read(h[5])
 		complexF := b.Have(
 			"sections of the source resolution form a cochain complex",
 			"cochain_complex(R,«QF»)",

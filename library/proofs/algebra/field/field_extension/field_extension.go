@@ -852,7 +852,7 @@ var TowerIndependent = towerIndependentThm{family.Add(registry.ProofEntry{
 									in,
 									nonzero,
 									shifted,
-									integral_domain.MulCancelRight.Read(integral_domain.FieldIntegralDomain.Read(L)).AsFact().At(
+									integral_domain.MulCancelRight.Read(field.FieldIntegralDomain.Read(L)).AsFact().At(
 										c1, b1, b2)))
 						})
 					b.Otherwise(

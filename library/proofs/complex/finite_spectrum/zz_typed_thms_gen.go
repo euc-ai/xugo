@@ -165,6 +165,18 @@ func (th finiteExponentialSumDifferenceReading) At[Type0 TypePhantom](a, c Typed
 	return WithMembers(th.fact.At(a, c, j, n), j)
 }
 
+type linearFactorBinomialThm struct{ entry *registry.ProofEntry }
+
+func (th linearFactorBinomialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th linearFactorBinomialThm) DepName() string { return th.entry.Name }
+
+func (th linearFactorBinomialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th linearFactorBinomialThm) At(r Typed[Complex]) Fact {
+	return At(th.entry, r)
+}
+
 type powerSumClausesThm struct{ entry *registry.ProofEntry }
 
 func (th powerSumClausesThm) Entry() *registry.ProofEntry { return th.entry }

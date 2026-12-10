@@ -77,12 +77,55 @@ var CoverageArrows = coverageArrowsThm{family.Add(registry.ProofEntry{
 	}),
 })}
 
+// CoverageIdentity — the identity of an object is a covering family of it.
+var CoverageIdentity = coverageIdentityThm{family.Add(registry.ProofEntry{
+	Name: "CoverageIdentity",
+	Key:  "prop_a7e86a532791cbfa",
+	Build: CoverageDef.Entry().Conjunct(Statement{
+		Binders:    "∀U:A.",
+		Hypotheses: []string{"U ∈ C.objects"},
+		Conclusion: "{C.identity(U)} ∈ J(U)",
+	}),
+})}
+
+// CoveragePullback — a covering family of U pulls back along a morphism into U up to refinement: some covering family of its source has each member, composed with the morphism, factor through a member of the first.
+var CoveragePullback = coveragePullbackThm{family.Add(registry.ProofEntry{
+	Name: "CoveragePullback",
+	Key:  "prop_f544147b374d496",
+	Build: CoverageDef.Entry().Conjunct(Statement{
+		Binders:    "∀U:A. ∀S:set(M). ∀g:M.",
+		Hypotheses: []string{"U ∈ C.objects", "S ∈ J(U)", "g ∈ C.morphisms", "C.target(g) = U"},
+		Conclusion: "∃S':set(M). " +
+			"    S' ∈ J(C.source(g)) ∧ " +
+			"    (∀h:M. " +
+			"        h ∈ S' ⇒ " +
+			"        (∃f k:M. " +
+			"            f ∈ S ∧ " +
+			"            k ∈ C.morphisms ∧ " +
+			"            C.source(k) = C.source(h) ∧ " +
+			"            C.target(k) = C.source(f) ∧ " +
+			"            C.compose(f, k) = C.compose(g, h)))",
+	}),
+})}
+
+// CoverageCompose — the composites of a covering family of U with covering families of its members cover U.
+var CoverageCompose = coverageComposeThm{family.Add(registry.ProofEntry{
+	Name: "CoverageCompose",
+	Key:  "prop_e6b96edc8dcae607",
+	Build: CoverageDef.Entry().Conjunct(Statement{
+		Binders:    "∀U:A. ∀S:set(M). ∀T:(M → set(M)).",
+		Hypotheses: []string{"U ∈ C.objects", "S ∈ J(U)", "∀f:M. f ∈ S ⇒ T(f) ∈ J(C.source(f))"},
+		Conclusion: "{C.compose(f, h):M | f:M, h:M | f ∈ S ∧ h ∈ T(f)} ∈ J(U)",
+	}),
+})}
+
 // SitePresheafDef — A presheaf of sets on a category: a set of sections over each object, restricted along each morphism.
-var SitePresheafDef = sitePresheafDefThm{family.Define(registry.DefEntry{
-	Name:  "SitePresheafDef",
-	Key:   "prop_f9c33403f35a7ded",
-	Const: "site_presheaf",
-	Type:  "category_ops(A, M) → (A → set(D)) → (M → D → D) → bool",
+var SitePresheafDef = sitePresheafDefThm{family.DefineStructure(registry.DefEntry{
+	Name:    "SitePresheafDef",
+	Key:     "prop_f9c33403f35a7ded",
+	Const:   "site_presheaf",
+	Subject: "F",
+	Type:    "category_ops(A, M) → (A → set(D)) → (M → D → D) → bool",
 	Equations: []string{
 		"∀C:category_ops(A, M). ∀F:(A → set(D)). ∀res:(M → D → D). " +
 			"    site_presheaf(C, F, res) ⇔ " +
@@ -96,6 +139,51 @@ var SitePresheafDef = sitePresheafDefThm{family.Define(registry.DefEntry{
 	Reading: "The restriction along f carries the sections over the target " +
 		"of f to those over its source; every set of sections lies in the one host " +
 		"type D. Nothing is asked of res off the sections, nor of F off the objects.",
+})}
+
+// PresheafCategory — a presheaf lives on a category.
+var PresheafCategory = presheafCategoryThm{family.Add(registry.ProofEntry{
+	Name:  "PresheafCategory",
+	Key:   "prop_d1d3ad2a07c7d92b",
+	Build: SitePresheafDef.Axiom("category(C)"),
+})}
+
+// PresheafRestricts — restriction along a morphism carries the sections over its target to sections over its source.
+var PresheafRestricts = presheafRestrictsThm{family.Add(registry.ProofEntry{
+	Name: "PresheafRestricts",
+	Key:  "prop_8f2a510e6fe3dbf8",
+	Build: SitePresheafDef.Axiom(Statement{
+		Binders:    "∀f:M. ∀s:D.",
+		Hypotheses: []string{"f ∈ C.morphisms", "s ∈ F(C.target(f))"},
+		Conclusion: "res(f, s) ∈ F(C.source(f))",
+	}),
+})}
+
+// PresheafIdentity — restriction along an identity is the identity on sections.
+var PresheafIdentity = presheafIdentityThm{family.Add(registry.ProofEntry{
+	Name: "PresheafIdentity",
+	Key:  "prop_c56ed90798d17c45",
+	Build: SitePresheafDef.Axiom(Statement{
+		Binders:    "∀U:A. ∀s:D.",
+		Hypotheses: []string{"U ∈ C.objects", "s ∈ F(U)"},
+		Conclusion: "res(C.identity(U), s) = s",
+	}),
+})}
+
+// PresheafCompose — restriction along a composite is restriction in two steps.
+var PresheafCompose = presheafComposeThm{family.Add(registry.ProofEntry{
+	Name: "PresheafCompose",
+	Key:  "prop_8957c4078d8cd6e2",
+	Build: SitePresheafDef.Axiom(Statement{
+		Binders: "∀f g:M. ∀s:D.",
+		Hypotheses: []string{
+			"f ∈ C.morphisms",
+			"g ∈ C.morphisms",
+			"C.target(f) = C.source(g)",
+			"s ∈ F(C.target(g))",
+		},
+		Conclusion: "res(C.compose(g, f), s) = res(f, res(g, s))",
+	}),
 })}
 
 // SiteSheafDef — A sheaf of sets for a coverage: sections are determined by, and glue from, their restrictions to a covering family.
@@ -136,6 +224,55 @@ var SiteSheafDef = siteSheafDefThm{family.Define(registry.DefEntry{
 		"compatible when its restrictions agree on every pair of morphisms from one object " +
 		"that the two members carry to the same morphism into U; no fibre product names " +
 		"the overlap. Over an object the empty family covers, the sections are one point.",
+})}
+
+// SheafPresheaf — a sheaf of sets is a presheaf of sets.
+var SheafPresheaf = sheafPresheafThm{family.Add(registry.ProofEntry{
+	Name:  "SheafPresheaf",
+	Key:   "prop_a8315423edce618b",
+	Build: SiteSheafDef.Entry().Conjunct("site_presheaf(C, F, res)"),
+})}
+
+// SheafSeparated — two sections that agree on every member of a covering family are equal.
+var SheafSeparated = sheafSeparatedThm{family.Add(registry.ProofEntry{
+	Name: "SheafSeparated",
+	Key:  "prop_4b029cd6fc911972",
+	Build: SiteSheafDef.Entry().Conjunct(Statement{
+		Binders: "∀U:A. ∀S:set(M). ∀s t:D.",
+		Hypotheses: []string{
+			"U ∈ C.objects",
+			"S ∈ J(U)",
+			"s ∈ F(U)",
+			"t ∈ F(U)",
+			"∀f:M. f ∈ S ⇒ res(f, s) = res(f, t)",
+		},
+		Conclusion: "s = t",
+	}),
+})}
+
+// SheafGlues — a compatible family of sections over the members of a covering family glues to a section.
+var SheafGlues = sheafGluesThm{family.Add(registry.ProofEntry{
+	Name: "SheafGlues",
+	Key:  "prop_c5f86d1e56a81e5f",
+	Build: SiteSheafDef.Entry().Conjunct(Statement{
+		Binders: "∀U:A. ∀S:set(M). ∀σ:(M → D).",
+		Hypotheses: []string{
+			"U ∈ C.objects",
+			"S ∈ J(U)",
+			"∀f:M. f ∈ S ⇒ σ(f) ∈ F(C.source(f))",
+			"∀f f' g g':M. " +
+				"    f ∈ S ∧ " +
+				"    f' ∈ S ∧ " +
+				"    g ∈ C.morphisms ∧ " +
+				"    g' ∈ C.morphisms ∧ " +
+				"    C.target(g) = C.source(f) ∧ " +
+				"    C.target(g') = C.source(f') ∧ " +
+				"    C.source(g) = C.source(g') ∧ " +
+				"    C.compose(f, g) = C.compose(f', g') ⇒ " +
+				"    res(g, σ(f)) = res(g', σ(f'))",
+		},
+		Conclusion: "∃s:D. s ∈ F(U) ∧ (∀f:M. f ∈ S ⇒ res(f, s) = σ(f))",
+	}),
 })}
 
 // ModuleSitePresheafDef — A presheaf of modules: a module record over each object on one host type, with linear restrictions.
@@ -218,6 +355,20 @@ var ModuleSiteSheafDef = moduleSiteSheafDefThm{family.Define(registry.DefEntry{
 	Deps: []registry.EntryLike{ModuleSitePresheafDef, SiteSheafDef},
 	Reading: "The sheaf condition is the one of sets; the glued section of a " +
 		"family of sections is unique, so gluing is linear without being asked to be.",
+})}
+
+// ModuleSheafPresheaf — a sheaf of modules is a presheaf of modules.
+var ModuleSheafPresheaf = moduleSheafPresheafThm{family.Add(registry.ProofEntry{
+	Name:  "ModuleSheafPresheaf",
+	Key:   "prop_715b23c7357b91c2",
+	Build: ModuleSiteSheafDef.Entry().Conjunct("module_site_presheaf(R, C, F, res)"),
+})}
+
+// ModuleSheafSets — the carriers of a sheaf of modules are a sheaf of sets.
+var ModuleSheafSets = moduleSheafSetsThm{family.Add(registry.ProofEntry{
+	Name:  "ModuleSheafSets",
+	Key:   "prop_e5cb5422b31417b",
+	Build: ModuleSiteSheafDef.Entry().Conjunct("site_sheaf(C, J, λU:A. F(U).carrier, res)"),
 })}
 
 // SiteSheafMapDef — A map of presheaves of modules: a linear map over each object, commuting with the restrictions.
@@ -376,4 +527,64 @@ var SiteShortExactDef = siteShortExactDefThm{family.Define(registry.DefEntry{
 	Reading: "The sequence is 0 → F' → F → F'' → 0. Over an object i is injective and its " +
 		"image is the kernel of p; p need not be onto there: a section of F'' lifts only over " +
 		"the members of some covering family. The three sheaves may sit on three host types.",
+})}
+
+// ShortExactSubSheaf — the kernel term of a short exact sequence is a sheaf of modules.
+var ShortExactSubSheaf = shortExactSubSheafThm{family.Add(registry.ProofEntry{
+	Name:  "ShortExactSubSheaf",
+	Key:   "prop_3a332c8be724d81d",
+	Build: SiteShortExactDef.Entry().Conjunct("module_site_sheaf(R, C, J, F', res')"),
+})}
+
+// ShortExactSheaf — the middle term of a short exact sequence is a sheaf of modules.
+var ShortExactSheaf = shortExactSheafThm{family.Add(registry.ProofEntry{
+	Name:  "ShortExactSheaf",
+	Key:   "prop_a594f2a540314c69",
+	Build: SiteShortExactDef.Entry().Conjunct("module_site_sheaf(R, C, J, F, res)"),
+})}
+
+// ShortExactQuotientSheaf — the quotient term of a short exact sequence is a sheaf of modules.
+var ShortExactQuotientSheaf = shortExactQuotientSheafThm{family.Add(registry.ProofEntry{
+	Name:  "ShortExactQuotientSheaf",
+	Key:   "prop_fc825aa8d050e95d",
+	Build: SiteShortExactDef.Entry().Conjunct("module_site_sheaf(R, C, J, F'', res'')"),
+})}
+
+// ShortExactInclusion — the first map of a short exact sequence is a map of presheaves of modules.
+var ShortExactInclusion = shortExactInclusionThm{family.Add(registry.ProofEntry{
+	Name:  "ShortExactInclusion",
+	Key:   "prop_ddb038cf33f7b9b",
+	Build: SiteShortExactDef.Entry().Conjunct("site_sheaf_map(R, C, F', res', F, res, i)"),
+})}
+
+// ShortExactProjection — the second map of a short exact sequence is a map of presheaves of modules.
+var ShortExactProjection = shortExactProjectionThm{family.Add(registry.ProofEntry{
+	Name:  "ShortExactProjection",
+	Key:   "prop_33e189a3c5bcc1d1",
+	Build: SiteShortExactDef.Entry().Conjunct("site_sheaf_map(R, C, F, res, F'', res'', p)"),
+})}
+
+// ShortExactAtObjects — over each object the first map is injective and its image is the kernel of the second.
+var ShortExactAtObjects = shortExactAtObjectsThm{family.Add(registry.ProofEntry{
+	Name: "ShortExactAtObjects",
+	Key:  "prop_6b7b00a256854b4c",
+	Build: SiteShortExactDef.Entry().Conjunct(Statement{
+		Binders:    "∀U:A.",
+		Hypotheses: []string{"U ∈ C.objects"},
+		Conclusion: "injective_on(F'(U).carrier, i(U)) ∧ " +
+			"exact_at(F''(U).zero, F'(U).carrier, F(U).carrier, i(U), p(U))",
+	}),
+})}
+
+// ShortExactLocallyOnto — a section of the quotient lifts over the members of some covering family.
+var ShortExactLocallyOnto = shortExactLocallyOntoThm{family.Add(registry.ProofEntry{
+	Name: "ShortExactLocallyOnto",
+	Key:  "prop_e214e91a89d8a9a",
+	Build: SiteShortExactDef.Entry().Conjunct(Statement{
+		Binders:    "∀U:A. ∀s:H.",
+		Hypotheses: []string{"U ∈ C.objects", "s ∈ F''(U).carrier"},
+		Conclusion: "∃S:set(M). " +
+			"    S ∈ J(U) ∧ " +
+			"    (∀f:M. f ∈ S ⇒ (∃u:E. u ∈ F(C.source(f)).carrier ∧ p(C.source(f), u) = res''(f, s)))",
+	}),
 })}

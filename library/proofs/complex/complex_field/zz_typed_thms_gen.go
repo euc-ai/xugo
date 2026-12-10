@@ -584,6 +584,18 @@ func (th mulMonoidThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th mulMonoidThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
+type ofIntRingHomomorphismThm struct{ entry *registry.ProofEntry }
+
+func (th ofIntRingHomomorphismThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th ofIntRingHomomorphismThm) DepName() string { return th.entry.Name }
+
+func (th ofIntRingHomomorphismThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th ofIntRingHomomorphismThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th ofIntRingHomomorphismThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
 type ofRealAddThm struct{ entry *registry.ProofEntry }
 
 func (th ofRealAddThm) Entry() *registry.ProofEntry { return th.entry }

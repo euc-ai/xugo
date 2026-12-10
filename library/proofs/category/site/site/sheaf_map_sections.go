@@ -10,9 +10,46 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
+// SiteSheafMapIdentityOnModules — the identity of a module over each object
+// is a map of presheaves of modules under any one restriction on both sides:
+// each component is the identity of a module, and it commutes with every
+// restriction. The restrictions are not asked to be linear, nor the
+// modules to be a presheaf.
+var SiteSheafMapIdentityOnModules = siteSheafMapIdentityOnModulesThm{family.Add(registry.ProofEntry{
+	Name: "SiteSheafMapIdentityOnModules",
+	Key:  "prop_8d88ff43144df07e",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(B). ∀C:category_ops(A, M). ∀F:(A → module_ops(B, D)). ∀r:(M → D → D).",
+		Hypotheses: []string{"∀U:A. U ∈ C.objects ⇒ module_on(R, F(U))"},
+		Conclusion: "site_sheaf_map(R, C, F, r, F, r, λU:A. λx:D. x)",
+	}, func(
+		b *Argument,
+		R *Expr[RingOps[B]],
+		C *Expr[CategoryOps[A, M]],
+		F *Arrow[A, ModuleOps[B, D]],
+		r *Arrow2[M, D, D],
+		modules Fact,
+	) {
+		b.Show(
+			"each component is the identity of a module, and it commutes with every restriction",
+			SiteSheafMapDef.Intro(
+				Case(
+					"over each object the identity of a module is linear",
+					Derive(func(c *Argument) {
+						U := c.FixAs[A]("U")
+						c.Show(
+							"the identity of the module F(U) is linear",
+							By(Normalized, c.Assume(), modules.At(U), module_homomorphism.HomIdentity, functions.IdentityApply))
+					})),
+				Case(
+					"and it commutes with the restrictions",
+					Basic())))
+	}),
+})}
+
 // SiteSheafMapIdentity — the identity of a presheaf of modules, taken
-// object by object, is a map of presheaves of modules: each component is
-// the identity of a module, and it commutes with the restrictions.
+// object by object, is a map of presheaves of modules: its sections over
+// each object form a module.
 var SiteSheafMapIdentity = siteSheafMapIdentityThm{family.Add(registry.ProofEntry{
 	Name: "SiteSheafMapIdentity",
 	Key:  "prop_7b38ac9c34f3a564",
@@ -31,33 +68,8 @@ var SiteSheafMapIdentity = siteSheafMapIdentityThm{family.Add(registry.ProofEntr
 		given Fact,
 	) {
 		b.Show(
-			"the objectwise identity is natural and linear",
-			Simp(Fwd(SiteSheafMapDef)),
-			SplitConj(
-				Case(
-					"identity is linear",
-					Derive(func(c *Argument) {
-						U := c.FixAs[A]("U")
-						object := c.Assume()
-						module := c.Have(
-							"the object has a module",
-							"module_on(R, F(U))",
-							By(object, given, ModuleSitePresheafDef.At(R, C, F, r)))
-						identity := c.Have(
-							"identity is the given sectionwise identity",
-							"identity_map = (λy:D. y)",
-							Funext(),
-							Simp(Fwd(functions.IdentityApply)),
-							Basic())
-						c.Show(
-							"apply module identity linearity",
-							identity.RwRev(),
-							By(module, module_homomorphism.HomIdentity.At(R, F.Apply(U))))
-					})),
-				Case(
-					"identity commutes with restriction",
-					Basic()),
-			))
+			"the sections over each object form a module, so the identity of each is a map of presheaves",
+			By(ModulePresheafModule.Read(given), SiteSheafMapIdentityOnModules))
 	}),
 })}
 
@@ -96,10 +108,7 @@ var SiteSheafMapSections = siteSheafMapSectionsThm{family.Add(registry.ProofEntr
 		x *Expr[D],
 		maps, object, section Fact,
 	) {
-		components := b.Conjuncts(
-			b.Unfolded(maps, SiteSheafMapDef),
-			"the component maps are linear",
-			"the map commutes with restrictions")[0]
+		components := SheafMapLinear.Read(maps).AsFact()
 		linear := b.Have(
 			"the component over the object is linear",
 			"module_homomorphism(R, F(U), G(U), φ(U))",

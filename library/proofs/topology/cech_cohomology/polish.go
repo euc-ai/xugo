@@ -121,10 +121,14 @@ var PolishCechRefinementContinuous = polishCechRefinementContinuousThm{family.Ad
 		"one continuous restriction. The presheaf identities prove the cochain-map equations.",
 })}
 
+// PolishCechRefinementHomotopy — two refinement index maps of one Polish
+// Čech model by another induce cochain homotopic refinement maps: the
+// datum is a presheaf of modules on open covers, and the prism homotopy of
+// CechPrismHomotopy needs nothing more.
 var PolishCechRefinementHomotopy = polishCechRefinementHomotopyThm{family.Add(registry.ProofEntry{
 	Name: "PolishCechRefinementHomotopy",
 	Key:  "prop_fb125fb5741cd34b",
-	Build: family.Card(
+	Build: family.Theorem(
 		Statement{
 			Binders: "∀R:ring_ops(B). " +
 				"∀T:set(set(A)). " +
@@ -146,10 +150,52 @@ var PolishCechRefinementHomotopy = polishCechRefinementHomotopyThm{family.Add(re
 				"        cech_refinement_map(F, res, U, W, r), " +
 				"        cech_refinement_map(F, res, U, W, s), " +
 				"        h)",
-		},
-		"Use the alternating prism of the two index maps. Adjacent faces cancel by the presheaf "+
-			"laws; no countability of sections and no continuity of the homotopy are required."),
-	Deps: []registry.EntryLike{PolishCechModel, cechRefinementMapDef},
+			Abbrev: Abbrev{
+				{Name: "prism", Text: "λp:num. λk:num. λv:(prod(num, num → num) → C). λt:prod(num, num → num). " +
+					"    COND(t ∈ cech_indices(p), " +
+					"        res(cech_meet(U, cech_prism_tuple(r, s, k, t)), " +
+					"            cech_meet(W, t), " +
+					"            v(cech_prism_tuple(r, s, k, t))), " +
+					"        cech_zero(F, W, t))"},
+				{Name: "homotopy", Text: "λm:num. λu:(prod(num, num → num) → C). " +
+					"    module_sum(cech_complex(R, F, res, W).add, " +
+					"        cech_complex(R, F, res, W).zero, " +
+					"        {i:num | i < m}, " +
+					"        λi:num. " +
+					"            cech_complex(R, F, res, W).smul(alternating_sign(R.one, R.neg, i), " +
+					"                «prism»(m - 1, i, u)))"},
+			},
+		}, func(
+			a *Argument,
+			R *Expr[RingOps[B]],
+			T *Expr[Set[Set[A]]],
+			F *Arrow[Set[A], ModuleOps[B, C]],
+			res *Expr[Fun3[Set[A], Set[A], C, C]],
+			U *Arrow[Nat, Set[A]],
+			V *Arrow[Set[A], Set[Set[C]]],
+			W *Arrow[Nat, Set[A]],
+			r, s *Arrow[Nat, Nat],
+			datumU, datumW, refines Fact,
+		) {
+			cover := a.Conjuncts(
+				a.Unfolded(datumU, polishCechDatumDef),
+				"the sections form a presheaf of modules",
+				"the sets of U are open",
+				"U covers the space",
+				"the sections are Polish groups",
+				"restrictions are continuous")
+			refining := a.Conjuncts(
+				a.Unfolded(datumW, polishCechDatumDef),
+				"the sections form a presheaf of modules",
+				"the sets of W are open",
+				"W covers the space",
+				"the sections are Polish groups",
+				"restrictions are continuous")
+			a.Take(a.Term("«homotopy»"))
+			a.Show(
+				"the prism homotopy",
+				By(cover[0], cover[1], refining[1], refines, CechPrismHomotopy.At(R, T, F, res, U, W, r, s)))
+		}),
 	Reading: "Use the alternating prism of the two index maps. Adjacent faces cancel by the " +
 		"presheaf laws; no countability of sections and no continuity of the homotopy are required.",
 })}

@@ -30,23 +30,18 @@ var GeometricBaseBiaffine = geometricBaseBiaffineThm{family.Add(registry.ProofEn
 			"        «separableField».inv(X.coordinate)) ∧ "+
 			"    etale_chart_field(«separableField», «geometricBase») = «geometricField»",
 		func(a *Argument, curveFact Fact) {
-			curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-			M, K, k, A0, A1, A01, t :=
-				curveX.Ambient,
-				curveX.Functions,
-				curveX.Constants,
-				curveX.Chart0,
-				curveX.Chart1,
-				curveX.Overlap,
-				curveX.Coordinate
+			line := geometric_curve.ReadGeometricOverLine(a, curveFact)
+			M, geometric := line.Curve.Ambient, line.Geometric
 			ambient := a.TermAs[FieldOps[A]]("X.ambient")
-			geometric := a.TermAs[Set[A]]("«geometricField»")
 			closure := a.TermAs[Set[A]]("separable_closure(X.ambient, «geometricField»)")
-			normal := geometric_curve.GeometricCurveNormal.Read(curveFact)
 			inClosure := a.Have(
 				"the geometric function field lies in its separable closure",
 				"«geometricField» ⊆ separable_closure(X.ambient, «geometricField»)",
-				By(M, curveX.Closed, normal, separable_closure.SeparableClosureUnion.Read(M).At(geometric)))
+				By(
+					M,
+					line.Curve.Closed,
+					line.Subfield,
+					separable_closure.SeparableClosureUnion.Read(M).At(geometric)))
 			charts := a.Have(
 				"the geometric charts are biaffine in the geometric function field, "+
 					"which is a subfield of the separable field, so they are biaffine there",
@@ -59,11 +54,10 @@ var GeometricBaseBiaffine = geometricBaseBiaffineThm{family.Add(registry.ProofEn
 					"subfield(«separableField», «geometricField»)",
 				BySets(
 					M,
-					curveX.Subfield,
-					curveX.Smooth,
-					geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t),
+					line.Subfield,
+					line.OverlapIn,
+					line.Biaffine,
 					inClosure,
-					normal,
 					field.SubfieldRestrict.At(ambient, closure, geometric),
 					field.RestrictFieldRecords,
 					module_record.RestrictRingTwice))
@@ -74,16 +68,16 @@ var GeometricBaseBiaffine = geometricBaseBiaffineThm{family.Add(registry.ProofEn
 				Simp(Fwd(pairs.Snd)),
 				By(
 					M,
-					normal,
-					field.SubfieldFieldOn.Read(M).At(geometric),
+					line.Field,
+					line.OverLine,
 					At(
 						algebraic_curve.FractionFieldBothCharts,
-						a.TermAs[FieldOps[A]]("«geometricFunctionField»"),
-						a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)"),
-						a.TermAs[Set[A]]("«geometricChart0»"),
-						a.TermAs[Set[A]]("«geometricChart1»"),
-						a.TermAs[Set[A]]("«geometricOverlap»"),
-						t),
+						line.FunctionField,
+						line.ClosedConstants,
+						line.Chart0,
+						line.Chart1,
+						line.Overlap,
+						line.Coordinate),
 					field.RestrictFieldRecords,
 					field.RestrictFieldRing))
 			a.Show(
@@ -99,3 +93,78 @@ var GeometricBaseBiaffine = geometricBaseBiaffineThm{family.Add(registry.ProofEn
 						a.TermAs[etaleChart]("«geometricBase»"))))
 		}),
 })}
+
+// EtaleBase is the geometric curve X read as the base of its étale site:
+// the site's ambient field, the separable closure of the geometric function
+// field inside X.ambient, the geometric charts glued at the coordinate, and
+// the facts the laws stated over a general base ask of them, each read off
+// a member that states it.
+type EtaleBase struct {
+	// Curve: X read off its structure fact.
+	Curve smooth_curve.GeometricCurve
+	// Separable: the site's ambient field, the separable closure of the
+	// geometric function field with X.ambient's operations; Ring: its ring.
+	Separable *Expr[FieldOps[A]]
+	Ring      *Expr[RingOps[A]]
+	// Closure: the separable closure, the carrier of Separable. Geometric:
+	// the geometric function field, the composite of X.functions with the
+	// closed constants, which ClosedConstants names.
+	Closure, Geometric, ClosedConstants *Expr[Set[A]]
+	// Chart0, Chart1, Overlap: the two geometric charts and their overlap,
+	// the charts of X over the closed constants; Coordinate: the coordinate
+	// t, at which they are glued.
+	Chart0, Chart1, Overlap *Expr[Set[A]]
+	Coordinate              *Expr[A]
+	// Field: Separable is a field, the fact the laws stated over a general
+	// base are read at. ClosureSubfield: the separable closure is a subfield
+	// of X.ambient. The two conjuncts of SeparableFieldOn, resident from the
+	// reading on.
+	Field, ClosureSubfield Fact
+	// Biaffine: the overlap lies in the separable closure, the charts are
+	// biaffine there at t, and the function field of the base there is the
+	// geometric function field (GeometricBaseBiaffine). Category: the étale
+	// site is a category (EtaleSiteCategory). Each is a reading at the
+	// structure fact, installed by the first premise group that lists it.
+	Biaffine, Category Fact
+}
+
+// ReadEtaleBase reads the base of the étale site of the curve, bound as X,
+// off its structure fact: the terms of the base, and SeparableFieldOn split
+// into its two conjuncts.
+func ReadEtaleBase(a *Argument, x Fact) EtaleBase {
+	curveX := smooth_curve.ReadGeometricCurve(a, x)
+	separable := a.Conjuncts(
+		Read(SeparableFieldOn, x),
+		"the separable closure of the geometric function field is a field",
+		"a subfield of X.ambient")
+	return EtaleBase{
+		Curve: curveX,
+		Separable: a.TermAs[FieldOps[A]](
+			"restrict_field(X.ambient, " +
+				"    separable_closure(X.ambient, " +
+				"        constant_composite(X.ambient, X.functions, algebraic_elements(X.ambient, X.constants))))"),
+		Ring: a.TermAs[RingOps[A]](
+			"field_ring(restrict_field(X.ambient, " +
+				"        separable_closure(X.ambient, " +
+				"            constant_composite(X.ambient, " +
+				"                X.functions, " +
+				"                algebraic_elements(X.ambient, X.constants)))))"),
+		Closure: a.TermAs[Set[A]](
+			"separable_closure(X.ambient, " +
+				"    constant_composite(X.ambient, X.functions, algebraic_elements(X.ambient, X.constants)))"),
+		Geometric: a.TermAs[Set[A]](
+			"constant_composite(X.ambient, X.functions, algebraic_elements(X.ambient, X.constants))"),
+		ClosedConstants: a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)"),
+		Chart0: a.TermAs[Set[A]](
+			"constant_chart(field_ring(X.ambient), algebraic_elements(X.ambient, X.constants), X.chart0)"),
+		Chart1: a.TermAs[Set[A]](
+			"constant_chart(field_ring(X.ambient), algebraic_elements(X.ambient, X.constants), X.chart1)"),
+		Overlap: a.TermAs[Set[A]](
+			"constant_chart(field_ring(X.ambient), algebraic_elements(X.ambient, X.constants), X.overlap)"),
+		Coordinate:      curveX.Coordinate,
+		Field:           separable[0],
+		ClosureSubfield: separable[1],
+		Biaffine:        Read(GeometricBaseBiaffine, x),
+		Category:        Read(EtaleSiteCategory, x),
+	}
+}

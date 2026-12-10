@@ -67,7 +67,7 @@ func claimTextArg(call *ast.CallExpr) (string, ast.Expr, bool) {
 // claim verbs). A structure door's `X.Statement(body)` around the
 // argument is read through to the body.
 var statementTextVerbs = map[string]int{
-	"Card": 0, "Theorem": 0, "Lemma": 0, "Sections": 0, "Derived": 0, "Lifted": 0,
+	"Card": 0, "Theorem": 0, "Lemma": 0, "Sections": 0,
 	"Law": 0, "Axiom": 0, "Conjunct": 0, "Postulate": 1,
 }
 

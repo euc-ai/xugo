@@ -1034,7 +1034,7 @@ var MaximalInverseStrict = maximalInverseStrictThm{family.Add(registry.ProofEntr
 						productCarrier,
 						rCarrier,
 						scaled,
-						integral_domain.MulCancelLeft.Read(integral_domain.FieldIntegralDomain.Read(L)).AsFact().At(
+						integral_domain.MulCancelLeft.Read(field.FieldIntegralDomain.Read(L)).AsFact().At(
 							a, quotientProduct, rElem)))
 				d.Show(
 					"the quotient product is the coefficient in S",

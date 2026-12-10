@@ -51,16 +51,8 @@ var cartanRowOnto = cartanRowOntoThm{family.Add(registry.ProofEntry{
 			{Name: "Q2", Text: "λU:A. godement_complex(R, C, X, P, a, H, rH, U)"},
 			{Name: "qi", Text: "λU:A. λn:num. godement_complex_map(R, C, X, P, a, G, rest, U, i)"},
 			{Name: "qp", Text: "λU:A. λn:num. godement_complex_map(R, C, X, P, a, H, rH, U, p)"},
-			{Name: "u1", Text: "λU:A. λs:E. λm:num. " +
-				"    COND(m = 0, " +
-				"        godement_unit(R, C, X, P, a, G, rest, U, s), " +
-				"        godement_module(R, C, X, P, a, G, rest, m, U).zero)"},
-			{Name: "u2", Text: "λU:A. λs:H. λm:num. " +
-				"    COND(m = 0, " +
-				"        godement_unit(R, C, X, P, a, H, rH, U, s), " +
-				"        godement_module(R, C, X, P, a, H, rH, m, U).zero)"},
-			{Name: "cmp1", Text: "λU:A. coset_map(«Q1»(U).add, coboundaries(«Q1»(U), 0)) ∘ «u1»(U)"},
-			{Name: "cmp2", Text: "λU:A. coset_map(«Q2»(U).add, coboundaries(«Q2»(U), 0)) ∘ «u2»(U)"},
+			{Name: "cmp1", Text: "λU:A. godement_section_class(R, C, X, P, a, G, rest, U)"},
+			{Name: "cmp2", Text: "λU:A. godement_section_class(R, C, X, P, a, H, rH, U)"},
 		},
 	}, func(
 		b *Argument,
@@ -91,19 +83,11 @@ var cartanRowOnto = cartanRowOntoThm{family.Add(registry.ProofEntry{
 			"Čech acyclicity on the left",
 			"the object")
 		eachPoint := site_points.ConservativePointsArePoints.Read(h[1]).AsFact()
-		cover := b.Have(
-			"the site has coverage",
-			"coverage(C,J)",
-			By(h[0], cech_complex.DecomposableCoverageDef.At(C, J)))
-		row := b.Conjuncts(
-			b.Unfolded(h[2], site.SiteShortExactDef),
-			"first sheaf",
-			"middle sheaf",
-			"last sheaf",
-			"inclusion",
-			"projection",
-			"left exactness",
-			"local onto")
+		cover := cech_complex.DecomposableCoverageCoverage.Read(h[0])
+		firstSheaf := site.ShortExactSubSheaf.Read(h[2])
+		middleSheaf := site.ShortExactSheaf.Read(h[2])
+		lastSheaf := site.ShortExactQuotientSheaf.Read(h[2])
+		projection := site.ShortExactProjection.Read(h[2])
 		object := h[4]
 		q1, q2 :=
 			b.TermAs[chain_complex.ComplexOps[B, Q1]]("«Q1»(U)"),
@@ -122,7 +106,7 @@ var cartanRowOnto = cartanRowOntoThm{family.Add(registry.ProofEntry{
 		firstVanishes := b.Have(
 			"the left sheaf has no first cohomology",
 			"cocycles(«Q0»(U),1)=coboundaries(«Q0»(U),1)",
-			By(h[0], h[1], row[0], h[3], object, At(cechAcyclicFirstExact, R, C, J, X, P, a, F, res, U)))
+			By(h[0], h[1], firstSheaf, h[3], object, At(cechAcyclicFirstExact, R, C, J, X, P, a, F, res, U)))
 		classesOnto := b.Have(
 			"so the projection is onto the degree-zero classes of the last complex",
 			"image(cohomology_map(«Q2»(U),«qp»(U),0),cohomology_module(«Q1»(U),0).carrier)=cohomology_module( "+
@@ -135,14 +119,14 @@ var cartanRowOnto = cartanRowOntoThm{family.Add(registry.ProofEntry{
 		linear := b.Have(
 			"the section projection is linear",
 			"module_homomorphism(R,G(U),H(U),p(U))",
-			By(object, b.Unfolded(row[4], site.SiteSheafMapDef)))
+			By(object, site.SheafMapLinear.Read(projection).AsFact().At(U)))
 		degreeZeroMiddle := b.Have(
 			"degree zero of the middle complex identifies with its sections",
 			"module_isomorphism(R,G(U),cohomology_module(«Q1»(U),0),«cmp1»(U))",
 			By(
 				cover,
 				h[1],
-				row[1],
+				middleSheaf,
 				object,
 				At(sheaf_cohomology.GodementZeroSections, R, C, J, X, P, a, G, rest, U)))
 		degreeZeroLast := b.Have(
@@ -151,7 +135,7 @@ var cartanRowOnto = cartanRowOntoThm{family.Add(registry.ProofEntry{
 			By(
 				cover,
 				h[1],
-				row[2],
+				lastSheaf,
 				object,
 				At(sheaf_cohomology.GodementZeroSections, R, C, J, X, P, a, H, rH, U)))
 		square := b.Have(
@@ -160,9 +144,9 @@ var cartanRowOnto = cartanRowOntoThm{family.Add(registry.ProofEntry{
 			By(
 				cover,
 				h[1],
-				row[1],
-				row[2],
-				row[4],
+				middleSheaf,
+				lastSheaf,
+				projection,
 				object,
 				At(sheaf_cohomology.GodementZeroSectionsNaturality, R, C, J, X, P, a, G, rest, H, rH, p, U)))
 		b.Show(
@@ -239,13 +223,7 @@ var cartanCechRowStep = cartanCechRowStepThm{family.Add(registry.ProofEntry{
 			b.Unfolded(decomposable, cech_complex.DecomposableCoverageDef),
 			"coverage",
 			"overlap decompositions")
-		coverage := b.Conjuncts(
-			b.Unfolded(data[0], site.CoverageDef),
-			"category",
-			"covering arrows",
-			"identities",
-			"pullbacks",
-			"composition")
+		coveringArrows := site.CoverageArrows.Read(data[0])
 		row := b.Conjuncts(
 			b.Unfolded(short, site.SiteShortExactDef),
 			"first sheaf",
@@ -255,20 +233,11 @@ var cartanCechRowStep = cartanCechRowStepThm{family.Add(registry.ProofEntry{
 			"projection",
 			"left exactness",
 			"local onto")
-		pre0 := b.Have(
-			"the first sheaf is a module presheaf",
-			"module_site_presheaf(R,C,F,res)",
-			By(b.Unfolded(row[0], site.ModuleSiteSheafDef)))
-		pre1 := b.Have(
-			"the middle sheaf is a module presheaf",
-			"module_site_presheaf(R,C,G,rest)",
-			By(b.Unfolded(row[1], site.ModuleSiteSheafDef)))
-		pre2 := b.Have(
-			"the last sheaf is a module presheaf",
-			"module_site_presheaf(R,C,H,rH)",
-			By(b.Unfolded(row[2], site.ModuleSiteSheafDef)))
-		inclusion := b.Unfolded(row[3], site.SiteSheafMapDef)
-		projection := b.Unfolded(row[4], site.SiteSheafMapDef)
+		pre0 := site.ModuleSheafPresheaf.Read(row[0])
+		pre1 := site.ModuleSheafPresheaf.Read(row[1])
+		pre2 := site.ModuleSheafPresheaf.Read(row[2])
+		linearInclusion := site.SheafMapLinear.Read(row[3]).AsFact()
+		linearProjection := site.SheafMapLinear.Read(row[4]).AsFact()
 		objectwise := b.Have(
 			"the row is short exact over each object",
 			"∀W:A. W ∈ C.objects ⇒ short_exact_modules(R, F(W), G(W), H(W), i(W), p(W))",
@@ -278,8 +247,8 @@ var cartanCechRowStep = cartanCechRowStepThm{family.Add(registry.ProofEntry{
 					"the maps are homomorphisms over W, left exact there and onto",
 					By(
 						c.Assume(),
-						inclusion,
-						projection,
+						linearInclusion.At(W),
+						linearProjection.At(W),
 						row[5].At(W),
 						onto.At(W),
 						module_homomorphism.ShortExactModules.At(
@@ -307,7 +276,7 @@ var cartanCechRowStep = cartanCechRowStepThm{family.Add(registry.ProofEntry{
 				arrows := c.Have(
 					"the cover consists of morphisms",
 					"S⊆C.morphisms",
-					BySets(guards[0], guards[1], coverage[1]))
+					BySets(guards[0], guards[1], coveringArrows))
 				components := c.Have(
 					"there is an overlap decomposition in every degree",
 					"∀n:num. ∃N:set(prod(num,num→prod(M,M))). overlap_decomposition(C,S,n,N)",

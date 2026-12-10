@@ -38,6 +38,14 @@ func (th fieldOnThm) InstanceOf(proof.AnyStructure, on.Any) {}
 
 func (th fieldOnThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
+type realCharacteristicZeroThm struct{ entry *registry.ProofEntry }
+
+func (th realCharacteristicZeroThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realCharacteristicZeroThm) DepName() string { return th.entry.Name }
+
+func (th realCharacteristicZeroThm) AsFact() Fact { return proof.NamedFact(th) }
+
 type realDivDefThm struct{ entry *registry.ProofEntry }
 
 func (th realDivDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -73,3 +81,15 @@ func (th realFieldRingThm) Entry() *registry.ProofEntry { return th.entry }
 func (th realFieldRingThm) DepName() string { return th.entry.Name }
 
 func (th realFieldRingThm) AsFact() Fact { return proof.NamedFact(th) }
+
+type realIntegralDomainThm struct{ entry *registry.ProofEntry }
+
+func (th realIntegralDomainThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th realIntegralDomainThm) DepName() string { return th.entry.Name }
+
+func (th realIntegralDomainThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th realIntegralDomainThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th realIntegralDomainThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}

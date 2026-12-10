@@ -153,6 +153,30 @@ func (th etalePlacesConservativeThm) Read(instance any) etalePlacesConservativeR
 	return etalePlacesConservativeReading{fact: Read(th.entry, instance)}
 }
 
+type etaleSiteCoverageThm struct{ entry *registry.ProofEntry }
+
+func (th etaleSiteCoverageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th etaleSiteCoverageThm) DepName() string { return th.entry.Name }
+
+func (th etaleSiteCoverageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th etaleSiteCoverageThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th etaleSiteCoverageThm) At[Type0 TypePhantom](X Typed[CurveModel[Type0]]) Fact {
+	return th.Inst[Type0]().At(X)
+}
+
+type etaleSiteCoverageReading struct{ fact Fact }
+
+func (th etaleSiteCoverageReading) AsFact() Fact { return th.fact }
+
+func (th etaleSiteCoverageThm) Read(instance any) etaleSiteCoverageReading {
+	return etaleSiteCoverageReading{fact: Read(th.entry, instance)}
+}
+
 type fieldArrowGenericLiftThm struct{ entry *registry.ProofEntry }
 
 func (th fieldArrowGenericLiftThm) Entry() *registry.ProofEntry { return th.entry }

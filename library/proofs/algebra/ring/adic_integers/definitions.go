@@ -14,7 +14,7 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
 	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/registry"
 )

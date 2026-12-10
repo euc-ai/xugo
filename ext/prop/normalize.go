@@ -1492,8 +1492,7 @@ func Normalize(p Prop) (Prop, utils.EndoFunc[Prop]) {
 // reconstruct (the vast majority) get O(1) repeat lookups; callers that
 // use it (the session's `known` and auto-match closes) pay the same cost
 // they would without the cache. A caller that will need the reconstruct
-// of a prop it normalizes keeps the one its own run returned: the
-// refuter does, for its refute prop (refuter's KeyForm).
+// of a prop it normalizes keeps the one its own run returned.
 func (c *PreCNFCache) Normalize(p Prop) (Prop, utils.EndoFunc[Prop]) {
 	return c.normalize(p, nil)
 }
@@ -1551,16 +1550,25 @@ func (c *PreCNFCache) normalize(p Prop, stop stopper) (Prop, utils.EndoFunc[Prop
 // BridgeNormalize lifts `b` to a Prop in `a`'s α-form when the two share
 // the same pre-CNF normal form, by co-running the Normalize pipeline on
 // both inputs and stopping at the first step where their running forms
-// α-coincide. Returns nil when the pipeline runs to completion without
-// convergence — they are NOT normalize-equivalent.
+// meet: α-equal, or α-equal once b's free variables are renamed
+// (IsTermVariantOf), in which case b's running form is instantiated to
+// a's. Returns nil when the pipeline runs to completion without the two
+// meeting — they are NOT normalize-equivalent.
 //
-// Soundness: at any step k where a_k.AlphaEquals(b_k), b_k is a
-// kernel-derived Prop (each pipeline step is witness-preserving — kernel
-// rules + ConclForAll + EqMP + DeriveHypFrom, all α-aware). Applying a's
-// length-k reverse reconstruct chain to b_k yields a Prop in a's α-form
-// whose proved/unproved status matches b. The reconstruct closures
+// Soundness: at any step k where the two meet, b_k is a kernel-derived
+// Prop (each pipeline step is witness-preserving — kernel rules +
+// ConclForAll + EqMP + DeriveHypFrom, all α-aware), and so is its instance
+// under a renaming of its free variables (core.PropTermInst). Applying
+// a's length-k reverse reconstruct chain to it yields a Prop in a's
+// α-form whose proved/unproved status matches b. The reconstruct closures
 // captured during a's run reference α-classes, so composition through
 // b's specific α-form at step k is sound.
+//
+// Two sequents that differ by a renaming of their free variables have one
+// normal form, which closes every free variable, so the renaming admits
+// no pair the completed run would refuse: it ends the run at the step
+// where it holds, which for the same leaf under other names is before
+// the first.
 //
 // When to use over `Normalize(a)` + `Normalize(b)` + manual reconstruct:
 //   - both sides will be freshly normalized (no cache hit on either),
@@ -1573,9 +1581,17 @@ func (c *PreCNFCache) normalize(p Prop, stop stopper) (Prop, utils.EndoFunc[Prop
 //     the "no cache hit on that side" category automatically.
 //
 // Early returns:
-//   - a.AlphaEquals(b) → b directly (no pipeline work needed).
-//   - pipeline finishes without α-coincidence → nil.
+//   - a and b meet as given → b, or its instance, directly (no pipeline
+//     work needed).
+//   - pipeline finishes without the two meeting → nil.
 func BridgeNormalize(a, b Prop) Prop {
+	bridged, _ := bridgeNormalize(a, b)
+	return bridged
+}
+
+// bridgeNormalize is BridgeNormalize with the number of pipeline steps
+// that ran before the two forms met, or all of them where they did not.
+func bridgeNormalize(a, b Prop) (bridged Prop, steps int) {
 	assertNoReservedAbsNames(a.Conclusion())
 	for h := range a.HypIter() {
 		assertNoReservedAbsNames(h)
@@ -1585,8 +1601,8 @@ func BridgeNormalize(a, b Prop) Prop {
 		assertNoReservedAbsNames(h)
 	}
 
-	if a.AlphaEquals(b) {
-		return b
+	if met := metUnderRenaming(a, b); met != nil {
+		return met, 0
 	}
 
 	var aRecons []utils.EndoFunc[Prop]
@@ -1598,43 +1614,47 @@ func BridgeNormalize(a, b Prop) Prop {
 	var bScratch []utils.EndoFunc[Prop]
 
 	aw, bw := WrapProp(a), WrapProp(b)
-
-	aw = closeConclusionOnlyFreeVars(aw, a, &aRecons)
-	bw = closeConclusionOnlyFreeVars(bw, b, &bScratch)
-	if aw.AlphaEquals(bw) {
-		return utils.RevChainFunc(aRecons)(bw)
+	stages := []func(w *PropWrapper, original Prop, recons *[]utils.EndoFunc[Prop]) *PropWrapper{
+		closeConclusionOnlyFreeVars,
+		func(w *PropWrapper, _ Prop, recons *[]utils.EndoFunc[Prop]) *PropWrapper {
+			return normalizeConclusionLocally(w, recons)
+		},
+		func(w *PropWrapper, _ Prop, recons *[]utils.EndoFunc[Prop]) *PropWrapper {
+			return normalizeHypotheses(w, recons, nil)
+		},
+		func(w *PropWrapper, _ Prop, recons *[]utils.EndoFunc[Prop]) *PropWrapper {
+			return moveHypsToConcl(w, recons)
+		},
+		func(w *PropWrapper, _ Prop, recons *[]utils.EndoFunc[Prop]) *PropWrapper {
+			return simplifyMovedConclusion(w, recons, disjunctConclSimplifyRewrite)
+		},
 	}
-
-	aw = normalizeConclusionLocally(aw, &aRecons)
-	bw = normalizeConclusionLocally(bw, &bScratch)
-	if aw.AlphaEquals(bw) {
-		return utils.RevChainFunc(aRecons)(bw)
-	}
-
-	aw = normalizeHypotheses(aw, &aRecons, nil)
-	bw = normalizeHypotheses(bw, &bScratch, nil)
-	if aw.AlphaEquals(bw) {
-		return utils.RevChainFunc(aRecons)(bw)
-	}
-
-	aw = moveHypsToConcl(aw, &aRecons)
-	bw = moveHypsToConcl(bw, &bScratch)
-	if aw.AlphaEquals(bw) {
-		return utils.RevChainFunc(aRecons)(bw)
-	}
-
-	aw = simplifyMovedConclusion(aw, &aRecons, disjunctConclSimplifyRewrite)
-	bw = simplifyMovedConclusion(bw, &bScratch, disjunctConclSimplifyRewrite)
-	if aw.AlphaEquals(bw) {
-		return utils.RevChainFunc(aRecons)(bw)
+	for k, stage := range stages {
+		aw, bw = stage(aw, a, &aRecons), stage(bw, b, &bScratch)
+		if met := metUnderRenaming(aw, bw); met != nil {
+			return utils.RevChainFunc(aRecons)(met), k + 1
+		}
 	}
 
 	aFinal := finalizeNormalizedConclusion(aw, &aRecons)
 	bFinal := finalizeNormalizedConclusion(bw, &bScratch)
-	if aFinal.AlphaEquals(bFinal) {
-		return utils.RevChainFunc(aRecons)(bFinal)
+	if met := metUnderRenaming(aFinal, bFinal); met != nil {
+		return utils.RevChainFunc(aRecons)(met), len(stages) + 1
 	}
 
+	return nil, len(stages) + 1
+}
+
+// metUnderRenaming is b in a's α-form where the two are one up to a
+// renaming of b's free variables — b itself where they are α-equal, its
+// instance under the renaming otherwise — and nil where they are not.
+func metUnderRenaming(a, b Prop) Prop {
+	if a.AlphaEquals(b) {
+		return b
+	}
+	if renaming, ok := IsTermVariantOf(b, a); ok {
+		return core.PropTermInst(b, renaming...)
+	}
 	return nil
 }
 

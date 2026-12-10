@@ -82,13 +82,8 @@ var copresheafPullbackHom = copresheafPullbackHomThm{family.Add(registry.ProofEn
 		f *Expr[M],
 		ring, copresheaf, arrow, modules, coefficients Fact,
 	) {
-		laws := b.Conjuncts(
-			b.Unfolded(copresheaf, site_points.SiteCopresheafDef),
-			"the category",
-			"a(f) carries the lifts over the source to lifts over the target",
-			"the identity law",
-			"the composition law")
-		siteCategory, pushforward := laws[0], laws[1]
+		siteCategory := site_points.CopresheafCategory.Read(copresheaf)
+		pushforward := site_points.CopresheafPushes.Read(copresheaf).AsFact()
 		ends := b.Have(
 			"both ends of f are objects",
 			"C.source(f) ∈ C.objects ∧ C.target(f) ∈ C.objects",
@@ -350,26 +345,15 @@ var FiniteCopresheafFunctionPresheaf = finiteCopresheafFunctionPresheafThm{famil
 			"finite fibres")
 		ring, copresheaf, moduleFactors, factorsPreservedPushforward, finiteFibres :=
 			hypotheses[0], hypotheses[1], hypotheses[2], hypotheses[3], hypotheses[4]
-		cop := b.Conjuncts(
-			b.Unfolded(copresheaf, site_points.SiteCopresheafDef),
-			"the category",
-			"pushforward",
-			"identity law",
-			"composition law")
-		siteCategory, pushforward := cop[0], cop[1]
+		siteCategory := site_points.CopresheafCategory.Read(copresheaf)
+		pushforward := site_points.CopresheafPushes.Read(copresheaf).AsFact()
 		all := b.Have(
 			"the products with precomposition form a presheaf of modules",
 			"module_site_presheaf(R, C, «products», «pullback»)",
 			By(given, CopresheafFunctionPresheaf.At(R, C, P, a, N)))
-		productSets := site.ModulePresheafSets.Read(all).AsFact()
 		productModules := site.ModulePresheafModule.Read(all).AsFact()
 		productLinear := site.ModulePresheafLinear.Read(all).AsFact()
-		allSections := b.Conjuncts(
-			b.Unfolded(productSets, site.SitePresheafDef),
-			"the category of the site",
-			"carrier preservation",
-			"the identity fixes sections",
-			"restriction composition")
+		allSections := site.ReadPresheaf(b, site.ModulePresheafSets.Read(all).AsFact())
 		sub := b.Have(
 			"finitely supported sections form submodules",
 			"∀W:A. W ∈ C.objects ⇒ submodule(R, «products»(W), «finite sections»(W))",
@@ -383,11 +367,6 @@ var FiniteCopresheafFunctionPresheaf = finiteCopresheafFunctionPresheafThm{famil
 						moduleFactors.At(W),
 						finitePointSupportSubmodule.At(R, c.TermAs[Set[Z]]("P(W)"), N)))
 			}))
-		finiteCarrier := b.Have(
-			"the restricted carriers are the finite sections",
-			"∀W:A. «finite products»(W).carrier = «finite sections»(W)",
-			Simp(Fwd(module_record.RestrictModuleDef), Fwd(module_record.ModCarrierDef)),
-			Basic())
 		mod := b.Have(
 			"each finite-support submodule inherits the module laws",
 			"∀W:A. W ∈ C.objects ⇒ module_on(R, «finite products»(W))",
@@ -469,12 +448,12 @@ var FiniteCopresheafFunctionPresheaf = finiteCopresheafFunctionPresheafThm{famil
 									Basic())
 								e.Show(
 									"nonzero values arise only above nonzero values",
-									BySets(active, member, push, value))
+									BySets(member, push, value))
 							}))
 						carry := d.Have(
 							"precomposition lands in the source product",
 							"«pullback»(f, u) ∈ «products»(C.source(f)).carrier",
-							BySets(arrow, in, allSections[1].At(f, u)))
+							BySets(arrow, in, allSections.Carry.At(f, u)))
 						d.Show(
 							"the pulled-back section has finite support",
 							BySets(carry, bound, finiteDomain, finite_set.FiniteSubset.At(pullback, pulledSupport)))
@@ -526,16 +505,15 @@ var FiniteCopresheafFunctionPresheaf = finiteCopresheafFunctionPresheafThm{famil
 						W, u := c.FixAs[A]("U"), c.FixAs[Fun[Z, D]]("s")
 						c.Show(
 							"the identity law holds in the ambient product",
-							BySets(c.Assume(), finiteCarrier.At(W), allSections[2].At(W, u)))
+							BySets(c.Assume(), allSections.Fix.At(W, u)))
 					})),
 				Case(
 					"composites act as before",
 					Derive(func(c *Argument) {
 						f, g, s := c.FixAs[M]("f"), c.FixAs[M]("g"), c.FixAs[Fun[Z, D]]("s")
-						W := c.TermAs[A]("C.target(g)")
 						c.Show(
 							"the composition law holds in the ambient product",
-							BySets(c.Assume(), finiteCarrier.At(W), allSections[3].At(f, g, s)))
+							BySets(c.Assume(), allSections.TwoSteps.At(f, g, s)))
 					})),
 			))
 		b.Show(

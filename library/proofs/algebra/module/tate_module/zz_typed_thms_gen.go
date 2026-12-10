@@ -32,37 +32,6 @@ type (
 	Permutation[X TypePhantom]  = symmetric_group.Permutation[X]
 )
 
-type additiveMapIntegerLinearThm struct{ entry *registry.ProofEntry }
-
-func (th additiveMapIntegerLinearThm) Entry() *registry.ProofEntry { return th.entry }
-
-func (th additiveMapIntegerLinearThm) DepName() string { return th.entry.Name }
-
-func (th additiveMapIntegerLinearThm) AsFact() Fact { return proof.NamedFact(th) }
-
-func (th additiveMapIntegerLinearThm) Inst(bindB, bindC TypeBinding) Fact {
-	return Inst(th.entry, bindB, bindC)
-}
-
-func (th additiveMapIntegerLinearThm) At[Type0, Type1 TypePhantom](X Typed[ModuleOps[Int, Type0]], G Typed[GroupOps[Type1]], f Typed[Fun[Type0, Type1]]) Fact {
-	return th.Inst(TypeBinder.BindB[Type0](), TypeBinder.BindC[Type1]()).At(X, G, f)
-}
-
-type additiveMapIntegerLinearReading[Car0 on.Carrier] struct{ fact Fact }
-
-func (th additiveMapIntegerLinearReading[Car0]) AsFact() Fact { return th.fact }
-
-func (th additiveMapIntegerLinearThm) Read[S interface {
-	proof.StructurePhantom
-	abelian_group.AbelianGroupStructure | proof.AnyStructure
-}, Car0 on.Carrier](instance proof.Instance[S, Car0]) additiveMapIntegerLinearReading[Car0] {
-	return additiveMapIntegerLinearReading[Car0]{fact: Read(th.entry, instance)}
-}
-
-func (th additiveMapIntegerLinearReading[Car0]) At[Type0, Type1 TypePhantom](X Typed[ModuleOps[Int, Type0]], f Typed[Fun[Type0, Type1]]) Fact {
-	return th.fact.At(X, f)
-}
-
 type adicDeterminantResidueThm struct{ entry *registry.ProofEntry }
 
 func (th adicDeterminantResidueThm) Entry() *registry.ProofEntry { return th.entry }
@@ -267,6 +236,22 @@ func (th finiteLayerStructureThm) Read(instance any) finiteLayerStructureReading
 
 func (th finiteLayerStructureReading) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
 	return th.fact.At(G)
+}
+
+type groupIntegerModuleAdditiveGroupThm struct{ entry *registry.ProofEntry }
+
+func (th groupIntegerModuleAdditiveGroupThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th groupIntegerModuleAdditiveGroupThm) DepName() string { return th.entry.Name }
+
+func (th groupIntegerModuleAdditiveGroupThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th groupIntegerModuleAdditiveGroupThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th groupIntegerModuleAdditiveGroupThm) At[Type0 TypePhantom](G Typed[GroupOps[Type0]]) Fact {
+	return th.Inst[Type0]().At(G)
 }
 
 type groupIntegerModuleDefThm struct{ entry *registry.ProofEntry }

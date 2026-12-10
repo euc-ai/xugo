@@ -88,16 +88,11 @@ var GodementLevelClassRepresented = godementLevelClassRepresentedThm{family.Add(
 			"the degree is a sheaf",
 			"module_site_sheaf(R,C,J,«levelAt»(n),«restrictAt»(n))",
 			By(h[0], h[1], h[2], GodementLevels.At(R, C, J, X, P, a, F, res, n)))
-		terms := b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«levelAt»(n)")
-		restr := b.TermAs[Fun2[M, treeClass, treeClass]]("«restrictAt»(n)")
-		presheaf := b.Have(
-			"the degree is a module presheaf",
-			"module_site_presheaf(R,C,«levelAt»(n),«restrictAt»(n))",
-			By(sheaf, site.ModuleSiteSheafDef.At(R, C, J, terms, restr)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf)
 		on := b.Have(
 			"the class module has its module laws",
 			"module_on(R,«levelAt»(n,U))",
-			By(h[3], presheaf, site.ModuleSitePresheafDef.At(R, C, terms, restr)))
+			By(h[3], site.ModulePresheafModule.Read(presheaf).AsFact().At(U)))
 		combines := b.Have(
 			"the degree has its representative combination law",
 			"«lawCombine»(n)",

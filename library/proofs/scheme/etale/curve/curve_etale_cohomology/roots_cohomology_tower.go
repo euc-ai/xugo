@@ -4,7 +4,6 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/derived_limit"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_coefficients"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/sheaf_cohomology"
@@ -46,7 +45,7 @@ var RootsCohomologyTower = rootsCohomologyTowerThm{family.Add(registry.ProofEntr
 		base := a.Have(
 			"the étale site is a coverage with the geometric base among its objects",
 			"coverage(«etaleSite», «etaleCovers») ∧ «geometricBase» ∈ «etaleSite».objects",
-			By(curve_etale_site.CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
+			By(curve_etale_site.EtaleSiteCoverage.Read(x), curve_etale_site.CurveEtaleSite.Read(x)))
 		points := site_points.ConservativePointsArePoints.Read(
 			curve_etale_site.EtalePlacesConservative.Read(x)).AsFact()
 		complexes := a.Have(
@@ -62,7 +61,7 @@ var RootsCohomologyTower = rootsCohomologyTowerThm{family.Add(registry.ProofEntr
 						base,
 						points,
 						curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(n),
-						site.ModuleSiteSheafDef,
+						site.ModuleSheafPresheaf,
 						At(
 							godement_complex.GodementComplexes,
 							c.Term("int_ring"),
@@ -80,15 +79,14 @@ var RootsCohomologyTower = rootsCohomologyTowerThm{family.Add(registry.ProofEntr
 			"∀k:num. module_on(int_ring, «cohomology»(«roots»(l, k), d))",
 			Derive(func(c *Argument) {
 				c.FixAs[Nat]("k")
-				complex := c.Have(
-					"its Godement sections form a cochain complex",
-					"cochain_complex(int_ring, «godement»(«roots»(l, k), «geometricBase»))",
-					By(complexes.At(c.TermAs[Nat]("l ^ k"))))
 				c.Show(
-					"the cohomology of a cochain complex of modules is a module",
+					"the cohomology of a sheaf of modules is a module",
 					By(
-						sheaf_cohomology.SheafCohomologyDef,
-						cochain_complex.CohomologyModuleOn.Read(complex).AsFact().At(d)))
+						base,
+						points,
+						curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(c.TermAs[Nat]("l ^ k")),
+						site.ModuleSheafPresheaf,
+						sheaf_cohomology.SheafCohomologyModuleOn))
 			}))
 		maps := a.Have(
 			"each transition is a homomorphism",
@@ -127,7 +125,7 @@ var RootsCohomologyTower = rootsCohomologyTowerThm{family.Add(registry.ProofEntr
 						sheafMap,
 						curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(next),
 						curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(level),
-						site.ModuleSiteSheafDef,
+						site.ModuleSheafPresheaf,
 						At(
 							godement_coefficients.GodementCoefficientMap,
 							c.Term("int_ring"),
@@ -155,8 +153,7 @@ var RootsCohomologyTower = rootsCohomologyTowerThm{family.Add(registry.ProofEntr
 							c.Term("«godement»(etale_roots_of_unity(«separableField», l ^ k), «geometricBase»)"),
 							c.Term("«powerMaps»(k)"),
 							d),
-						sheaf_cohomology.SheafCohomologyDef,
-						cochain_complex.CohomologyModuleDef))
+						sheaf_cohomology.SheafCohomologyDef))
 			}))
 		a.Show(
 			"the levels and transitions form a tower",

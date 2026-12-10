@@ -4,7 +4,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>XuGo family graph</title>
+<!--HEAD-->
+<script>document.documentElement.classList.add("scripted");</script>
 <style>
   :root, :root.light, :root[data-theme="light"] {
     --bg: #ffffff;
@@ -89,8 +90,36 @@
     overflow-wrap: normal;
   }
   /* The overview, no family locked, is the drawing alone: the sidebar
-     opens on a family clicked. */
-  .main.overview .sidebar, .main.overview .divider { display: none; }
+     opens on a family clicked. Where no script runs, the sidebar shows
+     what it is written with: a family's own page's, and nothing here. */
+  .scripted .main.overview .sidebar, .scripted .main.overview .divider { display: none; }
+  /* A family's own page holds its sidebar as written (visualize.familySide)
+     for a reader that runs no script, each unit with its gloss and its
+     statement; a page whose script runs writes the sidebar itself, as
+     for any family locked. */
+  .scripted .prerendered { display: none; }
+  .prerendered { display: flex; flex-direction: column; gap: 18px; }
+  .prerendered h1 { margin: 0; }
+  .units { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .units .unit-name { font-size: 14px; font-weight: 600; }
+  .units .unit-name a { color: inherit; text-decoration: none; }
+  .units .unit-name a:hover { color: var(--primary); text-decoration: underline; }
+  .units .unit-name .status-tag { margin-left: 8px; }
+  .units .unit-gloss { margin-top: 4px; line-height: 1.55; }
+  .stated { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .stated-member { font-size: 13px; font-weight: 600; }
+  .statement {
+    padding: 8px 10px;
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    background: var(--card);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  .abbreviations { margin: 4px 0 0; padding: 0 0 0 12px; list-style: none; font-size: 13px; line-height: 1.6; color: var(--muted-foreground); }
+  .reading { margin-top: 4px; padding-left: 12px; border-left: 2px solid var(--card-border); }
 </style>
 </head>
 <body>
@@ -114,7 +143,7 @@
        title="Drag to resize the sidebar; double-click for its first width"></div>
 
   <aside id="sidebar" class="sidebar">
-    <div id="side" class="side-body"></div>
+    <div id="side" class="side-body"><!--SIDE--></div>
   </aside>
 </div>
 
@@ -127,8 +156,19 @@
   // site's files: the page paints it. What is said of a family — its
   // gloss, its README's introduction, its definitions and theorems, each
   // name a link to its page — is in the family's own file, read when the
-  // family is first shown.
+  // family is first shown. A family's own page (visualize.FamilyPage)
+  // opens on that family, locked: its sidebar as written names it.
   const SITE = window.xugoSite;
+  const WRITTEN = document.querySelector("#side .prerendered");
+  // The page's address names the family locked by the family's own page
+  // (nameInAddress), a directory or more below the site's: the page's
+  // links, and the files it reads, are read against the site's
+  // directory, made the page's base by its whole address as the page
+  // opens, so that no change of address moves them.
+  {
+    const base = document.querySelector("base") || document.head.appendChild(document.createElement("base"));
+    base.href = new URL(".", document.baseURI).href;
+  }
   let DATA;
   try {
     DATA = await SITE.families();
@@ -279,15 +319,16 @@
   }
 
   // A section of the sidebar: its heading, how many it lists, and
-  // families by name, each a link that locks the family. A family's own
-  // name is kept whole, on the line after its path where the two do not
-  // fit on one. Past the first FOLD the list is folded under a line
-  // saying how many more there are, as the proof page folds its own.
+  // families by name, each a link to the family's own page that locks
+  // the family in place when clicked. A family's own name is kept
+  // whole, on the line after its path where the two do not fit on one.
+  // Past the first FOLD the list is folded under a line saying how many
+  // more there are, as the proof page folds its own.
   const FOLD = 10;
   function sideSection(head, names) {
     const items = names.map(name => {
       const [under, own] = nameParts(name);
-      return `<li><a data-family="${escHtml(name)}"><span class="muted">${nameHtml(under)}</span><span class="whole">${nameHtml(own)}</span></a></li>`;
+      return `<li><a href="${escHtml(SITE.familyPage(name))}" data-family="${escHtml(name)}"><span class="muted">${nameHtml(under)}</span><span class="whole">${nameHtml(own)}</span></a></li>`;
     });
     const list = slice => `<ul class="side-list mono">${slice.join("")}</ul>`;
     const folded = items.length > FOLD
@@ -424,14 +465,12 @@
     }
   }
 
-  // The page's address names the locked family and the font size, and
-  // names them again whenever its reader changes either.
+  // The page's address names the locked family, by the family's own
+  // page, or the family graph where none is locked, and the font size;
+  // and names them again whenever its reader changes either.
   function nameInAddress() {
-    const here = new URL(location.href);
-    if (clickedIdx === null) here.searchParams.delete("family");
-    else here.searchParams.set("family", NODES[clickedIdx].family);
-    if (fontPx === OPENING) here.searchParams.delete("size");
-    else here.searchParams.set("size", fontPx);
+    const here = new URL(clickedIdx === null ? "./" : SITE.familyPage(NODES[clickedIdx].family), document.baseURI);
+    if (fontPx !== OPENING) here.searchParams.set("size", fontPx);
     history.replaceState(null, "", here);
   }
 
@@ -741,10 +780,11 @@
   wrap.addEventListener("click", e => {
     if (!didDrag && !e.target.closest(".blk")) clearFocus();
   });
-  // A family named in the sidebar locks it.
+  // A family named in the sidebar locks it; a click that asks for
+  // another tab or window opens the family's page there.
   side.addEventListener("click", e => {
     const named = e.target.closest("a[data-family]");
-    if (!named) return;
+    if (!named || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     hoveredIdx = null;
     lock(placeOf.get(named.dataset.family));
@@ -758,12 +798,12 @@
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
   }
   window.addEventListener("themechange", render);
-  // The page opens on the family its address names, locked, and at the
-  // font size it names: on that family, or else on the drawing's top
-  // left corner, the heights' names in view.
+  // The page opens on the family it is written for, locked, and at the
+  // font size its address names: on that family, or else on the
+  // drawing's top left corner, the heights' names in view.
   {
     const asked = new URLSearchParams(location.search);
-    const opened = placeOf.get(asked.get("family"));
+    const opened = WRITTEN ? placeOf.get(WRITTEN.dataset.family) : undefined;
     if (opened !== undefined) clickedIdx = opened;
     fontPx = SITE.within(asked.get("size")) ?? OPENING;
   }

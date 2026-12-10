@@ -8,7 +8,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_ideal"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -41,11 +40,8 @@ var RegularFunctionsLocal = regularFunctionsLocalThm{family.Add(registry.ProofEn
 			s *Expr[A],
 			given Fact,
 		) {
-			curveX := smooth_curve.ReadGeometricCurve(a, x)
-			t := curveX.Coordinate
-			ambient := a.TermAs[FieldOps[A]]("«separableField»")
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+			etale := curve_etale_objects.ReadEtaleBase(a, x)
+			ambient, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 			facts := a.Conjuncts(
 				given,
 				"an object of the site",
@@ -185,11 +181,9 @@ var UnitsLocal = unitsLocalThm{family.Add(registry.ProofEntry{
 			s *Expr[A],
 			given Fact,
 		) {
-			curveX := smooth_curve.ReadGeometricCurve(a, x)
-			M, t := curveX.Ambient, curveX.Coordinate
-			ambient := a.TermAs[FieldOps[A]]("«separableField»")
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+			etale := curve_etale_objects.ReadEtaleBase(a, x)
+			M := etale.Curve.Ambient
+			ambient, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 			facts := a.Conjuncts(
 				given,
 				"an object of the site",

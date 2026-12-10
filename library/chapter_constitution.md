@@ -653,7 +653,7 @@ structure follows all four:
    is a framework leak. It lives in a chapter of the carrier that
    already depends on S's chapter, the lowest one its readers reach:
    ℝ's ring in `real_ring`, its metric in `real_topology`, ℝ as an
-   integral domain in `real_formal_series`. Where no chapter of the
+   integral domain in `real_field`. Where no chapter of the
    carrier depends on S, the instance opens one above both
    (`real_closed_instance`). It is never S's chapter, since an abstract
    chapter imports no concrete carrier, and never a chapter of the
@@ -1043,9 +1043,10 @@ constants close. Do not place a family solely because its subject matter
 resembles that domain. Dependency evidence and definitions
 override intuition.
 
-ℤ is built on ℝ (`int_num/int_construction` reads the real tower), so a
-chapter that imports ℤ stands on all of ℝ. A count or a finite sum is
-stated in ℕ; a fact about ℤ goes in a chapter already above ℤ; a general
+ℤ is built from ℕ (`int_num/int_construction`) and reads nothing of ℝ;
+ℤ inside ℝ — `real_of_int`, the reals that are integers — is
+`real/real_int`'s, and a chapter that imports it stands on all of ℝ. A
+count or a finite sum is stated in ℕ; a fact about ℤ goes in a chapter already above ℤ; a general
 result, one whose statement does not mention ℤ, is proved without it
 where it can be, so its chapter does not import ℤ.
 

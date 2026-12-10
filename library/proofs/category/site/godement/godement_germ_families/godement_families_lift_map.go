@@ -96,10 +96,7 @@ var GodementFamiliesLiftMap = godementFamiliesLiftMapThm{family.Add(registry.Pro
 			"the target comparison",
 			"the target comparison is an isomorphism on objects")
 		type targetFamily = Fun[pointLift, targetPointGerm]
-		category := b.Have(
-			"the site has its underlying category",
-			"category(C)",
-			By(h[0], site.CoverageDef.At(C, J)))
+		category := site.CoverageCategory.Read(h[0])
 		Tf, fr :=
 			b.TermAs[Fun[A, ModuleOps[B, germFamily]]]("«germFamilies»"),
 			b.TermAs[Fun2[M, germFamily, germFamily]]("«germRestriction»")
@@ -180,14 +177,10 @@ var GodementFamiliesLiftMap = godementFamiliesLiftMapThm{family.Add(registry.Pro
 					Derive(func(c *Argument) {
 						U, gamma := c.FixAs[A]("U"), c.FixAs[H]("γ")
 						in := c.Assume()
-						components := c.Conjuncts(
-							c.Unfolded(composite, site.SiteSheafMapDef),
-							"the linear components",
-							"naturality")[0]
 						linear := c.Have(
 							"the composite has a linear component",
 							"module_homomorphism(R,K(U),«targetFamilies»(U),«mapAfterRead»(U))",
-							By(in, components.At(U)))
+							By(in, site.SheafMapLinear.Read(composite).AsFact().At(U)))
 						image := c.Have(
 							"the composite lies in the family carrier",
 							"«mapAfterRead»(U,γ)∈«targetFamilies»(U).carrier",

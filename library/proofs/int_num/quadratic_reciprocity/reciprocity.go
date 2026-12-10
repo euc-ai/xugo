@@ -271,7 +271,7 @@ var QuadraticCharacterOfPStar = quadraticCharacterOfPStarThm{family.Add(registry
 				frobenius,
 				euler,
 				nonzero,
-				integral_domain.MulCancelRight.Read(integral_domain.FieldIntegralDomain.Read(fieldM)).At(
+				integral_domain.MulCancelRight.Read(field.FieldIntegralDomain.Read(fieldM)).At(
 					gm, symbolQm, symbolStarm)))
 		congruent := arg.Have(
 			"so (q/p) ≡ (p*/q) mod q, M having characteristic q",

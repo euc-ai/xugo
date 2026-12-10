@@ -16,8 +16,9 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
 	"github.com/euc-ai/xugo/library/proofs/sets/num_segment"
@@ -82,11 +83,7 @@ var ConstantSumCardinalityMultiple = constantSumCardinalityMultipleThm{family.Ad
 				Case(
 					"the empty sum and the zero multiple are zero",
 					Simp(Fwd(finite_sum.ModuleSumEmpty), Fwd(cardinality.CardClauses)),
-					By(
-						module.ZeroSmul.Read(moduleFact),
-						inModule,
-						int_real_lift.IntRingDef,
-						module_record.RingZeroDef)),
+					By(module.ZeroSmul.Read(moduleFact), inModule, int_ring.IntRingDef, module_record.RingZeroDef)),
 				Case(
 					"adjoining a fresh index adds one copy of the vector",
 					Derive(func(b *Argument) {
@@ -237,7 +234,7 @@ var IntegerLinearFromAdditive = integerLinearFromAdditiveThm{family.Add(registry
 					n, sign := b.ObtainAs[Nat](
 						"the scalar is a natural number n or its negative",
 						"∃n:num. c = int_of_num(n) ∨ c = -int_of_num(n)",
-						By(int_embed.Image.At(c)),
+						By(int_construction.Image.At(c)),
 						Named("n"))
 					scalar := b.TermAs[Int]("int_of_num(n)")
 					image := b.TermAs[C]("f(u)")
@@ -277,7 +274,7 @@ var IntegerLinearFromAdditive = integerLinearFromAdditiveThm{family.Add(registry
 										At(group_homomorphism.MapIn.Read(hom), u),
 										module_record.ModuleAdditiveGroupFields.At(M),
 										module_record.ModuleAdditiveGroupFields.At(N),
-										int_real_lift.IntegerRingCarrierUniversal.At(scalar)))
+										int_ring.IntegerRingCarrierUniversal.At(scalar)))
 							}))))
 				})),
 		))
@@ -371,7 +368,7 @@ var IntSubgroupSubmodule = intSubgroupSubmoduleThm{family.Add(registry.ProofEntr
 								fields,
 								subgroup,
 								natural.At(n, u),
-								int_real_lift.IntRingDef,
+								int_ring.IntRingDef,
 								At(module.NegSmul.Read(moduleFact), scalar, u),
 								group.SubgroupInv.At(additive, N, multiple)))
 					})

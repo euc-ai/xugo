@@ -149,6 +149,118 @@ func (th conservativePointsRefineReading) At[Type0, Type1 TypePhantom](U *Member
 	return WithMembers(th.fact.At(U, S), U)
 }
 
+type copresheafCategoryThm struct{ entry *registry.ProofEntry }
+
+func (th copresheafCategoryThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th copresheafCategoryThm) DepName() string { return th.entry.Name }
+
+func (th copresheafCategoryThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th copresheafCategoryThm) Inst(bindA, bindM, bindZ TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindM, bindZ)
+}
+
+func (th copresheafCategoryThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], P Typed[Fun2[Type0, Type2, Bool]], a Typed[Fun2[Type1, Type2, Type2]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindZ[Type2]()).At(C, P, a)
+}
+
+type copresheafCategoryReading struct{ fact Fact }
+
+func (th copresheafCategoryReading) AsFact() Fact { return th.fact }
+
+func (th copresheafCategoryReading) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th copresheafCategoryReading) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th copresheafCategoryThm) Read(instance any) copresheafCategoryReading {
+	return copresheafCategoryReading{fact: Read(th.entry, instance)}
+}
+
+type copresheafComposeThm struct{ entry *registry.ProofEntry }
+
+func (th copresheafComposeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th copresheafComposeThm) DepName() string { return th.entry.Name }
+
+func (th copresheafComposeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th copresheafComposeThm) Inst(bindA, bindM, bindZ TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindM, bindZ)
+}
+
+func (th copresheafComposeThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], P Typed[Fun2[Type0, Type2, Bool]], a Typed[Fun2[Type1, Type2, Type2]], f, g Typed[Type1], x Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindZ[Type2]()).At(C, P, a, f, g, x)
+}
+
+type copresheafComposeReading struct{ fact Fact }
+
+func (th copresheafComposeReading) AsFact() Fact { return th.fact }
+
+func (th copresheafComposeThm) Read(instance any) copresheafComposeReading {
+	return copresheafComposeReading{fact: Read(th.entry, instance)}
+}
+
+func (th copresheafComposeReading) At[Type1, Type2 TypePhantom](f, g *Member[Type1, on.Any], x Typed[Type2]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(f, g, x), f, g)
+}
+
+type copresheafIdentityThm struct{ entry *registry.ProofEntry }
+
+func (th copresheafIdentityThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th copresheafIdentityThm) DepName() string { return th.entry.Name }
+
+func (th copresheafIdentityThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th copresheafIdentityThm) Inst(bindA, bindM, bindZ TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindM, bindZ)
+}
+
+func (th copresheafIdentityThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], P Typed[Fun2[Type0, Type2, Bool]], a Typed[Fun2[Type1, Type2, Type2]], U Typed[Type0], x Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindZ[Type2]()).At(C, P, a, U, x)
+}
+
+type copresheafIdentityReading struct{ fact Fact }
+
+func (th copresheafIdentityReading) AsFact() Fact { return th.fact }
+
+func (th copresheafIdentityThm) Read(instance any) copresheafIdentityReading {
+	return copresheafIdentityReading{fact: Read(th.entry, instance)}
+}
+
+func (th copresheafIdentityReading) At[Type0, Type2 TypePhantom](U *Member[Type0, on.Any], x Typed[Type2]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(U, x), U)
+}
+
+type copresheafPushesThm struct{ entry *registry.ProofEntry }
+
+func (th copresheafPushesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th copresheafPushesThm) DepName() string { return th.entry.Name }
+
+func (th copresheafPushesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th copresheafPushesThm) Inst(bindA, bindM, bindZ TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindM, bindZ)
+}
+
+func (th copresheafPushesThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], P Typed[Fun2[Type0, Type2, Bool]], a Typed[Fun2[Type1, Type2, Type2]], f Typed[Type1], x Typed[Type2]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindM[Type1](), TypeBinder.BindZ[Type2]()).At(C, P, a, f, x)
+}
+
+type copresheafPushesReading struct{ fact Fact }
+
+func (th copresheafPushesReading) AsFact() Fact { return th.fact }
+
+func (th copresheafPushesThm) Read(instance any) copresheafPushesReading {
+	return copresheafPushesReading{fact: Read(th.entry, instance)}
+}
+
+func (th copresheafPushesReading) At[Type1, Type2 TypePhantom](f *Member[Type1, on.Any], x Typed[Type2]) proof.PremiseGroup {
+	return WithMembers(th.fact.At(f, x), f)
+}
+
 type exactIffStalksThm struct{ entry *registry.ProofEntry }
 
 func (th exactIffStalksThm) Entry() *registry.ProofEntry { return th.entry }
@@ -296,6 +408,10 @@ func (th filteringFunctorThm) At[Type0, Type1, Type2 TypePhantom](C Typed[Catego
 type filteringFunctorReading struct{ fact Fact }
 
 func (th filteringFunctorReading) AsFact() Fact { return th.fact }
+
+func (th filteringFunctorReading) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th filteringFunctorReading) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
 
 func (th filteringFunctorThm) Read(instance any) filteringFunctorReading {
 	return filteringFunctorReading{fact: Read(th.entry, instance)}
@@ -525,20 +641,16 @@ func (th shortExactOnStalksReading) At[Type0, Type1, Type2, Type3, Type4, Type5,
 	return th.fact.At(R, P, a, F_, res_, F, res, F__, res__, i, p)
 }
 
-type siteCopresheafDefThm struct{ entry *registry.ProofEntry }
+type siteCopresheafDefThm struct{ *registry.Structure }
 
-func (th siteCopresheafDefThm) Entry() *registry.ProofEntry { return th.entry }
+func (th siteCopresheafDefThm) Entry() *registry.ProofEntry { return th.ProofEntry }
 
-func (th siteCopresheafDefThm) DepName() string { return th.entry.Name }
+func (th siteCopresheafDefThm) DepName() string { return th.ProofEntry.Name }
 
 func (th siteCopresheafDefThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th siteCopresheafDefThm) DefinedConstant() core.ConstTermMeta {
-	return registry.DefinedConstant(th.entry)
-}
-
 func (th siteCopresheafDefThm) Inst(bindA, bindM, bindZ TypeBinding) Fact {
-	return Inst(th.entry, bindA, bindM, bindZ)
+	return Inst(th.ProofEntry, bindA, bindM, bindZ)
 }
 
 func (th siteCopresheafDefThm) At[Type0, Type1, Type2 TypePhantom](C Typed[CategoryOps[Type0, Type1]], P Typed[Fun2[Type0, Type2, Bool]], a Typed[Fun2[Type1, Type2, Type2]]) Fact {

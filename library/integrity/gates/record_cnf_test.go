@@ -23,8 +23,12 @@
 // the member runs with the family pb installed WARM but NON-STRICT
 // (old keys replay deterministically, new keys run live and get
 // captured), and the union of {existing pb} ∪ {captured} is written
-// back to <family>/<family>.cnf.pb. No comment-out step, no embed
-// wiring — the family scaffolding did that once. Re-run `go test`
+// back to <family>/<family>.cnf.pb. An old key the member reads under
+// a spelling of the leaf the blob has no exact-key row for — a binder
+// renamed since the certificate was recorded — is read by the key and
+// gets that row, so a member respelled after its recording replays on
+// exact keys again once it is recorded again. No comment-out step, no
+// embed wiring — the family scaffolding did that once. Re-run `go test`
 // to re-embed (the running binary keeps the old blob). Before it
 // decides whether to write, the member replays strictly against the
 // blob it leaves, under every check XUGO_REPLAY_ONE makes
@@ -62,7 +66,7 @@
 // # The member capability record (the member's declaration)
 //
 // Every recording also writes what the member's build was OBSERVED to
-// use — arith:nat / arith:real / arith:int / int_of_real:<source> —
+// use — arith:nat / arith:real / arith:int / chase / … —
 // into the pb's member_capabilities, keyed by member name. Nothing
 // declares a capability: this record IS the member's capability edges
 // in the dependency manifest (registry.RecordedCapabilities →
@@ -447,12 +451,16 @@ func recordFamilyMemberCNF(t *testing.T, e *registry.ProofEntry, family *registr
 	// whose certificate this run RE-DERIVED (the warm read missed and
 	// the refuter ran live) is named too: the refuter's search is not
 	// deterministic, so a re-derived certificate is a different proof
-	// of the same key and the blob's bytes move with it — "+0 new" and
-	// a moved blob are consistent exactly when this count is not zero.
+	// of the same key and the blob's bytes move with it. A third
+	// channel is the exact-key rows: a certificate the member read by
+	// its key, under a spelling of the leaf the blob had no row for,
+	// gets that row, and the member's replay then finds it with no key
+	// computed. "+0 new" and a moved blob are consistent exactly when
+	// one of those two counts is not zero.
 	before := blobShape(u.total-len(u.added), u.plansTotal-len(u.plansAdded), len(existing))
 	after := blobShape(u.total, u.plansTotal, len(merged))
-	summary := fmt.Sprintf("+%d new key(s), %d re-derived; +%d new plan(s), %d re-recorded",
-		len(u.added), len(u.replaced), len(u.plansAdded), len(u.plansReplaced))
+	summary := fmt.Sprintf("+%d new key(s), %d re-derived; +%d new plan(s), %d re-recorded; +%d exact-key row(s)",
+		len(u.added), len(u.replaced), len(u.plansAdded), len(u.plansReplaced), len(u.exactAdded))
 	// The member replays against the blob it leaves — written or not —
 	// under every check a replay of it makes, so a recording that passes
 	// is the member's replay and needs no second run.
@@ -462,9 +470,9 @@ func recordFamilyMemberCNF(t *testing.T, e *registry.ProofEntry, family *registr
 	t.Logf("replayed %s against the blob it leaves: green", e.Name)
 	if bytes.Equal(merged, existing) {
 		// Nothing changed: no write. A keyless member, or a member whose
-		// every key hit warm, leaves the shared blob's bytes and mtime
-		// alone, so a diff or a moved blob means a certificate or plan
-		// actually changed.
+		// every key hit warm by a row the blob holds, leaves the shared
+		// blob's bytes and mtime alone, so a diff or a moved blob means a
+		// certificate, a plan or an exact-key row actually changed.
 		t.Logf("recorded %d CNF proto(s) for %s: %s — %s, unchanged: no write",
 			n, e.Name, out, after)
 		return
@@ -746,7 +754,10 @@ func keysDropped[R any](before, after map[string]R) []string {
 type cnfUnion struct {
 	added, replaced           []string // sorted certificate keys
 	plansAdded, plansReplaced []string // sorted plan keys
-	total, plansTotal         int
+	// exactAdded is the sorted exact keys the overlay names a certificate
+	// by that the base does not, or names another by.
+	exactAdded        []string
+	total, plansTotal int
 }
 
 // describeTouchedRows lists blob's rows one per line — `new` / `re-derived`
@@ -936,13 +947,18 @@ func unionCNFBlobs(base, overlay []byte) (merged []byte, u cnfUnion, err error) 
 		b.Plans[k] = p
 	}
 	// The exact keys union with the certificates they name, overlay-wins:
-	// the overlay's row names the certificate its own run stored.
+	// the overlay's row names the certificate its own run stored, or read
+	// by its key.
 	for exact, key := range o.ExactKeys {
 		if b.ExactKeys == nil {
 			b.ExactKeys = map[string]string{}
 		}
+		if old, ok := b.ExactKeys[exact]; !ok || old != key {
+			u.exactAdded = append(u.exactAdded, exact)
+		}
 		b.ExactKeys[exact] = key
 	}
+	slices.Sort(u.exactAdded)
 	slices.Sort(u.added)
 	slices.Sort(u.replaced)
 	slices.Sort(u.plansAdded)

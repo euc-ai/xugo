@@ -86,32 +86,8 @@ var GodementFamiliesShortExact = godementFamiliesShortExactThm{family.Add(regist
 			"the coverage",
 			"each index is a point",
 			"the short exact sheaf sequence")
-		structure := b.Unfolded(hs[2], site.SiteShortExactDef)
-		sheaves := b.Conjuncts(
-			structure,
-			"left sheaf",
-			"middle sheaf",
-			"right sheaf",
-			"inclusion of sheaves",
-			"projection of sheaves",
-			"left exact sections",
-			"local surjectivity")
-		pre := b.Have(
-			"the three sheaves are presheaves of modules",
-			"module_site_presheaf(R,C,F',res') ∧ "+
-				"module_site_presheaf(R,C,F,res) ∧ "+
-				"module_site_presheaf(R,C,F'',res'')",
-			By(
-				sheaves[0],
-				sheaves[1],
-				sheaves[2],
-				site.ModuleSiteSheafDef.At(R, C, J, L, lr),
-				site.ModuleSiteSheafDef.At(R, C, J, F, res),
-				site.ModuleSiteSheafDef.At(R, C, J, N, nr)))
-		ring := b.Have(
-			"the coefficient ring is commutative",
-			"comm_ring_on(R)",
-			By(pre, site.ModuleSitePresheafDef.At(R, C, L, lr)))
+		ring := site.ModulePresheafRing.Read(
+			site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(hs[2])))
 		stalks := b.Have(
 			"the sheaf row is short exact on the stalks at each of the points",
 			Statement{

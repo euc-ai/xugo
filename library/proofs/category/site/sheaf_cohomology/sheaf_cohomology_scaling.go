@@ -1,5 +1,7 @@
-// Scalar maps on cohomology: a map of sheaves that multiplies every section by
-// a scalar r induces multiplication by r on every cohomology module.
+// The cohomology modules and the scalar maps on them: the cohomology over an
+// object is a module in every degree, and the map that multiplies every
+// section of a presheaf of modules by a scalar r induces multiplication by r
+// on every cohomology module.
 
 package sheaf_cohomology
 
@@ -23,9 +25,65 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// SheafCohomologyScaling — on a sheaf of modules over a commutative ring, a map
-// of sheaves that multiplies every section by a scalar r induces
-// multiplication by r on every Godement cohomology module. The map multiplies
+// SheafCohomologyModuleOn — over a site with a family of its points, the
+// cohomology of a presheaf of modules over an object is a module over the
+// ring in every degree: the sections of the Godement resolution over the
+// object form a cochain complex, and the cohomology of a cochain complex is a
+// module.
+var SheafCohomologyModuleOn = sheafCohomologyModuleOnThm{family.Add(registry.ProofEntry{
+	Name: "SheafCohomologyModuleOn",
+	Key:  "prop_695a5aa6d2f39cb3",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀J:(A → set(set(M))). " +
+			"∀X:set(I). " +
+			"∀P:(I → A → set(Z)). " +
+			"∀a:(I → M → Z → Z). " +
+			"∀F:(A → module_ops(B, D)). " +
+			"∀res:(M → D → D). " +
+			"∀U:A. " +
+			"∀n:num.",
+		Hypotheses: []string{
+			"coverage(C, J)",
+			"«sitePoints»",
+			"module_site_presheaf(R, C, F, res)",
+			"U ∈ C.objects",
+		},
+		Conclusion: "module_on(R, sheaf_cohomology(R, C, X, P, a, F, res, U, n))",
+	}, func(
+		b *Argument,
+		R *Expr[RingOps[B]],
+		C *Expr[CategoryOps[A, M]],
+		J *Arrow2[A, Set[M], Bool],
+		X *Expr[Set[I]],
+		P *Expr[Fun3[I, A, Z, Bool]],
+		a *Expr[Fun3[I, M, Z, Z]],
+		F *Arrow[A, ModuleOps[B, D]],
+		res *Arrow2[M, D, D],
+		U *Expr[A],
+		n *Expr[Nat],
+		coverage, points, presheaf, object Fact,
+	) {
+		complex := b.Have(
+			"the Godement sections over U form a cochain complex",
+			"cochain_complex(R, godement_complex(R, C, X, P, a, F, res, U))",
+			By(
+				coverage,
+				points,
+				presheaf,
+				object,
+				godement_complex.GodementComplexes.At(R, C, J, X, P, a, F, res, U)))
+		b.Show(
+			"its cohomology in degree n is a module",
+			Simp(Fwd(SheafCohomologyDef)),
+			By(cochain_complex.CohomologyModuleOn.Read(complex).At(n)))
+	}),
+})}
+
+// SheafCohomologyScaling — on a presheaf of modules over a commutative ring,
+// the map that multiplies every section by a scalar r induces multiplication
+// by r on every Godement cohomology module. The map multiplies
 // the leaf sections of each tree by r, and along the identity refinement the
 // tree so obtained is r times the tree plus zero times it, so its class is r
 // times the class; in the support degree of a cocycle the map is therefore
@@ -106,12 +164,8 @@ var SheafCohomologyScaling = sheafCohomologyScalingThm{family.Add(registry.Proof
 			τ *Expr[germTree],
 			points, presheaf, scalar, scaling, tree Fact,
 		) {
-			carriers := b.TermAs[Fun[A, Set[D]]]("λW:A. F(W).carrier")
 			sections := site.ModulePresheafSets.Read(presheaf)
-			cat := b.Have(
-				"the underlying category is a category",
-				"category(C)",
-				By(sections, site.SitePresheafDef.At(C, carriers, res)))
+			cat := site.PresheafCategory.Read(sections)
 			lifts := b.Have(
 				"the lift actions are copresheaves",
 				"∀i:I. i ∈ X ⇒ site_copresheaf(C, P(i), a(i))",
@@ -199,10 +253,12 @@ var SheafCohomologyScaling = sheafCohomologyScalingThm{family.Add(registry.Proof
 							local[0],
 							local[1],
 							lifts.At(idx),
-							site_points.SiteCopresheafDef.At(
+							site_points.CopresheafIdentity.At(
 								C,
 								c.TermAs[Fun[A, Set[Z]]]("P(fst(snd(c, L - 1)))"),
-								c.TermAs[Fun2[M, Z, Z]]("a(fst(snd(c, L - 1)))"))))
+								c.TermAs[Fun2[M, Z, Z]]("a(fst(snd(c, L - 1)))"),
+								V,
+								c.TermAs[Z]("fst(snd(τ(c)))"))))
 					identityOnSection := c.Have(
 						"at full length the scaled leaf is r times the leaf plus zero times it",
 						Statement{
@@ -222,7 +278,7 @@ var SheafCohomologyScaling = sheafCohomologyScalingThm{family.Add(registry.Proof
 							mod := d.Have(
 								"the sections at the leaf form a module",
 								"module_on(R, F(fst(τ(c))))",
-								By(presheaf, local[0], site.ModuleSitePresheafDef.At(R, C, F, res)))
+								By(local[0], site.ModulePresheafModule.Read(presheaf).AsFact().At(V)))
 							scaled := d.TermAs[D]("F(fst(τ(c))).smul(r, snd(snd(τ(c))))")
 							d.Show(
 								"restriction along the identity fixes both sections, and zero times a section vanishes",
@@ -230,8 +286,8 @@ var SheafCohomologyScaling = sheafCohomologyScalingThm{family.Add(registry.Proof
 									scaling.At(V, s),
 									local[0],
 									section,
-									sections,
-									site.SitePresheafDef.At(C, carriers, res),
+									site.PresheafIdentity.Read(sections).AsFact().At(V, s),
+									site.PresheafIdentity.Read(sections).AsFact().At(V, scaled),
 									scalar,
 									module.SmulIn.Read(mod).AsFact().At(r, s),
 									module.ZeroSmul.Read(mod).AsFact().At(s),
@@ -369,7 +425,7 @@ var SheafCohomologyScaling = sheafCohomologyScalingThm{family.Add(registry.Proof
 			mod := b.Have(
 				"the term over U is a module",
 				"module_on(R, «godementTerm»(n, U))",
-				By(levels[0], obj, site.ModuleSiteSheafDef, site.ModuleSitePresheafDef))
+				By(obj, site.ModulePresheafModule.Read(site.ModuleSheafPresheaf.Read(levels[0])).AsFact().At(U)))
 			zeroActs := b.Have(
 				"zero times σ is zero",
 				"«godementTerm»(n, U).smul(R.zero, σ) = «godementTerm»(n, U).zero",
@@ -446,19 +502,14 @@ var SheafCohomologyScaling = sheafCohomologyScalingThm{family.Add(registry.Proof
 					s := c.FixAs[D]("s")
 					given := c.Assume()
 					sections := site.ModulePresheafSets.Read(presheaf)
-					cat := c.Have(
-						"the underlying category is a category",
-						"category(C)",
-						By(sections, site.SitePresheafDef.At(C, c.TermAs[Fun[A, Set[D]]]("λW:A. F(W).carrier"), res)))
 					c.Show(
 						"both sides are r times the restricted section",
 						By(
 							given,
 							scaling,
 							site.SheafMapNatural.Read(scalingMap).AsFact().At(f, s),
-							sections,
-							category.MorphismEnds.Read(cat).AsFact().At(f),
-							site.SitePresheafDef.At(C, c.TermAs[Fun[A, Set[D]]]("λW:A. F(W).carrier"), res)))
+							site.PresheafRestricts.Read(sections).AsFact().At(f, s),
+							category.MorphismEnds.Read(site.PresheafCategory.Read(sections)).AsFact().At(f)))
 				}))
 			sheafMap := b.Have(
 				"φ is a map of sheaves",
@@ -609,7 +660,7 @@ var SheafCohomologyScaling = sheafCohomologyScalingThm{family.Add(registry.Proof
 	}),
 })}
 
-// SheafCohomologyTorsion — on a sheaf of modules over a commutative ring, a
+// SheafCohomologyTorsion — on a presheaf of modules over a commutative ring, a
 // scalar that kills every section kills every Godement cohomology module. The
 // zero map agrees on sections both with multiplication by r and with
 // multiplication by zero, so it induces on cohomology both r times and zero
@@ -707,19 +758,10 @@ var SheafCohomologyTorsion = sheafCohomologyTorsionThm{family.Add(registry.Proof
 				obj,
 				class,
 				SheafCohomologyScaling.At(R, C, J, X, P, a, F, res, zeroMap, zero, U, n, κ)))
-		complex := b.Have(
-			"the Godement sections form a cochain complex",
-			"cochain_complex(R, godement_complex(R, C, X, P, a, F, res, U))",
-			By(
-				coverage,
-				points,
-				presheaf,
-				obj,
-				At(godement_complex.GodementComplexes, R, C, J, X, P, a, F, res, U)))
 		cohomology := b.Have(
 			"the cohomology is a module",
 			"module_on(R, sheaf_cohomology(R, C, X, P, a, F, res, U, n))",
-			By(SheafCohomologyDef, cochain_complex.CohomologyModuleOn.Read(complex).AsFact().At(n)))
+			By(coverage, points, presheaf, obj, SheafCohomologyModuleOn.At(R, C, J, X, P, a, F, res, U, n)))
 		b.Show(
 			"so r times κ is zero times κ, which is zero",
 			By(viaR, viaZero, class, module.ZeroSmul.Read(cohomology)))

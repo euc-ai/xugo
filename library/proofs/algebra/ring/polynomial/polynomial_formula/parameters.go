@@ -16,7 +16,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -69,7 +69,7 @@ var ParameterRingCommutative = parameterRingCommutativeThm{family.Add(registry.P
 		func(a *Argument, U *Expr[Set[Nat]]) {
 			a.Show(
 				"the polynomial algebra over the commutative ring of the integers is commutative",
-				By(ParameterRing, polynomial_algebra.PolynomialAlgebraCommRingOn, int_real_lift.CommRingOn))
+				By(ParameterRing, polynomial_algebra.PolynomialAlgebraCommRingOn, int_ring.CommRingOn))
 		}),
 })}
 
@@ -91,9 +91,7 @@ var ParameterPolynomialsSubring = parameterPolynomialsSubringThm{family.Add(regi
 				"the integer polynomials form a commutative ring",
 				"comm_ring_on(integer_polynomial_ring)",
 				Simp(Fwd(IntegerPolynomialRingDef)),
-				By(
-					int_real_lift.CommRingOn,
-					polynomial_algebra.PolynomialAlgebraCommRingOn.At(integers, everywhere)))
+				By(int_ring.CommRingOn, polynomial_algebra.PolynomialAlgebraCommRingOn.At(integers, everywhere)))
 			inside := a.Have(
 				"the polynomials on U are among those on all the variables",
 				"polynomial_algebra(int_ring, U) ⊆ integer_polynomial_ring.carrier",

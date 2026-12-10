@@ -25,7 +25,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/partial_derivative"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/free_algebra"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_module"
 	"github.com/euc-ai/xugo/library/registry"
@@ -654,8 +654,8 @@ var FpOverZ = fpOverZThm{family.Add(registry.ProofEntry{
 	Deps: []registry.EntryLike{
 		RegularQuotientCotangent,
 		nat_prime.PrimeDef,
-		int_real_lift.CommRing,
-		int_real_lift.MulEqZero,
+		int_ring.CommRing,
+		int_ring.MulEqZero,
 		module.RegularModuleOn,
 		simplicial_ring.ConcreteUniverse,
 	},

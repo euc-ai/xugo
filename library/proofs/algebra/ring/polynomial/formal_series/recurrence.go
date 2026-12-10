@@ -9,8 +9,9 @@
 // equation with its initial values, a series whose derivative is minus itself
 // times the shifted sequence t satisfies the recurrence with counts −t, and so
 // counting sequences add over products, subtract over an invertible factor, go
-// to their images under a ring homomorphism, vanish at the unit series and
-// multiply by r over r-th powers.
+// to their images under a ring homomorphism, vanish at the unit series, are
+// the negative powers of c at the linear factor 1 − cT, which its geometric
+// series inverts, and multiply by r over r-th powers.
 
 package formal_series
 
@@ -633,7 +634,7 @@ var FormalExpOfCounts = formalExpOfCountsThm{family.Add(registry.ProofEntry{
 				characteristicZero,
 				recurrence,
 				exponential,
-				RecurrenceDeterminesCoefficients.Read(integral_domain.FieldIntegralDomain.Read(L))))
+				RecurrenceDeterminesCoefficients.Read(field.FieldIntegralDomain.Read(L))))
 	}),
 })}
 
@@ -1365,6 +1366,173 @@ var RecurrenceUnit = recurrenceUnitThm{family.Add(registry.ProofEntry{
 				comm_ring.ZeroIn.Read(ring),
 				polynomial.BasisVectorOver.Read(ring).At(origin),
 				polynomial.PolynomialOverDef))
+	}),
+})}
+
+// GeometricSeriesInverse — the geometric series of c inverts the linear factor
+// 1 − cT: multiplying by 1 − cT subtracts from each coefficient c times the one
+// before it, which leaves c⁰ = 1 at zero and cⁿ less c·cⁿ⁻¹ at a positive n.
+var GeometricSeriesInverse = geometricSeriesInverseThm{family.Add(registry.ProofEntry{
+	Name: "GeometricSeriesInverse",
+	Key:  "prop_5a5f17a9136fc882",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:comm_ring_on(A). ∀c:A.",
+		Hypotheses: []string{"c ∈ R.carrier"},
+		Conclusion: "polynomial_mul(«1−cT», «geometric») = basis_vector(0)",
+		Abbrev: Abbrev{
+			{Name: "1−cT", Text: "basis_vector(0) - c • basis_vector(1)"},
+			{Name: "geometric", Text: "λi:num. monoid_pow(R.mul, R.one, c, i)"},
+		},
+	}, func(arg *Argument, ring comm_ring.CommRingFact[on.R], c *Member[A, on.R]) {
+		powers := comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(ring))
+		arg.Do(Funext())
+		n := arg.FixAs[Nat]("n")
+		convolution := arg.Have(
+			"multiplying by 1 − cT subtracts c times the coefficient before",
+			"polynomial_mul(«1−cT», «geometric», n) = "+
+				"monoid_pow(R.mul, R.one, c, n) + COND(1 ≤ n, -(c * monoid_pow(R.mul, R.one, c, n - 1)), R.zero)",
+			By(
+				c,
+				powers,
+				polynomial.BinomialConvolution.Read(ring).At(
+					c, arg.TermAs[Nat]("1"), n, arg.TermAs[Fun[Nat, A]]("«geometric»"))))
+		nonzero := arg.Unless(
+			arg.TermAs[Bool]("n = 0"),
+			"the constant coefficient is c⁰, which is one",
+			Given(func(arg *Argument, isZero Fact) {
+				arg.Show(
+					"and so is that of the unit",
+					ByArith(ring, c, convolution, isZero, vec_space.BasisVectorDef))
+			}))
+		power := arg.Have(
+			"at a positive index the power is c times the one before",
+			"monoid_pow(R.mul, R.one, c, n) = c * monoid_pow(R.mul, R.one, c, n - 1)",
+			ByArith(nonzero, comm_monoid.MonoidPowDef))
+		arg.Show(
+			"so the two terms cancel, and the unit vanishes off zero",
+			ByArith(ring, c, nonzero, power, convolution, vec_space.BasisVectorDef))
+	}),
+})}
+
+// RecurrenceLinearFactor — the linear factor 1 − cT has the negative powers of
+// c as its counting sequence, past the zero at n = 0: that sequence is one less
+// the geometric series of c, the Euler derivative of 1 − cT is 1 − cT less one,
+// and 1 − cT times one less its geometric inverse is 1 − cT less one.
+var RecurrenceLinearFactor = recurrenceLinearFactorThm{family.Add(registry.ProofEntry{
+	Name: "RecurrenceLinearFactor",
+	Key:  "prop_f08cfe035b553fda",
+	Build: family.Sections(Statement{
+		Binders:    "∀R:comm_ring_on(A). ∀c:A.",
+		Hypotheses: []string{"c ∈ R.carrier"},
+		Conclusion: "series_recurrence(R, «1−cT», «counts»)",
+		Abbrev: Abbrev{
+			{Name: "1−cT", Text: "basis_vector(0) - c • basis_vector(1)"},
+			{Name: "geometric", Text: "λi:num. monoid_pow(R.mul, R.one, c, i)"},
+			{Name: "counts", Text: "λn:num. COND(n = 0, R.zero, -monoid_pow(R.mul, R.one, c, n))"},
+		},
+	}, func(ctx *Script, headline string) *GoalStackNode {
+		eulerLinear := ctx.Lemma(Statement{
+			Binders:    "∀R:comm_ring_on(A). ∀c:A.",
+			Hypotheses: []string{"c ∈ R.carrier"},
+			Conclusion: "«euler»(«1−cT») = «1−cT» - basis_vector(0)",
+		}, func(arg *Argument, ring comm_ring.CommRingFact[on.R], c *Member[A, on.R]) {
+			arg.Do(Simp(
+				Fwd(vec_space.VecSubDef),
+				Fwd(vec_space.VecScalarMulDef),
+				Fwd(vec_space.BasisVectorDef)), Funext())
+			arg.FixAs[Nat]("n")
+			notZero := arg.Unless(
+				arg.TermAs[Bool]("n = 0"),
+				"the Euler derivative and the subtraction of the unit both kill the constant coefficient",
+				Given(func(arg *Argument, isZero Fact) {
+					arg.Show(
+						"both sides are zero",
+						ByArith(ring, c, isZero))
+				}))
+			notOne := arg.Unless(
+				arg.TermAs[Bool]("n = 1"),
+				"the Euler derivative fixes the linear coefficient, to which the unit contributes nothing",
+				Given(func(arg *Argument, isOne Fact) {
+					arg.Show(
+						"both sides are −c",
+						ByArith(ring, c, notZero, isOne))
+				}))
+			arg.Show(
+				"all other coefficients vanish",
+				ByArith(ring, c, notZero, notOne))
+		})
+		counts := ctx.Lemma(Statement{
+			Binders:    "∀R:comm_ring_on(A). ∀c:A.",
+			Hypotheses: []string{"c ∈ R.carrier"},
+			Conclusion: "«counts» = basis_vector(0) - «geometric»",
+		}, func(arg *Argument, ring comm_ring.CommRingFact[on.R], c *Member[A, on.R]) {
+			arg.Do(Simp(Fwd(vec_space.VecSubDef), Fwd(vec_space.BasisVectorDef)), Funext())
+			arg.FixAs[Nat]("n")
+			nonzero := arg.Unless(
+				arg.TermAs[Bool]("n = 0"),
+				"the unit cancels the geometric series' constant coefficient c⁰ = 1",
+				Given(func(arg *Argument, isZero Fact) {
+					arg.Show(
+						"both sides are zero",
+						ByArith(ring, c, isZero))
+				}))
+			arg.Show(
+				"at a positive index the unit vanishes and the negative power remains",
+				ByArith(ring, c, nonzero))
+		})
+		return ctx.Theorem(headline, func(
+			arg *Argument,
+			ring comm_ring.CommRingFact[on.R],
+			c *Member[A, on.R],
+		) {
+			linear := arg.TermAs[Fun[Nat, A]]("«1−cT»")
+			unit := arg.TermAs[Fun[Nat, A]]("basis_vector(0)")
+			geometric := arg.TermAs[Fun[Nat, A]]("«geometric»")
+			powers := comm_monoid.PowIn.Read(comm_ring.MulMonoidOn.Read(ring))
+			coefficients := arg.Have(
+				"the coefficients of the unit, of the geometric series and of 1 − cT lie in the ring",
+				"∀i:num. "+
+					"    basis_vector(0, i) ∈ R.carrier ∧ "+
+					"    monoid_pow(R.mul, R.one, c, i) ∈ R.carrier ∧ "+
+					"    «1−cT»(i) ∈ R.carrier",
+				arg.ForEach(func(_ *Expr[Nat]) Action {
+					return Chain(Simp(Fwd(vec_space.VecSubDef), Fwd(vec_space.VecScalarMulDef)), By(
+						c,
+						powers,
+						polynomial.BasisVectorOver.Read(ring).At(arg.TermAs[Nat]("0")),
+						polynomial.BasisVectorOver.Read(ring).At(arg.TermAs[Nat]("1")),
+						polynomial.PolynomialOverDef,
+						comm_ring.MulIn.Read(ring),
+						comm_ring.SubIn.Read(ring)))
+				}))
+			arg.Do(Simp(Fwd(RecurrenceEuler), Fwd(eulerLinear)))
+			arg.Show(
+				"read as an Euler equation, the clauses of 1 − cT and its counts",
+				SplitConjAll(
+					Case(
+						"the constant coefficient of 1 − cT is one",
+						Simp(Fwd(vec_space.VecSubDef), Fwd(vec_space.VecScalarMulDef), Fwd(vec_space.BasisVectorDef)),
+						ByArith(ring, c)),
+					Case(
+						"the counting sequence starts at zero",
+						Basic()),
+					Case(
+						"the coefficients of 1 − cT lie in the ring",
+						By(coefficients)),
+					Case(
+						"and so do the counts, zero and the negative powers of c",
+						By(c, powers, comm_ring.ZeroIn.Read(ring), comm_ring.NegIn.Read(ring))),
+					Case(
+						"the counts are one less the geometric series, which inverts 1 − cT",
+						Simp(Fwd(counts)),
+						By(
+							coefficients,
+							GeometricSeriesInverse.Read(ring).At(c),
+							polynomial.PolynomialMulSubLeft.Read(ring).At(unit, geometric, linear),
+							polynomial.PolynomialOneMul.Read(ring).At(linear),
+							polynomial.PolynomialMulComm.Read(ring).At(geometric, linear))),
+				))
+		})
 	}),
 })}
 

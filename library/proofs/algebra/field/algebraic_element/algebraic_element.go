@@ -27,7 +27,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
@@ -770,7 +769,7 @@ var MinimalPolynomialIrreducible = minimalPolynomialIrreducibleThm{family.Add(re
 							rNonzero,
 							qOverL,
 							rOverL,
-							polynomial.DegreeMul.Read(integral_domain.FieldIntegralDomain.Read(L)).At(q, r)))
+							polynomial.DegreeMul.Read(field.FieldIntegralDomain.Read(L)).At(q, r)))
 					vanishes := b.Have(
 						"q(a) r(a) = (q r)(a) = μ(a) = zero",
 						"polynomial_eval(q, a) * polynomial_eval(r, a) = L.zero",
@@ -874,7 +873,7 @@ var MinimalPolynomialUnique = minimalPolynomialUniqueThm{family.Add(registry.Pro
 			pNonzero := arg.Have(
 				"p is nonzero, being monic",
 				"p ≠ vec_zero",
-				By(pMonic, polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(L)).At(p)))
+				By(pMonic, polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(L)).At(p)))
 			algebraic := arg.Have(
 				"the nonzero polynomial p vanishes at a, so a is algebraic over K",
 				"algebraic_over(L, K, a)",
@@ -948,12 +947,12 @@ var MinimalPolynomialUnique = minimalPolynomialUniqueThm{family.Add(registry.Pro
 				"polynomial_degree(p) = polynomial_degree(minimal_polynomial(L, K, a)) + polynomial_degree(s)",
 				By(
 					μMonic,
-					polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(L)).At(μ),
+					polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(L)).At(μ),
 					sNonzero,
 					μOver,
 					sOver,
 					factorization,
-					polynomial.DegreeMul.Read(integral_domain.FieldIntegralDomain.Read(fieldK)).At(μ, s)))
+					polynomial.DegreeMul.Read(field.FieldIntegralDomain.Read(fieldK)).At(μ, s)))
 			leading := arg.Have(
 				"the leading coefficient of p is the product of the factors' leading coefficients",
 				"p(polynomial_degree(minimal_polynomial(L, K, a)) + polynomial_degree(s)) = "+
@@ -2745,7 +2744,7 @@ var AdjoinPowerBasis = adjoinPowerBasisThm{family.Add(registry.ProofEntry{
 							pOver,
 							μOver,
 							μMonic,
-							polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(L)).At(μ),
+							polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(L)).At(μ),
 							polynomial_division.DivisionExists.Read(fieldK).At(p, μ)))
 					parts := b.Conjuncts(
 						division,

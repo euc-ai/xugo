@@ -41,6 +41,12 @@ var family = registry.NewFamily(
 	{Name: "covers", Text: "curve_etale_coverage(F, t, A₀, A₁)"},
 	// The map of the inverse of a permutation p of the field.
 	{Name: "τ", Text: "permutation_map(permutation_inverse(p))"},
+	// An automorphism of the separable closure of the geometric function field that maps each
+	// geometric chart onto itself.
+	{Name: "chartAutomorphism", Text: "λp:permutation(A). " +
+		"    p ∈ field_automorphisms(X.ambient, ∅, separable_closure(X.ambient, «geometricField»)) ∧ " +
+		"    image(permutation_map(p), «geometricChart0») = «geometricChart0» ∧ " +
+		"    image(permutation_map(p), «geometricChart1») = «geometricChart1»"},
 })
 
 // ChapterAbbrev is the chapter's table as the chapters that read under

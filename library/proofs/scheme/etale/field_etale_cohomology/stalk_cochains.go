@@ -137,15 +137,6 @@ var fieldEtaleShortExactStalks = fieldEtaleShortExactStalksThm{family.Add(regist
 				"    λx:bool. field_etale_lifts(M, K), "+
 				"    λx:bool. field_etale_push)",
 			BySets(ambient, point, At(field_etale_site.FieldEtaleConservative, M, K, X)))
-		parts := a.Conjuncts(
-			a.Unfolded(exact, site.SiteShortExactDef),
-			"left sheaf",
-			"middle sheaf",
-			"right sheaf",
-			"left sheaf map",
-			"right sheaf map",
-			"objectwise injectivity and middle exactness",
-			"local surjectivity")
 		stalks := a.Have(
 			"the stalk sequence at the point is exact",
 			"∀x:bool. x ∈ {⊤} ⇒ short_exact_modules(R, «stalk», «targetStalk», «thirdStalk», «map», «project»)",
@@ -153,11 +144,11 @@ var fieldEtaleShortExactStalks = fieldEtaleShortExactStalksThm{family.Add(regist
 				coverage,
 				conservative,
 				exact,
-				parts[0],
-				parts[1],
-				parts[2],
-				parts[3],
-				parts[4],
+				site.ShortExactSubSheaf.Read(exact),
+				site.ShortExactSheaf.Read(exact),
+				site.ShortExactQuotientSheaf.Read(exact),
+				site.ShortExactInclusion.Read(exact),
+				site.ShortExactProjection.Read(exact),
 				site_points.ExactIffStalks.At(R, C, J, X, lifts, push, F, res, G, rest, T, rt, f, p)))
 		a.Show(
 			"the point is the sole member of the family",
@@ -288,28 +279,10 @@ var fieldEtaleAbsoluteShortExact = fieldEtaleAbsoluteShortExactThm{family.Add(re
 			"site_stalk_action(field_etale_lift_action)")
 		i := a.TermAs[Fun[fieldStalkValue, TargetStalk]]("«map»")
 		q := a.TermAs[Fun[TargetStalk, ThirdStalk]]("«project»")
-		parts := a.Conjuncts(
-			a.Unfolded(exact, site.SiteShortExactDef),
-			"F is a sheaf",
-			"G is a sheaf",
-			"T is a sheaf",
-			"f is a map of sheaves",
-			"p is a map of sheaves",
-			"f is one-to-one and the sections are exact at G",
-			"p is locally onto")
-		presheaves := a.Conjuncts(
-			a.Have(
-				"the three sheaves are presheaves of modules",
-				"module_site_presheaf(R, field_etale_site(M, K), F, res) ∧ "+
-					"module_site_presheaf(R, field_etale_site(M, K), G, rest) ∧ "+
-					"module_site_presheaf(R, field_etale_site(M, K), T, rt)",
-				By(
-					a.Unfolded(parts[0], site.ModuleSiteSheafDef),
-					a.Unfolded(parts[1], site.ModuleSiteSheafDef),
-					a.Unfolded(parts[2], site.ModuleSiteSheafDef))),
-			"F is a presheaf",
-			"G is a presheaf",
-			"T is a presheaf")
+		middle := site.ShortExactSheaf.Read(exact)
+		presheafF := site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(exact)).AsFact()
+		presheafG := site.ModuleSheafPresheaf.Read(middle).AsFact()
+		presheafT := site.ModuleSheafPresheaf.Read(site.ShortExactQuotientSheaf.Read(exact)).AsFact()
 		subE := a.Have(
 			"E is a subfield of M",
 			"subfield(M, E)",
@@ -327,9 +300,9 @@ var fieldEtaleAbsoluteShortExact = fieldEtaleAbsoluteShortExactThm{family.Add(re
 				ambient,
 				closed,
 				base,
-				presheaves[0],
-				presheaves[1],
-				parts[3],
+				presheafF,
+				presheafG,
+				site.ShortExactInclusion.Read(exact),
 				eo,
 				At(fieldEtaleAbsoluteStalkMap, M, K, R, F, res, G, rest, f, E)))
 		right := a.Have(
@@ -345,9 +318,9 @@ var fieldEtaleAbsoluteShortExact = fieldEtaleAbsoluteShortExactThm{family.Add(re
 				ambient,
 				closed,
 				base,
-				presheaves[1],
-				presheaves[2],
-				parts[4],
+				presheafG,
+				presheafT,
+				site.ShortExactProjection.Read(exact),
 				eo,
 				At(fieldEtaleAbsoluteStalkMap, M, K, R, G, rest, T, rt, p, E)))
 		stalks := a.Have(
@@ -362,7 +335,7 @@ var fieldEtaleAbsoluteShortExact = fieldEtaleAbsoluteShortExactThm{family.Add(re
 		discrete := a.Have(
 			"the Galois action on the stalk of G is discrete",
 			"galois_discrete(M, E, «targetStalk», site_stalk_action(field_etale_lift_action))",
-			By(ambient, closed, base, parts[1], eo, At(fieldEtaleStalkDiscrete, M, K, R, G, rest, E)))
+			By(ambient, closed, base, middle, eo, At(fieldEtaleStalkDiscrete, M, K, R, G, rest, E)))
 		a.Show(
 			"a short exact sequence of modules with a discrete middle term",
 			By(
@@ -441,10 +414,7 @@ var fieldEtaleAbsoluteZeroSections = fieldEtaleAbsoluteZeroSectionsThm{family.Ad
 		germ := a.TermAs[Fun[D, fieldStalkValue]]("«germE»")
 		eval := a.TermAs[Fun[Set[Cochain], fieldStalkValue]]("induced_map(«eval»)")
 		unEval := a.TermAs[Fun[fieldStalkValue, Set[Cochain]]]("«unEval»")
-		presheaf := a.Have(
-			"the sheaf is a module presheaf",
-			"module_site_presheaf(R, field_etale_site(M, K), F, res)",
-			By(a.Unfolded(sheaf, site.ModuleSiteSheafDef)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf).AsFact()
 		subfield := a.Have(
 			"the object E is a subfield of M",
 			"subfield(M, E)",
@@ -616,14 +586,8 @@ var fieldEtaleAbsoluteZeroSectionsNaturality = fieldEtaleAbsoluteZeroSectionsNat
 			"the inclusion of E is a lift",
 			"«inclusion of»(E) ∈ field_etale_lifts(M, K, E)",
 			By(ambient, base, obj, field_etale_site.FieldEtaleInclusionLift.Read(ambient).At(K, E)))
-		from := a.Have(
-			"the source sheaf is a module presheaf",
-			"module_site_presheaf(R, field_etale_site(M, K), F, res)",
-			By(a.Unfolded(source, site.ModuleSiteSheafDef)))
-		to := a.Have(
-			"the target sheaf is a module presheaf",
-			"module_site_presheaf(R, field_etale_site(M, K), G, rest)",
-			By(a.Unfolded(target, site.ModuleSiteSheafDef)))
+		from := site.ModuleSheafPresheaf.Read(source).AsFact()
+		to := site.ModuleSheafPresheaf.Read(target).AsFact()
 		germs := a.Have(
 			"the stalk map on the inclusion lift is the germ of the mapped section",
 			"«map»(«germE»(s)) = «targetGermE»(f(E, s))",
@@ -768,11 +732,10 @@ var fieldEtaleAbsoluteZeroSectionsNaturality = fieldEtaleAbsoluteZeroSectionsNat
 		fibreMap := a.Have(
 			"the map of sheaves is linear on the sections over E",
 			"module_homomorphism(R, F(E), G(E), f(E))",
-			By(obj, sheafMap, site.SiteSheafMapDef.At(R, C, F, res, G, rest, f)))
+			By(obj, site.SheafMapLinear.Read(sheafMap).AsFact().At(E)))
 		H0map := a.Have(
 			"the map of degree-zero cohomology is linear",
 			"module_homomorphism(R, «Hzero», «targetHzero», «mapZero»)",
-			Simp(Fwd(cochain_complex.CohomologyModuleDef)),
 			By(sourceComplex, targetComplex, maps, cochain_complex.CohomologyMapHom.At(R, Q, T, cochains, n)))
 		sourceGerm := a.TermAs[Fun[D, fieldStalkValue]]("«germE»")
 		targetGerm := a.TermAs[Fun[targetSection, TargetValue]]("«targetGermE»")
@@ -869,11 +832,11 @@ var fieldEtaleAbsoluteZeroSectionsNaturality = fieldEtaleAbsoluteZeroSectionsNat
 				fromValue := b.Have(
 					"source evaluation sends the inverse lift back to the germ",
 					"induced_map(«eval», «unEval»(«germE»(s))) = «germE»(s)",
-					By(Normalized, sourceInverse))
+					By(sourceInverse))
 				toValue := b.Have(
 					"target evaluation sends the inverse lift back to the germ",
 					"induced_map(«targetEval», «targetUnEval»(«targetGermE»(f(E,s)))) = «targetGermE»(f(E,s))",
-					By(Normalized, targetInverse))
+					By(targetInverse))
 				fromEvaluation := b.Have(
 					"evaluating the source comparison gives the germ of s",
 					"induced_map(«eval», «zeroCompare»(s)) = «germE»(s)",
@@ -1006,15 +969,9 @@ var fieldEtaleAbsoluteTransportExactness = fieldEtaleAbsoluteTransportExactnessT
 				closed,
 				base,
 				At(field_etale_site.FieldEtaleCoverageOn, M, K),
-				site.CoverageDef.At(C, J)))
-		from := a.Have(
-			"the source sheaf is a module presheaf",
-			"module_site_presheaf(R,field_etale_site(M, K),F,res)",
-			By(a.Unfolded(source, site.ModuleSiteSheafDef)))
-		to := a.Have(
-			"the target sheaf is a module presheaf",
-			"module_site_presheaf(R,field_etale_site(M, K),G,rest)",
-			By(a.Unfolded(target, site.ModuleSiteSheafDef)))
+				site.CoverageCategory.At(C, J)))
+		from := site.ModuleSheafPresheaf.Read(source).AsFact()
+		to := site.ModuleSheafPresheaf.Read(target).AsFact()
 		iso := a.Have(
 			"the map of stalks is an isomorphism",
 			"module_isomorphism(R,«stalk»,«targetStalk»,«map»)",
@@ -1463,10 +1420,7 @@ var fieldEtaleLevelVanishing = fieldEtaleLevelVanishingThm{family.Add(registry.P
 				lo,
 				field_etale_site.FieldEtaleObjectIff.At(M, K, E),
 				field_etale_site.FieldEtaleObjectIff.At(M, K, L)))
-		presheaf := a.Have(
-			"the sheaf is a presheaf of modules",
-			"module_site_presheaf(R, field_etale_site(M, K), F, res)",
-			By(a.Unfolded(sheaf, site.ModuleSiteSheafDef)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf).AsFact()
 		cosets := a.Conjuncts(
 			a.Have(
 				"the automorphisms fixing L are normal, with quotient Gal(L/E) by restriction",
@@ -1548,7 +1502,7 @@ var fieldEtaleLevelVanishing = fieldEtaleLevelVanishingThm{family.Add(registry.P
 				"    «stalk».carrier, "+
 				"    site_stalk_action(field_etale_lift_action))",
 			Simp(Fwd(group_module.GroupInvariantsDef), Fwd(group.RestrictGroupDef), Fwd(group.GroupCarrierDef)),
-			BySets(field_automorphism.GaloisGroupCarrier.At(M, L, S)))
+			BySets())
 		isoFixed := a.Have(
 			"the germ map at the inclusion of L is an isomorphism onto the fixed germs",
 			"module_isomorphism(R, F(L), «fixedPart», «germ»(L, «inclusion of»(L)))",
@@ -1567,7 +1521,6 @@ var fieldEtaleLevelVanishing = fieldEtaleLevelVanishingThm{family.Add(registry.P
 			"the separable closure of E is a subfield containing L",
 			"subfield(M, separable_closure(M, E)) ∧ L ⊆ separable_closure(M, E)",
 			By(
-				Normalized,
 				ambient,
 				closed,
 				base,
@@ -1805,10 +1758,7 @@ var fieldEtaleCechAcyclicGalois = fieldEtaleCechAcyclicGaloisThm{family.Add(regi
 		type Cochain = Fun[Fun[Nat, Permutation[A]], D]
 		M := a.TermAs[FieldOps[A]]("M")
 		C := a.TermAs[category.CategoryOps[Set[A], fieldEtaleArrow]]("field_etale_site(M, K)")
-		presheaf := a.Have(
-			"the sheaf is a module presheaf",
-			"module_site_presheaf(R, field_etale_site(M, K), F, res)",
-			By(a.Unfolded(sheaf, site.ModuleSiteSheafDef)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf).AsFact()
 		exact := a.Have(
 			"the group complex is exact at each finite Galois level",
 			Statement{

@@ -6,11 +6,11 @@
 // quotient, the product of two modules with its two inclusions and first
 // projection, maps out of a quotient (a linear relation between
 // representatives, an isomorphism passing to the quotients, the factor
-// theorem), bilinear maps, and module isomorphisms — the inverse, the
-// composite, a map agreeing with one, a one-to-one map onto its image, the
-// isomorphic modules one witnesses, the first isomorphism theorem. A
-// homomorphism includes both module structures, each held in a record. The
-// kernel is the additive group's, group_kernel.
+// theorem), bilinear maps, and module isomorphisms — the identity, the
+// inverse, the composite, a map agreeing with one, a one-to-one map onto
+// its image, the isomorphic modules one witnesses, the first isomorphism
+// theorem. A homomorphism includes both module structures, each held in a
+// record. The kernel is the additive group's, group_kernel.
 
 package module_homomorphism
 
@@ -2784,6 +2784,28 @@ var ModuleIsomorphismDef = moduleIsomorphismDefThm{family.Define(registry.DefEnt
 	Deps: []registry.EntryLike{ModuleHomomorphismDef},
 })}
 
+// IsomorphismIdentity — the identity map of an R-module is an isomorphism of
+// the module onto itself: it is a homomorphism, it separates the vectors, and
+// every vector is its own image.
+var IsomorphismIdentity = isomorphismIdentityThm{family.Add(registry.ProofEntry{
+	Name: "IsomorphismIdentity",
+	Key:  "prop_72fad07457b3aea6",
+	Build: family.Theorem(Statement{
+		Binders:    "∀R:ring_ops(A). ∀M:module_ops(A, B).",
+		Hypotheses: []string{"module_on(R, M)"},
+		Conclusion: "module_isomorphism(R, M, M, identity_map)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		M *Expr[ModuleOps[A, B]],
+		moduleOn module.ModuleFact[on.R, on.M],
+	) {
+		a.Show(
+			"linear, injective, and onto the carrier",
+			By(moduleOn, ModuleIsomorphismDef, HomIdentity, functions.IdentityInjective, set_image.ImageI))
+	}),
+})}
+
 // IsomorphismInverse — apply the original map to sums and scalar multiples,
 // then recover them with its left inverse.
 var IsomorphismInverse = isomorphismInverseThm{family.Add(registry.ProofEntry{
@@ -3346,6 +3368,46 @@ var ZeroKernelInjective = zeroKernelInjectiveThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// KernelComposeInjective — a map f from a set s into N, followed by a
+// homomorphism g : N → L one-to-one on N, has the kernel of f: g sends only
+// the zero of N to the zero of L, so g(f(x)) is zero exactly when f(x) is.
+var KernelComposeInjective = kernelComposeInjectiveThm{family.Add(registry.ProofEntry{
+	Name: "KernelComposeInjective",
+	Key:  "prop_e6a5a464b8adc8bc",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). " +
+			"∀N:module_ops(A, C). " +
+			"∀L:module_ops(A, D). " +
+			"∀s:set(B). " +
+			"∀f:(B → C). " +
+			"∀g:(C → D).",
+		Hypotheses: []string{
+			"∀u:B. u ∈ s ⇒ f(u) ∈ N.carrier",
+			"module_homomorphism(R, N, L, g)",
+			"injective_on(N.carrier, g)",
+		},
+		Conclusion: "group_kernel(L.zero, s, g ∘ f) = group_kernel(N.zero, s, f)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		N *Expr[ModuleOps[A, C]],
+		L *Expr[ModuleOps[A, D]],
+		s *Expr[Set[B]],
+		f *Arrow[B, C],
+		g *Arrow[C, D],
+		into, hom, injective Fact,
+	) {
+		trivial := a.Have(
+			"g sends only the zero of N to the zero of L",
+			"group_kernel(L.zero, N.carrier, g) = {N.zero}",
+			By(injective, KernelTrivialIffInjective.Read(hom)))
+		a.Show(
+			"a point of s lies in either kernel exactly when f sends it into the kernel of g",
+			Simp(Fwd(group_homomorphism.GroupKernelDef), Fwd(functions.ComposeApply)),
+			BySets(into, trivial, group_homomorphism.InKernel))
+	}),
+})}
+
 // AnnihilationPullback — a scalar that kills every vector of N kills every
 // vector of a module that embeds in N: f carries r·x to r·f(x), which is
 // zero, as it carries zero to zero, and f is one-to-one on M.
@@ -3465,4 +3527,36 @@ var FirstIsomorphism = firstIsomorphismThm{family.Add(registry.ProofEntry{
 					"onto the image, the induced map is an isomorphism",
 				By(ModuleIsomorphismDef, intoImage, oneToOne, onto))
 		}),
+})}
+
+// ZeroMapHom — the map sending everything to zero is a homomorphism of
+// modules: zero lies in the target and is its own sum and its own multiples.
+var ZeroMapHom = zeroMapHomThm{family.Add(registry.ProofEntry{
+	Name: "ZeroMapHom",
+	Key:  "prop_63869adc5d8e32dd",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀M:module_ops(A, B). ∀N:module_ops(A, C).",
+		Hypotheses: []string{
+			"module_on(R, M)",
+			"module_on(R, N)",
+		},
+		Conclusion: "module_homomorphism(R, M, N, λu:B. N.zero)",
+	}, func(
+		a *Argument,
+		R *Expr[module_record.RingOps[A]],
+		M *Expr[module_record.ModuleOps[A, B]],
+		N *Expr[module_record.ModuleOps[A, C]],
+		source, target Fact,
+	) {
+		additive := module.AddMonoidOn.Read(target)
+		a.Show(
+			"zero lies in N, is its own sum and every multiple of it",
+			Simp(Fwd(ModuleHomomorphismDef)),
+			By(
+				source,
+				target,
+				comm_monoid.IdentityIn.Read(additive),
+				comm_monoid.LeftIdentityOn.Read(additive),
+				module.SmulZero.Read(target)))
+	}),
 })}

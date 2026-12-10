@@ -152,6 +152,24 @@ var MapPrepend = mapPrependThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
+// EntrywisePrepend — applying f to every entry of a list with x put in
+// front is putting f(x) in front of the entrywise image of the list: at 0
+// both read f(x), and past 0 both read f at the list one place back.
+var EntrywisePrepend = entrywisePrependThm{family.Add(registry.ProofEntry{
+	Name: "EntrywisePrepend",
+	Key:  "prop_3c026a799f650083",
+	Build: family.Theorem("∀f:(A → B). ∀x:A. ∀t:(num → A). "+
+		"    (λj:num. f(family_cons(x, t, j))) = family_cons(f(x), λj:num. f(t(j)))",
+		func(a *Argument, f *Arrow[A, B], x *Expr[A], t *Arrow[Nat, A]) {
+			a.Show(
+				"at 0 both read f(x), and past 0 both read f at the list one place back",
+				Funext(),
+				Simp(Fwd(PrependEntries)),
+				CondRewrite(),
+				Basic())
+		}),
+})}
+
 // MapTail — the map commutes with the tail: the tail of the image at
 // length n + 1 is the image of the tail at length n.
 var MapTail = mapTailThm{family.Add(registry.ProofEntry{
@@ -467,4 +485,19 @@ var TakeBeforeDelete = takeBeforeDeleteThm{family.Add(registry.ProofEntry{
 			CondRewrite(),
 			ByArith(order))
 	}),
+})}
+
+// EntrywiseDelete — deleting an entry of the entrywise image of a list is
+// the entrywise image of the list with that entry deleted: both read the
+// list at the same index.
+var EntrywiseDelete = entrywiseDeleteThm{family.Add(registry.ProofEntry{
+	Name: "EntrywiseDelete",
+	Key:  "prop_bf222d0bc8201f53",
+	Build: family.Theorem("∀f:(A → B). ∀i:num. ∀t:(num → A). "+
+		"    tuple_delete(i, λj:num. f(t(j))) = (λj:num. f(tuple_delete(i, t, j)))",
+		func(a *Argument, f *Arrow[A, B], i *Expr[Nat], t *Arrow[Nat, A]) {
+			a.Show(
+				"both read the list at j below i and at j + 1 from i on",
+				Unfold(TupleDeleteDef))
+		}),
 })}

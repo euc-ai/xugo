@@ -3,7 +3,10 @@
 // augmentation, restricting a section over U along the composite of each
 // tuple, is a cocycle; and for a sheaf on a covering family it is an
 // isomorphism of the sections over U onto the 0-cocycles: separation makes
-// it injective and gluing onto.
+// it injective and gluing onto. The class of a section is the class of its
+// augmentation, and for a sheaf on a covering family it identifies the
+// sections over U with the Čech cohomology of degree 0, naturally in maps of
+// presheaves.
 
 package cech_complex
 
@@ -17,6 +20,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/carrier"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
@@ -86,10 +90,7 @@ var CechZeroDifferentialFormula = cechZeroDifferentialFormulaThm{family.Add(regi
 			"module_on(R, «sections»)",
 			By(
 				tuple,
-				b.Have(
-					"the base is a category",
-					"category(C)",
-					By(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef)),
+				site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)),
 				OverlapSourceObject.At(C, S, one, t),
 				site.ModulePresheafModule.Read(presheaf)))
 		successor := b.Have(
@@ -115,6 +116,7 @@ var CechZeroDifferentialFormula = cechZeroDifferentialFormulaThm{family.Add(regi
 			"the terms are the second face and minus the first face",
 			"«summands»(0) = α(overlap_delete(t, 0)) ∧ «summands»(1) = «sections».neg(α(overlap_delete(t, 1)))",
 			By(
+				Normalized,
 				values,
 				b.Have(
 					"the two signs are one and minus one",
@@ -147,13 +149,11 @@ var CechZeroDifferentialFormula = cechZeroDifferentialFormulaThm{family.Add(regi
 						set_order.SubsetRefl.At(singleton))),
 				At(finite_sum.ModuleSumInsert.Read(monoid), singleton, one, summands),
 				finite_set.FiniteSing.At(zero),
-				set_basic.InSing,
 				nat_arith.OneNotZero))
 		b.Show(
 			"the differential is the alternating sum over the two faces",
 			Simp(
-				Fwd(SiteCechComplexDef),
-				Fwd(chain_complex.ComplexDifferentialDef),
+				Fwd(SiteCechComplexDifferential),
 				Fwd(SiteCechDifferentialDef),
 				Fwd(successor),
 				Fwd(tuple),
@@ -203,10 +203,7 @@ var cechZeroDifferential = cechZeroDifferentialThm{family.Add(registry.ProofEntr
 			"module_on(R, «sections»)",
 			By(
 				tuple,
-				b.Have(
-					"the base is a category",
-					"category(C)",
-					By(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef)),
+				site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)),
 				OverlapSourceObject.At(C, S, one, t),
 				site.ModulePresheafModule.Read(presheaf)))
 		values := b.Have(
@@ -261,11 +258,6 @@ var cechZeroCocycle = cechZeroCocycleThm{family.Add(registry.ProofEntry{
 		res *Arrow2[M, D, D], S *Expr[Set[M]], α *Arrow[overlapTuple, D], presheaf Fact) {
 		Q := b.TermAs[chain_complex.ComplexOps[B, Fun[overlapTuple, D]]]("«complex»")
 		zero := b.Ctx().Nat(0)
-		term := b.Have(
-			"the degree-zero terms are the natural cochains",
-			"«complex».terms(0) = site_cech_terms(C, F, res, S, 0)",
-			Simp(Fwd(SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
-			Refl())
 		zeros := b.Have(
 			"the zero cochain is the coordinate zero function",
 			"«complex».zero = (λt:prod(num, num → prod(M, M)). F(overlap_source(C, t)).zero)",
@@ -282,7 +274,7 @@ var cechZeroCocycle = cechZeroCocycleThm{family.Add(registry.ProofEntry{
 				rules := c.Have(
 					"the cochain is in degree zero and its differential is zero",
 					"α ∈ site_cech_terms(C, F, res, S, 0) ∧ «complex».d(0, α) = «complex».zero",
-					BySets(closed, cochain_complex.CocyclesDef.At(Q, zero), term))
+					BySets(closed, cochain_complex.CocyclesDef.At(Q, zero)))
 				parts := c.Conjuncts(
 					rules,
 					"degree-zero membership",
@@ -338,18 +330,13 @@ var cechZeroCocycle = cechZeroCocycleThm{family.Add(registry.ProofEntry{
 									ByArith())
 								e.Show(
 									"the differential is normalized to zero",
-									Simp(
-										Fwd(SiteCechComplexDef),
-										Fwd(chain_complex.ComplexDifferentialDef),
-										Fwd(SiteCechDifferentialDef),
-										Fwd(zeroPlusOne),
-										Fwd(off)),
+									Simp(Fwd(SiteCechComplexDifferential), Fwd(SiteCechDifferentialDef), Fwd(zeroPlusOne), Fwd(off)),
 									By(zeros))
 							})
 					}))
 				c.Show(
 					"α belongs to the cocycles",
-					BySets(cochain_complex.CocyclesDef.At(Q, zero), term, parts[0], differential))
+					BySets(cochain_complex.CocyclesDef.At(Q, zero), parts[0], differential))
 			})
 	}),
 })}
@@ -386,7 +373,12 @@ var zeroFaceComposite = zeroFaceCompositeThm{family.Add(registry.ProofEntry{
 			ByArith())
 		b.Show(
 			"the composite of either face is the composite of its retained entry",
-			Simp(Fwd(OverlapDeleteDef), Fwd(pairs.Snd), Fwd(degree)),
+			Simp(
+				Fwd(OverlapDeleteDef),
+				Fwd(carrier.TupleTakeDef),
+				Fwd(carrier.TupleDeleteDef),
+				Fwd(pairs.Snd),
+				Fwd(degree)),
 			By(small, composite.At(b.Ctx().Nat(1))))
 	}),
 })}
@@ -473,13 +465,8 @@ var CechAugmentationCocycle = cechAugmentationCocycleThm{family.Add(registry.Pro
 		s *Expr[D],
 		presheaf, inMorphisms, intoU, section Fact,
 	) {
-		sections := b.Conjuncts(
-			b.Unfolded(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef),
-			"C is a category",
-			"restrictions carry sections",
-			"restrictions along identities",
-			"restrictions along composites")
-		isCategory := sections[0]
+		sections := site.ReadPresheaf(b, site.ModulePresheafSets.Read(presheaf).AsFact())
+		isCategory := sections.Category
 		aug := b.TermAs[Fun[overlapTuple, D]]("«aug»")
 		eval := b.Have(
 			"on the tuples the augmentation reads a restriction",
@@ -512,7 +499,7 @@ var CechAugmentationCocycle = cechAugmentationCocycleThm{family.Add(registry.Pro
 						inMorphisms,
 						intoU,
 						zeroTupleComposite.At(C, U, S, t),
-						sections[1].At(c.TermAs[M]("«composite»(t)"), s)))
+						sections.Carry.At(c.TermAs[M]("«composite»(t)"), s)))
 			}))
 		offTuples := b.Have(
 			"values off the tuples are the coordinate zero",
@@ -557,10 +544,9 @@ var CechAugmentationCocycle = cechAugmentationCocycleThm{family.Add(registry.Pro
 					"«composite»(overlap_pull(C, t, h)) = C.compose(«composite»(t), h)",
 					c.Have(
 						"the pulled tuple reads the composite leg at zero",
-						"overlap_pull(C, t, h) = "+
-							"(0, λj:num. COND(j = 0, (fst(snd(t, 0)), C.compose(snd(snd(t, 0)), h)), junk))",
+						"overlap_pull(C, t, h) = «single»((fst(snd(t, 0)), C.compose(snd(snd(t, 0)), h)))",
 						By(arrow, OverlapZeroTupleCoordinates.At(C, S, t), OverlapZeroTuplePrecompose.At(C, f, g, h))).Rw(),
-					Simp(Fwd(pairs.Fst), Fwd(pairs.Snd)),
+					Simp(Fwd(pairs.Fst), Fwd(pairs.Snd), Fwd(carrier.SingleEntry)),
 					By(arrow, entries, category.Assoc.Read(isCategory).AsFact().At(h, g, f)))
 				c.Show(
 					"restriction along a composite is restriction in two steps",
@@ -575,7 +561,7 @@ var CechAugmentationCocycle = cechAugmentationCocycleThm{family.Add(registry.Pro
 						zeroTupleComposite.At(C, U, S, t),
 						eval.At(t),
 						eval.At(pulled),
-						sections[3].At(h, c.TermAs[M]("«composite»(t)"), s)))
+						sections.TwoSteps.At(h, c.TermAs[M]("«composite»(t)"), s)))
 			}))
 		faces := b.Have(
 			"the two faces of a tuple of degree one have one composite",
@@ -619,7 +605,7 @@ var CechAugmentationCocycle = cechAugmentationCocycleThm{family.Add(registry.Pro
 // member at its identity tuple.
 var cechAugmentationIdentity = cechAugmentationIdentityThm{family.Add(registry.ProofEntry{
 	Name: "cechAugmentationIdentity",
-	Key:  "prop_ea55109f2e41f8e1",
+	Key:  "prop_ff550820e31ed52e",
 	Build: family.Theorem(Statement{
 		Binders: "∀C:category_ops(A, M). " +
 			"∀F:(A → module_ops(B, D)). " +
@@ -628,10 +614,7 @@ var cechAugmentationIdentity = cechAugmentationIdentityThm{family.Add(registry.P
 			"∀f:M. " +
 			"∀s:D.",
 		Hypotheses: []string{"category(C)", "S ⊆ C.morphisms", "f ∈ S"},
-		Conclusion: "site_cech_augmentation(C, F, res, S, s, «tuple») = res(f, s)",
-		Abbrev: Abbrev{
-			{Name: "tuple", Text: "(0, λj:num. COND(j = 0, (f, C.identity(C.source(f))), junk))"},
-		},
+		Conclusion: "site_cech_augmentation(C, F, res, S, s, «identity tuple»(f)) = res(f, s)",
 	}, func(
 		b *Argument,
 		C *Expr[CategoryOps[A, M]],
@@ -660,7 +643,7 @@ var cechAugmentationIdentity = cechAugmentationIdentityThm{family.Add(registry.P
 		id := b.TermAs[M]("C.identity(C.source(f))")
 		valid := b.Have(
 			"the identity tuple lies in degree zero",
-			"«tuple» ∈ overlap_tuples(C, S, 0)",
+			"«identity tuple»(f) ∈ overlap_tuples(C, S, 0)",
 			By(
 				source,
 				member,
@@ -668,7 +651,12 @@ var cechAugmentationIdentity = cechAugmentationIdentityThm{family.Add(registry.P
 				ZeroOverlapTuple.At(C, S, f, id)))
 		b.Show(
 			"the composite with the identity is f",
-			Simp(Fwd(SiteCechAugmentationDef), Fwd(valid), Fwd(pairs.Fst), Fwd(pairs.Snd)),
+			Simp(
+				Fwd(SiteCechAugmentationDef),
+				Fwd(valid),
+				Fwd(pairs.Fst),
+				Fwd(pairs.Snd),
+				Fwd(carrier.SingleEntry)),
 			By(Normalized, morph, category.RightUnit.Read(siteCategory).AsFact().At(f)))
 	}),
 })}
@@ -696,8 +684,7 @@ var CechZeroGlue = cechZeroGlueThm{family.Add(registry.ProofEntry{
 		},
 		Conclusion: "∃s:D. s ∈ F(U).carrier ∧ site_cech_augmentation(C, F, res, S, s) = α",
 		Abbrev: Abbrev{
-			{Name: "tuple", Text: "λf:M. λg:M. (0, λj:num. COND(j = 0, (f, g), junk))"},
-			{Name: "sections", Text: "λf:M. α(«tuple»(f, C.identity(C.source(f))))"},
+			{Name: "sections", Text: "λf:M. α(«identity tuple»(f))"},
 		},
 	}, func(
 		b *Argument,
@@ -733,12 +720,7 @@ var CechZeroGlue = cechZeroGlueThm{family.Add(registry.ProofEntry{
 			"the carrier presheaf",
 			"separatedness",
 			"gluing")
-		restrictions := b.Conjuncts(
-			b.Unfolded(gluing[0], site.SitePresheafDef),
-			"the site category",
-			"restriction carries sections",
-			"restriction along identities",
-			"restriction along composites")
+		restrictions := site.ReadPresheaf(b, gluing[0])
 		arrows := b.Have(
 			"the arrows in S have target U",
 			"∀f:M. f ∈ S ⇒ f ∈ C.morphisms ∧ C.target(f) = U",
@@ -785,7 +767,7 @@ var CechZeroGlue = cechZeroGlueThm{family.Add(registry.ProofEntry{
 				in := c.Assume()
 				W := c.TermAs[A]("C.source(f)")
 				id := c.TermAs[M]("C.identity(C.source(f))")
-				t := c.TermAs[overlapTuple]("«tuple»(f, C.identity(C.source(f)))")
+				t := c.TermAs[overlapTuple]("«identity tuple»(f)")
 				end := c.Have(
 					"the source of the member f is an object",
 					"C.source(f) ∈ C.objects",
@@ -809,17 +791,17 @@ var CechZeroGlue = cechZeroGlueThm{family.Add(registry.ProofEntry{
 					"g ∈ C.morphisms",
 					"C.target(g) = C.source(f)",
 				},
-				Conclusion: "α(«tuple»(f, g)) = res(g, «sections»(f))",
+				Conclusion: "α(«leg tuple»(f, g)) = res(g, «sections»(f))",
 			},
 			Derive(func(c *Argument) {
 				f, g := c.FixAs[M]("f"), c.FixAs[M]("g")
 				in := c.Assume()
-				id := c.TermAs[overlapTuple]("«tuple»(f, C.identity(C.source(f)))")
+				id := c.TermAs[overlapTuple]("«identity tuple»(f)")
 				idTuple := c.Have(
 					"the tuple is pulled from the identity tuple",
-					"«tuple»(f, C.identity(C.source(f))) ∈ overlap_tuples(C, S, 0) ∧ "+
-						"overlap_source(C, «tuple»(f, C.identity(C.source(f)))) = C.source(f) ∧ "+
-						"overlap_pull(C, «tuple»(f, C.identity(C.source(f))), g) = «tuple»(f, g)",
+					"«identity tuple»(f) ∈ overlap_tuples(C, S, 0) ∧ "+
+						"overlap_source(C, «identity tuple»(f)) = C.source(f) ∧ "+
+						"overlap_pull(C, «identity tuple»(f), g) = «leg tuple»(f, g)",
 					By(in, subset, siteCategory, OverlapZeroTupleIdentityPull.At(C, S, f, g)))
 				c.Show(
 					"apply naturality to the pullback of the identity tuple",
@@ -844,13 +826,12 @@ var CechZeroGlue = cechZeroGlueThm{family.Add(registry.ProofEntry{
 			Derive(func(c *Argument) {
 				f, fPrime, g, gPrime := c.FixAs[M]("f"), c.FixAs[M]("f'"), c.FixAs[M]("g"), c.FixAs[M]("g'")
 				in := c.Assume()
-				t := c.TermAs[overlapTuple]("(1, λj:num. COND(j = 0, (f, g), COND(j = 1, (f', g'), junk)))")
+				t := c.TermAs[overlapTuple]("«edge»((f, g), (f', g'))")
 				faces := c.Have(
 					"the two pairs are the faces of a degree-one tuple",
-					"(1, λj:num. COND(j = 0, (f, g), COND(j = 1, (f', g'), junk))) ∈ overlap_tuples(C, S, 1) ∧ "+
-						"overlap_delete((1, λj:num. COND(j = 0, (f, g), COND(j = 1, (f', g'), junk))), 0) = "+
-						"«tuple»(f', g') ∧ "+
-						"overlap_delete((1, λj:num. COND(j = 0, (f, g), COND(j = 1, (f', g'), junk))), 1) = «tuple»(f, g)",
+					"«edge»((f, g), (f', g')) ∈ overlap_tuples(C, S, 1) ∧ "+
+						"overlap_delete(«edge»((f, g), (f', g')), 0) = «leg tuple»(f', g') ∧ "+
+						"overlap_delete(«edge»((f, g), (f', g')), 1) = «leg tuple»(f, g)",
 					By(in, OneOverlapTuple.At(C, S, f, fPrime, g, gPrime)))
 				c.Show(
 					"the cocycle equality compares the restrictions",
@@ -881,7 +862,7 @@ var CechZeroGlue = cechZeroGlueThm{family.Add(registry.ProofEntry{
 							f, g := d.TermAs[M]("fst(snd(t, 0))"), d.TermAs[M]("snd(snd(t, 0))")
 							data := d.Have(
 								"read the arrows of the tuple",
-								"t = «tuple»(fst(snd(t, 0)), snd(snd(t, 0))) ∧ "+
+								"t = «leg tuple»(fst(snd(t, 0)), snd(snd(t, 0))) ∧ "+
 									"fst(snd(t, 0)) ∈ S ∧ "+
 									"snd(snd(t, 0)) ∈ C.morphisms ∧ "+
 									"C.target(snd(snd(t, 0))) = C.source(fst(snd(t, 0)))",
@@ -889,7 +870,13 @@ var CechZeroGlue = cechZeroGlueThm{family.Add(registry.ProofEntry{
 							d.Show(
 								"the augmentation agrees by restriction along the composite",
 								Simp(Fwd(SiteCechAugmentationDef), Fwd(valid)),
-								By(data, parts[0], parts[1].At(f), arrows.At(f), pulled.At(f, g), restrictions[3].At(g, f, s)))
+								By(
+									data,
+									parts[0],
+									parts[1].At(f),
+									arrows.At(f),
+									pulled.At(f, g),
+									restrictions.TwoSteps.At(g, f, s)))
 						})
 					c.Otherwise(
 						"outside degree zero",
@@ -958,15 +945,8 @@ var CechZero = cechZeroThm{family.Add(registry.ProofEntry{
 			"F is a presheaf of modules",
 			"its sections are a sheaf of sets")
 		presheaf := parts[0]
-		separated := a.Conjuncts(
-			a.Unfolded(parts[1], site.SiteSheafDef),
-			"the sections are a presheaf of sets",
-			"sections agreeing on a covering family are equal",
-			"compatible families of sections glue")[1]
-		category := a.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef))
+		separated := site.SheafSeparated.Read(parts[1]).AsFact()
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
 		zero := a.Ctx().Nat(0)
 		augmentation := a.TermAs[Fun2[D, overlapTuple, D]]("«aug»")
 		sections := a.TermAs[Set[D]]("F(U).carrier")
@@ -1120,4 +1100,223 @@ var CechZero = cechZeroThm{family.Add(registry.ProofEntry{
 	}),
 	Reading: "Where the empty family covers U both sides are the zero module. " +
 		"The coverage is read only for the members of S being morphisms into U.",
+})}
+
+// CechSectionClassDef — The class in degree-0 Čech cohomology of a section:
+// the class of its augmentation.
+var CechSectionClassDef = cechSectionClassDefThm{family.Define(registry.DefEntry{
+	Name:  "CechSectionClassDef",
+	Key:   "prop_93e734ffda1d692f",
+	Const: "cech_section_class",
+	Type: "ring_ops(B) → " +
+		"category_ops(A, M) → " +
+		"(A → module_ops(B, D)) → " +
+		"(M → D → D) → " +
+		"set(M) → " +
+		"D → " +
+		"set(prod(num, num → prod(M, M)) → D)",
+	Equations: []string{
+		"∀R:ring_ops(B). ∀C:category_ops(A, M). ∀F:(A → module_ops(B, D)). ∀res:(M → D → D). ∀S:set(M). " +
+			"    cech_section_class(R, C, F, res, S) = " +
+			"    coset_map(«cech»(S).add, coboundaries(«cech»(S), 0)) ∘ site_cech_augmentation(C, F, res, S)",
+	},
+	Deps: []registry.EntryLike{SiteCechComplexDef, SiteCechAugmentationDef},
+	Reading: "A section goes to the 0-cochain of its restrictions along the composites of " +
+		"the tuples of degree 0, and that cochain to its coset modulo the coboundaries of degree " +
+		"0. It is read for a family S of morphisms into U and a section over U, where the " +
+		"augmentation is a cocycle and its coset a class of degree 0; for a sheaf on a covering " +
+		"family of U it identifies the sections over U with the Čech cohomology of degree 0.",
+})}
+
+// CechZeroSections — the sections of a sheaf of modules over U are its Čech
+// cohomology of degree 0 on a covering family of U, by the class of a
+// section: the augmentation identifies the sections with the zero cocycles
+// (CechZero), and a zero cocycle is identified with its class.
+var CechZeroSections = cechZeroSectionsThm{family.Add(registry.ProofEntry{
+	Name: "CechZeroSections",
+	Key:  "prop_98a7d59a48f51415",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀J:(A → set(set(M))). " +
+			"∀F:(A → module_ops(B, D)). " +
+			"∀res:(M → D → D). " +
+			"∀U:A. " +
+			"∀S:set(M).",
+		Hypotheses: []string{
+			"coverage(C, J)",
+			"module_site_sheaf(R, C, J, F, res)",
+			"U ∈ C.objects",
+			"S ∈ J(U)",
+		},
+		Conclusion: "module_isomorphism(R, " +
+			"    F(U), " +
+			"    cohomology_module(«cech»(S), 0), " +
+			"    cech_section_class(R, C, F, res, S))",
+		Abbrev: Abbrev{
+			{Name: "cycles", Text: "restrict_module(complex_module(«cech»(S), 0), cocycles(«cech»(S), 0))"},
+			{Name: "classes", Text: "coset_map(«cech»(S).add, coboundaries(«cech»(S), 0))"},
+		},
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[B]],
+		C *Expr[CategoryOps[A, M]],
+		J *Arrow2[A, Set[M], Bool],
+		F *Arrow[A, ModuleOps[B, D]],
+		res *Arrow2[M, D, D],
+		U *Expr[A],
+		S *Expr[Set[M]],
+		coverage, sheaf, object, covering Fact,
+	) {
+		type cochain = Fun[overlapTuple, D]
+		arrows := a.Have(
+			"the cover consists of morphisms",
+			"S ⊆ C.morphisms",
+			BySets(object, covering, site.CoverageArrows.Read(coverage)))
+		Q := a.TermAs[chain_complex.ComplexOps[B, cochain]]("«cech»(S)")
+		Z := a.TermAs[ModuleOps[B, cochain]]("«cycles»")
+		H := a.TermAs[ModuleOps[B, Set[cochain]]]("cohomology_module(«cech»(S), 0)")
+		augmentation := a.TermAs[Fun[D, cochain]]("site_cech_augmentation(C, F, res, S)")
+		classes := a.TermAs[Fun[cochain, Set[cochain]]]("«classes»")
+		complex := a.Have(
+			"the Čech cochains on S form a complex",
+			"cochain_complex(R, «cech»(S))",
+			By(site.ModuleSheafPresheaf.Read(sheaf), arrows, SiteCechComplex.At(R, C, F, res, S)))
+		augment := a.Have(
+			"the augmentation identifies the sections with the zero cocycles",
+			"module_isomorphism(R, F(U), «cycles», site_cech_augmentation(C, F, res, S))",
+			By(coverage, sheaf, object, covering, CechZero.At(R, C, J, F, res, U, S)))
+		quotient := a.Have(
+			"a zero cocycle is identified with its class",
+			"module_isomorphism(R, «cycles», cohomology_module(«cech»(S), 0), «classes»)",
+			By(complex, At(cochain_complex.CohomologyZeroCocycles, R, Q)))
+		a.Show(
+			"the class of a section is the class of its augmentation",
+			Unfold(CechSectionClassDef),
+			By(
+				augment,
+				quotient,
+				module_homomorphism.IsomorphismCompose.At(R, F.Apply(U), Z, H, augmentation, classes)))
+	}),
+})}
+
+// CechZeroSectionsNaturality — a map φ of presheaves of modules from F to G
+// commutes with the classes of sections on a covering family S of U: the
+// class of a section s of F over U goes to the class of φ(U, s). The map of
+// Čech cochains is a cochain map carrying the augmentation of s to that of
+// φ(U, s) (CechAugmentationNaturality), and a cochain map acts on the class
+// of a zero cocycle through the cocycle.
+var CechZeroSectionsNaturality = cechZeroSectionsNaturalityThm{family.Add(registry.ProofEntry{
+	Name: "CechZeroSectionsNaturality",
+	Key:  "prop_ce5f2fa17c924e38",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(B). " +
+			"∀C:category_ops(A, M). " +
+			"∀J:(A → set(set(M))). " +
+			"∀F:(A → module_ops(B, D)). " +
+			"∀res:(M → D → D). " +
+			"∀G:(A → module_ops(B, E)). " +
+			"∀rest:(M → E → E). " +
+			"∀φ:(A → D → E). " +
+			"∀U:A. " +
+			"∀S:set(M). " +
+			"∀s:D.",
+		Hypotheses: []string{
+			"coverage(C, J)",
+			"module_site_presheaf(R, C, F, res)",
+			"module_site_presheaf(R, C, G, rest)",
+			"site_sheaf_map(R, C, F, res, G, rest, φ)",
+			"U ∈ C.objects",
+			"S ∈ J(U)",
+			"s ∈ F(U).carrier",
+		},
+		Conclusion: "cohomology_map(«target», " +
+			"    λn:num. «map», " +
+			"    0, " +
+			"    cech_section_class(R, C, F, res, S, s)) = " +
+			"cech_section_class(R, C, G, rest, S, φ(U, s))",
+		Abbrev: Abbrev{
+			{Name: "target", Text: "site_cech_complex(R, C, G, rest, S)"},
+			{Name: "map", Text: "site_cech_map(C, G, S, φ)"},
+			{Name: "augmented", Text: "site_cech_augmentation(C, F, res, S, s)"},
+		},
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[B]],
+		C *Expr[CategoryOps[A, M]],
+		J *Arrow2[A, Set[M], Bool],
+		F *Arrow[A, ModuleOps[B, D]],
+		res *Arrow2[M, D, D],
+		G *Arrow[A, ModuleOps[B, E]],
+		rest *Arrow2[M, E, E],
+		φ *Arrow2[A, D, E],
+		U *Expr[A],
+		S *Expr[Set[M]],
+		s *Expr[D],
+		coverage, from, to, maps, object, covering, member Fact,
+	) {
+		type sourceCochain = Fun[overlapTuple, D]
+		type targetCochain = Fun[overlapTuple, E]
+		P := a.TermAs[chain_complex.ComplexOps[B, targetCochain]]("«target»")
+		f := a.TermAs[Fun2[Nat, sourceCochain, targetCochain]]("λn:num. «map»")
+		coveringArrows := site.CoverageArrows.Read(coverage)
+		arrows := a.Have(
+			"the cover consists of morphisms",
+			"S ⊆ C.morphisms",
+			BySets(object, covering, coveringArrows))
+		targets := a.Have(
+			"the arrows of the cover end at U",
+			"∀f:M. f ∈ S ⇒ C.target(f) = U",
+			By(object, covering, coveringArrows))
+		source := a.Have(
+			"the Čech cochains of F on S form a complex",
+			"cochain_complex(R, «cech»(S))",
+			By(from, arrows, SiteCechComplex.At(R, C, F, res, S)))
+		target := a.Have(
+			"and so do those of G",
+			"cochain_complex(R, «target»)",
+			By(to, arrows, SiteCechComplex.At(R, C, G, rest, S)))
+		cochain := a.Have(
+			"the map of Čech cochains is a cochain map",
+			"cochain_map(R, «cech»(S), «target», λn:num. «map»)",
+			By(from, to, arrows, maps, At(CechCochainMap, R, C, F, res, G, rest, S, φ)))
+		cycle := a.Have(
+			"the augmentation of s is a zero cocycle",
+			"«augmented» ∈ cocycles(«cech»(S), 0)",
+			By(from, arrows, targets, member, At(CechAugmentationCocycle, R, C, F, res, U, S, s)))
+		classes := a.Have(
+			"the class of the augmentation goes to the class of its image",
+			"cohomology_map(«target», "+
+				"    λn:num. «map», "+
+				"    0, "+
+				"    coset_map(«cech»(S).add, coboundaries(«cech»(S), 0), «augmented»)) = "+
+				"coset_map(«target».add, coboundaries(«target», 0), «map»(«augmented»))",
+			By(
+				source,
+				target,
+				cochain,
+				cycle,
+				cochain_complex.DegreeZeroClassImage.At(
+					R,
+					a.TermAs[chain_complex.ComplexOps[B, sourceCochain]]("«cech»(S)"),
+					P,
+					f,
+					a.TermAs[sourceCochain]("«augmented»"))))
+		natural := a.Have(
+			"the map sends the augmentation of s to the augmentation of its image",
+			"«map»(«augmented») = site_cech_augmentation(C, G, rest, S, φ(U, s))",
+			By(
+				coverage,
+				from,
+				to,
+				maps,
+				object,
+				covering,
+				member,
+				At(CechAugmentationNaturality, R, C, J, F, res, G, rest, φ, U, S, s)))
+		a.Show(
+			"the classes of sections are the classes of the augmentations",
+			Simp(Fwd(CechSectionClassDef), Fwd(functions.ComposeApply)),
+			By(classes, natural))
+	}),
 })}

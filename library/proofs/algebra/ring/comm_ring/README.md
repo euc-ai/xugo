@@ -121,8 +121,8 @@ The alternating signs one, −one, one, … are `alternating_sign(i)`, the
 ring's one negated i times (`group.AlternatingSignDef`), written under
 the ring with its one and negation implicit; a double complex's total
 boundary carries them on its vertical part.
-They lie in the carrier, follow the exponent law, square to one, and
-cancel in adjacent pairs.
+They lie in the carrier, follow the exponent law, square to one,
+cancel in adjacent pairs, and are the powers of −one.
 
 | member | statement |
 |---|---|
@@ -130,6 +130,7 @@ cancel in adjacent pairs.
 | `AlternatingSignAdd` | `alternating_sign(p + j) = alternating_sign(p) * alternating_sign(j)` |
 | `AlternatingSignSquare` | `alternating_sign(n) * alternating_sign(n) = R.one` |
 | `AlternatingSignSuc` | `alternating_sign(n + 1) + alternating_sign(n) = R.zero` |
+| `NegOnePowAlternatingSign` | `monoid_pow(R.mul, R.one, -R.one, n) = alternating_sign(n)` |
 
 ## The ring's numerals
 

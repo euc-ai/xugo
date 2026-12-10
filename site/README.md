@@ -9,7 +9,8 @@ them when the workflow runs. This file is not published.
   opening, eight results the corpus reaches, and the README's
   questions, each folded. Its drawing of the building is read from
   `corpus/data/families.json` when the page opens, so it is that of
-  the corpus published beside it.
+  the corpus published beside it, and each of its blocks links its
+  family's page.
 - `landmarks.html` lists the landmarks by subject, each row linking to
   the theorem's page in the corpus browser. The list is written into the
   page from `landmarks.json` (below). A row not proved outright, a
@@ -20,7 +21,8 @@ them when the workflow runs. This file is not published.
 - `architecture.html` is the account of the design, "Carriers Are All
   You Need", and `practice.html` the account of how the work proceeds.
   Each is the one copy of its document: the tree holds no Markdown of
-  either. A member they name links to its page in the corpus browser.
+  either. A member or a family they name links to its page in the
+  corpus browser.
 - `style.css` is what the pages share. Its colours are the corpus
   browser's, but for the two of the building on the front page.
 - `toc.js` is the contents column of `landmarks.html`,
@@ -46,10 +48,21 @@ from any other page, and every link the corpus browser writes to one,
 from its search, a sidebar or a node. It is the member's page as
 any member has it, with the row's words for its title and the sidebar
 written into it, so that a search engine that runs no script reads the
-theorem there. The workflow then writes `sitemap.xml`, listing these
-pages, the corpus browser's front page and the hand-written pages at the
-addresses the site serves them at, and `robots.txt`, which names it.
-Neither is a file of the tree.
+theorem there.
+
+Every family has a page of its own in the corpus browser,
+`corpus/family/<family>`, and every link to a family leads there, from
+a block of the front page's building, a hand-written page, or the
+corpus browser itself. It is the family graph with the family locked,
+with its title, its description and its sidebar written into it: the
+family's gloss, the opening of its README, the families it imports and
+those importing it, and each of its units with its gloss and its
+statement. A search engine that runs no script reads the family there,
+and through its units the whole corpus, in as many pages as it has
+families. The workflow then writes `sitemap.xml`, listing these pages,
+the landmarks' pages, the corpus browser's front page and the
+hand-written pages at the addresses the site serves them at, and
+`robots.txt`, which names it. Neither is a file of the tree.
 
 The pages are plain HTML, written by hand, but for the landmarks list,
 which `go generate ./library/landmarks` writes into both landmarks pages

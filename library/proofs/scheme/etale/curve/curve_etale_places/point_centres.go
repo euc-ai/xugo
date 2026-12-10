@@ -24,15 +24,12 @@ var ChartIdealPlace = chartIdealPlaceThm{family.Add(registry.ProofEntry{
 			"maximal_ideal(restrict_ring(field_ring(«separableField»), R), p)",
 		},
 		Conclusion: "∃O:set(A). " +
-			"    O ∈ «places» ∧ «embed» ∈ «placeLifts»(O, W) ∧ R ⊆ O ∧ p = R ∩ «nonUnits»(O)",
+			"    O ∈ «places» ∧ «embed» ∈ «placeLifts»(O, W) ∧ R ⊆ O ∧ p = R ∩ «nonUnits»(«separableField», O)",
 		Abbrev: Abbrev{
 			// The inclusion of the function field of W in the ambient field, zero off it.
 			{Name: "embed", Text: "normalize_on(etale_chart_field(«separableField», W), " +
 				"    «separableField».zero, " +
 				"    λa:A. a)"},
-			// The non-units of a subring V of the ambient field.
-			{Name: "nonUnits", Text: "λV:set(A). " +
-				"    {x:A | x ∈ V ∧ ¬ring_unit(restrict_ring(field_ring(«separableField»), V), x)}"},
 		},
 	}, func(
 		a *Argument,
@@ -42,12 +39,9 @@ var ChartIdealPlace = chartIdealPlaceThm{family.Add(registry.ProofEntry{
 		R, p *Expr[Set[A]],
 		onChart, maximal Fact,
 	) {
-		fieldRing := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		fieldRing := etale.Ring
 		ringR := a.TermAs[RingOps[A]]("restrict_ring(field_ring(«separableField»), R)")
-		ambient := a.Have(
-			"the ambient field is a field",
-			"field_on(«separableField»)",
-			By(curve_etale_objects.SeparableFieldOn.Read(curveFact)))
 		chart := a.Conjuncts(
 			a.Have(
 				"R is a subring of the ambient field holding one of the base's charts",
@@ -63,7 +57,7 @@ var ChartIdealPlace = chartIdealPlaceThm{family.Add(registry.ProofEntry{
 			"with no proper ideal of R above it")
 		O, dominating := a.UnpackAs[Set[A]](
 			GroupPremises(
-				subR, ideal[0], ideal[1], valuation_ring.ValuationRingDominates.Read(ambient).At(R, p)),
+				subR, ideal[0], ideal[1], valuation_ring.ValuationRingDominates.Read(etale.Field).At(R, p)),
 			"O")
 		place := a.Conjuncts(
 			dominating,
@@ -71,24 +65,24 @@ var ChartIdealPlace = chartIdealPlaceThm{family.Add(registry.ProofEntry{
 			"that holds R",
 			"of a nonzero member of the field or its inverse one lies in O",
 			"and no member of p is a unit of O")
-		nonUnits := a.TermAs[Set[A]]("«nonUnits»(O)")
+		nonUnits := a.TermAs[Set[A]]("«nonUnits»(«separableField», O)")
 		nonUnitIdeal := a.Conjuncts(
 			a.Unfolded(
 				a.Have(
 					"the non-units of O are a prime ideal of O",
-					"prime_ideal(restrict_ring(field_ring(«separableField»), O), «nonUnits»(O))",
-					By(place[0], place[2], Read(valuation_ring.ValuationNonUnitsPrime, ambient).At(O))),
+					"prime_ideal(restrict_ring(field_ring(«separableField»), O), «nonUnits»(«separableField», O))",
+					By(place[0], place[2], Read(valuation_ring.ValuationNonUnitsPrime, etale.Field).At(O))),
 				ring_ideal.PrimeIdealDef),
 			"the non-units of O are an ideal of O",
 			"not holding one",
 			"holding a factor of each product they hold")
 		inside := a.Have(
 			"p lies among the non-units of O in R",
-			"p ⊆ R ∩ «nonUnits»(O)",
+			"p ⊆ R ∩ «nonUnits»(«separableField», O)",
 			BySets(ideal[0], place[1], place[3], ring_ideal.IdealSubset.At(ringR, p)))
 		centred := a.Have(
 			"the non-units of O in R are an ideal of R without one that holds p, so they are p",
-			"p = R ∩ «nonUnits»(O)",
+			"p = R ∩ «nonUnits»(«separableField», O)",
 			BySets(
 				maximal,
 				inside,
@@ -97,7 +91,8 @@ var ChartIdealPlace = chartIdealPlaceThm{family.Add(registry.ProofEntry{
 				place[1],
 				nonUnitIdeal[0],
 				ring_ideal.IdealContraction.At(fieldRing, R, O, nonUnits),
-				ring_ideal.MaximalIdealMaximal.At(ringR, p, a.TermAs[Set[A]]("R ∩ «nonUnits»(O)"))))
+				ring_ideal.MaximalIdealMaximal.At(
+					ringR, p, a.TermAs[Set[A]]("R ∩ «nonUnits»(«separableField», O)"))))
 		isPlace := a.Have(
 			"O is a valuation ring holding one of the base's charts, a place",
 			"O ∈ «places»",

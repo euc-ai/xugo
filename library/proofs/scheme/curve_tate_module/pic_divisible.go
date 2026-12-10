@@ -15,7 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_constant_extension"
@@ -543,7 +543,7 @@ var PicZeroDivisibleFromCoset = picZeroDivisibleFromCosetThm{family.Add(registry
 		moduleV := a.Have(
 			"the divisor module is free over the integers",
 			"module_on(int_ring, V)",
-			By(Normalized, vDef, int_real_lift.CommRingOn, free_module.FreeModuleOn.At(ints, T)))
+			By(Normalized, vDef, int_ring.CommRingOn, free_module.FreeModuleOn.At(ints, T)))
 		degreeZeroModule := a.TermAs[module_record.ModuleOps[Int, picDivisor]]("restrict_module(V, V₀)")
 		source := a.TermAs[group.GroupOps[picDivisor]]("module_additive_group(restrict_module(V, V₀))")
 		moduleV0 := a.Have(
@@ -583,7 +583,7 @@ var PicZeroDivisibleFromCoset = picZeroDivisibleFromCosetThm{family.Add(registry
 				Fwd(vDef),
 				Fwd(free_module.FreeModuleRecordDef),
 				Fwd(function_module.FunAddDef),
-				Fwd(int_real_lift.IntRingDef)),
+				Fwd(int_ring.IntRingDef)),
 			Basic())
 		coordinate := a.Have(
 			"a scalar multiple of a divisor scales its coefficients",
@@ -593,7 +593,7 @@ var PicZeroDivisibleFromCoset = picZeroDivisibleFromCosetThm{family.Add(registry
 				Fwd(vDef),
 				Fwd(free_module.FreeModuleRecordDef),
 				Fwd(function_module.FunSmulDef),
-				Fwd(int_real_lift.IntRingDef)),
+				Fwd(int_ring.IntRingDef)),
 			Basic())
 
 		// The relations: a closed point outside E differs from R by a divisor in
@@ -664,7 +664,7 @@ var PicZeroDivisibleFromCoset = picZeroDivisibleFromCosetThm{family.Add(registry
 		scalar := a.Have(
 			"ℓ is an integer scalar",
 			"int_of_num(l) ∈ int_ring.carrier",
-			Simp(Fwd(int_real_lift.IntRingDef)),
+			Simp(Fwd(int_ring.IntRingDef)),
 			BySets())
 		atExceptional := a.Have(
 			"at an exceptional point P, ℓ(P − R) lies in N, and so does a "+
@@ -819,7 +819,7 @@ var PicZeroDivisibleFromCoset = picZeroDivisibleFromCosetThm{family.Add(registry
 							Fwd(function_module.FunNegDef),
 							Fwd(function_module.FunSmulDef),
 							Fwd(free_module.DeltaAtDef),
-							Rev(int_real_lift.SubAddNeg))))
+							Rev(int_ring.SubAddNeg))))
 			}))
 		D, chosen := a.ObtainAs[picDivisor](
 			"C is the class of a divisor of degree zero",

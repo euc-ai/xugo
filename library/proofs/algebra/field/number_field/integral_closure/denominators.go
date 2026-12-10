@@ -6,6 +6,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_extension"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/number_field/number_field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
@@ -164,7 +165,7 @@ var ClearDenominator = clearDenominatorThm{family.Add(registry.ProofEntry{
 		d, clears := a.ObtainAs[Nat](
 			"choose one positive integer clearing all these coefficients",
 			"∃d:num. 0 < d ∧ (∀a:A. a ∈ C ⇒ integer_map(field_ring(L), d) * a ∈ integer_image(field_ring(L)))",
-			By(charZero, finiteC, coefficientsIn, characteristic_zero.FiniteRationalDenominator.Read(L).At(C)))
+			By(charZero, finiteC, coefficientsIn, rational_image.FiniteRationalDenominator.Read(L).At(C)))
 		D, defD := a.LetAs[A]("D", "integer_map(field_ring(L), d)")
 		denominatorIn := a.Have(
 			"the denominator belongs to the integer image",

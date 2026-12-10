@@ -68,15 +68,12 @@ var GodementAcyclicFromGermFamilies = godementAcyclicFromGermFamiliesThm{family.
 		Fam := b.TermAs[Fun[A, ModuleOps[B, germFamily]]]("«families»")
 		rFam := b.TermAs[Fun2[M, germFamily, germFamily]]("«familyRes»")
 		inverse := b.TermAs[Fun2[A, germFamily, E]]("«back»")
-		cat := b.Have(
-			"the coverage gives the category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		acyclic := At(GodementAcyclic, R, C, J, X, P, a, F, res)
 		presheaf := b.Have(
 			"families of germs form a module presheaf",
 			"module_site_presheaf(R,C,«families»,«familyRes»)",
-			By(h[0], h[1], h[2], acyclic, site.ModuleSiteSheafDef.At(R, C, J, Fam, rFam)))
+			By(h[0], h[1], h[2], acyclic, site.ModuleSheafPresheaf.At(R, C, J, Fam, rFam)))
 		backward := b.Have(
 			"the inverse isomorphism is a presheaf map with isomorphic components",
 			"site_sheaf_map(R,C,«families»,«familyRes»,G,rest,«back») ∧ "+

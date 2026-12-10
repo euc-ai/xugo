@@ -2,7 +2,7 @@ package determinant
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -25,7 +25,7 @@ var IntegerMatrixNonsingularLift = integerMatrixNonsingularLiftThm{family.Add(re
 		ring := a.Have(
 			"the integers form a commutative ring",
 			"comm_ring_on(int_ring)",
-			By(int_real_lift.CommRingOn))
+			By(int_ring.CommRingOn))
 		identity := a.Have(
 			"the identity has the prescribed matrix dimensions",
 			"matrix_over(int_ring,n,I)",
@@ -40,7 +40,7 @@ var IntegerMatrixNonsingularLift = integerMatrixNonsingularLiftThm{family.Add(re
 				ring,
 				matrix.MatrixOverEntries.At(Z, n, A),
 				matrix.MatrixOverEntries.At(Z, n, I),
-				int_real_lift.IntRingDef))
+				int_ring.IntRingDef))
 		outside := a.Have(
 			"the new matrix also vanishes outside the square",
 			"∀i j:num. n≤i ∨ n≤j ⇒ B(i,j)=0",
@@ -63,8 +63,8 @@ var IntegerMatrixNonsingularLift = integerMatrixNonsingularLiftThm{family.Add(re
 				outside,
 				ring,
 				matrix.MatrixOverEntries.At(Z, n, B),
-				int_real_lift.IntegerRingCarrierUniversal,
-				int_real_lift.IntRingDef))
+				int_ring.IntegerRingCarrierUniversal,
+				int_ring.IntRingDef))
 		identCong := a.Have(
 			"the matrix is the identity modulo one more than the modulus",
 			"∀i j:num. ∃z:int. z∈int_ring.carrier ∧ B(i,j)=int_ring.add(I(i,j),int_ring.mul(m+1,z))",
@@ -74,13 +74,13 @@ var IntegerMatrixNonsingularLift = integerMatrixNonsingularLiftThm{family.Add(re
 				b.Take(b.TermAs[Int]("A(i,j)-I(i,j)"))
 				b.Show(
 					"the entry difference supplies the coefficient",
-					BySets(bDef, int_real_lift.IntegerRingCarrierUniversal, int_real_lift.IntRingDef))
+					BySets(bDef, int_ring.IntegerRingCarrierUniversal, int_ring.IntRingDef))
 			}))
 		modulus := a.TermAs[Int]("m+1")
 		inside := a.Have(
 			"the second modulus belongs to the integer ring",
 			"m+1∈int_ring.carrier",
-			BySets(int_real_lift.IntegerRingCarrierUniversal))
+			BySets(int_ring.IntegerRingCarrierUniversal))
 		_, cong := a.ObtainAs[Int](
 			"determinants preserve the entrywise congruence",
 			"∃w:int. "+
@@ -97,7 +97,7 @@ var IntegerMatrixNonsingularLift = integerMatrixNonsingularLiftThm{family.Add(re
 		det := a.Have(
 			"the determinant is one modulo the second modulus",
 			"determinant(int_ring,n,B)=1+(m+1)*w",
-			By(Normalized, cong, iDef, ring, DeterminantIdentity.At(Z, n), int_real_lift.IntRingDef))
+			By(Normalized, cong, iDef, ring, DeterminantIdentity.At(Z, n), int_ring.IntRingDef))
 		nonzero := a.Have(
 			"one plus a multiple of the second modulus cannot be zero",
 			"determinant(int_ring,n,B)≠0",

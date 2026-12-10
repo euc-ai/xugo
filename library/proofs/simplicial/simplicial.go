@@ -82,6 +82,7 @@
 package simplicial
 
 import (
+	_ "github.com/euc-ai/xugo/library/proofs/simplicial/affine_subdivision"
 	_ "github.com/euc-ai/xugo/library/proofs/simplicial/homotopy_group"
 	_ "github.com/euc-ai/xugo/library/proofs/simplicial/kan_complex"
 	_ "github.com/euc-ai/xugo/library/proofs/simplicial/kan_fibration"
@@ -98,5 +99,6 @@ import (
 	_ "github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
 	_ "github.com/euc-ai/xugo/library/proofs/simplicial/singular_cohomology"
 	_ "github.com/euc-ai/xugo/library/proofs/simplicial/singular_homology"
+	_ "github.com/euc-ai/xugo/library/proofs/simplicial/singular_local_cochain"
 	_ "github.com/euc-ai/xugo/library/proofs/simplicial/singular_set"
 )

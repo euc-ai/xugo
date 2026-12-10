@@ -16,7 +16,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_congruence"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
@@ -433,7 +433,7 @@ var AdicResidueCongruence = adicResidueCongruenceThm{family.Add(registry.ProofEn
 						wDef,
 						vanish,
 						AdicIntegerCoordinates.At(l, k, p, d),
-						int_real_lift.MulLeftZero.At(g.TermAs[Int]("d(k)")),
+						int_ring.MulLeftZero.At(g.TermAs[Int]("d(k)")),
 						int_div_rem.ZeroRem.At(g.TermAs[Int]("«power»(l, k)"))))
 				k0 := g.Have(
 					"the zero shift leaves the index fixed",
@@ -457,7 +457,7 @@ var AdicResidueCongruence = adicResidueCongruenceThm{family.Add(registry.ProofEn
 						mDef,
 						rDef,
 						AdicIntegerCoordinates.At(l, k, b, w),
-						int_real_lift.AddRightIdentity.At(g.TermAs[Int]("b(k)"))))
+						int_ring.AddRightIdentity.At(g.TermAs[Int]("b(k)"))))
 			})
 	}),
 })}

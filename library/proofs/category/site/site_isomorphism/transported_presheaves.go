@@ -72,13 +72,8 @@ var TransportTargetPresheaf = transportTargetPresheafThm{family.Add(registry.Pro
 		morphismBack := Read(category.IsomorphismOfCategoriesMorphismPreimage, iso)
 		sectionsAt := Read(SiteTransportSections, transport)
 		naturalAt := Read(SiteTransportNatural, transport)
-		restriction := a.Conjuncts(
-			a.Unfolded(site.ModulePresheafSets.Read(source), site.SitePresheafDef),
-			"C is a category",
-			"restriction keeps sections",
-			"the identity restricts to the identity",
-			"restrictions compose")
-		category0 := restriction[0]
+		restriction := site.ReadPresheaf(a, site.ModulePresheafSets.Read(source).AsFact())
+		category0 := restriction.Category
 		lift := a.Have(
 			"θ⁻¹ lifts each section of F' over the image of an object to a section of F",
 			Statement{
@@ -312,7 +307,7 @@ var TransportTargetPresheaf = transportTargetPresheafThm{family.Add(registry.Pro
 								object,
 								preimage,
 								ends,
-								restriction[2].At(W, x),
+								restriction.Fix.At(W, x),
 								naturalAt.At(identity, x),
 								category.FunctorPreservesIdentity.Read(functor).AsFact().At(W)))
 					})),
@@ -340,7 +335,6 @@ var TransportTargetPresheaf = transportTargetPresheafThm{family.Add(registry.Pro
 								"inverse_on(C.morphisms, Θ.map, g) ∈ C.morphisms ∧ "+
 								"C.target(inverse_on(C.morphisms, Θ.map, f)) = C.source(inverse_on(C.morphisms, Θ.map, g))",
 							By(
-								Normalized,
 								guard[0],
 								guard[1],
 								guard[2],
@@ -378,7 +372,7 @@ var TransportTargetPresheaf = transportTargetPresheafThm{family.Add(registry.Pro
 							"res(inverse_on(C.morphisms, Θ.map, g), "+
 								"    «section preimage»(C.target(inverse_on(C.morphisms, Θ.map, g)), s)) ∈ "+
 								"F(C.source(inverse_on(C.morphisms, Θ.map, g))).carrier",
-							By(preimages, preimage, restriction[1].At(v, x)))
+							By(preimages, preimage, restriction.Carry.At(v, x)))
 						c.Show(
 							"θ carries the composition law of F across",
 							By(
@@ -387,7 +381,7 @@ var TransportTargetPresheaf = transportTargetPresheafThm{family.Add(registry.Pro
 								preimage,
 								restricted,
 								category.CompositeMorphism.Read(category0).AsFact().At(u, v),
-								restriction[3].At(u, v, x),
+								restriction.TwoSteps.At(u, v, x),
 								naturalAt.At(v, x),
 								naturalAt.At(
 									u,
@@ -476,19 +470,9 @@ var TransportTargetSheaf = transportTargetSheafThm{family.Add(registry.ProofEntr
 			"the sections are a presheaf",
 			"sections are determined by their restrictions",
 			"matching families glue")
-		restriction := a.Conjuncts(
-			a.Unfolded(laws[0], site.SitePresheafDef),
-			"C is a category",
-			"restriction keeps sections",
-			"the identity restricts to the identity",
-			"restrictions compose")
-		covering := a.Conjuncts(
-			a.Unfolded(coverage, site.CoverageDef),
-			"C is a category",
-			"a covering family of an object consists of morphisms into it",
-			"the identity covers",
-			"covering families pull back up to refinement",
-			"covering families compose")
+		restricts := site.PresheafRestricts.Read(laws[0]).AsFact()
+		isCategory := site.CoverageCategory.Read(coverage).AsFact()
+		arrowsInto := site.CoverageArrows.Read(coverage).AsFact()
 		push := a.TermAs[Fun[M, M]]("Θ.map")
 		presheaf := a.Have(
 			"F' is a presheaf of modules",
@@ -520,13 +504,14 @@ var TransportTargetSheaf = transportTargetSheafThm{family.Add(registry.ProofEntr
 				arrow := c.Have(
 					"f is a morphism into U",
 					"f ∈ C.morphisms ∧ C.target(f) = U",
-					By(member, covering[1].At(U, S, f)))
+					By(member, arrowsInto.At(U, S, f)))
 				c.Show(
 					"Θ carries f into the image family, between the images of its ends",
 					By(
+						Normalized,
 						member,
 						arrow,
-						category.MorphismEnds.Read(covering[0]).AsFact().At(f),
+						category.MorphismEnds.Read(isCategory).AsFact().At(f),
 						category.FunctorMapEnds.Read(functor).AsFact().At(f),
 						set_basic.InImage.At(push, S, c.TermAs[M]("Θ.map(f)"))))
 			}))
@@ -644,8 +629,8 @@ var TransportTargetSheaf = transportTargetSheafThm{family.Add(registry.ProofEntr
 								geometry,
 								lifts,
 								images,
-								restriction[1].At(f, x),
-								restriction[1].At(f, y),
+								restricts.At(f, x),
+								restricts.At(f, y),
 								oneToOne.At(
 									d.TermAs[A]("C.source(f)"),
 									d.TermAs[D]("res(f, «section preimage»(U, s))"),
@@ -762,9 +747,9 @@ var TransportTargetSheaf = transportTargetSheafThm{family.Add(registry.ProofEntr
 								images,
 								lifted.At(f),
 								lifted.At(fPrime),
-								category.MorphismEnds.Read(covering[0]).AsFact().At(g),
-								restriction[1].At(g, x),
-								restriction[1].At(gPrime, y),
+								category.MorphismEnds.Read(isCategory).AsFact().At(g),
+								restricts.At(g, x),
+								restricts.At(gPrime, y),
 								oneToOne.At(
 									d.TermAs[A]("C.source(g)"),
 									d.TermAs[D]("res(g, «family preimage»(τ, f))"),
@@ -886,12 +871,8 @@ var TransportSheafMap = transportSheafMapThm{family.Add(registry.ProofEntry{
 		sectionsF, sectionsK :=
 			Read(SiteTransportSections, transportF), Read(SiteTransportSections, transportK)
 		naturalF, naturalK := Read(SiteTransportNatural, transportF), Read(SiteTransportNatural, transportK)
-		restriction := a.Conjuncts(
-			a.Unfolded(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef),
-			"C is a category",
-			"restriction keeps sections",
-			"the identity restricts to the identity",
-			"restrictions compose")
+		sections := site.ModulePresheafSets.Read(presheaf).AsFact()
+		restricts := site.PresheafRestricts.Read(sections).AsFact()
 		lift := a.Have(
 			"θ⁻¹ lifts each section of F' over the image of an object to a section of F",
 			Statement{
@@ -1063,7 +1044,7 @@ var TransportSheafMap = transportSheafMapThm{family.Add(registry.ProofEntry{
 					"the ends of the preimage are objects of C",
 					"C.source(inverse_on(C.morphisms, Θ.map, g)) ∈ C.objects ∧ "+
 						"C.target(inverse_on(C.morphisms, Θ.map, g)) ∈ C.objects",
-					By(data, category.MorphismEnds.Read(restriction[0]).AsFact().At(h)))
+					By(data, category.MorphismEnds.Read(site.PresheafCategory.Read(sections)).AsFact().At(h)))
 				preimage := c.Have(
 					"θ⁻¹ lifts y to a section x over the target of the preimage",
 					"«section preimage»(C.target(inverse_on(C.morphisms, Θ.map, g)), y) ∈ "+
@@ -1077,7 +1058,7 @@ var TransportSheafMap = transportSheafMapThm{family.Add(registry.ProofEntry{
 					"res(inverse_on(C.morphisms, Θ.map, g), "+
 						"    «section preimage»(C.target(inverse_on(C.morphisms, Θ.map, g)), y)) ∈ "+
 						"F(C.source(inverse_on(C.morphisms, Θ.map, g))).carrier",
-					By(data, preimage, restriction[1].At(h, x)))
+					By(data, preimage, restricts.At(h, x)))
 				phiTarget := c.Have(
 					"φ over the target of the preimage is linear",
 					"module_homomorphism(R, "+
@@ -1187,25 +1168,9 @@ var TransportShortExact = transportShortExactThm{family.Add(registry.ProofEntry{
 			"p is a map of presheaves",
 			"over each object i is one-to-one with image the kernel of p",
 			"p is onto locally")
-		presheafF := a.Conjuncts(
-			a.Unfolded(parts[0], site.ModuleSiteSheafDef),
-			"F is a presheaf of modules",
-			"its sections are a sheaf")[0]
-		presheafK := a.Conjuncts(
-			a.Unfolded(parts[1], site.ModuleSiteSheafDef),
-			"K is a presheaf of modules",
-			"its sections are a sheaf")[0]
-		presheafL := a.Conjuncts(
-			a.Unfolded(parts[2], site.ModuleSiteSheafDef),
-			"L is a presheaf of modules",
-			"its sections are a sheaf")[0]
-		covering := a.Conjuncts(
-			a.Unfolded(coverage, site.CoverageDef),
-			"C is a category",
-			"a covering family of an object consists of morphisms into it",
-			"the identity covers",
-			"covering families pull back up to refinement",
-			"covering families compose")
+		presheafF := site.ModuleSheafPresheaf.Read(parts[0])
+		presheafK := site.ModuleSheafPresheaf.Read(parts[1])
+		presheafL := site.ModuleSheafPresheaf.Read(parts[2])
 		sheaves := a.Have(
 			"the three transported presheaves are sheaves",
 			"module_site_sheaf(R, C', J', F', res') ∧ "+
@@ -1479,8 +1444,8 @@ var TransportShortExact = transportShortExactThm{family.Add(registry.ProofEntry{
 										base,
 										lifts[0],
 										from,
-										covering[1].At(W, S, f),
-										category.MorphismEnds.Read(covering[0]).AsFact().At(f)))
+										site.CoverageArrows.Read(coverage).AsFact().At(W, S, f),
+										category.MorphismEnds.Read(site.CoverageCategory.Read(coverage)).AsFact().At(f)))
 								ends := d.Have(
 									"Θ carries the source of f to the source of g",
 									"C'.source(Θ.map(f)) = Θ.obj(C.source(f))",

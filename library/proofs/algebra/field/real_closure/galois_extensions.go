@@ -12,7 +12,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_group/finite_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_group/sylow"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_evaluation"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_roots"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
@@ -142,7 +141,7 @@ var OddDegreeExtensionTrivial = oddDegreeExtensionTrivialThm{family.Add(registry
 					By(
 						rootData[1],
 						polynomialData,
-						polynomial_roots.IrreducibleRootLinear.Read(integral_domain.FieldIntegralDomain.Read(fieldK)).At(
+						polynomial_roots.IrreducibleRootLinear.Read(field.FieldIntegralDomain.Read(fieldK)).At(
 							p, ym)))
 				b.Show(
 					"An element whose minimal polynomial is linear belongs to K",

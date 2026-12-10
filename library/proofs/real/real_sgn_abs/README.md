@@ -6,9 +6,10 @@ sign `sgn(x) = COND(&0 < x, &1, COND(x < &0, -&1, &0))`, two nested
 guards on the strict one. This chapter is where both case definitions
 become algebra: every law here quotients the sign split away, so that
 a consumer can reason about `|·|` and `sgn` by citing rather than by
-reopening a COND. One consumer still does the opposite: ℤ's
-construction unfolds both definitions directly, `int_construction` on
-`real_abs` and again on `real_sgn`, where the laws here would serve.
+reopening a COND. One consumer still does the opposite, on purpose:
+the bridges of ℤ into ℝ (`real_int`'s `AbsBridge` and `SgnBridge`)
+unfold both definitions, to match each conditional against ℤ's own,
+which has the same guards.
 
 The distance between two reals is defined here too — `real_dist(x, y)
 = |x − y|`, written `dist(x, y)`, the word ℕ's and ℝⁿ's distances share
@@ -184,16 +185,12 @@ two-sided bound on the value:
 - **`AbsQuadraticBound`** — `∀x:real. |x| ≤ &1 + x * x`. The squares of
   x + 1 and x − 1 are nonnegative, so 1 + x² lies above x and −x.
 
-Three kinds of customers pull on this chapter. ℤ inherits its entire
-size-and-sign theory by transport — `int_abs` is DEFINED as
-`int_of_real(real_abs(real_of_int x))` and `int_sgn` likewise, so
-every law here becomes a ℤ law one `IntOfRealDerive` step later, and
-`int_num/int_real_lift`'s abs members are those lifts. ℤ's
-CONSTRUCTION reaches further back: the predicate ℤ is carved by is
-stated with `|·|`, so `int_num/int_construction` cites these laws
-directly rather than lifting them. And the developments above ℝ
-consume the pair together — `real_sqrt`'s definition names both halves,
-and the analysis layer takes the interval and triangle laws.
+Two kinds of customers pull on this chapter. The reals that are
+integers are stated with `|·|` — `integer x` says the magnitude of x is
+a natural — so `real/real_int` cites these laws directly. And the
+developments above ℝ consume the pair together — `real_sqrt`'s
+definition names both halves, and the analysis layer takes the interval
+and triangle laws.
 
 Laws that mention a still-later layer — `real_sqrt`, `real_sup`/`real_inf`,
 `real_max`/`real_min` — belong to those layers' chapters, not here, the

@@ -485,12 +485,9 @@ func (Int) Reify() ext.HolType { return IntType }
 // absTypes so ConstTerm.AlphaKeys match the registered metas — the same
 // discipline the nat/real metas follow.
 //
-// The int layer is a subtype of real (int_le x y ⇔ real_of_int x ≤ real_of_int
-// y, etc.), but omega's int decision layer treats int as its own Domain (the
-// `Domain` seam) with int-native order lemmas — the int order theorems are the
-// real ones lifted through real_of_int, but in XuGo
-// they are standalone library theorems, so the layer is self-contained and needs
-// no real_of_int bridge. Subtraction (int_sub) and negation (int_neg) are
+// omega's int decision layer treats int as its own Domain (the `Domain`
+// seam) with int-native order lemmas — the ℤ chapters' theorems — so the
+// layer is self-contained. Subtraction (int_sub) and negation (int_neg) are
 // declared for vocabulary completeness but have no omega consumer yet (the
 // uint64-coefficient linForm carries no sign — the positive `+ * < ≤` fragment
 // only, matching where the real twin stopped).
@@ -539,13 +536,6 @@ var (
 	// RealOfNumMeta. The agent-facing `&` is type-directed (build.go): this meta
 	// when its context is int, real_of_num otherwise.
 	IntOfNumMeta = core.MakeConstMeta("int_of_num", core.MakeFun(NumType, IntType))
-
-	// RealOfIntMeta is `real_of_int : int → real` — the homomorphism that
-	// embeds ℤ into ℝ (the int type is a subtype of real, cut out by `integer`).
-	// It is NOT part of omega's int DECISION layer (which stays real_of_int-free);
-	// it is the material omega.IntOfRealThm consumes to DERIVE theorems
-	// over ℤ from the proven ones over ℝ (omega/int_lemmas.go).
-	RealOfIntMeta = core.MakeConstMeta("real_of_int", core.MakeFun(IntType, RealType))
 )
 
 // The integer-domain operator-table dispatch (intOperator above) and the

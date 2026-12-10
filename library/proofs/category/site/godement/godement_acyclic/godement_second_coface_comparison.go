@@ -181,10 +181,7 @@ var godementSecondCofaceComparison = godementSecondCofaceComparisonThm{family.Ad
 			"the source presheaf",
 			"the object",
 			"the class")
-		cat := b.Have(
-			"the site has an underlying category",
-			"category(C)",
-			By(h[0], site.CoverageDef.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		T, t :=
 			b.TermAs[Fun[A, ModuleOps[B, treeClass]]]("«zeroModule»"),
 			b.TermAs[Fun2[M, treeClass, treeClass]]("«zeroRes»")
@@ -200,10 +197,7 @@ var godementSecondCofaceComparison = godementSecondCofaceComparisonThm{family.Ad
 			"the degree-zero term is a sheaf",
 			"module_site_sheaf(R,C,J,«zeroModule»,«zeroRes»)",
 			By(h[0], h[1], h[2], At(godement_terms.GodementZeroSheaf, R, C, J, X, P, a, F, res)))
-		zeroPresheaf := b.Have(
-			"it is a presheaf of modules",
-			"module_site_presheaf(R,C,«zeroModule»,«zeroRes»)",
-			By(zeroSheaf, site.ModuleSiteSheafDef.At(R, C, J, T, t)))
+		zeroPresheaf := site.ModuleSheafPresheaf.Read(zeroSheaf)
 		maps := b.Have(
 			"the unit and the degree-zero comparison are maps of presheaves",
 			"site_sheaf_map(R,C,«zeroModule»,«zeroRes»,«germFamilies»,«germRestriction»,«readLeaves») ∧ "+

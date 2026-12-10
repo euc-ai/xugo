@@ -19,7 +19,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_places"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -58,21 +57,11 @@ var etaleOverlapPullThrough = etaleOverlapPullThroughThm{family.Add(registry.Pro
 		h, l, n *Expr[etaleArrow],
 		cTuple, dTuple, eTuple, hFactor, lFactor, arrow, from, to, through Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, t := curveX.Ambient, curveX.Coordinate
-		site := a.TermAs[FieldOps[A]]("«separableField»")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		M := etale.Curve.Ambient
+		site, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 		C := a.TermAs[category.CategoryOps[etaleChart, etaleArrow]]("«etaleSite»")
 		over := a.TermAs[etaleChart]("«W»(d)")
-		siteField := a.Have(
-			"the ambient field of the site is a field",
-			"field_on(«separableField»)",
-			By(M, curve_etale_objects.SeparableFieldOn.Read(x)))
-		cat := a.Have(
-			"the site is a category",
-			"category(«etaleSite»)",
-			By(M, curve_etale_objects.EtaleSiteCategory.Read(x)))
 		hParts := a.Conjuncts(
 			hFactor,
 			"h is a morphism",
@@ -89,7 +78,7 @@ var etaleOverlapPullThrough = etaleOverlapPullThroughThm{family.Add(registry.Pro
 			"the map of h is a lift of the generic point to the object d lives over",
 			"h.map ∈ «placeLifts»(«separableField».carrier, «W»(d))",
 			By(
-				siteField,
+				etale.Field,
 				hParts[0],
 				hParts[2],
 				curve_etale_objects.EtaleCategoryOperations.At(site, t, chart0, chart1, h, h, over),
@@ -155,7 +144,7 @@ var etaleOverlapPullThrough = etaleOverlapPullThroughThm{family.Add(registry.Pro
 				composite := b.Have(
 					"the leg of e after n is a morphism",
 					"«etaleSite».compose(«leg»(e, j), n) ∈ «etaleSite».morphisms",
-					By(legsOf, arrow, category.CompositeMorphism.Read(cat).AsFact().At(n, legE)))
+					By(legsOf, arrow, category.CompositeMorphism.Read(etale.Category).AsFact().At(n, legE)))
 				ends := b.Have(
 					"it runs from the object d lives over to the source of the j-th member, as the leg of d does",
 					"«leg»(d, j).source = «etaleSite».compose(«leg»(e, j), n).source ∧ "+
@@ -237,12 +226,10 @@ var etaleOverlapFactorThrough = etaleOverlapFactorThroughThm{family.Add(registry
 		h, l *Expr[etaleArrow],
 		cTuple, dTuple, eTuple, generated, hFactor, lFactor Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		M, t := curveX.Ambient, curveX.Coordinate
-		site := a.TermAs[FieldOps[A]]("«separableField»")
-		ringSite := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		M := etale.Curve.Ambient
+		site, ringSite, t := etale.Separable, etale.Ring, etale.Coordinate
+		chart0, chart1 := etale.Chart0, etale.Chart1
 		overD := a.TermAs[etaleChart]("«W»(d)")
 		overE := a.TermAs[etaleChart]("«W»(e)")
 		fieldE := a.TermAs[Set[A]]("etale_chart_field(«separableField», «W»(e))")
@@ -251,10 +238,6 @@ var etaleOverlapFactorThrough = etaleOverlapFactorThroughThm{family.Add(registry
 		zeroSite := a.TermAs[A]("«separableField».zero")
 		hMap := a.TermAs[Fun[A, A]]("h.map")
 		lMap := a.TermAs[Fun[A, A]]("l.map")
-		ambientField := a.Have(
-			"the ambient field of the site is a field, the separable closure a subfield of M",
-			"field_on(«separableField») ∧ subfield(X.ambient, separable_closure(X.ambient, «geometricField»))",
-			By(M, curve_etale_objects.SeparableFieldOn.Read(curveFact)))
 		hParts := a.Conjuncts(
 			hFactor,
 			"h is a morphism",
@@ -279,7 +262,7 @@ var etaleOverlapFactorThrough = etaleOverlapFactorThroughThm{family.Add(registry
 					"h.map ∈ «placeLifts»(«separableField».carrier, «W»(d)) ∧ "+
 					"l.map ∈ «placeLifts»(«separableField».carrier, «W»(e))",
 				By(
-					ambientField,
+					etale.Field,
 					hParts[0],
 					hParts[1],
 					hParts[2],
@@ -355,12 +338,10 @@ var etaleOverlapFactorThrough = etaleOverlapFactorThroughThm{family.Add(registry
 				"    field_ring(«separableField»), "+
 				"    permutation_map(permutation_inverse(q)))",
 			By(
-				ambientField,
+				etale.Field,
+				etale.ClosureSubfield,
 				qParts[0],
-				field_automorphism.AutomorphismRingIsomorphism.Read(M).At(
-					a.TermAs[Set[A]]("«geometricField»"),
-					a.TermAs[Set[A]]("separable_closure(X.ambient, «geometricField»)"),
-					q),
+				field_automorphism.AutomorphismRingIsomorphism.Read(M).At(etale.Geometric, etale.Closure, q),
 				ring_homomorphism.AutomorphismHomomorphisms.At(ringSite, q)))
 		inverseFixes := a.Have(
 			"the inverse of q fixes the base's charts, which q fixes as the map of h does",

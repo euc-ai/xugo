@@ -66,14 +66,8 @@ var ShortExactOnStalks = shortExactOnStalksThm{family.Add(registry.ProofEntry{
 		p *Arrow2[A, E, H],
 		coverage, point, exact Fact,
 	) {
-		covers := b.Conjuncts(
-			b.Unfolded(coverage, site.CoverageDef),
-			"the category",
-			"covering arrows",
-			"identities cover",
-			"pullback of coverings",
-			"composite coverings")
-		cat, arrowsInto := covers[0], covers[1]
+		cat := site.CoverageCategory.Read(coverage).AsFact()
+		arrowsInto := site.CoverageArrows.Read(coverage).AsFact()
 		laws := b.Conjuncts(
 			b.Unfolded(exact, site.SiteShortExactDef),
 			"the first sheaf",
@@ -84,18 +78,9 @@ var ShortExactOnStalks = shortExactOnStalksThm{family.Add(registry.ProofEntry{
 			"objectwise left exactness",
 			"local surjectivity")
 		firstMap, secondMap, leftExact, locallyOnto := laws[3], laws[4], laws[5], laws[6]
-		firstPresheaf := b.Conjuncts(
-			b.Unfolded(laws[0], site.ModuleSiteSheafDef),
-			"the first presheaf",
-			"the first carrier sheaf")[0]
-		middlePresheaf := b.Conjuncts(
-			b.Unfolded(laws[1], site.ModuleSiteSheafDef),
-			"the middle presheaf",
-			"the middle carrier sheaf")[0]
-		lastPresheaf := b.Conjuncts(
-			b.Unfolded(laws[2], site.ModuleSiteSheafDef),
-			"the last presheaf",
-			"the last carrier sheaf")[0]
+		firstPresheaf := site.ModuleSheafPresheaf.Read(laws[0])
+		middlePresheaf := site.ModuleSheafPresheaf.Read(laws[1])
+		lastPresheaf := site.ModuleSheafPresheaf.Read(laws[2])
 		filtering := SitePointFiltering.Read(point)
 		injective := b.Have(
 			"the first map is injective over every object",

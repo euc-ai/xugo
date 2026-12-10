@@ -1134,7 +1134,7 @@ func Rev(target CiteTarget) SimpRule { return SimpRule{fact: targetFact("Rev", t
 
 // RuleSet bundles rules into one SimpRule, so that a chapter can export
 // a rewrite it performs as a unit and a consumer names it beside its
-// own rules — `Simp(int_construction.InReals, Fwd(DotBridge))` reads a
+// own rules — `Simp(real_int.InReals, Fwd(DotBridge))` reads a
 // statement about integers in ℝ and then the chapter's own bridge. The
 // Simp constructors flatten a set in place, so the step built, recorded
 // and rendered is the flat list; a set has no orientation of its own,

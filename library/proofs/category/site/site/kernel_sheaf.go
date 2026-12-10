@@ -69,22 +69,13 @@ var KernelSheaf = kernelSheafThm{family.Add(registry.ProofEntry{
 			b.Unfolded(h[2], ModuleSiteSheafDef),
 			"the target module presheaf",
 			"the target sheaf of sets")
-		setF := b.Conjuncts(
-			b.Unfolded(ModulePresheafSets.Read(factsF[0]).AsFact(), SitePresheafDef),
-			"the category",
-			"restrictions lie in the source carrier",
-			"identity restrictions",
-			"composite restrictions")
+		setF := ReadPresheaf(b, ModulePresheafSets.Read(factsF[0]).AsFact())
 		shF := b.Conjuncts(
 			b.Unfolded(factsF[1], SiteSheafDef),
 			"the underlying presheaf",
 			"uniqueness of source gluing",
 			"existence of source gluing")
-		shG := b.Conjuncts(
-			b.Unfolded(factsG[1], SiteSheafDef),
-			"the target underlying presheaf",
-			"uniqueness of target gluing",
-			"existence of target gluing")
+		targetSeparated := SheafSeparated.Read(factsG[1]).AsFact()
 		linearMaps := SheafMapLinear.Read(h[3]).AsFact()
 		naturalMaps := SheafMapNatural.Read(h[3]).AsFact()
 		coverArrows := CoverageArrows.Read(h[0]).AsFact()
@@ -139,7 +130,7 @@ var KernelSheaf = kernelSheafThm{family.Add(registry.ProofEntry{
 				f := c.FixAs[M]("f")
 				c.Show(
 					"read the category law for endpoints",
-					By(c.Assume(), category.MorphismEnds.Read(setF[0]).AsFact().At(f)))
+					By(c.Assume(), category.MorphismEnds.Read(setF.Category).AsFact().At(f)))
 			}))
 		zeroRes := b.Have(
 			"target restriction sends zero to zero",
@@ -183,7 +174,7 @@ var KernelSheaf = kernelSheafThm{family.Add(registry.ProofEntry{
 					By(
 						in[0],
 						read,
-						setF[1].At(f, s),
+						setF.Carry.At(f, s),
 						naturalMaps.At(f, s),
 						zeroRes.At(f),
 						membership.At(W, res.Apply(f, s))))
@@ -195,7 +186,7 @@ var KernelSheaf = kernelSheafThm{family.Add(registry.ProofEntry{
 				W, s := c.FixAs[A]("W"), c.FixAs[D]("s")
 				c.Show(
 					"the identity law applies to the source carrier",
-					By(c.Assume(), membership.At(W, s), setF[2].At(W, s)))
+					By(c.Assume(), membership.At(W, s), setF.Fix.At(W, s)))
 			}))
 		comp := b.Have(
 			"kernel restrictions compose as the ambient restrictions",
@@ -213,12 +204,12 @@ var KernelSheaf = kernelSheafThm{family.Add(registry.ProofEntry{
 				f, g, s := c.FixAs[M]("f"), c.FixAs[M]("g"), c.FixAs[D]("s")
 				c.Show(
 					"the composition law applies to the source carrier",
-					By(c.Assume(), membership.At(c.TermAs[A]("C.target(g)"), s), setF[3].At(f, g, s)))
+					By(c.Assume(), membership.At(c.TermAs[A]("C.target(g)"), s), setF.TwoSteps.At(f, g, s)))
 			}))
 		setK := b.Have(
 			"the kernel carriers form a presheaf",
 			"site_presheaf(C,λW:A. «kernel»(W).carrier,res)",
-			By(setF[0], closed, id, comp, SitePresheafDef.At(C, Kc, res)))
+			By(setF.Category, closed, id, comp, SitePresheafDef.At(C, Kc, res)))
 		linear := b.Have(
 			"the kernel restrictions are linear",
 			"∀f:M. f∈C.morphisms ⇒ module_homomorphism(R,«kernel»(C.target(f)),«kernel»(C.source(f)),res(f))",
@@ -373,7 +364,13 @@ var KernelSheaf = kernelSheafThm{family.Add(registry.ProofEntry{
 				null := c.Have(
 					"the image is zero by uniqueness of target gluing",
 					"p(U,s)=G(U).zero",
-					By(in[0], in[1], img, zero, locallyZero, shG[1].At(U, S, p.Apply(U, s), c.TermAs[E]("G(U).zero"))))
+					By(
+						in[0],
+						in[1],
+						img,
+						zero,
+						locallyZero,
+						targetSeparated.At(U, S, p.Apply(U, s), c.TermAs[E]("G(U).zero"))))
 				c.Take(s)
 				c.Show(
 					"the glued source section lies in the kernel",

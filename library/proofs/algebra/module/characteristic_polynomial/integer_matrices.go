@@ -30,7 +30,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_divides"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_congruence"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_divides"
@@ -62,17 +62,17 @@ func integerScaledMatrixProduct(ctx *Script) *GoalStackNode {
 					"    int_add,int_of_num(0),{k:num | k<d},λk:num. a*(P(i,k)*Q(k,j)))",
 				By(
 					At(
-						ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(int_real_lift.CommRingOn)),
+						ring.LeftDistribSumOn.Read(comm_ring.RingOn.Read(int_ring.CommRingOn)),
 						q.TermAs[Set[Nat]]("{k:num | k<d}"),
 						a,
 						q.TermAs[Fun[Nat, Int]]("λk:num. P(i,k)*Q(k,j)")),
 					num_segment.FiniteBelowStrict.At(d),
-					int_real_lift.IntegerRingCarrierUniversal,
-					int_real_lift.IntRingDef))
+					int_ring.IntegerRingCarrierUniversal,
+					int_ring.IntRingDef))
 			q.Show(
 				"associativity makes the scaled summands agree",
-				Simp(Fwd(int_real_lift.IntRingDef), Fwd(matrix.MatrixProductDef)),
-				scalar.Simp(Fwd(int_real_lift.MulAssoc)),
+				Simp(Fwd(int_ring.IntRingDef), Fwd(matrix.MatrixProductDef)),
+				scalar.Simp(Fwd(int_ring.MulAssoc)),
 				By(scalar))
 		})
 }
@@ -112,7 +112,7 @@ var IntegerMatrixCancellation = integerMatrixCancellationThm{family.Add(registry
 			i, j *Expr[Nat],
 			overC, overU, overV, inverse, congruent Fact,
 		) {
-			integers := int_real_lift.CommRingOn
+			integers := int_ring.CommRingOn
 			adj := a.TermAs[Fun2[Nat, Nat, Int]]("matrix_adjugate(int_ring, d, C)")
 			id := a.TermAs[Fun2[Nat, Nat, Int]]("matrix_identity(int_ring, d)")
 			det := a.TermAs[Int]("determinant(int_ring, d, C)")
@@ -124,7 +124,7 @@ var IntegerMatrixCancellation = integerMatrixCancellationThm{family.Add(registry
 				"the adjugate times C is its determinant times the identity",
 				"matrix_product(int_ring, d, matrix_adjugate(int_ring, d, C), C) = "+
 					"(λi:num. λj:num. determinant(int_ring, d, C) * matrix_identity(int_ring, d, i, j))",
-				By(overC, int_real_lift.IntRingDef, determinant.AdjugateIdentity.Read(integers).At(d, C)))
+				By(overC, int_ring.IntRingDef, determinant.AdjugateIdentity.Read(integers).At(d, C)))
 			restore := func(X *Arrow2[Nat, Nat, Int], overX Fact, claim string) Fact {
 				return a.Have(
 					"left multiplication by the adjugate restores the matrix scaled by the determinant",
@@ -163,7 +163,7 @@ var IntegerMatrixCancellation = integerMatrixCancellationThm{family.Add(registry
 					set_basic.InUniv,
 					matrix.MatrixProductCongruent.Read(integers).At(
 						d,
-						a.MemberOf[on.Any](p, int_real_lift.IntegerRingCarrierUniversal.At(p)),
+						a.MemberOf[on.Any](p, int_ring.IntegerRingCarrierUniversal.At(p)),
 						adj,
 						adj,
 						a.TermAs[Fun2[Nat, Nat, Int]]("matrix_product(int_ring, d, C, U)"),
@@ -364,8 +364,8 @@ func sameResidues(ctx *Script) *GoalStackNode {
 				By(
 					int_congruence.CongruentIffSameRem.At(x, y, p),
 					int_congruence.CongruentIffMultiple.At(x, y, p),
-					int_real_lift.EqSubRightAdd,
-					int_real_lift.AddSym))
+					int_ring.EqSubRightAdd,
+					int_ring.AddSym))
 		})
 }
 
@@ -401,7 +401,7 @@ var IntegerMatrixResiduePeriod = integerMatrixResiduePeriodThm{family.Add(regist
 			p, b *Expr[Int],
 			over, nonzero, inverse Fact,
 		) {
-			integers := int_real_lift.CommRingOn
+			integers := int_ring.CommRingOn
 			Z := a.TermAs[RingOps[Int]]("int_ring")
 			eq := matrix.MatrixPowerEquations.At(Z, d, C)
 			powers := a.Have(
@@ -419,7 +419,7 @@ var IntegerMatrixResiduePeriod = integerMatrixResiduePeriodThm{family.Add(regist
 						"read the matrix padding",
 						By(
 							powers.At(m),
-							int_real_lift.IntRingDef,
+							int_ring.IntRingDef,
 							matrix.MatrixOverEntries.Read(integers).At(
 								d, q.TermAs[Fun2[Nat, Nat, Int]]("matrix_pow(int_ring, d, C, m)"))))
 				}))
@@ -513,7 +513,7 @@ func integerAdditiveNumeral(ctx *Script) *GoalStackNode {
 		n *Expr[Nat],
 	) {
 		a.Do(Simp(
-			Fwd(int_real_lift.IntRingDef),
+			Fwd(int_ring.IntRingDef),
 			Fwd(module_record.RingAddDef),
 			Fwd(module_record.RingZeroDef),
 			Fwd(module_record.RingOneDef)))
@@ -532,7 +532,7 @@ func integerAdditiveNumeral(ctx *Script) *GoalStackNode {
 				r.Show(
 					"the integer embedding preserves successors",
 					Simp(Fwd(comm_monoid.MonoidPowDef)),
-					By(Normalized, ih, int_embed.OfNumSuc, int_real_lift.AddSym))
+					By(Normalized, ih, int_embed.OfNumSuc, int_ring.AddSym))
 			})
 	})
 }
@@ -544,10 +544,7 @@ func integerNaturalPower(ctx *Script) *GoalStackNode {
 		a *Argument,
 		b, d *Expr[Nat],
 	) {
-		a.Do(Simp(
-			Fwd(int_real_lift.IntRingDef),
-			Fwd(module_record.RingMulDef),
-			Fwd(module_record.RingOneDef)))
+		a.Do(Simp(Fwd(int_ring.IntRingDef), Fwd(module_record.RingMulDef), Fwd(module_record.RingOneDef)))
 		a.Induct(d)
 		a.Base(
 			"both zero powers are one",
@@ -622,12 +619,7 @@ var integerUnipotentDeterminants = integerUnipotentDeterminantsThm{family.Add(re
 					q.Take(z)
 					q.Show(
 						"read the integer operations as the ring's",
-						ByArith(
-							Normalized,
-							eq,
-							At(numeral, l),
-							int_real_lift.IntRingDef,
-							int_real_lift.IntegerRingCarrierUniversal))
+						ByArith(Normalized, eq, At(numeral, l), int_ring.IntRingDef, int_ring.IntegerRingCarrierUniversal))
 				}))
 			raw := a.Have(
 				"the unipotent determinant gives the two ring factorizations",
@@ -640,7 +632,7 @@ var integerUnipotentDeterminants = integerUnipotentDeterminantsThm{family.Add(re
 					"    w∈int_ring.carrier ∧ "+
 					"    «detDiff»(«Upow»(b))=int_ring.mul( "+
 					"        int_ring.add(«scalarPow»(b),int_ring.mul(«numeral»(l),w)),«detDiff»(U)))",
-				By(over, square, UnipotentPowerDeterminant.Read(int_real_lift.CommRingOn).At(l, d, U)))
+				By(over, square, UnipotentPowerDeterminant.Read(int_ring.CommRingOn).At(l, d, U)))
 			reindex := a.Have(
 				"ordinary integer powers give the scalar coefficients",
 				"∀b:num. «scalarPow»(b)=int_of_num(b^d)",
@@ -652,7 +644,7 @@ var integerUnipotentDeterminants = integerUnipotentDeterminantsThm{family.Add(re
 				}))
 			a.Show(
 				"read the ring factorizations in integer arithmetic",
-				By(raw, reindex, At(numeral, l), int_real_lift.IntRingDef))
+				By(raw, reindex, At(numeral, l), int_ring.IntRingDef))
 		})
 	}),
 })}
@@ -820,7 +812,7 @@ func unitFactor(ctx *Script) *GoalStackNode {
 			ByArith(
 				h,
 				pos,
-				int_real_lift.LessThanMulRightEq.At(
+				int_ring.LessThanMulRightEq.At(
 					q.TermAs[Int]("0"), q.TermAs[Int]("«unit»"), q.TermAs[Int]("int_of_num(u)"))))
 		section := q.Have(
 			"the multiplier is represented by its natural part",
@@ -910,8 +902,8 @@ var MultiplicityPrimePowerFactor = multiplicityPrimePowerFactorThm{family.Add(re
 				By(
 					h,
 					int_embed.OfNumMul.At(pd, u),
-					int_real_lift.MulSym.At(pi, unit),
-					int_real_lift.MulAssoc.At(unit, pi, a.TermAs[Int]("int_of_num(u)"))))
+					int_ring.MulSym.At(pi, unit),
+					int_ring.MulAssoc.At(unit, pi, a.TermAs[Int]("int_of_num(u)"))))
 			a.Show(
 				"the unit factor contributes nothing and the prime power contributes d",
 				ByArith(
@@ -963,7 +955,7 @@ var IntegerDeterminantMultiplicityGrowth = integerDeterminantMultiplicityGrowthT
 			d, l *Expr[Nat],
 			over, prime, notDivides, counts Fact,
 		) {
-			integers := int_real_lift.CommRingOn
+			integers := int_ring.CommRingOn
 			square := a.TermAs[Int]("«squareMod»")
 			least := a.Have(
 				"a prime is at least two",
@@ -1027,7 +1019,7 @@ var IntegerDeterminantMultiplicityGrowth = integerDeterminantMultiplicityGrowthT
 							set_basic.InUniv,
 							matrix.MatrixPowerCongruent.Read(integers).At(
 								d,
-								q.MemberOf[on.Any](square, int_real_lift.IntegerRingCarrierUniversal.At(square)),
+								q.MemberOf[on.Any](square, int_ring.IntegerRingCarrierUniversal.At(square)),
 								q.TermAs[Fun2[Nat, Nat, Int]]("«matPower»(m)"),
 								identity,
 								t,
@@ -1122,7 +1114,7 @@ var IntegerDeterminantMultiplicityGrowth = integerDeterminantMultiplicityGrowthT
 							factors.At(t),
 							nat_arith.NatPow,
 							nat_arith.AddZero,
-							int_real_lift.MulLeftIdentity,
+							int_ring.MulLeftIdentity,
 							nat_prime.PrimeDividesPower.At(l, c, d),
 							At(
 								MultiplicityPrimePowerFactor,

@@ -11,7 +11,7 @@ package circle
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/proofs/topology/covering_space"
 	"github.com/euc-ai/xugo/library/proofs/topology/fundamental_group"
@@ -137,7 +137,7 @@ var CircleFundamentalGroup = circleFundamentalGroupThm{family.Add(registry.Proof
 		fundamental_group.PathClassJoinClass,
 		fundamental_group.PathClassEq,
 		group_homomorphism.GroupIsomorphismDef,
-		int_real_lift.AddGroup,
+		int_ring.AddGroup,
 	},
 	Build: family.Card(Statement{
 		Binders: "∀s:real.",

@@ -3,7 +3,7 @@
 Products over ℤ are `iterated_op` at integer multiplication. The general
 fold laws come from `iterate/monoidal`; this chapter supplies their
 reading at ℤ and the consequences that use arithmetic. Integer
-multiplication inherits its monoidal facts from `int_real_lift`. Sums
+multiplication inherits its monoidal facts from `int_ring`. Sums
 over ℤ are the sibling chapter `int_sum`.
 
 ## Definition and recursion

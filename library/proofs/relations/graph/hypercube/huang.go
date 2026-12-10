@@ -2,7 +2,6 @@ package hypercube
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_dimension"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -39,7 +38,7 @@ var Huang = huangThm{family.Add(registry.ProofEntry{
 				"    (∃X:set(A). X ∈ H ∧ v(X) ≠ &0) ∧ "+
 				"    (∀X:set(A). X ∉ H ⇒ v(X) = &0) ∧ "+
 				"    (∀X:set(A). X ∈ «vertices» ∧ X ∉ H ⇒ Σ_{Y∈«vertices»} M(X,Y)*v(Y) = &0)",
-			By(finiteV, majority, within, module_dimension.MajorityKernelVector.At(V, H, M)))
+			By(finiteV, majority, within, At(MajorityKernelVector, V, H, M)))
 		parts := a.Conjuncts(
 			kernel,
 			"nonzero at a vertex of H",

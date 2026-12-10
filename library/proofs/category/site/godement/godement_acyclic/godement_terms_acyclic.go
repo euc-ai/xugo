@@ -63,17 +63,7 @@ var godementIsomorphicGermFamiliesCechAcyclic = godementIsomorphicGermFamiliesCe
 			"G is a presheaf",
 			"the comparison is natural",
 			"the comparison is an isomorphism")
-		cover := b.Have(
-			"the site has coverage",
-			"coverage(C, J)",
-			By(h[0], cech_complex.DecomposableCoverageDef.At(C, J)))
-		coverage := b.Conjuncts(
-			b.Unfolded(cover, site.CoverageDef),
-			"the category",
-			"covering arrows",
-			"identities",
-			"pullbacks",
-			"composition")
+		cover := cech_complex.DecomposableCoverageCoverage.Read(h[0])
 		Fam := b.TermAs[Fun[A, ModuleOps[B, germFamily]]]("«fam»")
 		famRes := b.TermAs[Fun2[M, germFamily, germFamily]]("«famRes»")
 		famPre := b.Have(
@@ -84,7 +74,7 @@ var godementIsomorphicGermFamiliesCechAcyclic = godementIsomorphicGermFamiliesCe
 				h[1],
 				h[2],
 				At(GodementAcyclic, R, C, J, X, P, a, F, res),
-				site.ModuleSiteSheafDef.At(R, C, J, Fam, famRes)))
+				site.ModuleSheafPresheaf.At(R, C, J, Fam, famRes)))
 		iso := b.Have(
 			"the comparison is a natural isomorphism onto the germ families",
 			"site_sheaf_isomorphism(R, C, G, rest, «fam», «famRes», φ)",
@@ -108,7 +98,7 @@ var godementIsomorphicGermFamiliesCechAcyclic = godementIsomorphicGermFamiliesCe
 				arrows := d.Have(
 					"the cover consists of morphisms",
 					"S ⊆ C.morphisms",
-					BySets(given[0], given[1], coverage[1]))
+					BySets(given[0], given[1], site.CoverageArrows.Read(cover)))
 				exact := d.Have(
 					"the Čech complex of the germ families on S is exact in degree n",
 					"cocycles(site_cech_complex(R, C, «fam», «famRes», S), n) = "+
@@ -177,10 +167,7 @@ var GodementTermsCechAcyclic = godementTermsCechAcyclicThm{family.Add(registry.P
 			"decomposable coverage",
 			"each index is a point",
 			"the original module presheaf")
-		cover := b.Have(
-			"the site has coverage",
-			"coverage(C, J)",
-			By(h[0], cech_complex.DecomposableCoverageDef.At(C, J)))
+		cover := cech_complex.DecomposableCoverageCoverage.Read(h[0])
 		presheaves := b.Have(
 			"every Godement term is a module presheaf",
 			"∀j:num. module_site_presheaf(R, C, «godementTerm»(j), «godementRestriction»(j))",
@@ -195,7 +182,7 @@ var GodementTermsCechAcyclic = godementTermsCechAcyclicThm{family.Add(registry.P
 						h[1],
 						h[2],
 						At(godement_terms.GodementLevelsSheaves, R, C, J, X, P, a, F, res, j),
-						site.ModuleSiteSheafDef.At(R, C, J, level, r)))
+						site.ModuleSheafPresheaf.At(R, C, J, level, r)))
 			}))
 		b.Cases(b.Term("k = 0"))
 		b.When(

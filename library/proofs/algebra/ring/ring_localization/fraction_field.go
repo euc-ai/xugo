@@ -686,7 +686,7 @@ var FractionFieldLift = fractionFieldLiftThm{family.Add(registry.ProofEntry{
 				source,
 				inclusions,
 				comm_ring.SubringRingOn.Read(field.RingOn.Read(L)).At(S),
-				integral_domain.SubringOfFieldDomain.Read(L).At(S)))
+				field.SubringOfFieldDomain.Read(L).At(S)))
 		localization := a.Have(
 			"K is the localization of S at its nonzero elements",
 			"is_localization_on(restrict_ring(field_ring(L), S), "+

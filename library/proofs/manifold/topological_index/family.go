@@ -3,7 +3,7 @@ package topological_index
 import (
 	_ "embed"
 	"github.com/euc-ai/xugo/library/proofs/complex/complex_field"
-	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	_ "github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/embedding_normal"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/manifold_cotangent"
 	_ "github.com/euc-ai/xugo/library/proofs/manifold/manifold_embedding"

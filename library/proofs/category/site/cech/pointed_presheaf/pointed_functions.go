@@ -312,12 +312,7 @@ var PointedFunctionsGlue = pointedFunctionsGlueThm{family.Add(registry.ProofEntr
 				"compatibility")
 			copresheaf, into, cover := facts[0], facts[1], facts[2]
 			fibre, zeroOff, compatible := facts[3], facts[4], facts[5]
-			images := arg.Conjuncts(
-				arg.Unfolded(copresheaf, site_points.SiteCopresheafDef),
-				"the category",
-				"the image of a point is a point",
-				"identities fix the points",
-				"images compose")[1]
+			images := site_points.CopresheafPushes.Read(copresheaf).AsFact()
 			_, _, chosen := arg.Obtain2(
 				"for every point over the object, a member and a point over its source with that image",
 				"∃φ:(Z → M). ∃ψ:(Z → Z). ∀x:Z. x ∈ P(U) ⇒ φ(x) ∈ S ∧ ψ(x) ∈ P(C.source(φ(x))) ∧ a(φ(x), ψ(x)) = x",

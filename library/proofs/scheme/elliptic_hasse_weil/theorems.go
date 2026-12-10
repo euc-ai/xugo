@@ -8,10 +8,9 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
@@ -179,7 +178,7 @@ var RiemannHypothesisElliptic = riemannHypothesisEllipticThm{family.Add(registry
 					real_sqrt.SqrtPowTwo.At(arg.TermAs[Real]("real_of_num(card(k) ^ m)"))))
 			arg.Show(
 				"read in ℝ through the embedding, the integer bound is the real one",
-				Simp(int_construction.InReals, Fwd(int_pow.PowBridge)),
+				Simp(real_int.InReals, Fwd(real_int.PowBridge)),
 				By(square, real_construction.OfNumMul.At(arg.TermAs[Nat]("4"), arg.TermAs[Nat]("card(k) ^ m"))))
 		}),
 })}

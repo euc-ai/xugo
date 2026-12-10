@@ -283,14 +283,11 @@ var FilteringFiniteEqualize = filteringFiniteEqualizeThm{family.Add(registry.Pro
 			"the given lift over W")
 		lifts := h[0]
 		equalize := FilteringEqualize.Read(lifts).AsFact()
-		cop := b.Conjuncts(
-			b.Unfolded(FilteringFunctor.Read(lifts).AsFact(), SiteCopresheafDef),
-			"the category",
-			"pushforward",
-			"identities",
-			"composition")
-		composite := category.CompositeMorphism.Read(cop[0]).AsFact()
-		assoc := category.Assoc.Read(cop[0]).AsFact()
+		functor := FilteringFunctor.Read(lifts)
+		cat := CopresheafCategory.Read(functor)
+		twoSteps := CopresheafCompose.Read(functor).AsFact()
+		composite := category.CompositeMorphism.Read(cat).AsFact()
+		assoc := category.Assoc.Read(cat).AsFact()
 		zero := b.Ctx().Nat(0)
 		b.Induct("n")
 		b.Base(
@@ -364,8 +361,8 @@ var FilteringFiniteEqualize = filteringFiniteEqualizeThm{family.Add(registry.Pro
 						latest,
 						composite.At(k, f.Apply(next)),
 						composite.At(k, g.Apply(next)),
-						cop[3].At(k, f.Apply(next), v),
-						cop[3].At(k, g.Apply(next), v)))
+						twoSteps.At(k, f.Apply(next), v),
+						twoSteps.At(k, g.Apply(next), v)))
 				l, w, pointed := c.Obtain2As[M, Z](
 					"equalize the added pair along a pointed arrow into the old lift",
 					"∃l:M. ∃w:Z. "+
@@ -377,7 +374,7 @@ var FilteringFiniteEqualize = filteringFiniteEqualizeThm{family.Add(registry.Pro
 					"the successive refinement lifts the original point",
 					"site_point_arrow(C, P, a, W, z, C.compose(k,l), w)",
 					Simp(Fwd(SitePointArrowDef)),
-					By(old, newEq, composite.At(l, k), cop[3].At(l, k, w)))
+					By(old, newEq, composite.At(l, k), twoSteps.At(l, k, w)))
 				laws := c.Conjuncts(
 					old,
 					"the old arrow",

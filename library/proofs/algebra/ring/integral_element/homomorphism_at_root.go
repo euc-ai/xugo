@@ -136,7 +136,7 @@ var HomomorphismSeparatesSimpleRoots = homomorphismSeparatesSimpleRootsThm{famil
 		domainC := arg.Have(
 			"C, a subring of the field L, is a domain",
 			"integral_domain_on(«chart»)",
-			By(sub, integral_domain.SubringOfFieldDomain.Read(L).At(C)))
+			By(sub, field.SubringOfFieldDomain.Read(L).At(C)))
 		c, factored := arg.UnpackAs[A](
 			GroupPremises(
 				domainC,

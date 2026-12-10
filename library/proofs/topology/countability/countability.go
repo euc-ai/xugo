@@ -372,8 +372,7 @@ var LindelofCountableCover = lindelofCountableCoverThm{family.Add(registry.Proof
 					space := b.Have(
 						"the subspace has underlying set s because s lies in the space",
 						"⋃subtopology(T, s) = s",
-						Simp(Fwd(topological_space.SubtopologySpace)),
-						BySets(inside))
+						By(topological_space.SubtopologySpaceOfSubset.At(T, s), inside))
 
 					trace := b.TermAs[Fun[Set[A], Set[A]]]("«trace»")
 					traceFamily := b.TermAs[Set[Set[A]]]("«traces»")
@@ -451,4 +450,39 @@ var LindelofCountableCover = lindelofCountableCoverThm{family.Add(registry.Proof
 							BySets(chosen.At(s), member))
 					}))))
 		}),
+})}
+
+// ---------------------------------------------------------------------------
+// Locally compact spaces
+// ---------------------------------------------------------------------------
+
+// LocallyCompactExhaustion — a locally compact space with a countable base
+// is the union of a sequence of compact sets, each inside the interior of
+// the next.
+var LocallyCompactExhaustion = locallyCompactExhaustionThm{family.Add(registry.ProofEntry{
+	Name: "LocallyCompactExhaustion",
+	Key:  "prop_ef672409fe791dc0",
+	Deps: []registry.EntryLike{
+		SecondCountableImpLindelof,
+		LindelofSpaceDef,
+		compact.LocallyCompactSpaceDef,
+		compact.CompactUnions,
+		topological_space.InteriorDef,
+	},
+	Reading: "Local compactness is the weak form, an open neighbourhood inside a compact set, and " +
+		"no separation axiom is asked: the compact sets are chosen, never closures. The empty space is " +
+		"exhausted by the empty sets, and a compact space by a sequence that is eventually the space.",
+	Build: family.Card(topological_space.IsTopology.Statement(Statement{
+		Hypotheses: []string{
+			"locally_compact_space(T)",
+			"second_countable_space(T)",
+		},
+		Conclusion: "∃K:(num → set(A)). " +
+			"    (∀j:num. compact_in(K(j)) ∧ K(j) ⊆ interior(K(j + 1))) ∧ (∀x:A. x ∈ ⋃T ⇒ ∃j:num. x ∈ K(j))",
+	}),
+		"Each point has an open u inside a compact k; the space being Lindelöf "+
+			"(SecondCountableImpLindelof), countably many u(i), with their k(i), cover it. Put K(0) "+
+			"= k(0), and K(j + 1) the union of k(j + 1) with the k(i) of finitely many u(i) covering "+
+			"the compact K(j): a finite union of compact sets (CompactUnions), whose interior holds "+
+			"the open union of those u(i) and so K(j). The point of u(j) lies in K(j)."),
 })}

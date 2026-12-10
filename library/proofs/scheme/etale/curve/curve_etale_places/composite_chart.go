@@ -25,7 +25,8 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_algebra"
+	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -49,53 +50,34 @@ var GenericLiftAutomorphism = genericLiftAutomorphismThm{family.Add(registry.Pro
 		ι *Arrow[A, A],
 		object, lift Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
-		closed := curveX.Closed
-		base := curveX.Subfield
-		curve := curveX.Smooth
+		line := geometric_curve.ReadGeometricOverLine(a, x)
+		M, closed := line.Curve.Ambient, line.Curve.Closed
+		G, t := line.Geometric, line.Coordinate
 		ambient := a.TermAs[FieldOps[A]]("X.ambient")
 		ringM := a.TermAs[RingOps[A]]("field_ring(X.ambient)")
-		G := a.TermAs[Set[A]]("«geometricField»")
 		closure := a.TermAs[Set[A]]("«closure»")
 		E := a.TermAs[Set[A]]("«fieldOfU»")
-		line := a.Have(
-			"the geometric function field is a subfield of M, the function field of a curve over its line",
-			"subfield(X.ambient, «geometricField») ∧ "+
-				"curve_over_line(«geometricFunctionField», "+
-				"    algebraic_elements(X.ambient, X.constants), "+
-				"    X.coordinate, "+
-				"    «geometricChart0», "+
-				"    «geometricChart1», "+
-				"    «geometricOverlap»)",
-			By(M, base, curve, geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t)))
 		fractions := a.Conjuncts(
 			a.Have(
 				"the base's first chart lies in the geometric function field, which is its field of fractions",
 				"«geometricChart0» ⊆ «geometricField» ∧ fraction_field_carrier(«geometricRing», «geometricChart0»)",
 				By(
 					M,
-					line,
+					line.Subfield,
+					line.OverLine,
 					algebraic_curve.CurveOverLineFirstChart.Read(M).At(
 						G,
-						a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)"),
-						a.TermAs[Set[A]]("«geometricChart0»"),
-						a.TermAs[Set[A]]("«geometricChart1»"),
-						a.TermAs[Set[A]]("«geometricOverlap»"),
+						line.ClosedConstants,
+						line.Chart0,
+						line.Chart1,
+						line.Overlap,
 						t))),
 			"the first chart lies in the geometric function field",
 			"every member of the geometric function field is a fraction of the first chart")
 		separable := a.Have(
 			"the separable closure is a subfield of M that holds the geometric function field",
 			"subfield(X.ambient, «closure») ∧ «geometricField» ⊆ «closure»",
-			By(M, closed, line, separable_closure.SeparableClosureUnion.Read(M).At(G)))
+			By(M, closed, line.Subfield, separable_closure.SeparableClosureUnion.Read(M).At(G)))
 		chart := a.Have(
 			"the function field of U is a subfield of M, finite over the geometric function field",
 			"subfield(X.ambient, «fieldOfU») ∧ "+
@@ -159,7 +141,7 @@ var GenericLiftAutomorphism = genericLiftAutomorphismThm{family.Add(registry.Pro
 		S, generators := a.ObtainAs[Set[A]](
 			"take finitely many generators S of the function field of U over the geometric function field",
 			"∃S:set(A). finite(S) ∧ S ⊆ «fieldOfU» ∧ field_adjoin(X.ambient, «geometricField», S) = «fieldOfU»",
-			By(M, line, chart, algebraic_element.FiniteExtensionFinitelyGenerated.Read(M).At(G, E)))
+			By(M, line.Subfield, chart, algebraic_element.FiniteExtensionFinitelyGenerated.Read(M).At(G, E)))
 		finitelyMany := a.Have(
 			"they are finitely many members of the separable closure",
 			"finite(S) ∧ S ⊆ «closure»",
@@ -172,7 +154,12 @@ var GenericLiftAutomorphism = genericLiftAutomorphismThm{family.Add(registry.Pro
 				"    S ⊆ W ∧ "+
 				"    galois_over(X.ambient, «geometricField», W) ∧ "+
 				"    W ⊆ «closure»",
-			By(M, closed, line, finitelyMany, separable_closure.SeparableFiniteGalois.Read(M).At(G, S)))
+			By(
+				M,
+				closed,
+				line.Subfield,
+				finitelyMany,
+				separable_closure.SeparableFiniteGalois.Read(M).At(G, S)))
 		inside := a.Have(
 			"W holds the field the generators generate, the function field of U",
 			"«fieldOfU» ⊆ W",
@@ -182,7 +169,7 @@ var GenericLiftAutomorphism = genericLiftAutomorphismThm{family.Add(registry.Pro
 			"finite_extension(X.ambient, «fieldOfU», W)",
 			By(
 				M,
-				line,
+				line.Subfield,
 				chart,
 				galois,
 				inside,
@@ -203,10 +190,13 @@ var GenericLiftAutomorphism = genericLiftAutomorphismThm{family.Add(registry.Pro
 				intoM,
 				algebraic_closure.FiniteExtensionEmbedding.At(ambient, ambient, E, W, ι)))
 		normal := a.Have(
-			"W is normal and separable over the geometric function field",
+			"W is normal and algebraic over the geometric function field, its members being separable",
 			"normal_over(X.ambient, «geometricField», W) ∧ "+
-				"(∀a:A. a ∈ W ⇒ separable_over(X.ambient, «geometricField», a))",
-			By(galois, galois_correspondence.GaloisOverDef.At(ambient, G, W)))
+				"(∀a:A. a ∈ W ⇒ algebraic_over(X.ambient, «geometricField», a))",
+			By(
+				galois,
+				galois_correspondence.GaloisOverDef.At(ambient, G, W),
+				galois_correspondence.SeparableOverDef))
 		inclusion := a.Have(
 			"the inclusion of W in M is an embedding too",
 			"ring_homomorphism(restrict_ring(field_ring(X.ambient), W), field_ring(X.ambient), λa:A. a)",
@@ -222,7 +212,7 @@ var GenericLiftAutomorphism = genericLiftAutomorphismThm{family.Add(registry.Pro
 				"    (∀x:A. x ∈ W ⇒ permutation_map(g, x) = y(x))",
 			By(
 				M,
-				line,
+				line.Subfield,
 				galois,
 				normal,
 				inclusion,
@@ -235,7 +225,6 @@ var GenericLiftAutomorphism = genericLiftAutomorphismThm{family.Add(registry.Pro
 			"g is an automorphism of W over the empty set",
 			"g ∈ field_automorphisms(X.ambient, ∅, W)",
 			BySets(
-				M,
 				automorphism,
 				field_automorphism.AutomorphismsAntitone.Read(M).At(a.TermAs[Set[A]]("∅"), G, W)))
 		q, extension := a.ObtainAs[Permutation[A]](
@@ -243,7 +232,7 @@ var GenericLiftAutomorphism = genericLiftAutomorphismThm{family.Add(registry.Pro
 			"∃q:permutation(A). "+
 				"    q ∈ field_automorphisms(X.ambient, ∅, «closure») ∧ "+
 				"    (∀x:A. x ∈ W ⇒ permutation_map(q, x) = permutation_map(g, x))",
-			By(M, closed, line, galois, plain, separable_closure.SeparableClosureUnion.Read(M).At(G)))
+			By(M, closed, line.Subfield, galois, plain, separable_closure.SeparableClosureUnion.Read(M).At(G)))
 		agrees := a.Have(
 			"on the function field of U, q is g, which is y, which is ι",
 			"∀x:A. x ∈ «fieldOfU» ⇒ permutation_map(q, x) = ι(x)",
@@ -298,26 +287,13 @@ var GenericLiftMorphism = genericLiftMorphismThm{family.Add(registry.ProofEntry{
 		ι *Arrow[A, A],
 		target, source, lift, first, second Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
-		closed := curveX.Closed
-		base := curveX.Subfield
-		curve := curveX.Smooth
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		line := geometric_curve.ReadGeometricOverLine(a, curveFact)
+		M, closed := etale.Curve.Ambient, etale.Curve.Closed
+		site, ringSite, t := etale.Separable, etale.Ring, etale.Coordinate
+		G, closure, chart0, chart1 := etale.Geometric, etale.Closure, etale.Chart0, etale.Chart1
 		ambient := a.TermAs[FieldOps[A]]("X.ambient")
 		ringM := a.TermAs[RingOps[A]]("field_ring(X.ambient)")
-		site := a.TermAs[FieldOps[A]]("«separableField»")
-		ringSite := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-		G := a.TermAs[Set[A]]("«geometricField»")
-		closure := a.TermAs[Set[A]]("«closure»")
 		EV := a.TermAs[Set[A]]("«fieldOfV»")
 		EW := a.TermAs[Set[A]]("«fieldOfW»")
 		ringV := a.TermAs[RingOps[A]]("restrict_ring(field_ring(«separableField»), «fieldOfV»)")
@@ -338,24 +314,16 @@ var GenericLiftMorphism = genericLiftMorphismThm{family.Add(registry.ProofEntry{
 					"the objects of the category are the chart pairs",
 					BySets(atV, atW))
 			}))
-		geometric := a.Have(
-			"the geometric function field is a subfield of M",
-			"subfield(X.ambient, «geometricField»)",
-			By(M, base, curve, geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t)))
 		separable := a.Have(
 			"the separable closure is a subfield of M that holds the geometric function field",
 			"subfield(X.ambient, «closure») ∧ «geometricField» ⊆ «closure»",
-			By(M, closed, geometric, separable_closure.SeparableClosureUnion.Read(M).At(G)))
-		siteField := a.Have(
-			"the ambient field of the site is a field",
-			"field_on(«separableField»)",
-			By(M, separable, field.SubfieldFieldOn.Read(M).At(closure)))
+			By(M, closed, line.Subfield, separable_closure.SeparableClosureUnion.Read(M).At(G)))
 		rings := a.Have(
 			"the overlap ring of V lies in its function field, "+
 				"and both function fields lie in the ambient field",
 			"snd(snd(V)) ⊆ «fieldOfV» ∧ «fieldOfV» ⊆ «closure» ∧ «fieldOfW» ⊆ «closure»",
 			By(
-				siteField,
+				etale.Field,
 				pairs,
 				curve_etale_objects.EtaleChartPairRings.At(site, t, chart0, chart1, V),
 				curve_etale_objects.EtaleChartPairRings.At(site, t, chart0, chart1, W)))
@@ -380,20 +348,14 @@ var GenericLiftMorphism = genericLiftMorphismThm{family.Add(registry.ProofEntry{
 				"X.coordinate ∈ «geometricChart0»",
 			By(
 				M,
-				base,
-				curve,
+				line.Subfield,
+				line.OverLine,
 				source,
 				target,
 				curve_etale_objects.PlaceChartRings.Read(curveFact).At(V),
 				curve_etale_objects.PlaceChartRings.Read(curveFact).At(W),
-				geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t),
 				algebraic_curve.CurveOverLineFirstChart.Read(M).At(
-					a.TermAs[Set[A]]("«geometricField»"),
-					a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)"),
-					chart0,
-					chart1,
-					a.TermAs[Set[A]]("«geometricOverlap»"),
-					t)))
+					G, line.ClosedConstants, chart0, chart1, line.Overlap, t)))
 		overlap := a.Have(
 			"ι carries the overlap ring of V into that of W",
 			"image(ι, snd(snd(V))) ⊆ snd(snd(W))",
@@ -561,28 +523,14 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 		τ *Arrow2[Nat, A, A],
 		members Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
-		closed := curveX.Closed
-		base := curveX.Subfield
-		curve := curveX.Smooth
+		etale := curve_etale_objects.ReadEtaleBase(a, x)
+		line := geometric_curve.ReadGeometricOverLine(a, x)
+		M, closed := etale.Curve.Ambient, etale.Curve.Closed
+		site, ringSite, t := etale.Separable, etale.Ring, etale.Coordinate
+		G, closure, constants := etale.Geometric, etale.Closure, etale.ClosedConstants
+		chart0, chart1, overlap := etale.Chart0, etale.Chart1, etale.Overlap
 		ambient := a.TermAs[FieldOps[A]]("X.ambient")
 		ringM := a.TermAs[RingOps[A]]("field_ring(X.ambient)")
-		site := a.TermAs[FieldOps[A]]("«separableField»")
-		ringSite := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
-		G := a.TermAs[Set[A]]("«geometricField»")
-		closure := a.TermAs[Set[A]]("separable_closure(X.ambient, «geometricField»)")
-		constants := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
-		chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-		chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-		overlap := a.TermAs[Set[A]]("«geometricOverlap»")
 		inverse := a.TermAs[A]("X.ambient.inv(X.coordinate)")
 		firsts := a.TermAs[Fun[Nat, Set[A]]]("λj:num. fst(V(j))")
 		seconds := a.TermAs[Fun[Nat, Set[A]]]("λj:num. fst(snd(V(j)))")
@@ -602,23 +550,6 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 		composite := a.TermAs[Prod[Set[A], Prod[Set[A], Set[A]]]]("(W₀, W₁, W₂)")
 
 		// The base: the geometric curve over its line, read on each chart, inside the ambient field.
-		line := a.Have(
-			"the geometric function field is a subfield of M, the "+
-				"function field of a curve over its line, biaffine at t",
-			"subfield(X.ambient, «geometricField») ∧ "+
-				"field_on(«geometricFunctionField») ∧ "+
-				"curve_over_line(«geometricFunctionField», "+
-				"    algebraic_elements(X.ambient, X.constants), "+
-				"    X.coordinate, "+
-				"    «geometricChart0», "+
-				"    «geometricChart1», "+
-				"    «geometricOverlap») ∧ "+
-				"biaffine(restrict_ring(«geometricRing», «geometricOverlap»), "+
-				"    «geometricChart0», "+
-				"    «geometricChart1», "+
-				"    X.coordinate, "+
-				"    X.ambient.inv(X.coordinate))",
-			By(M, base, curve, geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t)))
 		first := a.Have(
 			"the base's first chart: a subring in the overlap ring that holds "+
 				"t, some power of which carries a member of the overlap ring into it",
@@ -633,7 +564,8 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 				"    ∃n:num. monoid_pow(X.ambient.mul, X.ambient.one, X.coordinate, n) * x ∈ «geometricChart0»)",
 			By(
 				M,
-				line,
+				line.Subfield,
+				line.OverLine,
 				algebraic_curve.CurveOverLineFirstChart.Read(M).At(G, constants, chart0, chart1, overlap, t)))
 		swapped := a.Have(
 			"with the charts exchanged the curve lies over the line of the inverse of t",
@@ -644,9 +576,9 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 				"    «geometricChart0», "+
 				"    «geometricOverlap»)",
 			By(
-				line,
-				algebraic_curve.CurveSwap.At(
-					a.TermAs[FieldOps[A]]("«geometricFunctionField»"), constants, chart0, chart1, overlap, t)))
+				line.Field,
+				line.OverLine,
+				algebraic_curve.CurveSwap.At(line.FunctionField, constants, chart0, chart1, overlap, t)))
 		second := a.Have(
 			"the base's second chart: a subring in the overlap ring "+
 				"that holds the inverse of t, with the same property",
@@ -661,18 +593,14 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 				"        «geometricChart1»)",
 			By(
 				M,
-				line,
+				line.Subfield,
 				swapped,
 				algebraic_curve.CurveOverLineFirstChart.Read(M).At(G, constants, chart1, chart0, overlap, inverse)))
 		separable := a.Have(
 			"the separable closure is a subfield of M that holds the geometric function field",
 			"subfield(X.ambient, separable_closure(X.ambient, «geometricField»)) ∧ "+
 				"«geometricField» ⊆ separable_closure(X.ambient, «geometricField»)",
-			By(M, closed, line, separable_closure.SeparableClosureUnion.Read(M).At(G)))
-		siteField := a.Have(
-			"the ambient field of the site is a field",
-			"field_on(«separableField»)",
-			By(M, separable, field.SubfieldFieldOn.Read(M).At(closure)))
+			By(M, closed, line.Subfield, separable_closure.SeparableClosureUnion.Read(M).At(G)))
 		inClosure := a.Have(
 			"the base's three rings lie in the ambient field",
 			"«geometricChart0» ⊆ separable_closure(X.ambient, «geometricField») ∧ "+
@@ -705,7 +633,7 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 			"t times its inverse is one",
 			"X.coordinate * X.ambient.inv(X.coordinate) = X.ambient.one",
 			By(
-				line,
+				line.Biaffine,
 				lattice_pair.BiaffineDef.At(
 					a.TermAs[RingOps[A]]("restrict_ring(«geometricRing», «geometricOverlap»)"),
 					chart0,
@@ -761,7 +689,7 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 				b.Show(
 					"the rings of a chart pair",
 					BySets(
-						siteField,
+						etale.Field,
 						bound,
 						chartPairs.At(j),
 						curve_etale_objects.EtaleChartPairRings.At(
@@ -903,18 +831,47 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 					"the overlap ring lies in the function field",
 					BySets(bound, automorphisms.At(j), rings.At(j)))
 			}))
+		sameImages := a.Have(
+			"so Q(j) and τ(j) carry each ring of V(j) to one image",
+			Statement{
+				Binders: "∀j:num.",
+				Hypotheses: []string{
+					"j ≤ p",
+				},
+				Conclusion: "image(permutation_map(Q(j)), fst(V(j))) = image(τ(j), fst(V(j))) ∧ " +
+					"image(permutation_map(Q(j)), fst(snd(V(j)))) = image(τ(j), fst(snd(V(j)))) ∧ " +
+					"image(permutation_map(Q(j)), snd(snd(V(j)))) = image(τ(j), snd(snd(V(j))))",
+			},
+			Derive(func(b *Argument) {
+				j := b.FixAs[Nat]("j")
+				bound := b.Assume()
+				automorphism := b.TermAs[Fun[A, A]]("permutation_map(Q(j))")
+				embedding := b.TermAs[Fun[A, A]]("τ(j)")
+				b.Show(
+					"the chart rings lie in the overlap ring, on which the two maps agree",
+					BySets(
+						bound,
+						agree.At(j),
+						rings.At(j),
+						set_image.ImageCongruence.At(automorphism, embedding, b.TermAs[Set[A]]("fst(V(j))")),
+						set_image.ImageCongruence.At(automorphism, embedding, b.TermAs[Set[A]]("fst(snd(V(j)))")),
+						set_image.ImageCongruence.At(automorphism, embedding, b.TermAs[Set[A]]("snd(snd(V(j)))"))))
+			}))
 		bridge0 := a.Have(
 			"the images of the first rings under the automorphisms are their images under the embeddings",
 			"⋃{image(permutation_map(Q(j)), fst(V(j))):set(A) | j:num | j ≤ p} = U₀",
-			BySets(firstImages, agree, rings))
+			firstImages.Rw(),
+			By(sameImages, set_algebra.IndexedUnionsCongruence))
 		bridge1 := a.Have(
 			"so are the images of the second rings",
 			"⋃{image(permutation_map(Q(j)), fst(snd(V(j)))):set(A) | j:num | j ≤ p} = U₁",
-			BySets(secondImages, agree, rings))
+			secondImages.Rw(),
+			By(sameImages, set_algebra.IndexedUnionsCongruence))
 		bridge2 := a.Have(
 			"and of the overlap rings",
 			"⋃{image(permutation_map(Q(j)), snd(snd(V(j)))):set(A) | j:num | j ≤ p} = U₂",
-			BySets(overlapImages, agree))
+			overlapImages.Rw(),
+			By(sameImages, set_algebra.IndexedUnionsCongruence))
 		mapsCharts := a.Have(
 			"each Q(j) maps each chart of the base into itself",
 			Statement{
@@ -940,7 +897,7 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 						"        «geometricChart0», "+
 						"        ⋃{image(permutation_map(Q(j)), fst(V(j))):set(A) | j:num | j ≤ p}))",
 					By(
-						siteField,
+						etale.Field,
 						towers,
 						homs,
 						mapsCharts,
@@ -959,7 +916,7 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 						"        «geometricChart1», "+
 						"        ⋃{image(permutation_map(Q(j)), fst(snd(V(j)))):set(A) | j:num | j ≤ p}))",
 					By(
-						siteField,
+						etale.Field,
 						towers,
 						homs,
 						mapsCharts,
@@ -1027,7 +984,7 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 						"        ⋃{image(permutation_map(Q(j)), fst(V(j))):set(A) | j:num | j ≤ p}), "+
 						"    X.coordinate)",
 					By(
-						siteField,
+						etale.Field,
 						subrings,
 						first,
 						baseAway0,
@@ -1052,7 +1009,7 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 						"        ⋃{image(permutation_map(Q(j)), fst(snd(V(j)))):set(A) | j:num | j ≤ p}), "+
 						"    X.ambient.inv(X.coordinate))",
 					By(
-						siteField,
+						etale.Field,
 						subrings,
 						second,
 						baseAway1,
@@ -1099,7 +1056,7 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 					"«geometricChart0» ∪ U₀ ⊆ W₀ ∧ "+
 					"(∀B:set(A). subring(field_ring(«separableField»), B) ∧ «geometricChart0» ∪ U₀ ⊆ B ⇒ W₀ ⊆ B)",
 				By(
-					siteField,
+					etale.Field,
 					subrings,
 					chartUnions,
 					firstRing,
@@ -1114,7 +1071,7 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 					"«geometricChart1» ∪ U₁ ⊆ W₁ ∧ "+
 					"(∀B:set(A). subring(field_ring(«separableField»), B) ∧ «geometricChart1» ∪ U₁ ⊆ B ⇒ W₁ ⊆ B)",
 				By(
-					siteField,
+					etale.Field,
 					subrings,
 					chartUnions,
 					secondRing,
@@ -1127,7 +1084,7 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 				"the overlap ring generated is a subring that holds the base's overlap ring and the images",
 				"subring(field_ring(«separableField»), W₂) ∧ «geometricOverlap» ∪ U₂ ⊆ W₂",
 				By(
-					siteField,
+					etale.Field,
 					subrings,
 					unions,
 					overlapRing,
@@ -1147,7 +1104,7 @@ var CompositeChart = compositeChartThm{family.Add(registry.ProofEntry{
 		commutative := a.Have(
 			"the overlap ring generated is a commutative ring",
 			"comm_ring_on(restrict_ring(field_ring(«separableField»), W₂))",
-			By(ring2[0], field.RingOn.Read(siteField), comm_ring.SubringRingOn.At(ringSite, W2)))
+			By(ring2[0], field.RingOn.Read(etale.Field), comm_ring.SubringRingOn.At(ringSite, W2)))
 		restricted := a.Have(
 			"the chart rings generated are subrings of it",
 			"subring(restrict_ring(field_ring(«separableField»), W₂), W₀) ∧ "+

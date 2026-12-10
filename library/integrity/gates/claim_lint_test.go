@@ -204,8 +204,7 @@ var claimVerbArg = map[string]int{
 	// *proof.Argument statement/term verbs — 1st argument.
 	"Hyp": 0, "Term": 0,
 	// Headline constructors (family.* and ctx.*) — 1st argument.
-	"Theorem": 0, "Lemma": 0, "Sections": 0, "Derived": 0,
-	"Lifted": 0,
+	"Theorem": 0, "Lemma": 0, "Sections": 0,
 }
 
 // claimTypedVerbTwin maps each typed Argument verb to the untyped verb
@@ -277,14 +276,13 @@ func verbName(call *ast.CallExpr) string {
 // this count are per-section const overrides — a parse scope this lint
 // cannot reproduce statically, so such headlines are skipped.
 var claimSectionConstVerbs = map[string]int{
-	"Theorem": 2, "Lemma": 2, "Sections": 2, "Derived": 2,
+	"Theorem": 2, "Lemma": 2, "Sections": 2,
 }
 
 // claimHeadlineVerbs marks the constructors whose literal is a member
 // HEADLINE (used by the census's binder harvesting).
 var claimHeadlineVerbs = map[string]bool{
-	"Theorem": true, "Lemma": true, "Sections": true, "Derived": true,
-	"Lifted": true,
+	"Theorem": true, "Lemma": true, "Sections": true,
 }
 
 // claimTableDoorVerbs marks the structure doors whose first argument is
@@ -716,10 +714,6 @@ func walkClaimSites(t *testing.T) *claimCollection {
 				switch verb {
 				case "Hyp", "Term":
 					if len(call.Args) != 1 {
-						return true
-					}
-				case "Lifted":
-					if len(call.Args) != 2 {
 						return true
 					}
 				default:

@@ -9,6 +9,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
+	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/pointed_presheaf"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
@@ -45,7 +46,7 @@ var CurveEtaleSite = curveEtaleSiteThm{family.Add(registry.ProofEntry{
 				"                etale_point_image(f, y) = x))}"},
 		},
 	}, func(a *Argument, curveFact Fact) {
-		site := a.TermAs[FieldOps[A]]("«separableField»")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
 		decompositions := a.Have(
 			"the overlaps of a finite family of morphisms into an object decompose",
 			Statement{
@@ -112,15 +113,15 @@ var CurveEtaleSite = curveEtaleSiteThm{family.Add(registry.ProofEntry{
 			By(
 				coverage,
 				points,
-				curve_etale_objects.SeparableFieldOn.Read(curveFact),
-				Read(curve_etale_objects.GeometricBaseBiaffine, curveFact),
+				etale.Field,
+				etale.Biaffine,
 				At(
 					curve_etale_objects.BaseTerminal,
-					site,
-					a.TermAs[A]("X.coordinate"),
-					a.TermAs[Set[A]]("«geometricChart0»"),
-					a.TermAs[Set[A]]("«geometricChart1»"),
-					a.TermAs[Set[A]]("«geometricOverlap»"))))
+					etale.Separable,
+					etale.Coordinate,
+					etale.Chart0,
+					etale.Chart1,
+					etale.Overlap)))
 	}),
 	Reading: "The ambient field of the site is the separable closure of the geometric function " +
 		"field in M, a subfield by SeparableClosureUnion; every object lies in it. The site has no " +
@@ -128,4 +129,19 @@ var CurveEtaleSite = curveEtaleSiteThm{family.Add(registry.ProofEntry{
 		"components are what the decomposition names. The last two conjuncts let the theorems of " +
 		"the geometric curve be read at the terminal object: its function field as the fractions " +
 		"of its overlap ring, its closed points with the ring operations of the ambient field.",
+})}
+
+// EtaleSiteCoverage — the covering families of the étale site of the
+// geometric curve are a coverage: a coverage whose overlaps decompose is a
+// coverage (CurveEtaleSite).
+var EtaleSiteCoverage = etaleSiteCoverageThm{family.Add(registry.ProofEntry{
+	Name: "EtaleSiteCoverage",
+	Key:  "prop_1fab4cfb99f2dc50",
+	Build: family.Theorem(
+		"∀X:geometric_curve_on(A). coverage(«etaleSite», «etaleCovers»)",
+		func(a *Argument, x Fact) {
+			a.Show(
+				"the site is a coverage whose overlaps decompose",
+				By(CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
+		}),
 })}

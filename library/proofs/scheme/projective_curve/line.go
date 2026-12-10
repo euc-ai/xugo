@@ -75,7 +75,7 @@ var PlaneLineCurve = planeLineCurveThm{family.Add(registry.ProofEntry{
 		delta := a.TermAs[vector]("delta_at(2)")
 		coordinates := a.TermAs[module_record.ModuleOps[A, vector]]("«coordinates»")
 		ringM := field.RingOn.Read(M)
-		oneNotZero := integral_domain.OneNotZero.Read(integral_domain.FieldIntegralDomain.Read(M))
+		oneNotZero := integral_domain.OneNotZero.Read(field.FieldIntegralDomain.Read(M))
 		scalars := a.Have(
 			"k is a commutative ring",
 			"comm_ring_on(«hilbertCoefficients»)",
@@ -104,7 +104,7 @@ var PlaneLineCurve = planeLineCurveThm{family.Add(registry.ProofEntry{
 				"    ideal_span(polynomial_algebra_ring(field_ring(M), {i:num | i ≤ 2}), «lineEquation»))",
 			sameVariable.Rw(),
 			By(
-				integral_domain.FieldIntegralDomain.Read(M),
+				field.FieldIntegralDomain.Read(M),
 				polynomial_algebra_evaluation.VariableIdealPrime.At(fieldRing, indices, two),
 				nat_order.LessEqRefl.At(two)))
 

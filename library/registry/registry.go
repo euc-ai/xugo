@@ -582,8 +582,8 @@ func (e *ProofEntry) StatementProp() core.Prop { return e.Statement().Prop }
 // StatementText is the member's statement as the chapter states it
 // TODAY, and the ONE text a door serves for a member: `query`,
 // `retrieve` and `cards` (engine), the index pages (library/index). The text starts from what the member states — the
-// headline its constructor parses (Theorem / Sections / Derived /
-// Lifted) — or, for a statement a definition
+// headline its constructor parses (Theorem / Sections) — or, for a
+// statement a definition
 // door computed (a Define's characterizing equation, a type's axioms,
 // a datatype's principles), from the parser-faithful print in the
 // sugared profile (a set-builder as `{x | φ}`). Either is then folded
@@ -1544,9 +1544,7 @@ func (f *Family) AdoptCNF(blob []byte) {
 }
 
 // RecordedCapabilities returns e's recorded capability use — the
-// family's record for it, plus what its Build constructor itself makes
-// (BuildSpec.Capabilities: a Lifted member's int_of_real lift), which
-// is a use by construction whether or not a recording has run.
+// family's record for it.
 func RecordedCapabilities(e *ProofEntry) []string {
 	seen := map[string]bool{}
 	var out []string
@@ -1561,7 +1559,6 @@ func RecordedCapabilities(e *ProofEntry) []string {
 	if e.family != nil {
 		add(e.family.RecordedCapabilities()[e.Name])
 	}
-	add(e.Build.Capabilities)
 	sort.Strings(out)
 	return out
 }

@@ -13,11 +13,11 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/algebraic_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/roots_of_unity"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/comm_monoid"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/cyclic_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/group"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/characteristic_zero"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
@@ -75,7 +75,7 @@ var CyclotomicMinimalPolynomial = cyclotomicMinimalPolynomialThm{family.Add(regi
 				"subfield(L, rational_image(L)) ∧ rational_image(L) ⊆ L.carrier",
 				By(
 					characteristic,
-					characteristic_zero.RationalEmbedding.Read(L),
+					rational_image.RationalEmbedding.Read(L),
 					field.SubfieldSubring.Read(L).At(rationals),
 					comm_ring.SubringSubset.At(ringRecord, rationals))),
 			"ℚ is a subfield of L",
@@ -326,7 +326,7 @@ var CyclotomicIrreducible = cyclotomicIrreducibleThm{family.Add(registry.ProofEn
 						characteristic,
 						positive,
 						root,
-						characteristic_zero.RationalEmbedding.Read(L),
+						rational_image.RationalEmbedding.Read(L),
 						roots_of_unity.RootOfUnityMinimalPolynomial.Read(L).At(ζm, n),
 						algebraic_element.MinimalPolynomialIrreducible.Read(L).At(
 							a.TermAs[Set[A]]("rational_image(L)"), ζm))),

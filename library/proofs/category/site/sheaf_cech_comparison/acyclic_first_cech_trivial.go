@@ -7,9 +7,7 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-type acyclicCechCochain = Fun[Prod[Nat, Fun[Nat, Prod[M, M]]], D]
-
-type acyclicCechClass = Set[Prod[Set[M], acyclicCechCochain]]
+type acyclicCechClass = Set[Prod[Set[M], cechCochain[D]]]
 
 // acyclicFirstCechTrivial — a Čech-acyclic sheaf has no first Čech
 // cohomology over an object: a first Čech class is represented by a
@@ -57,7 +55,7 @@ var acyclicFirstCechTrivial = acyclicFirstCechTrivialThm{family.Add(registry.Pro
 			"the object",
 			"Čech acyclicity",
 			"the first Čech class")
-		S, c, rep := b.Obtain2As[Set[M], acyclicCechCochain](
+		S, c, rep := b.Obtain2As[Set[M], cechCochain[D]](
 			"take a Čech cocycle representing the class",
 			"∃S:set(M). ∃c:(prod(num,num→prod(M,M))→D). S∈J(U) ∧ c∈cocycles(«Q»(S),1) ∧ γ=«class»(S,c)",
 			By(h[4], At(first_cech.FirstCechRepresented, R, C, J, F, res, U, γ)))

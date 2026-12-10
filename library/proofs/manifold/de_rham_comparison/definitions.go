@@ -15,10 +15,11 @@ var ComparisonDef = comparisonDefThm{family.Define(registry.DefEntry{
 		"set(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real) → " +
 		"set(((num → real) → A) → real)",
 	Dimensions: []string{"n"},
-	Reading: "The map goes from de Rham to continuous singular cohomology, " +
-		"using the inverse of the continuous-to-smooth restriction. Its geometric " +
-		"properties are asserted where both intermediate comparison maps are " +
-		"isomorphisms. No simplex smoothing or arbitrary extension of a form is used.",
+	Reading: "The map goes from de Rham to continuous singular cohomology: the " +
+		"integration class I into the smooth singular classes, then inverse_on of the " +
+		"continuous-to-smooth restriction r. DeRhamComparisonIsomorphisms proves I and " +
+		"r isomorphisms on every smooth manifold, and DeRhamTheorem that the comparison " +
+		"is one. No simplex smoothing or arbitrary extension of a form is used.",
 	Equations: []string{
 		"∀n:num. " +
 			"∀T:set(set(A)). " +

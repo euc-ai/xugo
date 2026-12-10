@@ -15,6 +15,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
+	"github.com/euc-ai/xugo/library/proofs/cartesian/carrier"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
@@ -28,7 +29,7 @@ import (
 // of t refined by ρ.
 var RefinementPrismTupleDef = refinementPrismTupleDefThm{family.Define(registry.DefEntry{
 	Name: "RefinementPrismTupleDef",
-	Key:  "prop_5e0464711d722470", Const: "refinement_prism_tuple",
+	Key:  "prop_4d1f1b3977a4a667", Const: "refinement_prism_tuple",
 	Type: "category_ops(A, M) → " +
 		"(M → prod(M, M)) → " +
 		"(M → prod(M, M)) → " +
@@ -39,14 +40,14 @@ var RefinementPrismTupleDef = refinementPrismTupleDefThm{family.Define(registry.
 		"∀C:category_ops(A, M). ∀ρ τ:(M → prod(M, M)). ∀i:num. ∀t:prod(num, num → prod(M, M)). " +
 			"    refinement_prism_tuple(C, ρ, τ, i, t) = " +
 			"    (fst(t) + 1, " +
-			"        λj:num. " +
-			"            COND(j ≤ fst(t) + 1, " +
-			"                COND(j ≤ i, " +
-			"                    snd(overlap_refine(C, τ, t), j), " +
-			"                    snd(overlap_refine(C, ρ, t), j - 1)), " +
-			"                junk))",
+			"        tuple_cat(i + 1, " +
+			"            snd(overlap_refine(C, τ, t)), " +
+			"            tuple_drop(i, snd(overlap_refine(C, ρ, t)))))",
 	},
 	Deps: []registry.EntryLike{OverlapRefineDef},
+	Reading: "The entries are carrier's concatenation at the cut i + 1 of the τ-refined entries of " +
+		"t and the ρ-refined entries of t from i on, so entry i of t appears twice. A refined tuple is " +
+		"junk past the degree of t, and so is the concatenation past n + 1: it needs no cut of its own.",
 })}
 
 // RefinementPrismTupleMembers — the members of the i-th prism tuple of t are the
@@ -74,7 +75,18 @@ var RefinementPrismTupleMembers = refinementPrismTupleMembersThm{family.Add(regi
 		t *Expr[overlapTuple],
 		face, index Fact,
 	) {
-		a.Do(Simp(Fwd(RefinementPrismTupleDef), Fwd(OverlapRefineDef), Fwd(pairs.Snd), Fwd(pairs.Fst)))
+		cut := a.Have(
+			"the cut at i + 1 keeps the entries up to i",
+			"∀k:num. k < i + 1 ⇔ k ≤ i",
+			ByArith())
+		a.Do(Simp(
+			Fwd(RefinementPrismTupleDef),
+			Fwd(carrier.TupleCatDef),
+			Fwd(carrier.TupleDropDef),
+			Fwd(cut),
+			Fwd(OverlapRefineDef),
+			Fwd(pairs.Snd),
+			Fwd(pairs.Fst)))
 		a.Cases(a.Term("j ≤ i"))
 		a.When(
 			"an entry up to i, read through τ",
@@ -92,8 +104,13 @@ var RefinementPrismTupleMembers = refinementPrismTupleMembersThm{family.Add(regi
 		a.Otherwise(
 			"an entry past i, read through ρ one index back",
 			func(b *Argument, high Fact) {
+				back := b.Have(
+					"past the cut the dropped block reads entry j - 1",
+					"(j - (i + 1)) + i = j - 1",
+					ByArith(high))
 				b.Show(
 					"the index before it lies within the degree of t",
+					back.Rw(),
 					By(
 						high,
 						pairs.Fst,
@@ -129,7 +146,11 @@ var RefinementPrismEndFaces = refinementPrismEndFacesThm{family.Add(registry.Pro
 		check := func(c *Argument) {
 			c.Do(Simp(
 				Fwd(cech_complex.OverlapDeleteDef),
+				Fwd(carrier.TupleTakeDef),
+				Fwd(carrier.TupleDeleteDef),
 				Fwd(RefinementPrismTupleDef),
+				Fwd(carrier.TupleCatDef),
+				Fwd(carrier.TupleDropDef),
 				Fwd(OverlapRefineDef),
 				Fwd(pairs.PairEq),
 				Fwd(pairs.Fst),
@@ -202,7 +223,11 @@ var RefinementPrismAdjacentFaces = refinementPrismAdjacentFacesThm{family.Add(re
 		projection := pairs.Snd.Inst(TypeBinder.BindA[Nat](), TypeBinder.BindB[Fun[Nat, Prod[M, M]]]())
 		b.Do(Simp(
 			Fwd(cech_complex.OverlapDeleteDef),
+			Fwd(carrier.TupleTakeDef),
+			Fwd(carrier.TupleDeleteDef),
 			Fwd(RefinementPrismTupleDef),
+			Fwd(carrier.TupleCatDef),
+			Fwd(carrier.TupleDropDef),
 			Fwd(pairs.PairEq),
 			Fwd(pairs.Fst),
 			Fwd(projection),
@@ -285,7 +310,11 @@ var RefinementPrismOuterFaces = refinementPrismOuterFacesThm{family.Add(registry
 			order := c.Assume()
 			c.Do(Simp(
 				Fwd(cech_complex.OverlapDeleteDef),
+				Fwd(carrier.TupleTakeDef),
+				Fwd(carrier.TupleDeleteDef),
 				Fwd(RefinementPrismTupleDef),
+				Fwd(carrier.TupleCatDef),
+				Fwd(carrier.TupleDropDef),
 				Fwd(OverlapRefineDef),
 				Fwd(pairs.PairEq),
 				Fwd(pairs.Fst),
@@ -429,6 +458,10 @@ var RefinementPrismOverlap = refinementPrismOverlapThm{family.Add(registry.Proof
 			Simp(Fwd(RefinementPrismTupleDef), Fwd(pairs.Fst), Fwd(deg)),
 			Basic())
 		next := b.TermAs[Nat]("n + 1")
+		cut := b.Have(
+			"the cut at i + 1 keeps the entries up to i",
+			"∀k:num. k < i + 1 ⇔ k ≤ i",
+			ByArith())
 		data := b.Have(
 			"every prism entry has the old source and composite",
 			Statement{
@@ -455,7 +488,13 @@ var RefinementPrismOverlap = refinementPrismOverlapThm{family.Add(registry.Proof
 							ByArith(prefix, prismIndex))
 						d.Show(
 							"read an entry of the second refinement",
-							Simp(Fwd(RefinementPrismTupleDef), Fwd(pairs.Snd), Fwd(deg), Fwd(in), Fwd(prefix)),
+							Simp(
+								Fwd(RefinementPrismTupleDef),
+								Fwd(carrier.TupleCatDef),
+								Fwd(carrier.TupleDropDef),
+								Fwd(pairs.Snd),
+								Fwd(cut),
+								Fwd(prefix)),
 							By(
 								category,
 								originalArrows,
@@ -471,9 +510,20 @@ var RefinementPrismOverlap = refinementPrismOverlapThm{family.Add(registry.Proof
 							"the predecessor index is active in t",
 							"j - 1 ≤ n",
 							ByArith(in))
+						back := d.Have(
+							"past the cut the dropped block reads entry j - 1",
+							"(j - (i + 1)) + i = j - 1",
+							ByArith(suffix))
 						d.Show(
 							"read an entry of the first refinement",
-							Simp(Fwd(RefinementPrismTupleDef), Fwd(pairs.Snd), Fwd(deg), Fwd(in), Fwd(suffix)),
+							Simp(
+								Fwd(RefinementPrismTupleDef),
+								Fwd(carrier.TupleCatDef),
+								Fwd(carrier.TupleDropDef),
+								Fwd(pairs.Snd),
+								Fwd(cut),
+								Fwd(suffix),
+								Fwd(back)),
 							By(
 								category,
 								originalArrows,
@@ -512,9 +562,16 @@ var RefinementPrismOverlap = refinementPrismOverlapThm{family.Add(registry.Proof
 			Derive(func(c *Argument) {
 				c.FixAs[Nat]("j")
 				c.Show(
-					"the prism is padded outside its degree",
-					Simp(Fwd(RefinementPrismTupleDef), Fwd(pairs.Snd), Fwd(deg)),
-					ByArith(c.Assume()))
+					"past n + 1 both refined blocks are padded",
+					Simp(
+						Fwd(RefinementPrismTupleDef),
+						Fwd(carrier.TupleCatDef),
+						Fwd(carrier.TupleDropDef),
+						Fwd(cut),
+						Fwd(OverlapRefineDef),
+						Fwd(pairs.Snd),
+						Fwd(deg)),
+					ByArith(c.Assume(), prismIndex))
 			}))
 		prism := b.Have(
 			"the prism is an overlap tuple",
@@ -594,7 +651,12 @@ var RefinementPrismPull = refinementPrismPullThm{family.Add(registry.ProofEntry{
 			"overlap_refine(C,τ,overlap_pull(C,t,h)) = overlap_pull(C,overlap_refine(C,τ,t),h)",
 			By(a[0], a[2], a[3], a[4], a[5], OverlapRefinePull.At(C, S, SPrime, τ, n, t, h)))
 		b.Do(
-			Simp(Fwd(RefinementPrismTupleDef), Fwd(commuteRho), Fwd(commuteTau)),
+			Simp(
+				Fwd(RefinementPrismTupleDef),
+				Fwd(carrier.TupleCatDef),
+				Fwd(carrier.TupleDropDef),
+				Fwd(commuteRho),
+				Fwd(commuteTau)),
 			Simp(
 				Fwd(cech_complex.OverlapPullDef),
 				Fwd(OverlapRefineDef),
@@ -818,15 +880,8 @@ var cechRefinementHomotopy = cechRefinementHomotopyThm{family.Add(registry.Proof
 		ρ, τ *Arrow[M, Prod[M, M]],
 		presheaf, inMorphisms, inMorphismsPrime, refinesρ, refinesτ Fact,
 	) {
-		category := a.Have(
-			"the base is a category",
-			"category(C)",
-			By(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef))
-		terms := a.Have(
-			"the terms of the Čech complex are the cochains",
-			"«cechRefined».terms = site_cech_terms(C, F, res, S)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
-			Basic())
+		category := site.PresheafCategory.Read(site.ModulePresheafSets.Read(presheaf)).AsFact()
+		terms := cech_complex.SiteCechComplexTerms.At(R, C, F, res, S)
 		faces := a.Have(
 			"every face of the prism is linear",
 			Statement{

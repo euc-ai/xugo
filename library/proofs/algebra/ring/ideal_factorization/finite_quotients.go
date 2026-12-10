@@ -518,7 +518,7 @@ var AlmostIntegralIsIntegral = almostIntegralIsIntegralThm{family.Add(registry.P
 				comm_monoid.PowIn.Read(fieldMonoid),
 				valueIn,
 				bounded,
-				integral_domain.MulCancelLeft.Read(integral_domain.FieldIntegralDomain.Read(L))))
+				integral_domain.MulCancelLeft.Read(field.FieldIntegralDomain.Read(L))))
 
 		q, polynomialDefinition := a.LetAs[Fun[Nat, A]](
 			"q", "vec_add(basis_vector(N + 1), vec_scalar_mul(-L.one, p))")

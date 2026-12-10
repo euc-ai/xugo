@@ -14,18 +14,16 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/first_cech"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_sheaves"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/kummer_pair"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -62,7 +60,7 @@ var RootsOfUnityPowerIn = rootsOfUnityPowerInThm{family.Add(registry.ProofEntry{
 				curve_etale_sheaves.RootsOfUnityTorsion.At(F, ln, U),
 				At(module.SmulIn, a.Term("int_ring"), unitsU, a.Term("int_of_num(l)"), u),
 				At(module.SmulMul, a.Term("int_ring"), unitsU, a.Term("int_of_num(n)"), a.Term("int_of_num(l)"), u),
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				int_embed.OfNumMul.At(n, l),
 				nat_arith.MulSym.At(n, l),
 				int_embed.EmbedNonneg.At(l),
@@ -116,7 +114,7 @@ var RootsOfUnityPowerSheafMap = rootsOfUnityPowerSheafMapThm{family.Add(registry
 				curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(ln),
 				curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(n),
 				curve_etale_sheaves.UnitsPowerSheafMap.Read(x).At(l),
-				site.ModuleSiteSheafDef))
+				site.ModuleSheafPresheaf))
 		parts := a.Conjuncts(
 			sheaves,
 			"the units are a presheaf",
@@ -145,7 +143,11 @@ var RootsOfUnityPowerSheafMap = rootsOfUnityPowerSheafMapThm{family.Add(registry
 					"module_on(int_ring, etale_units(«separableField», U)) ∧ "+
 						"module_on(int_ring, etale_roots_of_unity(«separableField», l * n, U)) ∧ "+
 						"module_on(int_ring, etale_roots_of_unity(«separableField», n, U))",
-					By(object, parts[0], parts[1], parts[2], site.ModuleSitePresheafDef))
+					By(
+						object,
+						site.ModulePresheafModule.Read(parts[0]).AsFact().At(U),
+						site.ModulePresheafModule.Read(parts[1]).AsFact().At(U),
+						site.ModulePresheafModule.Read(parts[2]).AsFact().At(U)))
 				into := b.Have(
 					"the l-th power of an l·n-th root of unity over U is an n-th root of unity",
 					Statement{
@@ -322,20 +324,10 @@ var KummerFirstTransition = kummerFirstTransitionThm{family.Add(registry.ProofEn
 		γ *Expr[firstClass],
 		prime, units, identified, class Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, x)
-		M, K, k, A0, A1, A01, t :=
-			curveX.Ambient,
-			curveX.Functions,
-			curveX.Constants,
-			curveX.Chart0,
-			curveX.Chart1,
-			curveX.Overlap,
-			curveX.Coordinate
-		sub := curveX.Subfield
-		curve := curveX.Smooth
+		line := geometric_curve.ReadGeometricOverLine(a, x)
 		ln := a.TermAs[Nat]("l * n")
 		factors := a.Conjuncts(
-			GroupPremises(prime, field.PrimeToCharacteristicFactors.Read(curveX.Ambient).At(n, l)),
+			GroupPremises(prime, field.PrimeToCharacteristicFactors.Read(line.Curve.Ambient).At(n, l)),
 			"n is prime to the characteristic",
 			"and so is l")
 		atN := a.Conjuncts(
@@ -382,12 +374,12 @@ var KummerFirstTransition = kummerFirstTransitionThm{family.Add(registry.ProofEn
 				"    «pullback», "+
 				"    «powerMap»(l))",
 			By(
+				curve_etale_site.EtaleSiteCoverage.Read(x),
 				curve_etale_site.CurveEtaleSite.Read(x),
-				cech_complex.DecomposableCoverageDef,
 				curve_etale_sheaves.UnitsSheaf.Read(x),
 				curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(ln),
 				curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(n),
-				site.ModuleSiteSheafDef,
+				site.ModuleSheafPresheaf,
 				curve_etale_sheaves.RootsOfUnityInclusionSheafMap.Read(x).At(ln),
 				curve_etale_sheaves.RootsOfUnityInclusionSheafMap.Read(x).At(n),
 				curve_etale_sheaves.UnitsPowerSheafMap.Read(x).At(l)))
@@ -499,7 +491,7 @@ var KummerFirstTransition = kummerFirstTransitionThm{family.Add(registry.ProofEn
 				"group_integer_module(«geometricPic»).smul(int_of_num(l), Φ(«inclusionOnFirst»(γ)))",
 			By(
 				unitsClass,
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				a.Unfolded(phi[0], module_homomorphism.ModuleHomomorphismDef)))
 		picPower := a.Have(
 			"and an integer acts on a class of pairs by its power",
@@ -511,18 +503,10 @@ var KummerFirstTransition = kummerFirstTransitionThm{family.Add(registry.ProofEn
 			"n is positive, its multiple of one being nonzero",
 			"0 < n",
 			By(factors[0], comm_monoid.MonoidPowDef, nat_order.PosIffNonzero))
-		geo := a.Conjuncts(
-			GroupPremises(sub, curve, geometric_curve.GeometricCurveOverLine.Read(M).At(K, k, A0, A1, A01, t)),
-			"the geometric field is a subfield of M",
-			"the geometric function field is a field",
-			"over it the geometric curve lies over its line",
-			"the overlap lies in the geometric field",
-			"the overlap is biaffine")
 		ringG := a.Have(
 			"the ring of the geometric function field is the geometric ring",
 			"field_ring(«geometricFunctionField») = «geometricRing»",
-			By(field.RestrictFieldRing.At(
-				a.TermAs[FieldOps[A]]("X.ambient"), a.TermAs[Set[A]]("«geometricField»"))))
+			By(field.RestrictFieldRing.At(a.TermAs[FieldOps[A]]("X.ambient"), line.Geometric)))
 		transition := a.Conjuncts(
 			a.Have(
 				"the transition maps level l·n to level n, raising first "+
@@ -537,14 +521,14 @@ var KummerFirstTransition = kummerFirstTransitionThm{family.Add(registry.ProofEn
 					"injective_on(«geometricKummer»(n).carrier, image(fst))",
 				By(
 					positive,
-					geo[3],
-					geo[4],
+					line.OverlapIn,
+					line.Biaffine,
 					ringG,
-					kummer_pair.KummerTransition.Read(geo[1]).At(
-						a.TermAs[Set[A]]("«geometricChart0»"),
-						a.TermAs[Set[A]]("«geometricChart1»"),
-						a.TermAs[Set[A]]("«geometricOverlap»"),
-						t,
+					kummer_pair.KummerTransition.Read(line.Field).At(
+						line.Chart0,
+						line.Chart1,
+						line.Overlap,
+						line.Coordinate,
 						n,
 						l),
 					kummer_pair.GeometricKummerPic.Read(x).At(n),

@@ -57,12 +57,9 @@ var siteTransportCanonicalCoefficients = siteTransportCanonicalCoefficientsThm{f
 		autoSites := site_isomorphism.SiteTransportSites.Read(h[0])
 		autoFunctor := category.IsomorphismOfCategoriesFunctor.Read(
 			site_isomorphism.IsomorphismOfSitesCategories.Read(autoSites))
-		laws := b.Conjuncts(
-			b.Unfolded(site.ModulePresheafSets.Read(h[2]), site.SitePresheafDef),
-			"the category",
-			"restriction preserves membership",
-			"identity restriction",
-			"composition restriction")
+		sections := site.ModulePresheafSets.Read(h[2])
+		cat := site.PresheafCategory.Read(sections)
+		twoSteps := site.PresheafCompose.Read(sections).AsFact()
 		inverse := components[2]
 		b.Do(site_isomorphism.SiteTransportDef.Intro(
 			Case(
@@ -108,7 +105,7 @@ var siteTransportCanonicalCoefficients = siteTransportCanonicalCoefficientsThm{f
 						"the target section")
 					U, V := c.TermAs[A]("C.source(f)"), c.TermAs[A]("C.target(f)")
 					ends := c.Conjuncts(
-						GroupPremises(in[0], category.MorphismEnds.Read(laws[0]).AsFact().At(f)),
+						GroupPremises(in[0], category.MorphismEnds.Read(cat).AsFact().At(f)),
 						"the arrow source is an object",
 						"the arrow target is an object")
 					left := c.Conjuncts(
@@ -144,7 +141,7 @@ var siteTransportCanonicalCoefficients = siteTransportCanonicalCoefficientsThm{f
 							in[1],
 							left[3],
 							left[5],
-							laws[3].At(c.TermAs[M]("«inverseComponent»(C.source(f))"), f, s)))
+							twoSteps.At(c.TermAs[M]("«inverseComponent»(C.source(f))"), f, s)))
 					rhs := c.Have(
 						"the second composite restriction is along the right composite",
 						"r(C.compose(«inverseComponent»(C.target(f)),Ψ.map(f)),s)=r(Ψ.map(f),r( "+
@@ -156,7 +153,7 @@ var siteTransportCanonicalCoefficients = siteTransportCanonicalCoefficientsThm{f
 							right[3],
 							right[4],
 							right[5],
-							laws[3].At(c.TermAs[M]("Ψ.map(f)"), c.TermAs[M]("«inverseComponent»(C.target(f))"), s)))
+							twoSteps.At(c.TermAs[M]("Ψ.map(f)"), c.TermAs[M]("«inverseComponent»(C.target(f))"), s)))
 					c.Show(
 						"the inverse component square identifies the two restrictions",
 						By(in[0], lhs, rhs, inverse.At(f)))
@@ -209,12 +206,7 @@ var siteTransportReferenceCoefficient = siteTransportReferenceCoefficientThm{fam
 			"η(W) runs from W to Ψ.obj(W) with its inverse back",
 			"the squares of η commute",
 			"the squares of the inverses commute")
-		laws := b.Conjuncts(
-			b.Unfolded(site.ModulePresheafSets.Read(presheaf), site.SitePresheafDef),
-			"C is a category",
-			"restriction keeps sections",
-			"restriction along an identity is the identity",
-			"restrictions compose")
+		laws := site.ReadPresheaf(b, site.ModulePresheafSets.Read(presheaf).AsFact())
 		data := b.Conjuncts(
 			GroupPremises(object, components[0].At(W)),
 			"η(W) is a morphism",
@@ -233,7 +225,7 @@ var siteTransportReferenceCoefficient = siteTransportReferenceCoefficientThm{fam
 				Normalized,
 				data[0],
 				data[2],
-				category.MorphismEnds.Read(laws[0]).AsFact().At(b.TermAs[M]("η(W)"))))
+				category.MorphismEnds.Read(laws.Category).AsFact().At(b.TermAs[M]("η(W)"))))
 		isomorphism := b.Have(
 			"ψ(W) is an isomorphism of the sections over W onto those over its image",
 			"module_isomorphism(R, F(W), F(Ψ.obj(W)), ψ(W))",
@@ -262,8 +254,8 @@ var siteTransportReferenceCoefficient = siteTransportReferenceCoefficientThm{fam
 				data[7],
 				member,
 				imageObject,
-				laws[2].At(image, y),
-				laws[3].At(b.TermAs[M]("«inverseComponent»(W)"), b.TermAs[M]("η(W)"), y)))
+				laws.Fix.At(image, y),
+				laws.TwoSteps.At(b.TermAs[M]("«inverseComponent»(W)"), b.TermAs[M]("η(W)"), y)))
 		b.Show(
 			"restrict the equation at W along the inverse",
 			By(Normalized, object, section, back, restricts.At(W, s)))
@@ -404,12 +396,6 @@ var siteTransportSectionIdentityAt = siteTransportSectionIdentityAtThm{family.Ad
 			"compatibility with forward restriction",
 			"the object",
 			"the identity component")
-		laws := b.Conjuncts(
-			b.Unfolded(site.ModulePresheafSets.Read(h[2]), site.SitePresheafDef),
-			"the category",
-			"restriction preserves membership",
-			"identity restriction",
-			"composition restriction")
 		object := b.Conjuncts(
 			GroupPremises(h[1], h[4], h[5], At(category.NaturalIsomorphismFixedObject, C, Ψ, η, U)),
 			"the object is fixed",
@@ -431,7 +417,13 @@ var siteTransportSectionIdentityAt = siteTransportSectionIdentityAtThm{family.Ad
 					s := c.FixAs[D]("s")
 					c.Show(
 						"the restriction along the identity is identity on sections",
-						By(h[4], object[1], c.Assume(), actionValue.At(U, s), laws[2].At(U, s)))
+						By(
+							Normalized,
+							h[4],
+							object[1],
+							c.Assume(),
+							actionValue.At(U, s),
+							site.PresheafIdentity.Read(site.ModulePresheafSets.Read(h[2])).AsFact().At(U, s)))
 				}))))
 	}),
 })}

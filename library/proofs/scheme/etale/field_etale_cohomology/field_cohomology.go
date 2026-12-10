@@ -77,10 +77,7 @@ var FieldSiteCohomology = fieldSiteCohomologyThm{family.Add(registry.ProofEntry{
 		M := b.TermAs[FieldOps[A]]("M")
 		C := b.TermAs[category.CategoryOps[Set[A], fieldEtaleArrow]]("field_etale_site(M,K)")
 		J := b.TermAs[Fun2[Set[A], Set[fieldEtaleArrow], Bool]]("field_etale_coverage(M,K)")
-		presheaf := b.Have(
-			"the coefficient sheaf is a module presheaf",
-			"module_site_presheaf(R,field_etale_site(M,K),F,res)",
-			By(sheaf, site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf).AsFact()
 		b.Show(
 			"the stalk is a Galois module and the cohomology modules agree",
 			SplitConj(
@@ -276,11 +273,8 @@ var fieldEtaleFirstCohomologyShortExact = fieldEtaleFirstCohomologyShortExactThm
 			{Name: "middleSectionA", Text: "inverse_on( " +
 				"    cohomology_module(«targetAbsolute»,0).carrier,induced_map(«middleEval»)) ∘ " +
 				"«middleGerm»"},
-			{Name: "middleUnit", Text: "λs:E. λm:num. " +
-				"    COND( " +
-				"        m=0,godement_unit(R,field_etale_site(M, K),X,«pointsLifts»,«pointsPush»,G,rest,E,s),godement_module( " +
-				"            R,field_etale_site(M, K),X,«pointsLifts»,«pointsPush»,G,rest,m,E).zero)"},
-			{Name: "middleSectionS", Text: "coset_map(«middleS».add,coboundaries(«middleS»,0)) ∘ «middleUnit»"},
+			{Name: "middleSectionS", Text: "godement_section_class( " +
+				"    R,field_etale_site(M, K),X,«pointsLifts»,«pointsPush»,G,rest,E)"},
 			{Name: "project", Text: "site_stalk_map(field_etale_site(M, K), " +
 				"    field_etale_lifts(M, K), " +
 				"    field_etale_push, " +
@@ -312,11 +306,8 @@ var fieldEtaleFirstCohomologyShortExact = fieldEtaleFirstCohomologyShortExactThm
 			{Name: "rightSectionA", Text: "inverse_on( " +
 				"    cohomology_module(«thirdAbsolute»,0).carrier,induced_map(«rightEval»)) ∘ " +
 				"«thirdGerm»"},
-			{Name: "rightUnit", Text: "λs:I. λm:num. " +
-				"    COND( " +
-				"        m=0,godement_unit(R,field_etale_site(M, K),X,«pointsLifts»,«pointsPush»,T,rt,E,s),godement_module( " +
-				"            R,field_etale_site(M, K),X,«pointsLifts»,«pointsPush»,T,rt,m,E).zero)"},
-			{Name: "rightSectionS", Text: "coset_map(«rightS».add,coboundaries(«rightS»,0)) ∘ «rightUnit»"},
+			{Name: "rightSectionS", Text: "godement_section_class( " +
+				"    R,field_etale_site(M, K),X,«pointsLifts»,«pointsPush»,T,rt,E)"},
 			{Name: "sectionQuot", Text: "quotient_module(T(E),image(p(E),G(E).carrier))"},
 			{Name: "shortExact", Text: "site_short_exact(R, " +
 				"    field_etale_site(M, K), " +
@@ -379,19 +370,13 @@ var fieldEtaleFirstCohomologyShortExact = fieldEtaleFirstCohomologyShortExactThm
 			"conservative_points( "+
 				"    field_etale_site(M, K),field_etale_coverage(M, K),X,«pointsLifts»,«pointsPush»)",
 			By(ambient, closed, base, nonempty, field_etale_site.FieldEtaleSite.Read(ambient).At(K)))
-		parts := a.Conjuncts(
-			a.Unfolded(exact, site.SiteShortExactDef),
-			"the left sheaf",
-			"the middle sheaf",
-			"the right sheaf",
-			"the inclusion is natural",
-			"the projection is natural",
-			"the sections are left-exact",
-			"the projection is locally onto")
+		middle := site.ShortExactSheaf.Read(exact).AsFact()
+		right := site.ShortExactQuotientSheaf.Read(exact).AsFact()
+		projection := site.ShortExactProjection.Read(exact).AsFact()
 		sectionMap := a.Have(
 			"the projection is linear on sections over E",
 			"module_homomorphism(R,G(E),T(E),p(E))",
-			By(parts[4], obj, site.SiteSheafMapDef.At(R, C, G, rest, T, rt, p)))
+			By(obj, site.SheafMapLinear.Read(projection).AsFact().At(E)))
 		leftS := a.TermAs[chain_complex.ComplexOps[B, S1]]("«leftS»")
 		middleS := a.TermAs[chain_complex.ComplexOps[B, S2]]("«middleS»")
 		rightS := a.TermAs[chain_complex.ComplexOps[B, S3]]("«rightS»")
@@ -415,7 +400,7 @@ var fieldEtaleFirstCohomologyShortExact = fieldEtaleFirstCohomologyShortExactThm
 			By(
 				cover,
 				points,
-				parts[1],
+				middle,
 				obj,
 				At(sheaf_cohomology.GodementZeroSections, R, C, J, X, P, push, G, rest, E)))
 		rightSectionsS := a.Have(
@@ -424,17 +409,17 @@ var fieldEtaleFirstCohomologyShortExact = fieldEtaleFirstCohomologyShortExactThm
 			By(
 				cover,
 				points,
-				parts[2],
+				right,
 				obj,
 				At(sheaf_cohomology.GodementZeroSections, R, C, J, X, P, push, T, rt, E)))
 		middleSectionsA := a.Have(
 			"the middle absolute H zero equals its sections",
 			"module_isomorphism(R,G(E),cohomology_module(«targetAbsolute»,0),«middleSectionA»)",
-			By(ambient, closed, base, parts[1], obj, At(fieldEtaleAbsoluteZeroSections, M, K, R, G, rest, E)))
+			By(ambient, closed, base, middle, obj, At(fieldEtaleAbsoluteZeroSections, M, K, R, G, rest, E)))
 		rightSectionsA := a.Have(
 			"the right absolute H zero equals its sections",
 			"module_isomorphism(R,T(E),cohomology_module(«thirdAbsolute»,0),«rightSectionA»)",
-			By(ambient, closed, base, parts[2], obj, At(fieldEtaleAbsoluteZeroSections, M, K, R, T, rt, E)))
+			By(ambient, closed, base, right, obj, At(fieldEtaleAbsoluteZeroSections, M, K, R, T, rt, E)))
 		squareS := a.Have(
 			"the map between middle and right Godement H zero is the section map",
 			Statement{
@@ -448,9 +433,9 @@ var fieldEtaleFirstCohomologyShortExact = fieldEtaleFirstCohomologyShortExactThm
 			By(
 				cover,
 				points,
-				parts[1],
-				parts[2],
-				parts[4],
+				middle,
+				right,
+				projection,
 				obj,
 				At(
 					sheaf_cohomology.GodementZeroSectionsNaturality,
@@ -480,9 +465,9 @@ var fieldEtaleFirstCohomologyShortExact = fieldEtaleFirstCohomologyShortExactThm
 				ambient,
 				closed,
 				base,
-				parts[1],
-				parts[2],
-				parts[4],
+				middle,
+				right,
+				projection,
 				obj,
 				At(fieldEtaleAbsoluteZeroSectionsNaturality, M, K, R, G, rest, T, rt, p, E)))
 		shortS := a.Have(
@@ -1060,19 +1045,13 @@ var fieldSiteCohomologyPositive = fieldSiteCohomologyPositiveThm{family.Add(regi
 			"the field site is covered by the nonempty families",
 			"coverage(field_etale_site(M, K),field_etale_coverage(M, K))",
 			By(ambient, closed, base, At(field_etale_site.FieldEtaleCoverageOn, M, K)))
-		cat := b.Have(
-			"the covered field site is a category",
-			"category(field_etale_site(M, K))",
-			By(cover, site.CoverageDef.At(C, J)))
+		cat := site.CoverageCategory.Read(cover).AsFact()
 		points := b.Have(
 			"the repeated family of points is conservative",
 			"conservative_points( "+
 				"    field_etale_site(M, K),field_etale_coverage(M, K),X,«pointsLifts»,«pointsPush»)",
 			By(ambient, closed, base, nonempty, field_etale_site.FieldEtaleSite.Read(ambient).At(K)))
-		presheaf := b.Have(
-			"the coefficient sheaf is a module presheaf",
-			"module_site_presheaf(R,field_etale_site(M, K),F,res)",
-			By(sheaf, site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf).AsFact()
 		natural := b.Have(
 			"the Godement differential is natural on section classes",
 			Statement{
@@ -1418,10 +1397,7 @@ var fieldEtaleGodementTermsAcyclic = fieldEtaleGodementTermsAcyclicThm{family.Ad
 			"conservative_points( "+
 				"    field_etale_site(M, K),field_etale_coverage(M, K),X,«pointsLifts»,«pointsPush»)",
 			By(ambient, closed, base, nonempty, field_etale_site.FieldEtaleSite.Read(ambient).At(K)))
-		presheaf := b.Have(
-			"the coefficients form a module presheaf",
-			"module_site_presheaf(R,field_etale_site(M, K),F,res)",
-			By(sheaf, site.ModuleSiteSheafDef.At(R, C, J, F, res)))
+		presheaf := site.ModuleSheafPresheaf.Read(sheaf).AsFact()
 		levelSheaves := b.Have(
 			"every term of the Godement resolution is a sheaf",
 			"∀k:num. "+
@@ -1437,7 +1413,7 @@ var fieldEtaleGodementTermsAcyclic = fieldEtaleGodementTermsAcyclicThm{family.Ad
 		levelPresheaves := b.Have(
 			"every term is a module presheaf",
 			"∀k:num. module_site_presheaf(R,field_etale_site(M, K),«terms»(k),«restrict»(k))",
-			By(levelSheaves, site.ModuleSiteSheafDef))
+			By(levelSheaves, site.ModuleSheafPresheaf))
 		b.Show(
 			"both cohomology constructions are exact on the Godement terms in positive degrees",
 			Derive(func(c *Argument) {
@@ -1647,10 +1623,7 @@ var fieldEtaleAbsoluteAcyclicFromGermFamilies = fieldEtaleAbsoluteAcyclicFromGer
 			"nonempty families define the field site coverage",
 			"coverage(field_etale_site(M, K),field_etale_coverage(M, K))",
 			By(ambient, closed, base, At(field_etale_site.FieldEtaleCoverageOn, M, K)))
-		cat := b.Have(
-			"the field site is a category",
-			"category(field_etale_site(M, K))",
-			By(cover, site.CoverageDef.At(C, J)))
+		cat := site.CoverageCategory.Read(cover).AsFact()
 		point := b.Have(
 			"the repeated family of points is conservative",
 			"conservative_points( "+
@@ -1704,7 +1677,7 @@ var fieldEtaleAbsoluteAcyclicFromGermFamilies = fieldEtaleAbsoluteAcyclicFromGer
 				cat,
 				natural,
 				isos,
-				b.Unfolded(sheaf, site.ModuleSiteSheafDef),
+				site.ModuleSheafPresheaf.Read(sheaf),
 				site.SiteSheafIsomorphismDef.At(R, C, F, res, GF, Gr, φ),
 				At(site.SiteSheafIsomorphismInverse, R, C, F, res, GF, Gr, φ)))
 		back := b.Have(

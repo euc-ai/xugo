@@ -210,8 +210,7 @@ const envDumpSteps = "XUGO_DUMP_STEPS"
 // The three changes this does NOT cover:
 // framework edits (this harness, registry, family.go, prover/core/corpus);
 // a change to the statement of an entry a serve bundle binds — the rows
-// of serve.InstallIntBundle's omega.IntBridges, and of the nat, real and
-// int-lemma bundles alike: a consumer reaches such a row through a
+// of the nat, real and int bundles alike: a consumer reaches such a row through a
 // capability token, reads no entry for it, and this scope does
 // not select it; and a policy-witness regeneration whose diff touches
 // keys outside the landed members.
@@ -775,21 +774,14 @@ func installBundles() {
 	// capability declarations in a lexical ProofScope, so foundation theorems
 	// exclude circular bundle dispatch without ambient target state.
 	serve.InstallRealBundle()
-	// Int: the homomorphism bridges Script.IntOfRealDerive rewrites through,
-	// plus the per-source `int_of_real:<REAL key>` capabilities. A ℤ member
-	// whose proof is a lift declares one of those. Must follow the real
-	// bundle: the bridge proofs themselves run on real arith.
+	// Int: the ℤ laws omega's int decision layer reads, which install
+	// `arith:int` itself.
 	serve.InstallIntBundle()
 	// There is no word bundle: the words chapters close through the
 	// ordinary channels — cites, def-unfold, omega — because their
 	// statements are born at the `val` layer, where peeling the word TYPE
 	// has no work object. Their replays here are what keeps that ground
 	// honest.
-	// The LEMMA bundle is what installs `arith:int` itself (serve/int_bundle.go's
-	// InstallDependencyCapability(CapabilityArithInt, …) sits inside it), and
-	// it panics without InstallIntBundle above it. divides.CoprimeLMod is the
-	// first entry to declare that capability.
-	serve.InstallIntLemmaBundle()
 	// Structure ring: the algebra chapters' general laws and the
 	// carrier instances (ℂ) the ring at a comm_ring / field fact reads.
 	serve.InstallStructureRingBundle()
@@ -1334,9 +1326,8 @@ func checkKeyMinted(e *registry.ProofEntry) error {
 // (1) the built theorem IS the declared statement: α-equal to it after
 // Normalize, the two normal forms compared and not their keys
 // (core.PropKey), and nothing weaker. A Theorem or Sections member
-// builds the headline it states, and Derived / Lifted bridge their
-// derived top to the headline inside the constructor, so a mismatch
-// here is a member stating one theorem and proving another.
+// builds the headline it states, so a mismatch here is a member
+// stating one theorem and proving another.
 // (2) Key is the statement's own normalized key (the minting rule).
 func checkBuiltIdentity(e *registry.ProofEntry, top proof.Thm) error {
 	st := e.Statement()

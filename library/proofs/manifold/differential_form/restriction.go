@@ -1,5 +1,8 @@
-// Restriction is pullback by an open inclusion, and therefore preserves
-// the wedge product and commutes with exterior differentiation.
+// Restricting a form to an open set gives a form on the open submanifold
+// there. Restriction is pullback by an open inclusion, and therefore
+// preserves the wedge product and commutes with exterior differentiation;
+// restricting twice is restricting to the smaller set, restricting to the
+// whole space keeps a form, and the zero family restricts to zero.
 
 package differential_form
 
@@ -11,6 +14,33 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_smooth"
 	"github.com/euc-ai/xugo/library/registry"
 )
+
+var FormRestrict = formRestrictThm{family.Add(registry.ProofEntry{
+	Name: "FormRestrict",
+	Key:  "prop_4b6927df761af04f",
+	Deps: []registry.EntryLike{
+		RestrictDef,
+		FormOnDef,
+		smooth_manifold.OpenSubmanifold,
+		smooth_manifold.OpenCompatibleChart,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀n k:num. " +
+			"∀T:set(set(A)). " +
+			"∀𝒜:set(prod(set(A), A → num → real)). " +
+			"∀U:set(A). " +
+			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Hypotheses: []string{"manifold_form_on⟨n⟩(T, 𝒜, k, ω)", "U ∈ T"},
+		Conclusion: "manifold_form_on⟨n⟩(subtopology(T, U), " +
+			"    open_submanifold_atlas⟨n⟩(T, 𝒜, U), " +
+			"    k, " +
+			"    manifold_form_restrict⟨n⟩(T, 𝒜, U, ω))",
+	},
+		"OpenCompatibleChart identifies the submanifold's compatible charts with "+
+			"precisely the original compatible charts whose domains lie in U. Their "+
+			"components and overlap equations are unchanged; every other chart is zeroed "+
+			"by the restriction. OpenSubmanifold supplies the underlying manifold."),
+})}
 
 var PullbackOpenInclusion = pullbackOpenInclusionThm{family.Add(registry.ProofEntry{
 	Name: "PullbackOpenInclusion",
@@ -190,6 +220,67 @@ var RestrictionExteriorDerivative = restrictionExteriorDerivativeThm{family.Add(
 		"Apply PullbackExteriorDerivative to the smooth open inclusion. "+
 			"PullbackOpenInclusion identifies pullback with restriction for both degrees k and "+
 			"k+1, so the exterior derivative commutes with normalized chart-family restriction."),
+})}
+
+var RestrictionCompose = restrictionComposeThm{family.Add(registry.ProofEntry{
+	Name: "RestrictionCompose",
+	Key:  "prop_29c97614b4db21dd",
+	Reading: "Restriction retains whole components for every originally compatible chart " +
+		"with domain in the open subset, including charts outside the original atlas. " +
+		"OpenCompatibleChart identifies these with exactly the submanifold's compatible charts.",
+	Deps: []registry.EntryLike{RestrictDef, FormRestrict, smooth_manifold.OpenCompatibleChart},
+	Build: family.Card(Statement{
+		Binders: "∀n k:num. " +
+			"∀T:set(set(A)). " +
+			"∀𝒜:set(prod(set(A), A → num → real)). " +
+			"∀U V:set(A). " +
+			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Hypotheses: []string{"manifold_form_on⟨n⟩(T, 𝒜, k, ω)", "U ∈ T", "V ∈ T", "V ⊆ U"},
+		Conclusion: "manifold_form_restrict⟨n⟩(subtopology(T, U), " +
+			"    open_submanifold_atlas⟨n⟩(T, 𝒜, U), " +
+			"    V, " +
+			"    manifold_form_restrict⟨n⟩(T, 𝒜, U, ω)) = " +
+			"manifold_form_restrict⟨n⟩(T, 𝒜, V, ω)",
+	},
+		"OpenCompatibleChart makes both operations retain exactly the compatible charts "+
+			"with domain in V. Such charts already lie in U, so their original components "+
+			"survive both restrictions; every other component is zero on both sides."),
+})}
+
+// RestrictionWhole — restricting a form to the whole space keeps it: the
+// open submanifold on the whole space has every compatible chart in its
+// atlas, so restriction keeps the form there, and puts zero at the other
+// charts, where the form is zero already.
+var RestrictionWhole = restrictionWholeThm{family.Add(registry.ProofEntry{
+	Name: "RestrictionWhole",
+	Key:  "prop_87bec0892715f9ed",
+	Build: family.Theorem(Statement{
+		Binders: "∀n k:num. " +
+			"∀T:set(set(A)). " +
+			"∀𝒜:set(prod(set(A), A → num → real)). " +
+			"∀ω:(prod(set(A), A → num → real) → (num → real) → (num → num → real) → real).",
+		Hypotheses: []string{"manifold_form_on⟨n⟩(T, 𝒜, k, ω)"},
+		Conclusion: "manifold_form_restrict⟨n⟩(T, 𝒜, ⋃T, ω) = ω",
+	}, func(
+		a *Argument,
+		n, k *Expr[Nat],
+		T *Expr[Set[Set[A]]],
+		𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
+		ω *Expr[Fun3[Prod[Set[A], Fun2[A, Nat, Real]], Fun[Nat, Real], Fun2[Nat, Nat, Real], Real]],
+		onManifold Fact,
+	) {
+		vanishes := a.Have(
+			"ω vanishes at every chart that is not compatible",
+			"∀c:prod(set(A), A → num → real). ¬compatible_chart⟨n⟩(T, 𝒜, c) ⇒ ω(c) = «zero»",
+			By(onManifold, FormOnDef))
+		a.Show(
+			"the atlas on the whole space is every compatible chart, and ω vanishes at the others",
+			Simp(
+				Fwd(RestrictDef),
+				Fwd(smooth_manifold.WholeOpenSubmanifoldAtlas),
+				Fwd(functions.NormalizeOnDef)),
+			By(Normalized, vanishes))
+	}),
 })}
 
 // RestrictionZero — restricting the zero family to a set U gives the zero

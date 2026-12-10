@@ -33,15 +33,11 @@ var GodementPaddedCycle = godementPaddedCycleThm{family.Add(registry.ProofEntry{
 			"∀n:num. " +
 			"∀s:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))).",
 		Hypotheses: []string{
-			"s ∈ «cycles»(n, U)",
+			"s ∈ «godementCycles»(n, U)",
 		},
 		Conclusion: "«pad»(U, n, s) ∈ cocycles(«Q»(U), n)",
 		Abbrev: Abbrev{
 			{Name: "Q", Text: "λU:A. godement_complex(R, C, X, P, a, F, res, U)"},
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«godementTerm»(n + 1, U).zero, " +
-				"        «godementTerm»(n, U).carrier, " +
-				"        «godementDifferential»(n, U))"},
 			{Name: "pad", Text: "λU:A. " +
 				"λn:num. " +
 				"λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
@@ -168,13 +164,9 @@ var GodementExactIffTermOnto = godementExactIffTermOntoThm{family.Add(registry.P
 			"cochain_complex(R, «Q»(U))",
 		},
 		Conclusion: "cocycles(«Q»(U), n + 1) = coboundaries(«Q»(U), n + 1) ⇔ " +
-			"«cycles»(n + 1, U) ⊆ image(«godementDifferential»(n, U), «godementTerm»(n, U).carrier)",
+			"«godementCycles»(n + 1, U) ⊆ image(«godementDifferential»(n, U), «godementTerm»(n, U).carrier)",
 		Abbrev: Abbrev{
 			{Name: "Q", Text: "λU:A. godement_complex(R, C, X, P, a, F, res, U)"},
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«godementTerm»(n + 1, U).zero, " +
-				"        «godementTerm»(n, U).carrier, " +
-				"        «godementDifferential»(n, U))"},
 			{Name: "pad", Text: "λU:A. " +
 				"λn:num. " +
 				"λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
@@ -335,7 +327,7 @@ var GodementExactIffTermOnto = godementExactIffTermOntoThm{family.Add(registry.P
 								evaluated,
 								active,
 								set_basic.SubsetDef.At(
-									d.TermAs[Set[treeClass]]("«cycles»(n + 1, U)"),
+									d.TermAs[Set[treeClass]]("«godementCycles»(n + 1, U)"),
 									d.TermAs[Set[treeClass]]("image(«godementDifferential»(n, U), «godementTerm»(n, U).carrier)")),
 								group_homomorphism.InKernel.At(
 									d.TermAs[treeClass]("«godementTerm»((n + 1) + 1, U).zero"),
@@ -449,7 +441,7 @@ var GodementTermsLocallyExact = godementTermsLocallyExactThm{family.Add(registry
 			"conservative_points(C, J, X, P, a)",
 			"module_site_presheaf(R, C, F, res)",
 			"U ∈ C.objects",
-			"s ∈ «cycles»(n + 1, U)",
+			"s ∈ «godementCycles»(n + 1, U)",
 		},
 		Conclusion: "∃S:set(M). " +
 			"    S ∈ J(U) ∧ " +
@@ -460,10 +452,6 @@ var GodementTermsLocallyExact = godementTermsLocallyExactThm{family.Add(registry
 			"            «godementDifferential»(n, C.source(f), v) = «godementRestriction»(n + 1, f, s))",
 		Abbrev: Abbrev{
 			{Name: "Q", Text: "λU:A. godement_complex(R, C, X, P, a, F, res, U)"},
-			{Name: "cycles", Text: "λn:num. λU:A. " +
-				"    group_kernel(«godementTerm»(n + 1, U).zero, " +
-				"        «godementTerm»(n, U).carrier, " +
-				"        «godementDifferential»(n, U))"},
 			{Name: "pad", Text: "λU:A. " +
 				"λn:num. " +
 				"λs:set(prod(num, num → prod(I, Z)) → prod(A, prod(Z, D))). " +
@@ -530,7 +518,12 @@ var GodementTermsLocallyExact = godementTermsLocallyExactThm{family.Add(registry
 						sourceObj := c.Have(
 							"the source of a covering arrow is an object",
 							"C.source(f) ∈ C.objects",
-							By(member, obj, data[0], c.Unfolded(coverage, site.CoverageDef), category.MorphismEnds))
+							By(
+								member,
+								obj,
+								data[0],
+								site.CoverageArrows.Read(coverage).AsFact().At(U, S, f),
+								category.MorphismEnds.Read(site.CoverageCategory.Read(coverage)).AsFact().At(f)))
 						sourceComplex := c.Have(
 							"the Godement sections at the source form a cochain complex",
 							"cochain_complex(R, «Q»(C.source(f)))",

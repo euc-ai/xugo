@@ -36,7 +36,26 @@ var SubtopologySpace = subtopologySpaceThm{family.Add(registry.ProofEntry{
 		}),
 })}
 
-// TraceOpen — the trace u ∩ s of an open set u is open in the subspace:
+// SubtopologySpaceOfSubset — the subspace on a set of points of the space
+// has that set for its points: the part of s inside the space is all of s.
+var SubtopologySpaceOfSubset = subtopologySpaceOfSubsetThm{family.Add(registry.ProofEntry{
+	Name: "SubtopologySpaceOfSubset",
+	Key:  "prop_63804923d7257d8c",
+	Build: family.Theorem(Statement{
+		Binders: "∀T:set(set(A)). ∀s:set(A).",
+		Hypotheses: []string{
+			"s ⊆ ⋃T",
+		},
+		Conclusion: "⋃subtopology(T, s) = s",
+	},
+		func(a *Argument, T *Expr[Set[Set[A]]], s *Expr[Set[A]], inside Fact) {
+			a.Show(
+				"the points of the subspace are those of the space in s, and s lies in the space",
+				BySets(inside, SubtopologySpace.At(T, s)))
+		}),
+})}
+
+// TraceOpen —the trace u ∩ s of an open set u is open in the subspace:
 // it is the image of u under the cut. No axiom enters, so the family is
 // spelled.
 var TraceOpen = traceOpenThm{family.Add(registry.ProofEntry{

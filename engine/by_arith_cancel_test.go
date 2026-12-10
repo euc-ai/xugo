@@ -40,10 +40,10 @@ func TestByArith_RealCancelPositiveFactor(t *testing.T) {
 	})
 }
 
-// TestByArith_IntCancelPositiveFactor: the ℤ twin (omega int_cancel.go). ℤ
-// states neither cancellation law, so the two bundle fields are the REAL pair
-// lifted through IntOfRealThm at install time — a route that yields no
-// placeholder, so a broken lift would panic here rather than fabricate.
+// TestByArith_IntCancelPositiveFactor: the ℤ twin (omega int_cancel.go),
+// whose two bundle fields bind int_ring's cancellation laws — a route
+// that yields no placeholder, so a broken binding would panic here rather
+// than fabricate.
 func TestByArith_IntCancelPositiveFactor(t *testing.T) {
 	if testing.Short() {
 		t.Skip("needs the corpus and the production bundles")

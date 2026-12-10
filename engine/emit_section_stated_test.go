@@ -803,7 +803,7 @@ func TestEmitSection_ByPrefixAtTypeInstance(t *testing.T) {
 			{Key: "ring_ideal.IdealMul", TermSpecialize: map[string]string{
 				"R": "int_ring", "I": "ideal_span(int_ring, {int_of_num(p₀)})",
 			}},
-			{Key: "int_real_lift.MulSym", TermSpecialize: map[string]string{"x": "int_of_num(p₀)"}},
+			{Key: "int_ring.MulSym", TermSpecialize: map[string]string{"x": "int_of_num(p₀)"}},
 		},
 	})
 	const pkg = "zzbytypedprefix"

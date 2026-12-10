@@ -2,11 +2,10 @@ package multivariate_rational_function
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	_ "github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field_ordering"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/ordered_field"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_algebra_evaluation"
 	_ "github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_encoding"
@@ -111,7 +110,7 @@ var RationalField = rationalFieldThm{family.Add(registry.ProofEntry{
 	Name: "RationalField",
 	Key:  "prop_c7ea86a449b79d66",
 	Deps: []registry.EntryLike{
-		integral_domain.FieldIntegralDomain,
+		field.FieldIntegralDomain,
 		polynomial_algebra.PolynomialAlgebraDomain,
 		ring_localization.FractionField,
 		ring_localization.NonzeroMultiplicative,

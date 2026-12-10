@@ -2,8 +2,10 @@
 // n-simplices are the continuous maps of the standard n-simplex into the
 // space, each normalized to `junk` off the simplex so that a map is
 // determined by its values on it; its faces and degeneracies precompose
-// with the cofaces and codegeneracies of the standard simplices; and a
-// continuous map acts on it by postcomposition.
+// with the cofaces and codegeneracies of the standard simplices; a
+// continuous map acts on it by postcomposition; and its simplices inside a
+// set, or small for a cover, form simplicial subsets with the same faces
+// and degeneracies.
 
 package singular_set
 
@@ -60,5 +62,41 @@ var SingularMapDef = singularMapDefThm{family.Define(registry.DefEntry{
 		"∀f:(A → B). " +
 			"    singular_map(f) = " +
 			"    λn:num. λσ:((num → real) → A). normalize_on(euclidean_simplex(n), junk, f ∘ σ)",
+	},
+})}
+
+// RestrictedSetDef — `singular_restricted_set(K, U)`: the simplices of K
+// whose image lies in U, with K's faces and degeneracies.
+var RestrictedSetDef = restrictedSetDefThm{family.Define(registry.DefEntry{
+	Name:  "RestrictedSetDef",
+	Key:   "prop_b7063083b74c42b3",
+	Const: "singular_restricted_set",
+	Type:  "simplicial_ops((num → real) → A) → set(A) → simplicial_ops((num → real) → A)",
+	Equations: []string{
+		"∀K:simplicial_ops((num → real) → A). ∀U:set(A). " +
+			"    singular_restricted_set(K, U) = " +
+			"    mk_simplicial((λk:num. " +
+			"            {σ:((num → real) → A) | σ ∈ K.simplices(k) ∧ image(σ, euclidean_simplex(k)) ⊆ U}), " +
+			"        K.d, " +
+			"        K.s)",
+	},
+})}
+
+// SmallSetDef — `singular_small_set(K, 𝒰)`: the simplices of K small for
+// the cover 𝒰, each with its image inside a member, with K's faces and
+// degeneracies.
+var SmallSetDef = smallSetDefThm{family.Define(registry.DefEntry{
+	Name:  "SmallSetDef",
+	Key:   "prop_dbcd1e2e795665d7",
+	Const: "singular_small_set",
+	Type:  "simplicial_ops((num → real) → A) → set(set(A)) → simplicial_ops((num → real) → A)",
+	Equations: []string{
+		"∀K:simplicial_ops((num → real) → A). ∀𝒰:set(set(A)). " +
+			"    singular_small_set(K, 𝒰) = " +
+			"    mk_simplicial((λk:num. " +
+			"            {σ:((num → real) → A) | " +
+			"                σ ∈ K.simplices(k) ∧ (∃U:set(A). U ∈ 𝒰 ∧ image(σ, euclidean_simplex(k)) ⊆ U)}), " +
+			"        K.d, " +
+			"        K.s)",
 	},
 })}

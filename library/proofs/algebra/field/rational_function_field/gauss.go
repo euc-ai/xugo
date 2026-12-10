@@ -19,7 +19,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/principal_ideal_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_element"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/polynomial/polynomial_division"
@@ -337,7 +336,7 @@ var GaussMinimalPolynomial = gaussMinimalPolynomialThm{family.Add(registry.Proof
 				fMonic,
 				fOver,
 				polynomial.PolynomialOverMono.At(zero, polynomials, rational, f),
-				polynomial.MonicNonzero.Read(integral_domain.FieldIntegralDomain.Read(M))))
+				polynomial.MonicNonzero.Read(field.FieldIntegralDomain.Read(M))))
 		fPositive := a.Have(
 			"f has positive degree",
 			"0 < polynomial_degree(«f»)",

@@ -355,3 +355,70 @@ func TestRekeyBlob_WritesTheExactKeys(t *testing.T) {
 		t.Errorf("a second re-keying changed the blob")
 	}
 }
+
+// TestRekeyBlob_CarriesTheRowsOfOtherSpellings: a certificate has a row
+// for each spelling of the leaf that read it, and the re-keying builds
+// the refute prop of one, the spelling it was searched for. Where that
+// row stands as the blob had it, the others are carried to the key the
+// certificate is kept under; where the blob does not hold it — the
+// conversion builds the refute prop otherwise than when the rows were
+// written — they are dropped with it.
+func TestRekeyBlob_CarriesTheRowsOfOtherSpellings(t *testing.T) {
+	a := core.TypeA()
+	x, z := ext.Var("x", a), ext.Var("z", a)
+	m := ext.Var("m", core.MakeFun(a, core.MakeFun(a, a)))
+	Q := ext.Var("Q", core.MakeFun(a, core.TypeBool()))
+	xz, zx := m.Apply(x, z), m.Apply(z, x)
+	goal := prop.MakeProp(Q.Apply(xz).Core(), Q.Apply(zx).Core(), xz.Eq(zx).Core())
+
+	live := refuter.CreateRefuterFromPreNormalized(t.Context(), goal, pproof.NewCNFNormalizeCache())
+	if live == nil {
+		t.Fatal("the fixture's refuter does not build")
+	}
+	certificate := live.Prove(t.Context())
+	if certificate == nil {
+		t.Fatal("the fixture's goal is not refuted")
+	}
+	load := registry.GetConstMetaManager().LoadConstMeta
+	stored, _ := ext.NewPoolReader(certificate.Pool, load).Prop(certificate.Goal)
+	cache := pproof.NewCNFNormalizeCache()
+	cold := refuter.CreateRefuterFromPreNormalized(t.Context(), stored, cache)
+	own := string(cold.CNF().RefuteProp().AlphaKey())
+	key := string(cold.KeyForm(t.Context(), cache).AlphaKey())
+
+	rekeyed := func(entryKey string, rows map[string]string) map[string]string {
+		path := filepath.Join(t.TempDir(), "fam.cnf.pb")
+		writeBlob(path, &pproof.CNFCache{
+			Entries:   map[string]*refuter.CNFRefuteProofProto{entryKey: certificate},
+			ExactKeys: rows,
+		})
+		rekeyBlob(path, load)
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got pproof.CNFCache
+		if err := proto.Unmarshal(raw, &got); err != nil {
+			t.Fatal(err)
+		}
+		if keys := slices.Collect(maps.Keys(got.Entries)); !slices.Equal(keys, []string{key}) {
+			t.Fatalf("certificates under %v, want the one under its own key %s", keys, key)
+		}
+		return got.ExactKeys
+	}
+
+	got := rekeyed(key, map[string]string{own: key, "prop_other_spelling": key, "prop_left_behind": "prop_gone"})
+	if want := map[string]string{own: key, "prop_other_spelling": key}; !maps.Equal(got, want) {
+		t.Errorf("the certificate in place: exact keys %v, want its own row and the other spelling's, %v", got, want)
+	}
+
+	got = rekeyed("prop_not_its_key", map[string]string{own: "prop_not_its_key", "prop_other_spelling": "prop_not_its_key"})
+	if want := map[string]string{own: key, "prop_other_spelling": key}; !maps.Equal(got, want) {
+		t.Errorf("the certificate moved to its key: exact keys %v, want both rows at the new key, %v", got, want)
+	}
+
+	got = rekeyed(key, map[string]string{"prop_own_row_as_another_conversion_built_it": key, "prop_other_spelling": key})
+	if want := map[string]string{own: key}; !maps.Equal(got, want) {
+		t.Errorf("the certificate's own row moved: exact keys %v, want the rebuilt row alone, %v", got, want)
+	}
+}

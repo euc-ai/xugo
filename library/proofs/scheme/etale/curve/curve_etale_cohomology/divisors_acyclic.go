@@ -11,7 +11,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/pointed_presheaf"
 	"github.com/euc-ai/xugo/library/proofs/category/site/godement/godement_germ_families"
 	"github.com/euc-ai/xugo/library/proofs/category/site/sheaf_cech_comparison"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_sheaves"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
@@ -98,7 +98,7 @@ var DivisorsAcyclic = divisorsAcyclicThm{family.Add(registry.ProofEntry{
 				Hypotheses: []string{"W ∈ «etaleSite».objects", "Q ∈ etale_chart_points(«separableField», W)"},
 				Conclusion: "module_on(int_ring, regular_module(int_ring))",
 			},
-			By(module.RegularModuleOn.Read(int_real_lift.CommRingOn)))
+			By(module.RegularModuleOn.Read(int_ring.CommRingOn)))
 		cech := a.Have(
 			"the divisors have no Čech cohomology in positive degrees on a covering family",
 			"cech_acyclic(int_ring, "+
@@ -184,7 +184,7 @@ var DivisorsAcyclic = divisorsAcyclicThm{family.Add(registry.ProofEntry{
 						overlaps,
 						fibres,
 						modules,
-						int_real_lift.CommRingOn,
+						int_ring.CommRingOn,
 						curve_etale_objects.DivisorPointsCopresheaf.Read(x),
 						pointed_presheaf.PointedPresheafCechAcyclic.At(ints, C, points, push, integers, S)))
 			}))

@@ -6,8 +6,8 @@ package real_cardinality
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/real/rational"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/tower/real_construction"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinal"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
@@ -34,7 +34,7 @@ var CountableInteger = countableIntegerThm{family.Add(registry.ProofEntry{
 			inside := a.Have(
 				"every integer is &n or -&n for some natural n",
 				"{x:real | integer(x)} ⊆ image(λn:num. &n, 𝕌⟨A:num⟩) ∪ image(λn:num. -&n, 𝕌⟨A:num⟩)",
-				BySets(int_construction.IntegerIffPlusMinusNat))
+				BySets(real_int.IntegerIffPlusMinusNat))
 			a.Show(
 				"each image of the countable ℕ is countable, so is their union, and the integers lie inside it",
 				By(

@@ -1115,7 +1115,9 @@ Entry: var <Name> = family.Add(registry.ProofEntry{Name, Key, Build}) — write 
        (the recorder writes what the proof reads);
        `XUGO_PASTE_KEYS=<family>.<Name> go test -run TestEntryKeyIsOwnKey ./library/integrity/gates/` writes the Key
        (the member alone: a sibling's file in the same tree is never touched);
-       every dep is an entry var (no string channel)
+       every dep is an entry var (no string channel);
+       a law over a structure is `S.Law(Statement{…}, func…)`, one section; one whose proof keeps a lemma
+       of its own is `family.Sections(S.Statement(Statement{…}), …)` — name the form the strategy needs
 Deps available: <entry vars; one landed in this wave's shared tree before its family was regenerated is cited untyped, `At(Entry, w…)`>;
                 <names landed since the serve was built — rebuild the serve before citing them>
 Constants: <each constant the statement spells → minted by this chapter's <Def entry> (land it first) |

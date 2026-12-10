@@ -10,9 +10,20 @@ import (
 	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
+	"github.com/euc-ai/xugo/library/proofs/simplicial/simplicial_set"
 	"github.com/euc-ai/xugo/library/proofs/topology/continuous"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
+)
+
+// The typedef phantoms of other chapters this family's statements or
+// its proof files name, aliased from the packages that own them: a
+// phantom is declared beside its type's mint (the vocabulary's
+// decentralization rule, ext/holtype_phantom.go), and every other
+// family reads it from there, so the Go type is ONE type wherever a
+// signature spells it. A proof file of this family names them bare.
+type (
+	SimplicialOps[X TypePhantom] = simplicial_set.SimplicialOps[X]
 )
 
 type fundamentalGroupSingularThm struct{ entry *registry.ProofEntry }
@@ -29,6 +40,42 @@ func (th fundamentalGroupSingularThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th fundamentalGroupSingularThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], x Typed[Type0]) Fact {
 	return th.Inst[Type0]().At(T, x)
+}
+
+type innerNormalizationUnseenThm struct{ entry *registry.ProofEntry }
+
+func (th innerNormalizationUnseenThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th innerNormalizationUnseenThm) DepName() string { return th.entry.Name }
+
+func (th innerNormalizationUnseenThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th innerNormalizationUnseenThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th innerNormalizationUnseenThm) At[Type0 TypePhantom](m, p Typed[Nat], f, g Typed[Fun2[Fun[Nat, Real], Nat, Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+	return th.Inst[Type0]().At(m, p, f, g, σ)
+}
+
+type restrictedSetDefThm struct{ entry *registry.ProofEntry }
+
+func (th restrictedSetDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th restrictedSetDefThm) DepName() string { return th.entry.Name }
+
+func (th restrictedSetDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th restrictedSetDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th restrictedSetDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th restrictedSetDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], U Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(K, U)
 }
 
 type singularKanThm struct{ entry *registry.ProofEntry }
@@ -134,6 +181,22 @@ func (th singularMapSimplicialThm) Read[S interface {
 	return singularMapSimplicialReading[Car0, Car1]{fact: Read(th.entry, instance)}
 }
 
+type singularPrecomposeThm struct{ entry *registry.ProofEntry }
+
+func (th singularPrecomposeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th singularPrecomposeThm) DepName() string { return th.entry.Name }
+
+func (th singularPrecomposeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th singularPrecomposeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th singularPrecomposeThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], m, p Typed[Nat], g Typed[Fun2[Fun[Nat, Real], Nat, Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+	return th.Inst[Type0]().At(T, m, p, g, σ)
+}
+
 type singularSetDefThm struct{ entry *registry.ProofEntry }
 
 func (th singularSetDefThm) Entry() *registry.ProofEntry { return th.entry }
@@ -151,6 +214,26 @@ func (th singularSetDefThm) Inst[Type0 TypePhantom]() Fact {
 }
 
 func (th singularSetDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(T)
+}
+
+type singularSetSubSimplicialThm struct{ entry *registry.ProofEntry }
+
+func (th singularSetSubSimplicialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th singularSetSubSimplicialThm) DepName() string { return th.entry.Name }
+
+func (th singularSetSubSimplicialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th singularSetSubSimplicialThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th singularSetSubSimplicialThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th singularSetSubSimplicialThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th singularSetSubSimplicialThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]]) Fact {
 	return th.Inst[Type0]().At(T)
 }
 
@@ -172,6 +255,22 @@ func (th singularSimplicesDefThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th singularSimplicesDefThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], n Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, n)
+}
+
+type singularSimplicesMemberThm struct{ entry *registry.ProofEntry }
+
+func (th singularSimplicesMemberThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th singularSimplicesMemberThm) DepName() string { return th.entry.Name }
+
+func (th singularSimplicesMemberThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th singularSimplicesMemberThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th singularSimplicesMemberThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], n Typed[Nat], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+	return th.Inst[Type0]().At(T, n, σ)
 }
 
 type singularSimplicialSetThm struct{ entry *registry.ProofEntry }
@@ -210,6 +309,62 @@ func (th singularVertexThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], σ T
 	return th.Inst[Type0]().At(T, σ)
 }
 
+type smallSetDefThm struct{ entry *registry.ProofEntry }
+
+func (th smallSetDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th smallSetDefThm) DepName() string { return th.entry.Name }
+
+func (th smallSetDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th smallSetDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th smallSetDefThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th smallSetDefThm) At[Type0 TypePhantom](K Typed[SimplicialOps[Fun[Fun[Nat, Real], Type0]]], 𝒰 Typed[Set[Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(K, 𝒰)
+}
+
+type smallSetSimplicialThm struct{ entry *registry.ProofEntry }
+
+func (th smallSetSimplicialThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th smallSetSimplicialThm) DepName() string { return th.entry.Name }
+
+func (th smallSetSimplicialThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th smallSetSimplicialThm) InstanceOf(proof.AnyStructure, on.Any) {}
+
+func (th smallSetSimplicialThm) InstanceOf2(proof.AnyStructure, on.Any, on.Any) {}
+
+func (th smallSetSimplicialThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th smallSetSimplicialThm) At[Type0 TypePhantom](T, 𝒰 Typed[Set[Set[Type0]]]) Fact {
+	return th.Inst[Type0]().At(T, 𝒰)
+}
+
+type subspaceSingularSetThm struct{ entry *registry.ProofEntry }
+
+func (th subspaceSingularSetThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th subspaceSingularSetThm) DepName() string { return th.entry.Name }
+
+func (th subspaceSingularSetThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th subspaceSingularSetThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th subspaceSingularSetThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], U Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(T, U)
+}
+
 type subspaceSingularSimplicesThm struct{ entry *registry.ProofEntry }
 
 func (th subspaceSingularSimplicesThm) Entry() *registry.ProofEntry { return th.entry }
@@ -224,4 +379,36 @@ func (th subspaceSingularSimplicesThm) Inst[Type0 TypePhantom]() Fact {
 
 func (th subspaceSingularSimplicesThm) At[Type0 TypePhantom](T Typed[Set[Set[Type0]]], u Typed[Set[Type0]], n Typed[Nat]) Fact {
 	return th.Inst[Type0]().At(T, u, n)
+}
+
+type equalCompositesThm struct{ entry *registry.ProofEntry }
+
+func (th equalCompositesThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th equalCompositesThm) DepName() string { return th.entry.Name }
+
+func (th equalCompositesThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th equalCompositesThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th equalCompositesThm) At[Type0 TypePhantom](m, p, q Typed[Nat], f_1, g_1, f_2, g_2 Typed[Fun2[Fun[Nat, Real], Nat, Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+	return th.Inst[Type0]().At(m, p, q, f_1, g_1, f_2, g_2, σ)
+}
+
+type identityCompositeThm struct{ entry *registry.ProofEntry }
+
+func (th identityCompositeThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th identityCompositeThm) DepName() string { return th.entry.Name }
+
+func (th identityCompositeThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th identityCompositeThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th identityCompositeThm) At[Type0 TypePhantom](n, p Typed[Nat], f, g Typed[Fun2[Fun[Nat, Real], Nat, Real]], σ Typed[Fun[Fun[Nat, Real], Type0]]) Fact {
+	return th.Inst[Type0]().At(n, p, f, g, σ)
 }

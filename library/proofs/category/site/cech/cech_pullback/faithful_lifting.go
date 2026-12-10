@@ -319,12 +319,7 @@ var pulledCochainRestricts = pulledCochainRestrictsThm{family.Add(registry.Proof
 			"β takes a section over each tuple",
 			"β is the coordinate zero off them",
 			"β commutes with pulling back")
-		presheaf := arg.Conjuncts(
-			arg.Unfolded(assumptions[3], site.SitePresheafDef),
-			"D is a category",
-			"restriction carries sections to sections",
-			"restriction along an identity fixes a section",
-			"restriction along a composite restricts twice")
+		fixes := site.ReadPresheaf(arg, assumptions[3]).Fix
 		arg.Show(
 			"β at c' is β at c restricted along Θ(k) = h, and restricted along Θ(k'), an identity",
 			By(
@@ -336,7 +331,7 @@ var pulledCochainRestricts = pulledCochainRestrictsThm{family.Add(registry.Proof
 				cochain[2].At(c, k),
 				cochain[2].At(cPrime, kPrime),
 				objectIn,
-				presheaf[2].At(object, arg.TermAs[E]("β(c')"))))
+				fixes.At(object, arg.TermAs[E]("β(c')"))))
 	}),
 })}
 
@@ -449,12 +444,7 @@ var pulledCochainOneValue = pulledCochainOneValueThm{family.Add(registry.ProofEn
 					identity[2],
 					pulledBack,
 					pulledCochainRestricts.At(C, D, Θ, G, res, S, U, p, β, c, cPrime, unit))))
-		presheaf := arg.Conjuncts(
-			arg.Unfolded(assumptions[3], site.SitePresheafDef),
-			"D is a category",
-			"restriction carries sections to sections",
-			"restriction along an identity fixes a section",
-			"restriction along a composite restricts twice")
+		fixes := site.ReadPresheaf(arg, assumptions[3]).Fix
 		arg.Show(
 			"restricting along an identity fixes a section",
 			By(
@@ -469,7 +459,7 @@ var pulledCochainOneValue = pulledCochainOneValueThm{family.Add(registry.ProofEn
 					S,
 					p,
 					β),
-				presheaf[2].At(object, arg.TermAs[E]("β(c)"))))
+				fixes.At(object, arg.TermAs[E]("β(c)"))))
 	}),
 })}
 
@@ -1106,14 +1096,6 @@ var CechPullbackHomotopyEquivalence = cechPullbackHomotopyEquivalenceThm{family.
 			"site_cech_complex(R, C, «pulled presheaf», «pulled restriction», T)")
 		pullbackT := arg.TermAs[Fun2[Nat, Fun[imageTuple, E], Fun[overlapTuple, E]]](
 			"λn:num. site_cech_pullback(C, Θ, G, T)")
-		termsOf := arg.Have(
-			"the terms of the three complexes are the Čech cochains",
-			"«image cech».terms = site_cech_terms(D, G, res, image(Θ.map, S)) ∧ "+
-				"«pulled cech».terms = «pulled terms» ∧ "+
-				"site_cech_complex(R, C, «pulled presheaf», «pulled restriction», T).terms = "+
-				"site_cech_terms(C, «pulled presheaf», «pulled restriction», T)",
-			Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
-			Basic())
 		isoT := arg.Have(
 			"Θ is one-to-one on T, so in every degree pulling back to T is an isomorphism",
 			"∀n:num. "+
@@ -1226,7 +1208,7 @@ var CechPullbackHomotopyEquivalence = cechPullbackHomotopyEquivalenceThm{family.
 				cochain := b.Have(
 					"α is a cochain of degree n of the image family",
 					"α ∈ site_cech_terms(D, G, res, image(Θ.map, S), n)",
-					By(b.Assume(), termsOf))
+					By(b.Assume(), cech_complex.SiteCechComplexTerms.At(R, D, G, res, images)))
 				pulledBack := b.Have(
 					"its pullbacks to S and to T are cochains of degree n",
 					"«cech pullback»(α) ∈ «pulled terms»(n) ∧ "+
@@ -1360,7 +1342,11 @@ var CechPullbackHomotopyEquivalence = cechPullbackHomotopyEquivalenceThm{family.
 						member := b.Assume()
 						b.Show(
 							"g undoes pulling back, and the identity refinement fixes a cochain",
-							By(member, termsOf, left.At(n, u), identityImage[1]))
+							By(
+								member,
+								cech_complex.SiteCechComplexTerms.At(R, D, G, res, images),
+								left.At(n, u),
+								identityImage[1]))
 					})),
 				cochain_complex.CochainHomotopyCongruence))
 		readsLifts := arg.Have(
@@ -1414,7 +1400,7 @@ var CechPullbackHomotopyEquivalence = cechPullbackHomotopyEquivalenceThm{family.
 					"site_cech_refinement(C, «pulled presheaf», T, «identity refinement», β) ∈ "+
 						"site_cech_complex(R, C, «pulled presheaf», «pulled restriction», T).terms(n)",
 					By(
-						termsOf,
+						cech_complex.SiteCechComplexTerms.At(R, C, pulled, pulledRes, T),
 						GroupPremises(sourceCategory, morphisms, intoU, refines, hyps[0],
 							cech_refinement.CechRefinementTerms.At(C, pulled, pulledRes, S, T, identityRefinement, n, β))))
 				inverted := b.TermAs[Fun[imageTuple, E]](
@@ -1455,7 +1441,8 @@ var CechPullbackHomotopyEquivalence = cechPullbackHomotopyEquivalenceThm{family.
 					"g(n, β) ∈ site_cech_terms(D, G, res, image(Θ.map, S), n)",
 					By(
 						member,
-						termsOf,
+						cech_complex.SiteCechComplexTerms.At(R, C, pulled, pulledRes, S),
+						cech_complex.SiteCechComplexTerms.At(R, D, G, res, images),
 						cech_complex.CechDegreeOperations.At(R, C, pulled, pulledRes, S, n),
 						cech_complex.CechDegreeOperations.At(R, D, G, res, images, n),
 						b.Unfolded(

@@ -23,7 +23,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/comm_ring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
@@ -141,7 +140,7 @@ var Dedekind = dedekindThm{family.Add(registry.ProofEntry{
 					vanishes,
 					pIn,
 					linear_independence.CharactersIndependent.Read(
-						integral_domain.FieldIntegralDomain.Read(L)).AsFact().At(
+						field.FieldIntegralDomain.Read(L)).AsFact().At(
 						a.TermAs[Op[A]]("L.mul"),
 						a.TermAs[A]("L.one"),
 						M,

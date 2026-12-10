@@ -35,5 +35,5 @@ For the exact statements, proof status and dependencies, run `xugo query family 
 | `RefinementPrismOuterFaces` | theorem | Deleting entry j of the i-th prism tuple of a tuple of degree n + 1 is the (i − 1)-th prism tuple of the face j when j < i, and the i-th prism tuple of the face j − 1 when i + 1 < j. |
 | `RefinementPrismOverlap` | theorem | A prism tuple of a tuple of degree n of S' is a tuple of degree n + 1 of S over the same object. |
 | `RefinementPrismPull` | theorem | Taking a prism tuple commutes with pulling back. |
-| `RefinementPrismTupleDef` | definition | `refinement_prism_tuple(C, ρ, τ, i, t)`: the i-th prism tuple over a tuple t of degree n, of degree n + 1: the entries 0 .. i of t refined by τ, then the entries of t refined by ρ, one index back. |
+| `RefinementPrismTupleDef` | definition | `refinement_prism_tuple(C, ρ, τ, i, t)`: the i-th prism tuple over a tuple t of degree n, of degree n + 1: carrier's concatenation at the cut i + 1 of the entries of t refined by τ and the entries of t from i on refined by ρ. |
 | `CechRefinementZeroFromSections` | theorem | A family u of sections over the members of S defines a 0-cochain, whose value at the leg (f, g) is u(f) restricted along g. |

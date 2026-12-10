@@ -1,4 +1,5 @@
-// separable.go — splitting and separability. Over a field a separable
+// separable.go — splitting and separability. A ring isomorphism carries a
+// polynomial that splits to one that splits. Over a field a separable
 // polynomial that splits has as many roots as its degree, a root removed
 // at a time with separability keeping it out of the quotient's roots, and a
 // monic polynomial with as many roots as its degree is the product of x − a
@@ -30,6 +31,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/nat_num/peano"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
+	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
@@ -239,7 +241,7 @@ var SplitsExtension = splitsExtensionThm{family.Add(registry.ProofEntry{
 			By(field.SubfieldSubset.Read(subfield)))
 		ring := field.RingOn.Read(F)
 		baseOps := field.RingOn.Read(base)
-		domain := integral_domain.FieldIntegralDomain.Read(F)
+		domain := field.FieldIntegralDomain.Read(F)
 		low := a.Have(
 			"a nonzero polynomial of degree at most one splits over F",
 			"∀g:(num → A). g ≠ vec_zero ∧ polynomial_degree(g) ≤ 1 ⇒ polynomial_splits(field_ring(F), g)",
@@ -449,6 +451,212 @@ var SplitsMul = splitsMulThm{family.Add(registry.ProofEntry{
 					polynomial_division.IrreducibleDividesProduct.Read(fieldOn).At(r, p, q),
 					PolynomialSplitsDef))
 		}),
+})}
+
+// SplitsIsomorphism — a ring isomorphism carries a polynomial that splits to
+// one that splits. Pulled back along the isomorphism, an irreducible factor q
+// of the image of p is a polynomial u over R, the isomorphism keeping degrees
+// and products: u divides p, the cofactor pulling back with it, and u is
+// irreducible, a factorization of u mapping to one of q. So u is linear, and
+// q has its degree.
+var SplitsIsomorphism = splitsIsomorphismThm{family.Add(registry.ProofEntry{
+	Name: "SplitsIsomorphism",
+	Key:  "prop_e3226efc9577d246",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). ∀S:ring_ops(B). ∀f:(A → B). ∀p:(num → A).",
+		Hypotheses: []string{
+			"ring_isomorphism(R, S, f)",
+			"polynomial_over(R.zero, R.carrier, p)",
+			"polynomial_splits(R, p)",
+		},
+		Conclusion: "polynomial_splits(S, λi:num. f(p(i)))",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		S *Expr[RingOps[B]],
+		f *Arrow[A, B],
+		p *Arrow[Nat, A],
+		iso, over, splits Fact,
+	) {
+		parts := a.Conjuncts(
+			a.Unfolded(iso, ring_homomorphism.RingIsomorphismDef),
+			"f is a ring homomorphism",
+			"one-to-one on R",
+			"onto S")
+		hom, oneToOne, onto := parts[0], parts[1], parts[2]
+		source := ring_homomorphism.Source.Read(hom)
+		keepsZero := ring_homomorphism.MapZero.Read(hom)
+		zeroIn := comm_ring.ZeroIn.Read(source)
+		rZero, rCarrier := a.TermAs[A]("R.zero"), a.TermAs[Set[A]]("R.carrier")
+		sZero, sCarrier := a.TermAs[B]("S.zero"), a.TermAs[Set[B]]("S.carrier")
+		preimages := a.Have(
+			"every polynomial over S is the image of one over R",
+			Statement{
+				Binders: "∀q:(num → B).",
+				Hypotheses: []string{
+					"polynomial_over(S.carrier, q)",
+				},
+				Conclusion: "∃u:(num → A). polynomial_over(R.carrier, u) ∧ (λn:num. f(u(n))) = q",
+			},
+			Derive(func(b *Argument) {
+				q := b.FixAs[Fun[Nat, B]]("q")
+				qOver := b.Assume()
+				b.Show(
+					"pull the coefficients of q back along f, one-to-one on R and onto S",
+					By(
+						keepsZero,
+						zeroIn,
+						onto,
+						oneToOne,
+						qOver,
+						polynomial.PolynomialPullBack.At(f, rCarrier, rZero, q)))
+			}))
+		degrees := a.Have(
+			"f keeps the degree of a polynomial over R",
+			Statement{
+				Binders: "∀u:(num → A).",
+				Hypotheses: []string{
+					"polynomial_over(R.carrier, u)",
+				},
+				Conclusion: "polynomial_degree(λi:num. f(u(i))) = polynomial_degree(u)",
+			},
+			By(keepsZero, zeroIn, oneToOne, polynomial.PolynomialMapDegree))
+		products := a.Have(
+			"f carries a product of polynomials over R to the product of their images",
+			Statement{
+				Binders: "∀u v:(num → A).",
+				Hypotheses: []string{
+					"polynomial_over(R.carrier, u)",
+					"polynomial_over(R.carrier, v)",
+				},
+				Conclusion: "(λn:num. f(polynomial_mul(u, v, n))) = " +
+					"polynomial_mul(λi:num. f(u(i)), λi:num. f(v(i)))",
+			},
+			By(
+				source,
+				ring_homomorphism.Target.Read(hom),
+				hom,
+				polynomial.ConvolutionRingMap,
+				polynomial.CoefficientIn))
+		splitting := a.Unfolded(splits, PolynomialSplitsDef)
+		a.Do(Simp(Fwd(PolynomialSplitsDef)))
+		q := a.FixAs[Fun[Nat, B]]("q")
+		factor := a.Conjuncts(
+			a.Assume(),
+			"q is irreducible over S",
+			"and divides the image of p")
+		irreducible, divides := factor[0], factor[1]
+		u, pulled := a.ObtainAs[Fun[Nat, A]](
+			"q is the image of a polynomial u over R",
+			"∃u:(num → A). polynomial_over(R.carrier, u) ∧ (λn:num. f(u(n))) = q",
+			By(preimages.At(q), irreducible, polynomial_division.PolynomialIrreducibleDef.At(S, q)))
+		uParts := a.Conjuncts(
+			pulled,
+			"u is a polynomial over R",
+			"whose image is q")
+		uOver, image := uParts[0], uParts[1]
+		uDivides := a.Have(
+			"u divides p over R",
+			"polynomial_divides(R, u, p)",
+			Derive(func(b *Argument) {
+				r, cofactor := b.UnpackAs[Fun[Nat, B]](
+					b.Unfolded(divides, polynomial_division.PolynomialDividesDef), "r")
+				rParts := b.Conjuncts(
+					cofactor,
+					"r is a polynomial over S",
+					"the image of p is q times r")
+				v, pulledBack := b.ObtainAs[Fun[Nat, A]](
+					"r is the image of a polynomial v over R",
+					"∃v:(num → A). polynomial_over(R.carrier, v) ∧ (λn:num. f(v(n))) = r",
+					By(preimages.At(r), rParts[0]))
+				vParts := b.Conjuncts(
+					pulledBack,
+					"v is a polynomial over R",
+					"whose image is r")
+				sameImage := b.Have(
+					"p and the product of u and v have the same image",
+					"(λi:num. f(p(i))) = (λn:num. f(polynomial_mul(u, v, n)))",
+					By(products.At(u, v), rParts[1], image, vParts[1], uOver, vParts[0]))
+				product := b.Have(
+					"f is one-to-one on the coefficients, which lie in R, so p is the product of u and v",
+					"p = polynomial_mul(u, v)",
+					Funext(),
+					Derive(func(c *Argument) {
+						c.FixAs[Nat]("n")
+						c.Show(
+							"the n-th coefficients have one image",
+							By(
+								sameImage,
+								oneToOne,
+								over,
+								uOver,
+								vParts[0],
+								functions.InjectiveOnDef.At(rCarrier, f),
+								polynomial.CoefficientIn,
+								polynomial.PolynomialMulOver.Read(source).At(u, v)))
+					}))
+				b.Show(
+					"v is the cofactor",
+					By(product, vParts[0], polynomial_division.PolynomialDividesDef.At(R, u, p)))
+			}))
+		positive := a.Have(
+			"u has the degree of q, which is positive",
+			"0 < polynomial_degree(u)",
+			By(degrees.At(u), image, irreducible, uOver, polynomial_division.PolynomialIrreducibleDef.At(S, q)))
+		factorizations := a.Have(
+			"a factorization of u over R has a factor of degree zero",
+			Statement{
+				Binders: "∀s t:(num → A).",
+				Hypotheses: []string{
+					"polynomial_over(R.carrier, s)",
+					"polynomial_over(R.carrier, t)",
+					"u = polynomial_mul(s, t)",
+				},
+				Conclusion: "polynomial_degree(s) = 0 ∨ polynomial_degree(t) = 0",
+			},
+			Derive(func(b *Argument) {
+				s := b.FixAs[Fun[Nat, A]]("s")
+				t := b.FixAs[Fun[Nat, A]]("t")
+				given := b.Conjuncts(
+					b.Assume(),
+					"s is a polynomial over R",
+					"so is t",
+					"and u is their product")
+				sOver, tOver, uProduct := given[0], given[1], given[2]
+				mappedOver := b.Have(
+					"the images of s and t are polynomials over S",
+					"polynomial_over(S.carrier, λi:num. f(s(i))) ∧ polynomial_over(S.carrier, λi:num. f(t(i)))",
+					By(
+						keepsZero,
+						ring_homomorphism.MapIn.Read(hom),
+						sOver,
+						tOver,
+						polynomial.PolynomialOverMap.At(f, rZero, sZero, rCarrier, sCarrier, s),
+						polynomial.PolynomialOverMap.At(f, rZero, sZero, rCarrier, sCarrier, t)))
+				qProduct := b.Have(
+					"so q is the product of the images of s and t",
+					"q = polynomial_mul(λi:num. f(s(i)), λi:num. f(t(i)))",
+					By(products.At(s, t), uProduct, image, sOver, tOver))
+				b.Show(
+					"q is irreducible, so one of the images, and with it s or t, has degree zero",
+					By(
+						degrees.At(s),
+						degrees.At(t),
+						qProduct,
+						irreducible,
+						mappedOver,
+						sOver,
+						tOver,
+						polynomial_division.PolynomialIrreducibleDef.At(S, q)))
+			}))
+		uIrreducible := a.Have(
+			"u is irreducible over R",
+			"polynomial_irreducible(R, u)",
+			By(uOver, positive, factorizations, polynomial_division.PolynomialIrreducibleDef.At(R, u)))
+		a.Show(
+			"u, an irreducible factor of p, has degree one, and q has the degree of u",
+			By(Normalized, splitting.At(u), degrees.At(u), image, uIrreducible, uDivides, uOver))
+	}),
 })}
 
 // SeparableDivisor — a divisor of a separable polynomial is separable:
@@ -898,7 +1106,7 @@ var SeparableIffDerivative = separableIffDerivativeThm{family.Add(registry.Proof
 							over,
 							oneNonzero,
 							dividesOne,
-							polynomial_division.DividesDegree.Read(integral_domain.FieldIntegralDomain.Read(fieldOn)).At(
+							polynomial_division.DividesDegree.Read(field.FieldIntegralDomain.Read(fieldOn)).At(
 								p, onePolynomial),
 							polynomial.DegreeBasisVector.Read(ring).At(indexZero)))
 				})
@@ -912,7 +1120,7 @@ var SeparableIffDerivative = separableIffDerivativeThm{family.Add(registry.Proof
 							over,
 							nonzero,
 							polynomial_division.DividesDerivativeZero.Read(
-								integral_domain.FieldIntegralDomain.Read(fieldOn)).At(
+								field.FieldIntegralDomain.Read(fieldOn)).At(
 								p)))
 					b.Show(
 						"the Bézout identity for p and its derivative gives separability",
@@ -1278,7 +1486,7 @@ var SeparableSplitsRoots = separableSplitsRootsThm{family.Add(registry.ProofEntr
 									parts[0],
 									nonzero,
 									aRoot,
-									polynomial_roots.RootFactorization.Read(integral_domain.FieldIntegralDomain.Read(fieldOn)).At(
+									polynomial_roots.RootFactorization.Read(field.FieldIntegralDomain.Read(fieldOn)).At(
 										f, aMember)),
 								"q")
 							linear := b.Conjuncts(
@@ -1621,7 +1829,7 @@ var DistinctLinearProduct = distinctLinearProductThm{family.Add(registry.ProofEn
 					SeparableNonzero.Read(field.RingOn.Read(F)).At(p),
 					divides,
 					irreducible,
-					polynomial_division.DividesDegree.Read(integral_domain.FieldIntegralDomain.Read(F)).At(q, p)))
+					polynomial_division.DividesDegree.Read(field.FieldIntegralDomain.Read(F)).At(q, p)))
 			b.Show(
 				"every irreducible divisor has degree one",
 				ByArith(bound, lowDegree, irreducible))
@@ -2006,7 +2214,7 @@ var MonicRootsProduct = monicRootsProductThm{family.Add(registry.ProofEntry{
 		S *Expr[Set[A]],
 		over, monic, roots, size Fact,
 	) {
-		domain := integral_domain.FieldIntegralDomain.Read(F)
+		domain := field.FieldIntegralDomain.Read(F)
 		product := a.TermAs[Fun[Nat, A]]("«product»(S)")
 		pVanishes := a.Have(
 			"S is the root set of p: its points lie in F and p vanishes there",

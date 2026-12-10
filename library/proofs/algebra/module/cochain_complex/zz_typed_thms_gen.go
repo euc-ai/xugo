@@ -633,6 +633,34 @@ func (th cochainMapIdentityThm) Read[S interface {
 	return cochainMapIdentityReading[Car0]{fact: Read(th.entry, instance)}
 }
 
+type cochainMapInThm struct{ entry *registry.ProofEntry }
+
+func (th cochainMapInThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cochainMapInThm) DepName() string { return th.entry.Name }
+
+func (th cochainMapInThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cochainMapInThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th cochainMapInThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], Q_ Typed[ComplexOps[Type0, Type2]], f Typed[Fun2[Nat, Type1, Type2]], n Typed[Nat], u Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, Q, Q_, f, n, u)
+}
+
+type cochainMapInReading struct{ fact Fact }
+
+func (th cochainMapInReading) AsFact() Fact { return th.fact }
+
+func (th cochainMapInThm) Read(instance any) cochainMapInReading {
+	return cochainMapInReading{fact: Read(th.entry, instance)}
+}
+
+func (th cochainMapInReading) At[Type1 TypePhantom](n Typed[Nat], u Typed[Type1]) Fact {
+	return th.fact.At(n, u)
+}
+
 type cochainMapInverseThm struct{ entry *registry.ProofEntry }
 
 func (th cochainMapInverseThm) Entry() *registry.ProofEntry { return th.entry }
@@ -752,6 +780,26 @@ func (th cochainModulesThm) Read[S interface {
 
 func (th cochainModulesReading[Car0]) At(n Typed[Nat]) Fact {
 	return th.fact.At(n)
+}
+
+type cochainSubcomplexDefThm struct{ entry *registry.ProofEntry }
+
+func (th cochainSubcomplexDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th cochainSubcomplexDefThm) DepName() string { return th.entry.Name }
+
+func (th cochainSubcomplexDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th cochainSubcomplexDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th cochainSubcomplexDefThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th cochainSubcomplexDefThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], N Typed[Fun2[Nat, Type1, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, Q, N)
 }
 
 type cocycleGroupThm struct{ entry *registry.ProofEntry }
@@ -1778,6 +1826,37 @@ func (th contractingHomotopyAcyclicReading[Car0]) At[Type1 TypePhantom](h Typed[
 	return th.fact.At(h, n)
 }
 
+type degreeZeroClassImageThm struct{ entry *registry.ProofEntry }
+
+func (th degreeZeroClassImageThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th degreeZeroClassImageThm) DepName() string { return th.entry.Name }
+
+func (th degreeZeroClassImageThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th degreeZeroClassImageThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th degreeZeroClassImageThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], P Typed[ComplexOps[Type0, Type2]], f Typed[Fun2[Nat, Type1, Type2]], u Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, Q, P, f, u)
+}
+
+type degreeZeroClassImageReading[Car0 on.Carrier] struct{ fact Fact }
+
+func (th degreeZeroClassImageReading[Car0]) AsFact() Fact { return th.fact }
+
+func (th degreeZeroClassImageThm) Read[S interface {
+	proof.StructurePhantom
+	CochainComplexStructure | proof.AnyStructure
+}, Car0 on.Carrier](instance proof.Instance[S, Car0]) degreeZeroClassImageReading[Car0] {
+	return degreeZeroClassImageReading[Car0]{fact: Read(th.entry, instance)}
+}
+
+func (th degreeZeroClassImageReading[Car0]) At[Type0, Type1, Type2 TypePhantom](P Typed[ComplexOps[Type0, Type2]], f Typed[Fun2[Nat, Type1, Type2]], u Typed[Type1]) Fact {
+	return th.fact.At(P, f, u)
+}
+
 type degreeZeroClassSingletonThm struct{ entry *registry.ProofEntry }
 
 func (th degreeZeroClassSingletonThm) Entry() *registry.ProofEntry { return th.entry }
@@ -1994,6 +2073,90 @@ func (th lastCodegeneracyPrimitiveThm) Inst(bindA, bindB TypeBinding) Fact {
 
 func (th lastCodegeneracyPrimitiveThm) At[Type0, Type1 TypePhantom](R Typed[RingOps[Type0]], M Typed[Fun[Nat, ModuleOps[Type0, Type1]]], δ Typed[Fun3[Nat, Nat, Type1, Type1]], d Typed[Fun2[Nat, Type1, Type1]], s, t Typed[Fun[Type1, Type1]], n Typed[Nat], x Typed[Type1]) Fact {
 	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(R, M, δ, d, s, t, n, x)
+}
+
+type quotientCochainComplexThm struct{ entry *registry.ProofEntry }
+
+func (th quotientCochainComplexThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientCochainComplexThm) DepName() string { return th.entry.Name }
+
+func (th quotientCochainComplexThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientCochainComplexThm) Inst(bindA, bindB, bindC TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB, bindC)
+}
+
+func (th quotientCochainComplexThm) At[Type0, Type1, Type2 TypePhantom](R Typed[RingOps[Type0]], Q Typed[ComplexOps[Type0, Type1]], N Typed[Fun2[Nat, Type1, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1](), TypeBinder.BindC[Type2]()).At(R, Q, N)
+}
+
+type quotientCochainComplexReading struct{ fact Fact }
+
+func (th quotientCochainComplexReading) AsFact() Fact { return th.fact }
+
+func (th quotientCochainComplexThm) Read(instance any) quotientCochainComplexReading {
+	return quotientCochainComplexReading{fact: Read(th.entry, instance)}
+}
+
+type quotientComplexClassDefThm struct{ entry *registry.ProofEntry }
+
+func (th quotientComplexClassDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientComplexClassDefThm) DepName() string { return th.entry.Name }
+
+func (th quotientComplexClassDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientComplexClassDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th quotientComplexClassDefThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th quotientComplexClassDefThm) At[Type0, Type1 TypePhantom](Q Typed[ComplexOps[Type0, Type1]], N Typed[Fun2[Nat, Type1, Bool]], n Typed[Nat], u Typed[Type1]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Q, N, n, u)
+}
+
+type quotientComplexDefThm struct{ entry *registry.ProofEntry }
+
+func (th quotientComplexDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientComplexDefThm) DepName() string { return th.entry.Name }
+
+func (th quotientComplexDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientComplexDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th quotientComplexDefThm) Inst(bindA, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindB)
+}
+
+func (th quotientComplexDefThm) At[Type0, Type1 TypePhantom](Q Typed[ComplexOps[Type0, Type1]], N Typed[Fun2[Nat, Type1, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindB[Type1]()).At(Q, N)
+}
+
+type quotientComplexMapDefThm struct{ entry *registry.ProofEntry }
+
+func (th quotientComplexMapDefThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th quotientComplexMapDefThm) DepName() string { return th.entry.Name }
+
+func (th quotientComplexMapDefThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th quotientComplexMapDefThm) DefinedConstant() core.ConstTermMeta {
+	return registry.DefinedConstant(th.entry)
+}
+
+func (th quotientComplexMapDefThm) Inst(bindA, bindC, bindB TypeBinding) Fact {
+	return Inst(th.entry, bindA, bindC, bindB)
+}
+
+func (th quotientComplexMapDefThm) At[Type0, Type1, Type2 TypePhantom](Q_ Typed[ComplexOps[Type0, Type1]], N_ Typed[Fun2[Nat, Type1, Bool]], g Typed[Fun2[Nat, Type2, Type1]], n Typed[Nat], γ Typed[Fun2[Nat, Type2, Bool]]) Fact {
+	return th.Inst(TypeBinder.BindA[Type0](), TypeBinder.BindC[Type1](), TypeBinder.BindB[Type2]()).At(Q_, N_, g, n, γ)
 }
 
 type retractAcyclicThm struct{ entry *registry.ProofEntry }

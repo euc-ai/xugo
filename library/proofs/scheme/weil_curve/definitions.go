@@ -12,18 +12,19 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// WeilConjecturesDef — weil_conjectures(q, g, N, P): P is the Weil numerator for the
-// point counts N of a curve of genus g over a field of q elements. P has integer
-// coefficients, constant term one, degree 2g and top coefficient q^g; (1 − T)(1 − qT)
-// times the formal exponential of Σ N(m) T^m / m is P; the coefficients of P are
-// reciprocal; P is the product of 2g factors 1 − a_i T whose a_i have modulus √q and
-// whose power sums are q^m + 1 − N(m); and N(m) lies within 2g·√(q^m) of q^m + 1.
+// WeilConjecturesDef — weil_conjectures(q, g, N, P): the integer polynomial P is the
+// Weil numerator for the point counts N of a curve of genus g over a field of q
+// elements. P has constant term one, degree 2g and top coefficient q^g; (1 − T)(1 − qT)
+// times the formal exponential of Σ N(m) T^m / m is P read in ℝ; the coefficients of P
+// are reciprocal; P read in ℂ is the product of 2g factors 1 − a_i T whose a_i have
+// modulus √q and whose power sums are q^m + 1 − N(m); and N(m) lies within 2g·√(q^m)
+// of q^m + 1.
 var WeilConjecturesDef = weilConjecturesDefThm{family.Define(registry.DefEntry{
 	Name:  "WeilConjecturesDef",
-	Key:   "prop_fb43427e2ad85e14",
+	Key:   "prop_1e527dad9450bc35",
 	Deps:  []registry.EntryLike{},
 	Const: "weil_conjectures",
-	Type:  "num → num → (num → num) → (num → real) → bool",
+	Type:  "num → num → (num → num) → (num → int) → bool",
 	Reading: "N is read at positive m only: its value at zero is no part of " +
 		"the predicate, so two count functions agreeing on the positive integers " +
 		"satisfy it together (WeilConjecturesOfAgreeingCounts). No hypothesis is " +
@@ -39,21 +40,21 @@ var WeilConjecturesDef = weilConjecturesDefThm{family.Define(registry.DefEntry{
 			"    λm:num. COND(m = 0, real_of_num(0), real_of_num(N(m)) / real_of_num(m)))"},
 	},
 	Equations: []string{
-		"∀q g:num. ∀N:(num → num). ∀P:(num → real). " +
+		"∀q g:num. ∀N:(num → num). ∀P:(num → int). " +
 			"    weil_conjectures(q, g, N, P) ⇔ " +
-			"    polynomial_over(real_of_num(0), image(real_of_int, 𝕌), P) ∧ " +
-			"    P(0) = real_of_num(1) ∧ " +
-			"    polynomial_degree(real_of_num(0), P) = 2 * g ∧ " +
-			"    P(2 * g) = real_of_num(q) ^ g ∧ " +
+			"    polynomial_over(int_of_num(0), 𝕌, P) ∧ " +
+			"    P(0) = int_of_num(1) ∧ " +
+			"    polynomial_degree(int_of_num(0), P) = 2 * g ∧ " +
+			"    P(2 * g) = int_of_num(q) ^ g ∧ " +
 			"    polynomial_mul(real_add, " +
 			"        real_of_num(0), " +
 			"        real_mul, " +
 			"        polynomial_mul(real_add, real_of_num(0), real_mul, «1−T», «1−qT»), " +
 			"        «expOfCounts») = " +
-			"    P ∧ " +
-			"    (∀j:num. j ≤ 2 * g ⇒ real_of_num(q) ^ g * P(j) = real_of_num(q) ^ j * P(2 * g - j)) ∧ " +
+			"    (λn:num. real_of_int(P(n))) ∧ " +
+			"    (∀j:num. j ≤ 2 * g ⇒ int_of_num(q) ^ g * P(j) = int_of_num(q) ^ j * P(2 * g - j)) ∧ " +
 			"    (∃a:(num → complex). " +
-			"        (λn:num. complex_of_real(P(n))) = reciprocal_product(2 * g, a) ∧ " +
+			"        (λn:num. complex_of_real(real_of_int(P(n)))) = reciprocal_product(2 * g, a) ∧ " +
 			"        (∀i:num. i < 2 * g ⇒ complex_abs(a(i)) = real_sqrt(real_of_num(q))) ∧ " +
 			"        (∀m:num. " +
 			"            0 < m ⇒ " +

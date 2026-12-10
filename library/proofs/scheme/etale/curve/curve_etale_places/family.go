@@ -43,6 +43,9 @@ var family = registry.NewFamily("scheme/etale/curve/curve_etale_places", familyC
 	{Name: "closure", Text: "separable_closure(X.ambient, «geometricField»)"},
 	// The localization D of a subring of F, as a ring.
 	{Name: "ringD", Text: "restrict_ring(field_ring(F), D)"},
+	// The non-units of a subring V of a field F.
+	{Name: "nonUnits", Text: "λF:field_ops(A). λV:set(A). " +
+		"    {a:A | a ∈ V ∧ ¬ring_unit(restrict_ring(field_ring(F), V), a)}"},
 })
 
 // ChapterAbbrev is the chapter's table as the chapters that read under

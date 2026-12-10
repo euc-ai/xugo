@@ -27,14 +27,13 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/geometric_curve"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
 // PlaceLiftAtChartIdeal — a place whose non-units on a chart C of the base are
-// the members there of a nonzero maximal ideal P of the chart ring R of an
+// the members there of a nonzero prime ideal P of the chart ring R of an
 // object above C lifts to the object, carrying R into the place with P as the
 // members it sends to non-units. The place lies in a valuation ring W of M
 // that meets the separable closure in the place; R is a tower of standard étale
@@ -45,7 +44,7 @@ import (
 // function field, it is the lift.
 var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEntry{
 	Name: "PlaceLiftAtChartIdeal",
-	Key:  "prop_6d44924e733653db",
+	Key:  "prop_d7d01c332bf765fe",
 	Build: family.Theorem(Statement{
 		Binders: "∀X:geometric_curve_on(A). " +
 			"∀O:set(A). " +
@@ -55,7 +54,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 			"O ∈ «places»",
 			"U ∈ «etaleSite».objects",
 			"R = fst(U) ∧ C = «geometricChart0» ∨ R = fst(snd(U)) ∧ C = «geometricChart1»",
-			"maximal_ideal(restrict_ring(field_ring(«separableField»), R), P)",
+			"prime_ideal(restrict_ring(field_ring(«separableField»), R), P)",
 			"P ≠ {«separableField».zero}",
 			"C ⊆ O",
 			"∀a:A. a ∈ C ⇒ (ring_unit(«placeRing», a) ⇔ a ∉ P)",
@@ -65,9 +64,8 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 			"    image(y, R) ⊆ O ∧ " +
 			"    (∀v:A. v ∈ R ⇒ (ring_unit(«placeRing», y(v)) ⇔ v ∉ P))",
 		Abbrev: Abbrev{
-			// The place as a ring, and its non-units.
+			// The place as a ring.
 			{Name: "placeRing", Text: "restrict_ring(field_ring(«separableField»), O)"},
-			{Name: "placeIdeal", Text: "{a:A | a ∈ O ∧ ¬ring_unit(«placeRing», a)}"},
 			// The fractions of the chart ring R.
 			{Name: "fractions", Text: "subring_localization(field_ring(«separableField»), " +
 				"    R, " +
@@ -81,17 +79,14 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 		R, C, P *Expr[Set[A]],
 		given Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		M := curveX.Ambient
-		t := curveX.Coordinate
-		closed := a.Simplified(curveX.Closed)
-		F := a.TermAs[FieldOps[A]]("«separableField»")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		line := geometric_curve.ReadGeometricOverLine(a, curveFact)
+		M, t := etale.Curve.Ambient, etale.Coordinate
+		closed := a.Simplified(etale.Curve.Closed)
+		F, ringF, closure := etale.Separable, etale.Ring, etale.Closure
+		k, K := etale.ClosedConstants, etale.Geometric
 		ambient := a.TermAs[FieldOps[A]]("X.ambient")
-		ringF := a.TermAs[RingOps[A]]("field_ring(«separableField»)")
 		ringM := a.TermAs[RingOps[A]]("field_ring(X.ambient)")
-		closure := a.TermAs[Set[A]]("«closure»")
-		k := a.TermAs[Set[A]]("algebraic_elements(X.ambient, X.constants)")
-		K := a.TermAs[Set[A]]("«geometricField»")
 		fieldOfU := a.TermAs[Set[A]]("etale_chart_field(«separableField», U)")
 		overlapOfU := a.TermAs[Set[A]]("snd(snd(U))")
 		fractions := a.TermAs[Set[A]]("«fractions»")
@@ -101,11 +96,11 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 			"O is a place",
 			"U is an object",
 			"R is the first chart ring over the first chart, or the second over the second",
-			"P is a maximal ideal of R",
+			"P is a prime ideal of R",
 			"P is not zero",
 			"O holds the chart C",
 			"the members of C that are units of O are those off P")
-		isPlace, object, which, maximal, nonzero, cInO, unitsOnC :=
+		isPlace, object, which, prime, nonzero, cInO, unitsOnC :=
 			parts[0],
 			parts[1],
 			parts[2],
@@ -113,14 +108,6 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 			parts[4],
 			parts[5],
 			parts[6]
-		separable := a.Conjuncts(
-			a.Have(
-				"the ambient field of the site is a field, on a subfield of M",
-				"field_on(«separableField») ∧ subfield(X.ambient, «closure»)",
-				By(curve_etale_objects.SeparableFieldOn.Read(curveFact))),
-			"the ambient field is a field",
-			"the separable closure is a subfield of M")
-		fieldF, closureIn := separable[0], separable[1]
 		rings := a.Conjuncts(
 			GroupPremises(object, curve_etale_objects.PlaceChartRings.Read(curveFact).At(U)),
 			"the ambient field is a field",
@@ -143,14 +130,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 				a.Have(
 					"U is a chart pair over the base",
 					"etale_chart_pair(«separableField», X.coordinate, «geometricChart0», «geometricChart1», U)",
-					By(
-						object,
-						curve_etale_objects.EtaleCategoryObjectIff.At(
-							F,
-							t,
-							a.TermAs[Set[A]]("«geometricChart0»"),
-							a.TermAs[Set[A]]("«geometricChart1»"),
-							U))),
+					By(object, curve_etale_objects.EtaleCategoryObjectIff.At(F, t, etale.Chart0, etale.Chart1, U))),
 				curve_etale_objects.EtaleChartPairDef),
 			"its overlap ring lies in the ambient field",
 			"it is biaffine at t",
@@ -164,64 +144,34 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 			"so does its second chart",
 			"the base's first chart is a Dedekind chart over them",
 			"so is its second chart")
-		curve := a.Have(
-			"the geometric function field is that of a curve over its line, a subfield of M",
-			"subfield(X.ambient, «geometricField») ∧ "+
-				"field_on(«geometricFunctionField») ∧ "+
-				"curve_over_line(«geometricFunctionField», "+
-				"    algebraic_elements(X.ambient, X.constants), "+
-				"    X.coordinate, "+
-				"    «geometricChart0», "+
-				"    «geometricChart1», "+
-				"    «geometricOverlap»)",
-			By(
-				M,
-				curveX.Subfield,
-				curveX.Smooth,
-				geometric_curve.GeometricCurveOverLine.Read(M).At(
-					curveX.Functions,
-					curveX.Constants,
-					curveX.Chart0,
-					curveX.Chart1,
-					curveX.Overlap,
-					t)))
 		fractionsBoth := a.Conjuncts(
 			GroupPremises(
-				curve,
+				line.Field,
+				line.OverLine,
 				algebraic_curve.FractionFieldBothCharts.At(
-					a.TermAs[FieldOps[A]]("«geometricFunctionField»"),
-					k,
-					a.TermAs[Set[A]]("«geometricChart0»"),
-					a.TermAs[Set[A]]("«geometricChart1»"),
-					a.TermAs[Set[A]]("«geometricOverlap»"),
-					t)),
+					line.FunctionField, k, line.Chart0, line.Chart1, line.Overlap, t)),
 			"the geometric function field is made of fractions of the base's first chart",
 			"and of its second",
 			"and of its overlap")
 		commR := a.Have(
-			"R is a subring of the ambient field, a commutative ring, and P a prime ideal of it",
+			"R is a subring of the ambient field, so a commutative ring",
 			"subring(field_ring(«separableField»), R) ∧ "+
-				"comm_ring_on(restrict_ring(field_ring(«separableField»), R)) ∧ "+
-				"prime_ideal(restrict_ring(field_ring(«separableField»), R), P)",
+				"comm_ring_on(restrict_ring(field_ring(«separableField»), R))",
 			Derive(func(b *Argument) {
 				subringR := b.Have(
 					"R is one of the chart rings of U",
 					"subring(field_ring(«separableField»), R)",
 					By(which, rings[1], rings[2]))
-				commutative := b.Have(
-					"so a commutative ring",
-					"comm_ring_on(restrict_ring(field_ring(«separableField»), R))",
-					By(subringR, comm_ring.SubringRingOn.Read(Read(field.RingOn, fieldF)).At(R)))
 				b.Show(
-					"in which a maximal ideal is prime",
-					By(subringR, commutative, maximal, ring_ideal.MaximalIsPrime.Read(commutative).At(P)))
+					"so a commutative ring",
+					By(subringR, comm_ring.SubringRingOn.Read(Read(field.RingOn, etale.Field)).At(R)))
 			}))
 		rational := a.Have(
 			"P, a nonzero prime of a chart ring of U, is a rational ideal of it",
 			"rational_ideal(field_ring(«separableField»), algebraic_elements(X.ambient, X.constants), R, P)",
 			By(
 				which,
-				commR,
+				prime,
 				nonzero,
 				GroupPremises(object, curve_etale_objects.ChartPrimeResidues.Read(curveFact).At(U, P))))
 		chart := a.Conjuncts(
@@ -265,7 +215,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 							tInM := b.Have(
 								"t lies in the first chart ring of U, inside M",
 								"X.coordinate ∈ X.ambient.carrier",
-								BySets(closureIn, rings[1], rings[8], comm_ring.SubringSubset, field.SubfieldSubset))
+								BySets(etale.ClosureSubfield, rings[1], rings[8], comm_ring.SubringSubset, field.SubfieldSubset))
 							nonzeroInverse := b.Have(
 								"the inverse of t is not zero, its product with t being one",
 								"X.ambient.inv(X.coordinate) ≠ «separableField».zero",
@@ -310,7 +260,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 						"the fractions of R are the subfield of the ambient field R generates, which holds R",
 						"subfield(«separableField», «fractions») ∧ R ⊆ «fractions»",
 						By(
-							fieldF,
+							etale.Field,
 							commR,
 							subring_localization.SubringLocalizationAtZero.At(F, R),
 							integral_element.SubringFractionField.At(F, R))),
@@ -336,13 +286,13 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 					"the overlap ring of U, R with u inverted, lies among the fractions of R",
 					"snd(snd(U)) ⊆ «fractions»",
 					By(
-						fieldF,
+						etale.Field,
 						awayParts[2],
 						adjoined[0],
 						adjoined[1],
 						inverse,
 						awayParts[1],
-						field.SubfieldSubring.Read(fieldF).At(fractions),
+						field.SubfieldSubring.Read(etale.Field).At(fractions),
 						ring_away.RingAwayLeast.At(F, R, fractions, u)))
 				inside := b.Have(
 					"so the function field of U, the subfield its "+
@@ -350,7 +300,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 					"etale_chart_field(«separableField», U) ⊆ «fractions»",
 					Unfold(curve_etale_objects.EtaleChartFieldDef),
 					By(
-						fieldF,
+						etale.Field,
 						rings[3],
 						subring_localization.SubringLocalizationAtZero.At(F, overlapOfU),
 						adjoined[0],
@@ -383,17 +333,17 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 			"it is a valuation ring of it")
 		ideal := a.Have(
 			"the non-units of O are an ideal of it",
-			"ring_ideal(«placeRing», «placeIdeal»)",
-			By(fieldF, place, At(valuation_ring.ValuationNonunitsIdeal, F, O)))
+			"ring_ideal(«placeRing», «nonUnits»(«separableField», O))",
+			By(etale.Field, place, At(valuation_ring.ValuationNonunitsIdeal, F, O)))
 		commO := a.Have(
 			"O is a commutative ring",
 			"comm_ring_on(«placeRing»)",
-			By(placeParts[0], comm_ring.SubringRingOn.Read(Read(field.RingOn, fieldF)).At(O)))
+			By(placeParts[0], comm_ring.SubringRingOn.Read(Read(field.RingOn, etale.Field)).At(O)))
 		inM := a.Have(
 			"read in M, O is a subring and its non-units an ideal of it not holding one",
 			"subring(field_ring(X.ambient), O) ∧ "+
-				"ring_ideal(restrict_ring(field_ring(X.ambient), O), «placeIdeal») ∧ "+
-				"X.ambient.one ∉ «placeIdeal» ∧ "+
+				"ring_ideal(restrict_ring(field_ring(X.ambient), O), «nonUnits»(«separableField», O)) ∧ "+
+				"X.ambient.one ∉ «nonUnits»(«separableField», O) ∧ "+
 				"O ⊆ «closure»",
 			Derive(func(b *Argument) {
 				laws := b.Simplified(place, Fwd(comm_ring.SubringDef))
@@ -401,7 +351,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 					"the subring laws do not see where the ring is restricted",
 					"subring(field_ring(X.ambient), O) ∧ O ⊆ «closure»",
 					Simp(Fwd(comm_ring.SubringDef)),
-					BySets(laws, closureIn, field.SubfieldSubset.At(ambient, closure)))
+					BySets(laws, etale.ClosureSubfield, field.SubfieldSubset.At(ambient, closure)))
 				b.Show(
 					"one is a unit of O, and the ideal of non-units does not see where the ring is restricted",
 					By(
@@ -416,8 +366,14 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 				"    subring(field_ring(X.ambient), W) ∧ "+
 				"    O ⊆ W ∧ "+
 				"    (∀x:A. x ∈ X.ambient.carrier ∧ x ≠ X.ambient.zero ⇒ x ∈ W ∨ X.ambient.inv(x) ∈ W) ∧ "+
-				"    (∀x:A. x ∈ «placeIdeal» ⇒ ¬ring_unit(restrict_ring(field_ring(X.ambient), W), x))",
-			By(M, inM, valuation_ring.ValuationRingDominates.Read(M).At(O, a.TermAs[Set[A]]("«placeIdeal»"))),
+				"    (∀x:A. "+
+				"        x ∈ «nonUnits»(«separableField», O) ⇒ "+
+				"        ¬ring_unit(restrict_ring(field_ring(X.ambient), W), x))",
+			By(
+				M,
+				inM,
+				valuation_ring.ValuationRingDominates.Read(M).At(
+					O, a.TermAs[Set[A]]("«nonUnits»(«separableField», O)"))),
 			Named("W"))
 		dom := a.Conjuncts(
 			dominating,
@@ -464,7 +420,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 						inM2 := c.Have(
 							"x lies in M",
 							"x ∈ X.ambient.carrier",
-							BySets(both[1], closureIn, field.SubfieldSubset.At(ambient, closure)))
+							BySets(both[1], etale.ClosureSubfield, field.SubfieldSubset.At(ambient, closure)))
 						c.Show(
 							"and is not zero, which O holds",
 							By(Normalized, inM2, outside, placeParts[0], comm_ring.SubringZero.At(ringF, O)))
@@ -483,7 +439,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 						field.MulLeftInverseOn.Read(M).AsFact().At(x)))
 				nonunit := b.Have(
 					"the inverse of x is a non-unit of O, or x, its own inverse's inverse, would lie in O",
-					"X.ambient.inv(x) ∈ «placeIdeal»",
+					"X.ambient.inv(x) ∈ «nonUnits»(«separableField», O)",
 					Derive(func(c *Argument) {
 						unit := c.SupposeNot()
 						v, partner := c.ObtainAs[A](
@@ -503,7 +459,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 						inT := c.Have(
 							"v lies in M",
 							"v ∈ X.ambient.carrier",
-							BySets(held[0], inM, closureIn, field.SubfieldSubset.At(ambient, closure)))
+							BySets(held[0], inM, etale.ClosureSubfield, field.SubfieldSubset.At(ambient, closure)))
 						same := c.Have(
 							"v is x, both inverse to x⁻¹: v = v x⁻¹ x = x x⁻¹ v = x",
 							"v = x",
@@ -525,7 +481,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 		kInM := a.Have(
 			"the constants are a subfield of M",
 			"subfield(X.ambient, algebraic_elements(X.ambient, X.constants))",
-			By(closureIn, base[0], field.SubfieldTrans.At(ambient, closure, k)))
+			By(etale.ClosureSubfield, base[0], field.SubfieldTrans.At(ambient, closure, k)))
 		cInW := a.Have(
 			"W holds C, and the members of C that are units of W are those off P",
 			"C ⊆ W ∧ (∀a:A. a ∈ C ⇒ (ring_unit(restrict_ring(field_ring(X.ambient), W), a) ⇔ a ∉ P))",
@@ -553,7 +509,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 			By(
 				M,
 				closed,
-				closureIn,
+				etale.ClosureSubfield,
 				kInM,
 				chart[1],
 				chart[2],
@@ -570,7 +526,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 			"it fixes C",
 			"it carries R into W, sending to non-units exactly the members of P")
 		cInR := a.Conjuncts(
-			GroupPremises(fieldF, chart[0], etale_algebra.StandardEtaleTowerSubring.At(F, C, R)),
+			GroupPremises(etale.Field, chart[0], etale_algebra.StandardEtaleTowerSubring.At(F, C, R)),
 			"R is a subring",
 			"it holds C")
 		zeroM := a.TermAs[A]("X.ambient.zero")
@@ -608,7 +564,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 						parts[1],
 						inFractions,
 						fracR,
-						closureIn,
+						etale.ClosureSubfield,
 						field.SubfieldSubset.At(F, fractions),
 						field.SubfieldSubset.At(ambient, closure)))
 				values := b.Have(
@@ -641,7 +597,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 							inField,
 							fracR,
 							rings[13],
-							closureIn,
+							etale.ClosureSubfield,
 							field.SubfieldSubset.At(F, fieldOfU),
 							field.SubfieldSubset.At(ambient, closure))),
 					"v lies in the separable closure",
@@ -657,7 +613,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 						galois_correspondence.SeparableOverDef))
 				spec := b.Conjuncts(
 					GroupPremises(
-						curve,
+						line.Subfield,
 						where[1],
 						separableV,
 						algebraic_element.MinimalPolynomialSpec.Read(M).AsFact().At(K, v)),
@@ -700,7 +656,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 					"so y(v) is separable over the geometric function field",
 					"separable_over(X.ambient, «geometricField», y(v))",
 					By(
-						curve,
+						line.Subfield,
 						spec[0],
 						separableV,
 						image,
@@ -724,7 +680,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 						"    etale_chart_field(«separableField», U))",
 					Derive(func(c *Argument) {
 						laws := c.Simplified(
-							GroupPremises(rings[13], field.SubfieldSubring.Read(fieldF).At(fieldOfU)),
+							GroupPremises(rings[13], field.SubfieldSubring.Read(etale.Field).At(fieldOfU)),
 							Fwd(comm_ring.SubringDef))
 						c.Show(
 							"the subring laws do not see where the ring is restricted",
@@ -744,7 +700,7 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 				closureRing := b.Have(
 					"the separable closure is a subring of M",
 					"subring(field_ring(X.ambient), «closure»)",
-					By(closureIn, field.SubfieldSubring.Read(M).At(closure)))
+					By(etale.ClosureSubfield, field.SubfieldSubring.Read(M).At(closure)))
 				corestricted := b.Have(
 					"and takes its values in the separable closure",
 					"ring_homomorphism(restrict_ring(field_ring(X.ambient), etale_chart_field(«separableField», U)), "+
@@ -802,14 +758,10 @@ var PlaceLiftAtChartIdeal = placeLiftAtChartIdealThm{family.Add(registry.ProofEn
 			Derive(func(b *Argument) {
 				inside := b.Conjuncts(
 					GroupPremises(
-						curve,
+						line.Subfield,
+						line.OverLine,
 						algebraic_curve.CurveOverLineChartsInField.Read(M).At(
-							K,
-							k,
-							b.TermAs[Set[A]]("«geometricChart0»"),
-							b.TermAs[Set[A]]("«geometricChart1»"),
-							b.TermAs[Set[A]]("«geometricOverlap»"),
-							t)),
+							K, k, line.Chart0, line.Chart1, line.Overlap, t)),
 					"the base's first chart is a subring of M",
 					"so is its second",
 					"so is its overlap",

@@ -7,6 +7,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
+	"github.com/euc-ai/xugo/library/proofs/algebra/field/rational_image"
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/finite_sum"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/hom_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/linear_independence"
@@ -19,10 +20,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/integral_domain"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/quotient_ring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/ring_homomorphism"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/rational"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -40,7 +41,7 @@ var IntegerRingPrincipalIdealDomain = integerRingPrincipalIdealDomainThm{family.
 			SplitConj(
 				Case(
 					"the integer ring is an integral domain",
-					Cite(int_real_lift.IntegralDomainOn)),
+					Cite(int_ring.IntegralDomainOn)),
 				Case(
 					"an additive subgroup generator generates the ideal",
 					Derive(func(b *Argument) {
@@ -51,7 +52,7 @@ var IntegerRingPrincipalIdealDomain = integerRingPrincipalIdealDomainThm{family.
 							"∃d:num. I = image(λz:int. d * z, 𝕌)",
 							By(
 								ideal,
-								quotient_ring.IdealSubgroup.Read(int_real_lift.CommRingOn).At(I),
+								quotient_ring.IdealSubgroup.Read(int_ring.CommRingOn).At(I),
 								int_div_rem.IntegerSubgroupPrincipal.At(I)))
 						b.Take(b.TermAs[Int]("d"))
 						b.Show(
@@ -100,7 +101,7 @@ var IntegerScalarRestriction = integerScalarRestrictionThm{family.Add(registry.P
 					Simp(
 						Fwd(submodule.SubmoduleDef),
 						Fwd(module_record.RestrictRingDef),
-						Fwd(int_real_lift.IntRingDef),
+						Fwd(int_ring.IntRingDef),
 						Fwd(characteristic_zero.IntegerImageDef),
 						Fwd(module_record.ScalarRestrictionDef),
 						Fwd(module_record.ModuleAdditiveGroupDef)),
@@ -132,8 +133,8 @@ var IntegerScalarRestriction = integerScalarRestrictionThm{family.Add(registry.P
 					charZero,
 					R,
 					characteristic_zero.IntegerMapInjective.At(r),
-					int_real_lift.IntegerRingCarrierUniversal.At(z),
-					int_real_lift.IntRingDef,
+					int_ring.IntegerRingCarrierUniversal.At(z),
+					int_ring.IntRingDef,
 					ring_homomorphism.ZeroIffImageZero.Read(
 						characteristic_zero.IntegerMapHomomorphism.Read(R)).AsFact().At(
 						z)))
@@ -162,7 +163,7 @@ var IntegerScalarRestriction = integerScalarRestrictionThm{family.Add(registry.P
 			a.Do(Simp(
 				Fwd(linear_independence.ModuleIndependentDef),
 				Fwd(module_record.ScalarRestrictionDef),
-				Fwd(int_real_lift.IntRingDef)))
+				Fwd(int_ring.IntRingDef)))
 			a.Do(SplitConj(
 				Case(
 					"the vectors lie in the unchanged module carrier",
@@ -269,7 +270,7 @@ var IntegerScalarRestriction = integerScalarRestrictionThm{family.Add(registry.P
 									T,
 									b.TermAs[Fun[B, Int]]("λx:B. integer_value(R, a(x))")),
 								module_record.ScalarRestrictionDef.At(b.TermAs[Fun[Int, A]]("integer_map(R)"), M),
-								int_real_lift.IntRingDef,
+								int_ring.IntRingDef,
 								set_basic.InUniv))
 						b.Show(
 							"the original image coefficients therefore vanish",
@@ -390,18 +391,18 @@ var IntegerRationalImagesStructure = integerRationalImagesStructureThm{family.Ad
 			integerValues := a.Have(
 				"the rational embedding agrees with the integer map",
 				"∀m:int. rational_map(L, real_of_int(m)) = integer_map(field_ring(L), m)",
-				By(characteristic_zero.RationalEmbedding.Read(L), characteristic))
+				By(rational_image.RationalEmbedding.Read(L), characteristic))
 			rationalIntegers := a.Have(
 				"native integer representatives are rational",
 				"∀m:int. rational(real_of_int(m))",
-				By(int_construction.RepresentativeIsInteger, rational.IntegerRational))
+				By(real_int.RepresentativeIsInteger, rational.IntegerRational))
 			a.Show(
 				"each integer value is a rational value",
 				BySets(
 					rationalIntegers,
 					integerValues,
 					characteristic_zero.IntegerImageDef.At(R),
-					characteristic_zero.RationalImageDef.At(l)))
+					rational_image.RationalImageDef.At(l)))
 		})
 		integerDomain := ctx.Lemma("∀L:field_on(A). "+
 			"    integral_domain_on(restrict_ring(field_ring(L), integer_image(field_ring(L))))",
@@ -448,17 +449,17 @@ var IntegerRationalImagesStructure = integerRationalImagesStructureThm{family.Ad
 							u, represented := b.ObtainAs[Real](
 								"choose a rational representative",
 								"∃u:real. rational(u) ∧ z = rational_map(L, u)",
-								BySets(inImage, characteristic_zero.RationalImageDef.At(l)))
+								BySets(inImage, rational_image.RationalImageDef.At(l)))
 							m, d, fraction := b.Obtain2As[Int, Nat](
 								"write the representative as an integer fraction",
 								"∃m:int. ∃d:num. 0 < d ∧ u = real_of_int(m) / real_of_num(d)",
-								By(represented, characteristic_zero.RationalIntegerFraction.At(u)))
+								By(represented, rational_image.RationalIntegerFraction.At(u)))
 							numerator := b.TermAs[A]("integer_map(field_ring(L), m)")
 							denominator := b.TermAs[A]("integer_map(field_ring(L), d)")
 							value := b.Have(
 								"evaluate the fraction in the host field",
 								"z = L.mul(integer_map(field_ring(L), m), L.inv(integer_map(field_ring(L), d)))",
-								By(characteristic, represented, fraction, characteristic_zero.RationalMapFraction.Read(L).At(m, d)))
+								By(characteristic, represented, fraction, rational_image.RationalMapFraction.Read(L).At(m, d)))
 							nonzero := b.Have(
 								"characteristic zero keeps the positive denominator nonzero",
 								"integer_map(field_ring(L), d) ≠ L.zero",
@@ -569,7 +570,7 @@ var IntegerRationalImageModules = integerRationalImageModulesThm{family.Add(regi
 			"subfield(L, rational_image(L)) ∧ "+
 				"integer_image(field_ring(L)) ⊆ rational_image(L) ∧ "+
 				"subring(field_ring(L), integer_image(field_ring(L)))",
-			By(characteristic_zero.RationalEmbedding.Read(L), IntegerRationalImagesStructure.Read(L), h))
+			By(rational_image.RationalEmbedding.Read(L), IntegerRationalImagesStructure.Read(L), h))
 		rationalSubring := a.Have(
 			"the rational subfield is a subring of the field",
 			"subring(field_ring(L), rational_image(L))",

@@ -162,21 +162,13 @@ var GodementSectionGermsNatural = godementSectionGermsNaturalThm{family.Add(regi
 			"the coverage",
 			"each index is a point",
 			"the source module presheaf")
-		cat := b.Have(
-			"the coverage has its underlying category",
-			"category(C)",
-			By(h[0], site.CoverageCategory.At(C, J)))
+		cat := site.CoverageCategory.Read(h[0])
 		points := h[1]
 		copresheaf := b.Have(
 			"lifts form a copresheaf",
 			"site_copresheaf(C,godement_lifts(X,P),«pushLift»)",
 			By(cat, points, godement_trees.GodementLiftsCopresheaf.At(C, J, X, P, a)))
-		carry := b.Conjuncts(
-			b.Unfolded(copresheaf, site_points.SiteCopresheafDef),
-			"the underlying category",
-			"lift pushforward",
-			"identity on lifts",
-			"composition on lifts")[1]
+		carry := site_points.CopresheafPushes.Read(copresheaf).AsFact()
 		b.Show(
 			"taking the family of germs is a natural linear map",
 			Simp(Fwd(site.SiteSheafMapDef)),
@@ -301,7 +293,7 @@ var GodementSectionGermsLinear = godementSectionGermsLinearThm{family.Add(regist
 		source := b.Have(
 			"sections over U form a module",
 			"module_on(R,F(U))",
-			By(presheaf, object, site.ModuleSitePresheafDef.At(R, C, F, res)))
+			By(object, site.ModulePresheafModule.Read(presheaf).AsFact().At(U)))
 		factors := b.Have(
 			"at every lift to U the stalk is a module and taking the germ is linear",
 			Statement{

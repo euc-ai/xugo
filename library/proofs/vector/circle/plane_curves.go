@@ -4,7 +4,7 @@ package circle
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_image"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_order"
@@ -43,10 +43,10 @@ func parametrizeCurve(
 	curvePoints := a.Have(
 		"the points of the subspace on c are those of c, a set of the plane",
 		"⋃subtopology(euclidean_topology(2), c) = c",
-		BySets(
+		By(
 			plane,
 			euclidean_topology.EuclideanSpace.At(a.TermAs[Nat]("2")),
-			topological_space.SubtopologySpace.At(planeSpace, c)))
+			topological_space.SubtopologySpaceOfSubset.At(planeSpace, c)))
 	bijection := a.Conjuncts(
 		a.Have(
 			"f is a bijection of the points of the circle onto those of c, as a homeomorphism is",
@@ -103,7 +103,7 @@ var CurveCompactTwoPoints = curveCompactTwoPointsThm{family.Add(registry.ProofEn
 				"«circle»(&0) ≠ «circle»(&1 / &2)",
 				ByArith(
 					standard_quotient_spaces.CircleMapFibres.At(zero, half),
-					int_construction.IntegerAbsLessOne.At(a.TermAs[Real]("&0 - &1 / &2"))))
+					real_int.IntegerAbsLessOne.At(a.TermAs[Real]("&0 - &1 / &2"))))
 			separates := a.Unfolded(curveMap.injective, functions.InjectiveOnDef)
 			a.Show(
 				"c is compact, and holds two distinct points",
@@ -392,8 +392,10 @@ var CurveProperClosedSubsetArc = curveProperClosedSubsetArcThm{family.Add(regist
 		curvePoints := a.Have(
 			"the points of c as a subspace of the plane are c, c lying in the plane",
 			"⋃subtopology(euclidean_topology(2), c) = c",
-			Simp(Fwd(topological_space.SubtopologySpace)),
-			BySets(inPlane, euclidean_topology.EuclideanSpace.At(a.TermAs[Nat]("2"))))
+			By(
+				inPlane,
+				euclidean_topology.EuclideanSpace.At(a.TermAs[Nat]("2")),
+				topological_space.SubtopologySpaceOfSubset.At(plane, c)))
 		f, homeomorphism := a.UnpackAs[Fun[point, point]](
 			a.Unfolded(homeomorphic, continuous.HomeomorphicDef), "f")
 		onto := a.Have(

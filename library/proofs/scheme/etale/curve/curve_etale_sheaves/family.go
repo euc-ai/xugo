@@ -27,8 +27,9 @@ var familyCNF []byte
 // geometric curve: the curve is bound once as X. The table adds the
 // restrictions of sheaves of functions and of divisors, the l-th power
 // and the condition that n is not zero in the field, the divisors of the
-// curve and the closed points a morphism hits, and the extensions of the
-// Frobenius with the automorphism of the site they induce.
+// curve and the closed points a morphism hits, the extensions of the
+// Frobenius, and the automorphism of the site that an automorphism of the
+// separable closure induces.
 var family = registry.NewFamily(
 	"scheme/etale/curve/curve_etale_sheaves", familyCNF).WithOuterAbbrev(
 	curve_etale_automorphism.ChapterAbbrev).WithAbbrev(Abbrev{

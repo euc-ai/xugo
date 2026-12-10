@@ -1389,7 +1389,7 @@ var MonicMultiple = monicMultipleThm{family.Add(registry.ProofEntry{
 					nDegree,
 					aNonzero,
 					pOver,
-					DegreeScalar.Read(integral_domain.FieldIntegralDomain.Read(fieldOn)).At(
+					DegreeScalar.Read(field.FieldIntegralDomain.Read(fieldOn)).At(
 						a.MemberOf[on.F](a.TermAs[A]("a"), aIn), p)))
 			a.Show(
 				"a • p is over c, monic and of degree n",

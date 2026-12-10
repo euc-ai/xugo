@@ -66,7 +66,7 @@ chapter's own characterization.
 
 Everything this chapter stands on is below it. `int_div_rem` supplies
 the division algorithm and the remainder normal form the second
-characterization is stated in; `int_real_lift` supplies ℤ's inherited
+characterization is stated in; `int_ring` supplies ℤ's
 ring algebra, which is what the compatibility proofs are written in.
 Further down, `int_divides` owns `∣` — the relation congruence is
 DEFINED from. Exactly one proof here reaches past that definition to a

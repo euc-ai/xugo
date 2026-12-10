@@ -2,7 +2,8 @@
 //
 // A map f of modules that isomorphisms p of its source and q of its target
 // carry to an isomorphism h is an isomorphism: it agrees with q⁻¹ ∘ h ∘ p
-// on its source.
+// on its source. Where p and q land in one module and q ∘ f is p, h is the
+// identity of that module, and f is an isomorphism.
 
 package module_homomorphism
 
@@ -87,5 +88,55 @@ var IsomorphismAcrossIsomorphisms = isomorphismAcrossIsomorphismsThm{family.Add(
 		a.Show(
 			"the original map is therefore an isomorphism",
 			By(iso, agree, At(IsomorphismCongruence, R, X, Y, composite, f)))
+	}),
+})}
+
+// IsomorphismTriangle — a map f : M → N that commutes with isomorphisms p of M
+// and q of N onto one module W is an isomorphism: p and q carry it to the
+// identity of W, an isomorphism, so IsomorphismAcrossIsomorphisms applies.
+var IsomorphismTriangle = isomorphismTriangleThm{family.Add(registry.ProofEntry{
+	Name: "IsomorphismTriangle",
+	Key:  "prop_965588ce79e105ea",
+	Build: family.Theorem(Statement{
+		Binders: "∀R:ring_ops(A). " +
+			"∀M:module_ops(A, B). " +
+			"∀N:module_ops(A, C). " +
+			"∀W:module_ops(A, D). " +
+			"∀p:(B → D). " +
+			"∀q:(C → D). " +
+			"∀f:(B → C).",
+		Hypotheses: []string{
+			"module_isomorphism(R, M, W, p)",
+			"module_isomorphism(R, N, W, q)",
+			"∀x:B. x ∈ M.carrier ⇒ f(x) ∈ N.carrier ∧ q(f(x)) = p(x)",
+		},
+		Conclusion: "module_isomorphism(R, M, N, f)",
+	}, func(
+		a *Argument,
+		R *Expr[RingOps[A]],
+		M *Expr[ModuleOps[A, B]],
+		N *Expr[ModuleOps[A, C]],
+		W *Expr[ModuleOps[A, D]],
+		p *Arrow[B, D],
+		q *Arrow[C, D],
+		f *Arrow[B, C],
+		pIso, qIso, triangle Fact,
+	) {
+		identity := a.TermAs[Fun[D, D]]("identity_map")
+		linear := a.Have(
+			"p is linear",
+			"module_homomorphism(R, M, W, p)",
+			By(pIso, ModuleIsomorphismDef))
+		a.Show(
+			"p and q carry f to the identity of the module W, an isomorphism",
+			By(
+				Normalized,
+				pIso,
+				qIso,
+				triangle,
+				HomTarget.Read(linear),
+				IsomorphismIdentity.At(R, W),
+				functions.IdentityApply,
+				IsomorphismAcrossIsomorphisms.At(R, M, N, W, W, p, q, identity, f)))
 	}),
 })}

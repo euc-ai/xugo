@@ -103,7 +103,7 @@ func (s *Site) ownPage(id string) ([]byte, error) {
 	}
 	head := fmt.Sprintf("<base href=\"%s\" />\n<title>%s</title>\n<meta name=\"description\" content=\"%s\" />",
 		strings.Repeat("../", strings.Count(MemberPage(id), "/")), html.EscapeString(title), html.EscapeString(description))
-	return s.proofPage(head, s.ownSide(id, family, heading, unit)), nil
+	return s.filled(proofGraphTemplate, head, s.ownSide(id, family, heading, unit)), nil
 }
 
 // ownSide is the sidebar a member's own page is written with: the words
@@ -113,9 +113,29 @@ func (s *Site) ownSide(id, family, heading string, unit SiteUnit) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, `<div class="prerendered" data-member="%s">`, html.EscapeString(id))
 	fmt.Fprintf(&b, `<h1>%s</h1>`, html.EscapeString(heading))
-	fmt.Fprintf(&b, `<div class="side-path mono muted"><a href="./?family=%s">%s</a></div>`,
-		html.EscapeString(url.QueryEscape(family)), html.EscapeString(family))
+	fmt.Fprintf(&b, `<div class="side-path mono muted"><a href="%s">%s</a></div>`,
+		html.EscapeString(familyLink(family)), html.EscapeString(family))
 	fmt.Fprintf(&b, `<div class="side-name mono">%s</div>`, html.EscapeString(unit.Name))
+	b.WriteString(statedHTML(unit))
+	if unit.Gloss != "" {
+		fmt.Fprintf(&b, `<div class="side-gloss">%s</div>`, glossHTML(unit.Gloss))
+	}
+	if said := standing(unit); said != "" {
+		fmt.Fprintf(&b, "<div>%s</div>", html.EscapeString(said))
+	}
+	if !unit.Definition {
+		b.WriteString(s.registryList("Uses", unit.Uses))
+		b.WriteString(s.registryList("Used by", unit.UsedBy))
+	}
+	b.WriteString("</div>")
+	return b.String()
+}
+
+// statedHTML is what a unit states, as the script's sidebar sets it out:
+// each member's statement, under the member's name where the unit has
+// several, with its abbreviations and its reading.
+func statedHTML(unit SiteUnit) string {
+	var b strings.Builder
 	b.WriteString(`<div class="stated">`)
 	for _, st := range unit.Members {
 		b.WriteString("<div>")
@@ -134,17 +154,6 @@ func (s *Site) ownSide(id, family, heading string, unit SiteUnit) string {
 			fmt.Fprintf(&b, `<div class="reading"><div class="muted">Reading</div>%s</div>`, glossHTML(st.Reading))
 		}
 		b.WriteString("</div>")
-	}
-	b.WriteString("</div>")
-	if unit.Gloss != "" {
-		fmt.Fprintf(&b, `<div class="side-gloss">%s</div>`, glossHTML(unit.Gloss))
-	}
-	if said := standing(unit); said != "" {
-		fmt.Fprintf(&b, "<div>%s</div>", html.EscapeString(said))
-	}
-	if !unit.Definition {
-		b.WriteString(s.registryList("Uses", unit.Uses))
-		b.WriteString(s.registryList("Used by", unit.UsedBy))
 	}
 	b.WriteString("</div>")
 	return b.String()

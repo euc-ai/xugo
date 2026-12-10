@@ -2,12 +2,6 @@
 // nonnegative coordinates summing to 1, and the affine maps between the
 // standard simplices that the faces and the degeneracies of a simplicial
 // set are read through.
-//
-// The coface and the codegeneracy are maps of sequences and read no
-// dimension: the i-th coface inserts a zero coordinate at i and shifts the
-// rest up, the i-th codegeneracy adds coordinates i and i + 1 and shifts
-// the rest down. So the cosimplicial identities hold on every sequence,
-// and only where a map lands is a question of dimension.
 
 package euclidean_simplex
 
@@ -31,8 +25,9 @@ var EuclideanSimplexDef = euclideanSimplexDefThm{family.Define(registry.DefEntry
 })}
 
 // EuclideanCofaceDef — `euclidean_coface(i)`: a zero coordinate inserted
-// at i, the coordinates from i on moved up one place. It carries Δⁿ onto
-// the face of Δⁿ⁺¹ opposite the vertex eᵢ.
+// at i, the coordinates from i on moved up one place. For i ≤ n + 1 it
+// carries Δⁿ onto the face of Δⁿ⁺¹ opposite the vertex eᵢ; past n + 1 it
+// is the identity on Δⁿ.
 var EuclideanCofaceDef = euclideanCofaceDefThm{family.Define(registry.DefEntry{
 	Name:  "EuclideanCofaceDef",
 	Key:   "prop_241709352337b9ac",
@@ -46,7 +41,8 @@ var EuclideanCofaceDef = euclideanCofaceDefThm{family.Define(registry.DefEntry{
 
 // EuclideanCodegeneracyDef — `euclidean_codegeneracy(i)`: coordinates i
 // and i + 1 added into one, the coordinates past them moved down one
-// place. It carries Δⁿ⁺¹ onto Δⁿ, collapsing the edge from eᵢ to eᵢ₊₁.
+// place. For i ≤ n it carries Δⁿ⁺¹ into Δⁿ, collapsing the edge from eᵢ to
+// eᵢ₊₁.
 var EuclideanCodegeneracyDef = euclideanCodegeneracyDefThm{family.Define(registry.DefEntry{
 	Name:  "EuclideanCodegeneracyDef",
 	Key:   "prop_dfcd9e785f7f01cf",

@@ -20,13 +20,12 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/ring/adic_integers"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/sheaf_cohomology"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_embed"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_pow"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_prime"
@@ -103,10 +102,10 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 			"                prod(prod(set(A), prod(set(A), set(A))), prod(A → A, A))))). " +
 			"    «frobeniusExtends»(p) ⇒ " +
 			"    (s ∈ «adicCohomology»(l, 0).carrier ⇒ " +
-			"        «frobeniusOnAdicCohomology»(p, l, 0, s) = " +
+			"        «transportOnAdicCohomology»(p, l, 0, s) = " +
 			"        «adicCohomology»(l, 0).smul( " +
 			"            integer_map(adic_integer_ring(l), int_of_num(card(X.constants))), s)) ∧ " +
-			"    (s ∈ «adicCohomology»(l, 2).carrier ⇒ «frobeniusOnAdicCohomology»(p, l, 2, s) = s))",
+			"    (s ∈ «adicCohomology»(l, 2).carrier ⇒ «transportOnAdicCohomology»(p, l, 2, s) = s))",
 	}, func(ctx *Script, headline string) *GoalStackNode {
 		// The zeroth cohomology of the n-th roots of unity is their sections over the curve, each
 		// section s sent to the class of the cochain it augments to (GodementZeroSections).
@@ -121,8 +120,8 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 				"the roots of unity form a sheaf on a site with conservative points, "+
 					"whose sections over the curve are its zeroth Godement cohomology",
 				By(
+					curve_etale_site.EtaleSiteCoverage.Read(x),
 					curve_etale_site.CurveEtaleSite.Read(x),
-					cech_complex.DecomposableCoverageDef,
 					curve_etale_site.EtalePlacesConservative.Read(x),
 					curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(n),
 					At(
@@ -181,8 +180,9 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 
 		// An extension p of the Frobenius acts on the zeroth cohomology of the n-th roots of unity as
 		// multiplication by the number q of constants: a class is the class of a section s, a root of
-		// unity among the algebraic constants; the transport carries it to the class of p(s)
-		// (FrobeniusGodementTransport), p is the Frobenius on the constants, so p(s) = s^q
+		// unity among the algebraic constants; p keeps the two charts (FrobeniusExtensionKeepsCharts), so
+		// the transport carries it to the class of p(s) (ChartAutomorphismGodementTransport), p is the
+		// Frobenius on the constants, so p(s) = s^q
 		// (GeometricFrobenius), and s^q is q times s in the module of roots of unity.
 		zeroFrobenius := ctx.Lemma(Statement{
 			Binders: "∀X:geometric_curve_on(A). " +
@@ -240,6 +240,8 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 				extends,
 				"p is an automorphism of the separable closure",
 				"which is the Frobenius on the geometric function field")
+			chart := a.Simplified(
+				GroupPremises(extends, curve_etale_sheaves.FrobeniusExtensionKeepsCharts.Read(x).At(p)))
 			sheaf := a.TermAs[Fun[siteObject, ModuleOps[Int, A]]](
 				"etale_roots_of_unity(«separableField», n)")
 			transports := a.Have(
@@ -255,13 +257,13 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 					"    «pullback», "+
 					"    «transport»(p), "+
 					"    λU:prod(set(A), prod(set(A), set(A))). permutation_map(p))",
-				By(extends, curve_etale_sheaves.FrobeniusRootsOfUnityTransport.Read(x).At(p, n)))
+				By(chart, curve_etale_sheaves.ChartAutomorphismRootsOfUnityTransport.Read(x).At(p, n)))
 			transport := a.Conjuncts(
 				GroupPremises(
 					curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(n),
-					extends,
+					chart,
 					transports,
-					FrobeniusGodementTransport.Read(x).At(sheaf, p)),
+					ChartAutomorphismGodementTransport.Read(x).At(sheaf, p)),
 				"the transport of the roots of unity is a cochain map of their complex at the curve",
 				"an automorphism of their cohomology in every degree",
 				"sending the class of a section to the class of its image",
@@ -275,18 +277,12 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 					"    «sectionClass»(etale_roots_of_unity(«separableField», n), s)) = "+
 					"«sectionClass»(etale_roots_of_unity(«separableField», n), permutation_map(p, s))",
 				By(sectionParts[0], transport[2].At(s)))
-			curve := a.Conjuncts(
-				geometric_curve.GeometricCurveNormal.Read(x),
-				"the geometric function field is a subfield",
-				"over the line of the algebraic constants",
-				"the first chart is integrally closed in it",
-				"and so is the second",
-				"of the genus of the curve")
+			line := geometric_curve.ReadGeometricOverLine(a, x)
 			constantsIn := a.Have(
 				"the algebraic constants are a subfield of the geometric function field, so lie in it",
 				"algebraic_elements(X.ambient, X.constants) ⊆ «geometricField»",
 				By(
-					a.Unfolded(curve[1], algebraic_curve.CurveOverLineDef),
+					a.Unfolded(line.OverLine, algebraic_curve.CurveOverLineDef),
 					field.SubfieldSubset,
 					field.RestrictFieldDef))
 			roots := a.Conjuncts(
@@ -335,7 +331,7 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 					sectionParts[0],
 					isomorphism,
 					module_homomorphism.HomSmul,
-					int_real_lift.IntegerRingCarrierUniversal))
+					int_ring.IntegerRingCarrierUniversal))
 			a.Show(
 				"so the transport multiplies κ by the number of constants",
 				By(sectionParts[1], transported, frobenius, power, linear))
@@ -346,7 +342,8 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 		// the classes modulo ℓ^r-th powers by ψ, on which the Frobenius acts as on cosets
 		// (EtaleCohomologyOfRootsOfUnity), and that quotient is cyclic of order ℓ^r with every coset
 		// fixed by the Frobenius (PicModuloPrimePowers); the transport is an automorphism of the
-		// second cohomology (rootsTransportIsomorphism), so ψ being one-to-one it fixes every class.
+		// second cohomology, an extension keeping the two charts (FrobeniusExtensionKeepsCharts,
+		// rootsTransportIsomorphism), so ψ being one-to-one it fixes every class.
 		secondCohomology := ctx.Lemma(Statement{
 			Binders: "∀X:geometric_curve_on(A). ∀l r:num.",
 			Hypotheses: []string{
@@ -428,7 +425,10 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 							"    «second», "+
 							"    «second», "+
 							"    «transportOnCohomology»(p, etale_roots_of_unity(«separableField», l ^ r), 2))",
-						By(extends, rootsTransportIsomorphism.Read(x).At(level, p, b.TermAs[Nat]("2"))))
+						By(
+							extends,
+							curve_etale_sheaves.FrobeniusExtensionKeepsCharts.Read(x).At(p),
+							rootsTransportIsomorphism.Read(x).At(level, p, b.TermAs[Nat]("2"))))
 					stays := b.Have(
 						"so the transported class is a class",
 						"«transportOnCohomology»(p, etale_roots_of_unity(«separableField», l ^ r), 2, κ) ∈ "+
@@ -497,26 +497,15 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 			coverage := a.Have(
 				"the étale site is a coverage with the curve among its objects",
 				"coverage(«etaleSite», «etaleCovers») ∧ «geometricBase» ∈ «etaleSite».objects",
-				By(curve_etale_site.CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
+				By(curve_etale_site.EtaleSiteCoverage.Read(x), curve_etale_site.CurveEtaleSite.Read(x)))
 			units := a.Have(
 				"the units over the curve form a module",
 				"module_on(int_ring, etale_units(«separableField», «geometricBase»))",
 				By(
 					coverage,
-					curve_etale_sheaves.UnitsSheaf.Read(x),
-					At(
-						site.ModuleSiteSheafDef,
-						a.Term("int_ring"),
-						a.Term("«etaleSite»"),
-						a.Term("«etaleCovers»"),
-						a.Term("etale_units(«separableField»)"),
-						a.Term("«pullback»")),
-					At(
-						site.ModuleSitePresheafDef,
-						a.Term("int_ring"),
-						a.Term("«etaleSite»"),
-						a.Term("etale_units(«separableField»)"),
-						a.Term("«pullback»"))))
+					site.ModulePresheafModule.Read(
+						site.ModuleSheafPresheaf.Read(curve_etale_sheaves.UnitsSheaf.Read(x))).AsFact().At(
+						a.TermAs[siteObject]("«geometricBase»"))))
 			into := a.Have(
 				"the ℓ-th power of an ℓ^(j+1)-th root of unity is an ℓ^j-th root of unity",
 				Statement{
@@ -740,8 +729,8 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 					"            «powerMap»(l)))",
 				By(
 					exact,
+					curve_etale_site.EtaleSiteCoverage.Read(x),
 					curve_etale_site.CurveEtaleSite.Read(x),
-					cech_complex.DecomposableCoverageDef,
 					site_points.ConservativePointsArePoints.Read(curve_etale_site.EtalePlacesConservative.Read(x)),
 					At(
 						sheaf_cohomology.SheafCohomologyLongExact,
@@ -807,7 +796,7 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 			coverage := a.Have(
 				"the étale site is a coverage with the curve among its objects",
 				"coverage(«etaleSite», «etaleCovers») ∧ «geometricBase» ∈ «etaleSite».objects",
-				By(curve_etale_site.CurveEtaleSite.Read(x), cech_complex.DecomposableCoverageDef))
+				By(curve_etale_site.EtaleSiteCoverage.Read(x), curve_etale_site.CurveEtaleSite.Read(x)))
 			sections := a.Have(
 				"n kills the n-th roots of unity over every object",
 				Statement{
@@ -849,8 +838,14 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 					coverage,
 					site_points.ConservativePointsArePoints.Read(curve_etale_site.EtalePlacesConservative.Read(x)),
 					curve_etale_sheaves.RootsOfUnitySheaf.Read(x).At(n),
-					site.ModuleSiteSheafDef,
-					int_real_lift.IntegerRingCarrierUniversal,
+					At(
+						site.ModuleSheafPresheaf,
+						a.Term("int_ring"),
+						a.Term("«etaleSite»"),
+						a.Term("«etaleCovers»"),
+						a.Term("etale_roots_of_unity(«separableField», n)"),
+						a.Term("«pullback»")),
+					int_ring.IntegerRingCarrierUniversal,
 					At(
 						sheaf_cohomology.SheafCohomologyTorsion,
 						a.Term("int_ring"),
@@ -1007,10 +1002,10 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 						"«frobeniusExtends»(p)",
 					},
 					Conclusion: "(s ∈ «adicCohomology»(l, 0).carrier ⇒ " +
-						"    «frobeniusOnAdicCohomology»(p, l, 0, s) = " +
+						"    «transportOnAdicCohomology»(p, l, 0, s) = " +
 						"    «adicCohomology»(l, 0).smul( " +
 						"        integer_map(adic_integer_ring(l), int_of_num(card(X.constants))), s)) ∧ " +
-						"(s ∈ «adicCohomology»(l, 2).carrier ⇒ «frobeniusOnAdicCohomology»(p, l, 2, s) = s)",
+						"(s ∈ «adicCohomology»(l, 2).carrier ⇒ «transportOnAdicCohomology»(p, l, 2, s) = s)",
 				},
 				Derive(func(b *Argument) {
 					p := b.FixAs[symmetric_group.Permutation[A]]("p")
@@ -1022,7 +1017,7 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 							Hypotheses: []string{
 								"s ∈ «adicCohomology»(l, 0).carrier",
 							},
-							Conclusion: "«frobeniusOnAdicCohomology»(p, l, 0, s) = " +
+							Conclusion: "«transportOnAdicCohomology»(p, l, 0, s) = " +
 								"«adicCohomology»(l, 0).smul(integer_map(adic_integer_ring(l), int_of_num(card(X.constants))), s)",
 						},
 						Derive(func(c *Argument) {
@@ -1046,7 +1041,7 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 								"at each level the transport multiplies by the number of constants, "+
 									"which acts as its residue modulo ℓ^j, the level being killed by ℓ^j",
 								"∀j:num. "+
-									"    «frobeniusOnAdicCohomology»(p, l, 0, s, j) = "+
+									"    «transportOnAdicCohomology»(p, l, 0, s, j) = "+
 									"    «cohomology»(«roots»(l, j), 0).smul( "+
 									"        rem(int_of_num(card(X.constants)), int_pow(int_of_num(l), j)), s(j))",
 								Derive(func(e *Argument) {
@@ -1055,7 +1050,7 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 									coordinate := e.TermAs[godementClass]("s(j)")
 									multiplied := e.Have(
 										"the transport multiplies the coordinate by the number of constants",
-										"«frobeniusOnAdicCohomology»(p, l, 0, s, j) = "+
+										"«transportOnAdicCohomology»(p, l, 0, s, j) = "+
 											"«cohomology»(«roots»(l, j), 0).smul(int_of_num(card(X.constants)), s(j))",
 										By(Read(zeroFrobenius, x).At(level, p, coordinate), powers.At(j), extends, coordinates.At(j)))
 									torsion := e.Have(
@@ -1090,7 +1085,7 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 						}))
 					two := b.Have(
 						"on the limit of the second cohomology it is the identity",
-						"s ∈ «adicCohomology»(l, 2).carrier ⇒ «frobeniusOnAdicCohomology»(p, l, 2, s) = s",
+						"s ∈ «adicCohomology»(l, 2).carrier ⇒ «transportOnAdicCohomology»(p, l, 2, s) = s",
 						Derive(func(c *Argument) {
 							limit := c.Assume()
 							coordinates := c.Have(
@@ -1106,7 +1101,7 @@ var CurveAdicCohomology = curveAdicCohomologyThm{family.Add(registry.ProofEntry{
 										s)))
 							pointwise := c.Have(
 								"at each level the transport fixes the coordinate",
-								"∀j:num. «frobeniusOnAdicCohomology»(p, l, 2, s, j) = s(j)",
+								"∀j:num. «transportOnAdicCohomology»(p, l, 2, s, j) = s(j)",
 								Derive(func(e *Argument) {
 									j := e.FixAs[Nat]("j")
 									secondParts := e.Conjuncts(

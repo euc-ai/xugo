@@ -268,6 +268,21 @@ window.xugoSite = (function () {
     return parts.length <= 2 ? name : parts.slice(-2).join("/");
   }
 
+  // A unit's page (visualize.SitePage), read from the file of its
+  // family's units' pages (visualize.SiteProofs) under its name: an id
+  // that names a part of a door call, whose page is the call's, is read
+  // under the call's name, the unit of the family's file that lists the
+  // part among its members.
+  async function unitPage(id) {
+    const dot = id.lastIndexOf(".");
+    if (dot <= 0) throw new Error(`${id} names no family`);
+    const of = id.slice(0, dot), name = id.slice(dot + 1);
+    const [pages, said] = await Promise.all([file(`data/proof/${segments(of)}.json`), family(of)]);
+    const unit = Object.hasOwn(pages, name) ? name : said.units.find(u => u.members.some(m => m.member === name))?.name;
+    if (unit === undefined || !Object.hasOwn(pages, unit)) throw new Error(`${of} has no member ${name}`);
+    return pages[unit];
+  }
+
   // A unit's graph as visualize.ProofGraph has it: its page's layout
   // (visualize.SitePage) joined with what the families' files say of
   // the units it draws, a theorem's units it uses and those using it,
@@ -277,7 +292,7 @@ window.xugoSite = (function () {
   // a user's stratum, where it is not proved, is read from its family's
   // file.
   async function proof(id) {
-    const page = await file(`data/proof/${segments(id)}.json`);
+    const page = await unitPage(id);
     const names = new Set(page.units.map(familyOf));
     for (const grain of page.grains) {
       for (const n of grain.nodes) {
@@ -346,9 +361,11 @@ window.xugoSite = (function () {
     return `proof?m=${segments(id)}${query ? "&" + query : ""}`;
   }
 
-  // The family graph, a family locked.
+  // A family's page: its page of its own, family/<family>.html
+  // (visualize.FamilyPage), the family graph with the family locked, at
+  // the address it is read at, its path without ".html".
   function familyPage(name) {
-    return `./?family=${encodeURIComponent(name)}`;
+    return `family/${segments(name)}`;
   }
 
   // The font sizes a drawing may be set at, the same on every page, in

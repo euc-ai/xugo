@@ -12,7 +12,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/int_num/int_div_rem"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -39,28 +39,28 @@ var IntegerModuleRemainderAction = integerModuleRemainderActionThm{family.Add(re
 			"the multiple of the annihilator acts as zero",
 			"M.smul(div(z,n)*n,x)=M.zero",
 			By(
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				moduleOn,
 				member,
 				kills,
 				module.SmulMul.At(R, M, q, n, x),
 				module.SmulZero.At(R, M, q),
-				int_real_lift.IntRingDef))
+				int_ring.IntRingDef))
 		division := d.Have(
 			"division splits the action into a zero term and the remainder",
 			"M.smul(z,x)=M.add(M.zero,M.smul(rem(z,n),x))",
 			By(
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				multiple,
 				moduleOn,
 				member,
 				module.SmulAddRight.At(R, M, d.TermAs[Int]("div(z,n)*n"), r, x),
 				int_div_rem.DivisionIdentity.At(z, n),
-				int_real_lift.IntRingDef))
+				int_ring.IntRingDef))
 		d.Show(
 			"adding zero to the remainder action leaves it unchanged",
 			By(
-				int_real_lift.IntegerRingCarrierUniversal,
+				int_ring.IntegerRingCarrierUniversal,
 				division,
 				moduleOn,
 				member,
@@ -112,7 +112,7 @@ var adicLimitScalarClosure = adicLimitScalarClosureThm{family.Add(registry.Proof
 							By(
 								system,
 								terms,
-								int_real_lift.IntegerRingCarrierUniversal,
+								int_ring.IntegerRingCarrierUniversal,
 								module.SmulIn.At(R, M.Apply(k), a.Apply(k), s.Apply(k))))
 					})),
 				Case(
@@ -126,7 +126,7 @@ var adicLimitScalarClosure = adicLimitScalarClosureThm{family.Add(registry.Proof
 							By(
 								system,
 								terms,
-								int_real_lift.IntegerRingCarrierUniversal,
+								int_ring.IntegerRingCarrierUniversal,
 								module_homomorphism.HomSmul.At(
 									R,
 									M.Apply(e.TermAs[Nat]("k+1")),
@@ -203,7 +203,7 @@ var adicLimitScalarLaws = adicLimitScalarLawsThm{family.Add(registry.ProofEntry{
 							By(
 								factors,
 								members,
-								int_real_lift.IntegerRingCarrierUniversal,
+								int_ring.IntegerRingCarrierUniversal,
 								module.SmulAddLeft.At(
 									R, M.Apply(k), d.TermAs[Int]("a(k)"), d.TermAs[B]("s(k)"), d.TermAs[B]("t(k)"))))
 					})),
@@ -222,8 +222,8 @@ var adicLimitScalarLaws = adicLimitScalarLawsThm{family.Add(registry.ProofEntry{
 								factors,
 								member,
 								kills,
-								int_real_lift.IntegerRingCarrierUniversal,
-								int_real_lift.IntRingDef,
+								int_ring.IntegerRingCarrierUniversal,
+								int_ring.IntRingDef,
 								module.SmulAddRight.At(
 									R, M.Apply(k), d.TermAs[Int]("a(k)"), d.TermAs[Int]("b(k)"), d.TermAs[B]("s(k)")),
 								IntegerModuleRemainderAction.At(
@@ -244,8 +244,8 @@ var adicLimitScalarLaws = adicLimitScalarLawsThm{family.Add(registry.ProofEntry{
 								factors,
 								member,
 								kills,
-								int_real_lift.IntegerRingCarrierUniversal,
-								int_real_lift.IntRingDef,
+								int_ring.IntegerRingCarrierUniversal,
+								int_ring.IntRingDef,
 								module.SmulMul.At(R, M.Apply(k), d.TermAs[Int]("a(k)"), d.TermAs[Int]("b(k)"), d.TermAs[B]("s(k)")),
 								IntegerModuleRemainderAction.At(
 									M.Apply(k), d.TermAs[Int]("a(k)*b(k)"), d.TermAs[Int]("«power»(l,k)"), d.TermAs[B]("s(k)"))))
@@ -263,7 +263,7 @@ var adicLimitScalarLaws = adicLimitScalarLawsThm{family.Add(registry.ProofEntry{
 								factors,
 								member,
 								kills,
-								int_real_lift.IntRingDef,
+								int_ring.IntRingDef,
 								module.SmulOne.At(R, M.Apply(k), d.TermAs[B]("s(k)")),
 								IntegerModuleRemainderAction.At(
 									M.Apply(k), d.TermAs[Int]("1"), d.TermAs[Int]("«power»(l,k)"), d.TermAs[B]("s(k)"))))
@@ -417,7 +417,7 @@ var AdicLimitLevelwiseIsomorphism = adicLimitLevelwiseIsomorphismThm{family.Add(
 						killsX.At(j),
 						module_homomorphism.IsomorphismInverse.At(R, Xj, Yj, νj),
 						module_homomorphism.ModuleIsomorphismDef,
-						int_real_lift.IntegerRingCarrierUniversal,
+						int_ring.IntegerRingCarrierUniversal,
 						module_homomorphism.AnnihilationPullback.At(R, Yj, Xj, back, b.TermAs[Int]("«power»(l, j)"), y)))
 			}))
 		modules := a.Have(

@@ -14,12 +14,9 @@ package registry
 
 import (
 	"fmt"
-	"strings"
 
-	"github.com/euc-ai/xugo/core"
 	"github.com/euc-ai/xugo/ext"
 	"github.com/euc-ai/xugo/ext/dsl"
-	"github.com/euc-ai/xugo/ext/prop"
 	"github.com/euc-ai/xugo/prover/proof"
 )
 
@@ -55,17 +52,6 @@ type BuildSpec struct {
 	// abbrev is the member's abbreviation table as the member and its
 	// build share it (memberAbbrev); nil for a Bare build.
 	abbrev *memberAbbrev
-
-	// Capabilities the constructor KNOWS the body needs, because the
-	// constructor is what writes the body. Only Lifted sets this: it
-	// emits the one `IntOfRealDerive` step, so it also knows the
-	// `int_of_real:<source key>` token that step must declare — and it
-	// reads that key off the source entry, so no proof file pastes the
-	// hash by hand.
-	//
-	// Family.Add copies this onto the entry when the entry declares
-	// none, and panics on a disagreement rather than silently choosing.
-	Capabilities []string
 
 	// Deps the constructor KNOWS the member has, because the constructor
 	// wrote the statement or the body from them: a structure's Law and
@@ -366,98 +352,6 @@ func (f *Family) Sections(headline any, body func(ctx *proof.Script, headline st
 		}
 		return top.PromisedThm(), &ctx.Proof
 	}
-	return spec
-}
-
-// Derived is Sections for a member whose headline is not a section at
-// all but a DERIVED theorem: the body returns the Thm a Script derive
-// yields. Its one client is Lifted below, whose body is the ℝ-to-ℤ
-// transport `ctx.IntOfRealDerive(…)`:
-//
-//	Build: family.Derived(headline,
-//	 func(ctx *Script) Thm {
-//	 return ctx.IntOfRealDerive(ctx.Dep(source), ctx.MakePropText(headline))
-//	 }),
-//
-// A constant's defining theorem is not a client: a definition enters
-// through the definition doors (Define, DefineSpec and their kin),
-// which mint the constant and derive its characterizing statement in
-// one step.
-//
-// The headline is the constructor's first argument exactly as in
-// Theorem / Sections, and it is what the entry registers and a citing
-// consumer is served. Unlike Sections, the body cannot open a section
-// with it — the top's raw α-form is fixed by the derive (merged binder
-// prefixes, the orientation it leaves an equation in), not authored —
-// so the guard is a BRIDGE rather than an exact α-check: the
-// constructor lifts the derived theorem into the headline's α-form via
-// prop.BridgeNormalize, which is statement-level and so carries a
-// promise through, and panics when the two are not
-// normalize-equivalent. The registered theorem therefore IS the
-// headline form: served form, built form, and the file's checked
-// statement never diverge.
-//
-// Same closure-local shape as Sections, for the one member shape whose
-// Build contract ends in a Thm rather than in a `*GoalStackNode`. The
-// headline is a string, or a Statement written in parts (as Card's doc
-// shows).
-func (f *Family) Derived(headline any, body func(ctx *proof.Script) proof.Thm, sectionConsts ...ext.Term) BuildSpec {
-	spec := headlineSpec("Derived", headline)
-	spec.HeadlineConsts = sectionConsts
-	text := spec.Headline
-	spec.Fn = func(env *proof.ProverEnv) (proof.Thm, *proof.Proof) {
-		ctx := f.NewScript(env)
-		spec.installAbbreviations(ctx)
-		top := body(ctx)
-		if top == nil {
-			panic("registry.Derived: body returned no theorem — return the Thm the entry registers")
-		}
-		hp := ctx.MakePropText(text, sectionConsts...)
-		lifted := prop.BridgeNormalize(hp, top)
-		if lifted == nil {
-			panic(fmt.Sprintf("registry.Derived: the DECLARED headline is not normalize-equivalent "+
-				"to the derived theorem — fix the headline literal, never the derive\n  derived:  %s\n  declared: %s",
-				prop.PrintProp(top), prop.PrintProp(hp)))
-		}
-		return core.AsThm(lifted), &ctx.Proof
-	}
-	return spec
-}
-
-// Lifted is Derived specialised to the transport members: a theorem
-// whose whole proof is "this is its ℝ twin, carried across the
-// embedding". ℤ is carved out of ℝ and every operation on it is defined
-// by transport along real_of_int, so its ring, order and absolute-value
-// laws are not re-proved — one `IntOfRealDerive` step each.
-//
-// The member is then pure data: a headline and a source. Spelling that
-// data as a body was costing every such member four lines of identical
-// ceremony PLUS a hand-pasted machine token, because the capability the
-// step declares is the SOURCE's own key. Lifted closes both: it writes
-// the body, and it reads the key off the source entry.
-//
-//	Build: family.Lifted(mulAssoc, real_construction.MulAssoc),
-//
-// The source must be a landed entry — Go initializes an
-// imported package's vars first, so its Key is set by the time this
-// runs. Every ℝ source a lift needs is a chapter member, so there is
-// no form of this constructor for a source with no chapter member. The
-// headline is a string, or a Statement written in parts, as Derived's.
-func (f *Family) Lifted(headline any, sourceEntry EntryLike) BuildSpec {
-	if sourceEntry == nil {
-		panic("registry.Lifted: nil source — pass the entry this member lifts from")
-	}
-	source := sourceEntry.Entry()
-	if source.Key == "" || strings.HasPrefix(source.Key, UnmintedKeyPrefix) {
-		panic(fmt.Sprintf("registry.Lifted: source %q has no Key yet — a lift's capability IS the "+
-			"source's own key, so the source entry must be initialized first (import order) "+
-			"and must carry its Key in source", source.Name))
-	}
-	text := headlineSpec("Lifted", headline).Headline
-	spec := f.Derived(headline, func(ctx *proof.Script) proof.Thm {
-		return ctx.IntOfRealDerive(ctx.Dep(source), ctx.MakePropText(text))
-	})
-	spec.Capabilities = []string{proof.CapabilityIntOfReal + source.Key}
 	return spec
 }
 

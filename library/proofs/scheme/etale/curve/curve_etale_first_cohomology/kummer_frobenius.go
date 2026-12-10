@@ -1,7 +1,8 @@
-// kummer_frobenius.go — an extension of the Frobenius acts on the first
-// cohomology of the n-th roots of unity at the geometric curve compatibly
-// with the inclusion in the units, and so, through the identification with
-// the Kummer classes, as the Frobenius on them.
+// kummer_frobenius.go — an automorphism of the separable closure that keeps
+// the two geometric charts acts on the first cohomology of the n-th roots of
+// unity at the geometric curve compatibly with the inclusion in the units, and
+// an extension of the Frobenius so acts, through the identification with the
+// Kummer classes, as the Frobenius on them.
 
 package curve_etale_first_cohomology
 
@@ -12,10 +13,10 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/group/symmetric_group"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_homomorphism"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/tate_module"
-	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_complex"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/cech_transport"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_order"
+	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_automorphism"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_sheaves"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_site"
 	"github.com/euc-ai/xugo/library/proofs/scheme/kummer_pair"
@@ -23,16 +24,17 @@ import (
 	"github.com/euc-ai/xugo/library/registry"
 )
 
-// RootsOfUnityTransportInclusion — an extension p of the Frobenius carries
-// the first cohomology of the n-th roots of unity at the geometric curve to
-// itself, and the inclusion of the roots of unity in the units commutes with
-// it: p transports the roots of unity and the units to themselves
-// (FrobeniusRootsOfUnityTransport, FrobeniusUnitsTransport), fixing the curve
-// (FrobeniusExtensionOnSite), and on sections the inclusion commutes with p, so
-// CechTransport's clauses for the transport and for maps apply.
+// RootsOfUnityTransportInclusion — an automorphism p of the separable closure
+// that keeps the two geometric charts carries the first cohomology of the n-th
+// roots of unity at the geometric curve to itself, and the inclusion of the
+// roots of unity in the units commutes with it: p transports the roots of
+// unity and the units to themselves (ChartAutomorphismRootsOfUnityTransport,
+// ChartAutomorphismUnitsTransport), fixing the curve (ChartAutomorphismActs),
+// and on sections the inclusion commutes with p, so CechTransport's clauses
+// for the transport and for maps apply.
 var RootsOfUnityTransportInclusion = rootsOfUnityTransportInclusionThm{family.Add(registry.ProofEntry{
 	Name: "RootsOfUnityTransportInclusion",
-	Key:  "prop_7310be763774c073",
+	Key:  "prop_98d0d453e19c7e6b",
 	Build: family.Theorem(Statement{
 		Binders: "∀X:geometric_curve_on(A). " +
 			"∀n:num. " +
@@ -45,7 +47,7 @@ var RootsOfUnityTransportInclusion = rootsOfUnityTransportInclusionThm{family.Ad
 			"            A)).",
 		Hypotheses: []string{
 			"«primeToCharacteristic»(n)",
-			"«frobeniusExtends»(p)",
+			"«chartAutomorphism»(p)",
 			"γ ∈ «firstCohomology»(etale_roots_of_unity(«separableField», n), «geometricBase»).carrier",
 		},
 		Conclusion: "«transportOnFirst»(p, etale_roots_of_unity(«separableField», n), γ) ∈ " +
@@ -58,12 +60,26 @@ var RootsOfUnityTransportInclusion = rootsOfUnityTransportInclusionThm{family.Ad
 		n *Expr[Nat],
 		p *Expr[symmetric_group.Permutation[A]],
 		γ *Expr[firstClass],
-		prime, extends, class Fact,
+		prime, chart, class Fact,
 	) {
 		fixes := a.Have(
 			"the automorphism of the site p induces fixes the curve",
 			"curve_etale_automorphism(«separableField», p).obj(«geometricBase») = «geometricBase»",
-			By(extends, curve_etale_sheaves.FrobeniusExtensionOnSite.Read(x).At(p)))
+			By(chart, curve_etale_automorphism.ChartAutomorphismActs.Read(x).At(p)))
+		exact := a.Have(
+			"the Kummer sequence is exact",
+			"site_short_exact(int_ring, "+
+				"    «etaleSite», "+
+				"    «etaleCovers», "+
+				"    etale_roots_of_unity(«separableField», n), "+
+				"    «pullback», "+
+				"    etale_units(«separableField»), "+
+				"    «pullback», "+
+				"    etale_units(«separableField»), "+
+				"    «pullback», "+
+				"    λU:prod(set(A), prod(set(A), set(A))). λu:A. u, "+
+				"    «powerMap»(n))",
+			By(prime, curve_etale_sheaves.KummerSequenceExact.Read(x).At(n)))
 		site := a.Have(
 			"the site is a coverage holding the curve, the roots of unity and "+
 				"the units are presheaves, the inclusion a map, and p transports both",
@@ -104,27 +120,14 @@ var RootsOfUnityTransportInclusion = rootsOfUnityTransportInclusionThm{family.Ad
 				"    curve_etale_automorphism(«separableField», p), "+
 				"    λU:prod(set(A), prod(set(A), set(A))). permutation_map(p))",
 			By(
-				prime,
-				extends,
+				chart,
+				curve_etale_site.EtaleSiteCoverage.Read(x),
 				curve_etale_site.CurveEtaleSite.Read(x),
-				cech_complex.DecomposableCoverageDef,
-				curve_etale_sheaves.KummerSequenceExact.Read(x).At(n),
-				At(
-					site.SiteShortExactDef,
-					a.Term("int_ring"),
-					a.Term("«etaleSite»"),
-					a.Term("«etaleCovers»"),
-					a.Term("etale_roots_of_unity(«separableField», n)"),
-					a.Term("«pullback»"),
-					a.Term("etale_units(«separableField»)"),
-					a.Term("«pullback»"),
-					a.Term("etale_units(«separableField»)"),
-					a.Term("«pullback»"),
-					a.Term("λU:prod(set(A), prod(set(A), set(A))). λu:A. u"),
-					a.Term("«powerMap»(n)")),
-				site.ModuleSiteSheafDef,
-				curve_etale_sheaves.FrobeniusRootsOfUnityTransport.Read(x).At(p, n),
-				curve_etale_sheaves.FrobeniusUnitsTransport.Read(x).At(p)))
+				site.ModuleSheafPresheaf.Read(site.ShortExactSubSheaf.Read(exact)),
+				site.ModuleSheafPresheaf.Read(site.ShortExactSheaf.Read(exact)),
+				site.ShortExactInclusion.Read(exact),
+				curve_etale_sheaves.ChartAutomorphismRootsOfUnityTransport.Read(x).At(p, n),
+				curve_etale_sheaves.ChartAutomorphismUnitsTransport.Read(x).At(p)))
 		transport := a.Conjuncts(
 			GroupPremises(
 				site,
@@ -254,8 +257,10 @@ var KummerFirstFrobenius = kummerFirstFrobeniusThm{family.Add(registry.ProofEntr
 		γ *Expr[firstClass],
 		prime, frobenius, iso, firsts, extends, class Fact,
 	) {
+		chart := a.Simplified(
+			GroupPremises(extends, curve_etale_sheaves.FrobeniusExtensionKeepsCharts.Read(x).At(p)))
 		transported := a.Conjuncts(
-			GroupPremises(prime, extends, class, RootsOfUnityTransportInclusion.Read(x).At(n, p, γ)),
+			GroupPremises(prime, chart, class, RootsOfUnityTransportInclusion.Read(x).At(n, p, γ)),
 			"p carries γ to a class of the roots of unity",
 			"commuting with the inclusion in the units")
 		transport := a.TermAs[firstClass](

@@ -82,7 +82,9 @@ product theorems. Zero-dimensional and empty factors are included.
 | `ChartOpenImage` | A chart carries the open subsets of its domain to open subsets of ℝⁿ |
 | `ChartCoordinateVector` | The coordinates of a point of a chart's domain are a zero-padded n-vector |
 | `AtlasMemberCompatible` | Every original chart is compatible |
+| `CompatibleChartAround` | Every point of a space with a smooth atlas lies in the domain of a compatible chart |
 | `CompatibleTransition` | Compatible charts have diffeomorphic overlap images — card |
+| `CompatibleChartDiffeomorphism` | A compatible chart is a diffeomorphism of its domain, as an open submanifold, onto its image with the identity chart — card |
 | `CompatibleAtlas` | All compatible charts form a smooth atlas — card |
 | `CompatibleAtlasInvariant` | Atlas completion preserves compatibility — card |
 | `AtlasSubcover` | A covering subatlas has the same compatible charts — card |
@@ -92,6 +94,8 @@ product theorems. Zero-dimensional and empty factors are included.
 | `EmptyManifold` | The empty space with the empty atlas is a manifold in every dimension — card |
 | `OpenSubmanifold` | An open subset with its restricted compatible atlas is a manifold — card |
 | `OpenCompatibleChart` | Submanifold compatibility is original compatibility with domain in U — card |
+| `WholeOpenSubmanifoldAtlas` | The open submanifold on the whole space carries every compatible chart |
+| `NestedOpenSubmanifold` | An open submanifold of an open submanifold is an open submanifold of the manifold |
 | `ProductManifold` | The product charts give the sum-dimensional product manifold — card |
 | `ProductCompatibleChart` | Any two compatible factor charts give a compatible product chart — card |
 
@@ -169,10 +173,21 @@ sum χ; no division at a zero of s is needed. Empty K admits N = 0 and
 an empty neighbourhood. The neighbourhood condition also makes the
 derivative of the sum zero near K.
 
+A manifold is locally compact, the closed coordinate balls being
+compact, and each open set is the union of a sequence of compact sets,
+each inside the interior of the next. On the shells between consecutive
+compact sets the compact partitions combine into a countable partition
+subordinate to any open cover of the manifold: each weight compactly
+supported in a member, all weights past some index vanishing near each
+point, the sum one. Collecting the weights of each member gives
+`manifold_locally_finite_partition⟨n⟩(T, 𝒜, C, φ)`, indexed by the
+members of C, whose supports are closed but need not be compact.
+
 | Member | Statement |
 |---|---|
 | `SmoothFunctionDef` | `smooth_manifold_function⟨n⟩(T, 𝒜, f)` |
 | `PartitionOfUnityDef` | `manifold_partition_of_unity⟨n⟩(T, 𝒜, K, C, N, ψ)` |
+| `LocallyFinitePartitionDef` | `manifold_locally_finite_partition⟨n⟩(T, 𝒜, C, φ)` |
 | `FunctionConstant` | A normalized constant is smooth — card |
 | `FunctionAdd` | Pointwise sums preserve smooth functions — card |
 | `FunctionMul` | Pointwise products preserve smooth functions — card |
@@ -184,6 +199,8 @@ derivative of the sum zero near K.
 | `FunctionExtendZero` | Ambient closed support makes submanifold zero extension smooth — card |
 | `FunctionBump` | A compact subset of an open set admits a compact smooth cutoff — card |
 | `PartitionOfUnity` | An open cover of a compact set admits a finite subordinate partition near it — card |
+| `ManifoldLocallyCompact` | A manifold is locally compact, and each open set has a compact exhaustion K(j) ⊆ interior(K(j + 1)) inside it — card |
+| `LocallyFiniteSmoothPartition` | An open cover of the manifold has a countable partition of unity, each weight compactly supported in a member and locally all but finitely many zero, and one indexed by its members — card |
 
 ## Immersions and embeddings
 

@@ -61,13 +61,8 @@ var componentLiftTupleIn = componentLiftTupleInThm{family.Add(registry.ProofEntr
 			"the lift at the tuple source")
 		copresheaf, sConsistsArrows, overlapTuple2, liftTupleSource :=
 			hypotheses[0], hypotheses[1], hypotheses[2], hypotheses[3]
-		cop := b.Conjuncts(
-			b.Unfolded(copresheaf, site_points.SiteCopresheafDef),
-			"the category",
-			"pushforward",
-			"identities",
-			"composition")
-		pushforward, compositionLaw := cop[1], cop[3]
+		pushforward := site_points.CopresheafPushes.Read(copresheaf).AsFact()
+		compositionLaw := site_points.CopresheafCompose.Read(copresheaf).AsFact()
 		tuple := b.Conjuncts(
 			b.Unfolded(overlapTuple2, cech_complex.OverlapTuplesDef),
 			"the degree",
@@ -109,7 +104,7 @@ var componentLiftTupleIn = componentLiftTupleInThm{family.Add(registry.ProofEntr
 						set_basic.SubsetDef))
 				c.Show(
 					"pushforward composes and lands over the member source",
-					By(arrows, pushforward.At(g, z), compositionLaw.At(g, f, z)))
+					By(Normalized, arrows, pushforward.At(g, z), compositionLaw.At(g, f, z)))
 			}))
 		reads := b.Have(
 			"the lift tuple reads each active leg",
@@ -331,13 +326,7 @@ var componentLiftTuplePull = componentLiftTuplePullThm{family.Add(registry.Proof
 			"the precomposition arrow",
 			"the arrow lands at the tuple source",
 			"the lift")
-		laws := b.Conjuncts(
-			b.Unfolded(f[0], site_points.SiteCopresheafDef),
-			"the category",
-			"pushforward",
-			"identity law",
-			"composition law")
-		compositionLaw := laws[3]
+		compositionLaw := site_points.CopresheafCompose.Read(f[0]).AsFact()
 		tuple := b.Conjuncts(
 			b.Unfolded(f[1], cech_complex.OverlapTuplesDef),
 			"the tuple degree",
@@ -518,13 +507,7 @@ var cochainAtLiftTuple = cochainAtLiftTupleThm{family.Add(registry.ProofEntry{
 			"a lift to its source")
 		copresheaf, overlapDecomposition, naturalCochain, tupleDegreeN, liftSource :=
 			hypotheses[0], hypotheses[1], hypotheses[2], hypotheses[3], hypotheses[4]
-		cop := b.Conjuncts(
-			b.Unfolded(copresheaf, site_points.SiteCopresheafDef),
-			"the category",
-			"pushforward",
-			"identities",
-			"composition")
-		pushforward := cop[1]
+		pushforward := site_points.CopresheafPushes.Read(copresheaf).AsFact()
 		components := b.Conjuncts(
 			b.Unfolded(overlapDecomposition, cech_complex.OverlapDecompositionDef),
 			"components are tuples",
@@ -841,13 +824,7 @@ var liftTupleCoefficient = liftTupleCoefficientThm{family.Add(registry.ProofEntr
 			"coefficients are preserved")
 		copresheaf, sConsistsArrows, overlapTuple2, liftSource, coefficientsPreserved :=
 			hypotheses[0], hypotheses[1], hypotheses[2], hypotheses[3], hypotheses[4]
-		cop := b.Conjuncts(
-			b.Unfolded(copresheaf, site_points.SiteCopresheafDef),
-			"the category",
-			"pushforward",
-			"identity",
-			"composition")
-		pushforward := cop[1]
+		pushforward := site_points.CopresheafPushes.Read(copresheaf).AsFact()
 		tuple := b.Conjuncts(
 			b.Unfolded(overlapTuple2, cech_complex.OverlapTuplesDef),
 			"tuple degree",
@@ -874,7 +851,7 @@ var liftTupleCoefficient = liftTupleCoefficientThm{family.Add(registry.ProofEntr
 		push := b.Have(
 			"the first image lies over the member source",
 			"a(«leg», x) ∈ P(C.source(«member»))",
-			By(arrows, pushforward.At(g, x)))
+			By(Normalized, arrows, pushforward.At(g, x)))
 		b.Show(
 			"each pushforward preserves the coefficient record",
 			Simp(Fwd(componentLiftTupleDef), Fwd(tuple[0]), Fwd(valid), Fwd(pairs.Fst), Fwd(pairs.Snd)),

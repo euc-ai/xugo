@@ -4,7 +4,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/category/site/cech/pointed_presheaf"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
@@ -72,7 +72,7 @@ var DivisorsPresheaf = divisorsPresheafThm{family.Add(registry.ProofEntry{
 					Hypotheses: []string{"W ∈ «etaleSite».objects", "Q ∈ «divisorPoints»(W)"},
 					Conclusion: "module_on(int_ring, regular_module(int_ring))",
 				},
-				By(module.RegularModuleOn.Read(int_real_lift.CommRingOn)))
+				By(module.RegularModuleOn.Read(int_ring.CommRingOn)))
 			constant := a.Have(
 				"the module at a closed point is the module at its image",
 				Statement{
@@ -97,7 +97,7 @@ var DivisorsPresheaf = divisorsPresheafThm{family.Add(registry.ProofEntry{
 					"points, a presheaf of modules as a morphism has finite fibres there",
 				Simp(Fwd(EtaleDivisorsDef)),
 				By(
-					int_real_lift.CommRingOn,
+					int_ring.CommRingOn,
 					copresheaf,
 					modules,
 					constant,

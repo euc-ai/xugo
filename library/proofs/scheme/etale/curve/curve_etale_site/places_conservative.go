@@ -10,6 +10,7 @@ import (
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/algebra/field/field"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
+	"github.com/euc-ai/xugo/library/proofs/category/site/site"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_places"
@@ -45,9 +46,6 @@ var PlaceOverClosedPoint = placeOverClosedPointThm{family.Add(registry.ProofEntr
 			{Name: "embed", Text: "normalize_on(etale_chart_field(«separableField», U), " +
 				"    «separableField».zero, " +
 				"    λa:A. a)"},
-			// The non-units of a subring V of the ambient field.
-			{Name: "nonUnits", Text: "λV:set(A). " +
-				"    {x:A | x ∈ V ∧ ¬ring_unit(restrict_ring(field_ring(«separableField»), V), x)}"},
 		},
 	}, func(
 		a *Argument,
@@ -97,9 +95,9 @@ var PlaceOverClosedPoint = placeOverClosedPointThm{family.Add(registry.ProofEntr
 				"        x ∈ «separableField».carrier ∧ x ≠ «separableField».zero ⇒ "+
 				"        x ∈ V ∨ «separableField».inv(x) ∈ V) ∧ "+
 				"    (fst(P) ≠ fst(U) ⇒ fst(U) ⊆ V) ∧ "+
-				"    (fst(U) ⊆ V ⇒ fst(P) = fst(U) ∩ «nonUnits»(V)) ∧ "+
+				"    (fst(U) ⊆ V ⇒ fst(P) = fst(U) ∩ «nonUnits»(«separableField», V)) ∧ "+
 				"    (snd(P) ≠ fst(snd(U)) ⇒ fst(snd(U)) ⊆ V) ∧ "+
-				"    (fst(snd(U)) ⊆ V ⇒ snd(P) = fst(snd(U)) ∩ «nonUnits»(V))",
+				"    (fst(snd(U)) ⊆ V ⇒ snd(P) = fst(snd(U)) ∩ «nonUnits»(«separableField», V))",
 			Derive(func(b *Argument) {
 				b.Cases(b.Term("fst(P) = fst(U)"))
 				b.When(
@@ -260,12 +258,12 @@ var PlaceOverClosedPoint = placeOverClosedPointThm{family.Add(registry.ProofEntr
 								place,
 								b.Have(
 									"V is centred at P on the first chart",
-									"(fst(P) ≠ fst(U) ⇒ fst(U) ⊆ V) ∧ (fst(U) ⊆ V ⇒ fst(P) = fst(U) ∩ «nonUnits»(V))",
+									"(fst(P) ≠ fst(U) ⇒ fst(U) ⊆ V) ∧ (fst(U) ⊆ V ⇒ fst(P) = fst(U) ∩ «nonUnits»(«separableField», V))",
 									By(parts[2], parts[3])),
 								b.Have(
 									"and on the second",
 									"(snd(P) ≠ fst(snd(U)) ⇒ fst(snd(U)) ⊆ V) ∧ "+
-										"(fst(snd(U)) ⊆ V ⇒ snd(P) = fst(snd(U)) ∩ «nonUnits»(V))",
+										"(fst(snd(U)) ⊆ V ⇒ snd(P) = fst(snd(U)) ∩ «nonUnits»(«separableField», V))",
 									By(parts[4], parts[5])),
 								lifted,
 								Read(curve_etale_places.LiftCentrePoint, x).At(U, P, V, f, y)))
@@ -343,12 +341,8 @@ var PlaceLiftsFiltering = placeLiftsFilteringThm{family.Add(registry.ProofEntry{
 							"the source of f is an object",
 							"its target is an object",
 							"its map is an embedding")
-						laws := b.Conjuncts(
-							b.Unfolded(functor, site_points.SiteCopresheafDef),
-							"the site is a category",
-							"a pushed lift is a lift",
-							"the identity of an object leaves a lift unchanged",
-							"pushing along a composite is pushing twice")
+						siteCategory := site_points.CopresheafCategory.Read(functor).AsFact()
+						identityFixes := site_points.CopresheafIdentity.Read(functor).AsFact()
 						b.Take(b.TermAs[etaleArrow]("«etaleSite».identity(f.source)"))
 						b.Take(y)
 						arrow := b.Have(
@@ -364,8 +358,8 @@ var PlaceLiftsFiltering = placeLiftsFilteringThm{family.Add(registry.ProofEntry{
 							By(
 								given[4],
 								ends[0],
-								laws[2].At(source, y),
-								category.IdentityMorphism.Read(laws[0]).AsFact().At(source)))
+								identityFixes.At(source, y),
+								category.IdentityMorphism.Read(siteCategory).AsFact().At(source)))
 						b.Show(
 							"and the composites of one morphism with it are one morphism",
 							By(arrow, same))
@@ -557,7 +551,7 @@ var EtalePlacesConservative = etalePlacesConservativeThm{family.Add(registry.Pro
 			a *Argument,
 			curveFact Fact,
 		) {
-			cat := siteCategory(a, curveFact)
+			cat := site.CoverageCategory.Read(EtaleSiteCoverage.Read(curveFact)).AsFact()
 			a.Show(
 				"the two clauses of a conservative family of points",
 				Unfold(site_points.ConservativePointsDef),

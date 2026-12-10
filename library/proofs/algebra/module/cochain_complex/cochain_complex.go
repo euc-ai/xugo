@@ -923,7 +923,7 @@ var CohomologyMapCoset = cohomologyMapCosetThm{family.Add(registry.ProofEntry{
 // coboundaries.
 var CohomologyMapHom = cohomologyMapHomThm{family.Add(registry.ProofEntry{
 	Name: "CohomologyMapHom",
-	Key:  "prop_f3ad53b30ad543a5",
+	Key:  "prop_5811fb468691d7f4",
 	Build: CochainComplex.Law(Statement{
 		Binders: "∀Q':complex_ops(A, C). ∀f:(num → B → C). ∀n:num.",
 		Hypotheses: []string{
@@ -931,9 +931,8 @@ var CohomologyMapHom = cohomologyMapHomThm{family.Add(registry.ProofEntry{
 			"cochain_map(Q, Q', f)",
 		},
 		Conclusion: "module_homomorphism(R, " +
-			"    quotient_module(restrict_module(complex_module(Q, n), cocycles(Q, n)), coboundaries(Q, n)), " +
-			"    quotient_module(restrict_module(complex_module(Q', n), cocycles(Q', n)), " +
-			"        coboundaries(Q', n)), " +
+			"    cohomology_module(Q, n), " +
+			"    cohomology_module(Q', n), " +
 			"    cohomology_map(Q', f, n))",
 	},
 		func(
@@ -1020,6 +1019,7 @@ var CohomologyMapHom = cohomologyMapHomThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"so the graph of f(n) on the cocycles induces a "+
 					"homomorphism of their quotients by the coboundaries",
+				Unfold(CohomologyModuleDef),
 				By(
 					module_homomorphism.HomSource.Read(onCocycles),
 					module_homomorphism.HomTarget.Read(onCocycles),
@@ -1540,7 +1540,6 @@ var CochainHomotopyEquivalenceIsomorphism = cochainHomotopyEquivalenceIsomorphis
 					"    cohomology_module(Q, n), "+
 					"    cohomology_module(Q', n), "+
 					"    cohomology_map(Q', f, n))",
-				Unfold(CohomologyModuleDef),
 				By(CohomologyMapHom.Read(sourceComplex).At(QPrime, f, n), targetComplex, fMap))
 			gLinear := a.Have(
 				"and so is g's",
@@ -1548,7 +1547,6 @@ var CochainHomotopyEquivalenceIsomorphism = cochainHomotopyEquivalenceIsomorphis
 					"    cohomology_module(Q', n), "+
 					"    cohomology_module(Q, n), "+
 					"    cohomology_map(Q, g, n))",
-				Unfold(CohomologyModuleDef),
 				By(CohomologyMapHom.Read(targetComplex).At(Q, g, n), sourceComplex, gMap))
 			fInto := a.Have(
 				"f's map carries the classes of Q to classes of Q'",

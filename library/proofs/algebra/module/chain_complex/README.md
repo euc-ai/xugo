@@ -40,6 +40,26 @@ carriers.
 | `HomologyModuleOn` | homology is a module on a set |
 | `HomologyTrivialIffExact` | one point ⇔ every cycle a boundary — card |
 
+## Homology classes
+
+A class is read through its members, as the cochain side reads its
+cocycle classes (`cochain_complex`): the boundaries are a submodule of
+the cycles, the cycles a group under the complex's addition with the
+boundaries a subgroup, and the operations of the homology module are
+those of representatives.
+
+| member | statement |
+|---|---|
+| `HomologyClassCarrier` | the homology module has the classes as its carrier and the boundaries as its zero |
+| `BoundariesSubmoduleOfCycles` | the boundaries are a submodule of the cycles |
+| `CycleOperations` | sums, negatives and scalar multiples of cycles are cycles |
+| `CycleGroup` | the cycles are a group under the complex's addition, the boundaries a subgroup of it |
+| `CycleOwnClass` | the coset of a cycle by the boundaries is a class, and the cycle lies in it |
+| `HomologyClassOfMember` | a member of a class is a cycle, and the class is its coset by the boundaries |
+| `HomologyClassRepresentative` | every class has a cycle in it |
+| `HomologyClassOperations` | the sum, negative and scalar multiple of classes are the classes of the sum, negative and scalar multiple of representatives |
+| `HomologyClassDifference` | two cycles have one class exactly when their difference is a boundary |
+
 ## Chain maps and homotopy
 
 | member | statement |

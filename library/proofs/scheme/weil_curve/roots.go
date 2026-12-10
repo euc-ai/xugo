@@ -1,7 +1,8 @@
 // roots.go — the reciprocal roots of a smooth curve: their power sums measure how
 // far the point counts lie from q^m + 1, a coarse bound along a progression puts
 // each root in the disk of radius √q, their product q^g fixes each modulus, and the
-// Hasse-Weil bound follows in every extension.
+// Hasse-Weil bound follows in every extension, and so for the closed points of
+// degree dividing m, weighted by their degrees.
 
 package weil_curve
 
@@ -17,11 +18,13 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/real/real_pow"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
 	"github.com/euc-ai/xugo/library/proofs/scheme/algebraic_curve"
+	"github.com/euc-ai/xugo/library/proofs/scheme/curve_point_count"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_zeta"
 	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/scheme/twist_quotient_bound"
 	"github.com/euc-ai/xugo/library/proofs/sets/cardinality"
 	"github.com/euc-ai/xugo/library/proofs/sets/set_basic"
+	"github.com/euc-ai/xugo/library/proofs/sets/weighted_divisors"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -84,7 +87,8 @@ var RootOfConstantsPositive = rootOfConstantsPositiveThm{family.Add(registry.Pro
 		constants := arg.Unfolded(
 			arg.Unfolded(curve, smooth_curve.SmoothFiniteFieldCurveDef), algebraic_curve.CurveOverLineDef)
 		points := arg.Have(
-			"the constants are a finite field, so a finite set with a point",
+			"the constants are a finite field, so a finite set with a point: "+
+				"normalized, the three equivalences read that as a positive size",
 			"0 < card(k)",
 			By(
 				Normalized,
@@ -127,7 +131,7 @@ var CurveReciprocalRootsUpperModulus = curveReciprocalRootsUpperModulusThm{famil
 		k, A0, A1, A01, t :=
 			curveX.Constants, curveX.Chart0, curveX.Chart1, curveX.Overlap, curveX.Coordinate
 		closed, subK, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
-		count := arg.TermAs[Nat]("2 * «genus»")
+		rootCount := arg.TermAs[Nat]("2 * «genus»")
 		size := arg.TermAs[Nat]("card(X.constants)")
 		q := arg.TermAs[Real]("«q»")
 		rootOfQ := arg.TermAs[Real]("real_sqrt(«q»)")
@@ -147,7 +151,7 @@ var CurveReciprocalRootsUpperModulus = curveReciprocalRootsUpperModulusThm{famil
 		R, killing := arg.UnpackAs[Nat](
 			GroupPremises(
 				twoRPositive,
-				finite_spectrum.RootOfUnityRatiosKilledByPower.At(count, arg.TermAs[Nat]("2 * r"), a)),
+				finite_spectrum.RootOfUnityRatiosKilledByPower.At(rootCount, arg.TermAs[Nat]("2 * r"), a)),
 			"R")
 		chosen := arg.Conjuncts(
 			killing,
@@ -206,7 +210,7 @@ var CurveReciprocalRootsUpperModulus = curveReciprocalRootsUpperModulusThm{famil
 				positiveCollision,
 				bounded,
 				member,
-				finite_spectrum.ScaledProgressionModulusBound.At(count, R, h0, rootOfQ, a, i)))
+				finite_spectrum.ScaledProgressionModulusBound.At(rootCount, R, h0, rootOfQ, a, i)))
 	}),
 })}
 
@@ -218,7 +222,7 @@ var CurveReciprocalRootsUpperModulus = curveReciprocalRootsUpperModulusThm{famil
 // reciprocal of a root.
 var RiemannHypothesisGeneralCurves = riemannHypothesisGeneralCurvesThm{family.Add(registry.ProofEntry{
 	Name: "RiemannHypothesisGeneralCurves",
-	Key:  "prop_23c737f93c4781c4",
+	Key:  "prop_b2344ec411fbd37d",
 	Build: family.Theorem(Statement{
 		Binders: "∀X:geometric_curve_on(A). ∀a:(num → complex).",
 		Hypotheses: []string{
@@ -230,7 +234,7 @@ var RiemannHypothesisGeneralCurves = riemannHypothesisGeneralCurvesThm{family.Ad
 			"        complex_of_real(real_of_num(0)), " +
 			"        complex_mul, " +
 			"        complex_of_real(real_of_num(1)), " +
-			"        λn:num. complex_of_real(«numerator»(n)), " +
+			"        λn:num. complex_of_real(real_of_int(«numerator»(n))), " +
 			"        z) = " +
 			"    complex_of_real(real_of_num(0)) ⇒ " +
 			"    complex_abs(z) = real_of_num(1) / real_sqrt(«q»))",
@@ -244,7 +248,7 @@ var RiemannHypothesisGeneralCurves = riemannHypothesisGeneralCurvesThm{family.Ad
 		k, A0, A1, A01, t :=
 			curveX.Constants, curveX.Chart0, curveX.Chart1, curveX.Overlap, curveX.Coordinate
 		closed, subK, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
-		count := arg.TermAs[Nat]("2 * «genus»")
+		rootCount := arg.TermAs[Nat]("2 * «genus»")
 		genus := arg.TermAs[Nat]("«genus»")
 		q := arg.TermAs[Real]("«q»")
 		rootOfQ := arg.TermAs[Real]("real_sqrt(«q»)")
@@ -283,7 +287,7 @@ var RiemannHypothesisGeneralCurves = riemannHypothesisGeneralCurvesThm{family.Ad
 					roots,
 					CurveReciprocalRootsUpperModulus.Read(x),
 					modulus,
-					finite_spectrum.ProductModulusAtBound.At(count, a, rootOfQ, i))
+					finite_spectrum.ProductModulusAtBound.At(rootCount, a, rootOfQ, i))
 			}))
 		reciprocal := arg.Conjuncts(
 			arg.Unfolded(roots, curve_zeta.CurveReciprocalRootsDef),
@@ -298,7 +302,7 @@ var RiemannHypothesisGeneralCurves = riemannHypothesisGeneralCurvesThm{family.Ad
 						"    complex_of_real(real_of_num(0)), " +
 						"    complex_mul, " +
 						"    complex_of_real(real_of_num(1)), " +
-						"    λn:num. complex_of_real(«numerator»(n)), " +
+						"    λn:num. complex_of_real(real_of_int(«numerator»(n))), " +
 						"    z) = " +
 						"complex_of_real(real_of_num(0))",
 				},
@@ -310,7 +314,7 @@ var RiemannHypothesisGeneralCurves = riemannHypothesisGeneralCurvesThm{family.Ad
 				i, inverse := b.ObtainAs[Nat](
 					"z is a zero of the reciprocal product, so a root times z is one",
 					"∃i:num. i < 2 * «genus» ∧ complex_mul(a(i), z) = complex_of_real(real_of_num(1))",
-					By(zero, reciprocal[1], finite_spectrum.ReciprocalProductZero.At(count, a, z)))
+					By(zero, reciprocal[1], finite_spectrum.ReciprocalProductZero.At(rootCount, a, z)))
 				b.Show(
 					"|a(i)| |z| is one and |a(i)| is √q",
 					ByArith(
@@ -358,7 +362,7 @@ var HasseWeilAllExtensions = hasseWeilAllExtensionsThm{family.Add(registry.Proof
 			GroupPremises(roots, RiemannHypothesisGeneralCurves.Read(x).At(a)),
 			"each reciprocal root has modulus √q",
 			"each zero of P has modulus 1/√q")
-		count := arg.TermAs[Nat]("2 * «genus»")
+		rootCount := arg.TermAs[Nat]("2 * «genus»")
 		size := arg.TermAs[Nat]("card(X.constants)")
 		q := arg.TermAs[Real]("«q»")
 		rootOfQ := arg.TermAs[Real]("real_sqrt(«q»)")
@@ -376,10 +380,64 @@ var HasseWeilAllExtensions = hasseWeilAllExtensionsThm{family.Add(registry.Proof
 					By(
 						moduli[0],
 						real_order_ring.LessEqRefl,
-						finite_spectrum.PowerSumModulusBound.At(count, m, a, rootOfQ))),
+						finite_spectrum.PowerSumModulusBound.At(rootCount, m, a, rootOfQ))),
 				EqLeg(
 					arg.TermAs[Real]("real_of_num(2 * «genus») * real_sqrt(real_of_num(card(X.constants) ^ m))"),
 					"the power of the root is the root of the power",
 					ByArith(real_sqrt.SqrtOfPow.At(q, m), real_pow.OfNumPow.At(size, m)))))
+	}),
+})}
+
+// HasseWeilClosedPoints — for a smooth curve over a finite field of q
+// elements, its function field K inside a closed field M, the weighted
+// count of closed points of degree dividing m is within 2g·√(q^m) of q^m + 1
+// for every m > 0. At m > 0 the weighted multiples are by definition
+// Σ_{deg P ∣ m} deg P, which ExtensionCountClosedPoints names the m-th
+// extension count, so the bound is HasseWeilAllExtensions's.
+var HasseWeilClosedPoints = hasseWeilClosedPointsThm{family.Add(registry.ProofEntry{
+	Name: "HasseWeilClosedPoints",
+	Key:  "prop_c23b24214269867d",
+	Reading: "The curve is read as HasseWeilAllExtensions reads it: K is its function " +
+		"field, a subfield of M, and the closed points, their degrees and the genus are read " +
+		"at M's ring restricted to K. That M is algebraically closed is what " +
+		"HasseWeilAllExtensions and ExtensionCountClosedPoints ask; the weighted closed-point " +
+		"count reads nothing of M beyond that ring. The count at m is weighted_multiples at " +
+		"the closed points weighted by degree, zero at m = 0, which the hypothesis 0 < m " +
+		"excludes. The bound is stated over the reals; card(k) ^ m + 1 is a numeral cast.",
+	Build: family.Theorem(Statement{
+		Binders: "∀X:geometric_curve_on(A). ∀m:num.",
+		Hypotheses: []string{
+			"0 < m",
+		},
+		Conclusion: "|real_of_num(weighted_multiples(«closedPoints», «pointDegree», m)) - " +
+			"real_of_num(card(X.constants) ^ m + 1)| ≤ " +
+			"real_of_num(2 * «genus») * real_sqrt(real_of_num(card(X.constants) ^ m))",
+		Abbrev: Abbrev{
+			{Name: "closedPoints", Text: "curve_closed_point(«functionRing», X.chart0, X.chart1, X.overlap)"},
+			{Name: "pointDegree", Text: "curve_closed_degree(«functionRing», X.constants, X.chart0, X.chart1)"},
+		},
+	}, func(
+		a *Argument,
+		x Fact,
+		m *Expr[Nat],
+		positive Fact,
+	) {
+		curveX := smooth_curve.ReadGeometricCurve(a, x)
+		closed, subK, curve := curveX.Closed, curveX.Subfield, curveX.Smooth
+		count := a.Have(
+			"m being positive, the degrees of the closed points "+
+				"of degree dividing m sum to the m-th extension count",
+			"weighted_multiples(«closedPoints», «pointDegree», m) = «count»(m)",
+			Simp(Fwd(weighted_divisors.WeightedMultiplesDef), Fwd(set_basic.SetMemberDef)),
+			By(
+				closed,
+				subK,
+				curve,
+				positive,
+				nat_order.PosIffNonzero.At(m),
+				curve_point_count.ExtensionCountClosedPoints.Read(x).At(m)))
+		a.Show(
+			"so the Hasse-Weil bound on the extension count is the bound on the closed points",
+			By(closed, subK, curve, positive, count, HasseWeilAllExtensions.Read(x).At(m)))
 	}),
 })}

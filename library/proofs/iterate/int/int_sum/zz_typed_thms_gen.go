@@ -33,31 +33,59 @@ func (th intDegreeDefThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Int]]) Fact {
 	return th.Inst[Type0]().At(f)
 }
 
-type intSumBridgeThm struct{ entry *registry.ProofEntry }
+type intModuleSumThm struct{ entry *registry.ProofEntry }
 
-func (th intSumBridgeThm) Entry() *registry.ProofEntry { return th.entry }
+func (th intModuleSumThm) Entry() *registry.ProofEntry { return th.entry }
 
-func (th intSumBridgeThm) DepName() string { return th.entry.Name }
+func (th intModuleSumThm) DepName() string { return th.entry.Name }
 
-func (th intSumBridgeThm) AsFact() Fact { return proof.NamedFact(th) }
+func (th intModuleSumThm) AsFact() Fact { return proof.NamedFact(th) }
 
-func (th intSumBridgeThm) Inst[Type0 TypePhantom]() Fact {
+func (th intModuleSumThm) Inst[Type0 TypePhantom]() Fact {
 	return proof.InstSole[Type0](th.entry)
 }
 
-func (th intSumBridgeThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Int]]) Fact {
+func (th intModuleSumThm) At[Type0 TypePhantom](f Typed[Fun[Type0, Int]], s Typed[Set[Type0]]) Fact {
+	return th.Inst[Type0]().At(f, s)
+}
+
+type intModuleSumReading struct{ fact Fact }
+
+func (th intModuleSumReading) AsFact() Fact { return th.fact }
+
+func (th intModuleSumThm) Read(instance any) intModuleSumReading {
+	return intModuleSumReading{fact: Read(th.entry, instance)}
+}
+
+func (th intModuleSumReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Int]]) Fact {
+	return th.fact.At(f)
+}
+
+type intOfNatSumThm struct{ entry *registry.ProofEntry }
+
+func (th intOfNatSumThm) Entry() *registry.ProofEntry { return th.entry }
+
+func (th intOfNatSumThm) DepName() string { return th.entry.Name }
+
+func (th intOfNatSumThm) AsFact() Fact { return proof.NamedFact(th) }
+
+func (th intOfNatSumThm) Inst[Type0 TypePhantom]() Fact {
+	return proof.InstSole[Type0](th.entry)
+}
+
+func (th intOfNatSumThm) At[Type0 TypePhantom](s Typed[Set[Type0]], f Typed[Fun[Type0, Nat]]) Fact {
 	return th.Inst[Type0]().At(s, f)
 }
 
-type intSumBridgeReading struct{ fact Fact }
+type intOfNatSumReading struct{ fact Fact }
 
-func (th intSumBridgeReading) AsFact() Fact { return th.fact }
+func (th intOfNatSumReading) AsFact() Fact { return th.fact }
 
-func (th intSumBridgeThm) Read(instance any) intSumBridgeReading {
-	return intSumBridgeReading{fact: Read(th.entry, instance)}
+func (th intOfNatSumThm) Read(instance any) intOfNatSumReading {
+	return intOfNatSumReading{fact: Read(th.entry, instance)}
 }
 
-func (th intSumBridgeReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Int]]) Fact {
+func (th intOfNatSumReading) At[Type0 TypePhantom](f Typed[Fun[Type0, Nat]]) Fact {
 	return th.fact.At(f)
 }
 

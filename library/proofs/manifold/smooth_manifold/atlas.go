@@ -1,7 +1,8 @@
 // A chart is injective on its domain and carries the open sets inside its
-// domain to Euclidean open sets. Restriction, completion by compatible
-// charts, and smaller covering atlases all preserve the same smooth
-// coordinate changes.
+// domain to Euclidean open sets. Every point of a space with a smooth atlas
+// lies in the domain of a compatible chart. Restriction, completion by
+// compatible charts, and smaller covering atlases all preserve the same
+// smooth coordinate changes.
 
 package smooth_manifold
 
@@ -96,11 +97,14 @@ var ChartInjective = chartInjectiveThm{family.Add(registry.ProofEntry{
 			chart Fact,
 		) {
 			chartProperties := a.Unfolded(chart, ChartDef)
+			domain := a.TermAs[Set[A]]("fst(c)")
 			chartCarrier := a.Have(
-				"The chart subspace has the chart domain as its carrier",
+				"The chart domain is open, so it lies in the space and is the carrier of its subspace",
 				"⋃subtopology(T, fst(c)) = fst(c)",
-				Simp(Fwd(topological_space.SubtopologySpace)),
-				BySets(chartProperties, set_order.MemberSubsetUnions.At(T, a.TermAs[Set[A]]("fst(c)"))),
+				By(
+					chartProperties,
+					set_order.MemberSubsetUnions.At(T, domain),
+					topological_space.SubtopologySpaceOfSubset.At(T, domain)),
 			)
 			a.Show(
 				"The chart homeomorphism is injective on its carrier",
@@ -198,6 +202,38 @@ var AtlasMemberCompatible = atlasMemberCompatibleThm{family.Add(registry.ProofEn
 		}),
 })}
 
+// CompatibleChartAround — every point of a space with a smooth atlas lies in
+// the domain of a compatible chart: the domains of the atlas charts cover the
+// space, and every atlas chart is compatible.
+var CompatibleChartAround = compatibleChartAroundThm{family.Add(registry.ProofEntry{
+	Name: "CompatibleChartAround",
+	Key:  "prop_298b873c2a4e62b0",
+	Build: family.Theorem(Statement{
+		Binders: "∀n:num. ∀T:set(set(A)). ∀𝒜:set(prod(set(A), A → num → real)). ∀x:A.",
+		Hypotheses: []string{
+			"smooth_atlas⟨n⟩(T, 𝒜)",
+			"x ∈ ⋃T",
+		},
+		Conclusion: "∃c:prod(set(A), A → num → real). compatible_chart⟨n⟩(T, 𝒜, c) ∧ x ∈ fst(c)",
+	},
+		func(
+			a *Argument,
+			n *Expr[Nat],
+			T *Expr[Set[Set[A]]],
+			𝒜 *Expr[Set[Prod[Set[A], Fun2[A, Nat, Real]]]],
+			x *Expr[A],
+			atlas, point Fact,
+		) {
+			covers := a.Have(
+				"the domains of the charts of 𝒜 cover the space",
+				"⋃image(fst, 𝒜) = ⋃T",
+				By(atlas, AtlasDef.At(n, T, 𝒜)))
+			a.Show(
+				"so a chart of 𝒜 holds x, and it is compatible",
+				BySets(covers, point, atlas, AtlasMemberCompatible))
+		}),
+})}
+
 var CompatibleTransition = compatibleTransitionThm{family.Add(registry.ProofEntry{
 	Name: "CompatibleTransition",
 	Key:  "prop_7b755040f834cbc2",
@@ -232,6 +268,49 @@ var CompatibleTransition = compatibleTransitionThm{family.Add(registry.ProofEntr
 			"the resulting open triple overlap, the transition factors through two smooth transitions; "+
 			"local smoothness and agreement on open sets glue these expressions. Interchanging c and d "+
 			"gives a smooth inverse, with the inverse identities supplied by inverse_on on the chart images."),
+})}
+
+// CompatibleChartDiffeomorphism — a compatible chart of a manifold is a
+// diffeomorphism of its domain, an open submanifold, onto its image, an open
+// subset of ℝⁿ with the identity chart.
+var CompatibleChartDiffeomorphism = compatibleChartDiffeomorphismThm{family.Add(registry.ProofEntry{
+	Name: "CompatibleChartDiffeomorphism",
+	Key:  "prop_ecb90a195231748d",
+	Deps: []registry.EntryLike{
+		DiffeomorphismDef,
+		ChartDef,
+		OpenSubmanifold,
+		OpenCompatibleChart,
+		EuclideanManifold,
+		CompatibleTransition,
+		SmoothMapCompatibleCharts,
+	},
+	Build: family.Card(Statement{
+		Binders: "∀n:num. " +
+			"∀T:set(set(A)). " +
+			"∀𝒜:set(prod(set(A), A → num → real)). " +
+			"∀c:prod(set(A), A → num → real).",
+		Hypotheses: []string{
+			"smooth_manifold⟨n⟩(T, 𝒜)",
+			"compatible_chart⟨n⟩(T, 𝒜, c)",
+		},
+		Conclusion: "smooth_manifold_diffeomorphism⟨n⟩(subtopology(T, fst(c)), " +
+			"    open_submanifold_atlas⟨n⟩(T, 𝒜, fst(c)), " +
+			"    subtopology(euclidean_topology(n), image(snd(c), fst(c))), " +
+			"    euclidean_atlas(image(snd(c), fst(c))), " +
+			"    snd(c))",
+	}, "Both sides are manifolds: the domain is open (ChartDef), so OpenSubmanifold, and its image "+
+		"is open in ℝⁿ, so EuclideanManifold. The chart is a homeomorphism of the two (ChartDef), and "+
+		"inverse_on of the domain is its inverse there. Test smoothness in compatible charts "+
+		"(SmoothMapCompatibleCharts): a chart of the submanifold is a chart compatible with 𝒜 inside the "+
+		"domain (OpenCompatibleChart), so the chart read in it is a transition between charts compatible "+
+		"with 𝒜, smooth by CompatibleTransition, followed by a chart compatible with the identity chart, "+
+		"smooth by that compatibility; the inverse is read the same way in the other order."),
+	Reading: "The domain fst(c) is open, so the source is the open submanifold on " +
+		"it; the image is open in ℝⁿ and carries the identity chart alone. The predicate " +
+		"reads the inverse as inverse_on(fst(c), snd(c)), the union of the subtopology " +
+		"being fst(c). This is what moves a statement about an open subset of ℝⁿ, such " +
+		"as a convex set's smooth contraction, into a coordinate ball of the manifold.",
 })}
 
 var CompatibleAtlas = compatibleAtlasThm{family.Add(registry.ProofEntry{

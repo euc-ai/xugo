@@ -16,7 +16,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_places"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/field_etale_site"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/proofs/sets/functions"
 	"github.com/euc-ai/xugo/library/registry"
 )
@@ -28,14 +27,11 @@ var EtaleGenericFibreFunctor = etaleGenericFibreFunctorThm{family.Add(registry.P
 	Build: family.Theorem(
 		"∀X:geometric_curve_on(A). functor(«etaleSite», «fieldSite», «generic»)",
 		func(a *Argument, x Fact) {
-			M := smooth_curve.GeometricCurveAmbientField.Read(x)
+			etale := curve_etale_objects.ReadEtaleBase(a, x)
+			M := etale.Curve.Ambient
+			F, G, closure, t := etale.Separable, etale.Geometric, etale.Closure, etale.Coordinate
+			chart0, chart1 := etale.Chart0, etale.Chart1
 			ambient := a.TermAs[FieldOps[A]]("X.ambient")
-			F := a.TermAs[FieldOps[A]]("«separableField»")
-			t := a.TermAs[A]("X.coordinate")
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
-			G := a.TermAs[Set[A]]("«geometricField»")
-			closure := a.TermAs[Set[A]]("separable_closure(X.ambient, «geometricField»)")
 			objects := a.Have(
 				"the function field of an object is a finite separable extension of the geometric function field",
 				Statement{
@@ -89,7 +85,7 @@ var EtaleGenericFibreFunctor = etaleGenericFibreFunctorThm{family.Add(registry.P
 							"        separable_closure(X.ambient, «geometricField»)) ∧ "+
 							"    (∀y:A. y ∈ etale_chart_field(«separableField», f.target) ⇒ permutation_map(q, y) = f.map(y))",
 						By(
-							curve_etale_objects.SeparableFieldOn.Read(x),
+							etale.Field,
 							morphism,
 							arrow,
 							curve_etale_objects.EtaleArrowLift.At(F, t, chart0, chart1, f),
@@ -278,7 +274,7 @@ var EtaleGenericFibreFunctor = etaleGenericFibreFunctorThm{family.Add(registry.P
 					maps,
 					identities,
 					objects,
-					curve_etale_objects.EtaleSiteCategory.Read(x),
+					etale.Category,
 					M,
 					field_etale_site.FieldEtaleCategory.At(ambient, G),
 					category.FunctorDef,
@@ -297,9 +293,8 @@ var etaleGenericFibreFaithful = etaleGenericFibreFaithfulThm{family.Add(registry
 	Build: family.Theorem(
 		"∀X:geometric_curve_on(A). faithful_functor(«etaleSite», «fieldSite», «generic»)",
 		func(a *Argument, x Fact) {
-			F := a.TermAs[FieldOps[A]]("«separableField»")
-			chart0 := a.TermAs[Set[A]]("«geometricChart0»")
-			chart1 := a.TermAs[Set[A]]("«geometricChart1»")
+			etale := curve_etale_objects.ReadEtaleBase(a, x)
+			F, chart0, chart1 := etale.Separable, etale.Chart0, etale.Chart1
 			// The images carry the maps cut off outside the target's function field to
 			// junk, the field's site's default; the maps themselves are cut off to the
 			// zero of the separable field, the curve's site's.

@@ -150,13 +150,11 @@ var FieldEtaleCoverageOn = fieldEtaleCoverageOnThm{family.Add(registry.ProofEntr
 				"    field_etale_lifts(M, K), "+
 				"    field_etale_push)",
 			By(closed, base, FieldEtaleSitePointOn.Read(ambient).At(K)))
-		laws := a.Conjuncts(
-			a.Unfolded(FieldEtaleCopresheaf.Read(ambient).At(K), site_points.SiteCopresheafDef),
-			"the site is a category",
-			"a pushed lift lies over the target",
-			"the identity pushes a lift to itself",
-			"pushing along a composite pushes twice")
-		pushIn := laws[1]
+		lifts := a.Have(
+			"the lifts are a copresheaf on the field site",
+			"site_copresheaf(field_etale_site(M, K), field_etale_lifts(M, K), field_etale_push)",
+			By(FieldEtaleCopresheaf.Read(ambient).At(K)))
+		pushIn := site_points.CopresheafPushes.Read(lifts).AsFact()
 		endpoints := At(FieldEtaleEndpoints, M, K)
 		a.Show(
 			"the nonempty families of arrows form a coverage",

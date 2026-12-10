@@ -239,12 +239,8 @@ var FieldGaloisDescentForward = fieldGaloisDescentForwardThm{family.Add(registry
 			"presheaf laws",
 			"separation",
 			"gluing")
-		laws := a.Conjuncts(
-			a.Unfolded(sheafLaws[0], site.SitePresheafDef),
-			"category",
-			"carrier preservation",
-			"identity restriction",
-			"composite restriction")
+		carry := site.PresheafRestricts.Read(sheafLaws[0]).AsFact()
+		twoSteps := site.PresheafCompose.Read(sheafLaws[0]).AsFact()
 		a.Show(
 			"the singleton sheaf condition gives injectivity and the invariant image",
 			SplitConjAll(
@@ -279,7 +275,7 @@ var FieldGaloisDescentForward = fieldGaloisDescentForwardThm{family.Add(registry
 								section := c.Have(
 									"the restricted section lies in the carrier over L'",
 									"x ∈ F(L')",
-									By(inc, from, laws[1].At(iota, t)))
+									By(Normalized, inc, from, carry.At(iota, t)))
 								match := c.Have(
 									"the restriction matches on pairs of legs over the cover",
 									"«matching»(x)",
@@ -289,7 +285,7 @@ var FieldGaloisDescentForward = fieldGaloisDescentForwardThm{family.Add(registry
 										same := d.Assume()
 										d.Show(
 											"both restrictions come from the same composite arrow",
-											By(from, inc, same, laws[3].At(g, iota, t), laws[3].At(h, iota, t)))
+											By(from, inc, same, twoSteps.At(g, iota, t), twoSteps.At(h, iota, t)))
 									}))
 								c.Show(
 									"matching on this cover gives invariance",
@@ -555,12 +551,8 @@ var FieldEtaleGaloisArrowRefinement = fieldEtaleGaloisArrowRefinementThm{family.
 			"field lifts form a covariant presheaf",
 			"site_copresheaf(field_etale_site(M, K), field_etale_lifts(M, K), field_etale_push)",
 			By(FieldEtaleCopresheaf.Read(ambient).At(K)))
-		laws := a.Conjuncts(
-			a.Unfolded(copre, site_points.SiteCopresheafDef),
-			"category",
-			"carrier law",
-			"identity law",
-			"composition law")
+		siteCategory := site_points.CopresheafCategory.Read(copre)
+		pushComposite := site_points.CopresheafCompose.Read(copre).AsFact()
 		composition := a.Have(
 			"the composite goes from E to the target of f",
 			"field_etale_site(M, K).compose(f, field_etale_morphism(E, f.source, y)) ∈ "+
@@ -573,7 +565,7 @@ var FieldEtaleGaloisArrowRefinement = fieldEtaleGaloisArrowRefinementThm{family.
 				At(FieldEtaleEndpoints, M, K, f),
 				At(FieldEtaleEndpoints, M, K, h),
 				At(FieldEtaleEndpoints, M, K, path),
-				category.CompositeMorphism.Read(laws[0]).AsFact().At(h, f)))
+				category.CompositeMorphism.Read(siteCategory).AsFact().At(h, f)))
 		push := a.Have(
 			"the composite pushes the overfield inclusion to the target inclusion",
 			"field_etale_push(field_etale_site(M, K).compose(f, field_etale_morphism(E, f.source, y)), "+
@@ -586,7 +578,7 @@ var FieldEtaleGaloisArrowRefinement = fieldEtaleGaloisArrowRefinementThm{family.
 				lift,
 				At(FieldEtaleEndpoints, M, K, f),
 				At(FieldEtaleEndpoints, M, K, h),
-				laws[3].At(h, f, z)))
+				pushComposite.At(h, f, z)))
 		eq := a.Have(
 			"faithfulness identifies the composite with the inclusion",
 			"field_etale_site(M, K).compose(f, field_etale_morphism(E, f.source, y)) = «incl»(E)",
@@ -649,13 +641,7 @@ var fieldEtaleSharedRefinement = fieldEtaleSharedRefinementThm{family.Add(regist
 			"the field site has the pullback property for covers",
 			"coverage(field_etale_site(M, K), field_etale_coverage(M, K))",
 			By(ambient, closed, base, At(FieldEtaleCoverageOn, M, K)))
-		laws := a.Conjuncts(
-			a.Unfolded(coverage, site.CoverageDef),
-			"category",
-			"arrows of a cover",
-			"identity cover",
-			"pullback cover",
-			"composition of covers")
+		pullback := site.CoveragePullback.Read(coverage).AsFact()
 		S2, data := a.ObtainAs[Set[fieldEtaleArrow]](
 			"pull back the singleton cover along g",
 			"∃S':set(morphism_triple(set(A), A → A)). "+
@@ -668,7 +654,7 @@ var fieldEtaleSharedRefinement = fieldEtaleSharedRefinementThm{family.Add(regist
 				"            field_etale_site(M, K).source(h) = field_etale_site(M, K).source(k) ∧ "+
 				"            field_etale_site(M, K).target(h) = field_etale_site(M, K).source(f') ∧ "+
 				"            field_etale_site(M, K).compose(f', h) = field_etale_site(M, K).compose(g, k))",
-			By(target, cover, ga, same, laws[3].At(U, S, g)))
+			By(target, cover, ga, same, pullback.At(U, S, g)))
 		rules := a.Conjuncts(
 			data,
 			"the refinement cover",
@@ -761,12 +747,7 @@ var FieldGaloisRestrictionsInjective = fieldGaloisRestrictionsInjectiveThm{famil
 			"restriction along the refining inclusion is injective",
 			"injective_on(F(f.target), res(field_etale_morphism(E, f.target, λa:A. a)))",
 			By(objects, refine, separated.At(U, E)))
-		laws := a.Conjuncts(
-			a.Unfolded(presheaf, site.SitePresheafDef),
-			"category",
-			"carrier preservation",
-			"unit restriction",
-			"composite restriction")
+		twoSteps := site.PresheafCompose.Read(presheaf).AsFact()
 		a.Show(
 			"equality after restriction to f implies equality after restriction to the inclusion",
 			Simp(Fwd(functions.InjectiveOnDef)),
@@ -784,8 +765,8 @@ var FieldGaloisRestrictionsInjective = fieldGaloisRestrictionsInjectiveThm{famil
 						refine,
 						sourceTarget,
 						At(FieldEtaleEndpoints, M, K, h),
-						laws[3].At(h, f, s),
-						laws[3].At(h, f, t)))
+						twoSteps.At(h, f, s),
+						twoSteps.At(h, f, t)))
 				b.Show(
 					"use injectivity along the Galois inclusion",
 					inj.Simp(Fwd(functions.InjectiveOnDef)),
@@ -1099,12 +1080,8 @@ var fieldGaloisDescentBackward = fieldGaloisDescentBackwardThm{family.Add(regist
 		closed, base, presheaf, descent Fact,
 	) {
 		M := a.TermAs[FieldOps[A]]("M")
-		laws := a.Conjuncts(
-			a.Unfolded(presheaf, site.SitePresheafDef),
-			"category",
-			"carrier preservation",
-			"unit restriction",
-			"composite restriction")
+		carry := site.PresheafRestricts.Read(presheaf).AsFact()
+		twoSteps := site.PresheafCompose.Read(presheaf).AsFact()
 		injective := a.Have(
 			"restriction along every arrow is injective",
 			Statement{
@@ -1221,11 +1198,11 @@ var fieldGaloisDescentBackward = fieldGaloisDescentBackwardThm{family.Add(regist
 										first := c.Have(
 											"restriction of the descended section at the first leg gives the compatible section",
 											"res(field_etale_site(M, K).compose(f, h), x) = res(h, σ(f))",
-											By(fData, span, glued, laws[3].At(h, f, x)))
+											By(fData, span, glued, twoSteps.At(h, f, x)))
 										other := c.Have(
 											"restriction at the other leg is the composite restriction",
 											"res(field_etale_site(M, K).compose(g, k), x) = res(k, res(g, x))",
-											By(gData, span, glued, laws[3].At(k, g, x)))
+											By(gData, span, glued, twoSteps.At(k, g, x)))
 										given := c.Have(
 											"the two given sections agree on the common refinement",
 											"res(h, σ(f)) = res(k, σ(g))",
@@ -1241,7 +1218,7 @@ var fieldGaloisDescentBackward = fieldGaloisDescentBackwardThm{family.Add(regist
 										value := c.Have(
 											"the restriction to g is a section over its source",
 											"res(g, x) ∈ F(field_etale_site(M, K).source(g))",
-											By(gData, glued, laws[1].At(g, x)))
+											By(gData, glued, carry.At(g, x)))
 										c.Show(
 											"injectivity gives equality before restriction along k",
 											inj.Simp(Fwd(functions.InjectiveOnDef)),

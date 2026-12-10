@@ -10,7 +10,6 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/category/category"
 	"github.com/euc-ai/xugo/library/proofs/category/site/site_points"
 	"github.com/euc-ai/xugo/library/proofs/scheme/etale/curve/curve_etale_objects"
-	"github.com/euc-ai/xugo/library/proofs/scheme/smooth_curve"
 	"github.com/euc-ai/xugo/library/registry"
 )
 
@@ -39,25 +38,12 @@ var closedFibreIsPoint = closedFibreIsPointThm{family.Add(registry.ProofEntry{
 		I0, I1 *Expr[Set[A]],
 		inhabited Fact,
 	) {
-		curveX := smooth_curve.ReadGeometricCurve(a, curveFact)
-		ambient, t := curveX.Ambient, curveX.Coordinate
-		site0 := a.TermAs[FieldOps[A]]("«separableField»")
-		X := a.TermAs[Set[A]]("«geometricChart0»")
-		Y := a.TermAs[Set[A]]("«geometricChart1»")
+		etale := curve_etale_objects.ReadEtaleBase(a, curveFact)
+		ambient := etale.Curve.Ambient
+		F, t, chart0, chart1 := etale.Separable, etale.Coordinate, etale.Chart0, etale.Chart1
 		C := a.TermAs[category.CategoryOps[etaleChart, etaleArrow]]("«etaleSite»")
 		fibre := a.TermAs[Fun[etaleChart, Set[etalePoint]]]("«fibre»")
 		image := a.TermAs[Fun2[etaleArrow, etalePoint, etalePoint]]("etale_point_image")
-		setup := a.Conjuncts(
-			a.Have(
-				"the site is a category and its ambient field a field",
-				"category(«etaleSite») ∧ field_on(«separableField»)",
-				By(
-					ambient,
-					curve_etale_objects.EtaleSiteCategory.Read(curveFact),
-					curve_etale_objects.SeparableFieldOn.Read(curveFact))),
-			"the site is a category",
-			"its ambient field is a field")
-		cat, fieldOn := setup[0], setup[1]
 		copresheaf := a.Have(
 			"the fibre is a copresheaf under the image of points",
 			"site_copresheaf(«etaleSite», «fibre», etale_point_image)",
@@ -106,7 +92,11 @@ var closedFibreIsPoint = closedFibreIsPointThm{family.Add(registry.ProofEntry{
 				kept := b.Have(
 					"its point cuts out the ideals x does",
 					"fst(w) ∩ «geometricChart0» = I₀ ∧ snd(w) ∩ «geometricChart1» = I₁",
-					By(fieldOn, points, composite, curve_etale_objects.EtalePointImageBase.At(site0, t, X, Y, g, w)))
+					By(
+						etale.Field,
+						points,
+						composite,
+						curve_etale_objects.EtalePointImageBase.At(F, t, chart0, chart1, g, w)))
 				b.Take(g)
 				b.Take(h)
 				b.Take(w)
@@ -163,10 +153,10 @@ var closedFibreIsPoint = closedFibreIsPointThm{family.Add(registry.ProofEntry{
 						"«etaleSite».target(«etaleSite».identity(f.source)) = f.source ∧ "+
 						"etale_point_image(«etaleSite».identity(f.source), y) = y",
 					By(
-						fieldOn,
+						etale.Field,
 						ends,
-						category.IdentityMorphism.Read(cat).AsFact().At(source),
-						curve_etale_objects.EtalePointImageIdentity.At(site0, t, X, Y, source, y)))
+						category.IdentityMorphism.Read(etale.Category).AsFact().At(source),
+						curve_etale_objects.EtalePointImageIdentity.At(F, t, chart0, chart1, source, y)))
 				b.Take(identity)
 				b.Take(y)
 				b.Show(
@@ -177,7 +167,7 @@ var closedFibreIsPoint = closedFibreIsPointThm{family.Add(registry.ProofEntry{
 						given,
 						site_points.SitePointArrowDef.At(
 							C, fibre, image, b.TermAs[etaleChart]("«etaleSite».source(f)"), y, identity, y),
-						curve_etale_objects.EtaleCategoryOperations.At(site0, t, X, Y, f, f, source)))
+						curve_etale_objects.EtaleCategoryOperations.At(F, t, chart0, chart1, f, f, source)))
 			}))
 		covers := a.Have(
 			"a covering family reaches every point of the fibre from a point of the fibre",
@@ -226,7 +216,11 @@ var closedFibreIsPoint = closedFibreIsPointThm{family.Add(registry.ProofEntry{
 				kept := b.Have(
 					"that point cuts out the ideals x does",
 					"fst(Q) ∩ «geometricChart0» = I₀ ∧ snd(Q) ∩ «geometricChart1» = I₁",
-					BySets(fieldOn, given[2], over, curve_etale_objects.EtalePointImageBase.At(site0, t, X, Y, f, Q)))
+					BySets(
+						etale.Field,
+						given[2],
+						over,
+						curve_etale_objects.EtalePointImageBase.At(F, t, chart0, chart1, f, Q)))
 				b.Take(f)
 				b.Take(Q)
 				b.Show(

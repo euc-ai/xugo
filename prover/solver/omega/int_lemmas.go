@@ -13,29 +13,28 @@ import (
 // kernel proof, a nil field (the default) falls back to a placeholder stand-in
 // fabricated by the test-only hook (bundle.go), so core.TestThm never
 // enters the production build and the int replay skeleton stays exercisable in
-// tests; serve.InstallIntLemmaBundle binds every field to a theorem over ℤ
+// tests; serve.InstallIntBundle binds every field to a theorem over ℤ
 // (in a non-test build a degrade then panics at the placeholder seam).
 //
 // The order/ring part of the field set mirrors RealLemmaBundle's law for law,
-// because the whole ℤ order/ring suite is the ℝ suite lifted through
-// real_of_int: AddSym, LessEqAdd2, LessEqAddLeft,
-// LessEqMulLeft, NotLessThan, LessEqOfEq, OfNumAdd/OfNumMul/…
-// are the real lemmas one-for-one. In XuGo they are standalone theorems
-// (chapter members under library/proofs/int_num), so the int decision layer
-// consumes them directly without any real_of_int rewrite. A field is named
+// because ℤ and ℝ are both ordered rings: AddSym, LessEqAdd2, LessEqAddLeft,
+// LessEqMulLeft, NotLessThan, LessEqOfEq, OfNumAdd/OfNumMul/… are the real
+// lemmas one-for-one, each a theorem over ℤ that the chapters under
+// library/proofs/int_num prove for ℤ itself. A field is named
 // for the member it binds (NatLemmaBundle's rule), so where the ℤ chapters
 // name a law differently from the ℝ ones the two fields differ in name and
 // not in statement: AddLeftIdentity beside ℝ's AddLeftId, NegNonneg beside
-// NegNonnegativeIffNonpositive, GreaterIffLess — a theorem over ℤ — beside
-// the definition GtDef.
+// NegNonnegativeIffNonpositive. GreaterIffLess, GreaterEqIffLessEq and
+// AbsBySign keep their names and bind ℤ's definitions of `>`, `≥` and
+// `|·|`, which state exactly those laws.
 //
 // Two shape differences from num, shared with ℝ: there is no ZeroLessEq
 // slot (int variables are free — the refutation injects no 0≤x rows), and the
 // scaling lemmas LessEqMulLeft/LessThanMulLeft carry a `&0 ≤ c` / `&0 < c` side
 // condition the replay discharges on the concrete numeral coefficient.
 //
-// The one genuinely int-SPECIFIC field (no real twin — ℝ is not discrete, so it
-// cannot lift from a law over ℝ): Discrete (`x + &1 ≤ y ⇔ x < y`),
+// The one genuinely int-SPECIFIC field (no real twin — ℝ is not discrete):
+// Discrete (`x + &1 ≤ y ⇔ x < y`),
 // consumed by the strict-row strengthening in intBuildAll (int_linarith.go), the
 // `int`-type mirror of the `num` `sucLessEqIffLessThan`. It tightens every strict `<` row to a
 // non-strict `+ &1 ≤` row, so ℚ-Farkas closes the off-by-one / consecutive-integer
@@ -70,8 +69,7 @@ type IntLemmaBundle struct {
 	// ── Order basics / duality — READ by the leaves now. ──────────────────────
 	NotLessThan, NotLessEq, LessEqAntisym, LessEqOfEq, LessEqOfEqSwapped *prop.PropWrapper
 
-	// LessEqTrans: ∀x y z. (x ≤ y) ⇒ (y ≤ z) ⇒ (x ≤ z)   (lifted from
-	// ℝ). READ by the two-sided product bound (intProveProductMul2),
+	// LessEqTrans: ∀x y z. (x ≤ y) ⇒ (y ≤ z) ⇒ (x ≤ z). READ by the two-sided product bound (intProveProductMul2),
 	// which chains its two monotone scalings — int does not atomize the product
 	// atoms, so plain linarith cannot do the transitivity.
 	LessEqTrans *prop.PropWrapper
@@ -99,22 +97,21 @@ type IntLemmaBundle struct {
 	// The sign premise is STRICT in both — `&0 ≤ c` cancels nothing, since
 	// `&0·a ≤ &0·b` holds for every a and b. The RIGHT-factor spellings need no
 	// field: the handler commutes both sides through MulSym and reads them
-	// with these two. ℤ states neither law natively, so the install lifts the
-	// REAL pair through IntOfRealThm (serve/int_bundle.go) — the PowNonneg/PowPos
-	// route, since the lift carries a curried implication across unchanged.
+	// with these two (int_ring.LessEqCancelMulLeft /
+	// LessThanCancelMulLeft, the premises conjoined there and curried here).
 	LessEqCancelMulLeft, LessThanCancelMulLeft *prop.PropWrapper
 
 	// ── Product nonnegativity / positivity — READ by the sign-of-product handler
 	// LessEqMul: ∀x y. (&0 ≤ x) ⇒ (&0 ≤ y) ⇒ (&0 ≤ x·y). Closes
 	// `&0 ≤ x ∧ &0 ≤ y ⊢ &0 ≤ x·y` (int.go); curried, binder [x, y].
 	// MulPos: ∀x y. (&0 < x) ⇒ (&0 < y) ⇒ (&0 < x·y)   (the strict
-	// twin; lifted from ℝ). With the negation reduction in
+	// twin). With the negation reduction in
 	// intProveSignedProduct the two cover all four sign combinations of `x·y ⋈ &0`.
 	LessEqMul, MulPos *prop.PropWrapper
 
 	// ── integral domain (no zero divisors) — READ by the MulEqZero hyp-split ─────
-	// MulEqZero: ∀x y. (x·y = &0) ⇔ (x = &0 ∨ y = &0)   (lifted from
-	// ℝ). A hyp `a·b = &0` becomes the splittable disjunction
+	// MulEqZero: ∀x y. (x·y = &0) ⇔ (x = &0 ∨ y = &0). A hyp `a·b = &0`
+	// becomes the splittable disjunction
 	// `a=&0 ∨ b=&0` (int_split.go intHypSplittable), so `x·x=&0 ⊢ x=&0` and
 	// `x·y=&0, x≠&0 ⊢ y=&0` close. ℤ is an integral domain.
 	MulEqZero *prop.PropWrapper
@@ -123,8 +120,8 @@ type IntLemmaBundle struct {
 	// The sign-mixed reduction lands on `&0 ⋈ −(x·y)`; these flip it to the goal
 	// `x·y ⋈ &0` at the PROOF level (linarith cannot — it atomizes `−(x·y)` and
 	// `x·y` as independent opaque atoms). Iffs, instantiated at the product atom:
-	//   NegNonneg: ∀x. (&0 ≤ −x) ⇔ (x ≤ &0)   (lifted from ℝ)
-	//   NegPositiveIffNegative: ∀x. (&0 < −x) ⇔ (x < &0)   (lifted from ℝ)
+	//   NegNonneg: ∀x. (&0 ≤ −x) ⇔ (x ≤ &0)
+	//   NegPositiveIffNegative: ∀x. (&0 < −x) ⇔ (x < &0)
 	NegNonneg, NegPositiveIffNegative *prop.PropWrapper
 
 	// ── `>` / `≥` definitional bridges — READ now (GreaterIffLess / GreaterEqIffLessEq-style). ────
@@ -132,9 +129,7 @@ type IntLemmaBundle struct {
 
 	// ── Total subtraction / negation — READ by the signed normalizer ──────────
 	// (subneg.go, shared int/real). Field-for-field the RealLemmaBundle
-	// subneg block; the ℤ laws are the ℝ laws lifted through real_of_int (the
-	// new IntBridges.Sub/Neg make SubDef / NegAdd / NegNeg / NegZero
-	// / MulRightNeg auto-lift):
+	// subneg block, the same laws at ℤ:
 	//   SubDef:  a + (−b) = a − b
 	//   NegAdd:  −(a+b) = (−a) + (−b)
 	//   NegNeg:  −(−a) = a
@@ -143,7 +138,7 @@ type IntLemmaBundle struct {
 	SubDef, NegAdd, NegNeg, NegZero, MulRightNeg *prop.PropWrapper
 
 	// ── Relation-level move-across — READ by moveAcrossCmp (subneg.go) ─────
-	// the subtraction move-across families (the ℝ laws lifted), pushing a top-of-side
+	// the subtraction move-across families (the ℝ laws' twins), pushing a top-of-side
 	// subtraction across the relation into the positive two-sided form:
 	//   LessEqSubAddRight: (x − y ≤ z) ⇔ (x ≤ z + y)
 	//   LessEqSubAddLeft: (x ≤ y − z) ⇔ (x + z ≤ y)
@@ -152,12 +147,11 @@ type IntLemmaBundle struct {
 
 	// ── ℤ discreteness — READ by intBuildAll's strict-row pass ─────────────────
 	// Discrete: (x + &1 ≤ y) ⇔ (x < y). The lone int-only
-	// field; no real analogue to lift (ℝ is dense). NOT a cut.
+	// field; no real analogue (ℝ is dense). NOT a cut.
 	Discrete *prop.PropWrapper
 
 	// ── Piecewise operator definitions — READ by the int case split (int_split.go)
-	// Each is the operator's own piecewise-by-comparison definition (no real lemma
-	// to lift): the case split collapses the COND under each branch's guard.
+	// Each is the operator's own piecewise-by-comparison definition: the case split collapses the COND under each branch's guard.
 	//   AbsBySign: int_abs x = COND(&0 ≤ x, x, −x)
 	//   MaxDef: int_max a b = COND(a ≤ b, b, a)
 	//   MinDef: int_min a b = COND(a ≤ b, a, b)
@@ -165,7 +159,7 @@ type IntLemmaBundle struct {
 	AbsBySign, MaxDef, MinDef, SgnDef *prop.PropWrapper
 
 	// ── int trichotomy — READ by the `≠`-hyp split (int_split.go intHypSplittable)
-	// LessThanTrichotomy: ((a<b) ∨ (b<a)) ∨ (a=b)   (lifted from ℝ).
+	// LessThanTrichotomy: ((a<b) ∨ (b<a)) ∨ (a=b).
 	LessThanTrichotomy *prop.PropWrapper
 
 	// ── int_pow recursion — READ by the literal-exponent unfold (int.go) ─────
@@ -174,7 +168,7 @@ type IntLemmaBundle struct {
 	PowZero, PowSuc *prop.PropWrapper
 
 	// ── int order/disjunction ─────────────────────────────────────────────────
-	// LessEqSplit: (a ≤ b) ⇔ ((a < b) ∨ (a = b))   (lifted from ℝ). With
+	// LessEqSplit: (a ≤ b) ⇔ ((a < b) ∨ (a = b)). With
 	// Discrete it would peel a two-sided literal range into `x=a ∨ … ∨ x=b`.
 	// Currently UNCONSUMED on the int side: the bounded-enum (intProveBoundedEnum
 	// in int.go) proves the value disjunction via intProveBoolGoal directly rather
@@ -186,7 +180,7 @@ type IntLemmaBundle struct {
 	// Image: ∀x. ∃n. (x = −&n) ∨ (x = &n). Every int is ±a-nat; the
 	// sign split feeds `x = ±&n` to the int_of_num collapse (int.go) so a
 	// sign-dependent nonlinear goal like `&0 ≤ x·x` (SquareNonneg) closes. Int-
-	// only (ℝ is not ±-imaged); proved natively, not lifted.
+	// only (ℝ is not ±-imaged).
 	Image *prop.PropWrapper
 
 	// ── int_divides — READ by the divisibility handlers (intDividesGoal/Skolem) ─
@@ -217,12 +211,12 @@ type IntLemmaBundle struct {
 	DivisionIdentity, RemNonneg, RemBelowDivisor, RemUpperAbs, DivModUnique *prop.PropWrapper
 	DivByZero, RemByZero, DivByOne, RemByOne                                *prop.PropWrapper
 
-	// ── Square / pow-sign / abs ordering (lifted from ℝ) ─────────────────────
+	// ── Square / pow-sign / abs ordering ─────────────────────
 	// All consumed by handlers that run
 	// after the linear/Image core to PREEMPT the case-split cost when a
 	// single lemma instance closes the goal.
 	//
-	// SquareNonneg: ∀x. &0 ≤ x·x   (lifted from ℝ). READ
+	// SquareNonneg: ∀x. &0 ≤ x·x. READ
 	// by intProveSquareNonneg — closes `&0 ≤ x·x` with no sign hyp, an
 	// alternative to the Image sign split (single lemma, no ByCases /
 	// of_num collapse). intProveMonotone (needing factor-sign hyps) declines.
@@ -238,7 +232,7 @@ type IntLemmaBundle struct {
 	// hyp pre-simp pass (same shape limit as ℝ).
 	SquareOfAbs, NegEqZero *prop.PropWrapper
 
-	// ── abs ordering + n-ary triangle (sub-RCF lifts) ─────────────────────
+	// ── abs ordering + n-ary triangle (sub-RCF) ───────────────────────────
 	//   AbsLessEqIffPowTwoLessEq: (|x| ≤ |y|) ⇔ (x pow 2 ≤ y pow 2)   (goal-side
 	//                simp `x² ≤ y² → |x| ≤ |y|`)
 	//   AbsTriangle: |x + y| ≤ |x| + |y|                  (the
@@ -251,7 +245,7 @@ type IntLemmaBundle struct {
 	//   PowPos:    ∀x n. (&0 < x) ⇒ (&0 < x pow n)
 	//   PowTwoNonneg:   ∀x. &0 ≤ x pow 2                  (no hyp,
 	//             even-square is nonneg outright)
-	// The sign-known nonlinear fragment of pow — NOT full RCF. Lifted from
+	// The sign-known nonlinear fragment of pow — NOT full RCF; the twins of
 	// ℝ's PowNonneg / PowPos / PowTwoNonneg.
 	PowNonneg, PowPos, PowTwoNonneg *prop.PropWrapper
 
@@ -287,8 +281,6 @@ type IntLemmaBundle struct {
 	DividesIffRemZero, DivisorBoundedByDividend, QuotientExactOfDivides, OfNumDiv, OfNumRem *prop.PropWrapper
 
 	// ── int_div/int_rem distribution + agent-invoked + quantifier bridges ─────────
-	// OfNumPow is the one IntOfRealThm lift (of ℝ's). The rest are
-	// int-native.
 	//
 	//   DivMulAdd:    ∀m n p. ~(n=&0) ⇒ (int_div(m + n·p, n) = int_div(m, n) + p)
 	//   RemMulAdd:    ∀m n p. int_rem(m + n·p, n) = int_rem(m, n)
@@ -308,7 +300,7 @@ type IntLemmaBundle struct {
 	//     int_div/int_rem-heavy goal needs the full identity in one shot.
 	//
 	//   OfNumPow: ∀m n. int_pow (int_of_num m) n = int_of_num (nat_pow(m, n))
-	//                  (lifted from ℝ's). READ by intPowSimp —
+	//                  READ by intPowSimp —
 	//                  the int_of_num bridge for pow (the pow sibling of
 	//                  OfNumAdd/Mul/Div/Rem). Wired into intPowSimp; pairs
 	//                  with the num-side nat_pow literal evaluator (NormNatExp)
@@ -591,7 +583,7 @@ func intRemByOneThm() *prop.PropWrapper {
 	return intBundleField(func(b *IntLemmaBundle) *prop.PropWrapper { return b.RemByOne })
 }
 
-// ── Accessors: square / pow-sign / abs ordering (lifted from ℝ) ───────────────
+// ── Accessors: square / pow-sign / abs ordering ───────────────
 
 func intSquareNonnegThm() *prop.PropWrapper {
 	return intBundleField(func(b *IntLemmaBundle) *prop.PropWrapper { return b.SquareNonneg })
@@ -681,9 +673,9 @@ func intSgnOddThm() *prop.PropWrapper {
 // Integer (ℤ) proof leaves — the bundle-backed twin of the real leaves
 // (real_lemmas.go). Each is one macro instantiation of an IntLemmaBundle field,
 // oriented to the engine shape, falling back to a placeholder
-// when the field is absent/mis-shaped. The ℤ theorems are the
-// ℝ suite lifted through real_of_int, so orientation /
-// binder conventions mirror the real leaves exactly:
+// when the field is absent/mis-shaped. The ℤ theorems state the ℝ
+// suite's laws at ℤ, so orientation / binder conventions mirror the real
+// leaves exactly:
 // AddSym, AddAssoc, MulSym/MulAssoc, LeftDistrib/RightDistrib,
 // MulLeftIdentity, AddRightIdentity, MulLeftZero, NotLessThan/NotLessEq, LessEqAntisym,
 // LessEqOfEq, LessEqAdd2 family, LessEqAddLeft / LessThanAddLeft,
@@ -871,7 +863,7 @@ func intGeBridge(x, y Term) *prop.PropWrapper {
 }
 
 // ── total subtraction / negation leaves (signed normalizer, subneg.go) ───
-// Field-for-field the real subneg leaves; the ℤ laws are the ℝ laws lifted.
+// Field-for-field the real subneg leaves, at ℤ.
 
 // intSubToAddNeg: ⊢ a − b = a + (−b)   (SubDef, sub→add+neg direction)
 func intSubToAddNeg(a, b Term) *prop.PropWrapper {
@@ -965,11 +957,11 @@ func intSgnDef(x Term) *prop.PropWrapper {
 	return intEqLeaf(intSgnDefThm(), []Term{x}, intSgnT(x), ext.Cond(intLtT(intLit(0), x), intLit(1), inner))
 }
 
-// intLessThanTrichotomy: ⊢ ((a<b) ∨ (b<a)) ∨ (a=b)   (LessThanTrichotomy, lifted from ℝ). The
+// intLessThanTrichotomy: ⊢ ((a<b) ∨ (b<a)) ∨ (a=b)   (LessThanTrichotomy). The
 // trichotomy source the `≠`-hyp split consumes (the `a=b` disjunct is killed
 // under the `¬(a=b)` hyp). Like the other int order leaves it routes through the
 // placeholder seam (intImplyLeaf), so it is exercised in tests and panics in a
-// production build with no int bundle — LessThanTrichotomy is an ordinary lifted order
+// production build with no int bundle — LessThanTrichotomy is an ordinary order
 // lemma, not an integer-frontier leaf with a graceful-decline contract.
 func intLessThanTrichotomy(a, b Term) *prop.PropWrapper {
 	return intImplyLeaf(intLessThanTrichotomyThm(), []Term{a, b},
@@ -986,7 +978,7 @@ func intPowSuc(x, n Term) *prop.PropWrapper {
 	return intEqLeaf(intPowSucThm(), []Term{x, n}, intPowT(x, sucT(n)), intStarT(x, intPowT(x, n)))
 }
 
-// No intLeLt leaf: the LessEqSplit lift currently has no consumer on the int side
+// No intLeLt leaf: LessEqSplit currently has no consumer on the int side
 // (see the LessEqSplit bundle-field comment above).
 
 // ── ℤ discreteness ───────────────────────────────────────────────────────────
@@ -998,9 +990,9 @@ func intDiscrete(a, b Term) *prop.PropWrapper {
 		intLeT(intPlusT(a, intLit(1)), b), intLtT(a, b))
 }
 
-// ── Leaves: square / pow-sign / abs ordering (lifted from ℝ) ──────────────────
+// ── Leaves: square / pow-sign / abs ordering ──────────────────
 
-// intSquareNonneg: ⊢ &0 ≤ x·x   (SquareNonneg, lifted from ℝ). The
+// intSquareNonneg: ⊢ &0 ≤ x·x   (SquareNonneg). The
 // concluded form (no hypothesis). READ by intProveSquareNonneg.
 func intSquareNonneg(x Term) *prop.PropWrapper {
 	return intImplyLeaf(intSquareNonnegThm(), []Term{x}, intLeT(intLit(0), intStarT(x, x)))
@@ -1179,7 +1171,7 @@ func intDivisionAlgorithm(m, n Term) *prop.PropWrapper {
 }
 
 // intOfNumPow: ⊢ int_pow(int_of_num m, n) = int_of_num(nat_pow(m, n))
-// (OfNumPow, lifted from ℝ's). The pow sibling of OfNumAdd /
+// (OfNumPow). The pow sibling of OfNumAdd /
 // OfNumMul / OfNumDiv / OfNumRem. m: num, n: num (the exponent). READ by
 // intPowSimp's OfNumPow clause — bridges `&m pow n` to num's nat_pow, which
 // the num simp step then folds where it can (expSimp).
@@ -1361,381 +1353,3 @@ func intNormNatEq(l, r Term) (*prop.PropWrapper, bool) {
 // IntRingProve is the ℤ twin of RealRingProve: ⊢ l = r over the int linear
 // semiring (AC + identity + distribution + numeral folding), or (nil,false).
 func IntRingProve(l, r Term) (*prop.PropWrapper, bool) { return intRing.ringProve(l, r) }
-
-// IntOfRealThm — the meta-derivation that lifts a proven theorem over ℝ
-// to its ℤ analogue. The whole ℤ order/ring suite comes by feeding each
-// ℝ theorem through this one rule — so a single proven ℝ theorem
-// + the homomorphism bridges yields the corresponding ℤ one with no per-theorem
-// proof search.
-//
-// This is the BUNDLE-DERIVATION tool, distinct from omega's int DECISION layer
-// (intDomain / int_linarith.go), which is deliberately real_of_int-free.
-// IntOfRealThm is what serve.InstallIntLemmaBundle calls to populate the
-// lifted IntLemmaBundle fields from the real bundle's theorems.
-//
-// The algorithm:
-//
-//  1. for each ∀-bound real variable `v:real`, specialize it to
-//     `real_of_int(v:int)` (so the body talks about embedded integers);
-//  2. DEPTH-rewrite with the homomorphism bridges reversed — collapsing
-//     `real_of_int a ⋆ real_of_int b → real_of_int(a ⋆ b)` (ops) and
-//     `real_of_int a ⋈ real_of_int b → (a ⋈ b)` (comparisons), and
-//     `real_of_num n → real_of_int(int_of_num n)` (literals) — until every real
-//     operation has become an int operation and the real_of_int's cancel out;
-//  3. re-generalize over the int variables.
-//
-// Conjunctions at the top level recurse on each conjunct.
-//
-// Soundness is the kernel's, by construction: every step is a primitive
-// inference (instantiate / rewrite-via-EqMP / generalize), so whatever `Thm` this
-// returns IS a theorem. The only thing to verify is that the output is the
-// INTENDED statement over ℤ — a cheap `Conclusion().AlphaEquals(want)` check the
-// caller (or a test) does. Replay is unnecessary: there is no emitted artifact,
-// only an install-time derived cert, exactly like InstallRealBundle's
-// CurryIffConj / fromGeneral / derived-LessEqOfEqSwapped adapters.
-//
-// Input contract: `realThm` is a hyp-free, ∀-closed `⊢ ∀reals. φ(reals)`. Bridges
-// absent from `br` simply aren't applied — a `φ` that needs a missing bridge will
-// not fully collapse, and the residual real operators show up in the output
-// statement (caught by the caller's shape check).
-
-// IntBridges holds the int↔real homomorphism theorems
-// (int_construction's bridges) — the rewrite
-// material IntOfRealThm consumes. Each is the stated orientation
-// (defined-int-side = real-side); IntOfRealThm takes the symmetric form internally.
-//
-// Coverage: every operator/comparison that appears on either side of a
-// lifted theorem needs a bridge here —
-// otherwise the lift leaves residual `real_of_int(...)` wrappings around
-// that operator and the output shape check trips. Today's set covers the
-// linear ring + order + unary algebra + abs/max/min.
-type IntBridges struct {
-	// Comparison/equality definitions: `(x ⋈_int y) ⇔ (real_of_int x ⋈_real
-	// real_of_int y)` for ⋈ ∈ {=, ≤, <, ≥, >}; the reversed bridge rewrites a real
-	// comparison over embedded ints into the int comparison.
-	Eq, Le, Lt, Ge, Gt *prop.PropWrapper
-
-	// OfNum: `real_of_int(int_of_num n) = real_of_num n`; the
-	// reversed bridge rewrites a real numeral `&n` into `real_of_int(int_of_num n)`.
-	OfNum *prop.PropWrapper
-
-	// Operator homomorphisms: `real_of_int(x ⋆_int y) = real_of_int x ⋆_real
-	// real_of_int y` for ⋆ ∈ {+, ·, −} and the unary `−`; the reversed bridge folds a
-	// real op over embedded ints into the embedding of the int op.
-	Add, Mul, Sub, Neg *prop.PropWrapper
-
-	// Algebraic unary bridges that the abs/max/min/sgn families of ℝ laws
-	// need: `real_of_int(abs x) = abs(real_of_int x)` (Abs, REVERSED
-	// orientation), `real_of_int(max x y) = max(real_of_int x)(real_of_int y)`
-	// (Max), the matching Min, and
-	// `real_of_int(int_sgn x) = real_sgn(real_of_int x)` (Sgn).
-	// Without these, the abs / max / min / sgn content of a source ℝ
-	// theorem can't collapse and the lift output shape check fails.
-	Abs, Max, Min, Sgn *prop.PropWrapper
-
-	// Pow: `real_of_int(int_pow x n) = real_pow(real_of_int x, n)`.
-	// Asymmetric in arity — first arg is an int (gets the real_of_int wrapper),
-	// second arg is a num exponent (no wrapper). RHS therefore does NOT match
-	// structuralBridgeRewrite's "all RHS args are real_of_int(<binder>)" shape,
-	// so this bridge collapses only via gsymPatternRewrite (the HO-unify path).
-	Pow *prop.PropWrapper
-}
-
-// realOfInt vocabulary (the bridge embedding ℤ → ℝ). Lives here, NOT in
-// domain.go, so the decision layer stays real_of_int-free.
-var realOfInt = dsl.RealOfIntMeta.Term()
-
-func realOfIntT(x Term) Term { return ext.Apply(realOfInt, x) }
-
-// MatchesRealOfInt reports whether t is `real_of_int(x)` and returns (x, true).
-func MatchesRealOfInt(t Term) (Term, bool) {
-	if a, ok := t.AsAppliedTerm(); ok && a.Fun().Equals(realOfInt) {
-		return a.Arg(), true
-	}
-	return nil, false
-}
-
-// gsymPatternRewrite turns a bridge `⊢ ∀vars. L = R` into a deep, hyp-free
-// pattern rewrite that replaces instances of R with L (the reversed direction).
-//
-// It reuses prop's unification rewrite: strip the ∀ (keeping the vars free),
-// EqSym to the R = L orientation, re-Abs the freed vars into `⊢ λvars. R =
-// λvars. L`, then prop.UnifyEqRewrite. The theorem is hyp-free throughout, so
-// the produced rewrites contribute no hypotheses. (This is the proven-theorem
-// analogue of ContextAbsEq + unifyEqRewrite, minus the lemma-as-hyp seam.)
-func gsymPatternRewrite(bridge *prop.PropWrapper) prop.Rewrite {
-	body, vars := bridge.StripConclForAll() // freed binders for re-Abs
-	th := body.EqSym()                      // ⊢ R = L  (symmetry)
-	for i := len(vars) - 1; i >= 0; i-- {
-		th = th.Abs(vars[i]) // re-abstract → ⊢ λvars. R = λvars. L
-	}
-	return prop.UnifyEqRewrite(th)
-}
-
-// structuralBridgeRewrite is the depth-agnostic structural sibling of
-// gsymPatternRewrite for bridges shaped `∀v₁…vₙ. L(v...) = R(real_of_int(v₁),
-// …, real_of_int(vₙ))` where every RHS arg is `real_of_int(<binder var>)`.
-// Returns nil for bridges that don't fit the shape (e.g. OfNum, whose RHS arg
-// is a num var, not a real_of_int).
-//
-// Motivation: gsymPatternRewrite routes the rewrite through prop.UnifyEqRewrite
-// (Huet-style HO unification), which has an ad-hoc cycle guard
-// (ext/unify.containsUnaryOperatorCycle) that skips imitation when the rigid
-// head is a unary const at chain depth ≥ 2 — even when the chain bottoms out
-// at a non-flex term, where imitation would terminate. That false-positive blocks
-// the Eq bridge from collapsing `real_of_int(int_neg(int_neg(x))) =
-// real_of_int(x)` (NegNeg-shaped) and `real_of_int(int_abs(int_abs(x))) =
-// real_of_int(int_abs(x))` (AbsIdempotent-shaped), leaving real_of_int residue.
-//
-// The structural rewriter sidesteps the unifier entirely: it pattern-matches a
-// target `R_head(real_of_int(A_1), ..., real_of_int(A_n))` directly, then SPECs
-// the bridge with the extracted A_i and EqSyms to put the rewrite in the
-// real-side → int-side direction. The A_i themselves can be arbitrarily nested
-// — they're just terms passed through TermInst, not unification slots.
-//
-// All comparison bridges (Eq/Le/Lt/Ge/Gt) and operator/algebraic bridges that
-// fit the shape (Add/Mul/Sub/Neg/Abs/Max/Min/Sgn) qualify; OfNum does not
-// (its RHS is `real_of_num n`, with n a num var rather than a real_of_int).
-func structuralBridgeRewrite(bridge *prop.PropWrapper) prop.Rewrite {
-	body, vars := bridge.StripConclForAll() // ⊢ L(vars) = R(real_of_int(vars))
-	l, r, ok := core.MatchesEQ(body.Conclusion())
-	if !ok {
-		return nil
-	}
-	rHead, rArgs := ext.MatchesApply(r)
-	if len(rArgs) != len(vars) {
-		return nil
-	}
-	// Build {arg-position → bridge-binder-var} so the substitution we apply at
-	// match time mirrors the binder order rather than the arg-position order
-	// (e.g. int_eq's binders are [y, x] and the RHS pattern is
-	// `real_of_int y = real_of_int x` — arg 0 ↔ y, arg 1 ↔ x).
-	binderForArg := make([]core.VarTerm, len(rArgs))
-	for i, a := range rArgs {
-		inner, ok := MatchesRealOfInt(a)
-		if !ok {
-			return nil
-		}
-		v, ok := inner.AsVar()
-		if !ok {
-			return nil
-		}
-		// Confirm this is one of the bridge's bound vars.
-		found := false
-		for _, bv := range vars {
-			if v.EqualsVar(bv) {
-				found = true
-				break
-			}
-		}
-		if !found {
-			return nil
-		}
-		binderForArg[i] = v
-	}
-	_ = l // body's LHS is what we rewrite TO, materialized via body.EqSym() at fire time.
-	return func(t Term) *prop.PropWrapper {
-		tHead, tArgs := ext.MatchesApply(t)
-		if !tHead.Equals(rHead) || len(tArgs) != len(rArgs) {
-			return nil
-		}
-		substs := make([]core.TermSubst, len(tArgs))
-		for i, ta := range tArgs {
-			x, ok := MatchesRealOfInt(ta)
-			if !ok {
-				return nil
-			}
-			substs[i] = core.MakeTermSubst(binderForArg[i], x)
-		}
-		// body = ⊢ L(vars) = R(real_of_int(vars))
-		// body.EqSym() = ⊢ R(real_of_int(vars)) = L(vars)
-		// .TermInst(substs) = ⊢ R(real_of_int(args)) = L(args) — i.e. ⊢ t = result.
-		return body.EqSym().TermInst(substs...)
-	}
-}
-
-// condPushRealOfInt is the generic COND homomorphism completion of the bridge
-// set: ⊢ COND(g, real_of_int(a), real_of_int(b)) = real_of_int(COND(g, a, b)).
-//
-// The bridges collapse real OPERATORS and COMPARISONS over embedded ints, but
-// COND is polymorphic — not a real-vocabulary const — so there is no
-// bridge row for it to bind. A piecewise real source (the real_sgn / real_max
-// / real_min defs) would therefore stall mid-lift with real_of_int residue
-// on the COND branches (`real_of_int(int_sgn x) = COND(g, real_of_int(&1),
-// …)`), and the downstream bundle-leaf α-match (macroEq) would reject it.
-// Pushing real_of_int out through COND is guard-agnostic (a function applied to a COND moves into both arms)
-// and derivable on the spot: case-split on g, collapse both sides' CONDs
-// under each verdict (CondClauseT/F), recombine via ByCases +
-// excluded middle. With the COND pushed out, the enclosing bridge (Eq for the
-// piecewise defs) fires in the same DeepRewrite fixpoint and the lift lands
-// in pure int vocabulary.
-//
-// Literal ⊤/⊥ guards are declined — those CONDs are the trivial-collapse
-// rewrites' business, and a self-rewrite of ⊤ under the ⊤-verdict would spin
-// the branch fixpoint.
-func condPushRealOfInt(t Term) *prop.PropWrapper {
-	g, x, y, ok := ext.MatchesCond(t)
-	if !ok || g.Equals(prop.T) || g.Equals(prop.F) {
-		return nil
-	}
-	a, ok := MatchesRealOfInt(x)
-	if !ok {
-		return nil
-	}
-	b, ok := MatchesRealOfInt(y)
-	if !ok {
-		return nil
-	}
-	rhs := realOfIntT(ext.Cond(g, a, b))
-	// branch: under a guard verdict `{h} ⊢ g ⇔ ⊤/⊥`, rewrite every g to its
-	// truth value and fold the trivialized CONDs on BOTH sides; the two sides
-	// meet at the same branch value, so EqTrans closes `{h} ⊢ t = rhs`.
-	branch := func(verdict *prop.PropWrapper) *prop.PropWrapper {
-		guardRule := func(s Term) *prop.PropWrapper {
-			if s.AlphaEquals(g) {
-				return verdict
-			}
-			return nil
-		}
-		condRule := func(s Term) *prop.PropWrapper {
-			if c, u, v, ok := ext.MatchesCond(s); ok {
-				if c.Equals(prop.T) {
-					return prop.CondClauseT(u, v)
-				}
-				if c.Equals(prop.F) {
-					return prop.CondClauseF(u, v)
-				}
-			}
-			return nil
-		}
-		deep := prop.DeepRewrite(guardRule, condRule)
-		lw := deep(t)                 // {h} ⊢ t = value
-		rw := deep(rhs)               // {h} ⊢ rhs = value
-		return lw.EqTrans(rw.EqSym()) // {h} ⊢ t = rhs
-	}
-	impT := branch(eqtIntro(prop.Assume(g))).PromoteHyp(g)           // ⊢ g ⇒ (t = rhs)
-	impF := branch(eqfIntro(prop.Assume(not(g)))).PromoteHyp(not(g)) // ⊢ ¬g ⇒ (t = rhs)
-	return prop.ByCases(core.Eq(t, rhs), g, not(g)).
-		DeriveHypFrom(prop.ExcludedMiddle(g)).
-		DeriveHypFrom(impT).
-		DeriveHypFrom(impF)
-}
-
-// deepRewrite builds the combined reversed-bridge deep rewrite from the present
-// bridges. Each gsymPatternRewrite is itself deep; prop.DeepRewrite stacks them
-// and iterates to fixpoint, so nested forms (`real_of_int a + real_of_int b ≤
-// real_of_int c`) collapse innermost-first then re-fire at the parent.
-//
-// For each bridge we stack BOTH the gsymPatternRewrite (HO-unification path,
-// retained for backwards compatibility with shapes where it suffices) AND a
-// structural rewriter (when the bridge's shape qualifies; see
-// structuralBridgeRewrite). The structural rewriter is the one that fires for
-// targets whose unary-const args are depth ≥ 2 — the cases the HO unifier's
-// cycle guard rejects.
-func (br *IntBridges) deepRewrite() prop.Rewrite {
-	var rws []prop.Rewrite
-	for _, b := range []*prop.PropWrapper{
-		br.Eq, br.Le, br.Lt, br.Ge, br.Gt,
-		br.OfNum,
-		br.Add, br.Sub, br.Neg, br.Mul,
-		br.Abs, br.Max, br.Min, br.Sgn,
-		br.Pow,
-	} {
-		if b != nil {
-			rws = append(rws, gsymPatternRewrite(b))
-			if s := structuralBridgeRewrite(b); s != nil {
-				rws = append(rws, s)
-			}
-		}
-	}
-	// The bridge-free COND homomorphism (see condPushRealOfInt): pushes
-	// real_of_int out through a COND whose branches are both embedded ints,
-	// so the enclosing bridge can fire in the same fixpoint.
-	rws = append(rws, condPushRealOfInt)
-	return prop.DeepRewrite(rws...)
-}
-
-// IntOfRealThm lifts a proven theorem over ℝ to its ℤ analogue using the
-// homomorphism bridges in br. See the file header for the contract.
-func IntOfRealThm(realThm *prop.PropWrapper, br *IntBridges) *prop.PropWrapper {
-	return intOfReal(realThm, br.deepRewrite())
-}
-
-// installedIntBridges is the process-global bridge set used by
-// Script.IntOfRealDerive — the body of every registry.Lifted member.
-// Set once at startup by serve.InstallIntBundle (or equivalent),
-// separately from SetIntLemmaBundle's `intLemmaBundle`. Nil by default —
-// IntOfRealDerive panics with a pointed message when asked to lift
-// without bridges, so a misconfiguration surfaces at the call site
-// instead of as a downstream cache miss / α-mismatch.
-var installedIntBridges *IntBridges
-
-// SetIntBridges installs the IntBridges used by Script.IntOfRealDerive
-// (a Lifted member's build). Pass nil to revert
-// to the no-bridges-installed state. Independent of SetIntLemmaBundle:
-// IntLemmaBundle drives omega's int *decision* layer, IntBridges drives
-// the *library-side lift* of ℝ laws to ℤ.
-func SetIntBridges(br *IntBridges) { installedIntBridges = br }
-
-// CurrentIntBridges returns the installed bridges, or nil if none.
-// Used by Script.IntOfRealDerive to keep the bridge set out of every
-// call site's argument list.
-func CurrentIntBridges() *IntBridges { return installedIntBridges }
-
-// intOfReal is the recursive worker (shares one prebuilt deep rewrite across the
-// conjunction recursion).
-func intOfReal(th *prop.PropWrapper, deep prop.Rewrite) *prop.PropWrapper {
-	// Split a top-level conjunction, lift each side, rejoin.
-	if a, b, ok := prop.MatchesAND(th.Conclusion()); ok {
-		c0 := intOfReal(th.DeriveTrans(prop.HypAND0(a, b)), deep) // ⊢ intOf(A)
-		c1 := intOfReal(th.DeriveTrans(prop.HypAND1(a, b)), deep) // ⊢ intOf(B)
-		return prop.ConclAND(c0.Conclusion(), c1.Conclusion()).
-			DeriveHypFrom(c0).
-			DeriveHypFrom(c1)
-	}
-	return intOfRealForall(th, deep)
-}
-
-// intOfRealForall handles a single (non-conjunction) statement: specialize the
-// real ∀-vars to real_of_int(v:int), collapse the real structure to int, then
-// re-generalize over the int vars.
-//
-// The per-binder instantiation target differs (a real var → real_of_int(v:int),
-// any other var → itself), so this is neither a strip of every binder nor a fixed instantiation list: it
-// discovers the binders term-side (DecomposesFORALL), builds the instantiation
-// terms, and feeds them through ConclForAllInsts / ConclForAllList (prop_wrapper.go).
-func intOfRealForall(th *prop.PropWrapper, deep prop.Rewrite) *prop.PropWrapper {
-	binders, _ := ext.DecomposesFORALL(th.Conclusion())
-	var insts []Term         // per-binder instantiation target
-	var regen []core.VarTerm // the int vars to re-generalize over (outer→inner)
-	for v := range binders.Iter() {
-		if v.Type().Equals(dsl.RealType) {
-			vInt := core.Var(v.Name(), dsl.IntType)
-			insts = append(insts, realOfIntT(vInt)) // v:real ↦ real_of_int(v:int)
-			regen = append(regen, vInt)
-		} else {
-			insts = append(insts, v) // non-real var: keep as itself
-			regen = append(regen, v)
-		}
-	}
-	th = th.ConclForAllInsts(insts...)
-	// NOTE: only OUTER ∀-bound real vars are lifted — IntOfRealThm's
-	// contract is a source in the NORMALIZED (∀-closed) form. Callers with
-	// an arbitrary original surface must canonicalize first
-	// (prop.Normalize), as Script.IntOfRealDerive does; teaching this
-	// function individual surface shapes (free-var, nested binders, …)
-	// is a coincidence-chasing dead end.
-	// Collapse real ops/comparisons/literals → int, β-normalizing between passes:
-	// UnifyEqRewrite leaves its result as an un-reduced redex `(λvars.L)(args)`
-	// (its contract — callers β-reduce), and an un-reduced redex can block a
-	// parent bridge match, so we iterate (bridge-rewrite ; DeepBeta) to a fixpoint.
-	// Both steps strictly shrink (fewer real ops / fewer redexes), so it terminates.
-	for {
-		before := th.Conclusion()
-		th = th.RewriteConcl(deep).RewriteConcl(prop.DeepBeta)
-		if th.Conclusion().AlphaEquals(before) {
-			break
-		}
-	}
-	return th.ConclForAllList(regen...)
-}

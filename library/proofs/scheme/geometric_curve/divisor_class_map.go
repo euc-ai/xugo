@@ -19,7 +19,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/module_record"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/submodule"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_real_lift"
+	"github.com/euc-ai/xugo/library/proofs/int_num/int_ring"
 	"github.com/euc-ai/xugo/library/proofs/scheme/curve_degree"
 	"github.com/euc-ai/xugo/library/proofs/scheme/invertible_lattice_pair"
 	"github.com/euc-ai/xugo/library/proofs/scheme/lattice_pair_twist"
@@ -127,7 +127,7 @@ var GeometricDivisorClassMap = geometricDivisorClassMapThm{family.Add(registry.P
 		moduleV := a.Have(
 			"the divisors form a free module over the integers",
 			"module_on(int_ring, V)",
-			By(Normalized, vDef, int_real_lift.CommRingOn, free_module.FreeModuleOn.At(ints, T)))
+			By(Normalized, vDef, int_ring.CommRingOn, free_module.FreeModuleOn.At(ints, T)))
 		members := a.Have(
 			"the free module consists exactly of the geometric divisors",
 			"∀D:(prod(set(A), set(A)) → int). D ∈ V.carrier ⇔ «geometricDivisor»(D)",
@@ -140,7 +140,7 @@ var GeometricDivisorClassMap = geometricDivisorClassMapThm{family.Add(registry.P
 						Fwd(free_module.FreeModuleRecordDef),
 						Fwd(function_module.FiniteSuppDef),
 						Fwd(function_module.FiniteSupportDef),
-						Fwd(int_real_lift.IntRingDef),
+						Fwd(int_ring.IntRingDef),
 						Fwd(curve_degree.CurveDivisorDef)),
 					BySets(regular))
 			}))
@@ -178,7 +178,7 @@ var GeometricDivisorClassMap = geometricDivisorClassMapThm{family.Add(registry.P
 				Fwd(vDef),
 				Fwd(free_module.FreeModuleRecordDef),
 				Fwd(function_module.FunAddDef),
-				Fwd(int_real_lift.IntRingDef)),
+				Fwd(int_ring.IntRingDef)),
 			Basic())
 		additive := a.Have(
 			"addition of divisors adds degrees and multiplies classes",

@@ -1293,11 +1293,10 @@ func TestApplyStep_Arith_ClosesSubNegGeForms(t *testing.T) {
 // int_min piecewise-def leaves through the ENGINE ApplyStep path, in
 // PRODUCTION posture (all three corpus bundles installed, and no
 // placeholder fabricator, which this test binary never installs).
-// SgnDef/MaxDef/MinDef bind via liftReal(defNorm(...)); a lift
-// that left real_of_int residue on the COND branches would crash every
-// arith-content RPC on a session goal carrying a bare int_sgn/int_max/int_min
-// at the placeholder seam, and omega's condPushRealOfInt is what completes it
-// (see TestInstallIntLemmaBundleBindingLeafSeams in
+// SgnDef/MaxDef/MinDef bind the piecewise definitions (defNorm(...)); a
+// leaf bound in another shape would crash every arith-content RPC on a
+// session goal carrying a bare int_sgn/int_max/int_min at the placeholder
+// seam (see TestInstallIntLemmaBundleBindingLeafSeams in
 // library/serve/int_bundle_test.go).
 //
 // The goals are built programmatically with the REAL const metas: a DSL text
@@ -1312,7 +1311,6 @@ func TestApplyStep_Arith_IntSgnPiecewise_NoFabricator(t *testing.T) {
 		setTestNatBundle(nil)
 		setTestRealBundle(nil)
 		omega.SetIntLemmaBundle(nil)
-		omega.SetIntBridges(nil)
 	})
 	e := newEngine(testEnv())
 	ctx := context.Background()

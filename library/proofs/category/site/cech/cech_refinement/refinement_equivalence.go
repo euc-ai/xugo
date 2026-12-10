@@ -11,7 +11,6 @@ package cech_refinement
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/algebra/module/chain_complex"
 	"github.com/euc-ai/xugo/library/proofs/algebra/module/cochain_complex"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
 	"github.com/euc-ai/xugo/library/proofs/category/category"
@@ -741,10 +740,7 @@ var CechRefinementEquivalence = cechRefinementEquivalenceThm{family.Add(registry
 				"S' consists of morphisms",
 				"ρ refines S by S'",
 				"ρ' refines S' by S")
-			isCategory := a.Have(
-				"the base is a category",
-				"category(C)",
-				By(site.ModulePresheafSets.Read(assumptions[0]), site.SitePresheafDef))
+			isCategory := site.PresheafCategory.Read(site.ModulePresheafSets.Read(assumptions[0])).AsFact()
 			composite := a.Have(
 				"the round trip refines S by itself, and pulling back to S' and back is pulling back along it",
 				"site_refinement(C, S, S, «roundTrip») ∧ "+
@@ -774,11 +770,6 @@ var CechRefinementEquivalence = cechRefinementEquivalenceThm{family.Add(registry
 					identity,
 					composite,
 					CechRefinement.At(R, C, F, res, S, S, a.TermAs[Fun[M, Prod[M, M]]]("«roundTrip»"))))
-			terms := a.Have(
-				"the terms of the complex are the cochains",
-				"∀n:num. «cechRefined».terms(n) = site_cech_terms(C, F, res, S, n)",
-				Simp(Fwd(cech_complex.SiteCechComplexDef), Fwd(chain_complex.ComplexTermsDef)),
-				Basic())
 			agree := a.Have(
 				"on cochains the round trip is the pullback along it, and the identity refinement is the identity",
 				Statement{
@@ -791,11 +782,11 @@ var CechRefinementEquivalence = cechRefinementEquivalenceThm{family.Add(registry
 						"u = site_cech_refinement(C, F, S, «identity refinement», u)",
 				},
 				Derive(func(b *Argument) {
-					n := b.FixAs[Nat]("n")
+					b.FixAs[Nat]("n")
 					b.FixAs[Fun[overlapTuple, D]]("u")
 					b.Show(
 						"a cochain of the complex is a cochain of degree n",
-						By(b.Assume(), terms.At(n), identity, composite))
+						By(b.Assume(), cech_complex.SiteCechComplexTerms.At(R, C, F, res, S), identity, composite))
 				}))
 			a.Show(
 				"so the round trip is homotopic to the identity",

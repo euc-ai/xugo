@@ -1,9 +1,11 @@
 // coordinates.go — a map into ℝⁿ read by its coordinates: each
 // coordinate is a continuous real function on ℝⁿ, a map from a space into
 // ℝⁿ is continuous exactly when its n coordinates are, and continuous at a
-// point where they are, its values near the point being n-vectors; so
-// appending a coordinate is continuous from ℝⁿ × ℝ to ℝⁿ⁺¹; the unit cube,
-// cut out of ℝⁿ by its coordinates, is closed, and holds the zero vector.
+// point where they are, its values near the point being n-vectors; so a
+// linear map carrying ℝᵐ into ℝⁿ is continuous, each of its coordinates
+// a sum of constant multiples of coordinates, and appending a coordinate is
+// continuous from ℝⁿ × ℝ to ℝⁿ⁺¹; the unit cube, cut out of ℝⁿ by its
+// coordinates, is closed, and holds the zero vector.
 
 package euclidean_topology
 
@@ -11,6 +13,7 @@ import (
 	"github.com/euc-ai/xugo/ext/on"
 	. "github.com/euc-ai/xugo/library/authoring"
 	"github.com/euc-ai/xugo/library/proofs/cartesian/pairs"
+	"github.com/euc-ai/xugo/library/proofs/real/real_ring"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sgn_abs"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
 	"github.com/euc-ai/xugo/library/proofs/sets/finite_set"
@@ -27,6 +30,7 @@ import (
 	"github.com/euc-ai/xugo/library/proofs/topology/real_valued"
 	"github.com/euc-ai/xugo/library/proofs/topology/topological_space"
 	"github.com/euc-ai/xugo/library/proofs/vector/euclidean"
+	"github.com/euc-ai/xugo/library/proofs/vector/matrix"
 	"github.com/euc-ai/xugo/library/proofs/vector/vec_space"
 	"github.com/euc-ai/xugo/library/registry"
 	"github.com/euc-ai/xugo/prover/proof"
@@ -344,6 +348,99 @@ var ContinuousAtCoordinates = continuousAtCoordinatesThm{family.Add(registry.Pro
 			"so f, an n-vector at the point x of s, is continuous at x",
 			Simp(Fwd(continuous.ContinuousMapAtDef)),
 			BySets(open, inS, values.At(x), EuclideanSpace.At(n), receives))
+	}),
+})}
+
+// LinearContinuous — a linear map that carries ℝᵐ into ℝⁿ is continuous
+// from ℝᵐ to ℝⁿ. On ℝᵐ the map acts as its matrix does
+// (matrix.MatrixWorks), so its coordinate i at x is the sum over j < m of
+// the matrix's entry (i, j) times x(j); each term is a constant times a
+// coordinate of x, and a finite sum of continuous real functions is
+// continuous. Each coordinate of f agrees with such a sum on ℝᵐ, so it is
+// continuous, and f, taking its values in ℝⁿ, is continuous as its
+// coordinates are.
+var LinearContinuous = linearContinuousThm{family.Add(registry.ProofEntry{
+	Name: "LinearContinuous",
+	Key:  "prop_8e5b9657e23da8b7",
+	Build: family.Theorem(Statement{
+		Binders: "∀m n:num. ∀f:((num → real) → num → real).",
+		Hypotheses: []string{
+			"vec_linear(f)",
+			"∀x:(num → real). vec⟨m⟩(x) ⇒ vec⟨n⟩(f(x))",
+		},
+		Conclusion: "continuous_map(euclidean_topology(m), euclidean_topology(n), f)",
+	}, func(a *Argument, m, n *Expr[Nat], f *VecFun[Real, DimM, DimN], linear, landing Fact) {
+		type point = Fun[Nat, Real]
+		space := a.TermAs[Set[Set[point]]]("euclidean_topology(m)")
+		topology := EuclideanTopology.At(m)
+
+		matrixForm := a.Have(
+			"on ℝᵐ the coordinate i of f is the i-th row of its matrix against the point",
+			"∀i:num. ∀x:(num → real). vec⟨m⟩(x) ⇒ f(x)(i) = Σ_{j<m} matrix_of(m, f, i, j) * x(j)",
+			Derive(func(b *Argument) {
+				b.FixAs[Nat]("i")
+				b.FixAs[point]("x")
+				b.Assume()
+				b.Show(
+					"f acts on x as its matrix does, whose action at i pairs the i-th row with x, a sum of products",
+					Simp(
+						Rev(matrix.MatrixWorks.Read(real_ring.CommRing)),
+						Fwd(matrix.MatrixActDef),
+						Fwd(euclidean.DotIsSum)),
+					Refl())
+			}))
+		coordinates := a.Have(
+			"so each coordinate of f is continuous on ℝᵐ",
+			"∀i:num. continuous_map(euclidean_topology(m), real_topology, λx:(num → real). f(x)(i))",
+			Derive(func(b *Argument) {
+				i := b.FixAs[Nat]("i")
+				terms := b.Have(
+					"each term of the sum is a constant times a coordinate",
+					"∀j:num. "+
+						"    continuous_map(euclidean_topology(m), "+
+						"        real_topology, "+
+						"        λx:(num → real). matrix_of(m, f, i, j) * x(j))",
+					Derive(func(c *Argument) {
+						j := c.FixAs[Nat]("j")
+						c.Show(
+							"a product of continuous real functions is continuous",
+							By(
+								topology,
+								real_valued.ContinuousRealConstant.At(space, c.TermAs[Real]("matrix_of(m, f, i, j)")),
+								CoordinateContinuous.At(m, j),
+								real_valued.ContinuousRealMul.At(
+									space,
+									c.TermAs[Fun[point, Real]]("λx:(num → real). matrix_of(m, f, i, j)"),
+									c.TermAs[Fun[point, Real]]("λx:(num → real). x(j)"))))
+					}))
+				sum := b.Have(
+					"so is their sum over j < m",
+					"continuous_map(euclidean_topology(m), "+
+						"    real_topology, "+
+						"    λx:(num → real). Σ_{j<m} matrix_of(m, f, i, j) * x(j))",
+					By(
+						terms,
+						topology,
+						real_valued.ContinuousRealSum.At(
+							space,
+							b.TermAs[Fun2[Nat, point, Real]]("λj:num. λx:(num → real). matrix_of(m, f, i, j) * x(j)"),
+							m)))
+				agree := b.Have(
+					"the coordinate i of f is that sum at every point of ℝᵐ",
+					"∀x:(num → real). x ∈ ⋃euclidean_topology(m) ⇒ Σ_{j<m} matrix_of(m, f, i, j) * x(j) = f(x)(i)",
+					BySets(matrixForm.At(i), EuclideanSpace.At(m)))
+				b.Show(
+					"and a map agreeing on the space with a continuous one is continuous",
+					By(agree, continuous.Eq.Read(sum)))
+			}))
+		a.Show(
+			"f takes ℝᵐ into ℝⁿ and its coordinates are continuous, so f is continuous",
+			BySets(
+				landing,
+				coordinates,
+				topology,
+				EuclideanSpace.At(m),
+				ContinuousIffCoordinates.At(n, space, f)))
 	}),
 })}
 

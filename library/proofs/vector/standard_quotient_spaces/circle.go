@@ -10,11 +10,11 @@ package standard_quotient_spaces
 
 import (
 	. "github.com/euc-ai/xugo/library/authoring"
-	"github.com/euc-ai/xugo/library/proofs/int_num/int_construction"
 	"github.com/euc-ai/xugo/library/proofs/iterate/real/real_sum"
 	"github.com/euc-ai/xugo/library/proofs/nat_num/nat_arith"
 	"github.com/euc-ai/xugo/library/proofs/real/rational"
 	"github.com/euc-ai/xugo/library/proofs/real/real_continuous"
+	"github.com/euc-ai/xugo/library/proofs/real/real_int"
 	"github.com/euc-ai/xugo/library/proofs/real/real_polynomial"
 	"github.com/euc-ai/xugo/library/proofs/real/real_sqrt"
 	"github.com/euc-ai/xugo/library/proofs/real/real_topology"
@@ -273,7 +273,7 @@ var CircleMapPeriodic = circleMapPeriodicThm{family.Add(registry.ProofEntry{
 			a.Show(
 				"r + 1 and r differ by 1, an integer",
 				ByArith(
-					int_construction.IntegerOfNum.At(a.TermAs[Nat]("1")),
+					real_int.IntegerOfNum.At(a.TermAs[Nat]("1")),
 					CircleMapFibres.At(a.TermAs[Real]("r + &1"), r)))
 		}),
 })}
@@ -312,7 +312,7 @@ var CircleMapInjectiveShort = circleMapInjectiveShortThm{family.Add(registry.Pro
 					ByArith(short, parts[0], parts[1]))
 				b.Show(
 					"the only integer of magnitude below 1 is 0",
-					ByArith(integral, near, int_construction.IntegerAbsLessOne.At(b.TermAs[Real]("x - y"))))
+					ByArith(integral, near, real_int.IntegerAbsLessOne.At(b.TermAs[Real]("x - y"))))
 			}))
 	}),
 })}
@@ -488,13 +488,9 @@ var CircleQuotient = circleQuotientThm{family.Add(registry.ProofEntry{
 					topological_space.HausdorffSubtopology.At(plane, sphere),
 					euclidean_topology.EuclideanHausdorff.At(two)))
 			onto := a.Have(
-				"e carries ⟦0, 1⟧ onto the points of the circle, which are the plane's points on the unit circle",
+				"e carries ⟦0, 1⟧ onto the points of the circle, which are the points of the unit circle",
 				"image(«circle», ⟦&0, &1⟧) = ⋃subtopology(euclidean_topology(2), euclidean_sphere(1))",
-				BySets(
-					topological_space.SubtopologySpace.At(plane, sphere),
-					euclidean_topology.EuclideanSpace.At(two),
-					UnitCircleEquation,
-					CircleMapOnto))
+				By(circleSpaceDef, euclidean_topology.SphereSpace.At(a.TermAs[Nat]("1")), CircleMapOnto))
 			classes := a.Have(
 				"the fibre of e through x is the class of x, the reals an integer away from it",
 				"(λx:real. {y:real | y ∈ ⋃real_topology ∧ «circle»(y) = «circle»(x)}) = "+
